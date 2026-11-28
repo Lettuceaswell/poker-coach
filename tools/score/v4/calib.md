@@ -30,3 +30,11 @@ A more realistic game can legitimately be harder to converge; equal-minutes comp
 Dry runs are 2-min single-core solves: noisy (tolerance covers the seed spread of the baseline only).
 
 ## Gauge v4 before/after (data unchanged, code-only tools change): calib 0/10 → 0/10, preflop 10.495 → 10.495 (2 runs each, noise 0.25). No v2 veto run: no shipped file or bin changed.
+
+## x-tail 5/4/3-max gating (2026-11-28 16:2x CST, dry-run apply.js, 2-min HU NashConv, seed 7, tol 5.88%)
+| table | round | SB limp % (base→cand) | BTN RFI | BB def | NashConv mbb base→cand (limit) | verdict |
+|---|---|---|---|---|---|---|
+| 3-max (r4n3) | 1 | 57.74→63.38 FAIL (must decrease) | 48.8→45.49 pass | 64.54→55.44 pass | 11.13→15.65 FAIL (11.78) | REFUSED |
+| 3-max (r4n3) | 2 | 57.74→63.04 FAIL | 48.8→44.2 pass | 64.54→62.44 pass | 10.94→13.79 FAIL (11.58) | REFUSED |
+| 4-max (r4n4) | 1 | 56.94→62.26 FAIL | 47.8→45.11 pass | 63.2→53.19 pass | 10.93→16.15 FAIL (11.57) | REFUSED |
+Both SB limp share (rises ~5 pts) and NashConv (+26..48%) fail on every round: same pattern as r3n6. Nothing applied for 3/4-max.
