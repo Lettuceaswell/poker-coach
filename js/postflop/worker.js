@@ -86,7 +86,8 @@ export function mapActs(solver, acts) {
   return { path, approx };
 }
 
-export function createWorkerHandler(post) {
+export function createWorkerHandler(post, opts) {
+  const onJobFinished = opts && typeof opts.onJobFinished === 'function' ? opts.onJobFinished : null; // observer hook (gauge v4); the app passes none
   const jobs = new Map();
   const finished = new Map(); // id -> job, kept for lookups after the solve stops
 
@@ -125,7 +126,9 @@ export function createWorkerHandler(post) {
     jobs.delete(job.id);
     finished.set(job.id, job);
     while (finished.size > 3) finished.delete(finished.keys().next().value);
-    post(snapshot(job, true, reason));
+    const msg = snapshot(job, true, reason);
+    if (onJobFinished) { try { onJobFinished(job, msg); } catch (e) { /* observer only */ } }
+    post(msg);
   }
 
   function run(job) {
