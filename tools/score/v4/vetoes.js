@@ -17,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // byte-identical to that commit's blobs (git object store of the GAUGE repo, so regenerating the manifest or editing the file in
 // the candidate root cannot hide a change). A missing v4 manifest is a veto. The commit sha is hard-coded below and recorded in
 // MEMORY.md; this line is normalized away only when comparing vetoes.js itself (the sha cannot be inside the commit it names).
-const FREEZE_COMMIT = '0000000000000000000000000000000000000000';
+const FREEZE_COMMIT = 'cb1eaf83c0e2889ec21d0c4ded1a7f84b433cfb0';
 const FREEZE_LINE = /^const FREEZE_COMMIT = '[0-9a-f]{40}';$/m;
 const norm = (name, buf) => name === 'vetoes.js' ? Buffer.from(buf.toString('utf8').replace(FREEZE_LINE, "const FREEZE_COMMIT = '<freeze>';")) : buf;
 const GAUGE_REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
