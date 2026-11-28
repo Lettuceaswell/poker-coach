@@ -64,3 +64,5 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 - `tools/coach-shots.js` can still flake on timing; harden its waits.
 
 - (x-wasm2) Flop 33/75/all-in menu needs ~1.8x more speed (9.1-9.6 s vs 5.15 s budget): fuse nodeValue+regretUpdate+regretTotals into one WASM node kernel, SIMD-friendly showdown (28% of T1 now), move chance/matvec loops into WASM.
+
+- (ship1b) Ship 1 not on main: re-run the full browser list + `solver-score.js --vetoes` + v2 pair on a quiet machine from ec8a527 (needs ~45 min and free ports 8765/8774; a stale python http.server on 8765 serves this worktree), then `git push origin ec8a527:main`.

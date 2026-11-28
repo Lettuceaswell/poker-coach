@@ -209,3 +209,8 @@ Ship 1 carries Levi's iPhone playtest fixes (PLAYTEST.md notes 1-10, sealed by t
 - Worker: depth-limited flop exploit measure cadence 5 s -> max(1.5 s, 6x its own cost) (`eee560b`); a measure is 40-130 ms on WASM (leaf matrices cached). F1 paired 5.2 s -> 3.2 s (it was quantized by the cadence, not by solving: the solve reaches 3% at ~270 its).
 - Test: `node bench/run.js` now records the real backend in `path`. Parity: `node tools/wasm-parity-test.js` agrees exactly (diff 0).
 - 33/75/all-in flop menu NOT restored: F1 to <=3% takes 9.1-9.6 s with it vs 3.2 s for 66% only (threshold was <= the base 66% time, 5.15 s). `js/postflop-coach.js` unchanged.
+
+### Ship 1 retry (ship1b), 2026-11-28 16:45 deadline: NOT PUSHED TO MAIN
+- Ship point ec8a527 (merge f7427da of origin/main cc552e0 + CACHE v23; origin/main had not moved). Fast tests (8) all exit 0 in /tmp/ship1-cand (rules, sim 300, coach, postflop --quick, mapcheck 6 300, postflop-regress, threeway --quick, calib-verdict).
+- Gauge v4 + `--vetoes` run started 16:18 on cores 8-9,14-15 at load ~7-11: the scoring part finished (preflop ok; postflop 9.92, speed 5.74 (T1 3.9 s vs 1.78 base: load-noisy), calib 0, offtree 1.418) but the veto phase (browser tests, v2 pair, ~40 min last time) did not finish by the deadline. Browser tests and the v2 comparison are therefore unproven; ports 8765/8774 were held by other servers.
+- Per the accepted-commits rule nothing was pushed to main; only zenith-run4 pushed.
