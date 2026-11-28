@@ -600,3 +600,98 @@ body.no-ripple .pos.btn-pos { border-color: #f2f2f2; }
 .quiz-next-bar { position: sticky; bottom: 0; }
 /* Settings has 10 rows now (turn-order highlight toggle): scroll instead of growing past the top of the screen */
 #settingsSheet { max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* ===== UI pass 2026-11-28: home = Play, Why you're losing, Lessons; data tools below ===== */
+html { background: #000; }
+html:has(body.felt-green) { background: #05140d; }
+html:has(body.felt-navy) { background: #050b17; }
+.menu { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.menu-inner { height: auto; min-height: 100%; justify-content: flex-start; gap: 12px; padding-top: max(env(safe-area-inset-top), 16px); }
+.menu-top { display: flex; align-items: center; justify-content: space-between; height: 48px; margin-bottom: 4px; }
+.menu-name { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.01em; margin: 0; padding: 0; }
+.menu-gear { color: var(--dim); margin: 0 -10px 0 0; }
+.mode { border-radius: 24px; padding: 20px 22px; gap: 4px; }
+.mode-kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.mode-play { background: #f2f2f2; border-color: #f2f2f2; color: #000; padding: 24px 22px 26px; min-height: 156px; justify-content: flex-end; }
+.mode-play:active { background: #d9d9dc; }
+.mode-play .mode-kicker, .mode-play .mode-sub { color: #3c3c43; }
+.mode-play .mode-title { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.mode-play .mode-go { color: #000; top: 26px; transform: none; }
+.mode-leak { min-height: 132px; }
+.mode-leak .mode-kicker { color: #ff9b8a; }
+.leak-head { font-size: 21px; font-weight: 600; line-height: 1.25; color: var(--text); margin-top: 2px; }
+.mode-leak.has .mode-sub { color: #ff9b8a; font-variant-numeric: tabular-nums; font-weight: 600; }
+.lesson-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lesson-row .mode { padding: 18px 18px 20px; min-height: 132px; }
+.lesson-row .mode-title { font-size: 22px; font-weight: 600; }
+.lesson-row .mode-sub { font-size: 14px; line-height: 1.3; }
+.lesson-row #dueSub:empty { display: none; }
+.menu-more-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 18px 2px 0; }
+.menu-more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.more-btn { height: 48px; border-radius: 14px; border: 1.5px solid var(--line); font-size: 16px; color: #d6d6da; text-align: left; padding: 0 16px; }
+.more-btn:active { background: #151517; }
+/* the table's Analysis pill never floats over the home screen; blinds centred so the pill can't crowd them */
+#menu.on ~ .an-btn { display: none; }
+.top { position: relative; }
+.blinds { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.an-btn { left: 62px; height: 40px; top: calc(max(env(safe-area-inset-top), 10px) + 2px); font-size: 14px; color: #cfcfd3; }
+
+/* Why you're losing */
+.why-lose .wl-top { border: 2px solid var(--line); border-radius: 24px; padding: 18px 18px 16px; margin: 4px 0 18px; }
+.wl-rank { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ff9b8a; }
+.wl-sent { font-size: 22px; font-weight: 600; line-height: 1.25; margin: 6px 0 6px; }
+.wl-cost { font-size: 16px; font-weight: 600; color: #ff9b8a; font-variant-numeric: tabular-nums; margin-bottom: 16px; }
+.why-lose .btn.primary { height: 52px; font-size: 17px; font-weight: 600; }
+.sec-h { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 18px 2px 8px; }
+.wl-trend { margin: 18px 0 4px; }
+.why-lose .leak span { line-height: 1.3; }
+
+/* Analysis tabs: one scrolling row instead of two wrapped rows */
+.an-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px 12px; }
+.an-tabs::-webkit-scrollbar { display: none; }
+
+/* Hand rows: the Assisted tag no longer collides with the result dot */
+.hrow:has(.tagA) { grid-template-columns: 1fr auto 40px 14px 60px; }
+.hrow .tagA { margin: 0; }
+
+/* Hand review: costly decisions first, matches folded away; Report: bars, zero rows collapsed */
+.rv-h { display: flex; gap: 8px; align-items: baseline; }
+.rv-h span { flex: 1; color: var(--dim); font-size: 14px; }
+.rv-h em { font-style: normal; font-weight: 700; color: #ff9b8a; font-variant-numeric: tabular-nums; }
+.rv-miss .f-cost { color: #ff9b8a; }
+.rv-oks { margin: 14px 0 0; }
+.rv-oks summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; color: #d6d6da; cursor: pointer; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 14px; }
+.rv-ok { font-size: 14px; color: #b5b5ba; }
+.rp-bar { position: relative; display: flex; justify-content: space-between; padding-bottom: 14px; }
+.rp-bar b { color: #ff9b8a; font-variant-numeric: tabular-nums; }
+.rp-bar i { position: absolute; left: 0; bottom: 6px; height: 4px; border-radius: 2px; background: #ff9b8a; opacity: .7; }
+.ex-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ex-btns .f-btn { margin-top: 0; font-size: 17px; }
+
+/* Opponent card backs sit on their own seat: a small fan tucked under the bottom of the position circle (Levi, 2026-11-28: floating backs were unreadable) */
+.ava-wrap .opp-backs { left: 50%; top: auto; bottom: -16px; transform: translateX(-50%); gap: 0; z-index: 2; }
+.ava-wrap .opp-backs .card { width: 22px; height: 31px; border-radius: 5px; box-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+.ava-wrap .opp-backs .card:first-child { transform: rotate(-8deg) translateX(3px); }
+.ava-wrap .opp-backs .card:last-child { transform: rotate(8deg) translateX(-3px); }
+.seat .nm { margin-top: 20px; }
+@media (max-height: 760px) { .ava-wrap .opp-backs .card { width: 19px; height: 27px; } .ava-wrap .opp-backs { bottom: -13px; } .seat .nm { margin-top: 16px; } }
+
+/* Vertical fit (his phone overflowed by ~46 px): the mix-line reserve only when a mix line is shown, shorter board cards, hero row scales with height */
+.pot-row { height: 60px; }
+.pot-row:has(.mixline) { height: 112px; }
+.board .card { aspect-ratio: .76; }
+.actions { margin-bottom: 16px; }
+.hero-row { height: clamp(118px, calc(100dvh - 640px), 170px); }
+.hero-cards .card .rk { font-size: clamp(44px, 7.4dvh, 62px); }
+.hero-cards .card .st { font-size: clamp(32px, 5.2dvh, 44px); }
+#seats { min-height: 200px; }
+.menu-top { order: 1; } .mode-play { order: 2; } .mode-leak { order: 3; } .lesson-row { order: 4; } .menu-more-label { order: 5; } .menu-more-a { order: 6; grid-template-columns: repeat(3, 1fr); } .menu-more-b { order: 7; grid-template-columns: repeat(6, 1fr); } .menu-more-b .more-btn { grid-column: span 2; } .menu-more-b #menuLab, .menu-more-b #menuExport { grid-column: span 3; }
+/* Analysis: 8 tabs as an even 4 x 2 grid (no sideways scroll, nothing clipped) */
+.an-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: visible; margin: 0; padding: 2px 0 12px; }
+.an-tabs button { padding: 0 4px; min-width: 0; }
+.an-btn { height: 44px; top: max(env(safe-area-inset-top), 10px); }
+#menuReview { order: 1; } #menuReport { order: 2; } #menuLibrary { order: 3; } #menuLab { order: 4; } #menuExport { order: 5; }
+/* seat: circle + pinned backs, then one line: last action beside the stack */
+.seat-line { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: 20px; max-width: 112px; white-space: nowrap; }
+.seat .seat-line .nm { margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; max-width: none; overflow: visible; }
+.seat-line .stk { margin: 0; }
+@media (max-height: 760px) { .seat-line { margin-top: 16px; } }

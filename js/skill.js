@@ -1,3 +1,4 @@
+import { leakSentence } from './leak-words.js';
 // Deliberate practice and desirable difficulty for the drill stream (run 3).
 // - leakPlan: where the priced leaks are, so drills come from them (deliberate practice, Ericsson,
 //   Krampe & Tesch-Romer 1993: practice the specific weakness with feedback).
@@ -24,8 +25,8 @@ export function leakPlan(H) {
 }
 const fmtBB = (l) => l.bb > 0 ? `-${l.bb.toFixed(1)} BB` : `${l.n} misses`;
 export function leakLabel(l) {
-  const name = l.key.replace('|', ', ');
-  return `${l.rank === 1 ? 'Your top leak' : 'One of your top leaks'}: ${name}, ${fmtBB(l)}`;
+  const name = leakSentence(l).replace(/\.$/, '');
+  return `${l.rank === 1 ? 'Your top leak' : 'One of your top leaks'}: ${name.charAt(0).toLowerCase() + name.slice(1)} (${fmtBB(l)})`;
 }
 // chance that the next item is postflop: scaled by the postflop share of leak cost; unchanged with no leaks
 export function postflopProb(plan, base = 0.45) {

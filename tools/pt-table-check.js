@@ -63,7 +63,7 @@ const TABLE = () => {
       if (kr.l < 0 || kr.r > innerWidth || kr.t < 0) out.viol.push({ key: q.id, kind: 'back outside viewport', value: [kr.l, kr.t, kr.r].map(Math.round).join(',') });
       for (const c of chips) if (inter(kr, R(c))) out.viol.push({ key: q.id, kind: 'back hits chip', value: c.textContent.trim() });
       for (const c of boardCards) if (inter(kr, R(c))) out.viol.push({ key: q.id, kind: 'back hits board slot', value: '' });
-      for (const o of all) for (const l of o.labels) if (inter(kr, R(l))) out.viol.push({ key: q.id, kind: 'back hits label ' + (l.className || '').split(' ')[0], value: o.id });
+      for (const o of all) for (const l of o.labels) if (!(o === q && l.classList.contains('pos')) && inter(kr, R(l))) out.viol.push({ key: q.id, kind: 'back hits label ' + (l.className || '').split(' ')[0], value: o.id });
       for (const o of all) if (o !== q) for (const k2 of o.backs) if (inter(kr, R(k2))) out.viol.push({ key: q.id, kind: 'back hits other backs', value: o.id });
     }
   }

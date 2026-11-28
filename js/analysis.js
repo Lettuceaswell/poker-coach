@@ -1,3 +1,4 @@
+import { leakSentence } from './leak-words.js';
 // Analysis panel (playtest note 7): one place for the analysis tools, in tabs.
 // Range | History | Opponents | Board | Odds | Leaks | Stats | Tools.
 // Anything that shows solver output (the solver range, opponent ranges, range equity, range-vs-range)
@@ -132,7 +133,7 @@ async function tabOpps(x) {
   const strat = await ensureStrat(x, n);
   return opps.map(({ p, i }) => {
     const v = villainView(g, i, heroI, strat);
-    return `<section><h4>${g.positions()[i]} · ${p.name}</h4>${gridHTML({ weights: v.weights, legend: false })}<p class="small dim">Plays about ${pct(v.width)} of hands to get here${v.eq != null ? `; your hand wins ${pct(v.eq)} against it` : ''}.</p></section>`;
+    return `<section><h4>${g.positions()[i]}</h4>${gridHTML({ weights: v.weights, legend: false })}<p class="small dim">Plays about ${pct(v.width)} of hands to get here${v.eq != null ? `; your hand wins ${pct(v.eq)} against it` : ''}.</p></section>`;
   }).join('');
 }
 
@@ -189,7 +190,7 @@ async function tabOdds(x) {
 
 function tabLeaks(x) {
   const leaks = x.H.topLeaks(12), a = x.H.assistedCount();
-  return `${leaks.length ? `<div class="leaks">${leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${l.label}</span><em>${l.ev ? `${l.ev.toFixed(1)} BB` : `${l.n}x`}</em></div>`).join('')}</div>` : '<p class="dim">No leaks yet. Decisions made with the solver pick on screen are not counted.</p>'}
+  return `${leaks.length ? `<div class="leaks">${leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}x`}</em></div>`).join('')}</div>` : '<p class="dim">No leaks yet. Decisions made with the solver pick on screen are not counted.</p>'}
     <p class="small dim">${a.own} of ${a.all} decisions count toward leaks; ${a.assisted} were assisted.</p>`;
 }
 

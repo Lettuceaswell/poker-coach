@@ -95,9 +95,9 @@ export async function openExport(ctx) {
     : sh.rows.map(r => `<div class="f-line"><b>${r.hand}</b> ${mixText(r.mix)}</div>`).join('');
   openPanel('Export', `<div class="feat" data-feature="export">
     <p class="f-lead">${sh.kind ? 'Download what is shown below: ' + sh.title : 'Nothing to export yet. Open the library or the report first.'}</p>
-    <div class="f-rows">${body}</div>
-    <button class="btn wide f-btn" data-fmt="json"${sh.kind ? '' : ' disabled'}>Export JSON</button>
-    <button class="btn wide f-btn" data-fmt="csv"${sh.kind ? '' : ' disabled'}>Export CSV</button></div>`, '', { replace: true });
+    <div class="ex-btns"><button class="btn wide f-btn" data-fmt="json"${sh.kind ? '' : ' disabled'}>Export JSON</button>
+    <button class="btn wide f-btn" data-fmt="csv"${sh.kind ? '' : ' disabled'}>Export CSV</button></div>
+    ${sh.kind ? '<div class="sec-h">Preview</div>' : ''}<div class="f-rows">${body}</div></div>`, '', { replace: true });
   const v = ctx.panelView();
   v.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => {
     const base = (sh.kind || 'poker') + '-' + sh.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase();

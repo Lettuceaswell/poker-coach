@@ -48,7 +48,7 @@ export function endHand(game) {
   cur.net = h.stack - cur.start;
   cur.folded = h.folded;
   cur.showdown = !!game.result?.showdown;
-  cur.shown = game.players.filter((p, i) => i !== heroI && p.shown && !p.folded).map(p => ({ name: p.name, cards: p.cards.slice() }));
+  cur.shown = game.players.filter((p, i) => i !== heroI && p.shown && !p.folded).map(p => ({ name: p.name, pos: game.positions()[game.players.indexOf(p)], cards: p.cards.slice() }));
   db.hands.push(cur);
   if (db.hands.length > MAX_HANDS) db.hands = db.hands.slice(-MAX_HANDS);
   const done = cur;

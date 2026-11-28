@@ -50,13 +50,14 @@ export async function openReview(ctx) {
     if (!strategies[n] || strategies[n] === 'loading') { await loadStrategy(n); for (let i = 0; i < 80 && strategies[n] === 'loading'; i++) await new Promise(r => setTimeout(r, 100)); }
     items = demoDecisions(strategies[n], n); sample = true;
   }
-  const rows = items.map(({ hand, d }) => {
-    const c = decisionCost(d);
-    const you = NAME[d.chosen] || d.chosen;
-    return `<div class="f-card"><div><b>${sample ? 'Sample' : 'Hand ' + hand.no}</b> ${hand.pos || ''} ${d.street} ${d.label || ''}</div>
-      <div>You chose ${you}. Solver line: ${mixLine(d.mix)}</div>
-      <div class="f-cost">${c.cost === 0 ? 'Cost 0 BB, matches the top action' : `Cost ${c.cost.toFixed(1)} BB vs the top action ${NAME[c.top]}${c.approx ? ' (approx, from frequencies)' : ''}`}</div></div>`;
-  }).join('');
+  const costed = items.map(x => ({ ...x, c: decisionCost(x.d) }));
+  const card = ({ hand, d, c }) => `<div class="f-card rv-miss"><div class="rv-h"><b>${sample ? 'Sample' : 'Hand ' + hand.no}</b><span>${hand.pos || ''} ${d.street} ${d.label || ''}</span></div>
+      <div>You chose ${NAME[d.chosen] || d.chosen}. Solver: ${mixLine(d.mix)}</div>
+      <div class="f-cost">Cost ${c.cost.toFixed(1)} BB vs the top action ${NAME[c.top]}${c.approx ? ' (approx, from frequencies)' : ''}</div></div>`;
+  const line = ({ hand, d }) => `<div class="f-line rv-ok"><b>${sample ? 'Sample' : 'Hand ' + hand.no}</b> ${hand.pos || ''} ${d.street} · ${NAME[d.chosen] || d.chosen} · Cost 0 BB, matches the top action</div>`;
+  const miss = costed.filter(x => x.c.cost > 0).sort((a, b) => b.c.cost - a.c.cost), ok = costed.filter(x => x.c.cost === 0);
+  const rows = (miss.length ? `<div class="sec-h">Cost you BB · ${miss.length}</div>${miss.map(card).join('')}` : '')
+    + (ok.length ? `<details class="rv-oks"${miss.length ? '' : ' open'}><summary>Cost 0 BB: ${ok.length} matched the solver's top action</summary>${ok.map(line).join('')}</details>` : '');
   openPanel('Hand review', `<div class="feat" data-feature="review">
-    <p class="f-lead">${sample ? 'No stored hands yet, so these are two sample decisions from the solution. Play hands and they appear here.' : 'Your last decisions against the solver, newest first.'}</p>${rows}</div>`);
+    <p class="f-lead">${sample ? 'No stored hands yet, so these are two sample decisions from the solution. Play hands and they appear here.' : 'Your last 30 decisions against the solver, costliest first.'}</p>${rows}</div>`);
 }

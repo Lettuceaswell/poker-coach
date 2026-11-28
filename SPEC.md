@@ -81,3 +81,9 @@ Judged by gauge v2 (`tools/score/v2`, noise bands in SCORE.md). Start re-score o
 - **Flop drills**: 306 re-solved spots merged (1047 total); a spot is kept only when its solve exploitability is <= 3 percent of the pot.
 
 Incomplete or not shipped: calibrated preflop (rounds 1 and 2 refused by the gate, round 3 pending the morning gate); full v2 history and unsealed validators are listed in tools/score/v3-CLOSEOUT.md.
+
+## UI pass, 2026-11-28
+Levi's brief: "I'm not there to look at data. I'm there to play a few hands, or maybe a fun lesson-style activity, and find out why I'm losing." Aggressive changes were asked for.
+- Home has one primary action (Play) and two secondary ones: the costliest leak in plain words with its BB cost, and Lessons (Drills, Quiz). Data and tools sit below the fold. Hick's law (choice time grows with the number of equal options) and visual hierarchy: one filled card, the rest outlined.
+- Leaks are written as sentences about what he does, not codes ("SB vs open: too loose" -> "In the small blind against a raise, you play hands the solver folds."). Specific feedback (Hattie & Timperley 2007). One tap from the leak to drilling it: deliberate practice aimed at the weakness (Ericsson et al. 1993).
+- Review screens lead with the costly decisions; correct ones are folded away.
