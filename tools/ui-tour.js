@@ -53,8 +53,10 @@ for (let k = 0; k < 4000 && hands < HANDS; k++) {
   }
   const st = await p.evaluate(() => window.__poker.game().street);
   if (st === 'preflop' && !got.pre) { got.pre = 1; await shot('table-preflop');
-    if (await tryClick('.quick button:last-child')) { await sleep(300); }
-    if (await tryClick('#actions [data-a="raise"], #actions [data-a="bet"]')) { await sleep(400); await shot('raise-sheet'); await p.mouse.click(195, 100); await sleep(300); }
+    if (await tryClick('#actions [data-a="more"]')) { await sleep(500); await shot('raise-sheet'); await p.evaluate(() => document.getElementById('sheetBg').click()); await sleep(400); }
+    await p.evaluate(() => { window.__poker.settings.coach = 'always'; window.__poker.render(); }); await sleep(800); await shot('table-coach-always');
+    if (await tryClick('.why-btn')) { await sleep(700); if (await panelOn()) { got.why = 1; await panelScroll('why-coach'); } await closeAll(); }
+    await p.evaluate(() => { window.__poker.settings.coach = 'after'; window.__poker.render(); });
   }
   if (st !== 'preflop' && !got.post) { got.post = 1; await sleep(500); await shot(`table-${st}`); }
   if (!got.peek) { const s = await p.$('.seat:not(.folded)'); if (s && await s.click({ timeout: 1500 }).then(() => true, () => false)) { await sleep(400); if (await panelOn()) { got.peek = 1; await panelScroll('opp-peek'); } await closeAll(); } }

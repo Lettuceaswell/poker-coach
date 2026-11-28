@@ -695,3 +695,9 @@ html:has(body.felt-navy) { background: #050b17; }
 .seat .seat-line .nm { margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; max-width: none; overflow: visible; }
 .seat-line .stk { margin: 0; }
 @media (max-height: 760px) { .seat-line { margin-top: 16px; } }
+/* constant coach-line reserve (no jump when the mix line appears); the seat area gives the room back now that names are gone */
+.pot-row, .pot-row:has(.mixline) { height: 96px; }
+#seats { min-height: 150px; }
+@media (max-height: 760px) { #seats { min-height: 150px; } }
+.pot-lbl { font-size: 13px; color: var(--dim); margin-right: 6px; vertical-align: .45em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 379px) { .pot-row, .pot-row:has(.mixline) { height: 112px; } }

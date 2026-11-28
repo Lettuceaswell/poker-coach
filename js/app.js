@@ -289,7 +289,7 @@ function render() {
   boardShown = b.length;
 
   // pot + status
-  $('pot').innerHTML = game.handOver ? '' : amt(game.pot);
+  $('pot').innerHTML = game.handOver ? '' : `<span class="pot-lbl">Pot</span>${amt(game.totalPot)}`;
   const r = game.result;
   if (game.handOver && r) {
     const top = r.winners[0];
@@ -301,7 +301,7 @@ function render() {
     $('status').innerHTML = coachHTML();
   } else {
     const st = game.street ? game.street[0].toUpperCase() + game.street.slice(1) : '';
-    $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is your last size here` : st;
+    $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
   }
 
   // hero
@@ -412,6 +412,21 @@ function spot(L) {
   return L.currentBet === 0 ? 'bet' : 'vsBet';
 }
 const PREF_DEFAULT = { open: '2.5x', vsRaise: '3x', bet: '50%', vsBet: '3x' };
+// Remembered sizes are per situation and seat (a 5x 3-bet from the BB no longer becomes the default on the button).
+// Defaults follow the solver tree: 3-bet 3x in position, 4.5x from the SB, 5x from the BB; 4-bet 2.5x.
+function prefKey(L) {
+  const k = spot(L);
+  if (k !== 'vsRaise') return k;
+  const sit = preflopSit(), pos = game.positions()[game.players.indexOf(hero())];
+  return `${sit}|${pos}`;
+}
+function prefDefault(L) {
+  const k = spot(L);
+  if (k !== 'vsRaise') return PREF_DEFAULT[k];
+  const sit = preflopSit(), pos = game.positions()[game.players.indexOf(hero())];
+  if (sit !== 'vs open') return '2.5x';
+  return pos === 'SB' ? '4.5x' : pos === 'BB' ? '5x' : '3x';
+}
 
 // [label, raise-to] quick sizes for the current decision, deduped after clamping
 function sizes(L) {
@@ -422,7 +437,7 @@ function sizes(L) {
   if (k === 'open') {
     list = [2, 2.5, 3, 3.5, 4, 5, 6].map(m => [`${m}x`, m * BB]);
   } else if (k === 'vsRaise') {
-    list = [2.2, 2.5, 3, 3.5, 4, 5].map(m => [`${m}x`, m * game.currentBet]);
+    list = [2.5, 3, 3.5, 4, 4.5, 5].map(m => [`${m}x`, m * game.currentBet]);
   } else if (k === 'bet') {
     list = [25, 33, 50, 66, 75, 100, 125, 150, 200].map(p => [`${p}%`, frac(p / 100)]);
   } else {
@@ -450,19 +465,26 @@ function pickDefault(L) {
     lastSizeLabel = '';
     return;
   }
-  const want = settings.pref?.[spot(L)] ?? PREF_DEFAULT[spot(L)];
-  const hit = list.find(([l]) => l === want) || list.find(([l]) => l === PREF_DEFAULT[spot(L)]) || list[0];
+  const want = settings.pref?.[prefKey(L)] ?? prefDefault(L);
+  const hit = list.find(([l]) => l === want) || list.find(([l]) => l === prefDefault(L)) || list[0];
   selLabel = hit[0]; selTo = hit[1];
   lastSizeLabel = hit[0];
+  lastSizeMine = settings.pref?.[prefKey(L)] === hit[0]; // his own earlier choice, or the standard size for this seat
 }
+let lastSizeMine = false;
 
 function choose(label, to) {
   selLabel = label; selTo = to;
   const L = game.legal();
-  if (label && label !== 'All-in') { settings.pref = { ...settings.pref, [spot(L)]: label }; save(); }
+  if (label && label !== 'All-in') { settings.pref = { ...settings.pref, [prefKey(L)]: label }; save(); }
 }
 
-function raiseWord(L, to) { return to === L.maxTo ? 'All-in' : L.currentBet === 0 ? 'Bet' : 'Raise'; }
+function raiseWord(L, to) {
+  if (to === L.maxTo) return 'All-in';
+  if (L.currentBet === 0) return 'Bet';
+  if (game.street === 'preflop') { const sit = preflopSit(); if (sit === 'vs open') return '3-bet'; if (sit === 'vs 3-bet') return '4-bet'; }
+  return 'Raise';
+}
 
 function renderQuick() {
   const el = $('quick');
@@ -473,6 +495,8 @@ function renderQuick() {
   el.innerHTML = sizes(L).map(([l, to]) => `<button class="${to === selTo ? 'on' : ''}${settings.coach !== 'always' && l === lastSizeLabel ? ' lastsz' : ''}" ${settings.coach !== 'always' && l === lastSizeLabel ? 'title="your last size here" ' : ''}data-l="${l}" data-to="${to}">${l}</button>`).join('');
   const on = el.querySelector('.on');
   if (on) el.scrollTop = 0;
+  const row0 = () => el.firstElementChild?.offsetTop ?? 0;
+  if (on) requestAnimationFrame(() => { if (!on.isConnected) return; for (let guard = 0; guard < 8 && on.offsetTop > row0(); guard++) { const drop = [...el.children].reverse().find(b => b !== on && b.offsetTop === row0()); if (!drop) break; drop.remove(); } }); // own frame: keeps the deal's main-thread task short
 }
 
 function renderActions() {
@@ -577,7 +601,7 @@ function syncRaise() {
   const potNow = game.totalPot + L.toCall;
   const pct = Math.round(((raiseTo - game.currentBet) / Math.max(1, potNow)) * 100);
   $('raisePct').textContent = `${pct}% pot`;
-  $('raiseGo').innerHTML = `${raiseWord(L, raiseTo) === 'Raise' ? 'Raise to' : raiseWord(L, raiseTo)} ${amt(raiseTo)}`;
+  $('raiseGo').innerHTML = `${raiseWord(L, raiseTo) === 'All-in' || raiseWord(L, raiseTo) === 'Bet' ? raiseWord(L, raiseTo) : raiseWord(L, raiseTo) + ' to'} ${amt(raiseTo)}`;
   $('presets').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.to === raiseTo));
 }
 $('raiseSlider').addEventListener('input', (e) => {

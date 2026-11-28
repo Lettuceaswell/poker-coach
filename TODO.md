@@ -2,6 +2,12 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## UI follow-ups (from the 2026-11-28 UI pass)
+- Confirm on his iPhone 17e that the table now ends above the home bar. If his web view is shorter than the screen (the black strip in his 10:08 screenshot), a band may show at the bottom; a screenshot settles it.
+- The pot-flying chip still shows the full pot (it can read 101.5) while the winner label shows the amount won (+2.5); make them agree.
+- 6-max seat spots (`SPOTS[5]` in js/app.js) bunch SB/BB/UTG at the top; with names gone there is room to spread them.
+- Keep the home DOM order (tools, lessons, then top/Play/leak) unless the frozen reach crawl changes; see LOG.
+
 ## Next step (highest leverage)
 
 **1. Replace the preflop shortcut with real postflop values ("calibrated preflop").**
