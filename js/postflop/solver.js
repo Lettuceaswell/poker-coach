@@ -60,6 +60,8 @@
 //    permuted (the approach b-inary uses). It is exact for symmetric inputs.
 
 import { scoreHands } from './eval7.js';
+import { createArena } from './wasm-loader.js';
+export { solverBackend } from './wasm-loader.js';
 
 // ---------------------------------------------------------------- combos ---
 
@@ -455,6 +457,7 @@ function getShowdown(ctx, board) {
     return o;
   });
   sd.query = [buildQuery(sd[0], sd[1]), buildQuery(sd[1], sd[0])];
+  if (ctx.W) { relocQuery(ctx.W, sd.query[0], sd[0]); relocQuery(ctx.W, sd.query[1], sd[1]); }
   ctx.sdCache.set(key, sd);
   return sd;
 }
@@ -583,9 +586,62 @@ function countBoards(ctx, type) {
   return out;
 }
 
+// Hot data lives in one WebAssembly.Memory arena when the SIMD backend is on
+// (views, so JS and the kernels share it with no copying); otherwise in plain
+// typed arrays. ctx.W is the arena or null. Any array that did not fit simply
+// takes the JS path (kernel call sites check the buffer).
+function arenaBytes(ctx) {
+  let regsum = 0;
+  const walk = node => {
+    if (node.t === ACT) regsum += 2 * node.actions.length * ctx.n[node.player] * 4 + 32;
+    if (node.kids) for (const k of node.kids) walk(k);
+  };
+  walk(ctx.root);
+  const n0 = ctx.n[0], n1 = ctx.n[1], maxN = Math.max(n0, n1);
+  const D = ctx.maxDepth + 2;
+  const pools = D * (maxN * 8 * (2 * ctx.maxA + 4) + 6 * 16 + 2 * ctx.maxA * 16);
+  const sdCount = Math.round(ctx.stats.sdBytes / ((n0 + n1) * 42));
+  const lists = (n0 + n1) * 48 + 4096;
+  const scratch = maxN * 8 * 4 + 8192 + 54 * 8 + (2 * maxN + 53) * 8;
+  return regsum + pools + lists + scratch + ctx.stats.sdBytes + sdCount * 2048 + 65536;
+}
+
+function relocList(W, L) {
+  const cp = (src, mk) => { const d = mk(src.length); if (!d) return src; d.set(src); return d; };
+  L.w = cp(L.w, n => W.f64(n)); L.same = cp(L.same, n => W.i32(n));
+  L.cardFlat = cp(L.cardFlat, n => W.i32(n)); L.cardOff = cp(L.cardOff, n => W.i32(n));
+  L.c1 = cp(L.c1, n => W.u8(n)); L.c2 = cp(L.c2, n => W.u8(n));
+  const d = W.i32(6);
+  L.desc = d && [L.cardFlat, L.cardOff, L.c1, L.c2, L.same].every(a => W.has(a))
+    ? (d.set([L.n, L.cardFlat.byteOffset, L.cardOff.byteOffset, L.c1.byteOffset, L.c2.byteOffset, L.same.byteOffset]), d) : null;
+}
+
+// Copy one showdown query (and the sorted-list arrays it reads) into the arena.
+function relocQuery(W, q, P) {
+  const names = ['oIdx', 'flat', 'fOff', 'pcOff', 'pIdx', 'x', 'y', 'lt', 'le', 'ltX', 'leX', 'ltY', 'leY'];
+  const src = { ...q, x: P.c1, y: P.c2 };
+  const moved = {};
+  for (const nm of names) {
+    const a = src[nm];
+    const d = a instanceof Uint8Array ? W.u8(a.length) : W.i32(a.length);
+    if (!d) return;
+    d.set(a); moved[nm] = d;
+  }
+  const d = W.i32(16);
+  if (!d) return;
+  d.set([q.m, q.mo, ...names.map(nm => moved[nm].byteOffset)]);
+  Object.assign(q, moved); q.x = moved.x; q.y = moved.y;
+  q.desc = d;
+}
+
 function allocate(ctx) {
+  const W = ctx.countOnly || ctx.input.backend === 'js' ? null : createArena(arenaBytes(ctx));
+  ctx.W = W;
+  if (W) for (const L of ctx.lists) relocList(W, L);
+  const f64 = n => (W && W.f64(n)) || new Float64Array(n);
   let chunk = null, used = 0;
   const take = len => {
+    if (W) { const v = W.f32(len); if (v) return v; }
     if (!chunk || used + len > chunk.length) {
       chunk = new Float32Array(Math.max(CHUNK_FLOATS, len)); used = 0;
     }
@@ -609,20 +665,23 @@ function allocate(ctx) {
   const D = ctx.maxDepth + 2;
   ctx.poolS = []; ctx.poolV = []; ctx.poolR = []; ctx.poolT = []; ctx.poolI = []; ctx.poolF = [];
   for (let d = 0; d < D; d++) {
-    ctx.poolS.push(new Float64Array(ctx.maxA * maxN));
-    const V = new Float64Array(ctx.maxA * maxN);
+    ctx.poolS.push(f64(ctx.maxA * maxN));
+    const V = f64(ctx.maxA * maxN);
     ctx.poolV.push(Array.from({ length: ctx.maxA }, (_, a) => V.subarray(a * maxN, (a + 1) * maxN)));
-    ctx.poolR.push(new Float64Array(maxN));
-    ctx.poolT.push(new Float64Array(maxN));
-    ctx.poolI.push(new Float64Array(maxN));
-    ctx.poolF.push(new Float64Array(maxN));
+    ctx.poolR.push(f64(maxN));
+    ctx.poolT.push(f64(maxN));
+    ctx.poolI.push(f64(maxN));
+    ctx.poolF.push(f64(maxN));
   }
-  ctx.tmpR = new Float64Array(maxN);
-  ctx.tmpY = new Float64Array(maxN);
-  ctx.CS = new Float64Array(54);
-  ctx.TP = new Float64Array(maxN + 1);
-  ctx.PC = new Float64Array(2 * maxN + 53);
-  ctx.rootOut = new Float64Array(maxN);
+  ctx.tmpR = f64(maxN);
+  ctx.tmpY = f64(maxN);
+  ctx.CS = f64(54);
+  ctx.TP = f64(maxN + 1);
+  ctx.PC = f64(2 * maxN + 53);
+  ctx.rootOut = f64(maxN);
+  // Kernels run only if every shared scratch array made it into the arena.
+  if (W && ![ctx.CS, ctx.TP, ctx.PC, ctx.rootOut, ...ctx.poolS, ...ctx.poolR, ...ctx.poolT, ...ctx.poolI, ...ctx.poolF].every(a => W.has(a)) ||
+      W && !ctx.poolV.every(vs => W.has(vs[0]))) ctx.W = null;
 }
 
 // ------------------------------------------------------------- traversal ---
@@ -647,7 +706,8 @@ function traverse(ctx, node, p, reach, out, depth, mode) {
 }
 
 // Normalised cumulative strategy into S; uniform where nothing accumulated.
-function averageStrategy(sum, A, n, S, stride, TOT) {
+function averageStrategy(sum, A, n, S, stride, TOT, W) {
+  if (W && W.has(sum)) { W.k.averageStrategy(sum.byteOffset, A, n, S.byteOffset, stride, TOT.byteOffset); return; }
   TOT.fill(0, 0, n);
   for (let a = 0; a < A; a++) {
     const base = a * n;
@@ -667,7 +727,8 @@ function averageStrategy(sum, A, n, S, stride, TOT) {
 // Regret-matching normalisers: prob(a, h) = (r + |r|) * INV[h] + FLAG[h],
 // i.e. max(r, 0) / sum of positive regrets, or uniform if none is positive.
 // The strategy itself is never materialised; consuming loops recompute it.
-function regretTotals(reg, A, n, INV, FLAG) {
+function regretTotals(reg, A, n, INV, FLAG, W) {
+  if (W && W.has(reg)) { W.k.regretTotals(reg.byteOffset, A, n, INV.byteOffset, FLAG.byteOffset); return; }
   INV.fill(0, 0, n);
   for (let a = 0; a < A; a++) {
     const base = a * n;
@@ -688,7 +749,7 @@ function evalAct(ctx, node, p, reach, out, depth, mode) {
   if (node.player === p) {
     const n = ctx.n[p];
     const Vs = ctx.poolV[depth];
-    if (mode === AVG || node.lock) averageStrategy(node.sum, A, n, S, stride, TOT);
+    if (mode === AVG || node.lock) averageStrategy(node.sum, A, n, S, stride, TOT, ctx.W);
     for (let a = 0; a < A; a++) {
       Vs[a].fill(0, 0, n);
       traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, mode);
@@ -709,7 +770,7 @@ function evalAct(ctx, node, p, reach, out, depth, mode) {
   }
   // Opponent node, playing its average strategy.
   const o = 1 - p, nO = ctx.n[o];
-  averageStrategy(node.sum, A, nO, S, stride, TOT);
+  averageStrategy(node.sum, A, nO, S, stride, TOT, ctx.W);
   const R = ctx.poolR[depth];
   for (let a = 0; a < A; a++) {
     const sb = a * stride;
@@ -739,12 +800,16 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
       }
       return;
     }
-    regretTotals(reg, A, n, INV, FLAG);
+    regretTotals(reg, A, n, INV, FLAG, ctx.W);
     for (let a = 0; a < A; a++) {
       Vs[a].fill(0, 0, n);
       traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, CFR);
     }
     const val = ctx.poolT[depth]; // this node's value, also added to out
+    const W = ctx.W, kern = W && W.has(reg) && W.has(out);
+    if (kern) {
+      W.k.nodeValue(reg.byteOffset, Vs[0].byteOffset, ctx.maxN, A, n, INV.byteOffset, FLAG.byteOffset, val.byteOffset, out.byteOffset);
+    } else {
     val.fill(0, 0, n);
     for (let a = 0; a < A; a++) {
       const V = Vs[a], base = a * n;
@@ -754,6 +819,7 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
       }
     }
     for (let h = 0; h < n; h++) out[h] += val[h];
+    }
     // DCFR discount, branch-free: r * (r > 0 ? alpha_t : beta_t), then add
     // this iteration's instantaneous regret.
     // A node skipped by chance sampling catches up on the discounts it
@@ -766,6 +832,7 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
       k1 = (dPos + dNeg) / 2; k2 = (dPos - dNeg) / 2;
     }
     node.lastT = t;
+    if (kern) { W.k.regretUpdate(reg.byteOffset, Vs[0].byteOffset, ctx.maxN, A, n, val.byteOffset, k1, k2); return; }
     for (let a = 0; a < A; a++) {
       const V = Vs[a], base = a * n;
       for (let h = 0; h < n; h++) {
@@ -791,9 +858,16 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
     }
     return;
   }
-  regretTotals(reg, A, nO, INV, FLAG);
+  regretTotals(reg, A, nO, INV, FLAG, ctx.W);
+  const W = ctx.W, kern = W && W.has(reg) && W.has(sum) && W.has(reach);
   for (let a = 0; a < A; a++) {
     const base = a * nO;
+    if (kern) {
+      const any = W.k.oppAction(reg.byteOffset + base * 4, reach.byteOffset, INV.byteOffset, FLAG.byteOffset, R.byteOffset, sum.byteOffset + base * 4, wT, nO);
+      if (any <= 0) continue;
+      traverse(ctx, kids[a], p, R, out, depth + 1, CFR);
+      continue;
+    }
     let any = 0;
     for (let j = 0; j < nO; j++) {
       const r = reg[base + j];
@@ -845,6 +919,11 @@ function evalChance(ctx, node, p, reach, out, depth, mode) {
 // read-modify-write chains), plus the same-combo add-back.
 function evalFold(ctx, node, p, reach, out) {
   const o = 1 - p, Lo = ctx.lists[o], Lp = ctx.lists[p];
+  const W = ctx.W;
+  if (W && Lo.desc && Lp.desc && W.has(reach) && W.has(out)) {
+    W.k.fold(Lo.desc.byteOffset, Lp.desc.byteOffset, reach.byteOffset, out.byteOffset, ctx.CS.byteOffset, node.folder === p ? -node.amt : node.amt);
+    return;
+  }
   const nO = Lo.n, nP = Lp.n, CS = ctx.CS;
   let tot = 0;
   for (let j = 0; j < nO; j++) tot += reach[j];
@@ -876,8 +955,11 @@ function evalShowdown(ctx, node, p, reach, out) {
 }
 
 function showdownWalk(ctx, sd, p, reach, out, amt) {
-  const nP = ctx.n[p];
-  const q = sd.query[p];
+  const q = sd.query[p], W = ctx.W;
+  if (W && q.desc && W.has(reach) && W.has(out)) {
+    W.k.showdown(q.desc.byteOffset, reach.byteOffset, out.byteOffset, amt, ctx.TP.byteOffset, ctx.PC.byteOffset, ctx.CS.byteOffset);
+    return;
+  }
   const TP = ctx.TP, PC = ctx.PC, CT = ctx.CS;
   const oIdx = q.oIdx, mo = q.mo;
   let s = 0;

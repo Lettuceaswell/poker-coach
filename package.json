@@ -1,1 +1,1 @@
-{"name":"poker-coach","private":true,"type":"module","devDependencies":{"playwright-core":"^1.65.1"}}
+{"name":"poker-coach","private":true,"type":"module","devDependencies":{"assemblyscript":"^0.28.20","playwright-core":"^1.65.1"}}

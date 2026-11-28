@@ -42,6 +42,7 @@
 // returns the onmessage function; tools/postflop-test.js uses it directly.
 
 import { createSolver, DEFAULT_SIZES } from './solver.js';
+import { wasmReady, wasmState } from './wasm-loader.js';
 import * as ot from './offtree.js'; // circular with offtree.js (it imports mapActs); both only call each other at run time
 
 const REPORT_MS = 200;
@@ -161,6 +162,8 @@ export function createWorkerHandler(post, opts) {
 
   return function onMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
+    // The WASM backend compiles asynchronously in the browser: hold messages (in order) until it is decided.
+    if (!wasmState.settled) { wasmReady.then(() => onMessage(msg)); return; }
     if (msg.cmd === 'solve') {
       for (const j of jobs.values()) j.stopped = true;
       let solver;
