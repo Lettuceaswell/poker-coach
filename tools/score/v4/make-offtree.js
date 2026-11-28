@@ -6,6 +6,7 @@ import { chen } from '../../../js/cards.js';
 import { createSolver } from '../../../js/postflop/solver.js';
 import { subgameInput } from '../../../js/postflop/offtree.js';
 import { bestResponse } from '../frozen-br.js';
+import { RIVER_SIZES, ONE_SIZE } from './tree-pin.js';
 const OUT = new URL('./fixtures/offtree-spots.json', import.meta.url);
 const C = s => s.match(/../g).map(t => '23456789TJQKA'.indexOf(t[0]) * 4 + 'shdc'.indexOf(t[1]));
 const combos = []; for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) combos.push([a, b]);
@@ -34,6 +35,7 @@ const SP = [
   // turn: villain IP bets 150% (tree: 66% / all-in)
   spec('T2 turn bet 150%', 'turn', 'Td8h3c9s', 12, 50, 0, rng(0.22), polar(0.14, 0.06), [{ type: 'check' }, { type: 'bet', amount: 18 }], [0, 18], 1),
 ];
+for (const sp of SP) sp.tree = { board: sp.board, pot: sp.pot, stack: sp.stack, start: sp.subgame, sizes: sp.street === 'river' ? RIVER_SIZES : ONE_SIZE, depth: 'full' };
 const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
 const [rs, ts] = (arg('--secs') || '120,600').split(',').map(Number);
 const only = arg('--only') ? arg('--only').split(',') : null;
