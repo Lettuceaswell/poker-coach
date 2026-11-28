@@ -62,3 +62,5 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 - Bundle `data/eq169.bin` or document rebuilding it (`tools/solve.js` rebuilds it if missing, ~45 s).
 - The hero's first-hand preflop decision isn't logged while the strategy file is still loading.
 - `tools/coach-shots.js` can still flake on timing; harden its waits.
+
+- (x-wasm2) Flop 33/75/all-in menu needs ~1.8x more speed (9.1-9.6 s vs 5.15 s budget): fuse nodeValue+regretUpdate+regretTotals into one WASM node kernel, SIMD-friendly showdown (28% of T1 now), move chance/matvec loops into WASM.
