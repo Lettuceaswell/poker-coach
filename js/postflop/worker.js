@@ -32,7 +32,7 @@
 // iteration and runs on a cadence that keeps it near 20% of the time. On a
 // depth-limited flop one measurement blocks for seconds (no updates, no stop
 // meanwhile; the first call also builds the exact leaf matrices), so it is
-// off unless input.measureExploit === true (then every >= 5 s), and those
+// off unless input.measureExploit === true (then every >= 1.5 s, and >= 6x its own cost), and those
 // solves run to maxMs with exploit: null.
 // Stops at exploit <= input.targetExploit (default 0.3) or input.maxMs
 // (default 15000). `probs` is null for a combo that is not in the acting
@@ -148,8 +148,10 @@ export function createWorkerHandler(post, opts) {
     // Exploitability cadence: guess the cost before the first measurement
     // (depth-limited flops also build their exact leaf matrices then).
     const cost = job.exploitCost ?? job.iterMs * (solver.depthLimited ? 15 : 1.2);
-    const minGap = solver.depthLimited ? 5000 : 0;
-    if (job.measureOn && now - job.lastExploitAt >= Math.max(minGap, 4 * cost) && elapsed + cost < job.maxMs) measure(job);
+    // Depth-limited flop: a measurement is ~5-10 iterations on the WASM path (leaf matrices cached),
+    // so measure every >= 1.5 s and keep it under ~15% of the time (was every >= 5 s when it cost seconds).
+    const gap = solver.depthLimited ? Math.max(1500, 6 * cost) : 4 * cost;
+    if (job.measureOn && now - job.lastExploitAt >= gap && elapsed + cost < job.maxMs) measure(job);
     if (job.exploit != null && job.exploit <= job.target) return finish(job, 'target');
     if (elapsed >= job.maxMs) {
       // A final measurement if it is cheap relative to the budget.
