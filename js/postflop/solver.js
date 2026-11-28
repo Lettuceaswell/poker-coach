@@ -653,6 +653,7 @@ function allocate(ctx) {
     if (node.t === ACT) {
       const len = node.actions.length * ctx.n[node.player];
       node.reg = take(len); node.sum = take(len);
+      node.inW = !!W && W.has(node.reg) && W.has(node.sum);
       if (node.lock) { // average strategy == the lock for every combo
         const n = ctx.n[node.player];
         for (let a = 0; a < node.lock.length; a++) node.sum.fill(node.lock[a], a * n, (a + 1) * n);
@@ -709,7 +710,7 @@ function traverse(ctx, node, p, reach, out, depth, mode) {
 
 // Normalised cumulative strategy into S; uniform where nothing accumulated.
 function averageStrategy(sum, A, n, S, stride, TOT, W) {
-  if (W && W.has(sum)) { W.k.averageStrategy(sum.byteOffset, A, n, S.byteOffset, stride, TOT.byteOffset); return; }
+  if (W) { W.k.averageStrategy(sum.byteOffset, A, n, S.byteOffset, stride, TOT.byteOffset); return; }
   TOT.fill(0, 0, n);
   for (let a = 0; a < A; a++) {
     const base = a * n;
@@ -730,7 +731,7 @@ function averageStrategy(sum, A, n, S, stride, TOT, W) {
 // i.e. max(r, 0) / sum of positive regrets, or uniform if none is positive.
 // The strategy itself is never materialised; consuming loops recompute it.
 function regretTotals(reg, A, n, INV, FLAG, W) {
-  if (W && W.has(reg)) { W.k.regretTotals(reg.byteOffset, A, n, INV.byteOffset, FLAG.byteOffset); return; }
+  if (W) { W.k.regretTotals(reg.byteOffset, A, n, INV.byteOffset, FLAG.byteOffset); return; }
   INV.fill(0, 0, n);
   for (let a = 0; a < A; a++) {
     const base = a * n;
@@ -751,7 +752,7 @@ function evalAct(ctx, node, p, reach, out, depth, mode) {
   if (node.player === p) {
     const n = ctx.n[p];
     const Vs = ctx.poolV[depth];
-    if (mode === AVG || node.lock) averageStrategy(node.sum, A, n, S, stride, TOT, ctx.W);
+    if (mode === AVG || node.lock) averageStrategy(node.sum, A, n, S, stride, TOT, node.inW ? ctx.W : null);
     for (let a = 0; a < A; a++) {
       Vs[a].fill(0, 0, n);
       traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, mode);
@@ -772,7 +773,7 @@ function evalAct(ctx, node, p, reach, out, depth, mode) {
   }
   // Opponent node, playing its average strategy.
   const o = 1 - p, nO = ctx.n[o];
-  averageStrategy(node.sum, A, nO, S, stride, TOT, ctx.W);
+  averageStrategy(node.sum, A, nO, S, stride, TOT, node.inW ? ctx.W : null);
   const R = ctx.poolR[depth];
   for (let a = 0; a < A; a++) {
     const sb = a * stride;
@@ -802,13 +803,13 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
       }
       return;
     }
-    regretTotals(reg, A, n, INV, FLAG, ctx.W);
+    regretTotals(reg, A, n, INV, FLAG, node.inW ? ctx.W : null);
     for (let a = 0; a < A; a++) {
       Vs[a].fill(0, 0, n);
       traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, CFR);
     }
     const val = ctx.poolT[depth]; // this node's value, also added to out
-    const W = ctx.W, kern = W && W.has(reg) && W.has(out);
+    const W = ctx.W, kern = node.inW && W.has(out);
     if (kern) {
       W.k.nodeValue(reg.byteOffset, Vs[0].byteOffset, ctx.maxN, A, n, INV.byteOffset, FLAG.byteOffset, val.byteOffset, out.byteOffset);
     } else {
@@ -860,8 +861,8 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
     }
     return;
   }
-  regretTotals(reg, A, nO, INV, FLAG, ctx.W);
-  const W = ctx.W, kern = W && W.has(reg) && W.has(sum) && W.has(reach);
+  regretTotals(reg, A, nO, INV, FLAG, node.inW ? ctx.W : null);
+  const W = ctx.W, kern = node.inW && W.has(reach);
   for (let a = 0; a < A; a++) {
     const base = a * nO;
     if (kern) {
