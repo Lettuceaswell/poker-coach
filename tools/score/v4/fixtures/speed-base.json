@@ -1,0 +1,20 @@
+{
+ "base_ms": {
+  "T1": 1782,
+  "F1": 5146
+ },
+ "medians": {
+  "T1": [
+   1751,
+   1782,
+   1784
+  ],
+  "F1": [
+   5136,
+   5202,
+   5146
+  ]
+ },
+ "commit": "a015b5e (abec6cb + observer hook, no behavior change)",
+ "harness": "tools/score/v4/speed.js"
+}

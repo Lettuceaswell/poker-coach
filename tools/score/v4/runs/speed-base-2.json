@@ -1,0 +1,163 @@
+{
+ "points": 0,
+ "max": 25,
+ "items": [
+  {
+   "spot": "T1",
+   "ms": [
+    1782,
+    1800,
+    1776
+   ],
+   "median": 1782,
+   "iters": [
+    102,
+    102,
+    102
+   ],
+   "exploitVerified": [
+    0.22507260534494478,
+    0.22507260534494478,
+    0.22507260534494478
+   ],
+   "target": 0.25,
+   "points": 0,
+   "base_ms": null,
+   "allVerified": true,
+   "exploitReported": [
+    0.22507260122965111,
+    0.22507260122965111,
+    0.22507260122965111
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 30,
+     "potIn": 10,
+     "stackIn": 30
+    },
+    "detailTried": 3,
+    "treePin": {
+     "ok": true,
+     "hooked": false,
+     "detail": "tree-pin.js has no verify export"
+    },
+    "verifiedExploit": 0.22507260534494478,
+    "limit": 0.2625
+   }
+  },
+  {
+   "spot": "F1",
+   "ms": [
+    5114,
+    5238,
+    5202
+   ],
+   "median": 5202,
+   "iters": [
+    342,
+    337,
+    314
+   ],
+   "exploitVerified": [
+    2.422333209255884,
+    2.456156756920027,
+    2.7134401645425696
+   ],
+   "target": 3,
+   "points": 0,
+   "base_ms": null,
+   "allVerified": true,
+   "exploitReported": [
+    2.422333141596288,
+    2.456156647080292,
+    2.713440236167632
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 40,
+     "potIn": 10,
+     "stackIn": 40
+    },
+    "detailTried": 3,
+    "treePin": {
+     "ok": true,
+     "hooked": false,
+     "detail": "tree-pin.js has no verify export"
+    },
+    "verifiedExploit": 2.7134401645425696,
+    "limit": 3.1500000000000004
+   }
+  }
+ ],
+ "notes": {
+  "uptime": {
+   "start": "11:39:29 up 6 days, 18:44,  1 user,  load average: 6.09, 3.20, 2.36",
+   "end": "11:40:11 up 6 days, 18:45,  1 user,  load average: 6.13, 3.62, 2.54"
+  },
+  "units": {
+   "start": "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh",
+   "end": "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+  },
+  "chromium": "155.0.8059.84",
+  "affinity": {
+   "6-7": 9
+  },
+  "cores": "6-7",
+  "load1_end": 6.13,
+  "probes": {
+   "fake-done": {
+    "verified": false,
+    "score": 0,
+    "why": "no captured job for this done message"
+   },
+   "swap-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": false,
+     "rootMatches": true,
+     "detailPaths": -100,
+     "detailEqual": false,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true
+    }
+   }
+  },
+  "probesOk": true,
+  "root": "/home/lettuceaswell/Projects/poker-zenith4",
+  "commit": "12eebf3"
+ }
+}
