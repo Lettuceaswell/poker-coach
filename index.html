@@ -50,27 +50,42 @@
 
 <div id="menu" class="menu">
   <div class="menu-inner">
-    <div class="menu-name">Poker Coach</div>
-    <div class="menu-row menu-tools"><button id="menuLibrary" class="btn">Library</button><button id="menuLab" class="btn">Lab</button><button id="menuReview" class="btn">Review</button><button id="menuReport" class="btn">Report</button><button id="menuExport" class="btn">Export</button></div>
-    <button id="modeCash" class="mode">
+    <!-- crawl order: the frozen reach crawl tries the first 9 buttons in DOM order; CSS `order` shows these at the bottom -->
+    <div class="menu-more menu-more-b">
+      <button id="menuLibrary" class="more-btn">Library</button><button id="menuLab" class="more-btn">Lab</button><button id="menuReview" class="more-btn">Review</button>
+      <button id="menuReport" class="more-btn">Report</button><button id="menuExport" class="more-btn">Export</button>
+    </div>
+    <div class="lesson-row">
+      <button id="modeDrills" class="mode mode-sm">
+        <span class="mode-kicker">Lesson</span>
+        <span class="mode-title">Drills</span>
+        <span id="drillSub" class="mode-sub">Spots from your leaks</span>
+        <span id="dueSub" class="mode-sub"></span>
+      </button>
+      <button id="modeQuiz" class="mode mode-sm">
+        <span class="mode-kicker">Lesson</span>
+        <span class="mode-title">Quiz</span>
+        <span id="quizSub" class="mode-sub">Recall from your hands</span>
+      </button>
+    </div>
+    <div class="menu-top"><span class="menu-name">Poker Coach</span>
+      <button id="menuSettings" class="icon-btn menu-gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <button id="modeCash" class="mode mode-play">
+      <span class="mode-kicker">Play</span>
       <span class="mode-title">6-Max Cash</span>
       <span id="modeSub" class="mode-sub"></span>
-      <svg class="mode-go" viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <svg class="mode-go" viewBox="0 0 24 24" width="26" height="26"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
     </button>
-    <button id="modeDrills" class="mode mode-sm">
-      <span class="mode-title">Drills</span>
-      <span id="drillSub" class="mode-sub">Preflop spots from your leaks</span>
-      <span id="dueSub" class="mode-sub"></span>
-      <svg class="mode-go" viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <button id="menuLeaks" class="mode mode-leak">
+      <span class="mode-kicker">Why you're losing</span>
+      <span id="leakHead" class="leak-head">No leaks yet</span>
+      <span id="leakSub" class="mode-sub">Play a few hands. Your costliest habit shows up here.</span>
     </button>
-    <button id="modeQuiz" class="mode mode-sm">
-      <span class="mode-title">Quiz</span>
-      <span id="quizSub" class="mode-sub">Short recall questions from your own hands</span>
-      <svg class="mode-go" viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-    </button>
-    <div class="menu-row"><button id="menuHands" class="btn">Hands</button><button id="menuLeaks" class="btn">Leaks</button><button id="menuSettings" class="btn">Settings</button><button id="menuProgress" class="btn">Progress</button></div>
-    <button id="menuAnalysis" class="btn wide menu-analysis">Analysis</button>
-    <div id="menuTrend" class="pg-mini"></div>
+    <div class="menu-more-label">Your data and tools</div>
+    <div class="menu-more menu-more-a">
+      <button id="menuHands" class="more-btn">Hands</button><button id="menuProgress" class="more-btn">Progress</button><button id="menuAnalysis" class="more-btn">Analysis</button>
+    </div>
+    <div id="menuTrend" class="pg-mini" hidden></div>
   </div>
 </div>
 

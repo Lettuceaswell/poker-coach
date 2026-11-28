@@ -17,7 +17,8 @@ import { dueLine } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
-import { progressHTML, progressMini } from './progress.js';
+import { progressHTML, progressMini, bbTrend } from './progress.js';
+import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -140,6 +141,9 @@ function winnersSet() {
 function payouts() {
   const m = new Map();
   for (const w of game.result?.winners || []) if (w.amount > 0) m.set(w.seat, (m.get(w.seat) || 0) + w.amount);
+  // what a winner won excludes their own uncalled bet coming back (fold to a shove: +1.5 BB, not +101.5)
+  const ins = game.players.map(p => p.totalIn || 0);
+  for (const [i, v] of m) { const others = Math.max(0, ...ins.filter((_, j) => j !== i)); const back = Math.max(0, ins[i] - others); const net = v - back; if (net > 0) m.set(i, net); else m.delete(i); }
   return m;
 }
 const wonLabel = (c) => `+${num(c)}${settings.unit === 'bb' ? ' BB' : ''}`;
@@ -260,7 +264,8 @@ function render() {
     const showCards = game.handOver && p.shown && !p.folded && p.cards.length;
     const w = wins.get(i);
     const cls = ['seat', p.folded && !p.out ? 'folded' : '', p.out ? 'out' : '', i === acting ? 'acting' : '', w ? 'winner' : ''].join(' ');
-    const label = p.last && !game.handOver ? `<span class="nm last-${p.last.toLowerCase()}" style="color:${p.last === 'Fold' ? '#c8c8cc' : p.last === 'Check' || p.last === 'Call' ? '#d0d0d4' : '#ffb4a8'}">${p.last}</span>` : `<span class="nm">${p.name}</span>`;
+    // no usernames (Levi, 2026-11-28): the seat shows its position, cards, last action and stack only
+    const label = p.last && !game.handOver ? `<span class="nm last-${p.last.toLowerCase()}" style="color:${p.last === 'Fold' ? '#c8c8cc' : p.last === 'Check' || p.last === 'Call' ? '#d0d0d4' : '#ffb4a8'}">${p.last}</span>` : '';
     const mini = showCards ? `<div class="mini">${p.cards.map(c => cardHTML(c, winCards.has(c) ? 'hilite' : '')).join('')}</div>`
       : !p.folded && !p.out ? '<div class="opp-backs"><div class="card back"></div><div class="card back"></div></div>' : '';
     const paid = pays.get(i);
@@ -268,10 +273,8 @@ function render() {
     const dx = Math.round(Math.sign(50 - x) * Math.min(26, Math.abs(50 - x) * 0.7));
     return `<div class="${cls}" id="seat-${i}" style="left:${x}%;top:${y}%;--dx:${dx}px">
       <div class="ava-wrap"><div class="pos ${pos[i] === 'BTN' ? 'btn-pos' : ''}">${pos[i]}</div>
-        <div class="timer"></div>${showCards ? mini : ''}</div>
-      ${showCards ? '' : mini}
-      ${label}
-      <span class="stk">${num(p.stack)}</span>
+        <div class="timer"></div>${mini}</div>
+      <div class="seat-line">${label}<span class="stk">${num(p.stack)}</span></div>
       ${below}
     </div>`;
   }).join('');
@@ -286,19 +289,19 @@ function render() {
   boardShown = b.length;
 
   // pot + status
-  $('pot').innerHTML = game.handOver ? '' : amt(game.pot);
+  $('pot').innerHTML = game.handOver ? '' : `<span class="pot-lbl">Pot</span>${amt(game.totalPot)}`;
   const r = game.result;
   if (game.handOver && r) {
     const top = r.winners[0];
-    const names = [...wins.keys()].map(i => (ps[i].isHero ? 'You' : ps[i].name));
-    const total = [...wins.values()].reduce((s, w) => s + w.amount, 0);
+    const names = [...wins.keys()].map(i => (ps[i].isHero ? 'You' : game.positions()[i] || 'Seat'));
+    const total = [...payouts().values()].reduce((s, v) => s + v, 0);
     const verb = names.length > 1 ? 'split' : names[0] === 'You' ? 'win' : 'wins';
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total)}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}`;
+    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}`;
   } else if (coachHTML()) {
     $('status').innerHTML = coachHTML();
   } else {
     const st = game.street ? game.street[0].toUpperCase() + game.street.slice(1) : '';
-    $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is your last size here` : st;
+    $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
   }
 
   // hero
@@ -329,12 +332,12 @@ function placeTable() {
   const fixed = [{ left: 0, right: vw, top: board.top - 1, bottom: board.bottom + 1 }]; // board cards and empty slots
   const info = seats.map(s => {
     const ava = R(s.querySelector('.pos')), sb = R(s);
-    for (const e of s.querySelectorAll('.pos, .nm, .stk, .mini .card')) fixed.push(R(e));
+    for (const e of s.querySelectorAll('.pos, .nm, .stk, .mini .card, .opp-backs .card')) fixed.push(R(e)); // backs are pinned to their seat's circle (CSS), chips avoid them
     return { s, ava, sb, cx: (ava.left + ava.right) / 2, cy: (ava.top + ava.bottom) / 2 };
   });
   const mid = { x: vw / 2, y: sr.top + sr.height * 0.55 };
   const placed = [];
-  const sizes = new Map(); for (const q of info) for (const e of [q.s.querySelector('.opp-backs'), q.s.querySelector('.bet-chip')]) if (e) sizes.set(e, [e.offsetWidth, e.offsetHeight]);
+  const sizes = new Map(); for (const q of info) for (const e of [q.s.querySelector('.bet-chip')]) if (e) sizes.set(e, [e.offsetWidth, e.offsetHeight]);
   const put = (el, seat, pref) => {
     if (!el) return;
     const [w, h] = sizes.get(el); if (!w || !h) return; // layout size, read before any write so there is one reflow, not one per element; a pop-in animation's scale must not shrink the reserved spot
@@ -365,8 +368,7 @@ function placeTable() {
   const sig = [Math.round(vw), Math.round(sr.top), Math.round(board.top), ...fixed.map(f => Math.round(f.left) + ',' + Math.round(f.top) + ',' + Math.round(f.right) + ',' + Math.round(f.bottom)),
     ...info.map(q => [q.s.querySelector('.opp-backs'), q.s.querySelector('.bet-chip')].map(e => e ? e.offsetWidth + 'x' + e.offsetHeight + '@' + e.style.left + ',' + e.style.top : '-').join('|'))].join(';');
   if (sig === placeSig) return;
-  // backs first (always present), then chips; both avoid every label, the board and each other
-  info.forEach(q => put(q.s.querySelector('.opp-backs'), q, 0));
+  // chips avoid every label, the pinned card backs, the board and each other
   info.forEach(q => put(q.s.querySelector('.bet-chip'), q, 1));
   placeSig = [Math.round(vw), Math.round(sr.top), Math.round(board.top), ...fixed.map(f => Math.round(f.left) + ',' + Math.round(f.top) + ',' + Math.round(f.right) + ',' + Math.round(f.bottom)),
     ...info.map(q => [q.s.querySelector('.opp-backs'), q.s.querySelector('.bet-chip')].map(e => e ? e.offsetWidth + 'x' + e.offsetHeight + '@' + e.style.left + ',' + e.style.top : '-').join('|'))].join(';');
@@ -410,6 +412,21 @@ function spot(L) {
   return L.currentBet === 0 ? 'bet' : 'vsBet';
 }
 const PREF_DEFAULT = { open: '2.5x', vsRaise: '3x', bet: '50%', vsBet: '3x' };
+// Remembered sizes are per situation and seat (a 5x 3-bet from the BB no longer becomes the default on the button).
+// Defaults follow the solver tree: 3-bet 3x in position, 4.5x from the SB, 5x from the BB; 4-bet 2.5x.
+function prefKey(L) {
+  const k = spot(L);
+  if (k !== 'vsRaise') return k;
+  const sit = preflopSit(), pos = game.positions()[game.players.indexOf(hero())];
+  return `${sit}|${pos}`;
+}
+function prefDefault(L) {
+  const k = spot(L);
+  if (k !== 'vsRaise') return PREF_DEFAULT[k];
+  const sit = preflopSit(), pos = game.positions()[game.players.indexOf(hero())];
+  if (sit !== 'vs open') return '2.5x';
+  return pos === 'SB' ? '4.5x' : pos === 'BB' ? '5x' : '3x';
+}
 
 // [label, raise-to] quick sizes for the current decision, deduped after clamping
 function sizes(L) {
@@ -420,7 +437,7 @@ function sizes(L) {
   if (k === 'open') {
     list = [2, 2.5, 3, 3.5, 4, 5, 6].map(m => [`${m}x`, m * BB]);
   } else if (k === 'vsRaise') {
-    list = [2.2, 2.5, 3, 3.5, 4, 5].map(m => [`${m}x`, m * game.currentBet]);
+    list = [2.5, 3, 3.5, 4, 4.5, 5].map(m => [`${m}x`, m * game.currentBet]);
   } else if (k === 'bet') {
     list = [25, 33, 50, 66, 75, 100, 125, 150, 200].map(p => [`${p}%`, frac(p / 100)]);
   } else {
@@ -448,19 +465,26 @@ function pickDefault(L) {
     lastSizeLabel = '';
     return;
   }
-  const want = settings.pref?.[spot(L)] ?? PREF_DEFAULT[spot(L)];
-  const hit = list.find(([l]) => l === want) || list.find(([l]) => l === PREF_DEFAULT[spot(L)]) || list[0];
+  const want = settings.pref?.[prefKey(L)] ?? prefDefault(L);
+  const hit = list.find(([l]) => l === want) || list.find(([l]) => l === prefDefault(L)) || list[0];
   selLabel = hit[0]; selTo = hit[1];
   lastSizeLabel = hit[0];
+  lastSizeMine = settings.pref?.[prefKey(L)] === hit[0]; // his own earlier choice, or the standard size for this seat
 }
+let lastSizeMine = false;
 
 function choose(label, to) {
   selLabel = label; selTo = to;
   const L = game.legal();
-  if (label && label !== 'All-in') { settings.pref = { ...settings.pref, [spot(L)]: label }; save(); }
+  if (label && label !== 'All-in') { settings.pref = { ...settings.pref, [prefKey(L)]: label }; save(); }
 }
 
-function raiseWord(L, to) { return to === L.maxTo ? 'All-in' : L.currentBet === 0 ? 'Bet' : 'Raise'; }
+function raiseWord(L, to) {
+  if (to === L.maxTo) return 'All-in';
+  if (L.currentBet === 0) return 'Bet';
+  if (game.street === 'preflop') { const sit = preflopSit(); if (sit === 'vs open') return '3-bet'; if (sit === 'vs 3-bet') return '4-bet'; }
+  return 'Raise';
+}
 
 function renderQuick() {
   const el = $('quick');
@@ -471,6 +495,8 @@ function renderQuick() {
   el.innerHTML = sizes(L).map(([l, to]) => `<button class="${to === selTo ? 'on' : ''}${settings.coach !== 'always' && l === lastSizeLabel ? ' lastsz' : ''}" ${settings.coach !== 'always' && l === lastSizeLabel ? 'title="your last size here" ' : ''}data-l="${l}" data-to="${to}">${l}</button>`).join('');
   const on = el.querySelector('.on');
   if (on) el.scrollTop = 0;
+  const row0 = () => el.firstElementChild?.offsetTop ?? 0;
+  if (on) requestAnimationFrame(() => { if (!on.isConnected) return; for (let guard = 0; guard < 8 && on.offsetTop > row0(); guard++) { const drop = [...el.children].reverse().find(b => b !== on && b.offsetTop === row0()); if (!drop) break; drop.remove(); } }); // own frame: keeps the deal's main-thread task short
 }
 
 function renderActions() {
@@ -575,7 +601,7 @@ function syncRaise() {
   const potNow = game.totalPot + L.toCall;
   const pct = Math.round(((raiseTo - game.currentBet) / Math.max(1, potNow)) * 100);
   $('raisePct').textContent = `${pct}% pot`;
-  $('raiseGo').innerHTML = `${raiseWord(L, raiseTo) === 'Raise' ? 'Raise to' : raiseWord(L, raiseTo)} ${amt(raiseTo)}`;
+  $('raiseGo').innerHTML = `${raiseWord(L, raiseTo) === 'All-in' || raiseWord(L, raiseTo) === 'Bet' ? raiseWord(L, raiseTo) : raiseWord(L, raiseTo) + ' to'} ${amt(raiseTo)}`;
   $('presets').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.to === raiseTo));
 }
 $('raiseSlider').addEventListener('input', (e) => {
@@ -1181,7 +1207,7 @@ async function openCoachPanel() {
 let coachToken = null;
 function oppsHTML() {
   const opps = game.players.map((p, i) => ({ p, i })).filter(({ p }) => !p.isHero && !p.folded && !p.out);
-  return opps.length ? `<section><h4>Opponents</h4><div class="peeks">${opps.map(({ p, i }) => `<button data-peek="${i}">${game.positions()[i]} · ${p.name}</button>`).join('')}</div></section>` : '';
+  return opps.length ? `<section><h4>Opponents</h4><div class="peeks">${opps.map(({ p, i }) => `<button data-peek="${i}">${game.positions()[i]}</button>`).join('')}</div></section>` : '';
 }
 
 function postflopPanelHTML(d, solved, waiting) {
@@ -1228,7 +1254,7 @@ async function openVillain(seat) {
       v.eq != null ? `Your hand wins ${pctTxt(v.eq)} against this range${game.board.length < 5 ? ' (with cards to come)' : ''}.` : '',
       game.board.length ? 'After the flop the range is narrowed by their bets and calls: strong hands stay, weak ones fade.' : 'Preflop range from the solver, following what they actually did.',
     ].filter(Boolean))}</section>`;
-  openPanel(`${game.positions()[seat]} · ${p.name}`, html);
+  openPanel(`${game.positions()[seat]} range`, html);
 }
 
 $('panelBody').addEventListener('click', (e) => {
@@ -1258,7 +1284,7 @@ function openReplay(h) {
         ${d.quality !== 'exact' && d.quality !== 'solved' ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
       </div></div>`;
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
-  const shown = (h.shown || []).map(x => `<span>${x.name} ${cardsTxt(x.cards)}</span>`).join(' · ');
+  const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
   const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)} BB</span></div>
     ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}`;
   return openPanel(`Hand ${h.no}`, head + `<div class="rsteps">${steps}</div>`);
@@ -1401,11 +1427,18 @@ async function openOrbitReview(hands) {
 }
 
 function openLeaks() {
-  const leaks = H.topLeaks(12);
-  const html = leaks.length ? `<div class="leaks">${leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${l.label}</span><em>${l.ev ? `${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>
-    <p class="small dim">Counted only on exact solver spots, when your action was one the solver uses less than 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often and how far off.</p>`
-    : '<p class="dim">No leaks yet. Play some hands with the coach on.</p>';
-  return openPanel('Leaks', html);
+  const leaks = H.topLeaks(8);
+  if (!leaks.length) return openPanel("Why you're losing", '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
+  const [top, ...rest] = leaks;
+  const ex = leakHands(H.history.hands, top.key);
+  const html = `<div class="why-lose">
+    <div class="wl-top"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
+      <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
+    ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
+    ${bbTrend()}
+    ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
+    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often.</p></div>`;
+  return openPanel("Why you're losing", html);
 }
 function openHands() {
   const hands = H.history.hands.slice(-80);
@@ -1423,6 +1456,7 @@ function openHands() {
   return openPanel('Hands', html);
 }
 $('panelBody').addEventListener('click', (e) => {
+  if (e.target.closest('[data-go="drills"]')) { $('modeDrills').click(); return; }
   const oh = e.target.closest('[data-orbit]');
   if (oh && !oh.disabled) openOrbitReview(H.history.hands.filter(h => h.orbit === +oh.dataset.orbit));
 });
@@ -1440,11 +1474,14 @@ function showMenu() {
   const h = game.players.find(p => p.isHero);
   const net = session.net / BB;
   $('modeSub').textContent = session.hands
-    ? `${game.players.length} players · ${session.hands} hands · ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB${session.pfN ? ` · preflop ${Math.round(100 * session.pfGood / session.pfN)}%` : ''}`
-    : `No-Limit Hold'em · 100 BB · ${settings.seats} players`;
+    ? `${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB this table`
+    : `${settings.seats} players · 100 BB · No-Limit Hold'em`;
   const lk = H.topLeaks(1)[0];
-  $('dueSub').textContent = dueLine(); $('quizSub').textContent = 'Short recall questions · ' + dueLine();
-  $('drillSub').textContent = lk ? `Top leak: ${lk.label}` : 'Preflop spots from your leaks';
+  $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
+  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
+  $('menuLeaks').classList.toggle('has', !!lk);
+  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine();
+  $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
   $('menu').classList.add('on');
 }

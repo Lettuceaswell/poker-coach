@@ -86,3 +86,12 @@ export function progressMini() {
   const S = store.sessions.filter(s => pick.n(s) > 0), vals = S.map(pick.f);
   return `<div class="pg-head"><span>${pick.name} per session</span><b>${pick.fmt(vals.at(-1))}</b></div>${spark(vals)}`;
 }
+
+// BB lost per 100 decisions, one point per session: the trend on the "Why you're losing" screen.
+export function bbTrend() {
+  snap();
+  const m = metrics[1], S = store.sessions.filter(s => m.n(s) > 0);
+  if (!S.length) return '';
+  const vals = S.map(m.f);
+  return `<div class="pg-row wl-trend"><div class="pg-head"><span>BB lost per 100 decisions, per session</span><b>${m.fmt(vals.at(-1))}</b></div>${spark(vals)}<div class="small dim">Lower is better. ${S.length} session${S.length > 1 ? 's' : ''}.</div></div>`;
+}

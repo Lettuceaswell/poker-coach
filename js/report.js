@@ -22,7 +22,9 @@ export async function openReport(ctx) {
   shown.kind = 'report'; shown.title = 'leak report by position and street'; shown.rows = rows; shown.total = total;
   openPanel('Report', `<div class="feat" data-feature="report">
     <p class="f-lead">${allAssisted ? 'All your stored decisions so far were assisted (the solver pick was on screen), so none count. Sample report:' : sample ? 'Sample report (no stored hands yet).' : 'Your stored hands against the solver.'} ${items.length} decisions, ${per100} big blinds lost per 100 decisions.</p>
-    ${rows.map(r => `<div class="f-line">${r.label} ${r.bb.toFixed(1)} BB</div>`).join('')}
+    ${(() => { const lost = rows.filter(r => r.bb > 0), max = lost[0]?.bb || 1, zero = rows.length - lost.length;
+      return lost.map(r => `<div class="f-line rp-bar"><span>${r.label}</span><b>${r.bb.toFixed(1)} BB</b><i style="width:${Math.max(4, 100 * r.bb / max).toFixed(0)}%"></i></div>`).join('')
+        + (zero ? `<div class="f-line dim">${zero} other spot${zero > 1 ? 's' : ''} cost 0 BB</div>` : ''); })()}
     <div class="f-line f-total">Total ${total.toFixed(1)} BB</div>
     <button class="btn wide f-btn" data-go="export">Export this report</button></div>`);
   ctx.panelView().querySelector('[data-go="export"]').addEventListener('click', () => import('./library.js').then(m => m.openExport(ctx)));
