@@ -3,14 +3,13 @@
 //  2. card removal: no combo with a board card ever has weight;
 //  3. monotone narrowing: after a bet/raise a seat's range is never wider than before and is
 //     measurably narrower; a bettor's average hand strength rises vs its pre-bet range;
-//  4. integration: multiwayShares still sums to 1 and labels its narrowing;
+//  4. narrowAllSolved labels its result (library only: js/multiway.js no longer calls it, see x-tail);
 //  5. the fallback is labelled: with no time budget the street is reported 'estimate', never 'solver'.
 import fs from 'fs'; import zlib from 'zlib';
 import { Game } from '../js/engine.js';
 import { decodeStrategy } from '../js/coach.js';
 import { preflopRanges, toCombos, strengthTable } from '../js/ranges.js';
 import { narrowAllSolved } from '../js/narrow-solved.js';
-import { multiwayShares } from '../js/multiway.js';
 
 let fails = 0, passes = 0;
 const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL:', m); } };
@@ -65,12 +64,7 @@ for (let h = 0; h < 400 && betSpots < 6 && Date.now() - tried < 240000; h++) {
     // card-removal-free strength comparison on the flop; heuristic or solver alike must not drop strength on a bet
     ok(mean(w, pct) >= mean(b, pct) - 0.02, `flop bettor ${s} avg strength not lower (${mean(w, pct).toFixed(3)} vs ${mean(b, pct).toFixed(3)})`);
   }
-  // multiwayShares integration: shares sum to 1, labelled narrowing
-  const m = multiwayShares(g, strat, 300, rng, opts);
-  if (m) {
-    ok(Math.abs(m.players.reduce((a, p) => a + p.share, 0) - 1) < 1e-6, 'shares sum to 1');
-    ok(['solver', 'mixed', 'estimate'].includes(m.narrowing), 'narrowing labelled');
-  }
+  ok(res.quality && ['solver', 'mixed', 'estimate'].includes(res.quality), 'narrowing labelled');
 }
 console.log(`spots ${spots}, with a solved street ${solved}, flop-bettor checks ${betSpots}`);
 ok(spots >= 3, 'enough 3-way spots generated');
