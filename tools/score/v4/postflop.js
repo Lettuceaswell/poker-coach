@@ -44,7 +44,7 @@ export async function run(ctx) {
       const elapsed = now() - t0;
       const r = await scoreSolver(s, f);
       item = { name: `postflop ${f.name}`, street: f.street, points: r3(r.points), max: PTS_PER_SPOT, budget_ms: budget, elapsed_ms: Math.round(elapsed), createMs: Math.round(tCreate), iterations: it, ...r, points: r3(r.points) };
-      if (r.exploit_pct_pot !== undefined) item.exploit_pct_pot = r3(r.exploit_pct_pot * 1000) / 1000;
+      if (r.exploit_pct_pot !== undefined) item.exploit_pct_pot = Math.round(r.exploit_pct_pot * 1e5) / 1e5;
     } catch (err) {
       item = { name: `postflop ${f.name}`, street: f.street, points: 0, max: PTS_PER_SPOT, error: String(err.stack || err).slice(0, 400) };
     }

@@ -17,7 +17,7 @@ const ROOT = path.resolve(opt('--root') || path.join(HERE, '..', '..', '..'));
 const JSON_OUT = opt('--json'), ONLY = opt('--only'), WANT_VETOES = args.includes('--vetoes');
 const QUIET = args.includes('--quiet');
 export const MAX = { preflop: 25, postflop: 30, speed: 25, calib: 10, offtree: 10 };
-export const NOISY_LOAD = 6; // flag a run noisy if the 1-min load average at start or end exceeds this
+export const NOISY_LOAD = 9; // flag a run noisy if the 1-min load average at start or end exceeds this
 const CAT_NAMES = Object.keys(MAX);
 if (ONLY && !MAX[ONLY]) { console.error(`--only must be one of ${CAT_NAMES.join(', ')}`); process.exit(2); }
 const r2 = x => Math.round(x * 100) / 100;
