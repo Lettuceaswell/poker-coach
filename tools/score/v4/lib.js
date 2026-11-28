@@ -18,3 +18,5 @@ export const FIXTURES = {
   v1: () => readJson(path.join(SCORE_DIR, 'fixtures/score-constants.json')),
   postflop: () => readJson(path.join(HERE, 'fixtures/postflop-spots-v4.json')),
 };
+
+export { materialize, postReadsOk } from './lazy.js';

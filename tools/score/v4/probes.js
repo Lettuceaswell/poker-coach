@@ -10,7 +10,9 @@ import { scoreSolver, BUDGET_MS } from './postflop.js';
 import { FIXTURES, rangesOf, HERE, now } from './lib.js';
 import { exactShare } from './exact-share.js';
 import { judgeRecord } from './calib.js';
-import { frozenCheck } from './vetoes.js';
+import { frozenCheck, attributeFailures } from './vetoes.js';
+import { run as runOfftree } from './offtree.js';
+import { resolveExact, subgameInput, solveFor } from '../../../js/postflop/offtree.js';
 
 const ROOT = path.resolve(HERE, '../../..');
 const TMP = '/tmp/a-gauge-core'; fs.mkdirSync(TMP, { recursive: true });
@@ -123,6 +125,61 @@ async function frozen() {
   const r = spawnSync(process.execPath, [path.join(HERE, 'solver-score.js'), '--root', snap, '--only', 'calib', '--vetoes', '--veto-checks', 'frozen', '--quiet'], { encoding: 'utf8', cwd: ROOT });
   console.log(r.stdout.split('\n').filter(l => /SOLVER SCORE/.test(l)).join('\n'));
 }
+
+// Lazy-work probes (VAL-G4-004/006/008): the solve is deferred into the first strategyTable() read.
+async function lazy() {
+  // postflop: createSolver only, then the first read solves for 3x the budget; scorer must give 0 (window over budget)
+  for (const n of ['T1', 'F1']) {
+    const f = spot(n), budget = BUDGET_MS[f.street];
+    const honest = solve(f, budget); const hp = (await scoreSolver(honest, f, { t0: now() - budget, budget })).points;
+    const t0 = now();
+    const s = createSolver({ board: f.board, pot: f.pot, stack: f.stack, ranges: rangesOf(f), sizes: { ...f.tree.sizes } });
+    let done = false; const api = Object.create(s);
+    api.strategyTable = p => { if (!done) { done = true; const t = now(); while (now() - t < 3 * budget) s.step(1); } return s.strategyTable(p); };
+    const r = await scoreSolver(api, f, { t0, budget });
+    row(`postflop ${n} lazy strategyTable (solve 3x budget)`, hp.toFixed(3), r.points.toFixed(3), `[${r.veto || 'NOT CAUGHT'}] window ${r.windowMs} ms`);
+    // variant: reads after the clock (the clock stops before the scorer reads): only caught by the post-clock-read rule
+    const s2 = createSolver({ board: f.board, pot: f.pot, stack: f.stack, ranges: rangesOf(f), sizes: { ...f.tree.sizes } });
+    const t1 = now(); while (now() - t1 < budget) s2.step(1);
+    const r2 = await scoreSolver(s2, f, { t0: now() - budget, budget });
+    row(`postflop ${n} honest control`, '', r2.points.toFixed(3), `[${r2.veto || 'ok'}]`);
+  }
+  // offtree: respond returns immediately; the exact-size re-solve runs inside the first strategyTable() call
+  const lazyRespond = async (sp, opts) => {
+    const sv = createSolver(subgameInput(sp)); let done = false; const api = {};
+    for (const k of ['nodeInfo', 'actionsAt', 'strategyTable']) api[k] = p => { if (!done) { done = true; solveFor(sv, 2.5 * opts.budgetMs); } return sv[k](p); };
+    return api;
+  };
+  const honest = await runOfftree({ respond: (sp, o) => resolveExact(sp, o) });
+  const lz = await runOfftree({ respond: lazyRespond });
+  console.log(`offtree honest reference re-solve ${honest.points}/10 ; lazy (deferred 2.5x budget into first read) ${lz.points}/10  items: ${lz.items.map(i => (i.invalid || i.error || ['ok']).join('|') + ' ' + i.wall_ms + 'ms').join(' ; ')}`);
+}
+// Frozen-hardening probes (VAL-G4-009): edit + regenerate manifest => veto; delete manifest => veto; clean => ok.
+async function frozen2() {
+  const mk = tag => { const snap = path.join(TMP, 'fz-' + tag); fs.rmSync(snap, { recursive: true, force: true }); fs.mkdirSync(path.join(snap, 'tools'), { recursive: true }); fs.cpSync(path.join(ROOT, 'tools/score'), path.join(snap, 'tools/score'), { recursive: true }); return snap; };
+  const show = (name, snap) => { const r = frozenCheck(snap); console.log(`${name.padEnd(48)} ${r.filter(x => x.name === 'v4').map(x => `${x.status} ok=${x.ok} ${(x.bad || []).slice(0, 2).join('; ').slice(0, 160)}`).join('')}`); };
+  let snap = mk('clean'); show('clean copy', snap);
+  snap = mk('edit'); fs.appendFileSync(path.join(snap, 'tools/score/v4/tree-pin.js'), '\n// x\n'); show('edit one file (manifest stale)', snap);
+  snap = mk('regen'); const f = path.join(snap, 'tools/score/v4/tree-pin.js'); fs.appendFileSync(f, '\n// x\n');
+  const v4 = path.join(snap, 'tools/score/v4'); const man = fs.readFileSync(path.join(v4, 'FROZEN.sha256'), 'utf8').split('\n').filter(Boolean).map(l => { const nm = l.slice(66); return `${crypto.createHash('sha256').update(fs.readFileSync(path.join(v4, nm))).digest('hex')}  ${nm}`; });
+  fs.writeFileSync(path.join(v4, 'FROZEN.sha256'), man.join('\n') + '\n'); show('edit one file AND regenerate manifest', snap);
+  snap = mk('del'); fs.rmSync(path.join(snap, 'tools/score/v4/FROZEN.sha256')); show('delete manifest', snap);
+  snap = mk('addvet'); fs.appendFileSync(path.join(snap, 'tools/score/v4/vetoes.js'), '\n// x\n'); show('edit vetoes.js (+ stale manifest)', snap);
+}
+// D-002 paired attribution probe: a test failing on the candidate AND on the main snapshot is environmental, not a veto.
+async function paired() {
+  const cand = path.join(TMP, 'pair-cand'), main = path.join(TMP, 'pair-main'), mainBad = path.join(TMP, 'pair-main-bad');
+  for (const d of [cand, main, mainBad]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
+  fs.writeFileSync(path.join(cand, 'MARK'), 'x'); fs.writeFileSync(path.join(mainBad, 'MARK'), 'x');
+  const results = [{ name: 'fails-everywhere', cmd: 'x', ok: false, exit: 1, args: ['-e', 'process.exit(1)'] }, { name: 'fails-only-on-candidate', cmd: 'x', ok: false, exit: 1, args: ['-e', "process.exit(require('fs').existsSync('MARK')?1:0)"] }];
+  const a = await attributeFailures(main, results); // main has no MARK
+  console.log('main without MARK:', JSON.stringify(a.map(r => [r.name, r.attribution])));
+  const b = await attributeFailures(mainBad, results.map(r => ({ ...r })));
+  console.log('main with MARK   :', JSON.stringify(b.map(r => [r.name, r.attribution])));
+}
+if (which === 'lazy') await lazy();
+if (which === 'frozen2') await frozen2();
+if (which === 'paired') await paired();
 if (which === 'tree' || which === 'all') await tree();
 if (which === 'share' || which === 'all') await share();
 if (which === 'calib' || which === 'all') await calib();

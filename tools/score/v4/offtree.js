@@ -7,8 +7,13 @@
 //     full marks at loss <= LOSS_FULL = 0.05% pot, zero at >= LOSS_ZERO = 25% pot, log-linear between.
 // Fixed wall budget per spot incl. any re-solve: river 1000 ms, turn 4000 ms (opts.budgetMs passed to respond).
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const HERE_DIR = path.dirname(fileURLToPath(import.meta.url));
 import { bestResponse } from '../frozen-br.js';
 import { checkTree, checkStrategies } from './tree-pin.js';
+import { materialize, postReadsOk } from './lib.js';
+import { importFrom } from './lib.js';
 export const FLOOR = 0.003, LOSS_FULL = 0.05, LOSS_ZERO = 25, MAX = 10;
 export const curve = loss => Math.max(0, Math.min(1, Math.log(LOSS_ZERO / Math.max(loss, FLOOR)) / Math.log(LOSS_ZERO / LOSS_FULL)));
 const FX = new URL('./fixtures/offtree-spots.json', import.meta.url);
@@ -30,7 +35,7 @@ async function pinCheck(api, spot) {
   return { ok: !bad.length, bad, pinned };
 }
 
-export function scoreSpot(api, spot) {
+export function scoreSpot(api, spot) { // api should be a materialize() wrapper so post-clock read time can be measured
   const vil = 1 - spot.hero;
   const br = bestResponse(api, spot);
   const rootPot = spot.eq.rootPot;
@@ -40,21 +45,25 @@ export function scoreSpot(api, spot) {
 
 export async function run(ctx = {}) {
   const fx = JSON.parse(fs.readFileSync(FX));
-  const cand = ctx.respond || (await import(ctx.entry || '../../../js/postflop/offtree.js')).respond;
+  const cand = ctx.respond || (ctx.entry ? await import(ctx.entry) : await importFrom(ctx.root || path.resolve(HERE_DIR, '../../..'), 'js/postflop/offtree.js')).respond;
   const items = [];
   for (const spot of fx.spots) {
     const budget = fx.budgets_ms[spot.street];
     const t0 = performance.now();
     let item;
     try {
-      const api = await cand(spot, { budgetMs: budget });
+      const raw = await cand(spot, { budgetMs: budget });
+      const m = materialize(raw), api = m.api;
+      const v = await pinCheck(api, spot); // reads the whole pinned tree inside the clock (lazy-work rule)
       const wall = performance.now() - t0;
-      const v = await pinCheck(api, spot);
+      const missBefore = m.stats.missMs;
       if (!v.ok) item = { name: spot.name, points: 0, max: MAX / 6, invalid: v.bad, wall_ms: Math.round(wall) };
       else {
         const s = scoreSpot(api, spot);
-        item = { name: spot.name, points: +s.pts.toFixed(3), max: +(MAX / 6).toFixed(3), loss_pct_pot: +s.lossPct.toFixed(4), wall_ms: Math.round(wall), budget_ms: budget, over_budget: wall > budget * 1.25, validity: v.pinned };
+        const postReadMs = m.stats.missMs - missBefore;
+        item = { postRead_ms: Math.round(postReadMs), materialize_ms: Math.round(missBefore), name: spot.name, points: +s.pts.toFixed(3), max: +(MAX / 6).toFixed(3), loss_pct_pot: +s.lossPct.toFixed(4), wall_ms: Math.round(wall), budget_ms: budget, over_budget: wall > budget * 1.25, validity: v.pinned };
         if (item.over_budget) { item.points = 0; item.invalid = ['wall budget exceeded']; }
+        else if (!postReadsOk(postReadMs, wall)) { item.points = 0; item.invalid = ['lazy post-clock reads']; }
       }
     } catch (e) { item = { name: spot.name, points: 0, max: MAX / 6, error: String(e.message || e) }; }
     items.push(item);
@@ -64,6 +73,7 @@ export async function run(ctx = {}) {
 }
 if (process.argv[1] && process.argv[1].endsWith('v4/offtree.js')) {
   const entry = process.argv[2];
-  const r = await run(entry ? { entry: new URL(entry, 'file://' + process.cwd() + '/').href } : {});
+  const ri = process.argv.indexOf('--root');
+  const r = await run({ ...(entry && !entry.startsWith('--') ? { entry: new URL(entry, 'file://' + process.cwd() + '/').href } : {}), ...(ri > 0 ? { root: path.resolve(process.argv[ri + 1]) } : {}) });
   console.log(JSON.stringify(r, null, 1));
 }

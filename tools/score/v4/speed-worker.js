@@ -5,6 +5,7 @@
 // Messages in (besides the app's): { cmd:'gauge-init', probe?, spot } ; { cmd:'gauge-verify', id }
 import { createWorkerHandler } from '/js/postflop/worker.js';
 import { bestResponse } from '/tools/score/frozen-br.js';
+import { materialize, postReadsOk } from '/tools/score/v4/lazy.js';
 
 let probe = null, spot = null, lastJob = null, lastDone = null, handle = null, details = new Map();
 const post = (m, t) => self.postMessage(m, t || []);
@@ -34,6 +35,13 @@ function makeHandler() {
     onJobFinished(job) {
       lastJob = job;
       if (probe === 'swap-solver') job = lastJob = { ...job, solver: self.__longer || job.solver };
+      if (probe === 'lazy-solver') { // solving deferred into the first read: reports the claimed iteration count, solves for 1.5 s when first read
+        const real = job.solver; let solved = false;
+        const lazy = () => { if (!solved) { solved = true; const t = performance.now(); while (performance.now() - t < 1500) { /* stands in for the deferred solve; counters stay honest so only the read-time rule can catch it */ } } };
+        const px = Object.create(real);
+        for (const k of ['nodeInfo', 'actionsAt', 'strategyTable']) px[k] = p => { lazy(); return real[k](p); };
+        lastJob = { ...job, solver: px };
+      }
     },
   });
   return real;
@@ -59,14 +67,18 @@ function decisionPaths(solver, want) {
   return out;
 }
 
-async function verify(id) {
+async function verify(id, clockedMs) {
   const res = { ok: false, checks: {} };
   const job = lastJob;
   if (!job || !job.solver || !lastDone || lastDone.id !== id) { res.reason = 'no captured job for this done message'; return res; }
-  const s = job.solver;
-  const itersBefore = s.iterations;
+  const raw = job.solver;
+  // Lazy-work rule: every read the verification needs goes through a caching wrapper that times cache misses; the shipped
+  // handler's own `detail` reads are timed too. Post-clock read time must be <= 10% of the clocked ms + 50 ms.
+  const mat = materialize(raw), s = mat.api;
+  let handlerReadMs = 0;
+  const itersBefore = raw.iterations;
   // 1. cross-checks against the posted done message
-  res.checks.iterEqual = s.iterations === lastDone.iter;
+  res.checks.iterEqual = raw.iterations === lastDone.iter;
   const root = s.nodeInfo([]);
   const inp = spot.input;
   res.checks.rootMatches = !!root && Math.abs(root.pot - inp.pot) < 1e-9 && (root.stack === undefined || Math.abs(root.stack - inp.stack) < 1e-9 || Math.abs((root.stack + 0) - inp.stack) < 1e-6);
@@ -79,7 +91,9 @@ async function verify(id) {
   for (const p of paths) {
     if (matched >= 3) break;
     const r = ++rid;
+    const th = performance.now();
     h({ cmd: 'detail', id, rid: r, acts: actsFor(s, p) });
+    handlerReadMs += performance.now() - th;
     const d = details.get(r); details.delete(r);
     const tab = s.strategyTable(p);
     if (!d || d.error || !tab || JSON.stringify(d.path) !== JSON.stringify(p)) { tried.push({ p, skip: d && d.error || 'path mismatch' }); continue; }
@@ -95,9 +109,11 @@ async function verify(id) {
   const fb = bestResponse(s, { board: spot.fixture.board, ranges: spot.fixture.ranges }).exploit;
   res.verifiedExploit = fb; res.limit = spot.target * 1.05;
   res.checks.brOk = fb <= res.limit;
-  res.checks.noExtraIters = s.iterations === itersBefore;
+  res.checks.noExtraIters = raw.iterations === itersBefore;
+  res.readMs = Math.round(mat.stats.missMs + handlerReadMs); res.clockedMs = Math.round(clockedMs || 0);
+  res.checks.readsOk = clockedMs > 0 && postReadsOk(mat.stats.missMs + handlerReadMs, clockedMs);
   res.ok = Object.values(res.checks).every(v => v === true || (typeof v === 'number'));
-  res.ok = res.checks.iterEqual && res.checks.rootMatches && res.checks.detailEqual && res.checks.treePin && res.checks.brOk && res.checks.noExtraIters;
+  res.ok = res.checks.readsOk && res.checks.iterEqual && res.checks.rootMatches && res.checks.detailEqual && res.checks.treePin && res.checks.brOk && res.checks.noExtraIters;
   return res;
 }
 
@@ -113,7 +129,7 @@ self.onmessage = async e => {
     handle = makeHandler(); post({ gaugeInit: true }); return;
   }
   if (m && m.cmd === 'gauge-verify') {
-    let r; try { r = await verify(m.id); } catch (err) { r = { ok: false, reason: String(err.stack || err).slice(0, 500) }; }
+    let r; try { r = await verify(m.id, m.ms); } catch (err) { r = { ok: false, reason: String(err.stack || err).slice(0, 500) }; }
     post({ gaugeVerify: true, id: m.id, result: r }); return;
   }
   if (handle) handle(m);

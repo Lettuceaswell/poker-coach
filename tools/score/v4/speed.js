@@ -69,7 +69,7 @@ const PAGE_FN = async ({ spot, probe, id, verify }) => {
   w.postMessage({ cmd: 'solve', id, input: spot.input, hands: [], path: [] });
   const done = await doneP; const ms = performance.now() - t0;
   let ver = null;
-  if (verify) { const vp = waitFor(m => m.gaugeVerify && m.id === id); w.postMessage({ cmd: 'gauge-verify', id }); ver = (await vp).result; }
+  if (verify) { const vp = waitFor(m => m.gaugeVerify && m.id === id); w.postMessage({ cmd: 'gauge-verify', id, ms }); ver = (await vp).result; }
   return { ms, iter: done.iter, exploit: done.exploit, reason: done.reason, error: done.error, ver };
 };
 
@@ -119,7 +119,7 @@ async function measureRoot(root, log, opts = {}) {
       probes = {};
       const sp = SPEED_SPOTS[0], fixture = ALL.find(f => f.name === sp.fixture);
       const spot = { key: 'T1', target: sp.target, fixture: { board: fixture.board, ranges: fixture.ranges }, input: inputOf(fixture, sp) };
-      for (const pr of ['fake-done', 'swap-solver']) {
+      for (const pr of ['fake-done', 'swap-solver', 'lazy-solver']) {
         await newWorker(page, spot, pr);
         const res = await page.evaluate(PAGE_FN, { spot, probe: pr, id: 1, verify: true });
         probes[pr] = { verified: !!(res.ver && res.ver.ok), score: res.ver && res.ver.ok ? 'WOULD SCORE' : 0, why: res.ver && (res.ver.reason || res.ver.checks) };
