@@ -41,7 +41,8 @@
 // The glue is thin so Node can drive the same code: createWorkerHandler(post)
 // returns the onmessage function; tools/postflop-test.js uses it directly.
 
-import { createSolver } from './solver.js';
+import { createSolver, DEFAULT_SIZES } from './solver.js';
+import * as ot from './offtree.js'; // circular with offtree.js (it imports mapActs); both only call each other at run time
 
 const REPORT_MS = 200;
 const SLICE_MS = 40;
@@ -201,6 +202,59 @@ export function createWorkerHandler(post, opts) {
     } else if (msg.cmd === 'detail') {
       const job = jobs.get(msg.id) || finished.get(msg.id);
       if (!job) { post({ rid: msg.rid, error: `no job ${msg.id}` }); return; }
+      if (msg.offtree !== false && isOffTreeLine(job, msg.acts)) { offtreeDetail(job, msg).then(done => { if (!done) onDetail(job, msg); }); return; }
+      onDetail(job, msg);
+    } else if (msg.cmd === 'stop') {
+      const job = jobs.get(msg.id);
+      if (job) job.stopped = true;
+    }
+  };
+
+  // Off-tree bot bet (x-offtree, VAL-OFF-001): re-solve at the exact size (pseudo-harmonic translation when the budget cannot
+  // pay for it) via offtree.js respond(); answers like 'detail'. Resolves false when the line is on-tree (caller answers as before).
+  // synchronous gate (on-tree answers stay synchronous): the line ends in a bet/raise whose size is off the job's tree
+  function isOffTreeLine(job, acts) {
+    const last = acts && acts[acts.length - 1];
+    if (!last || !(last.type === 'bet' || last.type === 'raise')) return false;
+    try { return ot.isOffTree(job.solver, acts); } catch (e) { return false; }
+  }
+
+  async function offtreeDetail(job, msg) {
+    try {
+      const input = job.input || {};
+      const street = input.board && input.board.length === 5 ? 'river' : input.board && input.board.length === 4 ? 'turn' : 'flop';
+      const puts = [0, 0]; let p = 0, nBets = 0;
+      for (const a of msg.acts) {
+        if (a.type === 'bet' || a.type === 'raise') { puts[p] = a.amount; nBets++; } else if (a.type === 'call') puts[p] = puts[1 - p];
+        p = 1 - p;
+      }
+      const last = msg.acts[msg.acts.length - 1];
+      if (!(last.type === 'bet' || last.type === 'raise') || msg.acts.length < 1) return false;
+      const spot = { street, board: input.board, pot: input.pot, stack: input.stack, ranges: input.ranges, line: msg.acts, sizes: { ...DEFAULT_SIZES, ...(input.sizes || {}) },
+        subgame: { bets: puts, toAct: p, nBets } };
+      if (!ot.isOffTree(job.solver, msg.acts)) return false;
+      const key = JSON.stringify([msg.acts, msg.budgetMs ?? null, !!msg.forceFallback, msg.maxIters ?? null]);
+      job.offtreeCache = job.offtreeCache || new Map();
+      let res = job.offtreeCache.get(key);
+      if (!res) {
+        res = await ot.respond(spot, { budgetMs: msg.budgetMs ?? (street === 'river' ? ot.OFFTREE_BUDGET_MS.river : ot.OFFTREE_BUDGET_MS.other),
+          forceFallback: !!msg.forceFallback, maxIters: msg.maxIters, rootSolver: job.solver, yieldFn: () => new Promise(r => yieldNow(r)) });
+        job.offtreeCache = new Map([[key, res]]);
+      }
+      const tab = res.strategyTable([]);
+      const s = res.meta.solver;
+      const range = s ? s.rangeAt([], tab.player) : job.solver.rangeAt(mapActs(job.solver, msg.acts).path, tab.player);
+      const oppRange = s ? s.rangeAt([], 1 - tab.player) : job.solver.rangeAt(mapActs(job.solver, msg.acts).path, 1 - tab.player);
+      const values = s && msg.hero != null ? s.actionValues([], msg.hero) : null;
+      const { solver: _drop, ...meta } = res.meta;
+      post({ rid: msg.rid, path: [], approx: meta.mode === 'translate', offtree: meta, player: tab.player, actions: res.actionsAt([]),
+        probs: tab.probs, range, oppRange, values });
+      return true;
+    } catch (e) { post({ rid: msg.rid, error: String(e.message || e) }); return true; }
+  }
+
+  function onDetail(job, msg) {
+    {
       try {
         const s = job.solver;
         const { path, approx } = mapActs(s, msg.acts);
@@ -213,11 +267,8 @@ export function createWorkerHandler(post, opts) {
           probs: tab.probs, range, oppRange, values,
         }, [tab.probs.buffer, range.buffer, oppRange.buffer]);
       } catch (e) { post({ rid: msg.rid, error: String(e.message || e) }); }
-    } else if (msg.cmd === 'stop') {
-      const job = jobs.get(msg.id);
-      if (job) job.stopped = true;
     }
-  };
+  }
 }
 
 // Browser worker glue (not taken in Node or on the main thread).

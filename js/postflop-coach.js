@@ -146,7 +146,7 @@ export function detail(game, heroSeat) {
       res({ actions: m.actions, probs: m.probs, range: m.range, oppRange: m.oppRange, values: m.values, toSolver: getMap() });
     });
     worker.postMessage({ cmd: 'detail', id: started.get(key), rid: r, acts: streetActs(game, game.street), hero: comboIndex(hero.cards[0], hero.cards[1]) });
-    setTimeout(() => { if (pendingRanges.has(r)) { pendingRanges.delete(r); res(null); } }, 4000);
+    setTimeout(() => { if (pendingRanges.has(r)) { pendingRanges.delete(r); res(null); } }, 7000); // off-tree bets re-solve in the worker (budget 1-4 s, js/postflop/offtree.js)
   });
 }
 
