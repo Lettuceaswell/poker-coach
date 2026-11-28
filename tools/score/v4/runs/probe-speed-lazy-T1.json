@@ -1,0 +1,125 @@
+{
+ "points": 6.16,
+ "max": 25,
+ "items": [
+  {
+   "spot": "T1",
+   "ms": [
+    1818,
+    1853,
+    1775
+   ],
+   "median": 1818,
+   "iters": [
+    102,
+    102,
+    97
+   ],
+   "exploitVerified": [
+    0.22507260534494478,
+    0.22507260534494478,
+    0.24732171457220845
+   ],
+   "target": 0.25,
+   "points": 6.16,
+   "base_ms": 1782,
+   "allVerified": true,
+   "exploitReported": [
+    0.22507260122965111,
+    0.22507260122965111,
+    0.2473217115412235
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 30,
+     "potIn": 10,
+     "stackIn": 30
+    },
+    "detailTried": 3,
+    "treePin": {
+     "hooked": true,
+     "ok": true,
+     "stage": "strategies",
+     "nodes": 4497,
+     "rows": 348612,
+     "firstBad": null
+    },
+    "verifiedExploit": 0.24732171457220845,
+    "limit": 0.2625,
+    "readMs": 80,
+    "clockedMs": 1775
+   }
+  }
+ ],
+ "notes": {
+  "uptime": {
+   "start": "14:36:48 up 6 days, 21:42,  1 user,  load average: 6.50, 7.26, 7.22",
+   "end": "14:37:12 up 6 days, 21:42,  1 user,  load average: 6.35, 7.18, 7.20"
+  },
+  "units": {
+   "start": "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-x-calib6-tol.service loaded active running [systemd-run] /usr/bin/taskset -c 10-13 node tools/calib/nashconv-tol.js --minutes 2\n  poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh",
+   "end": "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-x-calib6-tol.service loaded active running [systemd-run] /usr/bin/taskset -c 10-13 node tools/calib/nashconv-tol.js --minutes 2\n  poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+  },
+  "chromium": "155.0.8059.84",
+  "affinity": {
+   "6-7": 9
+  },
+  "cores": "6-7",
+  "load1_end": 6.35,
+  "probes": {
+   "fake-done": {
+    "verified": false,
+    "score": 0,
+    "why": "no captured job for this done message"
+   },
+   "swap-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": false,
+     "rootMatches": true,
+     "detailPaths": -100,
+     "detailEqual": false,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    }
+   },
+   "lazy-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": false
+    }
+   }
+  },
+  "probesOk": true,
+  "root": "/home/lettuceaswell/Projects/poker-zenith4",
+  "commit": "e96f696"
+ }
+}

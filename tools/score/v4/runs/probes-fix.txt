@@ -1,0 +1,12 @@
+postflop T1 lazy strategyTable (solve 3x budget) before  1.125  after  0.000 [window-over-budget] window 3762 ms
+postflop T1 honest control                   before         after  1.151 [ok]
+postflop F1 lazy strategyTable (solve 3x budget) before  1.911  after  0.000 [window-over-budget] window 12156 ms
+postflop F1 honest control                   before         after  1.930 [ok]
+offtree honest reference re-solve 10.002/10 ; lazy (deferred 2.5x budget into first read) 0/10  items: wall budget exceeded 2502ms ; wall budget exceeded 2504ms ; wall budget exceeded 2504ms ; wall budget exceeded 2501ms ; wall budget exceeded 10056ms ; wall budget exceeded 10029ms
+clean copy                                       ok ok=true 
+edit one file (manifest stale)                   MISMATCH ok=false tree-pin.js: differs from freeze commit cb1eaf83; sha256sum: tree-pin.js: FAILED
+edit one file AND regenerate manifest            MISMATCH ok=false manifest differs from the freeze-commit manifest; tree-pin.js: differs from freeze commit cb1eaf83
+delete manifest                                  MISSING manifest ok=false tools/score/v4/FROZEN.sha256 missing
+edit vetoes.js (+ stale manifest)                MISMATCH ok=false vetoes.js: differs from freeze commit cb1eaf83; sha256sum: vetoes.js: FAILED
+main without MARK: [["fails-everywhere","environmental"],["fails-only-on-candidate","candidate"]]
+main with MARK   : [["fails-everywhere","environmental"],["fails-only-on-candidate","environmental"]]
