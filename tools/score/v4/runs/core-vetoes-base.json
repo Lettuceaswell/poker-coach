@@ -1,0 +1,312 @@
+{
+  "gauge": "v4",
+  "max": {
+    "preflop": 25,
+    "postflop": 30,
+    "speed": 25,
+    "calib": 10,
+    "offtree": 10
+  },
+  "total": 0,
+  "cappedTotal": 0,
+  "vetoes": [
+    {
+      "id": "test-failure",
+      "why": "pt-table-check"
+    }
+  ],
+  "vetoStatus": "vetoed",
+  "vetoDetail": {
+    "checks": [
+      "frozen",
+      "tests",
+      "v2"
+    ],
+    "inconclusive": [
+      "coach-shots: port 8774 busy, not run"
+    ],
+    "frozen": [
+      {
+        "name": "v1",
+        "status": "ok",
+        "ok": true,
+        "bad": []
+      },
+      {
+        "name": "v2",
+        "status": "ok",
+        "ok": true,
+        "bad": []
+      },
+      {
+        "name": "v4",
+        "status": "skipped (FROZEN.sha256 not written yet)",
+        "ok": true
+      }
+    ],
+    "tests": {
+      "results": [
+        {
+          "name": "rules-test",
+          "cmd": "node tools/rules-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 9544
+        },
+        {
+          "name": "sim 300",
+          "cmd": "node tools/sim.js 300",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 913
+        },
+        {
+          "name": "coach-test",
+          "cmd": "node tools/coach-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 2173
+        },
+        {
+          "name": "postflop-test --quick",
+          "cmd": "node tools/postflop-test.js --quick",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 33841
+        },
+        {
+          "name": "mapcheck 6 300",
+          "cmd": "node tools/mapcheck.js 6 300",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 718
+        },
+        {
+          "name": "postflop-regress",
+          "cmd": "node tools/postflop-regress.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 2422
+        },
+        {
+          "name": "threeway-test --quick",
+          "cmd": "node tools/threeway-test.js --quick",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 9858
+        },
+        {
+          "name": "calib-verdict-test",
+          "cmd": "node tools/calib-verdict-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 202
+        },
+        {
+          "name": "shoot",
+          "cmd": "node tools/shoot.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 13277
+        },
+        {
+          "name": "coach-shots",
+          "ok": false,
+          "notRun": "port busy"
+        },
+        {
+          "name": "orbit-nav",
+          "cmd": "node tools/orbit-nav.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 21544
+        },
+        {
+          "name": "legib-chips",
+          "cmd": "node tools/legib-chips.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 220374
+        },
+        {
+          "name": "ripple-shots",
+          "cmd": "node tools/ripple-shots.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 82532
+        },
+        {
+          "name": "pt-table-check",
+          "cmd": "node tools/pt-table-check.js",
+          "exit": 1,
+          "signal": null,
+          "ok": false,
+          "ms": 264963,
+          "tail": "s 10\n  mix 6p@430x932 2 actions: ok (rows h 19) Call 1–62 Fold 63–100\n  mix 6p@430x932 3 actions: ok (rows h 19) Call 1–50 Fold 51–80 Raise 105.0 81–100\n  mix 6p@430x932 4 actions: ok (rows h 19) Call 1–62 Fold 63–96 All-in 97–99 Raise 105.0 100\n  mix 6p@430x932 5 actions: ok (rows h 38) Call 1–40 Fold 41–65 Raise 52.5 66–80 Raise 105.0 81–92 All-in 93–100\n  mix 6p@430x932 6 actions: ok (rows h 38) Check 1–30 Fold 31–50 Raise 26.5 51–70 Raise 52.5 71–82 Raise 105.0 83–92 All-in 93–100\nlongTasksOver50ms 7\nTOTAL hands 97 chipViolations 0 backViolations 0 mixFailures 0 combosMissingChipStreets 0\n"
+        },
+        {
+          "name": "pt-assist-test",
+          "cmd": "node tools/pt-assist-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 235832
+        }
+      ],
+      "failed": [
+        "pt-table-check"
+      ],
+      "inconclusive": [
+        "coach-shots: port 8774 busy, not run"
+      ]
+    },
+    "v2": {
+      "status": "clean",
+      "drops": {
+        "accuracy": {
+          "main": 10.29,
+          "cand": 10.49,
+          "drop": -0.2,
+          "mde": 3.1
+        },
+        "speed": {
+          "main": 4.14,
+          "cand": 4.39,
+          "drop": -0.25,
+          "mde": 4.56
+        },
+        "learning": {
+          "main": 14.45,
+          "cand": 15.56,
+          "drop": -1.11,
+          "mde": 2.24
+        },
+        "legibility": {
+          "main": 19.5,
+          "cand": 19.33,
+          "drop": 0.17,
+          "mde": 0.5
+        },
+        "coaching": {
+          "main": 1.57,
+          "cand": 1.57,
+          "drop": 0,
+          "mde": 0.5
+        },
+        "reach": {
+          "main": 13.34,
+          "cand": 13.34,
+          "drop": 0,
+          "mde": 0.5
+        }
+      },
+      "bad": [],
+      "newVetoes": [],
+      "mainTotal": 63.29,
+      "candTotal": 64.68,
+      "fetched": true,
+      "mainSha": "abec6cbf1e6bc95dbce452e54992358dac801232",
+      "candSha": "8b3264f7b15eb9fffa4cee52b157db6b32993144",
+      "dirtyTracked": false,
+      "wall_s": 598.684
+    }
+  },
+  "passedForKeep": false,
+  "categories": {
+    "calib": {
+      "points": 0,
+      "max": 10,
+      "items": [
+        {
+          "n": 6,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 6-max",
+          "points": 0,
+          "max": 5
+        },
+        {
+          "n": 5,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 5-max",
+          "points": 0,
+          "max": 1.667
+        },
+        {
+          "n": 4,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 4-max",
+          "points": 0,
+          "max": 1.667
+        },
+        {
+          "n": 3,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 3-max",
+          "points": 0,
+          "max": 1.667
+        }
+      ],
+      "notes": {
+        "T": 0.25,
+        "baseBandTotal": 8.41,
+        "baseCommit": "abec6cb"
+      },
+      "wall_s": 0.01
+    }
+  },
+  "only": "calib",
+  "git": {
+    "sha": "8b3264f7b15eb9fffa4cee52b157db6b32993144",
+    "dirty": false
+  },
+  "load": {
+    "start": {
+      "uptime": "11:51:01 up 6 days, 18:56,  1 user,  load average: 6.83, 7.66, 5.43",
+      "load1": 6.83,
+      "units": [
+        "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+        "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+      ]
+    },
+    "end": {
+      "uptime": "12:30:34 up 6 days, 19:36,  1 user,  load average: 10.50, 12.22, 10.22",
+      "load1": 10.5,
+      "units": [
+        "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+        "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+      ]
+    },
+    "noisy": true,
+    "noisyThreshold": 9
+  },
+  "unitsActive": {
+    "start": [
+      "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+      "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+    ],
+    "end": [
+      "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+      "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+    ]
+  },
+  "affinity": "8-9,14-15",
+  "wall_s": 2373.65,
+  "node": "v26.12.0",
+  "root": "/home/lettuceaswell/Projects/poker-zenith4"
+}

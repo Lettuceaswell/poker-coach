@@ -1,0 +1,2 @@
+clean copy: [["v1","ok"],["v2","ok"],["v4","skipped (FROZEN.sha256 not written yet)"]]
+SOLVER SCORE v4  0 / 100   VETO: frozen-change (capped 0)   vetoStatus vetoed   NOISY

@@ -1,0 +1,8 @@
+base-commit bands 8.413; live bin md5 == tracked base gz md5: true
+r3n6 round-3 bin, NashConv 90 vs 100 (CO band drops) counts false  bands worse than base: preflop CO 
+wrong md5                                      counts false  md5 mismatch (record 00000000000000000000000000000000, live 073cb57ef8d9ac992b761cc5d96b48d1) 
+pass true, NashConv worse (130 vs 100)         counts false  candidate NashConv 130 > baseline 100 x (1+0.25) 
+pass true, NashConv worse + huge tol 5         counts false  candidate NashConv 130 > baseline 100 x (1+0.25) 
+pass false                                     counts false  pass is not true 
+roundDir missing                               counts false  roundDir data/calib/nope missing 
+record for the base bin (band total 8.41, no gain) counts true   bandTotal 8.413
