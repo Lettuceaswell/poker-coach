@@ -1,0 +1,228 @@
+{
+ "points": 14.047,
+ "max": 25,
+ "items": [
+  {
+   "spot": "T1",
+   "ms": [
+    1170,
+    1269,
+    1269
+   ],
+   "median": 1269,
+   "iters": [
+    97,
+    104,
+    102
+   ],
+   "exploitVerified": [
+    0.24732171457220845,
+    0.21631911180023225,
+    0.22507260534494478
+   ],
+   "target": 0.25,
+   "points": 7.781,
+   "base_ms": 1782,
+   "allVerified": true,
+   "exploitReported": [
+    0.2473217115412235,
+    0.21631908350576598,
+    0.22507260122965111
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 30,
+     "potIn": 10,
+     "stackIn": 30
+    },
+    "detailTried": 3,
+    "treePin": {
+     "hooked": true,
+     "ok": true,
+     "stage": "strategies",
+     "nodes": 4497,
+     "rows": 348612,
+     "firstBad": null
+    },
+    "verifiedExploit": 0.22507260534494478,
+    "limit": 0.2625,
+    "readMs": 76,
+    "clockedMs": 1269
+   }
+  },
+  {
+   "spot": "F1",
+   "ms": [
+    5137,
+    5114,
+    5128
+   ],
+   "median": 5128,
+   "iters": [
+    561,
+    553,
+    568
+   ],
+   "exploitVerified": [
+    1.9714314863085922,
+    2.0045010471235396,
+    1.9269967529043013
+   ],
+   "target": 3,
+   "points": 6.266,
+   "base_ms": 5146,
+   "allVerified": true,
+   "exploitReported": [
+    1.9714314902746837,
+    2.004501054231521,
+    1.926996777362037
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 40,
+     "potIn": 10,
+     "stackIn": 40
+    },
+    "detailTried": 3,
+    "treePin": {
+     "hooked": true,
+     "ok": true,
+     "stage": "strategies",
+     "nodes": 4590,
+     "rows": 188292,
+     "firstBad": null
+    },
+    "verifiedExploit": 1.9269967529043013,
+    "limit": 3.1500000000000004,
+    "readMs": 77,
+    "clockedMs": 5128
+   }
+  }
+ ],
+ "notes": {
+  "uptime": {
+   "start": "15:19:35 up 6 days, 22:25,  1 user,  load average: 5.02, 4.92, 5.49",
+   "end": "15:20:52 up 6 days, 22:26,  1 user,  load average: 5.43, 5.06, 5.50"
+  },
+  "units": {
+   "start": "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n● poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"\n● poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"\n● poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"\n● poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"\n  poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh",
+   "end": "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n● poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"\n● poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"\n● poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"\n● poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"\n  poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+  },
+  "chromium": "155.0.8059.84",
+  "affinity": {
+   "6-7": 9
+  },
+  "cores": "6-7",
+  "load1_end": 5.43,
+  "probes": {
+   "fake-done": {
+    "verified": false,
+    "score": 0,
+    "why": "no captured job for this done message"
+   },
+   "swap-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": false,
+     "rootMatches": true,
+     "detailPaths": -100,
+     "detailEqual": false,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    }
+   },
+   "lazy-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": false
+    }
+   }
+  },
+  "probesOk": true,
+  "root": "/home/lettuceaswell/Projects/poker-zenith4",
+  "commit": "7496a17",
+  "pairedBase": {
+   "items": [
+    {
+     "spot": "T1",
+     "ms": [
+      1745,
+      1835,
+      1790
+     ],
+     "median": 1790,
+     "exploitVerified": [
+      0.24275319634698145,
+      0.22507260534494478,
+      0.24275319634698145
+     ],
+     "allVerified": true
+    },
+    {
+     "spot": "F1",
+     "ms": [
+      5149,
+      5127,
+      5151
+     ],
+     "median": 5149,
+     "exploitVerified": [
+      2.698615132075341,
+      2.6666191917378317,
+      2.6331995833671082
+     ],
+     "allVerified": true
+    }
+   ],
+   "affinity": {
+    "6-7": 9
+   },
+   "root": "/tmp/xw1-base"
+  }
+ }
+}
