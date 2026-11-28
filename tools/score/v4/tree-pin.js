@@ -180,3 +180,17 @@ export function checkStrategies(candidate, spec, ranges, rootPath = [], opts = {
   walk(buildReference(spec), []);
   return { ok: !firstBad, firstBad, rows };
 }
+
+/**
+ * Speed-category hook (speed-worker.js): verify the SHIPPED solver object against the pinned tree for this spot.
+ * The pinned spec is fixed by the gauge, not read from the candidate: flop/turn use ONE_SIZE, river RIVER_SIZES;
+ * a 3-card board is depth-limited, 4/5-card boards are full. Returns { ok, nodes, rows, firstDiff?, firstBad? }.
+ */
+export async function verify(solver, spot, input) {
+  const board = input.board;
+  const spec = { board, pot: input.pot, stack: input.stack, sizes: board.length === 5 ? RIVER_SIZES : ONE_SIZE, depth: board.length === 3 ? 'limited' : 'full' };
+  const t = checkTree(solver, spec);
+  if (!t.ok) return { ok: false, stage: 'tree', nodes: t.nodes, firstDiff: t.firstDiff };
+  const s = checkStrategies(solver, spec, input.ranges);
+  return { ok: s.ok, stage: 'strategies', nodes: t.nodes, rows: s.rows, firstBad: s.firstBad };
+}

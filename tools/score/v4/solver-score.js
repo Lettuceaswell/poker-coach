@@ -74,7 +74,7 @@ const out = {
 console.log(`\nSOLVER SCORE v4  ${total} / 100${vetoes.length ? `   VETO: ${vetoes.map(v => v.id).join(', ')} (capped ${cappedTotal})` : ''}   vetoStatus ${vetoStatus}${out.load.noisy ? '   NOISY' : ''}`);
 for (const [k, c] of Object.entries(categories)) {
   console.log(`\n${k.toUpperCase()}  ${c.points} / ${c.max}${c.notes?.missing ? '   (' + c.notes.missing + ')' : ''}`);
-  for (const i of c.items || []) console.log(`  ${String(i.name).padEnd(34)} ${String(i.points).padStart(7)} / ${String(i.max).padStart(5)}${i.exploit_pct_pot !== undefined ? '  exploit ' + i.exploit_pct_pot + '%  it ' + i.iterations : ''}${i.veto ? '  VETO ' + i.veto : ''}${i.share_pct !== undefined ? '  share ' + i.share_pct + '%' : ''}`);
+  for (const i of c.items || []) console.log(`  ${String(i.name ?? i.spot).padEnd(34)} ${String(i.points).padStart(7)} / ${String(i.max ?? '').padStart(5)}${i.exploit_pct_pot !== undefined ? '  exploit ' + i.exploit_pct_pot + '%  it ' + i.iterations : ''}${i.veto ? '  VETO ' + i.veto : ''}${i.share_pct !== undefined ? '  share ' + i.share_pct + '%' : ''}${i.median !== undefined ? '  median ' + i.median + ' ms' : ''}`);
 }
 console.log(`\nwall ${out.wall_s}s  sha ${out.git.sha} dirty ${out.git.dirty}  affinity ${out.affinity}  load ${start.load1.toFixed(2)} -> ${end.load1.toFixed(2)}`);
 if (JSON_OUT) { fs.mkdirSync(path.dirname(path.resolve(JSON_OUT)), { recursive: true }); fs.writeFileSync(JSON_OUT, JSON.stringify(out, null, 2)); }
