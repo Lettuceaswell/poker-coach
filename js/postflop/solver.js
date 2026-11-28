@@ -638,6 +638,8 @@ function allocate(ctx) {
   const W = ctx.countOnly || ctx.input.backend === 'js' ? null : createArena(arenaBytes(ctx));
   ctx.W = W;
   if (W) for (const L of ctx.lists) relocList(W, L);
+  // showdowns built during tree construction predate the arena: move their queries in too
+  if (W) for (const sd of ctx.sdCache.values()) if (!sd.query[0].desc) { relocQuery(W, sd.query[0], sd[0]); relocQuery(W, sd.query[1], sd[1]); }
   const f64 = n => (W && W.f64(n)) || new Float64Array(n);
   let chunk = null, used = 0;
   const take = len => {
