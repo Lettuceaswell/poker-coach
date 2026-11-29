@@ -86,3 +86,4 @@ See tools/score/v4-CLOSEOUT.md.
 
 ## Zenith run 5, 2026-11-29
 - Turn 33/75/all-in menu: T1 menu 2145 ms vs 1782 ms bar. Needs the flop beta/cadence ideas applied to the turn (beta hurt T1 in run 5) or a cheaper turn tree.
+- Flop menu 33/75/all-in: validated but not shipped (pt-hud note 6 landing count 19 < 20); next: make the landing count robust or speed the menu flop further, then re-ship.

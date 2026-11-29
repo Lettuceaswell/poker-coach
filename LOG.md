@@ -267,3 +267,9 @@ Ship 1 carries Levi's iPhone playtest fixes (PLAYTEST.md notes 1-10, sealed by t
 ## Zenith run 5, 2026-11-29 — limp-defer (VAL-LIMP-010)
 - js/coach.js: the limp extension (fetch/gunzip + worker tree build) no longer starts 200 ms after the first 6-max strategy load on every page. `decodeLimp` only records the base strat; the first 6-max `mapSpot` (a hand was dealt) calls `wantLimp()`, which starts the same load on a fresh task (setTimeout 0, off-thread build). Install semantics unchanged (persistent treeFor(6), base-first acts).
 - Evidence (snapshot 672defc, cores 8-13): limp-browser-test, limp-hands-test online 1x/4x/abort/404/offline, coach-test, coach-test-limp, limp-compat-test, limp-lock-test, mapcheck 6 300, rules-test, shoot, keys-test all exit 0; v4 preflop 18.413, share 95.711%. v2 reach wall_s main 146.3/137.4 vs candidate 139.0/136.5 (median 141.8 vs 137.7), REACH 15/15 on all four. Logs /tmp/z5-evidence/limp-defer/.
+
+### Ship 2 (run 5): flop menu reverted before ship (D-108)
+- The 33/75/all-in flop menu was validated (F1 menu median ~1.93-2.0 s to 3% pot, bar 5.15 s) but REVERTED before ship 2 (commit f44ef68).
+- Reason: pt-hud-test note 6 failed twice on it (19 of 51 live solves landed during a decision, needs >= 20; fresh main 20/46). Slower flop solves with more sizes.
+- The live flop/turn menu on this ship stays 66%; the speed-menu entry above describes the validated-but-unshipped change.
+- The turn menu was never delivered (T1 menu ~2.1-2.2 s > 1.78 s rule).
