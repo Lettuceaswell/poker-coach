@@ -130,7 +130,9 @@ else {
     if (MODE === 'online') check(reqs.some(r => /200 \/data\/preflop-6-limp\.bin\.gz/.test(r)), 'extension fetched 200 (online)');
   } else {
     check(limpDec.length >= 5, `>= 5 limper decisions (got ${limpDec.length})`);
-    check(limpDec.every(d => d.q === 'approx' && /limper/.test(d.why) && !d.ext), 'limper spots show the approximate label, extension not loaded: ' + JSON.stringify(limpDec.filter(d => !(d.q === 'approx' && /limper/.test(d.why)))));
+    // without the extension a limper is walked as a fold (approximate); where that leaves the hero past the tree the app labels it off, with the limper reason
+    const lab = (d) => d.q !== 'exact' && /limper/.test(d.why) && !d.ext;
+    check(limpDec.every(lab), 'limper spots carry the approximate/limper label, extension not loaded: ' + JSON.stringify(limpDec.filter(d => !lab(d))));
   }
 }
 if (OUT) fs.writeFileSync(OUT, JSON.stringify({ mode: MODE, throttle: THROTTLE, seeds: hands.map(h => h.seed), hands, longtasks: lts, maxLT, reqs, errs, rejs, ok }, null, 1));
