@@ -83,3 +83,6 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 4. Other session: run js/narrow-solved.js in a worker, then wire multiway narrowing.
 5. Calibration: change the realization table (SB limp share rises ~5 pts every round); more minutes alone will not pass the NashConv gate. Also open: more preflop sizes, 33/75/all-in flop menu (9.1-9.6 s vs 5.15 s).
 See tools/score/v4-CLOSEOUT.md.
+
+## Zenith run 5, 2026-11-29
+- Turn 33/75/all-in menu: T1 menu 2145 ms vs 1782 ms bar. Needs the flop beta/cadence ideas applied to the turn (beta hurt T1 in run 5) or a cheaper turn tree.
