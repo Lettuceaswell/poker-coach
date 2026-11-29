@@ -87,3 +87,7 @@ Levi's brief: "I'm not there to look at data. I'm there to play a few hands, or 
 - Home has one primary action (Play) and two secondary ones: the costliest leak in plain words with its BB cost, and Lessons (Drills, Quiz). Data and tools sit below the fold. Hick's law (choice time grows with the number of equal options) and visual hierarchy: one filled card, the rest outlined.
 - Leaks are written as sentences about what he does, not codes ("SB vs open: too loose" -> "In the small blind against a raise, you play hands the solver folds."). Specific feedback (Hattie & Timperley 2007). One tap from the leak to drilling it: deliberate practice aimed at the weakness (Ericsson et al. 1993).
 - Review screens lead with the costly decisions; correct ones are folded away.
+
+## Desktop and keyboard, 2026-11-28
+Levi: a desktop version with customizable key bindings for very fast training; EliteBook first. Built as the same web app (installable window), not a separate build.
+- Every action is a rebindable key per screen; `?` shows them. Fast drills: correct answers move on after 0.7 s, misses wait (immediate specific feedback on errors, Hattie & Timperley 2007; more retrieval reps per minute, Roediger & Karpicke 2006). Whether faster pacing itself helps learning is speculative.

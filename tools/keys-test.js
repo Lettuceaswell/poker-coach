@@ -1,0 +1,91 @@
+// Keyboard layer test (desktop context: fine pointer, no touch). node tools/keys-test.js [--shots dir]
+// Checks: badges on, home keys, table keys (call/check, size chip, raise, next hand, fold), size sheet keys,
+// '?' opens the Keyboard screen, rebinding moves a key, drills answer by number and advance by Space, Esc backs out.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const shots = arg('--shots', path.join(here, '../shots/keys')); fs.mkdirSync(shots, { recursive: true });
+let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
+const srv = await startServer(path.join(here, '..')), b = await launch();
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+await ctx.addInitScript(seedScript(42)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after', orbitReview: false, calibration: false }));
+const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto(srv.origin + '/'); await p.waitForSelector('#modeCash');
+const on = (sel) => p.evaluate((s) => !!document.querySelector(s), sel);
+const heroTurn = () => p.waitForFunction(() => document.querySelector('#actions [data-a="raise"], #actions [data-a="call"], #actions [data-a="check"]'), null, { timeout: 30000 });
+const handOver = () => p.waitForFunction(() => document.querySelector('#actions [data-a="next"]'), null, { timeout: 30000 });
+const decisions = () => p.evaluate(() => (window.__poker.game().history || []).filter(h => window.__poker.game().players[h.seat]?.isHero).length);
+
+ok(await p.evaluate(() => document.body.classList.contains('kbd')), 'desktop pointer: key badges on (body.kbd)');
+await p.screenshot({ path: path.join(shots, 'home.png') });
+await p.keyboard.press('p'); await sleep(400);
+ok(!(await on('#menu.on')), 'home: P starts play');
+await heroTurn(); await sleep(300); await p.screenshot({ path: path.join(shots, 'table.png') });
+ok(await p.evaluate(() => getComputedStyle(document.querySelector('#actions [data-a="raise"], #actions [data-a="call"], #actions [data-a="check"]'), '::after').content.length > 2), 'table: buttons show their key');
+// size chip 1 then raise
+const chip1 = await p.evaluate(() => document.querySelector('#quick button')?.dataset.to || null);
+if (chip1) {
+  await p.keyboard.press('1'); await sleep(150);
+  ok(await p.evaluate((t) => document.querySelector('#actions [data-a="raise"]')?.dataset.to === t, chip1), 'table: 1 selects the first size chip');
+  // sheet: S opens, ArrowUp grows, Escape closes
+  await p.keyboard.press('s'); await sleep(350); ok(await on('#raiseSheet.on'), 'table: S opens the size sheet');
+  const v0 = await p.$eval('#raiseVal', e => e.textContent); await p.keyboard.press('ArrowUp'); await sleep(100);
+  ok((await p.$eval('#raiseVal', e => e.textContent)) !== v0, 'sheet: ArrowUp changes the size');
+  await p.keyboard.press('Escape'); await sleep(350); ok(!(await on('#raiseSheet.on')), 'sheet: Esc closes it');
+  const n0 = await decisions(); await p.keyboard.press('r'); await sleep(400);
+  ok((await decisions()) > n0, 'table: R raises with the selected size');
+}
+// play the hand out with C, then Space for the next hand
+for (let i = 0; i < 40 && !(await on('#actions [data-a="next"]')); i++) { if (await on('#actions [data-a="call"], #actions [data-a="check"]')) await p.keyboard.press('c'); await sleep(250); }
+await handOver(); const h0 = await p.evaluate(() => window.__poker.game().handNo);
+await p.keyboard.press('Space'); await sleep(600);
+ok((await p.evaluate(() => window.__poker.game().handNo)) !== h0, 'table: Space deals the next hand');
+// '?' opens the Keyboard screen; rebind Fold to X
+await p.keyboard.press('?'); await sleep(500);
+ok((await p.$eval('#panelTitle', e => e.textContent)) === 'Keyboard', '?: opens the Keyboard screen');
+await p.screenshot({ path: path.join(shots, 'keyboard.png') });
+await p.click('.kb-row[data-id="fold"] .kb-add'); await sleep(100); await p.keyboard.press('x'); await sleep(300);
+ok(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="fold"] .kb-key')].map(e => e.textContent).includes('X')), 'rebind: X added to Fold');
+await p.click('.kb-row[data-id="fold"] .kb-key[data-un="F"]'); await sleep(300);
+ok(!(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="fold"] .kb-key')].map(e => e.textContent).includes('F'))), 'rebind: F removed from Fold');
+// conflict: give C (check/call) to Fold, it must leave check/call
+await p.click('.kb-row[data-id="fold"] .kb-add'); await sleep(100); await p.keyboard.press('c'); await sleep(300);
+ok(!(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="checkcall"] .kb-key')].map(e => e.textContent).includes('C'))), 'rebind: a taken key moves (C left Check/call)');
+await p.click('#kbReset'); await sleep(300);
+ok(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="fold"] .kb-key')].map(e => e.textContent).join() === 'F'), 'reset: Fold back to F');
+await p.keyboard.press('Escape'); await sleep(400); ok(!(await on('#panel.on')), 'panel: Esc closes');
+// fold with F on the next decision
+await heroTurn(); const fh = await p.evaluate(() => window.__poker.game().handNo);
+await p.keyboard.press('f'); await sleep(700);
+// after a fold the rest of the hand resolves at once and the next hand is dealt
+ok(await p.evaluate((fh) => { const g = window.__poker.game(); return g.handNo !== fh || g.players.find(x => x.isHero).folded; }, fh), 'table: F folds');
+// home and drills
+await p.keyboard.press('Escape'); await sleep(400); ok(await on('#menu.on'), 'table: Esc goes home');
+await p.keyboard.press('d'); await p.waitForSelector('#panelBody .drill-acts button, #panelBody .quiz-acts button', { timeout: 15000 }); await sleep(300);
+await p.screenshot({ path: path.join(shots, 'drill.png') });
+await p.keyboard.press('1'); await sleep(500);
+ok(await on('#panelBody .drill-next'), 'drill: 1 answers');
+const q0 = await p.evaluate(() => document.querySelector('#panelBody').innerText.slice(0, 120));
+await p.keyboard.press('Space'); await sleep(900);
+ok((await p.evaluate(() => document.querySelector('#panelBody').innerText.slice(0, 120))) !== q0, 'drill: Space goes to the next drill');
+await p.keyboard.press('Escape'); await sleep(400); ok(!(await on('#panel.on')), 'drill: Esc closes');
+// fast drills: a correct answer advances by itself
+await p.evaluate(() => localStorage.setItem('poker-coach-keyopts-v1', JSON.stringify({ fast: true }))); await p.reload(); await p.waitForSelector('#modeDrills');
+let auto = null;
+for (let t = 0; t < 12 && auto === null; t++) {
+  await p.keyboard.press('d'); await p.waitForSelector('#panelBody .drill-acts button, #panelBody .quiz-acts button', { timeout: 15000 }); await sleep(300);
+  const best = await p.evaluate(() => { const d = document.querySelector('#panelBody [data-solver]'); return d ? +d.dataset.solver.split(',')[0].split(':')[1] : null; });
+  if (best == null) { await p.keyboard.press('Escape'); await sleep(300); continue; }
+  const s0 = await p.evaluate(() => document.querySelector('#panelBody').innerText.slice(0, 120));
+  await p.keyboard.press(String(best + 1)); await sleep(1600);
+  const s1 = await p.evaluate(() => document.querySelector('#panelBody').innerText.slice(0, 120));
+  const good = await p.evaluate(() => !!document.querySelector('#panelBody .grade.g'));
+  auto = s1 !== s0 && !good; // moved on and the answered item's grade is gone
+  await p.keyboard.press('Escape'); await sleep(300);
+}
+ok(auto === true, 'fast drills: a correct postflop answer moves on by itself');
+await p.screenshot({ path: path.join(shots, 'home-after.png') });
+ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+await b.close(); srv.close();
+console.log(fails ? `FAILED ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);

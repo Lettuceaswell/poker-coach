@@ -19,6 +19,7 @@ import { openReview } from './review.js';
 import { openReport } from './report.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
+import { installKeys, openKeys } from './keys.js';
 import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -1529,3 +1530,27 @@ const analysisCtx = () => ({
 });
 $('menuAnalysis').addEventListener('click', () => openAnalysis(analysisCtx()));
 $('analysisBtn').addEventListener('click', () => openAnalysis(analysisCtx()));
+
+// ---------- keyboard (desktop / laptop) ----------
+const keysApi = {
+  fold: () => {
+    if (!heroTurn) return false;
+    const el = $('heroCards');
+    el.style.transition = 'transform .24s ease-in, opacity .24s ease-in';
+    el.style.transform = 'translate(0, -140%) rotate(-6deg)'; el.style.opacity = '0';
+    setTimeout(() => { el.style.transition = ''; heroAct('fold'); }, 200);
+    return true;
+  },
+  allin: () => {
+    if (!heroTurn) return false;
+    const L = game.legal();
+    if (L.canRaise) { heroAct('raise', L.maxTo); return true; }
+    const b = document.querySelector('#actions [data-a="call"]'); if (b) { b.click(); return true; }
+    return false;
+  },
+  openPanel: (t, h) => openPanel(t, h, '', { replace: $('panel').classList.contains('on') && $('panelTitle').textContent === 'Keyboard' }),
+  panelView,
+  openKeys: () => { closeSheets(); openKeys(keysApi); },
+};
+installKeys(keysApi);
+$('keysBtn').addEventListener('click', () => keysApi.openKeys());
