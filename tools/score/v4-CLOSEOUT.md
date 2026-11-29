@@ -4,28 +4,29 @@ For Levi. Plain words. Every number names the file it came from (paths are in th
 
 ## The short version
 - The solver got faster and the app now answers odd bet sizes properly. Strength on the fixed preflop tree did not move.
-- Gauge v4 total: **39.12 at start -> 59.06 at the last full run** (`tools/score/v4/runs/base2-{1,2,3}.json`, `tools/score/v4/runs/ship1c.json`). Noise band on the total is 0.5.
+- Gauge v4 total: **39.12 at start -> 58.73 at the ship-final run (ship1c, earlier: 59.06)** (`tools/score/v4/runs/base2-{1,2,3}.json`, `tools/score/v4/runs/ship2.json`, `tools/score/v4/runs/ship1c.json`). Noise band on the total is 0.5; the two finish runs differ by 0.33, inside it.
 - Not done: calibrated preflop (nothing passed the gate), the open-limp tree (built, then rejected: it froze the app), the 33/75/all-in flop menu.
 - One mistake to own: the ship-1c worker pushed the unvalidated limp tree to `main` at 19:39. It was reverted at 19:46 (`036e778`). Details below.
-- FINISH STATUS: see "Ship-final run" at the bottom. Until that section is filled, the finish column is the ship1c run.
+- Finish status: section 9. The ship-final run landed; its veto status is `inconclusive`, only because port 8765 was held by a stale process.
 
 ## 1. Score: start and finish
 Gauge v4 is frozen (`tools/score/v4/FROZEN.sha256`, rules in `tools/score/v4/SCORE.md`). Total is 100 points.
 Start = mean of three clean runs on the frozen gauge commit 42ae7c6 (`tools/score/v4/runs/base2-1.json`, `base2-2.json`, `base2-3.json`).
-Finish = `tools/score/v4/runs/ship1c.json` (tree 9adee72, 2293 s, includes the full veto check). The ship2 run replaces this if it landed (bottom of this file).
+Finish = `tools/score/v4/runs/ship2.json` (tree 4ba101b = the reverted code 036e778 plus docs, 2847 s, load 4.2 -> 3.4, not noisy). The earlier full run `tools/score/v4/runs/ship1c.json` (tree 9adee72) is shown for comparison.
 
-| category (max) | start (mean of 3) | finish (ship1c) | change | noise band |
-|---|---|---|---|---|
-| preflop (25) | 10.495 | 10.495 | 0 | 0.25 |
-| postflop (30) | 14.742 | 19.791 | +5.05 | 0.5 |
-| speed (25) | 12.476 | 18.772 | +6.30 | 0.5 |
-| calib (10) | 0 | 0 | 0 | 0.25 |
-| off-tree (10) | 1.404 | 10.0 | +8.60 | 0.25 |
-| **total (100)** | **39.12** | **59.06** | **+19.94** | **0.5** |
+| category (max) | start (mean of 3) | finish (ship2) | ship1c | change (ship2) | noise band |
+|---|---|---|---|---|---|
+| preflop (25) | 10.495 | 10.495 | 10.495 | 0 | 0.25 |
+| postflop (30) | 14.742 | 19.739 | 19.791 | +5.00 | 0.5 |
+| speed (25) | 12.476 | 18.498 | 18.772 | +6.02 | 0.5 |
+| calib (10) | 0 | 0 | 0 | 0 | 0.25 |
+| off-tree (10) | 1.404 | 10.0 | 10.0 | +8.60 | 0.25 |
+| **total (100)** | **39.12** | **58.73** | **59.06** | **+19.61** | **0.5** |
 
 Source for bands: `tools/score/v4/SCORE.md` section 8. Source for the start spread: the three base2 files (total 39.12 / 39.05 / 39.19).
 
 Read these finish numbers with care:
+- The ship2 run is not flagged noisy (`ship2.json` load 4.2 -> 3.41), but its affinity was cores 6-15, not the 6-7 pin. Its veto status is `inconclusive` (see section 9).
 - The ship1c run is flagged NOISY (`ship1c.json` `load`: 1.49 at start, 10.34 at end; the limp solve units ran during it). Speed and postflop are wall-clock, so they could be off. Preflop, calib and off-tree are not wall-clock.
 - That run scored tree 9adee72. The tree now on `main` is 9adee72 plus docs and a cache bump only (`git diff 9adee72 036e778 --stat`: LOG.md, SPEC.md, TODO.md, sw.js, ship1c.json). So the score applies to main.
 - The veto check in that run was clean: frozen v1/v2/v4 ok, and the v2 comparison against main was clean (main 40 vs candidate 57.63; accuracy +1.66, speed +1.45, others 0 to -0.09; all inside their margins) (`ship1c.json` `vetoes`).
@@ -70,10 +71,10 @@ Source: `tools/score/v4/calib.md` (both tables), `data/calib/r3n6`, `r4n3`, `r4n
 ## 4. Speed before and after (desktop worker, cores 6-7)
 Base numbers are from `tools/score/v4/fixtures/speed-base.json` and `base2` runs. T1 = turn, F1 = flop. Lower is better.
 
-| spot | base | after WASM + cadence fix (paired, cores 6-7) | quiet-machine ship1c run |
+| spot | base | after WASM + cadence fix (paired, cores 6-7) | ship-final runs, quiet machine, cores 6-15 |
 |---|---|---|---|
-| T1 turn solve to 0.25% | 1782 ms (`base2` medians 1769-1819) | 1137-1286 ms (`runs/x-wasm1-speed-*.json`, `runs/x-wasm2-speed-*.json`) | 714 ms (`runs/ship1c.json`) |
-| F1 flop solve to 3% | 5146 ms (`base2` 5134-5157) | 3200-3254 ms (`runs/x-wasm2-speed-{3,4}.json`) | 3195 ms (`runs/ship1c.json`) |
+| T1 turn solve to 0.25% | 1782 ms (`base2` medians 1769-1819) | 1137-1286 ms (`runs/x-wasm1-speed-*.json`, `runs/x-wasm2-speed-*.json`) | 760 ms (`runs/ship2.json`), 714 ms (`runs/ship1c.json`) |
+| F1 flop solve to 3% | 5146 ms (`base2` 5134-5157) | 3200-3254 ms (`runs/x-wasm2-speed-{3,4}.json`) | 3190 ms (`runs/ship2.json`), 3195 ms (`runs/ship1c.json`) |
 | R1 river | 83 ms | 42 ms | not recorded here |
 
 R1 source: `bench/history.jsonl` (first line 83 ms at e81b7c7, second line 42 ms at eee560b). The same file records T1 1158 ms and F1 3242 ms at eee560b on cores 6-7 at load 6.7-8.7.
@@ -122,4 +123,11 @@ I did not touch the fenced UI files. These need the other session:
 5. **Approve a longer calibration run for 5/4/3-max, or drop it.** Every round so far raised SB limp share about 5 points and lost on NashConv. More rounds with the same table will likely do the same; the next try should change the realization table, not the minutes.
 
 ## 9. Ship-final run (ship2)
-PENDING at draft time. Filled below once `tools/score/v4/runs/ship2-status.md` and `ship2.json` land, or marked as not landed.
+Source: `tools/score/v4/runs/ship2-status.md` and `tools/score/v4/runs/ship2.json`. Both landed before my 21:05 cut-off.
+- Scored tree 4ba101b (the reverted code 036e778 plus docs only). Total **58.73**: preflop 10.495, postflop 19.739, speed 18.498 (T1 760 ms, F1 3190 ms), calib 0, off-tree 10.0. Load 4.2 -> 3.4, not noisy, 2847 s.
+- Fast tests: all exit 0, including wasm-parity, offtree, multiway-narrow, nashconv and limp-lock tests. Browser tests: wasm-browser, shoot, coach-shots, orbit-nav, legib-chips, ripple-shots, pt-assist and pt-hud all exit 0 in the lane's own runs.
+- `pt-table-check`: first run exit 1 (4 long tasks at load 2-7 right after another test), lone rerun exit 0. In the gauge run it failed on both the candidate and the main snapshot, so it is environmental (decision D-002).
+- Veto status: **inconclusive**, and not clean. The gauge could not run `shoot` because a stale `python3` http.server (pid 947493, from 18:47, not ours) still holds port 8765. Nobody killed it. The same test passed in the lane's own standalone run. Frozen v1/v2/v4: ok.
+- v2 pair (candidate 4ba101b vs main 036e778, docs-only difference): main 81.65, candidate 79.52. Learning dropped 15.56 -> 13.33 (drop 2.23 vs margin 2.24): borderline, and the lane read it as noise on identical code. Reach is 15/15 (the limp revert worked). Status clean.
+- Main push: the status file does not say the push to `main` passed (it says "see LOG.md/ledger"), and the branch tip includes a later merge of the desktop-UI work (CACHE v26) that the ship2 run did not score. I pushed only `zenith-run4`. Pushing `main` is the orchestrator's call.
+- Limp tree: retired. No limp files in tracked data at HEAD (the status file confirms).
