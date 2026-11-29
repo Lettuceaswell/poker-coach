@@ -28,6 +28,7 @@ add('why', 'table', 'Why? / coach panel', ['W'], () => click('.why-btn'));
 add('analysis', 'table', 'Analysis', ['A'], () => click('#analysisBtn'));
 add('menu', 'table', 'Home', ['Escape'], () => click('#backBtn'));
 add('units', 'table', 'BB / chips', ['U'], () => click('#unitBtn'));
+add('coach', 'table', 'Coach: always / after I act', ['T'], (api) => api.toggleCoach());
 
 // size sheet
 add('sheetUp', 'sheet', 'Bigger', ['ArrowUp', 'ArrowRight', '='], () => click('#raiseSheet .step[data-d="1"]'));

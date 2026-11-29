@@ -119,6 +119,8 @@ function applySettings() {
   document.body.classList.remove('felt-green', 'felt-navy');
   if (settings.felt !== 'black') document.body.classList.add('felt-' + settings.felt);
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
+  $('coachTog').classList.toggle('on', settings.coach === 'always');
+  $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
   $('blinds').textContent = `NLHE ${SB}/${BB}`; // short, so the Analysis button fits beside it
   document.querySelectorAll('.seg').forEach(seg => {
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[seg.dataset.key]) === b.dataset.v));
@@ -1544,6 +1546,16 @@ const analysisCtx = () => ({
 $('menuAnalysis').addEventListener('click', () => openAnalysis(analysisCtx()));
 $('analysisBtn').addEventListener('click', () => openAnalysis(analysisCtx()));
 
+// ---------- tap your seat box: coach always <-> after I act (Levi, 2026-11-28) ----------
+// Turning it on during your decision shows the solver's pick, so that decision counts as assisted.
+function toggleCoach() {
+  settings.coach = settings.coach === 'always' ? 'after' : 'always';
+  if (settings.coach === 'always') { if (heroTurn && !cs) cs = readSpot(); markAssisted(); }
+  applySettings(); render(); save();
+  return true;
+}
+$('heroBox').addEventListener('click', toggleCoach);
+
 // ---------- keyboard (desktop / laptop) ----------
 const keysApi = {
   fold: () => {
@@ -1564,6 +1576,7 @@ const keysApi = {
   openPanel: (t, h) => openPanel(t, h, '', { replace: $('panel').classList.contains('on') && $('panelTitle').textContent === 'Keyboard' }),
   panelView,
   openKeys: () => { closeSheets(); openKeys(keysApi); },
+  toggleCoach,
 };
 installKeys(keysApi);
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());

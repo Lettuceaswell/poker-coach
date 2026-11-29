@@ -77,6 +77,15 @@ for (let t = 0; t < 30 && ff === null; t++) {
 }
 ok(ff && ff.next && ff.ms < 2500, `fast fold: F before your turn ends the hand and deals the next (${ff && ff.ms} ms)`);
 ok(ff && (!ff.folds || ff.folds.at(-1) === 'f'), `fast fold: logged as a fold, not a check (${ff && JSON.stringify(ff.folds)})`);
+// seat box: tap switches the coach always <-> after I act; T does the same; turning it on mid-decision marks the decision assisted
+await p.waitForFunction(() => document.querySelector('#actions [data-a="raise"], #actions [data-a="call"], #actions [data-a="check"]'), null, { timeout: 30000 });
+const c0 = await p.evaluate(() => window.__poker.settings.coach);
+await p.click('#heroBox'); await sleep(200);
+const c1 = await p.evaluate(() => ({ c: window.__poker.settings.coach, lbl: document.querySelector('#coachTog .ct-lbl').textContent, on: document.getElementById('coachTog').classList.contains('on'), as: window.__poker.assisted() }));
+ok(c0 === 'after' && c1.c === 'always' && c1.on && c1.lbl === 'Coach on', `seat box: tap turns the coach on (${c0} -> ${c1.c}, "${c1.lbl}")`);
+ok(c1.as === true, 'seat box: turning the coach on during your decision marks it assisted');
+await p.keyboard.press('t'); await sleep(200);
+ok(await p.evaluate(() => window.__poker.settings.coach === 'after' && document.querySelector('#coachTog .ct-lbl').textContent === 'After I act'), 'T switches it back to after I act');
 // toggles: the key that opens a screen closes it
 await p.waitForFunction(() => document.querySelector('#actions [data-a], #actions [data-pre]'), null, { timeout: 30000 });
 await p.keyboard.press('a'); await sleep(500); const anOpen = await on('#panel.on') && (await p.$eval('#panelTitle', e => e.textContent)) === 'Analysis';
