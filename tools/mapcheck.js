@@ -1,7 +1,10 @@
 // How often do hero preflop decisions against the normies land on the solved tree?
 import { Game } from '../js/engine.js';
 import { makeBot, decide } from '../js/bots.js';
-import { mapSpot } from '../js/coach.js';
+import { mapSpot, decodeStrategy } from '../js/coach.js';
+import fs from 'fs';
+// the shipped app swaps the solved limp extension in; decode it here so limper spots map as they do in the app
+if (+(process.argv[2] || 6) === 6 && fs.existsSync('data/preflop-6-limp.bin')) decodeStrategy(6, new Uint8Array(fs.readFileSync('data/preflop-6-limp.bin')));
 const N = +(process.argv[2] || 6), HANDS = +(process.argv[3] || 4000);
 const g = new Game({ sb: 5, bb: 10 });
 const taken = new Set();

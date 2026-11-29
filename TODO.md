@@ -66,3 +66,5 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 - (x-wasm2) Flop 33/75/all-in menu needs ~1.8x more speed (9.1-9.6 s vs 5.15 s budget): fuse nodeValue+regretUpdate+regretTotals into one WASM node kernel, SIMD-friendly showdown (28% of T1 now), move chance/matvec loops into WASM.
 
 - (ship1b) Ship 1 not on main: re-run the full browser list + `solver-score.js --vetoes` + v2 pair on a quiet machine from ec8a527 (needs ~45 min and free ports 8765/8774; a stale python http.server on 8765 serves this worktree), then `git push origin ec8a527:main`.
+
+- (x-limp2) Limp extension follow-ups: (1) a `.vis` for the extension (visits per new node) so the app can mark thin limp spots as estimates; (2) a third open-limper (LIMPS=3 is 241k nodes, 41 MB raw) or collapse symmetric limp histories; (3) villain-range view for a limper from the locked limp rule (js/ranges.js still uses the rough chen cutoff); (4) re-solve the extension after any calibrated preflop-6 apply (it freezes the base bin); (5) limp spots for 3/4/5-max.
