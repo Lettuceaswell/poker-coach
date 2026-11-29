@@ -41,4 +41,4 @@ No fenced or frozen path touched by this task (merge brought origin/main's own v
 - Push: `f1b7b9e..9abde17  9abde1770616e410c7a76500b604f69f37a28217 -> main` (no force).
 - ls-remote: `9abde1770616e410c7a76500b604f69f37a28217	refs/heads/main` equals the validated sha.
 - Units: no own poker5-* units existed/paused, so no CONT needed. Only failed old poker-x-calib6-* (not mine) and poker-zenith5.service.
-- ship5-1 merged into zenith-run5 (merge commit, no conflicts); /tmp/ship5-1 worktree removed, branch kept.
+- ship5-1 merged into zenith-run5 via git merge (fast-forward, no conflicts); /tmp/ship5-1 worktree removed, branch kept.
