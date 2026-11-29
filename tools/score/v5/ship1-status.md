@@ -34,3 +34,11 @@ Exit 0: wasm-parity-test, calib/nashconv-test, offtree-test, multiway-narrow-tes
 
 ## Fence
 No fenced or frozen path touched by this task (merge brought origin/main's own versions of UI files).
+
+## Push result (ship1-push-b, 2026-11-29 02:20:25)
+- Validated sha: 9abde1770616e410c7a76500b604f69f37a28217 (= /tmp/z5-evidence/v-ship1/validated-sha = ship5-1 HEAD).
+- Fetch log: `git fetch origin` printed nothing; origin/main = f1b7b9e411a2 (unchanged since merge, ancestor of the sha).
+- Push: `f1b7b9e..9abde17  9abde1770616e410c7a76500b604f69f37a28217 -> main` (no force).
+- ls-remote: `9abde1770616e410c7a76500b604f69f37a28217	refs/heads/main` equals the validated sha.
+- Units: no own poker5-* units existed/paused, so no CONT needed. Only failed old poker-x-calib6-* (not mine) and poker-zenith5.service.
+- ship5-1 merged into zenith-run5 (merge commit, no conflicts); /tmp/ship5-1 worktree removed, branch kept.
