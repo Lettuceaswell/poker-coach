@@ -34,7 +34,7 @@ export function preflopRanges(game, strat) {
     const p = POSITIONS[n].indexOf(labels[h.seat]);
     if (node.p !== p) { rough = true; break; }
     const want = h.type === 'fold' ? 'f' : h.type === 'raise' ? 'r' : 'c';
-    let ai = node.acts.findIndex(x => x.t === want);
+    let ai = node.acts.findIndex(x => x.t === want && !x.limp); // an open-limp into the limp extension keeps the rough-range fallback below
     if (ai < 0) {
       // limp / extra caller: their range is unknown to the tree; mark rough and skip as a fold for walking
       const w = out.get(h.seat);

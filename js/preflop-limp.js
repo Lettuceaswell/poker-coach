@@ -72,7 +72,9 @@ export function expandBase(L, baseBytes, offsetsExt, extSize) {
 }
 
 // ---- compact form: what the browser worker hands back to the main thread (typed arrays only, transferable) ----
-// Node ids and act order are exactly buildLimpTree's. The main thread rebuilds a node object only when one is asked for.
+// Node ids are exactly buildLimpTree's. At a base id the acts are shown BASE-FIRST: the base acts in base order, then the
+// act that enters a limp subtree last. So a base `ai` (saved reviews, drills) is still the same action in the extension,
+// and the first k columns of an extension row are the base row. actCol[k] = where that act's column sits in the file.
 const TCODE = { f: 0, c: 1, r: 2 }, TNAME = ['f', 'c', 'r'];
 export function packLimpTree(L) {
   const nodes = L.tree.nodes, N = nodes.length;
@@ -80,8 +82,8 @@ export function packLimpTree(L) {
   for (const nd of nodes) if (!nd.term) na += nd.acts.length;
   const pk = {
     baseCount: L.baseCount, n: L.tree.n,
-    p: new Int8Array(N), term: new Uint8Array(N), actStart: new Int32Array(N + 1),
-    actT: new Uint8Array(na), actTo: new Float32Array(na), actNext: new Int32Array(na), actFlag: new Uint8Array(na),
+    p: new Int8Array(N), term: new Uint8Array(N), kx: new Uint8Array(N), actStart: new Int32Array(N + 1),
+    actT: new Uint8Array(na), actTo: new Float32Array(na), actNext: new Int32Array(na), actFlag: new Uint8Array(na), actCol: new Uint8Array(na),
     offs: new Int32Array(N).fill(-1), size: 0,
   };
   let k = 0, off = 0;
@@ -89,17 +91,20 @@ export function packLimpTree(L) {
     const nd = nodes[i];
     pk.actStart[i] = k;
     if (nd.term) { pk.term[i] = nd.term === 'fold' ? 1 : 2; pk.p[i] = -1; continue; }
-    pk.p[i] = nd.p; pk.offs[i] = off; off += 169 * nd.acts.length;
-    for (const a of nd.acts) {
+    pk.p[i] = nd.p; pk.kx[i] = nd.acts.length; pk.offs[i] = off; off += 169 * nd.acts.length;
+    const order = nd.acts.map((a, j) => j);
+    if (i < L.baseCount) order.sort((x, y) => (nd.acts[x].limp ? 1 : 0) - (nd.acts[y].limp ? 1 : 0) || x - y);
+    for (const j of order) {
+      const a = nd.acts[j];
       pk.actT[k] = TCODE[a.t]; pk.actTo[k] = a.to === undefined ? 0 : a.to; pk.actNext[k] = a.next;
-      pk.actFlag[k] = (a.limp ? 1 : 0) | (a.lk ? 2 : 0);
+      pk.actFlag[k] = (a.limp ? 1 : 0) | (a.lk ? 2 : 0); pk.actCol[k] = j;
       k++;
     }
   }
   pk.actStart[N] = k; pk.size = off;
   return pk;
 }
-export const packBuffers = (pk) => [pk.p.buffer, pk.term.buffer, pk.actStart.buffer, pk.actT.buffer, pk.actTo.buffer, pk.actNext.buffer, pk.actFlag.buffer, pk.offs.buffer];
+export const packBuffers = (pk) => [pk.p.buffer, pk.term.buffer, pk.kx.buffer, pk.actStart.buffer, pk.actT.buffer, pk.actTo.buffer, pk.actNext.buffer, pk.actFlag.buffer, pk.actCol.buffer, pk.offs.buffer];
 export function unpackNode(pk, id) {
   if (pk.term[id]) return { id, term: pk.term[id] === 1 ? 'fold' : 'show' };
   const acts = [];
@@ -112,18 +117,20 @@ export function unpackNode(pk, id) {
   }
   return { id, p: pk.p[id], acts };
 }
-
-export function collapseBase(L, extBytes, offsetsExt) {
-  const base = buildTree(L.tree.n);
-  let off = 0;
-  const offB = new Int32Array(base.nodes.length).fill(-1);
-  for (const nd of base.nodes) if (!nd.term) { offB[nd.id] = off; off += 169 * nd.acts.length; }
-  const out = new Uint8Array(off);
-  for (const nd of L.tree.nodes) {
-    if (nd.term || nd.id >= L.baseCount) continue;
-    const bn = base.nodes[nd.id], ko = nd.acts.length, kb = bn.acts.length;
-    const map = bn.acts.map(a => nd.acts.findIndex(x => sameAct(x, a)));
-    for (let c = 0; c < 169; c++) for (let i = 0; i < kb; i++) out[offB[nd.id] + c * kb + i] = extBytes[offsetsExt[nd.id] + c * ko + map[i]];
+// The file lists a base node's columns in tree order (f, c, r); present them base-first (in place; idempotent only once).
+export function viewRows(pk, data) {
+  const tmp = new Uint8Array(8);
+  for (let id = 0; id < pk.baseCount; id++) {
+    const K = pk.kx[id], s = pk.actStart[id];
+    if (!K) continue;
+    let same = true;
+    for (let j = 0; j < K; j++) if (pk.actCol[s + j] !== j) { same = false; break; }
+    if (same) continue;
+    for (let c = 0; c < 169; c++) {
+      const o = pk.offs[id] + c * K;
+      for (let j = 0; j < K; j++) tmp[j] = data[o + pk.actCol[s + j]];
+      for (let j = 0; j < K; j++) data[o + j] = tmp[j];
+    }
   }
-  return { base, offB, bytes: out };
+  return data;
 }
