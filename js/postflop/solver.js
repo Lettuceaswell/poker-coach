@@ -1122,12 +1122,17 @@ function evalSampledRunout(ctx, node, p, reach, out) {
   const V = two ? ((n - 4) * (n - 5)) / 2 : n - 4;
   const v = node.amt * R / (K * V);
   for (let i = 0; i < K; i++) {
-    const grp = groups[(t * K + i) % R];
-    for (let q = 0; q < grp.length; q++) {
-      const item = grp[q];
-      const b = two ? [...node.board, (item / 52) | 0, item % 52] : [...node.board, item];
-      showdownWalk(ctx, getShowdown(ctx, b), p, reach, out, v);
+    const gi = (t * K + i) % R;
+    // Showdown tables of this group's runouts, resolved once per leaf (same objects getShowdown returns from sdCache).
+    const sdg = node.plan.sdg || (node.plan.sdg = new Array(R));
+    let sds = sdg[gi];
+    if (!sds) {
+      const grp = groups[gi];
+      sds = new Array(grp.length); // grp may be a typed array: no .map
+      for (let q = 0; q < grp.length; q++) { const item = grp[q]; sds[q] = getShowdown(ctx, two ? [...node.board, (item / 52) | 0, item % 52] : [...node.board, item]); }
+      sdg[gi] = sds;
     }
+    for (let q = 0; q < sds.length; q++) showdownWalk(ctx, sds[q], p, reach, out, v);
   }
 }
 
