@@ -51,6 +51,7 @@ export function mapSpot(game) {
   const n = game.players.filter(p => !p.out).length;
   const tree = treeFor(n);
   if (!tree) return { quality: 'off', why: 'table size' };
+  if (n === LIMP_N) wantLimp();
 
   const labels = game.positions();
   const posOf = (seat) => POSITIONS[n].indexOf(labels[seat]);
@@ -168,7 +169,7 @@ function decodeLimp(bytes) {
   if (bytes.length === base.size) {
     if (limp) return { n: LIMP_N, offsets: limp.pk.offs, data: limp.data, kx: limp.pk.kx }; // already extended: same rows
     const strat = { n: LIMP_N, offsets: base.offsets, data: bytes };
-    if (typeof document !== 'undefined' && typeof fetch === 'function') scheduleLimp(strat);
+    if (typeof document !== 'undefined' && typeof fetch === 'function') pendingLimp = strat; // loaded lazily: see wantLimp()
     return strat;
   }
   const pk = packLimpTree(buildLimpTree(LIMP_N));
@@ -188,11 +189,14 @@ function installLimp(strat, pk, data) {
 }
 // browser: fetch + gunzip the solved extension (same origin, precached by sw.js; the stream decodes off-thread) while a
 // Worker builds the tree; nothing blocks the action buttons.
-let limpStarted = false;
-function scheduleLimp(strat) {
-  if (limpStarted || limpLoaded) return;
+// Lazy: nothing is fetched or built at page load. The first time a 6-max hand is mapped (a hand was dealt, a limper can
+// follow) the load starts on a fresh task; menu/review/report page loads never pay for it.
+let limpStarted = false, pendingLimp = null;
+function wantLimp() {
+  if (limpStarted || limpLoaded || !pendingLimp) return;
   limpStarted = true;
-  setTimeout(() => { loadLimpExt(strat).catch(() => { /* no extension: limper spots stay approximate */ }); }, 200);
+  const strat = pendingLimp;
+  setTimeout(() => { loadLimpExt(strat).catch(() => { /* no extension: limper spots stay approximate */ }); }, 0);
 }
 async function loadLimpExt(strat) {
   if (typeof Worker === 'undefined' || typeof DecompressionStream === 'undefined') return;
