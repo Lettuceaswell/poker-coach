@@ -44,7 +44,8 @@ export function raiseSize(n, st, p) {
 // Build the whole tree. Returns { nodes } where each decision node is
 // { id, p, acts: [{ t: 'f'|'c'|'r', to, next }] } and each terminal is
 // { id, term: 'fold'|'show', live: [players], put: [bb per player] }.
-export function buildTree(n) {
+export function buildTree(n, opts = {}) {
+  const LIMPS = opts.limps || 0; // open-limp extension: non-blind seats may limp while fewer than LIMPS limpers are in
   const nodes = [];
   const names = POSITIONS[n];
   const sb = names.indexOf('SB'), bb = names.indexOf('BB');
@@ -87,7 +88,7 @@ export function buildTree(n) {
     }
     // call / check / complete
     const blind = p === sb ? 0.5 : p === bb ? 1 : 0;
-    const limpOk = s.raises > 0 || toCall === 0 || p === sb;
+    const limpOk = s.raises > 0 || toCall === 0 || p === sb || s.limpers < LIMPS;
     // a cold call is calling a raise with no voluntary money in; the BB may always defend
     const coldOk = s.raises === 0 || toCall === 0 || p === bb || s.bets[p] > blind
       || s.callersThisLevel < MAX_COLD_CALLS;
@@ -96,7 +97,7 @@ export function buildTree(n) {
       if (s.raises === 0 && toCall > 0) t.limpers++;
       if (s.raises > 0 && toCall > 0) t.callersThisLevel++;
       t.p = nextToAct(t, p);
-      node.acts.push({ t: 'c', next: -1, _s: t });
+      node.acts.push(s.raises === 0 && toCall > 0 ? { t: 'c', next: -1, lk: 1, _s: t } : { t: 'c', next: -1, _s: t });
     }
     // raise
     if (s.raises < MAX_RAISES && !allIn) {

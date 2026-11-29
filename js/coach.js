@@ -1,12 +1,18 @@
 // Maps a live hand onto the solved preflop tree and reads the strategy there.
 import { buildTree, POSITIONS, STACK } from './preflop-tree.js';
 import { rankOf, suitOf } from './cards.js';
+import { buildLimpTree, expandBase, LIMP_N } from './preflop-limp.js';
 
+// 6-max uses the open-limp extension tree (base node ids preserved, see js/preflop-limp.js).
 const trees = {};
+let limpTree = null;
+const limpFor = () => limpTree || (limpTree = buildLimpTree(LIMP_N));
 export function treeFor(n) {
-  if (!trees[n]) trees[n] = buildTree(n);
+  if (!trees[n]) trees[n] = n === LIMP_N ? limpFor().tree : buildTree(n);
   return trees[n];
 }
+// true once the solved extension strategy is decoded: only then do limper spots map exactly
+let limpLoaded = false;
 
 // 169 hand classes: pairs, suited, offsuit. Index = hi*13+lo for suited (hi>lo),
 // lo*13+hi for offsuit, r*13+r for pairs.
@@ -49,7 +55,7 @@ export function mapSpot(game) {
     const p = posOf(h.seat);
     if (node.p !== p) return { quality: 'off', why: 'order' };
     const want = h.type === 'fold' ? 'f' : h.type === 'raise' ? 'r' : 'c';
-    let a = node.acts.find(x => x.t === want);
+    let a = node.acts.find(x => x.t === want && (limpLoaded || !x.limp));
     if (!a) {
       if (h.seat === game.toAct) return { quality: 'off', why: want === 'c' ? 'after your limp' : 'after your line' };
       if (want === 'c' && node.acts.find(x => x.t === 'f')) {
@@ -100,6 +106,7 @@ export async function loadStrategy(n, base = 'data') {
 // Binary: for every decision node in tree order, 169*acts bytes.
 export function decodeStrategy(n, bytes) {
   const tree = treeFor(n);
+  if (n === LIMP_N) return decodeLimp(tree, bytes);
   const offsets = new Int32Array(tree.nodes.length).fill(-1);
   let off = 0;
   for (const node of tree.nodes) {
@@ -126,3 +133,37 @@ export function reachAt(strat, n, path, p) {
   }
   return r;
 }
+
+// 6-max: bytes are either the base-layout preflop-6.bin (expanded here; limp rows zero until the extension arrives)
+// or a full extension-layout file (data/preflop-6-limp.bin).
+function layout(tree) {
+  const offsets = new Int32Array(tree.nodes.length).fill(-1);
+  let off = 0;
+  for (const node of tree.nodes) {
+    if (node.term) continue;
+    offsets[node.id] = off;
+    off += 169 * node.acts.length;
+  }
+  return { offsets, size: off };
+}
+function decodeLimp(tree, bytes) {
+  const { offsets, size } = layout(tree);
+  if (bytes.length === size) { limpLoaded = true; return { n: LIMP_N, offsets, data: bytes }; }
+  const strat = { n: LIMP_N, offsets, data: expandBase(limpFor(), bytes, offsets, size) };
+  if (typeof document !== 'undefined' && typeof fetch === 'function') fetchLimp(strat, size);
+  return strat;
+}
+// browser: fetch the solved limp extension (same origin, precached by sw.js) and fill the strategy in place
+async function fetchLimp(strat, size) {
+  try {
+    const res = await fetch('data/preflop-6-limp.bin.gz');
+    if (!res.ok) return;
+    const ds = res.body.pipeThrough(new DecompressionStream('gzip'));
+    const ext = new Uint8Array(await new Response(ds).arrayBuffer());
+    if (ext.length !== size) return;
+    strat.data.set(ext);
+    limpLoaded = true;
+    if (typeof window !== 'undefined') window.__limpExtLoaded = true;
+  } catch (e) { /* no extension: limper spots stay approximate */ }
+}
+export const limpExtLoaded = () => limpLoaded;
