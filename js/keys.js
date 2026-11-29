@@ -13,7 +13,7 @@ const A = [];
 const add = (id, ctx, label, keys, run) => A.push({ id, ctx, label, keys, run });
 
 // table, your turn or waiting
-add('fold', 'table', 'Fold', ['F'], (api) => api.fold() || click('#actions [data-pre="checkfold"]'));
+add('fold', 'table', 'Fold (any time: before your turn it is a fast fold, never check/fold)', ['F'], (api) => api.fold());
 add('check', 'table', 'Check', ['Space'], () => click('#actions [data-a="check"]') || click('#actions [data-pre="check"]'));
 add('call', 'table', 'Call', ['C'], () => click('#actions [data-a="call"]') || click('#actions [data-pre="call"]'));
 add('raise', 'table', 'Bet / raise (selected size)', ['R'], () => click('#actions [data-a="raise"]'));
@@ -106,6 +106,9 @@ export function resetKeys() { over = {}; persist(); }
 export function setFast(v) { opts.fast = !!v; saveOpts(); }
 
 let capture = null; // (key) => void while rebinding
+let openedBy = null; // the action whose key opened the current panel
+// screens a key toggles even when they were opened by tap
+const TOGGLE = { Analysis: ['analysis', 'mAnalysis'], Keyboard: ['help'], "Why you're losing": ['leaks'], Hands: ['hands'], Drills: ['drills'], Quiz: ['quiz'] };
 export const captureNext = (fn) => { capture = fn; };
 
 // fast drills: a correct answer moves on by itself after a short look; a miss waits for you (feedback first)
@@ -146,10 +149,21 @@ export function installKeys(api) {
     const t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) && t.type !== 'checkbox' && t.type !== 'range') { if (k === 'Escape') t.blur(); return; }
     const s = screen();
+    // the key that opened a screen closes it again (A opens and closes Analysis, ? the Keyboard screen, W the coach panel ...)
+    if (s === 'panel' || s === 'drill') {
+      const title = $('#panelTitle')?.textContent || '';
+      const ids = TOGGLE[title] || (openedBy && openedBy.title === title ? [openedBy.id] : []);
+      if (ids.some(id => keysOf(A.find(a => a.id === id)).includes(k))) { e.preventDefault(); click('#panelClose'); openedBy = null; return; }
+    }
     if (s === 'settings') { if (k === 'Escape' || k === ',') { e.preventDefault(); click('#sheetBg'); } return; }
     for (const a of ordered(s)) {
       if (!inScreen(a, s) || !keysOf(a).includes(k)) continue;
-      if (a.run(api)) { e.preventDefault(); return; }
+      const was = $('#panel.on') ? $('#panelTitle').textContent : null;
+      if (a.run(api)) {
+        e.preventDefault();
+        setTimeout(() => { const t = $('#panel.on') ? $('#panelTitle').textContent : null; if (t && t !== was) openedBy = { id: a.id, title: t }; }, 400);
+        return;
+      }
     }
     if (k === 'Space' || k === 'Enter') e.preventDefault(); // never let a key re-press whatever button the mouse last focused
   });

@@ -62,6 +62,31 @@ await heroTurn(); const fh = await p.evaluate(() => window.__poker.game().handNo
 await p.keyboard.press('f'); await sleep(700);
 // after a fold the rest of the hand resolves at once and the next hand is dealt
 ok(await p.evaluate((fh) => { const g = window.__poker.game(); return g.handNo !== fh || g.players.find(x => x.isHero).folded; }, fh), 'table: F folds');
+// fast fold: F before your turn ends the hand for you at once, never a check/fold
+let ff = null;
+for (let t = 0; t < 30 && ff === null; t++) {
+  await p.waitForFunction(() => document.querySelector('#actions [data-pre], #actions [data-a]'), null, { timeout: 30000 });
+  if (await on('#actions [data-a="next"]')) { await p.keyboard.press('Space'); await sleep(300); continue; }
+  if (!(await on('#actions [data-pre]'))) { await p.keyboard.press(await on('#actions [data-a="check"]') ? 'Space' : 'c'); await sleep(200); continue; }
+  const before = await p.evaluate(() => ({ n: window.__poker.game().handNo, t: performance.now() }));
+  await p.keyboard.press('f');
+  await p.waitForFunction((n) => window.__poker.game().handNo !== n, before.n, { timeout: 8000 }).catch(() => {});
+  const after = await p.evaluate(() => ({ n: window.__poker.game().handNo, t: performance.now() }));
+  const folds = await p.evaluate((n) => { const h = (JSON.parse(localStorage.getItem('poker-coach-history-v1') || '{}').hands || []).find(x => x.no === n); return h ? (h.decisions || []).map(d => d.chosen) : null; }, before.n);
+  ff = { ms: Math.round(after.t - before.t), next: after.n !== before.n, folds };
+}
+ok(ff && ff.next && ff.ms < 2500, `fast fold: F before your turn ends the hand and deals the next (${ff && ff.ms} ms)`);
+ok(ff && (!ff.folds || ff.folds.at(-1) === 'f'), `fast fold: logged as a fold, not a check (${ff && JSON.stringify(ff.folds)})`);
+// toggles: the key that opens a screen closes it
+await p.waitForFunction(() => document.querySelector('#actions [data-a], #actions [data-pre]'), null, { timeout: 30000 });
+await p.keyboard.press('a'); await sleep(500); const anOpen = await on('#panel.on') && (await p.$eval('#panelTitle', e => e.textContent)) === 'Analysis';
+await p.keyboard.press('a'); await sleep(500);
+ok(anOpen && !(await on('#panel.on')), 'toggle: A opens and closes Analysis');
+await p.keyboard.press('?'); await sleep(500); const kbOpen = await on('#panel.on');
+await p.keyboard.press('?'); await sleep(500);
+ok(kbOpen && !(await on('#panel.on')), 'toggle: ? opens and closes the Keyboard screen');
+await p.click('#analysisBtn'); await sleep(500); await p.keyboard.press('a'); await sleep(500);
+ok(!(await on('#panel.on')), 'toggle: A closes Analysis opened by a tap');
 // home and drills
 await p.keyboard.press('Escape'); await sleep(400); ok(await on('#menu.on'), 'table: Esc goes home');
 await p.keyboard.press('d'); await p.waitForSelector('#panelBody .drill-acts button, #panelBody .quiz-acts button', { timeout: 15000 }); await sleep(300);
@@ -71,7 +96,7 @@ ok(await on('#panelBody .drill-next'), 'drill: 1 answers');
 const q0 = await p.evaluate(() => document.querySelector('#panelBody').innerText.slice(0, 120));
 await p.keyboard.press('Space'); await sleep(900);
 ok((await p.evaluate(() => document.querySelector('#panelBody').innerText.slice(0, 120))) !== q0, 'drill: Space goes to the next drill');
-await p.keyboard.press('Escape'); await sleep(400); ok(!(await on('#panel.on')), 'drill: Esc closes');
+await p.keyboard.press('d'); await sleep(500); ok(!(await on('#panel.on')), 'toggle: D closes Drills');
 // fast drills: a correct answer advances by itself
 await p.evaluate(() => localStorage.setItem('poker-coach-keyopts-v1', JSON.stringify({ fast: true }))); await p.reload(); await p.waitForSelector('#modeDrills');
 let auto = null;
