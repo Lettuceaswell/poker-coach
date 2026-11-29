@@ -109,9 +109,11 @@ export async function request(game, heroSeat, strat) {
   const bb = game.bb;
   const pot = game.pot / bb; // excludes this street's bets
   const stack = Math.min(...[oopSeat, ipSeat].map(i => game.players[i].stack + game.players[i].bet)) / bb;
-  // flop/turn: one bet size (66%) + 3x raise + all-in solves ~4x faster on a phone;
-  // river keeps the full menu (33%/75%/all-in) since it solves in well under a second
-  const sizes = game.street === 'river' ? undefined : { bet: [0.66], raise: [3], allin: true, maxBets: 3, allinThreshold: 0.67 };
+  // flop: 33%/75%/all-in + 3x raise (menu restored run 5: F1 ~2.0 s to 3% after cadence + beta work).
+  // turn: still one bet size (66%): the turn menu measured T1 2145 ms vs the 1782 ms bar. River: full default menu.
+  const sizes = game.street === 'river' ? undefined
+    : game.street === 'flop' ? { bet: [0.33, 0.75], raise: [3], allin: true, maxBets: 3, allinThreshold: 0.67 }
+    : { bet: [0.66], raise: [3], allin: true, maxBets: 3, allinThreshold: 0.67 };
   const input = {
     board: game.board.slice(), pot, stack, ranges, sizes,
     maxMs: MAX_MS[game.street], targetExploit: 0.3,
