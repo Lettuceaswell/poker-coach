@@ -119,6 +119,8 @@ function applySettings() {
   document.body.classList.remove('felt-green', 'felt-navy');
   if (settings.felt !== 'black') document.body.classList.add('felt-' + settings.felt);
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
+  $('coachTog').classList.toggle('on', settings.coach === 'always');
+  $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
   $('blinds').textContent = `NLHE ${SB}/${BB}`; // short, so the Analysis button fits beside it
   document.querySelectorAll('.seg').forEach(seg => {
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[seg.dataset.key]) === b.dataset.v));
@@ -694,7 +696,7 @@ $('newTable').addEventListener('click', () => {
     el.style.transition = 'transform .3s cubic-bezier(.2,1.4,.4,1), opacity .3s';
     el.style.transform = ''; el.style.opacity = '';
     setTimeout(() => { el.style.transition = ''; }, 320);
-    if (swiped) { pre = 'checkfold'; render(); }
+    if (swiped) { fastFold(); }
     else if (tapped && pre === 'checkfold') { pre = null; render(); }
   };
   el.addEventListener('touchstart', (e) => { if (begin(e.touches[0].clientX, e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
@@ -723,7 +725,7 @@ async function think(i) {
       const p = Math.min(1, (performance.now() - t0) / ms);
       const t = document.querySelector(`#seat-${i} .timer`);
       if (t) t.style.setProperty('--p', p);
-      if (p >= 1) res(); else requestAnimationFrame(tick);
+      if (p >= 1 || pre === 'fold') res(); else requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
@@ -733,6 +735,18 @@ async function think(i) {
 let paused = true;
 let resumeGate = null;
 const gate = () => (paused ? new Promise(r => { resumeGate = r; }) : null);
+
+// Fast fold (Levi): fold before your turn and the hand is over for you at once. The fold is applied the moment
+// the action reaches you (the bots in front act instantly), then the rest resolves instantly and the next hand deals.
+function fastFold() {
+  const h = hero();
+  if (game.handOver || h.folded || h.out || h.allIn || heroTurn || paused) return false;
+  pre = 'fold';
+  const el = $('heroCards');
+  el.style.transition = 'transform .24s ease-in, opacity .24s ease-in';
+  el.style.transform = 'translate(0, -140%) rotate(-6deg)'; el.style.opacity = '0';
+  return true;
+}
 
 // after you fold, the rest of the hand resolves instantly
 function fastForward() {
@@ -773,7 +787,8 @@ async function loop() {
       if (p.isHero) {
         acting = -1;
         const L = game.legal();
-        const auto = pre === 'checkfold' ? (L.canCheck ? 'check' : 'fold')
+        const auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
+          : pre === 'checkfold' ? (L.canCheck ? 'check' : 'fold')
           : pre === 'check' && L.canCheck ? 'check'
           : pre === 'call' && L.toCall === preCall ? 'call'
           : pre === 'callany' ? (L.canCheck ? 'check' : 'call') : null;
@@ -783,7 +798,7 @@ async function loop() {
         assisted = !auto && (settings.coach === 'always' || pendingAssist);
         pendingAssist = false;
         if (auto) {
-          await sleep(200);
+          if (auto !== 'fold' || pre !== null) await sleep(200);
           grade(auto);
           game.act(auto);
         } else {
@@ -1531,10 +1546,20 @@ const analysisCtx = () => ({
 $('menuAnalysis').addEventListener('click', () => openAnalysis(analysisCtx()));
 $('analysisBtn').addEventListener('click', () => openAnalysis(analysisCtx()));
 
+// ---------- tap your seat box: coach always <-> after I act (Levi, 2026-11-28) ----------
+// Turning it on during your decision shows the solver's pick, so that decision counts as assisted.
+function toggleCoach() {
+  settings.coach = settings.coach === 'always' ? 'after' : 'always';
+  if (settings.coach === 'always') { if (heroTurn && !cs) cs = readSpot(); markAssisted(); }
+  applySettings(); render(); save();
+  return true;
+}
+$('heroBox').addEventListener('click', toggleCoach);
+
 // ---------- keyboard (desktop / laptop) ----------
 const keysApi = {
   fold: () => {
-    if (!heroTurn) return false;
+    if (!heroTurn) return fastFold();
     const el = $('heroCards');
     el.style.transition = 'transform .24s ease-in, opacity .24s ease-in';
     el.style.transform = 'translate(0, -140%) rotate(-6deg)'; el.style.opacity = '0';
@@ -1551,6 +1576,7 @@ const keysApi = {
   openPanel: (t, h) => openPanel(t, h, '', { replace: $('panel').classList.contains('on') && $('panelTitle').textContent === 'Keyboard' }),
   panelView,
   openKeys: () => { closeSheets(); openKeys(keysApi); },
+  toggleCoach,
 };
 installKeys(keysApi);
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());

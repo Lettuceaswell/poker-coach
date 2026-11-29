@@ -710,7 +710,8 @@ body.kbd #actions [data-a], body.kbd #quick button, body.kbd .drill-acts button,
 body.kbd #actions [data-a]::after, body.kbd #quick button::after, body.kbd .drill-acts button::after, body.kbd .quiz-acts button::after, body.kbd .why-btn::after, body.kbd #analysisBtn::after, body.kbd #raiseGo::after {
   position: absolute; top: -7px; right: 10px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; background: #2a2a2e; color: #d6d6da;
   font: 600 13px/18px var(--font); text-align: center; pointer-events: none; box-shadow: 0 0 0 1.5px #000; }
-body.kbd #actions [data-a="check"]::after, body.kbd #actions [data-a="call"]::after { content: var(--k-checkcall); }
+body.kbd #actions [data-a="check"]::after { content: var(--k-check); }
+body.kbd #actions [data-a="call"]::after { content: var(--k-call); }
 body.kbd #actions [data-a="raise"]::after { content: var(--k-raise); }
 body.kbd #actions [data-a]::after { top: 50%; transform: translateY(-50%); right: 14px; box-shadow: none; }
 body.kbd #actions [data-a="more"]::after { content: var(--k-sheet); top: -7px; right: 2px; transform: none; box-shadow: 0 0 0 1.5px #000; }
@@ -755,3 +756,16 @@ body.kbd #quick { overflow: visible; padding-top: 6px; height: 50px; }
   .an-btn { left: calc(50% - 280px + 62px); }
   body:has(#panel.on) .an-btn { display: none; }
 }
+/* seat box = coach switch: a thin pill sitting on the box's bottom edge (white when on; green stays the coach's pick) */
+.hero-box { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hero-box:active { background: rgba(255, 255, 255, .04); }
+.coach-tog { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 4px;
+  border-radius: 999px; background: var(--bg, #000); border: 1.5px solid var(--line); white-space: nowrap; pointer-events: none; }
+body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { background: #05140d; }
+.ct-sw { position: relative; width: 24px; height: 14px; border-radius: 999px; background: #3a3a3e; transition: background .2s; }
+.ct-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #8d8d92; transition: transform .2s, background .2s; }
+.coach-tog.on .ct-sw { background: #f2f2f2; }
+.coach-tog.on .ct-sw::after { transform: translateX(10px); background: #000; }
+.ct-lbl { font-size: 13px; font-weight: 600; color: var(--dim); letter-spacing: .01em; }
+.coach-tog.on .ct-lbl { color: #f2f2f2; }
+.hero-row { margin-bottom: 11px; }
