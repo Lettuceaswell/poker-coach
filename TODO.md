@@ -72,3 +72,10 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 ## Zenith run 4 (solver), 2026-11-28: ship 1c
 - Shipped to main at 9adee72+docs: gauge v4, WASM SIMD kernels, off-tree re-solve, bench.html, NashConv calib gate (nothing applied: r3n6, 5/4/3 all refused), flop drills 1116 spots.
 - Next: x-limp (SB limp extension) and the SB limp share the calib candidates keep inflating; merge back/ship 2.
+## Zenith run 4 (solver), 2026-11-28: closeout, ranked next steps
+1. Levi: open bench.html on the iPhone, send T1/F1 ms (append to bench/history.jsonl).
+2. Retry the open-limp extension (commit 0f1457d, /tmp/xlimp2-salvage) with a worker-side tree build; it hung the app (v2 REACH 15 -> 0).
+3. Decide AGPL (b-inary/postflop-solver); until then WASM kernels stay the path.
+4. Other session: run js/narrow-solved.js in a worker, then wire multiway narrowing.
+5. Calibration: change the realization table (SB limp share rises ~5 pts every round); more minutes alone will not pass the NashConv gate. Also open: more preflop sizes, 33/75/all-in flop menu (9.1-9.6 s vs 5.15 s).
+See tools/score/v4-CLOSEOUT.md.
