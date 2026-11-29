@@ -335,7 +335,30 @@ function exploitability() {
     let s = 0; for (let c = 0; c < 169; c++) s += COMBOS[c] * v[c];
     sum += s / Z;
   }
-  return sum / 2; // BB per hand each player could gain on average
+  // Expected rake with both players on avg(): u0+u1 = -E[rake] (fold terminals are zero-sum, showdowns lose the rake).
+  const mass = r => { let m = 0; for (let c = 0; c < 169; c++) m += COMBOS[c] * r[c]; return m / 1326; };
+  const rakeWalk = (id, r0, r1) => {
+    const nd = nodes[id];
+    if (nd.term) {
+      if (nd.term !== 'show') return 0;
+      const g = nd.put[0] + nd.put[1];
+      return Math.min(RAKE * g, RAKE_CAP) * mass(r0) * mass(r1);
+    }
+    let t = 0;
+    nd.acts.forEach((a, ai) => {
+      const q = new Float64Array(169);
+      const src = nd.p === 0 ? r0 : r1;
+      let any = 0;
+      for (let c = 0; c < 169; c++) { q[c] = src[c] * avg(id, c)[ai]; any += q[c]; }
+      if (any > 0) t += nd.p === 0 ? rakeWalk(a.next, q, r1) : rakeWalk(a.next, r0, q);
+    });
+    return t;
+  };
+  const ones = new Float64Array(169).fill(1);
+  const rake = rakeWalk(0, ones, ones);
+  // BB per hand each player could gain on average (the old number: halved BR sum, ignores the rake, can go negative)
+  // nashconv = BR0 + BR1 - (u0 + u1) = un-halved BR sum + E[rake]; >= 0 by construction.
+  return { old: sum / 2, nashconv: sum + rake, rake };
 }
 
 function writeOut() {
@@ -382,7 +405,7 @@ for (;;) {
     if (now >= nextReport || done) {
       nextReport = now + REPORT_MS;
       const ex = exploitability();
-      log(`${((now - t0) / 60000).toFixed(1)}m it ${it} | RFI ${rfiReport()} | ${checks()}${ex !== null ? ` | exploitability ${(ex * 1000).toFixed(1)} mbb/hand` : ''}`);
+      log(`${((now - t0) / 60000).toFixed(1)}m it ${it} | RFI ${rfiReport()} | ${checks()}${ex !== null ? ` | exploitability ${(ex.old * 1000).toFixed(1)} mbb/hand | nashconv ${(ex.nashconv * 1000).toFixed(2)} mbb rake ${(ex.rake * 1000).toFixed(2)} mbb` : ''}`);
       writeOut();
     }
     if (done) break;

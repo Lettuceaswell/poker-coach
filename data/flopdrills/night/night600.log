@@ -1,0 +1,48 @@
+job BTN-BB-SRP #3
+job BTN-BB-SRP #5
+job SB-BB-SRP #6
+job BTN-BB-SRP #8
+job BTN-BB-SRP #9
+job CO-BB-SRP #11
+job SB-BB-SRP #13
+job CO-BB-SRP #15
+job BTN-BB-SRP #16
+job CO-BB-SRP #22
+job BTN-BB-SRP #20
+job BTN-BB-SRP #22
+job CO-BB-SRP #26
+job CO-BB-SRP #27
+job BTN-BB-SRP #25
+job BTN-BB-SRP #27
+job BTN-BB-SRP #30
+job BTN-BB-SRP #31
+job BTN-BB-SRP #37
+job BTN-BB-SRP #68
+job BTN-BB-SRP #71
+job BTN-BB-SRP #75
+job BTN-BB-SRP #77
+23 skip jobs from data/flopdrills/night/night300.log
+BTN-BB-SRP #5 7d6d3c 603.9 s exploit 1.66 -> 3 spots
+BTN-BB-SRP #3 5sJd8c 604.8 s exploit 1.93 -> 3 spots
+SB-BB-SRP #6 3c5h7s 601.5 s exploit 1.23 -> 3 spots
+BTN-BB-SRP #8 4h6s9c 603.1 s exploit 1.46 -> 3 spots
+CO-BB-SRP #11 2h8c5s 601.6 s exploit 1.29 -> 3 spots
+BTN-BB-SRP #9 Qs9c6c 602.5 s exploit 1.24 -> 3 spots
+CO-BB-SRP #15 6cQh8s 603.1 s exploit 1.41 -> 3 spots
+SB-BB-SRP #13 5h7c2d 603.8 s exploit 1.20 -> 3 spots
+CO-BB-SRP #22 8hAc4s 601.3 s exploit 1.35 -> 3 spots
+BTN-BB-SRP #16 KdQh3s 603.5 s exploit 1.30 -> 3 spots
+BTN-BB-SRP #22 7hJsAd 602.9 s exploit 1.41 -> 3 spots
+BTN-BB-SRP #20 5s2c6d 603.6 s exploit 1.99 -> 3 spots
+CO-BB-SRP #27 7d9h4c 601.6 s exploit 1.23 -> 3 spots
+CO-BB-SRP #26 Qc5s7h 601.4 s exploit 1.26 -> 3 spots
+BTN-BB-SRP #27 6d5d2h 602.6 s exploit 1.27 -> 3 spots
+BTN-BB-SRP #25 4hTd7s 603.1 s exploit 1.32 -> 3 spots
+BTN-BB-SRP #31 Jh8c5h 602.6 s exploit 1.12 -> 3 spots
+BTN-BB-SRP #30 3d5s8h 603.5 s exploit 1.61 -> 3 spots
+BTN-BB-SRP #68 8s4h6d 603.6 s exploit 1.58 -> 3 spots
+BTN-BB-SRP #37 5s7d3c 603.7 s exploit 1.69 -> 3 spots
+BTN-BB-SRP #75 9d6c2h 603.3 s exploit 1.42 -> 3 spots
+BTN-BB-SRP #71 5s3dQh 603.6 s exploit 1.30 -> 3 spots
+BTN-BB-SRP #77 Jc2sTh 603.5 s exploit 1.26 -> 3 spots
+done: 69 spots, 23 flops solved, 7260 s wall -> /home/lettuceaswell/Projects/poker-zenith4/data/flopdrills/night/flops-night600.json

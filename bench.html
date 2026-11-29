@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver bench</title>
+<style>
+body{background:#000;color:#ddd;font:15px/1.4 system-ui,sans-serif;margin:0;padding:14px}
+h1{font-size:18px;margin:0 0 6px}
+button{background:#222;color:#fff;border:1px solid #666;border-radius:6px;padding:12px 16px;font-size:16px;margin:8px 8px 8px 0}
+button:disabled{color:#777}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+td,th{border-bottom:1px solid #333;padding:5px 4px;text-align:left;font-size:14px}
+pre{white-space:pre-wrap;word-break:break-word;color:#aaa;font-size:12px}
+#status{color:#ccc;min-height:1.4em}
+</style>
+<h1>Solver bench</h1>
+<div>Runs three fixed spots in a background worker: one warmup, then the median of 3. Keep this tab open and the phone awake; it takes about a minute or two.</div>
+<button id="go">Run bench</button><button id="copy" disabled>Copy results</button>
+<div id="status"></div>
+<table><thead><tr><th>Spot</th><th>ms (median)</th><th>iters</th><th>exploit %</th><th>path</th></tr></thead><tbody id="rows"></tbody></table>
+<pre id="dev"></pre>
+<script type="module">
+import { SPOTS, inputOf } from './bench/spots.js';
+const $ = id => document.getElementById(id);
+let wasm = 'js';
+try { const m = await import('./js/postflop/solver.js'); const f = m.WASM_ACTIVE ?? m.wasmActive ?? m.USING_WASM; if (f === true || (typeof f === 'function' && f())) wasm = 'wasm'; } catch (e) {}
+const dev = `ua: ${navigator.userAgent}\ncores: ${navigator.hardwareConcurrency}  mem: ${navigator.deviceMemory ?? '?'}GB  path: ${wasm}`;
+$('dev').textContent = dev;
+const median = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const results = [];
+function solveOnce(w, spot, id) {
+  return new Promise((res, rej) => {
+    const t0 = performance.now();
+    w.onmessage = e => { const m = e.data; if (m.id !== id) return; if (m.error) return rej(new Error(m.error)); if (m.done) res({ ms: performance.now() - t0, iter: m.iter, exploit: m.exploit, reason: m.reason }); };
+    w.onerror = e => rej(new Error('worker error ' + e.message));
+    w.postMessage({ cmd: 'solve', id, input: inputOf(spot), hands: [], path: [] });
+  });
+}
+$('go').onclick = async () => {
+  $('go').disabled = true; $('copy').disabled = true; $('rows').innerHTML = ''; results.length = 0;
+  for (const spot of SPOTS) {
+    const w = new Worker('./js/postflop/worker.js', { type: 'module' });
+    try {
+      const runs = []; let id = 0;
+      for (let r = 0; r < 4; r++) {
+        $('status').textContent = `${spot.key}: ${r === 0 ? 'warmup' : 'run ' + r + ' of 3'}`;
+        const x = await solveOnce(w, spot, ++id); if (r) runs.push(x);
+      }
+      const last = runs[runs.length - 1];
+      const row = { spot: spot.key, ms: Math.round(median(runs.map(x => x.ms))), all: runs.map(x => Math.round(x.ms)), iters: last.iter, exploit: last.exploit, path: wasm };
+      results.push(row);
+      const ex = row.exploit == null ? 'not measured' : row.exploit.toFixed(3);
+      $('rows').insertAdjacentHTML('beforeend', `<tr><td>${row.spot}</td><td>${row.ms}</td><td>${row.iters}</td><td>${ex}</td><td>${row.path}</td></tr>`);
+    } catch (e) { results.push({ spot: spot.key, error: String(e.message) }); $('rows').insertAdjacentHTML('beforeend', `<tr><td>${spot.key}</td><td colspan="4">error: ${e.message}</td></tr>`); }
+    w.terminate();
+  }
+  $('status').textContent = 'Done.'; $('go').disabled = false; $('copy').disabled = false;
+};
+$('copy').onclick = async () => {
+  const lines = ['bench ' + new Date().toISOString(), dev.replace('\n', ' | ')];
+  for (const r of results) lines.push(r.error ? `${r.spot} error ${r.error}` : `${r.spot} ms=${r.ms} (${r.all.join('/')}) iters=${r.iters} exploit=${r.exploit == null ? 'na' : r.exploit.toFixed(3)} path=${r.path}`);
+  const text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); $('status').textContent = 'Copied.'; }
+  catch (e) { $('status').textContent = 'Copy blocked; select the text below.'; $('dev').textContent = dev + '\n\n' + text; }
+};
+window.__bench = { results };
+</script>

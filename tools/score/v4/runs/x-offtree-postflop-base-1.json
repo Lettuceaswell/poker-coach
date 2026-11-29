@@ -1,0 +1,230 @@
+{
+  "gauge": "v4",
+  "max": {
+    "preflop": 25,
+    "postflop": 30,
+    "speed": 25,
+    "calib": 10,
+    "offtree": 10
+  },
+  "total": 14.72,
+  "cappedTotal": 14.72,
+  "vetoes": [],
+  "vetoStatus": "not-run",
+  "vetoDetail": null,
+  "passedForKeep": false,
+  "categories": {
+    "postflop": {
+      "points": 14.715,
+      "max": 30,
+      "items": [
+        {
+          "name": "postflop R1 K96-3-2",
+          "street": "river",
+          "points": 2.341,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 7,
+          "iterations": 469,
+          "exploit_pct_pot": 0.04018,
+          "treeNodes": 63,
+          "strategyRows": 8349,
+          "windowMs": 256,
+          "materializeMs": 2,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop R2 Q85-4-2",
+          "street": "river",
+          "points": 2.543,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 7,
+          "iterations": 541,
+          "exploit_pct_pot": 0.02771,
+          "treeNodes": 63,
+          "strategyRows": 8547,
+          "windowMs": 256,
+          "materializeMs": 3,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop R3 A77-2-J",
+          "street": "river",
+          "points": 2.817,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 2,
+          "iterations": 639,
+          "exploit_pct_pot": 0.01674,
+          "treeNodes": 57,
+          "strategyRows": 7410,
+          "windowMs": 252,
+          "materializeMs": 1,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop T1 AJ7s-4",
+          "street": "turn",
+          "points": 1.138,
+          "max": 3.75,
+          "budget_ms": 1200,
+          "elapsed_ms": 1205,
+          "createMs": 20,
+          "iterations": 78,
+          "exploit_pct_pot": 0.36877,
+          "treeNodes": 4497,
+          "strategyRows": 348612,
+          "windowMs": 1361,
+          "materializeMs": 85,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop T2 T83-9",
+          "street": "turn",
+          "points": 0.542,
+          "max": 3.75,
+          "budget_ms": 1200,
+          "elapsed_ms": 1214,
+          "createMs": 30,
+          "iterations": 50,
+          "exploit_pct_pot": 1.10511,
+          "treeNodes": 4497,
+          "strategyRows": 411162,
+          "windowMs": 1344,
+          "materializeMs": 65,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop F1 K96",
+          "street": "flop",
+          "points": 1.907,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4010,
+          "createMs": 10,
+          "iterations": 265,
+          "exploit_pct_pot": 2.98247,
+          "treeNodes": 4590,
+          "strategyRows": 188292,
+          "windowMs": 4126,
+          "materializeMs": 62,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop F2 QsTs4h",
+          "street": "flop",
+          "points": 1.95,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4002,
+          "createMs": 7,
+          "iterations": 233,
+          "exploit_pct_pot": 2.75341,
+          "treeNodes": 4590,
+          "strategyRows": 282012,
+          "windowMs": 4137,
+          "materializeMs": 64,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop F3 8c5d2h",
+          "street": "flop",
+          "points": 1.477,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4014,
+          "createMs": 8,
+          "iterations": 118,
+          "exploit_pct_pot": 6.58599,
+          "treeNodes": 4590,
+          "strategyRows": 521424,
+          "windowMs": 4140,
+          "materializeMs": 65,
+          "postReadMs": 0
+        }
+      ],
+      "notes": {
+        "budget_ms": {
+          "river": 250,
+          "turn": 1200,
+          "flop": 4000
+        },
+        "curve": {
+          "river": {
+            "full": 0.003,
+            "zero": 3
+          },
+          "turn": {
+            "full": 0.003,
+            "zero": 3
+          },
+          "flop": {
+            "full": 0.1,
+            "zero": 100
+          }
+        },
+        "affinity": "6-7"
+      },
+      "wall_s": 20.37
+    }
+  },
+  "only": "postflop",
+  "git": {
+    "sha": "0fc8933bd63ee79b997f038ac31b0c16ed74863c",
+    "dirty": false
+  },
+  "load": {
+    "start": {
+      "uptime": "15:35:18 up 6 days, 22:40,  1 user,  load average: 4.98, 4.70, 4.92",
+      "load1": 4.98,
+      "units": [
+        "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+        "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+        "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+        "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+        "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+        "poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+      ]
+    },
+    "end": {
+      "uptime": "15:35:39 up 6 days, 22:41,  1 user,  load average: 5.13, 4.75, 4.93",
+      "load1": 5.13,
+      "units": [
+        "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+        "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+        "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+        "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+        "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+        "poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+      ]
+    },
+    "noisy": false,
+    "noisyThreshold": 9
+  },
+  "unitsActive": {
+    "start": [
+      "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+      "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+      "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+      "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+      "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+      "poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+    ],
+    "end": [
+      "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+      "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+      "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+      "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+      "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+      "poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+    ]
+  },
+  "affinity": "6-7",
+  "wall_s": 20.45,
+  "node": "v26.12.0",
+  "root": "/tmp/xoff-base"
+}

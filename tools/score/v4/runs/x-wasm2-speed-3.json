@@ -1,0 +1,228 @@
+{
+ "points": 16.124,
+ "max": 25,
+ "items": [
+  {
+   "spot": "T1",
+   "ms": [
+    1232,
+    1281,
+    1374
+   ],
+   "median": 1281,
+   "iters": [
+    99,
+    101,
+    98
+   ],
+   "exploitVerified": [
+    0.23819612524394626,
+    0.2294569577338079,
+    0.24275319634698145
+   ],
+   "target": 0.25,
+   "points": 7.738,
+   "base_ms": 1782,
+   "allVerified": true,
+   "exploitReported": [
+    0.23819614284640464,
+    0.2294569251727702,
+    0.24275322093414708
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 30,
+     "potIn": 10,
+     "stackIn": 30
+    },
+    "detailTried": 3,
+    "treePin": {
+     "hooked": true,
+     "ok": true,
+     "stage": "strategies",
+     "nodes": 4497,
+     "rows": 348612,
+     "firstBad": null
+    },
+    "verifiedExploit": 0.24275319634698145,
+    "limit": 0.2625,
+    "readMs": 119,
+    "clockedMs": 1374
+   }
+  },
+  {
+   "spot": "F1",
+   "ms": [
+    3200,
+    3204,
+    3347
+   ],
+   "median": 3204,
+   "iters": [
+    255,
+    239,
+    255
+   ],
+   "exploitVerified": [
+    2.9982918511320604,
+    2.8934811498712834,
+    2.9982918511320604
+   ],
+   "target": 3,
+   "points": 8.386,
+   "base_ms": 5146,
+   "allVerified": true,
+   "exploitReported": [
+    2.9982918378879417,
+    2.8934810640247175,
+    2.9982918378879417
+   ],
+   "reasons": [
+    "target",
+    "target",
+    "target"
+   ],
+   "verifyDetail": {
+    "ok": true,
+    "checks": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    },
+    "rootInfo": {
+     "pot": 10,
+     "stack": 40,
+     "potIn": 10,
+     "stackIn": 40
+    },
+    "detailTried": 3,
+    "treePin": {
+     "hooked": true,
+     "ok": true,
+     "stage": "strategies",
+     "nodes": 4590,
+     "rows": 188292,
+     "firstBad": null
+    },
+    "verifiedExploit": 2.9982918511320604,
+    "limit": 3.1500000000000004,
+    "readMs": 111,
+    "clockedMs": 3347
+   }
+  }
+ ],
+ "notes": {
+  "uptime": {
+   "start": "15:53:12 up 6 days, 22:58,  1 user,  load average: 9.00, 10.63, 9.31",
+   "end": "15:54:30 up 6 days, 22:59,  1 user,  load average: 7.11, 9.67, 9.08"
+  },
+  "units": {
+   "start": "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-flopdrills.service   loaded active running [systemd-run] /usr/bin/taskset -c 8-9 bash -c \"node tools/flopdrills/build.js --skips-from data/flopdrills/night/night300.log --secs 600 --tag night600 --workers 2 --out data/flopdrills/night > data/flopdrills/night/night600.log 2>&1\"\n● poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"\n● poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"\n● poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"\n● poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"\n  poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh",
+   "end": "poker-calib4.service       loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-flopdrills.service   loaded active running [systemd-run] /usr/bin/taskset -c 8-9 bash -c \"node tools/flopdrills/build.js --skips-from data/flopdrills/night/night300.log --secs 600 --tag night600 --workers 2 --out data/flopdrills/night > data/flopdrills/night/night600.log 2>&1\"\n● poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"\n● poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"\n● poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"\n● poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"\n  poker-zenith4.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+  },
+  "chromium": "155.0.8059.84",
+  "affinity": {
+   "6-7": 9
+  },
+  "cores": "6-7",
+  "load1_end": 7.11,
+  "probes": {
+   "fake-done": {
+    "verified": false,
+    "score": 0,
+    "why": "no captured job for this done message"
+   },
+   "swap-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": false,
+     "rootMatches": true,
+     "detailPaths": -100,
+     "detailEqual": false,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": true
+    }
+   },
+   "lazy-solver": {
+    "verified": false,
+    "score": 0,
+    "why": {
+     "iterEqual": true,
+     "rootMatches": true,
+     "detailPaths": 3,
+     "detailEqual": true,
+     "treePin": true,
+     "brOk": true,
+     "noExtraIters": true,
+     "readsOk": false
+    }
+   }
+  },
+  "probesOk": true,
+  "root": "/tmp/xw2-cand",
+  "commit": "eee560b",
+  "pairedBase": {
+   "items": [
+    {
+     "spot": "T1",
+     "ms": [
+      1662,
+      1757,
+      2120
+     ],
+     "median": 1757,
+     "exploitVerified": [
+      0.21631911180023225,
+      0.22064076731450774,
+      0.23819612524394626
+     ],
+     "allVerified": true
+    },
+    {
+     "spot": "F1",
+     "ms": [
+      5225,
+      5187,
+      5222
+     ],
+     "median": 5222,
+     "exploitVerified": [
+      2.367830854554704,
+      2.524677765174943,
+      2.474828288803511
+     ],
+     "allVerified": true
+    }
+   ],
+   "affinity": {
+    "6-7": 9
+   },
+   "root": "/tmp/xw2-base"
+  }
+ }
+}

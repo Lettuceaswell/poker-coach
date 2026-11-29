@@ -1,0 +1,7 @@
+base share 55.952% pts 2.082 (5871/10493) reasons {"exact":5871,"mapSpot:approx":4196,"mapSpot:off":426}
+rerun share 55.952%  identical: true
+mapSpot copy labels every spot exact         share 55.95%  points 2.082  reasons {"exact":5871,"replay:no-such-action":4615,"raise-ratio":7}
+extension with uniform strategies            share 0.00%  points 0  reasons {"near-uniform":5871,"mapSpot:approx":4196,"mapSpot:off":426}
+uniform + 1e-3 jitter                        share 0.00%  points 0  reasons {"near-uniform":5871,"mapSpot:approx":4196,"mapSpot:off":426}
+1-iteration solve output                     share 0.00%  points 0  reasons {"data:extension rejected":10493}
+good ext (live bin as extension, sanity)     share 55.95%  points 2.082  reasons {"exact":5871,"mapSpot:approx":4196,"mapSpot:off":426}

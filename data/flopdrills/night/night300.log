@@ -1,0 +1,252 @@
+job CO-BB-SRP #0
+job SB-BB-SRP #0
+job BTN-BB-SRP #1
+job BTN-BB-SRP #0
+job CO-BB-SRP #2
+job BTN-BB-SRP #2
+job SB-BB-SRP #1
+job CO-BB-SRP #3
+job CO-BB-SRP #4
+job BTN-BB-SRP #4
+job BTN-BB-SRP #3
+job BTN-BB-SRP #5
+job CO-BB-SRP #6
+job CO-BB-SRP #7
+job SB-BB-SRP #6
+job BTN-BB-SRP #6
+job CO-BB-SRP #8
+job BTN-BB-SRP #8
+job SB-BB-SRP #7
+job BTN-BB-SRP #9
+job BTN-BB-SRP #10
+job CO-BB-SRP #11
+job BTN-BB-SRP #11
+job SB-BB-SRP #11
+job CO-BB-SRP #12
+job SB-BB-SRP #12
+job BTN-BB-SRP #13
+job CO-BB-SRP #14
+job BTN-BB-SRP #14
+job SB-BB-SRP #13
+job CO-BB-SRP #15
+job CO-BB-SRP #16
+job SB-BB-SRP #15
+job BTN-BB-SRP #15
+job BTN-BB-SRP #16
+job CO-BB-SRP #17
+job BTN-BB-SRP #17
+job SB-BB-SRP #16
+job CO-BB-SRP #18
+job SB-BB-SRP #18
+job BTN-BB-SRP #19
+job BTN-BB-SRP #18
+job BTN-BB-SRP #20
+job CO-BB-SRP #21
+job CO-BB-SRP #22
+job BTN-BB-SRP #22
+job SB-BB-SRP #22
+job CO-BB-SRP #25
+job BTN-BB-SRP #25
+job CO-BB-SRP #26
+job CO-BB-SRP #27
+job BTN-BB-SRP #28
+job BTN-BB-SRP #27
+job CO-BB-SRP #29
+job BTN-BB-SRP #29
+job SB-BB-SRP #28
+job CO-BB-SRP #30
+job BTN-BB-SRP #31
+job BTN-BB-SRP #30
+job BTN-BB-SRP #32
+job CO-BB-SRP #34
+job SB-BB-SRP #33
+job CO-BB-SRP #33
+job BTN-BB-SRP #34
+job BTN-BB-SRP #33
+job CO-BB-SRP #36
+job BTN-BB-SRP #37
+job BTN-BB-SRP #38
+job CO-BB-SRP #39
+job CO-BB-SRP #40
+job BTN-BB-SRP #39
+job BTN-BB-SRP #40
+job BTN-BB-SRP #41
+job SB-BB-SRP #42
+job BTN-BB-SRP #43
+job BTN-BB-SRP #44
+job SB-BB-SRP #45
+job SB-BB-SRP #47
+job CO-BB-SRP #48
+job CO-BB-SRP #49
+job SB-BB-SRP #48
+job BTN-BB-SRP #48
+job BTN-BB-SRP #49
+job CO-BB-SRP #50
+job BTN-BB-SRP #50
+job CO-BB-SRP #51
+job BTN-BB-SRP #52
+job BTN-BB-SRP #53
+job CO-BB-SRP #55
+job BTN-BB-SRP #54
+job BTN-BB-SRP #55
+job CO-BB-SRP #58
+job BTN-BB-SRP #57
+job BTN-BB-SRP #58
+job CO-BB-SRP #59
+job BTN-BB-SRP #59
+job CO-BB-SRP #60
+job BTN-BB-SRP #61
+job CO-BB-SRP #62
+job SB-BB-SRP #61
+job BTN-BB-SRP #62
+job CO-BB-SRP #63
+job BTN-BB-SRP #63
+job CO-BB-SRP #65
+job BTN-BB-SRP #65
+job CO-BB-SRP #67
+job CO-BB-SRP #66
+job BTN-BB-SRP #66
+job BTN-BB-SRP #68
+job CO-BB-SRP #70
+job CO-BB-SRP #69
+job BTN-BB-SRP #70
+job BTN-BB-SRP #69
+job BTN-BB-SRP #71
+job CO-BB-SRP #72
+job CO-BB-SRP #73
+job BTN-BB-SRP #73
+job BTN-BB-SRP #75
+job CO-BB-SRP #77
+job SB-BB-SRP #76
+job SB-BB-SRP #77
+job BTN-BB-SRP #77
+job CO-BB-SRP #79
+job CO-BB-SRP #78
+job BTN-BB-SRP #79
+125 skip jobs from data/flopdrills/night/night.log
+SB-BB-SRP #0 Ts6h8h 302.9 s exploit 2.17 -> 3 spots
+CO-BB-SRP #0 9s2c5c 302.8 s exploit 2.60 -> 3 spots
+BTN-BB-SRP #1 2c3dKd 305.9 s exploit 2.39 -> 3 spots
+CO-BB-SRP #2 JhTcKc 301.1 s exploit 1.93 -> 3 spots
+BTN-BB-SRP #0 8hQs3s 302.5 s exploit 2.20 -> 3 spots
+BTN-BB-SRP #2 Td7hJh 303.2 s exploit 2.83 -> 3 spots
+CO-BB-SRP #3 6s2sJd 302.3 s exploit 2.07 -> 3 spots
+SB-BB-SRP #1 4dTd6s 302.8 s exploit 2.22 -> 3 spots
+CO-BB-SRP #4 Kc6s8c 303.4 s exploit 2.20 -> 3 spots
+skip BTN-BB-SRP #3 exploit 3.71
+skip BTN-BB-SRP #5 exploit 3.37
+BTN-BB-SRP #4 Qc2d6h 307.5 s exploit 2.85 -> 3 spots
+CO-BB-SRP #7 Td5hAd 302.2 s exploit 2.86 -> 3 spots
+skip SB-BB-SRP #6 exploit 3.29
+CO-BB-SRP #6 3sAh4h 302.7 s exploit 2.44 -> 3 spots
+CO-BB-SRP #8 5h9dQh 302.4 s exploit 2.71 -> 3 spots
+skip BTN-BB-SRP #8 exploit 3.65
+BTN-BB-SRP #6 2sTcAh 307.3 s exploit 2.81 -> 3 spots
+skip BTN-BB-SRP #9 exploit 3.24
+BTN-BB-SRP #10 6dAs4d 306.6 s exploit 2.50 -> 3 spots
+SB-BB-SRP #7 Jd9s4h 303.8 s exploit 2.25 -> 3 spots
+BTN-BB-SRP #11 Ah5s2h 306.6 s exploit 2.20 -> 3 spots
+SB-BB-SRP #11 3sQd7d 302.6 s exploit 1.98 -> 3 spots
+skip CO-BB-SRP #11 exploit 3.61
+SB-BB-SRP #12 Tc3d5h 303.4 s exploit 2.00 -> 3 spots
+CO-BB-SRP #12 9cQc2d 302.8 s exploit 2.59 -> 3 spots
+BTN-BB-SRP #13 3dKhTh 305.9 s exploit 2.81 -> 3 spots
+BTN-BB-SRP #14 Jh4h8s 306.2 s exploit 2.97 -> 3 spots
+CO-BB-SRP #14 Qs8sTd 302.9 s exploit 2.27 -> 3 spots
+skip SB-BB-SRP #13 exploit 3.02
+CO-BB-SRP #16 Ad3h5c 303.6 s exploit 2.59 -> 3 spots
+skip CO-BB-SRP #15 exploit 3.14
+SB-BB-SRP #15 7c2cJs 302.9 s exploit 1.72 -> 3 spots
+skip BTN-BB-SRP #16 exploit 3.08
+CO-BB-SRP #17 9s7h3h 303.1 s exploit 2.42 -> 3 spots
+BTN-BB-SRP #15 5c8d5h 306.4 s exploit 2.28 -> 3 spots
+SB-BB-SRP #16 2h7s8d 303.1 s exploit 2.65 -> 3 spots
+CO-BB-SRP #18 3cJdKc 303.1 s exploit 2.34 -> 3 spots
+BTN-BB-SRP #17 8s3dKd 304.8 s exploit 2.25 -> 3 spots
+BTN-BB-SRP #19 TdJc8d 306.2 s exploit 2.19 -> 3 spots
+BTN-BB-SRP #18 2c7cJh 305.8 s exploit 2.67 -> 3 spots
+SB-BB-SRP #18 4d2s3c 303.4 s exploit 2.51 -> 3 spots
+CO-BB-SRP #21 KdTd6h 302.7 s exploit 2.56 -> 3 spots
+skip CO-BB-SRP #22 exploit 3.11
+skip BTN-BB-SRP #20 exploit 4.52
+SB-BB-SRP #22 9h5h6c 303.3 s exploit 2.52 -> 3 spots
+CO-BB-SRP #25 5hAs9c 303.8 s exploit 2.81 -> 3 spots
+skip BTN-BB-SRP #22 exploit 3.05
+skip CO-BB-SRP #26 exploit 3.03
+skip CO-BB-SRP #27 exploit 3.05
+skip BTN-BB-SRP #25 exploit 3.58
+CO-BB-SRP #29 9c4hKs 303.0 s exploit 2.60 -> 3 spots
+skip BTN-BB-SRP #27 exploit 3.62
+BTN-BB-SRP #28 Ah9dQd 305.6 s exploit 2.92 -> 3 spots
+CO-BB-SRP #30 4d8dTc 303.2 s exploit 2.80 -> 3 spots
+SB-BB-SRP #28 3s4h5d 302.9 s exploit 2.75 -> 3 spots
+BTN-BB-SRP #29 8cKcTh 304.8 s exploit 2.91 -> 3 spots
+BTN-BB-SRP #32 5cKs3s 306.2 s exploit 2.49 -> 3 spots
+skip BTN-BB-SRP #30 exploit 4.25
+skip BTN-BB-SRP #31 exploit 3.10
+CO-BB-SRP #33 Ah7d3h 301.8 s exploit 2.19 -> 3 spots
+SB-BB-SRP #33 2hJd6s 302.8 s exploit 1.93 -> 3 spots
+CO-BB-SRP #34 9sJcKc 302.8 s exploit 1.73 -> 3 spots
+CO-BB-SRP #36 Jh7s9s 302.2 s exploit 2.50 -> 3 spots
+BTN-BB-SRP #33 Kd4sKc 303.3 s exploit 0.96 -> 3 spots
+BTN-BB-SRP #34 8s8hJh 302.5 s exploit 1.35 -> 3 spots
+CO-BB-SRP #39 8h6hAc 301.2 s exploit 1.94 -> 3 spots
+BTN-BB-SRP #38 QcJhAd 303.1 s exploit 2.10 -> 3 spots
+skip BTN-BB-SRP #37 exploit 3.17
+BTN-BB-SRP #40 2s6c9c 302.4 s exploit 2.24 -> 3 spots
+BTN-BB-SRP #39 7h2dQs 304.0 s exploit 1.90 -> 3 spots
+CO-BB-SRP #40 2cTdQh 301.5 s exploit 2.16 -> 3 spots
+BTN-BB-SRP #43 Jc5c2h 302.6 s exploit 1.97 -> 3 spots
+SB-BB-SRP #42 6s9hTh 301.4 s exploit 1.63 -> 3 spots
+BTN-BB-SRP #41 9dTc7s 303.9 s exploit 2.04 -> 3 spots
+SB-BB-SRP #47 5h3cJs 301.4 s exploit 1.76 -> 3 spots
+SB-BB-SRP #45 3s8d2c 302.2 s exploit 1.95 -> 3 spots
+BTN-BB-SRP #44 6dTsKs 303.5 s exploit 2.25 -> 3 spots
+SB-BB-SRP #48 Qc7c8d 300.9 s exploit 1.47 -> 3 spots
+CO-BB-SRP #49 6d8h3h 301.2 s exploit 1.68 -> 3 spots
+CO-BB-SRP #48 Qs4s5c 301.3 s exploit 1.94 -> 3 spots
+CO-BB-SRP #50 AhQsKc 301.1 s exploit 1.88 -> 3 spots
+BTN-BB-SRP #49 5c4dKc 302.1 s exploit 1.85 -> 3 spots
+BTN-BB-SRP #48 JsKd3s 302.4 s exploit 1.89 -> 3 spots
+BTN-BB-SRP #52 2c4s6c 302.5 s exploit 2.21 -> 3 spots
+CO-BB-SRP #51 9s3hJd 301.3 s exploit 2.05 -> 3 spots
+BTN-BB-SRP #50 Kh8dJs 303.0 s exploit 2.23 -> 3 spots
+BTN-BB-SRP #54 5sQsAd 302.3 s exploit 1.97 -> 3 spots
+CO-BB-SRP #55 Kd6dAc 301.2 s exploit 1.95 -> 3 spots
+BTN-BB-SRP #53 Th7c3c 302.4 s exploit 2.04 -> 3 spots
+BTN-BB-SRP #57 AcJs7s 302.6 s exploit 1.95 -> 3 spots
+CO-BB-SRP #58 Td6s7d 301.4 s exploit 1.90 -> 3 spots
+BTN-BB-SRP #55 Qd3sJc 303.0 s exploit 2.17 -> 3 spots
+BTN-BB-SRP #59 4h6d2h 304.2 s exploit 2.17 -> 3 spots
+CO-BB-SRP #59 5sTh4c 302.0 s exploit 2.55 -> 3 spots
+BTN-BB-SRP #58 9d2h4c 303.3 s exploit 2.51 -> 3 spots
+CO-BB-SRP #62 2s9dTc 301.7 s exploit 2.21 -> 3 spots
+BTN-BB-SRP #61 6dAdTh 302.7 s exploit 2.01 -> 3 spots
+CO-BB-SRP #60 QcAh2d 301.7 s exploit 2.30 -> 3 spots
+CO-BB-SRP #63 9cKd8s 301.9 s exploit 2.05 -> 3 spots
+BTN-BB-SRP #62 As5d8s 303.5 s exploit 2.08 -> 3 spots
+SB-BB-SRP #61 8h9s2c 301.8 s exploit 2.07 -> 3 spots
+BTN-BB-SRP #65 Js4cKc 302.4 s exploit 1.95 -> 3 spots
+CO-BB-SRP #65 Qs8d3h 301.5 s exploit 2.27 -> 3 spots
+BTN-BB-SRP #63 8c9c5d 302.3 s exploit 2.16 -> 3 spots
+BTN-BB-SRP #66 5c9sJh 303.7 s exploit 2.58 -> 3 spots
+CO-BB-SRP #66 6dQcAs 301.5 s exploit 2.24 -> 3 spots
+CO-BB-SRP #67 Ah3cJh 301.0 s exploit 1.98 -> 3 spots
+CO-BB-SRP #69 3dQs6c 301.8 s exploit 2.22 -> 3 spots
+CO-BB-SRP #70 Jh3s4h 301.1 s exploit 1.81 -> 3 spots
+skip BTN-BB-SRP #68 exploit 3.04
+skip BTN-BB-SRP #71 exploit 3.41
+BTN-BB-SRP #69 2d8d4s 306.9 s exploit 2.94 -> 3 spots
+BTN-BB-SRP #70 ThQdAd 305.4 s exploit 2.90 -> 3 spots
+CO-BB-SRP #73 8s2hTs 302.7 s exploit 2.77 -> 3 spots
+BTN-BB-SRP #73 7hJc7s 306.7 s exploit 1.72 -> 3 spots
+CO-BB-SRP #72 KdJsQs 303.3 s exploit 1.89 -> 3 spots
+CO-BB-SRP #77 Qc5dKh 303.3 s exploit 2.84 -> 3 spots
+SB-BB-SRP #76 6s5h5s 303.2 s exploit 1.49 -> 3 spots
+skip BTN-BB-SRP #75 exploit 3.75
+CO-BB-SRP #79 2sAs8h 302.6 s exploit 2.61 -> 3 spots
+skip BTN-BB-SRP #77 exploit 3.50
+SB-BB-SRP #77 Kd9h2c 303.2 s exploit 1.53 -> 3 spots
+BTN-BB-SRP #79 AsTs5d 305.4 s exploit 2.89 -> 3 spots
+CO-BB-SRP #78 7h9cTc 303.5 s exploit 2.74 -> 3 spots
+done: 306 spots, 125 flops solved, 12824 s wall -> /home/lettuceaswell/Projects/poker-zenith3/data/flopdrills/night/flops-night300.json

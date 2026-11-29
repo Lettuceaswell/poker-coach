@@ -1,6 +1,6 @@
 // Gate and apply a calibrated-preflop result.
 //
-//   node tools/calib/apply.js [--dir data/calib] [--players 6] [--round R] [--hu-tol MBB] [--apply]
+//   node tools/calib/apply.js [--dir data/calib] [--players 6] [--round R] [--tol-file F] [--hu-seed S] [--apply]
 //
 // Default is a dry run: it prints the checks and exits 0 (accept) or 1 (refuse); no file is touched.
 // With --apply and all checks passing it backs up the current solution into <dir>/backup/, replaces
@@ -10,15 +10,21 @@
 //   1. SB limp share goes down vs the current data/preflop-N.bin.
 //   2. BTN RFI is closer to the reference (42%).
 //   3. BB defense vs BTN open is closer to the reference band 45-60% (inside the band counts as distance 0).
-//   4. HU exploitability (mbb/hand, gauges.jsonl huExploitMbb, same table-free vs table solve the run logged)
-//      is not worse than the round-0 baseline: cand <= base + --hu-tol (default 0). Lower is better.
+//   4. HU NashConv = BR0 + BR1 - (u0+u1) (mbb/hand; tools/solve.js, rake included, always >= 0). The baseline (table-free) and the
+//      candidate (<dir>/realization-rR.json) are solved HERE for the same minutes, same seed, back to back on this process's cores.
+//      Gate: cand <= base * (1 + tolRel); tolRel and the minutes come from data/calib/nashconv-tol.json (tools/calib/nashconv-tol.js,
+//      >= 3 baseline seeds, fixed before any candidate was looked at). The old gauges.jsonl huExploitMbb (halved BR sum, ignores
+//      the rake, negative) is printed for the record only.
+//      Limitation: NashConv measures how converged each solve is in its OWN game, not which model is right.
 //   5. Sanity: gauges.jsonl round 0 matches the current bin (else the baseline is stale), candidate bin loads.
 // Baseline gauges are recomputed here from data/preflop-N.bin with the same code the run used (tools/calib/lib.js).
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import crypto from 'crypto';
 import { loadBin, gauges } from './lib.js';
+import { huNashConv } from './nashconv-tol.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const argv = process.argv.slice(2);
@@ -26,7 +32,8 @@ const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i
 const DO_APPLY = argv.includes('--apply');
 const N = +opt('players', 6);
 const DIR = path.resolve(root, opt('dir', 'data/calib'));
-const HU_TOL = +opt('hu-tol', 0);
+const TOLF = path.resolve(root, opt('tol-file', 'data/calib/nashconv-tol.json'));
+const HU_SEED = +opt('hu-seed', 7);
 const REF = { btn: 42, bbLo: 45, bbHi: 60 };
 const pct = x => +(100 * x).toFixed(2);
 const bandDist = (x, lo, hi) => (x < lo ? lo - x : x > hi ? x - hi : 0);
@@ -76,8 +83,20 @@ if (B.bb != null) {
   const db = bandDist(B.bb, REF.bbLo, REF.bbHi), dc = bandDist(C.bb, REF.bbLo, REF.bbHi);
   line('BB def vs BTN (%) 45-60', B.bb, C.bb, dc === 0 || dc < db, `distance to band ${db.toFixed(2)} -> ${dc.toFixed(2)}, must shrink or be inside`);
 } else notes.push('no BTN seat at this table size; BB defense check skipped');
-if (base.huExploitMbb == null || cand.huExploitMbb == null) fail('huExploitMbb missing from gauges.jsonl');
-else line('HU exploitability (mbb)', base.huExploitMbb, cand.huExploitMbb, cand.huExploitMbb <= base.huExploitMbb + HU_TOL, `must not be worse than baseline (tol ${HU_TOL}); lower is better`);
+let ncRec = null, tolRec = null;
+if (!fs.existsSync(TOLF)) fail(`${TOLF} missing: run tools/calib/nashconv-tol.js first`);
+else {
+  tolRec = JSON.parse(fs.readFileSync(TOLF, 'utf8'));
+  const tfile = path.join(DIR, `realization-r${cand.round}.json`);
+  if (!fs.existsSync(tfile)) fail(`${tfile} missing (candidate HU game)`);
+  else if (!(tolRec.runs && tolRec.runs.length >= 3)) fail('nashconv-tol.json has < 3 baseline seeds');
+  else {
+    const b = huNashConv(tolRec.minutes, HU_SEED, null), c = huNashConv(tolRec.minutes, HU_SEED, tfile);
+    ncRec = { b, c };
+    console.log(`NashConv solves: ${tolRec.minutes} min each, seed ${HU_SEED}, back to back; base ${b.iterations} its, cand ${c.iterations} its; old gauge (record only) base ${b.oldMbb} cand ${c.oldMbb}; run1 gauges.jsonl ${base.huExploitMbb} -> ${cand.huExploitMbb}`);
+    line('HU NashConv (mbb)', b.nashconvMbb, c.nashconvMbb, c.nashconvMbb <= b.nashconvMbb * (1 + tolRec.tolRel), `must be <= base x (1+${tolRec.tolRel}) = ${(b.nashconvMbb * (1 + tolRec.tolRel)).toFixed(2)}; lower is better`);
+  }
+}
 if (stale.length) console.log('FAIL  baseline sanity           ' + reasons[0]);
 for (const n of notes) console.log('note: ' + n);
 
@@ -98,4 +117,13 @@ for (const ext of ['bin', 'vis']) {
 }
 const r = spawnSync('node', ['tools/pack.js'], { cwd: root, stdio: 'inherit' });
 if (r.status !== 0) { console.log('pack.js failed; restore from ' + bdir); process.exit(2); }
+const md5 = crypto.createHash('md5').update(fs.readFileSync(curFile)).digest('hex');
+const rec = {
+  players: N, md5, roundDir: path.relative(root, DIR), round: cand.round,
+  baseline: { nashconvMbb: ncRec.b.nashconvMbb, minutes: tolRec.minutes, iterations: ncRec.b.iterations },
+  candidate: { nashconvMbb: ncRec.c.nashconvMbb, minutes: tolRec.minutes, iterations: ncRec.c.iterations },
+  tol: tolRec.tolRel, gates: { sbLimp: true, btnRfi: true, bbDef: true, nashconv: true }, pass: true, appliedAt: new Date().toISOString(),
+};
+fs.writeFileSync(path.join(root, `data/calib/landed-${N}.json`), JSON.stringify(rec, null, 1) + '\n');
+console.log(`wrote data/calib/landed-${N}.json (md5 ${md5})`);
 console.log('Applied and packed. Next: bump CACHE in sw.js, run the LOG.md tests, rescore with v2.');

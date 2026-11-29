@@ -1,0 +1,850 @@
+{
+  "gauge": "v4",
+  "max": {
+    "preflop": 25,
+    "postflop": 30,
+    "speed": 25,
+    "calib": 10,
+    "offtree": 10
+  },
+  "total": 37.14,
+  "cappedTotal": 37.14,
+  "vetoes": [
+    {
+      "id": "test-failure",
+      "why": "pt-table-check"
+    },
+    {
+      "id": "v2-drop",
+      "why": "v2 veto test-failure"
+    }
+  ],
+  "vetoStatus": "vetoed",
+  "vetoDetail": {
+    "checks": [
+      "frozen",
+      "tests",
+      "v2"
+    ],
+    "inconclusive": [
+      "coach-shots: port 8774 busy, not run"
+    ],
+    "frozen": [
+      {
+        "name": "v1",
+        "status": "ok",
+        "ok": true,
+        "bad": []
+      },
+      {
+        "name": "v2",
+        "status": "ok",
+        "ok": true,
+        "bad": []
+      },
+      {
+        "name": "v4",
+        "status": "ok",
+        "ok": true,
+        "bad": []
+      }
+    ],
+    "tests": {
+      "results": [
+        {
+          "name": "rules-test",
+          "cmd": "node tools/rules-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 8546
+        },
+        {
+          "name": "sim 300",
+          "cmd": "node tools/sim.js 300",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 935
+        },
+        {
+          "name": "coach-test",
+          "cmd": "node tools/coach-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 2347
+        },
+        {
+          "name": "postflop-test --quick",
+          "cmd": "node tools/postflop-test.js --quick",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 34663
+        },
+        {
+          "name": "mapcheck 6 300",
+          "cmd": "node tools/mapcheck.js 6 300",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 1202
+        },
+        {
+          "name": "postflop-regress",
+          "cmd": "node tools/postflop-regress.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 2319
+        },
+        {
+          "name": "threeway-test --quick",
+          "cmd": "node tools/threeway-test.js --quick",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 9593
+        },
+        {
+          "name": "calib-verdict-test",
+          "cmd": "node tools/calib-verdict-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 225
+        },
+        {
+          "name": "shoot",
+          "cmd": "node tools/shoot.js",
+          "exit": 1,
+          "signal": null,
+          "ok": true,
+          "ms": 42349,
+          "tail": "n_main:111\n    triggerUncaughtException(\n    ^\n\npage.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#actions button[data-a=\"raise\"], #actions button[data-a=\"call\"], #actions button[data-a=\"check\"]') to be visible\n\n    at waitTurn (/home/lettuceaswell/Projects/poker-zenith4/tools/shoot.js:21:26)\n    at /home/lettuceaswell/Projects/poker-zenith4/tools/shoot.js:50:7 {\n  log: [\n    `  - waiting for locator('#actions button[data-a=\"raise\"], #actions button[data-a=\"call\"], #actions button[data-a=\"check\"]') to be visible`\n  ],\n  name: 'TimeoutError'\n}\n\nNode.js v26.12.0\n",
+          "flake": true,
+          "rerun": {
+            "name": "shoot",
+            "cmd": "node tools/shoot.js",
+            "exit": 0,
+            "signal": null,
+            "ok": true,
+            "ms": 12444
+          }
+        },
+        {
+          "name": "coach-shots",
+          "ok": false,
+          "notRun": "port busy"
+        },
+        {
+          "name": "orbit-nav",
+          "cmd": "node tools/orbit-nav.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 35392
+        },
+        {
+          "name": "legib-chips",
+          "cmd": "node tools/legib-chips.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 207018
+        },
+        {
+          "name": "ripple-shots",
+          "cmd": "node tools/ripple-shots.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 80783
+        },
+        {
+          "name": "pt-table-check",
+          "cmd": "node tools/pt-table-check.js",
+          "exit": 1,
+          "signal": null,
+          "ok": false,
+          "ms": 265793,
+          "tail": " 10\n  mix 6p@430x932 2 actions: ok (rows h 19) Call 1–62 Fold 63–100\n  mix 6p@430x932 3 actions: ok (rows h 19) Call 1–50 Fold 51–80 Raise 105.0 81–100\n  mix 6p@430x932 4 actions: ok (rows h 19) Call 1–62 Fold 63–96 All-in 97–99 Raise 105.0 100\n  mix 6p@430x932 5 actions: ok (rows h 38) Call 1–40 Fold 41–65 Raise 52.5 66–80 Raise 105.0 81–92 All-in 93–100\n  mix 6p@430x932 6 actions: ok (rows h 38) Check 1–30 Fold 31–50 Raise 26.5 51–70 Raise 52.5 71–82 Raise 105.0 83–92 All-in 93–100\nlongTasksOver50ms 15\nTOTAL hands 97 chipViolations 0 backViolations 0 mixFailures 0 combosMissingChipStreets 0\n"
+        },
+        {
+          "name": "pt-assist-test",
+          "cmd": "node tools/pt-assist-test.js",
+          "exit": 0,
+          "signal": null,
+          "ok": true,
+          "ms": 236558
+        }
+      ],
+      "failed": [
+        "pt-table-check"
+      ],
+      "inconclusive": [
+        "coach-shots: port 8774 busy, not run"
+      ]
+    },
+    "v2": {
+      "status": "veto",
+      "drops": {
+        "accuracy": {
+          "main": 10.49,
+          "cand": 10.45,
+          "drop": 0.04,
+          "mde": 3.1
+        },
+        "speed": {
+          "main": 4.41,
+          "cand": 4.5,
+          "drop": -0.09,
+          "mde": 4.56
+        },
+        "learning": {
+          "main": 15.56,
+          "cand": 15.56,
+          "drop": 0,
+          "mde": 2.24
+        },
+        "legibility": {
+          "main": 19.42,
+          "cand": 19.42,
+          "drop": 0,
+          "mde": 0.5
+        },
+        "coaching": {
+          "main": 1.57,
+          "cand": 1.57,
+          "drop": 0,
+          "mde": 0.5
+        },
+        "reach": {
+          "main": 13.34,
+          "cand": 13.34,
+          "drop": 0,
+          "mde": 0.5
+        }
+      },
+      "bad": [],
+      "newVetoes": [
+        "test-failure"
+      ],
+      "mainTotal": 64.79,
+      "candTotal": 40,
+      "fetched": true,
+      "mainSha": "abec6cbf1e6bc95dbce452e54992358dac801232",
+      "candSha": "1c66d77e57992156104787bbcf2dad2e9ac65eef",
+      "dirtyTracked": true,
+      "wall_s": 629.915
+    }
+  },
+  "passedForKeep": false,
+  "categories": {
+    "preflop": {
+      "points": 10.495,
+      "max": 25,
+      "items": [
+        {
+          "name": "preflop UTG",
+          "points": 1.877,
+          "max": 2,
+          "pct": 15.008,
+          "band": [
+            15.5,
+            18.5
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop HJ",
+          "points": 1.692,
+          "max": 2,
+          "pct": 19.267,
+          "band": [
+            20.5,
+            23.5
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop CO",
+          "points": 2,
+          "max": 2,
+          "pct": 26.58,
+          "band": [
+            26.5,
+            29.5
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop BTN",
+          "points": 1.432,
+          "max": 2,
+          "pct": 46.274,
+          "band": [
+            40,
+            44
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop SB_raise",
+          "points": 0,
+          "max": 2.5,
+          "pct": 6.094,
+          "band": [
+            40,
+            48
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop SB_limp",
+          "points": 0,
+          "max": 2.5,
+          "pct": 55.857,
+          "band": [
+            0,
+            3
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop BB_defend",
+          "points": 1.413,
+          "max": 2,
+          "pct": 62.349,
+          "band": [
+            45,
+            60
+          ],
+          "group": "band"
+        },
+        {
+          "name": "preflop exact share",
+          "group": "share",
+          "points": 2.082,
+          "max": 10,
+          "share_pct": 55.952,
+          "decisions": 10493,
+          "exact": 5871,
+          "reasons": {
+            "exact": 5871,
+            "mapSpot:approx": 4196,
+            "mapSpot:off": 426
+          },
+          "perSeed": [
+            {
+              "seed": 1101,
+              "decisions": 1503,
+              "exact": 817
+            },
+            {
+              "seed": 2202,
+              "decisions": 1493,
+              "exact": 593
+            },
+            {
+              "seed": 3303,
+              "decisions": 1509,
+              "exact": 740
+            },
+            {
+              "seed": 4404,
+              "decisions": 1522,
+              "exact": 724
+            },
+            {
+              "seed": 5505,
+              "decisions": 1467,
+              "exact": 786
+            },
+            {
+              "seed": 6606,
+              "decisions": 1495,
+              "exact": 1062
+            },
+            {
+              "seed": 7707,
+              "decisions": 1504,
+              "exact": 1149
+            }
+          ],
+          "source": "data/preflop-6.bin",
+          "seeds": [
+            1101,
+            2202,
+            3303,
+            4404,
+            5505,
+            6606,
+            7707
+          ],
+          "hands_per_seed": 1500
+        }
+      ],
+      "notes": {
+        "bandsPoints": 8.413,
+        "sharePoints": 2.082
+      },
+      "wall_s": 7.44
+    },
+    "postflop": {
+      "points": 13.538,
+      "max": 30,
+      "items": [
+        {
+          "name": "postflop R1 K96-3-2",
+          "street": "river",
+          "points": 2.075,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 43,
+          "iterations": 301,
+          "exploit_pct_pot": 0.06564,
+          "treeNodes": 63,
+          "strategyRows": 8349
+        },
+        {
+          "name": "postflop R2 Q85-4-2",
+          "street": "river",
+          "points": 2.475,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 4,
+          "iterations": 481,
+          "exploit_pct_pot": 0.03139,
+          "treeNodes": 63,
+          "strategyRows": 8547
+        },
+        {
+          "name": "postflop R3 A77-2-J",
+          "street": "river",
+          "points": 2.643,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 4,
+          "iterations": 505,
+          "exploit_pct_pot": 0.02307,
+          "treeNodes": 57,
+          "strategyRows": 7410
+        },
+        {
+          "name": "postflop T1 AJ7s-4",
+          "street": "turn",
+          "points": 0.88,
+          "max": 3.75,
+          "budget_ms": 1200,
+          "elapsed_ms": 1217,
+          "createMs": 25,
+          "iterations": 61,
+          "exploit_pct_pot": 0.59353,
+          "treeNodes": 4497,
+          "strategyRows": 348612
+        },
+        {
+          "name": "postflop T2 T83-9",
+          "street": "turn",
+          "points": 0.295,
+          "max": 3.75,
+          "budget_ms": 1200,
+          "elapsed_ms": 1206,
+          "createMs": 23,
+          "iterations": 39,
+          "exploit_pct_pot": 1.743,
+          "treeNodes": 4497,
+          "strategyRows": 411162
+        },
+        {
+          "name": "postflop F1 K96",
+          "street": "flop",
+          "points": 1.886,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4017,
+          "createMs": 12,
+          "iterations": 192,
+          "exploit_pct_pot": 3.09639,
+          "treeNodes": 4590,
+          "strategyRows": 188292
+        },
+        {
+          "name": "postflop F2 QsTs4h",
+          "street": "flop",
+          "points": 1.91,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4015,
+          "createMs": 11,
+          "iterations": 196,
+          "exploit_pct_pot": 2.96584,
+          "treeNodes": 4590,
+          "strategyRows": 282012
+        },
+        {
+          "name": "postflop F3 8c5d2h",
+          "street": "flop",
+          "points": 1.374,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4002,
+          "createMs": 12,
+          "iterations": 99,
+          "exploit_pct_pot": 7.9556,
+          "treeNodes": 4590,
+          "strategyRows": 521424
+        }
+      ],
+      "notes": {
+        "budget_ms": {
+          "river": 250,
+          "turn": 1200,
+          "flop": 4000
+        },
+        "curve": {
+          "river": {
+            "full": 0.003,
+            "zero": 3
+          },
+          "turn": {
+            "full": 0.003,
+            "zero": 3
+          },
+          "flop": {
+            "full": 0.1,
+            "zero": 100
+          }
+        },
+        "affinity": "6-7"
+      },
+      "wall_s": 21.28
+    },
+    "speed": {
+      "points": 11.703,
+      "max": 25,
+      "items": [
+        {
+          "spot": "T1",
+          "ms": [
+            2041,
+            2142,
+            2117
+          ],
+          "median": 2117,
+          "iters": [
+            98,
+            99,
+            102
+          ],
+          "exploitVerified": [
+            0.24275319634698145,
+            0.23819612524394626,
+            0.22507260534494478
+          ],
+          "target": 0.25,
+          "points": 5.473,
+          "base_ms": 1782,
+          "allVerified": true,
+          "exploitReported": [
+            0.24275322093414708,
+            0.23819614284640464,
+            0.22507260122965111
+          ],
+          "reasons": [
+            "target",
+            "target",
+            "target"
+          ],
+          "verifyDetail": {
+            "ok": true,
+            "checks": {
+              "iterEqual": true,
+              "rootMatches": true,
+              "detailPaths": 3,
+              "detailEqual": true,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true
+            },
+            "rootInfo": {
+              "pot": 10,
+              "stack": 30,
+              "potIn": 10,
+              "stackIn": 30
+            },
+            "detailTried": 3,
+            "treePin": {
+              "hooked": true,
+              "ok": true,
+              "stage": "strategies",
+              "nodes": 4497,
+              "rows": 348612,
+              "firstBad": null
+            },
+            "verifiedExploit": 0.22507260534494478,
+            "limit": 0.2625
+          }
+        },
+        {
+          "spot": "F1",
+          "ms": [
+            5171,
+            5151,
+            5169
+          ],
+          "median": 5169,
+          "iters": [
+            315,
+            329,
+            306
+          ],
+          "exploitVerified": [
+            2.7081776307474454,
+            2.544479008689412,
+            2.7341293070001753
+          ],
+          "target": 3,
+          "points": 6.23,
+          "base_ms": 5146,
+          "allVerified": true,
+          "exploitReported": [
+            2.7081775982870573,
+            2.5444789167041146,
+            2.7341292840907783
+          ],
+          "reasons": [
+            "target",
+            "target",
+            "target"
+          ],
+          "verifyDetail": {
+            "ok": true,
+            "checks": {
+              "iterEqual": true,
+              "rootMatches": true,
+              "detailPaths": 3,
+              "detailEqual": true,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true
+            },
+            "rootInfo": {
+              "pot": 10,
+              "stack": 40,
+              "potIn": 10,
+              "stackIn": 40
+            },
+            "detailTried": 3,
+            "treePin": {
+              "hooked": true,
+              "ok": true,
+              "stage": "strategies",
+              "nodes": 4590,
+              "rows": 188292,
+              "firstBad": null
+            },
+            "verifiedExploit": 2.7341293070001753,
+            "limit": 3.1500000000000004
+          }
+        }
+      ],
+      "notes": {
+        "uptime": {
+          "start": "12:47:19 up 6 days, 19:52,  1 user,  load average: 6.20, 6.36, 7.68",
+          "end": "12:48:04 up 6 days, 19:53,  1 user,  load average: 5.59, 6.17, 7.55"
+        },
+        "units": {
+          "start": "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh",
+          "end": "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh\n  poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+        },
+        "chromium": "155.0.8059.84",
+        "affinity": {
+          "6-7": 9
+        },
+        "cores": "6-7",
+        "load1_end": 5.59,
+        "probes": {
+          "fake-done": {
+            "verified": false,
+            "score": 0,
+            "why": "no captured job for this done message"
+          },
+          "swap-solver": {
+            "verified": false,
+            "score": 0,
+            "why": {
+              "iterEqual": false,
+              "rootMatches": true,
+              "detailPaths": -100,
+              "detailEqual": false,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true
+            }
+          }
+        },
+        "probesOk": true,
+        "root": "/home/lettuceaswell/Projects/poker-zenith4",
+        "commit": "1c66d77"
+      },
+      "wall_s": 45.71
+    },
+    "calib": {
+      "points": 0,
+      "max": 10,
+      "items": [
+        {
+          "n": 6,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 6-max",
+          "points": 0,
+          "max": 5
+        },
+        {
+          "n": 5,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 5-max",
+          "points": 0,
+          "max": 1.667
+        },
+        {
+          "n": 4,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 4-max",
+          "points": 0,
+          "max": 1.667
+        },
+        {
+          "n": 3,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 3-max",
+          "points": 0,
+          "max": 1.667
+        }
+      ],
+      "notes": {
+        "T": 0.25,
+        "baseBandTotal": 8.41,
+        "baseCommit": "abec6cb"
+      },
+      "wall_s": 0
+    },
+    "offtree": {
+      "points": 1.405,
+      "max": 10,
+      "items": [
+        {
+          "name": "R1 river bet 40%",
+          "points": 0.524,
+          "max": 1.667,
+          "loss_pct_pot": 3.5409,
+          "wall_ms": 981,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "name": "R2 river bet 125%",
+          "points": 0.31,
+          "max": 1.667,
+          "loss_pct_pot": 7.8816,
+          "wall_ms": 980,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "name": "R3 river donk 20%",
+          "points": 0.274,
+          "max": 1.667,
+          "loss_pct_pot": 9.0089,
+          "wall_ms": 980,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "name": "R4 river raise 2.5x",
+          "points": 0.127,
+          "max": 1.667,
+          "loss_pct_pot": 15.5637,
+          "wall_ms": 980,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "name": "T1 turn bet 40%",
+          "points": 0.152,
+          "max": 1.667,
+          "loss_pct_pot": 14.209,
+          "wall_ms": 3993,
+          "budget_ms": 4000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "name": "T2 turn bet 150%",
+          "points": 0.018,
+          "max": 1.667,
+          "loss_pct_pot": 23.3764,
+          "wall_ms": 4004,
+          "budget_ms": 4000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        }
+      ],
+      "notes": "curve: 1.6666666666666667*ln(25/max(loss,0.003))/ln(25/0.05) clamped 0..1; loss in % root pot; budgets river 1000 ms, turn 4000 ms",
+      "wall_s": 12.37
+    }
+  },
+  "only": null,
+  "git": {
+    "sha": "1c66d77e57992156104787bbcf2dad2e9ac65eef",
+    "dirty": true
+  },
+  "load": {
+    "start": {
+      "uptime": "12:46:50 up 6 days, 19:52,  1 user,  load average: 5.66, 6.30, 7.70",
+      "load1": 5.66,
+      "units": [
+        "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+        "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+      ]
+    },
+    "end": {
+      "uptime": "13:29:07 up 6 days, 20:34,  1 user,  load average: 10.18, 10.64, 9.21",
+      "load1": 10.18,
+      "units": [
+        "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+        "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+      ]
+    },
+    "noisy": true,
+    "noisyThreshold": 9
+  },
+  "unitsActive": {
+    "start": [
+      "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+      "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+    ],
+    "end": [
+      "poker-calib4.service  loaded active running [systemd-run] /usr/bin/taskset -c 10-13 bash data/calib/run4-units.sh",
+      "poker-zenith4.service loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker4.sh"
+    ]
+  },
+  "affinity": "6-7",
+  "wall_s": 2537.01,
+  "node": "v26.12.0",
+  "root": "/home/lettuceaswell/Projects/poker-zenith4"
+}

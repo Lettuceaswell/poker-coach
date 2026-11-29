@@ -32,7 +32,7 @@
 // iteration and runs on a cadence that keeps it near 20% of the time. On a
 // depth-limited flop one measurement blocks for seconds (no updates, no stop
 // meanwhile; the first call also builds the exact leaf matrices), so it is
-// off unless input.measureExploit === true (then every >= 5 s), and those
+// off unless input.measureExploit === true (then every >= 1.5 s, and >= 6x its own cost), and those
 // solves run to maxMs with exploit: null.
 // Stops at exploit <= input.targetExploit (default 0.3) or input.maxMs
 // (default 15000). `probs` is null for a combo that is not in the acting
@@ -41,7 +41,9 @@
 // The glue is thin so Node can drive the same code: createWorkerHandler(post)
 // returns the onmessage function; tools/postflop-test.js uses it directly.
 
-import { createSolver } from './solver.js';
+import { createSolver, DEFAULT_SIZES } from './solver.js';
+import { wasmReady, wasmState } from './wasm-loader.js';
+import * as ot from './offtree.js'; // circular with offtree.js (it imports mapActs); both only call each other at run time
 
 const REPORT_MS = 200;
 const SLICE_MS = 40;
@@ -86,7 +88,8 @@ export function mapActs(solver, acts) {
   return { path, approx };
 }
 
-export function createWorkerHandler(post) {
+export function createWorkerHandler(post, opts) {
+  const onJobFinished = opts && typeof opts.onJobFinished === 'function' ? opts.onJobFinished : null; // observer hook (gauge v4); the app passes none
   const jobs = new Map();
   const finished = new Map(); // id -> job, kept for lookups after the solve stops
 
@@ -125,7 +128,9 @@ export function createWorkerHandler(post) {
     jobs.delete(job.id);
     finished.set(job.id, job);
     while (finished.size > 3) finished.delete(finished.keys().next().value);
-    post(snapshot(job, true, reason));
+    const msg = snapshot(job, true, reason);
+    if (onJobFinished) { try { onJobFinished(job, msg); } catch (e) { /* observer only */ } }
+    post(msg);
   }
 
   function run(job) {
@@ -143,8 +148,10 @@ export function createWorkerHandler(post) {
     // Exploitability cadence: guess the cost before the first measurement
     // (depth-limited flops also build their exact leaf matrices then).
     const cost = job.exploitCost ?? job.iterMs * (solver.depthLimited ? 15 : 1.2);
-    const minGap = solver.depthLimited ? 5000 : 0;
-    if (job.measureOn && now - job.lastExploitAt >= Math.max(minGap, 4 * cost) && elapsed + cost < job.maxMs) measure(job);
+    // Depth-limited flop: a measurement is ~5-10 iterations on the WASM path (leaf matrices cached),
+    // so measure every >= 1.5 s and keep it under ~15% of the time (was every >= 5 s when it cost seconds).
+    const gap = solver.depthLimited ? Math.max(1500, 6 * cost) : 4 * cost;
+    if (job.measureOn && now - job.lastExploitAt >= gap && elapsed + cost < job.maxMs) measure(job);
     if (job.exploit != null && job.exploit <= job.target) return finish(job, 'target');
     if (elapsed >= job.maxMs) {
       // A final measurement if it is cheap relative to the budget.
@@ -157,6 +164,8 @@ export function createWorkerHandler(post) {
 
   return function onMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
+    // The WASM backend compiles asynchronously in the browser: hold messages (in order) until it is decided.
+    if (!wasmState.settled) { wasmReady.then(() => onMessage(msg)); return; }
     if (msg.cmd === 'solve') {
       for (const j of jobs.values()) j.stopped = true;
       let solver;
@@ -198,6 +207,59 @@ export function createWorkerHandler(post) {
     } else if (msg.cmd === 'detail') {
       const job = jobs.get(msg.id) || finished.get(msg.id);
       if (!job) { post({ rid: msg.rid, error: `no job ${msg.id}` }); return; }
+      if (msg.offtree !== false && isOffTreeLine(job, msg.acts)) { offtreeDetail(job, msg).then(done => { if (!done) onDetail(job, msg); }); return; }
+      onDetail(job, msg);
+    } else if (msg.cmd === 'stop') {
+      const job = jobs.get(msg.id);
+      if (job) job.stopped = true;
+    }
+  };
+
+  // Off-tree bot bet (x-offtree, VAL-OFF-001): re-solve at the exact size (pseudo-harmonic translation when the budget cannot
+  // pay for it) via offtree.js respond(); answers like 'detail'. Resolves false when the line is on-tree (caller answers as before).
+  // synchronous gate (on-tree answers stay synchronous): the line ends in a bet/raise whose size is off the job's tree
+  function isOffTreeLine(job, acts) {
+    const last = acts && acts[acts.length - 1];
+    if (!last || !(last.type === 'bet' || last.type === 'raise')) return false;
+    try { return ot.isOffTree(job.solver, acts); } catch (e) { return false; }
+  }
+
+  async function offtreeDetail(job, msg) {
+    try {
+      const input = job.input || {};
+      const street = input.board && input.board.length === 5 ? 'river' : input.board && input.board.length === 4 ? 'turn' : 'flop';
+      const puts = [0, 0]; let p = 0, nBets = 0;
+      for (const a of msg.acts) {
+        if (a.type === 'bet' || a.type === 'raise') { puts[p] = a.amount; nBets++; } else if (a.type === 'call') puts[p] = puts[1 - p];
+        p = 1 - p;
+      }
+      const last = msg.acts[msg.acts.length - 1];
+      if (!(last.type === 'bet' || last.type === 'raise') || msg.acts.length < 1) return false;
+      const spot = { street, board: input.board, pot: input.pot, stack: input.stack, ranges: input.ranges, line: msg.acts, sizes: { ...DEFAULT_SIZES, ...(input.sizes || {}) },
+        subgame: { bets: puts, toAct: p, nBets } };
+      if (!ot.isOffTree(job.solver, msg.acts)) return false;
+      const key = JSON.stringify([msg.acts, msg.budgetMs ?? null, !!msg.forceFallback, msg.maxIters ?? null]);
+      job.offtreeCache = job.offtreeCache || new Map();
+      let res = job.offtreeCache.get(key);
+      if (!res) {
+        res = await ot.respond(spot, { budgetMs: msg.budgetMs ?? (street === 'river' ? ot.OFFTREE_BUDGET_MS.river : ot.OFFTREE_BUDGET_MS.other),
+          forceFallback: !!msg.forceFallback, maxIters: msg.maxIters, rootSolver: job.solver, yieldFn: () => new Promise(r => yieldNow(r)) });
+        job.offtreeCache = new Map([[key, res]]);
+      }
+      const tab = res.strategyTable([]);
+      const s = res.meta.solver;
+      const range = s ? s.rangeAt([], tab.player) : job.solver.rangeAt(mapActs(job.solver, msg.acts).path, tab.player);
+      const oppRange = s ? s.rangeAt([], 1 - tab.player) : job.solver.rangeAt(mapActs(job.solver, msg.acts).path, 1 - tab.player);
+      const values = s && msg.hero != null ? s.actionValues([], msg.hero) : null;
+      const { solver: _drop, ...meta } = res.meta;
+      post({ rid: msg.rid, path: [], approx: meta.mode === 'translate', offtree: meta, player: tab.player, actions: res.actionsAt([]),
+        probs: tab.probs, range, oppRange, values });
+      return true;
+    } catch (e) { post({ rid: msg.rid, error: String(e.message || e) }); return true; }
+  }
+
+  function onDetail(job, msg) {
+    {
       try {
         const s = job.solver;
         const { path, approx } = mapActs(s, msg.acts);
@@ -210,11 +272,8 @@ export function createWorkerHandler(post) {
           probs: tab.probs, range, oppRange, values,
         }, [tab.probs.buffer, range.buffer, oppRange.buffer]);
       } catch (e) { post({ rid: msg.rid, error: String(e.message || e) }); }
-    } else if (msg.cmd === 'stop') {
-      const job = jobs.get(msg.id);
-      if (job) job.stopped = true;
     }
-  };
+  }
 }
 
 // Browser worker glue (not taken in Node or on the main thread).
