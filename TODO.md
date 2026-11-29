@@ -68,3 +68,7 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 - (ship1b) Ship 1 not on main: re-run the full browser list + `solver-score.js --vetoes` + v2 pair on a quiet machine from ec8a527 (needs ~45 min and free ports 8765/8774; a stale python http.server on 8765 serves this worktree), then `git push origin ec8a527:main`.
 
 - (x-limp2) Limp extension follow-ups: (1) a `.vis` for the extension (visits per new node) so the app can mark thin limp spots as estimates; (2) a third open-limper (LIMPS=3 is 241k nodes, 41 MB raw) or collapse symmetric limp histories; (3) villain-range view for a limper from the locked limp rule (js/ranges.js still uses the rough chen cutoff); (4) re-solve the extension after any calibrated preflop-6 apply (it freezes the base bin); (5) limp spots for 3/4/5-max.
+
+## Zenith run 4 (solver), 2026-11-28: ship 1c
+- Shipped to main at 9adee72+docs: gauge v4, WASM SIMD kernels, off-tree re-solve, bench.html, NashConv calib gate (nothing applied: r3n6, 5/4/3 all refused), flop drills 1116 spots.
+- Next: x-limp (SB limp extension) and the SB limp share the calib candidates keep inflating; merge back/ship 2.
