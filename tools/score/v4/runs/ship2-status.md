@@ -11,3 +11,6 @@
 
 ## Ledger: included commits (MEMORY.md Accepted commits)
 base abec6cb; gauge v4 up to 16e305d (freeze cb1eaf8+42ae7c6) gated; x-bench e96f696 KEEP; x-calib6 0fc8933 KEEP; e-calib-units 72642b2 KEEP; ship1 f7427da+ec8a527; x-offtree f14963d,467e8f0 KEEP (offtree 1.406->10.0); x-wasm2 1eaabe7,5c97186,eee560b,2f6d756 KEEP (speed +3.1..3.6); x-wasm1 7496a17,7cf93b2 KEEP (T1 1815->1274 ms); x-multiway 88aa0f3,922bb87 module only (unwired by x-tail); x-tail 589bc09,a713ffa,9adee72 KEEP (flop drills 1047->1116); ship1b 39810b8 KEEP; ship1c a9ae9bc ledger; x-limp2 0f1457d REJECTED and reverted in 036e778 (KEEP hotfix); closeout 4ba101b docs (close-final lane, draft).
+
+## Push result (21:08)
+origin/main moved to 58f5d0d (other agent: desktop keys, CACHE v25) before the push was accepted. Merged it (LOG.md conflict kept both appends; sw.js CACHE = v26), re-ran rules, sim 300, coach-test, postflop --quick, wasm-parity --quick, keys-test, shoot, coach-shots: all exit 0. Pushed `zenith-run4:main` = **3e9d31d** (origin/main == HEAD). Main is in a passing state at 3e9d31d.
