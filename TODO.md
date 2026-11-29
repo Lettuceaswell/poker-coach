@@ -2,6 +2,10 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Desktop follow-ups
+- Multi-core live solving: split one DCFR solve across N workers (by hand chunks per iteration, SharedArrayBuffer needs COOP/COEP headers, which GitHub Pages cannot set, so use message passing) or run flop/turn variants in parallel. This is what would make the EliteBook/BigOma clearly stronger than the phone.
+- A speed stat for drills (median seconds per answer, per spot type) next to accuracy.
+
 ## UI follow-ups (from the 2026-11-28 UI pass)
 - Confirm on his iPhone 17e that the table now ends above the home bar. If his web view is shorter than the screen (the black strip in his 10:08 screenshot), a band may show at the bottom; a screenshot settles it.
 - The pot-flying chip still shows the full pot (it can read 101.5) while the winner label shows the amount won (+2.5); make them agree.
