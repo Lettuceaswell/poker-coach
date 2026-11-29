@@ -38,3 +38,5 @@ Dry runs are 2-min single-core solves: noisy (tolerance covers the seed spread o
 | 3-max (r4n3) | 2 | 57.74→63.04 FAIL | 48.8→44.2 pass | 64.54→62.44 pass | 10.94→13.79 FAIL (11.58) | REFUSED |
 | 4-max (r4n4) | 1 | 56.94→62.26 FAIL | 47.8→45.11 pass | 63.2→53.19 pass | 10.93→16.15 FAIL (11.57) | REFUSED |
 Both SB limp share (rises ~5 pts) and NashConv (+26..48%) fail on every round: same pattern as r3n6. Nothing applied for 3/4-max.
+| 5-max (r4n5) | 1 | 57.5→62.44 FAIL | 46.62→45.13 pass | 63.2→53.91 pass | 10.59→13.88 FAIL (11.21) | REFUSED |
+All 5/4/3-max rounds refused (SB limp share rises 5 pts; NashConv +26..48%). Nothing applied, no landed-N.json; the poker-calib4 unit finished at 18:19 (run4-units.sh complete).
