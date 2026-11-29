@@ -710,7 +710,8 @@ body.kbd #actions [data-a], body.kbd #quick button, body.kbd .drill-acts button,
 body.kbd #actions [data-a]::after, body.kbd #quick button::after, body.kbd .drill-acts button::after, body.kbd .quiz-acts button::after, body.kbd .why-btn::after, body.kbd #analysisBtn::after, body.kbd #raiseGo::after {
   position: absolute; top: -7px; right: 10px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; background: #2a2a2e; color: #d6d6da;
   font: 600 13px/18px var(--font); text-align: center; pointer-events: none; box-shadow: 0 0 0 1.5px #000; }
-body.kbd #actions [data-a="check"]::after, body.kbd #actions [data-a="call"]::after { content: var(--k-checkcall); }
+body.kbd #actions [data-a="check"]::after { content: var(--k-check); }
+body.kbd #actions [data-a="call"]::after { content: var(--k-call); }
 body.kbd #actions [data-a="raise"]::after { content: var(--k-raise); }
 body.kbd #actions [data-a]::after { top: 50%; transform: translateY(-50%); right: 14px; box-shadow: none; }
 body.kbd #actions [data-a="more"]::after { content: var(--k-sheet); top: -7px; right: 2px; transform: none; box-shadow: 0 0 0 1.5px #000; }

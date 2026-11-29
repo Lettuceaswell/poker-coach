@@ -14,14 +14,16 @@ const add = (id, ctx, label, keys, run) => A.push({ id, ctx, label, keys, run })
 
 // table, your turn or waiting
 add('fold', 'table', 'Fold', ['F'], (api) => api.fold() || click('#actions [data-pre="checkfold"]'));
-add('checkcall', 'table', 'Check / call', ['C'], () => click('#actions [data-a="check"]') || click('#actions [data-a="call"]') || click('#actions [data-pre="check"]') || click('#actions [data-pre="call"]'));
+add('check', 'table', 'Check', ['Space'], () => click('#actions [data-a="check"]') || click('#actions [data-pre="check"]'));
+add('call', 'table', 'Call', ['C'], () => click('#actions [data-a="call"]') || click('#actions [data-pre="call"]'));
 add('raise', 'table', 'Bet / raise (selected size)', ['R'], () => click('#actions [data-a="raise"]'));
 add('allin', 'table', 'All-in', ['Shift+A'], (api) => api.allin());
 add('sheet', 'table', 'Open the size sheet', ['S'], () => click('#actions [data-a="more"]'));
 for (let i = 1; i <= 8; i++) add('size' + i, 'table', `Size chip ${i}`, [String(i)], () => nth('#quick button', i - 1));
 add('callany', 'table', 'Call any (while waiting)', ['K'], () => click('#actions [data-pre="callany"]'));
-add('next', 'table', 'Next hand', ['Space', 'Enter'], () => click('#actions [data-a="next"]'));
-add('replay', 'table', 'Replay the hand', ['P'], () => click('#actions [data-a="replay"]'));
+// hand over (results wait for a tap): its own screen, so Space can check during a hand and deal the next one after
+add('next', 'result', 'Next hand', ['Space', 'Enter'], () => click('#actions [data-a="next"]'));
+add('replay', 'result', 'Replay the hand', ['P'], () => click('#actions [data-a="replay"]'));
 add('why', 'table', 'Why? / coach panel', ['W'], () => click('.why-btn'));
 add('analysis', 'table', 'Analysis', ['A'], () => click('#analysisBtn'));
 add('menu', 'table', 'Home', ['Escape'], () => click('#backBtn'));
@@ -58,7 +60,7 @@ add('help', 'any', 'Keyboard shortcuts', ['?'], (api) => (api.openKeys(), true))
 add('settings', 'any', 'Settings', [','], () => click('#menuSettings') || click('#gearBtn'));
 
 const lastOf = (sel) => { const all = [...document.querySelectorAll(sel)].filter(vis); return all[all.length - 1] || null; };
-export const SCREENS = { table: 'Table', sheet: 'Size sheet', drill: 'Drills and quiz', panel: 'Other screens', menu: 'Home', any: 'Everywhere' };
+export const SCREENS = { table: 'Table', result: 'Hand over', sheet: 'Size sheet', drill: 'Drills and quiz', panel: 'Other screens', menu: 'Home', any: 'Everywhere' };
 
 let over = {}; try { over = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { over = {}; }
 export let opts = { fast: false }; try { opts = { ...opts, ...JSON.parse(localStorage.getItem(OPTS)) }; } catch { /* defaults */ }
@@ -81,9 +83,11 @@ function screen() {
   if ($('#settingsSheet.on')) return 'settings';
   if ($('#panel.on')) return $('#panelBody .drill-acts, #panelBody .quiz-acts') ? 'drill' : 'panel';
   if ($('#menu.on')) return 'menu';
-  return 'table';
+  return $('#actions [data-a="next"]') ? 'result' : 'table';
 }
-const inScreen = (a, s) => a.ctx === s || a.ctx === 'any';
+// table keys (Esc, W, A, U ...) also work on the hand-over screen; its own keys are checked first
+const inScreen = (a, s) => a.ctx === s || a.ctx === 'any' || (s === 'result' && a.ctx === 'table');
+const ordered = (s) => s === 'result' ? [...A.filter(a => a.ctx === 'result'), ...A.filter(a => a.ctx !== 'result')] : A;
 
 // one key per action per screen: binding a key takes it from any other action that shares a screen with it
 export function bind(id, key) {
@@ -143,7 +147,7 @@ export function installKeys(api) {
     if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) && t.type !== 'checkbox' && t.type !== 'range') { if (k === 'Escape') t.blur(); return; }
     const s = screen();
     if (s === 'settings') { if (k === 'Escape' || k === ',') { e.preventDefault(); click('#sheetBg'); } return; }
-    for (const a of A) {
+    for (const a of ordered(s)) {
       if (!inScreen(a, s) || !keysOf(a).includes(k)) continue;
       if (a.run(api)) { e.preventDefault(); return; }
     }

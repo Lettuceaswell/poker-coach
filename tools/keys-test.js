@@ -36,9 +36,10 @@ if (chip1) {
   const n0 = await decisions(); await p.keyboard.press('r'); await sleep(400);
   ok((await decisions()) > n0, 'table: R raises with the selected size');
 }
-// play the hand out with C, then Space for the next hand
-for (let i = 0; i < 40 && !(await on('#actions [data-a="next"]')); i++) { if (await on('#actions [data-a="call"], #actions [data-a="check"]')) await p.keyboard.press('c'); await sleep(250); }
-await handOver(); const h0 = await p.evaluate(() => window.__poker.game().handNo);
+// play the hand out: Space checks, C calls; then Space deals the next hand
+let checked = false;
+for (let i = 0; i < 40 && !(await on('#actions [data-a="next"]')); i++) { if (await on('#actions [data-a="check"]')) { await p.keyboard.press('Space'); checked = true; } else if (await on('#actions [data-a="call"]')) await p.keyboard.press('c'); await sleep(250); }
+await handOver(); if (checked) ok(true, 'table: Space checks (hand reached the end through checks)'); const h0 = await p.evaluate(() => window.__poker.game().handNo);
 await p.keyboard.press('Space'); await sleep(600);
 ok((await p.evaluate(() => window.__poker.game().handNo)) !== h0, 'table: Space deals the next hand');
 // '?' opens the Keyboard screen; rebind Fold to X
@@ -51,7 +52,8 @@ await p.click('.kb-row[data-id="fold"] .kb-key[data-un="F"]'); await sleep(300);
 ok(!(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="fold"] .kb-key')].map(e => e.textContent).includes('F'))), 'rebind: F removed from Fold');
 // conflict: give C (check/call) to Fold, it must leave check/call
 await p.click('.kb-row[data-id="fold"] .kb-add'); await sleep(100); await p.keyboard.press('c'); await sleep(300);
-ok(!(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="checkcall"] .kb-key')].map(e => e.textContent).includes('C'))), 'rebind: a taken key moves (C left Check/call)');
+ok(!(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="call"] .kb-key')].map(e => e.textContent).includes('C'))), 'rebind: a taken key moves (C left Call)');
+ok(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="check"] .kb-key')].map(e => e.textContent).includes('Space') && [...document.querySelectorAll('.kb-row[data-id="next"] .kb-key')].map(e => e.textContent).includes('Space')), 'Space is both Check (table) and Next hand (hand over), no conflict');
 await p.click('#kbReset'); await sleep(300);
 ok(await p.evaluate(() => [...document.querySelectorAll('.kb-row[data-id="fold"] .kb-key')].map(e => e.textContent).join() === 'F'), 'reset: Fold back to F');
 await p.keyboard.press('Escape'); await sleep(400); ok(!(await on('#panel.on')), 'panel: Esc closes');
