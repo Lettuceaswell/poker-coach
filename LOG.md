@@ -273,3 +273,9 @@ Ship 1 carries Levi's iPhone playtest fixes (PLAYTEST.md notes 1-10, sealed by t
 - Reason: pt-hud-test note 6 failed twice on it (19 of 51 live solves landed during a decision, needs >= 20; fresh main 20/46). Slower flop solves with more sizes.
 - The live flop/turn menu on this ship stays 66%; the speed-menu entry above describes the validated-but-unshipped change.
 - The turn menu was never delivered (T1 menu ~2.1-2.2 s > 1.78 s rule).
+
+## 2026-11-29: desktop/laptop layout (v32)
+Three Sonnet candidates built rival desktop UIs on branches desk-a (CSS grid re-layout), desk-b (docked workspace shell), desk-c (own widescreen table renderer); judged from a neutral tour (`/home/lettuceaswell/Projects/poker-desk-judge/desk-tour.mjs`, rubric and scores in `RUBRIC.md` there) at 1366x680, 1440x820, 1920x1000 and phone 390x844. B won (80 vs C 79, A 72) and got one fix round borrowing C's oval seat geometry.
+- Active only at min-width 1000px and min-height 600px (`body.desk`, `js/desk.js`); phone home screenshot byte-identical to v31.
+- Left pane: Table/Drills/Quiz, tools, "Why you're losing", session stats, clickable hand list. Centre: the table, seats on a widescreen oval (`deskSpots()`). Right pane: the coach for the current spot (pick, mix, why, 13x13 range grid; Always / After I act / Off switch; nothing shown before he acts in after/off), the full hand review when a hand ends, leak overview on home and drills.
+- Checks: `node tools/desk-overlap.js` (3-6 seats x three sizes). Verified serially on b3f99d1: rules, coach, keys, legib-chips, pt-table-check (x2), pt-hud --only 6, limp-browser, orbit-nav, postflop --quick all exit 0.

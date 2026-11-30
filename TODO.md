@@ -87,3 +87,8 @@ See tools/score/v4-CLOSEOUT.md.
 ## Zenith run 5, 2026-11-29
 - Turn 33/75/all-in menu: T1 menu 2145 ms vs 1782 ms bar. Needs the flop beta/cadence ideas applied to the turn (beta hurt T1 in run 5) or a cheaper turn tree.
 - Flop menu 33/75/all-in: validated but not shipped (pt-hud note 6 landing count 19 < 20); next: make the landing count robust or speed the menu flop further, then re-ship.
+
+## Desktop layout follow-ups (2026-11-29)
+- Hero row at 1920x1080 is plain, empty space between oval and size chips. Upper side seat labels sit ~7 px from the board at 1366x680.
+- "Assisted" tag touches the dot in the docked Hands panel; wide postflop drill grids not checked on desktop.
+- Possible: C's gold winner banner and seat ring (branch desk-c, js/desk-table.js) if B's result state feels flat.
