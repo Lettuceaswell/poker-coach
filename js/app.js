@@ -20,6 +20,7 @@ import { openReport } from './report.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
+import { installDesk } from './desk.js';
 import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -322,6 +323,7 @@ function render() {
   renderActions();
   applySweep();
   placeTable();
+  desk.sync();
 }
 
 // Bet chips and the two card backs of each opponent are placed from the real rects of the seat parts, the board and
@@ -1026,6 +1028,7 @@ function grade(type) {
     hand: game.handNo,
     html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
+  desk.decided(deskCoachDetail(), graded.html);
   logHeroDecision(sp, t, word, cls);
 }
 
@@ -1129,6 +1132,7 @@ function refreshCoach() {
     document.querySelectorAll('#quick button').forEach(b => b.classList.toggle('on', +b.dataset.to === selTo));
   }
   highlightPick();
+  desk.sync();
 }
 
 // ---------- panels: coach, opponent peek, replay, orbit review, leaks, hands ----------
@@ -1221,6 +1225,27 @@ async function openCoachPanel() {
 }
 
 let coachToken = null;
+// Desktop coach pane: the same content as the Why? panel, returned as HTML (no panel, no assist flag: the pane only shows it when the coach is 'always', or after he acted).
+function deskCoachDetail() {
+  if (!cs || cs.loading || cs.off || !cs.mix) return null;
+  const heroI = game.players.findIndex(p => p.isHero);
+  const n = game.players.filter(p => !p.out).length;
+  const S = strategies[n];
+  const strat = S && S.strat ? S.strat : null;
+  const spotCs = cs, pick = cs.pick?.label;
+  const mixHtml = `<section><h4>Solver mix for ${spotCs.hand}</h4>${mixRows(spotCs.mix, pick)}</section>`;
+  try {
+    if (game.street === 'preflop') {
+      const d = strat ? preflopDetail(game, heroI, strat) : null;
+      if (!d) return { html: mixHtml };
+      return { html: mixHtml + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
+    }
+    const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved), solved, !solved && spotCs.live);
+    const html = build(null);
+    const refine = spotCs.live ? pf.detail(game, heroI).then(sv => sv ? build(sv) : null).catch(() => null) : null;
+    return { html, refine };
+  } catch (e) { return { html: mixHtml }; }
+}
 function oppsHTML() {
   const opps = game.players.map((p, i) => ({ p, i })).filter(({ p }) => !p.isHero && !p.folded && !p.out);
   return opps.length ? `<section><h4>Opponents</h4><div class="peeks">${opps.map(({ p, i }) => `<button data-peek="${i}">${game.positions()[i]}</button>`).join('')}</div></section>` : '';
@@ -1286,7 +1311,7 @@ $('seats').addEventListener('click', (e) => {
 });
 
 // Replay of one logged hand
-function openReplay(h) {
+function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
     const grid = d.street === 'preflop' ? storedPreflopGrid(strategies, d) : null;
     return `<div class="rstep" data-k="${k}">
@@ -1303,8 +1328,9 @@ function openReplay(h) {
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
   const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)} BB</span></div>
     ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}`;
-  return openPanel(`Hand ${h.no}`, head + `<div class="rsteps">${steps}</div>`);
+  return head + `<div class="rsteps">${steps}</div>`;
 }
+function openReplay(h) { return openPanel(`Hand ${h.no}`, replayHTML(h)); }
 $('panelBody').addEventListener('click', (e) => {
   const st = e.target.closest('.rstep-head');
   if (st) st.parentElement.classList.toggle('open');
@@ -1500,6 +1526,7 @@ function showMenu() {
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
   $('menu').classList.add('on');
+  desk.sync();
 }
 function play() {
   $('menu').classList.remove('on');
@@ -1511,6 +1538,9 @@ $('backBtn').addEventListener('click', showMenu);
 $('modeCash').addEventListener('click', play);
 $('menuSettings').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
 
+// ---------- desktop shell (js/desk.js): docked panes at >= 1000x600, inert below ----------
+let desk = { sync() {}, decided() {} };
+function setCoachMode(v) { const b = document.querySelector(`#settingsSheet .seg[data-key="coach"] button[data-v="${v}"]`); if (b) b.click(); }
 // ---------- boot ----------
 seatTable(saved.table);
 applySettings();
@@ -1579,4 +1609,9 @@ const keysApi = {
   toggleCoach,
 };
 installKeys(keysApi);
+desk = installDesk({
+  game: () => game, settings, session, H, heroTurn: () => heroTurn, cs: () => cs, lastHand: () => lastHandRec,
+  replayHTML, handRows, coachDetail: deskCoachDetail, mixRows, setCoachMode, bbTxt, progressMini, bbTrend, leakSentence, leakCost,
+});
+desk.sync();
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());
