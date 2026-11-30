@@ -8,6 +8,20 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const MODES = [['always', 'Always'], ['after', 'After I act'], ['off', 'Off']];
 
+// Opponent seats on a widescreen oval, hero at bottom centre. [x% of width, fraction of the usable height], clockwise from hero's left.
+const OVAL = {
+  1: [[50, 0]],
+  2: [[26, 0], [74, 0]],
+  3: [[9, .62], [50, 0], [91, .62]],
+  4: [[8, .7], [31, .02], [69, .02], [92, .7]],
+  5: [[6, .8], [10, .16], [50, 0], [90, .16], [94, .8]],
+};
+export function deskSpots(n, el) {
+  const W = el.clientWidth || 600, H = el.clientHeight || 300, sh = H > 330 ? 108 : 96, top = 26, usable = Math.max(60, H - sh - top); // top: room for the card backs peeking above the circle
+  const mn = (54 / W) * 100;
+  return (OVAL[n] || OVAL[5]).map(([x, f]) => [Math.min(100 - mn, Math.max(mn, x)), ((top + f * usable) / H) * 100]);
+}
+
 export function installDesk(ctx) {
   const mq = matchMedia('(min-width: 1000px) and (min-height: 600px)');
   const L = document.createElement('aside'); L.id = 'deskL'; L.setAttribute('aria-label', 'Navigation and session');
@@ -125,6 +139,7 @@ export function installDesk(ctx) {
 
   function sync() {
     if (!on()) return;
+    $('#status').classList.toggle('dk-win', !!ctx.game().handOver && !!ctx.game().result);
     const l = buildLeft();
     if (l !== lastL) { const sc = $('.dk-hands', L)?.scrollTop || 0; L.innerHTML = l; lastL = l; const hh = $('.dk-hands', L); if (hh) hh.scrollTop = sc; }
     syncRight();

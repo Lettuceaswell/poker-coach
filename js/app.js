@@ -20,7 +20,7 @@ import { openReport } from './report.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
-import { installDesk } from './desk.js';
+import { installDesk, deskSpots } from './desk.js';
 import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -256,7 +256,7 @@ function render() {
   const opps = ps.map((p, i) => i).filter(i => i !== heroI);
   // clockwise order starting from hero's left
   const order = opps.map(i => (i - heroI + ps.length) % ps.length).sort((a, b) => a - b).map(k => (k + heroI) % ps.length);
-  const spots = SPOTS[order.length] || SPOTS[5];
+  const spots = (document.body.classList.contains('desk') ? deskSpots(order.length, $('seats')) : SPOTS[order.length]) || SPOTS[5];
   const wins = winnersSet();
   const pays = game.handOver ? payouts() : new Map();
   const pos = game.positions();
@@ -334,7 +334,10 @@ function placeTable() {
   const R = (e) => e.getBoundingClientRect();
   const hit = (a, b, m = 3) => a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m;
   const seats = [...seatsEl.querySelectorAll('.seat')];
-  const fixed = [{ left: 0, right: vw, top: board.top - 1, bottom: board.bottom + 1 }]; // board cards and empty slots
+  const desk = document.body.classList.contains('desk'); // desktop: the board sits inside the oval, seats flank it; block the board and pot text, not a full-width band
+  const potR = desk ? R($('pot').parentElement) : null;
+  const fixed = desk ? [{ left: board.left, right: board.right, top: board.top - 1, bottom: board.bottom + 1 }, { left: potR.left, right: potR.right, top: potR.top, bottom: potR.bottom }]
+    : [{ left: 0, right: vw, top: board.top - 1, bottom: board.bottom + 1 }]; // board cards and empty slots
   const info = seats.map(s => {
     const ava = R(s.querySelector('.pos')), sb = R(s);
     for (const e of s.querySelectorAll('.pos, .nm, .stk, .mini .card, .opp-backs .card')) fixed.push(R(e)); // backs are pinned to their seat's circle (CSS), chips avoid them
@@ -351,7 +354,7 @@ function placeTable() {
     const near = fixed.filter(f => hit(f, { left: seat.cx - 170 - w / 2, right: seat.cx + 170 + w / 2, top: seat.cy - 150 - h / 2, bottom: seat.cy + 170 + h / 2 }, 3)); // only blockers inside the search window can matter
     const scan = (x0, x1, y0, y1, step) => { for (let dy = y0; dy <= y1; dy += step) for (let dx = x0; dx <= x1; dx += step) {
       const cx = seat.cx + dx, cy = seat.cy + dy, r = { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2 };
-      if (r.left < 2 || r.right > vw - 2 || r.top < sr.top - 2 || r.bottom > board.top - 3) continue;
+      if (r.left < 2 || r.right > vw - 2 || r.top < sr.top - 2 || r.bottom > (desk ? sr.bottom + 2 : board.top - 3)) continue;
       const gx = Math.max(seat.ava.left - r.right, r.left - seat.ava.right, 0), gy = Math.max(seat.ava.top - r.bottom, r.top - seat.ava.bottom, 0);
       const cost = Math.hypot(gx, gy) + pref * Math.hypot(cx - mid.x, cy - mid.y) * 0.12;
       if (best && cost >= best.cost) continue; // cheap test first: a spot that cannot beat the best never needs the collision scan

@@ -776,7 +776,7 @@ body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { 
   :root {
     --C: min(calc(100vh * .8), 860px);                                  /* table column: follows the height, like a phone does */
     --M: max(0px, calc((100vw - 1760px) / 2));
-    --L: clamp(220px, calc((100vw - var(--C)) * .36), 300px);
+    --L: clamp(220px, calc((100vw - var(--C)) * .36), 260px);
     --R: clamp(310px, calc((100vw - var(--C)) * .64), 540px);
     --Cx: min(var(--C), calc(100vw - 2 * var(--M) - var(--L) - var(--R)));
     --AL: calc(var(--M) + var(--L) + (100vw - 2 * var(--M) - var(--L) - var(--R) - var(--Cx)) / 2);
@@ -872,4 +872,40 @@ body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { 
   .dk-body .rstep-head { cursor: default; }
   .dk-body .hgrid i { font-size: 10.5px; }
   .dk-body .facts li { font-size: 14px; }
+}
+
+/* ===== desk table: widescreen oval (round 2). Same seat DOM; seats are positioned by deskSpots() in js/desk.js ===== */
+@media (min-width: 1000px) and (min-height: 600px) {
+  :root { --C: min(calc(100vh * .9), 1000px); }
+  body.desk { --bh: clamp(70px, 13.5vh, 150px); --hh: clamp(120px, 16vh, 165px); }
+  body.desk #app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-columns: minmax(0, 1fr); }
+  body.desk #app > .top { grid-row: 1; }
+  body.desk #seats { grid-row: 2; grid-column: 1; min-height: 0; position: relative; margin: 6px 0 4px; }
+  body.desk #seats::before { content: ""; position: absolute; inset: 6% 3% 4% 3%; border-radius: 50%; border: 1.5px solid #1c1c1f; box-shadow: inset 0 0 0 7px #000, inset 0 0 0 8px #151517; pointer-events: none; }
+  body.desk .board-wrap { grid-row: 2; grid-column: 1; align-self: center; justify-self: center; width: 100%; padding: 0; z-index: 1; pointer-events: none; transform: translateY(24px); }
+  body.desk .board-wrap > * { pointer-events: auto; }
+  body.desk .hero-bet-row { grid-row: 3; height: 52px; margin-bottom: 8px; width: 100%; max-width: 760px; justify-self: center; }
+  body.desk #actions { grid-row: 4; width: 100%; max-width: 760px; justify-self: center; margin-bottom: 14px; }
+  body.desk .hero-row { grid-row: 5; width: 100%; max-width: 760px; justify-self: center; }
+  /* pot and status centred under the board */
+  body.desk .pot-row, body.desk .pot-row:has(.mixline) { height: auto; min-height: 0; margin-top: 8px; flex-direction: column; align-items: center; gap: 2px; overflow: visible; }
+  body.desk .pot-row .pot { position: static; order: 1; height: auto; font-size: 30px; line-height: 34px; }
+  body.desk .status { order: 2; padding: 0; text-align: center; max-width: 100%; }
+  body.desk .status .coach { margin: 0; }
+  body.desk .coach-top { padding-right: 0; height: auto; justify-content: center; }
+  body.desk .mixline { justify-content: center; }
+  body.desk .mixfoot { display: none; }
+  body.desk .status.dk-win { font-size: 20px; font-weight: 600; color: var(--win); }
+  body.desk .status.dk-win b { color: var(--win); }
+  /* seats: card backs peek out behind the circle */
+  body.desk .seat .pos { position: relative; z-index: 1; }
+  body.desk .ava-wrap .opp-backs { top: -24px; bottom: auto; z-index: 0; }
+  body.desk .ava-wrap .opp-backs .card { width: 24px; height: 34px; }
+  body.desk .seat .seat-line { margin-top: 10px; }
+  body.desk .seat .nm { margin-top: 10px; }
+}
+@media (min-width: 1000px) and (min-height: 600px) and (max-height: 780px) {
+  body.desk .mixline { display: none; }
+  body.desk .hero-bet-row { height: 46px; margin-bottom: 12px; }
+  body.desk #actions { height: 54px; margin-bottom: 10px; }
 }
