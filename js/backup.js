@@ -19,7 +19,7 @@ export function hasPlayData(ls) {
 }
 export function makeBackup(storage, now = new Date()) {
   const stores = {};
-  for (const k of keysOf(storage)) stores[k] = storage.getItem(k);
+  for (const k of keysOf(storage)) if (k !== META_KEY) stores[k] = storage.getItem(k); // the last-backup date stays with the device that made the backup
   return { app: APP, backupVersion: VERSION, createdAt: now.toISOString(), stores };
 }
 
