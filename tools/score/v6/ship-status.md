@@ -45,7 +45,7 @@ SW installed cache poker-coach-v35 with 69 entries; network cut; home, Drills, Y
 
 ## Run alone (flock, taskset -c 8-13)
 - `node tools/pt-hud-test.js`: exit 0, 803 s, ALL PASS.
-- `node tools/desk-overlap.js`: running at the time of this commit; result appended in the follow-up docs commit.
+- `node tools/desk-overlap.js`: exit 0, 689 s, polls 180 violations 0.
 
 ## Where this leaves the ship
 Only the v2 coaching reward sub-score (-1.00, VAL-PT-007 vs the frozen v2 reward check) fails its band; v6 83.05 vs base 28.92 (no veto), v4 69.07 vs 58.57, tests green or environmental on main, FROZEN and offline ok. Do not push S as is unless the coaching veto is waived by the owner of the decision.
