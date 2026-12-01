@@ -60,8 +60,9 @@ await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo
 ok(JSON.stringify(await dump()) === JSON.stringify(live), 'cancel changes nothing');
 // clear, restore
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('stray', '1'); });
-await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo'); await p.screenshot({ path: path.join(shots, 'confirm.png') });
-await Promise.all([p.waitForEvent('load'), p.click('#restoreGo')]); await p.waitForSelector('#menuSettings'); await sleep(500);
+await p.screenshot({ path: path.join(shots, 'confirm.png') });
+// empty device: no confirm, restores at once (nothing to lose); the cancel case above covers the confirm with data present
+await Promise.all([p.waitForEvent('load'), p.setInputFiles('#restoreFile', file)]); await p.waitForSelector('#menuSettings'); await sleep(500);
 const after = await dump();
 ok(Object.keys(live).every(k => after[k] === live[k]), 'restore: every key string-equal after reload');
 ok(after.stray === undefined, 'restore replaced the stray key');

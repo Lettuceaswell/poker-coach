@@ -7,6 +7,16 @@ export const META_KEY = 'pc-backup-v1'; // {last: ISO time of the last backup}
 
 const keysOf = (st) => { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); return ks; };
 
+// true when the device holds hands, drill answers or scheduled reviews (so a restore would overwrite something)
+export function hasPlayData(ls) {
+  try {
+    const h = JSON.parse(ls.getItem('poker-coach-history-v1') || 'null');
+    if (h && ((h.hands && h.hands.length) || (h.drills && h.drills.n) || (h.live))) return true;
+    const sc = JSON.parse(ls.getItem('pc-sched-v1') || 'null');
+    if (sc && sc.items && Object.keys(sc.items).length) return true;
+    return ['pc-today-v1', 'pc-ladder-v1', 'pc-leakstate-v1'].some(k => ls.getItem(k));
+  } catch (e) { return true; }
+}
 export function makeBackup(storage, now = new Date()) {
   const stores = {};
   for (const k of keysOf(storage)) stores[k] = storage.getItem(k);
@@ -75,6 +85,8 @@ export function openData(ctx) {
     const v = validateBackup(obj);
     if (!v.ok) return msg(`${v.reason} Nothing was changed.`, true);
     msg('');
+    // nothing on this device to lose (new phone, cleared browser): restore at once, no confirm
+    if (!hasPlayData(ls)) { const r = applyBackup(ls, obj); if (!r.ok) return msg(`${r.reason}`, true); return location.reload(); }
     const ask = $('#restoreAsk'); ask.hidden = false;
     ask.innerHTML = `<p class="f-lead">Replace everything on this device with the backup${v.createdAt ? ` from ${dayText(v.createdAt)}` : ''}? Your current data will be lost.</p>
       <button id="restoreGo" class="btn wide f-btn primary">Replace my data</button><button id="restoreNo" class="btn wide f-btn">Cancel</button>`;
