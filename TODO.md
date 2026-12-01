@@ -2,6 +2,13 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Concepts follow-ups (ranked; detail in CONCEPTS.md)
+- Tap a concept word on the coach's Why card, board read or grid to open its card.
+- A personal "why" from his own leaks on the back of a card (MDF card: "you folded here Tuesday, 4.5 BB").
+- Measure transfer: does the leak tied to an idea get cheaper after its meter turns Strong?
+- Grow the judgment banks (range advantage, shapes, mixes) before adding ideas; then geometric sizing, thin value, protection, overbets.
+- Concept meters on Progress and the desktop overview; fit the schedule to his own hit rates after a few hundred reviews.
+
 ## Desktop follow-ups
 - Multi-core live solving: split one DCFR solve across N workers (by hand chunks per iteration, SharedArrayBuffer needs COOP/COEP headers, which GitHub Pages cannot set, so use message passing) or run flop/turn variants in parallel. This is what would make the EliteBook/BigOma clearly stronger than the phone.
 - A speed stat for drills (median seconds per answer, per spot type) next to accuracy.

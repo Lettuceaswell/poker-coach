@@ -30,6 +30,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/pt-assist-test.js [--only A\|B\|C\|R]` | Playtest notes 1/7: assisted decisions kept out of his record; Analysis panel (~4 min) |
 | `node tools/pt-hud-test.js [--only 6\|8\|9]` | Playtest notes 6/8/9: no timing tell with the coach hidden, ripple toggle, +X BB per winner (~11 min) |
 | `node tools/calib-verdict-test.js` | Playtest note 4: the calibration verdict never contradicts the coach's pick (241 spots) |
+| `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
@@ -279,3 +280,9 @@ Three Sonnet candidates built rival desktop UIs on branches desk-a (CSS grid re-
 - Active only at min-width 1000px and min-height 600px (`body.desk`, `js/desk.js`); phone home screenshot byte-identical to v31.
 - Left pane: Table/Drills/Quiz, tools, "Why you're losing", session stats, clickable hand list. Centre: the table, seats on a widescreen oval (`deskSpots()`). Right pane: the coach for the current spot (pick, mix, why, 13x13 range grid; Always / After I act / Off switch; nothing shown before he acts in after/off), the full hand review when a hand ends, leak overview on home and drills.
 - Checks: `node tools/desk-overlap.js` (3-6 seats x three sizes). Verified serially on b3f99d1: rules, coach, keys, legib-chips, pt-table-check (x2), pt-hud --only 6, limp-browser, orbit-nav, postflop --quick all exit 0.
+
+## 2026-11-30 Concepts section, CACHE v33
+- `js/concepts.js` and Home > Concepts (`#modeConcepts`, last in DOM so the first 13 crawl buttons are unchanged; CSS `order` shows it under Drills/Quiz). Keyboard `C` on Home; desktop left nav "Concepts".
+- 14 ideas, each with what / why / when it lies cards (plus use cards for the numeric ones). Every number is computed; the judgment banks (range advantage, shapes, mixes) are written text. Own store `pc-concepts-v1`, separate from `pc-sched-v1`, so drill/quiz due counts don't change.
+- Design notes, future iterations and concerns: `CONCEPTS.md`. Decisions: SPEC.md "Concepts, 2026-11-30".
+- Checks at ship: concepts-test (0 fails; it caught two bugs: the concept page showed its answer early because `display: grid` beat `[hidden]`, and the Home line went stale under the panel), legib-screens `--only concepts,menu` 0 violations at 3 sizes (new `concepts` screen set), rules, sim 300, coach-test 791/0, shoot, keys-test all pass.

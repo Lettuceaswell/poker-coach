@@ -52,6 +52,7 @@ add('reveal', 'panel', 'Reveal / next spot', ['Enter'], () => click('#panelBody 
 add('play', 'menu', 'Play', ['P', 'Enter', 'Space'], () => click('#modeCash'));
 add('drills', 'menu', 'Drills', ['D'], () => click('#modeDrills'));
 add('quiz', 'menu', 'Quiz', ['Q'], () => click('#modeQuiz'));
+add('concepts', 'menu', 'Concepts', ['C'], () => click('#modeConcepts'));
 add('leaks', 'menu', "Why you're losing", ['L'], () => click('#menuLeaks'));
 add('hands', 'menu', 'Hands', ['H'], () => click('#menuHands'));
 add('mAnalysis', 'menu', 'Analysis', ['A'], () => click('#menuAnalysis'));

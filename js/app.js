@@ -13,6 +13,7 @@ import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } 
 import { openDrills } from './drills.js';
 import { installPostflopDrills, startDrills } from './postflop-drills.js';
 import { openQuiz } from './quiz.js';
+import { openConcepts, menuLine as conceptLine } from './concepts.js';
 import { dueLine } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
@@ -1510,6 +1511,7 @@ $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
+$('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
@@ -1525,7 +1527,7 @@ function showMenu() {
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
   $('menuLeaks').classList.toggle('has', !!lk);
-  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine();
+  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine(); $('conceptSub').textContent = conceptLine();
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
   $('menu').classList.add('on');
