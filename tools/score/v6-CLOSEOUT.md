@@ -2,8 +2,8 @@
 
 ## For Levi (plain words)
 **It is NOT live on your phone yet.** Everything below is built and checked, but one automatic check came in 1 point under its limit: the older coaching checker reached one fewer easy spot in its sample than on main (2 instead of the 3 it needs to count), even though the app behaves the same there. Your rule says nothing ships when a check like that fails, so I held it for you. If you're fine with that one-spot difference, ship it with one command on the PC:
-`cd ~/Projects/poker-zenith6 && git fetch origin && git push origin 4606158:main`
-(It only works if nobody has pushed to main since; it will refuse otherwise.)
+`cd ~/Projects/poker-zenith6 && git fetch origin && git push origin zenith-run6:main`
+(Main now holds this one notes file as a separate commit, so the push is made from the `zenith-run6` branch, which already includes it. It refuses if anyone has pushed to main since. Before you run it, `git diff --stat origin/main zenith-run6` should show the app changes only.)
 
 **What you get once it's live**
 - **Today.** On home: tap Today, then Start. About 3 hands at the table, then drills on the spot that costs you most, then the spots due for review, then a wrap-up: how your top leak moved (before -> now), BB saved, and what comes back tomorrow and why. Leave halfway and it picks up where you stopped. Heads-up: the drill block runs long right now (about 15 minutes at a steady pace, not 10).
@@ -77,7 +77,7 @@ The drop is entirely the frozen v2 reward sub-score (2 -> 1 of 3). The 04:40 the
 - The `ship` branch commits ec8d1b4 / d08d30a are abandoned.
 
 ### Asks, ranked
-1. Accept the one-spot v2 coaching sample shift (easy-correct n 3 -> 2, reward behaviour identical) and run `git fetch origin && git push origin 4606158:main` (refuses if main moved).
+1. Accept the one-spot v2 coaching sample shift (easy-correct n 3 -> 2, reward behaviour identical) and run `git fetch origin && git push origin zenith-run6:main` (the branch head is 4606158 plus docs; this closeout commit 6f850d4 is already on main and in the branch; refuses if main moved).
 2. Right after it is live: Gear -> Your data -> Back up my play, once. Then do one full Today session and tell me the length.
 3. Check the JTs-from-UTG fold and the 37.8 BB river rung against a chart or your own sense before trusting those answers.
 4. Say whether Today should be cut to about 10 minutes (fewer drills) and whether the first-time-player full method is right.
