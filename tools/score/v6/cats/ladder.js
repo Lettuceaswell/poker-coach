@@ -1,5 +1,5 @@
 // Ladder (15): visible from home with place (3), top leak's rung first (3), each rung has idea/example/drill/checkpoint (4), checkpoint unlocks next (3), progress survives reload (2).
-import { Checks, sec, newPage, closePage, sleep, tap, isVis, visText, visCount, visAttr, waitVis, reload, T0, scoreScreen } from '../lib.js';
+import { Checks, sec, newPage, closePage, sleep, tap, isVis, visText, visCount, visAttr, waitVis, reload, T0, scoreScreen, scoreAnswerRow } from '../lib.js';
 import { LEARNERS, injectLive, readDrill, bestIndex } from '../learners.js';
 import { mulberry32 } from '../lib.js';
 export const DEFS = [['ladder.visible-place', 3], ['ladder.top-leak-first', 3], ['ladder.rung-parts', 4], ['ladder.checkpoint-unlocks', 3], ['ladder.survives-reload', 2]];

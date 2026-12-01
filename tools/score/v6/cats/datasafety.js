@@ -1,6 +1,6 @@
 // Data safety (10): backup -> clear -> restore identical for every key (5); L-old loads equal with chances back-filled (5).
 import fs from 'fs'; import path from 'path';
-import { Checks, sec, newPage, closePage, sleep, tap, isVis, waitVis, reload, T0, here } from '../lib.js';
+import { Checks, sec, newPage, closePage, sleep, tap, isVis, waitVis, reload, T0, here, scoreScreen } from '../lib.js';
 import { store, LEARNERS, section, ui, injectLive, injectDrills } from '../learners.js';
 import { mulberry32 } from '../lib.js';
 export const DEFS = [['data.backup-restore-identical', 5], ['data.l-old-intact-backfilled', 5]];
@@ -13,6 +13,7 @@ export async function run(env) {
       for (const lk of L.leaks) { await injectLive(p, lk, 15, 0.5, rng); await injectDrills(p, lk, 6, 0.5, rng, {}); }
       await reload(p);
       if (!(await openData(p)) || !(await isVis(p, '#backupBtn'))) return cs.set('data.backup-restore-identical', 0, 'no #menuData / #backupBtn');
+      await scoreScreen(env, p, 'phone backup');
       const before = await store(p);
       const dl = p.waitForEvent('download', { timeout: 6000 }); await tap(p, '#backupBtn'); const d = await dl;
       const f = path.join(os_tmp(), 'v6-backup-' + process.pid + '.json'); await d.saveAs(f);

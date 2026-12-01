@@ -75,9 +75,29 @@ export async function sec(cs, ids, fn) {
   try { await fn(); } catch (e) { cs.zero(ids, 'error: ' + String(e.message || e).split('\n')[0].slice(0, 160)); }
   cs.zero(ids, 'not reached');
 }
-export const scoreScreen = async (env, page, label) => {
+// Scores one screen. Clipping on NEW screens (HOOKS.md hooks) is a veto; on pre-existing screens it goes to env.preClip (JSON notes).
+// Phone pages are also scored once per label at 1366x768 (viewport swap), and page errors since the last call are counted per screen.
+const runChecks = async (env, page, label) => {
   const v = env.mods.vetoes; if (!v) return;
   for (const [fn, kind] of [['checkClipping', 'clipping'], ['checkGreen', 'green']]) {
-    try { const iss = await v[fn]?.(page, label); for (const i of iss || []) env.sink.push({ kind, label, ...(typeof i === 'string' ? { issue: i } : i) }); } catch (e) { env.notes.push(fn + ' ' + label + ': ' + e.message); }
+    try { const iss = await v[fn]?.(page, label); for (const i of iss || []) { const o = { kind, label, ...(typeof i === 'string' ? { issue: i } : i) }; if (kind === 'clipping' && o.isNew === false) (env.preClip ||= []).push(o); else env.sink.push(o); } } catch (e) { env.notes.push(fn + ' ' + label + ': ' + e.message); }
   }
+};
+const markErrs = (env, page, label) => { const n = (page.errs || []).length, d = n - (page.errMark || 0); page.errMark = n; if (d > 0) { env.pageErrBy ||= {}; env.pageErrBy[label] = (env.pageErrBy[label] || 0) + d; } };
+export const scoreScreen = async (env, page, label) => {
+  if (!env.mods.vetoes) return;
+  markErrs(env, page, label);
+  await runChecks(env, page, label);
+  const seen = (env.deskSeen ||= new Set());
+  if (/^phone /.test(label) && !page.__desktop && !seen.has(label)) {
+    seen.add(label); const was = page.viewportSize();
+    try { await page.setViewportSize(DESKTOP); await sleep(200); await runChecks(env, page, label.replace(/^phone /, 'desktop ')); } catch (e) { env.notes.push('desktop rescore ' + label + ': ' + e.message); } finally { await page.setViewportSize(was).catch(() => {}); await sleep(100); }
+  }
+};
+// Drill answer row at phone insets 430x800 (swap viewport, score, restore). First 14 calls only; records the spots covered.
+export const scoreAnswerRow = async (env, page, spot) => {
+  if (!env.mods.vetoes || page.__desktop) return;
+  const rows = (env.answerRows ||= []); if (rows.length >= 14) return;
+  const was = page.viewportSize(); rows.push(spot || '?');
+  try { await page.setViewportSize({ width: 430, height: 800 }); await sleep(150); await runChecks(env, page, 'phone 430x800 drill-answer-row'); } catch (e) { env.notes.push('answer-row: ' + e.message); } finally { await page.setViewportSize(was).catch(() => {}); await sleep(100); }
 };

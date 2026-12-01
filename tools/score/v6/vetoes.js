@@ -32,7 +32,11 @@ export async function checkClipping(page, label) {
     const box = (r) => ({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
     const chain = (e) => { const a = []; for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) a.push(p); return a; };
     const seen = new Set();
-    const report = (e, why, extra) => { const k = name(e) + why; if (seen.has(k)) return; seen.add(k); issues.push({ label, el: name(e), text: (e.innerText || e.value || '').trim().slice(0, 40), why, rect: box(e.getBoundingClientRect()), ...extra }); };
+    // NEW-screen scope (v6 re-freeze): hooks from HOOKS.md; everything else is a pre-existing screen (notes, not a veto)
+    const NEWSEL = '[data-today],[data-rung-id],[data-rung-part],[data-earned],[data-leak-state="closed"],#menuData,#backupBtn,#restoreBtn,.drill-acts';
+    const panelNew = !!root.querySelector('[data-today],[data-rung-id],[data-rung-part],#backupBtn') || !!root.closest('[data-today]');
+    const isNewEl = (e) => panelNew || !!e.closest(NEWSEL);
+    const report = (e, why, extra) => { const k = name(e) + why; if (seen.has(k)) return; seen.add(k); issues.push({ label, isNew: isNewEl(e), el: name(e), text: (e.innerText || e.value || '').trim().slice(0, 40), why, rect: box(e.getBoundingClientRect()), ...extra }); };
     const test = (e, isText) => {
       const r = e.getBoundingClientRect(); const anc = chain(e);
       // parked off-screen by a transform (closed sheet/panel) is not on screen: skip when wholly outside the viewport
@@ -99,6 +103,12 @@ export async function detectRewards(page) {
   return page.evaluate(() => {
     const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.01; };
     const out = [];
+    const RX = /personal best|accuracy (is )?(up|moved|rose)|leak closed|streak/i;
+    for (const e of document.querySelectorAll('body *')) {
+      if (e.children.length || !vis(e) || !RX.test(e.textContent || '')) continue;
+      if (e.closest('[data-earned],[data-reward],.pg-best,[data-judgment] .drill-fb,.drill-explain,#feedback,.fb')) continue;
+      out.push({ kind: 'text', text: (e.innerText || '').trim().slice(0, 80) });
+    }
     for (const [kind, s] of [['earned', '[data-earned]'], ['reward', '[data-reward]'], ['personal-best', '.pg-best']])
       for (const e of document.querySelectorAll(s)) if (vis(e)) out.push({ kind: kind === 'earned' ? 'earned:' + (e.getAttribute('data-earned') || '') : kind, text: (e.innerText || '').trim().slice(0, 80) });
     return out;

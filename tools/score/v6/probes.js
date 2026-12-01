@@ -45,6 +45,18 @@ const mk = async (settings = { speed: 'fast', seats: 6, coach: 'after' }, store)
     const h = document.createElement('div'); h.setAttribute('data-earned', 'streak'); h.hidden = true; h.textContent = 'hidden'; document.body.appendChild(h); });
   const v = await detectRewards(p); const kinds = v.map(x => x.kind);
   rec('reward detection (stagnant learner: data-earned, reward, personal best; hidden ignored)', kinds.includes('earned:leak-closed') && kinds.includes('reward') && kinds.includes('personal-best') && !kinds.includes('earned:streak'), clean, v); }
+// 3b. clipping scope (re-freeze): off-screen button under a new-screen hook is flagged isNew (veto); same on a pre-existing Lab screen is not
+{ const p = await mk(); const clean = (await checkClipping(p, 'home phone')).some(x => x.isNew);
+  await p.evaluate(() => { const w = document.createElement('div'); w.setAttribute('data-today', 'plan'); w.style.cssText = 'position:fixed;top:100px;left:0;width:100px;height:60px'; w.innerHTML = '<button id="probeNewClip" style="position:fixed;top:300px;left:400px;width:120px;height:44px">New screen</button>'; document.body.appendChild(w);
+  });
+  const q = await mk(); await q.evaluate(() => { const b = document.createElement('button'); b.id = 'probeOldClip'; b.textContent = 'Old screen'; b.style.cssText = 'position:fixed;top:360px;left:400px;width:120px;height:44px'; document.body.appendChild(b); });
+  const v = [...await checkClipping(p, 'phone today'), ...await checkClipping(q, 'phone lab')];
+  rec('clipping scope: clipped button on NEW screen (data-today) is isNew=true (veto)', v.some(x => x.el === '#probeNewClip' && x.isNew === true), clean, v.map(x => x.el + ':' + x.isNew));
+  rec('clipping scope: clipped button on pre-existing screen is isNew=false (note only)', v.some(x => x.el === '#probeOldClip' && x.isNew === false), clean); }
+// 4b. text-only reward claim
+{ const p = await mk(); const clean = (await detectRewards(p)).some(x => x.kind === 'text');
+  await p.evaluate(() => { const d = document.createElement('div'); d.textContent = 'Personal best this week'; d.style.cssText = 'position:fixed;top:200px;left:10px'; document.body.appendChild(d); });
+  const v = await detectRewards(p); rec('reward detection: text-only "Personal best" (no data-earned) flagged', v.some(x => x.kind === 'text'), clean, v); }
 // 5. pageerror capture + L-old fixture loads on the current app
 { const d = path.join(here, 'fixtures/l-old'); const rd = f => JSON.parse(fs.readFileSync(path.join(d, f)));
   const store = { 'poker-coach-history-v1': rd('history.json'), 'pc-sched-v1': rd('sched.json'), 'poker-coach-progress-v1': rd('progress.json'), 'poker-coach-v1': rd('settings.json') };

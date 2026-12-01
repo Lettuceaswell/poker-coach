@@ -3,16 +3,16 @@
  "root": "/tmp/run6-base",
  "sha": "42544f5acf0c097bf556d6391481d3903054bab2",
  "dirty": true,
- "startedAt": "2026-12-01T05:29:03.270Z",
- "load1Start": 1.29,
- "taskset": "pid 3750028's current affinity mask: fffc",
+ "startedAt": "2026-12-01T05:50:32.265Z",
+ "load1Start": 1.19,
+ "taskset": "pid 3777581's current affinity mask: fffc",
  "node": "v26.12.0",
- "load1End": 1.39,
- "wallSeconds": 59,
+ "load1End": 1.13,
+ "wallSeconds": 66,
  "only": null,
  "total": 28.92,
  "rawTotal": 28.92,
- "capped": true,
+ "capped": false,
  "categories": {
   "serve": {
    "points": 9.92,
@@ -202,28 +202,7 @@
    "reason": "L-old (300 hands) loaded: hands equal, leaks equal, sched equal, sessions equal; chances not back-filled (no js/chances.js summary / pc-chances key)"
   }
  ],
- "vetoes": [
-  {
-   "kind": "clipping",
-   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labOop.f-in\",\"text\":\"AA-77,AKs-ATs,KQs,98s,JTs,A5s-A2s\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":319,\"w\":22",
-   "label": "phone menuLab"
-  },
-  {
-   "kind": "clipping",
-   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labIp.f-in\",\"text\":\"KK-99,AQs+,AJo+,QJs,T9s,76s\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":373,\"w\":229,\"h\":4",
-   "label": "phone menuLab"
-  },
-  {
-   "kind": "clipping",
-   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labTwR1.f-in\",\"text\":\"JJ-77,AJs-ATs,KJs,QJs,T9s,AQo\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":1860,\"w\":229,",
-   "label": "phone menuLab"
-  },
-  {
-   "kind": "clipping",
-   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labTwR2.f-in\",\"text\":\"TT-55,A5s-A2s,98s,87s,76s,KTs,KQo\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":1914,\"w\":",
-   "label": "phone menuLab"
-  }
- ],
+ "vetoes": [],
  "learners": {
   "L-improve": {
    "seed": 710001,
@@ -363,5 +342,171 @@
    "notes": []
   }
  },
- "notes": []
+ "notes": [
+  "8 clipping issues on pre-existing screens (note, not a veto): phone menuLab #labOop.f-in text-overflow-x; phone menuLab #labIp.f-in text-overflow-x; phone menuLab #labTwR1.f-in text-overflow-x; phone menuLab #labTwR2.f-in text-overflow-x; desktop menuLab #labOop.f-in text-overflow-x; desktop menuLab #labIp.f-in text-overflow-x; desktop menuLab #labTwR1.f-in text-overflow-x; desktop menuLab #labTwR2.f-in text-overflow-x",
+  "drill answer row scored at 430x800 on 14 items: BB · UTG opens · pot 4 BB · 1.5 to call, UTG · folded to you · pot 1.5 BB · 1 to call, Flop · You act first · pot 25.5 BB · stack 87.5 BB, River · You act first · pot 24.8 BB · stack 87.8 BB, UTG · folded to you · pot 1.5 BB · 1 to call, BB · SB opens · pot 4 BB · 2 to call, UTG · folded to you · pot 1.5 BB · 1 to call, BB · SB opens · pot 4 BB · 2 to call, UTG · folded to you · pot 1.5 BB · 1 to call, BB · SB opens · pot 4 BB · 2 to call, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, BB · SB opens · pot 4 BB · 2 to call, UTG · folded to you · pot 1.5 BB · 1 to call"
+ ],
+ "pageErrorsByScreen": {},
+ "preexistingClipping": [
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labOop.f-in",
+   "text": "AA-77,AKs-ATs,KQs,98s,JTs,A5s-A2s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 319,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 271,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labIp.f-in",
+   "text": "KK-99,AQs+,AJo+,QJs,T9s,76s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 373,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 231,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labTwR1.f-in",
+   "text": "JJ-77,AJs-ATs,KJs,QJs,T9s,AQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 1860,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 238,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labTwR2.f-in",
+   "text": "TT-55,A5s-A2s,98s,87s,76s,KTs,KQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 1914,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 268,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labOop.f-in",
+   "text": "AA-77,AKs-ATs,KQs,98s,JTs,A5s-A2s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 319,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 271,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labIp.f-in",
+   "text": "KK-99,AQs+,AJo+,QJs,T9s,76s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 373,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 231,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labTwR1.f-in",
+   "text": "JJ-77,AJs-ATs,KJs,QJs,T9s,AQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 2182,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 238,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labTwR2.f-in",
+   "text": "TT-55,A5s-A2s,98s,87s,76s,KTs,KQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 2236,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 268,
+   "client": 227
+  }
+ ],
+ "answerRowItems": [
+  "BB · UTG opens · pot 4 BB · 1.5 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "Flop · You act first · pot 25.5 BB · stack 87.5 BB",
+  "River · You act first · pot 24.8 BB · stack 87.8 BB",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "BB · SB opens · pot 4 BB · 2 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "BB · SB opens · pot 4 BB · 2 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "BB · SB opens · pot 4 BB · 2 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "BB · SB opens · pot 4 BB · 2 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call"
+ ],
+ "desktopScreens": [
+  "phone drill",
+  "phone drills",
+  "phone leaks",
+  "phone menuLibrary",
+  "phone menuLab",
+  "phone menuReview",
+  "phone menuReport",
+  "phone menuExport",
+  "phone modeDrills",
+  "phone modeQuiz",
+  "phone menuLeaks",
+  "phone menuHands",
+  "phone menuProgress",
+  "phone menuAnalysis"
+ ]
 }

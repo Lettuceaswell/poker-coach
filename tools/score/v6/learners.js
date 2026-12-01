@@ -1,6 +1,6 @@
 // Gauge v6 simulated learners: specs, answer policy (decided from what is on screen), in-page injection through the
 // app's own recording functions, Today/Drills session driver, and the shared multi-day simulations (memoised).
-import { mulberry32, newPage, closePage, sleep, visCount, isVis, visText, visAttr, tap, waitVis, reload, DAY, T0, scoreScreen } from './lib.js';
+import { mulberry32, newPage, closePage, sleep, visCount, isVis, visText, visAttr, tap, waitVis, reload, DAY, T0, scoreScreen, scoreAnswerRow } from './lib.js';
 
 const UTG = { key: 'UTG first in|too loose', pos: 'UTG', sit: 'first in', dir: 'loose', ev: 0.30, spot: /UTG\W+folded to you/i, word: 'utg' };
 const BBL = { key: 'BB vs open|too tight', pos: 'BB', sit: 'vs open', dir: 'tight', ev: 0.15, spot: /BB\W+\w+\W+opens/i, word: 'bb' };
@@ -130,6 +130,7 @@ export async function driveSession(env, p, name, day, rng, log, o = {}) {
     const a = chooseAnswer(L, d, rng, day);
     const think = thinkDrill(rng); res.seconds += think; await p.clock.fastForward(Math.round(think * 1000)).catch(() => {});
     await scoreScreen(env, p, (p.__desktop ? 'desktop ' : 'phone ') + (stepName || 'drill'));
+    await scoreAnswerRow(env, p, d.spot);
     const btns = await p.$$('.drill-acts .btn'); const b = btns[a.idx] || btns[0];
     await b.click({ timeout: 3000 }).catch(() => {});
     if (a.leak) log?.add(a.leak, a.correct);

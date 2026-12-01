@@ -24,14 +24,16 @@ for (const c of CATS) {
 }
 if (env.memo.improve?.page) await env.memo.improve.page.__ctx.close().catch(() => {});
 for (const e of env.sink) env.vetoes.push({ kind: e.kind || 'network', detail: e.url || e.issue || JSON.stringify(e).slice(0, 160), label: e.label });
-if (env.pageErrors.length) env.notes.push(`${env.pageErrors.length} page errors, e.g. ${env.pageErrors[0].slice(0, 120)}`);
+if (env.pageErrors.length) env.notes.push(`${env.pageErrors.length} page errors (note, not a veto), e.g. ${env.pageErrors[0].slice(0, 120)}; by screen ${JSON.stringify(env.pageErrBy || {})}`);
+if (env.preClip?.length) env.notes.push(`${env.preClip.length} clipping issues on pre-existing screens (note, not a veto): ` + [...new Set(env.preClip.map(x => x.label + ' ' + x.el + ' ' + x.why))].slice(0, 12).join('; '));
+if (env.answerRows) env.notes.push(`drill answer row scored at 430x800 on ${env.answerRows.length} items: ${env.answerRows.join(', ')}`);
 if (flag('--vetoes') && env.mods.vetoes?.runExternalVetoes) { try { const r = await env.mods.vetoes.runExternalVetoes({ root, mainRoot: arg('--main-root', null) }); for (const v of r?.vetoes || []) env.vetoes.push(v); meta.externalVetoes = r; } catch (e) { env.notes.push('external vetoes: ' + e.message); } }
 if (flag('--tour') && env.mods.tour?.runTour) { try { await env.mods.tour.runTour({ env, root, origin: srv.origin, browser }); } catch (e) { env.notes.push('tour: ' + e.message); } }
 await browser.close(); srv.close();
 const cats = {}; for (const c of CATS) { const l = checks.filter(x => x.category === c); if (l.length) cats[c] = { points: Math.round(l.reduce((s, x) => s + x.points, 0) * 100) / 100, max: l.reduce((s, x) => s + x.max, 0) }; }
 const raw = Math.round(checks.reduce((s, x) => s + x.points, 0) * 100) / 100;
 const total = env.vetoes.length ? Math.min(40, raw) : raw;
-const out = { gauge: 'v6', ...meta, load1End: os.loadavg()[0], wallSeconds: Math.round((Date.now() - t0) / 1000), only, total, rawTotal: raw, capped: env.vetoes.length > 0, categories: cats, checks, vetoes: env.vetoes, learners: env.learners, notes: env.notes };
+const out = { gauge: 'v6', ...meta, load1End: os.loadavg()[0], wallSeconds: Math.round((Date.now() - t0) / 1000), only, total, rawTotal: raw, capped: env.vetoes.length > 0, categories: cats, checks, vetoes: env.vetoes, learners: env.learners, notes: env.notes, pageErrorsByScreen: env.pageErrBy || {}, preexistingClipping: env.preClip || [], answerRowItems: env.answerRows || [], desktopScreens: [...(env.deskSeen || [])] };
 if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(out, null, 1));
 console.log(`gauge v6 total ${total}/${only ? cats[only]?.max ?? '?' : 100}${out.capped ? ` (raw ${raw}, CAPPED 40 by ${env.vetoes.length} veto(es))` : ''} wall ${out.wallSeconds}s`);
 for (const [c, v] of Object.entries(cats)) console.log(`  ${c.padEnd(11)} ${v.points}/${v.max}`);

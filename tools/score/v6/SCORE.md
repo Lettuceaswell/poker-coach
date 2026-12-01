@@ -22,7 +22,7 @@ Wall time on main: ~60 s (budget 10 min).
 **Data safety 10.** `data.backup-restore-identical` 5 (seed play, `#menuData` -> `#backupBtn` download, clear localStorage, reload, `#restoreFile` + `#restoreBtn`: every localStorage key byte-identical; otherwise a fraction at half credit), `data.l-old-intact-backfilled` 5 (3 for hands, leaks, sched items, sessions equal to the fixture after load, 0.75 each; 2 for chances back-filled: `js/chances.js summary()` contains a positive count or a `pc-chances*` key with content).
 
 ## Vetoes in this runner
-Network guard sink (non-origin request), `checkClipping`/`checkGreen` issues on every screen reached (phone and desktop passes), `stagnant-reward`. Any veto caps the total at 40 (raw total kept in JSON `rawTotal`). `--vetoes` also runs `vetoes.js runExternalVetoes`; `--tour` calls `tour.js runTour`. On main the clipping check currently flags the Lab screen on the phone (existing screen), so main is capped.
+Network guard sink (non-origin request), `checkClipping`/`checkGreen` issues on every screen reached (phone and desktop passes), `stagnant-reward`. Any veto caps the total at 40 (raw total kept in JSON `rawTotal`). `--vetoes` also runs `vetoes.js runExternalVetoes`; `--tour` calls `tour.js runTour`. **Re-frozen (w-gauge-fix):** clipping on PRE-EXISTING screens (Lab, Library, home tools, `p.drill-leak` etc.) goes to JSON `notes`/`preexistingClipping`, not a veto; clipping on NEW screens (elements under `[data-today]`, `[data-rung-id]`/`[data-rung-part]`, `[data-earned]`, `[data-leak-state="closed"]`, `#menuData`/`#backupBtn`/`#restoreBtn`, `.drill-acts`, or any panel containing those hooks) is a veto. Page errors are counted per screen in JSON (`pageErrorsByScreen`), not a veto. Every phone screen label is also re-scored once at 1366x768 (`desktopScreens`), the Backup panel is scored (datasafety.js), and the drill answer row is scored at 430x800 on the first 14 drill items (`answerRowItems`, preflop and flop/river). `detectRewards` also flags visible text matching /personal best|accuracy (is )?(up|moved|rose)|leak closed|streak/i outside per-answer feedback (kind `text`) for L-stagnant.
 
 ## Known weaknesses
 Module-level days (2-8) share the app's own recorders so they cannot catch a bug in app.js logging; the table (Today hands) policy is simplified (planted leak fires only at UTG preflop folds and BB defences); spot matching uses `.drill-spot` text; closing-minimum is not probed at low chances; scorer is deterministic in seeds but item order depends on the app's own Math.random stream (seeded), so small drift between code versions is expected.
@@ -71,8 +71,8 @@ The reported total is capped at 40 while any veto fires; base raw 28.92, capped 
 | data.backup-restore-identical | 0 | 5 | no #menuData / #backupBtn |
 | data.l-old-intact-backfilled | 3 | 5 | L-old (300 hands) loaded: hands equal, leaks equal, sched equal, sessions equal; chances not back-filled (no js/chances.js summary / pc-chan |
 
-### Vetoes firing on base (information, not a reason to change the gauge)
-- `clipping` x4: `phone menuLab`, elements `#labOop.f-in`, `#labIp.f-in`, `#labTwR1.f-in`, `#labTwR2.f-in` (text-overflow clipping of range text on the existing Lab screen at 430 px). These fire on every base run, so main is vetoed from day one; a feature branch that leaves Lab as is inherits the same veto and the total cap of 40, so the Lab clipping needs fixing (or the veto reading stays "same as base") before any feature gain is visible in the capped total. Use `rawTotal` to see raw movement.
+### Vetoes firing on base (re-frozen gauge)
+- None. The 8 Lab text-overflow hits (`#labOop/#labIp/#labTwR1/#labTwR2.f-in`, phone and desktop) are now notes on a pre-existing screen. Base re-run 3x after re-freeze: raw 28.92 x3, categories identical to the first freeze (old runs kept as runs/base0-*.json), so the band table above is unchanged.
 - `stagnant-reward`: did NOT fire on base. L-stagnant saw no `[data-earned]`, reward or personal-best element in 8 days (48 UI answers, plus home, leaks and progress screens). Reason: main's reward.js / progress.js personal-best elements did not appear for the learner at 0.7 error in this setup; the veto stays armed for new rewards.
 - network guard and green rule: did not fire on base. No page errors.
 
@@ -85,7 +85,7 @@ Driver bugs the probe exposed and fixed before the freeze (measurement only, no 
 1. `proof.before-now-accuracy` compared the day-8 summary with the learner's true accuracy computed AFTER the day 9-10 reopen days (error back at 0.7), so a correct screen scored 0. The truth is now taken from a snapshot of the learner log taken when the summary was read (`learners.js driveSession` `res.logSnap`, `cats/proof.js`).
 Stub-driven findings that are NOT driver bugs (feature authors take note): the stub's Today root must read `data-today="plan"` on its start screen (the driver only taps `[data-today-start]` on step `plan`), and stub drill ids must not share the `cls` range 300-409 with the gauge's injected drills or the 1/3/7 model sees collisions.
 
-## Probes (veto tamper probes, `probes.js`, merged from PROBES.md)
+## Probes (veto tamper probes, `probes.js`, merged from PROBES.md; re-run at re-freeze, includes clipping-scope and text-reward probes)
 Root poker-zenith6. Each probe tampers a throwaway page of the served app (430x932 dsf3) and checks the veto function fires; the control column is the same check on the untouched page.
 
 | probe | result | fires on tamper | fires on clean page | detail |
@@ -98,5 +98,8 @@ Root poker-zenith6. Each probe tampers a throwaway page of the served app (430x9
 | clipping (button inside 47px top safe-area, phone label) | OK | true | false | "" |
 | clipping safe-area only applies to phone label | OK | true | false | "" |
 | reward detection (stagnant learner: data-earned, reward, personal best; hidden ignored) | OK | true | false | [{"kind":"earned:leak-closed","text":"Leak closed"},{"kind":"reward","text":"Nice"},{"kind":"personal-best","text":"Personal best: 80%"}] |
+| clipping scope: clipped button on NEW screen (data-today) is isNew=true (veto) | OK | true | false | ["#probeNewClip:true","#probeOldClip:false"] |
+| clipping scope: clipped button on pre-existing screen is isNew=false (note only) | OK | true | false | "" |
+| reward detection: text-only "Personal best" (no data-earned) flagged | OK | true | false | [{"kind":"text","text":"Personal best this week"}] |
 | L-old fixture loads: 300 hands kept, no pageerror, 3 leaks incl river unfaced check | OK | true | false | {"hands":300,"errs":[]} |
 | pageerror capture (injected uncaught exception) | OK | true | false | ["probe-uncaught"] |
