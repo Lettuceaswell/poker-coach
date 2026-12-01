@@ -104,3 +104,10 @@ See tools/score/v4-CLOSEOUT.md.
 ## Ship notes (run 6)
 - UTG 6-max JTs answer-trust note: the preflop answer for JTs from UTG in 6-max (open vs fold edge) should be checked against the solver chart before he trusts it; not verified in this run.
 - v6 serve.session-length (14.9 min vs 8-12) and the leak-share edge (84% vs 85% cap) are Today/drill-plan tuning; the gauge's seeded drill count drives them.
+
+## After run 6 (2026-12-01 morning, shipped as CACHE v35)
+- Today's first session is long: default drill pace 9 s makes ~44 drills (~15 min) until his pace is measured. Changing DEF_SEC_DRILL to 15 in js/today.js made gauge v6 serve/return/proof time out (240 s category timeout, reproducible; base scores 83.05). Find why before changing it (the v6 learners likely assume an item count).
+- Gauge v6 improving learner never reaches "leak closed" (proof 13/25); unit sim closes in 308/500 runs. Check the learner's live-chance volume vs N=20 windows.
+- Ladder "River: facing a bet" claims a typical mistake costs 37.8 BB (assumed occurrence × EV gap); verify before trusting the order.
+- Why you're losing: "Where it happened" rows show "+0.0" in green; zero should not be green.
+- v1 tools/score/FROZEN.sha256 lists missing files.
