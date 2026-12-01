@@ -70,6 +70,52 @@ export function closeOrbitIfDue(lastHand) {
 export const strengthOf = (cards) => EQ_VS_RANDOM[handClass(cards)];
 export const handName = (cards) => className(handClass(cards));
 
+
+// ---------- BB price of a postflop decision (VAL-PT-004) ----------
+// Measured on 30 reproduced river spots (tools/run6-price-test.js, LOG.md): values read when the solve is at the old
+// "solved" bar (15% of pot exploitable) miss the converged values by a median 0.4 pot and up to 0.9 pot; at 1% the
+// worst miss is 0.2 pot, at 0.3% 0.06 pot. So a decision is priced only when the solve was measured at or below
+// PRICE_EXPLOIT percent of pot (rec.exploit, written at grading time), the price is lowered by the measured error
+// (about 0.2 x exploit x pot), and it can never exceed what the spot could have cost (pot + amount at risk).
+export const PRICE_EXPLOIT = 1.0;
+export const ERR_PER_EXPLOIT = 0.2; // pot fraction of value error per percent exploitability (fit to the 30 spots)
+// BB the hero could lose in this decision: the call, or the biggest bet/raise on offer
+export function riskOf(rec) {
+  if (rec.risk != null) return rec.risk;
+  if (rec.facing && rec.need != null && rec.need < 1) return rec.need * (rec.pot || 0) / (1 - rec.need);
+  const amt = (rec.mix || []).map(m => +(/[\d.]+/.exec(m.label || '') || [0])[0]).filter(Number.isFinite);
+  return amt.length ? Math.max(...amt) : 0;
+}
+export const priceBound = (rec) => (rec.pot || 0) + riskOf(rec);
+// BB cost of the chosen action against the solver's best, or null when it cannot be priced honestly
+export function priceOf(rec) {
+  if (!rec.values || !rec.values.length || typeof rec.exploit !== 'number' || rec.exploit < 0 || rec.exploit > PRICE_EXPLOIT) return null;
+  const best = Math.max(...rec.values);
+  const mine = rec.mix.map((m, i) => ({ m, v: rec.values[i] })).filter(x => x.m.t === rec.chosen && Number.isFinite(x.v)).map(x => x.v);
+  if (!mine.length || !Number.isFinite(best)) return null;
+  const raw = Math.max(0, best - Math.max(...mine));
+  return Math.min(Math.max(0, raw - ERR_PER_EXPLOIT * rec.exploit * (rec.pot || 0)), priceBound(rec));
+}
+
+// One-time migration (db.evv 2): stored postflop leak prices were taken from unconverged solves with no way to tell
+// how unconverged, so they are set aside (kept as evRaw) and the totals are rebuilt from decisions that carry a measured
+// exploit. Idempotent: the flag, and the rebuild is a pure function of the stored decisions.
+const isPostKey = (k) => /^(flop|turn|river) /.test(k);
+export function migrateEv(d = db) {
+  if (d.evv === 2) return false;
+  const sum = {};
+  for (const h of [...(d.hands || []), ...(d.live ? [d.live] : [])]) for (const r of h.decisions || []) {
+    if (!r.leak || r.street === 'preflop') continue;
+    if (r.leak.evRaw == null) r.leak.evRaw = r.leak.ev || 0;
+    r.leak.ev = r.assisted ? 0 : (priceOf(r) ?? 0);
+    if (!r.assisted) sum[r.leak.key] = (sum[r.leak.key] || 0) + r.leak.ev;
+  }
+  for (const L of Object.values(d.leaks || {})) if (isPostKey(L.key)) { if (L.evRaw == null) L.evRaw = L.ev || 0; L.ev = sum[L.key] || 0; }
+  d.evv = 2;
+  return true;
+}
+if (migrateEv()) persist();
+
 // ---------- leaks ----------
 // The where-part of a leak key ("<where>|<dir>"). Preflop: "<pos> <sit>". Postflop:
 // "<street> facing a bet" | "<street> acting first" (hero opens the street, out of position) |
@@ -97,12 +143,7 @@ export function leakOf(rec) {
   else dir = 'too aggressive';
   const where = spotOf(rec);
   const cost = 1 - f;
-  let ev = 0;
-  if (rec.values && rec.values.length) {
-    const best = Math.max(...rec.values);
-    const mine = rec.mix.map((m, i) => ({ m, v: rec.values[i] })).filter(x => x.m.t === rec.chosen).map(x => x.v);
-    if (mine.length) ev = Math.max(0, best - Math.max(...mine));
-  }
+  const ev = rec.street === 'preflop' ? 0 : (priceOf(rec) ?? 0);
   return { key: `${where}|${dir}`, label: `${where}: ${dir}`, cost, ev, play };
 }
 

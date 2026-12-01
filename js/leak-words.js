@@ -36,7 +36,7 @@ export function leakSentence(leak) {
 // cost line: BB when the solver priced it, otherwise how often
 export function leakCost(leak) {
   const times = `${leak.n} time${leak.n === 1 ? '' : 's'}`;
-  return leak.ev ? `−${leak.ev.toFixed(1)} BB lost · ${leak.n} hand${leak.n === 1 ? '' : 's'}` : `${times}, not yet priced in BB`;
+  return leak.ev ? `−${leak.ev.toFixed(1)} BB lost · ${leak.n} decision${leak.n === 1 ? '' : 's'}` : `${times}, not yet priced in BB`;
 }
 
 // hands where this leak happened, newest first

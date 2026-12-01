@@ -1,9 +1,10 @@
 // Progress screen: per-session aggregates, trend lines, earned-only personal bests.
 // Reads history's db read-only; keeps its own localStorage key.
 import { history as db } from './history.js';
+import { bestGain } from './noise.js';
 
 const KEY = 'poker-coach-progress-v1';
-const MIN_DEC = 8; // a "personal best" needs a real sample
+const MIN_DEC = 8; // a session counts toward a best only with this many decisions (the claim itself needs more, noise.js)
 const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v?.sessions) ? v : { sessions: [] }; } catch { return { sessions: [] }; } };
 const store = load();
 const t0 = Date.now();
@@ -51,16 +52,24 @@ function spark(vals, target) {
   return `<svg class="pg-spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img">${tl}<polyline points="${line}" fill="none" stroke="#d4af37" stroke-width="2"/>${dots}</svg>`;
 }
 
-// Reward only on measured improvement over the best earlier session with a real sample.
+// Reward only on measured improvement: noise.js bestGain (real sample + Wilson bar against the pooled earlier
+// sessions, VAL-PT-007). Counts per metric: decision accuracy, drill accuracy and calibration are binomial;
+// BB lost per 100 is claimed only when decision accuracy itself cleared the bar, so a lucky cheap session cannot claim it.
+const counts = { acc: s => ({ k: s.ok, n: s.dec }), cal: s => ({ k: s.ch, n: s.cn }), drl: s => ({ k: s.dg, n: s.dn }) };
 function earned(m, sessions) {
-  const last = sessions.at(-1);
-  if (!last || m.n(last) < MIN_DEC || m.f(last) == null) return '';
-  const prev = sessions.slice(0, -1).filter(s => m.n(s) >= MIN_DEC && m.f(s) != null);
-  if (!prev.length) return '';
-  const v = m.f(last), bestPrev = prev.reduce((b, s) => m.up ? Math.max(b, m.f(s)) : Math.min(b, m.f(s)), m.up ? -Infinity : Infinity);
-  const d = m.up ? v - bestPrev : bestPrev - v;
-  if (d < 1) return '';
-  return `<div class="pg-best">Personal best: ${m.fmt(v)}, ${m.up ? '+' : '-'}${d.toFixed(1)}${m.k === 'bb' ? ' BB/100' : ' pts'} on your previous best</div>`;
+  const c = counts[m.k] || counts.acc;
+  const g = bestGain(sessions.map(c));
+  if (!g) return '';
+  let d = 100 * g.d;
+  if (m.k === 'bb') {
+    const last = sessions.at(-1), prev = sessions.slice(0, -1).filter(s => s.dec >= MIN_DEC && m.f(s) != null);
+    if (!prev.length) return '';
+    const bestPrev = prev.reduce((b, s) => Math.min(b, m.f(s)), Infinity);
+    d = bestPrev - m.f(last);
+    if (d < 1) return '';
+  }
+  const v = m.f(sessions.at(-1));
+  return `<div class="pg-best" data-earned="personal-best">Personal best: ${m.fmt(v)}, ${m.k === 'bb' ? '-' : '+'}${d.toFixed(1)}${m.k === 'bb' ? ' BB/100' : ' pts'} on your previous best</div>`;
 }
 
 export function progressHTML() {

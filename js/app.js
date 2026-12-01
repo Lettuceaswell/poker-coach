@@ -1056,6 +1056,10 @@ function logHeroDecision(sp, t, word, gcls) {
     facing: L.toCall > 0, firstAct: !pre && !game.history.some(h => h.street === game.street), board: game.board.slice(), pot: game.totalPot / BB,
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
   };
+  if (!pre) { // what the BB price needs: how converged the solve was, and what could be lost (history.priceOf)
+    rec.exploit = cs && cs.live && cs.live.exploit != null ? cs.live.exploit : null;
+    rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
+  }
   if (assisted) rec.assisted = true;
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot
