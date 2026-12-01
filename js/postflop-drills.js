@@ -81,7 +81,7 @@ async function show() {
     SCH.record('post', s.id, ok, { id: s.id });
     const cur = loadQ(); cur.q = st.q; saveQ(cur);
     const typeKey = 'postflop ' + s.street, prior = H.typeAccuracy(typeKey), lvl0 = levelBefore(H, typeKey);
-    H.recordDrill(ok, { n: 0, label: 'postflop', type: typeKey });
+    H.recordDrill(ok, { n: 0, label: 'postflop', type: typeKey, where: s.facing > 0 ? `${s.street} facing a bet` : `${s.street} ${s.hero === 'OOP' ? 'acting first' : 'checked to'}` });
     H.history.drills.queue = (H.history.drills.queue || []).filter(x => x.label !== 'postflop'); H.save(); // postflop reviews live in the postflop queue
     const rwd = rewardFor({ correct: i === best, topFreq: s.mix[best], prior, now: H.typeAccuracy(typeKey), split: H.typeSplit(typeKey), review, label: typeKey }); // counts in drill stats; the dummy preflop-queue entry is ignored there
     acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });

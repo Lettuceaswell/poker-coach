@@ -1,10 +1,18 @@
 // Hand log, leak tracking, orbit bookkeeping and calibration stats (localStorage).
 import { className, handClass } from './coach.js';
 import { EQ_VS_RANDOM } from './strength.js';
+import * as CH from './chances.js';
 
 const KEY = 'poker-coach-history-v1';
 const MAX_HANDS = 400;
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const load = () => {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); return JSON.parse(raw) || {}; } catch {
+    // unreadable stored history: keep the raw text aside so a later save cannot destroy it
+    try { if (raw) localStorage.setItem(KEY + '-corrupt', raw); } catch { /* ignore */ }
+    return {};
+  }
+};
 const db = { hands: [], orbit: 1, orbitStart: 0, reviews: {}, calib: { n: 0, hits: 0, width: 0 }, leaks: {}, drills: { n: 0, good: 0, queue: [] }, ...load() };
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { db.hands = db.hands.slice(-150); } };
 
@@ -27,6 +35,7 @@ export function logDecision(rec) {
   if (!cur) return;
   cur.decisions.push(rec);
   db.live = cur; // in-progress hand, so review/report see it before the hand ends
+  CH.recordLive(rec); // per-spot chance (graded, unassisted, exact/solved); correct = not a leak. Uses the mix, so the async postflop price does not matter
   if (!rec.assisted) addLeak(rec.leak); // assisted decisions (solver pick shown before he acted) stay out of his record
   persist();
 }
@@ -159,6 +168,18 @@ export function topLeaks(n = 5) {
   return Object.values(db.leaks).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost)).slice(0, n);
 }
 
+// ---------- chances (js/chances.js) ----------
+// One-time back-fill of per-spot chances from the stored hands, plus a version marker on the history (db.chv).
+// Idempotent (flag inside pc-chances-v1), never touches hands or leaks.
+CH.setClassifier(spotOf, leakOf);
+export function migrateChances(d = db) {
+  const did = CH.backfill([...(d.hands || []), ...(d.live && !(d.hands || []).some(x => x.no === d.live.no) ? [d.live] : [])]);
+  const marked = d.chv !== 1;
+  d.chv = 1;
+  return did || marked;
+}
+if (migrateChances()) persist();
+
 // ---------- calibration ----------
 export function recordCalibration(lo, hi, truth) {
   const hit = truth >= lo && truth <= hi;
@@ -174,6 +195,7 @@ export function recordCalibration(lo, hi, truth) {
 const GAPS = [[2, 3], [9, 11]];
 const gapFor = (box) => { const g = GAPS[Math.min(box, GAPS.length - 1)]; return g[0] + Math.floor(Math.random() * (g[1] - g[0] + 1)); };
 export function recordDrill(ok, item) {
+  CH.recordDrill(item, ok);
   const d = db.drills;
   d.n++; if (ok) d.good++;
   d.recent = (d.recent || []).concat(ok ? 1 : 0).slice(-20);
