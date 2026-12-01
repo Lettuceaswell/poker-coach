@@ -8,6 +8,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 | Command | What it checks |
 |---|---|
+| `node tools/run6-backup-test.js` | Back up / Restore: unit round trip (unicode, 2 MB), refusal of bad files, Playwright download + clear + restore string-equal, 430x932 clipping |
 | `node tools/rules-test.js` | 109 NLHE rules checks, 30k fuzzed hands, the evaluator against brute force |
 | `node tools/sim.js [hands]` | Bot-only hands: chip conservation, no hangs |
 | `node tools/coach-test.js` | ~900–1,100 checks (varies per run): explanations on live bot hands, grid mapping, drills, leaks, calibration, orbits, reach |
@@ -284,3 +285,6 @@ Three Sonnet candidates built rival desktop UIs on branches desk-a (CSS grid re-
 - `spotOf(decision)` (js/history.js, pure, exported) = the where-part of a leak key `"<where>|<dir>"`. Preflop `"<pos> <sit>"`. Postflop: `"<street> facing a bet"`, `"<street> acting first"` (hero opens the street, OOP; from `rec.firstAct` = no earlier action on the street, set in app.js logHeroDecision), `"<street> checked to"` (no bet to face, someone acted first, so IP). Legacy `"<street> first to act"` (unfaced, IP+OOP mixed) stays stored, is never rewritten or dropped, and renders "when no one has bet". Decisions without `firstAct` still map to the legacy key.
 - Wording derived at render (js/leak-words.js): unfaced passive = "you check where the solver bets", aggressive = "you bet where the solver checks"; facing passive = "you call where the solver raises". "when you act first" only for `acting first`.
 - Test: `node tools/run6-leak-test.js` (every key shape, old-key fixture, totals preserved). Also rules-test, coach-test.
+
+## Back up my play / Restore (run 6)
+js/backup.js (makeBackup/validateBackup/applyBackup, pure) + "Your data" panel: Settings sheet > #menuData > #backupBtn, #restoreBtn, input#restoreFile. Backs up every localStorage key (plus pc-backup-v1 holding the last-backup date). Restore confirms once in-panel, replaces all keys (rolls back on write failure), reloads. Test: tools/run6-backup-test.js.
