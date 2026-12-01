@@ -57,10 +57,11 @@ eq(H.leakOf({ street: 'river', chosen: 'c', quality: 'solved', facing: false, mi
 const before = Object.values(H.history.leaks).reduce((a, l) => [a[0] + l.n, a[1] + l.cost, a[2] + (l.ev || 0)], [0, 0, 0]);
 ok(before[0] === 16, 'fixture totals n=16');
 for (const l of Object.values(H.history.leaks)) ok(W.leakSentence(l) && !/undefined|first to act/.test(W.leakSentence(l)), `old key renders: ${l.key}`);
-eq(W.leakCost(H.history.leaks['river first to act|too passive']), '−3.4 BB lost · 7 hands', 'old leak cost line');
+// VAL-PT-004 migration (history.migrateEv) sets the unverifiable stored BB price aside at load: shown as not priced, old total kept in evRaw
+eq(W.leakCost(H.history.leaks['river first to act|too passive']), '7 times, not yet priced in BB', 'old leak cost line (unverifiable BB price set aside)');
 H.addLeak(l1); H.addLeak(l2); H.addLeak(l3);
 const L = H.history.leaks;
-eq(L['river first to act|too passive'].n, 7, 'old key n preserved'); eq(L['river first to act|too passive'].ev, 3.4, 'old key ev preserved');
+eq(L['river first to act|too passive'].n, 7, 'old key n preserved'); eq(L['river first to act|too passive'].evRaw, 3.4, 'old key ev kept as evRaw'); eq(L['river first to act|too passive'].ev, 0, 'old unverified BB price not displayed');
 const after = Object.values(L).reduce((a, l) => [a[0] + l.n, a[1] + l.cost, a[2] + (l.ev || 0)], [0, 0, 0]);
 eq(after[0], before[0] + 3, 'total n = old + new'); ok(Math.abs(after[1] - before[1] - (l1.cost + l2.cost + l3.cost)) < 1e-9, 'total cost = old + new');
 eq(H.topLeaks(20).length, Object.keys(L).length, 'no leak dropped from topLeaks');
