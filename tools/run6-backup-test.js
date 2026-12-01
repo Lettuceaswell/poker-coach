@@ -43,7 +43,7 @@ ok(!clip, 'no clipping at 430x932'); await p.screenshot({ path: path.join(shots,
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#backupBtn')]);
 const file = path.join(os.tmpdir(), 'pc-backup-' + process.pid + '.json'); await dl.saveAs(file);
 ok(/^poker-coach-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), 'download name ' + dl.suggestedFilename());
-const obj = JSON.parse(fs.readFileSync(file, 'utf8')); const live = await dump();
+const obj = JSON.parse(fs.readFileSync(file, 'utf8')); const live = await dump(); delete live['pc-backup-v1']; // the last-backup date is not in the file (stays with the device)
 ok(obj.app === 'poker-coach' && obj.backupVersion === 1 && !!obj.createdAt, 'header');
 ok(Object.keys(obj.stores).sort().join() === Object.keys(live).sort().join() && Object.keys(live).length >= 8, 'key set equals localStorage (' + Object.keys(live).length + ')');
 ok(Object.keys(live).every(k => obj.stores[k] === live[k]), 'values string-equal to live');
@@ -57,14 +57,14 @@ for (const [n, txt] of [['garbage', '{nope'], ['foreign', JSON.stringify({ app: 
 await p.screenshot({ path: path.join(shots, 'refused.png') });
 // cancel leaves data
 await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo'); await p.click('#restoreNo');
-ok(JSON.stringify(await dump()) === JSON.stringify(live), 'cancel changes nothing');
+{ const d = await dump(); delete d['pc-backup-v1']; ok(JSON.stringify(d) === JSON.stringify(live), 'cancel changes nothing'); }
 // clear, restore
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('stray', '1'); });
 await p.screenshot({ path: path.join(shots, 'confirm.png') });
 // empty device: no confirm, restores at once (nothing to lose); the cancel case above covers the confirm with data present
 await Promise.all([p.waitForEvent('load'), p.setInputFiles('#restoreFile', file)]); await p.waitForSelector('#menuSettings'); await sleep(500);
 const after = await dump();
-ok(Object.keys(live).every(k => after[k] === live[k]), 'restore: every key string-equal after reload');
+ok(Object.keys(live).every(k => after[k] === live[k]) && !('pc-backup-v1' in after), 'restore: every key string-equal after reload');
 ok(after.stray === undefined, 'restore replaced the stray key');
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));
 await br.close(); srv.server?.close?.(); console.log(fails ? `FAIL ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);
