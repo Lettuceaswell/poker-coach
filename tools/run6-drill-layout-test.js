@@ -34,7 +34,7 @@ for (const S of SIZES) {
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeDrills'); await p.click('#modeDrills'); await p.waitForSelector('.drill-acts .btn');
   let pre = 0, post = 0, maxBtns = 0, shotPre = false, shotPost = false, hintShot = false;
   for (let i = 0; i < ITEMS; i++) {
-    await p.waitForSelector('.drill-acts .btn:not([disabled])'); await sleep(60);
+    await p.waitForSelector(".drill-acts .btn:not([disabled])"); await sleep(i === 0 ? 700 : 60);
     const kind = await p.evaluate(() => document.querySelector('.drill').dataset.judgment);
     kind === 'drill-postflop' ? post++ : pre++;
     const measure = (tag) => p.evaluate(({ t, b, tag }) => {
