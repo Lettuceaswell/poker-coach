@@ -7,6 +7,7 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 - A personal "why" from his own leaks on the back of a card (MDF card: "you folded here Tuesday, 4.5 BB").
 - Measure transfer: does the leak tied to an idea get cheaper after its meter turns Strong?
 - Grow the judgment banks (range advantage, shapes, mixes) before adding ideas; then geometric sizing, thin value, protection, overbets.
+- "When it lies" cards: the right choice is usually the longest one (a tell). Rewrite fakes to match its length, or trim the lies lines.
 - Concept meters on Progress and the desktop overview; fit the schedule to his own hit rates after a few hundred reviews.
 
 ## Desktop follow-ups

@@ -26,11 +26,11 @@ export const M = {
   bluffShare: (P, B) => B / (P + 2 * B),// bluffs in a balanced polarized river bet (= caller's pot odds)
 };
 export const SIZES = [[0.25, '1/4 pot'], [1 / 3, '1/3 pot'], [0.5, '1/2 pot'], [2 / 3, '2/3 pot'], [0.75, '3/4 pot'], [1, 'pot'], [1.5, '1.5x pot'], [2, '2x pot']];
-const POTS = [4, 6, 8, 10, 12, 15, 20, 24, 30];
+const POTS = [6, 12, 18, 24, 30, 36]; // multiples of 6: every size below is exact, so labels match the anchor table
 function spot(minF = 0.25, maxF = 2) {
   const fs = SIZES.filter(([f]) => f >= minF - 1e-9 && f <= maxF + 1e-9);
   const P = pick(POTS), [f, name] = pick(fs);
-  const B = Math.max(1, Math.round(P * f * 2) / 2);
+  const B = Math.round(P * f * 100) / 100;
   return { P, B, name };
 }
 const betText = (s, who = 'Villain bets') => `${who} ${f1(s.B)} BB into a ${f1(s.P)} BB pot`;
@@ -75,7 +75,7 @@ const comb = { pair: (n) => n * (n - 1) / 2, two: (a, b) => a * b };
 // gen.what(H) / gen.use(H) -> { q, choices, explain }, spots: [situations this idea decides]
 export const CONCEPTS = [
   {
-    id: 'ev', name: 'Expected value (EV)',
+    id: 'ev', near: ['foldeq', 'potodds', 'alpha'], name: 'Expected value (EV)',
     what: 'The average result of a decision if you made it many times: what you win times how often, minus what you lose times how often.',
     why: 'Decisions are judged by their average, not by whether this one hand won. A good call can lose and still be right.',
     formula: 'EV = (win chance × what you win) − (lose chance × what you lose)',
@@ -101,12 +101,12 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'potodds', name: 'Pot odds (equity needed)',
+    id: 'potodds', near: ['implied', 'realize', 'ev', 'mdf'], name: 'Pot odds (equity needed)',
     what: 'The share of the time your hand must win for a call to break even, set by the price of the bet.',
     why: 'It is the bar your hand has to clear: call with more equity than this, fold with less.',
     formula: 'Equity needed = call ÷ (pot + bet + call)',
     lies: 'It ignores the money still to come. You may win more later (implied odds), and out of position or with a weak hand you will not collect all your equity (realization), so you need more than the number says.',
-    fakes: ['Pot odds tell you how often villain is bluffing.', 'If you have the pot odds, calling is always right, whatever comes on later streets.'],
+    fakes: ['Pot odds are the chance your hand improves on the next card.', 'If you have the pot odds, calling is always right, whatever comes on later streets.'],
     spots: ['Villain bets half the pot on the river and you hold one pair: is the price good enough?', 'You hold a flush draw facing a bet and wonder if your equity covers the call.'],
     gen: {
       what() {
@@ -125,7 +125,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'mdf', name: 'Minimum defense frequency (MDF)',
+    id: 'mdf', near: ['potodds', 'bluffshare', 'mixed'], name: 'Minimum defense frequency (MDF)',
     what: 'The share of your range that must call or raise so a bet cannot profit with any two cards.',
     why: 'Fold more than this and villain makes money by betting every hand, bluffs included.',
     formula: 'Defend = pot ÷ (pot + bet)',
@@ -148,7 +148,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'alpha', name: 'Bluff break-even',
+    id: 'alpha', near: ['foldeq', 'bluffshare', 'ev'], name: 'Bluff break-even',
     what: 'How often a pure bluff must make villain fold to break even.',
     why: 'If villain folds more often than this, bluffing any two cards prints money; less often, and the bluff burns chips.',
     formula: 'Folds needed = bet ÷ (pot + bet)',
@@ -172,7 +172,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'bluffshare', name: "Bettor's bluff share",
+    id: 'bluffshare', near: ['alpha', 'mdf', 'mixed', 'shape'], name: "Bettor's bluff share",
     what: 'In a balanced river bet with only strong hands and bluffs, the share of bets that should be bluffs.',
     why: 'At this share the caller cannot win by always calling or always folding. It equals the caller’s pot odds: the same number from the other seat.',
     formula: 'Bluffs in the betting range = bet ÷ (pot + 2 × bet)   (= the caller’s pot odds)',
@@ -189,13 +189,13 @@ export const CONCEPTS = [
       use() {
         const s = spot(0.33, 2), v = pick([6, 8, 10, 12]), t = Math.round(v * s.B / (s.P + s.B));
         const c = numChoices(t, [Math.round(v * M.bluffShare(s.P, s.B)), Math.round(v * M.mdf(s.P, s.B)), v], (x) => `${x} bluffs`);
-        return { q: `River bet of ${s.name} with ${v} value hands. About how many bluffs make villain's bluff-catchers indifferent?`, ...c,
+        return { q: `River bet of ${f1(s.B)} BB into ${f1(s.P)} BB (${s.name}) with ${v} value hands. About how many bluffs make villain's bluff-catchers indifferent?`, ...c,
           explain: `Bluffs ÷ (value + bluffs) should be ${pc(M.bluffShare(s.P, s.B))} percent, so bluffs ≈ ${v} × ${f1(s.B)} ÷ ${f1(s.P + s.B)} ≈ ${c.shown}.` };
       },
     },
   },
   {
-    id: 'implied', name: 'Implied odds',
+    id: 'implied', near: ['potodds', 'realize', 'spr'], name: 'Implied odds',
     what: 'The extra chips you must win on later streets, when you hit, to make a call without the direct price worthwhile.',
     why: 'It is why calling with draws and small pairs can be right even when the pot odds say fold.',
     formula: 'Extra needed later = call ÷ equity − (pot + bet + call)',
@@ -212,7 +212,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'realize', name: 'Equity realization',
+    id: 'realize', near: ['potodds', 'implied', 'ev'], name: 'Equity realization',
     what: 'The share of your raw equity you actually collect, after betting on later streets.',
     why: 'Raw equity flatters hands that are out of position or hard to play; position and playability decide how much you really win.',
     formula: 'Share you collect = equity × realization',
@@ -229,7 +229,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'spr', name: 'Stack-to-pot ratio (SPR)',
+    id: 'spr', near: ['implied', 'shape'], name: 'Stack-to-pot ratio (SPR)',
     what: 'The chips left behind divided by the pot: how many pot-sized bets remain.',
     why: 'It sets how strong a hand must be to get all in: low SPR commits one pair, high SPR needs much more.',
     formula: 'SPR = effective stack behind ÷ pot',
@@ -254,7 +254,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'combos', name: 'Ranges and combos',
+    id: 'combos', near: ['blockers', 'rangeadv'], name: 'Ranges and combos',
     what: 'You play against every hand villain could hold, weighted by how many card combinations each one has.',
     why: 'You never see their cards, so the right play is the one that does best against the whole range; combos tell you how often each hand shows up.',
     formula: 'Pair 6 · suited 4 · offsuit 12 · any non-pair 16. With cards gone: pair n × (n − 1) ÷ 2, non-pair n1 × n2 (n = cards of that rank left)',
@@ -277,7 +277,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'blockers', name: 'Blockers (card removal)',
+    id: 'blockers', near: ['combos', 'alpha'], name: 'Blockers (card removal)',
     what: 'Cards in your hand that villain cannot hold, which removes combos from their range.',
     why: 'Holding a card their calling hands need makes your bluff work more often; holding a card of their folding hands makes it work less.',
     formula: 'Combos left: pair n × (n − 1) ÷ 2, non-pair n1 × n2 (n = cards of that rank you cannot see)',
@@ -300,7 +300,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'rangeadv', name: 'Range and nut advantage',
+    id: 'rangeadv', near: ['shape', 'combos'], name: 'Range and nut advantage',
     what: 'Which player has more strong hands on this board: more equity overall (range advantage) and more of the very best hands (nut advantage).',
     why: 'The side with the advantage can bet often; the side with the nut advantage can bet big.',
     formula: 'No single formula: compare each side’s equity and its share of very strong hands on this board.',
@@ -321,7 +321,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'shape', name: 'Range shapes: polarized, merged, capped',
+    id: 'shape', near: ['rangeadv', 'bluffshare', 'blockers'], name: 'Range shapes: polarized, merged, capped',
     what: 'Polarized means very strong hands plus bluffs with little in between; merged means mostly medium-strong hands; capped means the range cannot hold the strongest hands.',
     why: 'Shape picks the bet size: polarized ranges bet big, merged ranges bet small, and capped ranges can be attacked.',
     formula: 'Big bets go with polarized ranges; small bets with merged ranges.',
@@ -343,7 +343,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'mixed', name: 'Mixed strategies and indifference',
+    id: 'mixed', near: ['ev', 'mdf', 'bluffshare'], name: 'Mixed strategies and indifference',
     what: 'When the solver plays a hand two ways (say call 40 percent, fold 60), both options earn about the same.',
     why: 'Picking either side of a mix is a tiny mistake at most; the mixing itself is what keeps a balanced opponent from exploiting you.',
     formula: 'At a mix: EV(option A) = EV(option B)',
@@ -363,7 +363,7 @@ export const CONCEPTS = [
     },
   },
   {
-    id: 'foldeq', name: 'Fold equity (semi-bluff EV)',
+    id: 'foldeq', near: ['alpha', 'ev', 'implied'], name: 'Fold equity (semi-bluff EV)',
     what: 'The value a bet gains from villain folding, on top of the equity your hand has when called.',
     why: 'A bet wins two ways, folds now or hitting later, which is why semi-bluffing a draw can beat calling or checking.',
     formula: 'EV of a bet = fold × pot + (1 − fold) × (equity × final pot − bet)',
@@ -401,7 +401,7 @@ export function buildCard(cid, type, H) {
   else if (type === 'use') card = c.gen.use(H);
   else if (type === 'why') {
     if (Math.random() < 0.5) { // why -> what: a table moment, which idea decides it
-      const others = shuffle(CONCEPTS.filter(o => o.id !== cid)).slice(0, 3);
+      const others = shuffle(CONCEPTS.filter(o => o.id !== cid && !c.near.includes(o.id) && !o.near.includes(cid))).slice(0, 3);
       card = { q: `${pick(c.spots)} Which idea decides this?`, choices: shuffle([c, ...others]).map(o => ({ label: o.name, ok: o.id === cid })), explain: `${c.name}: ${c.what}` };
     } else { // what -> why
       const others = shuffle(CONCEPTS.filter(o => o.id !== cid)).slice(0, 2);
@@ -472,9 +472,11 @@ export function interleave(cards) {
   }
   return out;
 }
+export const owed = (its = items()) => CONCEPTS.filter(c => !its[key(c.id, 'what')]).map(c => c.id);
 export function planSession({ size = 10, newCap = 4, today = dayOf(), practice = false } = {}) {
-  const its = items();
-  if (!isSwept()) return { kind: 'sweep', cards: shuffle(CONCEPTS.map(c => ({ cid: c.id, type: 'what' }))) };
+  const its = items(), ow = owed(its);
+  // the quick check (or what is left of it after closing it early): one recall card per idea not yet checked
+  if (ow.length) return { kind: 'sweep', cards: shuffle(ow.map(cid => ({ cid, type: 'what' }))) };
   let cards = dueCards(today, its).slice(0, size);
   if (cards.length < size) cards = cards.concat(shuffle(newCards(today, its)).slice(0, Math.min(newCap, size - cards.length)));
   if (!cards.length && practice) { // nothing due: practice the weakest ideas early
@@ -485,7 +487,9 @@ export function planSession({ size = 10, newCap = 4, today = dayOf(), practice =
   return { kind: practice ? 'practice' : 'review', cards: interleave(shuffle(cards)) };
 }
 export function menuLine(today = dayOf()) {
-  if (!isSwept()) return 'Quick check: about 5 minutes';
+  const ow = owed().length;
+  if (ow === CONCEPTS.length) return 'Quick check: about 5 minutes';
+  if (ow) return `Finish the quick check: ${ow} left`;
   const d = dueCards(today).length, n = newCards(today).length;
   if (d) return `${d} to review${n ? ` · ${Math.min(n, 4)} new` : ''}`;
   if (n) return `${Math.min(n, 4)} new cards ready`;
@@ -515,10 +519,12 @@ const backHTML = (c, card) => `<div class="cc-back">
 export function openConcepts(ctx) { home(ctx); }
 
 function home(ctx) {
-  const today = dayOf(), swept = isSwept();
+  const today = dayOf(), ow = owed().length;
   const due = dueCards(today).length, fresh = newCards(today).length;
   let top;
-  if (!swept) top = `<div class="cc-top"><p class="cc-lead">Quick check first: one question per idea, about 5 minutes.</p>
+  if (ow && ow < CONCEPTS.length) top = `<div class="cc-top"><p class="cc-lead">Finish the quick check: ${ow} ideas left.</p>
+      <button class="btn primary wide cc-start" type="button" data-start="sweep">Continue the quick check</button></div>`;
+  else if (ow) top = `<div class="cc-top"><p class="cc-lead">Quick check first: one question per idea, about 5 minutes.</p>
       <p class="small dim">Ideas you still know jump a week ahead. Ones you have forgotten come back tomorrow. Tap “Don’t remember” instead of guessing.</p>
       <button class="btn primary wide cc-start" type="button" data-start="sweep">Start the quick check</button></div>`;
   else if (due || fresh) top = `<div class="cc-top"><p class="cc-lead">${due ? `${due} to review` : 'Nothing due'}${fresh ? ` · ${Math.min(fresh, 4)} new` : ''}</p>

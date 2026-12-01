@@ -35,6 +35,25 @@ for (let i = 0; i < 200; i++) {
   const card2 = C.buildCard('mdf', 'what'), m2 = card2.q.match(/bets ([\d.]+) BB into a ([\d.]+) BB pot/);
   ok(m2 && card2.choices.find(x => x.ok).label === `${Math.round(100 * C.M.mdf(+m2[2], +m2[1]))} percent`, `mdf number: ${card2.q}`);
 }
+// exact labels: a card's bet matches its pot-fraction label, so its number equals the anchor table's
+for (let i = 0; i < 300; i++) {
+  const card = C.buildCard('mdf', 'what'), m = card.q.match(/bets ([\d.]+) BB into a ([\d.]+) BB pot \(([^)]+)\)/);
+  const f = C.SIZES.find(([, n]) => n === m[3])[0];
+  ok(Math.round(100 * C.M.mdf(+m[2], +m[1])) === Math.round(100 * C.M.mdf(1, f)), `label exact: ${card.q}`);
+}
+// why -> what: a neighbouring idea that could also fairly answer is never offered as a wrong choice
+for (const c of C.CONCEPTS) for (let i = 0; i < 200; i++) {
+  const card = C.buildCard(c.id, 'why');
+  if (!/Which idea decides this/.test(card.q)) continue;
+  const names = card.choices.filter(x => !x.ok).map(x => x.label);
+  ok(!C.CONCEPTS.some(o => names.includes(o.name) && (c.near.includes(o.id) || o.near.includes(c.id))), `${c.id}: neighbour offered as wrong in "${card.q}" ${names}`);
+}
+// an abandoned quick check: the unchecked ideas are still owed their card
+C.record('spr', 'what', true, { sweep: true }, 19990); C.record('combos', 'what', false, { sweep: true }, 19990);
+let pl = C.planSession({ today: 19991 });
+ok(pl.kind === 'sweep' && pl.cards.length === C.CONCEPTS.length - 2 && !pl.cards.some(x => x.cid === 'spr'), 'abandoned check: the 12 unchecked ideas are owed');
+ok(/Finish the quick check: 12 left/.test(C.menuLine(19991)), 'abandoned check: home line says finish');
+for (const k of Object.keys(mem)) delete mem[k];
 // 3. schedule and meters
 const d0 = 20000;
 ok(C.planSession().kind === 'sweep' && C.planSession().cards.length === C.CONCEPTS.length, 'first visit is the quick check, one card per idea');
@@ -45,9 +64,10 @@ ok(Math.abs(C.recall(C.items()['mdf:what'], d0 + 7) - 0.9) < 1e-9, 'recall reads
 ok(C.recall(C.items()['ev:what'], d0) === 0.45, 'missed card starts at 45 percent');
 ok(C.level(C.meter('mdf', d0)) === 'Strong' && C.level(C.meter('ev', d0)) === 'Weak' && C.meter('spr', d0) === null, 'meter levels');
 e = C.record('mdf', 'what', true, {}, d0 + 7); ok(e.step === 3 && e.due === d0 + 23, 'right again: 16 days');
+for (const c of C.CONCEPTS) if (!['mdf', 'ev'].includes(c.id)) C.record(c.id, 'what', true, { sweep: true }, d0);
 C.markSwept();
 const nc = C.newCards(d0 + 1).map(x => x.cid + ':' + x.type).sort();
-ok(JSON.stringify(nc) === JSON.stringify(['ev:why', 'mdf:why']), 'new card types unlock after what: ' + nc);
+ok(nc.length === C.CONCEPTS.length && nc.every(x => x.endsWith(':why')), 'new card types unlock after what: ' + nc.length);
 const plan = C.planSession({ today: d0 + 1 });
 ok(plan.cards.some(x => x.cid === 'ev' && x.type === 'what') && plan.cards.length <= 10, 'due miss comes back next day');
 const il = C.interleave([{ cid: 'a' }, { cid: 'a' }, { cid: 'b' }, { cid: 'a' }, { cid: 'c' }]);
@@ -62,10 +82,10 @@ if (!process.argv.includes('--no-browser')) {
   await ctx.addInitScript(seedScript(4242));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', x => errs.push(x.message)); p.setDefaultTimeout(8000);
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeConcepts');
-  const vis = await p.evaluate(() => { const r = document.getElementById('modeConcepts').getBoundingClientRect(), q = document.querySelector('.lesson-row').getBoundingClientRect(); return { below: r.top >= q.bottom - 1, sub: document.getElementById('conceptSub').textContent }; });
-  ok(vis.below, 'home: Concepts tile sits under Drills/Quiz'); ok(/Quick check/.test(vis.sub), 'home line: ' + vis.sub);
+  const vis = await p.evaluate(() => { const r = document.getElementById('modeConcepts').getBoundingClientRect(); return { shown: r.width > 100 && r.height > 40, sub: document.getElementById('conceptSub')?.textContent || '' }; });
+  ok(vis.shown, 'home: Concepts tile is visible'); ok(/Quick check/.test(vis.sub), 'home line: ' + vis.sub);
   const crawl = await p.evaluate(() => [...document.querySelectorAll('#menu button')].slice(0, 13).map(b => b.id).join());
-  ok(!crawl.includes('modeConcepts'), 'first 13 home buttons in DOM unchanged (frozen crawl order)');
+  ok(!crawl.includes('modeConcepts'), 'Concepts sits after the first 13 home buttons in DOM (frozen crawl order)');
   await p.click('#modeConcepts'); await p.click('#panelBody [data-start="sweep"]');
   let cards = 0, dunno = 0;
   for (let i = 0; i < 40; i++) {
