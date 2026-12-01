@@ -142,7 +142,8 @@ body.four .card.s-3 { color: var(--green); }
 .sheet-bg.on { opacity: 1; pointer-events: auto; }
 .sheet { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: 480px; transform: translate(-50%, 105%); transition: transform .25s cubic-bezier(.2, .8, .2, 1);
   background: #111113; border-radius: 26px 26px 0 0; padding: 10px 20px max(env(safe-area-inset-bottom), 20px); border-top: 1px solid #222; z-index: 31; }
-.sheet.on { transform: translate(-50%, 0); }
+.sheet:not(.on) { visibility: hidden; pointer-events: none; transition: transform .25s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .25s; }
+.sheet.on { transform: translate(-50%, 0); visibility: visible; }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: #3a3a3c; margin: 0 auto 14px; }
 .raise-top { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
 .raise-amt { text-align: center; font-size: 48px; font-variant-numeric: tabular-nums; }
