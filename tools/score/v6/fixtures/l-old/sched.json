@@ -1,0 +1,1085 @@
+{
+ "v": 1,
+ "items": {
+  "quiz|open0": {
+   "kind": "quiz",
+   "id": "open0",
+   "step": 1,
+   "due": 20780,
+   "last": 20777,
+   "spec": {
+    "type": "open",
+    "i": 0
+   },
+   "seen": 1
+  },
+  "post|cbet1": {
+   "kind": "post",
+   "id": "cbet1",
+   "step": 1,
+   "due": 20780,
+   "last": 20777,
+   "spec": {
+    "type": "cbet",
+    "i": 1
+   },
+   "seen": 1
+  },
+  "pre|river2": {
+   "kind": "pre",
+   "id": "river2",
+   "step": 0,
+   "due": 20778,
+   "last": 20777,
+   "spec": {
+    "type": "river",
+    "i": 2
+   },
+   "seen": 1
+  },
+  "post|open3": {
+   "kind": "post",
+   "id": "open3",
+   "step": 0,
+   "due": 20778,
+   "last": 20777,
+   "spec": {
+    "type": "open",
+    "i": 3
+   },
+   "seen": 1
+  },
+  "quiz|cbet4": {
+   "kind": "quiz",
+   "id": "cbet4",
+   "step": 1,
+   "due": 20781,
+   "last": 20778,
+   "spec": {
+    "type": "cbet",
+    "i": 4
+   },
+   "seen": 1
+  },
+  "post|river5": {
+   "kind": "post",
+   "id": "river5",
+   "step": 1,
+   "due": 20781,
+   "last": 20778,
+   "spec": {
+    "type": "river",
+    "i": 5
+   },
+   "seen": 1
+  },
+  "pre|open6": {
+   "kind": "pre",
+   "id": "open6",
+   "step": 1,
+   "due": 20781,
+   "last": 20778,
+   "spec": {
+    "type": "open",
+    "i": 6
+   },
+   "seen": 1
+  },
+  "post|cbet7": {
+   "kind": "post",
+   "id": "cbet7",
+   "step": 1,
+   "due": 20781,
+   "last": 20778,
+   "spec": {
+    "type": "cbet",
+    "i": 7
+   },
+   "seen": 1
+  },
+  "quiz|river8": {
+   "kind": "quiz",
+   "id": "river8",
+   "step": 0,
+   "due": 20779,
+   "last": 20778,
+   "spec": {
+    "type": "river",
+    "i": 8
+   },
+   "seen": 1
+  },
+  "post|open9": {
+   "kind": "post",
+   "id": "open9",
+   "step": 1,
+   "due": 20781,
+   "last": 20778,
+   "spec": {
+    "type": "open",
+    "i": 9
+   },
+   "seen": 1
+  },
+  "pre|cbet10": {
+   "kind": "pre",
+   "id": "cbet10",
+   "step": 0,
+   "due": 20779,
+   "last": 20778,
+   "spec": {
+    "type": "cbet",
+    "i": 10
+   },
+   "seen": 1
+  },
+  "post|river11": {
+   "kind": "post",
+   "id": "river11",
+   "step": 1,
+   "due": 20781,
+   "last": 20778,
+   "spec": {
+    "type": "river",
+    "i": 11
+   },
+   "seen": 1
+  },
+  "quiz|open12": {
+   "kind": "quiz",
+   "id": "open12",
+   "step": 1,
+   "due": 20782,
+   "last": 20779,
+   "spec": {
+    "type": "open",
+    "i": 12
+   },
+   "seen": 1
+  },
+  "post|cbet13": {
+   "kind": "post",
+   "id": "cbet13",
+   "step": 0,
+   "due": 20780,
+   "last": 20779,
+   "spec": {
+    "type": "cbet",
+    "i": 13
+   },
+   "seen": 1
+  },
+  "pre|river14": {
+   "kind": "pre",
+   "id": "river14",
+   "step": 0,
+   "due": 20780,
+   "last": 20779,
+   "spec": {
+    "type": "river",
+    "i": 14
+   },
+   "seen": 1
+  },
+  "post|open15": {
+   "kind": "post",
+   "id": "open15",
+   "step": 1,
+   "due": 20782,
+   "last": 20779,
+   "spec": {
+    "type": "open",
+    "i": 15
+   },
+   "seen": 1
+  },
+  "quiz|cbet16": {
+   "kind": "quiz",
+   "id": "cbet16",
+   "step": 1,
+   "due": 20782,
+   "last": 20779,
+   "spec": {
+    "type": "cbet",
+    "i": 16
+   },
+   "seen": 1
+  },
+  "post|river17": {
+   "kind": "post",
+   "id": "river17",
+   "step": 1,
+   "due": 20782,
+   "last": 20779,
+   "spec": {
+    "type": "river",
+    "i": 17
+   },
+   "seen": 1
+  },
+  "pre|open18": {
+   "kind": "pre",
+   "id": "open18",
+   "step": 1,
+   "due": 20782,
+   "last": 20779,
+   "spec": {
+    "type": "open",
+    "i": 18
+   },
+   "seen": 1
+  },
+  "post|cbet19": {
+   "kind": "post",
+   "id": "cbet19",
+   "step": 1,
+   "due": 20782,
+   "last": 20779,
+   "spec": {
+    "type": "cbet",
+    "i": 19
+   },
+   "seen": 1
+  },
+  "quiz|river20": {
+   "kind": "quiz",
+   "id": "river20",
+   "step": 1,
+   "due": 20783,
+   "last": 20780,
+   "spec": {
+    "type": "river",
+    "i": 20
+   },
+   "seen": 1
+  },
+  "post|open21": {
+   "kind": "post",
+   "id": "open21",
+   "step": 0,
+   "due": 20781,
+   "last": 20780,
+   "spec": {
+    "type": "open",
+    "i": 21
+   },
+   "seen": 1
+  },
+  "pre|cbet22": {
+   "kind": "pre",
+   "id": "cbet22",
+   "step": 0,
+   "due": 20781,
+   "last": 20780,
+   "spec": {
+    "type": "cbet",
+    "i": 22
+   },
+   "seen": 1
+  },
+  "post|river23": {
+   "kind": "post",
+   "id": "river23",
+   "step": 1,
+   "due": 20783,
+   "last": 20780,
+   "spec": {
+    "type": "river",
+    "i": 23
+   },
+   "seen": 1
+  },
+  "quiz|open24": {
+   "kind": "quiz",
+   "id": "open24",
+   "step": 1,
+   "due": 20783,
+   "last": 20780,
+   "spec": {
+    "type": "open",
+    "i": 24
+   },
+   "seen": 1
+  },
+  "post|cbet0": {
+   "kind": "post",
+   "id": "cbet0",
+   "step": 1,
+   "due": 20783,
+   "last": 20780,
+   "spec": {
+    "type": "cbet",
+    "i": 25
+   },
+   "seen": 1
+  },
+  "pre|river1": {
+   "kind": "pre",
+   "id": "river1",
+   "step": 1,
+   "due": 20783,
+   "last": 20780,
+   "spec": {
+    "type": "river",
+    "i": 26
+   },
+   "seen": 1
+  },
+  "post|open2": {
+   "kind": "post",
+   "id": "open2",
+   "step": 0,
+   "due": 20781,
+   "last": 20780,
+   "spec": {
+    "type": "open",
+    "i": 27
+   },
+   "seen": 1
+  },
+  "quiz|cbet3": {
+   "kind": "quiz",
+   "id": "cbet3",
+   "step": 0,
+   "due": 20782,
+   "last": 20781,
+   "spec": {
+    "type": "cbet",
+    "i": 28
+   },
+   "seen": 1
+  },
+  "post|river4": {
+   "kind": "post",
+   "id": "river4",
+   "step": 0,
+   "due": 20782,
+   "last": 20781,
+   "spec": {
+    "type": "river",
+    "i": 29
+   },
+   "seen": 1
+  },
+  "pre|open5": {
+   "kind": "pre",
+   "id": "open5",
+   "step": 0,
+   "due": 20782,
+   "last": 20781,
+   "spec": {
+    "type": "open",
+    "i": 30
+   },
+   "seen": 1
+  },
+  "post|cbet6": {
+   "kind": "post",
+   "id": "cbet6",
+   "step": 1,
+   "due": 20784,
+   "last": 20781,
+   "spec": {
+    "type": "cbet",
+    "i": 31
+   },
+   "seen": 1
+  },
+  "quiz|river7": {
+   "kind": "quiz",
+   "id": "river7",
+   "step": 1,
+   "due": 20784,
+   "last": 20781,
+   "spec": {
+    "type": "river",
+    "i": 32
+   },
+   "seen": 1
+  },
+  "post|open8": {
+   "kind": "post",
+   "id": "open8",
+   "step": 0,
+   "due": 20782,
+   "last": 20781,
+   "spec": {
+    "type": "open",
+    "i": 33
+   },
+   "seen": 1
+  },
+  "pre|cbet9": {
+   "kind": "pre",
+   "id": "cbet9",
+   "step": 1,
+   "due": 20784,
+   "last": 20781,
+   "spec": {
+    "type": "cbet",
+    "i": 34
+   },
+   "seen": 1
+  },
+  "post|river10": {
+   "kind": "post",
+   "id": "river10",
+   "step": 0,
+   "due": 20782,
+   "last": 20781,
+   "spec": {
+    "type": "river",
+    "i": 35
+   },
+   "seen": 1
+  },
+  "quiz|open11": {
+   "kind": "quiz",
+   "id": "open11",
+   "step": 1,
+   "due": 20785,
+   "last": 20782,
+   "spec": {
+    "type": "open",
+    "i": 36
+   },
+   "seen": 1
+  },
+  "post|cbet12": {
+   "kind": "post",
+   "id": "cbet12",
+   "step": 1,
+   "due": 20785,
+   "last": 20782,
+   "spec": {
+    "type": "cbet",
+    "i": 37
+   },
+   "seen": 1
+  },
+  "pre|river13": {
+   "kind": "pre",
+   "id": "river13",
+   "step": 0,
+   "due": 20783,
+   "last": 20782,
+   "spec": {
+    "type": "river",
+    "i": 38
+   },
+   "seen": 1
+  },
+  "post|open14": {
+   "kind": "post",
+   "id": "open14",
+   "step": 0,
+   "due": 20783,
+   "last": 20782,
+   "spec": {
+    "type": "open",
+    "i": 39
+   },
+   "seen": 1
+  },
+  "quiz|cbet15": {
+   "kind": "quiz",
+   "id": "cbet15",
+   "step": 1,
+   "due": 20785,
+   "last": 20782,
+   "spec": {
+    "type": "cbet",
+    "i": 40
+   },
+   "seen": 1
+  },
+  "post|river16": {
+   "kind": "post",
+   "id": "river16",
+   "step": 1,
+   "due": 20785,
+   "last": 20782,
+   "spec": {
+    "type": "river",
+    "i": 41
+   },
+   "seen": 1
+  },
+  "pre|open17": {
+   "kind": "pre",
+   "id": "open17",
+   "step": 0,
+   "due": 20783,
+   "last": 20782,
+   "spec": {
+    "type": "open",
+    "i": 42
+   },
+   "seen": 1
+  },
+  "post|cbet18": {
+   "kind": "post",
+   "id": "cbet18",
+   "step": 1,
+   "due": 20785,
+   "last": 20782,
+   "spec": {
+    "type": "cbet",
+    "i": 43
+   },
+   "seen": 1
+  },
+  "quiz|river19": {
+   "kind": "quiz",
+   "id": "river19",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "river",
+    "i": 44
+   },
+   "seen": 1
+  },
+  "post|open20": {
+   "kind": "post",
+   "id": "open20",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "open",
+    "i": 45
+   },
+   "seen": 1
+  },
+  "pre|cbet21": {
+   "kind": "pre",
+   "id": "cbet21",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "cbet",
+    "i": 46
+   },
+   "seen": 1
+  },
+  "post|river22": {
+   "kind": "post",
+   "id": "river22",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "river",
+    "i": 47
+   },
+   "seen": 1
+  },
+  "quiz|open23": {
+   "kind": "quiz",
+   "id": "open23",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "open",
+    "i": 48
+   },
+   "seen": 1
+  },
+  "post|cbet24": {
+   "kind": "post",
+   "id": "cbet24",
+   "step": 0,
+   "due": 20784,
+   "last": 20783,
+   "spec": {
+    "type": "cbet",
+    "i": 49
+   },
+   "seen": 1
+  },
+  "pre|river0": {
+   "kind": "pre",
+   "id": "river0",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "river",
+    "i": 50
+   },
+   "seen": 1
+  },
+  "post|open1": {
+   "kind": "post",
+   "id": "open1",
+   "step": 1,
+   "due": 20786,
+   "last": 20783,
+   "spec": {
+    "type": "open",
+    "i": 51
+   },
+   "seen": 1
+  },
+  "quiz|cbet2": {
+   "kind": "quiz",
+   "id": "cbet2",
+   "step": 1,
+   "due": 20787,
+   "last": 20784,
+   "spec": {
+    "type": "cbet",
+    "i": 52
+   },
+   "seen": 1
+  },
+  "post|river3": {
+   "kind": "post",
+   "id": "river3",
+   "step": 1,
+   "due": 20787,
+   "last": 20784,
+   "spec": {
+    "type": "river",
+    "i": 53
+   },
+   "seen": 1
+  },
+  "pre|open4": {
+   "kind": "pre",
+   "id": "open4",
+   "step": 1,
+   "due": 20787,
+   "last": 20784,
+   "spec": {
+    "type": "open",
+    "i": 54
+   },
+   "seen": 1
+  },
+  "post|cbet5": {
+   "kind": "post",
+   "id": "cbet5",
+   "step": 0,
+   "due": 20785,
+   "last": 20784,
+   "spec": {
+    "type": "cbet",
+    "i": 55
+   },
+   "seen": 1
+  },
+  "quiz|river6": {
+   "kind": "quiz",
+   "id": "river6",
+   "step": 0,
+   "due": 20785,
+   "last": 20784,
+   "spec": {
+    "type": "river",
+    "i": 56
+   },
+   "seen": 1
+  },
+  "post|open7": {
+   "kind": "post",
+   "id": "open7",
+   "step": 1,
+   "due": 20787,
+   "last": 20784,
+   "spec": {
+    "type": "open",
+    "i": 57
+   },
+   "seen": 1
+  },
+  "pre|cbet8": {
+   "kind": "pre",
+   "id": "cbet8",
+   "step": 1,
+   "due": 20787,
+   "last": 20784,
+   "spec": {
+    "type": "cbet",
+    "i": 58
+   },
+   "seen": 1
+  },
+  "post|river9": {
+   "kind": "post",
+   "id": "river9",
+   "step": 0,
+   "due": 20785,
+   "last": 20784,
+   "spec": {
+    "type": "river",
+    "i": 59
+   },
+   "seen": 1
+  },
+  "quiz|open10": {
+   "kind": "quiz",
+   "id": "open10",
+   "step": 1,
+   "due": 20788,
+   "last": 20785,
+   "spec": {
+    "type": "open",
+    "i": 60
+   },
+   "seen": 1
+  },
+  "post|cbet11": {
+   "kind": "post",
+   "id": "cbet11",
+   "step": 0,
+   "due": 20786,
+   "last": 20785,
+   "spec": {
+    "type": "cbet",
+    "i": 61
+   },
+   "seen": 1
+  },
+  "pre|river12": {
+   "kind": "pre",
+   "id": "river12",
+   "step": 0,
+   "due": 20786,
+   "last": 20785,
+   "spec": {
+    "type": "river",
+    "i": 62
+   },
+   "seen": 1
+  },
+  "post|open13": {
+   "kind": "post",
+   "id": "open13",
+   "step": 1,
+   "due": 20788,
+   "last": 20785,
+   "spec": {
+    "type": "open",
+    "i": 63
+   },
+   "seen": 1
+  },
+  "quiz|cbet14": {
+   "kind": "quiz",
+   "id": "cbet14",
+   "step": 1,
+   "due": 20788,
+   "last": 20785,
+   "spec": {
+    "type": "cbet",
+    "i": 64
+   },
+   "seen": 1
+  },
+  "post|river15": {
+   "kind": "post",
+   "id": "river15",
+   "step": 1,
+   "due": 20788,
+   "last": 20785,
+   "spec": {
+    "type": "river",
+    "i": 65
+   },
+   "seen": 1
+  },
+  "pre|open16": {
+   "kind": "pre",
+   "id": "open16",
+   "step": 1,
+   "due": 20788,
+   "last": 20785,
+   "spec": {
+    "type": "open",
+    "i": 66
+   },
+   "seen": 1
+  },
+  "post|cbet17": {
+   "kind": "post",
+   "id": "cbet17",
+   "step": 0,
+   "due": 20786,
+   "last": 20785,
+   "spec": {
+    "type": "cbet",
+    "i": 67
+   },
+   "seen": 1
+  },
+  "quiz|river18": {
+   "kind": "quiz",
+   "id": "river18",
+   "step": 1,
+   "due": 20789,
+   "last": 20786,
+   "spec": {
+    "type": "river",
+    "i": 68
+   },
+   "seen": 1
+  },
+  "post|open19": {
+   "kind": "post",
+   "id": "open19",
+   "step": 1,
+   "due": 20789,
+   "last": 20786,
+   "spec": {
+    "type": "open",
+    "i": 69
+   },
+   "seen": 1
+  },
+  "pre|cbet20": {
+   "kind": "pre",
+   "id": "cbet20",
+   "step": 0,
+   "due": 20787,
+   "last": 20786,
+   "spec": {
+    "type": "cbet",
+    "i": 70
+   },
+   "seen": 1
+  },
+  "post|river21": {
+   "kind": "post",
+   "id": "river21",
+   "step": 1,
+   "due": 20789,
+   "last": 20786,
+   "spec": {
+    "type": "river",
+    "i": 71
+   },
+   "seen": 1
+  },
+  "quiz|open22": {
+   "kind": "quiz",
+   "id": "open22",
+   "step": 0,
+   "due": 20787,
+   "last": 20786,
+   "spec": {
+    "type": "open",
+    "i": 72
+   },
+   "seen": 1
+  },
+  "post|cbet23": {
+   "kind": "post",
+   "id": "cbet23",
+   "step": 1,
+   "due": 20789,
+   "last": 20786,
+   "spec": {
+    "type": "cbet",
+    "i": 73
+   },
+   "seen": 1
+  },
+  "pre|river24": {
+   "kind": "pre",
+   "id": "river24",
+   "step": 1,
+   "due": 20789,
+   "last": 20786,
+   "spec": {
+    "type": "river",
+    "i": 74
+   },
+   "seen": 1
+  },
+  "post|open0": {
+   "kind": "post",
+   "id": "open0",
+   "step": 1,
+   "due": 20789,
+   "last": 20786,
+   "spec": {
+    "type": "open",
+    "i": 75
+   },
+   "seen": 1
+  },
+  "quiz|cbet1": {
+   "kind": "quiz",
+   "id": "cbet1",
+   "step": 1,
+   "due": 20790,
+   "last": 20787,
+   "spec": {
+    "type": "cbet",
+    "i": 76
+   },
+   "seen": 1
+  },
+  "post|river2": {
+   "kind": "post",
+   "id": "river2",
+   "step": 1,
+   "due": 20790,
+   "last": 20787,
+   "spec": {
+    "type": "river",
+    "i": 77
+   },
+   "seen": 1
+  },
+  "pre|open3": {
+   "kind": "pre",
+   "id": "open3",
+   "step": 1,
+   "due": 20790,
+   "last": 20787,
+   "spec": {
+    "type": "open",
+    "i": 78
+   },
+   "seen": 1
+  },
+  "post|cbet4": {
+   "kind": "post",
+   "id": "cbet4",
+   "step": 0,
+   "due": 20788,
+   "last": 20787,
+   "spec": {
+    "type": "cbet",
+    "i": 79
+   },
+   "seen": 1
+  },
+  "quiz|river5": {
+   "kind": "quiz",
+   "id": "river5",
+   "step": 1,
+   "due": 20790,
+   "last": 20787,
+   "spec": {
+    "type": "river",
+    "i": 80
+   },
+   "seen": 1
+  },
+  "post|open6": {
+   "kind": "post",
+   "id": "open6",
+   "step": 1,
+   "due": 20790,
+   "last": 20787,
+   "spec": {
+    "type": "open",
+    "i": 81
+   },
+   "seen": 1
+  },
+  "pre|cbet7": {
+   "kind": "pre",
+   "id": "cbet7",
+   "step": 0,
+   "due": 20788,
+   "last": 20787,
+   "spec": {
+    "type": "cbet",
+    "i": 82
+   },
+   "seen": 1
+  },
+  "post|river8": {
+   "kind": "post",
+   "id": "river8",
+   "step": 0,
+   "due": 20788,
+   "last": 20787,
+   "spec": {
+    "type": "river",
+    "i": 83
+   },
+   "seen": 1
+  },
+  "quiz|open9": {
+   "kind": "quiz",
+   "id": "open9",
+   "step": 1,
+   "due": 20791,
+   "last": 20788,
+   "spec": {
+    "type": "open",
+    "i": 84
+   },
+   "seen": 1
+  },
+  "post|cbet10": {
+   "kind": "post",
+   "id": "cbet10",
+   "step": 1,
+   "due": 20791,
+   "last": 20788,
+   "spec": {
+    "type": "cbet",
+    "i": 85
+   },
+   "seen": 1
+  },
+  "pre|river11": {
+   "kind": "pre",
+   "id": "river11",
+   "step": 1,
+   "due": 20791,
+   "last": 20788,
+   "spec": {
+    "type": "river",
+    "i": 86
+   },
+   "seen": 1
+  },
+  "post|open12": {
+   "kind": "post",
+   "id": "open12",
+   "step": 0,
+   "due": 20789,
+   "last": 20788,
+   "spec": {
+    "type": "open",
+    "i": 87
+   },
+   "seen": 1
+  },
+  "quiz|cbet13": {
+   "kind": "quiz",
+   "id": "cbet13",
+   "step": 1,
+   "due": 20791,
+   "last": 20788,
+   "spec": {
+    "type": "cbet",
+    "i": 88
+   },
+   "seen": 1
+  },
+  "post|river14": {
+   "kind": "post",
+   "id": "river14",
+   "step": 0,
+   "due": 20789,
+   "last": 20788,
+   "spec": {
+    "type": "river",
+    "i": 89
+   },
+   "seen": 1
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "version": 2,
+ "settings": {
+  "unit": "bb",
+  "fourColor": false,
+  "seats": 6,
+  "speed": "fast",
+  "felt": "black",
+  "stacks": "topup",
+  "coach": "after",
+  "orbitReview": true,
+  "calibration": true,
+  "ripple": true
+ },
+ "session": {
+  "hands": 300,
+  "net": 12.5,
+  "buyins": 1,
+  "pfN": 0,
+  "pfGood": 0
+ },
+ "hintsLeft": 3
+}
