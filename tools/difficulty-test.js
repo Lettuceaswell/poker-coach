@@ -27,7 +27,7 @@ async function session(seed, hist, plan) {
     }
     await p.waitForSelector('.drill[data-dif]', { timeout: 15000 });
     await sleep(30);
-    const it = await p.evaluate(() => { const d = document.querySelector('.drill[data-dif]'); const s = d.dataset.solver.match(/best:(\d+),worst:(\d+)/); return { dif: +d.dataset.dif, review: d.dataset.review === '1', kind: d.dataset.judgment, best: +s[1], worst: +s[2], why: (d.querySelector('.drill-why') || {}).innerText || '' }; });
+    const it = await p.evaluate(() => { const d = document.querySelector('.drill[data-dif]'); const s = d.dataset.solver.match(/best:(\d+),worst:(\d+)/); return { dif: +d.dataset.dif, review: d.dataset.review === '1', kind: d.dataset.judgment, best: +s[1], worst: +s[2], why: (d.querySelector('.drill-why') || d.querySelector('.drill-leak') || {}).innerText || '' }; });
     const pick = plan[i] === 'miss' ? it.worst : it.best;
     await p.click(`.drill-acts button[data-i="${pick}"]`);
     const grade = await p.evaluate(() => (document.querySelector('.drill-out .grade') || {}).className || '');

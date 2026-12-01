@@ -13,9 +13,11 @@ import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, post
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import * as QZ from './quiz.js';
+import { createSession, matchesFocus, leakLine } from './drill-plan.js';
+import { setPreIntent } from './drills.js';
 import { leakPlan, leakLabel, leakForPost, postflopProb, skillEstimate, targetDifficulty, diffWeight, pickWeighted, difficultyLine, progressLine, levelBefore, holdReview } from './skill.js';
 const QK = 'pf-drill-q', MAX_GAP = 8; // at least one postflop item in every 9 so retrieval of postflop stays practiced
-let streamN = 0, sinceQuiz = 0, sinceLast = 0, SPOTS = null, installed = false, ctxRef = null, openPre = null, lastStreet = '';
+let streamN = 0, sinceQuiz = 0, SPOTS = null, installed = false, ctxRef = null, openPre = null, lastStreet = '', session = null, planned = null;
 
 const loadQ = () => { try { return JSON.parse(localStorage.getItem(QK)) || { n: 0, q: [] }; } catch { return { n: 0, q: [] }; } };
 const saveQ = (s) => { try { localStorage.setItem(QK, JSON.stringify(s)); } catch {} };
@@ -33,19 +35,25 @@ const G = () => ctxRef.H.history.drills.n;
 const difOf = (x) => { const s = (SPOTS || []).find(y => y.id === x.id); return s ? 1 - Math.max(...s.mix) : null; };
 const ready = (x) => x.due <= G() && !holdReview(ctxRef.H, x, difOf(x));
 const isDue = (st) => st.q.some(ready);
-function pick(all, st) {
-  const H = ctxRef.H;
-  const i = st.q.findIndex(ready);
-  if (i >= 0) { const it = st.q.splice(i, 1)[0]; const s = all.find(x => x.id === it.id); if (s) return { s, box: it.box, review: true, leak: leakForPost(leakPlan(H), s) }; }
-  const cd = SCH.takeDue('post'); // across days: due items go before new ones
-  if (cd) { const s = all.find(x => x.id === cd.id); if (s) return { s, box: 0, review: true, leak: leakForPost(leakPlan(H), s) }; }
-  // interleave: prefer a street different from the previous item; aim at the leak's street and difficulty
-  let pool = all.filter(x => x.street !== lastStreet);
-  if (!pool.length) pool = all;
+function pick(all, st, plan0) {
+  const H = ctxRef.H, pl = plan0 || { focus: false, reviewOK: true, focusInfo: null };
+  if (pl.reviewOK) {
+    const i = st.q.findIndex(ready);
+    if (i >= 0) { const it = st.q.splice(i, 1)[0]; const s = all.find(x => x.id === it.id); if (s) return { s, box: it.box, review: 'missed', leak: leakForPost(leakPlan(H), s) }; }
+    const cd = SCH.takeDue('post'); // across days: due items go before new ones
+    if (cd) { const s = all.find(x => x.id === cd.id); if (s) return { s, box: 0, review: 'due', leak: leakForPost(leakPlan(H), s) }; }
+  }
   const plan = leakPlan(H);
   const target = targetDifficulty(skillEstimate(H, null).skill);
+  if (pl.focus) { // the top leak's street and facing; the street-alternation rule does not apply here
+    const pool = all.filter(x => matchesFocus(pl.focusInfo, x));
+    if (pool.length) { const s = pickWeighted(pool, (x) => diffWeight(1 - Math.max(...x.mix), target)); return { s, box: 0, review: null, leak: pl.focusInfo.leak }; }
+  }
+  // interleave: prefer a street different from the previous item; aim at the leak's street and difficulty
+  let pool = all.filter(x => x.street !== lastStreet && !(pl.focusInfo && matchesFocus(pl.focusInfo, x) && !pl.focus));
+  if (!pool.length) pool = all;
   const s = pickWeighted(pool, (x) => diffWeight(1 - Math.max(...x.mix), target) * (leakForPost(plan, x) ? 12 : 1));
-  return { s, box: 0, review: false, leak: leakForPost(plan, s) };
+  return { s, box: 0, review: null, leak: leakForPost(plan, s) };
 }
 
 async function show() {
@@ -53,15 +61,17 @@ async function show() {
   if (!all.length) return openPre(ctxRef);
   const { openPanel, panelView, H } = ctxRef;
   const st = loadQ();
-  const { s, box, review, leak } = pick(all, st); saveQ(st); sinceLast = 0;
+  const pl = planned; planned = null;
+  const { s, box, review, leak } = pick(all, st, pl); saveQ(st);
   lastStreet = s.street;
   const best = s.mix.indexOf(Math.max(...s.mix)), evBest = Math.max(...s.ev);
   const where = s.hero === 'OOP' ? 'You act first' : s.facing ? `IP, facing a ${s.facing} BB bet` : 'IP, checked to you';
   const nm = { flop: 'Flop', turn: 'Turn', river: 'River' }[s.street];
   const lvl = fadeLevel(H);
-  openPanel('Drills', `<div class="drill" data-judgment="drill-postflop" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="${review ? 1 : 0}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
+  const ln = leakLine(H, { focus: !!pl?.focus && matchesFocus(pl.focusInfo, s), kind: 'post', type: 'postflop ' + s.street, leak, review });
+  openPanel('Drills', `<div class="drill" data-judgment="drill-postflop" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="${review ? 1 : 0}" data-leak="${esc(ln.leak)}" data-why="${esc(ln.why)}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
     <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
-    <p class="drill-leak small">${leak ? leakLabel(leak) : difficultyLine(H, 'postflop ' + s.street)}</p>
+    <p class="drill-leak small">${esc(ln.text)}</p>
     ${hintBoxHTML(postflopParts(s), lvl)}
     <div class="drill-board">${s.board.map(card).join('')}</div>
     <div class="drill-cards">${s.hand.map(card).join('')}</div>
@@ -102,11 +112,15 @@ async function show() {
   });
 }
 
-// postflop chance follows the postflop share of leak cost (0.45 with no leaks yet), with a floor of one in 9
+// What the next item is: the session's quota rule (focus on the top leak, interleave the rest), with due reviews
+// taking a mix slot. Sets `planned` for show() and, for preflop, the intent drills.js reads.
 function wantPost() {
-  if (isDue(loadQ()) || SCH.hasDue('post')) return true;
-  if (sinceLast >= MAX_GAP || Math.random() < postflopProb(leakPlan(ctxRef.H))) return true;
-  sinceLast++; return false;
+  if (!session) session = createSession(ctxRef.H, { spots: SPOTS });
+  const p = planned = session.next();
+  if (p.reviewOK && (isDue(loadQ()) || SCH.hasDue('post'))) { p.kind = 'post'; return true; }
+  if (p.kind === 'post') return true;
+  setPreIntent({ focus: p.focus, focusKey: p.focus ? p.focusInfo.preKey : null, avoidKey: !p.focus && p.focusInfo && !p.focusInfo.post ? p.focusInfo.preKey : null, allowReview: p.reviewOK });
+  planned = null; return false;
 }
 // Only DUE quiz reviews are interleaved: a quiz item missed in this session, or due from an earlier day.
 // There is no forced new-item slot (it stalled the frozen drill loop); new quiz practice is in the Quiz menu.
@@ -122,13 +136,15 @@ function advance() {
   if (quizTurn()) return showQuizItem();
   if (wantPost()) show(); else openPre(ctxRef);
 }
+export const currentSession = () => session;
 // first item when Drills open: due items from earlier days go first (new items stay unlimited)
-export async function startDrills(ctx) {
-  ctxRef = ctx; streamN = 0; sinceQuiz = 1;
+export async function startDrills(ctx, opts = {}) {
+  ctxRef = ctx; streamN = 0; sinceQuiz = 1; planned = null;
   await spots();
-  if (SCH.hasDue('post') && SPOTS.length) return show();
-  if (!SCH.hasDue('pre') && SCH.hasDue('quiz')) return showQuizItem();
-  openPre(ctx);
+  session = createSession(ctx.H, { spots: SPOTS, focus: opts.focus }); // "Drill this leak" may pass a focus; default = top leak by cost
+  if (!session.focus && !SCH.hasDue('pre') && !SCH.hasDue('post') && SCH.hasDue('quiz')) return showQuizItem();
+  if (SPOTS.length) { if (wantPost()) return show(); return openPre(ctx); }
+  setPreIntent(null); openPre(ctx);
 }
 
 // Called from the drill menu entry each time drills open; the click hook is installed once.
