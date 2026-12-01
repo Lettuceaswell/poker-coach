@@ -9,7 +9,7 @@ const R = '23456789TJQKA', SG = { s: '♠', h: '♥', d: '♦', c: '♣' }, SI =
 const LINE_NAMES = { 'BTN-BB-SRP': 'BTN opens, BB calls', 'CO-BB-SRP': 'CO opens, BB calls', 'SB-BB-SRP': 'SB opens, BB calls', 'BTN-BB-3BP': 'BTN opens, BB 3-bets, BTN calls' };
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GAPS = [[2, 3], [9, 11], [20, 24]];
-import { fadeLevel, scaffoldHTML, wireHint, postflopParts, postflopExplain, optName } from './drill-coach.js';
+import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, optName } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import * as QZ from './quiz.js';
@@ -61,9 +61,8 @@ async function show() {
   const lvl = fadeLevel(H);
   openPanel('Drills', `<div class="drill" data-judgment="drill-postflop" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="${review ? 1 : 0}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
     <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
-    ${leak ? `<p class="drill-leak small">${leakLabel(leak)}</p>` : ''}
-    <p class="drill-why small dim">${difficultyLine(H, 'postflop ' + s.street)}</p>
-    ${scaffoldHTML(postflopParts(s), lvl)}
+    <p class="drill-leak small">${leak ? leakLabel(leak) : difficultyLine(H, 'postflop ' + s.street)}</p>
+    ${hintBoxHTML(postflopParts(s), lvl)}
     <div class="drill-board">${s.board.map(card).join('')}</div>
     <div class="drill-cards">${s.hand.map(card).join('')}</div>
     <div class="drill-acts">${s.opts.map((o, i) => `<button class="btn" data-i="${i}">${o}</button>`).join('')}</div>
@@ -84,12 +83,13 @@ async function show() {
     const typeKey = 'postflop ' + s.street, prior = H.typeAccuracy(typeKey), lvl0 = levelBefore(H, typeKey);
     H.recordDrill(ok, { n: 0, label: 'postflop', type: typeKey });
     H.history.drills.queue = (H.history.drills.queue || []).filter(x => x.label !== 'postflop'); H.save(); // postflop reviews live in the postflop queue
-    const rwd = rewardFor({ correct: i === best, topFreq: s.mix[best], prior, now: H.typeAccuracy(typeKey), review, label: typeKey }); // counts in drill stats; the dummy preflop-queue entry is ignored there
+    const rwd = rewardFor({ correct: i === best, topFreq: s.mix[best], prior, now: H.typeAccuracy(typeKey), split: H.typeSplit(typeKey), review, label: typeKey }); // counts in drill stats; the dummy preflop-queue entry is ignored there
     acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });
     const sizes = s.opts.map((o, k) => (/[\d.]/.test(o) && !/all-in/i.test(o) && s.mix[k] >= 0.01) ? `${optName(o).toLowerCase()} ${o.match(/[\d.]+/)[0]} BB` : null).filter(Boolean);
     const mixLine = s.opts.map((o, k) => `${optName(o)} ${Math.round(s.mix[k] * 100)}%`).filter((_, k) => s.mix[k] >= 0.01).join('  ') + (sizes.length ? ` (${sizes.join(', ')})` : '');
     body.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}">${word}</span> ${nm} mix: ${mixLine}</p>
       <p>${cost < 0.05 ? 'Matches the best play.' : `Costs ${bb(cost)} against the best play.`}</p>
+      ${revealMethodHTML(postflopParts(s), lvl)}
       <p class="cb-explain" data-coach="explain">${postflopExplain({ s, best, k: i, cost, bb })}</p>
       ${rwd ? rewardHTML(rwd) : ''}
       ${ok ? progressLine(H, typeKey, 'Postflop ' + s.street, lvl0) : ''}

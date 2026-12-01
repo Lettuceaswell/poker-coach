@@ -3,7 +3,7 @@
 import { treeFor, strategyAt, className, reachAt } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { EQ_VS_RANDOM } from './strength.js';
-import { fadeLevel, scaffoldHTML, wireHint, preflopParts, preflopExplain } from './drill-coach.js';
+import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import { leakPlan, leakLabel, leakForPre, skillEstimate, targetDifficulty, diffWeight, pickWeighted, difficultyLine, progressLine, levelBefore, holdReview } from './skill.js';
@@ -149,9 +149,8 @@ export async function openDrills(ctx) {
     const lvl = fadeLevel(H);
     const html = `<div class="drill" data-feature="trainer" data-judgment="drill-preflop" data-dif="${(1 - Math.max(...strategyAt(S.strat, node, cls))).toFixed(3)}" data-review="${item ? 1 : 0}" data-solver="${(() => { const q = strategyAt(S.strat, node, cls); return `best:${q.indexOf(Math.max(...q))},worst:${q.indexOf(Math.min(...q))}`; })()}">
       <p class="drill-spot">${sc.label} · pot ${Math.round(px.pot * 10) / 10} BB · ${Math.round(px.toCall * 10) / 10} to call</p>
-      ${leak ? `<p class="drill-leak small">${leakLabel(leak)}</p>` : ''}
-      <p class="drill-why small dim">${difficultyLine(H, 'preflop ' + sc.key)}</p>
-      ${scaffoldHTML(preflopParts(pr), lvl)}
+      <p class="drill-leak small">${leak ? leakLabel(leak) : difficultyLine(H, 'preflop ' + sc.key)}</p>
+      ${hintBoxHTML(preflopParts(pr), lvl)}
       <div class="drill-cards">${cards.map(([r, s]) => `<div class="card s-${s}"><span class="rk">${r === 8 ? '10' : R[r]}</span><span class="st">${SG[s]}</span></div>`).join('')}</div>
       <div class="drill-acts">${node.acts.map((a, i) => `<button class="btn" data-i="${i}">${labels[i]}</button>`).join('')}</div>
       <div class="drill-out"></div>
@@ -189,8 +188,9 @@ export async function openDrills(ctx) {
       const mix = names.map((nm, k) => `${nm} ${Math.round(p[k] * 100)}%`).filter((_, k) => p[k] >= 0.01).join(' · ') + (sizes.length ? ` (${sizes.join(', ')})` : '');
       const costTxt = f >= 0.15 ? 'Cost of your play versus the solver pick: 0 BB.' : `Cost of your play versus the solver pick: about ${cost.toFixed(2)} BB per time.`;
       const expl = preflopExplain({ names, p, top: topK, k: i, cls: className(cls), pr, cost: costTxt, pos: pr.pos });
-      const rwd = rewardFor({ correct: i === topK, topFreq: p[topK], prior, now: H.typeAccuracy(typeKey), review: !!item, label: sc.key });
+      const rwd = rewardFor({ correct: i === topK, topFreq: p[topK], prior, now: H.typeAccuracy(typeKey), split: H.typeSplit(typeKey), review: !!item, label: sc.key });
       body.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}">${word}</span> ${className(cls)}: ${mix}</p>
+        ${revealMethodHTML(preflopParts(pr), lvl)}
         <p class="cb-explain" data-coach="explain">${expl}</p>
         ${rewardHTML(rwd)}
         ${gc === 'g' ? progressLine(H, typeKey, sc.key, lvl0) : ''}

@@ -11,6 +11,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/run6-backup-test.js` | Back up / Restore: unit round trip (unicode, 2 MB), refusal of bad files, Playwright download + clear + restore string-equal, 430x932 clipping |
 | `node tools/rules-test.js` | 109 NLHE rules checks, 30k fuzzed hands, the evaluator against brute force |
 | `node tools/sim.js [hands]` | Bot-only hands: chip conservation, no hangs |
+| `node tools/run6-drill-layout-test.js` | Drill answer buttons fully visible (6 sizes, 30 items, Hint closed/open), one pre-answer coaching line, method behind Hint and in reveal, fade levels; shots in shots/run6-drill/ |
 | `node tools/coach-test.js` | ~900–1,100 checks (varies per run): explanations on live bot hands, grid mapping, drills, leaks, calibration, orbits, reach |
 | `node tools/postflop-test.js --quick` | Postflop solver: toy-game theory, conservation, card removal, isomorphism, action values, worker (~30 s) |
 | `node tools/mapcheck.js <players> [hands]` | Share of hero preflop spots that land exactly on the solved tree |
