@@ -16,6 +16,7 @@ import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } 
 import { openDrills } from './drills.js';
 import { installPostflopDrills, startDrills } from './postflop-drills.js';
 import { openQuiz } from './quiz.js';
+import { openConcepts, menuLine as conceptLine } from './concepts.js';
 import { dueLine } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
@@ -1557,6 +1558,7 @@ const todayCtx = {
 TD.install(todayCtx); TD.wireBar();
 $('modeToday').addEventListener('click', () => TD.openToday(todayCtx));
 $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
+$('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
@@ -1580,7 +1582,7 @@ function showMenu() {
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
   $('menuLeaks').classList.toggle('has', !!lk);
   todayHome();
-  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine();
+  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine(); $('conceptSub').textContent = conceptLine();
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
   LAD.refreshHome();

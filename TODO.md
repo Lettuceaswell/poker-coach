@@ -2,6 +2,14 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Concepts follow-ups (ranked; detail in CONCEPTS.md)
+- Tap a concept word on the coach's Why card, board read or grid to open its card.
+- A personal "why" from his own leaks on the back of a card (MDF card: "you folded here Tuesday, 4.5 BB").
+- Measure transfer: does the leak tied to an idea get cheaper after its meter turns Strong?
+- Grow the judgment banks (range advantage, shapes, mixes) before adding ideas; then geometric sizing, thin value, protection, overbets.
+- "When it lies" cards: the right choice is usually the longest one (a tell). Rewrite fakes to match its length, or trim the lies lines.
+- Concept meters on Progress and the desktop overview; fit the schedule to his own hit rates after a few hundred reviews.
+
 ## Desktop follow-ups
 - Multi-core live solving: split one DCFR solve across N workers (by hand chunks per iteration, SharedArrayBuffer needs COOP/COEP headers, which GitHub Pages cannot set, so use message passing) or run flop/turn variants in parallel. This is what would make the EliteBook/BigOma clearly stronger than the phone.
 - A speed stat for drills (median seconds per answer, per spot type) next to accuracy.
@@ -92,3 +100,7 @@ See tools/score/v4-CLOSEOUT.md.
 - Hero row at 1920x1080 is plain, empty space between oval and size chips. Upper side seat labels sit ~7 px from the board at 1366x680.
 - "Assisted" tag touches the dot in the docked Hands panel; wide postflop drill grids not checked on desktop.
 - Possible: C's gold winner banner and seat ring (branch desk-c, js/desk-table.js) if B's result state feels flat.
+
+## Ship notes (run 6)
+- UTG 6-max JTs answer-trust note: the preflop answer for JTs from UTG in 6-max (open vs fold edge) should be checked against the solver chart before he trusts it; not verified in this run.
+- v6 serve.session-length (14.9 min vs 8-12) and the leak-share edge (84% vs 85% cap) are Today/drill-plan tuning; the gauge's seeded drill count drives them.

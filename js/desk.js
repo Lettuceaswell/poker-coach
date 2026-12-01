@@ -52,6 +52,7 @@ export function installDesk(ctx) {
         <button data-go="table" class="${!menuOn && !drill ? 'on' : ''}">${menuOn ? 'Play 6-max' : 'Table'}</button>
         <button data-go="drills" class="${drill ? 'on' : ''}">Drills</button>
         <button data-go="quiz">Quiz</button>
+        <button data-go="concepts">Concepts</button>
       </nav>
       <div class="dk-tools">${NAV.map(([t, id]) => `<button data-click="${id}">${t}${t === 'Analysis' ? kbd('analysis') : ''}</button>`).join('')}</div>
       <button class="dk-leak${lk ? ' has' : ''}" data-click="menuLeaks"><span class="dk-k">Why you're losing</span>
@@ -74,7 +75,7 @@ export function installDesk(ctx) {
       const k = go.dataset.go;
       view = null;
       if (k === 'table') { if ($('#menu.on')) $('#modeCash').click(); else { $('#panel.on') && $('#panelClose').click(); } }
-      else { if (!$('#menu.on')) $('#backBtn').click(); $(k === 'drills' ? '#modeDrills' : '#modeQuiz').click(); }
+      else { if (!$('#menu.on')) $('#backBtn').click(); $(k === 'drills' ? '#modeDrills' : k === 'concepts' ? '#modeConcepts' : '#modeQuiz').click(); }
       return;
     }
     const c = e.target.closest('[data-click]');

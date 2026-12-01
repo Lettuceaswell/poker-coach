@@ -36,6 +36,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/pt-assist-test.js [--only A\|B\|C\|R]` | Playtest notes 1/7: assisted decisions kept out of his record; Analysis panel (~4 min) |
 | `node tools/pt-hud-test.js [--only 6\|8\|9]` | Playtest notes 6/8/9: no timing tell with the coach hidden, ripple toggle, +X BB per winner (~11 min) |
 | `node tools/calib-verdict-test.js` | Playtest note 4: the calibration verdict never contradicts the coach's pick (241 spots) |
+| `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
@@ -324,3 +325,15 @@ js/backup.js (makeBackup/validateBackup/applyBackup, pure) + "Your data" panel: 
 - Order: `node tools/ladder-rank.js` writes `data/ladder.json` from the saved solver data (no new solves): score = occurrences per 100 hands x BB cost of a typical wrong action (preflop: frequencies of `data/preflop-6.bin.gz` and the Drills BB estimate; postflop: option EVs in `data/postflop-drills.json`; postflop occurrence is an assumption, flop 15 / turn 8 / river 5 per 100 hands). At runtime his top open leak's rung (`rungOfLeak`) moves to the front of the unfinished rungs; done rungs stay at the top in the order passed.
 - A rung: idea (one screen) -> worked example (real solved spot, read-only) -> drills (help fades: full for 2, one line for 2, then minimal; checkpoint opens after 4) -> checkpoint (8 unassisted items, no hint, pass 6). Drill answers go through `H.recordDrill` like Drills. Hooks: `#modeLadder` (`data-rung`, `data-rungs`, text "Rung k of N: name"), `[data-rung-id][data-rung-state]`, `[data-rung-part]`, `[data-rung-next]`, `[data-checkpoint=pass|fail]`.
 - Gaps: drills pick from the rung's own spot pool, not via `planDrills`; the idea texts are short and not yet checked by him; mid-rung position is not saved (reload restarts the rung at its idea).
+
+## 2026-11-30 Concepts section, CACHE v33
+- `js/concepts.js` and Home > Concepts (`#modeConcepts`, last in DOM so the first 13 crawl buttons are unchanged; CSS `order` shows it under Drills/Quiz). Keyboard `C` on Home; desktop left nav "Concepts".
+- 14 ideas, each with what / why / when it lies cards (plus use cards for the numeric ones). Every number is computed; the judgment banks (range advantage, shapes, mixes) are written text. Own store `pc-concepts-v1`, separate from `pc-sched-v1`, so drill/quiz due counts don't change.
+- Design notes, future iterations and concerns: `CONCEPTS.md`. Decisions: SPEC.md "Concepts, 2026-11-30".
+- Checks at ship: concepts-test (0 fails; it caught two bugs: the concept page showed its answer early because `display: grid` beat `[hidden]`, and the Home line went stale under the panel), legib-screens `--only concepts,menu` 0 violations at 3 sizes (new `concepts` screen set), rules, sim 300, coach-test 791/0, shoot, keys-test all pass.
+- Fix ship (CACHE v34, same night): a quick check closed early no longer strands ideas (every idea without a recall answer stays owed; Home says "Finish the quick check: N left"); "Which idea decides this?" never offers a neighbouring idea that could also fairly answer as a wrong choice (`near` lists in js/concepts.js); pots are multiples of 6 so every bet matches its pot-fraction label and the anchor table; the pot-odds fake that contradicted the anchor table was replaced. concepts-test ~61k checks 0 fails (new cases for all three), legib concepts 0, v2 reach 15/15.
+
+## Ship (run 6, combined ship 1 + 2 candidate, CACHE v35)
+- Merge of zenith-run6 (leak fixes, backup, drill layout/targets, leak closed, Ladder, Today) with origin/main f0baca6 (Concepts, CACHE v34). Conflicts were append-only (LOG, css, home buttons, sw FILES, app.js home refresh); home DOM order: tool buttons, Today/Ladder, Concepts last.
+- Fixes found by the ship-1 veto: first-time players (no hands, fewer than 10 drills) see the full coaching scaffold before answering (js/drill-coach.js `isFirstTimer`; everyone else gets one line, method behind Hint and in the reveal); closed `.sheet` is `visibility:hidden`; preflop leaks are priced in BB from solver option values (`history.preflopPrice`) so the top leak ranks by BB; docked desktop +BB is white (green stays inside #panel).
+- Status and numbers: tools/score/v6/ship-status.md.

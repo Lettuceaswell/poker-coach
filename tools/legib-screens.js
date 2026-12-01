@@ -70,6 +70,17 @@ async function screens(vp) {
     const o = await p.$('#panelBody button:not(#panelClose), .quiz button'); if (o) { await o.click().catch(() => {}); await sleep(400); await scan(p, vp, 'quiz answered', { scroll: '#panelBody' }); }
     await p.context().close();
   }
+  // concepts: home, quick-check card (short and long choices), answered back, summary, concept page, anchor table
+  if (on('concepts')) {
+    const p = await mk(vp); await click(p, '#modeConcepts'); await sleep(400); await scan(p, vp, 'concepts home', { scroll: '#panelBody' });
+    await click(p, '#panelBody [data-start]'); await sleep(300); await scan(p, vp, 'concepts card', { scroll: '#panelBody' });
+    await click(p, '#panelBody .cc-acts button[data-i="0"]'); await sleep(300); await scan(p, vp, 'concepts answered', { scroll: '#panelBody' });
+    for (let i = 0; i < 40 && await p.$('#panelBody .drill-next'); i++) { if (await p.$('#panelBody .cc-sum')) break; await click(p, '#panelBody .drill-next'); await sleep(80); if (await p.$('#panelBody .cc-acts:not([data-done])')) { await click(p, '#panelBody .cc-dunno'); await sleep(60); } }
+    await scan(p, vp, 'concepts summary', { scroll: '#panelBody' });
+    await click(p, '#panelBody .drill-next'); await sleep(300); await click(p, '#panelBody [data-cid="mdf"]'); await sleep(300); await click(p, '#panelBody .reveal'); await sleep(200); await scan(p, vp, 'concept page revealed', { scroll: '#panelBody' });
+    await click(p, '#panelBack'); await sleep(200); await click(p, '#panelBody [data-anchor]'); await sleep(300); await click(p, '#panelBody .cc-showall'); await sleep(200); await scan(p, vp, 'anchor table', { scroll: '#panelBody' });
+    await p.context().close();
+  }
   // drills: question, progress/difficulty/leak lines, answer
   if (on('drills')) {
     const p = await mk(vp); await click(p, '#modeDrills'); await sleep(700); await scan(p, vp, 'drill question (progress, difficulty, leak lines)', { scroll: '#panelBody' });

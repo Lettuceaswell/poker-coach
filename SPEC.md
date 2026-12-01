@@ -105,3 +105,13 @@ Levi's brief: "I'm not there to look at data. I'm there to play a few hands, or 
 ## Desktop and keyboard, 2026-11-28
 Levi: a desktop version with customizable key bindings for very fast training; EliteBook first. Built as the same web app (installable window), not a separate build.
 - Every action is a rebindable key per screen; `?` shows them. Fast drills: correct answers move on after 0.7 s, misses wait (immediate specific feedback on errors, Hattie & Timperley 2007; more retrieval reps per minute, Roediger & Karpicke 2006). Whether faster pacing itself helps learning is speculative.
+
+## Concepts, 2026-11-30
+Levi's brief: keep the building blocks of GTO theory (EV, pot odds, MDF, bluff math and the rest) in memory, not teach them from zero. "I recall the what, it reminds me the why." Starting from zero would be a waste and a bore. Built straight from his go, without a Feature Swipe round. Full design notes, future iterations and open concerns are in `CONCEPTS.md`.
+- **Its own section** (Home > Concepts, under Drills and Quiz), not mixed into the Quiz stream (Levi).
+- **Formulas on every card, as their own part** ("Where it comes from"), shown after the answer, never as the question (Levi).
+- **Card types per idea:** recall the what; the why in both directions (a table moment, which idea decides it; an idea, why it matters); when it lies; and use (a decision driven by the number, from his own hands where possible). Retrieval practice (Roediger & Karpicke 2006); elaborative interrogation (Pressley et al. 1987; Dunlosky et al. 2013).
+- **One bet, four numbers:** pot odds, MDF, bluff break-even and bettor's bluff share serve as each other's wrong choices at the same numbers, and an anchor table reveals one cell per tap. Interleaving for telling look-alikes apart (Rohrer & Taylor 2007).
+- **Quick check instead of a course:** one question per idea. Right answers go 7 days out, misses come back tomorrow. "Don't remember" counts as a miss without guessing.
+- **Honest memory meters, no streaks, hearts or XP.** Meters are estimated from his reviews and fade with time. The session end names ideas brought back to Strong (earned only). The curve and step sizes (1/3/7/16/35/80 days) are speculative.
+- Rejected for now: streaks, leagues and loss-aversion prompts (they reward showing up, not remembering; SPEC rule on earned rewards).
