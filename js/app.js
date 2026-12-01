@@ -8,6 +8,7 @@ import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
 import * as LS from './leakstate.js';
+import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
 import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes } from './explain.js';
 import { gridHTML } from './grid.js';
@@ -841,11 +842,13 @@ async function loop() {
     session.net += hero().stack - startStack;
     save();
     const doneHand = H.endHand(game);
+    const tdBack = TD.handDone(); // Today's hands block: true when the planned hands are done
     const orbitHands = H.closeOrbitIfDue(doneHand);
     if (hero().folded) {
       await sleep(150);
-      if (orbitHands && settings.orbitReview) await openOrbitReview(orbitHands);
+      if (orbitHands && settings.orbitReview && !TD.handsActive()) await openOrbitReview(orbitHands);
       await showClosedMoments();
+      if (tdBack) { showMenu(); TD.afterHands(false); }
       await gate(); continue;
     }
     render();
@@ -853,8 +856,9 @@ async function loop() {
     lastHandRec = doneHand;
     await new Promise(r => { nextResolve = r; });
     nextResolve = null;
-    if (orbitHands && settings.orbitReview) await openOrbitReview(orbitHands);
+    if (orbitHands && settings.orbitReview && !TD.handsActive()) await openOrbitReview(orbitHands);
     await showClosedMoments();
+    if (tdBack) { showMenu(); TD.afterHands(false); }
     await gate();
   }
 }
@@ -1185,6 +1189,7 @@ function panelBack() {
 }
 function closePanel() {
   $('panel').classList.remove('on');
+  if ($('menu').classList.contains('on')) todayHome();
   while (panelStack.length) { const v = panelStack.pop(); v.el.remove(); v.resolve(); }
 }
 $('panelClose').addEventListener('click', closePanel);
@@ -1541,10 +1546,26 @@ $('menuProgress').addEventListener('click', () => openPanel('Progress', progress
 $('modeDrills').addEventListener('click', () => { closePanel(); const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
 $('modeLadder').addEventListener('click', () => { closePanel(); LAD.open(); });
+// Today (js/today.js): the daily session
+const todayCtx = {
+  H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
+  drillCtx: () => ({ strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }),
+  installPostflopDrills, openDrills, startDrills,
+  playTable: () => { closePanel(); play(); },
+  backToToday: () => { showMenu(); TD.afterHands(true); },
+};
+TD.install(todayCtx); TD.wireBar();
+$('modeToday').addEventListener('click', () => TD.openToday(todayCtx));
 $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
+// home card for Today: the placement round's first leak while no priced leak exists; preview + due count
+function todayHome() {
+  const fl = TD.firstLeak();
+  if (!openLeakList(1)[0] && fl) { $('leakHead').textContent = `First leak found: ${fl.text}`; $('leakSub').textContent = 'From your placement round. Today aims at it.'; $('menuLeaks').classList.add('has'); }
+  TD.homeUpdate(H);
+}
 function showMenu() {
   paused = true;
   closeSheets();
@@ -1558,6 +1579,7 @@ function showMenu() {
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
   $('menuLeaks').classList.toggle('has', !!lk);
+  todayHome();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine();
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
@@ -1589,7 +1611,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { today: TD, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

@@ -965,4 +965,27 @@ body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { 
 .cp-result { border: 2px solid var(--line); border-radius: 18px; padding: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
 .cp-result[data-checkpoint="pass"] { border-color: #f5c84a; }
 .cp-line { margin: 0; font-size: 18px; }
+
+/* Today (js/today.js): home entry sits right under Play; the table bar shows only during the hands block */
+.mode-today { order: 2; min-height: 118px; }
+.mode-today .mode-kicker { color: #f2f2f2; }
+.mode-today .mode-title { font-size: 30px; font-weight: 700; }
+.mode-today .td-due { color: #cfcfd3; font-variant-numeric: tabular-nums; }
+.mode-today .td-due b { color: #fff; }
+.td-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 36px; flex: none; padding: 0 4px; font-size: 14px; color: #cfcfd3; }
+.td-bar[hidden] { display: none; }
+.td-ret { height: 32px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; color: #e8e8ea; }
+.td-h { font-size: 24px; font-weight: 600; margin: 4px 0 10px; }
+.td-plan { margin: 0 0 12px; padding-left: 20px; line-height: 1.7; font-size: 17px; }
+.td-focus { font-size: 15px; line-height: 1.4; color: #e8e8ea; margin: 0 0 10px; }
+.td-prog { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.td-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
+.td-row b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.td-row i { grid-column: 1 / -1; font-style: normal; }
+.td-bb { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 6px; font-size: 16px; }
+.td-dlist { list-style: none; margin: 0; padding: 0; }
+.td-dlist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #222226; font-size: 15px; }
+.td-dlist em { font-style: normal; color: var(--dim); text-align: right; }
+.td-first { font-size: 18px; line-height: 1.4; }
 .rung-screen .drill-leak { white-space: normal; overflow: visible; text-overflow: clip; }
+[data-today] .drill-leak { white-space: normal; overflow: visible; text-overflow: clip; }

@@ -26,6 +26,7 @@
       <svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button></div>
   </header>
+  <div id="todayBar" class="td-bar" data-today="hands" data-today-index="0" data-today-total="0" hidden><span class="td-bar-t"></span><button class="td-ret" data-today-back type="button">Back to Today</button></div>
 
   <section id="seats"></section>
 
@@ -86,6 +87,12 @@
     <div class="menu-more menu-more-a">
       <button id="menuHands" class="more-btn">Hands</button><button id="menuProgress" class="more-btn">Progress</button><button id="menuAnalysis" class="more-btn">Analysis</button>
     </div>
+    <button id="modeToday" class="mode mode-today">
+      <span class="mode-kicker">Daily session</span>
+      <span class="mode-title">Today</span>
+      <span id="todaySub" class="mode-sub"></span>
+      <span id="todayDue" class="mode-sub td-due"><b data-due-count>0</b> due reviews</span>
+    </button>
     <div id="menuTrend" class="pg-mini" hidden></div>
     <button id="modeLadder" class="mode mode-ladder" data-rung="1" data-rungs="13">
       <span class="mode-kicker">Ladder</span>
