@@ -106,6 +106,16 @@ export function priceOf(rec) {
   return Math.min(Math.max(0, raw - ERR_PER_EXPLOIT * rec.exploit * (rec.pot || 0)), priceBound(rec));
 }
 
+// Preflop price in BB: best option value minus the chosen option's value, when the decision carries solver option
+// values aligned to the mix (else 0, ranked by mistake rate). Capped at the stack so a bad value cannot dominate.
+export function preflopPrice(rec) {
+  if (!rec.values || !rec.values.length || !rec.mix || rec.values.length !== rec.mix.length) return 0;
+  const best = Math.max(...rec.values);
+  const mine = rec.mix.map((m, i) => ({ m, v: rec.values[i] })).filter(x => x.m.t === rec.chosen && Number.isFinite(x.v)).map(x => x.v);
+  if (!mine.length || !Number.isFinite(best)) return 0;
+  return Math.min(100, Math.max(0, best - Math.max(...mine)));
+}
+
 // One-time migration (db.evv 2): stored postflop leak prices were taken from unconverged solves with no way to tell
 // how unconverged, so they are set aside (kept as evRaw) and the totals are rebuilt from decisions that carry a measured
 // exploit. Idempotent: the flag, and the rebuild is a pure function of the stored decisions.
@@ -152,7 +162,7 @@ export function leakOf(rec) {
   else dir = 'too aggressive';
   const where = spotOf(rec);
   const cost = 1 - f;
-  const ev = rec.street === 'preflop' ? 0 : (priceOf(rec) ?? 0);
+  const ev = rec.street === 'preflop' ? preflopPrice(rec) : (priceOf(rec) ?? 0);
   return { key: `${where}|${dir}`, label: `${where}: ${dir}`, cost, ev, play };
 }
 

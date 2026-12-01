@@ -346,6 +346,8 @@ input[type=range] { width: 100%; margin: 0 0 22px; accent-color: #f2f2f2; height
 .small { font-size: 12.5px !important; }
 .dim { color: var(--dim); }
 .up { color: var(--go); } .down { color: #ff6b6b; }
+/* docked desktop review/leaks panes sit outside #panel: +BB there stays white (green is for the coach pick; the panel keeps green +BB) */
+body.desk .rp-net.up:not(#panel *) { color: #f2f2f5; }
 .facts { margin: 0; padding: 0; list-style: none; }
 .facts li { position: relative; padding: 7px 0 7px 16px; font-size: 15px; line-height: 1.45; border-bottom: 1px solid #1d1d20; }
 .facts li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 5px; height: 5px; border-radius: 50%; background: #6b6b72; }

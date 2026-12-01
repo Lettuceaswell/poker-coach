@@ -49,12 +49,19 @@ for (const S of SIZES) {
     let m = await measure('closed'); maxBtns = Math.max(maxBtns, m.n); if (m.probs.length) bad(`${S.n} item${i} ${kind} ${m.probs.join(' ')}`);
     const lines = await p.evaluate(() => { const els = [...document.querySelectorAll('.drill-leak, .drill-why, [data-coach]')].filter(e => e.offsetParent && !e.closest('.drill-out') && !e.closest('[hidden]') && e.dataset.coach !== 'hint-toggle');
       return els.map(e => ({ c: e.className || e.dataset.coach, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || 20)) })); });
-    const tot = lines.reduce((a, x) => a + x.lines, 0); if (tot > 1) bad(`${S.n} item${i} pre-answer coaching lines ${tot} ${JSON.stringify(lines)}`);
+    // first-time player (no hands, <10 drills answered): the full scaffold shows before answering (decision 2026-12-01)
+    const novice = await p.evaluate(() => !!document.querySelector('.drill .coach-box:not(.hint-box)'));
+    if (novice !== (i < 10)) bad(`${S.n} item${i} first-timer scaffold ${novice} expected ${i < 10}`);
+    if (novice) {
+      const have = await p.evaluate(() => ['definition', 'inputs', 'method'].every(k => { const e = document.querySelector(`.drill [data-coach="${k}"]`); return e && e.offsetParent && !e.closest('[hidden]'); }));
+      if (!have) bad(`${S.n} item${i} first-timer scaffold missing definition/inputs/method`);
+    }
+    const tot = lines.reduce((a, x) => a + x.lines, 0); if (!novice && tot > 1) bad(`${S.n} item${i} pre-answer coaching lines ${tot} ${JSON.stringify(lines)}`);
     if (await p.$('.drill-board, .drill-cards') && kind !== 'drill-postflop' && !shotPre) { shotPre = true; await p.screenshot({ path: path.join(out, `pre-${S.n}.png`) }); }
     if (kind === 'drill-postflop' && !shotPost) { shotPost = true; await p.screenshot({ path: path.join(out, `post-${S.n}.png`) }); }
     await p.click('[data-coach="hint-toggle"]'); await sleep(80);
     m = await measure('open'); if (m.probs.length) bad(`${S.n} item${i} ${kind} ${m.probs.join(' ')}`);
-    if (!await p.evaluate(() => !document.querySelector('.hint-box [data-coach="method"]').closest('[hidden]'))) bad(`${S.n} item${i} method not shown in Hint`);
+    if (!novice && !await p.evaluate(() => !document.querySelector('.hint-box [data-coach="method"]').closest('[hidden]'))) bad(`${S.n} item${i} method not shown in Hint`);
     if (!hintShot) { hintShot = true; await p.screenshot({ path: path.join(out, `hint-${S.n}.png`) }); }
     await p.click('[data-coach="hint-toggle"]');
     await p.click('.drill-acts .btn:nth-child(1)'); await p.waitForSelector('.drill-next'); await sleep(60);
