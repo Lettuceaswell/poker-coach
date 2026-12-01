@@ -10,18 +10,27 @@ const DIR = {
 };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+const POST_WHERE = { 'facing a bet': 'facing a bet', 'acting first': 'when you act first', 'checked to': 'when no one has bet', 'first to act': 'when no one has bet' };
+// postflop wording depends on whether there is a bet to face (a check/bet is not a call/raise)
+const POST_DIR = {
+  'facing a bet': { 'too passive': 'you call where the solver raises', 'too loose': 'you call with hands the solver folds' },
+  open: { 'too passive': 'you check where the solver bets', 'too aggressive': 'you bet where the solver checks' },
+};
+const postMatch = (where) => where.match(/^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/);
+
 export function leakWhere(key) {
   const [where] = key.split('|');
-  const post = where.match(/^(flop|turn|river) (facing a bet|first to act)$/);
-  if (post) return `on the ${post[1]}, ${post[2] === 'facing a bet' ? 'facing a bet' : 'when you act first'}`;
+  const post = postMatch(where);
+  if (post) return `on the ${post[1]}, ${POST_WHERE[post[2]]}`;
   const [pos, ...rest] = where.split(' '); const sit = rest.join(' ');
   return [POS[pos] || pos, SIT[sit] || sit].filter(Boolean).join(' ');
 }
 
 export function leakSentence(leak) {
   const [where, dir] = leak.key.split('|');
-  if (dir === 'too loose' && /facing a bet/.test(where)) return `${cap(leakWhere(leak.key))}, you call with hands the solver folds.`;
-  return `${cap(leakWhere(leak.key))}, ${DIR[dir] || dir}.`;
+  const post = postMatch(where);
+  const word = post && (POST_DIR[post[2] === 'facing a bet' ? 'facing a bet' : 'open'][dir]);
+  return `${cap(leakWhere(leak.key))}, ${word || DIR[dir] || dir}.`;
 }
 
 // cost line: BB when the solver priced it, otherwise how often

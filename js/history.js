@@ -71,6 +71,17 @@ export const strengthOf = (cards) => EQ_VS_RANDOM[handClass(cards)];
 export const handName = (cards) => className(handClass(cards));
 
 // ---------- leaks ----------
+// The where-part of a leak key ("<where>|<dir>"). Preflop: "<pos> <sit>". Postflop:
+// "<street> facing a bet" | "<street> acting first" (hero opens the street, out of position) |
+// "<street> checked to" (no bet to face, someone acted before hero, so in position).
+// Legacy "<street> first to act" keys (unfaced, IP and OOP mixed) are still stored/read, never rewritten.
+// Decisions logged before rec.firstAct existed map to the legacy key.
+export function spotOf(d) {
+  if (d.street === 'preflop') return `${d.pos} ${d.sit || ''}`.trim();
+  if (d.facing) return `${d.street} facing a bet`;
+  if (d.firstAct === undefined) return `${d.street} first to act`;
+  return `${d.street} ${d.firstAct ? 'acting first' : 'checked to'}`;
+}
 // Classify a decision against the solver mix: too tight / loose / passive / aggressive
 export function leakOf(rec) {
   if (rec.assisted) return null;
@@ -84,7 +95,7 @@ export function leakOf(rec) {
   else if ((by.f || 0) >= 0.5) dir = 'too loose';
   else if (rec.chosen === 'c') dir = 'too passive';
   else dir = 'too aggressive';
-  const where = rec.street === 'preflop' ? `${rec.pos} ${rec.sit || ''}`.trim() : `${rec.street} ${rec.facing ? 'facing a bet' : 'first to act'}`;
+  const where = spotOf(rec);
   const cost = 1 - f;
   let ev = 0;
   if (rec.values && rec.values.length) {
@@ -125,7 +136,11 @@ export function recordDrill(ok, item) {
   const d = db.drills;
   d.n++; if (ok) d.good++;
   d.recent = (d.recent || []).concat(ok ? 1 : 0).slice(-20);
-  if (item.type) { d.types = d.types || {}; d.types[item.type] = (d.types[item.type] || []).concat(ok ? 1 : 0).slice(-20); }
+  if (item.type) {
+    d.types = d.types || {}; d.types[item.type] = (d.types[item.type] || []).concat(ok ? 1 : 0).slice(-20);
+    // longer per-type tail (optional field, absent on old data) so an "improved" claim can compare the last 20 with the 40 before
+    d.typesLong = d.typesLong || {}; d.typesLong[item.type] = (d.typesLong[item.type] || d.types[item.type].slice(0, -1)).concat(ok ? 1 : 0).slice(-60);
+  }
   if (!d.queue) d.queue = [];
   const box = item.box || 0;
   if (!ok) d.queue.push({ ...item, box: 0, due: d.n + gapFor(0) });
@@ -151,6 +166,13 @@ export function drillAccuracy() {
 export function typeAccuracy(type) {
   const r = (db.drills.types || {})[type] || [];
   return { n: r.length, acc: r.length ? r.reduce((s, x) => s + x, 0) / r.length : 0 };
+}
+
+// recent window (last 20) vs the earlier window (up to 40 before it) for one drill type: { recent:{k,n}, earlier:{k,n} }
+export function typeSplit(type) {
+  const r = ((db.drills.typesLong || {})[type]) || (db.drills.types || {})[type] || [];
+  const sum = (a) => a.reduce((s, x) => s + x, 0), rc = r.slice(-20), ea = r.slice(0, -20);
+  return { recent: { k: sum(rc), n: rc.length }, earlier: { k: sum(ea), n: ea.length } };
 }
 
 export function resetHistory() {

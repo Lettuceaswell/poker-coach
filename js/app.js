@@ -1053,7 +1053,7 @@ function logHeroDecision(sp, t, word, gcls) {
     mix: sp.mix.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })),
     pick: sp.pick ? sp.pick.label : null,
     quality: pre ? (sp.quality === 'exact' && !sp.rare ? 'exact' : sp.quality) : sp.solved ? 'solved' : 'estimate',
-    facing: L.toCall > 0, board: game.board.slice(), pot: game.totalPot / BB,
+    facing: L.toCall > 0, firstAct: !pre && !game.history.some(h => h.street === game.street), board: game.board.slice(), pot: game.totalPot / BB,
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
   };
   if (assisted) rec.assisted = true;
@@ -1564,6 +1564,7 @@ $('menuLab').addEventListener('click', () => openLab(featCtx()));
 $('menuReview').addEventListener('click', () => openReview(featCtx()));
 $('menuReport').addEventListener('click', () => openReport(featCtx()));
 $('menuExport').addEventListener('click', () => openExport(featCtx()));
+$('menuData').addEventListener('click', () => { closeSheets(); import('./backup.js').then(m => m.openData(featCtx())); });
 
 // ---------- Analysis: one button that gathers the analysis tools (playtest note 7) ----------
 const analysisCtx = () => ({
