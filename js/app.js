@@ -7,6 +7,7 @@ import { STACK } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
+import * as LS from './leakstate.js';
 import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes } from './explain.js';
 import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
@@ -843,6 +844,7 @@ async function loop() {
     if (hero().folded) {
       await sleep(150);
       if (orbitHands && settings.orbitReview) await openOrbitReview(orbitHands);
+      await showClosedMoments();
       await gate(); continue;
     }
     render();
@@ -851,6 +853,7 @@ async function loop() {
     await new Promise(r => { nextResolve = r; });
     nextResolve = null;
     if (orbitHands && settings.orbitReview) await openOrbitReview(orbitHands);
+    await showClosedMoments();
     await gate();
   }
 }
@@ -1306,6 +1309,7 @@ async function openVillain(seat) {
 }
 
 $('panelBody').addEventListener('click', (e) => {
+  if (e.target.closest('[data-dismiss]')) { closePanel(); return; }
   const pk = e.target.closest('[data-peek]');
   if (pk) return openVillain(+pk.dataset.peek);
 });
@@ -1475,19 +1479,40 @@ async function openOrbitReview(hands) {
   return done;
 }
 
+// leaks still open (a spot whose leak closed is listed in its own section)
+const openLeakList = (n) => H.topLeaks(60).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
+function closedLeakRows() {
+  return LS.closedList().map(c => {
+    const lk = Object.values(H.history.leaks).filter(l => LS.whereOf(l.key) === c.where).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost))[0];
+    return lk ? { c, lk } : null;
+  }).filter(Boolean);
+}
 function openLeaks() {
-  const leaks = H.topLeaks(8);
-  if (!leaks.length) return openPanel("Why you're losing", '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
+  LS.evaluate(H.history.leaks);
+  const leaks = openLeakList(8), closed = closedLeakRows();
+  const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
+  if (!leaks.length) return openPanel("Why you're losing", closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
   const [top, ...rest] = leaks;
   const ex = leakHands(H.history.hands, top.key);
   const html = `<div class="why-lose">
-    <div class="wl-top"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
+    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
       <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${bbTrend()}
-    ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
-    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often.</p></div>`;
+    ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
+    ${closedHTML}
+    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak closes after you play it right at least 80% of the time over your last 20 table chances, clearly better than when you started.</p></div>`;
   return openPanel("Why you're losing", html);
+}
+// gold earned moment for leaks that just closed (end of the hand), numbers straight from the store
+async function showClosedMoments() {
+  LS.evaluate(H.history.leaks);
+  for (const c of LS.pendingClosed()) {
+    const lk = Object.values(H.history.leaks).filter(l => LS.whereOf(l.key) === c.where).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost))[0];
+    LS.markShown(c.where);
+    if (!lk) continue;
+    await openPanel('Leak closed', LS.momentHTML(c, leakSentence(lk), lk.key));
+  }
 }
 function openHands() {
   const hands = H.history.hands.slice(-80);
@@ -1525,7 +1550,8 @@ function showMenu() {
   $('modeSub').textContent = session.hands
     ? `${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB this table`
     : `${settings.seats} players · 100 BB · No-Limit Hold'em`;
-  const lk = H.topLeaks(1)[0];
+  LS.evaluate(H.history.leaks);
+  const lk = openLeakList(1)[0];
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
   $('menuLeaks').classList.toggle('has', !!lk);
@@ -1559,7 +1585,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

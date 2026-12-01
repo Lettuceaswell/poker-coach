@@ -10,6 +10,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 |---|---|
 | `node tools/run6-backup-test.js` | Back up / Restore: unit round trip (unicode, 2 MB), refusal of bad files, Playwright download + clear + restore string-equal, 430x932 clipping |
 | `node tools/run6-chances-test.js` | Per-leak chances (js/chances.js, store `pc-chances-v1`): live/drill buckets by day, assisted + estimate excluded, lastN, beforeNow, back-fill equals an independent recount, old-format L-old fixture loads with hands/leaks/sched/sessions equal, second load diff empty, unreadable store kept as `-corrupt` |
+| `node tools/run6-leakclosed-test.js` | Leak closed (js/leakstate.js, store `pc-leakstate-v1`): closes only over 2x20 live unassisted chances with 80% bar + 15 point gain + 99% Wilson non-overlap, drills/assisted never count, stagnant 0 closes in 200 seeded runs, close -> regress -> reopen (silent, 10 fresh chances + criterion anew), Playwright gold moment numbers = store, Why you are losing open/closed sections, home card = top open leak. Screens in /tmp/leakclosed/. Exports `pendingClosed()`/`markShown()` for Today |
 | `node tools/rules-test.js` | 109 NLHE rules checks, 30k fuzzed hands, the evaluator against brute force |
 | `node tools/sim.js [hands]` | Bot-only hands: chip conservation, no hangs |
 | `node tools/run6-drill-layout-test.js` | Drill answer buttons fully visible (6 sizes, 30 items, Hint closed/open), one pre-answer coaching line, method behind Hint and in reveal, fade levels; shots in shots/run6-drill/ |
