@@ -1,0 +1,59 @@
+preflop  18.413 / 25  (9.06s)
+postflop 20 / 30  (21.09s)
+T1 warmup: 1057 ms iter 98 rep.exploit 0.24275322093414708 br 0.24275319634698145
+T1 rep1: 1096 ms iter 98 rep.exploit 0.24275322093414708 br 0.24275319634698145
+T1 rep2: 1141 ms iter 99 rep.exploit 0.23819614284640464 br 0.23819612524394626
+T1 rep3: 1043 ms iter 101 rep.exploit 0.2294569251727702 br 0.2294569577338079
+F1 warmup: 1958 ms iter 205 rep.exploit 1.0040488786900874 br 1.0040488752121242
+F1 rep1: 1369 ms iter 171 rep.exploit 1.3686200602258423 br 1.36861998115665
+F1 rep2: 1358 ms iter 172 rep.exploit 1.3499568692737547 br 1.3499569161709775
+F1 rep3: 1432 ms iter 141 rep.exploit 1.4265680780967496 br 1.4265681437981386
+speed    20.661 / 25  (29.44s)
+calib    0 / 10  (0s)
+offtree  10 / 10  (12.24s)
+
+SOLVER SCORE v4  69.07 / 100   vetoStatus not-run
+
+PREFLOP  18.413 / 25
+  preflop UTG                          1.877 /     2
+  preflop HJ                           1.692 /     2
+  preflop CO                               2 /     2
+  preflop BTN                          1.432 /     2
+  preflop SB_raise                         0 /   2.5
+  preflop SB_limp                          0 /   2.5
+  preflop BB_defend                    1.413 /     2
+  preflop exact share                     10 /    10  share 95.711%
+
+POSTFLOP  20 / 30
+  postflop R1 K96-3-2                  3.212 /  3.75  exploit 0.00808%  it 1147
+  postflop R2 Q85-4-2                  2.963 /  3.75  exploit 0.01279%  it 836
+  postflop R3 A77-2-J                  3.404 /  3.75  exploit 0.00568%  it 1251
+  postflop T1 AJ7s-4                   1.711 /  3.75  exploit 0.12824%  it 137
+  postflop T2 T83-9                    1.155 /  3.75  exploit 0.35718%  it 93
+  postflop F1 K96                        2.9 /  3.75  exploit 0.47828%  it 492
+  postflop F2 QsTs4h                   2.465 /  3.75  exploit 1.06719%  it 486
+  postflop F3 8c5d2h                    2.19 /  3.75  exploit 1.76883%  it 216
+
+SPEED  20.661 / 25
+  T1                                   8.441 /        median 1096 ms
+  F1                                   12.22 /        median 1369 ms
+
+CALIB  0 / 10
+  calib 6-max                              0 /     5
+  calib 5-max                              0 / 1.667
+  calib 4-max                              0 / 1.667
+  calib 3-max                              0 / 1.667
+
+OFFTREE  10 / 10
+  R1 river bet 40%                     1.667 / 1.667
+  R2 river bet 125%                    1.667 / 1.667
+  R3 river donk 20%                    1.667 / 1.667
+  R4 river raise 2.5x                  1.667 / 1.667
+  T1 turn bet 40%                      1.667 / 1.667
+  T2 turn bet 150%                     1.667 / 1.667
+
+wall 71.89s  sha 1c485ad4b3c5bef7ffed88f823834fb42b42d813 dirty true  affinity 6-7  load 3.75 -> 4.86
+
+real	1m11.959s
+user	0m44.951s
+sys	0m2.008s

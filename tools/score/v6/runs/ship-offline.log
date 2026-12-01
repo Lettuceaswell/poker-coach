@@ -1,0 +1,13 @@
+sw installed: cache poker-coach-v35 with 69 entries
+offline home: #modeDrills visible=true #modeCash visible=true #modeConcepts visible=true
+offline drills: .drill-spot visible=true .drill-acts visible=true spot text "Flop · You act first · pot 5.5 BB · stack 97.5 BB"
+offline your data: #backupBtn visible=true #restoreBtn visible=true
+offline today: [data-today] visible=true text "About 2 min 10 quick spots, one of each type Ends by naming "
+offline ladder: panel visible=true [data-rung-id] visible=true text "Rung 1 of 13: Turn basics Each rung: one idea, a real solved"
+page errors: 0
+OFFLINE OK
+
+real	0m9.665s
+user	0m1.935s
+sys	0m1.020s
+exit=0

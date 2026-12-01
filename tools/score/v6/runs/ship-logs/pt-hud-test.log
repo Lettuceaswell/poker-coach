@@ -1,0 +1,40 @@
+Note 6: no timing tell
+ coach after: decisions 46, solve landed during decision in 20, with a table change 0
+  ok   after: 46 decisions, 20 with the live solve landing during the decision (need >= 20 landed)
+  ok   after: 0 diffs of #actions + size chips + HUD before/after landing (got 0: [])
+  ok   after: default chip labelled "your last size here" and no solving text
+ coach off: decisions 20, solve landed during decision in 0, with a table change 0
+  ok   off: 20 decisions; the app runs no solve at all with the coach off (readSpot returns null), landed 0, so nothing can tick
+  ok   off: 0 diffs of #actions + size chips + HUD before/after landing (got 0: [])
+  ok   off: default chip labelled "your last size here" and no solving text
+ coach always: decisions 20, solve landed during decision in 6, with a table change 6
+  ok   always: the snap/solve shows on landing (6/6 decisions changed)
+Note 8: Turn-order highlight toggle
+  ok   off: 62 samples every 250 ms over 10 hero turns: ripple/glow animations 0, to-act glow 0
+  ok   off: dealer button visible in every sample
+  ok   off persists across reload (localStorage settings.ripple === false)
+  ok   off still applied after reload (body.no-ripple)
+  ok   on: 113 ripple/glow animation samples seen (>= 1)
+Note 9: payout labels on the end-of-hand freeze
+ single: pot 60 BB, labels hero +60 BB, winners [{"seat":0,"bb":60}]
+  ok   single: one label per winner (1 labels, 1 winners)
+  ok   single: labels sum 60.00 BB vs pot 60 BB
+  ok   single: labels use the winner gold (--win #f5c84a); backgrounds rgb(245, 200, 74); not green
+  ok   single: text format "+X BB" (+60 BB)
+  ok   single: no overlap with cards/labels/chips ([])
+  ok   single: labels stay until the tap (1 after 1.5 s)
+ split: pot 52 BB, labels seat-1 +26 BB, hero +26 BB, winners [{"seat":1,"bb":26},{"seat":0,"bb":26}]
+  ok   split: one label per winner (2 labels, 2 winners)
+  ok   split: labels sum 52.00 BB vs pot 52 BB
+  ok   split: labels use the winner gold (--win #f5c84a); backgrounds rgb(245, 200, 74) | rgb(245, 200, 74); not green
+  ok   split: text format "+X BB" (+26 BB, +26 BB)
+  ok   split: no overlap with cards/labels/chips ([])
+  ok   split: labels stay until the tap (2 after 1.5 s)
+ side: pot 70 BB, labels seat-1 +40 BB, hero +30 BB, winners [{"seat":0,"bb":30},{"seat":1,"bb":40}]
+  ok   side: one label per winner (2 labels, 2 winners)
+  ok   side: labels sum 70.00 BB vs pot 70 BB
+  ok   side: labels use the winner gold (--win #f5c84a); backgrounds rgb(245, 200, 74) | rgb(245, 200, 74); not green
+  ok   side: text format "+X BB" (+40 BB, +30 BB)
+  ok   side: no overlap with cards/labels/chips ([])
+  ok   side: labels stay until the tap (2 after 1.5 s)
+ALL PASS

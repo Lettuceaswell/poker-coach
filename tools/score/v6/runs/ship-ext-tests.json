@@ -1,0 +1,150 @@
+{
+ "vetoes": [
+  {
+   "id": "test-failure",
+   "why": "shoot"
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "node tools/rules-test.js",
+   "exit": 0,
+   "secs": 10.7
+  },
+  {
+   "cmd": "node tools/sim.js 300",
+   "exit": 0,
+   "secs": 2.4
+  },
+  {
+   "cmd": "node tools/coach-test.js",
+   "exit": 0,
+   "secs": 5.8
+  },
+  {
+   "cmd": "node tools/postflop-test.js --quick",
+   "exit": 0,
+   "secs": 34.7
+  },
+  {
+   "cmd": "node tools/mapcheck.js 6 300",
+   "exit": 0,
+   "secs": 2.6
+  },
+  {
+   "cmd": "node tools/postflop-regress.js",
+   "exit": 0,
+   "secs": 4.3
+  },
+  {
+   "cmd": "node tools/threeway-test.js --quick",
+   "exit": 0,
+   "secs": 16.2
+  },
+  {
+   "cmd": "node tools/calib-verdict-test.js",
+   "exit": 0,
+   "secs": 0.2
+  },
+  {
+   "cmd": "node tools/wasm-parity-test.js",
+   "exit": 0,
+   "secs": 27.4
+  },
+  {
+   "cmd": "node tools/calib/nashconv-test.js",
+   "exit": 0,
+   "secs": 48.7
+  },
+  {
+   "cmd": "node tools/offtree-test.js",
+   "exit": 0,
+   "secs": 1.5
+  },
+  {
+   "cmd": "node tools/multiway-narrow-test.js",
+   "exit": 0,
+   "secs": 35.9
+  },
+  {
+   "cmd": "node tools/limp-lock-test.js",
+   "exit": 0,
+   "secs": 41
+  },
+  {
+   "cmd": "node tools/coach-test-limp.js",
+   "exit": 0,
+   "secs": 6.9
+  },
+  {
+   "cmd": "node tools/limp-compat-test.js",
+   "exit": 0,
+   "secs": 3.7
+  },
+  {
+   "cmd": "node tools/shoot.js",
+   "exit": 1,
+   "secs": 33.7,
+   "flake": true
+  },
+  {
+   "cmd": "node tools/coach-shots.js",
+   "exit": 0,
+   "secs": 112.3
+  },
+  {
+   "cmd": "node tools/orbit-nav.js",
+   "exit": 0,
+   "secs": 23.6
+  },
+  {
+   "cmd": "node tools/legib-chips.js",
+   "exit": 0,
+   "secs": 202.7
+  },
+  {
+   "cmd": "node tools/ripple-shots.js",
+   "exit": 0,
+   "secs": 79.5
+  },
+  {
+   "cmd": "node tools/pt-table-check.js",
+   "exit": 1,
+   "secs": 252.9,
+   "environmental": true
+  },
+  {
+   "cmd": "node tools/pt-assist-test.js",
+   "exit": 1,
+   "secs": 228.5,
+   "environmental": true
+  },
+  {
+   "cmd": "node tools/wasm-browser-test.js",
+   "exit": 0,
+   "secs": 58.2
+  },
+  {
+   "cmd": "node tools/limp-browser-test.js",
+   "exit": 0,
+   "secs": 4.6
+  },
+  {
+   "cmd": "node tools/limp-hands-test.js",
+   "exit": 0,
+   "secs": 80.6
+  },
+  {
+   "cmd": "node tools/keys-test.js",
+   "exit": 0,
+   "secs": 23
+  },
+  {
+   "cmd": "node tools/desk-overlap.js",
+   "exit": null,
+   "secs": 688.7,
+   "environmental": true
+  }
+ ],
+ "detail": {}
+}

@@ -1,0 +1,28 @@
+node tools/rules-test.js exit 0 ok undefined secs 10.7   
+node tools/sim.js 300 exit 0 ok undefined secs 2.4   
+node tools/coach-test.js exit 0 ok undefined secs 5.8   
+node tools/postflop-test.js --quick exit 0 ok undefined secs 34.7   
+node tools/mapcheck.js 6 300 exit 0 ok undefined secs 2.6   
+node tools/postflop-regress.js exit 0 ok undefined secs 4.3   
+node tools/threeway-test.js --quick exit 0 ok undefined secs 16.2   
+node tools/calib-verdict-test.js exit 0 ok undefined secs 0.2   
+node tools/wasm-parity-test.js exit 0 ok undefined secs 27.4   
+node tools/calib/nashconv-test.js exit 0 ok undefined secs 48.7   
+node tools/offtree-test.js exit 0 ok undefined secs 1.5   
+node tools/multiway-narrow-test.js exit 0 ok undefined secs 35.9   
+node tools/limp-lock-test.js exit 0 ok undefined secs 41   
+node tools/coach-test-limp.js exit 0 ok undefined secs 6.9   
+node tools/limp-compat-test.js exit 0 ok undefined secs 3.7   
+node tools/shoot.js exit 1 ok undefined secs 33.7 FLAKE-RERUN  
+node tools/coach-shots.js exit 0 ok undefined secs 112.3   
+node tools/orbit-nav.js exit 0 ok undefined secs 23.6   
+node tools/legib-chips.js exit 0 ok undefined secs 202.7   
+node tools/ripple-shots.js exit 0 ok undefined secs 79.5   
+node tools/pt-table-check.js exit 1 ok undefined secs 252.9  ENV 
+node tools/pt-assist-test.js exit 1 ok undefined secs 228.5  ENV 
+node tools/wasm-browser-test.js exit 0 ok undefined secs 58.2   
+node tools/limp-browser-test.js exit 0 ok undefined secs 4.6   
+node tools/limp-hands-test.js exit 0 ok undefined secs 80.6   
+node tools/keys-test.js exit 0 ok undefined secs 23   
+node tools/desk-overlap.js exit null ok undefined secs 688.7  ENV 
+VETOES [{"id":"test-failure","why":"shoot"}] wall 3095
