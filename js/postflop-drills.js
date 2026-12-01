@@ -72,7 +72,7 @@ async function show() {
   openPanel('Drills', `<div class="drill" data-judgment="drill-postflop" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="${review ? 1 : 0}" data-leak="${esc(ln.leak)}" data-why="${esc(ln.why)}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
     <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
     <p class="drill-leak small">${esc(ln.text)}</p>
-    ${hintBoxHTML(postflopParts(s), lvl)}
+    ${hintBoxHTML(postflopParts(s), lvl, H)}
     <div class="drill-board">${s.board.map(card).join('')}</div>
     <div class="drill-cards">${s.hand.map(card).join('')}</div>
     <div class="drill-acts">${s.opts.map((o, i) => `<button class="btn" data-i="${i}">${o}</button>`).join('')}</div>

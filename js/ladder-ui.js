@@ -190,7 +190,7 @@ export function installLadder(ctx) {
       ctx.openPanel('Ladder', wrap(`<div class="drill" data-feature="trainer" data-judgment="drill-preflop" data-rung-item="${part}" data-dif="${(1 - Math.max(...p)).toFixed(3)}" data-review="0" data-leak="${esc(aim.key)}" data-why="${esc(aim.why || '')}" data-solver="best:${topK},worst:${p.indexOf(Math.min(...p))}">
         <p class="drill-spot">${esc(sc.label)} · pot ${Math.round(px.pot * 10) / 10} BB · ${Math.round(px.toCall * 10) / 10} to call</p>
         <p class="drill-leak small">${esc(aim.text)}</p>
-        ${isCp ? '' : hintBoxHTML(parts, lvl)}
+        ${isCp ? '' : hintBoxHTML(parts, lvl, H)}
         <div class="drill-cards">${cardsFor(cls).map(rc).join('')}</div>
         <div class="drill-acts">${node.acts.map((a, i) => `<button class="btn" data-i="${i}">${labels[i]}</button>`).join('')}</div>
         <div class="drill-out"></div></div>`), '', { replace: true });
@@ -226,7 +226,7 @@ export function installLadder(ctx) {
     ctx.openPanel('Ladder', wrap(`<div class="drill" data-judgment="drill-postflop" data-rung-item="${part}" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="0" data-leak="${esc(aim.key)}" data-why="${esc(aim.why || '')}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
       <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
       <p class="drill-leak small">${esc(aim.text)}</p>
-      ${isCp ? '' : hintBoxHTML(parts, lvl)}
+      ${isCp ? '' : hintBoxHTML(parts, lvl, H)}
       <div class="drill-board">${s.board.map(pcard).join('')}</div><div class="drill-cards">${s.hand.map(pcard).join('')}</div>
       <div class="drill-acts">${s.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o)}</button>`).join('')}</div>
       <div class="drill-out"></div></div>`), '', { replace: true });

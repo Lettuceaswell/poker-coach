@@ -166,7 +166,7 @@ export async function openDrills(ctx) {
     const html = `<div class="drill" data-feature="trainer" data-judgment="drill-preflop" data-dif="${(1 - Math.max(...strategyAt(S.strat, node, cls))).toFixed(3)}" data-review="${item ? 1 : 0}" data-leak="${ln.leak}" data-why="${ln.why}" data-solver="${(() => { const q = strategyAt(S.strat, node, cls); return `best:${q.indexOf(Math.max(...q))},worst:${q.indexOf(Math.min(...q))}`; })()}">
       <p class="drill-spot">${sc.label} · pot ${Math.round(px.pot * 10) / 10} BB · ${Math.round(px.toCall * 10) / 10} to call</p>
       <p class="drill-leak small">${ln.text}</p>
-      ${hintBoxHTML(preflopParts(pr), lvl)}
+      ${hintBoxHTML(preflopParts(pr), lvl, H)}
       <div class="drill-cards">${cards.map(([r, s]) => `<div class="card s-${s}"><span class="rk">${r === 8 ? '10' : R[r]}</span><span class="st">${SG[s]}</span></div>`).join('')}</div>
       <div class="drill-acts">${node.acts.map((a, i) => `<button class="btn" data-i="${i}">${labels[i]}</button>`).join('')}</div>
       <div class="drill-out"></div>

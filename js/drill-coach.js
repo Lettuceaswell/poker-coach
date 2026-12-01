@@ -39,7 +39,13 @@ function methodInner(parts, lvl) {
     <p class="cb-in" data-coach="inputs">${parts.inputs}</p>
     <div class="cb-m" data-coach="method">${steps.map(s => `<p>${s}</p>`).join('')}</div>${ex}`;
 }
-export function hintBoxHTML(parts, lvl) {
+// First-time player (no hands in history and fewer than 10 drills answered): the full scaffold shows before the answer.
+export function isFirstTimer(H) {
+  const h = H && H.history;
+  return !!h && !(h.hands && h.hands.length) && !((h.drills && h.drills.n) >= 10);
+}
+export function hintBoxHTML(parts, lvl, H) {
+  if (isFirstTimer(H)) return scaffoldHTML(parts, 'full');
   return `<div class="coach-box hint-box" data-level="${lvl}">
     <button class="btn ghost hint-tog" type="button" data-coach="hint-toggle" aria-expanded="false">Hint</button>
     <div class="cb-hint" data-coach="hint" hidden>${methodInner(parts, lvl)}<p class="cb-hint-q">${parts.hint}</p></div></div>`;
