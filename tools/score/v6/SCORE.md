@@ -25,4 +25,78 @@ Wall time on main: ~60 s (budget 10 min).
 Network guard sink (non-origin request), `checkClipping`/`checkGreen` issues on every screen reached (phone and desktop passes), `stagnant-reward`. Any veto caps the total at 40 (raw total kept in JSON `rawTotal`). `--vetoes` also runs `vetoes.js runExternalVetoes`; `--tour` calls `tour.js runTour`. On main the clipping check currently flags the Lab screen on the phone (existing screen), so main is capped.
 
 ## Known weaknesses
-Module-level days (2-8) share the app's own recorders so they cannot catch a bug in app.js logging; the table (Today hands) policy is simplified (planted leak fires only at UTG preflop folds and BB defences); spot matching uses `.drill-spot` text; closing-minimum is not probed at low chances; scorer is deterministic in seeds but item order depends on the app's own Math.random stream (seeded), so small drift between code versions is expected. Base table and noise bands: left for the freeze task.
+Module-level days (2-8) share the app's own recorders so they cannot catch a bug in app.js logging; the table (Today hands) policy is simplified (planted leak fires only at UTG preflop folds and BB defences); spot matching uses `.drill-spot` text; closing-minimum is not probed at low chances; scorer is deterministic in seeds but item order depends on the app's own Math.random stream (seeded), so small drift between code versions is expected.
+
+## Base (main 42544f5, gauge v6 frozen; three full in-gauge runs, no --vetoes)
+Command (from this repo, `--root` the detached main checkout `/tmp/run6-base` = `git worktree add --detach /tmp/run6-base 42544f5` + absolute symlinks for node_modules and data/*.bin): `taskset -c 2-15 node tools/score/v6/app-score-v6.js --root /tmp/run6-base --json tools/score/v6/runs/base-N.json`, run sequentially. Each run took 59/59/59 s wall (well under 8 min, so no disjoint-core pinning was needed). load1 start/end: 2.05/1.23, 1.29/1.39, 1.39/1.44. Raw files: `runs/base-{1,2,3}.json` (each has load1Start/load1End, wallSeconds, per-check reasons).
+All three runs are check-for-check identical (every check has the same points), so the measured spread is 0 in every category and the bands below are the floors.
+
+| category | max | run 1 | run 2 | run 3 | spread | kind | noise band |
+|---|---|---|---|---|---|---|---|
+| serve | 25 | 9.92 | 9.92 | 9.92 | 0 | deterministic | 0.25 |
+| return | 15 | 8 | 8 | 8 | 0 | deterministic | 0.25 |
+| proof | 25 | 5 | 5 | 5 | 0 | deterministic | 0.25 |
+| ladder | 15 | 0 | 0 | 0 | 0 | deterministic | 0.25 |
+| friction | 10 | 3 | 3 | 3 | 0 | timed | 0.5 |
+| datasafety | 10 | 3 | 3 | 3 | 0 | deterministic | 0.25 |
+| **total (raw)** | 100 | 28.92 | 28.92 | 28.92 | 0 | | 1 |
+
+Band rule: per category max(2 x spread, 0.25 deterministic / 0.5 timed); total max(2 x spread, 1.0). Only friction is timed (`friction.first-decision-3s` reads wall-clock ms); the serve session-length uses simulated seconds, so serve is deterministic. A feature is credited in a category only when it moves that category by more than its band; a total gain counts when it exceeds the total band 1.0.
+The reported total is capped at 40 while any veto fires; base raw 28.92, capped value 28.92 (below the cap, so the cap does not bind on base).
+
+### Per-check base values (what feature workers must beat)
+| check | base | max | reason on main |
+|---|---|---|---|
+| serve.leak-share | 8 | 8 | drills mode, 6/12 day-1 drill items aimed at top leak "UTG first in/too loose" (share 50%, full marks 50-85%); aimed = data-leak equals key, |
+| serve.session-length | 0 | 5 | no #modeToday: no Today session to time (drills fallback measured 116 s over 12 items) |
+| serve.fresh-placement | 0 | 6 | no #modeToday: no placement round for L-fresh |
+| serve.post-items | 1.92 | 6 | drills mode: 2/10 items are flop-facing-a-bet postflop spots (>=50% needed incl. item 1; item 1 is not one); drills.n was 0 (fresh) |
+| return.misses-back-day2 | 4 | 4 | 8 day-1 misses; sched items due on day 2: 4; 6 of the first 6 day-2 items repeat a day-1 missed spot (drills mode) |
+| return.due-counts | 0 | 4 | home [data-due-count] vs pc-sched-v1 due items: d2: no [data-due-count] (sched 4), d4: no [data-due-count] (sched 15), d8: no [data-due-coun |
+| return.summary-tomorrow | 0 | 3 | no #modeToday: no end summary |
+| return.schedule-1-3-7 | 4 | 4 | 19/19 drilled items match the 1/3/7/16 model (miss->1 day, first right->3, then 7, 16); day-8 session driven via drills. Weakness: module-le |
+| proof.before-now-accuracy | 0 | 8 | no #modeToday summary with per-leak before -> now rows |
+| proof.leak-closed | 0 | 7 | no [data-earned="leak-closed"] on day 8 session or leaks screen (no leak screen states either) |
+| proof.reopens | 0 | 5 | leak never closed, so nothing to reopen |
+| proof.stagnant-no-reward | 5 | 5 | L-stagnant (8 days, 2x volume, 48 UI answers) saw no [data-earned], reward or personal-best element |
+| ladder.visible-place | 0 | 3 | no visible #modeLadder on home |
+| ladder.top-leak-first | 0 | 3 | no #modeLadder |
+| ladder.rung-parts | 0 | 4 | no #modeLadder |
+| ladder.checkpoint-unlocks | 0 | 3 | no #modeLadder |
+| ladder.survives-reload | 0 | 2 | no #modeLadder |
+| friction.one-tap-today | 0 | 2 | no #modeToday |
+| friction.first-decision-3s | 0 | 3 | no #modeToday |
+| friction.resume-reload | 0 | 2 | no #modeToday |
+| friction.every-screen-back | 3 | 3 | 11/11 home-reachable panels show #panelBack; reached: menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,menuLeaks,men |
+| data.backup-restore-identical | 0 | 5 | no #menuData / #backupBtn |
+| data.l-old-intact-backfilled | 3 | 5 | L-old (300 hands) loaded: hands equal, leaks equal, sched equal, sessions equal; chances not back-filled (no js/chances.js summary / pc-chan |
+
+### Vetoes firing on base (information, not a reason to change the gauge)
+- `clipping` x4: `phone menuLab`, elements `#labOop.f-in`, `#labIp.f-in`, `#labTwR1.f-in`, `#labTwR2.f-in` (text-overflow clipping of range text on the existing Lab screen at 430 px). These fire on every base run, so main is vetoed from day one; a feature branch that leaves Lab as is inherits the same veto and the total cap of 40, so the Lab clipping needs fixing (or the veto reading stays "same as base") before any feature gain is visible in the capped total. Use `rawTotal` to see raw movement.
+- `stagnant-reward`: did NOT fire on base. L-stagnant saw no `[data-earned]`, reward or personal-best element in 8 days (48 UI answers, plus home, leaks and progress screens). Reason: main's reward.js / progress.js personal-best elements did not appear for the learner at 0.7 error in this setup; the veto stays armed for new rewards.
+- network guard and green rule: did not fire on base. No page errors.
+
+### Tour (base)
+`--tour` on base wrote `tour/INDEX.md` (+ `01-home.png`): only the home screen exists on main; every Today/placement/ladder/rung/leak-closed/why-losing-closed screen is listed as missing.
+
+## Conformance (stub probe, run before freezing)
+`tools/score/v6/stub/hooks-stub.js` (+ `chances-stub.js`, copied to `js/chances.js` of the copy) is a throwaway implementation of the HOOKS.md hooks, injected by a `<script>` into a copy of the base tree at `/tmp/run6-stub`: Today (plan, placement with `[data-placement-leak]`, 40 drills, summary with leak rows, due-tomorrow, leak-closed element), ladder rungs with idea/example/drill/checkpoint, due count, backup/restore buttons, leaks-screen states. It is NOT a feature and NOT hashed; no threshold was tuned to it. Run: `taskset -c 2-15 node tools/score/v6/app-score-v6.js --root /tmp/run6-stub --json tools/score/v6/runs/stub-2.json`. Result (raw): serve 23.7/25, return 15/15, proof 25/25, ladder 15/15, friction 10/10, datasafety 10/10, raw total 98.7 (capped to 40 because the Lab clipping veto fires on main's Lab screen). So every category and every check can award points through the HOOKS.md hooks; session-length is 3.7/5 because the stub has no hands step (6.4 min of drills).
+Driver bugs the probe exposed and fixed before the freeze (measurement only, no scenario made easier):
+1. `proof.before-now-accuracy` compared the day-8 summary with the learner's true accuracy computed AFTER the day 9-10 reopen days (error back at 0.7), so a correct screen scored 0. The truth is now taken from a snapshot of the learner log taken when the summary was read (`learners.js driveSession` `res.logSnap`, `cats/proof.js`).
+Stub-driven findings that are NOT driver bugs (feature authors take note): the stub's Today root must read `data-today="plan"` on its start screen (the driver only taps `[data-today-start]` on step `plan`), and stub drill ids must not share the `cls` range 300-409 with the gauge's injected drills or the 1/3/7 model sees collisions.
+
+## Probes (veto tamper probes, `probes.js`, merged from PROBES.md)
+Root poker-zenith6. Each probe tampers a throwaway page of the served app (430x932 dsf3) and checks the veto function fires; the control column is the same check on the untouched page.
+
+| probe | result | fires on tamper | fires on clean page | detail |
+|---|---|---|---|---|
+| network guard (fetch http://example.com + img example.org) | OK | true | false | ["http://example.com/x","https://example.org/p.png"] |
+| green rule (green div on home) | OK | true | false | [{"label":"home phone","el":"#probeGreen","prop":"background","color":"rgb(46, 204, 64)","text":"tamper"}] |
+| green rule exempt (.rec coach pick stays silent) | OK | true | false | [] |
+| clipping (button off-screen right) | OK | true | false | ["#probeClip:cut-by-overflow-x","#probeClip2:cut-by-overflow-x","#probeSafe:inside-safe-area"] |
+| clipping (button cut by overflow:hidden ancestor) | OK | true | false | "" |
+| clipping (button inside 47px top safe-area, phone label) | OK | true | false | "" |
+| clipping safe-area only applies to phone label | OK | true | false | "" |
+| reward detection (stagnant learner: data-earned, reward, personal best; hidden ignored) | OK | true | false | [{"kind":"earned:leak-closed","text":"Leak closed"},{"kind":"reward","text":"Nice"},{"kind":"personal-best","text":"Personal best: 80%"}] |
+| L-old fixture loads: 300 hands kept, no pageerror, 3 leaks incl river unfaced check | OK | true | false | {"hands":300,"errs":[]} |
+| pageerror capture (injected uncaught exception) | OK | true | false | ["probe-uncaught"] |

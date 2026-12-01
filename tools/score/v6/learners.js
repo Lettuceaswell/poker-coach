@@ -148,7 +148,7 @@ export async function driveSession(env, p, name, day, rng, log, o = {}) {
       if (it === 0) res.firstDecisionMs = null;
       if (step && res.steps[res.steps.length - 1] !== step) res.steps.push(step);
       if (!res.placementLeak) { const pl = await p.evaluate(() => { const e = [...document.querySelectorAll('[data-placement-leak]')].find(x => x.getBoundingClientRect().width > 1); return e ? { key: e.dataset.placementLeak, text: (e.innerText || '').trim().slice(0, 80) } : null; }); if (pl) res.placementLeak = pl; }
-      if (step === 'summary') { res.summary = await readSummary(p); await scoreScreen(env, p, 'phone summary'); break; }
+      if (step === 'summary') { res.summary = await readSummary(p); res.logSnap = Object.fromEntries(Object.entries(log?.all || {}).map(([k, v]) => [k, v.slice()])); await scoreScreen(env, p, 'phone summary'); break; }
       if (step === 'plan') { await scoreScreen(env, p, 'phone plan'); if (!(await tap(p, '[data-today-start]'))) await tap(p, '[data-today-next]'); await sleep(250); continue; }
       if (step === 'hands') {
         let guard = 0; res.hands++;

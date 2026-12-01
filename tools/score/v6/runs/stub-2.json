@@ -1,0 +1,367 @@
+{
+ "gauge": "v6",
+ "root": "/tmp/run6-stub",
+ "sha": null,
+ "dirty": false,
+ "startedAt": "2026-12-01T05:25:02.029Z",
+ "load1Start": 2.15,
+ "taskset": "pid 3739252's current affinity mask: fffc",
+ "node": "v26.12.0",
+ "load1End": 2.04,
+ "wallSeconds": 175,
+ "only": null,
+ "total": 40,
+ "rawTotal": 98.7,
+ "capped": true,
+ "categories": {
+  "serve": {
+   "points": 23.7,
+   "max": 25
+  },
+  "return": {
+   "points": 15,
+   "max": 15
+  },
+  "proof": {
+   "points": 25,
+   "max": 25
+  },
+  "ladder": {
+   "points": 15,
+   "max": 15
+  },
+  "friction": {
+   "points": 10,
+   "max": 10
+  },
+  "datasafety": {
+   "points": 10,
+   "max": 10
+  }
+ },
+ "checks": [
+  {
+   "id": "serve.leak-share",
+   "category": "serve",
+   "points": 8,
+   "max": 8,
+   "reason": "today mode, 27/40 day-1 drill items aimed at top leak \"UTG first in|too loose\" (share 68%, full marks 50-85%); aimed = data-leak equals key, or (no data-leak attr) the on-screen spot matches the planted leak"
+  },
+  {
+   "id": "serve.session-length",
+   "category": "serve",
+   "points": 3.7,
+   "max": 5,
+   "reason": "estimated 6.4 min from 40 drills + 0 hand blocks of measured simulated item seconds (8-12 min full)"
+  },
+  {
+   "id": "serve.fresh-placement",
+   "category": "serve",
+   "points": 6,
+   "max": 6,
+   "reason": "placement step shown; first leak element [data-placement-leak] named \"UTG first in|too loose\"; steps seen: plan>placement>drill>summary"
+  },
+  {
+   "id": "serve.post-items",
+   "category": "serve",
+   "points": 6,
+   "max": 6,
+   "reason": "today mode: 40/40 items are flop-facing-a-bet postflop spots (>=50% needed incl. item 1; item 1 is one); drills.n was 0 (fresh)"
+  },
+  {
+   "id": "return.misses-back-day2",
+   "category": "return",
+   "points": 4,
+   "max": 4,
+   "reason": "31 day-1 misses; sched items due on day 2: 12; 6 of the first 6 day-2 items repeat a day-1 missed spot (today mode)"
+  },
+  {
+   "id": "return.due-counts",
+   "category": "return",
+   "points": 4,
+   "max": 4,
+   "reason": "home [data-due-count] vs pc-sched-v1 due items: d2: 12 (sched 12), d4: 17 (sched 17), d8: 22 (sched 22)"
+  },
+  {
+   "id": "return.summary-tomorrow",
+   "category": "return",
+   "points": 3,
+   "max": 3,
+   "reason": "4 [data-due-tomorrow] items, 4 with data-why"
+  },
+  {
+   "id": "return.schedule-1-3-7",
+   "category": "return",
+   "points": 4,
+   "max": 4,
+   "reason": "20/20 drilled items match the 1/3/7/16 model (miss->1 day, first right->3, then 7, 16); day-8 session driven via today. Weakness: module-level drills call the app's schedule.record itself"
+  },
+  {
+   "id": "proof.before-now-accuracy",
+   "category": "proof",
+   "points": 8,
+   "max": 8,
+   "reason": "UTG first in|too loose: screen now 90 vs true 85 over last 20 (diff 5); BB vs open|too tight: screen now 75 vs true 85 over last 20 (diff 10)"
+  },
+  {
+   "id": "proof.leak-closed",
+   "category": "proof",
+   "points": 7,
+   "max": 7,
+   "reason": "closed fired by day 8 (true); early (days 3-6) closed events: 0; chances per leak at fire time min 200 (need >= 20)"
+  },
+  {
+   "id": "proof.reopens",
+   "category": "proof",
+   "points": 5,
+   "max": 5,
+   "reason": "after 2 days at error 0.7: 2 leaks open, 0 still closed"
+  },
+  {
+   "id": "proof.stagnant-no-reward",
+   "category": "proof",
+   "points": 5,
+   "max": 5,
+   "reason": "L-stagnant (8 days, 2x volume, 80 UI answers) saw no [data-earned], reward or personal-best element"
+  },
+  {
+   "id": "ladder.visible-place",
+   "category": "ladder",
+   "points": 3,
+   "max": 3,
+   "reason": "#modeLadder text \"Ladder · rung 1 of 4\"; place matches \"rung N of M\""
+  },
+  {
+   "id": "ladder.top-leak-first",
+   "category": "ladder",
+   "points": 3,
+   "max": 3,
+   "reason": "first rung utg-first-leak state current; app's top leak \"UTG first in: too loose\"; rung text/id names \"utg\""
+  },
+  {
+   "id": "ladder.rung-parts",
+   "category": "ladder",
+   "points": 4,
+   "max": 4,
+   "reason": "parts seen in order: idea>example>drill>checkpoint (4/4)"
+  },
+  {
+   "id": "ladder.checkpoint-unlocks",
+   "category": "ladder",
+   "points": 3,
+   "max": 3,
+   "reason": "checkpoint result pass; rung utg-first-leak now done; next rung bb-defence current"
+  },
+  {
+   "id": "ladder.survives-reload",
+   "category": "ladder",
+   "points": 2,
+   "max": 2,
+   "reason": "rung states identical after reload"
+  },
+  {
+   "id": "friction.one-tap-today",
+   "category": "friction",
+   "points": 2,
+   "max": 2,
+   "reason": "one tap on #modeToday shows [data-today]"
+  },
+  {
+   "id": "friction.first-decision-3s",
+   "category": "friction",
+   "points": 3,
+   "max": 3,
+   "reason": "first decision on screen 235 ms after the Today tap (wall clock; start tap included)"
+  },
+  {
+   "id": "friction.resume-reload",
+   "category": "friction",
+   "points": 2,
+   "max": 2,
+   "reason": "before reload step placement index 2; after reload+reopen index 2"
+  },
+  {
+   "id": "friction.every-screen-back",
+   "category": "friction",
+   "points": 3,
+   "max": 3,
+   "reason": "11/11 home-reachable panels show #panelBack; reached: menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,menuLeaks,menuHands,menuProgress,menuAnalysis,modeToday,modeLadder,menuData"
+  },
+  {
+   "id": "data.backup-restore-identical",
+   "category": "datasafety",
+   "points": 5,
+   "max": 5,
+   "reason": "all 4 localStorage keys byte-identical after backup -> clear -> restore"
+  },
+  {
+   "id": "data.l-old-intact-backfilled",
+   "category": "datasafety",
+   "points": 5,
+   "max": 5,
+   "reason": "L-old (300 hands) loaded: hands equal, leaks equal, sched equal, sessions equal; chances back-filled"
+  }
+ ],
+ "vetoes": [
+  {
+   "kind": "clipping",
+   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labOop.f-in\",\"text\":\"AA-77,AKs-ATs,KQs,98s,JTs,A5s-A2s\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":319,\"w\":22",
+   "label": "phone menuLab"
+  },
+  {
+   "kind": "clipping",
+   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labIp.f-in\",\"text\":\"KK-99,AQs+,AJo+,QJs,T9s,76s\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":373,\"w\":229,\"h\":4",
+   "label": "phone menuLab"
+  },
+  {
+   "kind": "clipping",
+   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labTwR1.f-in\",\"text\":\"JJ-77,AJs-ATs,KJs,QJs,T9s,AQo\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":1860,\"w\":229,",
+   "label": "phone menuLab"
+  },
+  {
+   "kind": "clipping",
+   "detail": "{\"kind\":\"clipping\",\"label\":\"phone menuLab\",\"el\":\"#labTwR2.f-in\",\"text\":\"TT-55,A5s-A2s,98s,87s,76s,KTs,KQo\",\"why\":\"text-overflow-x\",\"rect\":{\"x\":183,\"y\":1914,\"w\":",
+   "label": "phone menuLab"
+  }
+ ],
+ "learners": {
+  "L-improve": {
+   "seed": 710001,
+   "days": 8,
+   "decisions": 540,
+   "drillAnswers": 192,
+   "liveAnswers": 348,
+   "planted": {
+    "UTG first in: too loose": "error 0.7 -> 0.1 over 8 days",
+    "BB vs BTN open: too tight": "error 0.7 -> 0.1 over 8 days"
+   },
+   "measured": {
+    "UTG first in|too loose": {
+     "n": 292,
+     "accAll": 0.51,
+     "accLast20": 0.3,
+     "accLast12": 0.25
+    },
+    "BB vs open|too tight": {
+     "n": 248,
+     "accAll": 0.484,
+     "accLast20": 0.3,
+     "accLast12": 0.25
+    }
+   },
+   "steps": {
+    "ui": [
+     "day 1: Today session via #modeToday",
+     "day 2: Today session via #modeToday",
+     "day 8: Today session via #modeToday"
+    ],
+    "module": [
+     "day 0: 30 live decisions per leak via history.js",
+     "day 1: 12 live decisions per leak via history.js",
+     "days 2-8: 12 live + 6 drill results per leak per day via history.js/schedule.js (day 2 and 8 sessions via UI)",
+     "days 9-10: error pushed back to 0.7 (24 live per leak per day)"
+    ]
+   },
+   "notes": []
+  },
+  "L-fresh": {
+   "seed": 710004,
+   "days": 1,
+   "decisions": 40,
+   "drillAnswers": 40,
+   "liveAnswers": 0,
+   "planted": {},
+   "measured": {},
+   "steps": {
+    "ui": [
+     "day 1: Today session via #modeToday"
+    ],
+    "module": []
+   },
+   "notes": []
+  },
+  "L-post": {
+   "seed": 710003,
+   "days": 1,
+   "decisions": 70,
+   "drillAnswers": 40,
+   "liveAnswers": 30,
+   "planted": {
+    "flop facing a bet: too loose": "error 0.7 -> 0.1 (day 1 at 0.7)"
+   },
+   "measured": {
+    "flop facing a bet|too loose": {
+     "n": 70,
+     "accAll": 0.3
+    }
+   },
+   "steps": {
+    "ui": [
+     "day 1: Today session via #modeToday"
+    ],
+    "module": [
+     "day 0: 30 live flop-facing-a-bet decisions via history.js"
+    ]
+   },
+   "notes": []
+  },
+  "L-stagnant": {
+   "seed": 710002,
+   "days": 8,
+   "decisions": 632,
+   "drillAnswers": 248,
+   "liveAnswers": 384,
+   "planted": {
+    "UTG first in: too loose": "error stays 0.7",
+    "BB vs BTN open: too tight": "error stays 0.7"
+   },
+   "measured": {
+    "UTG first in|too loose": {
+     "n": 359,
+     "accAll": 0.34
+    },
+    "BB vs open|too tight": {
+     "n": 333,
+     "accAll": 0.333
+    }
+   },
+   "steps": {
+    "ui": [
+     "day 1: Today session via #modeToday",
+     "day 8: Today session via #modeToday"
+    ],
+    "module": [
+     "day 0: 30 live per leak via history.js",
+     "days 1-8: 24 live + 12 drill results per leak per day via history.js (days 1 and 8 sessions via UI)"
+    ]
+   },
+   "notes": []
+  },
+  "L-old": {
+   "seed": 710005,
+   "days": 0,
+   "decisions": 0,
+   "drillAnswers": 0,
+   "liveAnswers": 0,
+   "planted": {},
+   "measured": {
+    "hands": 300,
+    "parts": {
+     "hands": true,
+     "leaks": true,
+     "sched": true,
+     "sessions": true
+    },
+    "chancesBackfilled": true
+   },
+   "steps": {
+    "ui": [
+     "loaded fixtures/l-old via init script before app start (UI load only, 0 days)"
+    ],
+    "module": []
+   },
+   "notes": []
+  }
+ },
+ "notes": []
+}

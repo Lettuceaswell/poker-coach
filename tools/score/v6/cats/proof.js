@@ -13,7 +13,7 @@ export async function run(env) {
     for (const lk of o.l.leaks) {
       const r = rows.find(x => x.leak === lk.key) || rows.find(x => (x.leak || '').toLowerCase().includes(lk.word)); if (!r) { det.push(lk.key + ': no row'); continue; }
       const now = parseFloat(r.now); const nNow = await o.page.evaluate(async (k) => { try { const C = await import('/js/chances.js'); return C.beforeNow(k)?.now?.n || null; } catch { return null; } }, r.leak) || 20;
-      const truth = 100 * o.log.acc(lk.key, nNow), diff = Math.abs(now - truth);
+      const snap = (o.day8.logSnap?.[lk.key] || []).slice(-nNow); const truth = snap.length ? 100 * snap.reduce((q, x) => q + x, 0) / snap.length : 100 * o.log.acc(lk.key, nNow), diff = Math.abs(now - truth);
       if (Number.isFinite(diff) && diff <= 10) pts += 4; det.push(`${lk.key}: screen now ${r.now} vs true ${truth.toFixed(0)} over last ${nNow} (diff ${diff.toFixed(0)})`);
     }
     cs.set('proof.before-now-accuracy', pts, det.join('; '));
