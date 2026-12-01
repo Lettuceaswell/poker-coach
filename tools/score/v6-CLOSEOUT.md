@@ -2,8 +2,8 @@
 
 ## For Levi (plain words)
 **It is NOT live on your phone yet.** Everything below is built and checked, but one automatic check came in 1 point under its limit: the older coaching checker reached one fewer easy spot in its sample than on main (2 instead of the 3 it needs to count), even though the app behaves the same there. Your rule says nothing ships when a check like that fails, so I held it for you. If you're fine with that one-spot difference, ship it with one command on the PC:
-`cd ~/Projects/poker-zenith6 && git fetch origin && git push origin zenith-run6:main`
-(Main now holds this one notes file as a separate commit, so the push is made from the `zenith-run6` branch, which already includes it. It refuses if anyone has pushed to main since. Before you run it, `git diff --stat origin/main zenith-run6` should show the app changes only.)
+`cd ~/Projects/poker-zenith6 && git fetch origin && git push origin run6-ship-candidate:main`
+(`run6-ship-candidate` is exactly the checked build 4606158 plus these notes; do NOT push `zenith-run6`, its tip has an extra untested reward change. The push refuses if anyone has pushed to main since. `git diff --name-only 4606158 run6-ship-candidate` should list only this notes file.)
 
 **What you get once it's live**
 - **Today.** On home: tap Today, then Start. About 3 hands at the table, then drills on the spot that costs you most, then the spots due for review, then a wrap-up: how your top leak moved (before -> now), BB saved, and what comes back tomorrow and why. Leave halfway and it picks up where you stopped. Heads-up: the drill block runs long right now (about 15 minutes at a steady pace, not 10).
@@ -20,7 +20,7 @@
 
 ## Technical record
 
-**Status: nothing pushed.** origin/main is still f0baca6 (checked with `git ls-remote origin main`). Candidate S = `1c485ad` (ship 1 + ship 2 combined, CACHE v35); the zenith-run6 head `4606158` is S plus docs and run files only. Both ship assertions (VAL-SHIP1-001, VAL-SHIP2-001) are therefore incomplete. Numbers: `tools/score/v6/ship-status.md`. Decision: Zenith `decisions/2026-12-01-hold-for-levi.md`.
+**Status: nothing pushed.** origin/main is still f0baca6 (checked with `git ls-remote origin main`). Candidate S = `1c485ad` (ship 1 + ship 2 combined, CACHE v35); `4606158` is S plus docs and run files only (the zenith-run6 tip later also merged the abandoned `ship` branch reward commit ec8d1b4, which is NOT validated and lowers v2 learning 14.45 -> 11.11; the shippable branch is `run6-ship-candidate`). Both ship assertions (VAL-SHIP1-001, VAL-SHIP2-001) are therefore incomplete. Numbers: `tools/score/v6/ship-status.md`. Decision: Zenith `decisions/2026-12-01-hold-for-levi.md`.
 
 ### v6 gauge: base vs candidate (noise bands: 0.25 per category, friction 0.5, total 1.0; base spread 0 over 3 runs)
 | category | max | base (main 42544f5) | candidate 1c485ad | gain |
@@ -77,7 +77,7 @@ The drop is entirely the frozen v2 reward sub-score (2 -> 1 of 3). The 04:40 the
 - The `ship` branch commits ec8d1b4 / d08d30a are abandoned.
 
 ### Asks, ranked
-1. Accept the one-spot v2 coaching sample shift (easy-correct n 3 -> 2, reward behaviour identical) and run `git fetch origin && git push origin zenith-run6:main` (the branch head is 4606158 plus docs; this closeout commit 6f850d4 is already on main and in the branch; refuses if main moved).
+1. Accept the one-spot v2 coaching sample shift (easy-correct n 3 -> 2, reward behaviour identical) and run `git fetch origin && git push origin run6-ship-candidate:main` (branch = validated 4606158 merged with the docs-only closeout commits on main; differs from 4606158 only in this file; do not push zenith-run6, whose tip carries the abandoned unvalidated reward commit ec8d1b4 from the `ship` branch; refuses if main moved).
 2. Right after it is live: Gear -> Your data -> Back up my play, once. Then do one full Today session and tell me the length.
 3. Check the JTs-from-UTG fold and the 37.8 BB river rung against a chart or your own sense before trusting those answers.
 4. Say whether Today should be cut to about 10 minutes (fewer drills) and whether the first-time-player full method is right.
