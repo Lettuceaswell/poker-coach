@@ -8,6 +8,7 @@ import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
 import * as LS from './leakstate.js';
+import { installLadder } from './ladder-ui.js';
 import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes } from './explain.js';
 import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
@@ -1538,6 +1539,8 @@ $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
+const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
+$('modeLadder').addEventListener('click', () => { closePanel(); LAD.open(); });
 $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
@@ -1558,6 +1561,7 @@ function showMenu() {
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine();
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
+  LAD.refreshHome();
   $('menu').classList.add('on');
   desk.sync();
 }

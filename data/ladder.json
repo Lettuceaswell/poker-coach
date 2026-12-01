@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "built": "tools/ladder-rank.js",
+ "note": "score = per100 (spot occurrences per 100 hands) x cost (BB lost by a typical wrong action, from solver frequencies/EVs). Preflop occurrence is solver reach; postflop occurrence is an assumption (flop 15, turn 8, river 5 per 100 hands).",
+ "assume": {
+  "flop": 15,
+  "turn": 8,
+  "river": 5
+ },
+ "rungs": [
+  {
+   "id": "turn-basics",
+   "name": "Turn basics",
+   "kind": "post",
+   "spots": 36,
+   "per100": 8,
+   "cost": 14.257,
+   "score": 114.058,
+   "source": "data/postflop-drills.json option EVs (occurrence assumed)"
+  },
+  {
+   "id": "flop-facing",
+   "name": "Flop: facing a bet",
+   "kind": "post",
+   "spots": 320,
+   "per100": 5,
+   "cost": 16.896,
+   "score": 84.478,
+   "source": "data/postflop-drills.json option EVs (occurrence assumed)"
+  },
+  {
+   "id": "river-facing",
+   "name": "River: facing a bet",
+   "kind": "post",
+   "spots": 40,
+   "per100": 1.667,
+   "cost": 37.804,
+   "score": 63.007,
+   "source": "data/postflop-drills.json option EVs (occurrence assumed)"
+  },
+  {
+   "id": "cbet-flop",
+   "name": "Flop: when no one has bet",
+   "kind": "post",
+   "spots": 640,
+   "per100": 10,
+   "cost": 5.501,
+   "score": 55.01,
+   "source": "data/postflop-drills.json option EVs (occurrence assumed)"
+  },
+  {
+   "id": "river-nobet",
+   "name": "River: when no one has bet",
+   "kind": "post",
+   "spots": 80,
+   "per100": 3.333,
+   "cost": 9.379,
+   "score": 31.264,
+   "source": "data/postflop-drills.json option EVs (occurrence assumed)"
+  },
+  {
+   "id": "vs-open",
+   "name": "Facing an open: HJ, CO and BTN",
+   "kind": "pre",
+   "spots": 6,
+   "per100": 14.936,
+   "cost": 0.994,
+   "score": 14.842,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "blinds-steal",
+   "name": "BB and SB against a steal",
+   "kind": "pre",
+   "spots": 4,
+   "per100": 11.533,
+   "cost": 0.993,
+   "score": 11.447,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "vs-3bet",
+   "name": "Facing a 3-bet",
+   "kind": "pre",
+   "spots": 15,
+   "per100": 2.871,
+   "cost": 2.202,
+   "score": 6.322,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "open-utg",
+   "name": "Opening from UTG",
+   "kind": "pre",
+   "spots": 1,
+   "per100": 16.667,
+   "cost": 0.365,
+   "score": 6.083,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "open-hj",
+   "name": "Opening from HJ",
+   "kind": "pre",
+   "spots": 1,
+   "per100": 14.165,
+   "cost": 0.37,
+   "score": 5.236,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "open-co",
+   "name": "Opening from CO",
+   "kind": "pre",
+   "spots": 1,
+   "per100": 11.436,
+   "cost": 0.37,
+   "score": 4.236,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "open-btn",
+   "name": "Opening from BTN",
+   "kind": "pre",
+   "spots": 1,
+   "per100": 8.396,
+   "cost": 0.37,
+   "score": 3.104,
+   "source": "data/preflop-6.bin.gz frequencies"
+  },
+  {
+   "id": "open-sb",
+   "name": "Opening from SB",
+   "kind": "pre",
+   "spots": 1,
+   "per100": 4.511,
+   "cost": 0.369,
+   "score": 1.665,
+   "source": "data/preflop-6.bin.gz frequencies"
+  }
+ ],
+ "order": [
+  "turn-basics",
+  "flop-facing",
+  "river-facing",
+  "cbet-flop",
+  "river-nobet",
+  "vs-open",
+  "blinds-steal",
+  "vs-3bet",
+  "open-utg",
+  "open-hj",
+  "open-co",
+  "open-btn",
+  "open-sb"
+ ]
+}
