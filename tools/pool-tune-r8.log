@@ -12,3 +12,5 @@ final (reg fcut .2 fcutL .42; casual .32/.8; fish .42/1.28; bigfish .32/1.1; man
   seed 5100006 [20000]: wtsdTable 35.6, foldToCbet reg 58.3 cas 45.7 fish 27.4 big 29.7 man 37.6, wtsd reg 27.9 cas 31.8 fish 39.7 big 38.3 man 30.5
   (preflop v7 stats and passive river raise 3.9 / aggr 19.8 stayed in band throughout)
 node tools/pool-check-r8.js (seeds 5100005,5100006, 20000 hands): inBand true, hash 593cde73aa1ce82f -> data/pool-check.json
+
+w-pool-sound part B (direction claims): fold bars split by street (fcut flop, fcutL turn, fcutR river) so stations fold earlier and call the river wider; rraise = river raise bar for passive types and reg; posterior likelihood floor 0.003 -> 0.0003. Pool-check on tuning seeds 5100005/6 (20000 hands): inBand true, hash b9ec21fdd86bcad3. First attempt (one bar for turn+river lowered) put WTSD out of band (46%), so the bands force the early folding.

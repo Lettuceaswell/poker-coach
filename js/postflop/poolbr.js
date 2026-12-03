@@ -317,11 +317,12 @@ export function modelDist(P, E, v) {
   } else {
     const po = v.toCall / (v.pot + v.toCall);
     const raiseOK = v.canRaise && v.rc < 4;
-    const gR = pGreater(E, P.noise, raiseT);
+    const raiseTr = Math.max(raiseT, v.street === 'river' && P.rraise != null ? P.rraise : 0); // matches decide()
+    const gR = pGreater(E, P.noise, raiseTr);
     const pRaise = raiseOK ? P.aggr * gR : 0;
-    const cT = (po + (v.street !== 'flop' && P.fcutL != null ? P.fcutL : (P.fcut || 0))) / P.stick; // matches decide(): call iff e*stick > potOdds + fcut (flop) / fcutL (turn, river)
+    const cT = (po + (v.street === 'river' && P.fcutR != null ? P.fcutR : v.street !== 'flop' && P.fcutL != null ? P.fcutL : (P.fcut || 0))) / P.stick; // matches decide(): call iff e*stick > potOdds + fcut (flop) / fcutL (turn, river)
     const gC = pGreater(E, P.noise, cT);
-    const pCall = Math.max(0, gC - (raiseOK ? P.aggr * pGreater(E, P.noise, Math.max(raiseT, cT)) : 0));
+    const pCall = Math.max(0, gC - (raiseOK ? P.aggr * pGreater(E, P.noise, Math.max(raiseTr, cT)) : 0));
     const q0 = Math.max(0, 1 - pRaise - pCall);
     const pBR = v.canRaise && v.rc < 3 ? q0 * P.bluff * 0.4 : 0;
     if (pRaise > 0) out.push({ type: 'raise', to: raiseTo(v.cb * 2.5 + v.pot * 0.3), p: pRaise });
@@ -527,7 +528,7 @@ function buildState(spot) {
 }
 
 // ---------------------------------------------------------------- posterior
-const LIK_FLOOR = (p) => 0.99 * p + 0.003;
+const LIK_FLOOR = (p) => 0.99 * p + 0.0003;
 function combosFor(dead) {
   const out = [];
   for (let a = 0; a < 52; a++) { if (dead.has(a)) continue; for (let b = a + 1; b < 52; b++) if (!dead.has(b)) out.push([a, b]); }
