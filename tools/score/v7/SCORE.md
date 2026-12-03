@@ -72,4 +72,57 @@ Clarity 10 (`cats/clarity.js`; ClubWPT, coach on)
 Per category: max(2 x spread over repeat runs, 0.25) for deterministic checks (sims, vetoes), 0.5 for timed ones (table.first-decision, learning browser parts). Total: max(2 x spread, 1.0).
 
 ## Base table
-(left for w-gauge-freeze)
+
+Base = origin/main dd84551 (detached snapshot `/tmp/r7-main`, absolute symlinks for `node_modules` and `data/*.bin`), scorer run from the branch with `--root /tmp/r7-main`, `taskset -c 2-7,14-15`, 3 runs (`runs/base-1..3.json`, sha dd84551, dirty false, load1 at start 32.8 / 51.2 / 67.7 on a busy shared machine, wall 99-106 s). No vetoes fired in-page.
+
+Main has no ClubWPT, pool or answer module, so almost everything scores 0 with a reason. The seeded categories (table sims, pool, coverage, exploit) are deterministic and gave zero spread; the browser parts that could vary all stop at 'ClubWPT not selectable'. Bands therefore come from the floor of the Band rule, not from measured spread.
+
+| category | max | run1 | run2 | run3 | spread (max-min) | kind | band |
+|---|---|---|---|---|---|---|---|
+| table | 20 | 7 | 7 | 7 | 0 | timed (floor 0.5) | 0.5 |
+| pool | 15 | 0 | 0 | 0 | 0 | deterministic (floor 0.25) | 0.25 |
+| coverage | 20 | 0 | 0 | 0 | 0 | deterministic (floor 0.25) | 0.25 |
+| exploit | 20 | 0 | 0 | 0 | 0 | deterministic (floor 0.25) | 0.25 |
+| learning | 15 | 0 | 0 | 0 | 0 | timed (floor 0.5) | 0.5 |
+| clarity | 10 | 0 | 0 | 0 | 0 | deterministic (floor 0.25) | 0.25 |
+| **total** | 100 | 7 | 7 | 7 | 0 | total | 1 |
+
+Table 7/20 is 3.5 + 3.5 from the two node sims (2000 hands each; no hang, chips conserved; each loses the 0.5 for rake > 0 because main's engine takes no rake). Everything else is 0.
+
+### Per-check base values
+
+| check | max | run1 | run2 | run3 | reason at base |
+|---|---|---|---|---|---|
+| table.sim8 | 4 | 3.5 | 3.5 | 3.5 | 8-seat node sim (seed 20261203, Game with rake 5% cap 8 BB): 2000 hands, hang=false, chips+rake drift hands=0, |
+| table.sim7 | 4 | 3.5 | 3.5 | 3.5 | 7-seat node sim (seed 20261204, Game with rake 5% cap 8 BB): 2000 hands, hang=false, chips+rake drift hands=0, |
+| table.positions-engine | 1.5 | 0 | 0 | 0 | engine positions() per button seat vs HOOKS names: 7 seats bad Cannot read properties of undefined (reading '0 |
+| table.positions-labels | 1.5 | 0 | 0 | 0 | 8 seats visible labels: not reached; 7 seats visible labels: not reached (expected BTN/SB/BB/UTG/UTG1/MP/HJ/CO |
+| table.overlap | 6 | 0 | 0 | 0 | 0/6 table-size combos clean (seat labels/chips inside the safe area, no overlap, 3 hero turns each, frozen v2  |
+| table.first-decision | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| pool.vpip | 2 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| pool.pfr | 2 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| pool.openLimp | 2 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| pool.multiway | 2 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| pool.fishFoldTo3bet | 2 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| pool.passiveRiverAggr | 2 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| pool.mix | 3 | 0 | 0 | 0 | pool unsupported: js/bots.js has no CLUB_PERSONAS |
+| coverage.preflop | 10 | 0 | 0 | 0 | js/pool-answer.js API missing |
+| coverage.postflop | 10 | 0 | 0 | 0 | js/pool-answer.js API missing |
+| exploit.pool | 12 | 0 | 0 | 0 | js/pool-answer.js API missing |
+| exploit.robust | 8 | 0 | 0 | 0 | js/pool-answer.js API missing |
+| learning.records | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| learning.leaks-tagged | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| learning.top-leak-share | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| learning.read-table | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| learning.sixmax-unchanged | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| clarity.labels | 4 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| clarity.why-diff | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+| clarity.green | 3 | 0 | 0 | 0 | ClubWPT not selectable: no [data-key="table"][data-v="clubwpt"] in Settings |
+
+### Main against itself with vetoes
+`taskset -c 2-7,14-15 node tools/score/v7/app-score-v7.js --root /tmp/r7-main --vetoes --main-root /tmp/r7-main --json tools/score/v7/runs/base-vetoes.json` was started at 00:29 and had not finished at freeze time (01:23; the machine load was 30-70 because of overnight solves and other lanes, and this mode runs every LOG.md test plus the v2/v4/v6 pairs). Its result is recorded after the freeze in `runs/VETOES-BASE.md` (not a ruler file, not in FROZEN.sha256). The three base runs above carry no vetoes from the always-on in-page checks.
+
+### Notes
+- Integration glue: none needed. The w-gauge-sim and w-gauge-ui files merged cleanly (SCORE.md already contains both sections); no check's measurement was changed.
+- Freeze: `FROZEN.sha256` lists every file in `tools/score/v7` (including the base run JSONs `runs/base-1..3.json` and the earlier demo runs; excluding `runs/base-vetoes.json` and `runs/VETOES-BASE.md`, written after the freeze) plus `tools/pool-stats.js`; `FREEZE_COMMIT` holds the commit that added it. Check: `cd tools/score/v7 && sha256sum -c FROZEN.sha256`.
+- Use the bands above as the keep rule: a category gain counts only if it is at least its band, and the total only if at least 1.0.
