@@ -22,6 +22,7 @@ import { dueLine } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
+import { installClubLessons } from './club-lessons-ui.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
@@ -1576,9 +1577,11 @@ $('panelBody').addEventListener('click', (e) => {
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML()));
-$('modeDrills').addEventListener('click', () => { closePanel(); const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
+$('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
-$('modeLadder').addEventListener('click', () => { closePanel(); LAD.open(); });
+const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H });
+$('modeLadder').addEventListener('click', () => { closePanel(); if (isClub()) CLUBL.openLadder(); else LAD.open(); });
+$('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWarmup(); });
 // Today (js/today.js): the daily session
 const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
@@ -1588,7 +1591,7 @@ const todayCtx = {
   backToToday: () => { showMenu(); TD.afterHands(true); },
 };
 TD.install(todayCtx); TD.wireBar();
-$('modeToday').addEventListener('click', () => TD.openToday(todayCtx));
+$('modeToday').addEventListener('click', () => { if (isClub()) { closePanel(); CLUBL.openToday(); } else TD.openToday(todayCtx); });
 $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
 $('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
