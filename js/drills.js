@@ -7,6 +7,7 @@ import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, preflopParts, prefl
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import { leakLine } from './drill-plan.js';
+import { preflopLine, raiseSizes } from './prior-action.js';
 import { leakPlan, leakForPre, skillEstimate, targetDifficulty, diffWeight, pickWeighted, difficultyLine, progressLine, levelBefore, holdReview } from './skill.js';
 
 // money state at the hero's decision, replayed from the walked path
@@ -165,6 +166,7 @@ export async function openDrills(ctx) {
     const ln = leakLine(H, { focus: isFocus, kind: 'pre', type: 'preflop ' + sc.key, leak, review: item ? (cross ? 'due' : 'missed') : null });
     const html = `<div class="drill" data-feature="trainer" data-judgment="drill-preflop" data-dif="${(1 - Math.max(...strategyAt(S.strat, node, cls))).toFixed(3)}" data-review="${item ? 1 : 0}" data-leak="${ln.leak}" data-why="${ln.why}" data-solver="${(() => { const q = strategyAt(S.strat, node, cls); return `best:${q.indexOf(Math.max(...q))},worst:${q.indexOf(Math.min(...q))}`; })()}">
       <p class="drill-spot">${sc.label} · pot ${Math.round(px.pot * 10) / 10} BB · ${Math.round(px.toCall * 10) / 10} to call</p>
+      <p class="drill-line">${preflopLine(sc, P, raiseSizes(treeFor(n), node.path))}</p>
       <p class="drill-leak small">${ln.text}</p>
       ${hintBoxHTML(preflopParts(pr), lvl, H)}
       <div class="drill-cards">${cards.map(([r, s]) => `<div class="card s-${s}"><span class="rk">${r === 8 ? '10' : R[r]}</span><span class="st">${SG[s]}</span></div>`).join('')}</div>

@@ -265,7 +265,14 @@ export function installLadder(ctx) {
       bar.innerHTML = `${S.i >= L.DRILL_MIN ? '' : `<p class="small dim rung-more">${L.DRILL_MIN - S.i} more drill${L.DRILL_MIN - S.i > 1 ? 's' : ''} until the checkpoint opens.</p>`}<button class="btn primary wide" type="button" data-rung-more="1">Next drill</button>`;
       v.appendChild(bar);
       bar.querySelector('[data-rung-more]').addEventListener('click', (e) => { e.stopPropagation(); nextItem('drill'); });
-      gate(v);
+      // the checkpoint button joins the pinned bar (a second block after the bar scrolled under it)
+      const g = v.querySelector('[data-rung-next="checkpoint"]');
+      if (g && g.parentElement.classList.contains('rung-bar')) g.parentElement.remove();
+      if (S.i >= L.DRILL_MIN) {
+        bar.classList.add('rung-gate');
+        bar.insertAdjacentHTML('beforeend', '<button class="btn wide" type="button" data-rung-next="checkpoint">Ready for the checkpoint</button>');
+        bar.querySelector('[data-rung-next="checkpoint"]').addEventListener('click', startCheckpoint);
+      }
       return;
     }
     S.cp.res.push(ok);

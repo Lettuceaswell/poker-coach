@@ -84,10 +84,10 @@ try {
     chk(r.mode === 'today' && r.steps.includes('hands') && r.steps.includes('drill') && r.steps.includes('summary'), `steps seen: ${r.steps.join(' > ')}`);
     const dr = r.items.filter(i => /^drill/.test(i.judgment)), top = await p.evaluate(async () => { const H = await import('/js/history.js'), S = await import('/js/skill.js'); return S.leakPlan(H).top[0].key; });
     const aimed = dr.filter(i => i.leakAttr === top).length;
-    chk(dr.length >= 30 && aimed / dr.length >= 0.5 && aimed / dr.length <= 0.9, `${aimed}/${dr.length} drill items on the top leak "${top}" (${Math.round(100 * aimed / dr.length)}%)`);
+    chk(dr.length >= 12 && aimed / dr.length >= 0.5 && aimed / dr.length <= 0.9, `${aimed}/${dr.length} drill items on the top leak "${top}" (${Math.round(100 * aimed / dr.length)}%)`);
     chk(dr.every(i => i.leakAttr !== '' || i.why), 'every drill item names its leak or says why');
     const st = await ls(p, 'pc-today-v1'), s = st.sess;
-    chk(s.handsDone === s.plan.hands && s.items.length >= 30 && s.items.every(i => i.sec > 0), `trace: ${s.handsDone} hands, ${s.items.length} items with measured seconds (median ${[...s.items.map(i => i.sec)].sort((a, b) => a - b)[s.items.length >> 1]} s)`);
+    chk(s.handsDone === s.plan.hands && s.items.length >= 12 && s.items.every(i => i.sec > 0), `trace: ${s.handsDone} hands, ${s.items.length} items with measured seconds (median ${[...s.items.map(i => i.sec)].sort((a, b) => a - b)[s.items.length >> 1]} s)`);
     console.log('  trace (first 8):', s.items.slice(0, 8).map(i => `${i.step}:${i.leak || 'why=' + i.why}:${i.ok ? 'ok' : 'miss'}:${i.sec}s`).join(' | '));
     const sm = r.summary;
     const stored = s.summary;

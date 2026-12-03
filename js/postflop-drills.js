@@ -9,6 +9,7 @@ const R = '23456789TJQKA', SG = { s: '♠', h: '♥', d: '♦', c: '♣' }, SI =
 const LINE_NAMES = { 'BTN-BB-SRP': 'BTN opens, BB calls', 'CO-BB-SRP': 'CO opens, BB calls', 'SB-BB-SRP': 'SB opens, BB calls', 'BTN-BB-3BP': 'BTN opens, BB 3-bets, BTN calls' };
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GAPS = [[2, 3], [9, 11], [20, 24]];
+import { postflopLine } from './prior-action.js';
 import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, optName } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
@@ -71,6 +72,7 @@ async function show() {
   const ln = leakLine(H, { focus: !!pl?.focus && matchesFocus(pl.focusInfo, s), kind: 'post', type: 'postflop ' + s.street, leak, review });
   openPanel('Drills', `<div class="drill" data-judgment="drill-postflop" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="${review ? 1 : 0}" data-leak="${esc(ln.leak)}" data-why="${esc(ln.why)}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
     <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
+    ${postflopLine(s) ? `<p class="drill-line">${esc(postflopLine(s))}</p>` : ''}
     <p class="drill-leak small">${esc(ln.text)}</p>
     ${hintBoxHTML(postflopParts(s), lvl, H)}
     <div class="drill-board">${s.board.map(card).join('')}</div>

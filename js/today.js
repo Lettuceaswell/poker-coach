@@ -15,7 +15,9 @@ import { leakSentence, leakWhere } from './leak-words.js';
 import { gainOk } from './noise.js';
 
 export const KEY = 'pc-today-v1';
-export const DEF_SEC_DRILL = 9, DEF_SEC_HAND = 35, TARGET_SEC = 500, HANDS = 3, MAX_REVIEWS = 6, MAX_ITEMS = 60, MIN_ITEMS = 10;
+// seconds per drill item = deciding (about 9) + reading the reveal and tapping Next (about 15); measured from the item
+// appearing to the Next tap once he has done 5 (the old 9 s counted the decision only, so the card promised 44 drills)
+export const DEF_SEC_DRILL = 24, DEF_SEC_DECIDE = 9, DEF_SEC_HAND = 35, TARGET_SEC = 500, HANDS = 3, MAX_REVIEWS = 6, MAX_ITEMS = 60, MIN_ITEMS = 10;
 // placement round: spread over the ladder's spot types (preflop first in / facing an open / facing a 3-bet, flop facing a
 // bet and checked to, turn and river facing a bet)
 export const PLACEMENT = [
@@ -30,7 +32,7 @@ const dayNum = (t = Date.now()) => SCH.dayOf(t);
 
 // ---------- store ----------
 let store = null;
-const fresh = () => ({ v: 1, hist: { drill: [], hand: [] }, firstLeak: null, placed: false, sess: null });
+const fresh = () => ({ v: 1, hist: { drill: [], hand: [], item: [] }, firstLeak: null, placed: false, sess: null });
 export function load() {
   if (store) return store;
   let raw = null; try { raw = localStorage.getItem(KEY); } catch { /* none */ }
@@ -47,17 +49,19 @@ export function cur() { const s = load().sess; return s && s.day === dayKey() ? 
 
 // ---------- plan ----------
 const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+export const itemHist = (hist) => hist.item || [];
 const secPer = (arr, def) => (arr && arr.length >= 5 ? median(arr.slice(-40)) : def);
 export function isPlacementDue(H) {
   const st = load();
   return !st.placed && !(H.history.hands || []).length && (H.history.drills.n || 0) < 10;
 }
 export function buildPlan(H, hist = load().hist) {
+  const itemSecs = itemHist(hist);
   if (isPlacementDue(H)) {
-    const secD = secPer(hist.drill, DEF_SEC_DRILL);
+    const secD = secPer(itemSecs, DEF_SEC_DRILL);
     return { placement: true, hands: 0, drills: PLACEMENT.length, reviews: 0, secD, secH: DEF_SEC_HAND, estSec: Math.round(PLACEMENT.length * secD), focusText: 'Placement round: one spot of each type to find your first leak' };
   }
-  const secD = secPer(hist.drill, DEF_SEC_DRILL), secH = secPer(hist.hand, DEF_SEC_HAND);
+  const secD = secPer(itemSecs, DEF_SEC_DRILL), secH = secPer(hist.hand, DEF_SEC_HAND);
   let n = Math.round((TARGET_SEC - HANDS * secH) / secD);
   n = Math.max(MIN_ITEMS, Math.min(MAX_ITEMS, n));
   const reviews = Math.min(SCH.dueCount(), MAX_REVIEWS, Math.floor(n / 3));
@@ -85,6 +89,11 @@ function newSession(H) {
   return s;
 }
 const stepItems = (s, step) => s.items.filter(i => i.step === step);
+// due reviews can come up inside the drill stream; they count toward the session's reviews, not its drills,
+// so the session is drills + reviews items in all (the card's numbers), however they interleave
+const drillsDone = (s) => stepItems(s, 'drill').filter(i => !i.review).length;
+export const drillStepDone = (s) => drillsDone(s) >= s.plan.drills || stepItems(s, 'drill').length >= s.plan.drills + (s.plan.reviews || 0); // misses coming back count as items: never more than drills + reviews
+const reviewsDone = (s) => s.items.filter(i => i.review && i.step !== 'placement').length;
 const doneCount = (s) => s.handsDone + s.items.length;
 export const sessionTotal = (s) => (s.mode === 'placement' ? PLACEMENT.length : total(s.plan));
 
@@ -109,7 +118,7 @@ function markRoot(step) {
   v.setAttribute('data-today', step); v.setAttribute('data-today-index', doneCount(s)); v.setAttribute('data-today-total', sessionTotal(s));
   const label = step === 'placement' ? 'Placement' : step === 'review' ? 'Review' : 'Drill';
   const inStep = step === 'placement' ? PLACEMENT.length : step === 'review' ? s.stepTotal || 0 : s.plan.drills;
-  const n = stepItems(s, step).length;
+  const n = step === 'drill' ? drillsDone(s) : stepItems(s, step).length;
   v.insertAdjacentHTML('afterbegin', `<p class="td-prog small dim" data-td-prog>${label} ${Math.min(n + 1, inStep)} of ${inStep} · Today item ${doneCount(s) + 1} of ${sessionTotal(s)}</p>`);
   shownAt = Date.now();
 }
@@ -148,8 +157,11 @@ function onNextCapture(e) {
   const b = e.target.closest && e.target.closest('.drill-next');
   if (!b || !todayRoot()) return;
   const s = cur(); if (!s) return;
+  if (['drill', 'review', 'placement'].includes(s.step) && shownAt) { // full item time: shown -> Next (reveal reading included)
+    const h = load().hist; (h.item = h.item || []).push(Math.max(2, Math.min(180, Math.round((Date.now() - shownAt) / 1000)))); if (h.item.length > 60) h.item.shift(); shownAt = 0; save();
+  }
   if (s.step === 'placement') { e.stopImmediatePropagation(); e.preventDefault(); placementNext(s); return; }
-  if (s.step === 'drill' && stepItems(s, 'drill').length >= s.plan.drills) { e.stopImmediatePropagation(); e.preventDefault(); toStep('review'); return; }
+  if (s.step === 'drill' && drillStepDone(s)) { e.stopImmediatePropagation(); e.preventDefault(); toStep('review'); return; }
   if (s.step === 'review' && stepItems(s, 'review').length >= (s.stepTotal || 0)) { e.stopImmediatePropagation(); e.preventDefault(); toStep('summary'); }
 }
 
@@ -176,7 +188,7 @@ function route(s) {
 function toStep(step) {
   const s = cur(); if (!s) return;
   if (step === 'review') {
-    const n = Math.min(SCH.dueCount(), s.plan.reviews || MAX_REVIEWS);
+    const n = Math.min(SCH.dueCount(), Math.max(0, (s.plan.reviews || 0) - reviewsDone(s)));
     if (!s.plan.reviews || n <= 0) step = 'summary'; else s.stepTotal = n;
   }
   s.step = step; save(); route(s);
@@ -191,7 +203,7 @@ function showPlan(s) {
     <h2 class="td-h">About ${mins(p.estSec)} min</h2>
     <ul class="td-plan">${lines.join('')}</ul>
     <p class="td-focus">${esc(p.focusText)}</p>
-    <p class="small dim">Estimated from your pace: ${Math.round(p.secD)} s per drill${p.placement ? '' : `, ${Math.round(p.secH)} s per hand`}${load().hist.drill.length >= 5 ? ' (measured)' : ' (a default until I have measured you)'}.</p>
+    <p class="small dim">Estimated from your pace: ${Math.round(p.secD)} s per drill, reveal included${p.placement ? '' : `, ${Math.round(p.secH)} s per hand`}${itemHist(load().hist).length >= 5 ? ' (measured)' : ' (a default until I have measured you)'}.</p>
     <div class="drill-next-bar"><button class="btn primary wide" data-today-start>${resume ? 'Resume' : 'Start'}</button></div></div>`);
   C.panelView().querySelector('[data-today-start]').addEventListener('click', () => {
     s.started = true; s.t0 = s.t0 || Date.now();
