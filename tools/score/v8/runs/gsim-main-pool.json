@@ -1,0 +1,471 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/r8-main-gsim",
+ "seedsScale": 1,
+ "only": "pool",
+ "cats": {
+  "pool": {
+   "points": 4.21,
+   "max": 10,
+   "subs": {
+    "pool": {
+     "points": 4.21,
+     "max": 10,
+     "raw": "8/19 targets in band",
+     "targets": {
+      "vpip": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 36.5,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          32,
+          40
+         ]
+        },
+        {
+         "v": 36.5,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          32,
+          40
+         ]
+        }
+       ]
+      },
+      "pfr": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 13.2,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          12,
+          18
+         ]
+        },
+        {
+         "v": 13.2,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          12,
+          18
+         ]
+        }
+       ]
+      },
+      "openLimp": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 21.1,
+         "n": 61009,
+         "inBand": true,
+         "band": [
+          12,
+          25
+         ]
+        },
+        {
+         "v": 20.9,
+         "n": 60296,
+         "inBand": true,
+         "band": [
+          12,
+          25
+         ]
+        }
+       ]
+      },
+      "multiway": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 54.8,
+         "n": 15585,
+         "inBand": true,
+         "band": [
+          40,
+          60
+         ]
+        },
+        {
+         "v": 54.5,
+         "n": 15726,
+         "inBand": true,
+         "band": [
+          40,
+          60
+         ]
+        }
+       ]
+      },
+      "fishFoldTo3bet": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 32.5,
+         "n": 1119,
+         "inBand": true,
+         "band": [
+          30,
+          45
+         ]
+        },
+        {
+         "v": 33.9,
+         "n": 1115,
+         "inBand": true,
+         "band": [
+          30,
+          45
+         ]
+        }
+       ]
+      },
+      "passiveRiverAggr": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 17.5,
+         "n": 37129,
+         "inBand": true,
+         "band": [
+          0,
+          25
+         ]
+        },
+        {
+         "v": 17.4,
+         "n": 38121,
+         "inBand": true,
+         "band": [
+          0,
+          25
+         ]
+        }
+       ]
+      },
+      "passiveRiverRaise": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 2.2,
+         "n": 12507,
+         "inBand": true,
+         "band": [
+          1,
+          8
+         ]
+        },
+        {
+         "v": 2.5,
+         "n": 12661,
+         "inBand": true,
+         "band": [
+          1,
+          8
+         ]
+        }
+       ]
+      },
+      "wtsdTable": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 82.6,
+         "n": 43971,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        },
+        {
+         "v": 83.2,
+         "n": 44237,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        }
+       ]
+      },
+      "foldToCbet.reg": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 18.8,
+         "n": 112,
+         "inBand": false,
+         "band": [
+          45,
+          65
+         ]
+        },
+        {
+         "v": 22.5,
+         "n": 102,
+         "inBand": false,
+         "band": [
+          45,
+          65
+         ]
+        }
+       ]
+      },
+      "foldToCbet.casual": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 10.2,
+         "n": 1346,
+         "inBand": false,
+         "band": [
+          35,
+          55
+         ]
+        },
+        {
+         "v": 10.1,
+         "n": 1272,
+         "inBand": false,
+         "band": [
+          35,
+          55
+         ]
+        }
+       ]
+      },
+      "foldToCbet.fish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 4.7,
+         "n": 2324,
+         "inBand": false,
+         "band": [
+          20,
+          40
+         ]
+        },
+        {
+         "v": 3.7,
+         "n": 2204,
+         "inBand": false,
+         "band": [
+          20,
+          40
+         ]
+        }
+       ]
+      },
+      "foldToCbet.bigfish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 7,
+         "n": 1894,
+         "inBand": false,
+         "band": [
+          15,
+          35
+         ]
+        },
+        {
+         "v": 7,
+         "n": 1878,
+         "inBand": false,
+         "band": [
+          15,
+          35
+         ]
+        }
+       ]
+      },
+      "foldToCbet.maniac": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 17.9,
+         "n": 496,
+         "inBand": false,
+         "band": [
+          25,
+          45
+         ]
+        },
+        {
+         "v": 18.8,
+         "n": 416,
+         "inBand": false,
+         "band": [
+          25,
+          45
+         ]
+        }
+       ]
+      },
+      "wtsd.reg": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 74.8,
+         "n": 2849,
+         "inBand": false,
+         "band": [
+          24,
+          32
+         ]
+        },
+        {
+         "v": 74.7,
+         "n": 2695,
+         "inBand": false,
+         "band": [
+          24,
+          32
+         ]
+        }
+       ]
+      },
+      "wtsd.casual": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 80.1,
+         "n": 9660,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        },
+        {
+         "v": 80.7,
+         "n": 9397,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        }
+       ]
+      },
+      "wtsd.fish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 86.2,
+         "n": 15769,
+         "inBand": false,
+         "band": [
+          33,
+          45
+         ]
+        },
+        {
+         "v": 87.1,
+         "n": 16281,
+         "inBand": false,
+         "band": [
+          33,
+          45
+         ]
+        }
+       ]
+      },
+      "wtsd.bigfish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 83.3,
+         "n": 10680,
+         "inBand": false,
+         "band": [
+          33,
+          48
+         ]
+        },
+        {
+         "v": 83.2,
+         "n": 11179,
+         "inBand": false,
+         "band": [
+          33,
+          48
+         ]
+        }
+       ]
+      },
+      "wtsd.maniac": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 79.1,
+         "n": 5013,
+         "inBand": false,
+         "band": [
+          28,
+          40
+         ]
+        },
+        {
+         "v": 79.5,
+         "n": 4685,
+         "inBand": false,
+         "band": [
+          28,
+          40
+         ]
+        }
+       ]
+      },
+      "seatMix": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": null,
+         "inBand": true
+        },
+        {
+         "v": null,
+         "inBand": true
+        }
+       ]
+      }
+     },
+     "inBand": 8,
+     "total": 19,
+     "failing": [
+      "wtsdTable",
+      "foldToCbet.reg",
+      "foldToCbet.casual",
+      "foldToCbet.fish",
+      "foldToCbet.bigfish",
+      "foldToCbet.maniac",
+      "wtsd.reg",
+      "wtsd.casual",
+      "wtsd.fish",
+      "wtsd.bigfish",
+      "wtsd.maniac"
+     ]
+    }
+   },
+   "notes": [
+    "out of band: wtsdTable, foldToCbet.reg, foldToCbet.casual, foldToCbet.fish, foldToCbet.bigfish, foldToCbet.maniac, wtsd.reg, wtsd.casual, wtsd.fish, wtsd.bigfish, wtsd.maniac"
+   ],
+   "seconds": 34
+  }
+ },
+ "notes": [],
+ "total": 4.21,
+ "max": 10,
+ "seconds": 34
+}

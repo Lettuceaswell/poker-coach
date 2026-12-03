@@ -40,7 +40,7 @@ export function selfCheck() {
 export function mk({ street, board, hero, pot, toCall = 0, currentBet = 0, raiseCount = 0, villains, history = [], pfr = false }) {
   const live = [0, ...villains.map(v => v.seat)].sort((a, b) => a - b);
   const reads = {}; for (const v of villains) reads[v.seat] = { archetype: v.arch, conf: 0.95 };
-  const stacks = {}; for (const s of live) stacks[s] = 760;
+  const stacks = {}; for (const s of live) stacks[s] = 76; // BB behind (HOOKS: stacks in BB)
   return { street, board: cards(board), heroSeat: 0, hero: cards(hero), pot, toCall, currentBet, raiseCount, bb: BB, sb: 5,
     rake: RAKE, stacks, live, history, reads, heroIsPfr: !!pfr };
 }

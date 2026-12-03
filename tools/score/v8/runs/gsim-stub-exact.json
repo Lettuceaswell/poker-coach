@@ -1,0 +1,215 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/r8-stub-gsim",
+ "seedsScale": 1,
+ "only": "soundness",
+ "cats": {
+  "soundness": {
+   "points": 10,
+   "max": 30,
+   "subs": {
+    "exactness": {
+     "points": 10,
+     "max": 10,
+     "raw": "60/60 options within 0.15 BB and inside [lo,hi] (100%); pick agreement 19/19; mean signed error 0 BB",
+     "optionShare": 1,
+     "pickAgree": "19/19",
+     "meanSignedBB": 0,
+     "unanswered": 0,
+     "spots": 20,
+     "hu": 12,
+     "threeP": 8,
+     "spotsWithRaiseResponse": 20,
+     "firstError": null,
+     "oracleErrors": [],
+     "rows": [
+      {
+       "id": "toy0",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy1",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:16",
+       "brutePick": "bet:16"
+      },
+      {
+       "id": "toy2",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy3",
+       "kind": "first-no-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy4",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:15",
+       "brutePick": "bet:15"
+      },
+      {
+       "id": "toy5",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy6",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy7",
+       "kind": "first-no-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy8",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "fold",
+       "brutePick": "fold"
+      },
+      {
+       "id": "toy9",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "raise:31.2",
+       "brutePick": "raise:31.2"
+      },
+      {
+       "id": "toy10",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "fold",
+       "brutePick": "fold"
+      },
+      {
+       "id": "toy11",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "raise:33.8",
+       "brutePick": "raise:33.8"
+      },
+      {
+       "id": "toy12",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:31",
+       "brutePick": "bet:31"
+      },
+      {
+       "id": "toy13",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy14",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy15",
+       "kind": "first-no-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:31",
+       "brutePick": "bet:31"
+      },
+      {
+       "id": "toy16",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:16",
+       "brutePick": "bet:16"
+      },
+      {
+       "id": "toy17",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy18",
+       "kind": "facing-bet/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "fold",
+       "brutePick": "fold"
+      },
+      {
+       "id": "toy19",
+       "kind": "facing-bet/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "raise:35.1",
+       "brutePick": "raise:35.1"
+      }
+     ]
+    },
+    "directions": {
+     "points": 0,
+     "max": 8,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "paired": {
+     "points": 0,
+     "max": 8,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "robustness": {
+     "points": 0,
+     "max": 4,
+     "raw": "not run (--sub)",
+     "skipped": true
+    }
+   },
+   "notes": [],
+   "seconds": 0
+  }
+ },
+ "notes": [],
+ "total": 10,
+ "max": 30,
+ "seconds": 0
+}

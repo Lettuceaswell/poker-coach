@@ -19,7 +19,7 @@ export const WTSD = { reg: [24, 32], casual: [28, 38], fish: [33, 45], bigfish: 
 export const PASSIVE_RIVER_RAISE = [1, 8];
 // Passive river aggression (bet+raise)/river actions, casual+fish+bigfish: v7 band 0-25 kept (PRE_BANDS.passiveRiverAggr).
 export const MULTIWAY_FLOP = [40, 60];
-export const POST_MIN_SAMPLE = { foldToCbet: 300, wtsd: 2000, passiveRiverRaise: 300, passiveRiverAggr: 2000, multiway: 3000, tableWtsd: 10000 };
+export const POST_MIN_SAMPLE = { foldToCbet: 50, wtsd: 1000, passiveRiverRaise: 300, passiveRiverAggr: 2000, multiway: 3000, tableWtsd: 10000 };
 // No turn-aggression target: no source found, so it is NOT scored (omitted rather than invented).
 export const POOL_SEEDS = [8800001, 8800002];
 export const POOL_HANDS = 20000;

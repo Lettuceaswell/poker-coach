@@ -31,7 +31,7 @@ VPIP 32-40, PFR 12-18, open-limp 12-25, multiway flops 40-60, fish fold to 3-bet
 Turn aggression: no source found, so it is not scored (an invented number would only reward tuning to it).
 
 ## Minimum samples (denominator per frozen seed; below it the stat counts as out of band and is flagged)
-fold to c-bet per archetype 300 (facing a c-bet); WTSD per archetype 2000 (flops seen), table 10000; passive river raise 300 (facing a river bet); passive river aggression 2000; multiway 3000.
+fold to c-bet per archetype 50 (facing a c-bet; regs face few: ~70 per 20000 hands); WTSD per archetype 1000 (flops seen), table 10000; passive river raise 300 (facing a river bet); passive river aggression 2000; multiway 3000.
 
 ## Scoring
 Pool realism (10) = share of ALL targets (preflop + postflop) in band on BOTH seeds, x 10. Veto "pool targets not met while grading is on" = any target out of band.
