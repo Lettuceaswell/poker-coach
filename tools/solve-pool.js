@@ -256,7 +256,7 @@ function mergeMain() {
   const OUTD = process.argv[3], seeds = process.argv.slice(4).map(Number);
   const runs = seeds.map(s => loadSeed(OUTD, s));
   const out = new Uint8Array(size), vis = new Uint8Array(nodes.length);
-  let touched = 0;
+  let touched = 0, filled = 0;
   for (const nd of nodes) {
     if (nd.term) continue;
     const k = nd.acts.length, o0 = OFF[nd.id];
@@ -274,7 +274,13 @@ function mergeMain() {
         wt += w; nodeVis += w;
       }
       const n = have.length || 1;
-      for (let a = 0; a < k; a++) out[o0 + c * k + a] = Math.round((wt ? acc[a] / wt : plain[a] / n) * 255);
+      let tot = 0;
+      for (let a = 0; a < k; a++) { out[o0 + c * k + a] = Math.round((wt ? acc[a] / wt : plain[a] / n) * 255); tot += out[o0 + c * k + a]; }
+      if (!tot || (!wt && nd.id >= L.baseCount)) { // limp-extension class nobody visited (no Balanced row exists): the pool-average policy, flagged by vis 0
+        const T = LOCK[ARCH.length][SIT.key[nd.id]];
+        for (let a = 0; a < k; a++) out[o0 + c * k + a] = Math.round(T[c * 3 + AT[AS[nd.id] + a]] * 255);
+        filled++;
+      }
     }
     vis[nd.id] = Math.min(255, Math.round(Math.log2(nodeVis + 1) * 4));
   }
@@ -288,6 +294,7 @@ function mergeMain() {
     `p ${process.env.POOL_P || P_DEFAULT} (chosen on tuning seeds 1-99, see the tune lines in the log), prior ${PRIOR}, rake 0.05 cap ${RAKE_CAP} at showdown, persona-hash ${PERSONA_HASH}`,
     `seeds ${seeds.join(',')} per-seed it ${runs.map(r => r.it).join(',')} total it ${totalIt}`,
     `nodes reached by at least one seed: ${touched} of ${nodes.filter(n => !n.term).length} decision nodes; the rest keep the Balanced prior row (vis 0)`,
+    `rows with no Balanced row and no visits (limp-extension nodes nobody reached) filled with the pool-average policy: ${filled} node-class rows`,
     `base ${BASE_FILE} sha256 ${sha(baseBytes())}`,
     `merge: visit-weighted per node+class (traverser visits, Uint16 saturating at 65535 per seed); vis byte = round(log2(visits+1)*4)`,
     `sha256 ${sha(out)} data/preflop-8-pool.bin`,
