@@ -1,0 +1,355 @@
+{
+ "hash": "2c6b12649735c878",
+ "inBand": true,
+ "stats": {
+  "vpip": {
+   "band": [
+    32,
+    40
+   ],
+   "perSeed": [
+    {
+     "v": 36.53,
+     "n": 160000,
+     "inBand": true
+    },
+    {
+     "v": 36.25,
+     "n": 160000,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "pfr": {
+   "band": [
+    12,
+    18
+   ],
+   "perSeed": [
+    {
+     "v": 13.29,
+     "n": 160000,
+     "inBand": true
+    },
+    {
+     "v": 13.19,
+     "n": 160000,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "openLimp": {
+   "band": [
+    12,
+    25
+   ],
+   "perSeed": [
+    {
+     "v": 21.15,
+     "n": 60281,
+     "inBand": true
+    },
+    {
+     "v": 20.8,
+     "n": 60487,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "multiway": {
+   "band": [
+    40,
+    60
+   ],
+   "perSeed": [
+    {
+     "v": 54.86,
+     "n": 15595,
+     "inBand": true
+    },
+    {
+     "v": 54.78,
+     "n": 15497,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "fishFoldTo3bet": {
+   "band": [
+    30,
+    45
+   ],
+   "perSeed": [
+    {
+     "v": 37.36,
+     "n": 1226,
+     "inBand": true
+    },
+    {
+     "v": 36.79,
+     "n": 1120,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "passiveRiverAggr": {
+   "band": [
+    0,
+    25
+   ],
+   "perSeed": [
+    {
+     "v": 19.29,
+     "n": 21177,
+     "inBand": true
+    },
+    {
+     "v": 19.52,
+     "n": 21245,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "passiveRiverRaise": {
+   "band": [
+    1,
+    8
+   ],
+   "perSeed": [
+    {
+     "v": 3.19,
+     "n": 6277,
+     "inBand": true
+    },
+    {
+     "v": 3.7,
+     "n": 6265,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "wtsdTable": {
+   "band": [
+    28,
+    38
+   ],
+   "perSeed": [
+    {
+     "v": 36.23,
+     "n": 43904,
+     "inBand": true
+    },
+    {
+     "v": 35.92,
+     "n": 43595,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "foldToCbet.reg": {
+   "band": [
+    45,
+    65
+   ],
+   "perSeed": [
+    {
+     "v": 48.94,
+     "n": 94,
+     "inBand": true
+    },
+    {
+     "v": 56.12,
+     "n": 98,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "wtsd.reg": {
+   "band": [
+    24,
+    32
+   ],
+   "perSeed": [
+    {
+     "v": 28.65,
+     "n": 2827,
+     "inBand": true
+    },
+    {
+     "v": 28.8,
+     "n": 2913,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "foldToCbet.casual": {
+   "band": [
+    35,
+    55
+   ],
+   "perSeed": [
+    {
+     "v": 42.54,
+     "n": 1253,
+     "inBand": true
+    },
+    {
+     "v": 44.12,
+     "n": 1319,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "wtsd.casual": {
+   "band": [
+    28,
+    38
+   ],
+   "perSeed": [
+    {
+     "v": 33,
+     "n": 8937,
+     "inBand": true
+    },
+    {
+     "v": 31.46,
+     "n": 9201,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "foldToCbet.fish": {
+   "band": [
+    20,
+    40
+   ],
+   "perSeed": [
+    {
+     "v": 27.5,
+     "n": 2320,
+     "inBand": true
+    },
+    {
+     "v": 30.6,
+     "n": 2268,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "wtsd.fish": {
+   "band": [
+    33,
+    45
+   ],
+   "perSeed": [
+    {
+     "v": 39.36,
+     "n": 16048,
+     "inBand": true
+    },
+    {
+     "v": 39.09,
+     "n": 16425,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "foldToCbet.bigfish": {
+   "band": [
+    15,
+    35
+   ],
+   "perSeed": [
+    {
+     "v": 29.06,
+     "n": 1889,
+     "inBand": true
+    },
+    {
+     "v": 30.2,
+     "n": 1689,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "wtsd.bigfish": {
+   "band": [
+    33,
+    48
+   ],
+   "perSeed": [
+    {
+     "v": 38.18,
+     "n": 10847,
+     "inBand": true
+    },
+    {
+     "v": 38.71,
+     "n": 10154,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "foldToCbet.maniac": {
+   "band": [
+    25,
+    45
+   ],
+   "perSeed": [
+    {
+     "v": 41.98,
+     "n": 455,
+     "inBand": true
+    },
+    {
+     "v": 36.86,
+     "n": 472,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  },
+  "wtsd.maniac": {
+   "band": [
+    28,
+    40
+   ],
+   "perSeed": [
+    {
+     "v": 32.22,
+     "n": 5245,
+     "inBand": true
+    },
+    {
+     "v": 32.09,
+     "n": 4902,
+     "inBand": true
+    }
+   ],
+   "inBand": true
+  }
+ },
+ "seeds": [
+  5100005,
+  5100006
+ ],
+ "hands": 20000,
+ "mixInBand": true,
+ "failing": []
+}

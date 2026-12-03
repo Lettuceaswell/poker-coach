@@ -45,7 +45,7 @@ function fidelity() {
     // model
     const E = BR.equityVsRandom(board, opps, cards[0], cards[1]);
     const L = g.legal();
-    const dist = BR.modelDist(CLUB_PERSONAS[arch], E, { canCheck: L.canCheck, toCall: L.toCall, pot, cb: g.currentBet, rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: 5, opps });
+    const dist = BR.modelDist(CLUB_PERSONAS[arch], E, { canCheck: L.canCheck, toCall: L.toCall, pot, cb: g.currentBet, rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: 5, opps, street });
     const pred = {}; const predTo = {};
     // sizes: decide()'s value bets are pot*(0.45+U*0.4), continuous, so compare per 0.1-pot bin (bluff 0.5 pot and the two raise
     // formulas are single points; those keep exact `to`)

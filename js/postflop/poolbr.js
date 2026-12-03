@@ -29,7 +29,7 @@
 //  * Intervals: 95% from the per-world sample variance (normal approx, batches of 64 worlds);
 //    exact enumeration reports a numerical half-width of one chip (1/bb BB: the engine floors rake to whole chips).
 import { evalHand, chen } from '../cards.js';
-import { CLUB_PERSONAS, CLUB_WEIGHTS } from '../bots.js';
+import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION } from '../bots.js';
 import { scoreHands } from './eval7.js';
 
 export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac'];
@@ -69,7 +69,7 @@ function hash64(str) { // pure-JS 64-bit FNV-1a style, two 32-bit lanes -> 16 he
   }
   return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
 }
-export const PERSONA_HASH = hash64(JSON.stringify(CLUB_PERSONAS) + JSON.stringify(CLUB_WEIGHTS));
+export const PERSONA_HASH = hash64(JSON.stringify(CLUB_PERSONAS) + JSON.stringify(CLUB_WEIGHTS) + 'v' + CLUB_MODEL_VERSION);
 export const MODEL = 'clubwpt-' + PERSONA_HASH;
 
 // ---------------------------------------------------------------- small utils
@@ -319,8 +319,9 @@ export function modelDist(P, E, v) {
     const raiseOK = v.canRaise && v.rc < 4;
     const gR = pGreater(E, P.noise, raiseT);
     const pRaise = raiseOK ? P.aggr * gR : 0;
-    const gC = pGreater(E, P.noise, po / P.stick);
-    const pCall = Math.max(0, gC - (raiseOK ? P.aggr * pGreater(E, P.noise, Math.max(raiseT, po / P.stick)) : 0));
+    const cT = (po + (v.street !== 'flop' && P.fcutL != null ? P.fcutL : (P.fcut || 0))) / P.stick; // matches decide(): call iff e*stick > potOdds + fcut (flop) / fcutL (turn, river)
+    const gC = pGreater(E, P.noise, cT);
+    const pCall = Math.max(0, gC - (raiseOK ? P.aggr * pGreater(E, P.noise, Math.max(raiseT, cT)) : 0));
     const q0 = Math.max(0, 1 - pRaise - pCall);
     const pBR = v.canRaise && v.rc < 3 ? q0 * P.bluff * 0.4 : 0;
     if (pRaise > 0) out.push({ type: 'raise', to: raiseTo(v.cb * 2.5 + v.pot * 0.3), p: pRaise });
@@ -578,7 +579,7 @@ function observedActions(spot) {
       const toCall = Math.max(0, cb - (bets[a.seat] || 0));
       const opps = [...inHand].filter(x => x !== a.seat).length;
       (post[a.seat] ||= []).push({ type: a.type, amount: a.amount, street, boardLen: STREET_IDX[street] + 2, opps,
-        view: { canCheck: toCall === 0, toCall, pot, cb, rc, canRaise: true, maxTo: Infinity, sb, opps } });
+        view: { canCheck: toCall === 0, toCall, pot, cb, rc, canRaise: true, maxTo: Infinity, sb, opps, street } });
       if (a.type === 'fold') inHand.delete(a.seat);
       else if (a.type === 'check') { /* nothing */ }
       else { pot += a.amount - (bets[a.seat] || 0); bets[a.seat] = a.amount; if (a.type === 'raise') { cb = Math.max(cb, a.amount); rc++; } }
@@ -695,7 +696,7 @@ function worldDist(ctx, st, pos, w, L) {
   const opps = liveCount(st) - 1;
   const E = equityVsRandom(boardOf(ctx, w, st), opps, w.c1[pos], w.c2[pos]);
   const P = ctx.params[ARCH[w.arch[pos]]];
-  const raw = modelDist(P, E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps });
+  const raw = modelDist(P, E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps, street: st.street });
   return normalizeEntries(L, raw);
 }
 function sampleWorld(ctx, rng) {
@@ -792,7 +793,7 @@ function nodeDists(ctx, wd, st, pos) {
       const key = a * 4096 + Math.round(E * 1000);
       ent = memo.get(key);
       if (!ent) {
-        const raw = modelDist(ctx.params[ARCH[a]], E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps });
+        const raw = modelDist(ctx.params[ARCH[a]], E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps, street: st.street });
         ent = normalizeEntries(L, raw); memo.set(key, ent);
       }
     }
