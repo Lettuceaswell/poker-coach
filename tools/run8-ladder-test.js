@@ -162,6 +162,32 @@ if (part === 'all' || part === 'browser') {
       ok(lost === !!(await pg.$('[data-rung-warn]')), `rung screen warning matches the data (${lost})`);
       await pg.context().close();
     }
+    { // every rung renders: idea, example labels (multiway = "not solved for N players"), checkpoint of 8 loads; fade reaches mid and min
+      const order = P.rank(les).map(r => r.id);
+      const seed = (drills) => ({ v: 1, drills: { 'iso-raise': { n: 3, ok: 1 } }, sessions: [], post: { done: order.map(id => ({ id, at: 1, score: 8, n: 8 })), tries: {}, best: {}, drills } });
+      const pg = await mk({ width: 390, height: 844 }, 'classic');
+      await pg.evaluate((st) => localStorage.setItem('pc-club-ladder-v1', JSON.stringify(st)), seed({}));
+      await pg.reload(); await pg.waitForSelector('#modeLadder');
+      for (const id of order) {
+        await openLadder(pg); await pg.click(`[data-rung-id="${id}"]`); await pg.waitForSelector('[data-rung-idea]');
+        const t = await pg.$eval('[data-rung-example]', e => e.innerText), items = P.itemsOf(itm, id), ex = P.exampleOf(itm, id);
+        const mwLabel = ex.nPlayers > 2 ? new RegExp(`Balanced: not solved for ${ex.nPlayers} players`).test(t) : /Balanced: /.test(t);
+        ok(/vs this table/.test(t) && mwLabel && (await pg.$$('[data-rung-example] [data-opt][data-bb]')).length >= 2, `${id.slice(10)}: example labelled (${ex.nPlayers} players: ${ex.nPlayers > 2 ? 'not solved for N players' : 'Balanced: approximate'}), BB per option`);
+        await pg.click('[data-club-cp]'); await pg.waitForSelector('[data-club-mode="cp"]');
+        ok((await pg.$eval('.rung-count', e => e.textContent)).includes('of 8'), `${id.slice(10)}: checkpoint of 8 loads`);
+        await pg.click('#panelClose').catch(() => {}); await pg.waitForTimeout(250);
+      }
+      const mws = [...new Set(itm.spots.filter(x => x.nPlayers > 2).map(x => x.nPlayers))];
+      ok(mws.length > 0, `multiway items present (${mws.join(',')} players), labelled "not solved for N players" above`);
+      for (const [d, want] of [[{ [order[0]]: { n: 12, ok: 10 } }, 'mid'], [{ [order[0]]: { n: 25, ok: 23 } }, 'min']]) {
+        await pg.evaluate((st) => localStorage.setItem('pc-club-ladder-v1', JSON.stringify(st)), seed(d));
+        await pg.reload(); await pg.waitForSelector('#modeLadder'); await openLadder(pg); await pg.click(`[data-rung-id="${order[0]}"]`); await pg.waitForSelector('[data-club-start]'); await pg.click('[data-club-start]');
+        await pg.waitForSelector('[data-hint]');
+        ok((await pg.$eval('[data-hint]', e => e.dataset.fade)) === want, `hint fades to ${want} after ${d[order[0]].n} drills at ${Math.round(100 * d[order[0]].ok / d[order[0]].n)}%`);
+      }
+      ok(pg.errs.length === 0, 'old store with drills.iso-raise: Ladder opens, no page errors ' + pg.errs.slice(0, 2).join('|'));
+      await pg.context().close();
+    }
     for (const look of ['classic', 'lounge', 'arcade', 'paper', 'tv']) {
       const pg = await mk({ width: 390, height: 844 }, look); await openLadder(pg);
       const rows = await list(pg); await pg.click(`[data-rung-id="${rows[0].id}"]`); await pg.waitForSelector('[data-rung-example]');

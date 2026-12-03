@@ -170,6 +170,7 @@ if (!isMainThread) {
   });
   const rows = todo.map(l => { const s = stats(tot[l.id], hands[l.id]); return { id: l.id, name: l.name, rule: l.rule, mistake: l.mistake, ...s, seeds: { start: SEED0, count: hands[l.id] }, method: 'paired-sim' }; });
   const prev = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null;
+  if (prev && prev.lessons.some(r => r.blocks || r.passes) && !process.argv.includes('--force')) { console.error(`refusing to overwrite ${out}: it holds merged passes (tools/club-post-merge.js). Write to another --out (e.g. data/club-post-passes/x.json) or pass --force.`); process.exit(2); }
   const by = {}; for (const r of (prev && prev.lessons) || []) by[r.id] = r; for (const r of rows) by[r.id] = r;
   const all = ALL.filter(l => by[l.id]).map(l => by[l.id]);
   const post = all.filter(r => r.id !== 'iso-raise').sort((a, b) => b.bbPer100Spots - a.bbPer100Spots);

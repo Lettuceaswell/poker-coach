@@ -23,6 +23,7 @@ export function buildSpot(it) {
   const hero = 0, vs = it.v.map(x => x[0]);
   const all = [hero, ...vs];
   const hist = []; let pot = 15; // blinds (rough)
+  const inn = {}; for (const s of all) inn[s] = 30; // chips each seat has put in (preflop open/call 30), so stacks are 1000 minus this
   const open = it.pre === 'h' ? hero : vs[0];
   hist.push({ street: 'preflop', seat: open, type: 'raise', amount: 30 }); pot += 30;
   for (const s of all) if (s !== open) { hist.push({ street: 'preflop', seat: s, type: 'call', amount: 30 }); pot += 30; }
@@ -33,15 +34,15 @@ export function buildSpot(it) {
     for (const a of acts) {
       const [seat, type, frac] = a;
       if (type === 'check') hist.push({ street, seat, type, amount: 0 });
-      else if (type === 'bet' || type === 'raise') { const to = Math.round(frac * pot / 5) * 5; // frac of the pot before the bet (raise: of the pot incl. the bet)
-        pot += to - (put[seat] || 0); put[seat] = to; cb = to; hist.push({ street, seat, type: 'raise', amount: to }); }
-      else if (type === 'call') { pot += cb - (put[seat] || 0); put[seat] = cb; hist.push({ street, seat, type, amount: cb }); }
+      else if (type === 'bet' || type === 'raise') { const to = Math.min(Math.round(frac * pot / 5) * 5, 1000 - inn[seat] + (put[seat] || 0)); // frac of the pot before the bet; never more than the stack
+        inn[seat] += to - (put[seat] || 0); pot += to - (put[seat] || 0); put[seat] = to; cb = to; hist.push({ street, seat, type: 'raise', amount: to }); }
+      else if (type === 'call') { inn[seat] += cb - (put[seat] || 0); pot += cb - (put[seat] || 0); put[seat] = cb; hist.push({ street, seat, type, amount: cb }); }
     }
     toCall = cb - (put[hero] || 0);
   }
   const live = [];
   for (let k = 1; k <= SEATS; k++) { const i = (BUTTON + k) % SEATS; if (all.includes(i)) live.push(i); }
-  const stacks = {}; for (const s of all) stacks[s] = 100 - 3;
+  const stacks = {}; for (const s of all) stacks[s] = (1000 - inn[s]) / BB; // BB, real chips left
   const reads = {}; for (const [s, a] of it.v) reads[s] = { archetype: a, conf: 0.8 };
   const board = it.board.slice(0, nBoard[last] * 2);
   return { street: last, board: cards(board), heroSeat: hero, hero: cards(it.hero), pot, toCall, currentBet: cb, raiseCount: 1, bb: BB, sb: 5,

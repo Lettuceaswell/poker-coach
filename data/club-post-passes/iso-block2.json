@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "model": "vs this table (tuned pool model, CLUB_MODEL_VERSION 4; assumptions, not measurements of his table)",
+ "method": "Seeded paired simulation. Engine js/engine.js, 8 seats, 100 BB, 5% rake capped at 8 BB. Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot; same seeded deck and bot rng. bbPer100Spots = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) of paired differences; n = spots; hands = hands simulated. Stop rule: >= 150000 hands, then stop when CI half-width < 30% of the estimate, else continue to 300000.",
+ "seeds": {
+  "start": 9200000
+ },
+ "lessons": [
+  {
+   "id": "iso-raise",
+   "name": "Raise bigger against limpers",
+   "rule": "Raise to 3 BB plus 1 BB per limper (4 BB plus 1 per limper from the blinds)",
+   "mistake": "Raise a flat 2.5 BB no matter how many limped",
+   "n": 4987,
+   "hands": 180000,
+   "bbPer100Spots": 9.1,
+   "ci95": 45.5,
+   "ruleBbPer100": 142.5,
+   "mistakeBbPer100": 133.4,
+   "seeds": {
+    "start": 10200000,
+    "count": 180000
+   },
+   "method": "paired-sim"
+  }
+ ]
+}
