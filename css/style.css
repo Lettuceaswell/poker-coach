@@ -1063,3 +1063,7 @@ body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { 
 .ans-line .mixline { flex-wrap: nowrap; font-size: 13px; line-height: 18px; gap: 0 8px; }
 body[data-table="clubwpt"] .dk-pick { border-color: #f2f2f2; }
 body[data-table="clubwpt"] .dk-pick b { color: #f2f2f2; }
+/* Look row (Settings): five options must fit 360-430 px in every look */
+.seg[data-key="look"] button { padding-left: 8px !important; padding-right: 8px !important; letter-spacing: 0 !important; }
+.set-row:has(.seg[data-key="look"]) > span { flex: none; }
+@media (max-width: 380px) { .seg[data-key="look"] button { padding-left: 6px !important; padding-right: 6px !important; font-size: 13px !important; } }
