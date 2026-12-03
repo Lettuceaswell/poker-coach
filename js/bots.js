@@ -10,17 +10,35 @@ export const PERSONAS = {
 };
 export const PERSONA_KEYS = Object.keys(PERSONAS);
 
+// ClubWPT Gold pool archetypes (opt-in via makeBot opts.pool === 'clubwpt'). Same fields as PERSONAS.
+// Never shown on any screen before the read-the-table reveal.
+export const CLUB_PERSONAS = {
+  reg: { play: 4.8, raise: 5.5, threeBet: 11, aggr: 0.6, bluff: 0.1, stick: 0.8, noise: 0.05 },
+  casual: { play: 4.2, raise: 7, threeBet: 14, aggr: 0.15, bluff: 0.02, stick: 1.3, noise: 0.12 },
+  fish: { play: 4, raise: 4.8, threeBet: 13, aggr: 0.2, bluff: 0.03, stick: 2.3, noise: 0.16 },
+  bigfish: { play: 2.5, raise: 5, threeBet: 13, aggr: 0.2, bluff: 0.03, stick: 2.1, noise: 0.18 },
+  maniac: { play: 3, raise: 5, threeBet: 9, aggr: 0.75, bluff: 0.28, stick: 1.2, noise: 0.12 },
+};
+export const CLUB_WEIGHTS = { reg: 0.15, casual: 0.30, fish: 0.30, bigfish: 0.15, maniac: 0.10 };
+const CLUB_KEYS = Object.keys(CLUB_PERSONAS);
+function drawClub(rng) {
+  let r = rng();
+  for (const k of CLUB_KEYS) { r -= CLUB_WEIGHTS[k]; if (r < 0) return k; }
+  return CLUB_KEYS[CLUB_KEYS.length - 1];
+}
+
 const NAMES = ['riverrat', 'kev_22', 'jess.b', 'nitbot', 'lucky7', 'mo_money', 'ace_hi', 'big_sal',
   'chipz', 'turbo_tom', 'lindz', 'dee.dee', 'Porkchop', 'mr_fold', 'cardsharkk', 'tilted_tina',
   'gutshot_g', 'sammie', 'potlord', 'jjforlife', 'r0ckstar', 'busterb', 'tabby_cat', 'nuts_or_bust',
   'grandpa_joe', 'sunnyside', 'kingkongg', 'velvet', 'el_gato', 'hotdog_hal'];
-export function makeBot(taken = new Set(), rng = Math.random) {
+export function makeBot(taken = new Set(), rng = Math.random, opts = null) {
   const pick = (arr) => {
     const free = arr.filter(x => !taken.has(x));
     const v = free[Math.floor(rng() * free.length)] ?? arr[0];
     taken.add(v);
     return v;
   };
+  if (opts && opts.pool === 'clubwpt') return { name: pick(NAMES), persona: drawClub(rng), pool: 'clubwpt', isBot: true };
   return {
     name: pick(NAMES),
     persona: PERSONA_KEYS[Math.floor(rng() * PERSONA_KEYS.length)],
@@ -32,7 +50,9 @@ const roundTo = (x, unit) => Math.max(unit, Math.round(x / unit) * unit);
 
 export function decide(game, seat, rng = Math.random) {
   const p = game.players[seat];
-  const P = PERSONAS[p.persona] || PERSONAS.regular;
+  // 'fish' and 'maniac' exist in both tables: ClubWPT tables (rake on, or bot marked pool) use the club params.
+  const club = game.rake || p.pool === 'clubwpt';
+  const P = (club && CLUB_PERSONAS[p.persona]) || PERSONAS[p.persona] || CLUB_PERSONAS[p.persona] || PERSONAS.regular;
   const L = game.legal();
   const bb = game.bb;
   const pot = game.totalPot;
