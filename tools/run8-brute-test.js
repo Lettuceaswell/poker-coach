@@ -21,4 +21,12 @@ eq('CF3 bet 10 then fold to raise', brute({ ...s1, hero: catcher }, 'bet:10', r2
 // CF4 3-player: hero set bets 10 into 20, V1 and V2 each one losing combo, each calls 50%: .25*19 + .5*28 + .25*37.5 = 28.125
 const s4 = { ...s1, live: [0, 1, 2] };
 eq('CF4 3-way bet 10', brute(s4, 'bet:10', { 1: [{ cards: air, w: 1 }], 2: [{ cards: cards('Td 6c'), w: 1 }] }, fix([{ type: 'call', p: .5 }, { type: 'fold', p: .5 }])), 28.125);
+// CF5 (R8-FREEZE-fix; toy9 raise:42 regression class): hero has 20 BB left (stack 20), villain bets 50 BB into 20 and hero can only call 20.
+// Villain's uncalled 30 BB goes back to villain: pot 20+50+20 = 90, minus excess 30 -> rake base 60, rake 3. Hero (catcher) vs 50% nuts / 50% air:
+// nuts -> -20; air -> hero wins 20+40-3 = 57 (net +37). Call EV = .5x(-20) + .5x37 = 8.5; fold 0. (Old oracle paid hero the excess: 67 net, EV 23.5.)
+const s5 = { ...base, hero: catcher, pot: 700, toCall: 500, currentBet: 500, raiseCount: 1, live: [1, 0], stacks: { 0: 20, 1: 90 }, history: [{ street: 'river', seat: 1, type: 'raise', amount: 500 }] };
+eq('CF5 short-stack call vs overbet', brute(s5, 'call', r2, fix([{ type: 'check', p: 1 }])), 8.5);
+eq('CF5 fold', brute(s5, 'fold', r2, fix([{ type: 'check', p: 1 }])), 0);
+{ const { toySpots, makePolicy } = await import('./score/v8/toy.js'); const t = toySpots()[9];
+  eq('toy9 raise:42 (engine.js side pots)', +brute(t.spot, 'raise:42', t.ranges, makePolicy(t.policySpec)).toFixed(3), 46.947); }
 process.exit(bad ? 1 : 0);

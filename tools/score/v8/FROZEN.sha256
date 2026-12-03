@@ -1,6 +1,6 @@
 f2087bce7644d83100cd207bc6241b4e12cb9f1fa7cf8049a14e59a0d821ef77  tools/score/v8/answer-worker.js
-1a222c83a11ce773bbb8a4e7d9d1925d52f49720a0ce86db34ec60bcd343ebd0  tools/score/v8/app-score-v8.js
-3fb66fd982c45369df2188af8f04179d08bc1f6f2653903695ac6a7d2b76df6e  tools/score/v8/brute.js
+e16b7871aab0517a5c2c78c43cdeaad573dd832b0d720896b9b13b27949c34b7  tools/score/v8/app-score-v8.js
+14755d2559892afaab06ee05fc352625939ff446cba0d3b367cde18cb6af53a4  tools/score/v8/brute.js
 38ee3d61c4ec38b5295bf471b73fe458a09c3f98d3f28baf010aa524616ef859  tools/score/v8/cats/clarity.js
 45c945254e5d8d40466b9103781aa7806340f1ccfd24e56e16384ddb9151c194  tools/score/v8/cats/coverage.js
 3e76157438a5321942c36c17e6f78e220937a85fbb64b873373644e4d091ea97  tools/score/v8/cats/learning.js
@@ -13,7 +13,7 @@ cce4388674171b8f40c26545899da0d6d08fd586fe293a1ef85c108a7a3cada5  tools/score/v8
 511b2e59b137bda1162a3e4e451fe54de4e799944c1f402fea23ff8185de8b8f  tools/score/v8/POOL.md
 c6f92512f811a9d20f1821fbe2b0cf0a155fb5741c5a93d9970925bf2de540d5  tools/score/v8/postflop-stats.js
 7431b89d023c6971751c6404522c32535c9ccffb58c0a401e252561ba676bc88  tools/score/v8/README.md
-11e0ec69b889efd2788f1e622ac3fe41bb1190b4c88e542d113737060f2ba8a1  tools/score/v8/SCORE.md
+5a1c63a03b5c7302417205696ec5a5aac6d84332b25c9ceb8653f70598f0635d  tools/score/v8/SCORE.md
 e5f364f7bca8fa96b7b442eed3651775ef1e1fbd01feab0f04ef4f92c0670534  tools/score/v8/sim-worker.js
 55e388bfbc5b4fab68874f7aad0185b5a9d895c5c47d5261f65e4c37ff475ef1  tools/score/v8/tour-v8.js
 4d703c2cc5b5ca0b7f5ca849ac12d96282f846bacbd47e59a70af24205333884  tools/score/v8/toy.js

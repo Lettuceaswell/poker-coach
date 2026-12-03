@@ -45,11 +45,21 @@ export function brute(spot, key, ranges, policy) {
     const rake = spot.rake ? Math.min(base * spot.rake.pct, spot.rake.capBB * bb) : 0;
     const paid = st.bets[hero] - heroBet0;
     if (st.folded.has(hero)) return -paid / bb;
-    let share;
-    if (alive.length === 1) share = tot - rake;
-    else {
-      const sc = alive.map(s => (s === hero ? heroScore : score(it.c[s]))), best = Math.max(...sc);
-      share = sc[alive.indexOf(hero)] === best ? (tot - rake) / sc.filter(x => x === best).length : 0;
+    // side pots (engine.js showdown() is the reference): layer the contributions; each layer is won by the best live seat that reached
+    // it; a layer nobody else reached (an uncalled excess) goes back to its sole contributor. Rake comes off the main pot first.
+    const cons = live.map(s => ({ s, c: st.bets[s] }));
+    const levels = [...new Set(cons.map(x => x.c).filter(c => c > 0))].sort((p, q) => p - q);
+    const sc = {}; for (const s of alive) sc[s] = s === hero ? heroScore : score(it.c[s]);
+    let share = 0, rakeLeft = rake, prev = 0;
+    for (const lv of [0, ...levels]) {
+      let amt = lv === 0 ? pot0 : cons.reduce((a, x) => a + Math.max(0, Math.min(x.c, lv) - prev), 0);
+      if (lv !== 0) prev = lv;
+      const cut = Math.min(amt, rakeLeft); rakeLeft -= cut; amt -= cut;
+      const elig = alive.filter(s => lv === 0 || st.bets[s] >= lv);
+      if (!elig.length || !amt) continue;
+      const best = Math.max(...elig.map(s => sc[s]));
+      const ws = elig.filter(s => sc[s] === best);
+      if (ws.includes(hero)) share += amt / ws.length;
     }
     return (share - paid) / bb;
   };

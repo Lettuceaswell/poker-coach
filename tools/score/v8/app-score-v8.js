@@ -26,10 +26,14 @@ if (wantVetoes) {
     out.vetoes = await (await import(pathToFileURL(vf).href)).run(root, { mainRoot, poolInBand: poolMod.poolInBand, results: out.cats });
   } catch (e) { out.vetoes = { error: String(e.message || e).split('\n')[0] }; }
 }
-out.total = +Object.values(out.cats).reduce((a, c) => a + (c.points || 0), 0).toFixed(2);
+out.uncappedTotal = +Object.values(out.cats).reduce((a, c) => a + (c.points || 0), 0).toFixed(2);
+// R8-D8: when --vetoes ran and any veto hit, the total is capped at 40 (the veto module's own cap if it reports one)
+const vetoHit = !!(out.vetoes?.hits?.length || out.vetoes?.vetoes?.some?.(v => v.hit));
+out.cappedTotal = vetoHit ? Math.min(out.uncappedTotal, 40) : out.uncappedTotal;
+out.total = out.cappedTotal;
 out.max = Object.values(out.cats).reduce((a, c) => a + c.max, 0);
 out.seconds = Math.round((Date.now() - t0) / 1000);
 if (jsonOut && jsonOut !== true) fs.writeFileSync(jsonOut, JSON.stringify(out, null, 1));
-console.log(`v8 ${only || 'all'}: ${out.total}/${out.max} in ${out.seconds}s`);
+console.log(`v8 ${only || 'all'}: ${out.total}/${out.max} in ${out.seconds}s` + (vetoHit ? ` (veto cap: uncapped ${out.uncappedTotal})` : ''));
 for (const [k, c] of Object.entries(out.cats)) { console.log(`  ${k.padEnd(10)} ${c.points}/${c.max}` + (c.notes?.length ? '  ' + c.notes.join('; ') : '')); for (const [s, v] of Object.entries(c.subs || {})) console.log(`    ${s.padEnd(12)} ${v.points}/${v.max}  ${v.raw ?? ''}`); }
 process.exit(0);
