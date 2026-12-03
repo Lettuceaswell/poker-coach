@@ -26,7 +26,7 @@ export function installClubLessons(ctx) {
       <span class="rung-n">${i + 1}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
       <span class="rung-sub small dim">Worth about ${esc(bbText(r))}${r.bb == null ? '' : ` (spots in the simulation: ${r.n}, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : ''}`} · vs this table</span></span></button>`).join('');
     return `<div class="ladder" data-club-ladder="1"><p class="ladder-place">ClubWPT lessons, best-paying first</p>
-      <p class="small dim">Each lesson is one idea, a worked example and drills. The BB value comes from a seeded simulation against the modelled pool (tools/club-lessons.js): what following the lesson earns over the common mistake, in the spots where it comes up. The pool is a model, not your table.</p>
+      <p class="small dim">Each lesson is one idea, a worked example and drills. The BB value comes from simulated hands against a model of the ClubWPT pool: what following the lesson earns over the common mistake, in the spots where it comes up. The pool is a model, not your table.</p>
       <div class="rung-list">${rows}</div></div>`;
   }
   async function openLadder() { await loadData(); showList(); }
