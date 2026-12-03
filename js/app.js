@@ -2,7 +2,7 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage } from './coach.js';
 import { RARE_VIS, spotClass } from './coverage.js';
 import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
@@ -982,9 +982,10 @@ async function loadStrategy(n) {
   if (strategies[n]) return;
   strategies[n] = 'loading';
   try {
-    if (n >= 7 && typeof Worker !== 'undefined') {
-      // 7/8 seats: tree built in a Worker, files fetched meanwhile; installed in one synchronous step (buttons never wait)
-      strategies[n] = await loadBig(n);
+    if (n >= 7) {
+      // 7/8 seats: tree built in a Worker (main-thread fallback after 12 s), files fetched meanwhile; installed in one
+      // synchronous step (buttons never wait). Never spins forever: 90 s without an answer counts as a failed load.
+      strategies[n] = await Promise.race([loadBig(n), new Promise((_, rej) => setTimeout(() => rej(new Error('took longer than 90 s')), 90000))]);
       loadPoolBig(n).then(ps => { if (ps && strategies[n] && strategies[n].strat) { strategies[n].pool = ps; if (heroTurn) { cs = readSpot(); render(); } } });
     } else {
     const get = async (f) => {
@@ -996,9 +997,13 @@ async function loadStrategy(n) {
     const [bin, vis] = await Promise.all([get(`preflop-${n}.bin`), get(`preflop-${n}.vis`)]);
     strategies[n] = { strat: decodeStrategy(n, bin), vis };
     }
-  } catch (e) { strategies[n] = 'missing'; setTimeout(() => { delete strategies[n]; }, 60000); }
+  } catch (e) { strategies[n] = 'missing'; loadErr[n] = String((e && e.message) || e); setTimeout(() => { delete strategies[n]; }, 60000); }
   if (heroTurn) { cs = readSpot(); render(); }
 }
+const loadErr = {};
+// progress on the coach line while the 7/8-seat answers load (throttled repaint)
+let stageT = 0;
+onLoadStage(() => { if (stageT) return; stageT = setTimeout(() => { stageT = 0; if (heroTurn && cs && cs.loading) { try { $('status').innerHTML = coachHTML(); } catch (e) {} } }, 250); });
 
 let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
@@ -1016,7 +1021,7 @@ function readSpot(force) {
   const S = strategies[n];
   if (!S) { loadStrategy(n); return { loading: true, big: n >= 7 ? n : 0 }; }
   if (S === 'loading') return { loading: true, big: n >= 7 ? n : 0 };
-  if (S === 'missing') return null;
+  if (S === 'missing') return n >= 7 && loadErr[n] ? { off: true, why: `Couldn't load the ${n}-player answers (${loadErr[n]}). Trying again in a minute.` } : null;
   const m = mapSpot(game);
   const h = hero();
   const cls = handClass(h.cards);
@@ -1153,8 +1158,8 @@ function statusBlocks(sp) {
 }
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
-    if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…` : 'Coach loading…'}</span>`;
-    if (cs.off) return `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>`;
+    if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…${loadStage[cs.big] && loadStage[cs.big] !== 'ready' ? ' ' + loadStage[cs.big] : ''}` : 'Coach loading…'}</span>`;
+    if (cs.off) return cs.pos ? `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>` : `<span class="coach dim">${cs.why}</span>`;
     const parts = ordered(cs.mix).filter(m => m.hi >= m.lo)
       .map(m => `<span class="mx"><b class="${cs.pick === m ? 'picked' : ''}" style="color:${COLOR[m.t]}">${m.label}</b> ${m.lo === m.hi ? m.lo : m.lo + '–' + m.hi}</span>`).join('');
     if (isClub()) {
