@@ -22,6 +22,7 @@ import { dueLine } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
+import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
@@ -886,6 +887,7 @@ async function loop() {
   }
 }
 
+
 // ---------- coach ----------
 const strategies = {};   // n -> { strat, vis } | 'loading' | 'missing'
 async function loadStrategy(n) {
@@ -942,8 +944,20 @@ function readSpot() {
     label: a.t === 'f' ? 'Fold' : a.t === 'c' ? (cur > h.bet / BB ? 'Call' : 'Check') : a.to >= STACK ? 'All-in' : `Raise ${num(iso(a) * BB)}`,
   }));
   const rare = S.vis[m.node.id] < RARE_VIS;
+  // ClubWPT: the vs-this-table row at the same node (base node ids are shared with the pool tree). Limped pots map to a base node
+  // that ignores the limpers, so they get no table answer here (fallback label).
+  const mkMix = (pr) => m.node.acts.map((a, i) => ({
+    t: a.t, to: iso(a), freq: pr[i],
+    label: a.t === 'f' ? 'Fold' : a.t === 'c' ? (cur > h.bet / BB ? 'Call' : 'Check') : a.to >= STACK ? 'All-in' : `Raise ${num(iso(a) * BB)}`,
+  }));
+  let tbl = null, tblThin = false;
+  if (isClub() && S.pool && !m.limpers && m.quality === 'exact') {
+    const tp = strategyAt(S.pool.strat, m.node, cls);
+    if (tp) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
+  }
   // ClubWPT: thin or approximate spots (and limped 7/8-seat spots with no table answer) are labelled estimates, never counted as exact
   const estimate = isClub() && spotClass({ quality: m.quality, vis: S.vis[m.node.id], limpers: m.limpers, big: n >= 7, hasPool: !!S.pool }) === 'estimate';
+  if (tbl) return withRoll({ ...base, mix: tbl, tbl, bal: mix, quality: m.quality, why: m.why, rare: tblThin, nodeId: m.node.id, n, ...(tblThin ? { estimateSpot: true } : {}) });
   return withRoll({ ...base, mix, quality: m.quality, why: m.why, rare, nodeId: m.node.id, n, ...(estimate ? { estimateSpot: true } : {}) });
 }
 
@@ -1033,12 +1047,30 @@ function tag(sp) {
 }
 
 // what goes in the status line
+// ClubWPT status line: both answers by name. The table pick is green (class picked on a b), Balanced is white (data-pick).
+function statusBlocks(sp) {
+  const pct = (m) => `${m.label} ${Math.round(m.freq * 100)}%`;
+  const balMix = (sp.bal || sp.mix).filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq);
+  const topB = balMix[0];
+  const bal = balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
+  const est = sp.estimateSpot ? ' <em data-estimate>estimate</em>' : '';
+  if (sp.tbl) {
+    const tbl = ordered(sp.mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${sp.pick === m ? 'picked' : ''}" style="${sp.pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${m.label}</b> ${Math.round(m.freq * 100)}% <i class="dimdie">${m.lo === m.hi ? m.lo : m.lo + '–' + m.hi}</i></span>`).join('');
+    return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${tbl}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
+  }
+  return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em> <em data-estimate>no table answer here yet</em></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced — no table answer here yet</em>${est}<span class="mixline">${bal}</span></span>`;
+}
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
     if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…` : 'Coach loading…'}</span>`;
     if (cs.off) return `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>`;
     const parts = ordered(cs.mix).filter(m => m.hi >= m.lo)
       .map(m => `<span class="mx"><b class="${cs.pick === m ? 'picked' : ''}" style="color:${COLOR[m.t]}">${m.label}</b> ${m.lo === m.hi ? m.lo : m.lo + '–' + m.hi}</span>`).join('');
+    if (isClub()) {
+      const anim2 = roll !== shownRoll ? ' anim' : '';
+      shownRoll = roll;
+      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt"><span class="die${anim2}">${roll}</span>${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${statusBlocks(cs)}${cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : ''}</span>`;
+    }
     const lv = cs.live ? `<span class="meter-row">${meter(cs.live)}</span>`
       : cs.three ? `<span class="meter-row"><span class="meter-text" data-coach="three-way">3-way solve · No guarantee</span></span>` : '';
     const anim = roll !== shownRoll ? ' anim' : '';
@@ -1054,13 +1086,22 @@ function grade(type) {
   if (!sp || sp.loading || sp.off || !sp.mix) return;
   const t = type === 'fold' ? 'f' : type === 'raise' ? 'r' : 'c';
   const byT = {};
-  for (const m of sp.mix) byT[m.t] = (byT[m.t] || 0) + m.freq;
+  for (const m of (sp.bal || sp.mix)) byT[m.t] = (byT[m.t] || 0) + m.freq;
   if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined)) return;
   const f = byT[t] ?? 0;
-  const topT = pickDir({ mix: sp.mix }); // one shared pick: the grade chip and the calibration verdict read the same function
+  const topT = pickDir({ mix: sp.bal || sp.mix }); // one shared pick: the grade chip and the calibration verdict read the same function
   const mine = { freq: f };
   const top = topT === t ? mine : null;
-  const [word, cls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+  const [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+  let word = bword, cls = bcls, poolRec = null;
+  if (isClub() && sp.tbl) {
+    // ClubWPT with a table answer: the chip grades the vs-this-table mix; the Balanced grade stays in the record's own fields
+    const tby = {}; for (const m of sp.tbl) tby[m.t] = (tby[m.t] || 0) + m.freq;
+    const tf = tby[t] ?? 0, ttop = pickDir({ mix: sp.tbl }) === t;
+    [word, cls] = tf >= 0.5 || ttop ? ['Best', 'g'] : tf >= 0.15 ? ['Good', 'g'] : tf >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+    const tp = [...sp.tbl].sort((a, b) => b.freq - a.freq)[0];
+    poolRec = { grade: word, gcls: cls, pick: tp ? tp.label : null, mix: sp.tbl.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })) };
+  }
   if (sp.quality === 'exact' && !sp.rare && !assisted) {
     session.pfN++;
     if (cls === 'g') session.pfGood++;
@@ -1069,10 +1110,10 @@ function grade(type) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : ''}${solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
-  logHeroDecision(sp, t, word, cls);
+  logHeroDecision(sp, t, bword, bcls, poolRec);
 }
 
 // preflop situation label from the history before the hero acts
@@ -1084,14 +1125,14 @@ function preflopSit() {
   return raises === 0 ? (limps ? 'vs limpers' : 'first in') : raises === 1 ? 'vs open' : raises === 2 ? 'vs 3-bet' : 'vs 4-bet+';
 }
 
-function logHeroDecision(sp, t, word, gcls) {
+function logHeroDecision(sp, t, word, gcls, poolRec) {
   const heroI = game.players.findIndex(p => p.isHero);
   const L = game.legal();
   const pre = game.street === 'preflop';
   const rec = {
     street: game.street, pos: sp.pos, hand: sp.hand, chosen: t, grade: word, gcls,
-    mix: sp.mix.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })),
-    pick: sp.pick ? sp.pick.label : null,
+    mix: (sp.bal || sp.mix).map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })),
+    pick: sp.bal ? [...sp.bal].sort((a, b) => b.freq - a.freq)[0].label : sp.pick ? sp.pick.label : null,
     quality: pre ? (sp.quality === 'exact' && !sp.rare ? 'exact' : sp.quality) : sp.solved ? 'solved' : 'estimate',
     facing: L.toCall > 0, firstAct: !pre && !game.history.some(h => h.street === game.street), board: game.board.slice(), pot: game.totalPot / BB,
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
@@ -1100,7 +1141,7 @@ function logHeroDecision(sp, t, word, gcls) {
     rec.exploit = cs && cs.live && cs.live.exploit != null ? cs.live.exploit : null;
     rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
   }
-  if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = sp.answerKind || 'balanced-fallback'; if (sp.pool) rec.pool = sp.pool; } // w-answers fills answerKind/pool
+  if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (assisted) rec.assisted = true;
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
   if (L.toCall > 0) {
@@ -1253,9 +1294,9 @@ async function openCoachPanel() {
     const d = strat ? preflopDetail(game, heroI, strat) : null;
     if (!d) { html = '<p class="dim">No solution for this spot yet.</p>'; }
     else {
-      html += `<section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
+      html += `<section><h4>Your range here${isClub() ? ' (Balanced)' : ''}</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
       html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
-      if (cs.mix) html += `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
+      if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
     }
   } else {
     const token = {};
@@ -1283,7 +1324,8 @@ function deskCoachDetail() {
   const S = strategies[n];
   const strat = S && S.strat ? S.strat : null;
   const spotCs = cs, pick = cs.pick?.label;
-  const mixHtml = `<section><h4>Solver mix for ${spotCs.hand}</h4>${spotCs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(spotCs.mix, pick)}</section>`;
+  const mixHtml = isClub() ? `<section><h4>Answers for ${spotCs.hand}</h4>${answerBlocksHTML(spotCs)}</section>`
+    : `<section><h4>Solver mix for ${spotCs.hand}</h4>${spotCs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(spotCs.mix, pick)}</section>`;
   try {
     if (game.street === 'preflop') {
       const d = strat ? preflopDetail(game, heroI, strat) : null;
@@ -1326,7 +1368,7 @@ function postflopPanelHTML(d, solved, waiting) {
         const lbl = a.type === 'fold' ? 'Fold' : a.type === 'check' ? 'Check' : a.type === 'call' ? 'Call' : a.type === 'allin' ? 'All-in' : `${a.type === 'bet' ? 'Bet' : 'Raise'} ${a.amount.toFixed(1)}`;
         return `<div class="${solved.values[i] === best ? 'best' : ''}"><span>${lbl}</span><b>${bbTxt(solved.values[i])} BB</b></div>`; }).join('')}</div><p class="dim small">Expected value of each option with your exact hand, from the live solve.</p></section>`;
     }
-    if (cs.mix) html += `<section><h4>Coach mix</h4>${mixRows(cs.mix, cs.pick?.label)}${cs.three ? `<p class="dim small">Three-player solve, ${cs.three.iters} passes over narrowed ranges. No guarantee: with three players no mix is provably unexploitable, so read this as the best available advice, not a proof.</p>` : ''}</section>`;
+    if (cs.mix) html += `<section><h4>Coach mix</h4>${isClub() ? answerBlocksHTML(cs) : mixRows(cs.mix, cs.pick?.label)}${cs.three ? `<p class="dim small">Three-player solve, ${cs.three.iters} passes over narrowed ranges. No guarantee: with three players no mix is provably unexploitable, so read this as the best available advice, not a proof.</p>` : ''}</section>`;
     if (waiting) html += '<p class="dim small solver-wait">Reading the solver for option values and your range…</p>';
   }
   return html;
@@ -1366,10 +1408,10 @@ function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
     const grid = d.street === 'preflop' ? storedPreflopGrid(strategies, d) : null;
     return `<div class="rstep" data-k="${k}">
-      <div class="rstep-head"><span class="grade ${d.gcls}">${d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+      <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? 'Bet/Raise' : (d.facing ? 'Call' : 'Check')}</span></div>
-      <div class="rstep-body">${mixRows(d.mix, d.pick)}
+      <div class="rstep-body">${d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
         ${d.need != null ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(d.facts) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
