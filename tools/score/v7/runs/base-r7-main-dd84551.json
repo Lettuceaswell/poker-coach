@@ -1,0 +1,261 @@
+{
+ "gauge": "v7",
+ "root": "/tmp/r7-main-gauge",
+ "sha": "dd8455105ed1a2740954ff536ff30002a487c264",
+ "dirty": false,
+ "startedAt": "2026-12-03T06:20:35.966Z",
+ "load1Start": 15.04,
+ "taskset": "pid 1490731's current affinity list: 2-7,14,15",
+ "node": "v26.12.0",
+ "load1End": 15.18,
+ "wallSeconds": 77,
+ "only": null,
+ "rawTotal": 7,
+ "total": 7,
+ "capped": false,
+ "categories": {
+  "table": {
+   "points": 7,
+   "max": 20
+  },
+  "pool": {
+   "points": 0,
+   "max": 15
+  },
+  "coverage": {
+   "points": 0,
+   "max": 20
+  },
+  "exploit": {
+   "points": 0,
+   "max": 20
+  },
+  "learning": {
+   "points": 0,
+   "max": 15
+  },
+  "clarity": {
+   "points": 0,
+   "max": 10
+  }
+ },
+ "checks": [
+  {
+   "id": "table.sim8",
+   "category": "table",
+   "points": 3.5,
+   "max": 4,
+   "reason": "8-seat node sim (seed 20261203, Game with rake 5% cap 8 BB): 2000 hands, hang=false, chips+rake drift hands=0, rake total 0, rake on no-flop hands=0, rake over 5%/8bb cap=0, pool bots absent (default personas)",
+   "raw": {
+    "table.sim8": {
+     "n": 8,
+     "hands": 2000,
+     "hang": false,
+     "drift": 0,
+     "rakeTotal": 0,
+     "rakeBad": 0,
+     "preflopRake": 0,
+     "poolBots": false,
+     "posBad": 0,
+     "error": null
+    },
+    "table.sim7": {
+     "n": 7,
+     "hands": 2000,
+     "hang": false,
+     "drift": 0,
+     "rakeTotal": 0,
+     "rakeBad": 0,
+     "preflopRake": 0,
+     "poolBots": false,
+     "posBad": 0,
+     "error": null
+    }
+   }
+  },
+  {
+   "id": "table.sim7",
+   "category": "table",
+   "points": 3.5,
+   "max": 4,
+   "reason": "7-seat node sim (seed 20261204, Game with rake 5% cap 8 BB): 2000 hands, hang=false, chips+rake drift hands=0, rake total 0, rake on no-flop hands=0, rake over 5%/8bb cap=0, pool bots absent (default personas)"
+  },
+  {
+   "id": "table.positions-engine",
+   "category": "table",
+   "points": 0,
+   "max": 1.5,
+   "reason": "engine positions() per button seat vs HOOKS names: 7 seats bad Cannot read properties of undefined (reading '0'); 8 seats bad Cannot read properties of undefined (reading '0')"
+  },
+  {
+   "id": "table.positions-labels",
+   "category": "table",
+   "points": 0,
+   "max": 1.5,
+   "reason": "8 seats visible labels: not reached; 7 seats visible labels: not reached (expected BTN/SB/BB/UTG/UTG1/MP/HJ/CO and BTN/SB/BB/UTG/MP/HJ/CO)"
+  },
+  {
+   "id": "table.overlap",
+   "category": "table",
+   "points": 0,
+   "max": 6,
+   "reason": "0/6 table-size combos clean (seat labels/chips inside the safe area, no overlap, 3 hero turns each, frozen v2 CHIPS check): 8p@430x932: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings | 8p@390x844: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings | 8p@1366x768: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings | 7p@430x932: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "table.first-decision",
+   "category": "table",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "pool.vpip",
+   "category": "pool",
+   "points": 0,
+   "max": 2,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "pool.pfr",
+   "category": "pool",
+   "points": 0,
+   "max": 2,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "pool.openLimp",
+   "category": "pool",
+   "points": 0,
+   "max": 2,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "pool.multiway",
+   "category": "pool",
+   "points": 0,
+   "max": 2,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "pool.fishFoldTo3bet",
+   "category": "pool",
+   "points": 0,
+   "max": 2,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "pool.passiveRiverAggr",
+   "category": "pool",
+   "points": 0,
+   "max": 2,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "pool.mix",
+   "category": "pool",
+   "points": 0,
+   "max": 3,
+   "reason": "pool unsupported: js/bots.js has no CLUB_PERSONAS",
+   "raw": {}
+  },
+  {
+   "id": "coverage.preflop",
+   "category": "coverage",
+   "points": 0,
+   "max": 10,
+   "reason": "js/pool-answer.js API missing",
+   "raw": {}
+  },
+  {
+   "id": "coverage.postflop",
+   "category": "coverage",
+   "points": 0,
+   "max": 10,
+   "reason": "js/pool-answer.js API missing",
+   "raw": {}
+  },
+  {
+   "id": "exploit.pool",
+   "category": "exploit",
+   "points": 0,
+   "max": 12,
+   "reason": "js/pool-answer.js API missing",
+   "raw": {}
+  },
+  {
+   "id": "exploit.robust",
+   "category": "exploit",
+   "points": 0,
+   "max": 8,
+   "reason": "js/pool-answer.js API missing",
+   "raw": {}
+  },
+  {
+   "id": "learning.records",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "learning.leaks-tagged",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "learning.top-leak-share",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "learning.read-table",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "learning.sixmax-unchanged",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "clarity.labels",
+   "category": "clarity",
+   "points": 0,
+   "max": 4,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings",
+   "raw": {
+    "screens": []
+   }
+  },
+  {
+   "id": "clarity.why-diff",
+   "category": "clarity",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  },
+  {
+   "id": "clarity.green",
+   "category": "clarity",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT not selectable: no [data-key=\"table\"][data-v=\"clubwpt\"] in Settings"
+  }
+ ],
+ "vetoes": [],
+ "notes": []
+}

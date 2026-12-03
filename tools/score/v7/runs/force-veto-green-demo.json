@@ -1,0 +1,57 @@
+{
+ "gauge": "v7",
+ "root": "/tmp/r7-main",
+ "sha": null,
+ "dirty": false,
+ "startedAt": "2026-12-03T06:19:57.798Z",
+ "load1Start": 17.51,
+ "taskset": null,
+ "node": "v26.12.0",
+ "load1End": 17.47,
+ "wallSeconds": 1,
+ "only": "clarity",
+ "demoRaw": 73.5,
+ "rawTotal": 73.5,
+ "total": 40,
+ "capped": true,
+ "categories": {
+  "clarity": {
+   "points": 0,
+   "max": 10
+  }
+ },
+ "checks": [
+  {
+   "id": "clarity.labels",
+   "category": "clarity",
+   "points": 0,
+   "max": 4,
+   "reason": "error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://127.0.0.1:40465/",
+   "raw": {
+    "screens": []
+   }
+  },
+  {
+   "id": "clarity.why-diff",
+   "category": "clarity",
+   "points": 0,
+   "max": 3,
+   "reason": "error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://127.0.0.1:40465/"
+  },
+  {
+   "id": "clarity.green",
+   "category": "clarity",
+   "points": 0,
+   "max": 3,
+   "reason": "error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://127.0.0.1:40465/"
+  }
+ ],
+ "vetoes": [
+  {
+   "name": "green",
+   "detail": "FORCED by --force-veto (cap demonstration)",
+   "forced": true
+  }
+ ],
+ "notes": []
+}
