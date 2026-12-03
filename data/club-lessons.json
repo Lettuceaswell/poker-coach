@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "method": "Seeded paired simulation. Engine: js/engine.js, 8 seats, 100 BB, 5% rake capped at 8 BB. Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot, same seeded deck and bot random stream. bbPer100 = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) on the paired differences; n = spots.",
+ "model": "vs this table (pool model, tools/score/v7/POOL.md); the pool bots are assumptions, not measurements of his table",
+ "handsPerLesson": 60000,
+ "lessons": [
+  {
+   "id": "fold-river",
+   "name": "Fold medium hands to passive big river bets",
+   "rule": "Fold a medium hand to a big river bet or raise from a passive player",
+   "mistake": "Call with it",
+   "n": 305,
+   "hands": 60000,
+   "bbPer100": 1663,
+   "ci95": 344.1,
+   "ruleBbPer100": -1278.7,
+   "mistakeBbPer100": -2941.7,
+   "seeds": {
+    "start": 12000000,
+    "count": 60000
+   },
+   "rank": 1
+  },
+  {
+   "id": "fewer-bluffs",
+   "name": "Do not bluff stations",
+   "rule": "Heads-up on the river against a calling station with nothing, check and give up",
+   "mistake": "Bluff 60% pot",
+   "n": 236,
+   "hands": 60000,
+   "bbPer100": 607.2,
+   "ci95": 104.2,
+   "ruleBbPer100": -418.6,
+   "mistakeBbPer100": -1025.8,
+   "seeds": {
+    "start": 13000000,
+    "count": 60000
+   },
+   "rank": 2
+  },
+  {
+   "id": "value-3bet",
+   "name": "Re-raise strong hands against fish",
+   "rule": "3-bet TT+ and AK against a loose opener (3x in position, 4x out of position)",
+   "mistake": "Just call with them",
+   "n": 1144,
+   "hands": 60000,
+   "bbPer100": 428.3,
+   "ci95": 414.8,
+   "ruleBbPer100": 2277.4,
+   "mistakeBbPer100": 1849.1,
+   "seeds": {
+    "start": 9000000,
+    "count": 60000
+   },
+   "rank": 3
+  },
+  {
+   "id": "thin-value",
+   "name": "Bet thin for value on the river",
+   "rule": "Heads-up on the river with a decent made hand (55-72% against a random hand), bet 40% pot",
+   "mistake": "Check it back",
+   "n": 448,
+   "hands": 60000,
+   "bbPer100": 325.3,
+   "ci95": 137.9,
+   "ruleBbPer100": 291.7,
+   "mistakeBbPer100": -33.6,
+   "seeds": {
+    "start": 11000000,
+    "count": 60000
+   },
+   "rank": 4
+  },
+  {
+   "id": "multiway-cbet",
+   "name": "Check more flops when several players are in",
+   "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
+   "mistake": "C-bet half pot every time",
+   "n": 2294,
+   "hands": 60000,
+   "bbPer100": 118.2,
+   "ci95": 137.7,
+   "ruleBbPer100": 1072.2,
+   "mistakeBbPer100": 954,
+   "seeds": {
+    "start": 10000000,
+    "count": 60000
+   },
+   "rank": 5
+  },
+  {
+   "id": "iso-raise",
+   "name": "Raise bigger against limpers",
+   "rule": "Raise to 3 BB plus 1 BB per limper (4 BB plus 1 per limper from the blinds)",
+   "mistake": "Raise a flat 2.5 BB no matter how many limped",
+   "n": 1649,
+   "hands": 60000,
+   "bbPer100": -41.7,
+   "ci95": 172.6,
+   "ruleBbPer100": 453,
+   "mistakeBbPer100": 494.7,
+   "seeds": {
+    "start": 8000000,
+    "count": 60000
+   },
+   "rank": 6
+  }
+ ]
+}
