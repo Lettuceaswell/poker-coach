@@ -132,7 +132,7 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForSelector('.drill-out [data-answer=table]');
       const rv = await pg.evaluate(() => { const o = document.querySelector('.drill-out'); const t = o.querySelector('[data-answer=table]'), b = o.querySelector('[data-answer=balanced]');
         const bar = document.querySelector('.drill-next-bar'), body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight;
-        return { table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
+        return { bad: !!o.querySelector('.grade.r'), table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
       rows.push({ ...m, ...rv, spot: sp });
       if (perItem) await pg.evaluate((x) => { window.__off += x; }, perItem);
       await pg.click('.drill-next-bar button');
@@ -162,9 +162,11 @@ if (part === 'all' || part === 'browser') {
     {
       const pg = await mk(SIZES[1]);
       await pg.evaluate(() => document.querySelector('#modeDrills').click()); await pg.waitForSelector('[data-club-post]');
-      const missed = new Set();
+      const tried = new Set(), missed = new Set();
       // two early misses (they return in-session) and the last two (too late to return: due next day)
-      const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if ((rs.length < 3 || rs.length >= 10) && !missed.has(sp.id)) { missed.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
+      const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if ((rs.length < 3 || rs.length >= 10) && !tried.has(sp.id)) { tried.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
+      for (const r of rows) if (r.bad && r.leak) missed.add(r.id);
+      console.log('  day-0 sequence:', rows.map(r => r.leak ? r.id + (r.rev === '1' ? 'r' : '') : 'L').join(' '), '| missed:', [...missed].join(' '));
       const back = rows.filter(r => r.rev === '1' && missed.has(r.id));
       ok(missed.size >= 1 && back.length >= 1, `missed ${missed.size} early items; ${back.length} came back later in the same session`);
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
