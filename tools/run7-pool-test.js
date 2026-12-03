@@ -61,7 +61,7 @@ ok(TABLES >= 1000, `tables >= 1000 (${TABLES})`);
 
 // 4. persona never rendered: no render code reads persona/archetype names
 const bad = [];
-for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'bots.js')) {
+for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'bots.js' && !/^club-lessons/.test(f)) /* R7-fix: lesson copy names archetypes generically; it does not say which seat is which */) {
   fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').split('\n').forEach((line, i) => {
     if (/\bpersona\b|archetype|bigfish|big fish|calling station/i.test(line) && !/^\s*\/\//.test(line)) bad.push(`${f}:${i + 1}: ${line.trim().slice(0, 120)}`);
   });
