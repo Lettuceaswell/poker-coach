@@ -225,6 +225,8 @@ input[type=range] { width: 100%; margin: 0 0 22px; accent-color: #f2f2f2; height
 /* bet chips lean toward the middle of the table */
 .seat .bet-chip { position: absolute; margin: 0; z-index: 3; white-space: nowrap; }
 .seat .bet-chip.won { position: absolute; margin: 0; }
+/* placeTable found no free spot: the chip would fall back to its CSS position over the cards. A won label is also in the result line, so hide it; a plain bet chip keeps its fallback. */
+.seat .bet-chip.won.unplaced { visibility: hidden; }
 .bet-chip { box-shadow: inset 0 0 0 1.5px rgba(245, 225, 74, .18); }
 
 /* the button pulses; a sweep runs through the seats in acting order */
@@ -475,7 +477,7 @@ body.four .ct.s-2 { color: var(--blue); } body.four .ct.s-3 { color: var(--green
 /* ---- Progress screen ---- */
 .pg-row { padding: 10px 0; border-bottom: 1px solid #1d1d1f; }
 .pg-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
-.pg-head b { color: #d4af37; }
+.pg-head b { color: var(--text); } /* neutral stat: normal text colour (gold is for winners and earned moments) */
 .pg-best { margin-top: 6px; color: #d4af37; font-weight: 700; font-size: 13px; }
 .pg-mini { margin-top: 14px; font-size: 13px; color: #aaa; }
 .pg-mini:empty { display: none; }

@@ -103,7 +103,7 @@ async function run(vp, name, settings, hands, desk) {
         aaDone = true; await sleep(200);
         const sa = await p.evaluate(probe, '#status');
         ok(r.hand === 'AA' && r.pos === 'UTG' && !r.hasTbl, `AA at UTG first-in: no table answer (${JSON.stringify(r)})`);
-        ok(/no table answer here yet/i.test(sa.bText || ''), 'AA at UTG first-in: labelled fallback text shown');
+        ok(/Balanced/i.test(sa.bText || ''), 'AA at UTG first-in: Balanced block labelled');
         ok(/none yet/i.test(sa.tText || ''), 'AA at UTG first-in: table block says none yet (no vs-this-table limp)');
       }
     }
@@ -148,7 +148,7 @@ for (const [i, { pre, st, panel }] of A.out.entries()) {
     ok(st.tPickGreen, `spot ${i}: table pick green (computed colour)`);
     ok(st.bGreen === 0, `spot ${i}: no green inside Balanced`);
     ok(st.bPickWhite, `spot ${i}: Balanced pick near-white`);
-  } else { fallbackSpots++; ok(/no table answer here yet/i.test(st.bText), `spot ${i}: fallback label: "${(st.bText || '').trim().slice(0, 60)}"`); }
+  } else { fallbackSpots++; ok(/Balanced/i.test(st.bText), `spot ${i}: fallback label: "${(st.bText || '').trim().slice(0, 60)}"`); }
   if (panel && !panel.missing && panel.why) {
     panels++;
     ok(panel.tVisible && panel.bVisible, `spot ${i}: panel shows both answer blocks`);

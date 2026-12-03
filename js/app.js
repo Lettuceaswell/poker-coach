@@ -1101,7 +1101,7 @@ function statusBlocks(sp) {
     return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
   }
   // no table answer: the pick shown is Balanced, green only as this labelled fallback
-  return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet, showing Balanced' : 'vs this table: none yet, showing Balanced'}</em><span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced \u2014 no table answer here yet</em>${est}<span class="mixline">${bal}</span></span>`;
+  return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet, showing Balanced' : 'vs this table: none yet, showing Balanced'}</em><span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
 }
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {

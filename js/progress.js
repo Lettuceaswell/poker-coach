@@ -48,9 +48,9 @@ function spark(vals, target) {
   const x = i => vals.length < 2 ? W / 2 : 4 + i * (W - 8) / (vals.length - 1);
   const y = v => H - 4 - (v - lo) / span * (H - 8);
   const line = vals.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
-  const dots = vals.map((v, i) => v == null ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.5" fill="#d4af37"/>`).join('');
+  const dots = vals.map((v, i) => v == null ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.5" fill="currentColor"/>`).join('');
   const tl = target != null ? `<line x1="0" x2="${W}" y1="${y(target).toFixed(1)}" y2="${y(target).toFixed(1)}" stroke="#777" stroke-dasharray="3 3"/>` : '';
-  return `<svg class="pg-spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img">${tl}<polyline points="${line}" fill="none" stroke="#d4af37" stroke-width="2"/>${dots}</svg>`;
+  return `<svg class="pg-spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img">${tl}<polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2"/>${dots}</svg>`;
 }
 
 // Reward only on measured improvement: noise.js bestGain (real sample + Wilson bar against the pooled earlier

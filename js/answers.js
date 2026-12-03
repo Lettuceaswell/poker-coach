@@ -57,7 +57,7 @@ export function answerBlocksHTML(sp, opts = {}) {
   }
   const pick = sp.pick ? sp.pick.label : topOf(sp.mix || bal).label;
   return `<div data-answer="table" class="ans-block" data-fallback><h5 class="ans-lab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet, showing Balanced' : 'vs this table: none yet, showing Balanced'}</h5>${rowsHTML(sp.mix || bal, pick, true)}</div>`
-    + `<div data-answer="balanced" class="ans-block"><h5 class="ans-lab">${NO_TABLE}${est}</h5>${rowsHTML(bal, balPick, false)}</div>`
+    + `<div data-answer="balanced" class="ans-block"><h5 class="ans-lab">Balanced${est}</h5>${rowsHTML(bal, balPick, false)}</div>`
     + (opts.why === false ? '' : '<p class="why-diff" data-why-diff data-dir="same">No table answer here yet, so there is nothing to compare.</p>');
 }
 

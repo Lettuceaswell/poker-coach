@@ -294,7 +294,7 @@ body.four .ct.s-2 { color: var(--blue); } body.four .ct.s-3 { color: var(--green
 .orbit-head:not(:disabled) b::after { color: var(--ink2); }
 
 .pg-row { border-bottom: 1px solid var(--rule); }
-.pg-head b, .pg-best { color: var(--winink); }
+.pg-head b { color: var(--text); } .pg-best { color: var(--winink); }
 .pg-mini { color: var(--ink2); }
 
 .drill-spot, .quiz-spot { font-family: var(--font); font-size: 21px !important; font-weight: 600; letter-spacing: -.01em; line-height: 1.22; }

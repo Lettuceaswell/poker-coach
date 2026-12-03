@@ -334,7 +334,7 @@ input[type=range] { accent-color: var(--ice); }
 .cc-top { border: 0; background: var(--plate); box-shadow: inset 0 4px 0 var(--ice); }
 .cc-lead { font-size: 26px; font-weight: 800; text-transform: uppercase; line-height: 1.1; }
 .cc-cell { border-radius: 4px; }
-.pg-head b, .pg-best { color: var(--win); }
+.pg-head b { color: var(--text); } .pg-best { color: var(--win); }
 .progress-line { border-left-color: var(--ice); background: var(--plate); font-size: 16px; }
 .f-sel, .f-in { background: var(--plate); border-color: var(--line); }
 
