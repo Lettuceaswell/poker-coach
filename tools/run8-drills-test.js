@@ -152,7 +152,7 @@ if (part === 'all' || part === 'browser') {
       const pg = await mk(SIZES[1]);
       await pg.evaluate(() => document.querySelector('#modeDrills').click()); await pg.waitForSelector('[data-club-post]');
       const missed = new Set();
-      const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if (rs.length < 3 && !missed.has(sp.id)) { missed.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
+      const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if ((rs.length < 3 || rs.length >= 10) && !missed.has(sp.id)) { // two early misses (they return in-session) and the last two (too late to return: due next day) missed.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
       const back = rows.filter(r => r.rev === '1' && missed.has(r.id));
       ok(missed.size >= 1 && back.length >= 1, `missed ${missed.size} early items; ${back.length} came back later in the same session`);
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
