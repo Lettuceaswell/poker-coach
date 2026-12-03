@@ -1,6 +1,7 @@
 // Progress screen: per-session aggregates, trend lines, earned-only personal bests.
 // Reads history's db read-only; keeps its own localStorage key.
 import { history as db } from './history.js';
+import { progressRow as readsRow } from './reads.js';
 import { bestGain } from './noise.js';
 
 const KEY = 'poker-coach-progress-v1';
@@ -75,7 +76,7 @@ function earned(m, sessions) {
 export function progressHTML() {
   snap();
   const S = store.sessions;
-  if (!S.length) return '<p class="dim">No sessions yet. Play hands, drills or an orbit review and your trends appear here.</p>';
+  if (!S.length) return '<p class="dim">No sessions yet. Play hands, drills or an orbit review and your trends appear here.</p>' + readsRow();
   const rows = metrics.map(m => {
     const vals = S.map(s => m.n(s) ? m.f(s) : null);
     const latest = vals.filter(v => v != null).at(-1);
@@ -84,7 +85,7 @@ export function progressHTML() {
       ${spark(vals, m.target)}<div class="small dim">${S.length} session${S.length > 1 ? 's' : ''}, ${n} samples${m.target ? ', dashed line = 90%' : ''}</div>${earned(m, S)}</div>`;
   }).join('');
   const tot = db.calib.n ? `<p class="small dim">All time calibration: ${db.calib.hits} of ${db.calib.n} intervals caught the truth (${Math.round(100 * db.calib.hits / db.calib.n)}%). A calibrated 90% interval catches it 9 times in 10.</p>` : '';
-  return `<div class="pg">${rows}${tot}<p class="small dim">Accuracy counts decisions on solved spots where your action was in the solver's mix. Bests are shown only when a session beats your earlier best by a measured margin.</p></div>`;
+  return `<div class="pg">${rows}${tot}${readsRow()}<p class="small dim">Accuracy counts decisions on solved spots where your action was in the solver's mix. Bests are shown only when a session beats your earlier best by a measured margin.</p></div>`;
 }
 
 // Compact menu trend: accuracy per session (decisions, else drills) with latest value.

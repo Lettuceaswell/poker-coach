@@ -1,0 +1,62 @@
+// Read the table (ClubWPT only): after a few orbits, between hands, "Which seat is the <archetype>?" with a confidence.
+// Store pc-reads-v1 = array of {t, seat, truth:[seats], hit, conf, archetype}; the pc- prefix puts it in "Back up my play".
+// Scored like calibration (hit rate vs stated confidence, bucketed) plus a Brier score. Never used on 6-max.
+export const KEY = 'pc-reads-v1';
+export const NAMES = { reg: 'Regular', casual: 'Casual', fish: 'Calling station', bigfish: 'Big fish', maniac: 'Maniac' };
+export const DEFAULT_ORBITS = 3;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export function load(ls = globalThis.localStorage) {
+  try { const a = JSON.parse(ls.getItem(KEY)); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+export function add(entry, ls = globalThis.localStorage) {
+  const a = load(ls); a.push(entry);
+  try { ls.setItem(KEY, JSON.stringify(a.slice(-500))); } catch { /* no storage */ }
+  return entry;
+}
+// players: game.players; returns {archetype, truth:[player idx]} or null. Prefers the calling station.
+export function pickQuestion(players, handNo = 0) {
+  const by = {};
+  players.forEach((p, i) => { if (!p.isHero && p.persona && NAMES[p.persona]) (by[p.persona] ||= []).push(i); });
+  const keys = Object.keys(by);
+  if (!keys.length) return null;
+  const archetype = by.fish ? 'fish' : keys[handNo % keys.length];
+  return { archetype, truth: by[archetype] };
+}
+export function makeEntry(q, seat, conf, now = Date.now()) {
+  return { t: now, seat, truth: q.truth.slice(), hit: q.truth.includes(seat), conf: Math.max(50, Math.min(100, Math.round(conf))), archetype: q.archetype };
+}
+const BUCKETS = [[50, 69], [70, 84], [85, 100]];
+export function stats(reads) {
+  const n = reads.length;
+  if (!n) return { n: 0, hits: 0, hitRate: 0, avgConf: 0, gap: 0, brier: 0, buckets: [] };
+  const hits = reads.filter(r => r.hit).length;
+  const hitRate = hits / n, avgConf = reads.reduce((a, r) => a + r.conf, 0) / n / 100;
+  const brier = reads.reduce((a, r) => a + (r.conf / 100 - (r.hit ? 1 : 0)) ** 2, 0) / n;
+  const buckets = BUCKETS.map(([lo, hi]) => {
+    const b = reads.filter(r => r.conf >= lo && r.conf <= hi);
+    return { lo, hi, n: b.length, hits: b.filter(r => r.hit).length };
+  }).filter(b => b.n);
+  return { n, hits, hitRate, avgConf, gap: avgConf - hitRate, brier, buckets };
+}
+export function progressRow(reads = load()) {
+  const s = stats(reads);
+  if (!s.n) return '';
+  const pc = (x) => Math.round(x * 100);
+  const gapTxt = Math.abs(s.gap) < 0.05 ? 'close to what you got right' : s.gap > 0 ? `${pc(s.gap)} points more sure than you were right` : `${pc(-s.gap)} points less sure than you were right`;
+  const bk = s.buckets.map(b => `${b.lo}-${b.hi}% sure: right ${b.hits} of ${b.n}`).join('; ');
+  return `<p class="small" data-progress-reads data-n="${s.n}" data-hit-rate="${s.hitRate.toFixed(3)}" data-avg-conf="${s.avgConf.toFixed(3)}" data-brier="${s.brier.toFixed(3)}"><b>Reading the ClubWPT table:</b> you picked the right seat ${s.hits} of ${s.n} times; you felt ${pc(s.avgConf)}% sure on average, so you were ${gapTxt}. Brier score ${s.brier.toFixed(2)} (0 is perfect, lower is better). ${bk}.</p>`;
+}
+export function questionHTML(q, seatLabels) {
+  const btns = Object.keys(seatLabels).map(i => `<button class="btn wide pre" data-read-seat="${i}">${esc(seatLabels[i])}</button>`).join('');
+  return `<div data-read-table><h4>Read the table</h4><p>Which seat is the ${NAMES[q.archetype]}?</p>
+    <div class="read-seats" style="display:flex;flex-wrap:wrap;gap:8px">${btns}</div>
+    <p class="small dim" style="margin-top:14px">How sure are you? <b data-read-confval>75%</b></p>
+    <input type="range" min="50" max="100" value="75" step="5" data-read-conf aria-label="Confidence">
+    <button class="btn wide primary" data-read-submit disabled>Lock in my read</button>
+    <button class="btn wide" data-read-skip>Skip</button></div>`;
+}
+export function revealHTML(entry, seatLabels, personas) {
+  const rows = Object.keys(seatLabels).map(i => `<li>${esc(seatLabels[i])}: ${NAMES[personas[i]] || 'Unknown'}${+i === entry.seat ? ' (your pick)' : ''}</li>`).join('');
+  return `<div data-read-reveal><h4>${entry.hit ? 'Right' : 'Not this time'}</h4><p>You said ${esc(seatLabels[entry.seat])} at ${entry.conf}% sure.</p><ul>${rows}</ul><button class="btn wide primary" data-read-done>Back to the table</button></div>`;
+}

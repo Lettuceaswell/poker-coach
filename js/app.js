@@ -22,6 +22,7 @@ import { dueLine } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
+import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
@@ -871,6 +872,7 @@ async function loop() {
     if (hero().folded) {
       await sleep(150);
       if (orbitHands && settings.orbitReview && !TD.handsActive()) await openOrbitReview(orbitHands);
+      await maybeReadTable();
       await showClosedMoments();
       if (tdBack) { showMenu(); TD.afterHands(false); }
       await gate(); continue;
@@ -881,12 +883,44 @@ async function loop() {
     await new Promise(r => { nextResolve = r; });
     nextResolve = null;
     if (orbitHands && settings.orbitReview && !TD.handsActive()) await openOrbitReview(orbitHands);
+    await maybeReadTable();
     await showClosedMoments();
     if (tdBack) { showMenu(); TD.afterHands(false); }
     await gate();
   }
 }
 
+
+// Read the table (ClubWPT only, between hands): every few orbits ask which seat is an archetype; scored in reads.js.
+let readHands = 0;
+async function maybeReadTable() {
+  if (!isClub()) { readHands = 0; return; }
+  readHands++;
+  const every = (settings.readOrbits || RD.DEFAULT_ORBITS) * game.players.length;
+  if (readHands < every) return;
+  const q = RD.pickQuestion(game.players, game.handNo);
+  if (!q) return;
+  readHands = 0;
+  const labels = {}, pers = {};
+  game.players.forEach((p, i) => { if (!p.isHero) { labels[i] = game.positions()[i] || 'Seat ' + (i + 1); pers[i] = p.persona; } });
+  const done = openPanel('Read the table', RD.questionHTML(q, labels));
+  const view = panelView();
+  let seat = null;
+  const conf = view.querySelector('[data-read-conf]');
+  conf.addEventListener('input', () => { view.querySelector('[data-read-confval]').textContent = conf.value + '%'; });
+  view.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-read-seat]');
+    if (s) { seat = +s.dataset.readSeat; view.querySelectorAll('[data-read-seat]').forEach(b => b.classList.toggle('on', b === s)); view.querySelector('[data-read-submit]').disabled = false; return; }
+    if (e.target.closest('[data-read-skip]')) { panelBack(); return; }
+    if (e.target.closest('[data-read-submit]') && seat != null) {
+      const entry = RD.add(RD.makeEntry(q, seat, +conf.value));
+      view.innerHTML = RD.revealHTML(entry, labels, pers);
+      return;
+    }
+    if (e.target.closest('[data-read-done]')) panelBack();
+  });
+  await done;
+}
 
 // ---------- coach ----------
 const strategies = {};   // n -> { strat, vis } | 'loading' | 'missing'
