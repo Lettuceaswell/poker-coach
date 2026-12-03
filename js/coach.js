@@ -13,7 +13,7 @@ let limp = null;          // once installed: { pk (packed tree), cache }
 let limpLoaded = false;   // true once the solved extension strategy is decoded: only then do limper spots map exactly
 let baseNodes6 = null;    // the base array of the 6-max tree
 export function treeFor(n) {
-  if (!trees[n]) {
+  if (!trees[n]) { // n >= 7 normally arrives from the worker (loadBig); this synchronous build is the fallback for Node and tools
     trees[n] = buildTree(n);
     if (n === LIMP_N) {
       baseNodes6 = trees[n].nodes;
@@ -215,3 +215,50 @@ async function loadLimpExt(strat) {
   } finally { worker.terminate(); }
 }
 export const limpExtLoaded = () => limpLoaded;
+
+// ---- 7/8-seat tables (ClubWPT): the tree is built in a Worker (js/limp-worker.js, plain mode), the solved file is fetched
+// and gunzipped meanwhile, and both are installed in one synchronous step. 'pool' = the vs-table file data/preflop-N-pool.*
+// (tree from js/preflop-pool.js buildPoolTree, created by the pool solve); absent files are skipped silently.
+const visBy = {}, poolBy = {};
+export const nodeVis = (n, id) => (visBy[n] ? visBy[n][id] : undefined);
+export const registerVis = (n, vis) => { visBy[n] = vis; };
+export const hasTableAnswer = (n) => !!poolBy[n];
+export const poolStrategy = (n) => poolBy[n] || null;
+export const registerPool = (n, strat, vis) => { poolBy[n] = { strat, vis }; };
+const packedTree = (n, pk) => {
+  const nodes = new Proxy(new Array(pk.offs.length), { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k) ? (t[k] || (t[k] = unpackNode(pk, +k))) : t[k]) });
+  return { n, names: POSITIONS[n], nodes };
+};
+const gunzip = async (url) => {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+};
+const buildInWorker = (n, pool) => new Promise((res, rej) => {
+  const w = new Worker(new URL('./limp-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => { w.terminate(); e.data.ok ? res(e.data.pk) : rej(new Error(e.data.err)); };
+  w.onerror = (e) => { w.terminate(); rej(new Error(e.message || 'worker')); };
+  w.postMessage({ n, plain: true, pool: !!pool });
+});
+// Resolves { strat, vis } for n >= 7 (strat uses the packed layout), installing treeFor(n) as a lazy view. Rejects if the files or Worker are missing.
+export async function loadBig(n, base = 'data') {
+  if (typeof Worker === 'undefined' || typeof DecompressionStream === 'undefined') throw new Error('no worker');
+  const [pk, bin, vis] = await Promise.all([buildInWorker(n, false), gunzip(`${base}/preflop-${n}.bin.gz`), gunzip(`${base}/preflop-${n}.vis.gz`)]);
+  if (bin.length !== pk.size) throw new Error(`strategy size ${bin.length} != ${pk.size}`);
+  if (!trees[n]) trees[n] = packedTree(n, pk);
+  registerVis(n, vis);
+  const strat = { n, offsets: pk.offs, data: bin, kx: pk.kx };
+  return { strat, vis };
+}
+// Optional vs-table file: resolves null when it is not there (no file, no module). Never throws.
+export async function loadPoolBig(n, base = 'data') {
+  try {
+    const r = await fetch(`${base}/preflop-${n}-pool.bin.gz`);
+    if (!r.ok) return null;
+    const [pk, bin, vis] = await Promise.all([buildInWorker(n, true), gunzip(`${base}/preflop-${n}-pool.bin.gz`), gunzip(`${base}/preflop-${n}-pool.vis.gz`)]);
+    if (bin.length !== pk.size) return null;
+    const ps = { strat: { n, offsets: pk.offs, data: bin, kx: pk.kx }, vis, pk };
+    registerPool(n, ps.strat, vis);
+    return ps;
+  } catch (e) { return null; }
+}

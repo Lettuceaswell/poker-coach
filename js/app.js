@@ -2,7 +2,8 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig } from './coach.js';
+import { RARE_VIS, spotClass } from './coverage.js';
 import { STACK } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
@@ -890,6 +891,11 @@ async function loadStrategy(n) {
   if (strategies[n]) return;
   strategies[n] = 'loading';
   try {
+    if (n >= 7 && typeof Worker !== 'undefined') {
+      // 7/8 seats: tree built in a Worker, files fetched meanwhile; installed in one synchronous step (buttons never wait)
+      strategies[n] = await loadBig(n);
+      loadPoolBig(n).then(ps => { if (ps && strategies[n] && strategies[n].strat) { strategies[n].pool = ps; if (heroTurn) { cs = readSpot(); render(); } } });
+    } else {
     const get = async (f) => {
       const res = await fetch(`data/${f}.gz`);
       if (!res.ok) throw new Error(f);
@@ -898,6 +904,7 @@ async function loadStrategy(n) {
     };
     const [bin, vis] = await Promise.all([get(`preflop-${n}.bin`), get(`preflop-${n}.vis`)]);
     strategies[n] = { strat: decodeStrategy(n, bin), vis };
+    }
   } catch (e) { strategies[n] = 'missing'; setTimeout(() => { delete strategies[n]; }, 60000); }
   if (heroTurn) { cs = readSpot(); render(); }
 }
@@ -911,14 +918,13 @@ const markAssisted = () => {
   else if (!heroTurn && !game.handOver && !hero().folded) pendingAssist = true;
 };
 
-const RARE_VIS = 4 * 16; // log2(visits)*4 below this = thin data (< ~65k visits)
 function readSpot() {
   if (settings.coach === 'off') return null;
   if (game.street !== 'preflop') return postflopSpot();
   const n = game.players.filter(p => !p.out).length;
   const S = strategies[n];
-  if (!S) { loadStrategy(n); return { loading: true }; }
-  if (S === 'loading') return { loading: true };
+  if (!S) { loadStrategy(n); return { loading: true, big: n >= 7 ? n : 0 }; }
+  if (S === 'loading') return { loading: true, big: n >= 7 ? n : 0 };
   if (S === 'missing') return null;
   const m = mapSpot(game);
   const h = hero();
@@ -935,7 +941,9 @@ function readSpot() {
     label: a.t === 'f' ? 'Fold' : a.t === 'c' ? (cur > h.bet / BB ? 'Call' : 'Check') : a.to >= STACK ? 'All-in' : `Raise ${num(iso(a) * BB)}`,
   }));
   const rare = S.vis[m.node.id] < RARE_VIS;
-  return withRoll({ ...base, mix, quality: m.quality, why: m.why, rare, nodeId: m.node.id, n });
+  // ClubWPT: thin or approximate spots (and limped 7/8-seat spots with no table answer) are labelled estimates, never counted as exact
+  const estimate = isClub() && spotClass({ quality: m.quality, vis: S.vis[m.node.id], limpers: m.limpers, big: n >= 7, hasPool: !!S.pool }) === 'estimate';
+  return withRoll({ ...base, mix, quality: m.quality, why: m.why, rare, nodeId: m.node.id, n, ...(estimate ? { estimateSpot: true } : {}) });
 }
 
 const COLOR = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' }; // green is reserved for the coach's pick
@@ -1012,8 +1020,10 @@ function meter(lv) {
   return `<span class="meter"><i style="width:${Math.round(fill * 100)}%"></i></span><span class="meter-text">${text}${notes.length ? ' · ' + notes.join(' · ') : ''}</span>`;
 }
 
+const ESTIMATE_NOTE = '<p class="dim" data-estimate>This answer is an estimate: few solved hands reach this spot, or it only maps approximately.</p>';
 function tag(sp) {
   if (sp.solved) return '';
+  if (sp.estimateSpot) return ' <em data-estimate>estimate</em>';
   if (sp.three) return ' <em>≈ 3-way solve</em>';
   if (sp.estimate) return ` <em>≈ ${sp.why}</em>`;
   if (sp.quality === 'approx') return ` <em>≈ ${sp.why}</em>`;
@@ -1024,7 +1034,7 @@ function tag(sp) {
 // what goes in the status line
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
-    if (cs.loading) return '<span class="coach dim">Coach loading…</span>';
+    if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…` : 'Coach loading…'}</span>`;
     if (cs.off) return `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>`;
     const parts = ordered(cs.mix).filter(m => m.hi >= m.lo)
       .map(m => `<span class="mx"><b class="${cs.pick === m ? 'picked' : ''}" style="color:${COLOR[m.t]}">${m.label}</b> ${m.lo === m.hi ? m.lo : m.lo + '–' + m.hi}</span>`).join('');
@@ -1090,6 +1100,7 @@ function logHeroDecision(sp, t, word, gcls) {
     rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
   }
   if (assisted) rec.assisted = true;
+  if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot
     const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
@@ -1242,7 +1253,7 @@ async function openCoachPanel() {
     else {
       html += `<section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
       html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
-      if (cs.mix) html += `<section><h4>Solver mix for ${cs.hand}</h4>${mixRows(cs.mix, cs.pick?.label)}</section>`;
+      if (cs.mix) html += `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
     }
   } else {
     const token = {};
@@ -1270,7 +1281,7 @@ function deskCoachDetail() {
   const S = strategies[n];
   const strat = S && S.strat ? S.strat : null;
   const spotCs = cs, pick = cs.pick?.label;
-  const mixHtml = `<section><h4>Solver mix for ${spotCs.hand}</h4>${mixRows(spotCs.mix, pick)}</section>`;
+  const mixHtml = `<section><h4>Solver mix for ${spotCs.hand}</h4>${spotCs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(spotCs.mix, pick)}</section>`;
   try {
     if (game.street === 'preflop') {
       const d = strat ? preflopDetail(game, heroI, strat) : null;
