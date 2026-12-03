@@ -1088,11 +1088,12 @@ function statusBlocks(sp) {
   const topB = balMix[0];
   const bal = balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
   const est = sp.estimateSpot ? ' <em data-estimate>estimate</em>' : '';
+  const green = (mix, pick) => ordered(mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${pick === m ? 'picked' : ''}" style="${pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${pct(m)}</b></span>`).join('');
   if (sp.tbl) {
-    const tbl = ordered(sp.mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${sp.pick === m ? 'picked' : ''}" style="${sp.pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${m.label}</b> ${Math.round(m.freq * 100)}% <i class="dimdie">${m.lo === m.hi ? m.lo : m.lo + '–' + m.hi}</i></span>`).join('');
-    return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${tbl}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
+    return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
   }
-  return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em> <em data-estimate>no table answer here yet</em></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced — no table answer here yet</em>${est}<span class="mixline">${bal}</span></span>`;
+  // no table answer: the pick shown is Balanced, green only as this labelled fallback
+  return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">vs this table: none yet, showing Balanced</em><span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced \u2014 no table answer here yet</em>${est}<span class="mixline">${bal}</span></span>`;
 }
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {

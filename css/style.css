@@ -1055,3 +1055,11 @@ body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { 
 [data-answer="balanced"] .mixrow span { color: var(--fg, #e8e8ec); }
 .why-diff { margin: 6px 0 10px; font-size: 14px; color: #e8e8ec; }
 [data-answer="table"] b.picked { color: var(--go); }
+
+/* ClubWPT status line: two one-line answers must fit the pot row (w-answers4) */
+.club-ans .coach-top { height: 28px; }
+.ans-line { flex-wrap: nowrap; white-space: nowrap; line-height: 18px; font-size: 13px; margin-top: 0; gap: 6px; }
+.ans-line .alab { text-transform: none; letter-spacing: 0; font-size: 12px; min-width: 0; color: var(--dim); font-weight: 600; }
+.ans-line .mixline { flex-wrap: nowrap; font-size: 13px; line-height: 18px; gap: 0 8px; }
+body[data-table="clubwpt"] .dk-pick { border-color: #f2f2f2; }
+body[data-table="clubwpt"] .dk-pick b { color: #f2f2f2; }
