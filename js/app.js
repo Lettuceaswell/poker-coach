@@ -39,7 +39,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
 const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, ...saved.session };
@@ -668,14 +668,34 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) closeSheets(); y0 = null; });
 });
 
+
+// ---------- auto-fold (Settings > Auto-fold; any coach mode; switching the coach Off turns it off; auto-folds are assisted) ----------
+const foldFreq = (mix) => (mix || []).filter(m => m.t === 'f').reduce((a, m) => a + m.freq, 0);
+function autoFoldSpot(c) {
+  if (!settings.autoFold || game.street !== 'preflop') return false;
+  if (!c && settings.coach === 'off') c = readSpot(true); // coach off: read the answer without showing it
+  if (!c || c.loading || c.off || !c.mix) return false;
+  if (foldFreq(c.mix) < 0.98) return false;
+  if (c.bal && foldFreq(c.bal) < 0.98) return false; // ClubWPT: both answers must fold
+  return true;
+}
+let afTimer = 0;
+function autoFoldNote(c) {
+  let el = document.getElementById('autoFoldNote');
+  if (!el) { el = document.createElement('div'); el.id = 'autoFoldNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = `Auto-folded ${c.hand || ''}`.trim();
+  el.classList.add('on'); clearTimeout(afTimer); afTimer = setTimeout(() => el.classList.remove('on'), 1400);
+}
+
 // ---------- settings ----------
 $('gearBtn').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
 $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit === 'bb' ? 'chips' : 'bb'; applySettings(); render(); save(); });
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple') v = v === 'true';
+  if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold') v = v === 'true';
   if (k === 'seats') v = +v;
+  if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false; // turning the coach off turns auto-fold off; he can turn it back on
   if (k === 'table') {
     if (v === (settings.table || '6max')) return;
     if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
@@ -826,7 +846,7 @@ async function loop() {
       if (p.isHero) {
         acting = -1;
         const L = game.legal();
-        const auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
+        let auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
           : pre === 'checkfold' ? (L.canCheck ? 'check' : 'fold')
           : pre === 'check' && L.canCheck ? 'check'
           : pre === 'call' && L.toCall === preCall ? 'call'
@@ -834,7 +854,10 @@ async function loop() {
         if (pre !== 'checkfold' || !L.canCheck) pre = null;
         newRoll();
         cs = readSpot();
-        assisted = !auto && (settings.coach === 'always' || pendingAssist);
+        // Auto-fold (Settings, only with the coach on): preflop spots the coach folds (>= 98%, and Balanced agrees when shown) fold themselves
+        const autoF = !auto && autoFoldSpot(cs);
+        if (autoF) { auto = 'fold'; if (!cs) cs = readSpot(true); autoFoldNote(cs); } // coach off: still logged, as assisted
+        assisted = autoF || (!auto && (settings.coach === 'always' || pendingAssist));
         pendingAssist = false;
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
@@ -961,8 +984,8 @@ const markAssisted = () => {
   else if (!heroTurn && !game.handOver && !hero().folded) pendingAssist = true;
 };
 
-function readSpot() {
-  if (settings.coach === 'off') return null;
+function readSpot(force) {
+  if (settings.coach === 'off' && !force) return null;
   if (game.street !== 'preflop') return postflopSpot();
   const n = game.players.filter(p => !p.out).length;
   const S = strategies[n];

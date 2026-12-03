@@ -144,3 +144,10 @@ Levi plays ClubWPT Gold: 8-handed, loose, with charts and HUDs banned while the 
   - a warm-up.
 - **Withheld:** the table answer at first-in spots (UTG to BTN) and in limped pots. The short pool solve limp-trapped premiums and contradicted sourced directions there.
 - **Not built:** the postflop table answer (node-lock). The vs-table edge is not proven (+22.6 BB/100, CI -6.5 to +51.6).
+
+## Auto-fold, 2026-12-03 (Levi's ask, built directly)
+Settings > Auto-fold (default off). Before the flop, a spot the coach folds at least 98% of the time (at the ClubWPT table, both answers must fold) folds itself and shows a short "Auto-folded K4o" note, so his attention goes to hands he actually plays.
+- It works in any coach mode. Switching the coach to Off switches auto-fold off; he can turn it back on (Levi).
+- Auto-folded hands are always logged as assisted and never count toward leaks. His own decisions follow the usual coach rule: "After I act" stays unassisted.
+- With the coach Off, only auto-folds are recorded (coach-Off play has never been graded).
+- Mixed and close folds are never auto-folded. Spending effort on decisions that matter is the deliberate-practice idea (Ericsson et al. 1993); fewer trivial decisions reducing fatigue is speculative.

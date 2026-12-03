@@ -1067,3 +1067,8 @@ body[data-table="clubwpt"] .dk-pick b { color: #f2f2f2; }
 .seg[data-key="look"] button { padding-left: 8px !important; padding-right: 8px !important; letter-spacing: 0 !important; }
 .set-row:has(.seg[data-key="look"]) > span { flex: none; }
 @media (max-width: 380px) { .seg[data-key="look"] button { padding-left: 6px !important; padding-right: 6px !important; font-size: 13px !important; } }
+
+/* Auto-fold note (white, brief; never green) */
+#autoFoldNote { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 190px); transform: translate(-50%, 8px); padding: 8px 14px; border-radius: 999px; background: rgba(20,20,22,.92); color: #f2f2f2; border: 1px solid rgba(255,255,255,.25); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 40; }
+#autoFoldNote.on { opacity: 1; transform: translate(-50%, 0); }
+.set-row .set-sub { display: block; font-size: 13px; opacity: .65; margin-top: 2px; font-weight: 400; max-width: 190px; }
