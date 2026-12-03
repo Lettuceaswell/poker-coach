@@ -2,6 +2,7 @@
 import { className, handClass } from './coach.js';
 import { EQ_VS_RANDOM } from './strength.js';
 import * as CH from './chances.js';
+import * as CLUB from './club-store.js';
 
 const KEY = 'poker-coach-history-v1';
 const MAX_HANDS = 400;
@@ -17,22 +18,36 @@ const db = { hands: [], orbit: 1, orbitStart: 0, reviews: {}, calib: { n: 0, hit
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { db.hands = db.hands.slice(-150); } };
 
 export const history = db;
+export const clubHands = () => CLUB.hands();
+export const clubLeaks = () => CLUB.leaks();
 let cur = null;
 
-export function beginHand(game) {
+// mode 'clubwpt': the hand, its decisions, leaks and chances go to the ClubWPT stores (club-store.js, chances.js); default = 6-max
+export function beginHand(game, mode) {
   const heroI = game.players.findIndex(p => p.isHero);
   const pos = game.positions();
+  const club = mode === 'clubwpt';
   cur = {
-    no: (db.hands.at(-1)?.no || 0) + 1, orbit: db.orbit, t: Date.now(),
+    no: ((club ? CLUB.hands() : db.hands).at(-1)?.no || 0) + 1, orbit: db.orbit, t: Date.now(),
     pos: pos[heroI], cards: game.players[heroI].cards.slice(), n: game.players.filter(p => !p.out).length,
     // stack before the blinds went in, so blind hands show their real result
     start: game.players[heroI].stack + game.players[heroI].totalIn, bb: game.bb, decisions: [],
   };
+  if (club) cur.mode = 'clubwpt';
 }
 
 // rec: { street, mix, pick, chosen: 't', label, grade, cls, quality, nodeId, facts, need, eq, values, sit }
 export function logDecision(rec) {
   if (!cur) return;
+  if (cur.mode === 'clubwpt') {
+    rec.mode = 'clubwpt';
+    cur.decisions.push(rec);
+    CLUB.load().live = cur;
+    CH.recordLive(rec);
+    if (!rec.assisted && rec.estimate !== true) addLeak(rec.leak);
+    CLUB.persist();
+    return;
+  }
   cur.decisions.push(rec);
   db.live = cur; // in-progress hand, so review/report see it before the hand ends
   CH.recordLive(rec); // per-spot chance (graded, unassisted, exact/solved); correct = not a leak. Uses the mix, so the async postflop price does not matter
@@ -43,6 +58,7 @@ export function logDecision(rec) {
 // leaks: only clear mistakes on exact/solved spots count
 export function addLeak(leak) {
   if (!leak) return;
+  if (leak.mode === 'clubwpt') { CLUB.addLeak(leak); return; }
   const L = db.leaks[leak.key] || { key: leak.key, label: leak.label, n: 0, cost: 0, ev: 0, last: 0 };
   L.n++; L.cost += leak.cost; if (leak.ev) L.ev += leak.ev; L.last = Date.now();
   db.leaks[leak.key] = L;
@@ -53,15 +69,24 @@ export function endHand(game) {
   if (!cur) return null;
   const heroI = game.players.findIndex(p => p.isHero);
   const h = game.players[heroI];
+  const club = cur.mode === 'clubwpt';
   cur.board = (game.board || []).slice();
   cur.net = h.stack - cur.start;
   cur.folded = h.folded;
   cur.showdown = !!game.result?.showdown;
   cur.shown = game.players.filter((p, i) => i !== heroI && p.shown && !p.folded).map(p => ({ name: p.name, pos: game.positions()[game.players.indexOf(p)], cards: p.cards.slice() }));
-  db.hands.push(cur);
-  if (db.hands.length > MAX_HANDS) db.hands = db.hands.slice(-MAX_HANDS);
   const done = cur;
   cur = null;
+  if (club) {
+    const S = CLUB.load();
+    S.hands.push(done);
+    if (S.hands.length > MAX_HANDS) S.hands = S.hands.slice(-MAX_HANDS);
+    S.live = null;
+    CLUB.persist();
+    return done;
+  }
+  db.hands.push(done);
+  if (db.hands.length > MAX_HANDS) db.hands = db.hands.slice(-MAX_HANDS);
   db.live = null;
   persist();
   return done;
@@ -69,7 +94,7 @@ export function endHand(game) {
 
 // After the hero's BB hand the orbit closes. Returns the orbit's hands or null.
 export function closeOrbitIfDue(lastHand) {
-  if (!lastHand || lastHand.pos !== 'BB') return null;
+  if (!lastHand || lastHand.mode === 'clubwpt' || lastHand.pos !== 'BB') return null;
   const hands = db.hands.filter(x => x.orbit === db.orbit);
   db.orbit++;
   persist();
@@ -149,7 +174,7 @@ export function spotOf(d) {
 }
 // Classify a decision against the solver mix: too tight / loose / passive / aggressive
 export function leakOf(rec) {
-  if (rec.assisted) return null;
+  if (rec.assisted || rec.estimate === true) return null;
   if (!rec.mix || !rec.mix.length || !(rec.quality === 'exact' || rec.quality === 'solved')) return null;
   const by = {}; rec.mix.forEach(m => { by[m.t] = (by[m.t] || 0) + m.freq; });
   const f = by[rec.chosen] ?? 0;
@@ -163,7 +188,9 @@ export function leakOf(rec) {
   const where = spotOf(rec);
   const cost = 1 - f;
   const ev = rec.street === 'preflop' ? preflopPrice(rec) : (priceOf(rec) ?? 0);
-  return { key: `${where}|${dir}`, label: `${where}: ${dir}`, cost, ev, play };
+  const out = { key: `${where}|${dir}`, label: `${where}: ${dir}`, cost, ev, play };
+  if (rec.mode === 'clubwpt') out.mode = 'clubwpt';
+  return out;
 }
 
 // assisted decisions: logged with assisted:true, kept in hand history, excluded from every stat
@@ -174,8 +201,10 @@ export function assistedCount() {
   return { assisted: n, own: all - n, all };
 }
 
-export function topLeaks(n = 5) {
-  return Object.values(db.leaks).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost)).slice(0, n);
+// mode 'clubwpt' reads the ClubWPT leak store; default = 6-max (club leaks never mix in)
+export function topLeaks(n = 5, mode) {
+  if (mode === 'clubwpt') return CLUB.topLeaks(n);
+  return Object.values(db.leaks).filter(l => l.mode !== 'clubwpt').sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost)).slice(0, n);
 }
 
 // ---------- chances (js/chances.js) ----------

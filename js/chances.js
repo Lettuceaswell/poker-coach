@@ -7,28 +7,32 @@
 // No imports: history.js registers its spotOf/leakOf with setClassifier and calls recordLive/recordDrill from its own
 // recording functions, so real play and injected decisions count the same.
 export const KEY = 'pc-chances-v1';
+export const CLUB_KEY = 'pc-chances-club-v1'; // ClubWPT chances: same shape, separate store, never read by the 6-max views
+const keyOf = (mode) => (mode === 'clubwpt' ? CLUB_KEY : KEY);
 export const WINDOW = 20;   // size of the "before" and "now" windows
 const KEEP = 100;           // most recent results kept per spot for lastN
 
 let classifier = null;      // { spotOf, leakOf }
 export function setClassifier(spotOf, leakOf) { classifier = { spotOf, leakOf }; }
 
-let store = null;
+let store = null, clubStore = null;
 const fresh = () => ({ v: 1, backfilled: false, spots: {} });
-function load() {
-  if (store) return store;
+function load(mode) {
+  const club = mode === 'clubwpt', K = keyOf(mode);
+  if (club ? clubStore : store) return club ? clubStore : store;
+  const keep = (o) => (club ? (clubStore = o) : (store = o));
   let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch { /* no storage */ }
+  try { raw = localStorage.getItem(K); } catch { /* no storage */ }
   if (raw) {
-    try { const o = JSON.parse(raw); if (o && o.v === 1 && o.spots && typeof o.spots === 'object') return (store = o); } catch { /* fall through */ }
+    try { const o = JSON.parse(raw); if (o && o.v === 1 && o.spots && typeof o.spots === 'object') return keep(o); } catch { /* fall through */ }
     // unreadable: keep the raw text aside, never overwrite it silently
-    try { localStorage.setItem(KEY + '-corrupt', raw); } catch { /* ignore */ }
+    try { localStorage.setItem(K + '-corrupt', raw); } catch { /* ignore */ }
   }
-  return (store = fresh());
+  return keep(fresh());
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(load())); } catch { /* storage full: counts stay in memory */ } }
-export function reset() { store = null; }   // re-read from storage (tests, restore)
-export const data = () => load();
+function save(mode) { try { localStorage.setItem(keyOf(mode), JSON.stringify(load(mode))); } catch { /* storage full: counts stay in memory */ } }
+export function reset() { store = null; clubStore = null; }   // re-read from storage (tests, restore)
+export const data = (mode) => load(mode);
 
 export const dayOf = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -47,12 +51,13 @@ function bump(st, where, source, ok, t, noSeq) {
 
 // a decision counts when it is unassisted and graded exact/solved; correct when it is not a leak for its spot
 export function chanceOf(rec) {
-  if (!classifier || !rec || rec.assisted || !rec.mix || !rec.mix.length || !(rec.quality === 'exact' || rec.quality === 'solved')) return null;
+  if (!classifier || !rec || rec.assisted || rec.estimate === true || !rec.mix || !rec.mix.length || !(rec.quality === 'exact' || rec.quality === 'solved')) return null;
   return { where: classifier.spotOf(rec), ok: !classifier.leakOf(rec) };
 }
 export function recordLive(decision, t = Date.now()) {
   const c = chanceOf(decision); if (!c) return false;
-  bump(load(), c.where, 'live', c.ok, t); save(); return true;
+  const m = decision.mode === 'clubwpt' ? 'clubwpt' : '';
+  bump(load(m), c.where, 'live', c.ok, t); save(m); return true;
 }
 // item.where (postflop drills) or item.type "preflop <pos> <sit>" (preflop drills)
 export function recordDrill(item, correct, t = Date.now()) {
@@ -81,8 +86,8 @@ const sum = (sp, source) => {
 };
 const pctOf = (k, n) => (n ? k / n : null);
 // accuracy over everything stored, or over the last N results: {chances, correct, pct (0..1 or null)}
-export function accuracy(where, { source = 'all', lastN } = {}) {
-  const sp = load().spots[where];
+export function accuracy(where, { source = 'all', lastN, mode } = {}) {
+  const sp = load(mode).spots[where];
   if (!sp) return { chances: 0, correct: 0, pct: null };
   if (lastN > 0) {
     const l = (sp.seq[source] || { l: '' }).l.slice(-lastN), k = [...l].filter(c => c === '1').length;
@@ -92,16 +97,16 @@ export function accuracy(where, { source = 'all', lastN } = {}) {
   return { ...t, pct: pctOf(t.correct, t.chances) };
 }
 // First window vs most recent window (WINDOW results each, shrunk to half the total when there are fewer than 2 x WINDOW)
-export function beforeNow(where, { source = 'all', w = WINDOW } = {}) {
-  const sp = load().spots[where], q = sp && sp.seq[source];
+export function beforeNow(where, { source = 'all', w = WINDOW, mode } = {}) {
+  const sp = load(mode).spots[where], q = sp && sp.seq[source];
   const empty = { pct: null, n: 0 };
   if (!q) return { before: empty, now: empty };
   const total = sum(sp, source).chances, bn = Math.min(w, Math.floor(total / 2)), nn = Math.min(w, total - bn);
   const pc = (s) => ({ pct: pctOf([...s].filter(c => c === '1').length, s.length), n: s.length });
   return { before: bn ? pc(q.f.slice(0, bn)) : empty, now: nn ? pc(q.l.slice(-nn)) : empty };
 }
-export function summary() {
-  return Object.entries(load().spots).map(([where, sp]) => {
+export function summary(mode) {
+  return Object.entries(load(mode).spots).map(([where, sp]) => {
     const live = sum(sp, 'live'), drill = sum(sp, 'drill'), all = sum(sp, 'all');
     return { where, live, drill, chances: all.chances, correct: all.correct, pct: pctOf(all.correct, all.chances) };
   }).sort((a, b) => b.chances - a.chances);

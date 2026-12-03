@@ -14,7 +14,7 @@ const cur = { t: t0 };
 function snap() {
   let dec = 0, ok = 0, bb = 0;
   for (const h of db.hands) {
-    if (h.t < t0) continue;
+    if (h.t < t0 || h.mode === 'clubwpt') continue;
     for (const r of h.decisions || []) {
       if (r.assisted) continue; // solver pick was visible before he acted
       if (!r.mix || !r.mix.length || !(r.quality === 'exact' || r.quality === 'solved')) continue;

@@ -801,7 +801,7 @@ async function loop() {
     save();
     await gate();
     game.startHand();
-    H.beginHand(game);
+    H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
     pre = null;
     let street = game.street;
@@ -1099,6 +1099,7 @@ function logHeroDecision(sp, t, word, gcls) {
     rec.exploit = cs && cs.live && cs.live.exploit != null ? cs.live.exploit : null;
     rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
   }
+  if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = sp.answerKind || 'balanced-fallback'; if (sp.pool) rec.pool = sp.pool; } // w-answers fills answerKind/pool
   if (assisted) rec.assisted = true;
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
   if (L.toCall > 0) {
