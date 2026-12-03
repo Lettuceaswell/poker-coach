@@ -5,11 +5,11 @@ import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let LES = null, ITM = null, loading = null;
+let LES = null, ITM = null, DRL = null, loading = null;
 function loadData() {
   if (loading) return loading;
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
-  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); })();
+  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); })();
   return loading;
 }
 const fmtBB = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)} BB`;
@@ -32,7 +32,7 @@ export function installPostLadder(ctx) {
   const open = (title, html) => ctx.openPanel(title, html);
   // ---------- rung: idea + example ----------
   function showRung(id, back) {
-    const R = P.RUNGS[id], row = P.state(LES).find(r => r.id === id), ex = P.exampleOf(ITM, id);
+    const R = P.RUNGS[id], row = P.state(LES).find(r => r.id === id), ex = P.exampleOf(ITM, id, DRL);
     const done = row.state === 'done', ready = row.drills.n >= P.DRILL_MIN;
     open('Ladder', `<div class="rung-screen" data-club-part="idea" data-rung-screen="${id}" data-locked="${row.locked ? 1 : 0}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All lessons</button></div>

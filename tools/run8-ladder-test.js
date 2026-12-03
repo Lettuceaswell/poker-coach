@@ -17,6 +17,7 @@ let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
 const les = JSON.parse(fs.readFileSync('data/club-post-lessons.json', 'utf8'));
 const itm = JSON.parse(fs.readFileSync('data/club-post-items.json', 'utf8'));
+const drl = fs.existsSync('data/postflop-club-drills.json') ? JSON.parse(fs.readFileSync('data/postflop-club-drills.json', 'utf8')) : null;
 
 if (part === 'all' || part === 'data') {
   const post = les.lessons.filter(l => P.POST_IDS.includes(l.id));
@@ -39,9 +40,9 @@ if (part === 'all' || part === 'data') {
   const log = fs.readFileSync('LOG.md', 'utf8'), spec = fs.readFileSync('SPEC.md', 'utf8');
   ok(/iso-raise/i.test(log) && /iso-raise/i.test(spec) && /180000|180k/i.test(log) && /dropped/i.test(spec), 'LOG.md and SPEC.md record the iso-raise decision with n');
   for (const id of P.POST_IDS) {
-    const all = P.itemsOf(itm, id), pool = P.checkpointPool(itm, id), ex = P.exampleOf(itm, id);
+    const all = P.itemsOf(itm, id), pool = P.checkpointPool(itm, id), ex = P.exampleOf(itm, id, drl);
     ok(all.length >= 8 && pool.length >= 8, `${id}: ${all.length} items, ${pool.length} clear (not close)`);
-    ok(ex && ex.opts.length >= 2 && ex.opts.every(o => Number.isFinite(o.bb)) && ex.pick, `${id}: worked example with BR numbers per option (${ex && ex.id})`);
+    ok(ex && ex.opts.length >= 2 && ex.opts.every(o => Number.isFinite(o.bb)) && ex.pick, `${id}: worked example with BR numbers per option (${ex && ex.id}${ex && ex.fromDrills ? ', from postflop-club-drills.json' : ''})`);
     const cp = P.checkpointItems(itm, id, 0), cp1 = P.checkpointItems(itm, id, 1);
     ok(cp.length === 8 && new Set(cp.map(x => x.id)).size === 8 && cp.filter(x => P.RULE_FAMS[id].includes(x.pick.split(':')[0])).length >= 3, `${id}: checkpoint = 8 distinct items, >= 3 teach the rung`);
     ok(cp.some((x, i) => cp1[i] && x.id !== cp1[i].id), `${id}: retry draws a different checkpoint`);
@@ -170,7 +171,7 @@ if (part === 'all' || part === 'browser') {
       await pg.reload(); await pg.waitForSelector('#modeLadder');
       for (const id of order) {
         await openLadder(pg); await pg.click(`[data-rung-id="${id}"]`); await pg.waitForSelector('[data-rung-idea]');
-        const t = await pg.$eval('[data-rung-example]', e => e.innerText), items = P.itemsOf(itm, id), ex = P.exampleOf(itm, id);
+        const t = await pg.$eval('[data-rung-example]', e => e.innerText), items = P.itemsOf(itm, id), ex = P.exampleOf(itm, id, drl);
         const mwLabel = ex.nPlayers > 2 ? new RegExp(`Balanced: not solved for ${ex.nPlayers} players`).test(t) : /Balanced: /.test(t);
         ok(/vs this table/.test(t) && mwLabel && (await pg.$$('[data-rung-example] [data-opt][data-bb]')).length >= 2, `${id.slice(10)}: example labelled (${ex.nPlayers} players: ${ex.nPlayers > 2 ? 'not solved for N players' : 'Balanced: approximate'}), BB per option`);
         await pg.click('[data-club-cp]'); await pg.waitForSelector('[data-club-mode="cp"]');

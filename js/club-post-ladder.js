@@ -49,7 +49,23 @@ export function rank(lessons) {
 export const itemsOf = (items, id) => ((items && items.spots) || []).filter(s => s.rung === id);
 // the pick's family key: 'fold' | 'check' | 'call' | 'bet' | 'raise'
 export const pickFam = (it) => fam(it.pick);
-export function exampleOf(items, id) {
+const GL = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' };
+const prettyCards = (a) => a.map(c => (c[0] === 'T' ? '10' : c[0]) + GL[c[1]]).join(' ');
+// a spot of data/postflop-club-drills.json (HOOKS shape) as a ladder item: best-paying size per family, pick = best family
+export function fromDrill(sp) {
+  const best = {}; for (const o of sp.opts) { const f = fam(o.key); if (!best[f] || o.bb > best[f].bb) best[f] = o; }
+  const opts = ['fold', 'check', 'call', 'bet', 'raise'].filter(f => best[f]).map(f => best[f]);
+  const sorted = opts.slice().sort((a, b) => b.bb - a.bb), gap = sorted.length > 1 ? sorted[0].bb - sorted[1].bb : 99;
+  return { id: 'drill:' + sp.id, rung: sp.leak, street: sp.street, nPlayers: sp.nPlayers, board: prettyCards(sp.board), hand: prettyCards(sp.hand), pot: sp.pot, toCall: sp.toCall, line: sp.line,
+    opts: opts.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi })), pick: sorted[0].key, close: gap <= 0.5, gap, fromDrills: true };
+}
+// worked example: a clear spot of the rung from data/postflop-club-drills.json when it has one that teaches the rung, else from the built items
+export function exampleOf(items, id, drills = null) {
+  if (drills && Array.isArray(drills.spots)) {
+    const d = drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2).map(fromDrill).filter(x => !x.close && isRule(id, x));
+    const pick = d.find(x => x.nPlayers === 2) || d[0];
+    if (pick) return pick;
+  }
   const all = itemsOf(items, id);
   return all.find(s => !s.close && isRule(id, s)) || all.find(s => isRule(id, s)) || all[0] || null;
 }
