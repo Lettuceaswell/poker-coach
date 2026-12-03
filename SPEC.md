@@ -146,7 +146,7 @@ Levi plays ClubWPT Gold: 8-handed, loose, with charts and HUDs banned while the 
 - **Not built:** the postflop table answer (node-lock). The vs-table edge is not proven (+22.6 BB/100, CI -6.5 to +51.6).
 
 ## Auto-fold, 2026-12-03 (Levi's ask, built directly)
-Settings > Auto-fold (default off). Before the flop, a spot the coach folds at least 98% of the time (at the ClubWPT table, both answers must fold) folds itself and shows a short "Auto-folded K4o" note, so his attention goes to hands he actually plays.
+Settings > Auto-fold (default off). **On the deal:** if the coach folds his hand when it's folded to him at his seat (at least 98%; the ClubWPT table answer must agree at the SB), the cards fly off at once like a swipe-fold and the next hand comes straight away (Levi: "as quickly as I receive my cards"). The big blind waits for its turn, since it often checks free or defends. At his turn, any preflop spot the coach folds at least 98% also folds itself. A short "Auto-folded K4o" note shows each time.
 - It works in any coach mode. Switching the coach to Off switches auto-fold off; he can turn it back on (Levi).
 - Auto-folded hands are always logged as assisted and never count toward leaks. His own decisions follow the usual coach rule: "After I act" stays unassisted.
 - With the coach Off, only auto-folds are recorded (coach-Off play has never been graded).

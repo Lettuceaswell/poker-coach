@@ -2,9 +2,9 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor } from './coach.js';
 import { RARE_VIS, spotClass } from './coverage.js';
-import { STACK } from './preflop-tree.js';
+import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
@@ -39,7 +39,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
 const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, ...saved.session };
@@ -669,6 +670,29 @@ document.querySelectorAll('.sheet').forEach(sh => {
 });
 
 
+
+// On the deal (Levi): if the coach folds this hand when it is folded to him at this seat (>= 98%, and the ClubWPT table answer agrees
+// where it exists), fold at once like a swipe and go straight to the next hand. The big blind waits for its turn (free checks, defends).
+let preAuto = false;
+function autoFoldOnDeal() {
+  if (!settings.autoFold || game.street !== 'preflop') return false;
+  const h = hero(); if (!h || h.out || h.folded) return false;
+  const n = game.players.filter(p => !p.out).length, pos = game.positions()[game.players.indexOf(h)];
+  if (!pos || pos === 'BB' || !POSITIONS[n]) return false;
+  const S = strategies[n]; if (!S || !S.strat) return false;
+  const tree = treeFor(n), want = POSITIONS[n].indexOf(pos); if (want < 0) return false;
+  let node = tree.nodes[0];
+  for (let g = 0; node && !node.term && node.p !== want && g < 12; g++) { const f = node.acts.find(a => a.t === 'f'); node = f ? tree.nodes[f.next] : null; }
+  if (!node || node.term || node.p !== want) return false;
+  const cls = handClass(h.cards);
+  const foldOf = (strat) => { const row = strat && strategyAt(strat, node, cls); if (!row) return null; return node.acts.reduce((a, act, i) => a + (act.t === 'f' ? row[i] : 0), 0); };
+  const fb = foldOf(S.strat); if (fb === null || fb < 0.98) return false;
+  if (isClub() && S.pool && pos === 'SB') { const ft = foldOf(S.pool.strat); if (ft !== null && ft < 0.98) return false; }
+  if (!fastFold()) return false;
+  preAuto = true; autoFoldNote({ hand: className(cls) });
+  return true;
+}
+
 // ---------- auto-fold (Settings > Auto-fold; any coach mode; switching the coach Off turns it off; auto-folds are assisted) ----------
 const foldFreq = (mix) => (mix || []).filter(m => m.t === 'f').reduce((a, m) => a + m.freq, 0);
 function autoFoldSpot(c) {
@@ -832,12 +856,12 @@ async function loop() {
     game.startHand();
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
-    pre = null;
+    pre = null; preAuto = false;
     let street = game.street;
     acting = -1;
     startSweep();
     render();
-    await sleep(350);
+    if (!autoFoldOnDeal()) await sleep(350);
     while (!game.handOver && !resetRequested) {
       await gate();
       if (hero().folded) { fastForward(); break; }
@@ -857,7 +881,8 @@ async function loop() {
         // Auto-fold (Settings, only with the coach on): preflop spots the coach folds (>= 98%, and Balanced agrees when shown) fold themselves
         const autoF = !auto && autoFoldSpot(cs);
         if (autoF) { auto = 'fold'; if (!cs) cs = readSpot(true); autoFoldNote(cs); } // coach off: still logged, as assisted
-        assisted = autoF || (!auto && (settings.coach === 'always' || pendingAssist));
+        if (preAuto && auto === 'fold' && !cs) cs = readSpot(true); // folded on the deal: logged as assisted
+        assisted = autoF || (preAuto && auto === 'fold') || (!auto && (settings.coach === 'always' || pendingAssist));
         pendingAssist = false;
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
