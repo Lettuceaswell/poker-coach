@@ -71,7 +71,7 @@ export async function run(root, opts = {}) {
     if (sel.ok) {
       try {
         await startPlay(p); const t1 = Date.now();
-        for (let h = 0; h < 80 && (seen.hu < 3 || seen.mw < 3) && Date.now() - t1 < 4.5 * 60000; h++) {
+        for (let h = 0; h < 80 && (seen.hu < 3 || seen.mw < 3) && Date.now() - t1 < 3.5 * 60000 && !(Date.now() - t1 > 60000 && seen.hu + seen.mw === 0); h++) {
           for (let g = 0; g < 30; g++) {
             await closePanel(p);
             const d = await decide(p, 4500).catch(() => ({ over: true })); if (d.over) break;
