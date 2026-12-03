@@ -389,6 +389,7 @@ body.desk .rp-net.up:not(#panel *) { color: #f2f2f5; }
 .evs div.best { box-shadow: inset 0 0 0 1.5px var(--go); }
 .peeks { display: flex; flex-wrap: wrap; gap: 8px; }
 .peeks button { height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14px; }
+body[data-table=clubwpt] .peeks button { min-height: 44px; }
 
 /* replay */
 .rp-head { display: flex; align-items: center; gap: 14px; font-size: 17px; margin-bottom: 6px; }

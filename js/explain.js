@@ -184,7 +184,7 @@ function rangeEquity(wA, wB, board, sims = 400) {
 
 // Postflop coaching detail. `solved` (optional) = worker detail for heads-up spots:
 // { range (hero side, solver order), probs, actions, values, toRangesOrder }
-export function postflopDetail(game, heroSeat, strat, solved = null) {
+export function postflopDetail(game, heroSeat, strat, solved = null, plain = false) {
   const hero = game.players[heroSeat];
   const { ranges } = preflopRanges(game, strat);
   const board = game.board;
@@ -202,7 +202,8 @@ export function postflopDetail(game, heroSeat, strat, solved = null) {
   const facts = [];
   const tags = boardTags(board);
   facts.push(`Board: ${tags.join(', ')}.`);
-  if (rankInRange !== null) facts.push(`Your hand beats ${pct(rankInRange)} of your own range here: ${rankInRange >= 0.8 ? 'a value hand' : rankInRange >= 0.5 ? 'medium strength' : rankInRange >= 0.25 ? 'a bluff-catcher or draw' : 'the bottom of your range'}.`);
+  if (rankInRange !== null && plain) facts.push(`Your hand beats ${pct(rankInRange)} of the hands you would play this way here: ${rankInRange >= 0.8 ? 'a value hand' : rankInRange >= 0.5 ? 'medium strength' : rankInRange >= 0.25 ? 'a bluff-catcher or draw' : 'one of the weakest hands you play this way'}.`);
+  else if (rankInRange !== null) facts.push(`Your hand beats ${pct(rankInRange)} of your own range here: ${rankInRange >= 0.8 ? 'a value hand' : rankInRange >= 0.5 ? 'medium strength' : rankInRange >= 0.25 ? 'a bluff-catcher or draw' : 'the bottom of your range'}.`);
   const dr = draws(hero.cards, board);
   if (dr.length) facts.push(`You have ${dr.join(' and ')}.`);
   const L = game.legal();
@@ -210,8 +211,9 @@ export function postflopDetail(game, heroSeat, strat, solved = null) {
   if (eq !== null) {
     if (L.toCall > 0) {
       const need = L.toCall / (game.totalPot + L.toCall);
-      facts.push(`Price: you need ${pct(need)} to call; you have ${pct(eq)} against ${villains.length > 1 ? 'their ranges' : 'their range'}.`);
-    } else facts.push(`Your equity against ${villains.length > 1 ? 'their ranges' : 'their range'}: ${pct(eq)}.`);
+      facts.push(plain ? `Price: you need to win ${pct(need)} of the time to call; you win about ${pct(eq)} against the hands ${villains.length > 1 ? 'they play' : 'they play'} like this.`
+        : `Price: you need ${pct(need)} to call; you have ${pct(eq)} against ${villains.length > 1 ? 'their ranges' : 'their range'}.`);
+    } else facts.push(plain ? `How often you win against the hands they play like this: ${pct(eq)}.` : `Your equity against ${villains.length > 1 ? 'their ranges' : 'their range'}: ${pct(eq)}.`);
   }
 
   // board read: range advantage + strong-hand share, heads-up only (cleaner)
@@ -227,7 +229,8 @@ export function postflopDetail(game, heroSeat, strat, solved = null) {
       nutsThem: share(v.w, table, 0.9),
       them: game.positions()[v.seat],
     };
-    if (re !== null) facts.push(`Range vs range: your range has ${pct(re)} equity; ${read.nutsYou > read.nutsThem * 1.3 ? 'you hold more of the strongest hands' : read.nutsThem > read.nutsYou * 1.3 ? 'they hold more of the strongest hands' : 'strong hands are split about evenly'}.`);
+    if (re !== null && plain) facts.push(`Across all the hands you would play this way, you win ${pct(re)} of the time against theirs; ${read.nutsYou > read.nutsThem * 1.3 ? 'you hold more of the strongest hands' : read.nutsThem > read.nutsYou * 1.3 ? 'they hold more of the strongest hands' : 'strong hands are split about evenly'}.`);
+    else if (re !== null) facts.push(`Range vs range: your range has ${pct(re)} equity; ${read.nutsYou > read.nutsThem * 1.3 ? 'you hold more of the strongest hands' : read.nutsThem > read.nutsYou * 1.3 ? 'they hold more of the strongest hands' : 'strong hands are split about evenly'}.`);
   }
 
   // tiers: what the solver does with each fifth of your range (heads-up solved spots)

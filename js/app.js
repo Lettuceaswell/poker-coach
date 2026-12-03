@@ -1406,7 +1406,7 @@ async function openCoachPanel() {
   } else {
     const token = {};
     coachToken = token;
-    const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved), solved, !solved && cs.live);
+    const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved, isClub()), solved, !solved && cs.live);
     openPanel(`${cs.pos} · ${cs.hand}`, build(null) + oppsHTML());
     const coachView = panelView();
     if (cs.live) {
@@ -1437,7 +1437,7 @@ function deskCoachDetail() {
       if (!d) return { html: mixHtml };
       return { html: mixHtml + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
     }
-    const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved), solved, !solved && spotCs.live);
+    const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved, isClub()), solved, !solved && spotCs.live);
     const html = build(null);
     const refine = spotCs.live ? pf.detail(game, heroI).then(sv => sv ? build(sv) : null).catch(() => null) : null;
     return { html, refine };
@@ -1455,19 +1455,19 @@ function postflopPanelHTML(d, solved, waiting) {
     if (brAns) html += `<section><h4>Answers</h4>${brPanelHost()}</section>`; // ClubWPT: the table answer first
     html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
     if (d.rankInRange != null) {
-      html += `<section><h4>Where your hand sits</h4><div class="sitbar"><i style="left:${Math.round(d.rankInRange * 100)}%"></i></div><div class="sitlabels"><span>bottom of your range</span><span>top</span></div>`;
+      html += `<section><h4>Where your hand sits</h4><div class="sitbar"><i style="left:${Math.round(d.rankInRange * 100)}%"></i></div><div class="sitlabels"><span>${isClub() ? 'weakest hands you play this way' : 'bottom of your range'}</span><span>top</span></div>`;
       if (d.tiers && solved) {
         const acts = solved.actions;
         html += `<div class="tiers">${d.tiers.map((t, k) => `<div class="tier"><span>${['Top fifth', '2nd', '3rd', '4th', 'Bottom'][k]}</span><i>${t.mix.map((f, a) => {
           const ty = acts[a].type; const col = ty === 'fold' ? '#3a3a40' : (ty === 'check' || ty === 'call') ? COLOR.c : COLOR.r;
-          return `<b style="flex:${f};background:${col}" title="${ty}"></b>`; }).join('')}</i></div>`).join('')}</div><p class="dim small">What the solver does with each fifth of your range, strongest first: red bets or raises, blue checks or calls, grey folds.</p>`;
+          return `<b style="flex:${f};background:${col}" title="${ty}"></b>`; }).join('')}</i></div>`).join('')}</div><p class="dim small">${isClub() ? 'What Balanced play does with each fifth of your hands' : 'What the solver does with each fifth of your range'}, strongest first: red bets or raises, blue checks or calls, grey folds.</p>`;
       }
       html += '</section>';
     }
     if (d.read && d.read.equity != null) {
       html += `<section><h4>Board read</h4><div class="tags">${d.tags.map(x => `<span>${x}</span>`).join('')}</div>
         <div class="vs"><span>You ${pctTxt(d.read.equity)}</span><i><b style="width:${Math.round(d.read.equity * 100)}%"></b></i><span>${d.read.them} ${pctTxt(1 - d.read.equity)}</span></div>
-        <p class="dim small">Strongest 10% of hands on this board: ${pctTxt(d.read.nutsYou)} of your range vs ${pctTxt(d.read.nutsThem)} of theirs.</p></section>`;
+        <p class="dim small">Strongest 10% of hands on this board: ${pctTxt(d.read.nutsYou)} of your hands vs ${pctTxt(d.read.nutsThem)} of theirs.</p></section>`;
     }
     if (solved && solved.values && !brAns) {
       const best = Math.max(...solved.values);
@@ -1476,7 +1476,7 @@ function postflopPanelHTML(d, solved, waiting) {
         return `<div class="${solved.values[i] === best ? 'best' : ''}"><span>${lbl}</span><b>${bbTxt(solved.values[i])} BB</b></div>`; }).join('')}</div><p class="dim small">Expected value of each option with your exact hand, from the live solve.</p></section>`;
     }
     if (cs.mix && !brAns) html += `<section><h4>Coach mix</h4>${isClub() ? answerBlocksHTML(cs) : mixRows(cs.mix, cs.pick?.label)}${cs.three ? `<p class="dim small">Three-player solve, ${cs.three.iters} passes over narrowed ranges. No guarantee: with three players no mix is provably unexploitable, so read this as the best available advice, not a proof.</p>` : ''}</section>`;
-    if (waiting) html += '<p class="dim small solver-wait">Reading the solver for option values and your range…</p>';
+    if (waiting) html += `<p class="dim small solver-wait">${isClub() ? 'Reading Balanced play for your hand…' : 'Reading the solver for option values and your range…'}</p>`;
   }
   return html;
 }
@@ -1491,10 +1491,10 @@ async function openVillain(seat) {
   const html = `<section>${gridHTML({ weights: v.weights })}</section>
     <section>${factList([
       `${game.positions()[seat]} plays about ${pctTxt(v.width)} of all starting hands to get here.`,
-      v.eq != null ? `Your hand wins ${pctTxt(v.eq)} against this range${game.board.length < 5 ? ' (with cards to come)' : ''}.` : '',
-      game.board.length ? 'After the flop the range is narrowed by their bets and calls: strong hands stay, weak ones fade.' : 'Preflop range from the solver, following what they actually did.',
+      v.eq != null ? `Your hand wins ${pctTxt(v.eq)} against ${isClub() ? 'the hands they play like this' : 'this range'}${game.board.length < 5 ? ' (with cards to come)' : ''}.` : '',
+      game.board.length ? `After the flop ${isClub() ? 'the hands they could have' : 'the range'} get narrowed by their bets and calls: strong hands stay, weak ones fade.` : (isClub() ? 'The hands they could have before the flop, following what they actually did.' : 'Preflop range from the solver, following what they actually did.'),
     ].filter(Boolean))}</section>`;
-  openPanel(`${game.positions()[seat]} range`, html);
+  openPanel(`${game.positions()[seat]} ${isClub() ? 'hands' : 'range'}`, html);
 }
 
 $('panelBody').addEventListener('click', (e) => {

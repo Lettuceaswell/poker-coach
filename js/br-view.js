@@ -2,6 +2,7 @@
 // result = poolbr.brAnswer(...) (see HOOKS.md). Green only on the table pick row (.mixrow.pick / b.picked); Balanced stays white.
 // Text rules: plain poker words; table-answer text never says exact/solved/best/better/clearly; it is labelled as a model.
 
+import { whyDiffHTML } from './answers.js';
 export const MODEL_LABEL = 'vs this table (our model of the pool)';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const bbText = (x) => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(1)} BB`;
@@ -38,6 +39,12 @@ export function gradeBr(br, type, toBB) {
   return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: +lossBB.toFixed(2), close: !!br.close, mistake };
 }
 
+// While the table answer is still being worked out, the pick shown is the coach's first read (labelled "for now").
+function provisional(sp) {
+  const m = (sp.mix || sp.bal || []).filter(x => x.freq > 0);
+  return m.length ? m.reduce((a, x) => (x.freq > a.freq ? x : a), m[0]) : null;
+}
+
 // ---- status line (one compact line per answer; fits the 96 px pot row)
 export function tableStatusHTML(sp) {
   const st = sp.brState || 'working';
@@ -50,7 +57,8 @@ export function tableStatusHTML(sp) {
     return `<span data-answer="table" data-br-state="estimate" data-estimate="1" class="ans-line"><em class="alab">vs this table (our model): estimate</em>${top ? `<span class="mixline"><span class="mx"><b>${esc(top.label)}</b></span></span>` : ''}</span>`;
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
-  return `<span data-answer="table" data-br-state="working" class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx dim" data-br-progress>working out the answer ${pc}%</span></span></span>`;
+  const pv = provisional(sp);
+  return `<span data-answer="table" data-br-state="working" class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline">${pv ? `<span class="mx" data-provisional><b class="picked" style="color:var(--go)">${esc(pv.label)}</b></span>` : ''}<span class="mx dim" data-br-progress>${pv ? 'for now, ' : ''}working ${pc}%</span></span></span>`;
 }
 // Balanced beside it, white. Heads-up: the live Balanced mix. 3+ players: not solved, no number.
 export function balancedStatusHTML(sp, pctFn) {
@@ -74,6 +82,7 @@ export function tablePanelHTML(sp) {
     const opts = br.options.map(o => optRow(o, br.pick)).join('');
     return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${br.close ? ' <em class="closetag">close</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
+      + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
       + `<p class="dim small">What each option is worth to you from here, in big blinds, with the range it could land in (95% sure).${br.close ? ' Close means the top choices overlap, so either is fine.' : ''}</p>`
       + `<p data-reason>${esc(br.reason.text)}</p>`
       + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
@@ -85,11 +94,19 @@ export function tablePanelHTML(sp) {
       + '<p class="dim small">The table answer did not finish on this phone, so what you see is a rough estimate. It does not count toward your record.</p></div>';
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
-  return `<div data-answer="table" data-br-state="working" class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}</h5><p class="dim small" data-br-progress>Working out the answer ${pc}%. You can act now: it will be marked as an estimate.</p></div>`;
+  const pv = provisional(sp);
+  return `<div data-answer="table" data-br-state="working" class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}</h5>${pv ? `<div class="mixrows"><div class="mixrow pick" data-provisional><span>${esc(pv.label)}</span><em>for now</em></div></div>` : ''}<p class="dim small" data-br-progress>Working out the answer ${pc}%. You can act now: it will be marked as an estimate.</p></div>`;
 }
 export function balancedPanelHTML(sp, rowsFn) {
   if (sp.way > 2) return `<div data-answer="balanced" data-not-solved="${sp.way}" class="ans-block"><h5 class="ans-lab">Balanced: not solved for ${sp.way} players</h5><p class="dim small">The Balanced solver handles heads-up pots only, so there is no Balanced number here.</p></div>`;
   const bal = sp.bal || sp.mix;
   return `<div data-answer="balanced" class="ans-block"><h5 class="ans-lab">Balanced${sp.live && sp.live.pending ? ' (solving)' : ''}</h5>${rowsFn(bal)}</div>`;
 }
-export const answersPanelHTML = (sp, rowsFn) => `<div data-br-host>${tablePanelHTML(sp)}${balancedPanelHTML(sp, rowsFn)}</div>`;
+const BARC = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' };
+// Why the two answers differ, heads-up only (3+ players has no Balanced number to compare with)
+function diffHTML(sp) {
+  if (sp.way > 2) return `<p class="why-diff" data-why-diff data-dir="same">Balanced is not solved for ${sp.way} players, so there is nothing to compare this table answer with.</p>`;
+  if ((sp.brState || 'working') !== 'ready' || !sp.br) return '';
+  return whyDiffHTML(brMix(sp.br), sp.bal || sp.mix);
+}
+export const answersPanelHTML = (sp, rowsFn) => `<div data-br-host>${tablePanelHTML(sp)}${balancedPanelHTML(sp, rowsFn)}${diffHTML(sp)}</div>`;
