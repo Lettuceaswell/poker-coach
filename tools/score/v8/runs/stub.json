@@ -1,0 +1,1567 @@
+{
+ "gauge": "v8",
+ "purpose": "VAL-GAUGE-004 hook conformance: stub implementations of HOOKS.md earn points per sub-score",
+ "roots": {
+  "soundness": "/tmp/r8-stub-gsim (stub js/postflop/poolbr.js built on brute.js; --seeds-scale 0.1)",
+  "coverage/learning/clarity": "clean 317823e worktree + cats/<name>.js --stub (HOOKS-shaped DOM/hooks injected)",
+  "pool": "root-independent (bots on 317823e): taken from runs/base-confirm.json"
+ },
+ "perSub": {
+  "soundness": {
+   "exactness": 10,
+   "directions": 1,
+   "paired": 0,
+   "robustness": 4
+  },
+  "pool": {
+   "pool": 4.21
+  },
+  "coverage": {
+   "HU flop": 3,
+   "HU turn": 3,
+   "HU river": 3,
+   "3-way": 3,
+   "4+-way": 0,
+   "timing": 5
+  },
+  "learning": {
+   "serve": 8,
+   "proof": 8,
+   "ladder": 4,
+   "home": 5
+  },
+  "clarity": {
+   "labels": 4,
+   "reason": 4,
+   "values": 3,
+   "legibility": 4
+  }
+ },
+ "perCat": {
+  "soundness": [
+   15,
+   30
+  ],
+  "pool": [
+   4.21,
+   10
+  ],
+  "coverage": [
+   17,
+   20
+  ],
+  "learning": [
+   25,
+   25
+  ],
+  "clarity": [
+   15,
+   15
+  ]
+ },
+ "cats": {
+  "soundness": {
+   "points": 15,
+   "max": 30,
+   "subs": {
+    "exactness": {
+     "points": 10,
+     "max": 10,
+     "raw": "60/60 options within 0.15 BB and inside [lo,hi] (100%); pick agreement 19/19; mean signed error 0 BB",
+     "optionShare": 1,
+     "pickAgree": "19/19",
+     "meanSignedBB": 0,
+     "unanswered": 0,
+     "spots": 20,
+     "hu": 12,
+     "threeP": 8,
+     "spotsWithRaiseResponse": 20,
+     "firstError": null,
+     "oracleErrors": [],
+     "rows": [
+      {
+       "id": "toy0",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy1",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:16",
+       "brutePick": "bet:16"
+      },
+      {
+       "id": "toy2",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy3",
+       "kind": "first-no-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy4",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:15",
+       "brutePick": "bet:15"
+      },
+      {
+       "id": "toy5",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy6",
+       "kind": "first-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy7",
+       "kind": "first-no-raise/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy8",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "fold",
+       "brutePick": "fold"
+      },
+      {
+       "id": "toy9",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "raise:31.2",
+       "brutePick": "raise:31.2"
+      },
+      {
+       "id": "toy10",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "fold",
+       "brutePick": "fold"
+      },
+      {
+       "id": "toy11",
+       "kind": "facing-bet/2p",
+       "options": 3,
+       "passed": 3,
+       "pick": "raise:33.8",
+       "brutePick": "raise:33.8"
+      },
+      {
+       "id": "toy12",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:31",
+       "brutePick": "bet:31"
+      },
+      {
+       "id": "toy13",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy14",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy15",
+       "kind": "first-no-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:31",
+       "brutePick": "bet:31"
+      },
+      {
+       "id": "toy16",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "bet:16",
+       "brutePick": "bet:16"
+      },
+      {
+       "id": "toy17",
+       "kind": "first-raise/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "check",
+       "brutePick": "check"
+      },
+      {
+       "id": "toy18",
+       "kind": "facing-bet/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "fold",
+       "brutePick": "fold"
+      },
+      {
+       "id": "toy19",
+       "kind": "facing-bet/3p",
+       "options": 3,
+       "passed": 3,
+       "pick": "raise:35.1",
+       "brutePick": "raise:35.1"
+      }
+     ]
+    },
+    "directions": {
+     "points": 1,
+     "max": 8,
+     "raw": "1/8 claims pass",
+     "claims": [
+      {
+       "id": "C1",
+       "title": "Versus a station, bet thinner for value",
+       "pass": false,
+       "value": {
+        "spotsAbove": 11,
+        "pickDiff": 0,
+        "meanDiffBB": 3.72
+       },
+       "detail": ">=0.30 BB in 11/12 (need 9); bet picks fish-reg = 0 (need 3)"
+      },
+      {
+       "id": "C2",
+       "title": "Versus a station, bluff less",
+       "pass": false,
+       "value": {
+        "spotsLower": 12,
+        "betPicksVsFish": 3
+       },
+       "detail": "bluff worth less in 12/12 (need 9); bet picks vs fish 3 (max 2)"
+      },
+      {
+       "id": "C3",
+       "title": "Versus a passive player's river raise, fold more medium hands",
+       "pass": false,
+       "value": {
+        "spotsLower": 0,
+        "foldPickDiff": 0
+       },
+       "detail": "calling worth less vs casual in 0/12 (need 10); fold picks casual-maniac 0 (need 4)"
+      },
+      {
+       "id": "C4",
+       "title": "Versus a maniac, call down wider",
+       "pass": false,
+       "value": {
+        "spotsHigher": 0,
+        "callPickDiff": 1
+       },
+       "detail": "calling worth more vs maniac in 0/12 (need 9); call picks maniac-reg 1 (need 3)"
+      },
+      {
+       "id": "C5",
+       "title": "Multiway, c-bet less",
+       "pass": true,
+       "value": {
+        "spotsLower": 10,
+        "betPickDiff": 7
+       },
+       "detail": "bet worth less 3-way in 10/12 (need 9); bet picks HU-3way 7 (need 3)"
+      },
+      {
+       "id": "C6",
+       "title": "Versus a station, value-bet bigger",
+       "pass": false,
+       "value": {
+        "meanFish": 24,
+        "meanReg": 24,
+        "bigger": 0,
+        "smaller": 0,
+        "n": 12
+       },
+       "detail": "mean size fish 24.0 vs reg 24.0 BB; bigger 0, smaller 0"
+      },
+      {
+       "id": "C7",
+       "title": "Fold more to a passive player's turn + river barrel",
+       "pass": false,
+       "value": {
+        "spotsLower": 0,
+        "foldPickDiff": 0
+       },
+       "detail": "calling worth less vs casual in 0/12 (need 10); fold picks 0 (need 3)"
+      },
+      {
+       "id": "C8",
+       "title": "Multiway, check one-pair hands more",
+       "pass": false,
+       "value": {
+        "spotsLower": 2,
+        "betPickDiff": 1
+       },
+       "detail": "bet worth less 3-way in 2/12 (need 9); bet picks HU-3way 1 (need 3)"
+      }
+     ]
+    },
+    "paired": {
+     "points": 0,
+     "max": 8,
+     "raw": "A-B 7.38 BB/100, 95% CI [-75.05, 89.81] over 1500 paired hands",
+     "pool": "clubwpt",
+     "hands": 1500,
+     "diffBB100": 7.38,
+     "ciLo": -75.05,
+     "ciHi": 89.81,
+     "armA_BB100": 141.95,
+     "armB_BB100": 134.57,
+     "answers": 310,
+     "engineErrors": 0,
+     "msPerAnswer": 178.6,
+     "wallS": 32.5
+    },
+    "robustness": {
+     "points": 4,
+     "max": 4,
+     "raw": "reg A-B -2.96 BB/100 [-123.17, 117.25]; shifted A-B 21.9 BB/100 [-85.5, 129.3]",
+     "alt": {
+      "reg": {
+       "pool": "reg",
+       "hands": 500,
+       "diffBB100": -2.96,
+       "ciLo": -123.17,
+       "ciHi": 117.25,
+       "armA_BB100": 12.34,
+       "armB_BB100": 15.3,
+       "answers": 191,
+       "engineErrors": 0,
+       "msPerAnswer": 228.3,
+       "wallS": 0.7
+      },
+      "shifted": {
+       "pool": "shifted",
+       "hands": 500,
+       "diffBB100": 21.9,
+       "ciLo": -85.5,
+       "ciHi": 129.3,
+       "armA_BB100": 178.06,
+       "armB_BB100": 156.16,
+       "answers": 256,
+       "engineErrors": 0,
+       "msPerAnswer": 174.5,
+       "wallS": 2
+      }
+     }
+    }
+   },
+   "notes": [],
+   "seconds": 36
+  },
+  "pool": {
+   "points": 4.21,
+   "max": 10,
+   "subs": {
+    "pool": {
+     "points": 4.21,
+     "max": 10,
+     "raw": "8/19 targets in band",
+     "targets": {
+      "vpip": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 36.5,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          32,
+          40
+         ]
+        },
+        {
+         "v": 36.5,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          32,
+          40
+         ]
+        }
+       ]
+      },
+      "pfr": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 13.2,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          12,
+          18
+         ]
+        },
+        {
+         "v": 13.2,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          12,
+          18
+         ]
+        }
+       ]
+      },
+      "openLimp": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 21.1,
+         "n": 61009,
+         "inBand": true,
+         "band": [
+          12,
+          25
+         ]
+        },
+        {
+         "v": 20.9,
+         "n": 60296,
+         "inBand": true,
+         "band": [
+          12,
+          25
+         ]
+        }
+       ]
+      },
+      "multiway": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 54.8,
+         "n": 15585,
+         "inBand": true,
+         "band": [
+          40,
+          60
+         ]
+        },
+        {
+         "v": 54.5,
+         "n": 15726,
+         "inBand": true,
+         "band": [
+          40,
+          60
+         ]
+        }
+       ]
+      },
+      "fishFoldTo3bet": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 32.5,
+         "n": 1119,
+         "inBand": true,
+         "band": [
+          30,
+          45
+         ]
+        },
+        {
+         "v": 33.9,
+         "n": 1115,
+         "inBand": true,
+         "band": [
+          30,
+          45
+         ]
+        }
+       ]
+      },
+      "passiveRiverAggr": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 17.5,
+         "n": 37129,
+         "inBand": true,
+         "band": [
+          0,
+          25
+         ]
+        },
+        {
+         "v": 17.4,
+         "n": 38121,
+         "inBand": true,
+         "band": [
+          0,
+          25
+         ]
+        }
+       ]
+      },
+      "passiveRiverRaise": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 2.2,
+         "n": 12507,
+         "inBand": true,
+         "band": [
+          1,
+          8
+         ]
+        },
+        {
+         "v": 2.5,
+         "n": 12661,
+         "inBand": true,
+         "band": [
+          1,
+          8
+         ]
+        }
+       ]
+      },
+      "wtsdTable": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 82.6,
+         "n": 43971,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        },
+        {
+         "v": 83.2,
+         "n": 44237,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        }
+       ]
+      },
+      "foldToCbet.reg": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 18.8,
+         "n": 112,
+         "inBand": false,
+         "band": [
+          45,
+          65
+         ]
+        },
+        {
+         "v": 22.5,
+         "n": 102,
+         "inBand": false,
+         "band": [
+          45,
+          65
+         ]
+        }
+       ]
+      },
+      "foldToCbet.casual": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 10.2,
+         "n": 1346,
+         "inBand": false,
+         "band": [
+          35,
+          55
+         ]
+        },
+        {
+         "v": 10.1,
+         "n": 1272,
+         "inBand": false,
+         "band": [
+          35,
+          55
+         ]
+        }
+       ]
+      },
+      "foldToCbet.fish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 4.7,
+         "n": 2324,
+         "inBand": false,
+         "band": [
+          20,
+          40
+         ]
+        },
+        {
+         "v": 3.7,
+         "n": 2204,
+         "inBand": false,
+         "band": [
+          20,
+          40
+         ]
+        }
+       ]
+      },
+      "foldToCbet.bigfish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 7,
+         "n": 1894,
+         "inBand": false,
+         "band": [
+          15,
+          35
+         ]
+        },
+        {
+         "v": 7,
+         "n": 1878,
+         "inBand": false,
+         "band": [
+          15,
+          35
+         ]
+        }
+       ]
+      },
+      "foldToCbet.maniac": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 17.9,
+         "n": 496,
+         "inBand": false,
+         "band": [
+          25,
+          45
+         ]
+        },
+        {
+         "v": 18.8,
+         "n": 416,
+         "inBand": false,
+         "band": [
+          25,
+          45
+         ]
+        }
+       ]
+      },
+      "wtsd.reg": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 74.8,
+         "n": 2849,
+         "inBand": false,
+         "band": [
+          24,
+          32
+         ]
+        },
+        {
+         "v": 74.7,
+         "n": 2695,
+         "inBand": false,
+         "band": [
+          24,
+          32
+         ]
+        }
+       ]
+      },
+      "wtsd.casual": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 80.1,
+         "n": 9660,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        },
+        {
+         "v": 80.7,
+         "n": 9397,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        }
+       ]
+      },
+      "wtsd.fish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 86.2,
+         "n": 15769,
+         "inBand": false,
+         "band": [
+          33,
+          45
+         ]
+        },
+        {
+         "v": 87.1,
+         "n": 16281,
+         "inBand": false,
+         "band": [
+          33,
+          45
+         ]
+        }
+       ]
+      },
+      "wtsd.bigfish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 83.3,
+         "n": 10680,
+         "inBand": false,
+         "band": [
+          33,
+          48
+         ]
+        },
+        {
+         "v": 83.2,
+         "n": 11179,
+         "inBand": false,
+         "band": [
+          33,
+          48
+         ]
+        }
+       ]
+      },
+      "wtsd.maniac": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 79.1,
+         "n": 5013,
+         "inBand": false,
+         "band": [
+          28,
+          40
+         ]
+        },
+        {
+         "v": 79.5,
+         "n": 4685,
+         "inBand": false,
+         "band": [
+          28,
+          40
+         ]
+        }
+       ]
+      },
+      "seatMix": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": null,
+         "inBand": true
+        },
+        {
+         "v": null,
+         "inBand": true
+        }
+       ]
+      }
+     },
+     "inBand": 8,
+     "total": 19,
+     "failing": [
+      "wtsdTable",
+      "foldToCbet.reg",
+      "foldToCbet.casual",
+      "foldToCbet.fish",
+      "foldToCbet.bigfish",
+      "foldToCbet.maniac",
+      "wtsd.reg",
+      "wtsd.casual",
+      "wtsd.fish",
+      "wtsd.bigfish",
+      "wtsd.maniac"
+     ]
+    }
+   },
+   "notes": [
+    "out of band: wtsdTable, foldToCbet.reg, foldToCbet.casual, foldToCbet.fish, foldToCbet.bigfish, foldToCbet.maniac, wtsd.reg, wtsd.casual, wtsd.fish, wtsd.bigfish, wtsd.maniac"
+   ],
+   "seconds": 66
+  },
+  "coverage": {
+   "points": 17,
+   "max": 20,
+   "subs": {
+    "HU flop": {
+     "points": 3,
+     "max": 3,
+     "n": 11,
+     "ready": 11,
+     "estimate": 0,
+     "none": 0,
+     "share": 1,
+     "reason": "11 ready + 0 estimate (half) of 11"
+    },
+    "HU turn": {
+     "points": 3,
+     "max": 3,
+     "n": 11,
+     "ready": 11,
+     "estimate": 0,
+     "none": 0,
+     "share": 1,
+     "reason": "11 ready + 0 estimate (half) of 11"
+    },
+    "HU river": {
+     "points": 3,
+     "max": 3,
+     "n": 11,
+     "ready": 11,
+     "estimate": 0,
+     "none": 0,
+     "share": 1,
+     "reason": "11 ready + 0 estimate (half) of 11"
+    },
+    "3-way": {
+     "points": 3,
+     "max": 3,
+     "n": 11,
+     "ready": 11,
+     "estimate": 0,
+     "none": 0,
+     "share": 1,
+     "reason": "11 ready + 0 estimate (half) of 11"
+    },
+    "4+-way": {
+     "points": 0,
+     "max": 3,
+     "n": 5,
+     "ready": 0,
+     "estimate": 5,
+     "none": 0,
+     "share": 0.5,
+     "reason": "only 5 decisions (< 10)"
+    },
+    "timing": {
+     "points": 5,
+     "max": 5,
+     "p50ms": 700,
+     "p95ms": 1110,
+     "n": 49,
+     "reason": "p50 700 ms (full <= 1500, zero at 4000), p95 1110 ms (full <= 2500, zero at 5000); a decision with no answer in 4000 ms counts 5000 ms"
+    }
+   },
+   "notes": [],
+   "raw": {
+    "sample": {
+     "seeds": [
+      20261203,
+      20261204,
+      20261205,
+      20261206
+     ],
+     "perClassTarget": 12,
+     "minPerClass": 10,
+     "maxHandsPerSeed": 70,
+     "budgetMs": 360000,
+     "waitMs": 4000,
+     "throttle": 4
+    },
+    "hands": 25,
+    "decisions": 49,
+    "sharpness": {
+     "HU flop": {
+      "n": 11,
+      "medianHalfWidthBB": 0.2,
+      "clearShare": 0
+     },
+     "HU turn": {
+      "n": 11,
+      "medianHalfWidthBB": 0.2,
+      "clearShare": 0
+     },
+     "HU river": {
+      "n": 11,
+      "medianHalfWidthBB": 0.2,
+      "clearShare": 0
+     },
+     "3-way": {
+      "n": 11,
+      "medianHalfWidthBB": 0.2,
+      "clearShare": 0
+     },
+     "4+-way": {
+      "n": 0,
+      "medianHalfWidthBB": null,
+      "clearShare": null
+     }
+    },
+    "seconds": 377,
+    "stub": true
+   }
+  },
+  "learning": {
+   "points": 25,
+   "max": 25,
+   "subs": {
+    "serve": {
+     "points": 8,
+     "max": 8,
+     "reason": "64/96 items [data-leak=club-post-fold-river] (66.67%, full at 50%); 48/96 [data-mw=1] (50%, full at 40%)",
+     "served": 96,
+     "topShare": 0.67,
+     "mwShare": 0.5
+    },
+    "proof": {
+     "points": 8,
+     "max": 8,
+     "reason": "[data-before-now] visible day 8: before 0.7 -> now 0.10; [data-leak-closed=<planted id>] visible by day 7 (home)"
+    },
+    "ladder": {
+     "points": 4,
+     "max": 4,
+     "reason": "6 distinct [data-rung-id^=club-post-] rungs (6 expected); data-bb order 6, 5, 4, 3, 2, 1 descending"
+    },
+    "home": {
+     "points": 5,
+     "max": 5,
+     "reason": "#clubHome [data-club-top-leak]: club-post-fold-river (expected club-post-fold-river); BB cost shown (4.2); home visible true"
+    }
+   },
+   "notes": [],
+   "veto": null,
+   "raw": {
+    "improving": {
+     "days": [
+      {
+       "day": 1,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 2,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 3,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 4,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 5,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 6,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 7,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 8,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      }
+     ],
+     "closedSeen": [
+      {
+       "day": 7,
+       "where": "home",
+       "ids": [
+        "club-post-fold-river"
+       ]
+      },
+      {
+       "day": 8,
+       "where": "home",
+       "ids": [
+        "club-post-fold-river"
+       ]
+      },
+      {
+       "day": 8,
+       "where": "home after play",
+       "ids": [
+        "club-post-fold-river"
+       ]
+      }
+     ],
+     "proofSeen": {
+      "day": 8,
+      "before": "0.7",
+      "now": "0.10",
+      "text": "Before 70% now 10% wrong"
+     },
+     "ladder": [
+      {
+       "id": "club-post-fold-river",
+       "bb": 6
+      },
+      {
+       "id": "club-post-no-bluff-station",
+       "bb": 5
+      },
+      {
+       "id": "club-post-mw-cbet",
+       "bb": 4
+      },
+      {
+       "id": "club-post-thin-value",
+       "bb": 3
+      },
+      {
+       "id": "club-post-call-maniac",
+       "bb": 2
+      },
+      {
+       "id": "club-post-pot-control",
+       "bb": 1
+      }
+     ],
+     "home0": {
+      "homeVisible": true,
+      "topId": "club-post-fold-river",
+      "topBB": "4.2",
+      "topText": "Calls big river bets from passive players: costs 4.2 BB per 100 hands",
+      "beforeNow": null,
+      "closedDom": [],
+      "hookTop": {
+       "id": "club-post-fold-river",
+       "bb": 4.2
+      },
+      "hookClosed": [],
+      "gradingOn": true,
+      "start": true
+     },
+     "rewardsSeen": 1,
+     "pageErrors": 0,
+     "hookClosed": [
+      "club-post-fold-river"
+     ]
+    },
+    "stagnant": {
+     "days": [
+      {
+       "day": 1,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 2,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 3,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 4,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 5,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 6,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 7,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 8,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      }
+     ],
+     "closedSeen": [],
+     "rewards": [],
+     "hookClosed": [],
+     "pageErrors": 0
+    },
+    "seconds": 139,
+    "stub": "ok"
+   }
+  },
+  "clarity": {
+   "points": 15,
+   "max": 15,
+   "subs": {
+    "labels": {
+     "points": 4,
+     "max": 4,
+     "reason": "14/14 answer screens have \"vs this table\" (as our model) + the right Balanced label; screen kinds reached status line, Why panel, drill reveal, rung example (4 needed for full). Bad: none"
+    },
+    "reason": {
+     "points": 4,
+     "max": 4,
+     "reason": "6/6 ready Why panels have [data-reason] with no jargon and the pick's action named. Bad: none"
+    },
+    "values": {
+     "points": 3,
+     "max": 3,
+     "reason": "of 12 ready screens: option BB = cs.br to 0.1 on 12; [data-close]+\"close\" exactly when cs.br.close on 12; no exact/solved/best/better/clearly and model label + [data-continuation] on 12. Bad: none"
+    },
+    "legibility": {
+     "points": 4,
+     "max": 4,
+     "reason": "10/10 (2 sizes x 5 looks) clean (no clipping/overlap, text >= 13 px, taps >= 44 px).  Bad: none",
+     "legibility": [
+      {
+       "size": "390x844",
+       "look": "classic",
+       "bodyLook": "classic",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "classic",
+       "bodyLook": "classic",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "lounge",
+       "bodyLook": "lounge",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "lounge",
+       "bodyLook": "lounge",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "arcade",
+       "bodyLook": "arcade",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "arcade",
+       "bodyLook": "arcade",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "paper",
+       "bodyLook": "paper",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "paper",
+       "bodyLook": "paper",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "tv",
+       "bodyLook": "tv",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "tv",
+       "bodyLook": "tv",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      }
+     ]
+    }
+   },
+   "notes": [
+    "1 page errors: Cannot read properties of null (reading 'appendChild')"
+   ],
+   "raw": {
+    "screens": [
+     {
+      "kind": "status line hu",
+      "live": 2,
+      "graded": {
+       "kind": "status line hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel hu",
+      "live": 2,
+      "graded": {
+       "kind": "Why panel hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line mw",
+      "live": 3,
+      "graded": {
+       "kind": "status line mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel mw",
+      "live": 3,
+      "graded": {
+       "kind": "Why panel mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line mw",
+      "live": 3,
+      "graded": {
+       "kind": "status line mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel mw",
+      "live": 3,
+      "graded": {
+       "kind": "Why panel mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line mw",
+      "live": 3,
+      "graded": {
+       "kind": "status line mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel mw",
+      "live": 3,
+      "graded": {
+       "kind": "Why panel mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line hu",
+      "live": 2,
+      "graded": {
+       "kind": "status line hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel hu",
+      "live": 2,
+      "graded": {
+       "kind": "Why panel hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line hu",
+      "live": 2,
+      "graded": {
+       "kind": "status line hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel hu",
+      "live": 2,
+      "graded": {
+       "kind": "Why panel hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "drill reveal",
+      "live": 2,
+      "graded": {
+       "kind": "drill reveal",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": false
+      }
+     },
+     {
+      "kind": "rung example",
+      "live": 3,
+      "graded": {
+       "kind": "rung example",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": false
+      }
+     }
+    ],
+    "seconds": 83,
+    "stub": true
+   }
+  }
+ },
+ "total": 76.21,
+ "notes": [
+  "paired = 0 in the stub run: 1500 paired hands at --seeds-scale 0.1 give a CI [-75,90] that includes 0 (the crude stub is not better than the baseline); the sub reads the engine through brAnswer and printed A-B and CI, so it is reachable, only not earned by a stub",
+  "4+-way coverage = 0: stub sample reached only 5 four-plus-way decisions (< 10 minimum) and they were estimates; the other 5 coverage subs earn full points",
+  "pool is earned on main already (4.21): bot-side targets, no product hook needed"
+ ]
+}
