@@ -150,6 +150,31 @@ function eRiverT(t, nOpp, c1, c2) {
   for (let j = 0; j <= nOpp; j++) share += BINOM[nOpp][j] * Math.pow(b, j) * Math.pow(a, nOpp - j) / (j + 1);
   return share;
 }
+// EXACT share vs two random opponents (disjoint from each other, the hero and the board) on a river table.
+// Counts ordered disjoint pairs by category (L weaker, T tie, G stronger) as |A||B| minus the pairs that share a card.
+const CNT = { L: new Float64Array(52), T: new Float64Array(52), G: new Float64Array(52) };
+function eExact2(t, c1, c2) {
+  const i = t.idx[c1 * 52 + c2], v = t.sc[i];
+  const CL = CNT.L, CT = CNT.T, CG = CNT.G;
+  let sL = 0, sT = 0, sG = 0, sLL = 0, sTT = 0, sLT = 0, sAll = 0, N = 0;
+  for (let c = 0; c < 52; c++) {
+    const a = t.sortedCard[c];
+    if (!a || !a.length || c === c1 || c === c2) { CL[c] = CT[c] = CG[c] = 0; continue; }
+    let l = lowerBound(a, v), e = upperBound(a, v) - l, g = a.length - l - e;
+    for (let h = 0; h < 2; h++) {
+      const x = h ? c2 : c1, j = t.idx[c * 52 + x];
+      if (j < 0) continue;
+      const s2 = t.sc[j]; if (s2 < v) l--; else if (s2 === v) e--; else g--;
+    }
+    CL[c] = l; CT[c] = e; CG[c] = g;
+    sL += l; sT += e; sG += g; sLL += l * (l - 1); sTT += e * (e - 1); sLT += l * e; sAll += (l + e + g) * (l + e + g - 1);
+  }
+  const nL = sL / 2, nT = sT / 2, nG = sG / 2; N = nL + nT + nG;
+  const tot = N * (N - 1) - sAll;
+  if (!(tot > 0)) return 0.5;
+  const pLL = nL * (nL - 1) - sLL, pTT = nT * (nT - 1) - sTT, pLT = nL * nT - sLT;
+  return (pLL + pLT + pTT / 3) / tot;
+}
 function scenFor(t, nOpp, K) {
   t.scen = t.scen || new Map();
   const key = nOpp * 100000 + K;
@@ -192,7 +217,7 @@ function eMCT(t, nOpp, c1, c2, K) {
 // Equity vs nOpp random hands of combo (c1,c2) on a board of 3..5 cards, cached.
 const eCache = new Map();
 const riverE = new Map(); // multiway river equity: board -> Map(combo*8+nOpp -> value)
-const FLOP_RUNOUTS = 160, FLOP_RUNOUTS_MW = 500; // multiway low-equity hands need many runouts to hit decide()'s action mix (BR-004)
+const FLOP_RUNOUTS = 196, FLOP_RUNOUTS_MW = 588; // Latin runout designs (K = 4 / 12 passes over the 49 cards), see flopTables (BR-004)
 const turnTableLists = new Map();
 function turnTables(board) { // river tables for every possible river card of a turn board
   const key = boardKey(board);
@@ -214,15 +239,17 @@ function flopTables(board, M) {
   const on = new Set(board);
   const rest = []; for (let c = 0; c < 52; c++) if (!on.has(c)) rest.push(c);
   const rng = mulberry(seedOf(boardKey(board)) + 17);
-  const turns = rest.slice();
-  for (let i = turns.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [turns[i], turns[j]] = [turns[j], turns[i]]; }
+  // Latin design: every card appears equally often as the turn and as the river (shifts spread over 1..n-1), so the turn
+  // and river main effects cancel and only their interaction is sampled. M = K * n runouts, K = round(M / n) (>= 1).
+  const nr = rest.length, K = Math.max(1, Math.round(M / nr));
+  const perm = rest.slice();
+  for (let i = perm.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
   l = [];
-  for (let m = 0; m < M; m++) {
-    const tc = turns[m % turns.length];
-    let rc; do { rc = rest[Math.floor(rng() * rest.length)]; } while (rc === tc);
-    l.push(riverTable([...board, tc, rc]));
+  for (let q = 0; q < K; q++) {
+    const d = 1 + Math.floor((q + 0.5) * (nr - 1) / K);
+    for (let i = 0; i < nr; i++) l.push(riverTable([...board, perm[i], perm[(i + d) % nr]]));
   }
-  if (flopTableLists.size >= 3) flopTableLists.delete(flopTableLists.keys().next().value);
+  if (flopTableLists.size >= 2) flopTableLists.delete(flopTableLists.keys().next().value);
   flopTableLists.set(key, l);
   return l;
 }
@@ -235,7 +262,7 @@ export function equityVsRandom(board, nOpp, c1, c2) {
     if (!m) { m = new Map(); cacheSet(riverE, bk, m, 300); }
     const ck = (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1) * 8 + nOpp;
     let v = m.get(ck);
-    if (v === undefined) { v = eMC(board, nOpp, c1, c2, 2000); m.set(ck, v); }
+    if (v === undefined) { v = nOpp === 2 ? eExact2(riverTable(board), c1, c2) : eMC(board, nOpp, c1, c2, 2000); m.set(ck, v); }
     return v;
   }
   const key = boardKey(board) + '|' + nOpp + '|' + (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1);
@@ -248,20 +275,20 @@ export function equityVsRandom(board, nOpp, c1, c2) {
     let sum = 0, n = 0;
     for (const t of turnTables(board)) {
       if (t.idx[c1 * 52 + c2] < 0) continue;
-      sum += nOpp === 1 ? eRiverT(t, 1, c1, c2) : eMCT(t, nOpp, c1, c2, 500); n++;
+      sum += nOpp === 1 ? eRiverT(t, 1, c1, c2) : nOpp === 2 ? eExact2(t, c1, c2) : eMCT(t, nOpp, c1, c2, 500); n++;
     }
     v = sum / n;
   } else {
-    const M = nOpp > 1 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = 48;
+    const M = nOpp >= 2 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = 48, step = Math.max(1, Math.floor(M / MC_M));
     const tl = flopTables(board, M);
     let sumI = 0, corr = 0, nI = 0, nC = 0;
-    for (let m = 0; m < M; m++) {
+    for (let m = 0; m < tl.length; m++) {
       const t = tl[m];
       if (t.idx[c1 * 52 + c2] < 0) continue; // this runout uses one of the hand's own cards
       const ind = eRiverT(t, nOpp, c1, c2);
       sumI += ind; nI++;
       // control variate: the independence shortcut is biased for weak hands multiway; correct it on a subset
-      if (nOpp > 1 && nC < MC_M) { corr += eMCT(t, nOpp, c1, c2, 700) - ind; nC++; }
+      if (nOpp > 1 && m % step === 0 && nC < MC_M) { corr += (nOpp === 2 ? eExact2(t, c1, c2) : eMCT(t, nOpp, c1, c2, 700)) - ind; nC++; }
     }
     v = sumI / nI + (nC ? corr / nC : 0);
   }

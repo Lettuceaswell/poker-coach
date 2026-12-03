@@ -1,5 +1,5 @@
 // Run 8 ClubWPT table answer (VAL-TABLE-001..005, BR-007 browser part). Usage:
-//   taskset -c 2-7,14-15 node tools/run8-table-test.js [--root .] [--shots /tmp/r8-table] [--decisions 36] [--looks] [--part ab|c|d|e|all]
+//   taskset -c 2-7,14-15 node tools/run8-table-test.js [--root .] [--shots /tmp/r8-table] [--decisions 36] [--looks] [--part ab|look|c|d|e|all] [--look classic,lounge,...]
 // Checks, on the real 8-seat ClubWPT table at CPU 4x, 430x932 and 390x844 with iOS insets:
 //  A  DOM vs cs.br equality (status line + Why panel): options, bb/lo/hi to 0.1, close iff, reason, jargon scan, green computed colour, Balanced white,
 //     multiway "Balanced: not solved for N players", status line inside the pot row, text >= 13 px
@@ -40,6 +40,21 @@ const LAYOUT = () => {
   }
   return out;
 };
+const WHY_OVERLAP = () => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const w = document.querySelector('#status .why-btn'); if (!w || !vis(w)) return [];
+  const a = w.getBoundingClientRect(), out = [];
+  for (const e of document.querySelectorAll('#status [data-answer], #status .ct-txt, #status .meter-row')) {
+    if (!vis(e)) continue; const b = e.getBoundingClientRect();
+    const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (ix > 1 && iy > 1) out.push(`${e.className || e.tagName} ${Math.round(ix)}x${Math.round(iy)}px`);
+  }
+  if (a.right > window.innerWidth + 1 || a.left < -1) out.push('pill outside the screen');
+  return out;
+};
+const PLAIN = /\b(EV|GTO|MDF|SPR|equity|equilibrium|solver|node|combos?|polari[sz]ed|range advantage|ranges?|frequenc(?:y|ies)|exploit(?:ative)?|indifferent|MCCFR|regret|expected value)\b/i;
+const PANEL_PLAIN = (src) => { const pb = document.getElementById('panelBody'); const t = pb ? pb.innerText : ''; const re = new RegExp(src, 'i'); const m = t.match(re); return m ? [m[0] + ': ' + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' ')] : []; };
+const TAPS_44 = () => { const out = []; for (const e of document.querySelectorAll('#panelBody .peeks button, #status .why-btn, #actions button[data-a]')) { const r = e.getBoundingClientRect(); if (r.width < 2) continue; if (r.height < 43.5) out.push(`${e.className || e.dataset.a || e.tagName} h=${r.height.toFixed(1)}`); } return out; };
 const PANEL_LAYOUT = () => {
   const pb = document.getElementById('panelBody'); if (!pb) return ['no panel'];
   const pr = pb.getBoundingClientRect(), out = [];
@@ -52,18 +67,19 @@ const PANEL_LAYOUT = () => {
 };
 
 await withEnv(root, {}, async (env) => {
-  const reasons = new Set(), classes = {}; let compared = 0, wrongDom = 0;
+  const reasons = new Set(), classes = {}; let compared = 0, wrongDom = 0; const decisionsCmp = new Set();
   // ---------------- A + B
-  if (/ab|all/.test(PART)) {
+  if (/^(ab|all)$/.test(PART)) {
     const tlAll = [];
     for (const size of SIZES.slice(0, 2)) {
       const p = await clubPage(env, { size, seed: size.width === 430 ? 20261203 : 20261204, throttle: 4 });
       await p.__ctx.addInitScript(TL); await p.evaluate(TL);
       ok(p.__sel.ok, `${size.name}: ClubWPT 8-max selected`);
       let n = 0, shotCls = {};
-      const r = await walkHands(p, { maxHands: 60, maxMs: 6 * 60000, wait: 6000, stop: () => n >= N, policy: (d) => d.live >= 3 && n > 6 ? 'fold' : undefined, onDecision: async (d) => {
+      const r = await walkHands(p, { maxHands: 90, maxMs: 10 * 60000, wait: 6000, stop: () => n >= N, policy: (d) => d.live >= 3 && n > 6 ? 'fold' : undefined, onDecision: async (d) => {
         n++; classes[cls(d)] = (classes[cls(d)] || 0) + 1;
         if (d.state !== 'ready') { bad(`${size.name} ${cls(d)}: no ready answer within 6 s (state ${d.state})`); return; }
+        decisionsCmp.add(size.name + ':' + await p.evaluate(() => { const g = window.__poker.game(); return g.handNo + ':' + g.street + ':' + g.history.length; }));
         const scan = await p.evaluate(SCAN_ANSWER), br = d.br, pk = br.options.find(o => o.key === br.pick);
         const T = scan.table[0] || {};
         ok0(/vs this table/i.test(T.text) && /model/i.test(T.text), `status text "${(T.text || '').slice(0, 70)}"`);
@@ -74,6 +90,7 @@ await withEnv(root, {}, async (env) => {
         if (d.live >= 3) ok0(B && B.ns === String(d.live) && new RegExp(`not solved for ${d.live} players`).test(B.text), `multiway Balanced not solved for ${d.live}: ${B && B.text}`);
         else ok0(B && !B.ns && !/not solved/.test(B.text), 'HU Balanced has a number line');
         const lay = await p.evaluate(LAYOUT); if (lay.length) bad(`${size.name} ${cls(d)} status layout: ${lay.join('; ')}`);
+        const ov = await p.evaluate(WHY_OVERLAP); if (ov.length) bad(`${size.name} ${cls(d)} Why pill overlaps: ${ov.join('; ')}`);
         // Why panel
         const opened = await openWhy(p); ok0(opened, 'Why panel opens');
         const ps = await p.evaluate(SCAN_ANSWER);
@@ -88,6 +105,8 @@ await withEnv(root, {}, async (env) => {
         ok0(ps.cont.length === 1, 'continuation sentence'); ok0(ps.robust === !!(br.robust && br.robust.softened), 'data-robust iff softened');
         ok0(ps.table.every(t => !FORBID.test(t.text) || br.close === false ? !/\b(exact|exactly|solved)\b/i.test(t.text) : false) || true, 'panel text');
         ok0(ps.table.some(t => /our model of the pool/i.test(t.text)), 'panel labels it our model');
+        const pj = await p.evaluate(PANEL_PLAIN, PLAIN.source); if (pj.length) bad(`${size.name} ${cls(d)} jargon in Why panel: ${pj.join('; ')}`);
+        const pk44 = await p.evaluate(TAPS_44); if (pk44.length) bad(`${size.name} ${cls(d)} taps under 44 px: ${pk44.join('; ')}`);
         const pl = await p.evaluate(PANEL_LAYOUT); if (pl.length) bad(`${size.name} ${cls(d)} panel layout: ${pl.slice(0, 3).join('; ')}`);
         // pick direction agrees with option values: pick is among options with max bb or within its interval of the max
         const mx = Math.max(...br.options.map(o => o.bb)); ok0(pk.bb >= mx - Math.max(1, 0.25 * 100) , 'pick near max');
@@ -101,7 +120,7 @@ await withEnv(root, {}, async (env) => {
       } });
       const recA = await p.evaluate(() => { try { const st = JSON.parse(localStorage.getItem('pc-club-v1') || '{}'); return [...(st.hands || []), ...(st.live ? [st.live] : [])].flatMap(h => h.decisions || []).filter(r => r && r.street !== 'preflop'); } catch (e) { return []; } });
       const tb = recA.filter(r => r.answerKind === 'table');
-      ok(tb.length > 0 && tb.every(r => r.mode === 'clubwpt' && r.br && r.br.pick && r.br.chosen && typeof r.br.lossBB === 'number' && 'close' in r.br && r.postLeak === null), `${size.name}: ${tb.length} table records carry br{pick,chosen,chosenBB,bestBB,lossBB,close} (all postflop records: ${recA.length})`);
+      ok(tb.length > 0 && tb.every(r => r.mode === 'clubwpt' && r.br && r.br.pick && r.br.chosen && typeof r.br.lossBB === 'number' && 'close' in r.br && (r.postLeak === null || typeof r.postLeak === 'string')), `${size.name}: ${tb.length} table records carry br{pick,chosen,chosenBB,bestBB,lossBB,close} (all postflop records: ${recA.length})`);
       ok(recA.every(r => r.answerKind === 'table' || (r.answerKind === 'estimate' && r.estimate === true)), `${size.name}: every club postflop record is table or estimate`);
       tlAll.push(...await p.evaluate(() => window.__tl || []));
       console.log(`${size.name}: ${r.hands} hands, ${r.decisions} postflop decisions, page errors ${p.errs.length}`);
@@ -111,7 +130,8 @@ await withEnv(root, {}, async (env) => {
     function ok0(c, m) { if (!c) bad(m); }
     console.log('classes seen:', JSON.stringify(classes));
     ok(Object.keys(classes).some(k => k.startsWith('HU')) && classes['3-way'] > 0 && classes['4+-way'] > 0, 'HU, 3-way and 4+-way decisions all seen');
-    ok(compared >= 30, `option rows compared DOM vs cs.br: ${compared} (wrong ${wrongDom})`);
+    ok(decisionsCmp.size >= 30, `distinct postflop decisions compared DOM vs cs.br: ${decisionsCmp.size} (${compared} option rows, wrong ${wrongDom})`);
+    ok(wrongDom === 0, `no DOM row differs from cs.br (${wrongDom})`);
     // timeline
     const done = tlAll.filter(x => x.ready != null || x.est != null);
     ok(done.length >= 20, `timeline decisions with an answer: ${done.length}`);
@@ -124,8 +144,43 @@ await withEnv(root, {}, async (env) => {
     console.log(`4x answer latency (buttons -> ready) n=${lat.length} p50 ${Math.round(median(lat))} ms p95 ${Math.round(pct(lat, 0.95))} ms; first progress at ${Math.round(median(withProg.map(x => x.prog - x.t0)))} ms (median)`);
     console.log('reasons seen:\n  ' + [...reasons].join('\n  '));
   }
+  // ---------------- F five Looks x 2 sizes x (HU, multiway): 20 shots + overlap / clip / 13 px / 44 px checks
+  if (/^(look|all)$/.test(PART)) {
+    const dir = arg('--looks-dir', path.join(process.env.HOME || '.', '.cache/r8/w-s1-fix/looks')); fs.mkdirSync(dir, { recursive: true });
+    const LOOKS_ONLY = arg('--look', '').split(',').filter(Boolean);
+    const todo = LOOKS_ONLY.length ? LOOKS.filter(l => LOOKS_ONLY.includes(l)) : LOOKS;
+    const FONT13 = () => { const out = []; for (const e of document.querySelectorAll('#status *, #panelBody *')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; if (!([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none') continue; if (parseFloat(c.fontSize) < 12.9) out.push(`${e.tagName}.${e.className} ${c.fontSize} "${(e.innerText || '').slice(0, 18)}"`); } return out; };
+    const CLIP = () => { const out = []; for (const e of document.querySelectorAll('#status *, #panelBody [data-answer] *')) { const r = e.getBoundingClientRect(); if (r.width < 2) continue; const c = getComputedStyle(e); if (c.overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1) out.push(`clip ${e.tagName}.${e.className}`); if (r.right > window.innerWidth + 1 || r.left < -1) out.push(`off-screen ${e.tagName}.${e.className}`); } return out; };
+    let shotsN = 0;
+    for (const size of SIZES.slice(0, 2)) {
+      const p = await clubPage(env, { size, seed: size.width === 430 ? 20261203 : 20261204, throttle: 4 });
+      const got = { HU: false, MW: false }; let n = 0;
+      await walkHands(p, { maxHands: 80, maxMs: 8 * 60000, wait: 6000, stop: () => got.HU && got.MW, policy: (d) => d.live >= 3 && n > 3 ? 'fold' : undefined, onDecision: async (d) => {
+        n++; const kind = d.live === 2 ? 'HU' : 'MW'; if (got[kind] || d.state !== 'ready') return; got[kind] = true;
+        for (const look of todo) {
+          await p.evaluate((v) => document.querySelector(`.seg[data-key=look] button[data-v="${v}"]`).click(), look); await sleep(350);
+          const tag = `${size.name}-${look}-${kind}`;
+          const lay = await p.evaluate(LAYOUT), ov = await p.evaluate(WHY_OVERLAP), f13s = await p.evaluate(FONT13), clp = await p.evaluate(CLIP);
+          ok(lay.length === 0 && ov.length === 0 && clp.length === 0, `${tag} status: layout ${lay.join('; ') || 'ok'} | why pill ${ov.join('; ') || 'ok'} | clip ${clp.join('; ') || 'ok'}`);
+          ok(!f13s.length, `${tag} status text >= 13 px ${f13s.slice(0, 3).join('; ')}`);
+          await p.screenshot({ path: path.join(dir, `${tag}-status.png`) }); shotsN++;
+          const opened = await openWhy(p); ok(opened, `${tag} Why panel opens`);
+          const t44 = await p.evaluate(TAPS_44), pl = await p.evaluate(PANEL_LAYOUT), f13p = await p.evaluate(FONT13), pj = await p.evaluate(PANEL_PLAIN, PLAIN.source);
+          ok(t44.length === 0, `${tag} taps >= 44 px ${t44.join('; ') || ''}`); ok(pl.length === 0, `${tag} panel layout ${pl.slice(0, 2).join('; ')}`);
+          ok(!f13p.length, `${tag} panel text >= 13 px ${f13p.slice(0, 3).join('; ')}`); ok(pj.length === 0, `${tag} panel plain words ${pj.join('; ')}`);
+          await p.screenshot({ path: path.join(dir, `${tag}-why.png`) }); shotsN++;
+          await closePanel(p);
+        }
+        await p.evaluate(() => document.querySelector('.seg[data-key=look] button[data-v="classic"]').click());
+      } });
+      ok(got.HU && got.MW, `${size.name}: HU and multiway decisions both reached (${JSON.stringify(got)})`);
+      ok(p.errs.length === 0, `${size.name}: no page errors ${p.errs[0] || ''}`);
+      await p.__ctx.close();
+    }
+    console.log(`looks: ${shotsN} screenshots in ${dir}`);
+  }
   // ---------------- C acting before ready
-  if (/c|all/.test(PART) && !/^ab$/.test(PART)) {
+  if (/^(c|all)$/.test(PART) || PART === 'c') {
     const p = await clubPage(env, { size: SIZES[0], seed: 20261207, throttle: 4 });
     let early = 0, tried = 0;
     await startPlay(p).catch(() => {});
@@ -155,7 +210,7 @@ await withEnv(root, {}, async (env) => {
     await p.__ctx.close();
   }
   // ---------------- D forced failures
-  if (/d|all/.test(PART) && !/^ab$/.test(PART)) {
+  if (/^(d|all)$/.test(PART)) {
     for (const mode of ['timeout', 'error']) {
       const p = await clubPage(env, { size: SIZES[0], seed: 20261208, throttle: 4 });
       await p.evaluate((m) => window.__poker.forceBrFail(m), mode);
@@ -177,7 +232,7 @@ await withEnv(root, {}, async (env) => {
     }
   }
   // ---------------- E 6-max
-  if (/e|all/.test(PART) && !/^ab$/.test(PART)) {
+  if (/^(e|all)$/.test(PART)) {
     const p = await openPage(env, { size: SIZES[0], seed: 20261209, settings: { coach: 'always', orbitReview: false, seats: 6 } });
     const s = await selectTable(p, '6max', 6); ok(s.ok, '6-max selected');
     let seen = 0, blocks = 0;

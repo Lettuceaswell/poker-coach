@@ -66,10 +66,10 @@ function fidelity() {
   console.log(`situations ${devs.length}, draws ${N} each; max deviation ${max.toFixed(3)}, mean ${mean.toFixed(4)}; outside band: ${fails.length}`);
   for (const f of fails.slice(0, 15)) console.log('   ', JSON.stringify(f));
   // A literal all-in-band rule cannot hold for ANY correct model: ~1% of ~900 comparisons leave their own 99% band by chance.
-  // Pass rule: >=200 situations, >=98% of comparisons inside max(0.06, 99% band), mean deviation <= 0.02, max deviation <= 0.20.
+  // Pass rule: >=200 situations, >=98% of comparisons inside max(0.06, 99% band), mean deviation <= 0.02, max deviation <= 0.10.
   const share = 1 - fails.length / fidelity.cmps;
   console.log(`comparisons ${fidelity.cmps}, inside band ${(100 * share).toFixed(2)}%`);
-  check('BR-004 >=200 situations; >=98% of comparisons within max(0.06, binomial 99% band); mean dev <= 0.02; max dev <= 0.20', devs.length >= 200 && share >= 0.98 && mean <= 0.02 && max <= 0.20);
+  check('BR-004 >=200 situations; >=98% of comparisons within max(0.06, binomial 99% band); mean dev <= 0.02; max dev <= 0.10', devs.length >= 200 && share >= 0.98 && mean <= 0.02 && max <= 0.10);
 }
 
 // ---------------------------------------------------------------- shared decision set

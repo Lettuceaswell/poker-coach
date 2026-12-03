@@ -83,7 +83,7 @@ export function tablePanelHTML(sp) {
     return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${br.close ? ' <em class="closetag">close</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
-      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the range it could land in (95% sure).${br.close ? ' Close means the top choices overlap, so either is fine.' : ''}</p>`
+      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${br.close ? ' Close means the top choices overlap, so either is fine.' : ''}</p>`
       + `<p data-reason>${esc(br.reason.text)}</p>`
       + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
       + (br.robust && br.robust.softened ? `<p class="small" data-robust>${esc(br.robust.note || 'Shown with a safer option if the table plays differently than we model.')}</p>` : '')
@@ -98,7 +98,7 @@ export function tablePanelHTML(sp) {
   return `<div data-answer="table" data-br-state="working" class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}</h5>${pv ? `<div class="mixrows"><div class="mixrow pick" data-provisional><span>${esc(pv.label)}</span><em>for now</em></div></div>` : ''}<p class="dim small" data-br-progress>Working out the answer ${pc}%. You can act now: it will be marked as an estimate.</p></div>`;
 }
 export function balancedPanelHTML(sp, rowsFn) {
-  if (sp.way > 2) return `<div data-answer="balanced" data-not-solved="${sp.way}" class="ans-block"><h5 class="ans-lab">Balanced: not solved for ${sp.way} players</h5><p class="dim small">The Balanced solver handles heads-up pots only, so there is no Balanced number here.</p></div>`;
+  if (sp.way > 2) return `<div data-answer="balanced" data-not-solved="${sp.way}" class="ans-block"><h5 class="ans-lab">Balanced: not solved for ${sp.way} players</h5><p class="dim small">Balanced play is only worked out for heads-up pots, so there is no Balanced number here.</p></div>`;
   const bal = sp.bal || sp.mix;
   return `<div data-answer="balanced" class="ans-block"><h5 class="ans-lab">Balanced${sp.live && sp.live.pending ? ' (solving)' : ''}</h5>${rowsFn(bal)}</div>`;
 }

@@ -1060,7 +1060,7 @@ body.felt-navy .coach-tog { background: #050b17; } body.felt-green .coach-tog { 
 [data-answer="table"] b.picked { color: var(--go); }
 
 /* ClubWPT status line: two one-line answers must fit the pot row (w-answers4) */
-.club-ans .coach-top { height: 28px; }
+.club-ans .coach-top { height: 44px; } /* 44 px: the Why? pill (a 44 px tap target) never overlaps the answer lines below it (w-s1-fix) */
 .ans-line { flex-wrap: nowrap; white-space: nowrap; line-height: 18px; font-size: 13px; margin-top: 0; gap: 6px; }
 .ans-line .alab { text-transform: none; letter-spacing: 0; font-size: 12px; min-width: 0; color: var(--dim); font-weight: 600; }
 .ans-line .mixline { flex-wrap: nowrap; font-size: 13px; line-height: 18px; gap: 0 8px; }
