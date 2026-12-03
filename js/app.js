@@ -23,8 +23,11 @@ import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
 import * as RD from './reads.js';
-import * as CP from './club-post.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
+import * as BRV from './br-view.js';
+import * as CP from './club-post.js';
+import { createBrClient } from './br-client.js';
+import { spotFromGame } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
@@ -848,10 +851,11 @@ async function loop() {
           const d = await new Promise(r => { heroResolve = r; });
           heroTurn = false;
           if (resetRequested) break;
-          grade(d.type);
+          grade(d.type, d.to);
           game.act(d.type, d.to);
         }
         cs = null;
+        brClient.cancel();
       } else {
         await think(i);
         if (resetRequested) break;
@@ -1044,7 +1048,7 @@ function postflopSpot() {
   const way = e.villains + 1;
   if (way === 2) pf.request(game, heroI, S && S.strat ? S.strat : null).catch(() => {});
   // exactly three on the river: the three-player solve (pf.request3), the estimate until it lands or if it times out
-  const t3 = way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
+  const t3 = !isClub() && way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
   const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need,
     pos, hand: desc, mix, quality: 'estimate', estimate: true, way,
     why: `${way > 2 ? way + '-way ' : ''}estimate · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
@@ -1059,7 +1063,48 @@ function postflopSpot() {
     }));
     base.estimate = false; base.quality = 'approx'; base.three = { iters: t3.iters, ms: t3.ms };
   }
+  if (isClub()) { base.bal = base.mix.map(m => ({ ...m })); withRoll(base); return attachBr(base); } // ClubWPT: Balanced stays the estimate/HU solve; the table answer is the pool best response
   return withRoll(base);
+}
+
+// ---- ClubWPT postflop: the pool best response (run 8). One worker job per hero decision; buttons never wait.
+const brClient = createBrClient();
+let brJob = null; // {key, state:'working'|'ready'|'estimate', result, progress, ms}
+const pageStart = Date.now();
+function readsForSpot() { // reads Levi made this session: seat -> {archetype, conf}
+  const out = {};
+  for (const r of RD.load()) if (r && r.t >= pageStart && r.archetype) out[r.seat] = { archetype: r.archetype, conf: r.conf };
+  return out;
+}
+function startBrJob() {
+  const key = `${game.handNo}:${game.street}:${game.history.length}`;
+  if (brJob && brJob.key === key) return brJob;
+  const job = brJob = { key, state: 'working', result: null, progress: 0, t0: Date.now(), ms: null, err: null };
+  const heroI = game.players.findIndex(p => p.isHero);
+  let spot;
+  try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
+  brClient.start(spot, { pool: 'clubwpt' }, {
+    onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
+    onResult: (r) => { if (brJob !== job) return; job.state = 'ready'; job.result = r; job.ms = Date.now() - job.t0; onBrUpdate(); },
+    onError: (e) => { if (brJob !== job) return; job.state = 'estimate'; job.err = String(e); job.ms = Date.now() - job.t0; onBrUpdate(); },
+  });
+  return job;
+}
+function attachBr(sp) {
+  const job = startBrJob();
+  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress;
+  if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); withRoll(sp); }
+  return sp;
+}
+const balRows = (mix) => `<div class="mixrows">${mix.filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq).map((m, i) =>
+  `<div class="mixrow"><span${i === 0 ? ' data-pick' : ''}>${m.label}</span><i><b style="width:${Math.round(m.freq * 100)}%;background:${COLOR[m.t]}"></b></i><em>${Math.round(m.freq * 100)}%</em></div>`).join('')}</div>`;
+function brPanelHost() { return isClub() && cs && cs.brKey ? BRV.answersPanelHTML(cs, balRows) : ''; }
+function onBrUpdate() {
+  if (!heroTurn || !cs || !brJob || cs.brKey !== brJob.key) return;
+  attachBr(cs);
+  refreshCoach();
+  const host = document.querySelector('#panelBody [data-br-host]');
+  if (host && $('panel').classList.contains('on')) host.outerHTML = brPanelHost();
 }
 
 function meter(lv) {
@@ -1113,7 +1158,7 @@ function coachHTML() {
     if (isClub()) {
       const anim2 = roll !== shownRoll ? ' anim' : '';
       shownRoll = roll;
-      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt"><span class="die${anim2}">${roll}</span>${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${statusBlocks(cs)}${cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : ''}</span>`;
+      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt"><span class="die${anim2}">${roll}</span>${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
     }
     const lv = cs.live ? `<span class="meter-row">${meter(cs.live)}</span>`
       : cs.three ? `<span class="meter-row"><span class="meter-text" data-coach="three-way">3-way solve · No guarantee</span></span>` : '';
@@ -1125,19 +1170,25 @@ function coachHTML() {
   return '';
 }
 
-function grade(type) {
+function grade(type, toChips) {
   const sp = cs;
   if (!sp || sp.loading || sp.off || !sp.mix) return;
   const t = type === 'fold' ? 'f' : type === 'raise' ? 'r' : 'c';
   const byT = {};
   for (const m of (sp.bal || sp.mix)) byT[m.t] = (byT[m.t] || 0) + m.freq;
-  if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined)) return;
+  const brLive = isClub() && sp.brKey && game.street !== 'preflop'; // ClubWPT postflop: always logged (table answer or labelled estimate)
+  if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined) && !brLive) return;
   const f = byT[t] ?? 0;
   const topT = pickDir({ mix: sp.bal || sp.mix }); // one shared pick: the grade chip and the calibration verdict read the same function
   const mine = { freq: f };
   const top = topT === t ? mine : null;
   const [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
-  let word = bword, cls = bcls, poolRec = null;
+  let word = bword, cls = bcls, poolRec = null, brG = null;
+  if (brLive && !(sp.brState === 'ready' && sp.br)) { word = 'Estimate'; cls = 'n'; } // no table answer was ready: nothing to grade against
+  if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: graded vs the shown pick, never a mistake when close
+    brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB);
+    if (brG) { [word, cls] = brG.mistake ? ['Mistake', 'r'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g']; }
+  }
   if (isClub() && sp.tbl) {
     // ClubWPT with a table answer: the chip grades the vs-this-table mix; the Balanced grade stays in the record's own fields
     const tby = {}; for (const m of sp.tbl) tby[m.t] = (tby[m.t] || 0) + m.freq;
@@ -1154,10 +1205,10 @@ function grade(type) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : ''}${solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
-  logHeroDecision(sp, t, bword, bcls, poolRec);
+  logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG);
 }
 
 // preflop situation label from the history before the hero acts
@@ -1169,7 +1220,7 @@ function preflopSit() {
   return raises === 0 ? (limps ? 'vs limpers' : 'first in') : raises === 1 ? 'vs open' : raises === 2 ? 'vs 3-bet' : 'vs 4-bet+';
 }
 
-function logHeroDecision(sp, t, word, gcls, poolRec) {
+function logHeroDecision(sp, t, word, gcls, poolRec, brG) {
   const heroI = game.players.findIndex(p => p.isHero);
   const L = game.legal();
   const pre = game.street === 'preflop';
@@ -1186,6 +1237,15 @@ function logHeroDecision(sp, t, word, gcls, poolRec) {
     rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
   }
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
+  if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
+    rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
+    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
+    if (brG) { // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
+      const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
+      const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
+      CP.enrich(rec, sp.br, { hero: game.players[heroI].cards.slice(), players: opp.length + 1, bettor: ag ? ag.seat : null, live: opp });
+    }
+  }
   if (assisted) rec.assisted = true;
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
   if (L.toCall > 0) {
@@ -1205,7 +1265,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec) {
     rec.eq = sp.eqNum ?? null;
     rec.values = sp.values || null;
   }
-  if (!pre && sp.solved && sp.live) {
+  if (!pre && sp.solved && sp.live && !(isClub() && sp.brKey)) {
     // price the decision with the solver's option values, then classify the leak
     H.logDecision(rec);
     pf.detail(game, heroI).then(d => {
@@ -1234,14 +1294,15 @@ pf.setUpdateHandler((m, cur) => {
   const ready = m.done || (m.exploit != null ? m.exploit < 15 : m.iter >= 40);
   if (ready && st && st.probs && m.player === cur.heroSide) {
     const L = game.legal();
-    cs.mix = st.actions.map((a, i) => ({
+    const nm = st.actions.map((a, i) => ({
       t: a.type === 'fold' ? 'f' : a.type === 'check' || a.type === 'call' ? 'c' : 'r',
       to: a.amount, freq: st.probs[i],
       label: a.type === 'fold' ? 'Fold' : a.type === 'check' ? 'Check' : a.type === 'call' ? 'Call'
         : a.type === 'allin' || a.amount * BB >= L.maxTo ? 'All-in' : `${a.type === 'bet' ? 'Bet' : 'Raise'} ${num(a.amount * BB)}`,
     }));
     cs.solved = true;
-    withRoll(cs);
+    if (isClub()) { cs.bal = nm.map(m => ({ ...m })); if (cs.brState !== 'ready') { cs.mix = nm; withRoll(cs); } } // Balanced updates beside the table answer; the table pick stays
+    else { cs.mix = nm; withRoll(cs); }
   }
   refreshCoach();
 });
@@ -1389,7 +1450,9 @@ function oppsHTML() {
 
 function postflopPanelHTML(d, solved, waiting) {
   let html = '';
+  const brAns = isClub() && cs && cs.brKey && cs.mix;
   {
+    if (brAns) html += `<section><h4>Answers</h4>${brPanelHost()}</section>`; // ClubWPT: the table answer first
     html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
     if (d.rankInRange != null) {
       html += `<section><h4>Where your hand sits</h4><div class="sitbar"><i style="left:${Math.round(d.rankInRange * 100)}%"></i></div><div class="sitlabels"><span>bottom of your range</span><span>top</span></div>`;
@@ -1406,13 +1469,13 @@ function postflopPanelHTML(d, solved, waiting) {
         <div class="vs"><span>You ${pctTxt(d.read.equity)}</span><i><b style="width:${Math.round(d.read.equity * 100)}%"></b></i><span>${d.read.them} ${pctTxt(1 - d.read.equity)}</span></div>
         <p class="dim small">Strongest 10% of hands on this board: ${pctTxt(d.read.nutsYou)} of your range vs ${pctTxt(d.read.nutsThem)} of theirs.</p></section>`;
     }
-    if (solved && solved.values) {
+    if (solved && solved.values && !brAns) {
       const best = Math.max(...solved.values);
       html += `<section><h4>What each option is worth</h4><div class="evs">${solved.actions.map((a, i) => {
         const lbl = a.type === 'fold' ? 'Fold' : a.type === 'check' ? 'Check' : a.type === 'call' ? 'Call' : a.type === 'allin' ? 'All-in' : `${a.type === 'bet' ? 'Bet' : 'Raise'} ${a.amount.toFixed(1)}`;
         return `<div class="${solved.values[i] === best ? 'best' : ''}"><span>${lbl}</span><b>${bbTxt(solved.values[i])} BB</b></div>`; }).join('')}</div><p class="dim small">Expected value of each option with your exact hand, from the live solve.</p></section>`;
     }
-    if (cs.mix) html += `<section><h4>Coach mix</h4>${isClub() ? answerBlocksHTML(cs) : mixRows(cs.mix, cs.pick?.label)}${cs.three ? `<p class="dim small">Three-player solve, ${cs.three.iters} passes over narrowed ranges. No guarantee: with three players no mix is provably unexploitable, so read this as the best available advice, not a proof.</p>` : ''}</section>`;
+    if (cs.mix && !brAns) html += `<section><h4>Coach mix</h4>${isClub() ? answerBlocksHTML(cs) : mixRows(cs.mix, cs.pick?.label)}${cs.three ? `<p class="dim small">Three-player solve, ${cs.three.iters} passes over narrowed ranges. No guarantee: with three players no mix is provably unexploitable, so read this as the best available advice, not a proof.</p>` : ''}</section>`;
     if (waiting) html += '<p class="dim small solver-wait">Reading the solver for option values and your range…</p>';
   }
   return html;
@@ -1735,7 +1798,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { clubPost: CP.api(), today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { forceBrFail: (v) => { brClient.force = v || null; }, br: { client: brClient, job: () => brJob }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

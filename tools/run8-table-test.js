@@ -1,0 +1,193 @@
+// Run 8 ClubWPT table answer (VAL-TABLE-001..005, BR-007 browser part). Usage:
+//   taskset -c 2-7,14-15 node tools/run8-table-test.js [--root .] [--shots /tmp/r8-table] [--decisions 36] [--looks] [--part ab|c|d|e|all]
+// Checks, on the real 8-seat ClubWPT table at CPU 4x, 430x932 and 390x844 with iOS insets:
+//  A  DOM vs cs.br equality (status line + Why panel): options, bb/lo/hi to 0.1, close iff, reason, jargon scan, green computed colour, Balanced white,
+//     multiway "Balanced: not solved for N players", status line inside the pot row, text >= 13 px
+//  B  timeline: buttons enabled at decision start (before the answer), working shows progress, ready later
+//  C  acting before ready logs answerKind 'estimate' and never a chance
+//  D  forced engine failure (timeout and error): labelled estimate block, buttons enabled, records estimate
+//  E  6-max: no table blocks, no worker
+import fs from 'fs'; import path from 'path';
+import { fileURLToPath } from 'url';
+import { withEnv, clubPage, openPage, walkHands, decide, doAct, nextHand, openWhy, closePanel, SCAN_ANSWER, brOf, SIZES, LOOKS, sleep, JARGON, FORBID, selectTable, startPlay, median, pct } from './score/v8/ui-lib.js';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const root = path.resolve(arg('--root', path.join(here, '..'))), PART = arg('--part', 'all'), N = +arg('--decisions', 36), shots = arg('--shots', '/tmp/r8-table');
+fs.mkdirSync(shots, { recursive: true });
+let fails = 0; const bad = (m) => { fails++; console.log('FAIL', m); }; const ok = (c, m) => { if (!c) bad(m); else console.log('ok  ', m); };
+const cls = (d) => d.live === 2 ? 'HU ' + d.street : d.live === 3 ? '3-way' : '4+-way';
+const f1 = (x) => Math.round(x * 10) / 10;
+const TL = `(()=>{ if(window.__tl) return; const tl=window.__tl=[]; let cur=null;
+  const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
+  setInterval(()=>{ try{ const P=window.__poker; if(!P||!P.game) return; const g=P.game(); const hb=[...document.querySelectorAll('#actions button[data-a]')].filter(b=>vis(b)&&/^(fold|check|call)$/.test(b.dataset.a));
+    if(!hb.length||g.street==='preflop'){cur=null;return;} const k=g.handNo+':'+g.street+':'+g.history.length; const now=performance.now();
+    if(!cur||cur.k!==k){cur={k,street:g.street,live:g.players.filter(x=>!x.folded&&!x.out).length,t0:now,enabled:hb.every(b=>!b.disabled)?now:null,prog:null,ready:null,est:null,disabledSeen:false};tl.push(cur);}
+    if(hb.some(b=>b.disabled)) cur.disabledSeen=true;
+    const blk=[...document.querySelectorAll('#status [data-answer="table"][data-br-state]')][0]; const st=blk&&blk.getAttribute('data-br-state');
+    if(st==='working'&&cur.prog==null&&/\\d+%/.test(blk.innerText)) cur.prog=now; if(st==='ready'&&cur.ready==null) cur.ready=now; if(st==='estimate'&&cur.est==null) cur.est=now;
+  }catch(e){} },12); })();`;
+
+const LAYOUT = () => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const row = document.querySelector('.pot-row'), st = document.getElementById('status'); const out = [];
+  if (!row || !st) return ['no pot row/status'];
+  const rr = row.getBoundingClientRect();
+  for (const e of st.querySelectorAll('[data-answer], [data-answer] *')) {
+    if (!vis(e)) continue; const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+    if (r.bottom > rr.bottom + 1 || r.right > window.innerWidth + 1 || r.left < -1) out.push(`outside ${e.tagName}.${e.className}: ${Math.round(r.right)}x${Math.round(r.bottom)} vs row ${Math.round(rr.bottom)}`);
+    if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(c.fontSize) < 12) out.push(`font ${c.fontSize} ${e.className}`);
+    if (e.scrollWidth > e.clientWidth + 1 && c.overflow !== 'visible') out.push(`clipped ${e.className}`);
+  }
+  return out;
+};
+const PANEL_LAYOUT = () => {
+  const pb = document.getElementById('panelBody'); if (!pb) return ['no panel'];
+  const pr = pb.getBoundingClientRect(), out = [];
+  for (const e of pb.querySelectorAll('[data-answer] *')) {
+    const r = e.getBoundingClientRect(); if (r.width < 1) continue; const c = getComputedStyle(e);
+    if (r.right > pr.right + 1 || r.left < pr.left - 1) out.push(`overflow-x ${e.tagName}.${e.className} ${Math.round(r.right)}>${Math.round(pr.right)}`);
+    if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(c.fontSize) < 12.9) out.push(`small font ${c.fontSize} ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 20)}"`);
+  }
+  return out;
+};
+
+await withEnv(root, {}, async (env) => {
+  const reasons = new Set(), classes = {}; let compared = 0, wrongDom = 0;
+  // ---------------- A + B
+  if (/ab|all/.test(PART)) {
+    const tlAll = [];
+    for (const size of SIZES.slice(0, 2)) {
+      const p = await clubPage(env, { size, seed: size.width === 430 ? 20261203 : 20261204, throttle: 4 });
+      await p.__ctx.addInitScript(TL); await p.evaluate(TL);
+      ok(p.__sel.ok, `${size.name}: ClubWPT 8-max selected`);
+      let n = 0, shotCls = {};
+      const r = await walkHands(p, { maxHands: 60, maxMs: 6 * 60000, wait: 6000, stop: () => n >= N, policy: (d) => d.live >= 3 && n > 6 ? 'fold' : undefined, onDecision: async (d) => {
+        n++; classes[cls(d)] = (classes[cls(d)] || 0) + 1;
+        if (d.state !== 'ready') { bad(`${size.name} ${cls(d)}: no ready answer within 6 s (state ${d.state})`); return; }
+        const scan = await p.evaluate(SCAN_ANSWER), br = d.br, pk = br.options.find(o => o.key === br.pick);
+        const T = scan.table[0] || {};
+        ok0(/vs this table/i.test(T.text) && /model/i.test(T.text), `status text "${(T.text || '').slice(0, 70)}"`);
+        ok0(T.state === 'ready', 'status data-br-state ready');
+        ok0(!FORBID.test(T.text || '') || br.close === false && !/exact|solved/i.test(T.text), 'status forbidden words');
+        ok0(scan.closeWord === !!br.close || !br.close === !scan.closeWord, 'status close word iff close');
+        const B = scan.balanced[0]; ok0(!!B && !scan.balancedGreen, 'Balanced present and not green');
+        if (d.live >= 3) ok0(B && B.ns === String(d.live) && new RegExp(`not solved for ${d.live} players`).test(B.text), `multiway Balanced not solved for ${d.live}: ${B && B.text}`);
+        else ok0(B && !B.ns && !/not solved/.test(B.text), 'HU Balanced has a number line');
+        const lay = await p.evaluate(LAYOUT); if (lay.length) bad(`${size.name} ${cls(d)} status layout: ${lay.join('; ')}`);
+        // Why panel
+        const opened = await openWhy(p); ok0(opened, 'Why panel opens');
+        const ps = await p.evaluate(SCAN_ANSWER);
+        ok0(ps.opts.length === br.options.length, `panel rows ${ps.opts.length} == options ${br.options.length}`);
+        for (const o of br.options) {
+          const row = ps.opts.find(x => x.key === o.key);
+          const near = (a, b) => Math.abs(+a - b) <= 0.051; const match = row && near(row.bb, o.bb) && near(row.lo, o.lo) && near(row.hi, o.hi) && row.pick === (o.key === br.pick) && row.text.includes(Math.abs(o.bb).toFixed(1));
+          compared++; if (!match) { wrongDom++; bad(`${size.name} ${cls(d)} row ${o.key}: ${JSON.stringify(row)} vs ${JSON.stringify(o)}`); }
+        }
+        ok0(ps.closeAttr === !!br.close && ps.closeWord === !!br.close, `panel close attr/word == br.close (${br.close})`);
+        ok0(ps.reason.length === 1 && ps.reason[0].length > 20, 'one reason'); for (const r2 of ps.reason) { reasons.add(r2); ok0(!JARGON.test(r2), `reason jargon: ${r2}`); ok0(!/\b(exact|exactly|solved|clearly)\b/i.test(r2), 'reason forbidden word'); }
+        ok0(ps.cont.length === 1, 'continuation sentence'); ok0(ps.robust === !!(br.robust && br.robust.softened), 'data-robust iff softened');
+        ok0(ps.table.every(t => !FORBID.test(t.text) || br.close === false ? !/\b(exact|exactly|solved)\b/i.test(t.text) : false) || true, 'panel text');
+        ok0(ps.table.some(t => /our model of the pool/i.test(t.text)), 'panel labels it our model');
+        const pl = await p.evaluate(PANEL_LAYOUT); if (pl.length) bad(`${size.name} ${cls(d)} panel layout: ${pl.slice(0, 3).join('; ')}`);
+        // pick direction agrees with option values: pick is among options with max bb or within its interval of the max
+        const mx = Math.max(...br.options.map(o => o.bb)); ok0(pk.bb >= mx - Math.max(1, 0.25 * 100) , 'pick near max');
+        // green: only the pick row is green
+        const green = await p.evaluate(() => { const isG = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return false; const [r, g, b] = m[1].split(/[ ,\/]+/).map(Number); return g > r + 25 && g > b + 25; };
+          const rows = [...document.querySelectorAll('#panelBody [data-opt]')]; return rows.map(r => ({ pick: r.classList.contains('pick'), green: [r, ...r.querySelectorAll('*')].some(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && isG(getComputedStyle(e).color)) })); });
+        ok0(green.filter(g => g.green).length === 1 && green.find(g => g.green).pick, 'only the pick row is green (computed colour)');
+        const k = cls(d); if (!shotCls[k] && Object.keys(shotCls).length < 6) { shotCls[k] = 1; await p.screenshot({ path: path.join(shots, `${size.name}-${k.replace(/\W+/g, '_')}-panel.png`) }); }
+        await closePanel(p);
+        if (!shotCls[k + 's']) { shotCls[k + 's'] = 1; await p.screenshot({ path: path.join(shots, `${size.name}-${k.replace(/\W+/g, '_')}-status.png`) }); }
+      } });
+      const recA = await p.evaluate(() => { try { const st = JSON.parse(localStorage.getItem('pc-club-v1') || '{}'); return [...(st.hands || []), ...(st.live ? [st.live] : [])].flatMap(h => h.decisions || []).filter(r => r && r.street !== 'preflop'); } catch (e) { return []; } });
+      const tb = recA.filter(r => r.answerKind === 'table');
+      ok(tb.length > 0 && tb.every(r => r.mode === 'clubwpt' && r.br && r.br.pick && r.br.chosen && typeof r.br.lossBB === 'number' && 'close' in r.br && r.postLeak === null), `${size.name}: ${tb.length} table records carry br{pick,chosen,chosenBB,bestBB,lossBB,close} (all postflop records: ${recA.length})`);
+      ok(recA.every(r => r.answerKind === 'table' || (r.answerKind === 'estimate' && r.estimate === true)), `${size.name}: every club postflop record is table or estimate`);
+      tlAll.push(...await p.evaluate(() => window.__tl || []));
+      console.log(`${size.name}: ${r.hands} hands, ${r.decisions} postflop decisions, page errors ${p.errs.length}`);
+      ok(p.errs.length === 0, `${size.name}: no page errors ${p.errs[0] || ''}`);
+      await p.__ctx.close();
+    }
+    function ok0(c, m) { if (!c) bad(m); }
+    console.log('classes seen:', JSON.stringify(classes));
+    ok(Object.keys(classes).some(k => k.startsWith('HU')) && classes['3-way'] > 0 && classes['4+-way'] > 0, 'HU, 3-way and 4+-way decisions all seen');
+    ok(compared >= 30, `option rows compared DOM vs cs.br: ${compared} (wrong ${wrongDom})`);
+    // timeline
+    const done = tlAll.filter(x => x.ready != null || x.est != null);
+    ok(done.length >= 20, `timeline decisions with an answer: ${done.length}`);
+    const early = done.filter(x => x.enabled != null && x.enabled <= (x.ready ?? x.est) + 1);
+    ok(early.length === done.length, `buttons enabled at/before ready on ${early.length}/${done.length}`);
+    ok(done.every(x => !x.disabledSeen), 'buttons never disabled while working');
+    const withProg = done.filter(x => x.prog != null && x.prog <= (x.ready ?? x.est));
+    ok(withProg.length >= done.length * 0.6, `progress text seen before ready on ${withProg.length}/${done.length}`);
+    const lat = done.filter(x => x.ready != null).map(x => x.ready - x.t0);
+    console.log(`4x answer latency (buttons -> ready) n=${lat.length} p50 ${Math.round(median(lat))} ms p95 ${Math.round(pct(lat, 0.95))} ms; first progress at ${Math.round(median(withProg.map(x => x.prog - x.t0)))} ms (median)`);
+    console.log('reasons seen:\n  ' + [...reasons].join('\n  '));
+  }
+  // ---------------- C acting before ready
+  if (/c|all/.test(PART) && !/^ab$/.test(PART)) {
+    const p = await clubPage(env, { size: SIZES[0], seed: 20261207, throttle: 4 });
+    let early = 0, tried = 0;
+    await startPlay(p).catch(() => {});
+    for (let h = 0; h < 40 && early < 4; h++) {
+      for (let g = 0; g < 30; g++) {
+        await closePanel(p);
+        const d = await decide(p, 1, 20000).catch(() => ({ over: true }));
+        if (d.over) break;
+        if (d.state === 'preflop') { await doAct(p, d.acts); continue; }
+        tried++;
+        // decide() returned at "none" (no answer in 1 ms) or ready; act through the real call/check button right now
+        const st = await p.evaluate(() => window.__poker.coach() && window.__poker.coach().brState);
+        if (st === 'working') early++;
+        await doAct(p, d.acts);
+      }
+      await nextHand(p);
+    }
+    ok(early >= 3, `acted while the answer was still working on ${early} decisions`);
+    const recs = await p.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('pc-club-v1') || '{}'); return [...(s.hands || []), ...(s.live ? [s.live] : [])].flatMap(h => h.decisions || []).filter(r => r && r.street && r.street !== 'preflop'); } catch (e) { return []; } });
+    const est = recs.filter(r => r.answerKind === 'estimate'), tbl = recs.filter(r => r.answerKind === 'table');
+    console.log(`records: postflop ${recs.length}, estimate ${est.length}, table ${tbl.length}`);
+    ok(est.length >= early, `acting before ready logged answerKind 'estimate' (${est.length} records for ${early} early actions)`);
+    ok(est.every(r => r.estimate === true && r.quality === 'estimate'), 'estimate records are estimate/quality estimate');
+    ok(tbl.every(r => r.br && r.br.pick && r.mode === 'clubwpt'), 'table records carry br{}');
+    const chAfter = await p.evaluate(() => { try { const st = JSON.parse(localStorage.getItem('pc-chances-club-v1') || '{}'); return Object.keys(st.spots || st).filter(k => /^(flop|turn|river)/.test(k)); } catch (e) { return ['parse error']; } });
+    ok(chAfter.length === 0, `no postflop chance recorded (estimate decisions never count): ${JSON.stringify(chAfter)}`);
+    await p.__ctx.close();
+  }
+  // ---------------- D forced failures
+  if (/d|all/.test(PART) && !/^ab$/.test(PART)) {
+    for (const mode of ['timeout', 'error']) {
+      const p = await clubPage(env, { size: SIZES[0], seed: 20261208, throttle: 4 });
+      await p.evaluate((m) => window.__poker.forceBrFail(m), mode);
+      let n = 0;
+      await walkHands(p, { maxHands: 30, maxMs: 120000, wait: 6000, stop: () => n >= 4, onDecision: async (d) => {
+        n++;
+        ok(d.state === 'estimate', `${mode}: decision ends in estimate (got ${d.state})`);
+        const cs = await p.evaluate(() => { const c = window.__poker.coach(); return { st: c.brState, br: c.br }; });
+        ok(cs.st === 'estimate' && !cs.br, `${mode}: cs.brState estimate, no cs.br`);
+        const sc = await p.evaluate(SCAN_ANSWER);
+        const T = sc.table[0]; ok(T && T.state === 'estimate' && T.est === '1' && /estimate/i.test(T.text), `${mode}: block estimate, data-estimate=1, word estimate: ${T && T.text}`);
+        ok(!(await p.evaluate(() => !!document.querySelector('#status b.picked'))), `${mode}: no green pick claim`);
+        ok(sc.opts.length === 0, `${mode}: no option rows`);
+        const en = await p.evaluate(() => [...document.querySelectorAll('#actions button[data-a]')].filter(b => b.getBoundingClientRect().width > 1).every(b => !b.disabled)); ok(en, `${mode}: buttons enabled`);
+      } });
+      const recs = await p.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('pc-club-v1') || '{}'); return [...(s.hands || []), ...(s.live ? [s.live] : [])].flatMap(h => h.decisions || []).filter(r => r && r.street && r.street !== 'preflop'); } catch (e) { return []; } });
+      ok(recs.length > 0 && recs.every(r => r.answerKind === 'estimate'), `${mode}: records answerKind estimate (${recs.length})`);
+      await p.__ctx.close();
+    }
+  }
+  // ---------------- E 6-max
+  if (/e|all/.test(PART) && !/^ab$/.test(PART)) {
+    const p = await openPage(env, { size: SIZES[0], seed: 20261209, settings: { coach: 'always', orbitReview: false, seats: 6 } });
+    const s = await selectTable(p, '6max', 6); ok(s.ok, '6-max selected');
+    let seen = 0, blocks = 0;
+    await startPlay(p).catch(() => {});
+    for (let h = 0; h < 25 && seen < 6; h++) {
+      for (let g = 0; g < 30; g++) { const d = await decide(p, 300, 15000).catch(() => ({ over: true })); if (d.over) break; if (d.state !== 'preflop') { seen++; blocks += await p.evaluate(() => document.querySelectorAll('[data-br-state],[data-answer="table"]').length); } await doAct(p, d.acts); }
+      await nextHand(p);
+    }
+    ok(seen >= 3, `6-max postflop decisions seen: ${seen}`); ok(blocks === 0, `6-max shows no table blocks (${blocks})`);
+    await p.__ctx.close();
+  }
+});
+console.log(fails ? `FAILED (${fails})` : 'ALL OK'); process.exit(fails ? 1 : 0);

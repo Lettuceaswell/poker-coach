@@ -1069,3 +1069,16 @@ body[data-table="clubwpt"] .dk-pick b { color: #f2f2f2; }
 .seg[data-key="look"] button { padding-left: 8px !important; padding-right: 8px !important; letter-spacing: 0 !important; }
 .set-row:has(.seg[data-key="look"]) > span { flex: none; }
 @media (max-width: 380px) { .seg[data-key="look"] button { padding-left: 6px !important; padding-right: 6px !important; font-size: 13px !important; } }
+
+/* ===== run 8 (w-br-table): pool best-response answer blocks ===== */
+.optrows { gap: 8px; }
+.mixrow.optrow { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; min-height: 44px; align-items: center; padding: 2px 0; }
+.mixrow.optrow span { font-size: 15px; }
+.mixrow.optrow em { font-size: 15px; color: var(--text, #e8e8ec); }
+.mixrow.optrow small { grid-column: 1 / -1; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.closetag { font-style: normal; font-size: 13px; font-weight: 700; color: var(--dim); border: 1px solid var(--dim); border-radius: 8px; padding: 0 6px; text-transform: none; letter-spacing: 0; }
+.ans-line .closetag { padding: 0 5px; line-height: 16px; }
+[data-answer="table"] .dim.small, [data-answer="balanced"] .dim.small { font-size: 13px; }
+[data-answer="table"] [data-reason], [data-answer="table"] [data-robust] { font-size: 14px; margin: 6px 0; color: #e8e8ec; }
+.ans-block .ans-lab { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.grade.n { background: rgba(255,255,255,.1); color: var(--dim); }

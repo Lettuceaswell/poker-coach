@@ -29,11 +29,13 @@ await page.evaluate(() => {
     window.__w.addEventListener('message', h); window.__w.postMessage({ id, spot, opts });
   });
 });
-const times = []; let bad = 0, progressMsgs = 0;
+const times = [], rows = {}; let bad = 0, progressMsgs = 0, noProg = 0;
+await page.evaluate(() => { window.__lt = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push(Math.round(e.duration)); }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* none */ } });
 await page.evaluate((s) => window.__ask(s, { seed: 1 }), spots[0]); // warm the worker (module load)
 for (const sp of spots) {
   const r = await page.evaluate(([s]) => window.__ask(s, { seed: 5 }), [sp]);
-  times.push(r.ms); progressMsgs += r.prog;
+  times.push(r.ms); progressMsgs += r.prog; if (!r.prog) noProg++;
+  (rows[`${sp.street} ${sp.live.length <= 2 ? 'HU' : sp.live.length === 3 ? '3-way' : '4+-way'}`] ||= []).push(r.ms);
   const ok = r.result && Array.isArray(r.result.options) && r.result.pick && r.result.continuation && r.result.model;
   if (!ok) bad++;
 }
@@ -45,9 +47,14 @@ const local = brAnswer(sp, { seed: 9, samples: 48, robust: false });
 const strip = (r) => { const c = JSON.parse(JSON.stringify(r)); delete c.ms; return JSON.stringify(c, (k, v) => (typeof v === 'number' ? Math.round(v * 1e7) / 1e7 : v)); };
 const same = strip(w.result) === strip(local);
 if (!same) { const a = JSON.parse(strip(w.result)), b = JSON.parse(strip(local)); for (const k of Object.keys(a)) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) console.log('differs:', k, JSON.stringify(a[k]).slice(0, 300), '|', JSON.stringify(b[k]).slice(0, 300)); }
+const longTasks = await page.evaluate(() => window.__lt);
 await browser.close(); srv.close();
 times.sort((a, b) => a - b);
 const q = (p) => times[Math.min(times.length - 1, Math.floor(p * times.length))];
 console.log(`worker answers: ${times.length}, malformed ${bad}, progress messages ${progressMsgs}, worker == sync result: ${same}`);
 console.log(`4x CPU throttle: p50 ${q(0.5).toFixed(0)} ms (target <= 1500: ${q(0.5) <= 1500 ? 'MET' : 'MISSED'}), p95 ${q(0.95).toFixed(0)} ms (target <= 2500: ${q(0.95) <= 2500 ? 'MET' : 'MISSED'})`);
+const qq = (a, p) => { const t = [...a].sort((x, y) => x - y); return t[Math.min(t.length - 1, Math.floor(p * t.length))]; };
+console.log('| street / players | n | p50 ms | p95 ms | max ms |\n|---|---|---|---|---|');
+for (const k of Object.keys(rows).sort()) console.log(`| ${k} | ${rows[k].length} | ${qq(rows[k], 0.5).toFixed(0)} | ${qq(rows[k], 0.95).toFixed(0)} | ${Math.max(...rows[k]).toFixed(0)} |`);
+console.log(`answers with progress messages before the result: ${times.length - noProg}/${times.length}; main-thread long tasks (> 50 ms) on the page that hosts the worker: ${longTasks.length} (the engine runs in the worker)`);
 process.exit(bad || !same ? 1 : 0);
