@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+// Builds data/postflop-club-drills.json: ClubWPT postflop drill spots harvested from seeded 8-handed ClubWPT-table hands
+// (real engine + CLUB_PERSONAS bots), each priced by the pool best-response engine (js/postflop/poolbr.js) at 4x the live budget.
+//   taskset -c 2-7,14-15 node tools/build-club-drills.js [--hands 1600] [--target 300] [--seed 9100000] [--workers 8] [--out data/postflop-club-drills.json]
+// Seeds start at 9100000 (never gauge seeds). Hero plays a mix of bot-like and calling-station lines so rivers with bets come up.
+// Phase A: harvest decisions + cheap pass -> leak per candidate. Phase B: stratified pick (street, multiway, leak), full-budget brAnswer,
+// leak re-assigned from the full answer (js/club-post-leaks.js leakOfPost), spots whose leak changed to null are dropped.
+// Reproduce one spot: `node tools/build-club-drills.js --check <id>` re-prices it and prints the interval overlap.
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path';
+import { Game } from '../js/engine.js';
+import { makeBot, decide } from '../js/bots.js';
+import { spotFromGame, brAnswer, MODEL, PERSONA_HASH } from '../js/postflop/poolbr.js';
+import { leakOfPost, handClassOf, LEAK_IDS } from '../js/club-post-leaks.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LIVE_BUDGET_MS = 450, FULL_MS = LIVE_BUDGET_MS * 4, QUICK_MS = 90;
+const SEATS = 8, RAKE = { pct: 0.05, capBB: 8 };
+const POS = ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'MP', 'HJ', 'CO'];
+const SUIT = ['s', 'h', 'd', 'c'], RANK = '23456789TJQKA';
+export const cardStr = (c) => RANK[c >> 2] + SUIT[c & 3];
+
+function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// plain-text history of the hand so far, from hero's seat
+export function lineOf(game, heroI) {
+  const bb = game.bb, n = game.players.length, nm = (s) => (s === heroI ? 'you' : POS[(s - game.button + n) % n]) + (s === heroI ? ` (${POS[(s - game.button + n) % n]})` : '');
+  const fmt = (x) => { const v = x / bb; return (Math.round(v * 10) / 10).toString(); };
+  const out = [];
+  for (const st of ['preflop', 'flop', 'turn', 'river']) {
+    const hs = game.history.filter(h => h.street === st); if (!hs.length) continue;
+    const parts = []; let folds = 0, lastBet = 0;
+    for (const h of hs) {
+      if (h.type === 'fold') { folds++; continue; }
+      const who = nm(h.seat); let verb;
+      if (h.type === 'raise') verb = st === 'preflop' ? `raised to ${fmt(h.amount)} BB` : (lastBet > 0 ? `raised to ${fmt(h.amount)} BB` : `bet ${fmt(h.amount)} BB`);
+      else if (h.type === 'call') verb = h.amount <= bb && st === 'preflop' && lastBet <= bb ? 'limped' : 'called';
+      else verb = 'checked';
+      if (h.type === 'raise') lastBet = h.amount; if (st === 'preflop' && h.type === 'raise') lastBet = h.amount;
+      parts.push(`${who} ${verb}`);
+    }
+    if (folds) parts.push(`${folds} folded`);
+    out.push(`${st[0].toUpperCase() + st.slice(1)}: ${parts.join(', ')}.`);
+  }
+  return out.join(' ');
+}
+
+function recOf(spot, game, heroI, res) {
+  const opp = spot.live.filter(s => s !== heroI);
+  const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
+  const toCall = spot.toCall;
+  return { street: spot.street, facing: toCall > 0, need: toCall > 0 ? toCall / (spot.pot + toCall) : null, players: opp.length + 1, hero: spot.hero, board: spot.board, pot: spot.pot / spot.bb,
+    br: { pick: res.pick, posterior: res.posterior, bettor: ag ? ag.seat : null, live: opp } };
+}
+const mwOf = (spot) => spot.live.length >= 3;
+
+// cheap, persona-aware pre-filter (the harvester may look at personas; the answer engine never does): can this spot be of leak `id`?
+function maybeLeaks(g, spot, heroI) {
+  const hc = handClassOf(spot.hero, spot.board), opp = spot.live.filter(s => s !== heroI), n = opp.length + 1, facing = spot.toCall > 0;
+  const ag = [...g.history].reverse().find(h => h.street === g.street && h.type === 'raise' && h.seat !== heroI);
+  const per = (s) => g.players[s].persona, bp = ag ? per(ag.seat) : null;
+  const need = facing ? spot.toCall / (spot.pot + spot.toCall) : 0, out = [];
+  if (!hc) return out;
+  const one = hc === 'medium' || hc === 'strong';
+  if (spot.street === 'river' && facing && need >= 1 / 3 && hc === 'medium') out.push('club-post-fold-river');
+  if (facing && one && bp === 'maniac') out.push('club-post-call-maniac');
+  if (!facing && n <= 2 && one) out.push('club-post-thin-value');
+  if (hc === 'air' && opp.some(s => per(s) === 'fish' || per(s) === 'bigfish')) out.push('club-post-no-bluff-station');
+  if (spot.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') out.push('club-post-mw-cbet');
+  if (n >= 3 && one) out.push('club-post-pot-control');
+  return out;
+}
+
+function harvest(seed0, hands, caps, forceRiver) {
+  const found = [], cnt = {};
+  const full = () => LEAK_IDS.every(id => (cnt[id] || 0) >= caps[id]);
+  for (let h = 0; h < hands && !full(); h++) {
+    const seed = seed0 + h, rng = mulberry32(seed);
+    const g = new Game({ sb: 5, bb: 10, rng, rake: RAKE });
+    const taken = new Set();
+    for (let i = 0; i < SEATS; i++) g.addPlayer({ ...makeBot(taken, rng, { pool: 'clubwpt' }), stack: 1000, isHero: i === 0 });
+    g.startHand();
+    const heroI = 0, station = rng() < 0.55, seen = new Set();
+    let guard = 0;
+    while (!g.handOver && guard++ < 250) {
+      const s = g.toAct; let d;
+      if (s === heroI) {
+        if (g.street !== 'preflop' && !seen.has(g.street) && g.players.filter(p => g.inHand(p)).length >= 2) {
+          seen.add(g.street);
+          const spot = spotFromGame(g, heroI), mw = mwOf(spot);
+          const want = maybeLeaks(g, spot, heroI).filter(id => (cnt[id] || 0) < caps[id] && (cnt[id + g.street + mw] || 0) < Math.ceil(caps[id] * (mw ? 0.6 : 0.5)));
+          if (want.length) {
+            const q = brAnswer(spot, { seed: seed, timeBudgetMs: QUICK_MS, robust: false });
+            const leak = leakOfPost(recOf(spot, g, heroI, q));
+            if (leak && want.includes(leak)) { cnt[leak] = (cnt[leak] || 0) + 1; cnt[leak + g.street + mw] = (cnt[leak + g.street + mw] || 0) + 1; found.push({ seed, street: g.street, mw, leak, hclass: handClassOf(spot.hero, spot.board), spot, line: lineOf(g, heroI) }); }
+          }
+        }
+        const L = g.legal();
+        if (station) d = L.canCheck ? { type: 'check' } : { type: g.street === 'preflop' && L.toCall > g.bb * 3 ? 'fold' : 'call' };
+        else d = decide(g, s, rng);
+      } else {
+        d = decide(g, s, rng);
+        // --force-river: the pool's bots rarely bet big rivers into a calling hero, so a passive or maniac bot that opens the river
+        // betting is made to bet 70-110% of the pot. The line text records the bet like any other action.
+        if (forceRiver && g.street === 'river' && !g.history.some(x => x.street === 'river') && g.players[s].persona !== 'reg' && g.legal().canRaise && rng() < 0.7) {
+          const L = g.legal(), to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(g.totalPot * (0.7 + rng() * 0.4) / g.sb) * g.sb));
+          d = { type: 'raise', to };
+        }
+      }
+      g.act(d.type, d.to);
+    }
+  }
+  return found;
+}
+
+function price(c) {
+  const res = brAnswer(c.spot, { seed: c.seed, timeBudgetMs: FULL_MS });
+  const g = { history: c.spot.history, street: c.spot.street };
+  const opp = c.spot.live.filter(s => s !== c.spot.heroSeat);
+  const ag = [...g.history].reverse().find(h => h.street === g.street && h.type === 'raise' && h.seat !== c.spot.heroSeat);
+  const leak = leakOfPost({ street: c.spot.street, facing: c.spot.toCall > 0, need: c.spot.toCall > 0 ? c.spot.toCall / (c.spot.pot + c.spot.toCall) : null, players: opp.length + 1, hero: c.spot.hero, board: c.spot.board, pot: c.spot.pot / c.spot.bb, br: { pick: res.pick, posterior: res.posterior, bettor: ag ? ag.seat : null, live: opp } });
+  return { res, leak };
+}
+
+if (!isMainThread) {
+  if (workerData.phase === 'A') parentPort.postMessage(harvest(workerData.seed0, workerData.hands, workerData.caps, workerData.forceRiver));
+  else parentPort.postMessage(workerData.items.map(c => { const { res, leak } = price(c); return { key: c.key, res, leak }; }));
+} else {
+  const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+  const run = (workerDataObj) => new Promise((res, rej) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: workerDataObj }); w.on('message', res); w.on('error', rej); });
+  const W = +arg('--workers', 8), hands = +arg('--hands', 1600), target = +arg('--target', 300), seed0 = +arg('--seed', 9100000);
+  const out = path.resolve(ROOT, arg('--out', 'data/postflop-club-drills.json'));
+  const checkId = arg('--check', null);
+  if (checkId != null) {
+    const d = JSON.parse(fs.readFileSync(out)); const s = d.spots.find(x => String(x.id) === checkId);
+    const res = brAnswer(s._spot, { seed: s.seed + 7, timeBudgetMs: FULL_MS });
+    const bad = s.opts.filter(o => { const n = res.options.find(x => x.key === o.key); return !n || n.hi < o.lo || n.lo > o.hi; });
+    console.log(JSON.stringify({ id: s.id, pickStored: s.pick, pickNow: res.pick, nonOverlapping: bad.map(o => o.key) })); process.exit(bad.length ? 1 : 0);
+  }
+  const t0 = Date.now();
+  const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14 };
+  const only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
+  const caps = Object.fromEntries(LEAK_IDS.map(id => [id, only && !only.split(',').includes(id) ? 0 : Math.max(4, Math.ceil(target * 1.5 * (only ? 1 / only.split(',').length : SHARE0[id]) / W))]));
+  const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver })));
+  let cands = partsA.flat().map((c, i) => ({ ...c, key: i }));
+  console.error(`phase A: ${cands.length} candidates from ${W * hands} hands in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  // ---- stratified selection (over-select 1.25x because the full pass can change a leak) ----
+  const want = Math.round(target * 1.25);
+  const SHARE = only ? Object.fromEntries(LEAK_IDS.map(i => [i, only.split(',').includes(i) ? 1 / only.split(',').length : 0])) : { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14 };
+  const byLeak = {}; for (const c of cands) (byLeak[c.leak] ||= []).push(c);
+  const picked = [], used = new Set(), cell = {};
+  const take = (c) => { picked.push(c); used.add(c.key); const k = c.street + c.mw; cell[k] = (cell[k] || 0) + 1; };
+  for (const id of LEAK_IDS) {
+    const list = (byLeak[id] || []), k = Math.min(list.length, Math.round(want * SHARE[id])), local = {};
+    for (let n = 0; n < k; n++) {
+      let best = null, bs = 1e9;
+      for (const c of list) {
+        if (used.has(c.key) || [...used].length < 0) continue;
+        const ck = c.street + c.mw, sc = (local[ck] || 0) * 10 + (cell[ck] || 0) + (c.mw ? 0 : 0.5) + (picked.some(p => p.seed === c.seed) ? 6 : 0) + (local['h' + c.hclass] || 0) * 0.5;
+        if (sc < bs) { bs = sc; best = c; }
+      }
+      if (!best) break;
+      local[best.street + best.mw] = (local[best.street + best.mw] || 0) + 1; local['h' + best.hclass] = (local['h' + best.hclass] || 0) + 1; take(best);
+    }
+  }
+  console.error(`selected ${picked.length}: ` + LEAK_IDS.map(i => `${i.slice(10)}=${picked.filter(c => c.leak === i).length}/${(byLeak[i] || []).length}`).join(' '));
+  const per = Array.from({ length: W }, () => []); picked.forEach((c, i) => per[i % W].push(c));
+  const priced = (await Promise.all(per.map(items => run({ phase: 'B', items })))).flat();
+  const byKey = Object.fromEntries(picked.map(c => [c.key, c]));
+  let spots = [];
+  for (const p of priced) {
+    const c = byKey[p.key]; if (!p.leak) continue;
+    const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
+    spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak,
+      opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close,
+      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, _spot: sp });
+  }
+  let prev = null; if (mergeFrom) { prev = JSON.parse(fs.readFileSync(path.resolve(ROOT, mergeFrom))); spots = prev.spots.concat(spots); }
+  spots.sort((a, b) => a.seed - b.seed || (a.street < b.street ? -1 : 1));
+  spots.forEach((s, i) => { s.id = i; });
+  const n = spots.length, frac = (f) => +(100 * spots.filter(f).length / n).toFixed(1);
+  const stats = { n, flop: frac(s => s.street === 'flop'), turn: frac(s => s.street === 'turn'), river: frac(s => s.street === 'river'), multiway: frac(s => s.nPlayers >= 3), close: frac(s => s.close),
+    byLeak: Object.fromEntries(LEAK_IDS.map(i => [i, spots.filter(s => s.leak === i).length])) };
+  const data = { v: 1, model: MODEL, built: new Date().toISOString().slice(0, 10), command: [...(prev ? [prev.command + ' && '] : []), `node tools/build-club-drills.js --hands ${hands} --workers ${W} --target ${target} --seed ${seed0}${only ? ' --only ' + only : ''}${forceRiver ? ' --force-river' : ''}${mergeFrom ? ' --merge <previous output>' : ''}`].join(''), budgetMs: FULL_MS, liveBudgetMs: LIVE_BUDGET_MS, seeds: { start: prev ? prev.seeds.start : seed0, hands: (prev ? prev.seeds.hands : 0) + W * hands, also: prev ? [...(prev.seeds.also || []), { start: seed0, hands: W * hands, only: only || null, forceRiver }] : undefined }, stats, spots };
+  fs.writeFileSync(out, JSON.stringify(data));
+  console.error(JSON.stringify(stats), `${((Date.now() - t0) / 1000).toFixed(0)}s hash ${PERSONA_HASH}`);
+}

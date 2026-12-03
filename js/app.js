@@ -1730,7 +1730,7 @@ $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML() + clubProgressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
-const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H });
+const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); play(); } });
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
 $('modeLadder').addEventListener('click', () => { closePanel(); if (isClub()) CLUBL.openLadder(); else LAD.open(); });
 $('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWarmup(); });

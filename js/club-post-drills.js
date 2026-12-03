@@ -1,0 +1,144 @@
+// ClubWPT postflop drills (run 8): session planner, in-session returns, cross-day schedule and hint fade. Pure of DOM.
+// Spots come from data/postflop-club-drills.json (tools/build-club-drills.js). Rules (VAL-DRILL-002):
+//   * >= 50% of a session's items are the top ClubWPT postflop leak (deliberate practice on the weak spot, Ericsson et al. 1993),
+//     >= 40% are multiway; the other leaks interleave (Rohrer & Taylor 2007) with no more than 4 of one leak in a row
+//     (unless only one leak exists); at most 20% are the older preflop club lessons.
+//   * A missed item returns later the same session (gaps 2-3 then 9-11 items, the pf-drill-q pattern: expanding gaps, Cepeda et al. 2006)
+//     and on later days: store pc-club-post-sched-v1 steps 1 / 3 / 7 / 16 days (pc-sched-v1 is never touched).
+//   * Hints fade with drill accuracy through drill-coach.js fadeLevel (Renkl & Atkinson 2003; Kalyuga et al. 2003).
+//   * Drill results are kept per leak as drill chances. They never count toward "leak closed" (that reads live hands only).
+import { fadeLevel } from './drill-coach.js';
+import { dayOf } from './schedule.js';
+import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
+
+export const KEY = 'pc-club-post-sched-v1';
+export const STEPS = [1, 3, 7, 16];
+export const GAPS = [[2, 3], [9, 11]];
+export const TOP_SHARE = 0.5, MW_SHARE = 0.4, MAX_RUN = 4;
+const MAX_ITEMS = 400;
+
+const fresh = () => ({ v: 1, items: {}, stats: { n: 0, ok: 0 }, leaks: {} });
+const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+export function load() {
+  const s = ls();
+  try {
+    const o = JSON.parse(s.getItem(KEY));
+    if (o && o.v === 1 && o.items && typeof o.items === 'object') { o.stats = o.stats || { n: 0, ok: 0 }; o.leaks = o.leaks || {}; return o; }
+  } catch { /* fresh */ }
+  return fresh();
+}
+function save(o) {
+  const ks = Object.keys(o.items);
+  if (ks.length > MAX_ITEMS) ks.sort((a, b) => o.items[a].due - o.items[b].due).slice(MAX_ITEMS).forEach(k => delete o.items[k]);
+  try { ls().setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ }
+}
+// day: override for tests (a day number as schedule.dayOf gives)
+export function record(id, leak, ok, day = dayOf()) {
+  const o = load(), e = o.items[id];
+  const step = !ok ? 0 : !e ? 1 : Math.min(e.step + 1, STEPS.length - 1);
+  o.items[id] = { id, leak, step, due: day + STEPS[step], last: day, seen: (e ? e.seen : 0) + 1 };
+  o.stats.n++; if (ok) o.stats.ok++;
+  const L = o.leaks[leak] || (o.leaks[leak] = { n: 0, ok: 0 }); L.n++; if (ok) L.ok++;
+  save(o); return o.items[id];
+}
+export const dueIds = (day = dayOf()) => Object.values(load().items).filter(e => e.due <= day).sort((a, b) => a.due - b.due).map(e => e.id);
+export const drillChances = (leak) => load().leaks[leak] || { n: 0, ok: 0 };
+export function fadeOf() {
+  const st = load().stats;
+  return fadeLevel({ history: { drills: { n: st.n } }, drillAccuracy: () => (st.n ? st.ok / st.n : null) });
+}
+
+// ---- hints: one per leak; full = idea + method, mid = one method line, min = a few words ----
+export const HINTS = {
+  'club-post-fold-river': { idea: 'A passive player who bets big on the river has it most of the time.', steps: ['Count what the bettor can have that you beat.', 'Passive players rarely bluff the river, so that is a small group.', 'Compare it to the price you are asked to pay.'], brief: 'Passive plus a big river bet: what do they bluff with?', min: 'Who bluffs here?' },
+  'club-post-no-bluff-station': { idea: 'A bluff needs a fold. Calling stations do not fold.', steps: ['Ask whether anyone in the hand folds a pair.', 'If a station is in, your bluff mostly loses its chips.', 'Check, and keep your bets for hands that win when called.'], brief: 'Will anyone here fold a pair?', min: 'Who folds?' },
+  'club-post-thin-value': { idea: 'Loose players call with worse. A small bet with a decent hand earns.', steps: ['List the worse hands that call a small bet.', 'If there are plenty, bet small instead of checking.', 'Size it so they still call.'], brief: 'What worse hands call a small bet?', min: 'Who calls worse?' },
+  'club-post-mw-cbet': { idea: 'With several players someone usually has a piece of the flop.', steps: ['Count the players still in.', 'Each extra player makes a c-bet with a weak hand lose more often.', 'Check weak hands, bet the strong ones.'], brief: 'How many players, and is my hand strong?', min: 'How many players?' },
+  'club-post-call-maniac': { idea: 'A maniac bets with many weak hands. Your medium hand is often best.', steps: ['Think of all the hands a maniac bets with.', 'Most of them are weaker than your pair.', 'Call, and let them keep betting.'], brief: 'How many weak hands does a maniac bet?', min: 'Maniac range?' },
+  'club-post-pot-control': { idea: 'One pair in a pot with several players is not worth a big pot.', steps: ['Count the players.', 'One pair rarely wins a big multiway pot.', 'Keep the pot small: check, call, or bet small.'], brief: 'Is one pair worth a big pot with this many players?', min: 'Keep it small?' },
+};
+export function hintHTML(leak, lvl, esc = (x) => x) {
+  const h = HINTS[leak] || HINTS['club-post-thin-value'];
+  const body = lvl === 'full' ? `<p class="cb-def" data-coach="definition">${esc(h.idea)}</p><div class="cb-m" data-coach="method">${h.steps.map(s => `<p>${esc(s)}</p>`).join('')}</div>`
+    : lvl === 'mid' ? `<div class="cb-m" data-coach="method"><p>${esc(h.brief)}</p></div>` : `<div class="cb-m" data-coach="method"><p>${esc(h.min)}</p></div>`;
+  return `<div class="coach-box hint-box" data-hint data-fade="${lvl}" data-level="${lvl}"><button class="btn ghost hint-tog" type="button" data-coach="hint-toggle" aria-expanded="false">Hint</button><div class="cb-hint" data-coach="hint" hidden>${body}</div></div>`;
+}
+
+// ---- session planning ----
+const pickRand = (arr, rng) => arr.splice(Math.floor(rng() * arr.length), 1)[0];
+// spots: [{id, leak, nPlayers}]; topLeak: leak id or null; n: items in the session (incl. lessons).
+// -> {slots:[{kind:'post', spot}|{kind:'lesson'}], top, mw, lessons}
+export function planSession(spots, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true } = {}) {
+  // one old preflop lesson in sessions of 12+ (at most 20%; the top-leak and multiway shares leave room for no more when the top leak is heads-up only)
+  const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
+  const hasTop = !!topLeak && spots.some(s => s.leak === topLeak);
+  const kTopFix = hasTop ? Math.min(nPost, Math.ceil(n * TOP_SHARE)) : 0;
+  const mwNeed = Math.min(nPost, Math.ceil(n * MW_SHARE));
+  const pools = new Map(); // key "<top>|<mw>" -> spots (unseen first)
+  const order = spots.slice().sort((a, b) => (seen.has(a.id) ? 1 : 0) - (seen.has(b.id) ? 1 : 0) || a.id - b.id);
+  const bucket = (s) => `${s.leak === topLeak ? 1 : 0}|${s.nPlayers >= 3 ? 1 : 0}`;
+  for (const s of order) { const k = bucket(s); (pools.get(k) || pools.set(k, []).get(k)).push(s); }
+  const take = (top, mw) => { // unseen first; take from the front of the (shuffled within seen-group) pool
+    const p = pools.get(`${top}|${mw}`); if (!p || !p.length) return null;
+    const unseen = p.filter(s => !seen.has(s.id)), pool = unseen.length ? unseen : p;
+    const s = pool[Math.floor(rng() * pool.length)]; p.splice(p.indexOf(s), 1); return s;
+  };
+  const chosen = [];
+  const dueSpots = due.map(id => spots.find(s => s.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3)).slice(0, 2);
+  // injected cross-day reviews take a slot of their own category
+  for (const s of dueSpots) { const k = bucket(s), p = pools.get(k); if (p) { const i = p.indexOf(s); if (i >= 0) p.splice(i, 1); } chosen.push(s); }
+  const count = (f) => chosen.filter(f).length;
+  while (chosen.length < nPost) {
+    const topNow = count(s => s.leak === topLeak), mwNow = count(s => s.nPlayers >= 3);
+    const wantTop = hasTop && topNow < kTopFix ? 1 : 0;
+    const wantMw = mwNow < mwNeed ? 1 : 0;
+    // preference order for the next slot: satisfy the scarcer quota first
+    const prefs = [[wantTop, wantMw], [wantTop, 1 - wantMw], [1 - wantTop, wantMw], [1 - wantTop, 1 - wantMw]];
+    let s = null;
+    for (const [t, m] of prefs) { if (!t && hasTop && topNow < kTopFix && chosen.length >= nPost - (kTopFix - topNow)) continue; s = take(t, m); if (s) break; }
+    if (!s) break;
+    chosen.push(s);
+  }
+  // arrange: no more than MAX_RUN of one leak in a row (when more than one leak): always take from the leak with most items left
+  // among those not at the run limit; ties random (the classic "reorganize" greedy, which meets the limit whenever it can be met)
+  const left = chosen.slice(), out = [], leaksIn = new Set(chosen.map(s => s.leak));
+  while (left.length) {
+    const lastL = out.length ? out[out.length - 1].leak : null; let k = 0;
+    for (let i = out.length - 1; i >= 0 && out[i].leak === lastL; i--) k++;
+    const cnt = {}; for (const s of left) cnt[s.leak] = (cnt[s.leak] || 0) + 1;
+    let cand = left.filter(s => !(leaksIn.size > 1 && lastL === s.leak && k >= MAX_RUN));
+    if (!cand.length) cand = left;
+    // a leak that would still fit must not be starved: prefer the biggest remaining pile, but avoid extending a run past 2 while others wait
+    const mx = Math.max(...cand.map(s => cnt[s.leak] - (s.leak === lastL ? 0.5 : 0))), best = cand.filter(s => cnt[s.leak] - (s.leak === lastL ? 0.5 : 0) >= mx - 0.01);
+    const s = best[Math.floor(rng() * best.length)]; left.splice(left.indexOf(s), 1); out.push(s);
+  }
+  const slots = out.map(spot => ({ kind: 'post', spot }));
+  // spread the lessons through the session (never first)
+  for (let i = 0; i < nLess; i++) slots.splice(Math.min(slots.length, 2 + Math.floor((i + 1) * slots.length / (nLess + 1)) - 1), 0, { kind: 'lesson' });
+  return { slots, top: slots.filter(s => s.kind === 'post' && s.spot.leak === topLeak).length, mw: slots.filter(s => s.kind === 'post' && s.spot.nPlayers >= 3).length, lessons: nLess };
+}
+
+// ---- in-session returns ----
+// A live session wraps a plan; `next(pos)` serves the next planned slot, but a missed item whose gap has elapsed returns in
+// the place of a planned slot of the same kind (top leak or not, multiway or not) so the quotas hold.
+export function makeSession(plan, topLeak) {
+  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak };
+  const cat = (sp) => `${sp.leak === topLeak ? 1 : 0}|${sp.nPlayers >= 3 ? 1 : 0}`;
+  S.next = () => {
+    if (S.pos >= S.slots.length) return null;
+    const di = S.queue.findIndex(q => q.due <= S.pos);
+    if (di >= 0) {
+      const q = S.queue[di], j = S.slots.findIndex((s, i) => i >= S.pos && s.kind === 'post' && cat(s.spot) === cat(q.spot) && s.spot.id !== q.spot.id);
+      if (j >= 0) { S.queue.splice(di, 1); S.slots.splice(j, 1); S.slots.splice(S.pos, 0, { kind: 'post', spot: q.spot, review: 'missed', box: q.box }); }
+    }
+    const s = S.slots[S.pos++]; S.served.push(s); return s;
+  };
+  S.answer = (spot, ok, box = 0) => { // a miss queues the next return; a correct return with boxes left queues the later one
+    if (!ok) S.queue.push({ spot, box: 0, due: S.pos - 1 + GAPS[0][0] + Math.floor(Math.random() * (GAPS[0][1] - GAPS[0][0] + 1)) });
+    else if (box === 0 && S.served.some(x => x.review === 'missed' && x.spot.id === spot.id)) S.queue.push({ spot, box: 1, due: S.pos - 1 + GAPS[1][0] + Math.floor(Math.random() * (GAPS[1][1] - GAPS[1][0] + 1)) });
+  };
+  return S;
+}
+
+export const leakName = (id) => LEAK_WORDS[id] || '';
+export { LEAK_IDS };

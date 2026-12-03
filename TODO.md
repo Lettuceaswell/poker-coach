@@ -120,3 +120,8 @@ See tools/score/v4-CLOSEOUT.md.
 5. Coach line when there's no table answer: it says it twice ("vs this table: none yet, showing Balanced" plus "Balanced — no table answer here yet"). Use one line.
 6. Price the lessons with more hands. "Raise bigger against limpers" reads -0.42 BB/spot: re-check it before teaching it.
 7. Look follow-ups (SPEC "Look contest"): gold on neutral Progress/Leaks stats, the leftover chip on the winner's cards, and the reveal text under Next.
+
+## ClubWPT drills follow-ups (w-drills)
+- Heads-up drill reveals have no stored Balanced number: solve the 100-odd heads-up spots with the Balanced solver overnight and store the mix next to the table answer.
+- Harvest more fold-river and call-maniac multiway spots (5 and 4 now) so the top leak's multiway share does not repeat spots; a natural source needs a bot that bets big rivers into stations.
+- Move the planner's top/multiway quotas to the live card too: the Today card could name the leak's BB cost once the home card (#clubHome) lands.

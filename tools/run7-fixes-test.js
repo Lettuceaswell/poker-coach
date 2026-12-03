@@ -35,6 +35,7 @@ const ACT = '.drill-acts .btn:not([disabled]), .quiz-acts .btn:not([disabled])',
 
 const SURF = [
   { n: 'drills', open: async (p) => { await p.click('#modeDrills'); }, items: 12 },
+  { n: 'club-drills', club: true, open: async (p) => { await p.click('#modeDrills'); await p.waitForSelector('[data-club-post]'); }, items: 12 }, // run 8: ClubWPT postflop drills (VAL-DRILL-003)
   { n: 'quiz', open: async (p) => { await p.click('#modeQuiz'); await sleep(300); const b = await p.$('[data-quiz-start], .quiz-start, .panel-body .btn.primary'); if (b && !(await p.$(ACT))) await b.click(); }, items: 6 },
   { n: 'concepts', open: async (p) => { await p.click('#modeConcepts'); await p.click('.cc-start'); }, items: 6 },
   { n: 'ladder', open: async (p) => { await p.click('#modeLadder'); await p.click('.rung:not([disabled])'); await p.click('[data-rung-next="example"]'); await p.click('[data-rung-next="drill"]'); }, items: 6 },
@@ -93,7 +94,8 @@ if (PART === 'size') { await browser.close(); srv.close?.(); console.log(fails ?
 let reveals = 0; const lineTypes = new Map();
 for (const S of SIZES) for (const SF of SURF) {
   const ctx = await browser.newContext({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: S.dsf, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(seedScript(20261203)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after' }));
+  await ctx.addInitScript(seedScript(20261203)); await ctx.addInitScript(settingsScript(SF.club ? { speed: 'fast', table: 'clubwpt', coach: 'after' } : { speed: 'fast', seats: 6, coach: 'after' }));
+  if (SF.club) await ctx.addInitScript(`try{if(!localStorage.getItem('pc-club-post-v1'))localStorage.setItem('pc-club-post-v1',JSON.stringify({v:1,ids:{'club-post-fold-river':{n:30,m:12,loss:20,seq:{f:'',l:''},last:1},'club-post-thin-value':{n:30,m:6,loss:6,seq:{f:'',l:''},last:1}}}))}catch(e){}`);
   await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text();
     css = css.replaceAll('env(safe-area-inset-top)', S.t + 'px').replaceAll('env(safe-area-inset-bottom)', S.b + 'px'); r.fulfill({ response: res, body: css }); });
   const p = await ctx.newPage(); p.setDefaultTimeout(6000);

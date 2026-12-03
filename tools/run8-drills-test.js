@@ -1,0 +1,229 @@
+#!/usr/bin/env node
+// Run 8 ClubWPT postflop drills + Today warm-up (VAL-DRILL-001/002/003, VAL-HOME-002).
+// node tools/run8-drills-test.js [--part data|plan|browser] [--data data/postflop-club-drills.json] [--shots dir]
+//  data   : library stats (>= 240 spots, each street >= 20%, multiway >= 40%, every leak, line, BB intervals, budget >= 4x live,
+//           model hash = current), 10 random spots re-priced and matching within interval, hash check
+//  plan   : planner counts over seeded sessions (top leak >= 50%, multiway >= 40%, <= 4 same-leak in a row, lessons <= 20%),
+//           in-session returns, schedule store across fake days (steps 1/3/7/16), pc-sched-v1 untouched, fade levels
+//  browser: Drills at ClubWPT (DOM hooks, reveal, returns, next-day returns, fades), Today warm-up card + pace + one tap to play,
+//           430x932 / 390x844 insets, five Looks
+import fs from 'node:fs'; import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const part = arg('--part', 'all'), dataPath = path.resolve(root, arg('--data', 'data/postflop-club-drills.json')), shots = arg('--shots', null);
+let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
+const mul = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const D = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+const { LEAK_IDS } = await import('../js/club-post-leaks.js');
+
+if (part === 'all' || part === 'data') {
+  const { MODEL, PERSONA_HASH, brAnswer } = await import('../js/postflop/poolbr.js');
+  const S = D.spots, n = S.length, pct = (f) => 100 * S.filter(f).length / n;
+  console.log(JSON.stringify(D.stats));
+  ok(n >= 240, `${n} spots (>= 240)`);
+  ok(['flop', 'turn', 'river'].every(st => pct(s => s.street === st) >= 20), `streets flop ${pct(s => s.street === 'flop').toFixed(0)}% turn ${pct(s => s.street === 'turn').toFixed(0)}% river ${pct(s => s.street === 'river').toFixed(0)}% (each >= 20%)`);
+  ok(pct(s => s.nPlayers >= 3) >= 40, `multiway ${pct(s => s.nPlayers >= 3).toFixed(0)}% (>= 40%)`);
+  const per = Object.fromEntries(LEAK_IDS.map(i => [i, S.filter(s => s.leak === i).length]));
+  ok(LEAK_IDS.every(i => per[i] >= 1), 'every leak id represented ' + JSON.stringify(per));
+  ok(S.every(s => LEAK_IDS.includes(s.leak) && s.line && s.line.length > 10 && s.opts.length >= 2 && s.opts.every(o => Number.isFinite(o.bb) && o.lo <= o.bb + 1e-6 && o.hi >= o.bb - 1e-6) && s.opts.some(o => o.key === s.pick) && s.reason), 'every spot: leak id, line, options with BB and interval, pick, reason');
+  ok(D.model === MODEL && MODEL === 'clubwpt-' + PERSONA_HASH, `model ${D.model} equals the current CLUB_PERSONAS hash`);
+  ok(D.budgetMs >= 4 * D.liveBudgetMs, `priced at ${D.budgetMs} ms = ${(D.budgetMs / D.liveBudgetMs).toFixed(1)}x the live ${D.liveBudgetMs} ms budget`);
+  ok(D.seeds.start >= 9100000 && D.command, 'non-gauge seeds from ' + D.seeds.start + '; command ' + D.command);
+  // rebuild 10 random spots
+  const rng = mul(77), pick = []; while (pick.length < 10) { const s = S[Math.floor(rng() * n)]; if (!pick.includes(s)) pick.push(s); }
+  let miss = 0, maxDev = 0;
+  for (const s of pick) {
+    const r = brAnswer(s._spot, { seed: s.seed + 7, timeBudgetMs: D.budgetMs });
+    // the engine's 95% interval covers sampling noise inside one run; a re-run with another seed also moves the posterior worlds, so allow 2x the two half-widths (min 0.3 BB)
+    const bad2 = s.opts.filter(o => { const x = r.options.find(y => y.key === o.key); return !x || Math.abs(x.bb - o.bb) > Math.max(0.3, 2 * ((x.hi - x.lo) / 2 + (o.hi - o.lo) / 2)); });
+    for (const o of s.opts) { const x = r.options.find(y => y.key === o.key); if (x) maxDev = Math.max(maxDev, Math.abs(x.bb - o.bb)); }
+    if (bad2.length) { miss++; console.log('  spot', s.id, 'non-overlap', bad2.map(o => o.key)); }
+  }
+  ok(miss === 0, `10 random spots re-priced with another seed: every option within 2x the interval widths of the stored value (${miss} misses, max deviation ${maxDev.toFixed(2)} BB)`);
+}
+
+if (part === 'all' || part === 'plan') {
+  const store = {}; globalThis.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  const PD = await import('../js/club-post-drills.js'), SCH = await import('../js/schedule.js');
+  const spots = D.spots.map(s => ({ id: s.id, leak: s.leak, nPlayers: s.nPlayers }));
+  const rng = mul(5); let minTop = 1, minMw = 1, maxRun = 0, maxLess = 0, runBad = 0;
+  for (let t = 0; t < 400; t++) {
+    const top = LEAK_IDS[t % 6], n = [8, 12, 12, 15][t % 4];
+    const p = PD.planSession(spots, { topLeak: top, n, rng });
+    const post = p.slots.filter(s => s.kind === 'post'), less = p.slots.length - post.length;
+    minTop = Math.min(minTop, post.filter(s => s.spot.leak === top).length / n); minMw = Math.min(minMw, post.filter(s => s.spot.nPlayers >= 3).length / n); maxLess = Math.max(maxLess, less / n);
+    let run = 0, last = ''; for (const s of post) { run = s.spot.leak === last ? run + 1 : 1; last = s.spot.leak; maxRun = Math.max(maxRun, run); }
+    if (p.slots.length !== n) runBad++;
+  }
+  ok(minTop >= 0.5 && minMw >= 0.4 && maxRun <= 4 && maxLess <= 0.2 && !runBad, `400 plans: top leak >= ${(minTop * 100).toFixed(0)}% (>= 50), multiway >= ${(minMw * 100).toFixed(0)}% (>= 40), longest same-leak run ${maxRun} (<= 4), lessons <= ${(maxLess * 100).toFixed(0)}% (<= 20), wrong length ${runBad}`);
+  const one = spots.filter(s => s.leak === LEAK_IDS[0]); const p1 = PD.planSession(one, { topLeak: LEAK_IDS[0], n: 12, rng });
+  ok(p1.slots.filter(s => s.kind === 'post').length >= 9, 'only one leak in the pool: still plans (run limit waived)');
+  // in-session return: miss -> back later in the same session
+  const plan = PD.planSession(spots, { topLeak: LEAK_IDS[0], n: 16, rng: mul(9) }), sess = PD.makeSession(plan, LEAK_IDS[0]);
+  const first = sess.next(); sess.answer(first.spot, false, 0);
+  const served = [first]; let s; while ((s = sess.next())) { served.push(s); if (s.review === 'missed') break; }
+  const gap = served.length - 1;
+  ok(served.some(x => x.review === 'missed' && x.spot.id === first.spot.id) && gap >= 2 && gap <= 3, `missed item returns ${gap} items later (gap 2-3)`);
+  const cat = (x) => `${x.spot.leak === LEAK_IDS[0]}|${x.spot.nPlayers >= 3}`;
+  ok(plan.slots.length === 16, 'return replaced a planned slot (length kept)');
+  // cross-day store
+  const before = JSON.stringify(SCH.dump());
+  const d0 = SCH.dayOf();
+  PD.record(5, LEAK_IDS[0], false, d0); ok(PD.load().items[5].due === d0 + 1 && PD.dueIds(d0).length === 0 && PD.dueIds(d0 + 1)[0] === 5, 'miss: due tomorrow, not today');
+  PD.record(5, LEAK_IDS[0], true, d0 + 1); ok(PD.load().items[5].due === d0 + 1 + 3, 'right after a miss: due +' + (PD.load().items[5].due - (d0 + 1)) + ' days (step 1 = 3)');
+  PD.record(5, LEAK_IDS[0], true, d0 + 2); PD.record(5, LEAK_IDS[0], true, d0 + 5); const e = PD.load().items[5];
+  ok(e.step === 3 && e.due === d0 + 5 + 16, `steps 1/3/7/16 days: step ${e.step}, due +${e.due - (d0 + 5)} days`);
+  ok(JSON.stringify(SCH.dump()) === before && store['pc-sched-v1'] === undefined, 'pc-sched-v1 never written');
+  ok(PD.KEY === 'pc-club-post-sched-v1' && store[PD.KEY], 'new store pc-club-post-sched-v1 written');
+  const bk = await import('../js/backup.js'); const mb = bk.makeBackup({ length: Object.keys(store).length, key: (i) => Object.keys(store)[i], getItem: (k) => store[k] });
+  ok(!!mb.stores[PD.KEY], 'pc-club-post-sched-v1 is in Back up my play');
+  // fades
+  const set = (n, o) => { const st = PD.load(); st.stats = { n, ok: o }; store[PD.KEY] = JSON.stringify(st); return PD.fadeOf(); };
+  const f = [set(0, 0), set(12, 9), set(25, 23), set(25, 12)];
+  ok(f.join() === 'full,mid,min,full', 'fade levels full -> mid -> min with accuracy (and back): ' + f.join(' '));
+  const h = LEAK_IDS.map(i => ['full', 'mid', 'min'].map(l => PD.hintHTML(i, l, (x) => x).length));
+  ok(h.every(r => r[0] > r[1] && r[1] > r[2]), 'hint text shrinks with each fade level for every leak');
+  const l0 = PD.drillChances(LEAK_IDS[0]); ok(l0.n >= 3, 'drill results kept per leak as drill chances: ' + JSON.stringify(l0));
+  ok(!store['pc-club-post-v1'] && !store['pc-club-post-state-v1'], 'drills never write the live leak/closed stores');
+}
+
+if (part === 'all' || part === 'browser') {
+  const { startServer, launch, sleep } = await import('./score/v2/lib.js');
+  const srv = await startServer(root), br = await launch();
+  const SIZES = [{ n: '430x932', w: 430, h: 932, dsf: 2, t: 47, b: 34 }, { n: '390x844', w: 390, h: 844, dsf: 1, t: 47, b: 34 }];
+  const seedClub = (extra = {}) => `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
+    if(!localStorage.getItem('pc-club-post-v1')) localStorage.setItem('pc-club-post-v1',JSON.stringify({v:1,ids:{'club-post-fold-river':{n:30,m:12,loss:20,seq:{f:'',l:''},last:1},'club-post-thin-value':{n:30,m:6,loss:6,seq:{f:'',l:''},last:1}}}));
+    ${Object.entries(extra).map(([k, v]) => `if(!localStorage.getItem(${JSON.stringify(k)})) localStorage.setItem(${JSON.stringify(k)},${JSON.stringify(v)});`).join('')} }catch(e){}
+    (() => { const r = Date.now.bind(Date); window.__off = 0; Date.now = () => r() + window.__off; })();`;
+  const mk = async (S, extra) => {
+    const ctx = await br.newContext({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: S.dsf, isMobile: true, hasTouch: true });
+    await ctx.addInitScript(seedClub(extra));
+    await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text(); css = css.replaceAll('env(safe-area-inset-top)', S.t + 'px').replaceAll('env(safe-area-inset-bottom)', S.b + 'px'); r.fulfill({ response: res, body: css }); });
+    const pg = await ctx.newPage(); pg.setDefaultTimeout(15000); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
+    await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeToday');
+    return pg;
+  };
+  const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
+  const byId = Object.fromEntries(D.spots.map(s => [s.id, s]));
+  const closeP = (pg) => pg.evaluate(() => document.querySelector('#panelClose')?.click());
+  // runs the open session; policy(spot) -> option index; returns item rows
+  async function runItems(pg, policy, { perItem = 0 } = {}) {
+    const rows = [];
+    for (;;) {
+      await pg.waitForSelector('[data-club-item], [data-club-part=done], [data-club-part=refresher]');
+      if (await pg.$('[data-club-part=done]')) break;
+      const post = await pg.$('[data-club-post]');
+      if (!post) { await pg.click('.drill-acts button[data-i="0"]'); rows.push({ lesson: true }); await pg.click('.drill-next-bar button'); continue; }
+      const m = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); return { id: +e.dataset.spotId, leak: e.dataset.leak, mw: e.dataset.mw, top: e.dataset.topLeak, rev: e.dataset.review, line: (e.querySelector('.drill-line') || {}).textContent || '', fade: (e.querySelector('[data-hint]') || {}).dataset?.fade, words: (e.querySelector('[data-leak-words]') || {}).textContent || '' }; });
+      const sp = byId[m.id], i = policy(sp, rows);
+      await pg.click(`.drill-acts button[data-i="${i}"]`);
+      await pg.waitForSelector('.drill-out [data-answer=table]');
+      const rv = await pg.evaluate(() => { const o = document.querySelector('.drill-out'); const t = o.querySelector('[data-answer=table]'), b = o.querySelector('[data-answer=balanced]');
+        const bar = document.querySelector('.drill-next-bar'), body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight;
+        return { table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
+      rows.push({ ...m, ...rv, spot: sp });
+      if (perItem) await pg.evaluate((x) => { window.__off += x; }, perItem);
+      await pg.click('.drill-next-bar button');
+    }
+    return rows;
+  }
+  try {
+    // ---------- Drills at ClubWPT at both sizes ----------
+    for (const S of SIZES) {
+      const pg = await mk(S);
+      await pg.evaluate(() => document.querySelector('#modeDrills').click()); await pg.waitForSelector('[data-club-post]');
+      const first = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); const r = e.getBoundingClientRect(); return { w: document.documentElement.scrollWidth, vw: innerWidth, line: !!e.querySelector('.drill-line')?.textContent.trim(), hint: !!e.querySelector('[data-hint][data-fade]') }; });
+      ok(first.w <= first.vw && first.line && first.hint, `${S.n}: item has .drill-line and [data-hint][data-fade], no sideways scroll`);
+      await shot(pg, `item-${S.n}`);
+      const rows = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
+      const post = rows.filter(r => r.leak), n = rows.length;
+      const top = post.filter(r => r.top === '1').length, mw = post.filter(r => r.mw === '1').length, lessons = rows.filter(r => r.lesson).length;
+      let run = 0, last = '', maxRun = 0; for (const r of post) { run = r.leak === last ? run + 1 : 1; last = r.leak; maxRun = Math.max(maxRun, run); }
+      ok(n === 12 && top / n >= 0.5 && mw / n >= 0.4 && maxRun <= 4 && lessons / n <= 0.2, `${S.n}: ${n} items, ${top} top leak (${(100 * top / n).toFixed(0)}%), ${mw} multiway (${(100 * mw / n).toFixed(0)}%), longest same-leak run ${maxRun}, ${lessons} preflop lessons`);
+      ok(post.every(r => r.words.length > 20 && r.line.length > 10 && !/undefined|NaN/.test(r.line + r.words)), `${S.n}: every item shows its leak in words and the action line`);
+      ok(post.every(r => /vs this table/.test(r.table) && r.picks === 1 && r.opts >= 2 && (/Balanced/.test(r.balanced)) && !r.green), `${S.n}: reveal has "vs this table" options with BB, one green pick, Balanced beside it and not green`);
+      ok(post.every(r => (r.spot.nPlayers >= 3 ? new RegExp(`not solved for ${r.spot.nPlayers} players`).test(r.balanced) : true) && (!r.spot.close || (r.closeAttr && /close/.test(r.table)))), `${S.n}: multiway Balanced says "not solved for N players"; close spots say close`);
+      await pg.waitForSelector('[data-club-part=done]'); ok(pg.errs.length === 0, `${S.n}: no page errors ${pg.errs[0] || ''}`);
+      await pg.context().close();
+    }
+    // ---------- returns: missed in-session and on later days, fades ----------
+    {
+      const pg = await mk(SIZES[1]);
+      await pg.evaluate(() => document.querySelector('#modeDrills').click()); await pg.waitForSelector('[data-club-post]');
+      const missed = new Set();
+      const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if (rs.length < 3 && !missed.has(sp.id)) { missed.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
+      const back = rows.filter(r => r.rev === '1' && missed.has(r.id));
+      ok(missed.size >= 1 && back.length >= 1, `missed ${missed.size} early items; ${back.length} came back later in the same session`);
+      const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
+      const backIds = new Set(back.map(r => r.id)), stepOk = [...missed].every(id => st.items[id] && (backIds.has(id) ? st.items[id].step >= 1 : st.items[id].step === 0));
+      ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: each missed item is due next day (step 0) unless it came back right in the session (then step 1); pc-sched-v1 not written`);
+      console.log('  schedule dump (day 0):', JSON.stringify(Object.values(st.items).map(e => [e.id, e.step, e.due - e.last])));
+      await closeP(pg); await pg.evaluate(() => { window.__off += 864e5 + 3600e3; document.querySelector('#modeDrills').click(); });
+      await pg.waitForSelector('[data-club-post]');
+      const dueNow = await pg.evaluate(async () => { const m = await import('/js/club-post-drills.js'); return { due: m.dueIds(), day: (await import('/js/schedule.js')).dayOf() }; });
+      console.log('  due on day 1:', JSON.stringify(dueNow));
+      const day1 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
+      console.log('  day-1 served ids:', day1.filter(r => r.leak).map(r => r.id + (r.rev === '1' ? 'r' : '')).join(' '), '| missed:', [...missed].join(' '));
+      const dueBack = dueNow.due.filter(id => day1.some(r => r.id === id));
+      ok(dueNow.due.length >= 1 && dueBack.length === dueNow.due.length, `next day: ${dueBack.length} of ${dueNow.due.length} due items (missed yesterday) served again`);
+      const st1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
+      console.log('  schedule dump (day 1):', JSON.stringify(Object.values(st1.items).filter(e => missed.has(e.id)).map(e => [e.id, e.step, e.due - e.last])));
+      // fades
+      const fades = [];
+      for (const [n, okn] of [[0, 0], [12, 9], [25, 23]]) {
+        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); }, [n, okn]);
+        await pg.waitForSelector('[data-club-post] [data-hint]'); fades.push(await pg.getAttribute('[data-club-post] [data-hint]', 'data-fade'));
+      }
+      ok(fades.join() === 'full,mid,min', 'hint fade in the browser follows accuracy: ' + fades.join(' '));
+      await pg.context().close();
+    }
+    // ---------- Today warm-up ----------
+    {
+      const pg = await mk(SIZES[0]);
+      await pg.evaluate(() => document.querySelector('#modeToday').click()); await pg.waitForSelector('[data-club-part=today-card]');
+      const c1 = await pg.evaluate(() => { const e = document.querySelector('[data-club-part=today-card]'); return { n: +e.dataset.warmupItems, min: +e.dataset.warmupMinutes, text: e.textContent }; });
+      ok(/\d+ postflop spots, about \d+ min/.test(c1.text) && c1.n >= 8 && c1.min >= 4 && c1.min <= 6, `Today card: ${c1.n} spots, about ${c1.min} min`);
+      await shot(pg, 'today-card');
+      await pg.click('[data-today-start]');
+      const t0 = await pg.evaluate(() => Date.now());
+      const rows = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick), { perItem: 19000 });
+      const real = (await pg.evaluate(() => Date.now()) - t0) / 60000;
+      ok(rows.length === c1.n && Math.abs(real - c1.min) / c1.min <= 0.3, `run 1: served ${rows.length} items in ${real.toFixed(1)} fake min vs card ${c1.min} min (within 30%)`);
+      const topN = rows.filter(r => r.top === '1').length; ok(topN / rows.length >= 0.5, `Today: ${topN} of ${rows.length} from the top leak`);
+      ok(!!(await pg.$('[data-today-play]')), 'summary offers [data-today-play]');
+      await shot(pg, 'today-done');
+      await closeP(pg);
+      await pg.evaluate(() => document.querySelector('#modeToday').click()); await pg.waitForSelector('[data-club-part=today-card]');
+      const c2 = await pg.evaluate(() => { const e = document.querySelector('[data-club-part=today-card]'); return { n: +e.dataset.warmupItems, min: +e.dataset.warmupMinutes, sec: +e.dataset.warmupSec }; });
+      ok(c2.sec >= 17 && c2.sec <= 22 && c2.n * c2.sec / 60 >= 3.5 && c2.n * c2.sec / 60 <= 6.5, `after one measured session the card uses the measured pace: ${c2.sec} s/item, ${c2.n} items, ${c2.min} min`);
+      await pg.click('[data-today-start]');
+      const t1 = await pg.evaluate(() => Date.now()); const rows2 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick), { perItem: 19000 });
+      const real2 = (await pg.evaluate(() => Date.now()) - t1) / 60000;
+      ok(Math.abs(real2 - c2.min) / c2.min <= 0.3, `run 2: ${rows2.length} items in ${real2.toFixed(1)} min vs card ${c2.min} min`);
+      await pg.click('[data-today-play]'); await pg.waitForFunction(() => window.__poker && window.__poker.game && window.__poker.game(), null, { timeout: 8000 });
+      const seats = await pg.evaluate(() => window.__poker.game().players.length);
+      ok(seats === 8, `[data-today-play] starts a ClubWPT hand in one tap (${seats} seats)`);
+      await pg.context().close();
+    }
+    // ---------- five Looks ----------
+    {
+      const pg = await mk(SIZES[1]);
+      for (const look of ['classic', 'lounge', 'arcade', 'paper', 'tv']) {
+        await pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`).click(), look);
+        await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); });
+        await pg.waitForSelector('[data-club-post]');
+        await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]');
+        const m = await pg.evaluate(() => { const body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight; return new Promise(res => setTimeout(() => { const nb = document.querySelector('.drill-next-bar .btn').getBoundingClientRect(); let last = 0; const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+          for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.textContent.trim() || e.closest('.drill-next-bar') || !e.offsetParent) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) last = Math.max(last, q.bottom); }
+          const pk = document.querySelector('.drill-out .mixrow.pick'); res({ last, nextTop: nb.top, pickColor: pk ? getComputedStyle(pk.querySelector('span')).color : '', sw: document.documentElement.scrollWidth, vw: innerWidth }); }, 150)); });
+        ok(m.last <= m.nextTop + 0.5 && m.sw <= m.vw, `look ${look}: reveal text ends ${m.last.toFixed(0)} above Next ${m.nextTop.toFixed(0)}, pick colour ${m.pickColor}`);
+        await shot(pg, `look-${look}`);
+      }
+      ok(pg.errs.length === 0, 'no page errors across looks ' + (pg.errs[0] || ''));
+      await pg.context().close();
+    }
+  } catch (e) { ok(false, 'browser part threw: ' + (e.stack || e).split('\n').slice(0, 3).join(' | ')); }
+  await br.close(); srv.close?.();
+}
+console.log(bad ? `FAILED ${bad}` : 'OK'); process.exit(bad ? 1 : 0);

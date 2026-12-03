@@ -12,6 +12,21 @@ function loadData() {
   loading = (async () => { try { DATA = await (await fetch(new URL('../data/club-lessons.json', import.meta.url))).json(); } catch { DATA = null; } })();
   return loading;
 }
+let POST = null, postLoading = null;
+function loadPost() {
+  if (postLoading) return postLoading;
+  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
+  return postLoading;
+}
+const SG = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' }, SI = { s: 0, h: 1, d: 2, c: 3 };
+const cardH = (c) => `<div class="card s-${SI[c[1]]}"><span class="rk">${c[0] === 'T' ? '10' : c[0]}</span><span class="st">${SG[c[1]]}</span></div>`;
+const median = (a) => { const t = [...a].sort((x, y) => x - y), m = t.length >> 1; return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
+// measured seconds per item from his recent club sessions (>= 5 items each); the default until there is a measurement
+export function paceSec() {
+  const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5 && x.items.secs > 0).slice(-5).map(x => x.items.secs / x.items.n);
+  return xs.length ? Math.max(10, median(xs)) : DEF_SEC_DRILL; // nobody reads and decides a postflop spot in under 10 s: a faster median is a skipped session
+}
+export const TODAY_SEC = 300;
 const bbText = (r) => r.bb == null ? 'not priced yet' : `${r.bb >= 0 ? '+' : ''}${(r.bb / 100).toFixed(2)} BB per spot`;
 const SEC_PER_ITEM = 24;
 
@@ -63,18 +78,20 @@ export function installClubLessons(ctx) {
   }
   function showItem() {
     if (S.i >= S.items.length) return finish();
-    const it = S.items[S.i];
-    if (it.lesson === 'refresher') return showRefresher();
-    const d = CL.LESSONS[it.lesson].drills[it.drill];
-    ctx.openPanel(S.kind === 'rung' ? 'Ladder' : S.kind === 'drills' ? 'Drills' : S.kind === 'warmup' ? 'Warm-up' : 'Today', itemHTML(it), '', { replace: true });
+    const it = S.sess ? S.sess.next() : S.items[S.i];
+    if (it && it.kind === 'post') return showPost(it);
+    if (it && it.kind === 'lesson') { const fi = CL.planItems(S.focusLesson, 1, DATA)[0]; S.items[S.i] = Object.assign(it, fi, { focus: false }); }
+    if (S.items[S.i].lesson === 'refresher') return showRefresher();
+    const it2 = S.items[S.i], d = CL.LESSONS[it2.lesson].drills[it2.drill];
+    ctx.openPanel(S.kind === 'rung' ? 'Ladder' : S.kind === 'drills' ? 'Drills' : S.kind === 'warmup' ? 'Warm-up' : 'Today', itemHTML(it2), '', { replace: true });
     const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', finish);
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1';
       const i = +b.dataset.i, ok = i === d.table;
-      S.results.push({ lesson: it.lesson, ok, focus: it.focus });
-      CL.noteDrill(it.lesson, ok);
+      S.results.push({ lesson: it2.lesson, ok, focus: it2.focus });
+      CL.noteDrill(it2.lesson, ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === d.table) x.classList.add('coach-pick'); });
       const bal = d.balanced == null
         ? `<p class="small dim" data-answer="balanced-none">Balanced: no single answer, it mixes. ${esc(d.balancedNote)}</p>`
@@ -83,7 +100,7 @@ export function installClubLessons(ctx) {
         <div data-answer="table"><div class="mixrow pick"><span>vs this table</span><b class="picked">${esc(d.opts[d.table])}</b></div></div>
         <p class="small">${esc(d.why)}</p>${bal}`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
-      bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? 'Finish' : 'Next'}</button>`;
+      bar.innerHTML = `<button class="btn primary wide drill-next" type="button" data-club-next="1"${S.kind === 'today' ? ' data-today-next' : ''}>${S.i + 1 >= S.items.length ? 'Finish' : 'Next'}</button>`;
       v.appendChild(bar);
       bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
     });
@@ -111,18 +128,91 @@ export function installClubLessons(ctx) {
     const done = S.results.length, focusN = S.results.filter(r => r.focus).length, ok = S.results.filter(r => r.ok).length;
     const secs = Math.round((Date.now() - S.t0) / 1000);
     if (done) CL.noteSession(S.kind, { n: done, focus: focusN, ok, secs });
-    const by = {}; for (const r of S.results) if (r.lesson !== 'refresher') by[r.lesson] = (by[r.lesson] || 0) + 1;
+    const by = {}; for (const r of S.results) if (r.lesson && r.lesson !== 'refresher') by[r.lesson] = (by[r.lesson] || 0) + 1;
     ctx.openPanel(S.kind === 'warmup' ? 'Warm-up' : S.kind === 'drills' ? 'Drills' : S.kind === 'today' ? 'Today' : 'Ladder', `<div class="rung-screen" data-club-part="done" data-club-done="${done}" data-club-focus-items="${focusN}" data-club-correct="${ok}">
       <h3 class="rung-title">${S.kind === 'warmup' ? 'Warm-up done' : 'Session done'}</h3>
       <p>${ok} of ${done} right against this table${done ? ` in ${Math.max(1, Math.round(secs / 60))} min` : ''}.</p>
       <p class="small dim">${focusN} of ${done} items came from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel) : ''}.</p>
-      <p class="small dim">${Object.entries(by).map(([k, v]) => `${esc(CL.LESSONS[k].name)}: ${v}`).join(' · ')}</p></div>`, '', { replace: true });
+      <p class="small dim">${Object.entries(by).map(([k, v]) => `${esc(CL.LESSONS[k].name)}: ${v}`).join(' · ')}</p>
+      ${S.post ? `<p class="small dim" data-club-post-sum>${S.results.filter(r => r.post).length} postflop spots, ${S.results.filter(r => r.post && r.mw).length} with several players.</p>` : ''}
+      ${S.kind === 'today' || S.kind === 'warmup' ? '<div class="rung-bar"><button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button></div>' : ''}</div>`, '', { replace: true });
+    const pb = view().querySelector('[data-today-play]'); if (pb && ctx.playTable) pb.addEventListener('click', () => ctx.playTable());
+  }
+
+  // ---------- postflop club spots (data/postflop-club-drills.json) ----------
+  const moneyHTML = (x) => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(1)} BB`;
+  function postItemHTML(it) {
+    const sp = it.spot, total = S.items.length, lvl = PD.fadeOf(), top = sp.leak === S.topLeak;
+    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
+    const nm = { flop: 'Flop', turn: 'Turn', river: 'River' }[sp.street];
+    const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
+    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${top ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}" data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review ? ' · missed before, back again' : ''}${top ? ' · your top ClubWPT leak' : ''}</p></div>
+      <div class="drill"><p class="drill-leak small" data-leak-words>${esc(LEAK_WORDS[sp.leak] || '')}</p>
+      <p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
+      <p class="drill-line">${esc(sp.line)}</p>
+      ${PD.hintHTML(sp.leak, lvl, esc)}
+      <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
+      <div class="drill-acts">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
+      <div class="drill-out"></div></div></div>`;
+  }
+  function showPost(it) {
+    const sp = it.spot, ttl = S.kind === 'drills' ? 'Drills' : S.kind === 'warmup' ? 'Warm-up' : 'Today';
+    ctx.openPanel(ttl, postItemHTML(it), '', { replace: true });
+    const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', finish);
+    const ht = v.querySelector('[data-coach="hint-toggle"]'), hb = v.querySelector('[data-coach="hint"]');
+    if (ht) ht.addEventListener('click', () => { hb.hidden = !hb.hidden; ht.setAttribute('aria-expanded', String(!hb.hidden)); });
+    const acts = v.querySelector('.drill-acts'), t0 = Date.now();
+    acts.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
+      acts.dataset.done = '1';
+      const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), loss = Math.max(0, pk.bb - ch.bb);
+      const mistake = ch.key !== pk.key && ch.hi < pk.lo && loss > 0.5, ok = !mistake;
+      S.results.push({ lesson: null, post: true, leak: sp.leak, mw: sp.nPlayers >= 3, ok, focus: sp.leak === S.topLeak });
+      PD.record(sp.id, sp.leak, ok);
+      S.sess.answer(sp, ok, it.box || 0);
+      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
+      const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: sp.reason }, continuation: sp.continuation || '' };
+      const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '')
+        : '<div data-answer="balanced" class="ans-block"><h5 class="ans-lab">Balanced</h5><p class="dim small">The Balanced answer for heads-up pots is on the live table. These drills show the table answer.</p></div>';
+      const chip = ch.key === pk.key ? '<span class="grade g">Right</span>' : mistake ? `<span class="grade r">Costs ${moneyHTML(-loss)}</span>` : '<span class="grade y">Close</span>';
+      v.querySelector('.drill-out').innerHTML = `<p>${chip} ${ch.key === pk.key ? 'That is the play against this table.' : mistake ? `Against this table the green option is worth ${moneyHTML(loss)} more.` : 'Not the top choice, but the ranges overlap: either is fine here.'}</p>`
+        + tablePanelHTML({ brState: 'ready', br }) + bal;
+      const bar = document.createElement('div'); bar.className = 'drill-next-bar';
+      bar.innerHTML = `<button class="btn primary wide drill-next" type="button" data-club-next="1"${S.kind === 'today' ? ' data-today-next' : ''}>${S.i + 1 >= S.items.length ? 'Finish' : 'Next'}</button>`;
+      v.appendChild(bar);
+      bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
+    });
+  }
+  function todayCard(foc) {
+    const n = S.items.length, sec = paceSec(), min = Math.max(1, Math.round(n * sec / 60));
+    ctx.openPanel('Today', `<div class="rung-screen" data-club-part="today-card" data-today="warmup" data-warmup-items="${n}" data-warmup-minutes="${min}" data-warmup-sec="${Math.round(sec)}">
+      <h3 class="rung-title">Today: ClubWPT warm-up</h3>
+      <p>${n} postflop spots, about ${min} min${S.topLeak ? `, on your top leak: ${esc(LEAK_WORDS[S.topLeak])}` : ', mixed spots (no ClubWPT postflop leak recorded yet)'}. Then you play at the ClubWPT table.</p>
+      <div class="rung-bar"><button class="btn primary wide" type="button" data-today-start>Start the warm-up</button></div>
+      <div class="rung-bar"><button class="btn ghost wide" type="button" data-today-skip>Skip to play</button></div></div>`, '', { replace: true });
+    const v = view();
+    v.querySelector('[data-today-start]').addEventListener('click', () => { S.t0 = Date.now(); showItem(); });
+    v.querySelector('[data-today-skip]').addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); });
+  }
+  function runPostSession(kind, foc) {
+    const top = CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null;
+    const n = kind === 'today' ? Math.max(8, Math.min(30, Math.round(TODAY_SEC / paceSec()))) : kind === 'warmup' ? 8 : 12;
+    const st = PD.load(), seen = new Set(Object.keys(st.items).map(Number));
+    const plan = PD.planSession(POST.spots, { topLeak, n, seen, due: PD.dueIds(), lessons: kind !== 'warmup' });
+    const sess = PD.makeSession(plan, topLeak);
+    S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), post: true, topLeak, focusLesson: foc.id,
+      focusLabel: topLeak ? LEAK_WORDS[topLeak] : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
+    if (kind === 'today') return todayCard(foc);
+    showItem();
   }
 
   // kind: rung | drills | today | warmup
   async function runSession(kind, opts = {}) {
     await loadData();
+    await loadPost();
     const key = topKey(), foc = CL.focusLesson(key, DATA);
+    if (POST && kind !== 'rung') return runPostSession(kind, foc);
     let items;
     if (kind === 'rung') items = CL.planItems(opts.lesson, 8, DATA).map(x => ({ ...x, lesson: opts.lesson, drill: x.drill % CL.LESSONS[opts.lesson].drills.length, focus: true })).slice(0, CL.LESSONS[opts.lesson].drills.length);
     else {
