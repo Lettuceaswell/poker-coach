@@ -84,7 +84,10 @@ export function planSession(spots, { topLeak = null, n = 12, rng = Math.random, 
     const s = pool[Math.floor(rng() * pool.length)]; p.splice(p.indexOf(s), 1); return s;
   };
   const chosen = [];
-  const dueSpots = due.map(id => spots.find(s => s.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3)).slice(0, 2);
+  // cross-day reviews take slots of their own. A heads-up spot of another leak is only injected when the top leak has multiway spots to
+  // keep the 40% multiway share (otherwise it stays due for the next session); at most 2 reviews per session.
+  const topMw = spots.some(s => s.leak === topLeak && s.nPlayers >= 3);
+  const dueSpots = due.map(id => spots.find(s => s.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3 || topMw || !hasTop)).slice(0, 2);
   // injected cross-day reviews take a slot of their own category
   for (const s of dueSpots) { const k = bucket(s), p = pools.get(k); if (p) { const i = p.indexOf(s); if (i >= 0) p.splice(i, 1); } chosen.push(s); }
   const count = (f) => chosen.filter(f).length;

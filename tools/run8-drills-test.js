@@ -57,6 +57,17 @@ if (part === 'all' || part === 'plan') {
     if (p.slots.length !== n) runBad++;
   }
   ok(minTop >= 0.5 && minMw >= 0.4 && maxRun <= 4 && maxLess <= 0.2 && !runBad, `400 plans: top leak >= ${(minTop * 100).toFixed(0)}% (>= 50), multiway >= ${(minMw * 100).toFixed(0)}% (>= 40), longest same-leak run ${maxRun} (<= 4), lessons <= ${(maxLess * 100).toFixed(0)}% (<= 20), wrong length ${runBad}`);
+  { // cross-day reviews injected into the plan: served, and the shares still hold
+    const r2 = mul(31); let lost = 0, deferred = 0, qbad = 0;
+    for (let t = 0; t < 300; t++) {
+      const top = LEAK_IDS[t % 6], due = [spots[Math.floor(r2() * spots.length)].id, spots[Math.floor(r2() * spots.length)].id].filter((x, i, a) => a.indexOf(x) === i);
+      const p = PD.planSession(spots, { topLeak: top, n: 12, rng: r2, due }), ids = new Set(p.slots.filter(x => x.kind === 'post').map(x => x.spot.id));
+      const topMw = spots.some(x => x.leak === top && x.nPlayers >= 3);
+      for (const id of due) { if (!ids.has(id)) { const sp = spots.find(x => x.id === id); if (sp.leak !== top && sp.nPlayers < 3 && !topMw) deferred++; else lost++; } }
+      const post = p.slots.filter(x => x.kind === 'post'); if (post.filter(x => x.spot.leak === top).length < 6 || post.filter(x => x.spot.nPlayers >= 3).length < 5) qbad++;
+    }
+    ok(lost === 0 && qbad === 0, `300 plans with 1-2 due reviews: every due review served (${deferred} heads-up other-leak ones deferred only when the top leak has no multiway spots), shares kept (${qbad} violations, ${lost} lost)`);
+  }
   const one = spots.filter(s => s.leak === LEAK_IDS[0]); const p1 = PD.planSession(one, { topLeak: LEAK_IDS[0], n: 12, rng });
   ok(p1.slots.filter(s => s.kind === 'post').length >= 9, 'only one leak in the pool: still plans (run limit waived)');
   // in-session return: miss -> back later in the same session
@@ -158,7 +169,7 @@ if (part === 'all' || part === 'browser') {
       ok(missed.size >= 1 && back.length >= 1, `missed ${missed.size} early items; ${back.length} came back later in the same session`);
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       const backIds = new Set(back.map(r => r.id)), stepOk = [...missed].every(id => st.items[id] && (backIds.has(id) ? st.items[id].step >= 1 : st.items[id].step === 0));
-      ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: each missed item is due next day (step 0) unless it came back right in the session (then step 1); pc-sched-v1 not written`);
+      ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: each missed item is due next day (step 0) unless it came back right in the session (then step 1); pc-sched-v1 not written ` + JSON.stringify({ missed: [...missed], back: [...backIds], steps: Object.fromEntries([...missed].map(id => [id, st.items[id] && st.items[id].step])) }));
       console.log('  schedule dump (day 0):', JSON.stringify(Object.values(st.items).map(e => [e.id, e.step, e.due - e.last])));
       await closeP(pg); await pg.evaluate(() => { window.__off += 864e5 + 3600e3; document.querySelector('#modeDrills').click(); });
       await pg.waitForSelector('[data-club-post]');
