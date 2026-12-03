@@ -1,0 +1,618 @@
+{
+  "gauge": "v4",
+  "max": {
+    "preflop": 25,
+    "postflop": 30,
+    "speed": 25,
+    "calib": 10,
+    "offtree": 10
+  },
+  "total": 52.23,
+  "cappedTotal": 40,
+  "vetoes": [
+    {
+      "id": "layout-change",
+      "why": "ENOENT: no such file or directory, open '/tmp/run7-ship1/data/preflop-6.bin'"
+    }
+  ],
+  "vetoStatus": "not-run",
+  "vetoDetail": null,
+  "passedForKeep": false,
+  "categories": {
+    "preflop": {
+      "points": 0,
+      "max": 25,
+      "items": [
+        {
+          "name": "preflop exact share",
+          "group": "share",
+          "points": 0,
+          "max": 10,
+          "share_pct": 0,
+          "decisions": 10493,
+          "exact": 0,
+          "reasons": {
+            "data:extension rejected": 10493
+          },
+          "perSeed": [
+            {
+              "seed": 1101,
+              "decisions": 1503,
+              "exact": 0
+            },
+            {
+              "seed": 2202,
+              "decisions": 1493,
+              "exact": 0
+            },
+            {
+              "seed": 3303,
+              "decisions": 1509,
+              "exact": 0
+            },
+            {
+              "seed": 4404,
+              "decisions": 1522,
+              "exact": 0
+            },
+            {
+              "seed": 5505,
+              "decisions": 1467,
+              "exact": 0
+            },
+            {
+              "seed": 6606,
+              "decisions": 1495,
+              "exact": 0
+            },
+            {
+              "seed": 7707,
+              "decisions": 1504,
+              "exact": 0
+            }
+          ],
+          "source": "data/preflop-6.bin",
+          "seeds": [
+            1101,
+            2202,
+            3303,
+            4404,
+            5505,
+            6606,
+            7707
+          ],
+          "hands_per_seed": 1500
+        }
+      ],
+      "notes": {
+        "bandsPoints": 0,
+        "sharePoints": 0,
+        "bandsError": "ENOENT: no such file or directory, open '/tmp/run7-ship1/data/preflop-6.bin'"
+      },
+      "wall_s": 6.97
+    },
+    "postflop": {
+      "points": 20.984,
+      "max": 30,
+      "items": [
+        {
+          "name": "postflop R1 K96-3-2",
+          "street": "river",
+          "points": 3.266,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 6,
+          "iterations": 1190,
+          "exploit_pct_pot": 0.00731,
+          "treeNodes": 63,
+          "strategyRows": 8349,
+          "windowMs": 255,
+          "materializeMs": 2,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop R2 Q85-4-2",
+          "street": "river",
+          "points": 3.282,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 2,
+          "iterations": 1239,
+          "exploit_pct_pot": 0.0071,
+          "treeNodes": 63,
+          "strategyRows": 8547,
+          "windowMs": 254,
+          "materializeMs": 2,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop R3 A77-2-J",
+          "street": "river",
+          "points": 3.581,
+          "max": 3.75,
+          "budget_ms": 250,
+          "elapsed_ms": 250,
+          "createMs": 3,
+          "iterations": 1471,
+          "exploit_pct_pot": 0.0041,
+          "treeNodes": 57,
+          "strategyRows": 7410,
+          "windowMs": 252,
+          "materializeMs": 1,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop T1 AJ7s-4",
+          "street": "turn",
+          "points": 1.846,
+          "max": 3.75,
+          "budget_ms": 1200,
+          "elapsed_ms": 1204,
+          "createMs": 21,
+          "iterations": 157,
+          "exploit_pct_pot": 0.09999,
+          "treeNodes": 4497,
+          "strategyRows": 348612,
+          "windowMs": 1341,
+          "materializeMs": 76,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop T2 T83-9",
+          "street": "turn",
+          "points": 1.229,
+          "max": 3.75,
+          "budget_ms": 1200,
+          "elapsed_ms": 1209,
+          "createMs": 18,
+          "iterations": 100,
+          "exploit_pct_pot": 0.31169,
+          "treeNodes": 4497,
+          "strategyRows": 411162,
+          "windowMs": 1321,
+          "materializeMs": 59,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop F1 K96",
+          "street": "flop",
+          "points": 2.957,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4002,
+          "createMs": 9,
+          "iterations": 616,
+          "exploit_pct_pot": 0.43124,
+          "treeNodes": 4590,
+          "strategyRows": 188292,
+          "windowMs": 4111,
+          "materializeMs": 61,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop F2 QsTs4h",
+          "street": "flop",
+          "points": 2.59,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4004,
+          "createMs": 8,
+          "iterations": 577,
+          "exploit_pct_pot": 0.84772,
+          "treeNodes": 4590,
+          "strategyRows": 282012,
+          "windowMs": 4117,
+          "materializeMs": 60,
+          "postReadMs": 0
+        },
+        {
+          "name": "postflop F3 8c5d2h",
+          "street": "flop",
+          "points": 2.233,
+          "max": 3.75,
+          "budget_ms": 4000,
+          "elapsed_ms": 4009,
+          "createMs": 9,
+          "iterations": 255,
+          "exploit_pct_pot": 1.63671,
+          "treeNodes": 4590,
+          "strategyRows": 521424,
+          "windowMs": 4134,
+          "materializeMs": 63,
+          "postReadMs": 0
+        }
+      ],
+      "notes": {
+        "budget_ms": {
+          "river": 250,
+          "turn": 1200,
+          "flop": 4000
+        },
+        "curve": {
+          "river": {
+            "full": 0.003,
+            "zero": 3
+          },
+          "turn": {
+            "full": 0.003,
+            "zero": 3
+          },
+          "flop": {
+            "full": 0.1,
+            "zero": 100
+          }
+        },
+        "affinity": "2-7,14-15"
+      },
+      "wall_s": 20.01
+    },
+    "speed": {
+      "points": 21.242,
+      "max": 25,
+      "items": [
+        {
+          "spot": "T1",
+          "ms": [
+            846,
+            955,
+            893
+          ],
+          "median": 893,
+          "iters": [
+            98,
+            99,
+            99
+          ],
+          "exploitVerified": [
+            0.24275319634698145,
+            0.23819612524394626,
+            0.23819612524394626
+          ],
+          "target": 0.25,
+          "points": 9.365,
+          "base_ms": 1782,
+          "allVerified": true,
+          "exploitReported": [
+            0.24275322093414708,
+            0.23819614284640464,
+            0.23819614284640464
+          ],
+          "reasons": [
+            "target",
+            "target",
+            "target"
+          ],
+          "verifyDetail": {
+            "ok": true,
+            "checks": {
+              "iterEqual": true,
+              "rootMatches": true,
+              "detailPaths": 3,
+              "detailEqual": true,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true,
+              "readsOk": true
+            },
+            "rootInfo": {
+              "pot": 10,
+              "stack": 30,
+              "potIn": 10,
+              "stackIn": 30
+            },
+            "detailTried": 3,
+            "treePin": {
+              "hooked": true,
+              "ok": true,
+              "stage": "strategies",
+              "nodes": 4497,
+              "rows": 348612,
+              "firstBad": null
+            },
+            "verifiedExploit": 0.23819612524394626,
+            "limit": 0.2625,
+            "readMs": 86,
+            "clockedMs": 893
+          }
+        },
+        {
+          "spot": "F1",
+          "ms": [
+            1363,
+            1486,
+            1477
+          ],
+          "median": 1477,
+          "iters": [
+            164,
+            158,
+            178
+          ],
+          "exploitVerified": [
+            1.3986736553843984,
+            1.381534335395115,
+            1.2427404561422342
+          ],
+          "target": 3,
+          "points": 11.877,
+          "base_ms": 5146,
+          "allVerified": true,
+          "exploitReported": [
+            1.3986736303357163,
+            1.3815343611741036,
+            1.2427404418902661
+          ],
+          "reasons": [
+            "target",
+            "target",
+            "target"
+          ],
+          "verifyDetail": {
+            "ok": true,
+            "checks": {
+              "iterEqual": true,
+              "rootMatches": true,
+              "detailPaths": 3,
+              "detailEqual": true,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true,
+              "readsOk": true
+            },
+            "rootInfo": {
+              "pot": 10,
+              "stack": 40,
+              "potIn": 10,
+              "stackIn": 40
+            },
+            "detailTried": 3,
+            "treePin": {
+              "hooked": true,
+              "ok": true,
+              "stage": "strategies",
+              "nodes": 4590,
+              "rows": 188292,
+              "firstBad": null
+            },
+            "verifiedExploit": 1.2427404561422342,
+            "limit": 3.1500000000000004,
+            "readMs": 88,
+            "clockedMs": 1477
+          }
+        }
+      ],
+      "notes": {
+        "uptime": {
+          "start": "05:46:41 up 11 days, 12:52,  7 users,  load average: 4.73, 8.18, 9.98",
+          "end": "05:47:08 up 11 days, 12:52,  7 users,  load average: 5.73, 8.08, 9.89"
+        },
+        "units": {
+          "start": "● poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"\n● poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"\n● poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"\n● poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"\n  poker-zenith7.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker7.sh",
+          "end": "● poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"\n● poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"\n● poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"\n● poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"\n  poker-zenith7.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker7.sh"
+        },
+        "chromium": "155.0.8059.84",
+        "affinity": {
+          "6-7": 9
+        },
+        "cores": "6-7",
+        "load1_end": 5.73,
+        "probes": {
+          "fake-done": {
+            "verified": false,
+            "score": 0,
+            "why": "no captured job for this done message"
+          },
+          "swap-solver": {
+            "verified": false,
+            "score": 0,
+            "why": {
+              "iterEqual": false,
+              "rootMatches": true,
+              "detailPaths": -100,
+              "detailEqual": false,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true,
+              "readsOk": true
+            }
+          },
+          "lazy-solver": {
+            "verified": false,
+            "score": 0,
+            "why": {
+              "iterEqual": true,
+              "rootMatches": true,
+              "detailPaths": 3,
+              "detailEqual": true,
+              "treePin": true,
+              "brOk": true,
+              "noExtraIters": true,
+              "readsOk": false
+            }
+          }
+        },
+        "probesOk": true,
+        "root": "/tmp/run7-ship1",
+        "commit": "bd2e5bc"
+      },
+      "wall_s": 27.79
+    },
+    "calib": {
+      "points": 0,
+      "max": 10,
+      "items": [
+        {
+          "n": 6,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 6-max",
+          "points": 0,
+          "max": 5
+        },
+        {
+          "n": 5,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 5-max",
+          "points": 0,
+          "max": 1.667
+        },
+        {
+          "n": 4,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 4-max",
+          "points": 0,
+          "max": 1.667
+        },
+        {
+          "n": 3,
+          "counts": false,
+          "why": "no record",
+          "name": "calib 3-max",
+          "points": 0,
+          "max": 1.667
+        }
+      ],
+      "notes": {
+        "T": 0.25,
+        "baseBandTotal": 8.41,
+        "baseCommit": "abec6cb"
+      },
+      "wall_s": 0
+    },
+    "offtree": {
+      "points": 10,
+      "max": 10,
+      "items": [
+        {
+          "postRead_ms": 0,
+          "materialize_ms": 1,
+          "name": "R1 river bet 40%",
+          "points": 1.667,
+          "max": 1.667,
+          "loss_pct_pot": 0,
+          "wall_ms": 984,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "postRead_ms": 0,
+          "materialize_ms": 0,
+          "name": "R2 river bet 125%",
+          "points": 1.667,
+          "max": 1.667,
+          "loss_pct_pot": 0,
+          "wall_ms": 981,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "postRead_ms": 0,
+          "materialize_ms": 0,
+          "name": "R3 river donk 20%",
+          "points": 1.667,
+          "max": 1.667,
+          "loss_pct_pot": 0,
+          "wall_ms": 981,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "postRead_ms": 0,
+          "materialize_ms": 0,
+          "name": "R4 river raise 2.5x",
+          "points": 1.667,
+          "max": 1.667,
+          "loss_pct_pot": 0,
+          "wall_ms": 981,
+          "budget_ms": 1000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "postRead_ms": 0,
+          "materialize_ms": 26,
+          "name": "T1 turn bet 40%",
+          "points": 1.667,
+          "max": 1.667,
+          "loss_pct_pot": 0.0002,
+          "wall_ms": 4028,
+          "budget_ms": 4000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        },
+        {
+          "postRead_ms": 0,
+          "materialize_ms": 7,
+          "name": "T2 turn bet 150%",
+          "points": 1.667,
+          "max": 1.667,
+          "loss_pct_pot": 0,
+          "wall_ms": 3996,
+          "budget_ms": 4000,
+          "over_budget": false,
+          "validity": "tree-pin"
+        }
+      ],
+      "notes": "curve: 1.6666666666666667*ln(25/max(loss,0.003))/ln(25/0.05) clamped 0..1; loss in % root pot; budgets river 1000 ms, turn 4000 ms",
+      "wall_s": 12.21
+    }
+  },
+  "only": null,
+  "git": {
+    "sha": "bd2e5bc46b18ae8c56019f09e5794e8d784e737d",
+    "dirty": false
+  },
+  "load": {
+    "start": {
+      "uptime": "05:46:13 up 11 days, 12:51,  7 users,  load average: 5.95, 8.68, 10.19",
+      "load1": 5.95,
+      "units": [
+        "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+        "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+        "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+        "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+        "poker-zenith7.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker7.sh"
+      ]
+    },
+    "end": {
+      "uptime": "05:47:20 up 11 days, 12:52,  7 users,  load average: 5.89, 8.05, 9.86",
+      "load1": 5.89,
+      "units": [
+        "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+        "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+        "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+        "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+        "poker-zenith7.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker7.sh"
+      ]
+    },
+    "noisy": false,
+    "noisyThreshold": 9
+  },
+  "unitsActive": {
+    "start": [
+      "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+      "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+      "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+      "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+      "poker-zenith7.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker7.sh"
+    ],
+    "end": [
+      "poker-x-calib6-r1.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 1 > /tmp/x-calib6-r1.txt 2>&1\"",
+      "poker-x-calib6-r2.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 11 node tools/calib/apply.js --dir data/calib/r3n6 --round 2 > /tmp/x-calib6-r2.txt 2>&1\"",
+      "poker-x-calib6-r3.service  loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 12 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 > /tmp/x-calib6-r3.txt 2>&1\"",
+      "poker-x-calib6-r3b.service loaded failed failed  [systemd-run] /usr/bin/bash -c \"taskset -c 10 node tools/calib/apply.js --dir data/calib/r3n6 --round 3 --hu-seed 11 > /tmp/x-calib6-r3b.txt 2>&1\"",
+      "poker-zenith7.service      loaded active running [systemd-run] /home/lettuceaswell/Projects/harness-study/missions/run-poker7.sh"
+    ]
+  },
+  "affinity": "2-7,14-15",
+  "wall_s": 67.04,
+  "node": "v26.12.0",
+  "root": "/tmp/run7-ship1"
+}

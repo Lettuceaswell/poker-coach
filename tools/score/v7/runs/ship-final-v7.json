@@ -1,0 +1,410 @@
+{
+ "gauge": "v7",
+ "root": "/tmp/run7-ship1",
+ "sha": "44cae966abb03d8963dc8503592ea0922e9e97bf",
+ "dirty": true,
+ "startedAt": "2026-12-03T12:08:47.075Z",
+ "load1Start": 0.92,
+ "taskset": "pid 2246850's current affinity list: 2-7,14,15",
+ "node": "v26.12.0",
+ "load1End": 0.5,
+ "wallSeconds": 574,
+ "only": null,
+ "rawTotal": 52,
+ "total": 52,
+ "capped": false,
+ "categories": {
+  "table": {
+   "points": 17.5,
+   "max": 20
+  },
+  "pool": {
+   "points": 13.5,
+   "max": 15
+  },
+  "coverage": {
+   "points": 0,
+   "max": 20
+  },
+  "exploit": {
+   "points": 8,
+   "max": 20
+  },
+  "learning": {
+   "points": 3,
+   "max": 15
+  },
+  "clarity": {
+   "points": 10,
+   "max": 10
+  }
+ },
+ "checks": [
+  {
+   "id": "table.sim8",
+   "category": "table",
+   "points": 4,
+   "max": 4,
+   "reason": "8-seat node sim (seed 20261203, Game with rake 5% cap 8 BB): 2000 hands, hang=false, chips+rake drift hands=0, rake total 49501, rake on no-flop hands=0, rake over 5%/8bb cap=0, pool bots on",
+   "raw": {
+    "table.sim8": {
+     "n": 8,
+     "hands": 2000,
+     "hang": false,
+     "drift": 0,
+     "rakeTotal": 49501,
+     "rakeBad": 0,
+     "preflopRake": 0,
+     "poolBots": true,
+     "posBad": 0,
+     "error": null
+    },
+    "table.sim7": {
+     "n": 7,
+     "hands": 2000,
+     "hang": false,
+     "drift": 0,
+     "rakeTotal": 52919,
+     "rakeBad": 0,
+     "preflopRake": 0,
+     "poolBots": true,
+     "posBad": 0,
+     "error": null
+    }
+   }
+  },
+  {
+   "id": "table.sim7",
+   "category": "table",
+   "points": 4,
+   "max": 4,
+   "reason": "7-seat node sim (seed 20261204, Game with rake 5% cap 8 BB): 2000 hands, hang=false, chips+rake drift hands=0, rake total 52919, rake on no-flop hands=0, rake over 5%/8bb cap=0, pool bots on"
+  },
+  {
+   "id": "table.positions-engine",
+   "category": "table",
+   "points": 1.5,
+   "max": 1.5,
+   "reason": "engine positions() per button seat vs HOOKS names: 7 seats ok; 8 seats ok"
+  },
+  {
+   "id": "table.positions-labels",
+   "category": "table",
+   "points": 0,
+   "max": 1.5,
+   "reason": "8 seats visible labels: BTN/SB/BB/UTG/HJ/CO; 7 seats visible labels: SB/BB/UTG/HJ/CO/BTN (expected BTN/SB/BB/UTG/UTG1/MP/HJ/CO and BTN/SB/BB/UTG/MP/HJ/CO)"
+  },
+  {
+   "id": "table.overlap",
+   "category": "table",
+   "points": 5,
+   "max": 6,
+   "reason": "5/6 table-size combos clean (seat labels/chips inside the safe area, no overlap, 3 hero turns each, frozen v2 CHIPS check): 8p@390x844: seat-1.pos hits seat-2.nm | 8p@390x844: seat-1.pos hits seat-2.nm"
+  },
+  {
+   "id": "table.first-decision",
+   "category": "table",
+   "points": 3,
+   "max": 3,
+   "reason": "first 8-max hero decision after 2.57 s with data/preflop-8* held 5 s (<= 3 s required; 1 point to 5 s)"
+  },
+  {
+   "id": "pool.vpip",
+   "category": "pool",
+   "points": 2,
+   "max": 2,
+   "reason": "table VPIP: 36.6 / 36.1 vs band 32-40",
+   "raw": [
+    {
+     "v": 36.553125,
+     "n": 160000,
+     "inBand": true
+    },
+    {
+     "v": 36.084375,
+     "n": 160000,
+     "inBand": true
+    }
+   ]
+  },
+  {
+   "id": "pool.pfr",
+   "category": "pool",
+   "points": 2,
+   "max": 2,
+   "reason": "table PFR: 13.1 / 13.2 vs band 12-18",
+   "raw": [
+    {
+     "v": 13.119375,
+     "n": 160000,
+     "inBand": true
+    },
+    {
+     "v": 13.191875,
+     "n": 160000,
+     "inBand": true
+    }
+   ]
+  },
+  {
+   "id": "pool.openLimp",
+   "category": "pool",
+   "points": 2,
+   "max": 2,
+   "reason": "open-limp: 21.0 / 21.4 vs band 12-25",
+   "raw": [
+    {
+     "v": 21.03190878516939,
+     "n": 60955,
+     "inBand": true
+    },
+    {
+     "v": 21.361667347772784,
+     "n": 61175,
+     "inBand": true
+    }
+   ]
+  },
+  {
+   "id": "pool.multiway",
+   "category": "pool",
+   "points": 2,
+   "max": 2,
+   "reason": "3+ players on flop: 55.7 / 53.6 vs band 40-60",
+   "raw": [
+    {
+     "v": 55.662126734445934,
+     "n": 15639,
+     "inBand": true
+    },
+    {
+     "v": 53.592736705577174,
+     "n": 15420,
+     "inBand": true
+    }
+   ]
+  },
+  {
+   "id": "pool.fishFoldTo3bet",
+   "category": "pool",
+   "points": 2,
+   "max": 2,
+   "reason": "fish fold to 3-bet: 37.5 / 34.5 vs band 30-45",
+   "raw": [
+    {
+     "v": 37.48870822041554,
+     "n": 1107,
+     "inBand": true
+    },
+    {
+     "v": 34.46379468377635,
+     "n": 1091,
+     "inBand": true
+    }
+   ]
+  },
+  {
+   "id": "pool.passiveRiverAggr",
+   "category": "pool",
+   "points": 2,
+   "max": 2,
+   "reason": "passive river aggression: 17.1 / 17.6 vs band 0-25",
+   "raw": [
+    {
+     "v": 17.111922775893557,
+     "n": 38330,
+     "inBand": true
+    },
+    {
+     "v": 17.555093555093556,
+     "n": 36075,
+     "inBand": true
+    }
+   ]
+  },
+  {
+   "id": "pool.mix",
+   "category": "pool",
+   "points": 1.5,
+   "max": 3,
+   "reason": "worst archetype share deviation (pp) per seed: 1.25 / 4.22, tolerance 4",
+   "raw": [
+    {
+     "fish": 0.309375,
+     "reg": 0.1375,
+     "casual": 0.303125,
+     "bigfish": 0.1546875,
+     "maniac": 0.0953125
+    },
+    {
+     "fish": 0.2578125,
+     "reg": 0.175,
+     "bigfish": 0.1609375,
+     "maniac": 0.0984375,
+     "casual": 0.3078125
+    }
+   ]
+  },
+  {
+   "id": "coverage.preflop",
+   "category": "coverage",
+   "points": 0,
+   "max": 10,
+   "reason": "classifySpot/classifyPost missing",
+   "raw": {}
+  },
+  {
+   "id": "coverage.postflop",
+   "category": "coverage",
+   "points": 0,
+   "max": 10,
+   "reason": "classifySpot/classifyPost missing",
+   "raw": {}
+  },
+  {
+   "id": "exploit.pool",
+   "category": "exploit",
+   "points": 0,
+   "max": 12,
+   "reason": "vs pool: table-answer 137.04 vs Balanced 114.49 BB/100, paired diff 22.55 (95% CI -6.53 to 51.63), 24000 hands; full points at CI lower bound >= 5",
+   "raw": {
+    "pairedHands": 24000,
+    "truncated": false,
+    "armA_bb100": 137.04,
+    "armB_bb100": 114.49,
+    "diff_bb100": 22.55,
+    "ci95": [
+     -6.53,
+     51.63
+    ],
+    "heroPreflopTableCalls": 49205
+   }
+  },
+  {
+   "id": "exploit.robust",
+   "category": "exploit",
+   "points": 8,
+   "max": 8,
+   "reason": "vs regular-only table: paired diff 4.54 BB/100 (95% CI -12.9 to 21.98), tolerance -3, 24000 hands",
+   "raw": {
+    "pairedHands": 24000,
+    "truncated": false,
+    "armA_bb100": 0.17,
+    "armB_bb100": -4.37,
+    "diff_bb100": 4.54,
+    "ci95": [
+     -12.9,
+     21.98
+    ],
+    "heroPreflopTableCalls": 49575
+   }
+  },
+  {
+   "id": "learning.records",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "1 ClubWPT decisions in history; hand+decision mode tag on 0; pool {grade,pick} on 0; optional answerKind on 0"
+  },
+  {
+   "id": "learning.leaks-tagged",
+   "category": "learning",
+   "points": 3,
+   "max": 3,
+   "reason": "leaks: 0 tagged of 4 (separate store pc-club-v1 present); chances store mentions clubwpt: false; 4 untagged leaks (6-max play also made some, so not scored)"
+  },
+  {
+   "id": "learning.top-leak-share",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT top leak none recorded; share (>= 50% needed) drills {\"n\":0,\"aimed\":0}, today {\"n\":0,\"aimed\":0}"
+  },
+  {
+   "id": "learning.read-table",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "[data-read-table] absent, submitted false, pc-reads-v1 entries 0, Progress row absent"
+  },
+  {
+   "id": "learning.sixmax-unchanged",
+   "category": "learning",
+   "points": 0,
+   "max": 3,
+   "reason": "ClubWPT-tagged entries filtered, then 6-max stores byte-identical before/after: DIFFER in poker-coach-history-v1, poker-coach-progress-v1; Progress text changed; switched back: true"
+  },
+  {
+   "id": "clarity.labels",
+   "category": "clarity",
+   "points": 4,
+   "max": 4,
+   "reason": "4/4 reached answer screens have both [data-answer=table] \"vs this table\" and [data-answer=balanced] \"Balanced\" (points scaled by distinct screen kinds reached, 3 needed for full): coach line (table) ok; coach line (table) ok; review step (#menuReview) none; review step (#menuHands) none; drill reveal ok; desk pane ok",
+   "raw": {
+    "screens": [
+     {
+      "name": "coach line (table)",
+      "has": true,
+      "table": true,
+      "balanced": true,
+      "why": null
+     },
+     {
+      "name": "coach line (table)",
+      "has": true,
+      "table": true,
+      "balanced": true,
+      "why": null
+     },
+     {
+      "name": "review step (#menuReview)",
+      "has": false,
+      "table": false,
+      "balanced": false,
+      "why": null
+     },
+     {
+      "name": "review step (#menuHands)",
+      "has": false,
+      "table": false,
+      "balanced": false,
+      "why": null
+     },
+     {
+      "name": "drill reveal",
+      "has": true,
+      "table": true,
+      "balanced": true,
+      "why": null
+     },
+     {
+      "name": "desk pane",
+      "has": true,
+      "table": true,
+      "balanced": true,
+      "why": {
+       "text": "No table answer here yet, so there is nothing to compare.",
+       "dir": "same"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "clarity.why-diff",
+   "category": "clarity",
+   "points": 3,
+   "max": 3,
+   "reason": "1/1 Why-diff lines plain (no jargon) with data-dir matching the mixes. Bad: none"
+  },
+  {
+   "id": "clarity.green",
+   "category": "clarity",
+   "points": 3,
+   "max": 3,
+   "reason": "4/4 screens: table pick green by computed colour, nothing green inside the Balanced block, Balanced pick white. Bad: none"
+  }
+ ],
+ "vetoes": [],
+ "notes": []
+}

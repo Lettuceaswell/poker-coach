@@ -1,0 +1,496 @@
+{
+ "gauge": "v6",
+ "root": "/tmp/run7-ship1",
+ "sha": "44cae966abb03d8963dc8503592ea0922e9e97bf",
+ "dirty": true,
+ "startedAt": "2026-12-03T12:00:05.115Z",
+ "load1Start": 5.5,
+ "taskset": "pid 2239831's current affinity mask: c0fc",
+ "node": "v26.12.0",
+ "load1End": 7.67,
+ "wallSeconds": 766,
+ "only": null,
+ "total": 33.5,
+ "rawTotal": 33.5,
+ "capped": false,
+ "categories": {
+  "serve": {
+   "points": 0,
+   "max": 25
+  },
+  "return": {
+   "points": 0,
+   "max": 15
+  },
+  "proof": {
+   "points": 0,
+   "max": 25
+  },
+  "ladder": {
+   "points": 15,
+   "max": 15
+  },
+  "friction": {
+   "points": 10,
+   "max": 10
+  },
+  "datasafety": {
+   "points": 8.5,
+   "max": 10
+  }
+ },
+ "checks": [
+  {
+   "id": "serve.leak-share",
+   "category": "serve",
+   "points": 0,
+   "max": 8,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "serve.session-length",
+   "category": "serve",
+   "points": 0,
+   "max": 5,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "serve.fresh-placement",
+   "category": "serve",
+   "points": 0,
+   "max": 6,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "serve.post-items",
+   "category": "serve",
+   "points": 0,
+   "max": 6,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "return.misses-back-day2",
+   "category": "return",
+   "points": 0,
+   "max": 4,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "return.due-counts",
+   "category": "return",
+   "points": 0,
+   "max": 4,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "return.summary-tomorrow",
+   "category": "return",
+   "points": 0,
+   "max": 3,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "return.schedule-1-3-7",
+   "category": "return",
+   "points": 0,
+   "max": 4,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "proof.before-now-accuracy",
+   "category": "proof",
+   "points": 0,
+   "max": 8,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "proof.leak-closed",
+   "category": "proof",
+   "points": 0,
+   "max": 7,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "proof.reopens",
+   "category": "proof",
+   "points": 0,
+   "max": 5,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "proof.stagnant-no-reward",
+   "category": "proof",
+   "points": 0,
+   "max": 5,
+   "reason": "category crashed: category timeout 240 s"
+  },
+  {
+   "id": "ladder.visible-place",
+   "category": "ladder",
+   "points": 3,
+   "max": 3,
+   "reason": "#modeLadder text \"LADDER\nRung 1 of 13: Opening from UTG\n0 done · checkpoint: 6\"; place matches \"rung N of M\""
+  },
+  {
+   "id": "ladder.top-leak-first",
+   "category": "ladder",
+   "points": 3,
+   "max": 3,
+   "reason": "first rung open-utg state current; app's top leak \"UTG first in: too loose\"; rung text/id names \"utg\""
+  },
+  {
+   "id": "ladder.rung-parts",
+   "category": "ladder",
+   "points": 4,
+   "max": 4,
+   "reason": "parts seen in order: idea>example>drill>checkpoint (4/4)"
+  },
+  {
+   "id": "ladder.checkpoint-unlocks",
+   "category": "ladder",
+   "points": 3,
+   "max": 3,
+   "reason": "checkpoint result pass; rung open-utg now done; next rung turn-basics current"
+  },
+  {
+   "id": "ladder.survives-reload",
+   "category": "ladder",
+   "points": 2,
+   "max": 2,
+   "reason": "rung states identical after reload"
+  },
+  {
+   "id": "friction.one-tap-today",
+   "category": "friction",
+   "points": 2,
+   "max": 2,
+   "reason": "one tap on #modeToday shows [data-today]"
+  },
+  {
+   "id": "friction.first-decision-3s",
+   "category": "friction",
+   "points": 3,
+   "max": 3,
+   "reason": "first decision on screen 616 ms after the Today tap (wall clock; start tap included)"
+  },
+  {
+   "id": "friction.resume-reload",
+   "category": "friction",
+   "points": 2,
+   "max": 2,
+   "reason": "before reload step placement index 2; after reload+reopen index 2"
+  },
+  {
+   "id": "friction.every-screen-back",
+   "category": "friction",
+   "points": 3,
+   "max": 3,
+   "reason": "14/14 home-reachable panels show #panelBack; reached: menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,menuLeaks,menuHands,menuProgress,menuAnalysis,modeToday,modeLadder,modeConcepts"
+  },
+  {
+   "id": "data.backup-restore-identical",
+   "category": "datasafety",
+   "points": 5,
+   "max": 5,
+   "reason": "all 5 localStorage keys byte-identical after backup -> clear -> restore"
+  },
+  {
+   "id": "data.l-old-intact-backfilled",
+   "category": "datasafety",
+   "points": 3.5,
+   "max": 5,
+   "reason": "L-old (300 hands) loaded: hands CHANGED, leaks CHANGED, sched equal, sessions equal; chances back-filled"
+  }
+ ],
+ "vetoes": [],
+ "learners": {
+  "L-improve": {
+   "seed": 710001,
+   "days": 7,
+   "decisions": 387,
+   "drillAnswers": 124,
+   "liveAnswers": 263,
+   "planted": {
+    "UTG first in: too loose": "error 0.7 -> 0.1 over 8 days",
+    "BB vs BTN open: too tight": "error 0.7 -> 0.1 over 8 days"
+   },
+   "measured": {
+    "UTG first in|too loose": {
+     "n": 192,
+     "accAll": 0.484,
+     "accLast20": 0.8,
+     "accLast12": 0.833
+    },
+    "BB vs open|too tight": {
+     "n": 152,
+     "accAll": 0.539,
+     "accLast20": 0.85,
+     "accLast12": 0.75
+    }
+   },
+   "steps": {
+    "ui": [
+     "day 1: Today session via #modeToday",
+     "day 2: Today session via #modeToday",
+     "day 8: Today session via #modeToday"
+    ],
+    "module": [
+     "day 0: 30 live decisions per leak via history.js",
+     "day 1: 12 live decisions per leak via history.js"
+    ]
+   },
+   "notes": [
+    "error: page.evaluateHandle: Target page, context or browser has been closed"
+   ]
+  },
+  "L-old": {
+   "seed": 710005,
+   "days": 0,
+   "decisions": 0,
+   "drillAnswers": 0,
+   "liveAnswers": 0,
+   "planted": {},
+   "measured": {
+    "hands": 300,
+    "parts": {
+     "hands": false,
+     "leaks": false,
+     "sched": true,
+     "sessions": true
+    },
+    "chancesBackfilled": true
+   },
+   "steps": {
+    "ui": [
+     "loaded fixtures/l-old via init script before app start (UI load only, 0 days)"
+    ],
+    "module": []
+   },
+   "notes": []
+  },
+  "L-fresh": {
+   "seed": 710004,
+   "days": 0,
+   "decisions": 0,
+   "drillAnswers": 0,
+   "liveAnswers": 0,
+   "planted": {},
+   "measured": {},
+   "steps": {
+    "ui": [],
+    "module": []
+   },
+   "notes": []
+  },
+  "L-stagnant": {
+   "seed": 710002,
+   "days": 0,
+   "decisions": 0,
+   "drillAnswers": 0,
+   "liveAnswers": 0,
+   "planted": {
+    "UTG first in: too loose": "error stays 0.7",
+    "BB vs BTN open: too tight": "error stays 0.7"
+   },
+   "measured": {},
+   "steps": {
+    "ui": [],
+    "module": []
+   },
+   "notes": []
+  },
+  "L-post": {
+   "seed": 710003,
+   "days": 0,
+   "decisions": 0,
+   "drillAnswers": 0,
+   "liveAnswers": 0,
+   "planted": {
+    "flop facing a bet: too loose": "error 0.7 -> 0.1 (day 1 at 0.7)"
+   },
+   "measured": {},
+   "steps": {
+    "ui": [],
+    "module": []
+   },
+   "notes": []
+  }
+ },
+ "notes": [
+  "8 clipping issues on pre-existing screens (note, not a veto): phone menuLab #labOop.f-in text-overflow-x; phone menuLab #labIp.f-in text-overflow-x; phone menuLab #labTwR1.f-in text-overflow-x; phone menuLab #labTwR2.f-in text-overflow-x; desktop menuLab #labOop.f-in text-overflow-x; desktop menuLab #labIp.f-in text-overflow-x; desktop menuLab #labTwR1.f-in text-overflow-x; desktop menuLab #labTwR2.f-in text-overflow-x",
+  "drill answer row scored at 430x800 on 14 items: UTG · folded to you · pot 1.5 BB · 1 to call, BB · BTN opens · pot 4 BB · 1.5 to call, UTG · folded to you · pot 1.5 BB · 1 to call, Flop · You act first · pot 5.5 BB · stack 97.5 BB, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, River · IP, checked to you · pot 56.1 BB · stack 72.2 BB, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, UTG · folded to you · pot 1.5 BB · 1 to call, Flop · You act first · pot 6 BB · stack 97 BB"
+ ],
+ "pageErrorsByScreen": {},
+ "preexistingClipping": [
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labOop.f-in",
+   "text": "AA-77,AKs-ATs,KQs,98s,JTs,A5s-A2s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 319,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 271,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labIp.f-in",
+   "text": "KK-99,AQs+,AJo+,QJs,T9s,76s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 373,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 231,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labTwR1.f-in",
+   "text": "JJ-77,AJs-ATs,KJs,QJs,T9s,AQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 1860,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 238,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "phone menuLab",
+   "isNew": false,
+   "el": "#labTwR2.f-in",
+   "text": "TT-55,A5s-A2s,98s,87s,76s,KTs,KQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 183,
+    "y": 1914,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 268,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labOop.f-in",
+   "text": "AA-77,AKs-ATs,KQs,98s,JTs,A5s-A2s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 319,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 271,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labIp.f-in",
+   "text": "KK-99,AQs+,AJo+,QJs,T9s,76s",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 373,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 231,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labTwR1.f-in",
+   "text": "JJ-77,AJs-ATs,KJs,QJs,T9s,AQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 1860,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 238,
+   "client": 227
+  },
+  {
+   "kind": "clipping",
+   "label": "desktop menuLab",
+   "isNew": false,
+   "el": "#labTwR2.f-in",
+   "text": "TT-55,A5s-A2s,98s,87s,76s,KTs,KQo",
+   "why": "text-overflow-x",
+   "rect": {
+    "x": 1119,
+    "y": 1914,
+    "w": 229,
+    "h": 44
+   },
+   "scroll": 268,
+   "client": 227
+  }
+ ],
+ "answerRowItems": [
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "BB · BTN opens · pot 4 BB · 1.5 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "Flop · You act first · pot 5.5 BB · stack 97.5 BB",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "River · IP, checked to you · pot 56.1 BB · stack 72.2 BB",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "UTG · folded to you · pot 1.5 BB · 1 to call",
+  "Flop · You act first · pot 6 BB · stack 97 BB"
+ ],
+ "desktopScreens": [
+  "phone plan",
+  "phone drill",
+  "phone summary",
+  "phone review",
+  "phone ladder",
+  "phone rung-idea",
+  "phone rung-example",
+  "phone rung-drill",
+  "phone rung-checkpoint",
+  "phone menuLibrary",
+  "phone menuLab",
+  "phone menuReview",
+  "phone menuReport",
+  "phone menuExport",
+  "phone modeDrills",
+  "phone modeQuiz",
+  "phone menuLeaks",
+  "phone menuHands",
+  "phone menuProgress",
+  "phone menuAnalysis",
+  "phone modeToday",
+  "phone modeLadder",
+  "phone modeConcepts",
+  "phone backup"
+ ]
+}
