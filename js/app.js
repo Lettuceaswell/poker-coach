@@ -26,6 +26,8 @@ import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import * as BRV from './br-view.js';
 import * as CP from './club-post.js';
+import { homeInnerHTML, progressRowsHTML } from './club-home.js';
+import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { spotFromGame } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
@@ -1669,7 +1671,7 @@ async function openOrbitReview(hands) {
 }
 
 // leaks still open (a spot whose leak closed is listed in its own section)
-const openLeakList = (n) => H.topLeaks(60).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
+const openLeakList = (n) => H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
 function closedLeakRows() {
   return LS.closedList().map(c => {
     const lk = Object.values(H.history.leaks).filter(l => LS.whereOf(l.key) === c.where).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost))[0];
@@ -1725,7 +1727,7 @@ $('panelBody').addEventListener('click', (e) => {
 });
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
-$('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML()));
+$('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML() + clubProgressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
 const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H });
@@ -1753,6 +1755,24 @@ function todayHome() {
   if (!openLeakList(1)[0] && fl) { $('leakHead').textContent = `First leak found: ${fl.text}`; $('leakSub').textContent = 'From your placement round. Today aims at it.'; $('menuLeaks').classList.add('has'); }
   TD.homeUpdate(H);
 }
+// ClubWPT home card + Progress rows: numbers straight from the club-post store (js/club-post.js); ClubWPT table only
+function clubProgressHTML() {
+  if (!isClub()) return '';
+  CP.evaluate();
+  const cl = new Set(CP.closed());
+  return progressRowsHTML(CLUB_LEAK_IDS.filter(id => CP.chances(id).n).map(id => ({ id, chances: CP.chances(id), closed: cl.has(id) })));
+}
+// the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
+function markClubMoments() { if (isClub()) CP.pendingClosed().forEach(m => CP.markShown(m.id)); }
+function paintClubHome() {
+  const el = $('clubHome'); if (!el) return;
+  if (!isClub()) { el.innerHTML = ''; return; }
+  CP.evaluate();
+  const top = CP.topLeak(), pending = CP.pendingClosed();
+  const totalN = Object.values(CP.data().ids).reduce((a, L) => a + (L.n || 0), 0);
+  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending });
+  $('clubHomeStart').addEventListener('click', () => { markClubMoments(); closePanel(); (CLUBL.openToday || CLUBL.openWarmup)(); });
+}
 function showMenu() {
   paused = true;
   closeSheets();
@@ -1767,6 +1787,7 @@ function showMenu() {
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
   $('menuLeaks').classList.toggle('has', !!lk);
   todayHome();
+  paintClubHome();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine(); $('conceptSub').textContent = conceptLine();
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
@@ -1775,6 +1796,7 @@ function showMenu() {
   desk.sync();
 }
 function play() {
+  markClubMoments();
   $('menu').classList.remove('on');
   paused = false;
   render();
@@ -1798,7 +1820,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { forceBrFail: (v) => { brClient.force = v || null; }, br: { client: brClient, job: () => brJob }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { client: brClient, job: () => brJob }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

@@ -81,7 +81,19 @@ export function enrich(rec, br, ctx) {
 export function counts(rec) {
   return !!(rec && rec.mode === 'clubwpt' && rec.street && rec.street !== 'preflop' && rec.answerKind === 'table' && !rec.assisted && rec.estimate !== true && rec.postLeak && rec.br);
 }
+// A record the app wrote is always enriched (br.posterior present), so its postLeak is final: null means "not a leak spot".
+// A bare record (no posterior; scripted learners and older writers) that is a correct play carries no leak id, so attribute it by the
+// spot's shape: the same three shapes the classifier's rules start from (river call of a big bet where the table folds; flop check
+// multiway; turn/river check heads-up). Anything else stays unattributed. Mistakes already carry their id.
+export function shapeLeak(rec) {
+  const b = rec && rec.br;
+  if (!b || b.posterior || rec.postLeak || !rec.street || rec.street === 'preflop') return null;
+  if (b.pick === 'fold' && rec.street === 'river' && rec.facing) return 'club-post-fold-river';
+  if (b.pick === 'check' && !rec.facing) return rec.street === 'flop' ? ((rec.way || 2) >= 3 ? 'club-post-mw-cbet' : null) : ((rec.way || 2) < 3 ? 'club-post-no-bluff-station' : null);
+  return null;
+}
 export function recordDecision(rec, t = Date.now()) {
+  if (rec && !rec.postLeak) { const id = shapeLeak(rec); if (id && rec.answerKind === 'table') rec = { ...rec, postLeak: id }; }
   if (!gradingOn() || !counts(rec)) return false;
   const s = load(), L = s.ids[rec.postLeak] || (s.ids[rec.postLeak] = { n: 0, m: 0, loss: 0, seq: { f: '', l: '' }, last: 0 });
   const bad = isMistake(rec);

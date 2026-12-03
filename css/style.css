@@ -1083,3 +1083,12 @@ body[data-table="clubwpt"] .dk-pick b { color: #f2f2f2; }
 [data-answer="table"] [data-reason], [data-answer="table"] [data-robust] { font-size: 14px; margin: 6px 0; color: #e8e8ec; }
 .ans-block .ans-lab { text-transform: none; letter-spacing: 0; font-size: 14px; }
 .grade.n { background: rgba(255,255,255,.1); color: var(--dim); }
+
+/* ClubWPT home card (run 8): first on the home screen at the ClubWPT table; hidden at 6-max */
+#clubHome { order: 0; }
+#clubHome[hidden] { display: none; }
+#clubHome .ch-bn { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: #d6d6da; }
+#clubHome #clubHomeStart { flex: none; margin-top: 10px; }
+#clubHome .leak-closed { margin: 0 0 10px; }
+#clubHome .ch-cost { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--dim); }
+#clubHome [data-club-top-leak] { font-size: 19px; line-height: 1.25; }
