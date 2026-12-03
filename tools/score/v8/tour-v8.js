@@ -2,14 +2,14 @@
 // 430x932 CSS px, deviceScaleFactor 3, iOS safe-area insets (47/34 px written into served CSS), ClubWPT 8-max, seeded, ephemeral port.
 // Shots: multiway flop answer, river answer with close, postflop drill reveal, postflop rung, ClubWPT home. INDEX.md lists files and anything not reached.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-import { makeEnv, clubPage, decide, doAct, nextHand, openWhy, closePanel, startPlay, tap, isVis, sleep, SIZES, STUB_COVERAGE, openPage } from './ui-lib.js';
+import { makeEnv, clubPage, decide, doAct, nextHand, openWhy, closePanel, startPlay, tap, isVis, sleep, SIZES, STUB_COVERAGE, STUB_LEARNING, openPage } from './ui-lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
 if (!arg('--out')) { console.error('tour-v8: --out <dir> is required (frozen-tour rule: never write into the default dir)'); process.exit(2); }
 const root = path.resolve(arg('--root', path.join(here, '../../..'))), out = path.resolve(arg('--out'));
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const env = await makeEnv(root);
-const p = await clubPage(env, { size: { ...SIZES[0], dsf: 3 }, seed: 20261203, stub: process.argv.includes('--stub') ? STUB_COVERAGE : undefined });
+const p = await clubPage(env, { size: { ...SIZES[0], dsf: 3 }, seed: 20261203, stub: process.argv.includes('--stub') ? STUB_COVERAGE + '\n' + STUB_LEARNING({}) : undefined });
 const files = [], missing = []; let n = 0;
 const shot = async (name, what) => { await sleep(500); const f = `${String(++n).padStart(2, '0')}-${name}.png`; await p.screenshot({ path: path.join(out, f) }); files.push([f, what]); };
 const miss = (what, why) => { missing.push([what, why]); console.log('MISSING', what, '-', why); };

@@ -9,6 +9,7 @@ export const SAMPLE = { seeds: [20261203, 20261204, 20261205, 20261206], perClas
 export const CLASSES = ['HU flop', 'HU turn', 'HU river', '3-way', '4+-way'];
 const classOf = (d) => d.live <= 1 ? null : d.live === 2 ? 'HU ' + d.street : d.live === 3 ? '3-way' : '4+-way';
 export async function run(root, opts = {}) {
+  if (opts.stub == null && process.argv.includes('--stub')) opts = { ...opts, stub: true };
   const S = { ...SAMPLE, ...(opts.sample || {}) }; if (opts.budgetMs) S.budgetMs = opts.budgetMs; if (opts.hands) S.maxHandsPerSeed = opts.hands;
   return withEnv(root, opts, async (env) => {
     const rows = Object.fromEntries(CLASSES.map(c => [c, { n: 0, ready: 0, estimate: 0, none: 0, half: [], clear: 0, withBr: 0 }]));
@@ -20,7 +21,7 @@ export async function run(root, opts = {}) {
       const p = await clubPage(env, { size: SIZES[0], seed, throttle: S.throttle, stub: opts.stub ? STUB_COVERAGE : undefined });
       try {
         if (!p.__sel.ok) { selFail = p.__sel.reason; break; }
-        const r = await walkHands(p, { maxHands: S.maxHandsPerSeed, maxMs: Math.max(20000, S.budgetMs - (Date.now() - t0)), wait: S.waitMs, stop: full, policy: (d) => { if (d.street === 'preflop' || d.state === 'preflop') return (needHUNow() && (++pf % 3 === 0)) ? 'raise' : undefined; if (d.live < 3) return undefined; const k = classOf(d), needHU = ['HU flop', 'HU turn', 'HU river'].some(x => rows[x].n < S.perClassTarget); return rows[k].n >= S.perClassTarget || (needHU && rows[k].n >= 8) ? 'fold' : undefined; }, onDecision: async (d) => {
+        const r = await walkHands(p, { maxHands: S.maxHandsPerSeed, maxMs: Math.max(20000, S.budgetMs - (Date.now() - t0)), wait: S.waitMs, stop: full, policy: (d) => { if (d.street === 'preflop' || d.state === 'preflop') return needHUNow() ? 'raise' : undefined; if (d.live < 3) return undefined; const k = classOf(d), needHU = ['HU flop', 'HU turn', 'HU river'].some(x => rows[x].n < S.perClassTarget); return rows[k].n >= S.perClassTarget || (needHU && rows[k].n >= 5) ? 'fold' : undefined; }, onDecision: async (d) => {
           const c = classOf(d); if (!c) return; const row = rows[c]; row.n++;
           if (d.state === 'ready') { row.ready++; times.push(d.ms); } else if (d.state === 'estimate') { row.estimate++; times.push(d.ms); } else { row.none++; times.push(S.waitMs + 1000); }
           if (d.state === 'ready' && d.br?.options?.length) { const pk = d.br.options.find(o => o.key === d.br.pick); if (pk && pk.hi != null && pk.lo != null) { row.half.push((pk.hi - pk.lo) / 2); row.withBr++; if (d.br.clear) row.clear++; } }

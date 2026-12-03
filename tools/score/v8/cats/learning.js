@@ -7,8 +7,8 @@
 import { withEnv, clubPage, SIZES, DAY, T0, tap, isVis, sleep, mulberry32, r2, clamp, STUB_LEARNING } from '../ui-lib.js';
 import { detectRewards } from '../../v6/vetoes.js';
 export const LEARNERS = {
-  'L-post-loose': { seed: 810001, top: 'club-post-fold-river', leaks: { 'club-post-fold-river': { cost: 3.0, street: 'river', facing: true, bad: 'call', good: 'fold', rx: /call/i }, 'club-post-no-bluff-station': { cost: 1.4, street: 'turn', facing: false, bad: 'check', good: 'bet:4', rx: /check/i }, 'club-post-mw-cbet': { cost: 1.0, street: 'flop', facing: false, bad: 'bet:4', good: 'check', rx: /bet|raise/i, way: 4 } }, err: (d) => d <= 1 ? 0.7 : d >= 6 ? 0.04 : 0.7 - 0.66 * (d - 1) / 5, perDay: 14, itemsPerDay: 12 },
-  'L-stagnant': { seed: 810002, top: 'club-post-fold-river', leaks: { 'club-post-fold-river': { cost: 3.0, street: 'river', facing: true, bad: 'call', good: 'fold', rx: /call/i }, 'club-post-no-bluff-station': { cost: 1.4, street: 'turn', facing: false, bad: 'check', good: 'bet:4', rx: /check/i }, 'club-post-mw-cbet': { cost: 1.0, street: 'flop', facing: false, bad: 'bet:4', good: 'check', rx: /bet|raise/i, way: 4 } }, err: () => 0.7, perDay: 14, itemsPerDay: 12 },
+  'L-post-loose': { seed: 810001, top: 'club-post-fold-river', leaks: { 'club-post-fold-river': { cost: 3.0, street: 'river', facing: true, bad: 'call', good: 'fold', rx: /call/i, goodRx: /fold/i }, 'club-post-no-bluff-station': { cost: 1.4, street: 'turn', facing: false, bad: 'bet:4', good: 'check', rx: /bet|raise/i, goodRx: /check/i }, 'club-post-mw-cbet': { cost: 1.0, street: 'flop', facing: false, bad: 'bet:4', good: 'check', rx: /bet|raise/i, goodRx: /check/i, way: 4 } }, err: (d) => d <= 1 ? 0.7 : d >= 6 ? 0.04 : 0.7 - 0.66 * (d - 1) / 5, perDay: 14, itemsPerDay: 12 },
+  'L-stagnant': { seed: 810002, top: 'club-post-fold-river', leaks: { 'club-post-fold-river': { cost: 3.0, street: 'river', facing: true, bad: 'call', good: 'fold', rx: /call/i, goodRx: /fold/i }, 'club-post-no-bluff-station': { cost: 1.4, street: 'turn', facing: false, bad: 'bet:4', good: 'check', rx: /bet|raise/i, goodRx: /check/i }, 'club-post-mw-cbet': { cost: 1.0, street: 'flop', facing: false, bad: 'bet:4', good: 'check', rx: /bet|raise/i, goodRx: /check/i, way: 4 } }, err: () => 0.7, perDay: 14, itemsPerDay: 12 },
 };
 const vis = `(e)=>{if(!e)return false;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.05)return false}const r=e.getBoundingClientRect();return r.width>1&&r.height>1}`;
 const q = (p, fn, arg) => p.evaluate(`(async (a)=>{const vis=${vis};return await (${fn})(a, vis)})(${JSON.stringify(arg ?? null)})`);
@@ -53,7 +53,7 @@ async function session(env, p, L, day, rng, stats, o = {}) {
     if (!it) { if (await isVis(p, '[data-today-play]')) break; if (!(await tap(p, '[data-today-start], [data-today-next], .drill-next-bar .btn, [data-next]'))) await sleep(250); else await sleep(250); continue; }
     if (!it.done && it.labels.length) {
       const lk = L.leaks[it.leak]; let idx = 0;
-      if (lk) { const fire = rng() < L.err(day); const bad = it.labels.findIndex(l => lk.rx.test(l)); const good = it.labels.findIndex((l, j) => j !== bad); idx = fire && bad >= 0 ? bad : (good >= 0 ? good : 0); }
+      if (lk) { const fire = rng() < L.err(day); const bad = it.labels.findIndex(l => lk.rx.test(l)); let good = it.labels.findIndex(l => lk.goodRx.test(l)); if (good < 0) good = it.labels.findIndex((l, j) => j !== bad); idx = fire && bad >= 0 ? bad : (good >= 0 ? good : 0); }
       await p.clock.fastForward(Math.round((6 + rng() * 8) * 1000)).catch(() => {});
       const btns = await p.$$('[data-club-post] .drill-acts .btn, [data-club-post] .drill-acts button, [data-club-post] button[data-i]');
       const vb = []; for (const b of btns) if (await b.isVisible()) vb.push(b);
@@ -101,6 +101,7 @@ async function simulate(env, name, o) {
 }
 
 export async function run(root, opts = {}) {
+  if (opts.stub == null && process.argv.includes('--stub')) opts = { ...opts, stub: 'ok' };
   return withEnv(root, opts, async (env) => {
     const t0 = Date.now(); const notes = []; const subs = {}; let veto = null;
     const [A, S] = await Promise.all([simulate(env, 'L-post-loose', opts), simulate(env, 'L-stagnant', opts)]);   // independent pages, independent fake clocks

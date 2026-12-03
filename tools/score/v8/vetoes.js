@@ -81,7 +81,7 @@ async function testsVeto(root, mainRoot, extra = [], onlyExtra = false) {
     let r = await run(root); if (r.exit !== 0 && /shoot|legib|pt-|run[678]-/.test(t.file)) { r = { ...(await run(root)), flake: true }; }
     cmds.push({ cmd: 'node ' + t.name, exit: r.exit, secs: r.secs, ...(r.flake ? { rerun: true } : {}) });
     if (r.exit === 0) continue;
-    if (mainRoot && !t.cmdOverride) { const m = await run(mainRoot); if (m.exit !== 0) { cmds[cmds.length - 1].environmental = true; continue; } }   // fails on main too: environmental, not a candidate regression
+    if (mainRoot && !t.cmdOverride && fs.existsSync(path.join(mainRoot, t.file))) { const m = await run(mainRoot); if (m.exit !== 0) { cmds[cmds.length - 1].environmental = true; continue; } }   // fails on main too: environmental, not a candidate regression
     vetoes.push({ id: 'tests', detail: `${t.name}: exit ${r.exit}${r.killed ? ' (timeout kill)' : ''}${r.tail ? ' - ' + r.tail.replace(/\s+/g, ' ').slice(-160) : ''}` });
   }
   return { vetoes, cmds };
@@ -159,13 +159,13 @@ export const poolVerdict = (pool, gradingOn) => (gradingOn && pool && pool.ok ==
 export async function run(root, opts = {}) {
   root = path.resolve(root); const mainRoot = opts.mainRoot && opts.mainRoot !== true ? path.resolve(opts.mainRoot) : null;
   const argv = process.argv, arg = (k) => { const i = argv.indexOf(k); return i > 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : null; };
-  const only = (opts.only || arg('--veto-only') || arg('--only')); const which = only && typeof only === 'string' ? new Set(only.split(',')) : null; const want = (n) => !which || which.has(n);
+  const only = (opts.only || arg('--veto-only')); const which = only && typeof only === 'string' ? new Set(only.split(',')) : null; const want = (n) => !which || which.has(n);
   const force = opts.force || arg('--force-veto'); const hits = [], commands = [], notes = [], detail = {};
   if (force) { if (!VETO_NAMES.includes(force)) notes.push(`--force-veto ${force}: unknown (known ${VETO_NAMES.join(', ')})`); else { log('forced demo:', force); const d = await forceDemo(force, root); hits.push(d); } }
   else {
     const browserKinds = ['green', 'network', 'clipping', 'overclaim', 'pool-targets']; let grading = null;
     if (browserKinds.some(want)) { log('browser vetoes (green/network/clipping/overclaim)'); const s = Date.now(); const r = await browserVetoes(root); mark('browser vetoes', Date.now() - s); for (const h of r.hits) if (want(h.id)) hits.push(h); notes.push(...r.notes); detail.browser = r.seen; grading = r.seen.gradingOn; }
-    if (want('pool-targets')) { let pool = null; try { pool = opts.poolInBand ? await opts.poolInBand(root) : null; } catch (e) { notes.push('poolInBand: ' + e.message); } detail.pool = pool && { ok: pool.ok, failing: pool.failing }; hits.push(...poolVerdict(pool, grading === true)); if (grading == null) notes.push('pool-targets: clubPost.gradingOn hook absent, so grading is off and the veto cannot fire'); }
+    if (want('pool-targets')) { let pool = null; try { const pf = opts.poolInBand || (await import('./cats/pool.js')).poolInBand; pool = pf ? await pf(root) : null; } catch (e) { notes.push('poolInBand: ' + e.message); } detail.pool = pool && { ok: pool.ok, failing: pool.failing }; hits.push(...poolVerdict(pool, grading === true)); if (grading == null) notes.push('pool-targets: clubPost.gradingOn hook absent, so grading is off and the veto cannot fire'); }
     if (want('tests')) { const r = await testsVeto(root, mainRoot); hits.push(...r.vetoes); commands.push(...r.cmds); }
     if (want('v2-reach') || want('v2-drop')) { const c = await runJson('v2 candidate', root, 'tools/score/v2/app-score-v2.js', [], CORES, 1500000); commands.push({ cmd: 'v2 candidate', exit: c.exit, secs: c.secs }); let m = null; if (mainRoot) { m = await runJson('v2 main', mainRoot, 'tools/score/v2/app-score-v2.js', [], CORES, 1500000); commands.push({ cmd: 'v2 main', exit: m.exit, secs: m.secs }); } detail.v2 = { reach: c.json?.categories?.reach?.points, cand: c.json?.total, main: m?.json?.total }; for (const v of v2Verdict(c.json, m?.json)) if (want(v.id)) hits.push(v); }
     for (const [id, script, bands, label, cores] of [['v4-drop', 'tools/score/v4/solver-score.js', V4_BAND, 'v4', '6-7'], ['v6-drop', 'tools/score/v6/app-score-v6.js', V6_BAND, 'v6', CORES], ['v7-drop', 'tools/score/v7/app-score-v7.js', V7_BAND, 'v7', CORES]]) {
@@ -178,7 +178,8 @@ export async function run(root, opts = {}) {
   const byId = {}; for (const h of hits) { const k = h.id; (byId[k] ||= []).push(h); }
   const vetoes = VETO_NAMES.map(id => ({ id, hit: !!byId[id], detail: byId[id] ? byId[id].slice(0, 3).map(x => x.detail).join(' | ') : '', ...(byId[id]?.some(x => x.forced) ? { forced: true, detected: byId[id][0].detected } : {}) }));
   const any = vetoes.some(v => v.hit);
-  return { vetoes, hits, cap: any ? CAP : null, commands, timing, notes, detail, totalSecs: Math.round((Date.now() - t0) / 1000) };
+  const capped = any && opts.results ? Math.min(CAP, Object.values(opts.results).reduce((a, c) => a + (c.points || 0), 0)) : null;
+  return { vetoes, hits, cap: any ? CAP : null, ...(capped != null ? { cappedTotal: +capped.toFixed(2) } : {}), commands, timing, notes, detail, totalSecs: Math.round((Date.now() - t0) / 1000) };
 }
 if (process.argv[1] && process.argv[1].endsWith('v8/vetoes.js')) {
   const a = process.argv, g = (k) => { const i = a.indexOf(k); return i > 0 && a[i + 1] && !a[i + 1].startsWith('--') ? a[i + 1] : null; };

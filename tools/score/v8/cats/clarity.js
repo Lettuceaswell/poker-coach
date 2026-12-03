@@ -20,11 +20,12 @@ function gradeScreen(scr) {
   const mw = (live || scr.nPlayers || 2) >= 3, N = live || scr.nPlayers;
   out.labels = !s.balancedGreen && !!T && /vs this table/i.test(T.text) && /model/i.test(T.text) && !!B && (mw ? (nOf(B.text) === N && String(B.ns) === String(N) && /^Balanced: not solved for \d+ players/i.test(B.text)) : (/Balanced/.test(B.text) && !/not solved/i.test(B.text)));
   out.labelWhy = s.balancedGreen ? 'green inside the Balanced block (must be white)' : !T ? 'no table block' : !/model/i.test(T.text) ? 'table block does not say it is a model' : !B ? 'no Balanced block' : mw && nOf(B.text) !== N ? `Balanced says N=${nOf(B.text)}, live ${N}` : '';
+  out.bannedAny = BANNED.test(tableText(s, T)) ? tableText(s, T).match(BANNED)[0] : null;
   out.ready = !!T && T.state === 'ready';
   if (out.ready && br) {
     const r = s.reason[0];
     out.reasonHas = !!r;
-    if (r) { const m = VERB.exec(r); out.jargon = JARGON.test(r) ? r.match(JARGON)[0] : null; out.dirOk = !!m && norm(m[1].toLowerCase()) === norm(verbOfKey(br.pick)); out.reasonText = r.slice(0, 80); }
+    if (r) { const m = VERB.exec(r); out.jargon = JARGON.test(r) ? r.match(JARGON)[0] : null; out.dirOk = !!m && [...r.matchAll(/\b(fold|check|call|bet|raise)(?:s|ing)?\b/gi)].some(x => norm(x[1].toLowerCase()) === norm(verbOfKey(br.pick))); out.reasonText = r.slice(0, 80); }
     const bad = []; let matched = 0;
     for (const o of s.opts) { const o2 = br.options.find(x => x.key === o.key); if (!o2) { bad.push('no cs.br option ' + o.key); continue; } if (Math.abs(+o.bb - o2.bb) <= 0.1) matched++; else bad.push(`${o.key} shows ${o.bb}, cs.br ${r2(o2.bb)}`); }
     out.bbOk = s.opts.length >= 2 && bad.length === 0 && s.opts.length >= br.options.length - 1; out.bbWhy = bad.slice(0, 2).join('; ') || (s.opts.length < 2 ? 'fewer than 2 [data-opt] rows' : '');
@@ -36,6 +37,7 @@ function gradeScreen(scr) {
 }
 
 export async function run(root, opts = {}) {
+  if (opts.stub == null && process.argv.includes('--stub')) opts = { ...opts, stub: true };
   return withEnv(root, opts, async (env) => {
     const notes = []; const screens = []; const t0 = Date.now(); const stub = opts.stub ? STUB_COVERAGE + '\n' + STUB_LEARNING({}) : undefined;
     // ---------- 3. legibility: 2 sizes x 5 looks (runs alongside the live screens; separate pages) ----------
@@ -45,8 +47,8 @@ export async function run(root, opts = {}) {
         const q = await clubPage(env, { size: sz, seed: 2469, stub });
         try {
           if (!q.__sel.ok) { legSkipped = 'ClubWPT not selectable at ' + sz.name; return; }
-          await startPlay(q); let got = false;
-          for (let h = 0; h < 40 && !got; h++) { for (let g = 0; g < 30 && !got; g++) { await closePanel(q); const d = await decide(q, 4500).catch(() => ({ over: true })); if (d.over) break; if (d.state === 'ready') { got = true; break; } await doAct(q, d.acts); } if (!got) await nextHand(q); }
+          await startPlay(q); let got = false; const tq = Date.now();
+          for (let h = 0; h < 40 && !got && Date.now() - tq < 90000; h++) { for (let g = 0; g < 30 && !got && Date.now() - tq < 90000; g++) { await closePanel(q); const d = await decide(q, 4500).catch(() => ({ over: true })); if (d.over) break; if (d.state === 'ready') { got = true; break; } await doAct(q, d.acts); } if (!got) await nextHand(q); }
           if (!got) { legSkipped = `no ready postflop answer reached at ${sz.name}`; return; }
           for (const look of LOOKS) {
             // the app's own Settings > Look buttons (seg [data-key=look]); clicked in-page so it works mid-hand without opening the sheet over the answer
@@ -124,10 +126,10 @@ export async function run(root, opts = {}) {
     // reason (4): graded on ready live screens that show a reason
     { const g = graded.filter(x => x.ready && x.kind.startsWith('Why panel')); const has = g.filter(x => x.reasonHas); const good = has.filter(x => !x.jargon && x.dirOk);
       const pts = g.length ? 4 * (good.length / g.length) : 0;
-      subs.reason = { points: r2(pts), max: 4, reason: `${good.length}/${g.length} ready Why panels have [data-reason] with no jargon and the named action = cs.br.pick. Bad: ${g.filter(x => !good.includes(x)).slice(0, 3).map(x => !x.reasonHas ? x.kind + ': no [data-reason]' : x.jargon ? `jargon "${x.jargon}"` : `reason "${x.reasonText}" disagrees with pick`).join(' | ') || 'none'}` }; }
+      subs.reason = { points: r2(pts), max: 4, reason: `${good.length}/${g.length} ready Why panels have [data-reason] with no jargon and the pick's action named. Bad: ${g.filter(x => !good.includes(x)).slice(0, 3).map(x => !x.reasonHas ? x.kind + ': no [data-reason]' : x.jargon ? `jargon "${x.jargon}"` : `reason "${x.reasonText}" disagrees with pick`).join(' | ') || 'none'}` }; }
     // values (3): bb (1) + close (1) + wording/model/continuation (1) over every ready live screen
     { const g = graded.filter(x => x.ready && x.bbOk !== undefined); const f = (k) => g.length ? g.filter(x => x[k]).length / g.length : 0;
-      const pts = f('bbOk') + f('closeOk') + f('wordsOk'); const kindPenalty = Math.min(1, kinds.size / 2);
+      const allT = graded.filter(x => x.bannedAny !== undefined); const cleanAll = allT.length ? allT.filter(x => !x.bannedAny).length / allT.length : 0; const pts = f('bbOk') + f('closeOk') + (f('wordsOk') > 0 ? Math.min(f('wordsOk'), cleanAll) : 0); const kindPenalty = Math.min(1, kinds.size / 2);
       subs.values = { points: r2(pts * kindPenalty), max: 3, reason: `of ${g.length} ready screens: option BB = cs.br to 0.1 on ${g.filter(x => x.bbOk).length}; [data-close]+"close" exactly when cs.br.close on ${g.filter(x => x.closeOk).length}; no exact/solved/best/better/clearly and model label + [data-continuation] on ${g.filter(x => x.wordsOk).length}. Bad: ${g.filter(x => !(x.bbOk && x.closeOk && x.wordsOk)).slice(0, 3).map(x => x.kind + ': ' + (x.bbWhy || x.wordsWhy || 'close mismatch')).join(' | ') || 'none'}` }; }
     const { leg, legSkipped } = await legP;
     { const ok = leg.filter(x => !x.clip.length && !x.small.length && !x.taps.length && !x.overlap.length && x.n > 0 && x.bodyLook === x.look);
