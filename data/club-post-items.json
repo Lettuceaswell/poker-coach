@@ -1,0 +1,2795 @@
+{
+ "v": 1,
+ "model": "clubwpt-b9ec21fdd86bcad3",
+ "built": "build-time (tools/build-club-post-items.js), seeded BR runs",
+ "spots": [
+  {
+   "id": "club-post-fold-river:fr1",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "8♥ 7♥",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -25.81,
+     "lo": -25.91,
+     "hi": -25.71
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -65.6,
+     "lo": -65.7,
+     "hi": -65.5
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 25.81,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 25.8 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr2",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ J♠ 5♦ 3♣ 2♠",
+   "hand": "J♣ 9♣",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": -17.93,
+     "lo": -18.03,
+     "hi": -17.83
+    },
+    {
+     "key": "raise:77.5",
+     "label": "Raise to 77.5 BB",
+     "bb": -52.66,
+     "lo": -52.76,
+     "hi": -52.56
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 17.93,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 17.9 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr3",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ J♠ 4♦ 2♥ 9♠",
+   "hand": "7♣ 7♦",
+   "pot": 69,
+   "toCall": 34.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 100% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 34.5 BB",
+     "bb": -33.85,
+     "lo": -33.95,
+     "hi": -33.75
+    },
+    {
+     "key": "raise:86.3",
+     "label": "Raise to 86.3 BB",
+     "bb": -84.95,
+     "lo": -85.05,
+     "hi": -84.85
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 33.85,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station rarely bluffs: when a calling station raises the river, medium hands are behind most of the time. Folding saves about 33.9 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr4",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 8♣ 4♦ 2♥ 6♠",
+   "hand": "10♥ 9♥",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": -25.89,
+     "lo": -25.99,
+     "hi": -25.79
+    },
+    {
+     "key": "raise:65",
+     "label": "Raise to 65 BB",
+     "bb": -64.52,
+     "lo": -64.62,
+     "hi": -64.42
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 25.89,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 25.9 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr5",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♥ 7♦ 3♠ 2♣ 8♥",
+   "hand": "10♣ 9♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A very loose player raised before the flop and you called. Flop: a very loose player bets 50% of the pot, you call. Turn: a very loose player bets 60% of the pot, you call. River: a very loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -10.92,
+     "lo": -11.02,
+     "hi": -10.82
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -38.02,
+     "lo": -38.12,
+     "hi": -37.92
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 10.92,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A big fish rarely bluffs: when a big fish raises the river, medium hands are behind most of the time. Folding saves about 10.9 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr6",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "9♥ 6♥ 2♣ 3♦ K♠",
+   "hand": "A♥ 5♥",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -27.2,
+     "lo": -27.3,
+     "hi": -27.1
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -66.65,
+     "lo": -66.75,
+     "hi": -66.55
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 27.2,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 27.2 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr7",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 9♦ 4♣ 2♥ 9♠",
+   "hand": "K♠ Q♠",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 12.21,
+     "lo": 12.11,
+     "hi": 12.31
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": 5.36,
+     "lo": 5.26,
+     "hi": 5.46
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 6.84,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a calling station could hold to call. Folding would give up about 6.8 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr8",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "8♥ 8♠",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 54.3,
+     "lo": 54.2,
+     "hi": 54.4
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 113.42,
+     "lo": 113.32,
+     "hi": 113.52
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 59.12,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 0.5 BB more than the next choice.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr9",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 8♥ 4♣ 9♠ 2♦",
+   "hand": "A♦ K♦",
+   "pot": 52,
+   "toCall": 17.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 50% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 17.5 BB",
+     "bb": 32.75,
+     "lo": 32.65,
+     "hi": 32.85
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 66.92,
+     "lo": 66.82,
+     "hi": 67.02
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 34.17,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 14.9 BB more than the next choice.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr10",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 7♣ 3♦ 2♥ 5♠",
+   "hand": "Q♦ 9♦",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A very loose player raised before the flop and you called. Flop: a very loose player bets 50% of the pot, you call. Turn: a very loose player bets 60% of the pot, you call. River: a very loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": 12.31,
+     "lo": 12.21,
+     "hi": 12.41
+    },
+    {
+     "key": "raise:77.5",
+     "label": "Raise to 77.5 BB",
+     "bb": 6.5,
+     "lo": 6.4,
+     "hi": 6.6
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 5.81,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a big fish could hold to call. Folding would give up about 5.8 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr11",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♣ 3♠ 2♥ 9♦",
+   "hand": "6♠ 6♥",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": -25.63,
+     "lo": -25.73,
+     "hi": -25.53
+    },
+    {
+     "key": "raise:65",
+     "label": "Raise to 65 BB",
+     "bb": -63.71,
+     "lo": -63.81,
+     "hi": -63.61
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 25.63,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 25.6 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr12",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♦ 5♠ 5♣ 2♦ 9♥",
+   "hand": "10♥ 8♥",
+   "pot": 64,
+   "toCall": 29.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 85% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 29.5 BB",
+     "bb": -20.36,
+     "lo": -20.46,
+     "hi": -20.26
+    },
+    {
+     "key": "raise:73.8",
+     "label": "Raise to 73.8 BB",
+     "bb": -56.63,
+     "lo": -56.73,
+     "hi": -56.53
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 20.36,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station rarely bluffs: when a calling station raises the river, medium hands are behind most of the time. Folding saves about 20.4 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr13",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 9♣ 3♥ 2♦ 7♠",
+   "hand": "A♠ 4♠",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -27.35,
+     "lo": -27.45,
+     "hi": -27.25
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -68.36,
+     "lo": -68.46,
+     "hi": -68.26
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 27.35,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 27.4 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr14",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 9♠ 8♣ 4♥ 2♦",
+   "hand": "5♠ 5♦",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": -30.87,
+     "lo": -30.97,
+     "hi": -30.77
+    },
+    {
+     "key": "raise:77.5",
+     "label": "Raise to 77.5 BB",
+     "bb": -77.08,
+     "lo": -77.18,
+     "hi": -76.98
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 30.87,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station rarely bluffs: when a calling station raises the river, medium hands are behind most of the time. Folding saves about 30.9 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr15",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 8♠ 4♣ 3♥ 2♠",
+   "hand": "Q♥ 10♥",
+   "pot": 64,
+   "toCall": 29.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 85% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 29.5 BB",
+     "bb": 11.61,
+     "lo": 11.51,
+     "hi": 11.71
+    },
+    {
+     "key": "raise:73.8",
+     "label": "Raise to 73.8 BB",
+     "bb": 5.22,
+     "lo": 5.12,
+     "hi": 5.32
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 6.39,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 6.4 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-fold-river:fr16",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 9♣ 4♦ 6♥ 2♣",
+   "hand": "9♦ 8♦",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A very loose player raised before the flop and you called. Flop: a very loose player bets 50% of the pot, you call. Turn: a very loose player bets 60% of the pot, you call. River: a very loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -20,
+     "lo": -20.1,
+     "hi": -19.9
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -54.83,
+     "lo": -54.93,
+     "hi": -54.73
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 20,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A big fish rarely bluffs: when a big fish raises the river, medium hands are behind most of the time. Folding saves about 20 BB.",
+   "want": ""
+  },
+  {
+   "id": "club-post-no-bluff-station:nb1",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♥ 2♣ 3♠ 5♦",
+   "hand": "10♠ 9♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.13,
+     "lo": 0.03,
+     "hi": 0.23
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -10.95,
+     "lo": -11.05,
+     "hi": -10.85
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.07,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.1 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb2",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 9♣ 3♠ 2♥ 4♣",
+   "hand": "J♥ 8♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.16,
+     "lo": 0.06,
+     "hi": 0.26
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -10.91,
+     "lo": -11.01,
+     "hi": -10.81
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.07,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.1 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb3",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 10♥ 2♣ 3♠ 9♦",
+   "hand": "7♠ 6♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.1,
+     "lo": 0,
+     "hi": 0.2
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -11.14,
+     "lo": -11.24,
+     "hi": -11.04
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.24,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb4",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 9♠ 7♣ 2♦ 8♥",
+   "hand": "5♥ 4♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.1,
+     "lo": 0,
+     "hi": 0.2
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -11.03,
+     "lo": -11.13,
+     "hi": -10.93
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.13,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.1 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb5",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "9♦ 6♥ 3♣ 2♠ J♦",
+   "hand": "A♥ A♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 17.93,
+     "lo": 17.83,
+     "hi": 18.03
+    },
+    {
+     "key": "bet:34.5",
+     "label": "Bet 34.5 BB (100% pot)",
+     "bb": 18.76,
+     "lo": 18.66,
+     "hi": 18.86
+    }
+   ],
+   "pick": "bet:34.5",
+   "close": false,
+   "gap": 0.84,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.3 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb6",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 8♦ 4♣ 2♠ 3♦",
+   "hand": "J♠ 10♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.16,
+     "lo": 0.06,
+     "hi": 0.26
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -11,
+     "lo": -11.1,
+     "hi": -10.9
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.16,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb7",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 8♠ 3♣ 2♥ 7♦",
+   "hand": "K♣ Q♣",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 21.13,
+     "lo": 21.03,
+     "hi": 21.23
+    },
+    {
+     "key": "bet:34.5",
+     "label": "Bet 34.5 BB (100% pot)",
+     "bb": 26.57,
+     "lo": 26.47,
+     "hi": 26.67
+    }
+   ],
+   "pick": "bet:34.5",
+   "close": false,
+   "gap": 5.44,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 2.2 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb8",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 9♣ 2♠ 3♦ 10♣",
+   "hand": "6♥ 5♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.1,
+     "lo": 0,
+     "hi": 0.2
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -11.08,
+     "lo": -11.18,
+     "hi": -10.98
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.18,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb9",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 8♥ 4♣ 2♦ 9♥",
+   "hand": "A♦ Q♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 20.98,
+     "lo": 20.88,
+     "hi": 21.08
+    },
+    {
+     "key": "bet:34.5",
+     "label": "Bet 34.5 BB (100% pot)",
+     "bb": 25.78,
+     "lo": 25.68,
+     "hi": 25.88
+    }
+   ],
+   "pick": "bet:34.5",
+   "close": false,
+   "gap": 4.8,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 1.9 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb10",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 8♠ 4♦ 9♦ 2♣",
+   "hand": "K♥ Q♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.14,
+     "lo": 0.04,
+     "hi": 0.24
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -11.11,
+     "lo": -11.21,
+     "hi": -11.01
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.25,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb11",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♦ 7♥ 4♠ 2♣ 9♦",
+   "hand": "A♠ K♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.38,
+     "lo": 0.28,
+     "hi": 0.48
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": -10.88,
+     "lo": -10.98,
+     "hi": -10.78
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 11.26,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.3 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-no-bluff-station:nb12",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 8♦ 3♠ 2♣ J♠",
+   "hand": "Q♣ Q♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 9.72,
+     "lo": 9.62,
+     "hi": 9.82
+    },
+    {
+     "key": "bet:11.4",
+     "label": "Bet 11.4 BB (33% pot)",
+     "bb": 4.64,
+     "lo": 4.54,
+     "hi": 4.74
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 5.08,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 5.1 BB more than betting.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv1",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "K♦ 9♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 14.21,
+     "lo": 14.11,
+     "hi": 14.31
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 14.98,
+     "lo": 14.88,
+     "hi": 15.08
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 0.77,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 15.5 BB (100% pot) and Bet 10.2 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv2",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 10♠ 5♦ 3♣ 2♠",
+   "hand": "Q♣ 7♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 14.02,
+     "lo": 13.92,
+     "hi": 14.12
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 15.94,
+     "lo": 15.84,
+     "hi": 16.04
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 1.92,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.5 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv3",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♠ 9♦ 8♣ 4♥ 2♦",
+   "hand": "5♠ 5♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 11.95,
+     "lo": 11.85,
+     "hi": 12.05
+    },
+    {
+     "key": "bet:5.1",
+     "label": "Bet 5.1 BB (33% pot)",
+     "bb": 11.31,
+     "lo": 11.21,
+     "hi": 11.41
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 0.64,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.6 BB more than betting here.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-thin-value:tv4",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♣ 7♦ 4♠ 2♥ 9♣",
+   "hand": "J♥ 8♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you check. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 14.23,
+     "lo": 14.13,
+     "hi": 14.33
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 16.5,
+     "lo": 16.4,
+     "hi": 16.6
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 2.27,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 0.6 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv5",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 9♠ 5♣ 3♥ 2♦",
+   "hand": "A♦ 6♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 13.85,
+     "lo": 13.75,
+     "hi": 13.95
+    },
+    {
+     "key": "bet:5.1",
+     "label": "Bet 5.1 BB (33% pot)",
+     "bb": 14.25,
+     "lo": 14.15,
+     "hi": 14.35
+    }
+   ],
+   "pick": "bet:5.1",
+   "close": true,
+   "gap": 0.4,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 5.1 BB (33% pot) and Bet 10.2 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv6",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♥ 7♦ 3♠ 2♣ 8♥",
+   "hand": "10♣ 9♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 14.02,
+     "lo": 13.92,
+     "hi": 14.12
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 15.41,
+     "lo": 15.31,
+     "hi": 15.51
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 1.39,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.4 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv7",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 8♣ 3♠ 2♥ 5♦",
+   "hand": "9♠ 9♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 13.53,
+     "lo": 13.43,
+     "hi": 13.63
+    },
+    {
+     "key": "bet:5.1",
+     "label": "Bet 5.1 BB (33% pot)",
+     "bb": 13.55,
+     "lo": 13.45,
+     "hi": 13.65
+    }
+   ],
+   "pick": "bet:5.1",
+   "close": true,
+   "gap": 0.02,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 5.1 BB (33% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-thin-value:tv8",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 9♦ 8♣ 3♥ 2♠",
+   "hand": "A♣ 4♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you check. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 6.33,
+     "lo": 6.23,
+     "hi": 6.43
+    },
+    {
+     "key": "bet:5.1",
+     "label": "Bet 5.1 BB (33% pot)",
+     "bb": 9.36,
+     "lo": 9.26,
+     "hi": 9.46
+    }
+   ],
+   "pick": "bet:5.1",
+   "close": false,
+   "gap": 3.02,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 0.4 BB more than checking.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-thin-value:tv9",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♠ 4♣ 2♥ 9♦",
+   "hand": "K♥ J♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 14.51,
+     "lo": 14.41,
+     "hi": 14.61
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 17.24,
+     "lo": 17.14,
+     "hi": 17.34
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 2.73,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.7 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv10",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 8♦ 3♣ 2♥ 6♠",
+   "hand": "Q♥ J♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you check. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 14.51,
+     "lo": 14.41,
+     "hi": 14.61
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 16.66,
+     "lo": 16.56,
+     "hi": 16.76
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 2.16,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 0.6 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tv11",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♣ 8♠ 4♦ 2♥ 5♣",
+   "hand": "7♥ 7♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 12.13,
+     "lo": 12.03,
+     "hi": 12.23
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 11.67,
+     "lo": 11.57,
+     "hi": 11.77
+    }
+   ],
+   "pick": "check",
+   "close": true,
+   "gap": 0.46,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.5 BB more than betting here.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-thin-value:tv12",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 9♠ 4♣ 2♥ 3♦",
+   "hand": "A♥ 8♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 13.91,
+     "lo": 13.81,
+     "hi": 14.01
+    },
+    {
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 14.97,
+     "lo": 14.87,
+     "hi": 15.07
+    }
+   ],
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 1.06,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.3 BB more than checking.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-mw-cbet:mc1",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "9♠ 5♦ 2♣",
+   "hand": "A♥ Q♦",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player checks, a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": -1.87,
+     "lo": -4.53,
+     "hi": 0.8
+    },
+    {
+     "key": "bet:3.5",
+     "label": "Bet 3.5 BB (33% pot)",
+     "bb": -1.93,
+     "lo": -7.19,
+     "hi": 3.34
+    }
+   ],
+   "pick": "check",
+   "close": true,
+   "gap": 0.06,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 3.5 BB (33% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-mw-cbet:mc2",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♠ 7♦ 2♣",
+   "hand": "K♥ J♦",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player checks, a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 10.77,
+     "lo": 6.56,
+     "hi": 14.98
+    },
+    {
+     "key": "bet:10.5",
+     "label": "Bet 10.5 BB (100% pot)",
+     "bb": 16.98,
+     "lo": 10.14,
+     "hi": 23.81
+    }
+   ],
+   "pick": "bet:10.5",
+   "close": false,
+   "gap": 6.2,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-mw-cbet:mc3",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 4,
+   "board": "J♥ 8♠ 3♦",
+   "hand": "6♠ 5♠",
+   "pot": 13.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 3 players called. Flop: a loose player checks, a casual player checks, a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 1.07,
+     "lo": -0.25,
+     "hi": 2.39
+    },
+    {
+     "key": "bet:4.5",
+     "label": "Bet 4.5 BB (33% pot)",
+     "bb": -4.08,
+     "lo": -6.6,
+     "hi": -1.56
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 5.15,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 5.2 BB more than betting.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-mw-cbet:mc4",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "Q♦ Q♣ 4♥",
+   "hand": "A♣ A♥",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player checks, a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 8.19,
+     "lo": 1.53,
+     "hi": 14.85
+    },
+    {
+     "key": "bet:10.5",
+     "label": "Bet 10.5 BB (100% pot)",
+     "bb": 10.23,
+     "lo": -0.02,
+     "hi": 20.48
+    }
+   ],
+   "pick": "bet:10.5",
+   "close": false,
+   "gap": 2.04,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 10.5 BB (100% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-mw-cbet:mc5",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "10♦ 9♥ 4♣",
+   "hand": "Q♥ J♥",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player checks, a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.54,
+     "lo": 3.96,
+     "hi": 11.12
+    },
+    {
+     "key": "bet:6.9",
+     "label": "Bet 6.9 BB (66% pot)",
+     "bb": 9.1,
+     "lo": 4.71,
+     "hi": 13.48
+    }
+   ],
+   "pick": "bet:6.9",
+   "close": false,
+   "gap": 1.56,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Check and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-mw-cbet:mc6",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 4,
+   "board": "8♦ 6♣ 2♥",
+   "hand": "A♠ J♠",
+   "pot": 13.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 3 players called. Flop: a very loose player checks, a loose player checks, a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": -1.02,
+     "lo": -3.77,
+     "hi": 1.74
+    },
+    {
+     "key": "bet:4.5",
+     "label": "Bet 4.5 BB (33% pot)",
+     "bb": -3.74,
+     "lo": -10.58,
+     "hi": 3.11
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 2.72,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 8.9 BB (66% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-mw-cbet:mc7",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "7♥ 7♣ 3♠",
+   "hand": "K♦ Q♦",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player checks, a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.7,
+     "lo": -1.01,
+     "hi": 2.4
+    },
+    {
+     "key": "bet:3.5",
+     "label": "Bet 3.5 BB (33% pot)",
+     "bb": -1.49,
+     "lo": -5.75,
+     "hi": 2.77
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 2.19,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Check and Bet 3.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-mw-cbet:mc8",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "9♣ 5♠ 2♦",
+   "hand": "10♠ 10♦",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player checks, a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 4.27,
+     "lo": -0.22,
+     "hi": 8.76
+    },
+    {
+     "key": "bet:10.5",
+     "label": "Bet 10.5 BB (100% pot)",
+     "bb": 12.12,
+     "lo": 5.88,
+     "hi": 18.35
+    }
+   ],
+   "pick": "bet:10.5",
+   "close": false,
+   "gap": 7.84,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-mw-cbet:mc9",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 4,
+   "board": "10♥ 6♦ 3♣",
+   "hand": "A♦ K♣",
+   "pot": 13.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 3 players called. Flop: a casual player checks, a very loose player checks, a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 1.15,
+     "lo": -2.04,
+     "hi": 4.35
+    },
+    {
+     "key": "bet:4.5",
+     "label": "Bet 4.5 BB (33% pot)",
+     "bb": -3.17,
+     "lo": -11.81,
+     "hi": 5.47
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 4.33,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 4.5 BB (33% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-mw-cbet:mc10",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "9♥ 6♣ 2♠",
+   "hand": "8♥ 7♥",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player checks, a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 3.49,
+     "lo": 0.73,
+     "hi": 6.25
+    },
+    {
+     "key": "bet:10.5",
+     "label": "Bet 10.5 BB (100% pot)",
+     "bb": 5,
+     "lo": -0.27,
+     "hi": 10.27
+    }
+   ],
+   "pick": "bet:10.5",
+   "close": false,
+   "gap": 1.51,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-mw-cbet:mc11",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "A♥ 8♠ 4♦",
+   "hand": "J♦ J♣",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player checks, a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 2.47,
+     "lo": -3.78,
+     "hi": 8.73
+    },
+    {
+     "key": "bet:3.5",
+     "label": "Bet 3.5 BB (33% pot)",
+     "bb": -6.17,
+     "lo": -15.58,
+     "hi": 3.23
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 8.65,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 3.5 BB (33% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-mw-cbet:mc12",
+   "rung": "club-post-mw-cbet",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "Q♥ 7♥ 2♦",
+   "hand": "A♥ K♥",
+   "pot": 10.5,
+   "toCall": 0,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player checks, a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 6.08,
+     "lo": 2.75,
+     "hi": 9.4
+    },
+    {
+     "key": "bet:3.5",
+     "label": "Bet 3.5 BB (33% pot)",
+     "bb": 6.7,
+     "lo": 1.26,
+     "hi": 12.14
+    }
+   ],
+   "pick": "bet:3.5",
+   "close": false,
+   "gap": 0.63,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 3.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-call-maniac:cm1",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "K♦ 9♦",
+   "pot": 62,
+   "toCall": 25.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": 19.87,
+     "lo": 19.77,
+     "hi": 19.97
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 22.61,
+     "lo": 22.51,
+     "hi": 22.71
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 2.75,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 1.4 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm2",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 9♦ 7♣ 2♥ 3♠",
+   "hand": "A♦ 5♦",
+   "pot": 64,
+   "toCall": 27.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -27.33,
+     "lo": -27.43,
+     "hi": -27.23
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -68.49,
+     "lo": -68.59,
+     "hi": -68.39
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 27.33,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm3",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 8♦ 3♠ 2♣ 5♥",
+   "hand": "Q♣ J♣",
+   "pot": 62,
+   "toCall": 25.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": 28.32,
+     "lo": 28.22,
+     "hi": 28.42
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 45.24,
+     "lo": 45.14,
+     "hi": 45.34
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 16.91,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 2 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm4",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 8♠ 4♣ 2♥ 6♦",
+   "hand": "9♥ 9♠",
+   "pot": 62,
+   "toCall": 25.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": -11.07,
+     "lo": -11.17,
+     "hi": -10.97
+    },
+    {
+     "key": "raise:63.8",
+     "label": "Raise to 63.8 BB",
+     "bb": -42.27,
+     "lo": -42.37,
+     "hi": -42.17
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 11.07,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 11.1 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm5",
+   "rung": "club-post-call-maniac",
+   "street": "turn",
+   "nPlayers": 2,
+   "board": "J♠ 7♥ 3♣ 2♦",
+   "hand": "J♦ 10♦",
+   "pot": 26.5,
+   "toCall": 10,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 10 BB",
+     "bb": 13.04,
+     "lo": 2.95,
+     "hi": 23.14
+    },
+    {
+     "key": "raise:25",
+     "label": "Raise to 25 BB",
+     "bb": 4.29,
+     "lo": -6.86,
+     "hi": 15.43
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 8.76,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Call 10 BB and Raise to 25 BB are within the margin of error here, so either is fine. The player to beat is most likely a maniac, who bets and raises a lot, bluffs included.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm6",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♣ 8♠ 3♦ 2♥ 6♠",
+   "hand": "A♥ Q♥",
+   "pot": 62,
+   "toCall": 25.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": -24.67,
+     "lo": -24.77,
+     "hi": -24.57
+    },
+    {
+     "key": "raise:63.8",
+     "label": "Raise to 63.8 BB",
+     "bb": -62.67,
+     "lo": -62.77,
+     "hi": -62.57
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 24.67,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 24.7 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm7",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 10♥ 2♣ 3♠ 9♦",
+   "hand": "7♠ 6♠",
+   "pot": 64,
+   "toCall": 27.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -27.28,
+     "lo": -27.38,
+     "hi": -27.18
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -68.32,
+     "lo": -68.42,
+     "hi": -68.22
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 27.28,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than the next choice.",
+   "want": "fold"
+  },
+  {
+   "id": "club-post-call-maniac:cm8",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 9♠ 7♣ 2♦ 8♥",
+   "hand": "5♥ 4♥",
+   "pot": 65.5,
+   "toCall": 29,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 29 BB",
+     "bb": -28.87,
+     "lo": -28.97,
+     "hi": -28.77
+    },
+    {
+     "key": "raise:72.5",
+     "label": "Raise to 72.5 BB",
+     "bb": -72.22,
+     "lo": -72.32,
+     "hi": -72.12
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 28.87,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 29 BB here. Folding is worth about 28.9 BB more than the next choice.",
+   "want": "fold"
+  },
+  {
+   "id": "club-post-call-maniac:cm9",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ J♦ 4♠ 9♣ 2♦",
+   "hand": "10♣ 8♣",
+   "pot": 64,
+   "toCall": 27.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": -27.17,
+     "lo": -27.27,
+     "hi": -27.07
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": -68.26,
+     "lo": -68.36,
+     "hi": -68.16
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 27.17,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.2 BB more than the next choice.",
+   "want": "fold"
+  },
+  {
+   "id": "club-post-call-maniac:cm10",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♣ 7♦ 3♥ 2♠ 9♣",
+   "hand": "K♠ Q♠",
+   "pot": 58.5,
+   "toCall": 22,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 60% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 22 BB",
+     "bb": 28,
+     "lo": 27.9,
+     "hi": 28.1
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 46.72,
+     "lo": 46.62,
+     "hi": 46.82
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 18.72,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 5.1 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cm11",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 9♣ 8♥ 2♠ 6♦",
+   "hand": "4♠ 4♦",
+   "pot": 62,
+   "toCall": 25.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": -25.33,
+     "lo": -25.43,
+     "hi": -25.23
+    },
+    {
+     "key": "raise:63.8",
+     "label": "Raise to 63.8 BB",
+     "bb": -63.4,
+     "lo": -63.5,
+     "hi": -63.3
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 25.33,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 25.3 BB more than the next choice.",
+   "want": "fold"
+  },
+  {
+   "id": "club-post-call-maniac:cm12",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 9♠ 8♣ 3♥ 2♦",
+   "hand": "A♦ J♦",
+   "pot": 62,
+   "toCall": 25.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 60% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": 21.48,
+     "lo": 21.38,
+     "hi": 21.58
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 27.49,
+     "lo": 27.39,
+     "hi": 27.59
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 6.01,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 1.3 BB more than the next choice.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc1",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "J♣ 8♠ 3♦",
+   "hand": "A♥ J♦",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 60% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 14.13,
+     "lo": -0.5,
+     "hi": 28.77
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": 20.38,
+     "lo": -0.05,
+     "hi": 40.81
+    }
+   ],
+   "pick": "raise:22.8",
+   "close": false,
+   "gap": 6.25,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc2",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "Q♦ 7♥ 2♣",
+   "hand": "K♠ Q♦",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 60% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 18.04,
+     "lo": 7.01,
+     "hi": 29.07
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": 38.82,
+     "lo": 17.74,
+     "hi": 59.9
+    }
+   ],
+   "pick": "raise:22.8",
+   "close": false,
+   "gap": 20.78,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Call 6.5 BB and Raise to 22.8 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc3",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♥ 9♣ 4♠",
+   "hand": "A♠ K♦",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 60% of the pot, a very loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 17.3,
+     "lo": 3.03,
+     "hi": 31.58
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": 46.7,
+     "lo": 28.25,
+     "hi": 65.15
+    }
+   ],
+   "pick": "raise:22.8",
+   "close": false,
+   "gap": 29.4,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc4",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "9♥ 5♠ 2♣",
+   "hand": "10♦ 9♦",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 60% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": -2.53,
+     "lo": -9.26,
+     "hi": 4.2
+    },
+    {
+     "key": "raise:16.3",
+     "label": "Raise to 16.3 BB",
+     "bb": -7.45,
+     "lo": -17.99,
+     "hi": 3.1
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 2.53,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Fold and Call 6.5 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc5",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "9♠ 5♥ 2♦",
+   "hand": "Q♣ Q♦",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 60% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 8.02,
+     "lo": -6.35,
+     "hi": 22.4
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": 29.28,
+     "lo": 12.49,
+     "hi": 46.06
+    }
+   ],
+   "pick": "raise:22.8",
+   "close": false,
+   "gap": 21.25,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc6",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 4,
+   "board": "Q♠ 6♣ 3♥",
+   "hand": "A♦ Q♥",
+   "pot": 43.5,
+   "toCall": 10,
+   "line": "You raised before the flop and 3 players called. Flop: a loose player bets 75% of the pot, a very loose player calls, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 10 BB",
+     "bb": 18.35,
+     "lo": -4.79,
+     "hi": 41.49
+    },
+    {
+     "key": "raise:35",
+     "label": "Raise to 35 BB",
+     "bb": 28.05,
+     "lo": -1.12,
+     "hi": 57.22
+    }
+   ],
+   "pick": "raise:35",
+   "close": false,
+   "gap": 9.71,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Raise to 25 BB and Raise to 35 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc7",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "J♠ 6♦ 2♣",
+   "hand": "J♥ 10♥",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 60% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 1.64,
+     "lo": -12.47,
+     "hi": 15.75
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": -10.71,
+     "lo": -30.24,
+     "hi": 8.83
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 1.64,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Call 6.5 BB and Fold are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc8",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "8♥ 5♦ 2♠",
+   "hand": "A♣ 8♣",
+   "pot": 26.5,
+   "toCall": 8,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 75% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 8 BB",
+     "bb": -2.23,
+     "lo": -15.93,
+     "hi": 11.46
+    },
+    {
+     "key": "raise:28",
+     "label": "Raise to 28 BB",
+     "bb": -2.02,
+     "lo": -24.28,
+     "hi": 20.24
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 2.02,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Fold and Raise to 28 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-pot-control:pc9",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♦ 9♣ 3♥",
+   "hand": "7♠ 7♦",
+   "pot": 26.5,
+   "toCall": 8,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 75% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 8 BB",
+     "bb": -1.77,
+     "lo": -6.27,
+     "hi": 2.73
+    },
+    {
+     "key": "raise:20",
+     "label": "Raise to 20 BB",
+     "bb": -9.47,
+     "lo": -16.7,
+     "hi": -2.24
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 1.77,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Fold and Call 8 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "fold"
+  },
+  {
+   "id": "club-post-pot-control:pc10",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♠ 8♦ 3♣",
+   "hand": "K♦ K♥",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 60% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 61.48,
+     "lo": 50.87,
+     "hi": 72.08
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": 88.89,
+     "lo": 78.85,
+     "hi": 98.92
+    }
+   ],
+   "pick": "raise:22.8",
+   "close": false,
+   "gap": 27.41,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "want": "raise"
+  },
+  {
+   "id": "club-post-pot-control:pc11",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "6♥ K♣ 2♠",
+   "hand": "6♠ 5♦",
+   "pot": 26.5,
+   "toCall": 8,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 75% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 8 BB",
+     "bb": -5.53,
+     "lo": -8.28,
+     "hi": -2.77
+    },
+    {
+     "key": "raise:20",
+     "label": "Raise to 20 BB",
+     "bb": -16.59,
+     "lo": -21.28,
+     "hi": -11.91
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 5.53,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, medium hands are behind most of the time. Folding saves about 5.5 BB.",
+   "want": "fold"
+  },
+  {
+   "id": "club-post-pot-control:pc12",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "A♦ 7♣ 2♠",
+   "hand": "A♥ K♠",
+   "pot": 23.5,
+   "toCall": 6.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 60% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": 29.84,
+     "lo": 15.94,
+     "hi": 43.74
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": 59.15,
+     "lo": 39.34,
+     "hi": 78.95
+    }
+   ],
+   "pick": "raise:22.8",
+   "close": false,
+   "gap": 29.3,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "want": "call"
+  }
+ ]
+}

@@ -4,6 +4,7 @@
 // Learning design as the 6-max ladder: one idea, a worked example, then retrieval practice with immediate feedback
 // (Roediger & Karpicke 2006); items interleave the focus leak's lesson with the others (Rohrer & Taylor 2007).
 import * as CL from './club-lessons.js';
+import { installPostLadder } from './club-post-ui.js';
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';
@@ -39,20 +40,24 @@ export function installClubLessons(ctx) {
   const { H } = ctx;
   const topKey = () => { const l = H.topLeaks(1, 'clubwpt')[0]; return l ? l.key : ''; };
   const view = () => ctx.panelView();
+  const PU = installPostLadder(ctx);
 
   // ---------- ladder ----------
   function listHTML() {
-    const rows = CL.rank(DATA).map((r, i) => `<button class="rung" data-rung-id="${CL.rungId(r.id)}" data-bb="${r.bb ?? ''}" data-rung-rank="${i + 1}">
+    const SUPERSEDED = new Set(['fold-river', 'fewer-bluffs', 'thin-value', 'multiway-cbet']); // now the club-post-* rungs
+    const rows = CL.rank(DATA).filter(r => !SUPERSEDED.has(r.id)).map((r, i) => `<button class="rung" data-rung-id="${CL.rungId(r.id)}" data-bb="${r.bb ?? ''}" data-rung-rank="${i + 1}">
       <span class="rung-n">${i + 1}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
       <span class="rung-sub small dim">Worth about ${esc(bbText(r))}${r.bb == null ? '' : ` (spots in the simulation: ${r.n}, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : ''}`} · vs this table</span></span></button>`).join('');
     return `<div class="ladder" data-club-ladder="1"><p class="ladder-place">ClubWPT lessons, best-paying first</p>
       <p class="small dim">Each lesson is one idea, a worked example and drills. The BB value comes from simulated hands against a model of the ClubWPT pool: what following the lesson earns over the common mistake, in the spots where it comes up. The pool is a model, not your table.</p>
-      <div class="rung-list">${rows}</div></div>`;
+      <div class="rung-list" data-post-rungs="1">${PU.rowsHTML()}</div>
+      <p class="small dim">Before the flop</p><div class="rung-list">${rows}</div></div>`;
   }
-  async function openLadder() { await loadData(); showList(); }
+  async function openLadder() { await Promise.all([loadData(), PU.load()]); showList(); }
+  PU.setList(() => showList());
   function showList() {
     ctx.openPanel('Ladder', listHTML());
-    view().addEventListener('click', (e) => { const b = e.target.closest('[data-rung-id]'); if (b) showIdea(b.dataset.rungId.slice(5)); });
+    view().addEventListener('click', (e) => { const b = e.target.closest('[data-rung-id]'); if (!b || b.disabled) return; if (b.dataset.rungId.startsWith('club-post-')) PU.showRung(b.dataset.rungId); else showIdea(b.dataset.rungId.slice(5)); });
   }
   function showIdea(id) {
     const L = CL.LESSONS[id], r = CL.rank(DATA).find(x => x.id === id), ex = L.example;

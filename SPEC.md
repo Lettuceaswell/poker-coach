@@ -144,3 +144,9 @@ Levi plays ClubWPT Gold: 8-handed, loose, with charts and HUDs banned while the 
   - a warm-up.
 - **Withheld:** the table answer at first-in spots (UTG to BTN) and in limped pots. The short pool solve limp-trapped premiums and contradicted sourced directions there.
 - **Not built:** the postflop table answer (node-lock). The vs-table edge is not proven (+22.6 BB/100, CI -6.5 to +51.6).
+
+## Run 8: postflop Ladder for loose games (w-ladder)
+- **Kept:** six ClubWPT postflop rungs (fold medium hands to passive big river bets; do not bluff stations; thin value; multiway c-bet restraint; call down vs maniacs; weak one pair multiway: call, do not raise), ranked by BB per 100 spots from a paired simulation against the pool model, each with one idea, a worked example from the BR engine (BB per option), fading hints, drills and an 8-item checkpoint (pass 6) that opens the next rung.
+- **Weak evidence, shown as such:** thin value and call down vs maniacs LOST in the paired sim (95% range below 0); they carry a plain warning and sit last. No-bluff-station is not clearly different from 0.
+- **Dropped: iso-raise ("raise bigger against limpers").** Re-priced with 3x run 7's hands in two independent 180k-hand blocks; pooled +29.5 BB/100 spots, 95% range -4.4 to +63.4 (n 9945): it does not clear 0, so it is removed from the ClubWPT ladder, Drills, Today and warm-up. Not reworded: no variant has been priced.
+

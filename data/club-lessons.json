@@ -104,7 +104,8 @@
     "start": 8000000,
     "count": 60000
    },
-   "rank": 6
+   "rank": 6,
+   "dropped": "run 8 re-price: 29.5 BB/100 spots, 95% range ±33.9, 360000 hands, n=9945: includes 0, dropped from the ladder and drills"
   }
  ]
 }

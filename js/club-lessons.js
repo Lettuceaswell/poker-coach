@@ -7,17 +7,7 @@ export const KEY = 'pc-club-ladder-v1';
 
 // drill: {spot, hand, opts, table (index), balanced (index or null), balancedNote, why}
 export const LESSONS = {
-  'iso-raise': {
-    name: 'Raise bigger against limpers',
-    idea: 'Limpers call cheaply and often. Raise to 3 BB plus 1 BB for each limper when you act after them, and a bit more (4 BB plus 1 per limper) from the blinds, so you build a pot where you have the best hand and the best position.',
-    example: { spot: 'You are on the button with A♠J♦. Two players limp.', answer: 'Raise to 5 BB (3 BB + 1 BB for each of the 2 limpers).', why: 'The limpers call too much to be pushed out, so a bigger raise makes the pot larger when you are ahead. A flat 2.5 BB raise gives them cheap odds to catch up.' },
-    drills: [
-      { spot: 'Button, A♠J♦. One player limps. How much do you raise to?', opts: ['Fold', 'Call 1 BB', 'Raise to 2.5 BB', 'Raise to 4 BB'], table: 3, balanced: 3, balancedNote: 'Close to the same size; sizes above 3 BB are used against limpers in solved limp trees', why: '3 BB plus 1 BB for the one limper is 4 BB.' },
-      { spot: 'Cutoff, K♥Q♥. Three players limp. How much do you raise to?', opts: ['Call 1 BB', 'Raise to 3 BB', 'Raise to 6 BB', 'Raise to 12 BB'], table: 2, balanced: 2, balancedNote: 'Sizes grow with the number of limpers', why: '3 BB plus 3 limpers is 6 BB: big enough to play for, small enough that they still call.' },
-      { spot: 'Big blind, Q♠Q♣. Two players limp and the small blind completes. You may raise. How much?', opts: ['Check', 'Raise to 4 BB', 'Raise to 7 BB', 'Raise to 20 BB'], table: 2, balanced: 2, balancedNote: 'Out-of-position raises are larger', why: 'From the blinds you are out of position after the flop, so go bigger: 4 BB plus 3 limpers is 7 BB.' },
-      { spot: 'Hijack, 9♦8♦. Nobody has limped and it is folded to you. How much do you raise to?', opts: ['Fold', 'Raise to 2.5 BB', 'Raise to 5 BB', 'Raise to 8 BB'], table: 1, balanced: 1, balancedNote: 'A normal open', why: 'No limpers, so no extra: 3 BB (about 2.5 to 3 BB) is the normal open.' },
-    ],
-  },
+  // 'iso-raise' (raise bigger against limpers) was dropped in run 8: re-priced at 2 x 180k hands, pooled +29.5 BB/100 spots, 95% range -4.4 to +63.4 (does not clear 0). See LOG.md / SPEC.md.
   'value-3bet': {
     name: 'Re-raise strong hands against fish',
     idea: 'Weak players call raises with too many hands and then pay off. With a strong hand (tens or better, or ace-king) re-raise instead of calling: three times the raise in position, four times out of position. They call anyway, and you win a bigger pot.',
@@ -91,7 +81,8 @@ export function rank(data) {
 export function lessonOfLeak(key) {
   const [where, dir] = String(key || '').split('|');
   let m;
-  if (/ first in$/.test(where)) return 'iso-raise';
+  // first-in spots: no lesson (iso-raise dropped in run 8, its range includes 0)
+  if (/ first in$/.test(where)) return null;
   if (/ vs open$/.test(where) || / vs 3-bet$/.test(where)) return 'value-3bet';
   if ((m = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/.exec(where))) {
     if (m[2] === 'facing a bet') return m[1] === 'river' ? 'fold-river' : null;

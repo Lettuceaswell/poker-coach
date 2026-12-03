@@ -2,6 +2,11 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Ladder follow-ups (run 8, w-ladder)
+- Thin value and call-down-vs-maniac lost in the paired sim while the BR engine picks bet / call for the hands shown. Find why (the sim spot filter uses equity vs a random hand; the BR uses the posterior): re-define the sim spots from the BR posterior and re-price, or reword the rungs.
+- No-bluff-station is only 132 spots in 200k hands; make spots denser (start the sim from the river) to tighten the CI.
+- Rungs have 12-16 hand-built items each; grow them from live club records once postflop drills carry real spots.
+
 ## Concepts follow-ups (ranked; detail in CONCEPTS.md)
 - Tap a concept word on the coach's Why card, board read or grid to open its card.
 - A personal "why" from his own leaks on the back of a card (MDF card: "you folded here Tuesday, 4.5 BB").
