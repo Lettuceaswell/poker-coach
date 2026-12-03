@@ -125,3 +125,22 @@ Judged by gauge v6 (`tools/score/v6`, frozen 9678c20): base 28.92 -> candidate 8
 - **Leak closed** (live unassisted chances only, >= 40, 80% bar, Wilson-bound gain; reopens silently below 65%), and rewards gated by a noise test so luck never earns one. Reward prediction error (Schultz, Dayan & Montague 1997; speculative for learning transfer); rewards only from earned improvement (SPEC rule).
 - **Per-leak chances** (live vs drill, by day; back-filled from stored hands) and **Back up my play / Restore** (every store, exact round trip). No learning claim; protects his record.
 Rejected tonight: a first-timer reward exception (did not address the v2 drop; lowered v2 learning). Judgment calls for Levi: the first-timer scaffold exception (v2 coaching vs playtest note 5), combining ships 1 and 2, holding the ship over the one-spot v2 shift.
+
+## Look contest, 2026-12-03
+Levi asked for an ambitious look pass, with agents competing. Ten looks were built, each CSS-only with local fonts: current-perfected, lounge, terminal, broadcast, paper, card game, rings, gamified, brutalist, glass. They were scored blind against today's look from the same 19 phone screens. The judge scored today's look 73, then card game 72, lounge 71, paper 71, current-perfected 70, brutalist 67, rings 65, broadcast 64, terminal 63, glass 60 and gamified 60. Those margins are within a single judge's noise.
+- **Kept:** Classic stays the default. Settings > Look offers Lounge, Arcade (the card game), Paper and TV (broadcast, with its clipped size row and covered seat labels fixed) as opt-in looks (`css/look-*.css`, OFL fonts in `fonts/`).
+- **Rejected:** rings and gamified, which used colour without meaning and diluted green and gold; terminal, whose monospace wrapping was poor; brutalist, which shouted in all-caps and hid the coach's pick; glass, which was weakest on contrast.
+- **Shared defects to fix in every look:** gold used on neutral stats on Progress and Leaks; a leftover "4.5" chip over the winner's cards; drill reveal text scrolling under Next.
+
+## Zenith run 7, 2026-12-02/03: the ClubWPT table
+Levi plays ClubWPT Gold: 8-handed, loose, with charts and HUDs banned while the client is open. Evidence and decisions are in CLUBWPT.md.
+- **Kept:**
+  - an opt-in ClubWPT 8-max table (5% rake capped at 8 BB, with 7- and 8-seat solves);
+  - pool-tuned bots;
+  - two labelled answers, with green = the "vs this table" pick at this table and Balanced in white (decision CLUBWPT §D3);
+  - records tagged by mode, so the 6-max record is untouched;
+  - a read-the-table question scored for calibration;
+  - six exploit lessons priced in BB against the pool model;
+  - a warm-up.
+- **Withheld:** the table answer at first-in spots (UTG to BTN) and in limped pots. The short pool solve limp-trapped premiums and contradicted sourced directions there.
+- **Not built:** the postflop table answer (node-lock). The vs-table edge is not proven (+22.6 BB/100, CI -6.5 to +51.6).

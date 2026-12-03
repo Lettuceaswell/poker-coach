@@ -111,3 +111,12 @@ See tools/score/v4-CLOSEOUT.md.
 - Ladder "River: facing a bet" claims a typical mistake costs 37.8 BB (assumed occurrence × EV gap); verify before trusting the order.
 - Why you're losing: "Where it happened" rows show "+0.0" in green; zero should not be green.
 - v1 tools/score/FROZEN.sha256 lists missing files.
+
+## After run 7 (2026-12-03, live as v37)
+1. Rebuild the vs-this-table pool solve longer, on the final balanced 8-max base. Then re-check the five sourced directions (tools/pool-spots.js) and un-withhold first-in spots only where they pass.
+2. Add the postflop vs-table answer (node-lock to the pool profile).
+3. Prove the edge: the paired sim CI must clear 0 before the app calls the table answer "better".
+4. Fix the 7/8-seat long tasks (up to 97 ms) and the status line crowding POT at 430x932.
+5. Coach line when there's no table answer: it says it twice ("vs this table: none yet, showing Balanced" plus "Balanced — no table answer here yet"). Use one line.
+6. Price the lessons with more hands. "Raise bigger against limpers" reads -0.42 BB/spot: re-check it before teaching it.
+7. Look follow-ups (SPEC "Look contest"): gold on neutral Progress/Leaks stats, the leftover chip on the winner's cards, and the reveal text under Next.
