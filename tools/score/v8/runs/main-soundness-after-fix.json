@@ -1,0 +1,48 @@
+{
+ "gauge": "v8",
+ "root": "/home/lettuceaswell/.cache/r8/freeze2/main",
+ "seedsScale": 1,
+ "only": "soundness",
+ "cats": {
+  "soundness": {
+   "points": 0,
+   "max": 30,
+   "subs": {
+    "exactness": {
+     "points": 0,
+     "max": 10,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    },
+    "directions": {
+     "points": 0,
+     "max": 8,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    },
+    "paired": {
+     "points": 0,
+     "max": 8,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    },
+    "robustness": {
+     "points": 0,
+     "max": 4,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    }
+   },
+   "notes": [
+    "js/postflop/poolbr.js missing: Soundness scores 0"
+   ],
+   "seconds": 0
+  }
+ },
+ "notes": [],
+ "uncappedTotal": 0,
+ "cappedTotal": 0,
+ "total": 0,
+ "max": 30,
+ "seconds": 0
+}

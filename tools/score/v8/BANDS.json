@@ -1,0 +1,68 @@
+{
+ "gauge": "v8",
+ "source": "runs/base-{1,2,3}.json (main 317823e snapshot; confirmed by a 4th clean run, 4.21)",
+ "rule": "category band = max(3-run spread, 0.5); total band = max(spread, 1.0)",
+ "cats": {
+  "coverage": {
+   "runs": [
+    0,
+    0,
+    0
+   ],
+   "max": 20,
+   "spread": 0,
+   "band": 0.5
+  },
+  "soundness": {
+   "runs": [
+    0,
+    0,
+    0
+   ],
+   "max": 30,
+   "spread": 0,
+   "band": 0.5
+  },
+  "pool": {
+   "runs": [
+    4.21,
+    4.21,
+    4.21
+   ],
+   "max": 10,
+   "spread": 0.0,
+   "band": 0.5
+  },
+  "learning": {
+   "runs": [
+    0,
+    0,
+    0
+   ],
+   "max": 25,
+   "spread": 0,
+   "band": 0.5
+  },
+  "clarity": {
+   "runs": [
+    0,
+    0,
+    0
+   ],
+   "max": 15,
+   "spread": 0,
+   "band": 0.5
+  }
+ },
+ "total": {
+  "runs": [
+   4.21,
+   4.21,
+   4.21
+  ],
+  "max": 100,
+  "spread": 0.0,
+  "band": 1.0,
+  "mean": 4.21
+ }
+}

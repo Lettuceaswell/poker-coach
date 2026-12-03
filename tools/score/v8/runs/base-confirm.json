@@ -1,0 +1,795 @@
+{
+ "gauge": "v8",
+ "root": "/home/lettuceaswell/.cache/r8/freeze2/main",
+ "seedsScale": 1,
+ "only": "all",
+ "cats": {
+  "coverage": {
+   "points": 0,
+   "max": 20,
+   "subs": {
+    "HU flop": {
+     "points": 0,
+     "max": 3,
+     "n": 8,
+     "ready": 0,
+     "estimate": 0,
+     "none": 8,
+     "share": 0,
+     "reason": "only 8 decisions (< 10)"
+    },
+    "HU turn": {
+     "points": 0,
+     "max": 3,
+     "n": 7,
+     "ready": 0,
+     "estimate": 0,
+     "none": 7,
+     "share": 0,
+     "reason": "only 7 decisions (< 10)"
+    },
+    "HU river": {
+     "points": 0,
+     "max": 3,
+     "n": 8,
+     "ready": 0,
+     "estimate": 0,
+     "none": 8,
+     "share": 0,
+     "reason": "only 8 decisions (< 10)"
+    },
+    "3-way": {
+     "points": 0,
+     "max": 3,
+     "n": 13,
+     "ready": 0,
+     "estimate": 0,
+     "none": 13,
+     "share": 0,
+     "reason": "0 ready + 0 estimate (half) of 13"
+    },
+    "4+-way": {
+     "points": 0,
+     "max": 3,
+     "n": 6,
+     "ready": 0,
+     "estimate": 0,
+     "none": 6,
+     "share": 0,
+     "reason": "only 6 decisions (< 10)"
+    },
+    "timing": {
+     "points": 0,
+     "max": 5,
+     "p50ms": 5000,
+     "p95ms": 5000,
+     "n": 42,
+     "reason": "p50 5000 ms (full <= 1500, zero at 4000), p95 5000 ms (full <= 2500, zero at 5000); a decision with no answer in 4000 ms counts 5000 ms"
+    }
+   },
+   "notes": [],
+   "raw": {
+    "sample": {
+     "seeds": [
+      20261203,
+      20261204,
+      20261205,
+      20261206
+     ],
+     "perClassTarget": 12,
+     "minPerClass": 10,
+     "maxHandsPerSeed": 70,
+     "budgetMs": 360000,
+     "waitMs": 4000,
+     "throttle": 4
+    },
+    "hands": 16,
+    "decisions": 42,
+    "sharpness": {
+     "HU flop": {
+      "n": 0,
+      "medianHalfWidthBB": null,
+      "clearShare": null
+     },
+     "HU turn": {
+      "n": 0,
+      "medianHalfWidthBB": null,
+      "clearShare": null
+     },
+     "HU river": {
+      "n": 0,
+      "medianHalfWidthBB": null,
+      "clearShare": null
+     },
+     "3-way": {
+      "n": 0,
+      "medianHalfWidthBB": null,
+      "clearShare": null
+     },
+     "4+-way": {
+      "n": 0,
+      "medianHalfWidthBB": null,
+      "clearShare": null
+     }
+    },
+    "seconds": 366,
+    "stub": false
+   },
+   "seconds": 368
+  },
+  "soundness": {
+   "points": 0,
+   "max": 30,
+   "subs": {
+    "exactness": {
+     "points": 0,
+     "max": 10,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    },
+    "directions": {
+     "points": 0,
+     "max": 8,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    },
+    "paired": {
+     "points": 0,
+     "max": 8,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    },
+    "robustness": {
+     "points": 0,
+     "max": 4,
+     "raw": "js/postflop/poolbr.js missing: engine not shipped",
+     "skipped": false
+    }
+   },
+   "notes": [
+    "js/postflop/poolbr.js missing: Soundness scores 0"
+   ],
+   "seconds": 0
+  },
+  "pool": {
+   "points": 4.21,
+   "max": 10,
+   "subs": {
+    "pool": {
+     "points": 4.21,
+     "max": 10,
+     "raw": "8/19 targets in band",
+     "targets": {
+      "vpip": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 36.5,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          32,
+          40
+         ]
+        },
+        {
+         "v": 36.5,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          32,
+          40
+         ]
+        }
+       ]
+      },
+      "pfr": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 13.2,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          12,
+          18
+         ]
+        },
+        {
+         "v": 13.2,
+         "n": 160000,
+         "inBand": true,
+         "band": [
+          12,
+          18
+         ]
+        }
+       ]
+      },
+      "openLimp": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 21.1,
+         "n": 61009,
+         "inBand": true,
+         "band": [
+          12,
+          25
+         ]
+        },
+        {
+         "v": 20.9,
+         "n": 60296,
+         "inBand": true,
+         "band": [
+          12,
+          25
+         ]
+        }
+       ]
+      },
+      "multiway": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 54.8,
+         "n": 15585,
+         "inBand": true,
+         "band": [
+          40,
+          60
+         ]
+        },
+        {
+         "v": 54.5,
+         "n": 15726,
+         "inBand": true,
+         "band": [
+          40,
+          60
+         ]
+        }
+       ]
+      },
+      "fishFoldTo3bet": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 32.5,
+         "n": 1119,
+         "inBand": true,
+         "band": [
+          30,
+          45
+         ]
+        },
+        {
+         "v": 33.9,
+         "n": 1115,
+         "inBand": true,
+         "band": [
+          30,
+          45
+         ]
+        }
+       ]
+      },
+      "passiveRiverAggr": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 17.5,
+         "n": 37129,
+         "inBand": true,
+         "band": [
+          0,
+          25
+         ]
+        },
+        {
+         "v": 17.4,
+         "n": 38121,
+         "inBand": true,
+         "band": [
+          0,
+          25
+         ]
+        }
+       ]
+      },
+      "passiveRiverRaise": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": 2.2,
+         "n": 12507,
+         "inBand": true,
+         "band": [
+          1,
+          8
+         ]
+        },
+        {
+         "v": 2.5,
+         "n": 12661,
+         "inBand": true,
+         "band": [
+          1,
+          8
+         ]
+        }
+       ]
+      },
+      "wtsdTable": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 82.6,
+         "n": 43971,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        },
+        {
+         "v": 83.2,
+         "n": 44237,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        }
+       ]
+      },
+      "foldToCbet.reg": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 18.8,
+         "n": 112,
+         "inBand": false,
+         "band": [
+          45,
+          65
+         ]
+        },
+        {
+         "v": 22.5,
+         "n": 102,
+         "inBand": false,
+         "band": [
+          45,
+          65
+         ]
+        }
+       ]
+      },
+      "foldToCbet.casual": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 10.2,
+         "n": 1346,
+         "inBand": false,
+         "band": [
+          35,
+          55
+         ]
+        },
+        {
+         "v": 10.1,
+         "n": 1272,
+         "inBand": false,
+         "band": [
+          35,
+          55
+         ]
+        }
+       ]
+      },
+      "foldToCbet.fish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 4.7,
+         "n": 2324,
+         "inBand": false,
+         "band": [
+          20,
+          40
+         ]
+        },
+        {
+         "v": 3.7,
+         "n": 2204,
+         "inBand": false,
+         "band": [
+          20,
+          40
+         ]
+        }
+       ]
+      },
+      "foldToCbet.bigfish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 7,
+         "n": 1894,
+         "inBand": false,
+         "band": [
+          15,
+          35
+         ]
+        },
+        {
+         "v": 7,
+         "n": 1878,
+         "inBand": false,
+         "band": [
+          15,
+          35
+         ]
+        }
+       ]
+      },
+      "foldToCbet.maniac": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 17.9,
+         "n": 496,
+         "inBand": false,
+         "band": [
+          25,
+          45
+         ]
+        },
+        {
+         "v": 18.8,
+         "n": 416,
+         "inBand": false,
+         "band": [
+          25,
+          45
+         ]
+        }
+       ]
+      },
+      "wtsd.reg": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 74.8,
+         "n": 2849,
+         "inBand": false,
+         "band": [
+          24,
+          32
+         ]
+        },
+        {
+         "v": 74.7,
+         "n": 2695,
+         "inBand": false,
+         "band": [
+          24,
+          32
+         ]
+        }
+       ]
+      },
+      "wtsd.casual": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 80.1,
+         "n": 9660,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        },
+        {
+         "v": 80.7,
+         "n": 9397,
+         "inBand": false,
+         "band": [
+          28,
+          38
+         ]
+        }
+       ]
+      },
+      "wtsd.fish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 86.2,
+         "n": 15769,
+         "inBand": false,
+         "band": [
+          33,
+          45
+         ]
+        },
+        {
+         "v": 87.1,
+         "n": 16281,
+         "inBand": false,
+         "band": [
+          33,
+          45
+         ]
+        }
+       ]
+      },
+      "wtsd.bigfish": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 83.3,
+         "n": 10680,
+         "inBand": false,
+         "band": [
+          33,
+          48
+         ]
+        },
+        {
+         "v": 83.2,
+         "n": 11179,
+         "inBand": false,
+         "band": [
+          33,
+          48
+         ]
+        }
+       ]
+      },
+      "wtsd.maniac": {
+       "inBand": false,
+       "perSeed": [
+        {
+         "v": 79.1,
+         "n": 5013,
+         "inBand": false,
+         "band": [
+          28,
+          40
+         ]
+        },
+        {
+         "v": 79.5,
+         "n": 4685,
+         "inBand": false,
+         "band": [
+          28,
+          40
+         ]
+        }
+       ]
+      },
+      "seatMix": {
+       "inBand": true,
+       "perSeed": [
+        {
+         "v": null,
+         "inBand": true
+        },
+        {
+         "v": null,
+         "inBand": true
+        }
+       ]
+      }
+     },
+     "inBand": 8,
+     "total": 19,
+     "failing": [
+      "wtsdTable",
+      "foldToCbet.reg",
+      "foldToCbet.casual",
+      "foldToCbet.fish",
+      "foldToCbet.bigfish",
+      "foldToCbet.maniac",
+      "wtsd.reg",
+      "wtsd.casual",
+      "wtsd.fish",
+      "wtsd.bigfish",
+      "wtsd.maniac"
+     ]
+    }
+   },
+   "notes": [
+    "out of band: wtsdTable, foldToCbet.reg, foldToCbet.casual, foldToCbet.fish, foldToCbet.bigfish, foldToCbet.maniac, wtsd.reg, wtsd.casual, wtsd.fish, wtsd.bigfish, wtsd.maniac"
+   ],
+   "seconds": 66
+  },
+  "learning": {
+   "points": 0,
+   "max": 25,
+   "subs": {
+    "serve": {
+     "points": 0,
+     "max": 8,
+     "reason": "only 0 club postflop items served over 8 days (need >= 20; [data-club-post])",
+     "served": 0,
+     "topShare": 0,
+     "mwShare": 0
+    },
+    "proof": {
+     "points": 0,
+     "max": 8,
+     "reason": "[data-before-now] never visible; [data-leak-closed=<planted id>] never visible by day 8"
+    },
+    "ladder": {
+     "points": 0,
+     "max": 4,
+     "reason": "0 distinct [data-rung-id^=club-post-] rungs (6 expected); data-bb order none NOT descending"
+    },
+    "home": {
+     "points": 0,
+     "max": 5,
+     "reason": "#clubHome [data-club-top-leak]: absent (expected club-post-fold-river); BB cost not shown; home visible false"
+    }
+   },
+   "notes": [],
+   "veto": null,
+   "raw": {
+    "improving": {
+     "days": [
+      {
+       "day": 1,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 2,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 3,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 4,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 5,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 6,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 7,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 8,
+       "items": 0,
+       "entry": "#modeToday"
+      }
+     ],
+     "closedSeen": [],
+     "proofSeen": null,
+     "ladder": [],
+     "home0": {
+      "homeVisible": false,
+      "topId": null,
+      "topBB": null,
+      "topText": null,
+      "beforeNow": null,
+      "closedDom": [],
+      "hookTop": null,
+      "gradingOn": null,
+      "start": false
+     },
+     "rewardsSeen": 0,
+     "pageErrors": 0
+    },
+    "stagnant": {
+     "days": [
+      {
+       "day": 1,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 2,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 3,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 4,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 5,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 6,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 7,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 8,
+       "items": 0,
+       "entry": "#modeToday"
+      }
+     ],
+     "closedSeen": [],
+     "rewards": [],
+     "pageErrors": 0
+    },
+    "seconds": 137,
+    "stub": false
+   },
+   "seconds": 138
+  },
+  "clarity": {
+   "points": 0,
+   "max": 15,
+   "subs": {
+    "labels": {
+     "points": 0,
+     "max": 4,
+     "reason": "0/0 answer screens have \"vs this table\" (as our model) + the right Balanced label; screen kinds reached none (4 needed for full). Bad: none"
+    },
+    "reason": {
+     "points": 0,
+     "max": 4,
+     "reason": "0/0 ready Why panels have [data-reason] with no jargon and the pick's action named. Bad: none"
+    },
+    "values": {
+     "points": 0,
+     "max": 3,
+     "reason": "of 0 ready screens: option BB = cs.br to 0.1 on 0; [data-close]+\"close\" exactly when cs.br.close on 0; no exact/solved/best/better/clearly and model label + [data-continuation] on 0. Bad: none"
+    },
+    "legibility": {
+     "points": 0,
+     "max": 4,
+     "reason": "0/10 (2 sizes x 5 looks) clean (no clipping/overlap, text >= 13 px, taps >= 44 px). no ready postflop answer reached at 390x844 Bad: none",
+     "legibility": []
+    }
+   },
+   "notes": [],
+   "raw": {
+    "screens": [],
+    "seconds": 103,
+    "stub": false
+   },
+   "seconds": 103
+  }
+ },
+ "notes": [],
+ "total": 4.21,
+ "max": 100,
+ "seconds": 675
+}
