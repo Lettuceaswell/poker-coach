@@ -3,6 +3,7 @@ import { className, handClass } from './coach.js';
 import { EQ_VS_RANDOM } from './strength.js';
 import * as CH from './chances.js';
 import * as CLUB from './club-store.js';
+import * as CP from './club-post.js';
 
 const KEY = 'poker-coach-history-v1';
 const MAX_HANDS = 400;
@@ -44,6 +45,7 @@ export function logDecision(rec) {
     cur.decisions.push(rec);
     CLUB.load().live = cur;
     CH.recordLive(rec);
+    CP.recordDecision(rec); // postflop vs the table answer: counts only when gradingOn (club-post.js)
     if (!rec.assisted && rec.estimate !== true) addLeak(rec.leak);
     CLUB.persist();
     return;

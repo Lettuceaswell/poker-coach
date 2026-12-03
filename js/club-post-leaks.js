@@ -1,0 +1,97 @@
+// ClubWPT postflop leak classifier (run 8, HOOKS "ClubWPT postflop leaks"). Pure: no DOM, no storage.
+// leakOfPost(rec) -> one of the six ids or null. It names the SPOT TYPE where the table answer (rec.br.pick) is the action
+// the leak fails to take, so every such decision is a chance; whether he got it wrong is isMistake(rec), separate.
+// Record fields read (all written by club-post.js decorate()):
+//   street, facing (bool), need (toCall/(pot+toCall)), players (live players incl. hero), hero [c,c] + board [c..] (hand class),
+//   br: {pick, chosen, chosenBB, bestBB, lossBB, close, pickLo, chosenHi, posterior:{seat:{reg,casual,fish,bigfish,maniac}}, bettor:seat|null, live:[opp seats]}
+// Cards are ints 0..51 (rank = c>>2, 0 = deuce .. 12 = ace).
+// Order matters when two spot types overlap: fold-river, call-maniac, thin-value, no-bluff-station, mw-cbet, pot-control (first match wins).
+import { evalHand } from './cards.js';
+
+export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
+export const LEAK_WORDS = {
+  'club-post-fold-river': 'You call big river bets from passive players with medium hands. They are value most of the time.',
+  'club-post-no-bluff-station': 'You bluff when a calling station is in the hand. They call too often for a bluff to work.',
+  'club-post-thin-value': 'You check behind hands that are worth a small bet. Loose players call with worse, so you leave money on the table.',
+  'club-post-mw-cbet': 'You bet the flop too often when several players see it. Someone usually has a piece, so check more.',
+  'club-post-call-maniac': 'You fold too much against a maniac. They bet with a lot of weak hands, so your medium hands can call.',
+  'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
+};
+export const MISTAKE_BB = 0.5;       // loss vs the shown pick must exceed this
+export const BIG_NEED = 1 / 3;       // a bet of half the pot or more: toCall/(pot+toCall) >= 1/3
+export const PASSIVE_MIN = 0.6;      // posterior weight (casual+fish+bigfish) to call the bettor passive
+export const MANIAC_MIN = 0.5;
+export const STATION_MIN = 0.5;      // posterior weight (fish+bigfish) to call a seat a calling station
+
+// Hand class vs the board: 'air' | 'medium' | 'strong' | 'monster'.
+//   monster = two pair or better made with a hero card, set/trips, straight, flush (a board-only hand is air)
+//   strong  = overpair, or top pair with a kicker of ten or better, or pocket pair over a paired board
+//   medium  = one pair below top pair: underpair, second/third pair, or weak top pair (kicker below ten); also a pocket pair under a paired board
+//   air     = no pair with a hero card (draws included: no made hand)
+export function handClassOf(hero, board) {
+  if (!hero || hero.length < 2 || !board || board.length < 3) return null;
+  const all = [...hero, ...board], cnt = new Array(13).fill(0);
+  for (const c of all) cnt[c >> 2]++;
+  const hr = [hero[0] >> 2, hero[1] >> 2], bt = Math.max(...board.map(c => c >> 2));
+  if (all.length >= 5) {
+    const s = evalHand(all);
+    if (Math.floor(s / 16 ** 5) >= 4 && !(board.length === 5 && evalHand(board) === s)) return 'monster'; // straight, flush, boat, quads
+  }
+  if (hr.some(r => cnt[r] >= 3)) return 'monster';
+  const pocket = hr[0] === hr[1];
+  const paired = [...new Set(hr)].filter(r => cnt[r] >= 2);   // hero ranks that make a pair or better
+  if (!pocket && paired.length === 2) return 'monster';        // two pair, both hero cards
+  if (pocket) {
+    const bc = new Array(13).fill(0); for (const c of board) bc[c >> 2]++;
+    const bpr = bc.reduce((m, c, r) => (c >= 2 ? r : m), -1);   // highest paired rank on the board
+    if (bpr >= 0) return hr[0] > bpr ? 'strong' : 'medium';     // two pair with a board pair: only strong when ours is higher
+    return hr[0] > bt ? 'strong' : 'medium';                   // overpair / underpair
+  }
+  if (paired.length === 1) {
+    const pr = paired[0];
+    if (pr === bt) { const kick = hr[0] === pr ? hr[1] : hr[0]; return kick >= 8 ? 'strong' : 'medium'; }
+    return 'medium';
+  }
+  return 'air';
+}
+
+const sumArch = (p, ks) => (p ? ks.reduce((s, k) => s + (p[k] || 0), 0) : 0);
+const PASSIVE = ['casual', 'fish', 'bigfish'], STATION = ['fish', 'bigfish'];
+const optKind = (k) => String(k || '').split(':')[0];
+const optBB = (k) => { const m = /:([\d.]+)/.exec(String(k || '')); return m ? +m[1] : 0; };
+
+export function isMistake(rec) {
+  const b = rec && rec.br;
+  if (!b || b.close || b.chosen == null || b.chosen === b.pick) return false;
+  if (typeof b.chosenHi === 'number' && typeof b.pickLo === 'number' && !(b.chosenHi < b.pickLo)) return false;
+  return typeof b.lossBB === 'number' && b.lossBB > MISTAKE_BB;
+}
+
+export function leakOfPost(rec) {
+  if (!rec || !rec.br || !rec.br.pick || rec.street === 'preflop' || !rec.street) return null;
+  const b = rec.br, pick = optKind(b.pick), post = b.posterior || {}, n = rec.players || 2;
+  const hc = rec.hclass || handClassOf(rec.hero, rec.board), facing = !!rec.facing;
+  if (!hc) return null;
+  const opps = (b.live && b.live.length ? b.live : Object.keys(post));
+  const bet = b.bettor != null ? post[b.bettor] : null;
+  const passiveBettor = sumArch(bet, PASSIVE) >= PASSIVE_MIN, maniacBettor = sumArch(bet, ['maniac']) >= MANIAC_MIN;
+  const station = opps.some(s => sumArch(post[s], STATION) >= STATION_MIN);
+  const medium = hc === 'medium', onePair = hc === 'medium' || hc === 'strong';
+  const passive = pick === 'check' || pick === 'call' || pick === 'fold';
+  // 1. calls a big river bet or raise from a passive player with a medium hand; the table answer is fold
+  if (rec.street === 'river' && facing && (rec.need || 0) >= BIG_NEED && passiveBettor && medium && pick === 'fold') return LEAK_IDS[0];
+  // 5. folds too much vs a maniac: facing a maniac's bet with a pair and the table answer is to continue
+  if (facing && maniacBettor && onePair && (pick === 'call' || pick === 'raise')) return LEAK_IDS[4];
+  // 3. checks behind a hand worth a thin value bet (heads-up, unbet, one pair or better but not a monster) and the answer is to bet
+  if (!facing && n <= 2 && onePair && pick === 'bet') return LEAK_IDS[2];
+  // 2. bluffs with nothing when a calling station is in; the answer is to give up
+  if (hc === 'air' && station && !(pick === 'bet' || pick === 'raise')) return LEAK_IDS[1];
+  // 4. c-bets the flop multiway with a hand that is not strong; the answer is to check
+  if (rec.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong' && pick === 'check') return LEAK_IDS[3];
+  // 6. one pair multiway: the answer keeps the pot small (check, call, or a bet of half the pot or less)
+  if (n >= 3 && onePair) {
+    const small = pick === 'bet' && optBB(b.pick) <= 0.5 * (rec.pot || 0);
+    if (passive || small) return LEAK_IDS[5];
+  }
+  return null;
+}
