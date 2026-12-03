@@ -29,7 +29,7 @@ function fidelity() {
     const rc = toCall ? 1 + (k % 4 === 1 ? 2 : 0) : 0; // some raiseCount 3 spots (bluff-raise gate)
     const prior = 10 * (6 + Math.floor(rng() * 30));
     const g = new Game({ sb: 5, bb: 10, rng, rake: { pct: 0.05, capBB: 8 } });
-    for (let i = 0; i <= opps; i++) g.addPlayer({ persona: arch, pool: 'clubwpt', isBot: true, stack: 1000, folded: false, out: false, allIn: false, cards: i === 0 ? cards : [], bet: 0, totalIn: prior });
+    for (let i = 0; i <= opps; i++) g.addPlayer({ persona: arch, pool: 'clubwpt', isBot: true, stack: 1000, folded: false, out: false, allIn: false, facedAt: null, cards: i === 0 ? cards : [], bet: 0, totalIn: prior });
     if (toCall) { g.players[1].bet = toCall; g.players[1].totalIn += toCall; g.players[1].stack -= toCall; }
     g.board = board; g.street = street; g.currentBet = toCall; g.lastRaise = Math.max(10, toCall); g.raiseCount = rc;
     g.toAct = 0; g.handOver = false; g.needs = new Set(); g.history = [];
@@ -40,20 +40,23 @@ function fidelity() {
     for (let i = 0; i < N; i++) {
       const d = decide(g, 0, r2);
       emp[d.type] = (emp[d.type] || 0) + 1;
-      if (d.type === 'raise') empTo[d.to] = (empTo[d.to] || 0) + 1;
+      if (d.type === 'raise') { const k = (toCall === 0 ? 'bet~' + (Math.floor((d.to / pot + 1e-9 - 0.45) / 0.1) * 0.1 + 0.45).toFixed(2) : 'to ' + d.to); empTo[k] = (empTo[k] || 0) + 1; }
     }
     // model
     const E = BR.equityVsRandom(board, opps, cards[0], cards[1]);
     const L = g.legal();
     const dist = BR.modelDist(CLUB_PERSONAS[arch], E, { canCheck: L.canCheck, toCall: L.toCall, pot, cb: g.currentBet, rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: 5, opps });
     const pred = {}; const predTo = {};
-    for (const d of dist) { pred[d.type] = (pred[d.type] || 0) + d.p; if (d.type === 'raise') predTo[d.to] = (predTo[d.to] || 0) + d.p; }
+    // sizes: decide()'s value bets are pot*(0.45+U*0.4), continuous, so compare per 0.1-pot bin (bluff 0.5 pot and the two raise
+    // formulas are single points; those keep exact `to`)
+    const binOf = (to) => (toCall === 0 ? 'bet~' + (Math.floor((to / pot + 1e-9 - 0.45) / 0.1) * 0.1 + 0.45).toFixed(2) : 'to ' + to);
+    for (const d of dist) { pred[d.type] = (pred[d.type] || 0) + d.p; if (d.type === 'raise') { const k = binOf(d.to); predTo[k] = (predTo[k] || 0) + d.p; } }
     let dev = 0, worst = '';
     const cmp = (label, p, c) => { fidelity.cmps = (fidelity.cmps || 0) + 1; const f = c / N; const band = Math.max(0.06, 2.576 * Math.sqrt(Math.max(p * (1 - p), 0.0004) / N)); const d = Math.abs(f - p); if (d > band) { rows.push({ k, arch, street, opps, label, p: +p.toFixed(3), f: +f.toFixed(3), band: +band.toFixed(3), E: +E.toFixed(3) }); } if (d > dev) { dev = d; worst = label; } };
     for (const t of ['fold', 'check', 'call', 'raise']) cmp(t, pred[t] || 0, emp[t] || 0);
     // sizes: every size either side with >= 3% mass
-    const tos = new Set([...Object.keys(predTo), ...Object.keys(empTo)].map(Number));
-    for (const to of tos) cmp('raise to ' + to, predTo[to] || 0, empTo[to] || 0);
+    const tos = new Set([...Object.keys(predTo), ...Object.keys(empTo)]);
+    for (const to of tos) cmp('raise ' + to, predTo[to] || 0, empTo[to] || 0);
     rows.push = rows.push; // keep array semantic
     fidelity.devs = (fidelity.devs || []).concat([dev]);
   }
@@ -373,6 +376,11 @@ function posterior() {
   console.log(`   preflop: limp strength ${limp.meanStrength.toFixed(3)} vs raise ${raised.meanStrength.toFixed(3)}`);
   check('a preflop raise narrows the hand distribution upward', raised.meanStrength > limp.meanStrength, '');
   void pf;
+  // heads-up the button is the small blind: a limp from the button must complete 5 more chips (not a free check)
+  const sbLimp = BR.posteriorSummary(base([{ street: 'preflop', seat: 1, type: 'call', amount: 10 }], { button: 1, nSeats: 2 }))[1];
+  const bbCheck = BR.posteriorSummary(base([{ street: 'preflop', seat: 1, type: 'check', amount: 10 }], { button: 0, nSeats: 2 }))[1];
+  console.log(`   heads-up blinds: button limp strength ${sbLimp.meanStrength.toFixed(3)} vs big blind check ${bbCheck.meanStrength.toFixed(3)}`);
+  check('heads-up blinds: the button is the small blind (a limp is a real call, a BB check is free)', sbLimp.meanStrength > bbCheck.meanStrength + 0.005, '');
 }
 
 // ---------------------------------------------------------------- robustness unit

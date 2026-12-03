@@ -121,7 +121,7 @@ function riverTable(board5) {
   for (let i = 0; i < n; i++) { byCard[c1[i]].push(sc[i]); byCard[c2[i]].push(sc[i]); }
   const sortedCard = byCard.map(a => Int32Array.from(a).sort());
   t = { n, c1, c2, sc, idx, sortedAll, sortedCard };
-  return cacheSet(tableCache, key, t, 700);
+  return cacheSet(tableCache, key, t, 1000);
 }
 function lowerBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
 function upperBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= v) lo = m + 1; else hi = m; } return lo; }
@@ -140,8 +140,9 @@ for (let n = 2; n <= 9; n++) { const r = [1]; for (let k = 1; k < n; k++) r.push
 const PARTS = [0, 0];
 // share vs nOpp random hands, treating opponents as independent given the board (card removal between
 // opponents ignored; checked against full Monte Carlo in the BR-004 test)
-function eRiver(board5, nOpp, c1, c2) {
-  const t = riverTable(board5), i = t.idx[c1 * 52 + c2];
+function eRiver(board5, nOpp, c1, c2) { return eRiverT(riverTable(board5), nOpp, c1, c2); }
+function eRiverT(t, nOpp, c1, c2) {
+  const i = t.idx[c1 * 52 + c2];
   oneParts(t, i, PARTS);
   const a = PARTS[0], b = PARTS[1];
   if (nOpp <= 1) return a + b / 2;
@@ -176,8 +177,9 @@ function scenFor(t, nOpp, K) {
   return s;
 }
 // full multi-opponent Monte Carlo on a river table (keeps card removal between opponents)
-function eMC(board5, nOpp, c1, c2, K) {
-  const t = riverTable(board5), i = t.idx[c1 * 52 + c2], s = scenFor(t, nOpp, K);
+function eMC(board5, nOpp, c1, c2, K) { return eMCT(riverTable(board5), nOpp, c1, c2, K); }
+function eMCT(t, nOpp, c1, c2, K) {
+  const i = t.idx[c1 * 52 + c2], s = scenFor(t, nOpp, K);
   const v = t.sc[i], ml = maskLo(c1) | maskLo(c2), mh = maskHi(c1) | maskHi(c2);
   let sum = 0, cnt = 0;
   for (let k = 0; k < K; k++) {
@@ -190,7 +192,40 @@ function eMC(board5, nOpp, c1, c2, K) {
 // Equity vs nOpp random hands of combo (c1,c2) on a board of 3..5 cards, cached.
 const eCache = new Map();
 const riverE = new Map(); // multiway river equity: board -> Map(combo*8+nOpp -> value)
-const FLOP_RUNOUTS = 160;
+const FLOP_RUNOUTS = 160, FLOP_RUNOUTS_MW = 500; // multiway low-equity hands need many runouts to hit decide()'s action mix (BR-004)
+const turnTableLists = new Map();
+function turnTables(board) { // river tables for every possible river card of a turn board
+  const key = boardKey(board);
+  let l = turnTableLists.get(key);
+  if (l) return l;
+  const on = new Set(board);
+  l = [];
+  for (let c = 0; c < 52; c++) if (!on.has(c)) l.push(riverTable([...board, c]));
+  if (turnTableLists.size >= 16) turnTableLists.delete(turnTableLists.keys().next().value);
+  turnTableLists.set(key, l);
+  return l;
+}
+const flopTableLists = new Map();
+// river tables for M sampled (turn, river) runouts of a flop board, resolved once per board
+function flopTables(board, M) {
+  const key = boardKey(board) + '|' + M;
+  let l = flopTableLists.get(key);
+  if (l) return l;
+  const on = new Set(board);
+  const rest = []; for (let c = 0; c < 52; c++) if (!on.has(c)) rest.push(c);
+  const rng = mulberry(seedOf(boardKey(board)) + 17);
+  const turns = rest.slice();
+  for (let i = turns.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [turns[i], turns[j]] = [turns[j], turns[i]]; }
+  l = [];
+  for (let m = 0; m < M; m++) {
+    const tc = turns[m % turns.length];
+    let rc; do { rc = rest[Math.floor(rng() * rest.length)]; } while (rc === tc);
+    l.push(riverTable([...board, tc, rc]));
+  }
+  if (flopTableLists.size >= 3) flopTableLists.delete(flopTableLists.keys().next().value);
+  flopTableLists.set(key, l);
+  return l;
+}
 export function equityVsRandom(board, nOpp, c1, c2) {
   nOpp = Math.max(1, nOpp);
   if (board.length === 5) {
@@ -210,25 +245,25 @@ export function equityVsRandom(board, nOpp, c1, c2) {
   const rest = []; for (let c = 0; c < 52; c++) if (!on.has(c)) rest.push(c);
   let v;
   if (board.length === 4) {
-    let sum = 0;
-    for (const r of rest) sum += nOpp === 1 ? eRiver([...board, r], 1, c1, c2) : eMC([...board, r], nOpp, c1, c2, 500);
-    v = sum / rest.length;
-  } else {
-    const rng = mulberry(seedOf(boardKey(board)) + 17);
-    const turns = rest.slice();
-    for (let i = turns.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [turns[i], turns[j]] = [turns[j], turns[i]]; }
-    const M = FLOP_RUNOUTS, MC_M = 48;
-    let sumI = 0, corr = 0;
-    for (let m = 0; m < M; m++) {
-      const tc = turns[m % turns.length];
-      let rc; do { rc = rest[Math.floor(rng() * rest.length)]; } while (rc === tc);
-      const b5 = [...board, tc, rc];
-      const ind = eRiver(b5, nOpp, c1, c2);
-      sumI += ind;
-      // control variate: the independence shortcut is biased for weak hands multiway; correct it on a subset
-      if (nOpp > 1 && m < MC_M) corr += eMC(b5, nOpp, c1, c2, 700) - ind;
+    let sum = 0, n = 0;
+    for (const t of turnTables(board)) {
+      if (t.idx[c1 * 52 + c2] < 0) continue;
+      sum += nOpp === 1 ? eRiverT(t, 1, c1, c2) : eMCT(t, nOpp, c1, c2, 500); n++;
     }
-    v = sumI / M + (nOpp > 1 ? corr / MC_M : 0);
+    v = sum / n;
+  } else {
+    const M = nOpp > 1 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = 48;
+    const tl = flopTables(board, M);
+    let sumI = 0, corr = 0, nI = 0, nC = 0;
+    for (let m = 0; m < M; m++) {
+      const t = tl[m];
+      if (t.idx[c1 * 52 + c2] < 0) continue; // this runout uses one of the hand's own cards
+      const ind = eRiverT(t, nOpp, c1, c2);
+      sumI += ind; nI++;
+      // control variate: the independence shortcut is biased for weak hands multiway; correct it on a subset
+      if (nOpp > 1 && nC < MC_M) { corr += eMCT(t, nOpp, c1, c2, 700) - ind; nC++; }
+    }
+    v = sumI / nI + (nC ? corr / nC : 0);
   }
   return cacheSet(eCache, key, v, 200000) && v;
 }
@@ -505,7 +540,8 @@ function observedActions(spot) {
   const n = spot.nSeats;
   if (spot.button != null && n) {
     const bets = new Array(n).fill(0);
-    const sbI = (spot.button + 1) % n, bbI = (spot.button + 2) % n;
+    // heads-up the button is the small blind (engine.js); otherwise SB = button+1, BB = button+2
+    const sbI = n === 2 ? spot.button : (spot.button + 1) % n, bbI = n === 2 ? (spot.button + 1) % n : (spot.button + 2) % n;
     bets[sbI] = sb; bets[bbI] = bb;
     let cb = bb, rc = 0;
     for (const a of hist) {
