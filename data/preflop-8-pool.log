@@ -1,0 +1,49 @@
+vs-this-table preflop file: 523578 nodes (152432 base, 371146 limp-extension), 88484513 entries, buildPoolTree(8) = buildLimpTree(8, 1)
+method: ES-MCCFR restricted-Nash-style best response, every seat traverser; opponents play the locked pool policy w.p. p per seat per deal else their free strategy; hidden archetype per seat per deal by CLUB_WEIGHTS
+p 0.9 (chosen on tuning seeds 1-99, see the tune lines in the log), prior 10, rake 0.05 cap 8 at showdown, persona-hash 769321104b89b93e
+seeds 1,2,3,4 per-seed it 7560000,8280000,7460000,8060000 total it 31360000
+nodes reached by at least one seed: 131831 of 247096 decision nodes; the rest keep the Balanced prior row (vis 0)
+rows with no Balanced row and no visits (limp-extension nodes nobody reached) filled with the pool-average policy: 26516525 node-class rows
+base data/preflop-8.bin sha256 1a41d4f2ce9a0180c0b363c139954ac986432699fa915f85ab719bb06184c608
+merge: visit-weighted per node+class (traverser visits, Uint16 saturating at 65535 per seed); vis byte = round(log2(visits+1)*4)
+sha256 e1e8b70eee2118b228d4cd945f6cc7490c542d1044da8a25297bb14e81a10ada data/preflop-8-pool.bin
+sha256 fd7053335af2e5095061927b101cc17b637f1740c560f4e1317f47b4c62c7c34 data/preflop-8-pool.vis
+seed 1 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 40 min, seed 1, p 0.9, prior 10, build 11420 ms / base data/preflop-8.bin sha256 1a41d4f2ce9a0180c0b363c139954ac986432699fa915f85ab719bb06184c608 persona-hash 769321104b89b93e rake 0.05 cap 8
+seed 2 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 40 min, seed 2, p 0.9, prior 10, build 9946 ms / base data/preflop-8.bin sha256 1a41d4f2ce9a0180c0b363c139954ac986432699fa915f85ab719bb06184c608 persona-hash 769321104b89b93e rake 0.05 cap 8
+seed 3 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 40 min, seed 3, p 0.9, prior 10, build 11602 ms / base data/preflop-8.bin sha256 1a41d4f2ce9a0180c0b363c139954ac986432699fa915f85ab719bb06184c608 persona-hash 769321104b89b93e rake 0.05 cap 8
+seed 4 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 40 min, seed 4, p 0.9, prior 10, build 10242 ms / base data/preflop-8.bin sha256 1a41d4f2ce9a0180c0b363c139954ac986432699fa915f85ab719bb06184c608 persona-hash 769321104b89b93e rake 0.05 cap 8
+
+finish 2026-12-03T04:10:45-06:00: seeds 1 2 3 4, p 0.9
+gz sizes: data/preflop-8-pool.bin.gz 6933613;data/preflop-8-pool.vis.gz 137693;
+spot table:
+spot | hero hand | vs-this-table (fold/call/raise %) | Balanced | est
+iso | KJo | 0/0/100 | 0/0/100 | exact
+iso | A9o | 0/0/100 | 0/0/100 | exact
+iso | 98s | 1/0/99 | 0/0/100 | exact
+iso | 77 | 0/0/100 | 0/0/100 | exact
+  ==> Isolate one limper (BTN; UTG limps, others fold): expected more-raise; got same; MISMATCH; avg table r/c/f 100/0/0 Balanced 100/0/0; why: pool limpers are weak and fold to a raise or call badly; Balanced treats the limp as dead money
+btn-open | K9o | 0/20/80 | 0/0/100 | exact
+btn-open | Q8o | 0/0/100 | 0/0/100 | exact
+btn-open | A5o | 0/66/34 | 0/0/100 | exact
+btn-open | 96s | 0/2/98 | 25/0/75 | exact
+  ==> BTN open, folded to hero: expected more-raise; got more-call; MISMATCH; avg table r/c/f 78/22/0 Balanced 94/0/6; why: blinds are loose-passive callers and rarely 3-bet, so marginal hands that win on the flop gain
+3bet-fish-open | AQo | 0/0/100 | 0/8/92 | exact
+3bet-fish-open | JJ | 0/0/100 | 0/2/98 | exact
+3bet-fish-open | KQs | 0/0/100 | 0/36/64 | exact
+  ==> 3-bet over a UTG1 open (BTN; UTG1 raises 2.5x): expected more-raise; got more-raise; MATCH; avg table r/c/f 100/0/0 Balanced 85/15/0; why: the pool calls and under-4-bets, so strong value hands should put more money in
+bb-vs-limp | T9s | 0/10/90 | 0/80/20 | exact
+bb-vs-limp | K8o | 0/3/97 | 0/100/0 | exact
+bb-vs-limp | Q7s | 0/17/83 | 0/99/1 | exact
+bb-vs-limp | J5o | 0/5/95 | 0/94/6 | exact
+  ==> BB after UTG limp and SB complete: expected more-raise; got more-raise; MATCH; avg table r/c/f 91/9/0 Balanced 7/93/0; why: weak limpers fold to a raise; BB closes the action with position-less but initiative-rich raises
+sb-complete | 85o | 1/0/99 | 100/0/0 | exact
+sb-complete | K4s | 3/7/90 | 0/100/0 | exact
+sb-complete | Q9o | 0/0/99 | 0/100/0 | exact
+sb-complete | 64s | 10/7/83 | 100/0/0 | exact
+  ==> SB, folded to hero: expected less-call; got more-raise; MISMATCH; avg table r/c/f 93/4/4 Balanced 0/50/50; why: pool BBs raise much of their range over a completion, so completing loses its cheap-flop advantage
+tune:
+tune 2026-12-03T08:05:16.396Z: p grid 0.5,0.7,0.9 tuning solve seeds 11,12,13, 6 min each, eval seed 51 deals 30000; Exploit seeds (7701, 7702) and the gauge's regular-only evaluation table are not used; robustness here = opponents on the Balanced base strategy
+p 0.5: pool diff 19.84 +-6.88 BB/100 ; vs Balanced opponents diff -10.07 +-4.86 BB/100
+p 0.7: pool diff 30.72 +-6.81 BB/100 ; vs Balanced opponents diff -4.59 +-4.61 BB/100
+p 0.9: pool diff 33.23 +-6.61 BB/100 ; vs Balanced opponents diff -1.47 +-4.61 BB/100
+chosen p 0.9 (rule: max pool diff among p whose paired diff against Balanced-strategy opponents is >= -3 BB/100; note short solves barely leave the base, so this check mostly guards against the lock breaking the base)
