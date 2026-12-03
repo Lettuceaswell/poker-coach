@@ -233,6 +233,108 @@ async function toy() {
   check('toy: mean signed error within +-0.05 BB', Math.abs(sum / n) <= 0.05, (sum / n).toFixed(4));
 }
 
+
+// ---------------------------------------------------------------- own exact enumerator (independent of poolbr.js: engine.js Game for state, rakeDue, legality)
+function ownEnumerator() {
+  console.log('\n== BR-002/003 own exact enumerator vs engine (HU + 3-player toy river spots) ==');
+  const tier = (cards, board) => { const cat = Math.floor(evalHand([...cards, ...board]) / 16 ** 5); return cat >= 2 ? 2 : cat; };
+  const cloneG = (g) => { const n = Object.create(Object.getPrototypeOf(g)); Object.assign(n, g); n.players = g.players.map(p => ({ ...p, cards: p.cards.slice() })); n.board = g.board.slice(); n.needs = new Set(g.needs); n.history = g.history.map(x => ({ ...x })); return n; };
+  const mkGame = (spot, np, h) => {
+    const g = new Game({ sb: 5, bb: 10, rake: spot.rake });
+    const bets = {}; for (const x of spot.history) bets[x.seat] = x.amount;
+    const prior = spot.pot - Object.values(bets).reduce((a, b) => a + b, 0);
+    for (let i = 0; i < np; i++) g.addPlayer({ stack: spot.stacks[i] * 10 - (bets[i] || 0) + (bets[i] || 0), bet: bets[i] || 0, totalIn: Math.floor(prior / np) + (i < prior % np ? 1 : 0) + (bets[i] || 0), folded: false, out: false, allIn: false, facedAt: null, cards: [0, 1] });
+    g.board = spot.board.slice(); g.street = 'river'; g.currentBet = spot.currentBet; g.lastRaise = Math.max(10, spot.currentBet); g.raiseCount = spot.raiseCount;
+    g.handOver = false; g.button = np - 1; g.history = spot.history.map(x => ({ ...x }));
+    g.needs = new Set(spot.live.filter(s => s === h || !spot.history.length || (s !== 1)).filter(s => s === h || s > h || spot.history.length));
+    return g;
+  };
+  const rng = mulberry32(9100000);
+  let n = 0, maxd = 0, sum = 0, inside = 0, raiseSpots = 0;
+  const specs = [[0.05, 0.3, 0.6, 0.7, 0.2, 0, 0, 0.03, 0.2], [0, 0.2, 0.7, 0.95, 0.55, 0.05, 0, 0, 0.35], [0.4, 0.55, 0.85, 0.55, 0.15, 0, 0.15, 0.2, 0.4], [0, 0.15, 0.5, 0.8, 0.35, 0.05, 0, 0, 0]];
+  for (let i = 0; i < 20; i++) {
+    const np = i < 12 ? 2 : 3, facing = i % 3 === 2, sp = specs[i % 4];
+    const used = new Set(), draw = () => { for (;;) { const c = Math.floor(rng() * 52); if (!used.has(c)) { used.add(c); return c; } } };
+    const board = [0, 1, 2, 3, 4].map(draw), hero = [draw(), draw()];
+    const ranges = {}; for (let v = 1; v < np; v++) { ranges[v] = []; for (let k = 0; k < (np === 2 ? 9 : 5); k++) ranges[v].push({ cards: [draw(), draw()], w: 1 + Math.floor(rng() * 4) }); }
+    const pot0 = 10 * (12 + Math.floor(rng() * 20)), bet = facing ? Math.round(pot0 * 0.6 / 5) * 5 : 0;
+    const live = facing ? (np === 2 ? [1, 0] : [1, 0, 2]) : [...Array(np).keys()];
+    const spot = { street: 'river', board, heroSeat: 0, hero, bb: 10, sb: 5, rake: { pct: 0.05, capBB: 8 }, reads: {}, stacks: Object.fromEntries([...Array(np).keys()].map(k => [k, 200])),
+      pot: pot0 + bet, toCall: bet, currentBet: bet, raiseCount: facing ? 1 : 0, live, history: facing ? [{ street: 'river', seat: 1, type: 'raise', amount: bet }] : [] };
+    const policy = (v) => {
+      const t = tier(v.cards, v.board), rnd = (x) => Math.max(5, Math.round(x / 5) * 5);
+      if (v.toCall === 0) { const pb = sp[t]; return pb > 0 ? [{ type: 'raise', to: rnd(v.pot * 0.5), p: pb }, { type: 'check', p: 1 - pb }] : [{ type: 'check', p: 1 }]; }
+      const pf = sp[3 + t], pr = v.raiseCount >= 3 ? 0 : sp[6 + t];
+      const o = [{ type: 'fold', p: pf }, { type: 'call', p: Math.max(0, 1 - pf - pr) }]; if (pr > 0) o.push({ type: 'raise', to: rnd(v.currentBet * 2.6 + v.pot * 0.1), p: pr }); return o;
+    };
+    const res = BR.brAnswer(spot, { villainRanges: ranges, policy, seed: 1 });
+    // enumeration: joint worlds (weights), recursion over the public tree with the engine
+    let worlds = [{ c: {}, w: 1 }];
+    const dead = new Set([...board, ...hero]);
+    for (let v = 1; v < np; v++) { const nx = []; for (const it of worlds) for (const e of ranges[v]) { if (e.cards.some(c => dead.has(c)) || Object.values(it.c).some(cc => cc.some(c => e.cards.includes(c)))) continue; nx.push({ c: { ...it.c, [v]: e.cards }, w: it.w * e.w }); } worlds = nx; }
+    const tw = worlds.reduce((a, b) => a + b.w, 0); worlds.forEach(x => { x.w /= tw; });
+    const g0 = mkGame(spot, np, 0), hero0 = g0.players[0].totalIn;
+    // reset needs for the engine: hero first (not facing) -> everyone; facing -> hero then seat 2 (3p)
+    g0.needs = new Set(facing ? (np === 2 ? [0] : [0, 2]) : [...Array(np).keys()]);
+    g0.toAct = 0;
+    if (facing && np === 3) { /* order: seat1 bet already, hero (0) acts, then seat 2 */ }
+    const val = (g, ws) => {
+      if (g.handOver) {
+        let tot = 0;
+        for (const x of ws) {
+          const alive = g.players.map((p, i) => i).filter(i => !g.players[i].folded);
+          const pot = g.totalPot, rk = g.rakeDue();
+          let pay = 0;
+          if (!g.players[0].folded) {
+            if (alive.length === 1) pay = pot - rk;
+            else { const sc = alive.map(i => evalHand([...(i === 0 ? hero : x.c[i]), ...board])); const best = Math.max(...sc); if (sc[alive.indexOf(0)] === best) { const k = sc.filter(v => v === best).length; pay = Math.floor((pot - rk) / k) + (alive.indexOf(0) === sc.indexOf(best) ? ((pot - rk) % k) : 0); } }
+          }
+          tot += x.w * (pay - (g.players[0].totalIn - hero0));
+        }
+        return tot;
+      }
+      const seat = g.toAct, L = g.legal();
+      if (seat === 0) {
+        const opts = L.canCheck ? [['check']] : [['fold'], ['call']];
+        let best = -Infinity;
+        for (const [t] of opts) { const g2 = cloneG(g); g2.act(t); best = Math.max(best, val(g2, ws)); }
+        return best;
+      }
+      const groups = new Map();
+      for (const x of ws) {
+        const view = { seat, cards: x.c[seat], board, pot: g.totalPot, toCall: L.toCall, currentBet: g.currentBet, raiseCount: g.raiseCount, street: 'river', opps: g.players.filter((p, j) => j !== seat && !p.folded).length, history: [] };
+        const raw = policy(view); const z = raw.reduce((a, b) => a + b.p, 0);
+        for (const a of raw) {
+          if (a.p <= 0) continue;
+          let type = a.type, to = a.to;
+          if (L.canCheck && (type === 'fold' || type === 'call')) type = 'check';
+          if (type === 'raise' && !L.canRaise) type = L.canCheck ? 'check' : 'call';
+          if (type === 'raise') to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to)));
+          const k = type + ':' + (type === 'raise' ? to : '');
+          if (!groups.has(k)) groups.set(k, { type, to, ws: [] });
+          groups.get(k).ws.push({ c: x.c, w: x.w * a.p / z });
+        }
+      }
+      let tot = 0;
+      for (const gr of groups.values()) { const g2 = cloneG(g); g2.act(gr.type, gr.to); tot += val(g2, gr.ws); }
+      return tot;
+    };
+    for (const o of res.options) {
+      const [t, x] = o.key.split(':'); const g2 = cloneG(g0);
+      if (t === 'bet' || t === 'raise') g2.act('raise', Math.round(+x * 10)); else g2.act(t);
+      const b = val(g2, worlds) / 10;
+      const d = o.bb - b; n++; sum += d; maxd = Math.max(maxd, Math.abs(d));
+      if (b >= o.lo - 1e-9 && b <= o.hi + 1e-9) inside++;
+      if (Math.abs(d) > 0.15) console.log('   off', i, np + 'p', facing ? 'facing' : 'first', o.key, 'engine', o.bb.toFixed(3), 'enumerator', b.toFixed(3));
+    }
+    if (facing || sp[8] > 0) raiseSpots++;
+  }
+  console.log(`   20 spots (12 HU, 8 3-player), ${n} options: max |diff| ${maxd.toFixed(3)} BB, mean signed ${(sum / n).toFixed(4)} BB, enumerator value inside [lo,hi] ${inside}/${n}, spots with a villain raise possible ${raiseSpots}`);
+  check('own enumerator: |engine - enumerator| <= 0.15 BB on every option', maxd <= 0.15, maxd.toFixed(3));
+  check('own enumerator: mean signed error within +-0.05 BB', Math.abs(sum / n) <= 0.05, (sum / n).toFixed(4));
+  check('own enumerator: enumerator value inside the reported interval on >= 95% of options', inside / n >= 0.95, `${inside}/${n}`);
+}
+
 // ---------------------------------------------------------------- BR-009 posterior
 function posterior() {
   console.log('\n== BR-009 Bayes posterior ==');
@@ -286,7 +388,7 @@ function robust() {
 
 if (want('hidden')) await hidden();
 if (want('coverage')) await coverage();
-if (want('toy')) await toy();
+if (want('toy')) { await toy(); ownEnumerator(); }
 if (want('posterior')) posterior();
 if (want('robust')) robust();
 if (want('fidelity')) fidelity();
