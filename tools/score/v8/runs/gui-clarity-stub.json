@@ -1,0 +1,410 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/r8-main-gui",
+ "seedsScale": 1,
+ "only": "clarity",
+ "cats": {
+  "clarity": {
+   "points": 15,
+   "max": 15,
+   "subs": {
+    "labels": {
+     "points": 4,
+     "max": 4,
+     "reason": "14/14 answer screens have \"vs this table\" (as our model) + the right Balanced label; screen kinds reached status line, Why panel, drill reveal, rung example (4 needed for full). Bad: none"
+    },
+    "reason": {
+     "points": 4,
+     "max": 4,
+     "reason": "6/6 ready Why panels have [data-reason] with no jargon and the pick's action named. Bad: none"
+    },
+    "values": {
+     "points": 3,
+     "max": 3,
+     "reason": "of 12 ready screens: option BB = cs.br to 0.1 on 12; [data-close]+\"close\" exactly when cs.br.close on 12; no exact/solved/best/better/clearly and model label + [data-continuation] on 12. Bad: none"
+    },
+    "legibility": {
+     "points": 4,
+     "max": 4,
+     "reason": "10/10 (2 sizes x 5 looks) clean (no clipping/overlap, text >= 13 px, taps >= 44 px).  Bad: none",
+     "legibility": [
+      {
+       "size": "430x932",
+       "look": "classic",
+       "bodyLook": "classic",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "classic",
+       "bodyLook": "classic",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "lounge",
+       "bodyLook": "lounge",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "lounge",
+       "bodyLook": "lounge",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "arcade",
+       "bodyLook": "arcade",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "arcade",
+       "bodyLook": "arcade",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "paper",
+       "bodyLook": "paper",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "paper",
+       "bodyLook": "paper",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "430x932",
+       "look": "tv",
+       "bodyLook": "tv",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      },
+      {
+       "size": "390x844",
+       "look": "tv",
+       "bodyLook": "tv",
+       "clip": [],
+       "small": [],
+       "taps": [],
+       "overlap": [],
+       "n": 9
+      }
+     ]
+    }
+   },
+   "notes": [],
+   "raw": {
+    "screens": [
+     {
+      "kind": "status line hu",
+      "live": 2,
+      "graded": {
+       "kind": "status line hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel hu",
+      "live": 2,
+      "graded": {
+       "kind": "Why panel hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line mw",
+      "live": 3,
+      "graded": {
+       "kind": "status line mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel mw",
+      "live": 3,
+      "graded": {
+       "kind": "Why panel mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line mw",
+      "live": 3,
+      "graded": {
+       "kind": "status line mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel mw",
+      "live": 3,
+      "graded": {
+       "kind": "Why panel mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line mw",
+      "live": 3,
+      "graded": {
+       "kind": "status line mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel mw",
+      "live": 3,
+      "graded": {
+       "kind": "Why panel mw",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line hu",
+      "live": 2,
+      "graded": {
+       "kind": "status line hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel hu",
+      "live": 2,
+      "graded": {
+       "kind": "Why panel hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "status line hu",
+      "live": 2,
+      "graded": {
+       "kind": "status line hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "Why panel hu",
+      "live": 2,
+      "graded": {
+       "kind": "Why panel hu",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": true,
+       "reasonHas": true,
+       "jargon": null,
+       "dirOk": true,
+       "reasonText": "Raise: loose players call this with weaker hands, so it wins more.",
+       "bbOk": true,
+       "bbWhy": "",
+       "closeOk": true,
+       "wordsOk": true,
+       "wordsWhy": ""
+      }
+     },
+     {
+      "kind": "drill reveal",
+      "live": 2,
+      "graded": {
+       "kind": "drill reveal",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": false
+      }
+     },
+     {
+      "kind": "rung example",
+      "live": 3,
+      "graded": {
+       "kind": "rung example",
+       "labels": true,
+       "labelWhy": "",
+       "bannedAny": null,
+       "ready": false
+      }
+     }
+    ],
+    "seconds": 141,
+    "stub": true
+   },
+   "seconds": 142
+  }
+ },
+ "notes": [],
+ "total": 15,
+ "max": 15,
+ "seconds": 142
+}

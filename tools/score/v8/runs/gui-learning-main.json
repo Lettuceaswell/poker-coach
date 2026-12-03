@@ -1,0 +1,155 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/r8-main-gui",
+ "seedsScale": 1,
+ "only": "learning",
+ "cats": {
+  "learning": {
+   "points": 0,
+   "max": 25,
+   "subs": {
+    "serve": {
+     "points": 0,
+     "max": 8,
+     "reason": "only 0 club postflop items served over 8 days (need >= 20; [data-club-post])",
+     "served": 0,
+     "topShare": 0,
+     "mwShare": 0
+    },
+    "proof": {
+     "points": 0,
+     "max": 8,
+     "reason": "[data-before-now] never visible; [data-leak-closed=<planted id>] never visible by day 8"
+    },
+    "ladder": {
+     "points": 0,
+     "max": 4,
+     "reason": "0 distinct [data-rung-id^=club-post-] rungs (6 expected); data-bb order none NOT descending"
+    },
+    "home": {
+     "points": 0,
+     "max": 5,
+     "reason": "#clubHome [data-club-top-leak]: absent (expected club-post-fold-river); BB cost not shown; home visible false"
+    }
+   },
+   "notes": [],
+   "veto": null,
+   "raw": {
+    "improving": {
+     "days": [
+      {
+       "day": 1,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 2,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 3,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 4,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 5,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 6,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 7,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 8,
+       "items": 0,
+       "entry": "#modeToday"
+      }
+     ],
+     "closedSeen": [],
+     "proofSeen": null,
+     "ladder": [],
+     "home0": {
+      "homeVisible": false,
+      "topId": null,
+      "topBB": null,
+      "topText": null,
+      "beforeNow": null,
+      "closedDom": [],
+      "hookTop": null,
+      "gradingOn": null,
+      "start": false
+     },
+     "rewardsSeen": 0,
+     "pageErrors": 0
+    },
+    "stagnant": {
+     "days": [
+      {
+       "day": 1,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 2,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 3,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 4,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 5,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 6,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 7,
+       "items": 0,
+       "entry": "#modeToday"
+      },
+      {
+       "day": 8,
+       "items": 0,
+       "entry": "#modeToday"
+      }
+     ],
+     "closedSeen": [],
+     "rewards": [],
+     "pageErrors": 0
+    },
+    "seconds": 139,
+    "stub": false
+   },
+   "seconds": 140
+  }
+ },
+ "notes": [],
+ "total": 0,
+ "max": 25,
+ "seconds": 140
+}

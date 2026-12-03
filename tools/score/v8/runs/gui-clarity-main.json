@@ -1,0 +1,46 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/r8-main-gui",
+ "seedsScale": 1,
+ "only": "clarity",
+ "cats": {
+  "clarity": {
+   "points": 0,
+   "max": 15,
+   "subs": {
+    "labels": {
+     "points": 0,
+     "max": 4,
+     "reason": "0/0 answer screens have \"vs this table\" (as our model) + the right Balanced label; screen kinds reached none (4 needed for full). Bad: none"
+    },
+    "reason": {
+     "points": 0,
+     "max": 4,
+     "reason": "0/0 ready Why panels have [data-reason] with no jargon and the pick's action named. Bad: none"
+    },
+    "values": {
+     "points": 0,
+     "max": 3,
+     "reason": "of 0 ready screens: option BB = cs.br to 0.1 on 0; [data-close]+\"close\" exactly when cs.br.close on 0; no exact/solved/best/better/clearly and model label + [data-continuation] on 0. Bad: none"
+    },
+    "legibility": {
+     "points": 0,
+     "max": 4,
+     "reason": "0/10 (2 sizes x 5 looks) clean (no clipping/overlap, text >= 13 px, taps >= 44 px). no ready postflop answer reached at 390x844 Bad: none",
+     "legibility": []
+    }
+   },
+   "notes": [],
+   "raw": {
+    "screens": [],
+    "seconds": 303,
+    "stub": false
+   },
+   "seconds": 304
+  }
+ },
+ "notes": [],
+ "total": 0,
+ "max": 15,
+ "seconds": 304
+}

@@ -88,9 +88,9 @@ async function testsVeto(root, mainRoot, extra = [], onlyExtra = false) {
 }
 
 // green rule = frozen v6 checkGreen (fixtures/green-exempt.json) + the table pick: the green row of [data-answer=table] (HOOKS: pick row has class "pick") is tagged .rec
-// (a frozen pick selector) for the duration of the scan, so only a green that is not the table pick fires. Green inside Balanced is checked separately (always a veto).
+// (a frozen pick selector) for the duration of the scan, so only a green that is not the table pick fires. The existing answer-progress meter (.meter, js/app.js:1077, green on main too) is exempt as pre-existing, not a pick cue. Green inside Balanced is checked separately (always a veto).
 async function greenCheck(p, label) {
-  await p.evaluate(() => document.querySelectorAll('[data-answer="table"] .pick, [data-answer="table"] [data-opt].pick').forEach(e => { if (!e.classList.contains('rec')) { e.classList.add('rec'); e.setAttribute('data-g8rec', '1'); } }));
+  await p.evaluate(() => document.querySelectorAll('[data-answer="table"] .pick, [data-answer="table"] [data-opt].pick, .meter, .meter i').forEach(e => { if (!e.classList.contains('rec')) { e.classList.add('rec'); e.setAttribute('data-g8rec', '1'); } }));
   try { return await checkGreen(p, label); } finally { await p.evaluate(() => document.querySelectorAll('[data-g8rec]').forEach(e => { e.classList.remove('rec'); e.removeAttribute('data-g8rec'); })); }
 }
 // ---------- in-page vetoes: drive the real UI, scan screens ----------

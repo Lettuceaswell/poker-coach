@@ -1,0 +1,96 @@
+{
+ "vetoes": [
+  {
+   "id": "tests",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v2-reach",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v2-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v4-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v6-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v7-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "green",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "network",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "clipping",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "pool-targets",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "overclaim",
+   "hit": false,
+   "detail": ""
+  }
+ ],
+ "hits": [],
+ "cap": null,
+ "commands": [],
+ "timing": [
+  {
+   "what": "browser vetoes",
+   "secs": 99.5
+  }
+ ],
+ "notes": [
+  "pool-targets: clubPost.gradingOn hook absent, so grading is off and the veto cannot fire"
+ ],
+ "detail": {
+  "browser": {
+   "screens": 14,
+   "postflop": 11,
+   "ready": 0,
+   "gradingOn": null
+  },
+  "pool": {
+   "ok": false,
+   "failing": [
+    "wtsdTable",
+    "foldToCbet.reg",
+    "foldToCbet.casual",
+    "foldToCbet.fish",
+    "foldToCbet.bigfish",
+    "foldToCbet.maniac",
+    "wtsd.reg",
+    "wtsd.casual",
+    "wtsd.fish",
+    "wtsd.bigfish",
+    "wtsd.maniac"
+   ]
+  }
+ },
+ "totalSecs": 127
+}

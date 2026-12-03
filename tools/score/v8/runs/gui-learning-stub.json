@@ -1,0 +1,215 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/r8-main-gui",
+ "seedsScale": 1,
+ "only": "learning",
+ "cats": {
+  "learning": {
+   "points": 25,
+   "max": 25,
+   "subs": {
+    "serve": {
+     "points": 8,
+     "max": 8,
+     "reason": "64/96 items [data-leak=club-post-fold-river] (66.67%, full at 50%); 48/96 [data-mw=1] (50%, full at 40%)",
+     "served": 96,
+     "topShare": 0.67,
+     "mwShare": 0.5
+    },
+    "proof": {
+     "points": 8,
+     "max": 8,
+     "reason": "[data-before-now] visible day 8: before 0.7 -> now 0.10; [data-leak-closed=<planted id>] visible by day 7 (home)"
+    },
+    "ladder": {
+     "points": 4,
+     "max": 4,
+     "reason": "6 distinct [data-rung-id^=club-post-] rungs (6 expected); data-bb order 6, 5, 4, 3, 2, 1 descending"
+    },
+    "home": {
+     "points": 5,
+     "max": 5,
+     "reason": "#clubHome [data-club-top-leak]: club-post-fold-river (expected club-post-fold-river); BB cost shown (4.2); home visible true"
+    }
+   },
+   "notes": [],
+   "veto": null,
+   "raw": {
+    "improving": {
+     "days": [
+      {
+       "day": 1,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 2,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 3,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 4,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 5,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 6,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 7,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 8,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      }
+     ],
+     "closedSeen": [
+      {
+       "day": 7,
+       "where": "home",
+       "ids": [
+        "club-post-fold-river"
+       ]
+      },
+      {
+       "day": 8,
+       "where": "home",
+       "ids": [
+        "club-post-fold-river"
+       ]
+      },
+      {
+       "day": 8,
+       "where": "home after play",
+       "ids": [
+        "club-post-fold-river"
+       ]
+      }
+     ],
+     "proofSeen": {
+      "day": 8,
+      "before": "0.7",
+      "now": "0.10",
+      "text": "Before 70% now 10% wrong"
+     },
+     "ladder": [
+      {
+       "id": "club-post-fold-river",
+       "bb": 6
+      },
+      {
+       "id": "club-post-no-bluff-station",
+       "bb": 5
+      },
+      {
+       "id": "club-post-mw-cbet",
+       "bb": 4
+      },
+      {
+       "id": "club-post-thin-value",
+       "bb": 3
+      },
+      {
+       "id": "club-post-call-maniac",
+       "bb": 2
+      },
+      {
+       "id": "club-post-pot-control",
+       "bb": 1
+      }
+     ],
+     "home0": {
+      "homeVisible": true,
+      "topId": "club-post-fold-river",
+      "topBB": "4.2",
+      "topText": "Calls big river bets from passive players: costs 4.2 BB per 100 hands",
+      "beforeNow": null,
+      "closedDom": [],
+      "hookTop": {
+       "id": "club-post-fold-river",
+       "bb": 4.2
+      },
+      "hookClosed": [],
+      "gradingOn": true,
+      "start": true
+     },
+     "rewardsSeen": 1,
+     "pageErrors": 0,
+     "hookClosed": [
+      "club-post-fold-river"
+     ]
+    },
+    "stagnant": {
+     "days": [
+      {
+       "day": 1,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 2,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 3,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 4,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 5,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 6,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 7,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      },
+      {
+       "day": 8,
+       "items": 12,
+       "entry": "#clubHomeStart"
+      }
+     ],
+     "closedSeen": [],
+     "rewards": [],
+     "hookClosed": [],
+     "pageErrors": 0
+    },
+    "seconds": 126,
+    "stub": "ok"
+   },
+   "seconds": 127
+  }
+ },
+ "notes": [],
+ "total": 25,
+ "max": 25,
+ "seconds": 127
+}

@@ -1,0 +1,77 @@
+{
+ "vetoes": [
+  {
+   "id": "tests",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v2-reach",
+   "hit": true,
+   "detail": "synthetic v2 result: v2 REACH 14.5 != 15/15",
+   "forced": true,
+   "detected": true
+  },
+  {
+   "id": "v2-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v4-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v6-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "v7-drop",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "green",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "network",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "clipping",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "pool-targets",
+   "hit": false,
+   "detail": ""
+  },
+  {
+   "id": "overclaim",
+   "hit": false,
+   "detail": ""
+  }
+ ],
+ "hits": [
+  {
+   "id": "v2-reach",
+   "hit": true,
+   "forced": true,
+   "cap": 40,
+   "detail": "synthetic v2 result: v2 REACH 14.5 != 15/15",
+   "detected": true
+  }
+ ],
+ "cap": 40,
+ "commands": [],
+ "timing": [],
+ "notes": [],
+ "detail": {},
+ "totalSecs": 0
+}
