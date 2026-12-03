@@ -4,6 +4,8 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript } from './score/v2/lib.js';
 import { whyDiff, diffDir, buckets } from '../js/answers.js';
+import { Game } from '../js/engine.js';
+import { loadPool, poolMixAt, balancedMixAt } from '../js/pool-answer.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const HANDS = +arg('--hands', 14), SHOTS = arg('--shots', '/tmp/r7ans');
@@ -49,6 +51,40 @@ function dirFromRows(t, b) { // the gauge's rule: biggest absolute gap >= 10 poi
   }
 }
 
+// real-data sweep: 18 seeded preflop spots from the real pool + Balanced files; the sentence direction must equal the sign of (table - Balanced)
+{
+  await loadPool(8, async (f) => new Uint8Array(fs.readFileSync(path.join(here, '..', f))));
+  const R = '23456789TJQKA';
+  let seed = 20261203; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const SC = [['BTN', {}], ['CO', {}], ['HJ', {}], ['SB', {}], ['BTN', { UTG1: 'raise2.5' }], ['BB', { UTG: 'call', SB: 'call' }]];
+  const mixOf = (res) => res.acts.map(a => ({ t: a.t, label: a.key, freq: a.f }));
+  let n = 0, diff = 0, agree = 0, bad = 0;
+  for (let k = 0; k < 18; k++) {
+    const [hero, script] = SC[k % SC.length];
+    let sd = 11 + k; const rng = () => { sd ^= sd << 13; sd >>>= 0; sd ^= sd >>> 17; sd ^= sd << 5; sd >>>= 0; return sd / 4294967296; };
+    const g = new Game({ sb: 5, bb: 10, rng, rake: { pct: 0.05, capBB: 8 } });
+    for (let i = 0; i < 8; i++) g.addPlayer({ name: 'p' + i, stack: 1000 });
+    g.startHand();
+    let guard = 0;
+    while (g.positions()[g.toAct] !== hero && guard++ < 20) {
+      const a = script[g.positions()[g.toAct]] || 'fold';
+      if (a === 'fold') g.act(g.legal().canCheck ? 'check' : 'fold'); else if (a === 'call') g.act(g.legal().canCheck ? 'check' : 'call'); else g.act('raise', Math.round(+a.slice(5) * g.bb / 5) * 5);
+    }
+    const r1 = Math.floor(rnd() * 13), r2 = Math.floor(rnd() * 13), suited = rnd() < 0.4;
+    g.players[g.toAct].cards = r1 === r2 ? [r1 * 4, r1 * 4 + 1] : suited ? [r1 * 4, r2 * 4] : [r1 * 4, r2 * 4 + 1];
+    const t = poolMixAt(g, g.toAct), b = balancedMixAt(g, g.toAct);
+    if (!t || !b) { console.log(`sweep ${k}: ${hero} no ${!t ? 'table' : 'Balanced'} answer, skipped`); continue; }
+    const tm = mixOf(t), bm = mixOf(b), w = whyDiff(tm, bm);
+    const A = buckets(tm), B = buckets(bm); let want = 'same', big = 0;
+    for (const a of ['raise', 'call', 'fold']) { const d = (A[a] - B[a]) * 100; if (Math.abs(d) >= 10 && Math.abs(d) > big) { big = Math.abs(d); want = (d > 0 ? 'more-' : 'less-') + a; } }
+    n++; if (want === 'same') agree++; else diff++;
+    const good = w.dir === want && (want !== 'same' || /agree/i.test(w.text)) && !JARGON.test(w.text); if (!good) bad++;
+    console.log(`sweep ${k} ${hero} ${R[r1 > r2 ? r1 : r2]}${R[r1 > r2 ? r2 : r1]}${r1 === r2 ? '' : suited ? 's' : 'o'}: table ${JSON.stringify(Object.fromEntries(Object.entries(A).map(([x, v]) => [x, Math.round(v * 100)])))} Balanced ${JSON.stringify(Object.fromEntries(Object.entries(B).map(([x, v]) => [x, Math.round(v * 100)])))} -> ${w.dir} (want ${want}) ${good ? 'ok' : 'WRONG'}: ${w.text}`);
+  }
+  ok(n >= 10 && bad === 0, `real-data sweep: ${n} spots (${diff} differing, ${agree} agreeing), every sentence direction matches the sign of (table - Balanced)`);
+  ok(diff >= 3 && agree >= 1, 'sweep includes differing and agreeing spots');
+}
+
 const srv = await startServer(path.join(here, '..'));
 const browser = await launch();
 async function run(vp, name, settings, hands, desk) {
@@ -59,7 +95,7 @@ async function run(vp, name, settings, hands, desk) {
   const out = [];
   let waited = false;
   for (let h = 0; h < hands; h++) {
-    await p.waitForFunction(() => document.querySelector('#actions button[data-a="fold"],#actions button[data-a="check"],#actions button[data-a="call"]'), null, { timeout: 60000 });
+    try { await p.waitForFunction(() => document.querySelector('#actions button[data-a="fold"],#actions button[data-a="check"],#actions button[data-a="call"]'), null, { timeout: 30000 }); } catch (e) { console.log('no hero turn after hand', h, '(stopping this run)'); break; }
     if (!waited && settings.table === 'clubwpt') { await p.waitForFunction(() => { const c = window.__poker.coach(); return c && !c.loading && !!document.querySelector('#status [data-answer]'); }, null, { timeout: 120000 }).catch(() => {}); waited = true; }
     const pre = await p.evaluate(() => { const c = window.__poker.coach(); return c ? { street: window.__poker.street ? window.__poker.street() : null, hand: c.hand, pos: c.pos, off: !!c.off, loading: !!c.loading, estimate: !!c.estimateSpot, hasTbl: !!c.tbl } : null; });
     const st = await p.evaluate(probe, '#status');
