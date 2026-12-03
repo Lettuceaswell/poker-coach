@@ -39,22 +39,25 @@ const SIMS = 160; // decide()'s equity sample count
 // 'reg': every seat is the regular. 'shifted': CLUB_WEIGHTS mix with every archetype 20% tighter
 // (stick x0.8; preflop play threshold x1.2 = a higher chen bar = fewer hands) and 20% more
 // aggressive (aggr, bluff x1.2, aggr capped at 0.95).
-export const ALT_POOLS = {
-  reg: { weights: { reg: 1, casual: 0, fish: 0, bigfish: 0, maniac: 0 }, tweak: null },
-  shifted: { weights: CLUB_WEIGHTS, tweak: { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2 } },
-};
-export function paramsFor(pool) {
-  const alt = ALT_POOLS[pool];
+const SHIFT = { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2 };
+function shifted() {
   const out = {};
   for (const a of ARCH) {
     const P = { ...CLUB_PERSONAS[a] };
-    if (alt && alt.tweak) {
-      for (const k of Object.keys(alt.tweak)) P[k] *= alt.tweak[k];
-      P.aggr = Math.min(0.95, P.aggr); P.bluff = Math.min(0.95, P.bluff);
-    }
+    for (const k of Object.keys(SHIFT)) P[k] *= SHIFT[k];
+    P.aggr = Math.min(0.95, P.aggr); P.bluff = Math.min(0.95, P.bluff);
     out[a] = P;
   }
   return out;
+}
+// ALT_POOLS[name] = {personas:{archetype:{play,raise,threeBet,aggr,bluff,stick,noise}}, weights:{archetype:w}} (gauge v8 reads this shape)
+export const ALT_POOLS = {
+  reg: { personas: Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }])), weights: { reg: 1, casual: 0, fish: 0, bigfish: 0, maniac: 0 } },
+  shifted: { personas: shifted(), weights: { ...CLUB_WEIGHTS }, shift: SHIFT },
+};
+export function paramsFor(pool) {
+  const alt = ALT_POOLS[pool];
+  return alt ? alt.personas : Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }]));
 }
 function priorFor(pool) { return (ALT_POOLS[pool] || { weights: CLUB_WEIGHTS }).weights; }
 function hash64(str) { // pure-JS 64-bit FNV-1a style, two 32-bit lanes -> 16 hex
@@ -186,10 +189,20 @@ function eMC(board5, nOpp, c1, c2, K) {
 }
 // Equity vs nOpp random hands of combo (c1,c2) on a board of 3..5 cards, cached.
 const eCache = new Map();
+const riverE = new Map(); // multiway river equity: board -> Map(combo*8+nOpp -> value)
 const FLOP_RUNOUTS = 160;
 export function equityVsRandom(board, nOpp, c1, c2) {
   nOpp = Math.max(1, nOpp);
-  if (board.length === 5) return nOpp === 1 ? eRiver(board, 1, c1, c2) : eMC(board, nOpp, c1, c2, 5000);
+  if (board.length === 5) {
+    if (nOpp === 1) return eRiver(board, 1, c1, c2);
+    const bk = boardKey(board);
+    let m = riverE.get(bk);
+    if (!m) { m = new Map(); cacheSet(riverE, bk, m, 300); }
+    const ck = (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1) * 8 + nOpp;
+    let v = m.get(ck);
+    if (v === undefined) { v = eMC(board, nOpp, c1, c2, 2000); m.set(ck, v); }
+    return v;
+  }
   const key = boardKey(board) + '|' + nOpp + '|' + (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1);
   const hit = eCache.get(key);
   if (hit !== undefined) return hit;
@@ -198,7 +211,7 @@ export function equityVsRandom(board, nOpp, c1, c2) {
   let v;
   if (board.length === 4) {
     let sum = 0;
-    for (const r of rest) sum += nOpp === 1 ? eRiver([...board, r], 1, c1, c2) : eMC([...board, r], nOpp, c1, c2, 1500);
+    for (const r of rest) sum += nOpp === 1 ? eRiver([...board, r], 1, c1, c2) : eMC([...board, r], nOpp, c1, c2, 500);
     v = sum / rest.length;
   } else {
     const rng = mulberry(seedOf(boardKey(board)) + 17);
@@ -213,7 +226,7 @@ export function equityVsRandom(board, nOpp, c1, c2) {
       const ind = eRiver(b5, nOpp, c1, c2);
       sumI += ind;
       // control variate: the independence shortcut is biased for weak hands multiway; correct it on a subset
-      if (nOpp > 1 && m < MC_M) corr += eMC(b5, nOpp, c1, c2, 1500) - ind;
+      if (nOpp > 1 && m < MC_M) corr += eMC(b5, nOpp, c1, c2, 700) - ind;
     }
     v = sumI / M + (nOpp > 1 ? corr / MC_M : 0);
   }
@@ -223,16 +236,27 @@ export function equityVsRandom(board, nOpp, c1, c2) {
 // ---------------------------------------------------------------- villain model
 // P(e > t) where e = k/SIMS + U(-noise/2, noise/2), k ~ Binomial(SIMS, E) (the 160-sim MC estimate)
 const LOGC = (() => { const lf = [0]; for (let i = 1; i <= SIMS; i++) lf.push(lf[i - 1] + Math.log(i)); return Array.from({ length: SIMS + 1 }, (_, k) => lf[SIMS] - lf[k] - lf[SIMS - k]); })();
-function pGreater(E, noise, t) {
-  E = Math.min(1 - 1e-9, Math.max(1e-9, E));
-  const mu = SIMS * E, sd = Math.sqrt(SIMS * E * (1 - E)), lE = Math.log(E), l1 = Math.log(1 - E);
+const pmfCache = new Map();
+function pmfFor(E) { // Binomial(SIMS, E) pmf window, cached on E rounded to 0.0005
+  const key = Math.round(E * 2000);
+  let c = pmfCache.get(key);
+  if (c) return c;
+  const Eq = Math.min(1 - 1e-9, Math.max(1e-9, key / 2000 || 1e-9));
+  const mu = SIMS * Eq, sd = Math.sqrt(SIMS * Eq * (1 - Eq)), lE = Math.log(Eq), l1 = Math.log(1 - Eq);
   const k0 = Math.max(0, Math.floor(mu - 7 * sd - 2)), k1 = Math.min(SIMS, Math.ceil(mu + 7 * sd + 2));
+  const pm = new Float64Array(k1 - k0 + 1);
+  for (let k = k0; k <= k1; k++) pm[k - k0] = Math.exp(LOGC[k] + k * lE + (SIMS - k) * l1);
+  c = { k0, pm };
+  pmfCache.set(key, c);
+  return c;
+}
+function pGreater(E, noise, t) {
+  const { k0, pm } = pmfFor(E);
   let s = 0;
-  for (let k = k0; k <= k1; k++) {
-    const pm = Math.exp(LOGC[k] + k * lE + (SIMS - k) * l1);
-    const x = k / SIMS;
+  for (let i = 0; i < pm.length; i++) {
+    const x = (k0 + i) / SIMS;
     const g = noise > 0 ? Math.min(1, Math.max(0, (x + noise / 2 - t) / noise)) : (x > t ? 1 : 0);
-    s += pm * g;
+    s += pm[i] * g;
   }
   return s;
 }
@@ -383,29 +407,41 @@ function rakeDue(s, rake) {
   const base = totalPot(s) - excess;
   return Math.max(0, Math.floor(Math.min(base * rake.pct, rake.capBB * s.bb)));
 }
-// net chips for hero (won minus put in from the decision point). scoreOf(pos) for showdowns.
-function settle(s, rake, scoreOf) {
+// Plan for settling a terminal state: chips hero put in, rake, and the side pots with their eligible seats.
+function settlePlan(s, rake) {
   const rk = rakeDue(s, rake);
   const put = s.commit[s.h] - s.commit0;
-  if (s.term === 'fold') return (s.winner === s.h ? totalPot(s) - rk : 0) - put;
+  if (s.term === 'fold') return { fixed: (s.winner === s.h ? totalPot(s) - rk : 0) - put };
   const live = []; for (let j = 0; j < s.m; j++) if (!s.folded[j]) live.push(j);
   const levels = [...new Set(s.commit.filter(x => x > 0))].sort((a, b) => a - b);
-  let rakeLeft = rk, prev = 0, won = 0;
+  let rakeLeft = rk, prev = 0;
+  const pots = [];
   for (const lv of levels) {
     let amt = 0; for (let j = 0; j < s.m; j++) amt += Math.max(0, Math.min(s.commit[j], lv) - prev);
     const cut = Math.min(amt, rakeLeft); rakeLeft -= cut; amt -= cut;
     const elig = live.filter(j => s.commit[j] >= lv);
     prev = lv;
-    if (!elig.length || !amt) continue;
-    let best = -1; for (const j of elig) best = Math.max(best, scoreOf(j));
-    const ws = elig.filter(j => scoreOf(j) === best);
-    if (!ws.includes(s.h)) continue;
-    const share = Math.floor(amt / ws.length);
-    let odd = amt - share * ws.length;
-    for (const j of ws) { const give = share + (odd > 0 ? 1 : 0); if (odd > 0) odd--; if (j === s.h) won += give; }
+    if (!elig.length || !amt || !elig.includes(s.h)) continue; // pots hero cannot win do not change hero's net
+    pots.push({ amt, elig });
   }
-  return won - put;
+  return { put, pots, h: s.h };
 }
+function settleWith(plan, scoreOf) {
+  if (plan.fixed !== undefined) return plan.fixed;
+  let won = 0;
+  for (const pt of plan.pots) {
+    let best = -1; for (const j of pt.elig) { const v = scoreOf(j); if (v > best) best = v; }
+    if (scoreOf(plan.h) !== best) continue;
+    let k = 0; for (const j of pt.elig) if (scoreOf(j) === best) k++;
+    const share = Math.floor(pt.amt / k);
+    let odd = pt.amt - share * k, give = share;
+    for (const j of pt.elig) { if (scoreOf(j) !== best) continue; if (j === plan.h) { give = share + (odd > 0 ? 1 : 0); break; } if (odd > 0) odd--; }
+    won += give;
+  }
+  return won - plan.put;
+}
+const settle = (s, rake, scoreOf) => settleWith(settlePlan(s, rake), scoreOf);
+
 function buildState(spot) {
   const bb = spot.bb, sb = spot.sb || Math.max(1, Math.round(bb / 2));
   const ord = spot.live.slice();
@@ -740,9 +776,9 @@ function heroLaterOptions(st) {
 function evalTree(ctx, wd, sc, st, R) {
   const N = wd.N, m = st.m;
   if (st.term) {
-    const V = new Float64Array(N);
-    if (st.term === 'fold') { V.fill(settle(st, ctx.rake, () => 0)); return V; }
-    for (let wi = 0; wi < N; wi++) V[wi] = settle(st, ctx.rake, (j) => sc[wi * m + j]);
+    const V = new Float64Array(N), plan = settlePlan(st, ctx.rake);
+    if (plan.fixed !== undefined) { V.fill(plan.fixed); return V; }
+    for (let wi = 0; wi < N; wi++) V[wi] = settleWith(plan, (j) => sc[wi * m + j]);
     return V;
   }
   const pos = st.toAct;
@@ -892,7 +928,7 @@ function* core(spot, opts, pool, budgetFrac) {
     exact = true;
     let wd = enumerateWorlds(ctx);
     if (!wd) {
-      const N = Math.max(60, opts.samples ? Math.min(opts.samples, 3000) : 400), list = [];
+      const N = Math.max(60, opts.samples ? Math.min(opts.samples, 3000) : 220), list = [];
       for (let k = 0; k < N; k++) { const w = sampleWorld(ctx, rng0); if (w) list.push(w); }
       wd = packWorlds(ctx, list);
     }

@@ -73,9 +73,9 @@ function fidelity() {
 const BANNED = BR.BANNED_RE;
 const shown = (r) => [r.continuation, r.reason.text, r.robust && r.robust.note, ...r.options.map(o => o.label)].filter(Boolean);
 function classOf(nPlayers) { return nPlayers === 2 ? 'HU' : nPlayers === 3 ? '3way' : '4+'; }
-let DECISIONS = null;
+const DEC = {};
 function decisions(perCell = 34) {
-  if (DECISIONS) return DECISIONS;
+  if (DEC[perCell]) return DEC[perCell];
   const cells = {}; const out = [];
   const streets = ['flop', 'turn', 'river'];
   const need = (c, s) => (cells[c + s] || 0) < perCell;
@@ -94,8 +94,7 @@ function decisions(perCell = 34) {
     cells[c + street] = (cells[c + street] || 0) + 1;
     out.push({ seed, game: r.game, hero: r.hero, spot, street, cls: c });
   }
-  DECISIONS = { list: out, cells };
-  return DECISIONS;
+  return (DEC[perCell] = { list: out, cells });
 }
 
 const strip = (r) => { const c = JSON.parse(JSON.stringify(r)); delete c.ms; return c; };
