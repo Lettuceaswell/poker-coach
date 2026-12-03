@@ -35,7 +35,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
 const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, ...saved.session };
@@ -123,6 +123,12 @@ function applySettings() {
   document.body.classList.toggle('no-ripple', settings.ripple === false);
   document.body.classList.remove('felt-green', 'felt-navy');
   if (settings.felt !== 'black') document.body.classList.add('felt-' + settings.felt);
+  { // Look (Settings): classic = style.css alone; others add css/look-<name>.css after it
+    const lk = /^[a-z]+$/.test(settings.look || '') ? settings.look : 'classic'; let el = document.getElementById('lookCss');
+    if (lk === 'classic') el?.remove();
+    else { if (!el) { el = document.createElement('link'); el.id = 'lookCss'; el.rel = 'stylesheet'; document.head.appendChild(el); } if (el.getAttribute('href') !== `css/look-${lk}.css`) el.setAttribute('href', `css/look-${lk}.css`); }
+    document.body.dataset.look = lk;
+  }
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
   $('coachTog').classList.toggle('on', settings.coach === 'always');
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';

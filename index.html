@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
+<script>try{var lk=((JSON.parse(localStorage.getItem('poker-coach-v1'))||{}).settings||{}).look;if(lk&&lk!=='classic'&&/^[a-z]+$/.test(lk))document.write('<link id="lookCss" rel="stylesheet" href="css/look-'+lk+'.css">')}catch(e){}</script>
 </head>
 <body>
 <div id="app">
@@ -131,6 +132,7 @@
   <div class="set-row"><span>Deck</span><div class="seg" data-key="fourColor"><button data-v="false">2-color</button><button data-v="true">4-color</button></div></div>
   <div class="set-row"><span>Players</span><div class="seg" data-key="seats"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
   <div class="set-row"><span>Speed</span><div class="seg" data-key="speed"><button data-v="slow">Relaxed</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div></div>
+  <div class="set-row"><span>Look</span><div class="seg" data-key="look"><button data-v="classic">Classic</button><button data-v="lounge">Lounge</button><button data-v="arcade">Arcade</button><button data-v="paper">Paper</button><button data-v="tv">TV</button></div></div>
   <div class="set-row"><span>Table</span><div class="seg" data-key="felt"><button data-v="black">Black</button><button data-v="green">Green</button><button data-v="navy">Navy</button></div></div>
   <div class="set-row"><span>Orbit review</span><div class="seg" data-key="orbitReview"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
   <div class="set-row"><span>Calibration</span><div class="seg" data-key="calibration"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
