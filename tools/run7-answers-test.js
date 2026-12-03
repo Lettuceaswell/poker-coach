@@ -93,11 +93,21 @@ async function run(vp, name, settings, hands, desk) {
   const p = await ctx.newPage(); p.setDefaultTimeout(15000);
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeCash'); await p.click('#modeCash');
   const out = [];
-  let waited = false;
+  let waited = false, aaDone = false;
   for (let h = 0; h < hands; h++) {
     try { await p.waitForFunction(() => document.querySelector('#actions button[data-a="fold"],#actions button[data-a="check"],#actions button[data-a="call"]'), null, { timeout: 30000 }); } catch (e) { console.log('no hero turn after hand', h, '(stopping this run)'); break; }
     if (!waited && settings.table === 'clubwpt') { await p.waitForFunction(() => { const c = window.__poker.coach(); return c && !c.loading && !!document.querySelector('#status [data-answer]'); }, null, { timeout: 120000 }).catch(() => {}); waited = true; }
-    const pre = await p.evaluate(() => { const c = window.__poker.coach(); return c ? { street: window.__poker.street ? window.__poker.street() : null, hand: c.hand, pos: c.pos, off: !!c.off, loading: !!c.loading, estimate: !!c.estimateSpot, hasTbl: !!c.tbl } : null; });
+    if (settings.table === 'clubwpt' && !aaDone) { // R7-D14: AA at UTG first-in must show the labelled fallback, never a green limp
+      const r = await p.evaluate(() => { const g = window.__poker.game(); if (g.positions()[g.toAct] !== 'UTG') return null; const me = g.players[g.toAct]; me.cards = [48, 49]; const c = window.__poker.reread(); return c ? { hand: c.hand, pos: c.pos, hasTbl: !!c.tbl, loading: !!c.loading, off: !!c.off } : null; });
+      if (r && !r.loading && !r.off) {
+        aaDone = true; await sleep(200);
+        const sa = await p.evaluate(probe, '#status');
+        ok(r.hand === 'AA' && r.pos === 'UTG' && !r.hasTbl, `AA at UTG first-in: no table answer (${JSON.stringify(r)})`);
+        ok(/no table answer here yet/i.test(sa.bText || ''), 'AA at UTG first-in: labelled fallback text shown');
+        ok(/none yet/i.test(sa.tText || ''), 'AA at UTG first-in: table block says none yet (no vs-this-table limp)');
+      }
+    }
+    const pre = await p.evaluate(() => { const c = window.__poker.coach(); return c ? { street: window.__poker.street ? window.__poker.street() : null, fi: window.__poker.game().players.every(q => q.bet <= window.__poker.game().bb), hand: c.hand, pos: c.pos, off: !!c.off, loading: !!c.loading, estimate: !!c.estimateSpot, hasTbl: !!c.tbl } : null; });
     const st = await p.evaluate(probe, '#status');
     let panel = null;
     if (!settings.table || settings.table !== 'clubwpt') panel = null;
@@ -154,6 +164,11 @@ for (const [i, { pre, st, panel }] of A.out.entries()) {
 ok(both >= 10, `>= 10 ClubWPT spots with both answers (${both}); table answers ${tableSpots}, fallback ${fallbackSpots}, panels ${panels}, agreeing ${agree}`);
 console.log(`direction check: ${dirOk} table spots matched, ${tableSpots - agree} of them differing`);
 ok(tableSpots >= 1, 'at least one spot has a real vs-this-table answer');
+if (HANDS >= 10) ok(A.out.some(o => o.pre && o.pre.pos === 'UTG'), 'R7-D14: sample reached UTG (AA check ran)');
+const FIRSTIN = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN'];
+const okSpots = A.out.filter(o => o.pre && !o.pre.loading && !o.pre.off);
+ok(okSpots.filter(o => FIRSTIN.includes(o.pre.pos) && o.pre.fi).every(o => !o.pre.hasTbl), 'R7-D14: no table answer at unopened first-in spots UTG..BTN');
+ok(okSpots.some(o => !o.pre.fi && o.pre.hasTbl), 'R7-D14: a facing-raise spot still shows a table answer');
 // records
 const cj = A.club ? JSON.parse(A.club) : {};
 const hands = (cj.hands || []).concat(cj.live ? [cj.live] : []);
