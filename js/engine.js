@@ -4,8 +4,10 @@ import { newDeck, shuffle, evalHand, handName } from './cards.js';
 export const STREETS = ['preflop', 'flop', 'turn', 'river'];
 
 export class Game {
-  constructor({ sb = 5, bb = 10, rng = Math.random } = {}) {
+  constructor({ sb = 5, bb = 10, rng = Math.random, rake = null } = {}) {
     this.sb = sb; this.bb = bb; this.rng = rng;
+    this.rake = rake; // opt-in { pct, capBB }: min(pct of pot, capBB big blinds) from pots that see a flop
+    this.rakeTotal = 0;
     this.players = [];
     this.button = -1;
     this.handNo = 0;
@@ -174,12 +176,31 @@ export class Game {
     this.street = STREETS[Math.min(3, STREETS.indexOf(this.street) + 1)];
   }
 
+  // Chips the house takes from this hand's pot (0 unless the rake option is on
+  // and the hand saw a flop). The uncalled part of the biggest bet is not raked.
+  rakeDue() {
+    if (!this.rake || this.board.length < 3) return 0;
+    const ins = this.players.map(p => p.totalIn).sort((a, b) => b - a);
+    const excess = Math.max(0, ins[0] - (ins[1] || 0));
+    const base = this.totalPot - excess;
+    return Math.max(0, Math.floor(Math.min(base * this.rake.pct, this.rake.capBB * this.bb)));
+  }
+
+  setRake(result, rake) {
+    // no rake option: plain hidden 0 so the result object is unchanged for default play
+    if (this.rake) result.rake = rake;
+    else Object.defineProperty(result, 'rake', { value: 0, enumerable: false });
+    this.rakeTotal += rake;
+    this.result = result;
+  }
+
   finishUncontested(winner) {
-    const amt = this.totalPot;
+    const rake = this.rakeDue();
+    const amt = this.totalPot - rake;
     for (const p of this.players) p.bet = 0;
     winner.stack += amt;
     this.handOver = true;
-    this.result = { winners: [{ seat: this.players.indexOf(winner), amount: amt, hand: '' }], showdown: false };
+    this.setRake({ winners: [{ seat: this.players.indexOf(winner), amount: amt, hand: '' }], showdown: false }, rake);
   }
 
   showdown() {
@@ -188,13 +209,17 @@ export class Game {
     for (const p of live) { p.shown = true; p.score = evalHand([...p.cards, ...this.board]); }
     const levels = [...new Set(ps.filter(p => p.totalIn > 0).map(p => p.totalIn))].sort((a, b) => a - b);
     const won = new Map();
+    const rake = this.rakeDue();
+    let rakeLeft = rake;
     let prev = 0;
     for (const lv of levels) {
       let amt = 0;
       for (const p of ps) amt += Math.max(0, Math.min(p.totalIn, lv) - prev);
+      const cut = Math.min(amt, rakeLeft); rakeLeft -= cut; amt -= cut; // main pot first
       const elig = live.filter(p => p.totalIn >= lv);
       prev = lv;
-      if (!amt || !elig.length) continue;
+      if (!elig.length) continue;
+      if (!amt) continue;
       const best = Math.max(...elig.map(p => p.score));
       const ws = elig.filter(p => p.score === best);
       const share = Math.floor(amt / ws.length);
@@ -215,13 +240,14 @@ export class Game {
     }
     winners.sort((a, b) => b.score - a.score || b.amount - a.amount);
     this.handOver = true;
-    this.result = { winners, showdown: true };
+    this.setRake({ winners, showdown: true }, rake);
   }
 
   // Position name for each seat this hand ('' for anyone sitting out).
   positions() {
     const NAMES = { 2: ['BTN', 'BB'], 3: ['BTN', 'SB', 'BB'], 4: ['BTN', 'SB', 'BB', 'CO'],
-      5: ['BTN', 'SB', 'BB', 'HJ', 'CO'], 6: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'] };
+      5: ['BTN', 'SB', 'BB', 'HJ', 'CO'], 6: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'],
+      7: ['BTN', 'SB', 'BB', 'UTG', 'MP', 'HJ', 'CO'], 8: ['BTN', 'SB', 'BB', 'UTG', 'UTG1', 'MP', 'HJ', 'CO'] };
     const out = this.players.map(() => '');
     const live = (q) => !q.out;
     const n = this.players.filter(live).length;

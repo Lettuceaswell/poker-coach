@@ -1,3 +1,4 @@
+import { POSITIONS } from './preflop-tree.js';
 // Calibration as coaching: plain-words definition, inputs, worked method, hint on tap, explanation on reveal.
 // Scaffolding fades with the hit history. Sweller (worked-example effect), Renkl (fading worked steps),
 // Kalyuga (expertise reversal: guidance that helps novices slows experts), Hubbard (calibrated 90% intervals).
@@ -20,7 +21,14 @@ function mix(d) {
 
 export const pt = (n) => `${n} point${n === 1 ? '' : 's'}`;
 const BEHIND = { UTG: 5, HJ: 4, CO: 3, BTN: 2, SB: 1, BB: 0 };
-const REAL = { BTN: 0.92, CO: 0.9, HJ: 0.88, UTG: 0.88, SB: 0.83, BB: 0.83 };
+const REAL = { BTN: 0.92, CO: 0.9, HJ: 0.88, MP: 0.88, UTG1: 0.87, UTG: 0.88, SB: 0.83, BB: 0.83 };
+// Players still to act behind a seat, by table size (d.n). 6-max (and no size) keeps the table above exactly.
+export function behindOf(pos, n) {
+  if (!n || n === 6) return BEHIND[pos] ?? (pos === 'MP' || pos === 'UTG1' ? behindOf(pos, 8) : undefined);
+  const order = POSITIONS[n];
+  const i = order ? order.indexOf(pos) : -1;
+  return i < 0 ? BEHIND[pos] : order.length - 1 - i;
+}
 
 // The coach's pick: the top action of the solver mix, the same reduce the grade chip uses (app.js grade()).
 export function pickDir(d) {
@@ -70,7 +78,7 @@ export function judge(d, eqPct, needPct) {
   const dir = pickDir(d), word = DIRWORD[dir] || 'call', gap = eqPct - needPct;
   const pre = d.street === 'preflop';
   const squeeze = pre && (d.sit == null || d.sit === 'vs open' || d.sit === 'vs limpers');
-  const behind = squeeze ? (BEHIND[d.pos] ?? 0) : 0;
+  const behind = squeeze ? (behindOf(d.pos, d.n) ?? 0) : 0;
   const R = REAL[d.pos] ?? 0.9;
   const rpct = Math.round(R * 100);
   const margin = Math.max(2, Math.round(needPct * (1 / R - 1) + 2.5 * behind));

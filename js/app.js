@@ -52,17 +52,21 @@ function save() {
 }
 
 // ---------- table ----------
-let game = new Game({ sb: SB, bb: BB });
+// ClubWPT table preset (opt-in): 8 seats, 5% rake capped at 8 BB from pots that see a flop. Absent = 6-max.
+const isClub = () => settings.table === 'clubwpt';
+const newGame = () => new Game(isClub() ? { sb: SB, bb: BB, rake: { pct: 0.05, capBB: 8 } } : { sb: SB, bb: BB });
+const botFor = (taken) => (isClub() ? makeBot(taken, Math.random, { pool: 'clubwpt' }) : makeBot(taken));
+let game = newGame();
 
 function seatTable(restore) {
-  game = new Game({ sb: SB, bb: BB });
+  game = newGame();
   if (restore?.players?.length) {
     for (const p of restore.players) game.addPlayer({ ...p });
     game.button = Math.min(restore.button ?? -1, game.players.length - 1);
   } else {
     game.addPlayer({ name: 'You', stack: START, isHero: true });
     const taken = new Set();
-    for (let i = 1; i < settings.seats; i++) game.addPlayer({ ...makeBot(taken), stack: START });
+    for (let i = 1; i < settings.seats; i++) game.addPlayer({ ...botFor(taken), stack: START });
     game.button = Math.floor(Math.random() * game.players.length) - 1;
   }
 }
@@ -77,10 +81,10 @@ function refill() {
       if (p.stack < BB) { p.stack = START; session.buyins++; }
     } else if (p.stack < BB) {
       // busted normie leaves, a fresh one sits down
-      game.players[i] = { ...game.players[i], ...makeBot(taken), stack: START, cards: [], folded: true, last: '' };
+      game.players[i] = { ...game.players[i], ...botFor(taken), stack: START, cards: [], folded: true, last: '' };
     }
   });
-  while (game.players.length < settings.seats) game.addPlayer({ ...makeBot(taken), stack: START });
+  while (game.players.length < settings.seats) game.addPlayer({ ...botFor(taken), stack: START });
   while (game.players.length > settings.seats) {
     const idx = game.players.findLastIndex(p => !p.isHero);
     game.players.splice(idx, 1);
@@ -111,6 +115,8 @@ const SPOTS = {
   3: [[17, 24], [50, 6], [83, 24]],
   4: [[11, 46], [32, 6], [68, 6], [89, 46]],
   5: [[10, 46], [29, 10], [50, 0], [71, 10], [90, 46]],
+  6: [[10, 58], [8, 19], [36, 5], [64, 5], [92, 19], [90, 58]],
+  7: [[7, 59], [7, 18], [28, 9], [50, 0], [72, 9], [93, 18], [93, 59]],
 };
 
 // ---------- render ----------
@@ -119,6 +125,10 @@ let heroKey = '';
 let acting = -1;
 
 function applySettings() {
+  document.body.dataset.table = isClub() ? 'clubwpt' : '6max';
+  document.querySelectorAll('[data-six]').forEach(b => { b.hidden = isClub(); });
+  document.querySelectorAll('[data-club]').forEach(b => { b.hidden = !isClub(); });
+  $('tableNote').hidden = !isClub();
   document.body.classList.toggle('four', settings.fourColor);
   document.body.classList.toggle('no-ripple', settings.ripple === false);
   document.body.classList.remove('felt-green', 'felt-navy');
@@ -128,7 +138,7 @@ function applySettings() {
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
   $('blinds').textContent = `NLHE ${SB}/${BB}`; // short, so the Analysis button fits beside it
   document.querySelectorAll('.seg').forEach(seg => {
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(settings[seg.dataset.key]) === b.dataset.v));
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(seg.dataset.key === 'table' ? (settings.table || '6max') : settings[seg.dataset.key]) === b.dataset.v));
   });
   const net = session.net / BB;
   const acc = session.pfN ? ` · Preflop ${Math.round(100 * session.pfGood / session.pfN)}% (${session.pfN})` : '';
@@ -656,10 +666,19 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
   const k = seg.dataset.key; let v = b.dataset.v;
   if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple') v = v === 'true';
   if (k === 'seats') v = +v;
+  if (k === 'table') {
+    if (v === (settings.table || '6max')) return;
+    if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
+    else { settings.seats = settings.seats6 ?? 6; delete settings.seats6; }
+    settings.table = v;
+    reseatRequested = true; closeSheets(); heroResolve?.({ type: 'fold' }); nextResolve?.();
+    applySettings(); save();
+    return;
+  }
   settings[k] = v;
   applySettings(); render(); save();
 }));
-let resetRequested = false;
+let resetRequested = false, reseatRequested = false;
 let lastHandRec = null;
 $('newTable').addEventListener('click', () => {
   resetRequested = true;
@@ -774,6 +793,7 @@ async function loop() {
       seatTable(null);
       pre = null;
     }
+    if (reseatRequested) { reseatRequested = false; seatTable(null); pre = null; } // table type changed: new seats, stats kept
     refill();
     const h0 = hero();
     const startStack = h0.stack;

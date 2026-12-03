@@ -7,6 +7,8 @@ export const POSITIONS = {
   4: ['CO', 'BTN', 'SB', 'BB'],
   5: ['HJ', 'CO', 'BTN', 'SB', 'BB'],
   6: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+  7: ['UTG', 'MP', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+  8: ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
 };
 export const STACK = 100;
 export const MAX_RAISES = 4;     // open, 3-bet, 4-bet, 5-bet (jam)

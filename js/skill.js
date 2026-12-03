@@ -18,7 +18,7 @@ const leakCost = (l) => l.ev || l.cost || 0;
 export function leakPlan(H) {
   const all = Object.values(H.history.leaks || {}).filter(l => leakCost(l) > 0).sort((a, b) => leakCost(b) - leakCost(a)).slice(0, 6);
   if (!all.length) return { top: [], postShare: 0, any: false };
-  const isPost = (l) => !/^(UTG|HJ|CO|BTN|SB|BB|MP|LJ)\b/.test(l.key);
+  const isPost = (l) => !/^(UTG1|UTG|HJ|CO|BTN|SB|BB|MP|LJ)\b/.test(l.key);
   const tot = sum(all.map(leakCost));
   const post = sum(all.filter(isPost).map(leakCost));
   return { top: all.map((l, i) => ({ ...l, rank: i + 1, post: isPost(l), bb: l.ev || 0 })), postShare: tot ? post / tot : 0, any: true };

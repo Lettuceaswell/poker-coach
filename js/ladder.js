@@ -46,8 +46,8 @@ export function baseOrder(data) {
 export function rungOfLeak(key) {
   const where = String(key || '').split('|')[0];
   let m;
-  if ((m = /^(UTG|HJ|CO|BTN|SB|BB) first in$/.exec(where))) return m[1] === 'BB' ? null : 'open-' + m[1].toLowerCase();
-  if ((m = /^(UTG|HJ|LJ|MP|CO|BTN|SB|BB) vs open$/.exec(where))) return ['BB', 'SB'].includes(m[1]) ? 'blinds-steal' : 'vs-open';
+  if ((m = /^(UTG1|UTG|MP|HJ|CO|BTN|SB|BB) first in$/.exec(where))) return m[1] === 'BB' || m[1] === 'UTG1' || m[1] === 'MP' ? null : 'open-' + m[1].toLowerCase();
+  if ((m = /^(UTG1|UTG|HJ|LJ|MP|CO|BTN|SB|BB) vs open$/.exec(where))) return ['BB', 'SB'].includes(m[1]) ? 'blinds-steal' : 'vs-open';
   if (/ vs 3-bet$/.test(where)) return 'vs-3bet';
   if ((m = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/.exec(where))) {
     const facing = m[2] === 'facing a bet';

@@ -1,6 +1,6 @@
 // Leaks in plain words: "SB vs open: too loose" -> "In the small blind against a raise, you play hands the solver folds."
 // Used by the home card and the "Why you're losing" screen.
-const POS = { UTG: 'under the gun', HJ: 'in the hijack', CO: 'in the cutoff', BTN: 'on the button', SB: 'in the small blind', BB: 'in the big blind' };
+const POS = { UTG: 'under the gun', UTG1: 'under the gun +1', MP: 'middle position', HJ: 'in the hijack', CO: 'in the cutoff', BTN: 'on the button', SB: 'in the small blind', BB: 'in the big blind' };
 const SIT = { 'first in': 'when it folds to you', 'vs limpers': 'against limpers', 'vs open': 'against a raise', 'vs 3-bet': 'against a 3-bet', 'vs 4-bet+': 'against a 4-bet' };
 const DIR = {
   'too loose': 'you play hands the solver folds',

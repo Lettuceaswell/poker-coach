@@ -7,7 +7,7 @@
 import { leakPlan, leakLabel, isFresh, difficultyLine } from './skill.js';
 
 export const FOCUS_MIN = 0.5, FOCUS_MAX = 0.85, FOCUS_P = 0.7, PRE_MIX_POST = 0.4, POST_MIX_PRE = 0.6;
-const PRE_KEY = /^(UTG|HJ|LJ|MP|CO|BTN|SB|BB) (first in|vs open|vs 3-bet)$/;
+const PRE_KEY = /^(UTG1|UTG|HJ|LJ|MP|CO|BTN|SB|BB) (first in|vs open|vs 3-bet)$/;
 const POST_KEY = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/;
 
 // The focus: the costliest leak (H.topLeaks order) that the drills can actually serve.

@@ -15,6 +15,8 @@ const OVAL = {
   3: [[9, .62], [50, 0], [91, .62]],
   4: [[8, .7], [31, .02], [69, .02], [92, .7]],
   5: [[6, .8], [10, .16], [50, 0], [90, .16], [94, .8]],
+  6: [[6, .8], [8, .3], [31, .02], [69, .02], [92, .3], [94, .8]],
+  7: [[6, .82], [7, .42], [22, .08], [50, 0], [78, .08], [93, .42], [94, .82]],
 };
 export function deskSpots(n, el) {
   const W = el.clientWidth || 600, H = el.clientHeight || 300, sh = H > 330 ? 108 : 96, top = 26, usable = Math.max(60, H - sh - top); // top: room for the card backs peeking above the circle
@@ -49,7 +51,7 @@ export function installDesk(ctx) {
     const hands = s.hands ? H.history.hands.slice(-Math.min(s.hands, 40)).reverse() : [];
     return `<div class="dk-brand">Poker Coach<span>NLHE 5/10 · ${ctx.settings.seats} players</span></div>
       <nav class="dk-nav">
-        <button data-go="table" class="${!menuOn && !drill ? 'on' : ''}">${menuOn ? 'Play 6-max' : 'Table'}</button>
+        <button data-go="table" class="${!menuOn && !drill ? 'on' : ''}">${menuOn ? (ctx.settings.table === 'clubwpt' ? 'Play ClubWPT 8-max' : 'Play 6-max') : 'Table'}</button>
         <button data-go="drills" class="${drill ? 'on' : ''}">Drills</button>
         <button data-go="quiz">Quiz</button>
         <button data-go="concepts">Concepts</button>
