@@ -229,21 +229,51 @@ const packedTree = (n, pk) => {
   const nodes = new Proxy(new Array(pk.offs.length), { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k) ? (t[k] || (t[k] = unpackNode(pk, +k))) : t[k]) });
   return { n, names: POSITIONS[n], nodes };
 };
-const gunzip = async (url) => {
+// Load progress for the 7/8-seat files, shown on the coach line ("2.1 of 4.6 MB", "building"), so a stuck load is visible.
+export const loadStage = {};
+let stageListener = null;
+export const onLoadStage = (f) => { stageListener = f; };
+const stage = (n, txt) => { loadStage[n] = txt; try { stageListener && stageListener(n, txt); } catch (e) {} };
+const prog = { got: 0, total: 0 };
+const gunzip = async (url, n) => {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + ' ' + r.status);
-  return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  let body = r.body;
+  const size = +r.headers.get('content-length') || 0;
+  if (n && size && typeof TransformStream !== 'undefined') {
+    prog.total += size;
+    body = body.pipeThrough(new TransformStream({ transform(ch, c) { prog.got += ch.byteLength; stage(n, `${(prog.got / 1e6).toFixed(1)} of ${(prog.total / 1e6).toFixed(1)} MB`); c.enqueue(ch); } }));
+  }
+  return new Uint8Array(await new Response(body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 };
+// The plain 7/8-seat tree can also be built here on the main thread (a short pause) when the Worker fails or never answers
+// (seen on an iPhone: "Loading the 8-player answers" forever). The vs-table tree is too big for that and is skipped instead.
+const buildOnMain = async (n) => {
+  const [{ packLimpTree }, { buildTree }] = await Promise.all([import('./preflop-limp.js'), import('./preflop-tree.js')]);
+  const tree = buildTree(n);
+  return packLimpTree({ tree, baseCount: tree.nodes.length });
+};
+const WORKER_WAIT = 12000;
 const buildInWorker = (n, pool) => new Promise((res, rej) => {
-  const w = new Worker(new URL('./limp-worker.js', import.meta.url), { type: 'module' });
-  w.onmessage = (e) => { w.terminate(); e.data.ok ? res(e.data.pk) : rej(new Error(e.data.err)); };
-  w.onerror = (e) => { w.terminate(); rej(new Error(e.message || 'worker')); };
+  let done = false, w = null, timer = 0;
+  const fallback = async (why) => {
+    if (done) return; done = true; clearTimeout(timer); try { w && w.terminate(); } catch (e) {}
+    if (pool) { rej(new Error('vs-table tree: ' + why)); return; }
+    stage(n, 'building'); await new Promise(r => setTimeout(r, 30)); // let the coach line paint first
+    try { res(await buildOnMain(n)); } catch (e) { rej(e); }
+  };
+  timer = setTimeout(() => fallback('no answer from the worker'), WORKER_WAIT);
+  try { w = new Worker(new URL('./limp-worker.js', import.meta.url), { type: 'module' }); } catch (e) { fallback('no worker'); return; }
+  w.onmessage = (e) => { if (done) return; if (!e.data.ok) { fallback(e.data.err); return; } done = true; clearTimeout(timer); w.terminate(); res(e.data.pk); };
+  w.onerror = (e) => { fallback((e && e.message) || 'worker error'); };
   w.postMessage({ n, plain: true, pool: !!pool });
 });
 // Resolves { strat, vis } for n >= 7 (strat uses the packed layout), installing treeFor(n) as a lazy view. Rejects if the files or Worker are missing.
 export async function loadBig(n, base = 'data') {
-  if (typeof Worker === 'undefined' || typeof DecompressionStream === 'undefined') throw new Error('no worker');
-  const [pk, bin, vis] = await Promise.all([buildInWorker(n, false), gunzip(`${base}/preflop-${n}.bin.gz`), gunzip(`${base}/preflop-${n}.vis.gz`)]);
+  if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot unzip the answer files');
+  prog.got = 0; prog.total = 0; stage(n, '');
+  const [pk, bin, vis] = await Promise.all([buildInWorker(n, false), gunzip(`${base}/preflop-${n}.bin.gz`, n), gunzip(`${base}/preflop-${n}.vis.gz`, n)]);
+  stage(n, 'ready');
   if (bin.length !== pk.size) throw new Error(`strategy size ${bin.length} != ${pk.size}`);
   if (!trees[n]) trees[n] = packedTree(n, pk);
   registerVis(n, vis);

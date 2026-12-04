@@ -2,9 +2,9 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage } from './coach.js';
 import { RARE_VIS, spotClass } from './coverage.js';
-import { STACK } from './preflop-tree.js';
+import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
@@ -45,7 +45,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
 const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, ...saved.session };
@@ -674,14 +675,57 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) closeSheets(); y0 = null; });
 });
 
+
+
+// On the deal (Levi): if the coach folds this hand when it is folded to him at this seat (>= 98%, and the ClubWPT table answer agrees
+// where it exists), fold at once like a swipe and go straight to the next hand. The big blind waits for its turn (free checks, defends).
+let preAuto = false;
+function autoFoldOnDeal() {
+  if (!settings.autoFold || game.street !== 'preflop') return false;
+  const h = hero(); if (!h || h.out || h.folded) return false;
+  const n = game.players.filter(p => !p.out).length, pos = game.positions()[game.players.indexOf(h)];
+  if (!pos || pos === 'BB' || !POSITIONS[n]) return false;
+  const S = strategies[n]; if (!S || !S.strat) return false;
+  const tree = treeFor(n), want = POSITIONS[n].indexOf(pos); if (want < 0) return false;
+  let node = tree.nodes[0];
+  for (let g = 0; node && !node.term && node.p !== want && g < 12; g++) { const f = node.acts.find(a => a.t === 'f'); node = f ? tree.nodes[f.next] : null; }
+  if (!node || node.term || node.p !== want) return false;
+  const cls = handClass(h.cards);
+  const foldOf = (strat) => { const row = strat && strategyAt(strat, node, cls); if (!row) return null; return node.acts.reduce((a, act, i) => a + (act.t === 'f' ? row[i] : 0), 0); };
+  const fb = foldOf(S.strat); if (fb === null || fb < 0.98) return false;
+  if (isClub() && S.pool && pos === 'SB') { const ft = foldOf(S.pool.strat); if (ft !== null && ft < 0.98) return false; }
+  if (!fastFold()) return false;
+  preAuto = true; autoFoldNote({ hand: className(cls) });
+  return true;
+}
+
+// ---------- auto-fold (Settings > Auto-fold; any coach mode; switching the coach Off turns it off; auto-folds are assisted) ----------
+const foldFreq = (mix) => (mix || []).filter(m => m.t === 'f').reduce((a, m) => a + m.freq, 0);
+function autoFoldSpot(c) {
+  if (!settings.autoFold || game.street !== 'preflop') return false;
+  if (!c && settings.coach === 'off') c = readSpot(true); // coach off: read the answer without showing it
+  if (!c || c.loading || c.off || !c.mix) return false;
+  if (foldFreq(c.mix) < 0.98) return false;
+  if (c.bal && foldFreq(c.bal) < 0.98) return false; // ClubWPT: both answers must fold
+  return true;
+}
+let afTimer = 0;
+function autoFoldNote(c) {
+  let el = document.getElementById('autoFoldNote');
+  if (!el) { el = document.createElement('div'); el.id = 'autoFoldNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = `Auto-folded ${c.hand || ''}`.trim();
+  el.classList.add('on'); clearTimeout(afTimer); afTimer = setTimeout(() => el.classList.remove('on'), 1400);
+}
+
 // ---------- settings ----------
 $('gearBtn').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
 $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit === 'bb' ? 'chips' : 'bb'; applySettings(); render(); save(); });
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple') v = v === 'true';
+  if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold') v = v === 'true';
   if (k === 'seats') v = +v;
+  if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false; // turning the coach off turns auto-fold off; he can turn it back on
   if (k === 'table') {
     if (v === (settings.table || '6max')) return;
     if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
@@ -818,12 +862,12 @@ async function loop() {
     game.startHand();
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
-    pre = null;
+    pre = null; preAuto = false;
     let street = game.street;
     acting = -1;
     startSweep();
     render();
-    await sleep(350);
+    if (!autoFoldOnDeal()) await sleep(350);
     while (!game.handOver && !resetRequested) {
       await gate();
       if (hero().folded) { fastForward(); break; }
@@ -832,7 +876,7 @@ async function loop() {
       if (p.isHero) {
         acting = -1;
         const L = game.legal();
-        const auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
+        let auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
           : pre === 'checkfold' ? (L.canCheck ? 'check' : 'fold')
           : pre === 'check' && L.canCheck ? 'check'
           : pre === 'call' && L.toCall === preCall ? 'call'
@@ -840,7 +884,11 @@ async function loop() {
         if (pre !== 'checkfold' || !L.canCheck) pre = null;
         newRoll();
         cs = readSpot();
-        assisted = !auto && (settings.coach === 'always' || pendingAssist);
+        // Auto-fold (Settings, only with the coach on): preflop spots the coach folds (>= 98%, and Balanced agrees when shown) fold themselves
+        const autoF = !auto && autoFoldSpot(cs);
+        if (autoF) { auto = 'fold'; if (!cs) cs = readSpot(true); autoFoldNote(cs); } // coach off: still logged, as assisted
+        if (preAuto && auto === 'fold' && !cs) cs = readSpot(true); // folded on the deal: logged as assisted
+        assisted = autoF || (preAuto && auto === 'fold') || (!auto && (settings.coach === 'always' || pendingAssist));
         pendingAssist = false;
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
@@ -941,9 +989,10 @@ async function loadStrategy(n) {
   if (strategies[n]) return;
   strategies[n] = 'loading';
   try {
-    if (n >= 7 && typeof Worker !== 'undefined') {
-      // 7/8 seats: tree built in a Worker, files fetched meanwhile; installed in one synchronous step (buttons never wait)
-      strategies[n] = await loadBig(n);
+    if (n >= 7) {
+      // 7/8 seats: tree built in a Worker (main-thread fallback after 12 s), files fetched meanwhile; installed in one
+      // synchronous step (buttons never wait). Never spins forever: 90 s without an answer counts as a failed load.
+      strategies[n] = await Promise.race([loadBig(n), new Promise((_, rej) => setTimeout(() => rej(new Error('took longer than 90 s')), 90000))]);
       loadPoolBig(n).then(ps => { if (ps && strategies[n] && strategies[n].strat) { strategies[n].pool = ps; if (heroTurn) { cs = readSpot(); render(); } } });
     } else {
     const get = async (f) => {
@@ -955,9 +1004,13 @@ async function loadStrategy(n) {
     const [bin, vis] = await Promise.all([get(`preflop-${n}.bin`), get(`preflop-${n}.vis`)]);
     strategies[n] = { strat: decodeStrategy(n, bin), vis };
     }
-  } catch (e) { strategies[n] = 'missing'; setTimeout(() => { delete strategies[n]; }, 60000); }
+  } catch (e) { strategies[n] = 'missing'; loadErr[n] = String((e && e.message) || e); setTimeout(() => { delete strategies[n]; }, 60000); }
   if (heroTurn) { cs = readSpot(); render(); }
 }
+const loadErr = {};
+// progress on the coach line while the 7/8-seat answers load (throttled repaint)
+let stageT = 0;
+onLoadStage(() => { if (stageT) return; stageT = setTimeout(() => { stageT = 0; if (heroTurn && cs && cs.loading) { try { $('status').innerHTML = coachHTML(); } catch (e) {} } }, 250); });
 
 let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
@@ -968,14 +1021,14 @@ const markAssisted = () => {
   else if (!heroTurn && !game.handOver && !hero().folded) pendingAssist = true;
 };
 
-function readSpot() {
-  if (settings.coach === 'off') return null;
+function readSpot(force) {
+  if (settings.coach === 'off' && !force) return null;
   if (game.street !== 'preflop') return postflopSpot();
   const n = game.players.filter(p => !p.out).length;
   const S = strategies[n];
   if (!S) { loadStrategy(n); return { loading: true, big: n >= 7 ? n : 0 }; }
   if (S === 'loading') return { loading: true, big: n >= 7 ? n : 0 };
-  if (S === 'missing') return null;
+  if (S === 'missing') return n >= 7 && loadErr[n] ? { off: true, why: `Couldn't load the ${n}-player answers (${loadErr[n]}). Trying again in a minute.` } : null;
   const m = mapSpot(game);
   const h = hero();
   const cls = handClass(h.cards);
@@ -1153,8 +1206,8 @@ function statusBlocks(sp) {
 }
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
-    if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…` : 'Coach loading…'}</span>`;
-    if (cs.off) return `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>`;
+    if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…${loadStage[cs.big] && loadStage[cs.big] !== 'ready' ? ' ' + loadStage[cs.big] : ''}` : 'Coach loading…'}</span>`;
+    if (cs.off) return cs.pos ? `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>` : `<span class="coach dim">${cs.why}</span>`;
     const parts = ordered(cs.mix).filter(m => m.hi >= m.lo)
       .map(m => `<span class="mx"><b class="${cs.pick === m ? 'picked' : ''}" style="color:${COLOR[m.t]}">${m.label}</b> ${m.lo === m.hi ? m.lo : m.lo + '–' + m.hi}</span>`).join('');
     if (isClub()) {

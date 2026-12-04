@@ -1,5 +1,5 @@
 // Network-first so pushes show up right away; cache keeps it playable offline.
-const CACHE = 'poker-coach-v38';
+const CACHE = 'poker-coach-v42';
 const FILES = ['./', 'index.html', 'css/style.css', 'css/look-lounge.css', 'css/look-arcade.css', 'css/look-paper.css', 'css/look-tv.css', 'fonts/Barlow-Medium.ttf', 'fonts/Barlow-SemiBold.ttf', 'fonts/BarlowCondensed-Bold.ttf', 'fonts/BarlowCondensed-ExtraBold.ttf', 'fonts/BarlowCondensed-Medium.ttf', 'fonts/BarlowCondensed-SemiBold.ttf', 'fonts/Newsreader-Italic.ttf', 'fonts/Newsreader.ttf', 'fonts/PlayfairDisplay.ttf', 'js/app.js', 'js/desk.js', 'js/engine.js', 'js/bots.js', 'js/cards.js', 'js/coach.js', 'js/preflop-tree.js', 'js/preflop-limp.js', 'js/limp-worker.js', 'js/coverage.js', 'js/reads.js', 'js/ranges.js', 'js/postflop-coach.js',
   'js/postflop/solver.js', 'js/postflop/wasm-loader.js', 'wasm/kernels.wasm', 'js/postflop/eval7.js', 'js/postflop/poolbr.js', 'data/pool-check.json', 'js/postflop/poolbr-worker.js', 'js/br-view.js', 'js/br-client.js', 'js/postflop/worker.js', 'js/postflop/offtree.js', 'js/postflop/solver3.js', 'js/postflop/worker3.js',
   'js/club-post-ladder.js', 'js/club-post-ui.js', 'data/club-post-lessons.json', 'data/club-post-items.json',
@@ -13,7 +13,10 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => {
+  // always revalidate with the server (GitHub Pages sends max-age=600, so a plain fetch could serve a 10-minute-old index.html after a push)
+  const same = new URL(e.request.url).origin === self.location.origin;
+  const req = !same ? e.request : e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(e.request, { cache: 'no-cache' });
+  e.respondWith(fetch(req).then(r => {
     const copy = r.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy));
     return r;

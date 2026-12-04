@@ -1092,3 +1092,7 @@ body[data-table="clubwpt"] .dk-pick b { color: var(--text); }
 #clubHome .leak-closed { margin: 0 0 10px; }
 #clubHome .ch-cost { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--dim); }
 #clubHome [data-club-top-leak] { font-size: 19px; line-height: 1.25; }
+/* Auto-fold note (white, brief; never green) */
+#autoFoldNote { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 190px); transform: translate(-50%, 8px); padding: 8px 14px; border-radius: 999px; background: rgba(20,20,22,.92); color: #f2f2f2; border: 1px solid rgba(255,255,255,.25); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 40; }
+#autoFoldNote.on { opacity: 1; transform: translate(-50%, 0); }
+.set-row .set-sub { display: block; font-size: 13px; opacity: .65; margin-top: 2px; font-weight: 400; max-width: 190px; }

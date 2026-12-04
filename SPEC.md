@@ -150,3 +150,9 @@ Levi plays ClubWPT Gold: 8-handed, loose, with charts and HUDs banned while the 
 - **Weak evidence, shown as such:** thin value and call down vs maniacs LOST in the paired sim (95% range below 0); they carry a plain warning and sit last. No-bluff-station is not clearly different from 0.
 - **Dropped: iso-raise ("raise bigger against limpers").** Re-priced with 3x run 7's hands in two independent 180k-hand blocks; pooled +29.5 BB/100 spots, 95% range -4.4 to +63.4 (n 9945): it does not clear 0, so it is removed from the ClubWPT ladder, Drills, Today and warm-up. Not reworded: no variant has been priced.
 
+## Auto-fold, 2026-12-03 (Levi's ask, built directly)
+Settings > Auto-fold (default off). **On the deal:** if the coach folds his hand when it's folded to him at his seat (at least 98%; the ClubWPT table answer must agree at the SB), the cards fly off at once like a swipe-fold and the next hand comes straight away (Levi: "as quickly as I receive my cards"). The big blind waits for its turn, since it often checks free or defends. At his turn, any preflop spot the coach folds at least 98% also folds itself. A short "Auto-folded K4o" note shows each time.
+- It works in any coach mode. Switching the coach to Off switches auto-fold off; he can turn it back on (Levi).
+- Auto-folded hands are always logged as assisted and never count toward leaks. His own decisions follow the usual coach rule: "After I act" stays unassisted.
+- With the coach Off, only auto-folds are recorded (coach-Off play has never been graded).
+- Mixed and close folds are never auto-folded. Spending effort on decisions that matter is the deliberate-practice idea (Ericsson et al. 1993); fewer trivial decisions reducing fatigue is speculative.
