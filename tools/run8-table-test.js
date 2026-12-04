@@ -67,7 +67,7 @@ const PANEL_LAYOUT = () => {
 };
 
 await withEnv(root, {}, async (env) => {
-  const reasons = new Set(), classes = {}; let compared = 0, wrongDom = 0; const decisionsCmp = new Set();
+  const reasons = new Set(), classes = {}; let compared = 0, wrongDom = 0, withheldN = 0; const decisionsCmp = new Set();
   // ---------------- A + B
   if (/^(ab|all)$/.test(PART)) {
     const tlAll = [];
@@ -78,7 +78,12 @@ await withEnv(root, {}, async (env) => {
       let n = 0, shotCls = {};
       const r = await walkHands(p, { maxHands: 90, maxMs: 10 * 60000, wait: 6000, stop: () => n >= N, policy: (d) => d.live >= 3 && n > 6 ? 'fold' : undefined, onDecision: async (d) => {
         n++; classes[cls(d)] = (classes[cls(d)] || 0) + 1;
-        if (d.state !== 'ready') { bad(`${size.name} ${cls(d)}: no ready answer within 6 s (state ${d.state})`); return; }
+        if (d.state !== 'ready') {
+          // trust gate (js/trust-gate.js): a withheld pick is an expected outcome, labelled on screen, never graded
+          const wh = await p.evaluate(() => !!document.querySelector('[data-answer="table"][data-withheld]'));
+          if (wh) { withheldN++; return; }
+          bad(`${size.name} ${cls(d)}: no ready answer within 6 s (state ${d.state})`); return;
+        }
         decisionsCmp.add(size.name + ':' + await p.evaluate(() => { const g = window.__poker.game(); return g.handNo + ':' + g.street + ':' + g.history.length; }));
         const scan = await p.evaluate(SCAN_ANSWER), br = d.br, pk = br.options.find(o => o.key === br.pick);
         const T = scan.table[0] || {};
@@ -128,7 +133,7 @@ await withEnv(root, {}, async (env) => {
       await p.__ctx.close();
     }
     function ok0(c, m) { if (!c) bad(m); }
-    console.log('classes seen:', JSON.stringify(classes));
+    console.log('classes seen:', JSON.stringify(classes), 'withheld by the trust gate:', withheldN);
     ok(Object.keys(classes).some(k => k.startsWith('HU')) && classes['3-way'] > 0 && classes['4+-way'] > 0, 'HU, 3-way and 4+-way decisions all seen');
     ok(decisionsCmp.size >= 30, `distinct postflop decisions compared DOM vs cs.br: ${decisionsCmp.size} (${compared} option rows, wrong ${wrongDom})`);
     ok(wrongDom === 0, `no DOM row differs from cs.br (${wrongDom})`);
