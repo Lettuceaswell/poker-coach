@@ -165,7 +165,7 @@ ok(both >= 10, `>= 10 ClubWPT spots with both answers (${both}); table answers $
 console.log(`direction check: ${dirOk} table spots matched, ${tableSpots - agree} of them differing`);
 ok(tableSpots >= 1, 'at least one spot has a real vs-this-table answer');
 if (HANDS >= 10) ok(A.out.some(o => o.pre && o.pre.pos === 'UTG'), 'R7-D14: sample reached UTG (AA check ran)');
-const FIRSTIN = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN'];
+const FIRSTIN = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB'];
 const okSpots = A.out.filter(o => o.pre && !o.pre.loading && !o.pre.off);
 ok(okSpots.filter(o => FIRSTIN.includes(o.pre.pos) && o.pre.fi).every(o => !o.pre.hasTbl), 'R7-D14: no table answer at unopened first-in spots UTG..BTN');
 ok(okSpots.some(o => !o.pre.fi && o.pre.hasTbl), 'R7-D14: a facing-raise spot still shows a table answer');

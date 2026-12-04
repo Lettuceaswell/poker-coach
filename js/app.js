@@ -998,8 +998,8 @@ function readSpot() {
     label: a.t === 'f' ? 'Fold' : a.t === 'c' ? (cur > h.bet / BB ? 'Call' : 'Check') : a.to >= STACK ? 'All-in' : `Raise ${num(iso(a) * BB)}`,
   }));
   let tbl = null, tblThin = false;
-  // R7-D14: the short pool solve limp-traps premiums at unopened first-in spots (UTG..BTN), so no table answer there (labelled fallback). SB first-in and facing-raise spots keep it.
-  const clubFirstIn = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN'].includes(base.pos) && game.players.every(p => p.bet <= BB);
+  // R7-D14 + R8-D15: the short pool solve limp-traps premiums at unopened first-in spots (UTG..BTN), and its SB first-in direction mismatches the pool spots, so no table answer there (labelled fallback). Facing-raise spots keep it.
+  const clubFirstIn = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB'].includes(base.pos) && game.players.every(p => p.bet <= BB);
   if (isClub() && S.pool && !m.limpers && m.quality === 'exact' && !clubFirstIn) {
     const tp = strategyAt(S.pool.strat, m.node, cls);
     if (tp) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
