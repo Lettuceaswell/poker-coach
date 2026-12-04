@@ -963,8 +963,12 @@ async function maybeReadTable() {
   const q = RD.pickQuestion(game.players, game.handNo);
   if (!q) return;
   readHands = 0;
-  const labels = {}, pers = {};
-  game.players.forEach((p, i) => { if (!p.isHero) { labels[i] = game.positions()[i] || 'Seat ' + (i + 1); pers[i] = p.persona; } });
+  // seats drawn where they sit on the phone table (SPOTS, clockwise from hero's left); no position names, they rotate
+  const ps = game.players, heroI = ps.findIndex(p => p.isHero), pers = {};
+  const order = ps.map((p, i) => i).filter(i => i !== heroI).sort((a, b) => (a - heroI + ps.length) % ps.length - (b - heroI + ps.length) % ps.length);
+  const spots = SPOTS[order.length] || SPOTS[7];
+  const labels = order.map((i, k) => ({ i, x: spots[k][0], y: spots[k][1], side: k === 0 ? 'Left' : k === order.length - 1 ? 'Right' : '' }));
+  order.forEach(i => { pers[i] = ps[i].persona; });
   const done = openPanel('Read the table', RD.questionHTML(q, labels));
   const view = panelView();
   let seat = null;
@@ -972,7 +976,7 @@ async function maybeReadTable() {
   conf.addEventListener('input', () => { view.querySelector('[data-read-confval]').textContent = conf.value + '%'; });
   view.addEventListener('click', (e) => {
     const s = e.target.closest('[data-read-seat]');
-    if (s) { seat = +s.dataset.readSeat; view.querySelectorAll('[data-read-seat]').forEach(b => b.classList.toggle('on', b === s)); view.querySelector('[data-read-submit]').disabled = false; return; }
+    if (s) { seat = +s.dataset.readSeat; view.querySelectorAll('[data-read-seat]').forEach(b => { b.classList.toggle('on', b === s); b.style.borderColor = b === s ? '#fff' : '#666'; b.style.borderWidth = b === s ? '4px' : '2px'; }); view.querySelector('[data-read-submit]').disabled = false; return; }
     if (e.target.closest('[data-read-skip]')) { panelBack(); return; }
     if (e.target.closest('[data-read-submit]') && seat != null) {
       const entry = RD.add(RD.makeEntry(q, seat, +conf.value));

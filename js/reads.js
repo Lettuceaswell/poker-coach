@@ -47,16 +47,33 @@ export function progressRow(reads = load()) {
   const bk = s.buckets.map(b => `${b.lo}-${b.hi}% sure: right ${b.hits} of ${b.n}`).join('; ');
   return `<p class="small" data-progress-reads data-n="${s.n}" data-hit-rate="${s.hitRate.toFixed(3)}" data-avg-conf="${s.avgConf.toFixed(3)}" data-brier="${s.brier.toFixed(3)}"><b>Reading the ClubWPT table:</b> you picked the right seat ${s.hits} of ${s.n} times; you felt ${pc(s.avgConf)}% sure on average, so you were ${gapTxt}. Brier score ${s.brier.toFixed(2)} (0 is perfect, lower is better). ${bk}.</p>`;
 }
-export function questionHTML(q, seatLabels) {
-  const btns = Object.keys(seatLabels).map(i => `<button class="btn wide pre" data-read-seat="${i}">${esc(seatLabels[i])}</button>`).join('');
-  return `<div data-read-table><h4>Read the table</h4><p>Which seat is the ${NAMES[q.archetype]}?</p>
-    <div class="read-seats" style="display:flex;flex-wrap:wrap;gap:8px">${btns}</div>
+// seats: [{i, x, y, side}] in clockwise order from hero's left, x/y = the seat's spot on the real table (percent).
+// Levi can't see the table between hands and position names rotate each hand, so the question is a mini table:
+// tap where they sit relative to you. Hero sits at the bottom, like the real table.
+function miniTable(seats, inner) {
+  const spot = (x, y) => `left:${x}%;top:${8 + y * 0.95}%`;
+  const opp = seats.map(s => inner(s, spot(s.x, s.y))).join('');
+  return `<div class="read-mini" style="position:relative;width:100%;max-width:360px;aspect-ratio:1/1.05;margin:10px auto 18px">
+    <div style="position:absolute;left:12%;right:12%;top:17%;bottom:17%;border-radius:50%/50%;background:#0d3b26;border:3px solid #2a5a40"></div>
+    <ul style="list-style:none;margin:0;padding:0">${opp}</ul>
+    <div class="read-you" style="position:absolute;${spot(50, 86)};transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700">You</div></div>`;
+}
+const CIRCLE = 'position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:12px;line-height:1.15;text-align:center';
+export function questionHTML(q, seats) {
+  const btns = miniTable(seats, (s, pos) => `<li style="display:contents"><button class="read-seat" data-read-seat="${s.i}" aria-label="${esc(s.side || 'Seat')}" style="${pos};${CIRCLE};background:#222;color:#fff;border:2px solid #666">${esc(s.side || '')}</button></li>`);
+  return `<div data-read-table><h4>Read the table</h4><p>Which seat is the ${NAMES[q.archetype]}? Tap where they sit, relative to you.</p>
+    ${btns}
     <p class="small dim" style="margin-top:14px">How sure are you? <b data-read-confval>75%</b></p>
     <input type="range" min="50" max="100" value="75" step="5" data-read-conf aria-label="Confidence">
     <button class="btn wide primary" data-read-submit disabled>Lock in my read</button>
     <button class="btn wide" data-read-skip>Skip</button></div>`;
 }
-export function revealHTML(entry, seatLabels, personas) {
-  const rows = Object.keys(seatLabels).map(i => `<li>${esc(seatLabels[i])}: ${NAMES[personas[i]] || 'Unknown'}${+i === entry.seat ? ' (your pick)' : ''}</li>`).join('');
-  return `<div data-read-reveal><h4>${entry.hit ? 'Right' : 'Not this time'}</h4><p>You said ${esc(seatLabels[entry.seat])} at ${entry.conf}% sure.</p><ul>${rows}</ul><button class="btn wide primary" data-read-done>Back to the table</button></div>`;
+export function revealHTML(entry, seats, personas) {
+  const where = (s) => s.side ? `the seat on your ${s.side.toLowerCase()}` : 'that seat';
+  const picked = seats.find(s => s.i === entry.seat) || {};
+  const rows = miniTable(seats, (s, pos) => {
+    const truth = entry.truth.includes(s.i), mine = s.i === entry.seat;
+    return `<li style="${pos};${CIRCLE};background:${truth ? '#fff' : '#222'};color:${truth ? '#000' : '#ddd'};border:${mine ? '3px dashed #fff' : '2px solid #666'}">${esc(NAMES[personas[s.i]] || 'Unknown')}${mine ? '<small>your pick</small>' : ''}</li>`;
+  });
+  return `<div data-read-reveal><h4>${entry.hit ? 'Right' : 'Not this time'}</h4><p>You picked ${esc(where(picked))} at ${entry.conf}% sure. The ${NAMES[entry.archetype]} is the white seat.</p>${rows}<button class="btn wide primary" data-read-done>Back to the table</button></div>`;
 }
