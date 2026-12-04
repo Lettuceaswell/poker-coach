@@ -9,6 +9,7 @@
 //           430x932 / 390x844 insets, five Looks
 import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONTRAST_FN } from './contrast-lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const part = arg('--part', 'all'), dataPath = path.resolve(root, arg('--data', 'data/postflop-club-drills.json')), shots = arg('--shots', null);
@@ -242,6 +243,8 @@ if (part === 'all' || part === 'browser') {
           for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.textContent.trim() || e.closest('.drill-next-bar') || !e.offsetParent) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) last = Math.max(last, q.bottom); }
           const pk = document.querySelector('.drill-out .mixrow.pick'); res({ last, nextTop: nb.top, pickColor: pk ? getComputedStyle(pk.querySelector('span')).color : '', sw: document.documentElement.scrollWidth, vw: innerWidth }); }, 150)); });
         ok(m.last <= m.nextTop + 0.5 && m.sw <= m.vw, `look ${look}: reveal text ends ${m.last.toFixed(0)} above Next ${m.nextTop.toFixed(0)}, pick colour ${m.pickColor}`);
+        { const cb = await pg.evaluate(CONTRAST_FN, '.drill-out'); ok(cb.length === 0, `look ${look}: drill reveal text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
+        { await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); document.querySelector('#modeToday').click(); }); await pg.waitForSelector('[data-club-part=today-card]'); const ct = await pg.evaluate(CONTRAST_FN, '#panelBody, [data-club-part=today-card]'); ok(ct.length === 0, `look ${look}: Today warm-up contrast >= 4.5:1 ${ct.slice(0, 5).join('; ')}`); }
         await shot(pg, `look-${look}`);
       }
       ok(pg.errs.length === 0, 'no page errors across looks ' + (pg.errs[0] || ''));

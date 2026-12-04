@@ -3,6 +3,7 @@
 //   improving (error 0.7 -> 0.04) and stagnant (0.7 flat). Browser half: the stores are loaded into the real app at the
 //   ClubWPT table; the home card, DOM order, before->now, leak-closed moment, Progress row, empty state and five Looks are
 //   read from the screen and compared with the store. Screenshots go to $R8_SHOTS (default ~/.cache/r8/w-proof-home).
+import { CONTRAST_FN } from './contrast-lib.js';
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { startServer, launch, newPage, sleep } from './score/v2/lib.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
@@ -91,6 +92,7 @@ try {
     const lp = await open({ settings: { ...club, look }, init: seedKeys({ [CP.KEY]: mid.s, [CP.STATE_KEY]: mid.st }) }); await sleep(450);
     const r = await lp.evaluate(READ);
     ok(r.homeVisible && r.top && r.start && !r.overflowX && r.firstByY === 'clubHome', `Look ${look}: card visible, first, no horizontal overflow`);
+    { const cb = await lp.evaluate(CONTRAST_FN, '#clubHome'); ok(cb.length === 0, `Look ${look}: #clubHome text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
     if (look !== 'classic') await lp.screenshot({ path: path.join(SHOTS, `look-${look}.png`) });
     await lp.context().close();
   }

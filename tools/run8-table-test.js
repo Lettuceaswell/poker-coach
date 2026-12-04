@@ -151,6 +151,20 @@ await withEnv(root, {}, async (env) => {
     const todo = LOOKS_ONLY.length ? LOOKS.filter(l => LOOKS_ONLY.includes(l)) : LOOKS;
     const FONT13 = () => { const out = []; for (const e of document.querySelectorAll('#status *, #panelBody *')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; if (!([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue; const c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none') continue; if (parseFloat(c.fontSize) < 12.9) out.push(`${e.tagName}.${e.className} ${c.fontSize} "${(e.innerText || '').slice(0, 18)}"`); } return out; };
     const CLIP = () => { const out = []; for (const e of document.querySelectorAll('#status *, #panelBody [data-answer] *')) { const r = e.getBoundingClientRect(); if (r.width < 2) continue; const c = getComputedStyle(e); if (c.overflow !== 'visible' && e.scrollWidth > e.clientWidth + 1) out.push(`clip ${e.tagName}.${e.className}`); if (r.right > window.innerWidth + 1 || r.left < -1) out.push(`off-screen ${e.tagName}.${e.className}`); } return out; };
+    const CONTRAST = () => { // WCAG ratio of every visible text node in the answer blocks vs its effective background
+      const parse = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      const bgOf = (el) => { const stack = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c.length < 4) c.push(1); if (c[3] > 0) stack.push(c); if (c[3] >= 1) break; } stack.reverse(); let cur = stack.length && stack[0][3] >= 1 ? stack.shift().slice(0, 3) : [0, 0, 0]; for (const c of stack) cur = [0, 1, 2].map(i => c[i] * c[3] + cur[i] * (1 - c[3])); return cur; };
+      const out = [], seen = new Set();
+      for (const e of document.querySelectorAll('[data-answer] *, .why-diff, [data-reason], [data-robust], #status .ans-line *')) {
+        if (!([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue;
+        const r = e.getBoundingClientRect(); const c = getComputedStyle(e); if (r.width < 2 || r.height < 2 || c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) continue;
+        const fg = parse(c.color), bg = bgOf(e), a = fg.length > 3 ? fg[3] : 1, f = [0, 1, 2].map(i => fg[i] * a + bg[i] * (1 - a));
+        const L1 = lum(...f), L2 = lum(...bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+        const big = parseFloat(c.fontSize) >= 18 || (parseFloat(c.fontSize) >= 14 && +c.fontWeight >= 700);
+        if (ratio < (big ? 3 : 4.5)) { const k = e.tagName + '.' + e.className; if (!seen.has(k)) { seen.add(k); out.push(`${k} ${ratio.toFixed(2)}:1 "${(e.innerText || '').slice(0, 16)}"`); } }
+      } return out; };
     let shotsN = 0;
     for (const size of SIZES.slice(0, 2)) {
       const p = await clubPage(env, { size, seed: size.width === 430 ? 20261203 : 20261204, throttle: 4 });
@@ -163,11 +177,13 @@ await withEnv(root, {}, async (env) => {
           const lay = await p.evaluate(LAYOUT), ov = await p.evaluate(WHY_OVERLAP), f13s = await p.evaluate(FONT13), clp = await p.evaluate(CLIP);
           ok(lay.length === 0 && ov.length === 0 && clp.length === 0, `${tag} status: layout ${lay.join('; ') || 'ok'} | why pill ${ov.join('; ') || 'ok'} | clip ${clp.join('; ') || 'ok'}`);
           ok(!f13s.length, `${tag} status text >= 13 px ${f13s.slice(0, 3).join('; ')}`);
+          const cs = await p.evaluate(CONTRAST); ok(cs.length === 0, `${tag} status contrast >= 4.5:1 ${cs.slice(0, 4).join('; ')}`);
           await p.screenshot({ path: path.join(dir, `${tag}-status.png`) }); shotsN++;
           const opened = await openWhy(p); ok(opened, `${tag} Why panel opens`);
           const t44 = await p.evaluate(TAPS_44), pl = await p.evaluate(PANEL_LAYOUT), f13p = await p.evaluate(FONT13), pj = await p.evaluate(PANEL_PLAIN, PLAIN.source);
           ok(t44.length === 0, `${tag} taps >= 44 px ${t44.join('; ') || ''}`); ok(pl.length === 0, `${tag} panel layout ${pl.slice(0, 2).join('; ')}`);
           ok(!f13p.length, `${tag} panel text >= 13 px ${f13p.slice(0, 3).join('; ')}`); ok(pj.length === 0, `${tag} panel plain words ${pj.join('; ')}`);
+          const cw = await p.evaluate(CONTRAST); ok(cw.length === 0, `${tag} Why panel contrast >= 4.5:1 ${cw.slice(0, 6).join('; ')}`);
           await p.screenshot({ path: path.join(dir, `${tag}-why.png`) }); shotsN++;
           await closePanel(p);
         }

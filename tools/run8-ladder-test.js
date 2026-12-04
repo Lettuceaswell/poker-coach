@@ -7,6 +7,7 @@
 //           / checkpoint walk; fail keeps the next rung locked, pass opens it; reload keeps state; backup holds pc-club-ladder-v1;
 //           430x932 and 390x844 with iPhone insets; all five Looks; 6-max ladder shows no club rungs
 import fs from 'node:fs';
+import { CONTRAST_FN } from './contrast-lib.js';
 import * as P from '../js/club-post-ladder.js';
 import * as B from '../js/backup.js';
 import * as CL from '../js/club-lessons.js';
@@ -194,6 +195,7 @@ if (part === 'all' || part === 'browser') {
       const rows = await list(pg); await pg.click(`[data-rung-id="${rows[0].id}"]`); await pg.waitForSelector('[data-rung-example]');
       const fit = await pg.evaluate(() => { const b = document.getElementById('panelBody'); return b.scrollWidth <= b.clientWidth + 1; });
       ok(rows.length === 6 && fit && pg.errs.length === 0, `Look ${look}: ladder + rung render, no overflow, no errors`);
+      { const cb = await pg.evaluate(CONTRAST_FN, '#panelBody'); ok(cb.length === 0, `Look ${look}: rung idea/example/action-history text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
       await shot(pg, `look-${look}`); await pg.context().close();
     }
     { const pg = await mk({ width: 390, height: 844 }, 'classic', false); await pg.click('#modeLadder'); await sleep(500);
