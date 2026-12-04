@@ -156,3 +156,14 @@ Settings > Auto-fold (default off). **On the deal:** if the coach folds his hand
 - Auto-folded hands are always logged as assisted and never count toward leaks. His own decisions follow the usual coach rule: "After I act" stays unassisted.
 - With the coach Off, only auto-folds are recorded (coach-Off play has never been graded).
 - Mixed and close folds are never auto-folded. Spending effort on decisions that matter is the deliberate-practice idea (Ericsson et al. 1993); fewer trivial decisions reducing fatigue is speculative.
+
+## Zenith run 8 + trust gate, 2026-12-03/04 (live v43)
+Levi: "pursue the post-flop game most doggedly ... firstly and mostly in loose games." Run 8 built a pool best-response engine.
+- **What it does.** With every ClubWPT villain a modelled bot, the "vs this table" postflop answer is a one-player best response. It works heads-up and multiway, uses Bayes-narrowed ranges, gives BB values with 95% ranges, says "close" when the top choices overlap, and softens a pick when a tougher pool would punish it.
+- **Paired sim.** +49 BB/100 vs the Balanced/estimate hero, CI about [35, 63].
+- **Around it:** postflop loose-game drills (258, 45% multiway), a postflop Ladder, a ClubWPT home led by the top postflop leak, and leak-closed for ClubWPT postflop leaks.
+- **Trust gate (overseeing session).** Only 3 of 8 sourced direction claims hold, so in the failing families the pick shows only when it agrees with the research:
+  - river facing a bet: fold only;
+  - turn with 3+ players: no bet or raise.
+  - Withheld spots are labelled and never graded. The same rule filters drills and Ladder items.
+- **Rejected:** run 8's overbet experiment (exp-2b, directions 3/8 → 3/8). The iso-raise lesson was dropped as unproven.

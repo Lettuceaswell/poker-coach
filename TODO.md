@@ -130,3 +130,14 @@ See tools/score/v4-CLOSEOUT.md.
 - Heads-up drill reveals have no stored Balanced number: solve the 100-odd heads-up spots with the Balanced solver overnight and store the mix next to the table answer.
 - Harvest more fold-river and call-maniac multiway spots (5 and 4 now) so the top leak's multiway share does not repeat spots; a natural source needs a bot that bets big rivers into stations.
 - Move the planner's top/multiway quotas to the live card too: the Today card could name the leak's BB cost once the home card (#clubHome) lands.
+
+## After run 8 (2026-12-04, live as v43)
+1. Fix the pool model's river behaviour from sources, so the 5 failing direction claims (C3, C4, C6, C7, C8) can pass and the trust gate can open up:
+   - passive river raises value-heavy;
+   - maniacs barrel bluffs;
+   - stations value-bet into.
+2. Old Why bullets vs the new engine: on ClubWPT postflop the "wins X%" bullets use the old range estimate and can contradict the table pick. Drive them from the engine's posterior.
+3. Flop intervals cover only sampling noise; about 1 drill spot in 4 moves outside its range on re-price (run8-drills-test strict checks fail). Widen them to cover posterior variation.
+4. Drill reveal still scrolls under the pinned Next button.
+5. Gauge v6 reads 33.5 on main and candidate (83 on 2026-12-01): find the timeout or seed issue.
+6. The v8 veto sweep needs more than 3500 s: give the ship lane a 2.5 h slot, or split the sweep.
