@@ -32,15 +32,24 @@ if (part === 'all' || part === 'data') {
   ok(D.seeds.start >= 9100000 && D.command, 'non-gauge seeds from ' + D.seeds.start + '; command ' + D.command);
   // rebuild 10 random spots
   const rng = mul(77), pick = []; while (pick.length < 10) { const s = S[Math.floor(rng() * n)]; if (!pick.includes(s)) pick.push(s); }
-  let miss = 0, maxDev = 0;
-  for (const s of pick) {
-    const r = brAnswer(s._spot, { seed: s.seed + 7, timeBudgetMs: D.budgetMs });
-    // the engine's 95% interval covers sampling noise inside one run; a re-run with another seed also moves the posterior worlds, so allow 2x the two half-widths (min 0.3 BB)
-    const bad2 = s.opts.filter(o => { const x = r.options.find(y => y.key === o.key); return !x || Math.abs(x.bb - o.bb) > Math.max(0.3, 2 * ((x.hi - x.lo) / 2 + (o.hi - o.lo) / 2)); });
-    for (const o of s.opts) { const x = r.options.find(y => y.key === o.key); if (x) maxDev = Math.max(maxDev, Math.abs(x.bb - o.bb)); }
-    if (bad2.length) { miss++; console.log('  spot', s.id, 'non-overlap', bad2.map(o => o.key)); }
-  }
-  ok(miss === 0, `10 random spots re-priced with another seed: every option within 2x the interval widths of the stored value (${miss} misses, max deviation ${maxDev.toFixed(2)} BB)`);
+  // STRICT contract rule (VAL-DRILL-001): a re-priced option must land inside the stored [lo,hi] or its interval must overlap it. No tolerance multiplier.
+  const strict = (list, off) => { let opts = 0, inside = 0, overlap = 0, spotsBad = 0, maxDev = 0; const bads = [];
+    for (const s of list) {
+      const r = brAnswer(s._spot, { seed: s.seed + off, timeBudgetMs: D.budgetMs }); let b = 0;
+      for (const o of s.opts) { const x = r.options.find(y => y.key === o.key); opts++;
+        if (!x) { b++; continue; }
+        maxDev = Math.max(maxDev, Math.abs(x.bb - o.bb));
+        if (x.bb >= o.lo && x.bb <= o.hi) inside++;
+        if (!(x.hi < o.lo || x.lo > o.hi)) overlap++; else { b++; bads.push(s.id + ':' + o.key); } }
+      if (b) spotsBad++;
+    }
+    return { opts, inside, overlap, spotsBad, maxDev, bads }; };
+  const R1 = strict(pick, 7);
+  ok(R1.spotsBad === 0, `10 random spots re-priced with another seed, strict: every option inside the stored interval or overlapping it (${R1.overlap}/${R1.opts} options overlap, ${R1.inside} inside, ${R1.spotsBad} spots with a non-overlap ${R1.bads.join(' ')}, max deviation ${R1.maxDev.toFixed(2)} BB)`);
+  const r2 = mul(424242), pick2 = []; while (pick2.length < 24) { const s = S[Math.floor(r2() * n)]; if (!pick2.includes(s)) pick2.push(s); }
+  const R2 = strict(pick2, 31);
+  console.log(`INFO fresh seed, 24 spots strict: ${R2.overlap}/${R2.opts} options overlap (${(100 * R2.overlap / R2.opts).toFixed(1)}%), ${R2.inside} inside, ${R2.spotsBad}/24 spots with a non-overlap ${R2.bads.join(' ')}`);
+  ok(R2.spotsBad === 0, '24 random spots (fresh seed), strict: no non-overlapping option');
 }
 
 if (part === 'all' || part === 'plan') {
@@ -180,7 +189,8 @@ if (part === 'all' || part === 'browser') {
       const day1 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
       console.log('  day-1 served ids:', day1.filter(r => r.leak).map(r => r.id + (r.rev === '1' ? 'r' : '')).join(' '), '| missed:', [...missed].join(' '));
       const dueBack = dueNow.due.filter(id => day1.some(r => r.id === id));
-      ok(dueNow.due.length >= 1 && dueBack.length === dueNow.due.length, `next day: ${dueBack.length} of ${dueNow.due.length} due items (missed yesterday) served again`);
+      const dueNeed = Math.min(2, dueNow.due.length); // by design a session injects at most 2 cross-day reviews; the rest stay due (checked next)
+      ok(dueNow.due.length >= 1 && dueBack.length >= dueNeed, `next day: ${dueBack.length} of ${dueNow.due.length} due items (missed yesterday) served again (at most 2 are injected per session, need >= ${dueNeed})`);
       const st1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       console.log('  schedule dump (day 1):', JSON.stringify(Object.values(st1.items).filter(e => missed.has(e.id)).map(e => [e.id, e.step, e.due - e.last])));
       // fades

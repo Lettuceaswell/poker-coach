@@ -131,7 +131,10 @@ export function makeSession(plan, topLeak) {
     if (S.pos >= S.slots.length) return null;
     const di = S.queue.findIndex(q => q.due <= S.pos);
     if (di >= 0) {
-      const q = S.queue[di], j = S.slots.findIndex((s, i) => i >= S.pos && s.kind === 'post' && cat(s.spot) === cat(q.spot) && s.spot.id !== q.spot.id);
+      const q = S.queue[di], ok = (s) => s.kind === 'post' && s.spot.id !== q.spot.id;
+      // same category first; else a slot that can only lower neither quota (replaced slot is not top / not multiway unless the returning item is)
+      let j = S.slots.findIndex((s, i) => i >= S.pos && ok(s) && cat(s.spot) === cat(q.spot));
+      if (j < 0) { const [qt, qm] = cat(q.spot).split('|').map(Number); j = S.slots.findIndex((s, i) => { if (i < S.pos || !ok(s)) return false; const [t, m] = cat(s.spot).split('|').map(Number); return t <= qt && m <= qm; }); }
       if (j >= 0) { S.queue.splice(di, 1); S.slots.splice(j, 1); S.slots.splice(S.pos, 0, { kind: 'post', spot: q.spot, review: 'missed', box: q.box }); }
     }
     const s = S.slots[S.pos++]; S.served.push(s); return s;

@@ -140,8 +140,13 @@ if (!isMainThread) {
   }
   const t0 = Date.now();
   const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14 };
-  const only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
+  const reprice = process.argv.includes('--reprice'), only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
   const caps = Object.fromEntries(LEAK_IDS.map(id => [id, only && !only.split(',').includes(id) ? 0 : Math.max(4, Math.ceil(target * 1.5 * (only ? 1 / only.split(',').length : SHARE0[id]) / W))]));
+  const picked = [];
+  if (reprice) {
+    // --reprice: same harvested spots (same hands, lines, seeds), every price and leak re-derived by the current engine at the full budget
+    const old = JSON.parse(fs.readFileSync(out)); old.spots.forEach((s, i) => { picked.push({ key: i, seed: s.seed, street: s.street, mw: s.nPlayers >= 3, hclass: s.hclass, spot: s._spot, line: s.line }); });
+  } else {
   const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver })));
   let cands = partsA.flat().map((c, i) => ({ ...c, key: i }));
   console.error(`phase A: ${cands.length} candidates from ${W * hands} hands in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
@@ -149,7 +154,7 @@ if (!isMainThread) {
   const want = Math.round(target * 1.25);
   const SHARE = only ? Object.fromEntries(LEAK_IDS.map(i => [i, only.split(',').includes(i) ? 1 / only.split(',').length : 0])) : { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14 };
   const byLeak = {}; for (const c of cands) (byLeak[c.leak] ||= []).push(c);
-  const picked = [], used = new Set(), cell = {};
+  const used = new Set(), cell = {};
   const take = (c) => { picked.push(c); used.add(c.key); const k = c.street + c.mw; cell[k] = (cell[k] || 0) + 1; };
   for (const id of LEAK_IDS) {
     const list = (byLeak[id] || []), k = Math.min(list.length, Math.round(want * SHARE[id])), local = {};
@@ -165,6 +170,7 @@ if (!isMainThread) {
     }
   }
   console.error(`selected ${picked.length}: ` + LEAK_IDS.map(i => `${i.slice(10)}=${picked.filter(c => c.leak === i).length}/${(byLeak[i] || []).length}`).join(' '));
+  }
   const per = Array.from({ length: W }, () => []); picked.forEach((c, i) => per[i % W].push(c));
   const priced = (await Promise.all(per.map(items => run({ phase: 'B', items })))).flat();
   const byKey = Object.fromEntries(picked.map(c => [c.key, c]));
@@ -182,7 +188,8 @@ if (!isMainThread) {
   const n = spots.length, frac = (f) => +(100 * spots.filter(f).length / n).toFixed(1);
   const stats = { n, flop: frac(s => s.street === 'flop'), turn: frac(s => s.street === 'turn'), river: frac(s => s.street === 'river'), multiway: frac(s => s.nPlayers >= 3), close: frac(s => s.close),
     byLeak: Object.fromEntries(LEAK_IDS.map(i => [i, spots.filter(s => s.leak === i).length])) };
-  const data = { v: 1, model: MODEL, built: new Date().toISOString().slice(0, 10), command: [...(prev ? [prev.command + ' && '] : []), `node tools/build-club-drills.js --hands ${hands} --workers ${W} --target ${target} --seed ${seed0}${only ? ' --only ' + only : ''}${forceRiver ? ' --force-river' : ''}${mergeFrom ? ' --merge <previous output>' : ''}`].join(''), budgetMs: FULL_MS, liveBudgetMs: LIVE_BUDGET_MS, seeds: { start: prev ? prev.seeds.start : seed0, hands: (prev ? prev.seeds.hands : 0) + W * hands, also: prev ? [...(prev.seeds.also || []), { start: seed0, hands: W * hands, only: only || null, forceRiver }] : undefined }, stats, spots };
+  const data = { v: 1, repriced: reprice ? new Date().toISOString().slice(0, 10) : undefined, model: MODEL, built: new Date().toISOString().slice(0, 10), command: [...(prev ? [prev.command + ' && '] : []), `node tools/build-club-drills.js${reprice ? ' --reprice' : ''} --hands ${hands} --workers ${W} --target ${target} --seed ${seed0}${only ? ' --only ' + only : ''}${forceRiver ? ' --force-river' : ''}${mergeFrom ? ' --merge <previous output>' : ''}`].join(''), budgetMs: FULL_MS, liveBudgetMs: LIVE_BUDGET_MS, seeds: { start: prev ? prev.seeds.start : seed0, hands: (prev ? prev.seeds.hands : 0) + W * hands, also: prev ? [...(prev.seeds.also || []), { start: seed0, hands: W * hands, only: only || null, forceRiver }] : undefined }, stats, spots };
+  if (reprice) { const old = JSON.parse(fs.readFileSync(out)); data.command = old.command.replace(/ && node tools\/build-club-drills\.js --reprice$/, '') + ' && node tools/build-club-drills.js --reprice'; data.seeds = old.seeds; data.built = old.built; }
   fs.writeFileSync(out, JSON.stringify(data));
   console.error(JSON.stringify(stats), `${((Date.now() - t0) / 1000).toFixed(0)}s hash ${PERSONA_HASH}`);
 }
