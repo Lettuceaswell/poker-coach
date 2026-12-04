@@ -29,6 +29,7 @@ import * as CP from './club-post.js';
 import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
+import { untrustedPick } from './trust-gate.js';
 import { spotFromGame } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
@@ -1138,16 +1139,22 @@ function startBrJob() {
   const heroI = game.players.findIndex(p => p.isHero);
   let spot;
   try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
+  const tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length };
   brClient.start(spot, { pool: 'clubwpt' }, {
     onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
-    onResult: (r) => { if (brJob !== job) return; job.state = 'ready'; job.result = r; job.ms = Date.now() - job.t0; onBrUpdate(); },
+    onResult: (r) => {
+      if (brJob !== job) return; job.ms = Date.now() - job.t0;
+      const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick });
+      if (why) { job.state = 'estimate'; job.withheld = why; } else { job.state = 'ready'; job.result = r; } // trust gate (js/trust-gate.js)
+      onBrUpdate();
+    },
     onError: (e) => { if (brJob !== job) return; job.state = 'estimate'; job.err = String(e); job.ms = Date.now() - job.t0; onBrUpdate(); },
   });
   return job;
 }
 function attachBr(sp) {
   const job = startBrJob();
-  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress;
+  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null;
   if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); withRoll(sp); }
   return sp;
 }

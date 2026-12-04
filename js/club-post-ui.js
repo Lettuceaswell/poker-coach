@@ -1,6 +1,7 @@
 // ClubWPT postflop Ladder screens (run 8): rung list rows (BB order, gated), one rung = idea + worked example (BR numbers),
 // fading drills, checkpoint. Logic in js/club-post-ladder.js. Answers: "vs this table" (green pick row) with Balanced beside it in white.
 // Before or after a session only. Rewards stay plain: grade chip + a pass/fail line.
+import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
 
@@ -9,7 +10,7 @@ let LES = null, ITM = null, DRL = null, loading = null;
 function loadData() {
   if (loading) return loading;
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
-  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); })();
+  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); for (const D of [ITM, DRL]) if (D && Array.isArray(D.spots)) D.spots = D.spots.filter(keepSpot); })(); // trust gate
   return loading;
 }
 const fmtBB = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)} BB`;

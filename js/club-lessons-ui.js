@@ -1,4 +1,5 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
+import { keepSpot } from './trust-gate.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
 // Learning design as the 6-max ladder: one idea, a worked example, then retrieval practice with immediate feedback
@@ -21,7 +22,7 @@ function loadData() {
 let POST = null, postLoading = null;
 function loadPost() {
   if (postLoading) return postLoading;
-  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
+  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); if (d && Array.isArray(d.spots)) d.spots = d.spots.filter(keepSpot); POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
   return postLoading;
 }
 const SG = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' }, SI = { s: 0, h: 1, d: 2, c: 3 };
