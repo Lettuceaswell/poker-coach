@@ -96,6 +96,9 @@ async function push(baseRev) {
   return fail(r);
 }
 async function pullNow(reload = true) {
+  const st = getState(), mine = playStores(ls());
+  if (st.baseHash && hashStores(mine) !== st.baseHash) // he changed something since the last sync: keep his copy on BigOma first
+    await api('POST', '/api/stash', { stores: mine, device: deviceName(), why: 'replaced-by-load' }, { timeout: 60000 });
   const r = await api('GET', '/api/snapshot', null, { timeout: 60000 });
   if (!r.ok) return fail(r);
   if (!replaceStores(ls(), r.stores || {})) { setState({ lastError: 'This device is out of storage space, so the profile could not be loaded.' }); return 'error'; }
@@ -172,7 +175,6 @@ export function start() {
   const mark = () => { interacted = true; };
   window.addEventListener('pointerdown', mark, { once: true, capture: true });
   window.addEventListener('keydown', mark, { once: true, capture: true });
-  if (!signedIn()) return;
   setTimeout(() => syncNow(), 300);
   setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, TICK_MS);
   document.addEventListener('visibilitychange', () => syncNow({ mayReload: false }));
@@ -215,7 +217,7 @@ export function renderProfile(box) {
     } else if (pending) {
       const first = pending.kind === 'first';
       choice = `<p class="f-lead">${first ? 'Your profile already has play in it, and so does this device.' : 'This device and your profile both changed since the last sync.'} Which copy do you want to keep? The other one is saved on BigOma, not lost.</p>
-        <button class="btn wide f-btn primary" data-s="profile">Use my profile${pending.remote.device ? ` (last from ${esc(pending.remote.device)})` : ''}</button>
+        <button class="btn wide f-btn" data-s="profile">Use my profile${pending.remote.device ? ` (last from ${esc(pending.remote.device)})` : ''}</button>
         <button class="btn wide f-btn" data-s="device">Keep this device's play</button>`;
     }
     box.innerHTML = `<div class="sync-box" data-sync-state="${pending ? pending.kind : st.lastError ? 'error' : 'ok'}">

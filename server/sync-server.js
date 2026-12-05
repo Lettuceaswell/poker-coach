@@ -22,7 +22,8 @@ const PORT = +(process.env.POKER_SYNC_PORT || 3200);
 const HOST = process.env.POKER_SYNC_HOST || '127.0.0.1';
 const DIR = process.env.POKER_SYNC_DIR || path.join(os.homedir(), '.local/share/poker-sync');
 const SIGNUP_OPEN = process.env.POKER_SYNC_SIGNUP === '1';
-const KEEP = +(process.env.POKER_SYNC_KEEP || 30); // history snapshots kept per profile
+const KEEP = +(process.env.POKER_SYNC_KEEP || 30); // newest revs kept per profile; older revs thin to the last one of each day
+const KEEP_DAYS = 90, KEEP_STASH = 100; // stashes (a device's dropped copy) have their own cap, never pushed out by revs
 const MAX_BODY = 40 * 1024 * 1024;
 const ORIGINS = (process.env.POKER_SYNC_ORIGINS || 'https://lettuceaswell.github.io').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // tests and local dev
@@ -81,10 +82,21 @@ function writeSnapshot(u, stores, device, kind) {
   }
   const tag = kind === 'current' ? `rev${String(meta.rev).padStart(6, '0')}` : `stash-${kind}`;
   writeJSON(path.join(d, 'history', `${now.replace(/[:.]/g, '-')}-${tag}.json`), { ...body, rev: meta.rev, kind });
-  const hist = fs.readdirSync(path.join(d, 'history')).sort();
-  for (const f of hist.slice(0, Math.max(0, hist.length - KEEP))) fs.rmSync(path.join(d, 'history', f), { force: true });
+  pruneHistory(path.join(d, 'history'));
   return meta;
 }
+
+export function pickPrune(files, now = Date.now()) {
+  // files: '<iso-ish>-rev000123.json' | '<iso-ish>-stash-why.json', sorted oldest first. -> names to delete
+  const revs = files.filter(f => /-rev\d+\.json$/.test(f)), stash = files.filter(f => /-stash-/.test(f));
+  const del = stash.slice(0, Math.max(0, stash.length - KEEP_STASH));
+  const old = revs.slice(0, Math.max(0, revs.length - KEEP)), lastOfDay = new Map();
+  for (const f of old) lastOfDay.set(f.slice(0, 10), f);
+  const keepDays = [...lastOfDay.keys()].sort().slice(-KEEP_DAYS);
+  for (const f of old) if (lastOfDay.get(f.slice(0, 10)) !== f || !keepDays.includes(f.slice(0, 10))) del.push(f);
+  return del;
+}
+function pruneHistory(h) { for (const f of pickPrune(fs.readdirSync(h).sort())) fs.rmSync(path.join(h, f), { force: true }); }
 
 function cors(req, res) {
   const o = req.headers.origin;
@@ -173,6 +185,6 @@ async function handle(req, res) {
   return send(res, 404, { error: 'Not found' });
 }
 
-http.createServer((req, res) => {
+if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) http.createServer((req, res) => {
   handle(req, res).catch(e => { try { send(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { error: e.code === 413 ? 'Too much data.' : e.code === 400 ? 'Bad request.' : 'Server error.' }); } catch (e2) { /* closed */ } });
 }).listen(PORT, HOST, () => console.log(`poker-sync on http://${HOST}:${PORT} data ${DIR}`));

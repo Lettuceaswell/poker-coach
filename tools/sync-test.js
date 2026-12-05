@@ -27,6 +27,13 @@ ok(hashStores({ a: '1', b: '2' }) === hashStores({ b: '2', a: '1' }) && hashStor
   replaceStores(m, { 'pc-y': '2' });
   ok(m.getItem('pc-sync-v1') === '{"token":"t"}' && m.getItem('pc-y') === '2' && m.getItem('pc-x') === null, 'pull keeps the sign-in'); }
 
+{ const { pickPrune } = await import('../server/sync-server.js');
+  const f = []; for (let d = 1; d <= 3; d++) for (let i = 0; i < 20; i++) f.push(`2026-11-0${d}T10-${String(i).padStart(2, '0')}-00-000Z-rev${String(d * 100 + i).padStart(6, '0')}.json`);
+  f.push('2026-11-01T09-00-00-000Z-stash-replaced-by-profile.json'); f.sort();
+  const del = pickPrune(f), kept = f.filter(x => !del.includes(x));
+  ok(kept.includes('2026-11-01T09-00-00-000Z-stash-replaced-by-profile.json'), 'prune: an old stash survives 60 revs');
+  ok(kept.filter(x => /rev/.test(x)).length === 30 + 2 && kept.includes('2026-11-01T10-19-00-000Z-rev000119.json') && kept.includes('2026-11-02T10-19-00-000Z-rev000219.json'), 'prune: newest 30 revs + last rev of each older day'); }
+
 // ---- server ----
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poker-sync-test-'));
 const PORT = 3290 + (process.pid % 9);
@@ -128,9 +135,11 @@ await phone.mouse.click(5, 5); await sleep(200);
 ok(await phone.evaluate(() => window.__pokerSync.syncNow()) === 'pending', 'after a tap, newer data waits for him');
 await sleep(200); ok(await phone.isVisible('#syncBar'), 'Load bar visible on the phone');
 await phone.screenshot({ path: path.join(shots, '5-phone-load-bar.png') });
+await phone.evaluate(() => localStorage.setItem('pc-unsynced-edit', '1'));
 await Promise.all([phone.waitForEvent('load'), phone.click('#syncBar [data-sync=load]')]);
 await phone.waitForSelector('#menuSettings'); await sleep(500);
 ok((await play(phone))['pc-comp-edit'] === '1', 'Load it pulled the profile');
+ok(fs.readdirSync(path.join(dir, 'profiles/levi/history')).some(f => f.includes('stash-replaced-by-load')), 'his unsynced edit was kept on the server before Load replaced it');
 
 // 8. server down: app boots and plays, status says offline, then recovers
 sp.kill(); await sleep(300);
@@ -147,6 +156,14 @@ ok(await phone.evaluate(() => window.__pokerSync.syncNow()) === 'pushed', 'serve
 // 9. sign out keeps play on the device, removes token
 await openData(phone); await phone.click('[data-s=out]'); await phone.waitForSelector('[data-sync-state=signed-out]');
 ok(!(await st(phone)).token && (await play(phone))['pc-offline-edit'] === '1', 'sign out: token gone, play stays');
+// 10. signing in after boot starts the 20 s auto-sync without a reload
+await phone.fill('#syncUser', 'levi'); await phone.fill('#syncPass', 'correct horse'); await phone.click('[data-s=in]');
+await phone.waitForSelector('[data-sync-state=first]', { timeout: 15000 }); // his play here + play in the profile -> asks again
+await phone.click('[data-s=device]'); await phone.waitForSelector('[data-sync-state=ok]', { timeout: 15000 });
+const r0 = (await raw('GET', '/api/meta', null, TOK)).rev;
+await phone.evaluate(() => localStorage.setItem('pc-tick-edit', '1'));
+await sleep(23000);
+ok((await raw('GET', '/api/meta', null, TOK)).rev === r0 + 1 && (await raw('GET', '/api/snapshot', null, TOK)).stores['pc-tick-edit'] === '1', 'auto-sync pushed an edit within one tick after an in-app sign-in');
 // layout: nothing clipped at phone width
 const clip = await phone.evaluate(() => [...document.querySelectorAll('#panel button, #panel input, #panel .f-line')].filter(e => e.offsetParent).some(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }));
 ok(!clip, 'no clipping in Your data at 430 px');
