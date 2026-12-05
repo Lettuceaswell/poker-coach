@@ -4,6 +4,11 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Sync follow-ups (2026-12-05)
+- Merge instead of ask when both devices changed (union of hands by id, newest settings) once real conflicts show up in server history.
+- "Older copies" list in Your data to restore any of the last 30 server copies.
+- Optional: Tailscale Funnel so the phone syncs without the Tailscale VPN on (needs internet-grade auth review first).
+
 ## Ladder follow-ups (run 8, w-ladder)
 - Thin value and call-down-vs-maniac lost in the paired sim while the BR engine picks bet / call for the hands shown. Find why (the sim spot filter uses equity vs a random hand; the BR uses the posterior): re-define the sim spots from the BR posterior and re-price, or reword the rungs.
 - No-bluff-station is only 132 spots in 200k hands; make spots denser (start the sim from the river) to tighten the CI.

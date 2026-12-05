@@ -1,0 +1,12 @@
+[Unit]
+Description=Poker Coach sync server (localhost:3200, published on the tailnet by tailscale serve)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/env node /home/lettuceaswell/Projects/poker-coach/server/sync-server.js
+Restart=always
+RestartSec=3
+Environment=POKER_SYNC_PORT=3200
+
+[Install]
+WantedBy=default.target

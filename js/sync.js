@@ -1,0 +1,267 @@
+// Sign in + sync: one profile on Levi's own PC (server/sync-server.js behind `tailscale serve`) holds a copy of
+// everything the app saves. Each device keeps playing from its own localStorage; sync never blocks the app.
+// Rule (pure, node-testable in decide()): rev on the server + hash of the copy this device last synced.
+//   server moved, device didn't  -> pull (apply, reload; or offer a Load bar if he is already using the app)
+//   device moved, server didn't  -> push with baseRev (server refuses a stale push)
+//   both moved                    -> ask; the copy he drops is kept in server history
+//   first sign-in: empty profile -> push; empty device -> pull; both have play -> ask
+import { SYNC_KEY, DEVICE_KEYS, hasPlayData } from './backup.js';
+
+export const DEFAULT_SERVER = 'https://bigoma.tailc050cc.ts.net/poker-sync';
+const TICK_MS = 20000;
+
+// ---------- pure ----------
+export function playStores(storage) {
+  const out = {};
+  for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (!DEVICE_KEYS.includes(k)) out[k] = storage.getItem(k); }
+  return out;
+}
+// stable 64-bit-ish hash of the play keys (two FNV-1a passes), cheap enough for a few MB every 20 s
+export function hashStores(stores) {
+  let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+  const feed = (s) => { for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995) ^ (b >>> 15); } };
+  for (const k of Object.keys(stores).sort()) { feed(k); feed('\u0000'); feed(stores[k]); feed('\u0001'); }
+  return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+}
+// -> 'none' | 'push' | 'pull' | 'conflict' | 'first-ask'
+export function decide({ baseRev, baseHash, localHash, remoteRev, localHasPlay }) {
+  if (baseRev == null) {
+    if (!remoteRev) return 'push';
+    if (!localHasPlay) return 'pull';
+    return 'first-ask';
+  }
+  const localChanged = localHash !== baseHash, remoteChanged = remoteRev !== baseRev;
+  if (!localChanged && !remoteChanged) return 'none';
+  if (localChanged && !remoteChanged) return 'push';
+  if (!localChanged && remoteChanged) return 'pull';
+  return 'conflict';
+}
+export function replaceStores(storage, stores) {
+  const before = playStores(storage);
+  try {
+    for (const k of Object.keys(before)) storage.removeItem(k);
+    for (const k of Object.keys(stores)) storage.setItem(k, stores[k]);
+    return true;
+  } catch (e) {
+    try { for (const k of Object.keys(playStores(storage))) storage.removeItem(k); for (const k in before) storage.setItem(k, before[k]); } catch (e2) { /* nothing more */ }
+    return false;
+  }
+}
+export function deviceName(ua = (typeof navigator !== 'undefined' ? navigator.userAgent : '')) {
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/iPad/.test(ua)) return 'iPad';
+  if (/Android/.test(ua)) return 'Android phone';
+  if (/Macintosh/.test(ua)) return 'Mac';
+  if (/Windows/.test(ua)) return 'Windows computer';
+  if (/Linux/.test(ua)) return 'Linux computer';
+  return 'device';
+}
+
+// ---------- state ----------
+const ls = () => localStorage;
+export function getState() { try { return JSON.parse(ls().getItem(SYNC_KEY) || 'null') || {}; } catch (e) { return {}; } }
+function setState(patch) { const s = { ...getState(), ...patch }; try { ls().setItem(SYNC_KEY, JSON.stringify(s)); } catch (e) { /* full */ } return s; }
+const signedIn = () => !!getState().token;
+const server = () => (getState().server || DEFAULT_SERVER).replace(/\/+$/, '');
+
+async function api(method, p, bodyObj, { srv, token, timeout = 15000 } = {}) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    const tok = token === undefined ? getState().token : token;
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+    const r = await fetch((srv || server()) + p, { method, headers, body: bodyObj ? JSON.stringify(bodyObj) : undefined, signal: ctl.signal, cache: 'no-store' });
+    let j = {}; try { j = await r.json(); } catch (e) { /* empty */ }
+    return { status: r.status, ok: r.ok, ...j };
+  } catch (e) {
+    return { status: 0, ok: false, error: 'offline' };
+  } finally { clearTimeout(t); }
+}
+
+// ---------- engine ----------
+let busy = false, interacted = false, started = false, pending = null; // pending = {kind:'pull'|'conflict', remote}
+const listeners = new Set();
+const emit = () => listeners.forEach(f => { try { f(); } catch (e) { /* ignore */ } });
+export const onChange = (f) => { listeners.add(f); return () => listeners.delete(f); };
+export const pendingAction = () => pending;
+
+function markSynced(rev, stores, extra = {}) {
+  setState({ baseRev: rev, baseHash: hashStores(stores), lastSync: new Date().toISOString(), lastError: '', ...extra });
+}
+async function push(baseRev) {
+  const stores = playStores(ls());
+  const r = await api('PUT', '/api/snapshot', { baseRev, stores, device: deviceName() }, { timeout: 60000 });
+  if (r.ok) { markSynced(r.rev, stores); return 'pushed'; }
+  if (r.status === 409) return 'stale';
+  return fail(r);
+}
+async function pullNow(reload = true) {
+  const r = await api('GET', '/api/snapshot', null, { timeout: 60000 });
+  if (!r.ok) return fail(r);
+  if (!replaceStores(ls(), r.stores || {})) { setState({ lastError: 'This device is out of storage space, so the profile could not be loaded.' }); return 'error'; }
+  markSynced(r.rev, playStores(ls()), { lastPullFrom: r.device || '' });
+  pending = null;
+  if (reload) location.reload();
+  return 'pulled';
+}
+function fail(r) {
+  if (r.status === 401) { setState({ token: '', lastError: 'You were signed out. Sign in again in Gear → Your data.' }); }
+  else setState({ lastError: r.status === 0 ? 'offline' : (r.error || 'Sync failed.') });
+  emit();
+  return 'error';
+}
+
+// one pass; returns what happened
+export async function syncNow({ mayReload = !interacted } = {}) {
+  if (!signedIn() || busy) return 'skip';
+  busy = true;
+  try {
+    for (let tries = 0; tries < 3; tries++) {
+      const meta = await api('GET', '/api/meta');
+      if (!meta.ok) return fail(meta);
+      const st = getState();
+      const stores = playStores(ls());
+      const what = decide({ baseRev: st.baseRev, baseHash: st.baseHash, localHash: hashStores(stores), remoteRev: meta.rev, localHasPlay: hasPlayData(ls()) });
+      if (what === 'none') { setState({ lastSync: new Date().toISOString(), lastError: '' }); pending = null; return 'none'; }
+      if (what === 'push') { const p = await push(st.baseRev == null ? meta.rev : st.baseRev); if (p === 'stale') continue; return p; }
+      if (what === 'pull') {
+        // auto-reload at most once per 2 min, so two open devices can never bounce reloads off each other
+        const recent = st.lastAutoPull && Date.now() - new Date(st.lastAutoPull) < 120000;
+        if (mayReload && !recent) { setState({ lastAutoPull: new Date().toISOString() }); return await pullNow(true); }
+        pending = { kind: 'pull', remote: meta }; return 'pending';
+      }
+      pending = { kind: what === 'first-ask' ? 'first' : 'conflict', remote: meta };
+      return 'pending';
+    }
+    return 'stale';
+  } finally { busy = false; emit(); }
+}
+
+// his choice when both sides have play
+export async function keepThisDevice() {
+  const meta = await api('GET', '/api/meta'); if (!meta.ok) return fail(meta);
+  pending = null;
+  const r = await push(meta.rev); emit(); return r; // the profile's previous copy stays in server history
+}
+export async function useProfile() {
+  await api('POST', '/api/stash', { stores: playStores(ls()), device: deviceName(), why: 'replaced-by-profile' }, { timeout: 60000 });
+  return pullNow(true);
+}
+
+export async function signIn(user, pass, { create = false, srv } = {}) {
+  const base = (srv || server()).replace(/\/+$/, '');
+  const r = await api('POST', create ? '/api/signup' : '/api/login', { user, pass, device: deviceName() }, { srv: base, token: '' });
+  if (!r.ok) return { ok: false, error: r.status === 0 ? `Can't reach the sync server. Is BigOma on, and is Tailscale on for this device?` : (r.error || 'Sign-in failed.') };
+  setState({ server: base === DEFAULT_SERVER ? '' : base, token: r.token, user: r.user, baseRev: null, baseHash: '', lastError: '' });
+  const res = await syncNow({ mayReload: true });
+  return { ok: true, result: res };
+}
+export async function signOut() {
+  await api('POST', '/api/logout', null, { timeout: 5000 });
+  const s = getState();
+  setState({ token: '', user: '', baseRev: null, baseHash: '', lastSync: '', lastError: '', server: s.server || '' });
+  pending = null; emit();
+}
+export async function health(srv) { return api('GET', '/api/health', null, { srv: (srv || server()).replace(/\/+$/, ''), token: '', timeout: 8000 }); }
+
+// ---------- boot ----------
+export function start() {
+  if (started || typeof window === 'undefined') return;
+  started = true;
+  window.__pokerSync = { syncNow, decide, hashStores, getState, pendingAction, keepThisDevice, useProfile };
+  const mark = () => { interacted = true; };
+  window.addEventListener('pointerdown', mark, { once: true, capture: true });
+  window.addEventListener('keydown', mark, { once: true, capture: true });
+  if (!signedIn()) return;
+  setTimeout(() => syncNow(), 300);
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, TICK_MS);
+  document.addEventListener('visibilitychange', () => syncNow({ mayReload: false }));
+  onChange(paintBar);
+}
+
+// small bar at the top when there is something to choose (not shown while the Your data panel handles it)
+function paintBar() {
+  let bar = document.getElementById('syncBar');
+  if (!pending || document.getElementById('syncBox')) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'syncBar'; bar.className = 'sync-bar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  const from = pending.remote && pending.remote.device ? ` from your ${esc(pending.remote.device)}` : '';
+  if (pending.kind === 'pull') {
+    bar.innerHTML = `<span>Newer play${from} is ready.</span><button class="btn" data-sync="load">Load it</button>`;
+  } else {
+    bar.innerHTML = `<span>This device and your profile both changed.</span><button class="btn" data-sync="open">Choose</button>`;
+  }
+  bar.querySelector('[data-sync=load]')?.addEventListener('click', () => pullNow(true));
+  bar.querySelector('[data-sync=open]')?.addEventListener('click', () => document.getElementById('menuData')?.click());
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ago = (iso) => {
+  if (!iso) return 'never';
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return `${Math.round(s / 60)} min ago`; if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(iso).toLocaleDateString();
+};
+
+// ---------- the Profile block inside Gear → Your data ----------
+export function renderProfile(box) {
+  let off = null;
+  const paint = () => {
+    if (!box.isConnected) { off && off(); return; }
+    const st = getState();
+    if (!st.token) return paintSignedOut();
+    const err = st.lastError === 'offline' ? `Can't reach BigOma right now. Your play is saved here and syncs when it can (BigOma on in Linux, Tailscale on).` : esc(st.lastError || '');
+    let choice = '';
+    if (pending && pending.kind === 'pull') {
+      choice = `<p class="f-lead">Newer play${pending.remote.device ? ` from your ${esc(pending.remote.device)}` : ''} is ready.</p><button class="btn wide f-btn primary" data-s="load">Load it</button>`;
+    } else if (pending) {
+      const first = pending.kind === 'first';
+      choice = `<p class="f-lead">${first ? 'Your profile already has play in it, and so does this device.' : 'This device and your profile both changed since the last sync.'} Which copy do you want to keep? The other one is saved on BigOma, not lost.</p>
+        <button class="btn wide f-btn primary" data-s="profile">Use my profile${pending.remote.device ? ` (last from ${esc(pending.remote.device)})` : ''}</button>
+        <button class="btn wide f-btn" data-s="device">Keep this device's play</button>`;
+    }
+    box.innerHTML = `<div class="sync-box" data-sync-state="${pending ? pending.kind : st.lastError ? 'error' : 'ok'}">
+      <div class="f-line"><b>Signed in as ${esc(st.user)}</b></div>
+      <div class="f-line dim" id="syncWhen">Last synced: ${ago(st.lastSync)}</div>
+      ${err ? `<div class="f-line bad">${err}</div>` : ''}
+      ${choice}
+      <button class="btn wide f-btn" data-s="now">Sync now</button>
+      <button class="btn wide f-btn" data-s="out">Sign out</button></div>`;
+    const on = (k, f) => box.querySelector(`[data-s=${k}]`)?.addEventListener('click', f);
+    on('now', async () => { box.querySelector('#syncWhen').textContent = 'Syncing…'; await syncNow({ mayReload: false }); paint(); });
+    on('load', () => pullNow(true));
+    on('profile', () => useProfile());
+    on('device', async () => { await keepThisDevice(); paint(); });
+    on('out', async () => { await signOut(); paint(); });
+  };
+  const paintSignedOut = async () => {
+    const st = getState();
+    box.innerHTML = `<div class="sync-box" data-sync-state="signed-out">
+      <p class="f-lead">Sign in to keep the same play on your phone and computer. It syncs through BigOma.</p>
+      <input id="syncUser" class="f-input" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Name" aria-label="Name">
+      <input id="syncPass" class="f-input" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <button class="btn wide f-btn primary" data-s="in">Sign in</button>
+      <button class="btn wide f-btn" data-s="create" hidden>Create my profile</button>
+      <div class="f-line dim" id="syncMsg" role="status"></div>
+      <details class="f-line dim"><summary>Server</summary><input id="syncSrv" class="f-input" spellcheck="false" autocapitalize="none" value="${esc(st.server || DEFAULT_SERVER)}" aria-label="Server address"></details></div>`;
+    const $ = (s) => box.querySelector(s);
+    const msg = (t, bad) => { $('#syncMsg').textContent = t; $('#syncMsg').classList.toggle('bad', !!bad); };
+    const srv = () => $('#syncSrv').value.trim();
+    const h = await health(srv());
+    if (!box.isConnected || !$('#syncMsg')) return;
+    if (!h.ok) msg(`Can't reach the sync server yet. Is BigOma on, and is Tailscale on for this device?`, true);
+    else if (h.signup) { $('[data-s=create]').hidden = false; if (!h.accounts) msg('No profile yet. Pick a name and password, then tap Create my profile.'); }
+    const go = async (create) => {
+      const u = $('#syncUser').value, p = $('#syncPass').value;
+      if (!u || !p) return msg('Type a name and a password.', true);
+      msg(create ? 'Creating…' : 'Signing in…');
+      const r = await signIn(u, p, { create, srv: srv() });
+      if (!r.ok) return msg(r.error, true);
+      paint();
+    };
+    $('[data-s=in]').addEventListener('click', () => go(false));
+    $('[data-s=create]').addEventListener('click', () => go(true));
+    $('#syncPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(false); });
+  };
+  off = onChange(paint);
+  paint();
+  if (signedIn()) syncNow({ mayReload: false });
+}

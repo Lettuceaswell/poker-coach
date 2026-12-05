@@ -4,6 +4,10 @@
 export const APP = 'poker-coach';
 export const VERSION = 1;
 export const META_KEY = 'pc-backup-v1'; // {last: ISO time of the last backup}
+export const SYNC_KEY = 'pc-sync-v1'; // sign-in + sync state (js/sync.js)
+// keys that belong to this device, not to his play: never in a backup or a synced copy, never wiped by a restore or pull
+export const DEVICE_KEYS = [META_KEY, SYNC_KEY];
+const isDeviceKey = (k) => DEVICE_KEYS.includes(k);
 
 const keysOf = (st) => { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); return ks; };
 
@@ -19,7 +23,7 @@ export function hasPlayData(ls) {
 }
 export function makeBackup(storage, now = new Date()) {
   const stores = {};
-  for (const k of keysOf(storage)) if (k !== META_KEY) stores[k] = storage.getItem(k); // the last-backup date stays with the device that made the backup
+  for (const k of keysOf(storage)) if (!isDeviceKey(k)) stores[k] = storage.getItem(k); // the last-backup date and sign-in stay with this device
   return { app: APP, backupVersion: VERSION, createdAt: now.toISOString(), stores };
 }
 
@@ -30,7 +34,7 @@ export function validateBackup(obj) {
   if (obj.backupVersion !== VERSION) return { ok: false, reason: 'This backup was made by a version of the app this one cannot read.' };
   const s = obj.stores;
   if (!s || typeof s !== 'object' || Array.isArray(s)) return { ok: false, reason: 'This backup file is damaged: it has no saved data in it.' };
-  const keys = Object.keys(s);
+  const keys = Object.keys(s).filter(k => !isDeviceKey(k));
   if (!keys.length) return { ok: false, reason: 'This backup is empty, so restoring it would wipe your data for nothing.' };
   if (keys.some(k => typeof s[k] !== 'string')) return { ok: false, reason: 'This backup file is damaged: some saved data is unreadable.' };
   return { ok: true, keys, createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : '' };
@@ -42,10 +46,10 @@ export function applyBackup(storage, obj) {
   if (!v.ok) return v;
   const before = makeBackup(storage).stores;
   try {
-    for (const k of keysOf(storage)) storage.removeItem(k);
+    for (const k of keysOf(storage)) if (!isDeviceKey(k)) storage.removeItem(k);
     for (const k of v.keys) storage.setItem(k, obj.stores[k]);
   } catch (e) {
-    try { for (const k of keysOf(storage)) storage.removeItem(k); for (const k in before) storage.setItem(k, before[k]); } catch (e2) { /* nothing more to do */ }
+    try { for (const k of keysOf(storage)) if (!isDeviceKey(k)) storage.removeItem(k); for (const k in before) storage.setItem(k, before[k]); } catch (e2) { /* nothing more to do */ }
     return { ok: false, reason: 'Could not write the backup (storage is full). Your current data was kept.' };
   }
   return v;
@@ -60,13 +64,17 @@ export function openData(ctx) {
   const { openPanel, panelView } = ctx, ls = localStorage;
   const last = lastBackup(ls);
   openPanel('Your data', `<div class="feat" data-feature="data">
-    <p class="f-lead">Everything you have played and learned lives only on this device. Back it up to a file now and then, and restore it if you change phones or clear the browser.</p>
+    <h4 class="f-h">Profile</h4>
+    <div id="syncBox"></div>
+    <h4 class="f-h">Backup file</h4>
+    <p class="f-lead">Back your play up to a file now and then, and restore it if you change phones or clear the browser.</p>
     <div class="f-line dim" id="backupLast">${last ? `Last backup: ${dayText(last)}` : 'You have not backed up yet.'}</div>
     <button id="backupBtn" class="btn wide f-btn">Back up my play</button>
     <span class="rs-wrap"><button id="restoreBtn" class="btn wide f-btn">Restore</button><input id="restoreFile" type="file" accept=".json,application/json" aria-label="Choose a backup file"></span>
     <div id="dataMsg" class="f-line dim" role="status"></div>
     <div id="restoreAsk" hidden></div></div>`);
   const root = panelView(), $ = (s) => root.querySelector(s);
+  import('./sync.js').then(m => m.renderProfile($('#syncBox'))).catch(() => { $('#syncBox').textContent = 'Sign-in could not load.'; });
   const msg = (t, bad) => { $('#dataMsg').textContent = t; $('#dataMsg').classList.toggle('bad', !!bad); };
   $('#backupBtn').addEventListener('click', () => {
     const now = new Date();
