@@ -1,5 +1,7 @@
 # TODO: toward a top-quality NLHE solver
 
+> **2026-12-05 audit:** `AUDIT-2026-12-05.md` lists 25 shortfalls vs CLAUDE.md and the top 5 by ROI (river model, no unbelieved answers, pull losing lessons, held-out check of Levi, phone check). Read it before picking work.
+
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
 ## Ladder follow-ups (run 8, w-ladder)
