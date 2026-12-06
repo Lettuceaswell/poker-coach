@@ -34,3 +34,4 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 - Run the test tools listed in `LOG.md` before you call something done. Commit and push to `main` to ship, and bump `CACHE` in `sw.js`.
 - Green means the coach's pick, plus grade chips and +BB results in review panels (Levi, 2026-11-27). Swipe-to-fold stays. No runtime AI or paid APIs; the phone does the live solving, the PC does the overnight solves.
 - Update `LOG.md` and `TODO.md` as you go.
+- Table layout has written rules (`tools/table-rules.js`: seats never on the board or each other, each bet chip in front of its own player, Min/All-in always offered, the raise sheet above the keyboard). Any table or sizing change runs `node tools/table-shots.js` in every look and ships only with 0 breaks; add a rule when Levi finds a new kind of mess.

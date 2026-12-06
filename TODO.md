@@ -4,6 +4,10 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Table v2 follow-ups (2026-12-06)
+- Check on the real iPhone 17e: the keyboard opens on the up arrow, the sheet sits above it, typing 7.5 then Go raises. Only simulated so far.
+- Short phones (375x667): left/right seat pairs overlap by a few px; fine on 390x844 and bigger.
+
 ## Sync follow-ups (2026-12-05)
 - Merge instead of ask when both devices changed (union of hands by id, newest settings) once real conflicts show up in server history.
 - "Older copies" list in Your data to restore any of the last 30 server copies.

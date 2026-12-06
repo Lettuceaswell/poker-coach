@@ -38,7 +38,7 @@ export class Game {
     const ps = this.players;
     for (const p of ps) {
       p.out = p.stack <= 0;
-      p.cards = []; p.bet = 0; p.totalIn = 0; p.folded = p.out; p.allIn = false; p.last = '';
+      p.cards = []; p.bet = 0; p.totalIn = 0; p.folded = p.out; p.allIn = false; p.last = ''; p.betPct = null;
       p.shown = false; p.facedAt = null;
     }
     const seated = ps.filter(p => !p.out);
@@ -111,10 +111,13 @@ export class Game {
     } else if (type === 'call') {
       this.post(p, L.toCall);
       p.last = p.allIn ? 'All-in' : 'Call';
+      p.betPct = null; // a call shows its amount, not an earlier raise's size
     } else if (type === 'raise') {
       to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to)));
       const raiseSize = to - this.currentBet;
       const opened = this.currentBet === 0;
+      // size as a share of the pot, fixed when the bet is made (callers adding chips later never change it): raise-by / (pot + his call)
+      p.betPct = Math.round(100 * raiseSize / Math.max(1, this.totalPot + (this.currentBet - p.bet)));
       this.post(p, to - p.bet);
       if (raiseSize >= this.lastRaise) this.lastRaise = raiseSize;
       this.currentBet = Math.max(this.currentBet, to);
@@ -164,7 +167,7 @@ export class Game {
       return this.showdown();
     }
     this.dealStreet();
-    for (const p of this.players) { p.facedAt = null; if (p.last !== 'All-in' && p.last !== 'Fold') p.last = ''; }
+    for (const p of this.players) { p.facedAt = null; p.betPct = null; if (p.last !== 'All-in' && p.last !== 'Fold') p.last = ''; }
     this.needs = new Set(this.players.map((p, i) => i).filter(i => this.canAct(this.players[i])));
     this.toAct = this.next(this.button, (p, i) => this.needs.has(i));
   }

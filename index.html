@@ -126,9 +126,12 @@
 <div id="sheetBg" class="sheet-bg"></div>
 <div id="raiseSheet" class="sheet">
   <div class="grab"></div>
-  <div class="raise-top"><button class="step" data-d="-1">−</button><div class="raise-amt"><span id="raiseVal"></span><small id="raiseUnit"></small><div id="raisePct" class="raise-pct"></div></div><button class="step" data-d="1">+</button></div>
   <div id="presets" class="presets"></div>
-  <input id="raiseSlider" type="range" min="0" max="1000" step="1">
+  <input id="raiseSlider" type="range" min="0" max="1000" step="1" aria-label="Size slider">
+  <div class="raise-entry"><button class="step" data-d="-1" aria-label="Smaller">−</button>
+    <label class="raise-box"><input id="raiseInput" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Raise to"><small id="raiseUnit"></small></label>
+    <button class="step" data-d="1" aria-label="Bigger">+</button></div>
+  <div id="raisePct" class="raise-pct"></div>
   <button id="raiseGo" class="btn primary wide"></button>
 </div>
 

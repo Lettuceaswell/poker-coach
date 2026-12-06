@@ -93,7 +93,7 @@ function refill() {
       if (p.stack < BB) { p.stack = START; session.buyins++; }
     } else if (p.stack < BB) {
       // busted normie leaves, a fresh one sits down
-      game.players[i] = { ...game.players[i], ...botFor(taken), stack: START, cards: [], folded: true, last: '' };
+      game.players[i] = { ...game.players[i], ...botFor(taken), stack: START, cards: [], folded: true, last: '', st: null }; // a new player: fresh profile numbers
     }
   });
   while (game.players.length < settings.seats) game.addPlayer({ ...botFor(taken), stack: START });
@@ -130,6 +130,28 @@ const SPOTS = {
   6: [[11, 58], [11, 19], [36, 5], [64, 5], [89, 19], [89, 58]],
   7: [[11, 59], [11, 18], [30, 9], [50, 0], [70, 9], [89, 18], [89, 59]],
 };
+
+// Phone table (Levi, 2026-12-06): seats are fixed slots fitted to the real seat area, so no seat's label can land on another
+// seat or on the board. A seat is a 48 px circle (42 px on short screens) with its last action as a badge on the top edge, the
+// card backs tucked under it (stacks live in the tap-to-open profile): TOP px above the circle centre, BOT px below. Sides hold two seats each, the
+// rest sit in a top row; slots run clockwise from the hero's left. Returns [left %, top %] of the seat box (top = circle top).
+const SLOT_ORDER = { 1: ['TM'], 2: ['T-60', 'T+60'], 3: ['LH', 'TM', 'RH'], 4: ['LL', 'T-60', 'T+60', 'RL'], 5: ['LL', 'LH', 'TM', 'RH', 'RL'],
+  6: ['LL', 'LH', 'T-48', 'T+48', 'RH', 'RL'], 7: ['LL', 'LH', 'T-72', 'TM', 'T+72', 'RH', 'RL'] };
+function phoneSpots(n, el) {
+  const r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth, H = r.height;
+  const small = matchMedia('(max-height: 760px)').matches;
+  const RAD = small ? 21 : 24, TOP = RAD + 9, BOT = RAD + 12, SIDE = small ? 34 : 38; // no stack under the seat (tap for the profile)
+  const yLL = H - BOT - 2, yLH = Math.max(TOP + 1, yLL - (TOP + BOT + 4)), yT = TOP + 1;
+  const at = (slot) => {
+    if (slot === 'LL') return [SIDE, yLL]; if (slot === 'RL') return [vw - SIDE, yLL];
+    if (slot === 'LH') return [SIDE, yLH]; if (slot === 'RH') return [vw - SIDE, yLH];
+    const dx = slot === 'TM' ? 0 : +slot.slice(1);
+    return [vw / 2 + dx * Math.min(1, vw / 390), yT];
+  };
+  return (SLOT_ORDER[n] || SLOT_ORDER[7]).map(sl => { const [x, y] = at(sl); return [(x - r.left) / r.width * 100, (y - RAD) / H * 100]; });
+}
+// what a bet chip says: blinds and calls in BB (or chips), bets and raises as a share of the pot when they were made; all-ins say the amount
+const chipText = (p) => (!p.bet ? '' : p.betPct != null && !p.allIn ? `${p.betPct}%` : num(p.bet));
 
 // ---------- render ----------
 let boardShown = 0;
@@ -271,7 +293,7 @@ function fly(fromEl, toEl, html, cls = 'fly-chip') {
   setTimeout(() => f.remove(), 520);
 }
 function chipsToPot() {
-  document.querySelectorAll('#seats .bet-chip, #heroBet').forEach(c => { if (c.textContent.trim()) fly(c, $('pot'), c.textContent); });
+  document.querySelectorAll('#seats .bet-chip, #heroBet').forEach(c => { if (c.textContent.trim()) fly(c, $('pot'), c.dataset.amt || c.textContent); });
 }
 function potToWinners() {
   const wins = winnersSet();
@@ -288,7 +310,7 @@ function render() {
   const opps = ps.map((p, i) => i).filter(i => i !== heroI);
   // clockwise order starting from hero's left
   const order = opps.map(i => (i - heroI + ps.length) % ps.length).sort((a, b) => a - b).map(k => (k + heroI) % ps.length);
-  const spots = (document.body.classList.contains('desk') ? deskSpots(order.length, $('seats')) : SPOTS[order.length]) || SPOTS[5];
+  const spots = (document.body.classList.contains('desk') ? deskSpots(order.length, $('seats')) : phoneSpots(order.length, $('seats'))) || SPOTS[5];
   const wins = winnersSet();
   const pays = game.handOver ? payouts() : new Map();
   const pos = game.positions();
@@ -305,7 +327,7 @@ function render() {
     const mini = showCards ? `<div class="mini">${p.cards.map(c => cardHTML(c, winCards.has(c) ? 'hilite' : '')).join('')}</div>`
       : !p.folded && !p.out ? '<div class="opp-backs"><div class="card back"></div><div class="card back"></div></div>' : '';
     const paid = pays.get(i);
-    const below = paid ? `<span class="bet-chip won">${wonLabel(paid)}</span>` : `<span class="bet-chip">${p.bet ? num(p.bet) : ''}</span>`;
+    const below = paid ? `<span class="bet-chip won">${wonLabel(paid)}</span>` : `<span class="bet-chip${p.betPct != null && !p.allIn && p.bet ? ' pct' : ''}" data-amt="${p.bet ? num(p.bet) : ''}">${chipText(p)}</span>`;
     const dx = Math.round(Math.sign(50 - x) * Math.min(26, Math.abs(50 - x) * 0.7));
     return `<div class="${cls}" id="seat-${i}" style="left:${x}%;top:${y}%;--dx:${dx}px">
       <div class="ava-wrap"><div class="pos ${pos[i] === 'BTN' ? 'btn-pos' : ''}">${pos[i]}</div>
@@ -343,7 +365,8 @@ function render() {
   // hero
   const h = hero();
   const heroPaid = pays.get(heroI);
-  $('heroBet').textContent = heroPaid ? wonLabel(heroPaid) : h.bet ? num(h.bet) : '';
+  $('heroBet').textContent = heroPaid ? wonLabel(heroPaid) : chipText(h);
+  $('heroBet').dataset.amt = h.bet ? num(h.bet) : '';
   $('heroBet').classList.toggle('won', !!heroPaid);
   $('heroPos').textContent = pos[heroI];
   $('heroPos').className = 'pos hero-pos' + (pos[heroI] === 'BTN' ? ' btn-pos' : '');
@@ -408,8 +431,34 @@ function placeTable() {
   const sig = [Math.round(vw), Math.round(sr.top), Math.round(board.top), ...fixed.map(f => Math.round(f.left) + ',' + Math.round(f.top) + ',' + Math.round(f.right) + ',' + Math.round(f.bottom)),
     ...info.map(q => [q.s.querySelector('.opp-backs'), q.s.querySelector('.bet-chip')].map(e => e ? e.offsetWidth + 'x' + e.offsetHeight + '@' + e.style.left + ',' + e.style.top : '-').join('|'))].join(';');
   if (sig === placeSig) return;
+  // phone: each chip sits in front of its own seat, on the line from the circle toward the pot; the nearest free spot along
+  // that line wins, turning off it by at most 45 degrees (rules T2-T4 in tools/table-rules.js). Desktop keeps the free search.
+  const front = (el, seat) => {
+    if (!el) return;
+    const [w, h] = sizes.get(el); if (!w || !h) return;
+    el.style.left = '0px'; el.style.top = '0px'; el.style.translate = 'none';
+    const tx = vw / 2, ty = board.top - 24, base = Math.atan2(ty - seat.cy, tx - seat.cx);
+    let best = null;
+    for (const da of [0, 12, -12, 24, -24, 36, -36, 45, -45]) {
+      const a = base + da * Math.PI / 180;
+      for (let d = 18; d <= 74; d += 2) {
+        const cost = d + Math.abs(da) * 1.1; if (best && cost >= best.cost) break;
+        const cx = seat.cx + d * Math.cos(a), cy = seat.cy + d * Math.sin(a), r = { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2 };
+        if (r.left < 2 || r.right > vw - 2 || r.top < sr.top - 2 || r.bottom > board.top - 3) continue;
+        let ok = true;
+        for (const o of info) if (o !== seat && Math.hypot(cx - o.cx, cy - o.cy) <= d) { ok = false; break; } // never nearer another player
+        if (ok) for (const f of fixed) if (hit(r, f)) { ok = false; break; }
+        if (ok) for (const f of placed) if (hit(r, f, 2)) { ok = false; break; }
+        if (ok) { best = { cost, r }; break; }
+      }
+    }
+    if (!best) { el.style.left = ''; el.style.top = ''; el.style.translate = ''; el.classList.add('unplaced'); return; }
+    el.classList.remove('unplaced');
+    el.style.left = Math.round(best.r.left - seat.sb.left) + 'px'; el.style.top = Math.round(best.r.top - seat.sb.top) + 'px';
+    placed.push(best.r);
+  };
   // chips avoid every label, the pinned card backs, the board and each other
-  info.forEach(q => put(q.s.querySelector('.bet-chip'), q, 1));
+  info.forEach(q => (desk ? put : front)(q.s.querySelector('.bet-chip'), q, 1));
   placeSig = [Math.round(vw), Math.round(sr.top), Math.round(board.top), ...fixed.map(f => Math.round(f.left) + ',' + Math.round(f.top) + ',' + Math.round(f.right) + ',' + Math.round(f.bottom)),
     ...info.map(q => [q.s.querySelector('.opp-backs'), q.s.querySelector('.bet-chip')].map(e => e ? e.offsetWidth + 'x' + e.offsetHeight + '@' + e.style.left + ',' + e.style.top : '-').join('|'))].join(';');
 }
@@ -468,53 +517,49 @@ function prefDefault(L) {
   return pos === 'SB' ? '4.5x' : pos === 'BB' ? '5x' : '3x';
 }
 
-// [label, raise-to] quick sizes for the current decision, deduped after clamping
+// [label, raise-to] quick sizes for the current decision, deduped after clamping (Levi, 2026-12-06: Min first, All-in last, both always shown).
+// Postflop bets use four pot shares: 33% (small, wide range bets on dry boards), 50%, 75% (value and polar bets: loose pools call
+// too wide, so value bets size up) and Pot (big value / stations / polar turn and river). Raises and preflop stay in x of the bet.
+const SIZE_SETS = { open: [2.5, 3, 4], vsRaise: [3, 4, 5], bet: [33, 50, 75], vsBet: [2.5, 3, 4] };
 function sizes(L) {
   const pot = game.totalPot;
   const frac = (f) => game.currentBet + f * (pot + L.toCall);
   const k = spot(L);
-  let list;
-  if (k === 'open') {
-    list = [2, 2.5, 3, 3.5, 4, 5, 6].map(m => [`${m}x`, m * BB]);
-  } else if (k === 'vsRaise') {
-    list = [2.5, 3, 3.5, 4, 4.5, 5].map(m => [`${m}x`, m * game.currentBet]);
-  } else if (k === 'bet') {
-    list = [25, 33, 50, 66, 75, 100, 125, 150, 200].map(p => [`${p}%`, frac(p / 100)]);
-  } else {
-    list = [2.2, 2.5, 3, 3.5, 4, 5].map(m => [`${m}x`, m * game.currentBet]);
-  }
-  if (k !== 'bet') list.push(['Pot', frac(1)]);
+  const list = [['Min', L.minTo]];
+  if (k === 'open') for (const m of SIZE_SETS.open) list.push([`${m}x`, m * BB]);
+  else if (k === 'bet') for (const p of SIZE_SETS.bet) list.push([`${p}%`, frac(p / 100)]);
+  else for (const m of SIZE_SETS[k]) list.push([`${m}x`, m * game.currentBet]);
+  list.push(['Pot', frac(1)]);
   const out = [], seen = new Set();
   for (const [l, v] of list) {
     const to = clampTo(L, v);
     if (to >= L.maxTo || seen.has(to)) continue;
+    if (l !== 'Min' && to <= L.minTo) continue;
     seen.add(to); out.push([l, to]);
   }
   out.push(['All-in', L.maxTo]);
   return out;
 }
 
+// The size a decision opens on: the coach's raise size when the coach is showing (so the green button is the coach's whole
+// play), otherwise the minimum legal raise (Levi, 2026-12-06).
 function pickDefault(L) {
   const list = sizes(L);
-  // with the coach on, start on the chip closest to the solver's raise size
   const rs = (cs?.mix || []).filter(m => m.t === 'r');
   const r = cs?.pick?.t === 'r' ? cs.pick : rs.sort((a, b) => b.freq - a.freq)[0];
+  lastSizeLabel = ''; lastSizeMine = false;
   if (settings.coach === 'always' && r && r.to && (r.freq >= 0.2 || cs.pick === r)) {
-    const best = list.reduce((b, x) => (Math.abs(x[1] - r.to * BB) < Math.abs(b[1] - r.to * BB) ? x : b));
-    selLabel = best[0]; selTo = best[1];
-    lastSizeLabel = '';
+    selTo = clampTo(L, r.to * BB); // the coach's exact size, even when no chip has it (renderQuick adds one)
+    selLabel = (list.find(x => x[1] === selTo) || [''])[0];
     return;
   }
-  const want = settings.pref?.[prefKey(L)] ?? prefDefault(L);
-  const hit = list.find(([l]) => l === want) || list.find(([l]) => l === prefDefault(L)) || list[0];
-  selLabel = hit[0]; selTo = hit[1];
-  lastSizeLabel = hit[0];
-  lastSizeMine = settings.pref?.[prefKey(L)] === hit[0]; // his own earlier choice, or the standard size for this seat
+  selLabel = list[0][0]; selTo = list[0][1];
 }
 let lastSizeMine = false;
 
+let userSized = false; // he picked a size this decision: answers landing later never move it
 function choose(label, to) {
-  selLabel = label; selTo = to;
+  selLabel = label; selTo = to; userSized = true;
   const L = game.legal();
   if (label && label !== 'All-in') { settings.pref = { ...settings.pref, [prefKey(L)]: label }; save(); }
 }
@@ -532,11 +577,16 @@ function renderQuick() {
   if (!heroTurn || game.handOver) { el.innerHTML = ''; return; }
   const L = game.legal();
   if (!L.canRaise) { el.innerHTML = ''; return; }
-  el.innerHTML = sizes(L).map(([l, to]) => `<button class="${to === selTo ? 'on' : ''}${settings.coach !== 'always' && l === lastSizeLabel ? ' lastsz' : ''}" ${settings.coach !== 'always' && l === lastSizeLabel ? 'title="your last size here" ' : ''}data-l="${l}" data-to="${to}">${l}</button>`).join('');
+  const list = sizes(L);
+  if (selTo && !list.some(x => x[1] === selTo)) { list.push([num(selTo), selTo]); list.sort((a, b) => a[1] - b[1]); } // the coach's exact size as its own chip
+  el.innerHTML = list.map(([l, to]) => `<button class="${to === selTo ? 'on' : ''}${settings.coach !== 'always' && l === lastSizeLabel ? ' lastsz' : ''}" ${settings.coach !== 'always' && l === lastSizeLabel ? 'title="your last size here" ' : ''}data-l="${l}" data-to="${to}">${l}</button>`).join('');
   const on = el.querySelector('.on');
   if (on) el.scrollTop = 0;
   const row0 = () => el.firstElementChild?.offsetTop ?? 0;
-  if (on) requestAnimationFrame(() => { if (!on.isConnected) return; for (let guard = 0; guard < 8 && on.offsetTop > row0(); guard++) { const drop = [...el.children].reverse().find(b => b !== on && b.offsetTop === row0()); if (!drop) break; drop.remove(); } }); // own frame: keeps the deal's main-thread task short
+  // one row only: when the sizes overflow, middle sizes go (from the end); Min, All-in and the selected size always stay
+  { if (el.firstElementChild) { const keep = (b) => b.classList.contains('on') || b.dataset.l === 'Min' || b.dataset.l === 'All-in';
+    const over = () => { const er = el.getBoundingClientRect(); return [...el.children].some(b => { const r = b.getBoundingClientRect(); return r.top > er.top + 8 || r.right > er.right + 1; }); };
+    for (let guard = 0; guard < 8 && over(); guard++) { const drop = [...el.children].reverse().find(b => !keep(b)); if (!drop) break; drop.remove(); } } } // same task: a late trim showed a clipped All-in for a frame
 }
 
 function renderActions() {
@@ -545,6 +595,7 @@ function renderActions() {
   const el = $('actions');
   const h = hero();
   el.classList.remove('waiting');
+  if (heroTurn && !game.handOver && !userSized && settings.coach === 'always') pickDefault(game.legal()); // a coach answer that landed (or was re-read) since the deal sets the size
   renderQuick();
   if (game.handOver) {
     el.innerHTML = `<button class="btn sq replay-btn" data-a="replay" aria-label="Replay hand"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn primary next-btn" data-a="next">Next hand</button>`;
@@ -622,49 +673,85 @@ $('quick').addEventListener('click', (e) => {
 });
 
 // ---------- raise sheet ----------
+// Levi (2026-12-06): the up arrow opens a typed size. The box starts empty with the keyboard up (focus in the same tap, or iOS
+// shows no keyboard); he types the size in BB (chips when the table shows chips). The slider sits above the box and fills it.
+// Empty or below the minimum: Go is off and says the minimum. Above the stack: it becomes All-in.
 let raiseTo = 0;
+const unitChips = () => (settings.unit === 'bb' ? BB : 1);
 function openRaise() {
   const L = game.legal();
-  raiseTo = selTo;
+  raiseTo = 0;
   $('presets').innerHTML = sizes(L).map(([l, v]) => `<button data-l="${l}" data-to="${v}">${l}</button>`).join('');
-  syncRaise();
+  const inp = $('raiseInput'); inp.value = ''; inp.placeholder = `min ${num(L.minTo)}`;
   $('raiseSheet').classList.add('on');
   $('sheetBg').classList.add('on');
+  syncRaise();
+  try { inp.focus({ preventScroll: true }); } catch { inp.focus(); }
 }
-function syncRaise() {
+function typedTo(L) {
+  const t = $('raiseInput').value.trim().replace(',', '.');
+  if (!t || !/^\d*\.?\d*$/.test(t) || t === '.') return null;
+  const to = Math.round(parseFloat(t) * unitChips() / SB) * SB;
+  return to >= L.maxTo ? L.maxTo : to;
+}
+function syncRaise(fromBox) {
   const L = game.legal();
-  $('raiseVal').textContent = num(raiseTo);
+  if (fromBox) { const t = typedTo(L); raiseTo = t === null ? 0 : t; }
   $('raiseUnit').textContent = settings.unit === 'bb' ? 'BB' : '';
-  const t = L.maxTo > L.minTo ? Math.sqrt((raiseTo - L.minTo) / (L.maxTo - L.minTo)) : 1;
+  const ok = raiseTo >= L.minTo && raiseTo <= L.maxTo;
+  const t = ok && L.maxTo > L.minTo ? Math.sqrt((raiseTo - L.minTo) / (L.maxTo - L.minTo)) : 0;
   $('raiseSlider').value = Math.round(t * 1000);
-  // how big is this vs the pot, for reference
   const potNow = game.totalPot + L.toCall;
   const pct = Math.round(((raiseTo - game.currentBet) / Math.max(1, potNow)) * 100);
-  $('raisePct').textContent = `${pct}% pot`;
-  $('raiseGo').innerHTML = `${raiseWord(L, raiseTo) === 'All-in' || raiseWord(L, raiseTo) === 'Bet' ? raiseWord(L, raiseTo) : raiseWord(L, raiseTo) + ' to'} ${amt(raiseTo)}`;
+  $('raisePct').textContent = ok ? `${pct}% of the pot` : `Min ${num(L.minTo)} · max ${num(L.maxTo)}${settings.unit === 'bb' ? ' BB' : ''}`;
+  const go = $('raiseGo');
+  go.disabled = !ok;
+  go.innerHTML = !ok ? (raiseTo ? `Min is ${amt(L.minTo)}` : 'Type a size') : `${raiseWord(L, raiseTo) === 'All-in' || raiseWord(L, raiseTo) === 'Bet' ? raiseWord(L, raiseTo) : raiseWord(L, raiseTo) + ' to'} ${amt(raiseTo)}`;
   $('presets').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.to === raiseTo));
 }
+const fillBox = () => { $('raiseInput').value = raiseTo ? String(+(raiseTo / unitChips()).toFixed(2)) : ''; };
+$('raiseInput').addEventListener('input', () => syncRaise(true));
+$('raiseInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); if (!$('raiseGo').disabled) $('raiseGo').click(); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepRaise(e.key === 'ArrowUp' ? 1 : -1); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeSheets(); }
+});
 $('raiseSlider').addEventListener('input', (e) => {
   const L = game.legal();
   const t = (+e.target.value / 1000) ** 2;
   raiseTo = clampTo(L, L.minTo + t * (L.maxTo - L.minTo));
   if (+e.target.value === 1000) raiseTo = L.maxTo;
-  syncRaise();
+  fillBox(); syncRaise();
 });
 $('presets').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   raiseTo = +b.dataset.to;
   choose(b.dataset.l, raiseTo);
-  syncRaise();
+  fillBox(); syncRaise();
 });
-document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
+function stepRaise(d) {
   const L = game.legal();
-  const step = (game.street === 'preflop' ? SB : BB) * +b.dataset.d;
-  raiseTo = b.dataset.d > 0 && raiseTo + step > L.maxTo ? L.maxTo : clampTo(L, raiseTo + step);
-  syncRaise();
-}));
+  const step = (game.street === 'preflop' ? SB : BB) * d;
+  const from = raiseTo || L.minTo - step * (d > 0 ? 1 : 0);
+  raiseTo = d > 0 && from + step > L.maxTo ? L.maxTo : clampTo(L, from + step);
+  fillBox(); syncRaise();
+}
+document.querySelectorAll('.step').forEach(b => {
+  b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard up while stepping
+  b.addEventListener('click', () => stepRaise(+b.dataset.d));
+});
+// iOS keeps fixed sheets under its keyboard: lift the open sheet above it. Real phones measure it from visualViewport;
+// tools/table-shots.js drives the same function with a fixed keyboard height (Chromium has no on-screen keyboard).
+function liftSheets(kb) {
+  if (kb == null) { const v = window.visualViewport; kb = v ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; }
+  document.querySelectorAll('.sheet').forEach(sh => { sh.style.bottom = kb > 40 ? kb + 'px' : ''; sh.classList.toggle('over-kb', kb > 40); });
+  return kb;
+}
+window.visualViewport?.addEventListener('resize', () => liftSheets());
+window.visualViewport?.addEventListener('scroll', () => liftSheets());
 $('raiseGo').addEventListener('click', () => { closeSheets(); heroAct('raise', raiseTo); });
 function closeSheets() {
+  if (document.activeElement === $('raiseInput')) $('raiseInput').blur();
   document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on'));
   $('sheetBg').classList.remove('on');
 }
@@ -896,6 +983,7 @@ async function loop() {
           grade(auto);
           game.act(auto);
         } else {
+          userSized = false;
           pickDefault(L);
           heroTurn = true;
           render();
@@ -928,6 +1016,7 @@ async function loop() {
     session.hands++;
     session.net += hero().stack - startStack;
     save();
+    tallyProfiles(game);
     const doneHand = H.endHand(game);
     const tdBack = TD.handDone(); // Today's hands block: true when the planned hands are done
     const orbitHands = H.closeOrbitIfDue(doneHand);
@@ -1253,7 +1342,11 @@ function grade(type, toChips) {
   if (brLive && !(sp.brState === 'ready' && sp.br)) { word = 'Estimate'; cls = 'n'; } // no table answer was ready: nothing to grade against
   if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: graded vs the shown pick, never a mistake when close
     brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB);
-    if (brG) { [word, cls] = brG.mistake ? ['Mistake', 'r'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g']; }
+    if (brG) {
+      // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move: say so
+      const sizeOnly = brG.mistake && BRV.keyAction(brG.pick).t === 'r' && BRV.keyAction(brG.chosen).t === 'r';
+      [word, cls] = brG.mistake ? [sizeOnly ? 'Wrong size' : 'Mistake', 'r'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g'];
+    }
   }
   if (isClub() && sp.tbl) {
     // ClubWPT with a table answer: the chip grades the vs-this-table mix; the Balanced grade stays in the record's own fields
@@ -1274,7 +1367,7 @@ function grade(type, toChips) {
     html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
-  logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG);
+  logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
 }
 
 // preflop situation label from the history before the hero acts
@@ -1286,7 +1379,7 @@ function preflopSit() {
   return raises === 0 ? (limps ? 'vs limpers' : 'first in') : raises === 1 ? 'vs open' : raises === 2 ? 'vs 3-bet' : 'vs 4-bet+';
 }
 
-function logHeroDecision(sp, t, word, gcls, poolRec, brG) {
+function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   const heroI = game.players.findIndex(p => p.isHero);
   const L = game.legal();
   const pre = game.street === 'preflop';
@@ -1298,6 +1391,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG) {
     facing: L.toCall > 0, firstAct: !pre && !game.history.some(h => h.street === game.street), board: game.board.slice(), pot: game.totalPot / BB,
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
   };
+  if (t === 'r' && toChips) { rec.size = +(toChips / BB).toFixed(2); rec.sizePct = Math.round(100 * (toChips - game.currentBet) / Math.max(1, game.totalPot + L.toCall)); rec.sizeWord = L.currentBet === 0 ? 'Bet' : 'Raise to'; }
   if (!pre) { // what the BB price needs: how converged the solve was, and what could be lost (history.priceOf)
     rec.exploit = cs && cs.live && cs.live.exploit != null ? cs.live.exploit : null;
     rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
@@ -1305,7 +1399,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
+    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close, pickLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label), chosenLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.chosen).label) }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
     if (brG) { // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
       const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
       const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
@@ -1390,7 +1484,8 @@ function refreshCoach() {
     pickDefault(L);
     const rb = document.querySelector('#actions [data-a="raise"]');
     if (rb) { rb.dataset.to = selTo; rb.innerHTML = `${raiseWord(L, selTo)} ${amt(selTo)}`; }
-    document.querySelectorAll('#quick button').forEach(b => b.classList.toggle('on', +b.dataset.to === selTo));
+    if ([...document.querySelectorAll('#quick button')].some(b => +b.dataset.to === selTo)) document.querySelectorAll('#quick button').forEach(b => b.classList.toggle('on', +b.dataset.to === selTo));
+    else renderQuick(); // the coach's size is not a chip yet
   }
   highlightPick();
   desk.sync();
@@ -1568,13 +1663,54 @@ $('panelBody').addEventListener('click', (e) => {
   const pk = e.target.closest('[data-peek]');
   if (pk) return openVillain(+pk.dataset.peek);
 });
+// Player profiles (Levi, 2026-12-06): stacks are off the table; tap a seat for its stack and the ClubWPT-style numbers,
+// counted over the hands this player has sat through here. VPIP = put money in before the flop by choice (blinds and a free
+// BB check don't count); PFR = raised before the flop. Seeing the numbers is table information, not coaching; the range peek is.
+function tallyProfiles(g) {
+  g.players.forEach((p, i) => {
+    if (p.out || p.isHero || !p.cards?.length) return;
+    const pre = g.history.filter(h => h.seat === i && h.street === 'preflop');
+    const st = p.st || (p.st = { h: 0, v: 0, r: 0 });
+    st.h++;
+    if (pre.some(h => h.type === 'call' || h.type === 'raise')) st.v++;
+    if (pre.some(h => h.type === 'raise')) st.r++;
+  });
+}
+function openProfile(i) {
+  const p = game.players[i], st = p.st || { h: 0, v: 0, r: 0 }, pos = game.positions()[i] || 'Seat';
+  const pc = (k) => (st.h ? Math.round(100 * st[k] / st.h) + '%' : '–');
+  const html = `<section class="prof">
+      <div class="prof-stack"><span class="prof-k">Stack</span><b>${amt(p.stack)}</b></div>
+      <div class="prof-grid">
+        <div><span class="prof-k">VPIP</span><b>${pc('v')}</b><small>puts money in before the flop</small></div>
+        <div><span class="prof-k">PFR</span><b>${pc('r')}</b><small>raises before the flop</small></div>
+        <div><span class="prof-k">Hands</span><b>${st.h}</b><small>seen at this table</small></div>
+      </div>
+      ${st.h && st.h < 20 ? '<p class="dim">Fewer than 20 hands: these numbers still swing a lot.</p>' : ''}
+    </section>
+    ${!p.folded && !game.handOver ? `<section><button class="btn wide" data-peek="${i}">Their likely hands (coach)</button></section>` : ''}`;
+  openPanel(`${pos} profile`, html);
+}
 $('seats').addEventListener('click', (e) => {
   if (game.handOver) return;
   const seat = e.target.closest('.seat');
   if (!seat) return;
-  const i = +seat.id.slice(5);
-  if (!game.players[i].folded) openVillain(i);
+  openProfile(+seat.id.slice(5));
 });
+
+// the vs-this-table answer the decision was graded on (rec.br), in table words; older records without labels fall back to keys
+function brReviewHTML(d) {
+  const b = d.br, lab = (k, l) => l || (k === 'check' || k === 'call' || k === 'fold' ? k[0].toUpperCase() + k.slice(1) : k.replace(/^(bet|raise):/, (m, w) => (w === 'bet' ? 'Bet ' : 'Raise to ')));
+  const pick = lab(b.pick, b.pickLabel), mine = lab(b.chosen, b.chosenLabel);
+  const sizeOnly = BRV.keyAction(b.pick).t === 'r' && BRV.keyAction(b.chosen).t === 'r' && b.pick !== b.chosen;
+  const line = b.pick === b.chosen ? 'You made the table pick.'
+    : sizeOnly ? (b.close ? `Right move, different size: the table pick is ${pick}, yours counts as ${mine}. The model can't tell these apart reliably here (close), so it isn't graded as a mistake.`
+      : `Right move, ${b.lossBB > 0.5 ? 'wrong' : 'different'} size: the table pick is ${pick}. Your size counts as ${mine}${b.lossBB > 0 ? `, which gives up about ${b.lossBB.toFixed(1)} BB` : ''}.`)
+    : `The table pick is ${pick}. You chose ${mine}${b.lossBB > 0 ? `, about ${b.lossBB.toFixed(1)} BB worse` : ''}.`;
+  return `<div class="ans-block"><p><em class="alab">vs this table (our model)</em></p>
+    <p><b style="color:var(--go)">${pick}</b> <span class="dim">${BRV.bbText(b.bestBB)}</span> · you: ${mine} <span class="dim">${BRV.bbText(b.chosenBB)}</span>${b.close ? ' · <em class="closetag">close</em>' : ''}</p>
+    <p>${line}</p></div>`;
+}
 
 // Replay of one logged hand
 function replayHTML(h) {
@@ -1583,8 +1719,8 @@ function replayHTML(h) {
     return `<div class="rstep" data-k="${k}">
       <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
-        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? 'Bet/Raise' : (d.facing ? 'Call' : 'Check')}</span></div>
-      <div class="rstep-body">${d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
+      <div class="rstep-body">${d.br ? brReviewHTML(d) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
         ${d.need != null ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(d.facts) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
@@ -1884,7 +2020,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { client: brClient, job: () => brJob }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { client: brClient, job: () => brJob }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

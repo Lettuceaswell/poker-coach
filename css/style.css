@@ -1103,3 +1103,55 @@ body[data-table="clubwpt"] .dk-pick b { color: var(--text); }
 .sync-box details summary { cursor: pointer; }
 .sync-bar { position: fixed; left: 8px; right: 8px; max-width: 560px; margin: 0 auto; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 60; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; background: #1a1a1c; color: var(--text); border: 1.5px solid #6a6a70; border-radius: 12px; font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
 .sync-bar .btn { min-height: 40px; flex: 0 0 auto; }
+
+/* ===== Phone table v2 (Levi, 2026-12-06): fixed seat slots (phoneSpots in app.js), small chips in front of each seat =====
+   Seat: 48 px circle, last action as a badge on its top edge, card backs tucked under it, stack below. Extents must match
+   phoneSpots (TOP = 24 + 9, BOT = 24 + 30; short screens 21 + 9 / 21 + 27). Rules: tools/table-rules.js. */
+body:not(.desk) #seats .seat { width: 72px; }
+body:not(.desk) #seats .seat .pos { width: 48px; height: 48px; font-size: 14px; }
+body:not(.desk) #seats .seat .ava-wrap .opp-backs { bottom: -9px; }
+body:not(.desk) #seats .seat .ava-wrap .opp-backs .card { width: 17px; height: 24px; border-radius: 4px; }
+body:not(.desk) #seats .seat .seat-line { margin-top: 10px; display: block; max-width: none; line-height: 20px; text-align: center; }
+body:not(.desk) #seats .seat .seat-line .stk { font-size: 16px; line-height: 20px; letter-spacing: 0; }
+body:not(.desk) #seats .seat .seat-line .nm { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0;
+  font-size: 11px; line-height: 14px; height: 16px; padding: 0 6px; border-radius: 999px; letter-spacing: .05em; font-style: normal;
+  background: var(--bg, #000); border: 1px solid rgba(255, 255, 255, .22); white-space: nowrap; }
+body.felt-navy:not(.desk) #seats .seat .seat-line .nm { background: #050b17; } body.felt-green:not(.desk) #seats .seat .seat-line .nm { background: #05140d; }
+body:not(.desk) #seats .seat .bet-chip { height: 22px; min-width: 26px; padding: 0 7px; font-size: 13px; line-height: 1; border-width: 1.5px; box-shadow: none; }
+body:not(.desk) #seats .seat .bet-chip.pct { letter-spacing: -.01em; }
+body:not(.desk) #seats .seat .ava-wrap .mini { height: 40px; } body:not(.desk) #seats .seat .ava-wrap .mini .card { width: 28px; height: 40px; }
+@media (max-height: 760px) {
+  body:not(.desk) #seats .seat .pos { width: 42px; height: 42px; font-size: 13px; }
+  body:not(.desk) #seats .seat .seat-line { margin-top: 8px; line-height: 18px; }
+  body:not(.desk) #seats .seat .seat-line .stk { font-size: 15px; line-height: 18px; }
+  body:not(.desk) #seats .seat .ava-wrap .opp-backs { bottom: -8px; }
+  body:not(.desk) #seats .seat .ava-wrap .opp-backs .card { width: 15px; height: 21px; }
+}
+
+/* ===== Raise sheet v2 (Levi, 2026-12-06): presets (Min ... All-in), slider, then the typed box; the keyboard opens with it ===== */
+.presets { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+.presets button { padding: 0 2px; min-width: 0; font-size: 14px; }
+#raiseSlider { display: block; width: 100%; margin: 6px 0 12px; height: 32px; }
+.raise-entry { display: flex; align-items: center; gap: 10px; }
+.raise-entry .step { flex: none; width: 48px; height: 48px; font-size: 24px; }
+.raise-box { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 6px; height: 56px; padding: 0 14px; border-radius: 14px;
+  border: 1.5px solid var(--line, #444); background: rgba(127, 127, 127, .10); cursor: text; }
+.raise-box:focus-within { border-color: currentColor; }
+#raiseInput { width: 100%; min-width: 0; flex: 1; height: 54px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit;
+  font-size: 30px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; caret-color: currentColor; padding: 0; }
+#raiseInput::placeholder { color: inherit; opacity: .38; font-weight: 500; }
+.raise-box small { font-size: 15px; opacity: .6; }
+.raise-pct { text-align: center; font-size: 14px; margin: 8px 0 10px; min-height: 18px; }
+#raiseGo:disabled { opacity: .45; }
+.sheet.over-kb { padding-bottom: 12px; transition: none; }
+#raiseSheet .raise-top { display: none; }
+/* stacks off the phone table (Levi, 2026-12-06): a tap on the seat opens its profile */
+body:not(.desk) #seats .seat .seat-line { margin: 0; height: 0; line-height: 0; }
+body:not(.desk) #seats .seat .seat-line .stk { display: none; }
+body:not(.desk) #seats .seat { cursor: pointer; }
+.prof-stack { display: flex; align-items: baseline; justify-content: space-between; font-size: 30px; margin-bottom: 14px; }
+.prof-k { display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.prof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.prof-grid > div { border: 1.5px solid var(--line, #333); border-radius: 14px; padding: 10px; }
+.prof-grid b { display: block; font-size: 28px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.prof-grid small { display: block; font-size: 13px; opacity: .7; line-height: 1.25; }

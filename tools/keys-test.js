@@ -30,8 +30,8 @@ if (chip1) {
   ok(await p.evaluate((t) => document.querySelector('#actions [data-a="raise"]')?.dataset.to === t, chip1), 'table: 1 selects the first size chip');
   // sheet: S opens, ArrowUp grows, Escape closes
   await p.keyboard.press('s'); await sleep(350); ok(await on('#raiseSheet.on'), 'table: S opens the size sheet');
-  const v0 = await p.$eval('#raiseVal', e => e.textContent); await p.keyboard.press('ArrowUp'); await sleep(100);
-  ok((await p.$eval('#raiseVal', e => e.textContent)) !== v0, 'sheet: ArrowUp changes the size');
+  const v0 = await p.$eval('#raiseInput', e => e.value); await p.keyboard.press('ArrowUp'); await sleep(100);
+  ok((await p.$eval('#raiseInput', e => e.value)) !== v0, 'sheet: ArrowUp changes the size');
   await p.keyboard.press('Escape'); await sleep(350); ok(!(await on('#raiseSheet.on')), 'sheet: Esc closes it');
   const n0 = await decisions(); await p.keyboard.press('r'); await sleep(400);
   ok((await decisions()) > n0, 'table: R raises with the selected size');

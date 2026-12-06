@@ -167,3 +167,8 @@ Levi: "pursue the post-flop game most doggedly ... firstly and mostly in loose g
   - turn with 3+ players: no bet or raise.
   - Withheld spots are labelled and never graded. The same rule filters drills and Ladder items.
 - **Rejected:** run 8's overbet experiment (exp-2b, directions 3/8 → 3/8). The iso-raise lesson was dropped as unproven.
+
+## Phone table v2 + bet sizing, 2026-12-06 (Levi's asks, built directly)
+- Kept: bet chips small and directly in front of the player who bet; bets and raises shown as % of the pot (blinds and calls stay in BB); Min and All-in always offered; postflop sizes 33/50/75/Pot; default size Min (coach showing: the coach's exact size, so green stays the coach's pick); the up arrow opens an empty typed box with the keyboard, slider above it.
+- Rejected here: remembered "your last size" as the default (it fought the Min default).
+- Kept (same day): opponents' stacks off the phone table; tap a seat for a ClubWPT-style profile (stack, VPIP, PFR, hands). The range peek moved behind a button in that profile.
