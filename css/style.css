@@ -1155,3 +1155,20 @@ body:not(.desk) #seats .seat { cursor: pointer; }
 .prof-grid > div { border: 1.5px solid var(--line, #333); border-radius: 14px; padding: 10px; }
 .prof-grid b { display: block; font-size: 28px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
 .prof-grid small { display: block; font-size: 13px; opacity: .7; line-height: 1.25; }
+
+/* hand review: sizing lesson (js/size-lesson.js) */
+.size-lesson { display: flex; flex-direction: column; gap: 6px; }
+.sl-h { margin: 8px 0 2px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
+.sl-h small { text-transform: none; letter-spacing: 0; font-weight: 500; opacity: .85; }
+.sl-spot, .sl-why { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.35; }
+.sl-rows { display: flex; flex-direction: column; gap: 6px; }
+.sl-row { display: grid; grid-template-columns: 7.2em 1fr 4.6em 3.2em; align-items: center; gap: 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sl-row small { opacity: .7; }
+.sl-bar { height: 8px; border-radius: 4px; background: rgba(127, 127, 127, .18); overflow: hidden; }
+.sl-bar i { display: block; height: 100%; background: currentColor; opacity: .45; border-radius: 4px; }
+.sl-row.pick .sl-l, .sl-row.pick .sl-v, .sl-row.pick .sl-tag { color: var(--go); font-weight: 700; }
+.sl-row.pick .sl-bar i { background: var(--go); opacity: 1; }
+.sl-row.mine:not(.pick) .sl-l, .sl-row.mine:not(.pick) .sl-tag { font-weight: 700; }
+.sl-row.mine:not(.pick) .sl-bar i { opacity: .9; }
+.sl-v { text-align: right; } .sl-tag { font-size: 13px; opacity: .85; }
+.sl-verdict { margin: 0; font-weight: 600; }

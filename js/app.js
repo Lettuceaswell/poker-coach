@@ -25,6 +25,7 @@ import { openReport } from './report.js';
 import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import * as BRV from './br-view.js';
+import { sizeLessonHTML } from './size-lesson.js';
 import * as CP from './club-post.js';
 import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
@@ -1344,8 +1345,11 @@ function grade(type, toChips) {
     brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB);
     if (brG) {
       // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move: say so
-      const sizeOnly = brG.mistake && BRV.keyAction(brG.pick).t === 'r' && BRV.keyAction(brG.chosen).t === 'r';
-      [word, cls] = brG.mistake ? [sizeOnly ? 'Wrong size' : 'Mistake', 'r'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g'];
+      // a mistake is what the leak record counts (club-post isMistake): never in a close spot. A size-only gap over 0.5 BB that
+      // isn't a mistake is yellow "Size", so the chip and the review never disagree.
+      const sizeOnly = BRV.keyAction(brG.pick).t === 'r' && BRV.keyAction(brG.chosen).t === 'r' && brG.chosen !== brG.pick;
+      const bad = brG.mistake && !brG.close;
+      [word, cls] = bad ? [sizeOnly ? 'Wrong size' : 'Mistake', 'r'] : sizeOnly && brG.lossBB > 0.5 ? ['Size', 'y'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g'];
     }
   }
   if (isClub() && sp.tbl) {
@@ -1391,6 +1395,10 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     facing: L.toCall > 0, firstAct: !pre && !game.history.some(h => h.street === game.street), board: game.board.slice(), pot: game.totalPot / BB,
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
   };
+  rec.curBB = game.currentBet / BB; rec.toCallBB = L.toCall / BB; // the sizing lesson's inputs (size-lesson.js)
+  { const me = game.players[heroI], opp = game.players.filter((q, i) => i !== heroI && !q.folded && !q.out);
+    rec.stackBB = +(Math.min(me.stack + me.bet, ...opp.map(q => q.stack + q.bet).concat([Infinity])) / BB - L.toCall / BB).toFixed(1);
+    rec.vs = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out).map(i => game.positions()[i]); }
   if (t === 'r' && toChips) { rec.size = +(toChips / BB).toFixed(2); rec.sizePct = Math.round(100 * (toChips - game.currentBet) / Math.max(1, game.totalPot + L.toCall)); rec.sizeWord = L.currentBet === 0 ? 'Bet' : 'Raise to'; }
   if (!pre) { // what the BB price needs: how converged the solve was, and what could be lost (history.priceOf)
     rec.exploit = cs && cs.live && cs.live.exploit != null ? cs.live.exploit : null;
@@ -1399,7 +1407,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close, pickLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label), chosenLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.chosen).label) }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
+    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close, pickLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label), chosenLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.chosen).label), opts: sp.br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
     if (brG) { // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
       const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
       const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
@@ -1698,20 +1706,6 @@ $('seats').addEventListener('click', (e) => {
   openProfile(+seat.id.slice(5));
 });
 
-// the vs-this-table answer the decision was graded on (rec.br), in table words; older records without labels fall back to keys
-function brReviewHTML(d) {
-  const b = d.br, lab = (k, l) => l || (k === 'check' || k === 'call' || k === 'fold' ? k[0].toUpperCase() + k.slice(1) : k.replace(/^(bet|raise):/, (m, w) => (w === 'bet' ? 'Bet ' : 'Raise to ')));
-  const pick = lab(b.pick, b.pickLabel), mine = lab(b.chosen, b.chosenLabel);
-  const sizeOnly = BRV.keyAction(b.pick).t === 'r' && BRV.keyAction(b.chosen).t === 'r' && b.pick !== b.chosen;
-  const line = b.pick === b.chosen ? 'You made the table pick.'
-    : sizeOnly ? (b.close ? `Right move, different size: the table pick is ${pick}, yours counts as ${mine}. The model can't tell these apart reliably here (close), so it isn't graded as a mistake.`
-      : `Right move, ${b.lossBB > 0.5 ? 'wrong' : 'different'} size: the table pick is ${pick}. Your size counts as ${mine}${b.lossBB > 0 ? `, which gives up about ${b.lossBB.toFixed(1)} BB` : ''}.`)
-    : `The table pick is ${pick}. You chose ${mine}${b.lossBB > 0 ? `, about ${b.lossBB.toFixed(1)} BB worse` : ''}.`;
-  return `<div class="ans-block"><p><em class="alab">vs this table (our model)</em></p>
-    <p><b style="color:var(--go)">${pick}</b> <span class="dim">${BRV.bbText(b.bestBB)}</span> · you: ${mine} <span class="dim">${BRV.bbText(b.chosenBB)}</span>${b.close ? ' · <em class="closetag">close</em>' : ''}</p>
-    <p>${line}</p></div>`;
-}
-
 // Replay of one logged hand
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
@@ -1720,7 +1714,7 @@ function replayHTML(h) {
       <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
-      <div class="rstep-body">${d.br ? brReviewHTML(d) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
+      <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
         ${d.need != null ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(d.facts) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
