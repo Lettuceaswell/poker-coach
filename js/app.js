@@ -1731,13 +1731,13 @@ $('panelBody').addEventListener('click', (e) => {
   const st = e.target.closest('.rstep-head');
   if (st) st.parentElement.classList.toggle('open');
   const hr = e.target.closest('[data-hand]');
-  if (hr) { const h = H.history.hands.find(x => x.no === +hr.dataset.hand); if (h) openReplay(h); }
+  if (hr) { const h = H.findHand(hr.dataset.hand); if (h) openReplay(h); }
 });
 
 function handRows(hands) {
   return hands.map(h => {
     const worst = h.decisions.some(d => d.gcls === 'r') ? 'r' : h.decisions.some(d => d.gcls === 'y') ? 'y' : h.decisions.length ? 'g' : '';
-    return `<button class="hrow" data-hand="${h.no}"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hpos">${h.pos}</span>
+    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hpos">${h.pos}</span>
       ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="dot ${worst}"></span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
   }).join('');
 }
@@ -1826,7 +1826,7 @@ async function openOrbitReview(hands) {
       <p class="calres small">${a ? resultText(a) : ''}</p><p class="small" data-coach="explain">${a ? explainText(q, d, a) : ''}</p></div>`;
     }).join('');
     return `<h4>Calibration · 90% ranges</h4><p class="small dim calib-line">${calibLine()}</p>${spotHTML}${qHTML}<div class="verdict-box">${verdictHTML(sp)}</div>
-      <button class="btn wide spot-replay" data-hand="${sp.h.no}">Replay this hand</button>
+      <button class="btn wide spot-replay" data-hand="${H.handKey(sp.h)}">Replay this hand</button>
       ${spots.length > 1 ? `<button class="btn wide next-spot">Next spot · ${(cur + 1) % spots.length + 1} of ${spots.length}</button>` : ''}`;
   }
   // the orbit's hands first (strongest on top), the calibration questions below (scroll)
@@ -1900,7 +1900,7 @@ async function showClosedMoments() {
   }
 }
 function openHands() {
-  const hands = H.history.hands.slice(-80);
+  const hands = H.allHands().slice(-80);
   if (!hands.length) return openPanel('Hands', '<p class="dim">No hands yet.</p>');
   const orbits = [...new Set(hands.map(h => h.orbit))].reverse();
   const html = orbits.map(o => {
@@ -1917,7 +1917,7 @@ function openHands() {
 $('panelBody').addEventListener('click', (e) => {
   if (e.target.closest('[data-go="drills"]')) { $('modeDrills').click(); return; }
   const oh = e.target.closest('[data-orbit]');
-  if (oh && !oh.disabled) openOrbitReview(H.history.hands.filter(h => h.orbit === +oh.dataset.orbit));
+  if (oh && !oh.disabled) openOrbitReview(H.allHands().filter(h => h.orbit === +oh.dataset.orbit));
 });
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);

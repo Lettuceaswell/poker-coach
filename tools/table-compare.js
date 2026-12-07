@@ -5,7 +5,7 @@ import { launch } from './score/v2/lib.js';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../shots/table');
 const looks = ['classic', 'lounge', 'arcade', 'paper', 'tv'];
 const pick = (stage, look, re) => { const d = path.join(dir, stage); if (!fs.existsSync(d)) return null; const f = fs.readdirSync(d).find(x => x.startsWith(look + '-') && re.test(x)); return f ? path.join(d, f) : null; };
-const img = (f, cap) => f ? `<figure><img src="file://${f}"><figcaption>${cap}</figcaption></figure>` : `<figure class="none"><figcaption>${cap}: none</figcaption></figure>`;
+const img = (f, cap) => f ? `<figure><img src="data:image/png;base64,${fs.readFileSync(f).toString("base64")}"><figcaption>${cap}</figcaption></figure>` : `<figure class="none"><figcaption>${cap}: none</figcaption></figure>`;
 const b = await launch(); const p = await b.newPage({ viewport: { width: 1700, height: 1000 } });
 for (const look of looks) {
   const rows = [

@@ -113,7 +113,7 @@ async function tabRange(x) {
 }
 
 function tabHistory(x) {
-  const all = x.H.history.hands;
+  const all = x.H.allHands(); // both tables, newest last (Levi 2026-12-06: History showed old 6-max hands while he played ClubWPT)
   const N = state.n === 'all' ? all.length : state.n;
   const hands = all.slice(-N);
   const seg = `<div class="seg an-seg" data-key="n">${[10, 25, 50, 'all'].map(v => `<button data-n="${v}" class="${String(state.n) === String(v) ? 'on' : ''}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>`;

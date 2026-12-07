@@ -197,7 +197,7 @@ if (!only || only === 'R') {
   const no = await p.evaluate(() => document.querySelector('.an-hands .hrow').dataset.hand);
   await p.evaluate(() => document.querySelector('.an-hands .hrow').click()); await p.waitForTimeout(400);
   const title = await p.evaluate(() => document.getElementById('panelTitle').textContent);
-  ok(title === `Hand ${no}`, 'R: tapping a hand opens its replay', title);
+  ok(title === `Hand ${String(no).replace(/^[sc]:/, "")}`, 'R: tapping a hand opens its replay', title); // rows carry s:/c: keys (6-max / ClubWPT stores)
   out.R = { info, rk };
   ok(p.errs.length === 0, 'R: no page errors', p.errs.join('|'));
   await p.context().close();

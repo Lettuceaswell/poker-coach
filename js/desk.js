@@ -48,7 +48,7 @@ export function installDesk(ctx) {
     const net = s.net / 10;
     const as = H.assistedCount();
     const acc = s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% preflop (${s.pfN})` : 'no graded decisions yet';
-    const hands = s.hands ? H.history.hands.slice(-Math.min(s.hands, 40)).reverse() : [];
+    const hands = s.hands ? H.allHands().slice(-Math.min(s.hands, 40)).reverse() : [];
     return `<div class="dk-brand">Poker Coach<span>NLHE 5/10 · ${ctx.settings.seats} players</span></div>
       <nav class="dk-nav">
         <button data-go="table" class="${!menuOn && !drill ? 'on' : ''}">${menuOn ? (ctx.settings.table === 'clubwpt' ? 'Play ClubWPT 8-max' : 'Play 6-max') : 'Table'}</button>
@@ -71,7 +71,7 @@ export function installDesk(ctx) {
   }
   L.addEventListener('click', (e) => {
     const hr = e.target.closest('[data-hand]');
-    if (hr) { view = +hr.dataset.hand; $('#panel.on') && $('#panelClose').click(); sync(); return; }
+    if (hr) { view = hr.dataset.hand; $('#panel.on') && $('#panelClose').click(); sync(); return; }
     const go = e.target.closest('[data-go]');
     if (go) {
       const k = go.dataset.go;
@@ -106,7 +106,7 @@ export function installDesk(ctx) {
   }
 
   function reviewOf(no) {
-    const h = ctx.H.history.hands.find(x => x.no === no);
+    const h = ctx.H.findHand(no);
     if (!h) { view = null; return null; }
     return head(`Hand ${h.no}`, 'review') + body(`<button class="btn wide dk-back" data-live>Back to the live spot</button>${ctx.replayHTML(h).replace('class="rstep"', 'class="rstep open"')}`);
   }
@@ -115,7 +115,7 @@ export function installDesk(ctx) {
   function live() {
     const g = ctx.game(), cs = ctx.cs(), mode = ctx.settings.coach;
     if (g.handOver) {
-      const h = ctx.H.history.hands.at(-1);
+      const h = ctx.H.allHands().at(-1);
       if (h && h.decisions) {
         const one = ctx.replayHTML(h).replace(/class="rstep"/g, 'class="rstep open"');
         return { sig: 'over:' + h.no + ':' + mode, html: head(`Hand ${h.no}`, 'result') + body(one) };

@@ -20,6 +20,11 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } c
 
 export const history = db;
 export const clubHands = () => CLUB.hands();
+// Every played hand, 6-max and ClubWPT, oldest first by when it was dealt (the two tables keep separate stores and numbers).
+// key = 's:<no>' or 'c:<no>' so a ClubWPT hand 12 and a 6-max hand 12 never collide.
+export const handKey = (h) => (h.mode === 'clubwpt' ? 'c:' : 's:') + h.no;
+export function allHands() { return [...db.hands, ...CLUB.hands()].sort((a, b) => (a.t || 0) - (b.t || 0)); }
+export function findHand(key) { const k = String(key); const [m, n] = k.includes(':') ? k.split(':') : ['s', k]; return (m === 'c' ? CLUB.hands() : db.hands).find(h => h.no === +n) || null; }
 export const clubLeaks = () => CLUB.leaks();
 let cur = null;
 
