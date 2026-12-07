@@ -24,6 +24,9 @@ export const clubHands = () => CLUB.hands();
 // key = 's:<no>' or 'c:<no>' so a ClubWPT hand 12 and a 6-max hand 12 never collide.
 export const handKey = (h) => (h.mode === 'clubwpt' ? 'c:' : 's:') + h.no;
 export function allHands() { return [...db.hands, ...CLUB.hands()].sort((a, b) => (a.t || 0) - (b.t || 0)); }
+// final pot in BB; hands logged before 2026-12-06 have none: the biggest pot he faced in a decision, or what changed hands
+export const potOf = (h) => (h.pot != null ? h.pot : Math.max(Math.abs(h.net / h.bb), ...(h.decisions || []).map(d => d.pot || 0)));
+export const handMistake = (h) => (h.decisions || []).some(d => (d.pool ? d.pool.gcls || d.gcls : d.gcls) === 'r');
 export function findHand(key) { const k = String(key); const [m, n] = k.includes(':') ? k.split(':') : ['s', k]; return (m === 'c' ? CLUB.hands() : db.hands).find(h => h.no === +n) || null; }
 export const clubLeaks = () => CLUB.leaks();
 let cur = null;
@@ -81,6 +84,8 @@ export function endHand(game) {
   cur.net = h.stack - cur.start;
   cur.folded = h.folded;
   cur.showdown = !!game.result?.showdown;
+  cur.pot = +(game.totalPot / game.bb).toFixed(1); // final pot in BB, for sorting the history
+  cur.street = game.board?.length >= 5 ? 'river' : game.board?.length === 4 ? 'turn' : game.board?.length === 3 ? 'flop' : 'preflop';
   cur.shown = game.players.filter((p, i) => i !== heroI && p.shown && !p.folded).map(p => ({ name: p.name, pos: game.positions()[game.players.indexOf(p)], cards: p.cards.slice() }));
   const done = cur;
   cur = null;

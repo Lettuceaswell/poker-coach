@@ -88,7 +88,7 @@ function refill() {
   const taken = new Set(game.players.map(p => p.name));
   if (settings.stacks === 'reset') for (const p of game.players) p.stack = START;
   // auto top-up (like online auto-rebuy): short stacks go back to 100 BB, winners keep their chips
-  if (settings.stacks === 'topup') for (const p of game.players) if (p.stack < START) p.stack = START;
+  if (settings.stacks === 'topup') for (const p of game.players) if (p.stack < START) { if (p.isHero) session.topups = (session.topups || 0) + 1; p.stack = START; }
   game.players.forEach((p, i) => {
     if (p.isHero) {
       if (p.stack < BB) { p.stack = START; session.buyins++; }
@@ -349,6 +349,7 @@ function render() {
 
   // pot + status
   $('pot').innerHTML = game.handOver ? '' : `<span class="pot-lbl">Pot</span>${amt(game.totalPot)}`;
+  $('status').style.setProperty('--potw', ($('pot').offsetWidth ? $('pot').offsetWidth + 10 : 0) + 'px');
   const r = game.result;
   if (game.handOver && r) {
     const top = r.winners[0];
@@ -373,6 +374,8 @@ function render() {
   $('heroPos').className = 'pos hero-pos' + (pos[heroI] === 'BTN' ? ' btn-pos' : '');
   $('heroBox').classList.toggle('turn', heroTurn);
   $('heroStack').textContent = num(h.stack);
+  // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it
+  { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<br>${session.topups} top-up${session.topups > 1 ? 's' : ''}` : ''}` : ''; }
   $('heroHand').textContent = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
   $('heroBox').classList.toggle('winner', wins.has(heroI));
   renderHeroCards(h);
@@ -938,7 +941,7 @@ async function loop() {
   for (;;) {
     if (resetRequested) {
       resetRequested = false;
-      session.hands = 0; session.net = 0; session.buyins = 1; session.pfN = 0; session.pfGood = 0;
+      session.hands = 0; session.net = 0; session.topups = 0; session.buyins = 1; session.pfN = 0; session.pfGood = 0;
       seatTable(null);
       pre = null;
     }
@@ -1737,7 +1740,8 @@ $('panelBody').addEventListener('click', (e) => {
 function handRows(hands) {
   return hands.map(h => {
     const worst = h.decisions.some(d => d.gcls === 'r') ? 'r' : h.decisions.some(d => d.gcls === 'y') ? 'y' : h.decisions.length ? 'g' : '';
-    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hpos">${h.pos}</span>
+    const sub = `Pot ${(+H.potOf(h)).toFixed(1).replace(/\.0$/, '')} BB · ${h.street || (h.board && h.board.length >= 5 ? 'river' : h.board && h.board.length === 4 ? 'turn' : h.board && h.board.length === 3 ? 'flop' : 'preflop')}${h.mode === 'clubwpt' ? '' : ' · 6-max'}`;
+    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span></span><span class="hpos">${h.pos}</span>
       ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="dot ${worst}"></span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
   }).join('');
 }
@@ -1972,9 +1976,11 @@ function showMenu() {
   closeSheets();
   const h = game.players.find(p => p.isHero);
   const net = session.net / BB;
+  // the tile names the table he will sit at (Levi: "6-Max Cash" was wrong at the ClubWPT 8-max table); Play starts a new one
+  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}-Max` : settings.seats === 6 ? '6-Max Cash' : `${settings.seats}-Handed Cash`;
   $('modeSub').textContent = session.hands
-    ? `${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB this table`
-    : `${settings.seats} players · 100 BB · No-Limit Hold'em`;
+    ? `Last table: ${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB · Play starts a new table`
+    : `${settings.seats} players · 100 BB each · No-Limit Hold'em`;
   LS.evaluate(H.history.leaks);
   const lk = openLeakList(1)[0];
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
@@ -1997,7 +2003,10 @@ function play() {
   resumeGate?.(); resumeGate = null;
 }
 $('backBtn').addEventListener('click', showMenu);
-$('modeCash').addEventListener('click', play);
+// Joining from Home is a new table every time (Levi, 2026-12-06): new players, everyone at 100 BB, this table's count at zero.
+// Same path as Settings > New table; an unfinished hand is dropped without logging a decision.
+function joinTable() { resetRequested = true; heroResolve?.({ type: 'fold' }); nextResolve?.(); play(); }
+$('modeCash').addEventListener('click', joinTable);
 $('menuSettings').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
 
 // ---------- desktop shell (js/desk.js): docked panes at >= 1000x600, inert below ----------

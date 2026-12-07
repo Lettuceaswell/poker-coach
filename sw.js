@@ -1,5 +1,5 @@
 // Network-first so pushes show up right away; cache keeps it playable offline.
-const CACHE = 'poker-coach-v49';
+const CACHE = 'poker-coach-v50';
 const FILES = ['./', 'index.html', 'css/style.css', 'css/look-lounge.css', 'css/look-arcade.css', 'css/look-paper.css', 'css/look-tv.css', 'fonts/Barlow-Medium.ttf', 'fonts/Barlow-SemiBold.ttf', 'fonts/BarlowCondensed-Bold.ttf', 'fonts/BarlowCondensed-ExtraBold.ttf', 'fonts/BarlowCondensed-Medium.ttf', 'fonts/BarlowCondensed-SemiBold.ttf', 'fonts/Newsreader-Italic.ttf', 'fonts/Newsreader.ttf', 'fonts/PlayfairDisplay.ttf', 'js/app.js', 'js/desk.js', 'js/engine.js', 'js/bots.js', 'js/cards.js', 'js/coach.js', 'js/preflop-tree.js', 'js/preflop-limp.js', 'js/limp-worker.js', 'js/coverage.js', 'js/reads.js', 'js/ranges.js', 'js/postflop-coach.js',
   'js/postflop/solver.js', 'js/postflop/wasm-loader.js', 'wasm/kernels.wasm', 'js/postflop/eval7.js', 'js/postflop/poolbr.js', 'data/pool-check.json', 'js/postflop/poolbr-worker.js', 'js/br-view.js', 'js/size-lesson.js', 'js/br-client.js', 'js/postflop/worker.js', 'js/postflop/offtree.js', 'js/postflop/solver3.js', 'js/postflop/worker3.js',
   'js/club-post-ladder.js', 'js/club-post-ui.js', 'data/club-post-lessons.json', 'data/club-post-items.json',

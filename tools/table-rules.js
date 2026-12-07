@@ -10,6 +10,7 @@
 //   T6  every committed bet shows a chip (blinds included) while the hand runs
 //   T7  readable text: seat labels and chips >= 11 px
 //   T8  seat parts and chips stay clear of the top bar (back, Analysis, blinds, units, gear)
+//   T10 the coach/grade line never runs under the pot amount, and the hero box text stays inside the box
 //   T9  opponents' stacks are not on the table (phone): they live in the tap-to-open profile
 export const RULES = () => {
   const R = (e) => e.getBoundingClientRect();
@@ -59,6 +60,10 @@ export const RULES = () => {
     if (r.left < 0 || r.right > vw || r.top < 0) out.push({ rule: 'T5', seat: q.name, what: 'chip off screen' });
     const fs = parseFloat(getComputedStyle(q.chip).fontSize); if (fs < 11) out.push({ rule: 'T7', seat: q.name, what: 'chip ' + fs + 'px' });
   }
+  { const pot = document.getElementById('pot'), st = document.getElementById('status');
+    if (vis(pot) && pot.textContent.trim() && st) { const pr = R(pot); const w = document.createTreeWalker(st, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 1 && hit(r, pr, 2)) { out.push({ rule: 'T10', seat: 'status', what: 'coach text under the pot: ' + n.textContent.trim().slice(0, 24) }); break; } } }
+    const hb = document.getElementById('heroBox'); if (hb) { const br = R(hb); for (const e of hb.querySelectorAll('.hero-hand, .hero-stack, .hero-net')) { if (!e.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(e); for (const r of rg.getClientRects()) if (r.width > 1 && (r.left < br.left - 1 || r.right > br.right + 1)) { out.push({ rule: 'T10', seat: 'hero', what: e.className + ' text outside the box' }); break; } } } }
   if (!g.handOver) g.players.forEach((p, i) => {
     if (!p.bet || p.isHero) return;
     const s = document.getElementById('seat-' + i), c = s?.querySelector('.bet-chip');
@@ -91,6 +96,7 @@ export const SHEET_RULES = (kb) => {
 export const QUICK_RULES = () => {
   const out = [], el = document.getElementById('quick'); const bs = [...el.querySelectorAll('button')]; if (!bs.length) return out;
   const r = el.getBoundingClientRect();
+  if (bs.length === 1 && bs[0].dataset.l === 'All-in') return out; // the minimum raise is already all-in: All-in is the only size
   if (bs[0].dataset.l !== 'Min') out.push({ rule: 'Q1', what: 'first chip ' + bs[0].dataset.l });
   if (bs[bs.length - 1].dataset.l !== 'All-in') out.push({ rule: 'Q1', what: 'last chip ' + bs[bs.length - 1].dataset.l });
   for (const b of bs) { const q = b.getBoundingClientRect(); if (q.right > r.right + 1 || q.top > r.top + 8 || q.right > document.documentElement.clientWidth) out.push({ rule: 'Q1', what: 'chip ' + b.dataset.l + ' clipped' }); }

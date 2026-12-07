@@ -22,7 +22,7 @@ import { multiwayShares } from './multiway.js';
 
 const COMBOS169 = (() => { const a = new Array(169).fill(0); COMBOS.forEach(([x, y, c]) => { a[c]++; }); return a; })();
 const TABS = [['range', 'Range'], ['history', 'History'], ['opps', 'Opponents'], ['board', 'Board'], ['odds', 'Odds'], ['leaks', 'Leaks'], ['stats', 'Stats'], ['tools', 'Tools']];
-const state = { tab: 'range', n: 25, reveal: {}, key: '' };
+const state = { tab: 'range', n: 25, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
 
 // ---- pure helpers (also used by tools/pt-assist-test.js through window.__analysis) ----
 // rank of a class among a set of classes (weights > 0), combo-weighted, strongest first: share of the set at least as strong
@@ -112,15 +112,31 @@ async function tabRange(x) {
   return html + '</section>';
 }
 
+// History filters (Levi, 2026-12-06): won/lost, mistakes/clean, which table, and sort by newest / pot / win / loss.
+// The count (10/25/50/All) picks the most recent hands first, then the filters and sort apply to those.
+const HF = {
+  res: [['all', 'All'], ['won', 'Won'], ['lost', 'Lost']],
+  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'No mistakes']],
+  tbl: [['all', 'Both tables'], ['club', 'ClubWPT'], ['six', '6-max']],
+  sort: [['new', 'Newest'], ['pot', 'Biggest pot'], ['win', 'Biggest win'], ['loss', 'Biggest loss']],
+};
 function tabHistory(x) {
-  const all = x.H.allHands(); // both tables, newest last (Levi 2026-12-06: History showed old 6-max hands while he played ClubWPT)
+  const H = x.H, every = H.allHands(); // both tables, newest last
+  const segOf = (key, opts) => `<div class="seg an-seg hf-seg" data-hf="${key}">${opts.map(([v, l]) => `<button data-hfv="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const nSeg = `<div class="seg an-seg" data-key="n">${[10, 25, 50, 'all'].map(v => `<button data-n="${v}" class="${String(state.n) === String(v) ? 'on' : ''}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>`;
+  const filters = `<div class="hf">${segOf('res', HF.res)}${segOf('grade', HF.grade)}${segOf('tbl', HF.tbl)}<div class="hf-sort"><span class="hf-k">Sort</span>${segOf('sort', HF.sort)}</div></div>`;
+  let all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
   const N = state.n === 'all' ? all.length : state.n;
-  const hands = all.slice(-N);
-  const seg = `<div class="seg an-seg" data-key="n">${[10, 25, 50, 'all'].map(v => `<button data-n="${v}" class="${String(state.n) === String(v) ? 'on' : ''}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>`;
-  if (!hands.length) return `${seg}<p class="dim">No hands yet.</p>`;
+  let hands = all.slice(-N).reverse();
+  hands = hands.filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === H.handMistake(h)));
+  if (state.sort === 'pot') hands.sort((a, b) => H.potOf(b) - H.potOf(a));
+  else if (state.sort === 'win') hands.sort((a, b) => b.net / b.bb - a.net / a.bb);
+  else if (state.sort === 'loss') hands.sort((a, b) => a.net / a.bb - b.net / b.bb);
+  if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
   const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
-  return `${seg}<p class="small dim an-count">Showing ${hands.length} of ${all.length} hands, ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB. Tap a hand for its replay and review.</p>
-    <div class="hrows an-hands">${x.handRows(hands.slice().reverse())}</div>`;
+  const scope = state.n === 'all' ? `all ${all.length}` : `the last ${Math.min(N, all.length)}`;
+  return `${nSeg}${filters}<p class="small dim an-count">${hands.length} of ${scope} hands, ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB. Tap a hand for its replay and review.</p>
+    ${hands.length ? `<div class="hrows an-hands">${x.handRows(hands)}</div>` : '<p class="dim">No hands match these filters.</p>'}`;
 }
 
 async function tabOpps(x) {
@@ -239,6 +255,8 @@ export function openAnalysis(x) {
     if (t) { state.tab = t.dataset.tab; return draw(); }
     const n = e.target.closest('[data-n]');
     if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; return draw(); }
+    const hv = e.target.closest('[data-hfv]');
+    if (hv) { state[hv.closest('[data-hf]').dataset.hf] = hv.dataset.hfv; return draw(); }
     const rv = e.target.closest('[data-reveal]');
     if (rv) { state.reveal[rv.dataset.reveal] = true; x.markAssisted(); return draw(); }
     const tool = e.target.closest('[data-tool]');

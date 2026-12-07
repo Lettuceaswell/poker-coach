@@ -156,7 +156,7 @@ html:has(body.felt-green) { background: #05140d; } html:has(body.felt-navy) { ba
 .pot small { font-size: 13px !important; font-weight: 700; letter-spacing: .08em; color: var(--dim); }
 .pot-lbl { font-size: 13px; vertical-align: .9em; }
 .status { position: relative; font-size: 15px; }
-.status::before { content: ""; position: absolute; left: -9px; top: 1px; bottom: 2px; width: 4px; background: var(--ice); transform: skewX(-14deg); opacity: .9; }
+.status::after { content: ""; position: absolute; left: -9px; top: 1px; bottom: 2px; width: 4px; background: var(--ice); transform: skewX(-14deg); opacity: .9; }
 .status b { color: #fff; font-weight: 700; }
 .coach { font-size: 15px; line-height: 1.38; color: #d8e2f2; font-family: var(--font); }
 .coach em { color: var(--win); font-size: 13px; }

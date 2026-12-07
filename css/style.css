@@ -1172,3 +1172,18 @@ body:not(.desk) #seats .seat { cursor: pointer; }
 .sl-row.mine:not(.pick) .sl-bar i { opacity: .9; }
 .sl-v { text-align: right; } .sl-tag { font-size: 13px; opacity: .85; }
 .sl-verdict { margin: 0; font-weight: 600; }
+/* history filters + pot line (2026-12-06) */
+.hf { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 6px; }
+.hf .an-seg { margin: 0; }
+.hf .an-seg button { height: 38px; min-height: 38px; min-width: 0; padding: 0 10px; font-size: 13.5px; }
+.hf-sort { display: flex; align-items: center; gap: 8px; }
+.hf-sort .an-seg { flex: 1; overflow-x: auto; scrollbar-width: none; }
+.hf-k { font-size: 13px; font-weight: 700; opacity: .7; text-transform: uppercase; letter-spacing: .05em; }
+.hrow .hcol { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hrow .hsub { font-size: 12.5px; opacity: .65; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-net { font-size: 13px; font-weight: 600; opacity: .7; margin-top: -2px; font-variant-numeric: tabular-nums; white-space: nowrap; min-height: 16px; }
+
+/* the coach/grade line wraps around the pot instead of running under it (2026-12-06; rule T10). --potw is the pot's real width, set in render() */
+body:not(.desk) #status::before { content: ""; float: right; width: var(--potw, 120px); height: 38px; position: static; }
+body:not(.desk) #status .coach-top { padding-right: 0; }
+.hero-net { font-size: 12px; line-height: 14px; white-space: normal; text-align: center; max-width: 100%; padding: 0 6px; }
