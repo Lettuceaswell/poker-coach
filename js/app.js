@@ -203,7 +203,7 @@ function assistedAll() {
   return { assisted: n, own: all - n, all };
 }
 // R1 B-013: whenever the coach is turned on, say once that these decisions do not count
-let noteTimer = 0;
+let noteTimer = 0, coachNoteDue = false;
 function coachOnNote() {
   let el = document.getElementById('coachNote');
   if (!el) { el = document.createElement('div'); el.id = 'coachNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -1046,6 +1046,7 @@ async function loop() {
       session.hands = 0; session.net = 0; session.topups = 0; session.buyins = 1; session.pfN = 0; session.pfGood = 0;
       seatTable(null);
       pre = null;
+      if (settings.coach === 'always') coachNoteDue = true; // R1 B-013: a table that starts with the coach on says so once
     }
     if (reseatRequested) { reseatRequested = false; seatTable(null); pre = null; } // table type changed: new seats, stats kept
     refill();
@@ -1064,6 +1065,7 @@ async function loop() {
     acting = -1;
     startSweep();
     render();
+    if (coachNoteDue) { coachNoteDue = false; coachOnNote(); }
     if (!autoFoldOnDeal()) await sleep(350);
     while (!game.handOver && !resetRequested && !reseatRequested) {
       await gate();
