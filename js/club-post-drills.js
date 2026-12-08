@@ -242,5 +242,6 @@ export function alwaysPassiveScore(items) {
   return { k, n };
 }
 
-export const leakName = (id) => LEAK_WORDS[id] || '';
+// leak sentence without its closing full stop, for templates that add their own (B-045: no doubled full stop)
+export const leakName = (id) => String(LEAK_WORDS[id] || '').replace(/\.\s*$/, '');
 export { LEAK_IDS };

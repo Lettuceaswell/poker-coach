@@ -273,12 +273,12 @@ export function showQuiz(ctx, opts) {
   served++;
   const it = build(spec), lvl = fadeLevel(H);
   const letters = it.choices;
-  const due = SCH.dueLine();
+  const due = SCH.dueLine('quiz');
   const leakRow = '';
   ctx.openPanel(opts.title || 'Quiz', `<div class="quiz" data-judgment="quiz" data-kind="${spec.kind}" data-source="${esc(spec.src)}" data-review="${review ? 1 : 0}" data-truth="${it.truth}">
     <p class="quiz-spot">${esc(it.q)}</p>
     ${leakRow}
-    <p class="small dim">${review ? 'A question you missed earlier is back.' : 'Short recall question.'} ${esc(spec.src === 'sample' ? 'This one uses a labeled sample spot.' : 'Numbers come from your stored hand; its result stays hidden.')}</p>
+    <p class="small dim">${review ? (cross ? 'A review due today, with new numbers.' : 'Back in this session with new numbers: you missed this kind earlier.') : 'Short recall question.'} ${esc(spec.src === 'sample' ? 'This one uses a labeled sample spot.' : 'Numbers come from your stored hand; its result stays hidden.')}</p>
     ${hintOnlyHTML(it.parts, lvl)}
     <div class="quiz-acts">${letters.map((c, i) => `<button class="btn" type="button" data-i="${i}">${esc(c.label)}</button>`).join('')}</div>
     <div class="quiz-out"></div>
@@ -297,8 +297,8 @@ export function showQuiz(ctx, opts) {
     body.querySelector('.quiz-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : 'Not quite'}</span> You chose ${esc(c.label)}.</p>
       <p class="cb-explain" data-coach="explain">${esc(it.explain)}</p>
       ${revealMethodHTML(it.parts, lvl)}
-      ${it.bb ? `<p class="dim small">${esc(it.bb)}</p>` : ''}
-      <p class="dim small">${esc(SCH.dueLine())}</p>`;
+      ${it.bb ? `<p class="dim small">${esc(it.bb)}</p>` : ''}`;
+    const dl = body.querySelector('.quiz-due'); if (dl) dl.textContent = SCH.dueLine('quiz'); // B-045: one schedule line, updated in place
     const nb = document.createElement('div'); nb.className = 'drill-next-bar quiz-next-bar';
     nb.innerHTML = '<button class="btn primary wide drill-next" data-pf="1" type="button">Next question</button>';
     body.appendChild(nb);

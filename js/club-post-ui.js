@@ -4,6 +4,7 @@
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
+import { tierLabel } from './br-view.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let LES = null, ITM = null, DRL = null, loading = null;
@@ -86,9 +87,12 @@ export function installPostLadder(ctx) {
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const o = it.opts[+b.dataset.i], j = P.judge(it, o.key);
-      S.res.push(j.ok); S.loss += j.lossBB; if (!cp) P.noteDrill(S.id, j.ok);
+      S.res.push(j.ok); if (!j.ok) S.loss += j.lossBB; if (!cp) P.noteDrill(S.id, j.ok); // B-045: only misses count toward what was given up
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) x.classList.add('chosen'); if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${j.ok ? 'g' : 'r'}">${j.ok ? 'Right' : 'Not this table'}</span> ${j.ok ? 'That is the play against this table.' : `That costs about ${j.lossBB.toFixed(1)} BB here.`}</p>${answerHTML(it, o.key)}<p class="small">${esc(exWhy(it))}</p>`;
+      // B-045: the shared grade tiers (br-view tierLabel): Best / Good green, amber "Close, costs ~N BB" (not right, not a mistake), red Mistake
+      const [word, gc] = tierLabel(j.tier || 'mistake', j.lossBB);
+      const line = j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the green play.` : j.tier === 'close' ? `Close, but the green play pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
+      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${answerHTML(it, o.key)}<p class="small">${esc(exWhy(it))}</p>`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (cp ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
@@ -105,7 +109,7 @@ export function installPostLadder(ctx) {
   function finishDrills() {
     const k = S.res.filter(Boolean).length;
     open('Ladder', `<div class="rung-screen" data-club-part="done" data-club-done="${S.res.length}"><h3 class="rung-title">Drills done</h3>
-      <p>${k} of ${S.res.length} right against this table.</p><p class="small dim">Mistakes cost about ${S.loss.toFixed(1)} BB in total here.</p>
+      <p>${k} of ${S.res.length} right against this table.</p><p class="small dim" data-gave-up="${S.loss.toFixed(1)}">${k === S.res.length ? 'No misses.' : `Your misses gave up about ${S.loss.toFixed(1)} BB vs the best play.`}</p>
       <div class="rung-bar"><button class="btn primary wide" type="button" data-club-back="1">Back to the rung</button></div></div>`);
     view().querySelector('[data-club-back]').addEventListener('click', () => showRung(S.id));
   }

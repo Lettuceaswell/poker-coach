@@ -200,7 +200,7 @@ export function installClubLessons(ctx) {
     const n = S.items.length, sec = paceSec(), min = Math.max(1, Math.round(n * sec / 60));
     ctx.openPanel('Today', `<div class="rung-screen" data-club-part="today-card" data-today="warmup" data-warmup-items="${n}" data-warmup-minutes="${min}" data-warmup-sec="${Math.round(sec)}">
       <h3 class="rung-title">Today: ClubWPT warm-up</h3>
-      <p>${n} postflop spots, about ${min} min${S.topLeak ? `, on your top leak: ${esc(LEAK_WORDS[S.topLeak])}` : ', mixed spots (no ClubWPT postflop leak recorded yet)'}. Then you play at the ClubWPT table.</p>
+      <p>${n} postflop spots, about ${min} min${S.topLeak ? `, on your top leak: ${esc(PD.leakName(S.topLeak))}` : ', mixed spots (no ClubWPT postflop leak recorded yet)'}. Then you play at the ClubWPT table.</p>
       <div class="rung-bar"><button class="btn primary wide" type="button" data-today-start>Start the warm-up</button></div>
       <div class="rung-bar"><button class="btn ghost wide" type="button" data-today-skip>Skip to play</button></div></div>`, '', { replace: true });
     const v = view();
@@ -214,7 +214,7 @@ export function installClubLessons(ctx) {
     const plan = PD.planSession(POST.spots, { topLeak, n, seen, due: PD.dueIds(undefined, POST.spots.filter(x => !PD.isFlat(x))), lessons: kind !== 'warmup' });
     const sess = PD.makeSession(plan, topLeak);
     S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), post: true, topLeak, focusLesson: foc.id,
-      focusLabel: topLeak ? LEAK_WORDS[topLeak] : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
+      focusLabel: topLeak ? PD.leakName(topLeak) : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
     if (kind === 'today') return todayCard(foc);
     showItem();
   }
