@@ -32,7 +32,7 @@ const cardH = (c) => `<div class="card s-${SI[c[1]]}"><span class="rk">${c[0] ==
 const median = (a) => { const t = [...a].sort((x, y) => x - y), m = t.length >> 1; return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
 // measured seconds per item from his recent club sessions (>= 5 items each); the default until there is a measurement
 export function paceSec() {
-  const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5 && x.items.secs > 0).slice(-5).map(x => x.items.secs / x.items.n);
+  const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5 && x.items.secs > 0).slice(-5).map(x => x.items.secs / (x.items.answered || x.items.n)); // answered: the unscored returns take time too (B-018)
   return xs.length ? Math.max(10, median(xs)) : DEF_SEC_DRILL; // nobody reads and decides a postflop spot in under 10 s: a faster median is a skipped session
 }
 export const TODAY_SEC = 300;
@@ -174,7 +174,7 @@ export function installClubLessons(ctx) {
     const base = typeof PD.alwaysPassiveScore === 'function' ? PD.alwaysPassiveScore(post.map(r => r.spot)) : alwaysPassiveScore(post.map(r => r.spot));
     const passive = base.k, postClean = post.filter(r => !r.miss).length;
     const back = comeBackTomorrow();
-    if (done) CL.noteSession(S.kind, { n: done, focus: focusN, ok, close, miss, secs, post: post.length, pre: pre.length, bb, complete, day: dayOf(), passive, back });
+    if (done) CL.noteSession(S.kind, { n: done, answered: done + (S.returns ? S.returns.length : 0), focus: focusN, ok, close, miss, secs, post: post.length, pre: pre.length, bb, complete, day: dayOf(), passive, back });
     const prevPer = prev ? r1(prev.items.bb / prev.items.post) : null;
     const vsLast = per == null ? '' : prevPer == null ? ' First priced set of this kind, so nothing to compare yet.'
       : per < prevPer ? ` Last set: ${prevPer.toFixed(1)} BB per spot, so ${(prevPer - per).toFixed(1)} BB per spot better.` : per > prevPer ? ` Last set: ${prevPer.toFixed(1)} BB per spot, so ${(per - prevPer).toFixed(1)} BB per spot worse.` : ` Same as last set (${prevPer.toFixed(1)} BB per spot).`;

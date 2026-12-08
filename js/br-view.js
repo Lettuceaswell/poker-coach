@@ -103,7 +103,7 @@ export function tableStatusHTML(sp) {
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
   const pv = provisional(sp);
-  return `<span data-answer="table" data-br-state="working" class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline">${pv ? `<span class="mx" data-provisional><b class="picked" style="color:var(--go)">${esc(pv.label)}</b></span>` : ''}<span class="mx dim" data-br-progress>${pv ? 'for now (estimate, rough), ' : ''}working ${pc}%</span></span></span>`;
+  return `<span data-answer="table" data-br-state="working" class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline">${pv ? `<span class="mx" data-provisional><b class="picked" style="color:var(--go)">${esc(pv.label)}</b></span>` : ''}<span class="mx dim" data-br-progress>${pv ? 'rough, ' : ''}working ${pc}%</span></span></span>`;
 }
 // Balanced beside it, white. Heads-up: the live Balanced mix. 3+ players: not solved, no number.
 export function balancedStatusHTML(sp, pctFn) {
