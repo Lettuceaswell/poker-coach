@@ -749,7 +749,17 @@ function syncRaise(fromBox) {
   $('raiseSlider').value = Math.round(t * 1000);
   const potNow = game.totalPot + L.toCall;
   const pct = Math.round(((raiseTo - game.currentBet) / Math.max(1, potNow)) * 100);
-  $('raisePct').textContent = ok ? `${pct}% of the pot` : `Min ${num(L.minTo)} · max ${num(L.maxTo)}${settings.unit === 'bb' ? ' BB' : ''}`;
+  // R1 B-067: the line under the box says what the typed text will really do (junk, rounding, the cap, the minimum)
+  const u = settings.unit === 'bb' ? ' BB' : '';
+  const raw = $('raiseInput').value.trim(), typed = raw ? parseFloat(raw.replace(',', '.')) : NaN;
+  const junk = raw && typedTo(L) === null;
+  const capped = !junk && raw && typed * unitChips() > L.maxTo;
+  const rounded = !junk && raw && !capped && ok && Math.abs(typed * unitChips() - raiseTo) > 0.001;
+  $('raisePct').textContent = junk ? 'Numbers only (like 7.5)'
+    : capped ? `All-in is ${num(L.maxTo)}${u} · ${pct}% of the pot`
+    : rounded ? `Rounds to ${num(raiseTo)}${u} · ${pct}% of the pot`
+    : ok ? `${pct}% of the pot` : `Min ${num(L.minTo)}${u} · All-in ${num(L.maxTo)}${u}`;
+  $('raisePct').classList.toggle('warn', !!(junk || capped || rounded || (raw && !ok)));
   const go = $('raiseGo');
   go.disabled = !ok;
   go.innerHTML = !ok ? (raiseTo ? `Min is ${amt(L.minTo)}` : 'Type a size') : `${raiseWord(L, raiseTo) === 'All-in' || raiseWord(L, raiseTo) === 'Bet' ? raiseWord(L, raiseTo) : raiseWord(L, raiseTo) + ' to'} ${amt(raiseTo)}`;
@@ -757,6 +767,8 @@ function syncRaise(fromBox) {
 }
 const fillBox = () => { $('raiseInput').value = raiseTo ? String(+(raiseTo / unitChips()).toFixed(2)) : ''; };
 $('raiseInput').addEventListener('input', () => syncRaise(true));
+// R1 B-067: leaving the box snaps it to the size Go will bet (9999 -> All-in 100, 2.26 -> 2.5); raiseTo itself is unchanged
+$('raiseInput').addEventListener('blur', () => { if ($('raiseSheet').classList.contains('on') && raiseTo && $('raiseInput').value.trim()) { fillBox(); syncRaise(); } });
 $('raiseInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); if (!$('raiseGo').disabled) $('raiseGo').click(); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepRaise(e.key === 'ArrowUp' ? 1 : -1); }
