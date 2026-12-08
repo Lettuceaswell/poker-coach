@@ -1314,3 +1314,7 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .dot.n { background: #8a8a90; }
 .rstep-head:has(.ah-likely) { flex-wrap: wrap; }
 .rstep-head .ah-likely { order: 9; margin-left: 0; }
+
+/* R1 lane home */
+/* B-011: the Drill button names the leak it aims at; long names wrap inside the button */
+.wl-top [data-drill-aim] { white-space: normal; height: auto; min-height: 52px; line-height: 1.25; padding: 10px 16px; text-wrap: balance; }

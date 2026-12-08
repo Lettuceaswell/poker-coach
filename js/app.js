@@ -19,6 +19,7 @@ import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
 import { openDrills } from './drills.js';
 import { installPostflopDrills, startDrills } from './postflop-drills.js';
+import { focusOf } from './drill-plan.js';
 import { openQuiz } from './quiz.js';
 import { openConcepts, menuLine as conceptLine } from './concepts.js';
 import { dueLine } from './schedule.js';
@@ -2121,6 +2122,33 @@ async function openOrbitReview(hands) {
 
 // leaks still open (a spot whose leak closed is listed in its own section)
 const openLeakList = (n) => H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
+// B-011: what Drills aim at, one answer for the "Drill this leak" button, the home Drills tile and the session itself.
+// 6-max: the leak shown on top (openLeakList), passed to startDrills as its focus (same shape as drill-plan focusOf), or, when
+// the drills have no spot for it, the top leak they can serve. ClubWPT: Drills run the ClubWPT postflop warm-up drills, which
+// aim at the top ClubWPT postflop leak (CP.topLeak), so the button and tile name that leak, never the preflop one on the panel.
+const CLUB_DRILL_NAMES = { 'club-post-fold-river': 'calling big river bets with medium hands', 'club-post-no-bluff-station': 'bluffing a calling station', 'club-post-thin-value': 'checking back thin value', 'club-post-mw-cbet': 'c-betting into several players', 'club-post-call-maniac': 'folding too much to a maniac', 'club-post-pot-control': 'playing one pair too big multiway' };
+const PRE_FOCUS = /^(UTG1|UTG|HJ|LJ|MP|CO|BTN|SB|BB) (first in|vs open|vs 3-bet)$/, POST_FOCUS = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/;
+function focusForLeak(l) {
+  const where = l.key.split('|')[0], post = POST_FOCUS.exec(where);
+  const leak = { ...l, rank: 1, post: !!post, bb: l.ev || 0 };
+  if (post) return { leak, key: l.key, post: true, street: post[1], facing: post[2] === 'facing a bet', where };
+  if (PRE_FOCUS.test(where) && where !== 'BB first in') return { leak, key: l.key, post: false, preKey: where, where };
+  return null;
+}
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lowFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+function drillAim() {
+  if (isClub()) {
+    const top = CP.topLeak();
+    return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your top postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
+      : { club: true, id: null, name: '', button: 'Postflop drills (no postflop leak recorded yet)' };
+  }
+  const shown = openLeakList(1)[0];
+  let focus = shown ? focusForLeak(shown) : null, same = !!focus;
+  if (!focus) { const f = focusOf(H); focus = f || null; }
+  const name = focus ? lowFirst(leakSentence(focus.leak).replace(/\.$/, '')) : '';
+  return { club: false, focus, name, button: !focus ? 'Drills (no leak to aim at yet)' : same ? 'Drill this leak' : `Drill your top drillable leak: ${name}` };
+}
 function closedLeakRows() {
   if (isClub()) return []; // 6-max leak-closed state (pc-leakstate-v1) never shows on the ClubWPT screen (B-009)
   return LS.closedList().map(c => {
@@ -2133,11 +2161,11 @@ function openLeaks() {
   const leaks = openLeakList(8), closed = closedLeakRows();
   const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
   if (!leaks.length) return openPanel("Why you're losing", closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
-  const [top, ...rest] = leaks;
+  const [top, ...rest] = leaks, aim = drillAim();
   const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
     <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
-      <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
+      <button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.club ? aim.id || '' : aim.focus ? aim.focus.key : '')}">${esc(aim.button)}</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${isClub() ? clubBbTrend() : bbTrend()}
     ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
@@ -2178,7 +2206,7 @@ $('panelBody').addEventListener('click', (e) => {
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()));
-$('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
+$('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); }); // B-011: aim at the leak the screen names
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
 // B-049: the warm-up / Today exits ("Play at the ClubWPT table", Skip to play) sit him at a fresh table, like the Play tile (joinTable)
 const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); joinTable(); }, joinTable: () => { closePanel(); joinTable(); } });
@@ -2243,7 +2271,7 @@ function showMenu() {
   todayHome();
   paintClubHome();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine(); $('conceptSub').textContent = conceptLine();
-  $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
+  { const aim = drillAim(); $('drillSub').textContent = aim.name ? `Aimed at: ${aim.name}` : aim.club ? 'Mixed postflop spots vs this table' : 'Spots from your leaks'; } // B-011: the tile names its leak
   $('menuTrend').innerHTML = progressMini();
   LAD.refreshHome();
   $('menu').classList.add('on');
