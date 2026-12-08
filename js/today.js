@@ -13,6 +13,7 @@ import * as CH from './chances.js';
 import { leakPlan, leakLabel } from './skill.js';
 import { leakSentence, leakWhere } from './leak-words.js';
 import { gainOk } from './noise.js';
+import * as AH from './all-hands.js';
 
 export const KEY = 'pc-today-v1';
 // seconds per drill item = deciding (about 9) + reading the reveal and tapping Next (about 15); measured from the item
@@ -51,9 +52,14 @@ export function cur() { const s = load().sess; return s && s.day === dayKey() ? 
 const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 export const itemHist = (hist) => hist.item || [];
 const secPer = (arr, def) => (arr && arr.length >= 5 ? median(arr.slice(-40)) : def);
+// B-009: a placement round only for someone with no play anywhere: hands at either table (6-max or ClubWPT, through the one
+// club-aware reader) and drills of either kind count, so a ClubWPT regular is never sent to placement
 export function isPlacementDue(H) {
   const st = load();
-  return !st.placed && !(H.history.hands || []).length && (H.history.drills.n || 0) < 10;
+  if (st.placed || (H.history.hands || []).length) return false;
+  let club = 0, clubDrills = 0;
+  try { club = AH.hands({ mode: 'clubwpt', live: false }).length; clubDrills = AH.drillStats('clubwpt').n; } catch { /* no club store */ }
+  return !club && (H.history.drills.n || 0) + clubDrills < 10;
 }
 export function buildPlan(H, hist = load().hist) {
   const itemSecs = itemHist(hist);
