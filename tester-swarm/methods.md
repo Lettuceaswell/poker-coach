@@ -1,6 +1,6 @@
 # Tester Swarm — Methods
 
-**Interaction mode:** live · **Last updated:** Round 01 retro (2026-12-07)
+**Interaction mode:** live · **Last updated:** Round 02 retro (2026-12-08)
 
 ## Setup checklist (lead, every test round, in this order)
 1. Start the server once: `python3 -m http.server 8765 --bind 127.0.0.1` from the project root, in the background. Check `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/` returns 200.
@@ -8,7 +8,9 @@
 3. Regenerate known issues: `node tester-swarm/kit/known-issues.mjs` (from backlog.md: open items score 0, fixed items get re-tested).
 4. Copy `BRIEF-TEMPLATE.md` to `rounds/round-NN/BRIEF.md`.
 5. Make each run's work dir under `tester-swarm/work/<run-id>/` (gitignored), with findings in `rounds/round-NN/findings/<run-id>.md`.
-6. Dispatch in **two waves of at most 12 browsers**. 24 at once in Round 01 inflated timings.
+6. Dispatch by **browser slots, at most 12 at once**: send the next run as each one returns (R2: faster than two fixed waves, same cap). Runs that need a special profile go when it exists.
+6b. **Check every fact you put in the brief against the code first** (R2: the brief wrongly said orbit review fires at ClubWPT).
+6c. Need the leak-closed moment? Run `node tester-swarm/kit/extend-closed.mjs --minutes 60` (background) after the profile build; it writes `kit/profiles/veteran-closed.json` (R2: ~20 hands).
 7. One **idle-timing run** goes first, alone: answer-ready time per street and pot size (HU / 3-way / 4+), 30 decisions. Only its timings count.
 
 ## Drive commands
@@ -33,7 +35,11 @@ Screen map: `node tester-swarm/kit/map.mjs <dir>`.
 | **Always-X baseline** (promoted R1) | Learning, skeptic | Answer Fold/Check to every item; compare with the real score | R1: Ladder always-fold pass, Today 11/13 |
 | **Graded-profile build** (new R1) | lead | Profiles built by `act()`-ing, never faster than the answer | — |
 | **Idle timing check** (new R1) | one run | Alone on the machine; the only source of timing claims | — |
-| **Read the made hand** (new R1) | anyone claiming wrong poker | Write the made hand from the board before claiming an error | R1: would have saved 3 false positives |
+| **Read the made hand** (new R1) | anyone claiming wrong poker | Write the made hand from the board before claiming an error | R1: would have saved 3 false positives · R2: 0 board-misread drops |
+| **Bot simulation** (promoted R2) | ClubWPT grinder, pool-data persona | Run the app's own bots for 10k+ hands and measure fold/call/raise by street × archetype; compare to real pool numbers | R2: T10-P found the turn fold wall (B-096, pinned) |
+| **Carry state across openApp** (promoted R2) | clock travel | Dump localStorage to a JSON in the work dir and pass its path as `profile` to the next openApp | R2: T13-R's 16-day trajectory on one phone |
+| **Blanket-strategy profile** (new R2) | lead | Build a profile by one blanket rule (fold every bet) and ask whether the app rewards it | R2: exposed B-097 from three angles |
+| **Write as you go** (new R2) | all | Findings file created early, appended per finding, STATUS at the end | R2: no run lost findings |
 
 ## Dropped
 | Method | Dropped | Why |
@@ -43,4 +49,5 @@ Screen map: `node tester-swarm/kit/map.mjs <dir>`.
 ## Notes
 - Service workers are blocked in the kit, so offline-reload and install can't be tested live. Test them as read-through, or on the real phone.
 - Two browsers can't share a profile: each `openApp` is a new phone.
-- Orbit review never fired in Round 01 at the ClubWPT table. Check whether it exists there before a run spends turns hunting for it.
+- Orbit review is switched off at ClubWPT in code (js/history.js:119; B-128 DECISION). It fires at 6-max.
+- Timing: only the idle run counts. R2 baseline: ready answers <= 1.1 s; 8 of 45 multiway turn/river spots ended "estimate" (trust gate, B-098).

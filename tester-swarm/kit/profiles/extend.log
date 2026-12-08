@@ -1,0 +1,6 @@
+hands 5 club-post-light-call chances 64 closed false waits {"ready":23,"estimate":6,"other":0}
+hands 10 club-post-light-call chances 70 closed false waits {"ready":55,"estimate":15,"other":0}
+hands 15 club-post-light-call chances 70 closed false waits {"ready":68,"estimate":22,"other":0}
+hands 20 club-post-light-call chances 73 closed true waits {"ready":92,"estimate":28,"other":0}
+saved veteran-closed.json
+{ hands: 20, waits: { ready: 92, estimate: 28, other: 0 }, errors: [] }

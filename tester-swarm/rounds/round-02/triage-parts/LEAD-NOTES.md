@@ -1,0 +1,9 @@
+# Round 02 lead notes (facts checked by the lead; use them)
+
+1. PROFILES. `veteran` and `veteran-closing` were built by kit/build-profile.mjs (graded, act() waits). `veteran-closed` = closing + 20 hands by kit/extend-closed.mjs that folded EVERY flop/turn bet; it closed club-post-light-call 45% -> 100%. Findings that the closed leak was "earned by blanket folding" are REAL app findings (the app rewarded it), not setup artifacts: the profile was built that way on purpose to test it.
+2. CLOSE RULE MATH (lead-verified, js/leakstate.js: N=20, BAR 80%, MIN_GAIN 15 pts, Z=2.58 Wilson, non-overlap). 20/20 lower bound = 0.75. 9/20 upper bound = 0.71 (can close), 11/20 upper = 0.786 (can't). So any leak whose first 20 is >= ~50% right can never close. Real, high confidence (T13-R F-7, T11-E2 F-2, T09-E2 F-5, T12-E2 F-4 all hit it).
+3. ORBIT REVIEW AT CLUBWPT: js/history.js:119 `closeOrbitIfDue` returns null when lastHand.mode === 'clubwpt'. Deliberate code, but SPEC says it opens after the BB hand. Treat as DECISION (enable at ClubWPT, or hide the setting there). It DOES fire at 6-max (T01-A2 saw it on the fresh profile).
+4. TIMING: only T00-T counts (alone on the machine): ready answers <= 1.1 s; 7/45 multiway turn/river ended "estimate" (B-005 decision area).
+5. The brief told testers sync is remote; sync findings are read-through.
+6. Pending lead verification (see LEAD-VERIFY.md when written; mark these "pending verify" if it isn't there yet): bot calling-station/fish turn fold rates (T10-P F-1); 1 BB min-bet graded as a bigger bet (T04-B2 F-1); whether a Fold button exists facing a bet (T08-B F-1 vs T03-W); bet-size % label vs pot (T08-D2 F-3); B-035 scope (T00-R); light-call leak chances counting only fold-is-right spots (T09-E2 F-1).
+7. Already-open items live in tester-swarm/known-issues.md (B-075..B-095). A finding that only repeats one goes in "Dropped (repeat of B-xxx)". A new angle extends it (say which).
