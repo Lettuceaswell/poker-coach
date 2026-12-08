@@ -1187,3 +1187,15 @@ body:not(.desk) #seats .seat { cursor: pointer; }
 body:not(.desk) #status::before { content: ""; float: right; width: var(--potw, 120px); height: 38px; position: static; }
 body:not(.desk) #status .coach-top { padding-right: 0; }
 .hero-net { font-size: 12px; line-height: 14px; white-space: normal; text-align: center; max-width: 100%; padding: 0 6px; }
+
+/* R1 lane data */
+/* B-002 / B-053: one-time note after a repair or a restore; the rescue screen when the app cannot start */
+.boot-note { position: fixed; left: 8px; right: 8px; max-width: 560px; margin: 0 auto; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 70; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; background: #1a1a1c; color: var(--text); border: 1.5px solid #6a6a70; border-radius: 12px; font-size: 15px; line-height: 1.35; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.boot-note.warn { border-color: var(--win); }
+.boot-note .btn { min-height: 40px; flex: 0 0 auto; }
+.boot-rescue { position: fixed; inset: 0; z-index: 200; background: #000; color: var(--text); display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; font-family: var(--font); }
+.boot-card { max-width: 420px; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.boot-card h3 { margin: 0; font-size: 20px; }
+.boot-card p { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.4; }
+.boot-card .btn { min-height: 48px; }
+.sync-box .sync-quiet { color: var(--dim); }

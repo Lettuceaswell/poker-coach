@@ -1,6 +1,6 @@
 // Back up / Restore test. node tools/run6-backup-test.js [--shots dir]
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath } from 'url';
-import { makeBackup, validateBackup, applyBackup, fileName, hasPlayData } from '../js/backup.js';
+import { makeBackup, validateBackup, applyBackup, fileName, hasPlayData, checkStore, repairStores } from '../js/backup.js';
 import { startServer, launch, sleep, seedScript } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/backup'); fs.mkdirSync(shots, { recursive: true });
@@ -30,6 +30,27 @@ ok(fileName(new Date(2026, 11, 1)) === 'poker-coach-backup-2026-12-01.json', 'fi
     ['pc-club-post-v1', { v: 1, ids: { x: { n: 1 } } }], ['pc-club-ladder-v1', { v: 1, drills: { a: { n: 1, ok: 1 } }, sessions: [] }], ['pc-chances-club-v1', { v: 1, spots: { a: '1' } }], ['pc-leakstate-v1', { v: 1, spots: { a: {} } }], ['pc-reads-v1', [{ a: 1 }]], ['pc-some-new-store-v1', { v: 1 }]])
     ok(hasPlayData(mem({ ...boot, [k]: j(v) })), 'B-001 counts as play: ' + k);
   ok(hasPlayData(mem({ ...boot, 'pc-club-v1': '{broken' })), 'B-001 an unreadable play store counts (ask rather than overwrite)'); }
+// B-002: each known store is parsed and shape-checked before a restore; a damaged store at startup resets only itself
+{ const j = JSON.stringify, B = (stores) => ({ app: 'poker-coach', backupVersion: 1, stores });
+  for (const [n, st] of [['junk hands (T06 badhands.json)', { 'poker-coach-history-v1': j({ hands: [null, { a: 1 }, 'str'], drills: { n: 3 }, live: 1 }) }],
+    ['history not JSON', { 'poker-coach-history-v1': '[[[' }], ['settings not JSON', { 'poker-coach-v1': '{{{not json' }], ['club hands not a list', { 'pc-club-v1': j({ v: 1, hands: 5 }) }],
+    ['club decision null', { 'pc-club-v1': j({ v: 1, hands: [{ no: 1, decisions: [null] }], leaks: {} }) }], ['leak record null', { 'poker-coach-history-v1': j({ hands: [], leaks: { a: null } }) }],
+    ['chances without spots', { 'pc-chances-v1': '7' }], ['reads not a list', { 'pc-reads-v1': j({ a: 1 }) }]]) {
+    const c = new Mem(); c.setItem('keep', 'me'); const x = applyBackup(c, B({ ...st, 'pc-other-v1': '1' }));
+    ok(!x.ok && /damaged/.test(x.reason) && c.length === 1 && c.getItem('keep') === 'me', `B-002 refused, untouched: ${n} (${x.reason})`);
+  }
+  const good = validateBackup(B({ 'pc-club-v1': j({ v: 1, hands: [{ no: 1, decisions: [{ street: 'flop' }] }, { no: 2 }], leaks: { k: { n: 1 } }, live: null }), 'pc-future-v1': 'not json', 'poker-coach-history-v1': 'null' }));
+  ok(good.ok && !good.noHands && good.summary.club === 2, 'B-002 a good backup passes (unknown non-JSON store and JSON null are fine)');
+  const nohands = validateBackup(B({ 'poker-coach-v1': j({ settings: {} }) }));
+  ok(nohands.ok && nohands.noHands, 'B-002 a backup with no hands is flagged so the restore warns');
+  ok(checkStore('poker-coach-history-v1', j({ hands: [{ no: 1, note: 'x' }] })) === '' && checkStore('stray', '{') === '', 'B-002 hands without decisions and unknown keys pass');
+  const m = new Mem(); const club = j({ v: 1, hands: [{ no: 1, decisions: [] }], leaks: {} }), hist = j({ hands: [null, { no: 1, decisions: [] }, 'str', { no: 2 }], leaks: {} });
+  m.setItem('pc-club-v1', club); m.setItem('poker-coach-history-v1', hist); m.setItem('pc-chances-v1', '"junk"'); m.setItem('pc-x', 'y');
+  const rep = repairStores(m);
+  ok(m.getItem('pc-club-v1') === club && m.getItem('pc-x') === 'y', 'B-002 repair leaves good stores byte-equal');
+  ok(JSON.parse(m.getItem('poker-coach-history-v1')).hands.length === 2 && rep.find(r => r.key === 'poker-coach-history-v1').kept === 2 && m.getItem('poker-coach-history-v1-corrupt') === hist, 'B-002 repair drops only the junk hands, keeps a raw copy');
+  ok(m.getItem('pc-chances-v1') === null && m.getItem('pc-chances-v1-corrupt') === '"junk"' && rep.length === 2, 'B-002 an unfixable store is reset alone (raw copy kept)');
+  const again = repairStores(m); ok(again.length === 0, 'B-002 repair is idempotent'); }
 // ---- browser ----
 const srv = await startServer(path.join(here, '..')), br = await launch();
 const ctx = await br.newContext({ viewport: { width: 430, height: 932 }, acceptDownloads: true });
@@ -63,6 +84,15 @@ for (const [n, txt] of [['garbage', '{nope'], ['foreign', JSON.stringify({ app: 
   ok(/Nothing was changed/.test(await p.textContent('#dataMsg')) && await p.isHidden('#restoreAsk') && JSON.stringify(await dump()) === JSON.stringify(before), 'refused + unchanged: ' + n);
 }
 await p.screenshot({ path: path.join(shots, 'refused.png') });
+// B-002: the T06 badhands.json is refused at the door; a hand-less backup warns before it replaces anything
+{ const fp = path.join(os.tmpdir(), 'pc-badhands' + process.pid + '.json'); fs.writeFileSync(fp, JSON.stringify({ app: 'poker-coach', backupVersion: 1, stores: { 'poker-coach-history-v1': JSON.stringify({ hands: [null, { a: 1 }, 'str'], drills: { n: 3 }, live: 1 }) } }));
+  const before = await dump(); await p.setInputFiles('#restoreFile', fp); await sleep(300);
+  ok(/damaged/.test(await p.textContent('#dataMsg')) && /Nothing was changed/.test(await p.textContent('#dataMsg')) && JSON.stringify(await dump()) === JSON.stringify(before), 'B-002 damaged-hands backup refused, data unchanged');
+  const fn = path.join(os.tmpdir(), 'pc-nohands' + process.pid + '.json'); fs.writeFileSync(fn, JSON.stringify({ app: 'poker-coach', backupVersion: 1, stores: { 'poker-coach-v1': JSON.stringify({ settings: { speed: 'slow' } }) } }));
+  await p.setInputFiles('#restoreFile', fn); await p.waitForSelector('#restoreGo', { timeout: 3000 }).catch(() => {});
+  ok(/no hands in it/.test(await p.textContent('#restoreAsk')), 'B-002 a backup with no hands warns and asks');
+  await p.screenshot({ path: path.join(shots, 'no-hands-warning.png') });
+  await p.click('#restoreNo'); }
 // cancel leaves data
 await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo'); await p.click('#restoreNo');
 { const d = await dump(); delete d['pc-backup-v1']; ok(JSON.stringify(d) === JSON.stringify(live), 'cancel changes nothing'); }
@@ -81,4 +111,28 @@ const after = await dump();
 ok(Object.keys(live).every(k => after[k] === live[k]) && !('pc-backup-v1' in after), 'restore: every key string-equal after reload');
 ok(after.stray === undefined, 'restore replaced the stray key');
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+// B-002: a damaged store at startup resets only that store; the app starts and Your data opens
+{ const c2 = await br.newContext({ viewport: { width: 390, height: 844 } });
+  await c2.addInitScript(() => { if (!sessionStorage.getItem('s2')) { sessionStorage.setItem('s2', '1'); localStorage.setItem('poker-coach-v1', JSON.stringify({ settings: { table: 'clubwpt', seats: 8 } }));
+    localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', t: 1, pos: 'BTN', cards: ['As', 'Kd'], n: 8, start: 100, bb: 1, decisions: [], net: 2 }], leaks: {}, live: null }));
+    localStorage.setItem('poker-coach-history-v1', JSON.stringify({ hands: [null, { a: 1 }, 'str'], drills: { n: 3 }, live: 1 })); } });
+  const q = await c2.newPage(); q.setDefaultTimeout(8000); const e2 = []; q.on('pageerror', e => e2.push(e.message));
+  await q.goto(srv.origin + '/'); await q.waitForSelector('#menuSettings'); await sleep(600);
+  ok(await q.isVisible('#modeCash') && !(await q.$('#bootRescue')), 'B-002 app starts with a damaged 6-max store');
+  ok(/6-max hands reset/.test(await q.textContent('.boot-note').catch(() => '')), 'B-002 a note says which part was reset');
+  const kept = await q.evaluate(() => ({ club: localStorage.getItem('pc-club-v1'), corrupt: !!localStorage.getItem('poker-coach-history-v1-corrupt') }));
+  ok(JSON.parse(kept.club).hands.length === 1 && kept.corrupt, 'B-002 ClubWPT hands untouched, damaged copy kept');
+  await q.screenshot({ path: path.join(shots, 'repaired-note.png') });
+  await q.click('.boot-note button'); await q.click('#menuSettings'); await sleep(400); await q.click('#menuData'); await q.waitForSelector('#backupBtn');
+  ok(await q.isVisible('#backupBtn'), 'B-002 Your data reachable after the repair');
+  ok(e2.length === 0, 'B-002 no page errors after repair ' + e2.join('|'));
+  // a failure the shape checks do not catch still never leaves him stuck: the rescue screen opens and can restore a file
+  await c2.route('**/js/progress.js', async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + "\nthrow new Error('simulated boot failure');" }); });
+  await q.reload(); await q.waitForSelector('#bootRescue', { timeout: 5000 }).catch(() => {});
+  ok(await q.isVisible('#bootRescue') && await q.isVisible('#bootRescue [data-r=save]') && await q.isVisible('#bootRescue [data-r=restore]'), 'B-002 boot failure shows the rescue screen (save / restore / start fresh)');
+  await q.screenshot({ path: path.join(shots, 'rescue.png') });
+  await c2.unroute('**/js/progress.js');
+  await Promise.all([q.waitForEvent('load'), q.setInputFiles('#bootRescue input[type=file]', file)]); await q.waitForSelector('#menuSettings'); await sleep(500);
+  ok(await q.evaluate(() => !!window.__poker && localStorage.getItem('pc-future-v1') === 'not json é'), 'B-002 rescue screen restored the backup and the app starts');
+  await c2.close(); }
 await br.close(); srv.server?.close?.(); console.log(fails ? `FAIL ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);

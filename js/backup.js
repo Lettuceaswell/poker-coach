@@ -51,6 +51,76 @@ export function storeHasPlay(k, raw) {
 export function hasPlayData(ls) {
   try { return keysOf(ls).some(k => storeHasPlay(k, ls.getItem(k))); } catch (e) { return true; }
 }
+// ---- shape checks (B-002): parse each store and check the shape the app trusts, before it is applied or loaded ----
+// check(o) -> '' when fine, else what is wrong. Only stores the app reads blindly are checked; unknown keys pass as strings.
+const optObj = (x) => x === undefined || x === null || isObj(x);
+const handOk = (h) => isObj(h) && (h.decisions === undefined || (Array.isArray(h.decisions) && h.decisions.every(isObj)));
+const handsOk = (a) => Array.isArray(a) && a.every(handOk);
+const mapOk = (m) => m === undefined || m === null || (isObj(m) && Object.values(m).every(isObj)); // leaks: key -> record
+export const STORE_LABEL = { 'poker-coach-history-v1': 'your 6-max hands', 'pc-club-v1': 'your ClubWPT hands', 'poker-coach-v1': 'your settings' };
+const labelOf = (k) => STORE_LABEL[k] || 'some saved data';
+const SHAPES = {
+  'poker-coach-history-v1': (o) => (!isObj(o) ? 'not a record' : o.hands !== undefined && !handsOk(o.hands) ? 'hands' : !optObj(o.drills) || !mapOk(o.leaks) || !optObj(o.reviews) || !optObj(o.calib) || !optObj(o.live) ? 'parts' : ''),
+  'pc-club-v1': (o) => (!isObj(o) || o.v !== 1 ? 'not a record' : !handsOk(o.hands) ? 'hands' : !mapOk(o.leaks) || !optObj(o.live) ? 'parts' : ''),
+  'poker-coach-v1': (o) => (!isObj(o) || !optObj(o.settings) || !optObj(o.session) ? 'not settings' : ''),
+  'pc-chances-v1': (o) => (isObj(o) && isObj(o.spots) ? '' : 'spots'),
+  'pc-chances-club-v1': (o) => (isObj(o) && isObj(o.spots) ? '' : 'spots'),
+  'pc-leakstate-v1': (o) => (isObj(o) && isObj(o.spots) ? '' : 'spots'),
+  'pc-sched-v1': (o) => (isObj(o) && isObj(o.items) ? '' : 'items'),
+  'pc-club-post-sched-v1': (o) => (isObj(o) && isObj(o.items) ? '' : 'items'),
+  'pc-club-post-v1': (o) => (isObj(o) && isObj(o.ids) ? '' : 'ids'),
+  'pc-club-post-state-v1': (o) => (isObj(o) && isObj(o.ids) ? '' : 'ids'),
+  'pc-today-v1': (o) => (isObj(o) && isObj(o.hist) ? '' : 'hist'),
+  'poker-coach-progress-v1': (o) => (isObj(o) && Array.isArray(o.sessions) ? '' : 'sessions'),
+  'pc-reads-v1': (o) => (Array.isArray(o) ? '' : 'list'),
+  'pc-ladder-v1': (o) => (isObj(o) ? '' : 'not a record'),
+  'pc-club-ladder-v1': (o) => (isObj(o) ? '' : 'not a record'),
+  'pc-concepts-v1': (o) => (isObj(o) ? '' : 'not a record'),
+};
+// '' when the store is fine (or not one the app reads blindly); else a short reason. JSON null = empty = fine.
+export function checkStore(k, raw) {
+  const shape = SHAPES[k];
+  if (!shape || raw == null) return '';
+  let o; try { o = JSON.parse(raw); } catch (e) { return 'unreadable'; }
+  return o === null ? '' : shape(o);
+}
+// what a set of stores holds, for the restore question, the after-restore note and the backup file (B-053)
+export function summarize(stores) {
+  const get = (k) => { try { return JSON.parse(stores[k] || 'null'); } catch (e) { return null; } };
+  const h = get('poker-coach-history-v1'), c = get('pc-club-v1'), q = get('pc-club-post-sched-v1');
+  const len = (o) => (o && Array.isArray(o.hands) ? o.hands.length : 0);
+  const drills = (h && h.drills && typeof h.drills.n === 'number' ? h.drills.n : 0) + (q && q.stats && typeof q.stats.n === 'number' ? q.stats.n : 0);
+  return { club: len(c), sixMax: len(h), drills };
+}
+// "183 ClubWPT hands, 12 6-max hands, 40 drill answers" (only the parts that are there)
+export function summaryText(sm) {
+  const parts = [];
+  if (sm.club) parts.push(`${sm.club} ClubWPT hand${sm.club === 1 ? '' : 's'}`);
+  if (sm.sixMax) parts.push(`${sm.sixMax} 6-max hand${sm.sixMax === 1 ? '' : 's'}`);
+  if (sm.drills) parts.push(`${sm.drills} drill answer${sm.drills === 1 ? '' : 's'}`);
+  return parts.length ? parts.join(', ') : 'no hands or drills';
+}
+// Startup safety net (B-002): a damaged store resets ONLY that store (its raw text kept as <key>-corrupt), so the
+// app always starts. Hand lists with a few junk entries keep the good hands. Valid stores are never rewritten.
+// -> [{key, label, kept}] of what was repaired
+export function repairStores(storage) {
+  const out = [];
+  for (const k of keysOf(storage)) {
+    const raw = storage.getItem(k), why = checkStore(k, raw);
+    if (!why) continue;
+    try { storage.setItem(k + '-corrupt', raw); } catch (e) { /* storage full: still reset, the app must start */ }
+    let kept = 0;
+    if (why === 'hands') { // keep the readable hands, drop the junk entries
+      try {
+        const o = JSON.parse(raw); o.hands = o.hands.filter(handOk);
+        if (!checkStore(k, JSON.stringify(o))) { storage.setItem(k, JSON.stringify(o)); kept = o.hands.length; out.push({ key: k, label: labelOf(k), kept }); continue; }
+      } catch (e) { /* fall through to a reset */ }
+    }
+    try { storage.removeItem(k); } catch (e) { /* nothing more */ }
+    out.push({ key: k, label: labelOf(k), kept });
+  }
+  return out;
+}
 export function makeBackup(storage, now = new Date()) {
   const stores = {};
   for (const k of keysOf(storage)) if (!isDeviceKey(k)) stores[k] = storage.getItem(k); // the last-backup date and sign-in stay with this device
@@ -67,7 +137,10 @@ export function validateBackup(obj) {
   const keys = Object.keys(s).filter(k => !isDeviceKey(k));
   if (!keys.length) return { ok: false, reason: 'This backup is empty, so restoring it would wipe your data for nothing.' };
   if (keys.some(k => typeof s[k] !== 'string')) return { ok: false, reason: 'This backup file is damaged: some saved data is unreadable.' };
-  return { ok: true, keys, createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : '' };
+  const bad = keys.find(k => checkStore(k, s[k]));
+  if (bad) return { ok: false, reason: `This backup file is damaged: ${labelOf(bad)} cannot be read.` };
+  const summary = summarize(s);
+  return { ok: true, keys, createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : '', summary, noHands: !summary.club && !summary.sixMax };
 }
 
 // Replace every key. Validates first; rolls back if the write fails part-way.
@@ -124,9 +197,11 @@ export function openData(ctx) {
     if (!v.ok) return msg(`${v.reason} Nothing was changed.`, true);
     msg('');
     // nothing on this device to lose (new phone, cleared browser): restore at once, no confirm
-    if (!hasPlayData(ls)) { const r = applyBackup(ls, obj); if (!r.ok) return msg(`${r.reason}`, true); return location.reload(); }
+    // a backup with no hands always asks: it may be the wrong file (B-002)
+    if (!hasPlayData(ls) && !v.noHands) { const r = applyBackup(ls, obj); if (!r.ok) return msg(`${r.reason}`, true); return location.reload(); }
     const ask = $('#restoreAsk'); ask.hidden = false;
-    ask.innerHTML = `<p class="f-lead">Replace everything on this device with the backup${v.createdAt ? ` from ${dayText(v.createdAt)}` : ''}? Your current data will be lost.</p>
+    const lose = hasPlayData(ls) ? ' Your current data will be lost.' : '';
+    ask.innerHTML = `${v.noHands ? '<p class="f-line bad">This backup has no hands in it. Check it is the file you meant.</p>' : ''}<p class="f-lead">Replace everything on this device with the backup${v.createdAt ? ` from ${dayText(v.createdAt)}` : ''}?${lose}</p>
       <button id="restoreGo" class="btn wide f-btn primary">Replace my data</button><button id="restoreNo" class="btn wide f-btn">Cancel</button>`;
     $('#restoreNo').addEventListener('click', () => { ask.hidden = true; ask.innerHTML = ''; });
     $('#restoreGo').addEventListener('click', () => {

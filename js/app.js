@@ -1,3 +1,4 @@
+import './safe-boot.js'; // first: repairs a damaged store before anything loads (B-002)
 import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
