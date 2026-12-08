@@ -23,7 +23,7 @@ The player gets **measurably better at postflop play in loose 8-handed ClubWPT g
   await travel(3);                      // the phone's clock jumps 3 days, app reloads
   await app.close();
   ```
-  Profiles: `fresh` (true first launch, app defaults), `fresh-club` (first launch, ClubWPT table chosen), `veteran` (graded ClubWPT history with a river call-down leak), `veteran-closing` path `/home/lettuceaswell/Projects/poker-coach/tester-swarm/kit/profiles/veteran-closing.json` (same player after improving; the leak should be at or near closed).
+  Profiles: `fresh` (true first launch, app defaults), `fresh-club` (first launch, ClubWPT table chosen), `veteran` (graded ClubWPT history with a flop/turn light-call leak, club-post-light-call; rebuilt R1-fix), `veteran-closing` path `/home/lettuceaswell/Projects/poker-coach/tester-swarm/kit/profiles/veteran-closing.json` (same player after improving; the leak should be at or near closed).
   Other options: `viewport`, `insets`, `offline: true`, `slowNet: true`, `startDays`. Each script starts a new phone and the profile reloads only on a new openApp, so do several steps in one script. `app.errors` lists page errors.
 - **Act like a person.** Use `act()`, which waits for the coach's answer the way a human who looks at the spot would. Pass `{ fast: true }` only when you're testing speed on purpose, and say so in the finding.
 - **Look at your screenshots with the Read tool.** You're judging a phone screen as a person, so look, don't just parse text.

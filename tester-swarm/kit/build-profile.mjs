@@ -1,14 +1,17 @@
 // Builds the Round 02 test profiles with GRADED answers (waits for the coach like a human; Round 01's profile acted in 0.12 s and was all "estimate").
-//   node tester-swarm/kit/build-profile.mjs [--minutes 45]
-// Phase 1 (loose-passive leak): calls every river bet, checks behind rivers, calls a lot postflop -> plants club-post-fold-river.
+//   node tester-swarm/kit/build-profile.mjs [--minutes 45] [--leak club-post-light-call|club-post-fold-river]
+// Phase 1 (loose-passive leak): calls every river bet, checks behind rivers, calls a lot postflop -> plants the leak.
+//   Default leak since R1-fix: club-post-light-call (B-058; calling flop/turn bets too light), which loose calling produces at once.
+//   club-post-fold-river got 0 chances in 196 hands after the R1 classifier order, so it is opt-in.
 //   Saves kit/profiles/veteran.json once that leak has >= 25 graded chances.
-// Phase 2 (improving): folds river bets with medium-or-worse hands for 22+ more chances, spread over 3 simulated days.
+// Phase 2 (improving): folds the leak's bets (flop/turn for light-call, river for fold-river) for 24+ more chances, spread over 3 simulated days.
 //   Saves kit/profiles/veteran-closing.json (the leak should be at or near "closed"; leak-closed moment, before -> now and Trend reachable).
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { openApp, sleep } from './kit.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MIN = +(process.argv[process.argv.indexOf('--minutes') + 1] || 45);
-const LEAK = 'club-post-fold-river';
+const LEAK = process.argv.includes('--leak') ? process.argv[process.argv.indexOf('--leak') + 1] : 'club-post-light-call';
+const RIVER = LEAK === 'club-post-fold-river';
 const app = await openApp({ profile: 'fresh-club', startDays: -6 });
 const { page } = app;
 await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('poker-coach-v1') || '{}'); s.settings = { ...(s.settings || {}), table: 'clubwpt', seats: 8, coach: 'after', speed: 'fast' }; localStorage.setItem('poker-coach-v1', JSON.stringify(s)); });
@@ -39,8 +42,8 @@ while (Date.now() - t0 < MIN * 60e3) {
   }
   const has = (k) => st.a.includes(k); const x = rnd(); let t;
   if (st.street === 'preflop') t = x < 0.5 ? 'fold' : x < 0.88 ? (has('call') ? 'call' : 'check') : has('raise') ? 'raise' : (has('check') ? 'check' : 'call');
-  else if (st.street === 'river') t = has('check') ? (x < 0.9 ? 'check' : 'raise') : (phase === 1 ? 'call' : (x < 0.85 ? 'fold' : 'call'));
-  else t = has('check') ? (x < 0.85 ? 'check' : 'raise') : (x < 0.8 ? 'call' : 'fold');
+  else if (st.street === 'river') t = has('check') ? (x < 0.9 ? 'check' : 'raise') : (phase === 1 || !RIVER ? 'call' : (x < 0.85 ? 'fold' : 'call'));
+  else t = has('check') ? (x < 0.85 ? 'check' : 'raise') : (phase === 1 || RIVER ? (x < 0.8 ? 'call' : 'fold') : (x < 0.85 ? 'fold' : 'call'));
   if (t === 'raise' && !has('raise')) t = has('check') ? 'check' : 'call';
   if (t === 'fold' && has('check')) t = 'check';
   const w = await app.act(t, { maxMs: 15000 }).catch(() => ({ state: 'err' }));

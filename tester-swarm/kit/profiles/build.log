@@ -1,1 +1,22 @@
-hands 10 phase 1 club-post-fold-river chances 0 waits {"ready":33,"estimate":8,"other":0}
+hands 10 phase 1 club-post-light-call chances 1 waits {"ready":34,"estimate":3,"other":0}
+hands 20 phase 1 club-post-light-call chances 6 waits {"ready":70,"estimate":9,"other":0}
+hands 30 phase 1 club-post-light-call chances 12 waits {"ready":104,"estimate":14,"other":0}
+hands 40 phase 1 club-post-light-call chances 14 waits {"ready":128,"estimate":21,"other":0}
+hands 50 phase 1 club-post-light-call chances 19 waits {"ready":165,"estimate":30,"other":0}
+hands 60 phase 1 club-post-light-call chances 24 waits {"ready":205,"estimate":37,"other":0}
+hands 70 phase 1 club-post-light-call chances 28 waits {"ready":239,"estimate":45,"other":0}
+saved veteran.json
+hands 80 phase 2 club-post-light-call chances 36 waits {"ready":290,"estimate":51,"other":0}
+day 1
+hands 90 phase 2 club-post-light-call chances 49 waits {"ready":345,"estimate":55,"other":0}
+day 2
+hands 100 phase 2 club-post-light-call chances 52 waits {"ready":372,"estimate":62,"other":0}
+day 3
+hands 110 phase 2 club-post-light-call chances 58 waits {"ready":408,"estimate":70,"other":0}
+saved veteran-closing.json
+{
+  hands: 110,
+  phase: 2,
+  waits: { ready: 408, estimate: 70, other: 0 },
+  errors: []
+}

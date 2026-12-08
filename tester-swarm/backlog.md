@@ -122,7 +122,7 @@ Order: B-001…B-009 are pinned: data loss (B-001, B-002), wrong or missing grad
 | H-003 | done R1 retro | `kit/build-profile.mjs` builds graded `veteran` + `veteran-closing` (river call-down leak, improves over 3 simulated days) | Reach leak-closed, before → now, Trend |
 | H-004 | done R1 retro | `kit/known-issues.mjs` regenerates known-issues.md from this backlog (open = 0 points, fixed = re-test) | The hand-written list wrongly marked AUDIT #1 fixed |
 | H-005 | done R1 retro | `BRIEF-TEMPLATE.md` (act(), read-the-made-hand rule, timing rule, regressions score), `methods.md` setup checklist, `ROUND-02-PLAN.md` | Cut Round 01's 24 drops |
-| H-006 | open | Rebuild profiles after every fix session (the stores' shape may change) | Profiles go stale |
+| H-006 | done R1-fix 2026-12-08 | Rebuild profiles after every fix session (the stores' shape may change). Rebuilt on v51: the builder now plants club-post-light-call by default (`--leak club-post-fold-river` still works; it got 0 chances in 196 hands after the R1 classifier order). veteran = 187 hands, light-call 28 chances; veteran-closing = 387 hands over 3 simulated days, 58 chances | Profiles go stale |
 | H-007 | open | Test the sync flow against a LOCAL sync server on a temp dir (as `tools/sync-test.js` does), never the real one | B-001's sync half was never driven live |
 | H-008 | open | An offline/install path: serve with the service worker enabled in one dedicated run | The kit blocks service workers |
 | H-009 | open | Confirm whether orbit review exists at the ClubWPT table before Round 02 sends anyone to it | Never fired in 24 runs |

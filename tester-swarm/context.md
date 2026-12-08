@@ -35,7 +35,7 @@ Levi gets **measurably better at postflop play in loose 8-handed ClubWPT games**
 ## How to run and drive
 Server: `python3 -m http.server 8765 --bind 127.0.0.1` from the project root (the lead starts it once per round).
 Kit: `tester-swarm/kit/kit.mjs`; full setup checklist and drive commands are in `methods.md`.
-Profiles: `fresh` (true first launch: the app's own defaults, currently 6-max and coach "Always"), `fresh-club`, `veteran` (graded ClubWPT history, river call-down leak), `kit/profiles/veteran-closing.json` (same player after improving, leak at or near closed). Build with `kit/build-profile.mjs`.
+Profiles: `fresh` (true first launch: the app's own defaults, currently 6-max and coach "After I act" since R1-fix), `fresh-club`, `veteran` (graded ClubWPT history, flop/turn light-call leak; rebuilt R1-fix), `kit/profiles/veteran-closing.json` (same player after improving, leak at or near closed). Build with `kit/build-profile.mjs`.
 
 ## Known risks
 - Nothing measured on the real iPhone; insets are simulated.
