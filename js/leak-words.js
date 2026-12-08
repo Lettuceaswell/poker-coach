@@ -43,3 +43,14 @@ export function leakCost(leak) {
 export function leakHands(hands, key, n = 3) {
   return hands.filter(h => (h.decisions || []).some(d => d.leak && d.leak.key === key && !d.assisted)).slice(-n).reverse();
 }
+
+// B-017: a spot listed both "too loose" and "too tight" from a few hands is noise, not a habit (he does not know the range yet).
+// Drop both directions of a spot while their combined count is under PAIR_MIN; from PAIR_MIN on, both stay.
+export const PAIR_MIN = 5;
+export function dropThinPairs(leaks, min = PAIR_MIN) {
+  const by = {};
+  for (const l of leaks) { const [where, dir] = String(l.key).split('|'); (by[where] ||= {})[dir] = (by[where][dir] || 0) + (l.n || 0); }
+  return leaks.filter(l => { const [where] = String(l.key).split('|'), d = by[where]; return !(d['too loose'] != null && d['too tight'] != null && d['too loose'] + d['too tight'] < min); });
+}
+// B-017: "Costliest" only when the leak is priced in BB; ranked by count it is the most frequent
+export const leakRank = (leak) => (leak && leak.ev ? 'Costliest habit' : 'Most frequent habit');

@@ -192,4 +192,25 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(/30 of 40 chances to a verdict/.test(up) && /Verdict: still open/.test(HM.progressRowsHTML([row(45, 9, 60, 75)])) && /Closed:/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'verdict line: n of 40 chances, then still open / closed');
   ok(!/dir-up[^"]*"[^>]*style="[^"]*#3ee6a0/.test(up) && !/class="[^"]*\bgo\b/.test(up), 'no green on a Progress row');
 }
+// ---------- B-007: stores written before the fix get their acts rebuilt once from the stored ClubWPT hands ----------
+{
+  globalThis.localStorage = new Mem(); CP.reset();
+  const CLUB = await import('../js/club-store.js'); CLUB.reset();
+  const d = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen: 'call', lossBB: 5, pickLo: -0.2, chosenHi: -4, posterior: { 1: STAT }, bettor: 1 } }); d.postLeak = leakOfPost(d);
+  localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', decisions: [d, d] }], leaks: {}, live: null }));
+  localStorage.setItem(CP.KEY, JSON.stringify({ v: 1, ids: { [d.postLeak]: { n: 5, m: 2, loss: 10, seq: { f: '00111', l: '00111' }, last: 1 } } }));
+  CLUB.reset(); CP.reset();
+  ok(d.postLeak === 'club-post-no-bluff-station' && !/bluff/i.test(CP.wordsOf(d.postLeak)) && JSON.parse(localStorage.getItem(CP.KEY)).ids[d.postLeak].acts.call === 2 && JSON.parse(localStorage.getItem(CP.KEY)).ids[d.postLeak].n === 5, 'old store without acts: rebuilt once from stored hands (2 calls), sentence no longer says bluff, n untouched');
+  CLUB.reset();
+}
+// ---------- B-017: thin loose/tight pairs hidden, 'Most frequent' until priced, two labelled cards ----------
+{
+  const LW = await import('../js/leak-words.js'), HM = await import('../js/club-home.js');
+  const lk = (key, n, ev = 0) => ({ key, n, ev, cost: n });
+  const list = [lk('BTN vs open|too loose', 3), lk('UTG1 vs open|too tight', 2), lk('BTN vs open|too tight', 1), lk('UTG1 vs open|too loose', 3), lk('CO first in|too loose', 2)];
+  const kept = LW.dropThinPairs(list).map(l => l.key);
+  ok(!kept.some(k => k.startsWith('BTN vs open')) && kept.includes('UTG1 vs open|too tight') && kept.includes('UTG1 vs open|too loose') && kept.includes('CO first in|too loose'), 'BTN loose 3 + tight 1 (n 4) hidden; UTG1 pair at n 5 and a one-way leak kept: ' + kept.join(', '));
+  ok(LW.leakRank(lk('x|too loose', 3)) === 'Most frequent habit' && LW.leakRank(lk('x|too loose', 3, 2.5)) === 'Costliest habit', 'rank label: Most frequent until priced in BB, then Costliest');
+  ok(/data-leak-card="postflop">Postflop \(priority\)/.test(HM.homeInnerHTML({ top: null, chances: null, totalN: 0 })), 'ClubWPT home card labelled Postflop (priority)');
+}
 console.log(fails ? `FAIL (${fails})` : 'PASS'); process.exit(fails ? 1 : 0);

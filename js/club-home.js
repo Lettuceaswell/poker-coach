@@ -32,8 +32,8 @@ export function homeInnerHTML({ top, chances, totalN = 0, pending = [] }) {
   if (top) body = `<span class="mode-title" data-club-top-leak="${esc(top.id)}"${top.n >= PRICE_MIN ? ` data-bb="${top.bb}"` : ' data-early="1"'}>${esc(top.words)} ${costHTML(top)}</span>${beforeNowHTML(chances)}`;
   else if (totalN >= CLEAN_MIN) body = `<span class="mode-title" data-club-empty="leakless">No open ClubWPT postflop leak</span><span class="mode-sub">Nothing is leaking over ${totalN} graded spots so far. It shows here the moment one does.</span>`;
   else if (totalN) body = `<span class="mode-title" data-club-empty="early">No ClubWPT postflop mistake yet</span><span class="mode-sub">${spotsTxt(totalN)} graded so far: too few graded spots to call it clean (${CLEAN_MIN} needed). Keep playing without peeking.</span>`;
-  else body = `<span class="mode-title" data-club-empty="1">No ClubWPT postflop hands graded yet</span><span class="mode-sub">Play a few hands at the ClubWPT table. Your costliest postflop habit shows up here.</span>`;
-  return `${pending.map(closedMomentHTML).join('')}<span class="mode-kicker">Your top ClubWPT postflop leak</span>${body}
+  else body = `<span class="mode-title" data-club-empty="1">No ClubWPT postflop hands graded yet</span><span class="mode-sub">Play a few hands at the ClubWPT table. Your top postflop habit shows up here.</span>`;
+  return `${pending.map(closedMomentHTML).join('')}<span class="mode-kicker" data-leak-card="postflop">Postflop (priority) · top ClubWPT leak</span>${body}
     <button id="clubHomeStart" class="btn primary wide" type="button">Warm up, then play</button>`;
 }
 // Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed:boolean}]

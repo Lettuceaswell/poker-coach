@@ -38,7 +38,7 @@ import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as AH from './all-hands.js';
-import { leakSentence, leakCost, leakHands } from './leak-words.js';
+import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
 import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
@@ -2120,7 +2120,7 @@ async function openOrbitReview(hands) {
 }
 
 // leaks still open (a spot whose leak closed is listed in its own section)
-const openLeakList = (n) => H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
+const openLeakList = (n) => dropThinPairs(H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key)))).slice(0, n); // R1 B-017: no thin loose/tight pair
 function closedLeakRows() {
   if (isClub()) return []; // 6-max leak-closed state (pc-leakstate-v1) never shows on the ClubWPT screen (B-009)
   return LS.closedList().map(c => {
@@ -2136,7 +2136,7 @@ function openLeaks() {
   const [top, ...rest] = leaks;
   const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
-    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
+    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
       <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${isClub() ? clubBbTrend() : bbTrend()}
@@ -2235,7 +2235,8 @@ function showMenu() {
   LS.evaluate(H.history.leaks);
   const lk = openLeakList(1)[0];
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
-  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
+  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
+  $('menuLeaks').querySelector('.mode-kicker').textContent = isClub() ? 'Preflop · why you\'re losing' : 'Why you\'re losing'; // R1 B-017: two labelled cards, postflop first
   $('menuLeaks').classList.toggle('has', !!lk);
   todayHome();
   paintClubHome();
