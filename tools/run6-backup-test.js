@@ -21,7 +21,7 @@ for (const [n, o] of [['null', null], ['array', []], ['foreign app', { ...bk, ap
 }
 const f = new Mem(); f.setItem('k', 'v'); const real = f.setItem.bind(f); f.setItem = (k, v) => { if (k === 'pc-new-v1') throw new Error('quota'); real(k, v); };
 ok(!applyBackup(f, bk).ok && f.length === 1 && f.getItem('k') === 'v', 'write failure rolls back');
-ok(fileName(new Date(2026, 11, 1)) === 'poker-coach-backup-2026-12-01.json', 'file name');
+ok(fileName(new Date(2026, 11, 1, 15, 7)) === 'poker-coach-backup-2026-12-01-1507.json' && fileName(new Date(2026, 11, 1, 9, 30), { club: 180, sixMax: 3, drills: 9 }) === 'poker-coach-backup-2026-12-01-0930-183-hands.json', 'B-053 file name carries date, time and hand count');
 // B-001: every play store counts, preferences and empty boot stores do not
 { const j = JSON.stringify, boot = { 'poker-coach-history-v1': j({ hands: [], orbit: 1, reviews: {}, calib: { n: 0, hits: 0, width: 0 }, leaks: {}, drills: { n: 0, good: 0, queue: [] } }), 'pc-chances-v1': j({ v: 1, backfilled: true, spots: {} }), 'poker-coach-v1': j({ settings: { table: 'clubwpt' } }), 'pc-backup-v1': j({ last: 'x' }), stray: '1' };
   const mem = (o) => { const m = new Mem(); for (const k in o) m.setItem(k, o[k]); return m; };
@@ -71,9 +71,10 @@ const clip = await p.evaluate(() => [...document.querySelectorAll('#panel button
 ok(!clip, 'no clipping at 430x932'); await p.screenshot({ path: path.join(shots, 'data-430x932.png') });
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#backupBtn')]);
 const file = path.join(os.tmpdir(), 'pc-backup-' + process.pid + '.json'); await dl.saveAs(file);
-ok(/^poker-coach-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), 'download name ' + dl.suggestedFilename());
+ok(/^poker-coach-backup-\d{4}-\d\d-\d\d-\d{4}-1-hands\.json$/.test(dl.suggestedFilename()), 'B-053 download name has time and hand count: ' + dl.suggestedFilename());
 const obj = JSON.parse(fs.readFileSync(file, 'utf8')); const live = await dump(); delete live['pc-backup-v1']; // the last-backup date is not in the file (stays with the device)
 ok(obj.app === 'poker-coach' && obj.backupVersion === 1 && !!obj.createdAt, 'header');
+ok(obj.summary && obj.summary.sixMax === 1 && obj.summary.drills === 3 && /1 6-max hand, 3 drill answers/.test(await p.textContent('#dataMsg')), 'B-053 file body and saved message carry the counts: ' + await p.textContent('#dataMsg'));
 ok(Object.keys(obj.stores).sort().join() === Object.keys(live).sort().join() && Object.keys(live).length >= 8, 'key set equals localStorage (' + Object.keys(live).length + ')');
 ok(Object.keys(live).every(k => obj.stores[k] === live[k]), 'values string-equal to live');
 ok(/Last backup/.test(await p.textContent('#backupLast')), 'last backup date shown');
@@ -100,6 +101,7 @@ await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('poker-coach-v1', JSON.stringify({ settings: { table: 'clubwpt', seats: 8 } })); localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', t: 1, pos: 'BTN', cards: ['As', 'Kd'], n: 8, start: 100, bb: 1, decisions: [], net: 2 }], leaks: {}, live: null })); });
 { const before = await dump(); await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo', { timeout: 3000 }).catch(() => {});
   ok(await p.isVisible('#restoreGo'), 'B-001 club-only device: restore asks first');
+  ok(/this device \(1 ClubWPT hand\) with the backup from .+ \(1 6-max hand, 3 drill answers\)/.test(await p.textContent('#restoreAsk')), 'B-053 the question shows what is here and what is in the file: ' + await p.textContent('#restoreAsk'));
   if (await p.isVisible('#restoreNo')) await p.click('#restoreNo');
   const d = await dump(); delete d['pc-backup-v1']; delete before['pc-backup-v1']; ok(JSON.stringify(d) === JSON.stringify(before), 'B-001 club-only device: cancel keeps the ClubWPT hands'); }
 // clear, restore
@@ -110,6 +112,8 @@ await Promise.all([p.waitForEvent('load'), p.setInputFiles('#restoreFile', file)
 const after = await dump();
 ok(Object.keys(live).every(k => after[k] === live[k]) && !('pc-backup-v1' in after), 'restore: every key string-equal after reload');
 ok(after.stray === undefined, 'restore replaced the stray key');
+ok(/Restored 1 6-max hand, 3 drill answers from the backup of /.test(await p.textContent('.boot-note').catch(() => '')), 'B-053 after the reload a note says what came back and from when');
+await p.screenshot({ path: path.join(shots, 'restored-note.png') });
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));
 // B-002: a damaged store at startup resets only that store; the app starts and Your data opens
 { const c2 = await br.newContext({ viewport: { width: 390, height: 844 } });

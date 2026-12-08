@@ -124,7 +124,7 @@ export function repairStores(storage) {
 export function makeBackup(storage, now = new Date()) {
   const stores = {};
   for (const k of keysOf(storage)) if (!isDeviceKey(k)) stores[k] = storage.getItem(k); // the last-backup date and sign-in stay with this device
-  return { app: APP, backupVersion: VERSION, createdAt: now.toISOString(), stores };
+  return { app: APP, backupVersion: VERSION, createdAt: now.toISOString(), summary: summarize(stores), stores }; // summary: what is inside, for a person reading the file (B-053)
 }
 
 // -> { ok:true, keys, createdAt } | { ok:false, reason }
@@ -158,8 +158,18 @@ export function applyBackup(storage, obj) {
   return v;
 }
 
-export const fileName = (d = new Date()) => `poker-coach-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+// poker-coach-backup-2026-12-07-1512-183-hands.json: date, time and hand count, so the newest and biggest file is obvious (B-053)
+const p2 = (n) => String(n).padStart(2, '0');
+export const fileName = (d = new Date(), sm = null) => `poker-coach-backup-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${sm ? `-${sm.club + sm.sixMax}-hands` : ''}.json`;
 const dayText = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); };
+const whenText = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${dayText(iso)}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`; };
+// after a restore the page reloads; this note (kept for the reload in sessionStorage) tells him what came back (B-053)
+export const RESTORED_KEY = 'pc-restored-note';
+export function markRestored(v) { try { sessionStorage.setItem(RESTORED_KEY, JSON.stringify({ summary: v.summary, createdAt: v.createdAt || '' })); } catch (e) { /* no note, still restored */ } }
+export function takeRestoredNote() {
+  try { const o = JSON.parse(sessionStorage.getItem(RESTORED_KEY) || 'null'); sessionStorage.removeItem(RESTORED_KEY); if (!o || !o.summary) return '';
+    return `Restored ${summaryText(o.summary)}${o.createdAt ? ` from the backup of ${whenText(o.createdAt)}` : ''}.`; } catch (e) { return ''; }
+}
 export function lastBackup(storage) { try { return JSON.parse(storage.getItem(META_KEY) || '{}').last || ''; } catch (e) { return ''; } }
 
 // ---- panel ----
@@ -171,7 +181,7 @@ export function openData(ctx) {
     <div id="syncBox"></div>
     <h4 class="f-h">Backup file</h4>
     <p class="f-lead">Back your play up to a file now and then, and restore it if you change phones or clear the browser.</p>
-    <div class="f-line dim" id="backupLast">${last ? `Last backup: ${dayText(last)}` : 'You have not backed up yet.'}</div>
+    <div class="f-line dim" id="backupLast">${last ? `Last backup: ${whenText(last)}` : 'You have not backed up yet.'}</div>
     <button id="backupBtn" class="btn wide f-btn">Back up my play</button>
     <span class="rs-wrap"><button id="restoreBtn" class="btn wide f-btn">Restore</button><input id="restoreFile" type="file" accept=".json,application/json" aria-label="Choose a backup file"></span>
     <div id="dataMsg" class="f-line dim" role="status"></div>
@@ -182,11 +192,12 @@ export function openData(ctx) {
   $('#backupBtn').addEventListener('click', () => {
     const now = new Date();
     try { ls.setItem(META_KEY, JSON.stringify({ last: now.toISOString() })); } catch (e) { /* still back up */ }
-    const blob = new Blob([JSON.stringify(makeBackup(ls, now))], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(now);
+    const bk = makeBackup(ls, now);
+    const blob = new Blob([JSON.stringify(bk)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(now, bk.summary);
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    $('#backupLast').textContent = `Last backup: ${dayText(now.toISOString())}`;
-    msg(`Saved ${a.download}. Keep it somewhere safe.`);
+    $('#backupLast').textContent = `Last backup: ${whenText(now.toISOString())}`;
+    msg(`Saved ${a.download} (${summaryText(bk.summary)}). Keep it somewhere safe.`);
   });
   $('#restoreBtn').addEventListener('click', () => $('#restoreFile').click());
   $('#restoreFile').addEventListener('change', async (e) => {
@@ -198,16 +209,16 @@ export function openData(ctx) {
     msg('');
     // nothing on this device to lose (new phone, cleared browser): restore at once, no confirm
     // a backup with no hands always asks: it may be the wrong file (B-002)
-    if (!hasPlayData(ls) && !v.noHands) { const r = applyBackup(ls, obj); if (!r.ok) return msg(`${r.reason}`, true); return location.reload(); }
+    if (!hasPlayData(ls) && !v.noHands) { const r = applyBackup(ls, obj); if (!r.ok) return msg(`${r.reason}`, true); markRestored(v); return location.reload(); }
     const ask = $('#restoreAsk'); ask.hidden = false;
-    const lose = hasPlayData(ls) ? ' Your current data will be lost.' : '';
-    ask.innerHTML = `${v.noHands ? '<p class="f-line bad">This backup has no hands in it. Check it is the file you meant.</p>' : ''}<p class="f-lead">Replace everything on this device with the backup${v.createdAt ? ` from ${dayText(v.createdAt)}` : ''}?${lose}</p>
+    const here = hasPlayData(ls), mine = summaryText(summarize(makeBackup(ls).stores));
+    ask.innerHTML = `${v.noHands ? '<p class="f-line bad">This backup has no hands in it. Check it is the file you meant.</p>' : ''}<p class="f-lead">Replace everything on this device${here ? ` (${mine})` : ''} with the backup${v.createdAt ? ` from ${whenText(v.createdAt)}` : ''} (${summaryText(v.summary)})?${here ? ' Your current data will be lost.' : ''}</p>
       <button id="restoreGo" class="btn wide f-btn primary">Replace my data</button><button id="restoreNo" class="btn wide f-btn">Cancel</button>`;
     $('#restoreNo').addEventListener('click', () => { ask.hidden = true; ask.innerHTML = ''; });
     $('#restoreGo').addEventListener('click', () => {
       const r = applyBackup(ls, obj);
       if (!r.ok) { ask.hidden = true; return msg(`${r.reason}`, true); }
-      location.reload();
+      markRestored(v); location.reload();
     });
   });
 }
