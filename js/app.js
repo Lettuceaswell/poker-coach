@@ -12,7 +12,7 @@ import * as H from './history.js';
 import * as LS from './leakstate.js';
 import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
-import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes, priceApplies, factsFor } from './explain.js';
+import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes, priceApplies, factsFor, streetLine, replayLine } from './explain.js';
 import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
 import { openDrills } from './drills.js';
@@ -1403,6 +1403,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
   };
   rec.curBB = game.currentBet / BB; rec.toCallBB = L.toCall / BB; // the sizing lesson's inputs (size-lesson.js)
+  try { rec.line = streetLine(game, heroI); } catch (e) { /* B-060: the replay row's action line is best-effort */ }
   { const me = game.players[heroI], opp = game.players.filter((q, i) => i !== heroI && !q.folded && !q.out);
     rec.stackBB = +(Math.min(me.stack + me.bet, ...opp.map(q => q.stack + q.bet).concat([Infinity])) / BB - L.toCall / BB).toFixed(1);
     rec.vs = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out).map(i => game.positions()[i]); }
@@ -1753,13 +1754,13 @@ function replayHTML(h) {
     if (stepUnreached(d, grid)) {
       return `<div class="rstep" data-k="${k}">
       <div class="rstep-head"><span class="grade n">Not graded</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
-        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Raise to'} ${+d.size.toFixed(1)}` : 'Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
       <div class="rstep-body">${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
     }
     return `<div class="rstep" data-k="${k}">
       <div class="rstep-head">${gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
-        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
         ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(factsFor(d)) : ''}

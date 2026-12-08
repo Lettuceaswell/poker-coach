@@ -79,5 +79,32 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
   ok(!/next card/.test(river), 'river: no "next card" bullet');
 }
 
+// ---- B-060: one action line per replay row
+{
+  const mk = () => { const g = new Game({ sb: 5, bb: 10 }); g.addPlayer({ name: 'hero', isHero: true, stack: 1000 }); for (let i = 1; i < 6; i++) g.addPlayer({ name: 'b' + i, stack: 1000 }); g.button = 0; g.startHand(); return g; };
+  // hero = seat 0; button set so hero is not in the blinds
+  let g = mk();
+  while (g.toAct !== 0) g.act('fold');
+  ok(E.streetLine(g, 0) === 'folded to you', `folded to: "${E.streetLine(g, 0)}"`);
+  g = mk();
+  let raised = false;
+  while (g.toAct !== 0) { if (!raised) { g.act('raise', 30); raised = true; } else g.act('fold'); }
+  const lab = g.positions();
+  const opener = g.history.find(h => h.type === 'raise').seat;
+  ok(E.streetLine(g, 0) === `${lab[opener]} raises to 3`, `facing an open: "${E.streetLine(g, 0)}"`);
+  g.act('call');
+  while (g.street === 'preflop') g.act(g.legal().toCall ? 'fold' : 'check');
+  // flop: whoever is first bets 2 BB, hero faces it (or hero acts first)
+  if (g.toAct !== 0) { g.act('raise', 20); }
+  const ln = E.streetLine(g, 0);
+  const potStart = g.totalPot - g.players.reduce((t, p) => t + p.bet, 0);
+  console.log("flop line:", ln);
+  ok(g.toAct !== 0 || /bets 2 into /.test(ln), `flop bet line: "${ln}" (pot at street start ${potStart / 10} BB)`);
+  ok(E.replayLine({ street: 'flop', line: ln, chosen: 'f', facing: true }) === `${ln} · you fold`, 'replay line ends with his action');
+  ok(E.replayLine({ street: 'river', chosen: 'f', facing: true, facingText: "Facing CO's bet to 14 BB · 14 BB to call into a 58 BB pot (their bet included)" }) === 'CO bets 14 (pot 58 with it) · you fold', 'old record: line from facingText');
+  ok(E.replayLine({ street: 'turn', chosen: 'c', facing: false, firstAct: false }) === 'checked to you · you check', 'old record: checked to');
+  ok(E.replayLine({ street: 'flop', chosen: 'r', facing: false, firstAct: true, size: 4, sizeWord: 'Bet', sizePct: 50 }) === 'you bet 4 (50%)', 'old record: first to act, bets');
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

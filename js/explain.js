@@ -122,6 +122,54 @@ export function preflopDetail(game, heroSeat, strat, chosen = null) {
 
 const n0 = (game) => game.players.filter(p => !p.out).length;
 
+// B-060: this street's action before his decision, as one line ("BTN bets 5 into 12 · CO raises to 15"). Amounts in BB.
+// Preflop folds are left out (an 8-handed fold parade says nothing); postflop folds stay. His own earlier action reads "you".
+export function streetLine(game, heroSeat) {
+  const labels = game.positions(), bbv = game.bb;
+  const f = (chips) => { const v = chips / bbv; return Number.isInteger(v) ? `${v}` : (+v.toFixed(1)).toString(); };
+  const pre = game.street === 'preflop';
+  const acts = game.history.filter(h => h.street === game.street);
+  const contrib = new Map(); // street chips per seat, replayed from the history
+  if (pre) { if (game.sbI != null) contrib.set(game.sbI, Math.min(game.sb, game.players[game.sbI].totalIn)); if (game.bbI != null) contrib.set(game.bbI, Math.min(bbv, game.players[game.bbI].totalIn)); }
+  const streetStart = game.totalPot - game.players.reduce((t, p) => t + p.bet, 0);
+  let cur = pre ? bbv : 0, folds = 0;
+  const parts = [];
+  for (const h of acts) {
+    const who = h.seat === heroSeat ? 'you' : labels[h.seat];
+    const potNow = streetStart + [...contrib.values()].reduce((t, x) => t + x, 0);
+    if (h.type === 'fold') { if (pre) folds++; else parts.push(`${who} fold${who === 'you' ? '' : 's'}`); }
+    else if (h.type === 'check') parts.push(`${who} check${who === 'you' ? '' : 's'}`);
+    else if (h.type === 'call') parts.push(pre && cur <= bbv ? `${who} limp${who === 'you' ? '' : 's'}` : `${who} call${who === 'you' ? '' : 's'} ${f(h.amount)}`);
+    else if (h.type === 'raise') {
+      parts.push(!pre && cur === 0 ? `${who} bet${who === 'you' ? '' : 's'} ${f(h.amount)} into ${f(potNow)}` : `${who} raise${who === 'you' ? '' : 's'} to ${f(h.amount)}`);
+      cur = Math.max(cur, h.amount);
+    }
+    if (h.type !== 'fold' && h.type !== 'check') contrib.set(h.seat, h.amount);
+  }
+  if (!parts.length) return pre ? (folds || !acts.length ? 'folded to you' : '') : 'you act first';
+  return parts.join(' · ');
+}
+// His own action, for the end of that line
+export function heroActWords(d) {
+  if (d.chosen === 'f') return 'you fold';
+  if (d.chosen === 'c') return d.facing ? 'you call' : 'you check';
+  if (d.size) return `you ${(d.sizeWord || (d.street === 'preflop' ? 'Raise to' : 'Bet')).toLowerCase()} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}`;
+  return d.facing ? 'you raise' : 'you bet';
+}
+// The replay row's one line: what happened before him on this street, then what he did. Old records (no rec.line) use only
+// what they stored exactly: the bet he faced and the pot including it, or whether he was first in / checked to.
+export function replayLine(d) {
+  let before = d.line;
+  if (before == null) {
+    const m = /^Facing (?:(.+?)'s|a) (raise|bet) to ([\d.]+) BB · [\d.]+ BB to call into a ([\d.]+) BB pot/.exec(d.facingText || '');
+    if (m) before = `${m[1] || 'a player'} ${m[2] === 'bet' ? 'bets' : 'raises to'} ${m[3]} (pot ${m[4]} with it)`;
+    else if (d.street === 'preflop') before = d.sit === 'first in' ? 'folded to you' : d.sit === 'vs limpers' ? 'limpers in' : '';
+    else before = d.firstAct ? 'you act first' : d.facing ? 'facing a bet' : 'checked to you';
+  }
+  const mine = heroActWords(d);
+  return before && before !== 'you act first' ? `${before} · ${mine}` : mine;
+}
+
 // B-022 for stored records (facts were baked into old records): does a price apply to this logged decision?
 // Postflop: he faced a bet. Preflop: he faced a raise, or called behind limpers. First-in (incl. the SB completing) never.
 export function priceApplies(d) {
