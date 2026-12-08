@@ -80,8 +80,10 @@ export function judge(it, chosenKey) {
   return { ok: g.tier === 'best' || g.tier === 'good', tier: g.tier, mistake: g.mistake, close: g.close, lossBB: g.lossBB };
 }
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; };
-// items usable in a checkpoint: a clear gap between the best and the next option (never "close")
-export const checkpointPool = (items, id) => itemsOf(items, id).filter(s => !s.close);
+// B-071: every option within half a BB: teaches nothing, never in a drill set or a checkpoint
+export const isFlat = (it) => { const b = (it.opts || []).map(o => o.bb); return b.length >= 2 && Math.max(...b) - Math.min(...b) <= 0.5; };
+// items usable in a checkpoint: a clear gap between the best and the next option (never "close", never flat)
+export const checkpointPool = (items, id) => itemsOf(items, id).filter(s => !s.close && !isFlat(s));
 // 8 items, deterministic per (rung, attempt): at least 3 whose answer is the rung's, and at least 2 contrast answers where available
 export function checkpointItems(items, id, attempt = 0) {
   const pool = checkpointPool(items, id);

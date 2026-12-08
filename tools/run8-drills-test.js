@@ -67,6 +67,11 @@ if (part === 'all' || part === 'plan') {
     if (p.slots.length !== n) runBad++;
   }
   ok(minTop >= 0.5 && minMw >= 0.4 && maxRun <= 4 && maxLess <= 0.2 && !runBad, `400 plans: top leak >= ${(minTop * 100).toFixed(0)}% (>= 50), multiway >= ${(minMw * 100).toFixed(0)}% (>= 40), longest same-leak run ${maxRun} (<= 4), lessons <= ${(maxLess * 100).toFixed(0)}% (<= 20), wrong length ${runBad}`);
+  { // B-071: a spot where every option is within 0.5 BB never lands in a scored set (nor as a sibling)
+    const flat = D.spots.filter(PD.isFlat); let served = 0;
+    for (let t = 0; t < 200; t++) { const p = PD.planSession(D.spots, { topLeak: LEAK_IDS[t % 6], n: 12, rng: mul(700 + t), due: flat.slice(0, 3).map(x => x.id) }); served += p.slots.filter(x => x.kind === 'post' && PD.isFlat(x.spot)).length + p.pool.filter(PD.isFlat).length; }
+    ok(flat.length > 0 && served === 0, `${flat.length} flat spots in the library (every option within 0.5 BB); served in 200 plans (as due too) or in the sibling pool: ${served}`);
+  }
   { // cross-day reviews injected into the plan: served, and the shares still hold
     const r2 = mul(31); let lost = 0, deferred = 0, qbad = 0;
     for (let t = 0; t < 300; t++) {

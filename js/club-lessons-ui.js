@@ -211,7 +211,7 @@ export function installClubLessons(ctx) {
     const top = CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null;
     const n = kind === 'today' ? Math.max(8, Math.min(30, Math.round(TODAY_SEC / paceSec()))) : kind === 'warmup' ? 8 : 12;
     const st = PD.load(), seen = new Set(Object.keys(st.items).map(Number));
-    const plan = PD.planSession(POST.spots, { topLeak, n, seen, due: PD.dueIds(), lessons: kind !== 'warmup' });
+    const plan = PD.planSession(POST.spots, { topLeak, n, seen, due: PD.dueIds(undefined, POST.spots.filter(x => !PD.isFlat(x))), lessons: kind !== 'warmup' });
     const sess = PD.makeSession(plan, topLeak);
     S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), post: true, topLeak, focusLesson: foc.id,
       focusLabel: topLeak ? LEAK_WORDS[topLeak] : 'no ClubWPT postflop leak recorded yet, so mixed spots' };

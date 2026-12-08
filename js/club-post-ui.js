@@ -94,7 +94,7 @@ export function installPostLadder(ctx) {
     });
   }
   function startDrills(id) {
-    const all = P.itemsOf(ITM, id), tries = P.loadPost().post.drills[id]?.n || 0;
+    const all = P.itemsOf(ITM, id).filter(x => !P.isFlat(x)), tries = P.loadPost().post.drills[id]?.n || 0;
     const sorted = all.slice().sort((a, b) => ((a.id + tries).length * 7 + a.id.charCodeAt(a.id.length - 1) * (tries + 1)) % 11 - ((b.id + tries).length * 7 + b.id.charCodeAt(b.id.length - 1) * (tries + 1)) % 11);
     S = { mode: 'drill', id, items: sorted.slice(0, 8), i: 0, res: [], loss: 0, t0: Date.now() };
     if (!S.items.length) return showRung(id);

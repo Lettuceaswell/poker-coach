@@ -51,7 +51,13 @@ export function record(id, leak, ok, day = dayOf(), { scored = true } = {}) {
   const L = o.leaks[leak] || (o.leaks[leak] = { n: 0, ok: 0 }); L.n++; if (ok) L.ok++;
   save(o); return o.items[id];
 }
-export const dueIds = (day = dayOf()) => Object.values(load().items).filter(e => e.due <= day).sort((a, b) => a.due - b.due).map(e => e.id);
+// servable: optional list of the spots a session can serve (trust-gated, not flat). Items outside it are dropped from the store,
+// so the home tiles never count a review no session would serve (B-071).
+export function dueIds(day = dayOf(), servable = null) {
+  const o = load();
+  if (servable) { const ok = new Set(servable.map(s => s.id)); let n = 0; for (const k of Object.keys(o.items)) if (!ok.has(o.items[k].id)) { delete o.items[k]; n++; } if (n) save(o); }
+  return Object.values(o.items).filter(e => e.due <= day).sort((a, b) => a.due - b.due).map(e => e.id);
+}
 export const drillChances = (leak) => load().leaks[leak] || { n: 0, ok: 0 };
 export function fadeOf() {
   const st = load().stats;
@@ -75,10 +81,18 @@ export function hintHTML(leak, lvl, esc = (x) => x) {
 }
 
 // ---- session planning ----
+// B-071: a spot where every option is within half a BB of every other teaches nothing and is left out of scored sets
+// (and out of the sibling pool). Same half-BB line as the shared grade rule (br-view MISTAKE_MIN_BB).
+export const FLAT_BB = 0.5;
+export function isFlat(sp) {
+  const b = (sp && Array.isArray(sp.opts) ? sp.opts : []).map(o => o.bb).filter(Number.isFinite);
+  return b.length >= 2 && Math.max(...b) - Math.min(...b) <= FLAT_BB;
+}
 const pickRand = (arr, rng) => arr.splice(Math.floor(rng() * arr.length), 1)[0];
 // spots: [{id, leak, nPlayers}]; topLeak: leak id or null; n: items in the session (incl. lessons).
 // -> {slots:[{kind:'post', spot}|{kind:'lesson'}], top, mw, lessons}
-export function planSession(spots, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true } = {}) {
+export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true } = {}) {
+  const spots = spots0.filter(s => !isFlat(s));
   // one old preflop lesson in sessions of 12+ (at most 20%; the top-leak and multiway shares leave room for no more when the top leak is heads-up only)
   const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
   const hasTop = !!topLeak && spots.some(s => s.leak === topLeak);
