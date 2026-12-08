@@ -354,7 +354,7 @@ export function openAnalysis(x) {
   const draw = async () => {
     root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
     const tab = state.tab, my = ++tok;
-    body.dataset.tab = tab; body.innerHTML = '<p class="dim small an-wait">Loading…</p>';
+    body.dataset.anTab = tab; body.innerHTML = '<p class="dim small an-wait">Loading…</p>';
     let html;
     try { html = await RENDER[tab](x); } catch (e) { html = `<p class="dim">This tab could not load right now (${String(e && e.message || e).replace(/[<>&]/g, '')}).</p>`; }
     if (my !== tok || state.tab !== tab) return;
