@@ -66,7 +66,8 @@ export function installPostLadder(ctx) {
     return `<div data-rung-example="1" data-example-item="${esc(it.id)}">${spotLine(it)}${answerHTML(it)}<p class="small">${esc(exWhy(it))}</p></div>`;
   }
   function exWhy(it) { const p = it.opts.find(o => o.key === it.pick), alt = it.opts.filter(o => o.key !== it.pick).sort((a, b) => b.bb - a.bb)[0];
-    return `Against this table the model pays ${fmtBB(p.bb)} for ${famName(p.key).toLowerCase()}${alt ? ` and ${fmtBB(alt.bb)} for ${famName(alt.key).toLowerCase()}` : ''}.`; }
+    const who = it.src === 'equity' ? 'Counted against the hands he bets here, it pays' : 'Against this table the model pays'; // equity items are not the table model
+    return `${who} ${fmtBB(p.bb)} for ${famName(p.key).toLowerCase()}${alt ? ` and ${fmtBB(alt.bb)} for ${famName(alt.key).toLowerCase()}` : ''}.`; }
 
   // ---------- items ----------
   // S: {mode: drill|cp, id, items, i, res[], t0}
