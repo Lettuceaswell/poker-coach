@@ -1084,7 +1084,11 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   if (near.length) {
     return { code: 'close', text: `Close: ${listWords([pk, ...near].map(x => x.label))} are within the margin of error here, so ${near.length > 1 ? 'any of them' : 'either'} is fine. The player to beat is most likely ${who}, who ${verb}.` };
   }
-  const other = o.filter((x, i) => i !== pickIdx).reduce((a, x) => (x.bb > a.bb ? x : a), o.find((x, i) => i !== pickIdx));
+  // the comparison is the best option of a different action (fold / check-call / bet-raise), so the gap is "raise vs call", not raise vs another raise size
+  const famOf = (k) => { const t = k.split(':')[0]; return t === 'check' || t === 'call' ? 'c' : t === 'fold' ? 'f' : 'r'; };
+  const diff = o.filter((x, i) => i !== pickIdx && famOf(x.key) !== famOf(pk.key));
+  const pool = diff.length ? diff : o.filter((x, i) => i !== pickIdx);
+  const other = pool.reduce((a, x) => (x.bb > a.bb ? x : a), pool[0]);
   const lc = (l) => { const t = String(l).replace(/ \(\d+% pot\)$/, ''); return t[0].toLowerCase() + t.slice(1); };
   const gain = f1(pk.bb - other.bb), vs = lc(other.label);
   const vsKey = (k) => o.find(x => x.key === k);
