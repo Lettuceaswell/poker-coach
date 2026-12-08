@@ -411,7 +411,7 @@ function render() {
   $('heroBox').classList.toggle('turn', heroTurn);
   $('heroStack').textContent = num(h.stack);
   // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it
-  { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<br>${session.topups} top-up${session.topups > 1 ? 's' : ''}` : ''}` : ''; }
+  { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<span class="hn-tu">${session.topups} top-up${session.topups > 1 ? 's' : ''}</span>` : ''}` : ''; }
   { const full = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
     $('heroHand').textContent = shortHand(full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
   $('heroBox').classList.toggle('winner', wins.has(heroI));

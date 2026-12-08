@@ -1248,3 +1248,15 @@ body[data-look="tv"] .hero-box .hero-hand { font-size: 14px; letter-spacing: .04
 body:not(.desk) .mixfoot .mixbar { flex-basis: 120px; }
 body:not(.desk) .mixfoot .meter-row { flex: 1 1 auto; min-width: 0; margin-top: 0; }
 body:not(.desk) .mixfoot .meter-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* B-048: TV on short phones (375x667): the seat box was taller than its row, so the stack sat on the table result (rule T12) */
+@media (max-height: 760px) {
+  body[data-look="tv"] .hero-box { padding-top: 10px; }
+  body[data-look="tv"] .hero-pos { height: 34px; font-size: 17px; }
+  body[data-look="tv"] .hero-stack { font-size: 26px; line-height: 1.15; }
+  body[data-look="tv"] .hero-net { line-height: 13px; margin-top: 0; }
+  body[data-look="tv"] .hero-box { padding-bottom: 8px; }
+  body[data-look="tv"] .hero-net { white-space: nowrap; font-size: 11px; }
+  body[data-look="tv"] .hero-net .hn-tu { display: inline; }
+  body[data-look="tv"] .hero-net .hn-tu::before { content: " · "; }
+}
+.hero-net .hn-tu { display: block; } /* B-048: the top-up count is its own line, except where the box is too short (TV, short phones) */
