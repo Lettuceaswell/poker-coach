@@ -21,5 +21,17 @@ ok(gradeBr(br, 'check').close === true && gradeBr(br, 'fold').close === false, '
 ok(gradeBr(br, 'raise', 6).tier === 'best' && gradeWord(gradeBr(br, 'raise', 6))[0] === 'Best', 'the pick is Best');
 ok(tierOf(false, 0.5, false) === 'good' && tierOf(false, 0.51, false) === 'mistake', 'clear of the pick: mistake only over 0.5 BB');
 
+// ---- B-004: third tier. Overlap with a point loss >= 1 BB is 'close' (amber, costs ~N BB, never green, not a mistake); >= 3 BB is a mistake whatever the bands
+ok(tierOf(false, 0.9, true) === 'good' && tierOf(false, 1, true) === 'close' && tierOf(false, 2.9, true) === 'close' && tierOf(false, 3, true) === 'mistake', 'overlap: <1 good, 1..3 close, >=3 mistake');
+// the Ladder AJ case (T11-D-11): call hi 20.4 reaches raise lo 9.6, but raise is worth 23 BB more -> mistake
+const aj = { opts: [{ key: 'raise:30', bb: 35, lo: 9.6, hi: 60 }, { key: 'call', bb: 12, lo: 3.6, hi: 20.4 }, { key: 'fold', bb: 0, lo: 0, hi: 0 }], pick: 'raise:30' };
+ok(!judge(aj, 'call').ok && judge(aj, 'call').tier === 'mistake', 'Ladder AJ: call 23 BB under the raise is a mistake although the bands overlap');
+const br4 = { options: [o('bet:6', 3, 1.5), o('check', 1.5, 1.5), o('fold', 2.5, 1)], pick: 'bet:6' };
+const g4 = gradeBr(br4, 'check'), w4 = gradeWord(g4);
+ok(g4.tier === 'close' && w4[1] === 'y' && /^Close, costs ~1\.5 BB$/.test(w4[0]) && !isMistake(recOf(g4)) && judge({ opts: br4.options, pick: 'bet:6' }, 'check').ok, `overlap, 1.5 BB: chip "${w4[0]}" amber, not a leak-record mistake, Ladder ok (tier close)`);
+ok(gradeWord(gradeBr(br4, 'fold'))[0] === 'Good', 'overlap under 1 BB: Good');
+const brS = { options: [o('bet:6', 3, 1.5), o('bet:2', 1.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' };
+ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only close tier says Size, costs ~N BB');
+
 if (bad) { console.log(`\n${bad} FAILED`); process.exit(1); }
 console.log('\nPASS');

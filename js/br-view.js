@@ -35,14 +35,28 @@ export function chosenOption(br, type, toBB) {
 //   same    chosen is the pick
 //   lossBB  pick.bb - chosen.bb (>= 0)
 //   overlap the chosen option's 95% band reaches the pick's (chosen.hi >= pick.lo); unknown counts as no overlap
-// tier: 'best' (the pick) | 'good' | 'mistake'. Mistake iff no overlap and the loss is over MISTAKE_MIN_BB.
+// tier (B-004, Levi approved option a):
+//   'best'    the pick
+//   'mistake' the loss is >= MISTAKE_GAP_BB (3 BB) whatever the bands, or the bands do not overlap and the loss is over MISTAKE_MIN_BB
+//   'close'   the bands overlap but the loss is >= CLOSE_COST_BB (1 BB): amber "Close, costs ~N BB", never green, not a mistake
+//   'good'    the rest (overlapping and under 1 BB, or clear of the pick by at most 0.5 BB)
 // "close" / "either is fine" wording is only for a chosen option that overlaps the pick.
-export const MISTAKE_MIN_BB = 0.5;
+export const MISTAKE_MIN_BB = 0.5, CLOSE_COST_BB = 1, MISTAKE_GAP_BB = 3;
 export function tierOf(same, lossBB, overlap) {
   if (same) return 'best';
   const l = Math.max(0, +lossBB || 0);
-  if (!overlap && l > MISTAKE_MIN_BB) return 'mistake';
-  return 'good';
+  if (l >= MISTAKE_GAP_BB) return 'mistake';
+  if (overlap) return l >= CLOSE_COST_BB ? 'close' : 'good';
+  return l > MISTAKE_MIN_BB ? 'mistake' : 'good';
+}
+// how any screen shows a tier: word + grade class (g green, y amber, r red). Other screens (drills, review) render the tier with this.
+export function tierLabel(tier, lossBB, sizeOnly = false) {
+  const n = `~${Math.max(0, +lossBB || 0).toFixed(1)} BB`;
+  if (tier === 'best') return ['Best', 'g'];
+  if (tier === 'mistake') return [sizeOnly ? 'Wrong size' : 'Mistake', 'r'];
+  if (tier === 'close') return [`${sizeOnly ? 'Size' : 'Close'}, costs ${n}`, 'y'];
+  if (sizeOnly && lossBB > MISTAKE_MIN_BB) return ['Size', 'y'];
+  return ['Good', 'g'];
 }
 // grade two option rows {key, bb, lo, hi}: the pick and the chosen one
 export function gradeOptions(pk, ch) {
@@ -56,10 +70,7 @@ export function gradeOptions(pk, ch) {
 export function gradeWord(g) {
   if (!g) return ['Estimate', 'n'];
   const sizeOnly = keyAction(g.pick).t === 'r' && keyAction(g.chosen).t === 'r' && g.chosen !== g.pick;
-  if (g.tier === 'mistake') return [sizeOnly ? 'Wrong size' : 'Mistake', 'r'];
-  if (g.tier === 'best') return ['Best', 'g'];
-  if (sizeOnly && g.lossBB > MISTAKE_MIN_BB) return ['Size', 'y'];
-  return ['Good', 'g'];
+  return tierLabel(g.tier, g.lossBB, sizeOnly);
 }
 export function gradeBr(br, type, toBB) {
   const pk = pickOption(br), ch = chosenOption(br, type, toBB);
@@ -108,7 +119,11 @@ function optRow(o, pick) {
 function closeNote(br) {
   const pk = pickOption(br), near = br.options.filter(o => o.key !== pk.key && o.hi >= pk.lo);
   if (!near.length) return '';
-  return ` Close: ${near.map(o => esc(shortLabel(o.label))).join(' and ')} ${near.length > 1 ? 'overlap' : 'overlaps'} ${esc(shortLabel(pk.label))}, so either is fine; options that do not overlap are graded on their own.`;
+  const fine = near.filter(o => tierOf(false, pk.bb - o.bb, true) === 'good'), costly = near.filter(o => !fine.includes(o));
+  const names = (a) => a.map(o => esc(shortLabel(o.label))).join(' and ');
+  return (fine.length ? ` Close: ${names(fine)} ${fine.length > 1 ? 'overlap' : 'overlaps'} ${esc(shortLabel(pk.label))}, so either is fine.` : '')
+    + (costly.length ? ` ${names(costly)} ${costly.length > 1 ? 'overlap' : 'overlaps'} it too but ${costly.length > 1 ? 'cost' : 'costs'} ${CLOSE_COST_BB} BB or more, so ${costly.length > 1 ? 'they are' : 'it is'} graded close, not fine.` : '')
+    + ' Options that do not overlap are graded on their own.';
 }
 export function tablePanelHTML(sp) {
   const st = sp.brState || 'working';

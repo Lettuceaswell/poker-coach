@@ -1064,10 +1064,10 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   const toCallBB = spot.toCall / spot.bb;
   const verb = b.station >= 0.45 ? 'calls too much and rarely bluffs' : b.maniac >= 0.4 ? 'bets and raises a lot, bluffs included' : b.passive >= 0.6 ? 'plays passively and rarely bluffs' : 'mixes in some bluffs';
   const type = pk.key.split(':')[0];
-  if (close) { // name only the options whose band reaches the pick's: the rest are not "either is fine" (B-003)
-    const near = o.filter((x, i) => i !== pickIdx && x.hi >= pk.lo);
-    const other = near.length ? near.map(x => x.label).join(' and ') : o[runnerIdx].label;
-    return { code: 'close', text: `Close: ${pk.label} and ${other} are within the margin of error here, so either is fine. The player to beat is most likely ${who}, who ${verb}.` };
+  // close text names only the options whose band reaches the pick's and that cost under 1 BB: the rest are not "either is fine" (B-003, B-004)
+  const near = close ? o.filter((x, i) => i !== pickIdx && x.hi >= pk.lo && pk.bb - x.bb < 1) : [];
+  if (near.length) {
+    return { code: 'close', text: `Close: ${pk.label} and ${near.map(x => x.label).join(' and ')} are within the margin of error here, so either is fine. The player to beat is most likely ${who}, who ${verb}.` };
   }
   const other = o.filter((x, i) => i !== pickIdx).reduce((a, x) => (x.bb > a.bb ? x : a), o.find((x, i) => i !== pickIdx));
   const gain = f1(pk.bb - other.bb);

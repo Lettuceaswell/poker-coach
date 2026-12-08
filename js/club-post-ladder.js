@@ -71,7 +71,7 @@ export function exampleOf(items, id, drills = null) {
   return all.find(s => !s.close && isRule(id, s)) || all.find(s => isRule(id, s)) || all[0] || null;
 }
 // grade a chosen family key against an item with the one shared rule (br-view.js gradeOptions, B-003): the CHOSEN option vs the pick.
-// -> {ok: not a mistake, tier: 'best'|'good'|'mistake', close: chosen overlaps the pick, lossBB}
+// -> {ok: not a mistake, tier: 'best'|'good'|'close'|'mistake' (B-004: 'close' = overlaps but costs >= 1 BB, amber, still ok), close: chosen overlaps the pick, lossBB}
 export function judge(it, chosenKey) {
   const pick = it.opts.find(o => o.key === it.pick), ch = it.opts.find(o => o.key === chosenKey) || it.opts.find(o => fam(o.key) === fam(chosenKey));
   if (!pick || !ch) return { ok: false, tier: null, close: false, lossBB: 0 };
