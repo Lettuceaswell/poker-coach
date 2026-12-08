@@ -71,6 +71,10 @@ try {
   if (row) {
     const n = all.length, hit = all.filter(r => r.hit).length / n, conf = all.reduce((a, r) => a + r.conf, 0) / n / 100, br2 = all.reduce((a, r) => a + (r.conf / 100 - (r.hit ? 1 : 0)) ** 2, 0) / n;
     ok(row.n === n && Math.abs(row.hit - hit) < 0.001 && Math.abs(row.conf - conf) < 0.001 && Math.abs(row.brier - br2) < 0.001, `Progress = recount (n ${n}, hit ${hit.toFixed(3)}, conf ${conf.toFixed(3)}, brier ${br2.toFixed(3)}): ${row.text.slice(0, 140)}`);
+    // B-072: every question names a type held by 1-2 seats; Progress prices the blind-guess base rate from the store
+    const base = all.reduce((a, r) => a + r.base, 0) / n;
+    const pr = await p.locator('[data-progress-reads]').first().evaluate(e => +e.dataset.baseRate);
+    ok(all.every(r => r.truth.length >= 1 && r.truth.length <= 2 && Math.abs(r.base - r.truth.length / 7) < 0.001) && Math.abs(pr - base) < 0.001 && /blind tap would be right/.test(row.text), `base rate stored and shown (${base.toFixed(3)})`);
     await p.screenshot({ path: SHOT + '/progress.png' });
   }
   // 4. backup contains the store
