@@ -612,8 +612,8 @@ function sizes(L) {
 // play), otherwise the minimum legal raise (Levi, 2026-12-06).
 function pickDefault(L) {
   const list = sizes(L);
-  const rs = (cs?.mix || []).filter(m => m.t === 'r');
-  const r = cs?.pick?.t === 'r' ? cs.pick : rs.sort((a, b) => b.freq - a.freq)[0];
+  const rs = (noPick(cs) ? [] : cs?.mix || []).filter(m => m.t === 'r');
+  const r = !noPick(cs) && cs?.pick?.t === 'r' ? cs.pick : rs.sort((a, b) => b.freq - a.freq)[0];
   lastSizeLabel = ''; lastSizeMine = false;
   if (settings.coach === 'always' && r && r.to && (r.freq >= 0.2 || cs.pick === r)) {
     selTo = clampTo(L, r.to * BB); // the coach's exact size, even when no chip has it (renderQuick adds one)
@@ -702,6 +702,7 @@ function highlightPick() {
   document.querySelectorAll('.rec').forEach(x => x.classList.remove('rec'));
   if (!heroTurn || !cs?.pick || settings.coach !== 'always') return;
   if (cs.brWithheld || cs.brInsane) return; // B-068: a withheld table answer (trust gate or sanity gate) is no pick: no green outline
+  if (noPick(cs)) return; // B-021: a placeholder (never-reached) mix is no pick either
   const t = cs.pick.t;
   const sel = t === 'r' ? '#actions [data-a="raise"]' : t === 'c' ? '#actions [data-a="call"], #actions [data-a="check"]' : '#heroCards';
   document.querySelectorAll(sel).forEach(x => x.classList.add('rec'));
@@ -1442,18 +1443,23 @@ function tag(sp) {
 }
 
 // what goes in the status line
+// B-021: Balanced never reaches this spot with this hand (a flat placeholder row): no mix, no die, no green pick before he acts,
+// unless a real table answer exists for the spot (ClubWPT preflop pool row), which keeps its own line.
+function noPick(sp) { return !!(sp && sp.unreached && !sp.tbl); }
+const unreachedLine = (sp) => `<span class="mixline dim" data-unreached>not reached with ${sp.hand}: Balanced has no answer here</span>`;
 // ClubWPT status line: both answers by name. The table pick is green (class picked on a b), Balanced is white (data-pick).
 function statusBlocks(sp) {
   const pct = (m) => `${m.label} ${Math.round(m.freq * 100)}%`;
   const balMix = (sp.bal || sp.mix).filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq);
   const topB = balMix[0];
-  const bal = balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
+  const bal = sp.unreached ? `<span class="mx dim" data-unreached>not reached with ${sp.hand}</span>` : balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
   const est = sp.estimateSpot ? ' <em data-estimate>estimate, rough</em>' : '';
   const green = (mix, pick) => ordered(mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${pick === m ? 'picked' : ''}" style="${pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${pct(m)}</b></span>`).join('');
   if (sp.tbl) {
     return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
   }
-  // no table answer: the pick shown is Balanced, green only as this labelled fallback
+  // no table answer: the pick shown is Balanced, green only as this labelled fallback (and never for a placeholder, B-021)
+  if (sp.unreached) return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet' : 'vs this table: none yet'}</em></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
   return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet, showing Balanced' : 'vs this table: none yet, showing Balanced'}</em><span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
 }
 function coachHTML() {
@@ -1465,12 +1471,13 @@ function coachHTML() {
     if (isClub()) {
       const anim2 = roll !== shownRoll ? ' anim' : '';
       shownRoll = roll;
-      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt"><span class="die${anim2}">${roll}</span>${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
+      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt">${noPick(cs) ? '' : `<span class="die${anim2}">${roll}</span>`}${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
     }
     const lv = cs.live ? `<span class="meter-row">${meter(cs.live)}</span>`
       : cs.three ? `<span class="meter-row"><span class="meter-text" data-coach="three-way">3-way solve · No guarantee</span></span>` : '';
     const anim = roll !== shownRoll ? ' anim' : '';
     shownRoll = roll;
+    if (cs.unreached) return `<span class="coach"><span class="coach-top"><span class="ct-txt">${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${unreachedLine(cs)}</span>`; // B-021
     return `<span class="coach"><span class="coach-top"><span class="ct-txt"><span class="die${anim}">${roll}</span>${cs.pos} · ${cs.hand}${tag(cs)}</span><button class="why-btn">Why?</button></span><span class="mixline">${parts}</span><span class="mixfoot">${mixBar(cs.mix)}${lv}</span></span>`;
   }
   if (graded) return graded.html;
