@@ -2115,7 +2115,10 @@ async function openOrbitReview(hands, opts = {}) {
     const kind = AH.gradeOf(d).table ? ' (vs this table)' : d.gcls === 'n' ? '' : ' (Balanced)'; // B-026: the grade says its kind
     const grade = `The coach graded your ${chosen(d)} <span class="grade ${d.gcls}">${d.grade}</span>${kind}.`;
     if (!e) return `<p class="verdict">${grade}</p>`;
-    return renderVerdict(d, n.truth, e.truth, grade);
+    // B-026: on a ClubWPT record the pick the verdict quotes is the Balanced mix (rec.mix), so it is named Balanced, never "the
+    // coach" beside a grade that may be vs this table
+    const v = renderVerdict(d, n.truth, e.truth, grade);
+    return d.mode === 'clubwpt' ? v.replace(/\band the coach (\w+)/, 'and Balanced $1') : v;
   }
   function calInner() {
     const sp = spots[cur], d = sp.d, qs = qsFor(sp);
