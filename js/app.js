@@ -1723,6 +1723,16 @@ function stepUnreached(d, grid) {
   if (d.street !== 'preflop' || !d.mix) return false;
   return isUnreached(d.mix, { reach: grid && grid.reach && d.cls != null ? grid.reach[d.cls] : null });
 }
+// B-023: with a table answer, both labelled blocks; without one, ONE Balanced block and one note (the old fallback repeated
+// the same bar twice plus "nothing to compare" on every step).
+function replayAnswersHTML(d) {
+  if (d.tmix) return answerBlocksHTML({ mix: d.tmix, tbl: d.tmix, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' });
+  const top = [...d.mix].sort((a, b) => b.freq - a.freq)[0];
+  const est = d.estimate || d.quality === 'estimate' ? ' <em data-estimate>estimate</em>' : '';
+  const how = d.quality === 'estimate' || d.estimate ? 'an estimate of Balanced' : d.quality === 'approx' ? 'an approximate Balanced answer' : 'Balanced';
+  return `<div data-answer="balanced" class="ans-block" data-fallback><h5 class="ans-lab">Balanced${est}</h5>${mixRows(d.mix, top ? top.label : d.pick)}</div>`
+    + `<p class="why-diff" data-why-diff data-dir="same" data-no-table>No table answer here, so this step is graded against ${how}.</p>`;
+}
 const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNREACHED_WORDS.replace('this hand', d.hand) : UNREACHED_WORDS}</p>`;
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
@@ -1737,11 +1747,11 @@ function replayHTML(h) {
       <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
-      <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
+      <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
         ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(factsFor(d)) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
-        ${d.quality !== 'exact' && d.quality !== 'solved' ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
+        ${d.quality !== 'exact' && d.quality !== 'solved' && !(d.mode === 'clubwpt' && !d.br && !d.tmix) ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
       </div></div>`;
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
@@ -1752,7 +1762,11 @@ function replayHTML(h) {
 function openReplay(h) { return openPanel(`Hand ${h.no}`, replayHTML(h)); }
 $('panelBody').addEventListener('click', (e) => {
   const st = e.target.closest('.rstep-head');
-  if (st) st.parentElement.classList.toggle('open');
+  if (st) { // B-023: one step open at a time, so a hand stays one screen on a phone
+    const step = st.parentElement, opening = !step.classList.contains('open');
+    if (opening) step.parentElement.querySelectorAll('.rstep.open').forEach(x => { if (x !== step) x.classList.remove('open'); });
+    step.classList.toggle('open', opening);
+  }
   const hr = e.target.closest('[data-hand]');
   if (hr) { const h = H.findHand(hr.dataset.hand); if (h) openReplay(h); }
 });
