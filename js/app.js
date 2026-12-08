@@ -1533,7 +1533,7 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : early ? 'acted before the table answer was ready: it is graded when the answer lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : early ? 'acted before the table answer was ready: it is graded when the answer lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
