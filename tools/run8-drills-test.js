@@ -122,7 +122,7 @@ if (part === 'all' || part === 'browser') {
     await ctx.addInitScript(seedClub(extra));
     await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text(); css = css.replaceAll('env(safe-area-inset-top)', S.t + 'px').replaceAll('env(safe-area-inset-bottom)', S.b + 'px'); r.fulfill({ response: res, body: css }); });
     const pg = await ctx.newPage(); pg.setDefaultTimeout(15000); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
-    await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeToday');
+    await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeCash'); // B-027: #modeToday hides at the ClubWPT table (the Start hero replaces it)
     return pg;
   };
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
@@ -142,7 +142,7 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForSelector('.drill-out [data-answer=table]');
       const rv = await pg.evaluate(() => { const o = document.querySelector('.drill-out'); const t = o.querySelector('[data-answer=table]'), b = o.querySelector('[data-answer=balanced]');
         const bar = document.querySelector('.drill-next-bar'), body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight;
-        return { bad: !!o.querySelector('.grade.r'), table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
+        return { bad: !!o.querySelector('.grade.r'), wordsAfter: (o.querySelector('[data-leak-words]') || {}).textContent || '', table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
       rows.push({ ...m, ...rv, spot: sp });
       if (perItem) await pg.evaluate((x) => { window.__off += x; }, perItem);
       await pg.click('.drill-next-bar button');
@@ -162,8 +162,10 @@ if (part === 'all' || part === 'browser') {
       const top = post.filter(r => r.top === '1').length, mw = post.filter(r => r.mw === '1').length, lessons = rows.filter(r => r.lesson).length;
       let run = 0, last = '', maxRun = 0; for (const r of post) { run = r.leak === last ? run + 1 : 1; last = r.leak; maxRun = Math.max(maxRun, run); }
       ok(n === 12 && top / n >= 0.5 && mw / n >= 0.4 && maxRun <= 4 && lessons / n <= 0.2, `${S.n}: ${n} items, ${top} top leak (${(100 * top / n).toFixed(0)}%), ${mw} multiway (${(100 * mw / n).toFixed(0)}%), longest same-leak run ${maxRun}, ${lessons} preflop lessons`);
-      ok(post.every(r => r.words.length > 20 && r.line.length > 10 && !/undefined|NaN/.test(r.line + r.words)), `${S.n}: every item shows its leak in words and the action line`);
-      ok(post.every(r => /vs this table/.test(r.table) && r.picks === 1 && r.opts >= 2 && (/Balanced/.test(r.balanced)) && !r.green), `${S.n}: reveal has "vs this table" options with BB, one green pick, Balanced beside it and not green`);
+      // B-010: the leak sentence is never shown before he answers; it comes with the reveal
+      ok(post.every(r => !r.words && r.wordsAfter.length > 20 && r.line.length > 10 && !/undefined|NaN/.test(r.line + r.wordsAfter)), `${S.n}: every item shows the action line, no leak sentence before the answer, the leak in words after the reveal`);
+      // B-034: Balanced only where it says something (multiway: not solved); no empty heads-up Balanced block
+      ok(post.every(r => /vs this table/.test(r.table) && r.picks === 1 && r.opts >= 2 && (r.spot.nPlayers >= 3 ? /Balanced/.test(r.balanced) : !r.balanced) && !r.green), `${S.n}: reveal has "vs this table" options with BB, one green pick, Balanced (multiway) beside it and not green`);
       ok(post.every(r => (r.spot.nPlayers >= 3 ? new RegExp(`not solved for ${r.spot.nPlayers} players`).test(r.balanced) : true) && (!r.spot.close || (r.closeAttr && /close/.test(r.table)))), `${S.n}: multiway Balanced says "not solved for N players"; close spots say close`);
       await pg.waitForSelector('[data-club-part=done]'); ok(pg.errs.length === 0, `${S.n}: no page errors ${pg.errs[0] || ''}`);
       await pg.context().close();
