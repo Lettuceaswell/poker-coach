@@ -30,7 +30,7 @@ import { openReport } from './report.js';
 import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import * as BRV from './br-view.js';
-import { sizeLessonHTML } from './size-lesson.js';
+import { sizeLessonHTML, handWords } from './size-lesson.js';
 import * as CP from './club-post.js';
 import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
@@ -409,8 +409,8 @@ function render() {
   $('heroStack').textContent = num(h.stack);
   // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it
   { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<span class="hn-tu">${session.topups} top-up${session.topups > 1 ? 's' : ''}</span>` : ''}` : ''; }
-  { const full = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
-    $('heroHand').textContent = shortHand(full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
+  { const full = h.cards.length ? (h.folded ? describe(h.cards) : ownHand(h.cards, b)) : '';
+    $('heroHand').textContent = boxHand(h.cards, h.folded ? [] : b, full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
   $('heroBox').classList.toggle('winner', wins.has(heroI));
   renderHeroCards(h);
   renderActions();
@@ -422,6 +422,22 @@ function render() {
 // R1 B-048: the seat box has room for one line: long hand names use rank letters ("Two Pair, Kings & Fives" -> "Two Pair, K & 5")
 const RANK_W = { Aces: 'A', Kings: 'K', Queens: 'Q', Jacks: 'J', Tens: 'T', Nines: '9', Eights: '8', Sevens: '7', Sixes: '6', Fives: '5', Fours: '4', Threes: '3', Twos: '2',
   Ace: 'A', King: 'K', Queen: 'Q', Jack: 'J', Ten: 'T', Nine: '9', Eight: '8', Seven: '7', Six: '6', Five: '5', Four: '4', Three: '3', Two: '2' };
+// B-069: name HIS holding, never the board's pair ("ace high, board paired", "top pair, good kicker (K)"): size-lesson handWords
+// on the flop and later; preflop and made hands keep the card-name words. Used by the live coach line (so rec.hand) and the hero box.
+function ownHand(cards, board) {
+  const all = [...cards, ...(board || [])], made = describe(all);
+  const w = board && board.length >= 3 && cards.length === 2 ? handWords(cards, board) : null;
+  return w && w !== made.toLowerCase() ? w : made;
+}
+// hero box: one line (B-048 / rule T12). Card-name words go through shortHand; handWords phrases drop the bracket and, if still
+// long, keep the part before the comma (the full phrase is the title)
+function boxHand(cards, board, full) {
+  if (!full || full === describe([...cards, ...(board || [])])) return shortHand(full || '');
+  let t = full.replace(/\s*\([^)]*\)/g, '');
+  if (t.length > 15) t = t.split(', ')[0];
+  if (t.length > 15) t = t.replace(/ under the board$/, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 function shortHand(t) {
   if (t.length <= 15) return t;
   const [head, ...rest] = t.split(', ');
@@ -1313,7 +1329,7 @@ function postflopSpot() {
   const h = hero();
   const e = estimate(game, heroI, S && S.strat ? S.strat : null);
   const pos = game.positions()[heroI];
-  const desc = describe([...h.cards, ...game.board]);
+  const desc = ownHand(h.cards, game.board); // B-069: his holding, not the board's pair
   if (!e) return { off: true, pos, hand: desc, why: 'no range data' };
   const cur = Math.max(...game.players.map(p => p.bet)) / BB;
   const mix = e.mix.map(m => ({
