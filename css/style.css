@@ -1187,3 +1187,9 @@ body:not(.desk) #seats .seat { cursor: pointer; }
 body:not(.desk) #status::before { content: ""; float: right; width: var(--potw, 120px); height: 38px; position: static; }
 body:not(.desk) #status .coach-top { padding-right: 0; }
 .hero-net { font-size: 12px; line-height: 14px; white-space: normal; text-align: center; max-width: 100%; padding: 0 6px; }
+
+/* R1 lane table */
+/* B-008: an armed pre-action is loud (amber, never green: green is the coach's pick) and says it is armed */
+#actions .btn.pre.on { border-color: #f0a83a; color: #ffc46b; background: rgba(240, 168, 58, .16); box-shadow: 0 0 0 1px #f0a83a inset; font-weight: 600; }
+#actions .btn.pre.on::before { content: "\2713\00a0"; }
+body[data-look="paper"] #actions .btn.pre.on { color: #8a4f00; border-color: #b86e00; background: rgba(184, 110, 0, .12); }

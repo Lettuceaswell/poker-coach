@@ -493,6 +493,10 @@ let nextResolve = null;
 // advance action picked while waiting: null | 'checkfold' | 'check' | 'call' | 'callany'
 let pre = null;
 let preCall = 0;
+// R1 B-008: the pre-action row appears where Call/Check/Next just were, so a fast second tap used to arm it. Taps on it are
+// ignored for PRE_GUARD ms after it appears (rowKind changes into 'pre'), and an armed button is loud (amber, check mark).
+const PRE_GUARD = 400;
+let rowKind = '', preRowAt = 0;
 let selTo = 0;        // raise size picked for this decision
 let selLabel = '';
 let lastSizeLabel = ''; // the chip the decision opened on (his last size for this spot); marked, never changed by a solve
@@ -602,11 +606,13 @@ function renderActions() {
   if (heroTurn && !game.handOver && !userSized && settings.coach === 'always') pickDefault(game.legal()); // a coach answer that landed (or was re-read) since the deal sets the size
   renderQuick();
   if (game.handOver) {
+    rowKind = 'over';
     el.innerHTML = `<button class="btn sq replay-btn" data-a="replay" aria-label="Replay hand"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn primary next-btn" data-a="next">Next hand</button>`;
     return;
   }
   if (!heroTurn) {
     if (h.folded || h.allIn) {
+      rowKind = 'wait';
       el.classList.add('waiting');
       el.innerHTML = `<button class="btn" disabled>${h.allIn ? 'All-in' : 'Wait for the next hand'}</button>`;
       return;
@@ -616,10 +622,13 @@ function renderActions() {
     if (pre === 'check' && owe > 0) pre = null;
     if (pre === 'call' && owe !== preCall) pre = null;
     const mid = owe === 0 ? ['check', 'Check'] : ['call', `Call ${amt(owe)}`];
-    const b = (k, t) => `<button class="btn pre ${pre === k ? 'on' : ''}" data-pre="${k}">${t}</button>`;
+    if (rowKind !== 'pre') preRowAt = performance.now();
+    rowKind = 'pre';
+    const b = (k, t) => `<button class="btn pre ${pre === k ? 'on' : ''}" data-pre="${k}" aria-pressed="${pre === k}"${pre === k ? ' title="Armed: plays itself when it is your turn. Tap to cancel."' : ''}>${t}</button>`;
     el.innerHTML = b('checkfold', owe === 0 ? 'Check/Fold' : 'Fold') + b(mid[0], mid[1]) + b('callany', 'Call any');
     return;
   }
+  rowKind = 'turn';
   const L = game.legal();
   const callAll = L.toCall >= h.stack;
   const first = L.canCheck ? `<button class="btn" data-a="check">Check</button>`
@@ -652,6 +661,7 @@ function heroAct(type, to) {
 $('actions').addEventListener('click', (e) => {
   const p = e.target.closest('button[data-pre]');
   if (p) {
+    if (performance.now() - preRowAt < PRE_GUARD) return; // a double tap's second half, not a choice
     const k = p.dataset.pre;
     pre = pre === k ? null : k;
     if (pre === 'call') { const h = hero(); preCall = Math.min(game.currentBet - h.bet, h.stack); }
@@ -968,6 +978,7 @@ async function loop() {
       if (p.isHero) {
         acting = -1;
         const L = game.legal();
+        const preKind = pre; // what was armed: a row pre-action plays itself, so it is tagged auto and kept out of his record
         let auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
           : pre === 'checkfold' ? (L.canCheck ? 'check' : 'fold')
           : pre === 'check' && L.canCheck ? 'check'
@@ -980,11 +991,14 @@ async function loop() {
         const autoF = !auto && autoFoldSpot(cs);
         if (autoF) { auto = 'fold'; if (!cs) cs = readSpot(true); autoFoldNote(cs); } // coach off: still logged, as assisted
         if (preAuto && auto === 'fold' && !cs) cs = readSpot(true); // folded on the deal: logged as assisted
-        assisted = autoF || (preAuto && auto === 'fold') || (!auto && (settings.coach === 'always' || pendingAssist));
+        const rowAuto = !!auto && preKind !== 'fold' && !autoF && !(preAuto && auto === 'fold'); // armed Check/Fold, Check, Call, Call any
+        assisted = autoF || (preAuto && auto === 'fold') || rowAuto || (!auto && (settings.coach === 'always' || pendingAssist));
+        autoPlayed = autoF || (preAuto && auto === 'fold') || rowAuto; // R1 B-008: rec.auto, excluded like assisted
         pendingAssist = false;
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
           grade(auto);
+          autoPlayed = false;
           game.act(auto);
         } else {
           userSized = false;
@@ -1010,6 +1024,7 @@ async function loop() {
       if (game.handOver && !hero().folded) { await sleep(260); potToWinners(); }
       if (game.street !== street && !game.handOver) {
         street = game.street;
+        if (pre !== 'fold') pre = null; // a pre-action is for one street only (Check/Fold no longer stays armed into the next)
         render();
         await sleep(settings.speed === 'fast' ? 300 : 600);
       } else render();
@@ -1112,6 +1127,7 @@ onLoadStage(() => { if (stageT) return; stageT = setTimeout(() => { stageT = 0; 
 
 let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
+let autoPlayed = false; // R1 B-008: this decision played itself (armed pre-action, auto-fold): logged with auto:true and assisted
 let assisted = false; // the solver's pick was visible before he acted on this decision (coach 'always', Why?/Coach, Analysis reveal)
 let pendingAssist = false; // solver view opened mid-hand before his turn: counts for his next decision
 const markAssisted = () => {
@@ -1418,6 +1434,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     }
   }
   if (assisted) rec.assisted = true;
+  if (autoPlayed) rec.auto = true; // R1 B-008 (table lane): played itself, never his choice
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot
