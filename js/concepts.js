@@ -609,7 +609,7 @@ function run(ctx, plan) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1';
       const i = +b.dataset.i, ok = i >= 0 && !!card.choices[i].ok;
-      acts.querySelectorAll('button').forEach((x) => { x.disabled = true; const k = +x.dataset.i; if (k === i) x.classList.add('chosen'); if (k >= 0 && card.choices[k].ok) x.classList.add('rec'); });
+      acts.querySelectorAll('button').forEach((x) => { x.disabled = true; const k = +x.dataset.i; if (k === i) x.classList.add('chosen'); if (k >= 0 && card.choices[k].ok) x.classList.add('rec', 'coach-pick'); });
       total++; if (ok) right++;
       const isRetry = back.has(key(cid, type));
       if (!isRetry && !(plan.kind === 'practice' && ok)) record(cid, type, ok, { sweep: plan.kind === 'sweep' }, today);
