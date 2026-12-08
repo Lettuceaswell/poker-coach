@@ -148,18 +148,18 @@ export function drillStats(mode) {
 export function netSummary(mode, { days = null, now = Date.now() } = {}) {
   const since = days ? now - days * DAY : 0;
   const hs = hands({ mode, live: false }).filter(h => (h.t || 0) >= since);
-  let net = 0, tbl = 0, bal = 0, unpriced = 0;
+  let net = 0, tbl = 0, bal = 0, unpriced = 0, tn = 0, bn = 0;
   for (const h of hs) {
     net += h.net / h.bb;
     for (const d of h.decisions || []) {
       if (d.assisted) continue;
       const g = gradeOf(d);
-      if (g.table?.mistake) { if (g.table.bb != null) tbl += g.table.bb; else unpriced++; }
-      if (g.balanced?.mistake) { if (g.balanced.bb != null) bal += g.balanced.bb; else unpriced++; }
+      if (g.table?.mistake) { if (g.table.bb != null) { tbl += g.table.bb; tn++; } else unpriced++; }
+      if (g.balanced?.mistake) { if (g.balanced.bb != null) { bal += g.balanced.bb; bn++; } else unpriced++; }
     }
   }
-  const per100 = (x) => (hs.length ? r1(100 * x / hs.length) : null);
-  return { hands: hs.length, net: r1(net), tablePer100: per100(tbl), balancedPer100: per100(bal), tableBB: r1(tbl), balancedBB: r1(bal), unpriced };
+  const per100 = (x, k) => (hs.length && k ? r1(100 * x / hs.length) : null); // null = no priced mistake of that kind
+  return { hands: hs.length, net: r1(net), tablePer100: per100(tbl, tn), balancedPer100: per100(bal, bn), tablePriced: tn, balancedPriced: bn, tableBB: r1(tbl), balancedBB: r1(bal), unpriced };
 }
 
 // ---- small shared text ----

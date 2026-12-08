@@ -235,7 +235,27 @@ function tabStats(x) {
     [clubOf(x) ? 'Warm-up and drill spots answered' : 'Drills answered', dr.n], ['Calibration', h.calib.n ? `${h.calib.hits} of ${h.calib.n} caught` : 'no data'],
   ];
   if (clubOf(x)) { const c = AH.clubPostSpots(); rows.splice(3, 0, ['Postflop graded spots (vs this table)', c.n ? `${Math.round(100 * c.ok / c.n)}% right of ${c.n}` : 'no data']); }
-  return `<section>${rows.map(([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`).join('')}</section>`;
+  const line = ([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`;
+  const order = clubOf(x) ? ['clubwpt', 'six'] : ['six', 'clubwpt'];
+  const long = order.map((m, i) => longRun(m, i === 0)).join('');
+  return `<section><h4 class="an-sec">This table</h4>${rows.map(line).join('')}</section>${long}`;
+}
+// B-041: the long run, from the stored hands of each table; a new table never resets it. vs this table and Balanced
+// mistake costs stay on separate lines, and only priced mistakes are counted in BB (the rest are counted, unpriced).
+function longRun(mode, always) {
+  const all = AH.netSummary(mode), d30 = AH.netSummary(mode, { days: 30 });
+  if (!all.hands && !always) return '';
+  const name = mode === 'clubwpt' ? 'ClubWPT' : '6-max';
+  const sign = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} BB`;
+  if (!all.hands) return `<section data-long-run="${mode}"><h4 class="an-sec">${name} · long run</h4><p class="dim small">No ${name} hands stored yet.</p></section>`;
+  const rows = [
+    [`All stored hands (${all.hands})`, sign(all.net)],
+    [`Last 30 days (${d30.hands} hand${d30.hands === 1 ? '' : 's'})`, d30.hands ? sign(d30.net) : 'no hands'],
+  ];
+  if (mode === 'clubwpt') rows.push(['BB lost to mistakes per 100 hands, vs this table', all.tablePer100 != null ? all.tablePer100.toFixed(1) : 'no priced mistake']);
+  rows.push(['BB lost to mistakes per 100 hands, Balanced', all.balancedPer100 != null ? all.balancedPer100.toFixed(1) : 'no priced mistake']);
+  return `<section data-long-run="${mode}"><h4 class="an-sec">${name} · long run</h4>${rows.map(([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`).join('')}
+    <p class="small dim">Unaffected by starting a new table. The store keeps your last 400 hands per table. Mistake BB counts only mistakes with a real BB price${all.unpriced ? `; ${all.unpriced} more mistake${all.unpriced > 1 ? 's have' : ' has'} no BB price and ${all.unpriced > 1 ? 'are' : 'is'} not in these numbers` : ''}. Assisted decisions are left out.</p></section>`;
 }
 
 function tabTools(x) {
