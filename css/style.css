@@ -1205,3 +1205,9 @@ body[data-look="paper"] #actions .btn.pre.on { color: #8a4f00; border-color: #b8
 #status.why-tap .grade::before { content: ""; position: absolute; inset: -12px -6px; } /* 44 px tap target without moving the line */
 /* B-063: New table asks before dropping a hand in play */
 #newTable.confirm { border-color: #f0a83a; color: #ffc46b; font-weight: 600; }
+/* B-056: his net for the hand under the winner line (gold up, red down; green stays the coach's) */
+#status .net-line { font-weight: 700; font-size: 15px; color: var(--text); }
+#status .net-line.up { color: var(--win); }
+#status .net-line.down { color: #ff8a80; }
+body[data-look="paper"] #status .net-line.up { color: #8a6400; }
+body[data-look="paper"] #status .net-line.down { color: #b3261e; }

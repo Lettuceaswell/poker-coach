@@ -158,6 +158,7 @@ const chipText = (p) => (!p.bet ? '' : p.betPct != null && !p.allIn ? `${p.betPc
 
 // ---------- render ----------
 let boardShown = 0;
+let heroStart = null; // his stack when this hand was dealt (R1 B-056 net line)
 let heroKey = '';
 let acting = -1;
 
@@ -378,7 +379,11 @@ function render() {
     const names = [...wins.keys()].map(i => (ps[i].isHero ? 'You' : game.positions()[i] || 'Seat'));
     const total = [...payouts().values()].reduce((s, v) => s + v, 0);
     const verb = names.length > 1 ? 'split' : names[0] === 'You' ? 'win' : 'wins';
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}`;
+    // R1 B-056: what this hand did to his stack, under who won the pot (net, so a win shows what he gained, not the gross pot)
+    const dn = heroStart != null && !hero().out ? hero().stack - heroStart : null;
+    const u = settings.unit === 'bb' ? ' BB' : '';
+    const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
+    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}`;
   } else if (coachHTML()) {
     const html = coachHTML();
     // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
@@ -1015,6 +1020,7 @@ async function loop() {
     refill();
     const h0 = hero();
     const startStack = h0.stack;
+    heroStart = startStack;
     save();
     await gate();
     game.startHand();
