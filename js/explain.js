@@ -177,10 +177,23 @@ export function replayLine(d) {
 // and how often they fold to his raise. A cause is stated only when those numbers support it; otherwise it says what they are
 // and that the players still to act account for the rest. Pure: strategies in, { dir, text } out (dir = answers.diffDir).
 const widthOf = (reach) => { let w = 0; for (let c = 0; c < 169; c++) w += COMBOS169[c] * reach[c]; return w / 1326; };
+// One action's share of the FULL row. The pool tree has extra limp columns after the base ones; strategyAt() on a base node
+// reads only the base columns and renormalises, which would drop the pool's limps and inflate its open width.
+function fullShare(strat, node, c, ai) {
+  const off = strat.offsets[node.id]; if (!(off >= 0)) return null;
+  const K = strat.kx ? strat.kx[node.id] : node.acts.length;
+  let sum = 0; for (let i = 0; i < K; i++) sum += strat.data[off + c * K + i];
+  return sum ? strat.data[off + c * K + ai] / sum : 1 / K;
+}
+function reachFull(strat, tree, path, p) {
+  const r = new Float32Array(169).fill(1);
+  for (const st of path) { if (st.p !== p) continue; const nd = tree.nodes[st.id]; for (let c = 0; c < 169; c++) { const x = nd ? fullShare(strat, nd, c, st.ai) : 0; r[c] *= x == null ? 0 : x; } }
+  return r;
+}
 function foldShare(strat, node, reach) {
   const fi = node.acts.findIndex(a => a.t === 'f'); if (fi < 0) return null;
   let a = 0, t = 0;
-  for (let c = 0; c < 169; c++) { const w = COMBOS169[c] * reach[c]; if (!w) continue; const p = strategyAt(strat, node, c); if (!p) continue; a += w * p[fi]; t += w; }
+  for (let c = 0; c < 169; c++) { const w = COMBOS169[c] * reach[c]; if (!w) continue; const p = fullShare(strat, node, c, fi); if (p == null) continue; a += w * p; t += w; }
   return t ? a / t : null;
 }
 const ACTW = { raise: 'raises', call: 'calls', fold: 'folds' };
@@ -194,7 +207,7 @@ export function exploitReason({ n, path, nodeId, tbl, bal }, balStrat, poolStrat
   let agg = null, raisesBefore = 0;
   path.forEach((s, i) => { const nd = tree.nodes[s.id]; const a = nd && nd.acts[s.ai]; if (a && a.t === 'r') { raisesBefore++; if (s.p !== heroP) agg = { p: s.p, k: raisesBefore, i }; } });
   if (!agg) return { dir: d.dir, text: head };
-  const rB = reachAt(balStrat, n, path, agg.p), rP = reachAt(poolStrat, n, path, agg.p);
+  const rB = reachFull(balStrat, tree, path, agg.p), rP = reachFull(poolStrat, tree, path, agg.p);
   const wB = widthOf(rB), wP = widthOf(rP);
   const who = labels[agg.p] || 'The raiser';
   const verb = agg.k === 1 ? 'opens' : agg.k === 2 ? '3-bets' : agg.k === 3 ? '4-bets' : 'raises';

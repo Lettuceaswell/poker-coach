@@ -1437,6 +1437,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
       const S = strategies[sp.n];
       const d = S && S.strat ? preflopDetail(game, heroI, S.strat, t) : null;
       if (d) { rec.facts = d.facts; if (d.eq != null) rec.eq = d.eq; rec.path = d.path.map(x => ({ id: x.id, ai: x.ai, p: x.p })); }
+      if (d && poolRec && sp.tbl && S.pool) rec.why = exploitReason({ n: sp.n, path: d.path, nodeId: d.node.id, tbl: sp.tbl, bal: sp.bal || sp.mix }, S.strat, S.pool.strat).text; // B-061: replay shows it even before the answers load
     } catch (e) { /* explanations are best-effort */ }
   } else {
     rec.eq = sp.eqNum ?? null;
@@ -1746,6 +1747,7 @@ function replayAnswersHTML(d) {
   if (d.tmix) { // B-061: the reason is built from the model's per-seat numbers on this line, not a canned sentence
     const S = strategies[d.n];
     const why = exploitReason({ n: d.n, path: d.path, nodeId: d.nodeId, tbl: d.tmix, bal: d.mix }, S && S.strat, S && S.pool && S.pool.strat);
+    if (!(S && S.strat && S.pool) && d.why) why.text = d.why; // answers not loaded yet: the reason stored when he played
     return answerBlocksHTML({ mix: d.tmix, tbl: d.tmix, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }, { why: false }) + exploitReasonHTML(why);
   }
   const top = [...d.mix].sort((a, b) => b.freq - a.freq)[0];
@@ -1788,7 +1790,23 @@ function replayHTML(h) {
     ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}`;
   return head + `<div class="rsteps">${steps}</div>`;
 }
-function openReplay(h) { return openPanel(`Hand ${h.no}`, replayHTML(h)); }
+function openReplay(h) {
+  const done = openPanel(`Hand ${h.no}`, replayHTML(h));
+  // B-061: a table answer's reason needs the 8-seat answers; older records stored none, so load them and redraw this view once
+  const n = (h.decisions.find(d => d.tmix && !d.why && d.n) || {}).n;
+  if (n && !(strategies[n] && strategies[n].strat && strategies[n].pool)) {
+    const view = panelView();
+    if (!strategies[n]) loadStrategy(n);
+    (async () => {
+      for (let i = 0; i < 240 && !(strategies[n] && strategies[n].strat && strategies[n].pool); i++) { if (strategies[n] === 'missing') return; await new Promise(r => setTimeout(r, 250)); }
+      if (!(strategies[n] && strategies[n].pool) || !view.isConnected) return;
+      const open = [...view.querySelectorAll('.rstep')].findIndex(x => x.classList.contains('open'));
+      view.innerHTML = replayHTML(h);
+      if (open >= 0) { const st = view.querySelectorAll('.rstep')[open]; if (st) st.classList.add('open'); }
+    })();
+  }
+  return done;
+}
 $('panelBody').addEventListener('click', (e) => {
   const st = e.target.closest('.rstep-head');
   if (st) { // B-023: one step open at a time, so a hand stays one screen on a phone
