@@ -1193,3 +1193,6 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 #actions .btn.pre.on { border-color: #f0a83a; color: #ffc46b; background: rgba(240, 168, 58, .16); box-shadow: 0 0 0 1px #f0a83a inset; font-weight: 600; }
 #actions .btn.pre.on::before { content: "\2713\00a0"; }
 body[data-look="paper"] #actions .btn.pre.on { color: #8a4f00; border-color: #b86e00; background: rgba(184, 110, 0, .12); }
+/* B-013: "Coach on: decisions not counted" note when the coach is turned on (same pill as the auto-fold note) */
+#coachNote { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 190px); transform: translate(-50%, 8px); padding: 7px 12px; max-width: calc(100vw - 16px); border-radius: 999px; background: rgba(20,20,22,.94); color: #ffc46b; border: 1px solid #f0a83a; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 45; }
+#coachNote.on { opacity: 1; transform: translate(-50%, 0); }

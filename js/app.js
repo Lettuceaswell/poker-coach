@@ -8,6 +8,7 @@ import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
+import * as CLUB from './club-store.js';
 import * as LS from './leakstate.js';
 import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
@@ -47,7 +48,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+// R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
@@ -183,8 +185,28 @@ function applySettings() {
   });
   const net = session.net / BB;
   const acc = session.pfN ? ` · Preflop ${Math.round(100 * session.pfGood / session.pfN)}% (${session.pfN})` : '';
-  const as = H.assistedCount();
+  const as = assistedAll();
   $('sessionStats').textContent = `Hands ${session.hands} · Net ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB${acc} · Assisted ${as.assisted} of ${as.all} decisions (not counted)`;
+}
+
+// R1 B-013: assisted / all decisions over both tables (6-max store and the ClubWPT store, each with its live hand)
+function assistedAll() {
+  let n = 0, all = 0;
+  const count = (hands, live) => { for (const h of [...hands, ...(live && !hands.some(x => x.no === live.no) ? [live] : [])]) for (const d of h.decisions || []) { all++; if (d.assisted) n++; } };
+  count(H.history.hands || [], H.history.live);
+  try { const S = CLUB.load(); count(S.hands || [], S.live); } catch { /* no ClubWPT store yet */ }
+  return { assisted: n, own: all - n, all };
+}
+// R1 B-013: whenever the coach is turned on, say once that these decisions do not count
+let noteTimer = 0;
+function coachOnNote() {
+  let el = document.getElementById('coachNote');
+  if (!el) { el = document.createElement('div'); el.id = 'coachNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = 'Coach on: not counted';
+  const hb = $('heroBox').getBoundingClientRect(); // over the top of his seat box (the switch he just used), clear of the board and the buttons
+  if (hb.width && !$('menu').classList.contains('on')) { el.style.left = Math.round(hb.left + hb.width / 2) + 'px'; el.style.top = Math.round(hb.top + 8) + 'px'; el.style.bottom = 'auto'; }
+  else { el.style.left = ''; el.style.top = ''; el.style.bottom = ''; }
+  el.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
 
 function winnersSet() {
@@ -827,7 +849,8 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
   const k = seg.dataset.key; let v = b.dataset.v;
   if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold') v = v === 'true';
   if (k === 'seats') v = +v;
-  if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false; // turning the coach off turns auto-fold off; he can turn it back on
+  if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false;
+  if (k === 'coach' && v === 'always' && settings.coach !== 'always') coachOnNote(); // turning the coach off turns auto-fold off; he can turn it back on
   if (k === 'table') {
     if (v === (settings.table || '6max')) return;
     if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
@@ -2069,7 +2092,7 @@ $('analysisBtn').addEventListener('click', () => openAnalysis(analysisCtx()));
 // Turning it on during your decision shows the solver's pick, so that decision counts as assisted.
 function toggleCoach() {
   settings.coach = settings.coach === 'always' ? 'after' : 'always';
-  if (settings.coach === 'always') { if (heroTurn && !cs) cs = readSpot(); markAssisted(); }
+  if (settings.coach === 'always') { if (heroTurn && !cs) cs = readSpot(); markAssisted(); coachOnNote(); }
   applySettings(); render(); save();
   return true;
 }
