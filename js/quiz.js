@@ -4,7 +4,7 @@
 // back in the session when missed and across days (js/schedule.js; Cepeda et al. 2006, 2008); the worked
 // example and method fade as the hit rate rises (Renkl & Atkinson 2003; Kalyuga et al. 2003).
 // Text rules: say "percent" (never a percent sign: the solver-mix format is reserved), no "blocked" words.
-import { fadeLevel, scaffoldHTML, wireHint } from './drill-coach.js';
+import { fadeLevel, revealMethodHTML, wireHint } from './drill-coach.js';
 import * as SCH from './schedule.js';
 
 const f1 = (x) => String(Math.round(x * 10) / 10);
@@ -111,8 +111,33 @@ function pctChoices(c, wrongs) {
 const strStreet = (s) => ({ preflop: 'preflop', flop: 'flop', turn: 'turn', river: 'river' }[s.street] || '');
 const where = (s) => s.src === 'sample' ? 'Sample spot' : `Your ${strStreet(s) ? strStreet(s) + ' ' : ''}${s.src}`;
 
+// Worked example (B-040): other numbers whose bet-to-pot ratio differs from the question's and whose result is none of the
+// answer buttons, so the example teaches the method without handing over the answer.
+const EX_PAIRS = [[6, 2], [10, 5], [8, 2], [12, 3], [9, 3], [20, 5], [5, 5], [16, 4], [7, 7], [18, 9], [30, 10], [11, 4]];
+const EX_SPR = [[40, 10], [36, 12], [50, 25], [45, 9], [70, 10], [24, 8], [90, 6]];
+export function workedExample(kind, P, B, choiceVals) {
+  const bad = new Set(choiceVals.map(Number));
+  if (kind === 'spr') {
+    const [s, p] = EX_SPR.find(([s, p]) => !bad.has(Math.round(s / p * 10) / 10) && s / p !== P / B) || EX_SPR[0]; // spr: P = stack, B = pot
+    return `Worked example with other numbers: ${s} BB behind and a ${p} BB pot gives ${s} / ${p} = ${Math.round(s / p * 10) / 10}.`;
+  }
+  const f = { equity: (p, b) => b / (p + 2 * b), mdf: (p, b) => p / (p + b), fold: (p, b) => b / (p + b) }[kind];
+  const [p, b] = EX_PAIRS.find(([p, b]) => Math.abs(b / p - B / P) > 1e-9 && !bad.has(pc(f(p, b)))) || EX_PAIRS[0];
+  const r = pc(f(p, b));
+  if (kind === 'equity') return `Worked example with other numbers: a bet of ${b} into ${p} makes a final pot of ${p} + ${b} + ${b} = ${p + 2 * b}, and ${b} / ${p + 2 * b} = ${r} percent.`;
+  if (kind === 'mdf') return `Worked example with other numbers: a bet of ${b} into ${p} gives ${p} / (${p} + ${b}) = ${p} / ${p + b} = ${r} percent to defend.`;
+  return `Worked example with other numbers: a bet of ${b} into ${p} risks ${b} to win ${p}, so ${b} / (${p} + ${b}) = ${b} / ${p + b} = ${r} percent.`;
+}
+const withExample = (it, kind, P, B) => { it.parts.example = workedExample(kind, P, B, it.choices.map(c => c.v)); return it; };
+
 // returns { q, parts, choices, truth, explain, bb, tag }
 export function build(spec) {
+  const it = build0(spec);
+  if (spec.kind === 'spr') return withExample(it, 'spr', spec.S, spec.P);
+  if (spec.kind !== 'blocker') return withExample(it, spec.kind, spec.P, spec.B);
+  return it;
+}
+function build0(spec) {
   const { kind, P, B } = spec;
   const w = where(spec);
   if (kind === 'equity') {
@@ -223,6 +248,16 @@ export function nextSpec(H, streamN, opts = {}) {
 }
 
 // ---------- rendering ----------
+// B-040: before the answer only the question and a Hint button show; the definition, method and worked example sit behind
+// Hint (fading with accuracy: fadeLevel), and the method repeats in the reveal. Retrieval first (Roediger & Karpicke 2006).
+function hintOnlyHTML(parts, lvl) {
+  const steps = lvl === 'full' ? parts.steps : [parts.brief];
+  const ex = lvl === 'min' ? '' : `<p class="cb-ex" data-coach="example">${parts.example}</p>`;
+  return `<div class="coach-box hint-box" data-level="${lvl}">
+    <button class="btn ghost hint-tog" type="button" data-coach="hint-toggle" aria-expanded="false">Hint</button>
+    <div class="cb-hint" data-coach="hint" hidden><p class="cb-def" data-coach="definition">${parts.definition}</p>
+      <div class="cb-m" data-coach="method">${steps.map(x => `<p>${x}</p>`).join('')}</div>${ex}<p class="cb-hint-q">${parts.hint}</p></div></div>`;
+}
 // ctx: { openPanel, panelView, H }; opts: { title, streamN(), onNext(), moneyOnly }
 export function showQuiz(ctx, opts) {
   const { H } = ctx;
@@ -237,7 +272,7 @@ export function showQuiz(ctx, opts) {
     <p class="quiz-spot">${esc(it.q)}</p>
     ${leakRow}
     <p class="small dim">${review ? 'A question you missed earlier is back.' : 'Short recall question.'} ${esc(spec.src === 'sample' ? 'This one uses a labeled sample spot.' : 'Numbers come from your stored hand; its result stays hidden.')}</p>
-    ${scaffoldHTML(it.parts, lvl)}
+    ${hintOnlyHTML(it.parts, lvl)}
     <div class="quiz-acts">${letters.map((c, i) => `<button class="btn" type="button" data-i="${i}">${esc(c.label)}</button>`).join('')}</div>
     <div class="quiz-out"></div>
     <p class="small dim quiz-due">${esc(due)}</p></div>`);
@@ -254,6 +289,7 @@ export function showQuiz(ctx, opts) {
     SCH.record('quiz', spec.sig, ok, spec);
     body.querySelector('.quiz-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : 'Not quite'}</span> You chose ${esc(c.label)}.</p>
       <p class="cb-explain" data-coach="explain">${esc(it.explain)}</p>
+      ${revealMethodHTML(it.parts, lvl)}
       ${it.bb ? `<p class="dim small">${esc(it.bb)}</p>` : ''}
       <p class="dim small">${esc(SCH.dueLine())}</p>`;
     const nb = document.createElement('div'); nb.className = 'drill-next-bar quiz-next-bar';

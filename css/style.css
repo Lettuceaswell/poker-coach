@@ -1286,3 +1286,20 @@ body:not(.desk) .mixfoot .meter-text { white-space: nowrap; overflow: hidden; te
 .rstep-head { flex-wrap: wrap; row-gap: 4px; }
 .rstep-head .rline { flex-basis: 100%; margin-left: 0; color: #d6d6da; line-height: 1.35; }
 .rstep-head .rboard { flex-basis: 100%; font-size: 15px; white-space: nowrap; }
+/* R1 lane tools */
+/* B-031: on a revealed answer row the coach's pick is green in every Look (each Look sets --go) and carries a tick, so it never rests on colour alone */
+.btn.coach-pick { border-color: var(--go) !important; box-shadow: 0 0 0 1px var(--go), 0 0 14px color-mix(in srgb, var(--go) 35%, transparent) !important; }
+.btn.coach-pick::before { content: "\2713"; color: var(--go); font-weight: 800; margin-right: 6px; }
+.btn.coach-pick:disabled { opacity: 1; }
+.btn.rec.coach-pick::before { color: inherit; }
+/* B-039: Read the table: no preset confidence (thumb hidden until touched), labelled ends, a gap between Lock in and Skip; toasts hide under any open panel */
+[data-read-table] .read-conf { width: 100%; margin-bottom: 4px; }
+[data-read-table] .read-conf.untouched { -webkit-appearance: none; appearance: none; background: transparent; }
+[data-read-table] .read-conf.untouched::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #3a3a3e; }
+[data-read-table] .read-conf.untouched::-moz-range-track { height: 6px; border-radius: 3px; background: #3a3a3e; }
+[data-read-table] [data-read-submit]:disabled { opacity: .45; }
+[data-read-table] .read-conf.untouched::-webkit-slider-thumb { opacity: 0; }
+[data-read-table] .read-conf.untouched::-moz-range-thumb { opacity: 0; }
+[data-read-table] .read-ends { display: flex; justify-content: space-between; margin: 2px 0 0; }
+[data-read-table] .read-btns { display: grid; gap: 14px; margin-top: 16px; }
+body:has(#panel.on) #autoFoldNote { display: none !important; }

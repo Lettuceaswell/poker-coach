@@ -39,7 +39,11 @@ try {
   const txt = await p.locator('[data-read-table]').innerText();
   ok(/Which seat is the (Calling station|Regular|Casual|Big fish|Maniac)\?/.test(txt), 'question text: ' + txt.split('\n')[1]);
   ok(await p.locator('[data-read-seat]').count() === 7, '7 tappable opponent seats');
-  ok(await p.locator('input[type=range][data-read-conf]').evaluate(e => e.min === '50' && e.max === '100'), 'confidence slider 50-100');
+  // B-039: the floor is the blind-guess rate (answer seats / 7, rounded down to 5), no preset value, Lock in waits for a seat AND a slider touch
+  ok(await p.locator('input[type=range][data-read-conf]').evaluate(e => +e.min >= 5 && +e.min < 50 && e.max === '100' && e.classList.contains('untouched')), 'confidence slider runs from the blind-guess rate to 100, untouched');
+  await p.locator('[data-read-seat]').first().click();
+  ok(await p.locator('[data-read-submit]').isDisabled(), 'Lock in stays off after a seat tap until the slider is touched');
+  ok(await p.evaluate(() => { const a = document.querySelector('[data-read-submit]').getBoundingClientRect(), b = document.querySelector('[data-read-skip]').getBoundingClientRect(); return b.top - a.bottom >= 8; }), 'gap between Lock in and Skip');
   ok(await p.locator('[data-read-reveal]').count() === 0, 'no reveal before answering');
   await p.screenshot({ path: SHOT + '/question.png' });
   await p.click('[data-read-skip]'); await sleep(300);
@@ -67,6 +71,10 @@ try {
   if (row) {
     const n = all.length, hit = all.filter(r => r.hit).length / n, conf = all.reduce((a, r) => a + r.conf, 0) / n / 100, br2 = all.reduce((a, r) => a + (r.conf / 100 - (r.hit ? 1 : 0)) ** 2, 0) / n;
     ok(row.n === n && Math.abs(row.hit - hit) < 0.001 && Math.abs(row.conf - conf) < 0.001 && Math.abs(row.brier - br2) < 0.001, `Progress = recount (n ${n}, hit ${hit.toFixed(3)}, conf ${conf.toFixed(3)}, brier ${br2.toFixed(3)}): ${row.text.slice(0, 140)}`);
+    // B-072: every question names a type held by 1-2 seats; Progress prices the blind-guess base rate from the store
+    const base = all.reduce((a, r) => a + r.base, 0) / n;
+    const pr = await p.locator('[data-progress-reads]').first().evaluate(e => +e.dataset.baseRate);
+    ok(all.every(r => r.truth.length >= 1 && r.truth.length <= 2 && Math.abs(r.base - r.truth.length / 7) < 0.001) && Math.abs(pr - base) < 0.001 && /blind tap would be right/.test(row.text), `base rate stored and shown (${base.toFixed(3)})`);
     await p.screenshot({ path: SHOT + '/progress.png' });
   }
   // 4. backup contains the store
