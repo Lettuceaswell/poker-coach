@@ -120,7 +120,7 @@ export async function openExport(ctx) {
   const lib = sh.kind === 'library';
   const prev = lib ? (sh.preview || sh.rows.slice(0, 10)) : sh.rows;
   const body = sh.kind === 'report'
-    ? sh.rows.map(r => `<div class="f-line">${r.label} ${r.bb} BB</div>`).join('') + `<div class="f-line">Total ${sh.total} BB</div>`
+    ? sh.rows.map(r => `<div class="f-line">${r.label} ${typeof r.bb === 'number' ? r.bb + ' BB' : r.bb}</div>`).join('') + `<div class="f-line">Total ${typeof sh.total === 'number' ? sh.total + ' BB' : sh.total}</div>`
     : prev.map(r => `<div class="f-line${r.out ? ' dim' : ''}"><b>${r.hand}</b> ${rowText(r)}</div>`).join('');
   const m = sh.meta || {};
   const lead = !sh.kind ? 'Nothing to export yet. Open the library or the report first.'

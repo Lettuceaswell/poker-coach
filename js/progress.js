@@ -3,6 +3,8 @@
 import { history as db } from './history.js';
 import { progressRow as readsRow } from './reads.js';
 import { bestGain } from './noise.js';
+import * as AH from './all-hands.js';
+import { dayOf } from './schedule.js';
 
 const KEY = 'poker-coach-progress-v1';
 const MIN_DEC = 8; // a session counts toward a best only with this many decisions (the claim itself needs more, noise.js)
@@ -104,4 +106,53 @@ export function bbTrend() {
   if (!S.length) return '';
   const vals = S.map(m.f);
   return `<div class="pg-row wl-trend"><div class="pg-head"><span>BB lost per 100 decisions, per session</span><b>${m.fmt(vals.at(-1))}</b></div>${spark(vals)}<div class="small dim">Lower is better. ${S.length} session${S.length > 1 ? 's' : ''}.</div></div>`;
+}
+
+// ---- ClubWPT postflop (vs this table), B-009 ----
+// Derived from the stored ClubWPT hands (pc-club-v1) on every open, one point per day he played; nothing is written, so the
+// 6-max sessions above (poker-coach-progress-v1) never see a ClubWPT number. A graded spot = club-post.js counts() (a live,
+// unassisted postflop decision graded vs the table answer); right = not club-post-leaks isMistake; BB lost = lossBB of mistakes.
+export function clubDays() {
+  const by = new Map();
+  for (const h of AH.hands({ mode: 'clubwpt' })) {
+    const day = dayOf(h.t || 0), s = AH.clubPostOf(h);
+    if (!s.n) continue;
+    const D = by.get(day) || { day, n: 0, ok: 0, bb: 0 };
+    D.n += s.n; D.ok += s.ok; D.bb += s.bb; by.set(day, D);
+  }
+  return [...by.values()].sort((a, b) => a.day - b.day).slice(-30);
+}
+const clubMetrics = [
+  { name: 'Accuracy, ClubWPT postflop (vs this table)', f: d => 100 * d.ok / d.n, fmt: v => `${v.toFixed(0)}%` },
+  { name: 'BB lost per 100 graded spots (vs this table)', f: d => 100 * d.bb / d.n, fmt: v => v.toFixed(1) },
+];
+export function clubSessionHTML() {
+  const days = clubDays();
+  const club = AH.hands({ mode: 'clubwpt', live: false }).length;
+  const dr = AH.drillStats('clubwpt');
+  if (!club && !dr.n) return '';
+  const today = days.at(-1) && days.at(-1).day === dayOf() ? days.at(-1) : null;
+  const head = `<h4 class="pg-sec" data-progress="clubwpt">ClubWPT postflop · vs this table</h4>`;
+  const lead = today ? `<p class="small">Today: ${today.n} graded spot${today.n > 1 ? 's' : ''}, ${Math.round(100 * today.ok / today.n)}% right, ${(100 * today.bb / today.n).toFixed(1)} BB lost per 100.</p>` : '';
+  const rows = days.length ? clubMetrics.map(m => {
+    const vals = days.map(m.f), n = days.reduce((a, d) => a + d.n, 0);
+    return `<div class="pg-row"><div class="pg-head"><span>${m.name}</span><b>${m.fmt(vals.at(-1))}</b></div>${spark(vals)}<div class="small dim">${days.length} day${days.length > 1 ? 's' : ''}, ${n} graded spots</div></div>`;
+  }).join('') : `<p class="dim small">No graded ClubWPT postflop spots yet in ${club} hand${club === 1 ? '' : 's'}. A spot is graded when the table answer was ready before you acted and the coach's pick was not on screen.</p>`;
+  const g = days.length >= 2 ? bestGain(days.map(d => ({ k: d.ok, n: d.n }))) : null;
+  const best = g ? `<div class="pg-best" data-earned="personal-best">Personal best: ${Math.round(100 * g.v)}% right, +${(100 * g.d).toFixed(1)} pts on your previous best day</div>` : '';
+  const drl = dr.n ? `<p class="small dim">ClubWPT warm-up and drills: ${dr.ok} of ${dr.n} right (${Math.round(100 * dr.ok / dr.n)}%).</p>` : '';
+  const note = days.length ? '<p class="small dim">A graded spot is a postflop decision of one of the six ClubWPT leak types, made without the coach\'s pick on screen and graded against the table answer that was ready before you acted (the same count as your ClubWPT leaks).</p>' : '';
+  return `<div class="pg pg-club">${head}${lead}${rows}${best}${drl}${note}</div>`;
+}
+// BB lost per 100 graded ClubWPT postflop spots, one point per day: the trend on the ClubWPT "Why you're losing" screen
+export function clubBbTrend() {
+  const days = clubDays();
+  if (!days.length) return '';
+  const vals = days.map(d => 100 * d.bb / d.n);
+  return `<div class="pg-row wl-trend"><div class="pg-head"><span>BB lost per 100 graded postflop spots (vs this table), per day</span><b>${vals.at(-1).toFixed(1)}</b></div>${spark(vals)}<div class="small dim">Lower is better. ${days.length} day${days.length > 1 ? 's' : ''}.</div></div>`;
+}
+// The Progress panel: ClubWPT first (his real game), then the 6-max sessions under their own heading
+export function progressPanelHTML() {
+  const club = clubSessionHTML();
+  return club ? `${club}<h4 class="pg-sec">6-max table, drills and calibration · Balanced</h4>${progressHTML()}` : progressHTML();
 }

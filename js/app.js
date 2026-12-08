@@ -36,7 +36,8 @@ import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
-import { progressHTML, progressMini, bbTrend } from './progress.js';
+import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
+import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
@@ -192,18 +193,10 @@ function applySettings() {
   });
   const net = session.net / BB;
   const acc = session.pfN ? ` · Preflop ${Math.round(100 * session.pfGood / session.pfN)}% (${session.pfN})` : '';
-  const as = assistedAll();
+  const as = AH.assistedCount({ mode: isClub() ? 'clubwpt' : 'six' }); // this table's store (B-009, B-013)
   $('sessionStats').textContent = `Hands ${session.hands} · Net ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB${acc} · Assisted ${as.assisted} of ${as.all} decisions (not counted)`;
 }
 
-// R1 B-013: assisted / all decisions over both tables (6-max store and the ClubWPT store, each with its live hand)
-function assistedAll() {
-  let n = 0, all = 0;
-  const count = (hands, live) => { for (const h of [...hands, ...(live && !hands.some(x => x.no === live.no) ? [live] : [])]) for (const d of h.decisions || []) { all++; if (d.assisted) n++; } };
-  count(H.history.hands || [], H.history.live);
-  try { const S = CLUB.load(); count(S.hands || [], S.live); } catch { /* no ClubWPT store yet */ }
-  return { assisted: n, own: all - n, all };
-}
 // R1 B-013: whenever the coach is turned on, say once that these decisions do not count
 let noteTimer = 0, coachNoteDue = false;
 function coachOnNote() {
@@ -1952,8 +1945,10 @@ function replayHTML(h) {
       <div class="rstep-head">${gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span>
         ${d.board && d.board.length ? `<span class="rboard">${cardsTxt(d.board)}</span>` : ''}</div>
+        ${AH.likelyHTML(d)}
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
         ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
+        ${AH.costLineHTML(d)}
         ${d.facts ? factList(factsFor(d)) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
         ${d.quality !== 'exact' && d.quality !== 'solved' && !d.br && !(d.mode === 'clubwpt' && !d.tmix) ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
@@ -2127,6 +2122,7 @@ async function openOrbitReview(hands) {
 // leaks still open (a spot whose leak closed is listed in its own section)
 const openLeakList = (n) => H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
 function closedLeakRows() {
+  if (isClub()) return []; // 6-max leak-closed state (pc-leakstate-v1) never shows on the ClubWPT screen (B-009)
   return LS.closedList().map(c => {
     const lk = Object.values(H.history.leaks).filter(l => LS.whereOf(l.key) === c.where).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost))[0];
     return lk ? { c, lk } : null;
@@ -2138,12 +2134,12 @@ function openLeaks() {
   const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
   if (!leaks.length) return openPanel("Why you're losing", closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
   const [top, ...rest] = leaks;
-  const ex = leakHands(H.history.hands, top.key);
+  const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
     <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
       <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
-    ${bbTrend()}
+    ${isClub() ? clubBbTrend() : bbTrend()}
     ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
     ${closedHTML}
     <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak closes after you play it right at least 80% of the time over your last 20 table chances, clearly better than when you started.</p></div>`;
@@ -2181,7 +2177,7 @@ $('panelBody').addEventListener('click', (e) => {
 });
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
-$('menuProgress').addEventListener('click', () => openPanel('Progress', progressHTML() + clubProgressHTML()));
+$('menuProgress').addEventListener('click', () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
 const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); play(); } });
@@ -2296,7 +2292,7 @@ const analysisCtx = () => ({
   heroTurn: () => heroTurn, cs: () => cs, markAssisted, sitOf: preflopSit, handRows,
   tools: {
     coach: () => { if (heroTurn && cs) openCoachPanel(); }, hands: openHands, leaks: openLeaks,
-    progress: () => openPanel('Progress', progressHTML()),
+    progress: () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()),
     library: () => openLibrary(featCtx()), lab: () => openLab(featCtx()), review: () => openReview(featCtx()),
     report: () => openReport(featCtx()), export: () => openExport(featCtx()),
   },
