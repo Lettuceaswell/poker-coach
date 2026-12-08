@@ -1187,3 +1187,7 @@ body:not(.desk) #seats .seat { cursor: pointer; }
 body:not(.desk) #status::before { content: ""; float: right; width: var(--potw, 120px); height: 38px; position: static; }
 body:not(.desk) #status .coach-top { padding-right: 0; }
 .hero-net { font-size: 12px; line-height: 14px; white-space: normal; text-align: center; max-width: 100%; padding: 0 6px; }
+
+/* R1 lane grading */
+.safetag { font-style: normal; font-size: 13px; font-weight: 700; color: var(--go); border: 1px solid var(--go); border-radius: 8px; padding: 0 6px; text-transform: none; letter-spacing: 0; }
+.ans-line .safetag { padding: 0 5px; line-height: 16px; }

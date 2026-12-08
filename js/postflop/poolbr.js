@@ -1090,15 +1090,18 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
 }
 // Robustness (VAL-BR-008). out = options with bb/lo/hi under the main pool, alt = {reg, shifted} option lists (same order) under the alternative pools.
 // worst(i) = most option i loses to that pool's best option over both alternative pools. When the pick's worst loss exceeds max(1 BB, 25% of pot)
-// the pick moves to the option with the smallest worst-case loss among those whose interval still reaches the pick's lower end (worth about the same here).
+// the pick moves to the option with the smallest worst-case loss among those whose interval still reaches the pick's lower end AND whose point
+// value is within SOFTEN_GAP of it (B-006, Levi approved a+b: under max(1 BB, 5% of pot), so a 6-8 BB cheaper row never becomes the pick).
+// The softened pick is labelled "safer pick"; the max-value option is never graded wrong (its loss vs the pick is 0).
+export const softenGap = (potBB) => Math.max(1, 0.05 * potBB);
 export function softenPick(out, alt, pi, potBB) {
   const worst = (i) => { let w = 0; for (const a of ['reg', 'shifted']) if (alt[a]) { const mx = Math.max(...alt[a].map(x => x.bb)); w = Math.max(w, mx - alt[a][i].bb); } return w; };
-  const thr = Math.max(1, 0.25 * potBB), w0 = worst(pi);
+  const thr = Math.max(1, 0.25 * potBB), w0 = worst(pi), gapMax = softenGap(potBB);
   if (!(w0 > thr)) return { pi, softened: false, worst: w0, thr };
   let cand = -1, cw = w0;
-  out.forEach((x, i) => { if (i !== pi && x.hi >= out[pi].lo && worst(i) < cw) { cw = worst(i); cand = i; } });
+  out.forEach((x, i) => { if (i !== pi && x.hi >= out[pi].lo && out[pi].bb - x.bb < gapMax && worst(i) < cw) { cw = worst(i); cand = i; } });
   if (cand < 0) return { pi, softened: false, worst: w0, thr };
-  return { pi: cand, softened: true, worst: w0, thr, note: `If this table plays tighter or more aggressively than we assume, ${out[pi].label} could lose about ${f1(w0)} BB; ${out[cand].label} is worth about the same here and risks less, so it is shown instead.` };
+  return { pi: cand, softened: true, worst: w0, thr, top: out[pi].key, note: `Safer pick: if this table plays tighter or more aggressively than we assume, ${out[pi].label} could lose about ${f1(w0)} BB; ${out[cand].label} is worth about the same here (${f1(out[pi].bb - out[cand].bb)} BB less on our main read) and risks less, so it is shown instead. Choosing ${out[pi].label} is not a mistake.` };
 }
 function* answerGen(spot, opts) {
   const t0 = Date.now();
@@ -1124,7 +1127,7 @@ function* answerGen(spot, opts) {
     const sf = softenPick(out, alt, pi, spot.pot / spot.bb);
     pi = sf.pi;
     for (const a of ['reg', 'shifted']) { const k = pickOf(alt[a]); robust[a] = { pick: alt[a][k].key, lossBB: Math.max(0, alt[a][k].bb - alt[a][pi].bb) }; } // loss of the SHOWN pick vs that pool's best option
-    if (sf.softened) { robust.softened = true; robust.note = sf.note; }
+    if (sf.softened) { robust.softened = true; robust.note = sf.note; robust.top = sf.top; }
   }
   const pk = out[pi];
   let others = out.filter((_, i) => i !== pi);

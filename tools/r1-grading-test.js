@@ -1,6 +1,7 @@
 // Tester swarm Round 01, grading lane: the one shared grade rule (B-003, B-004), the softened pick (B-006) and the option-value
 // sanity gate (B-057). Pure, node only. Usage: node tools/r1-grading-test.js
-import { gradeOptions, gradeBr, gradeWord, tierOf } from '../js/br-view.js';
+import { gradeOptions, gradeBr, gradeWord, tierOf, tableStatusHTML } from '../js/br-view.js';
+import { softenPick, softenGap } from '../js/postflop/poolbr.js';
 import { isMistake } from '../js/club-post-leaks.js';
 import { judge } from '../js/club-post-ladder.js';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } else console.log('ok  ', m); };
@@ -32,6 +33,20 @@ ok(g4.tier === 'close' && w4[1] === 'y' && /^Close, costs ~1\.5 BB$/.test(w4[0])
 ok(gradeWord(gradeBr(br4, 'fold'))[0] === 'Good', 'overlap under 1 BB: Good');
 const brS = { options: [o('bet:6', 3, 1.5), o('bet:2', 1.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' };
 ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only close tier says Size, costs ~N BB');
+
+// ---- B-006: soften only when the point gap is under max(1 BB, 5% of pot); the max-value option is never graded wrong
+{
+  const out = [{ key: 'bet:6', label: 'Bet 6 BB', bb: 2, lo: 1, hi: 3 }, { key: 'check', label: 'Check', bb: 1.6, lo: 0.8, hi: 2.4 }];
+  const alt = { reg: [{ bb: -2.0 }, { bb: 0.5 }], shifted: [{ bb: -0.5 }, { bb: 0.4 }] };
+  ok(softenPick(out, alt, 0, 8).softened, 'gap 0.4 BB in an 8 BB pot: softened');
+  const wide = [{ key: 'bet:6', label: 'Bet 6 BB', bb: 8, lo: 0, hi: 16 }, { key: 'check', label: 'Check', bb: 1.6, lo: 0.8, hi: 2.4 }];
+  ok(!softenPick(wide, alt, 0, 8).softened, 'gap 6.4 BB (bands overlap): never softened (B-006 a)');
+  ok(softenGap(8) === 1 && softenGap(60) === 3, 'gap cap = max(1 BB, 5% of pot)');
+  const sbr = { options: [o('bet:6', 2, 1), o('check', 1.6, 0.8)], pick: 'check', robust: { softened: true } };
+  const g = gradeBr(sbr, 'raise', 6);
+  ok(g.tier === 'good' && gradeWord(g)[1] === 'g' && !isMistake(recOf(g)), 'softened pick: choosing the max-value option is Good, never a mistake (B-006 b)');
+  ok(/data-safer/.test(tableStatusHTML({ brState: 'ready', br: { ...sbr, close: true } })), 'status line labels a softened pick "safer pick"');
+}
 
 if (bad) { console.log(`\n${bad} FAILED`); process.exit(1); }
 console.log('\nPASS');

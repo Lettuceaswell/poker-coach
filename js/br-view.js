@@ -16,6 +16,8 @@ export function keyAction(key) {
   const m = /^(?:bet|raise):([\d.]+)$/.exec(key);
   return m ? { t: 'r', to: +m[1] } : { t: 'c', to: 0 };
 }
+// B-006: the pick was swapped to a safer, slightly cheaper option (poolbr softenPick)
+export const softened = (br) => !!(br && br.robust && br.robust.softened);
 export const pickOption = (br) => br.options.find(o => o.key === br.pick) || br.options[0];
 // the one-hot mix the buttons/highlight read when the table answer is ready
 export function brMix(br) {
@@ -90,7 +92,7 @@ export function tableStatusHTML(sp) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
     const o = pickOption(sp.br);
-    return `<span data-answer="table" data-br-state="ready"${sp.br.close ? ' data-close="1"' : ''} class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx"><b class="picked" style="color:var(--go)">${esc(shortLabel(o.label))}</b></span>${sp.br.close ? '<span class="mx"><em class="closetag">close</em></span>' : ''}</span></span>`;
+    return `<span data-answer="table" data-br-state="ready"${sp.br.close ? ' data-close="1"' : ''} class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx"><b class="picked" style="color:var(--go)">${esc(shortLabel(o.label))}</b></span>${softened(sp.br) ? '<span class="mx"><em class="safetag" data-safer>safer pick</em></span>' : ''}${sp.br.close ? '<span class="mx"><em class="closetag">close</em></span>' : ''}</span></span>`;
   }
   if (st === 'estimate') {
     const top = sp.bal && sp.bal.length ? [...sp.bal].sort((a, b) => b.freq - a.freq)[0] : null;
@@ -130,7 +132,7 @@ export function tablePanelHTML(sp) {
   if (st === 'ready' && sp.br) {
     const br = sp.br;
     const opts = br.options.map(o => optRow(o, br.pick)).join('');
-    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${br.close ? ' <em class="closetag">close</em>' : ''}</h5>`
+    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag">close</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
       + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${closeNote(br)}</p>`
