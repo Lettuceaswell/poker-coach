@@ -58,6 +58,12 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/postflop-regress.js` | Regression for the live-detail flake (zero reach when the OOP check averaged 0 after 1 iteration); fails on 6ef7808 |
 | `node tools/table-shots.js [--out after] [--looks classic,lounge,arcade,paper,tv] [--min-hands 5]` | Phone table rules (tools/table-rules.js, Levi 2026-12-06): every look at iPhone 17e size (390x844, insets 47/34), ClubWPT 8-max and 6-max, bot stacks widened to 3-4 digits with decimals; every hero decision frame judged on T1-T8 (seat parts never on board/coach line/other seats/top bar, chips in front of their own player within 75 px, never on anything, every bet shows a chip, text >= 11 px), quick row Q1 (Min first, All-in last, one row, nothing clipped) and raise sheet S1-S4 with a simulated 336 px iPhone keyboard (presets, slider, box, Go above the keyboard; slider above the box; box focused, >= 16 px). Shots in shots/table/<out>/ (before = v46). Exit 1 on any break |
 | `node tester-swarm/kit/build-profile.mjs` · `tester-swarm/kit/kit.mjs` | Tester swarm harness (2026-12-07): persona testers drive the app at iPhone 17e size through the kit (`act()` waits for the coach answer, `travel(days)` moves the clock); the builder writes graded `veteran` / `veteran-closing` profiles; `kit/known-issues.mjs` regenerates the known list from `tester-swarm/backlog.md`. Setup checklist in `tester-swarm/methods.md`; Round 01 report `tester-swarm/rounds/round-01/report.html` (95 items) |
+| `node tools/r1-grading-test.js` | R1 grading (B-003/004/005/006/014/057): one shared grade rule in js/br-view.js (tiers best/good/close/mistake at 0.5/1/3 BB), chosen-vs-pick only, softenPick cap and "safer pick", late grade written back once, Why reasons name the right archetype and action |
+| `node tools/r1-sanity-gate-test.js [--n=60]` | B-057: option values inside [-(stack he can still put in), pot + calls]; failing answers withheld and counted; 0 of 60 real answers fail |
+| `node tools/r1-review-test.js` | B-009/B-019/B-041/B-046: js/all-hands.js reads both stores; Review/Report/Progress/Stats count ClubWPT hands; Balanced and vs-this-table never summed; likely-mistake flag; BB only where priced |
+| `node tools/replay-explain-test.js` | B-021/022/060/061/069: isUnreached (flat placeholder rows), Why bullets fit the spot on 400 bot hands, replay action lines, handWords, generated exploit reasons over 228 real 8-seat spots (~1,500 checks, ~40 s) |
+| `node tools/r1-tools-test.js` | B-021 (Library/Lab), B-039, B-040, B-059, B-072: Lab validator, unreached labels, Quiz hint/example, read-the-table base rate and Brier skill |
+| `node tools/r1-sessions-test.js` | B-009 Today tile, B-010 neutral prompts and question hints, B-028 counts/time, B-036 always-passive baseline, B-043 answer rows |
 | `node tools/legib-chips.js` | 80 seeded hands x 3-6 seats x 390x844 / 360x740 / 430x932@3x, coach on and off, with iOS safe-area insets emulated; frozen chip check, exits 1 on any violation |
 | `node tools/ripple-shots.js` | Position-highlight lap-end screenshots, per-seat lit state and ring pixels for every seat count |
 | `node tools/pt-table-check.js` | Playtest notes 2/3/5: chips clear of board and card backs, two backs per active opponent, folded seats faded, mix line inside the table, no main-thread task over 50 ms in the first 1.5 s of a hand |
@@ -473,3 +479,165 @@ His screenshot (shots/table/levi-iphone-2026-12-06.png, Arcade, ClubWPT 8-max): 
 - Stack check (Levi: "over 200 BB after losing big"): the accounting is right; the stack misled. With Top up (default) any stack under 100 BB is refilled each hand and wins are kept, so the stack only drifts up. Browser check: 60 hands with frequent shoves, −1888.2 BB, 24 top-ups, stack 197 BB; the table net equalled the sum of every hand. The hero box now shows "Table ±X BB" and the top-up count under the stack.
 - Joining from Home is a new table every time (new players, all at 100 BB, table count at zero; same path as Settings > New table, an unfinished hand is dropped unlogged). Home tile names the table: "ClubWPT 8-Max" / "6-Max Cash" / "N-Handed Cash", and the line under it reads "Last table: N hands · ±X BB · Play starts a new table".
 - Rule T10 (tools/table-rules.js): coach/grade text never under the pot amount (status now wraps around the pot via a float sized to the pot), hero-box text inside the box. v50.
+
+## 2026-12-08: Tester swarm Round 01 fixes (R1-fix, v51)
+
+73 of 74 open backlog items fixed, B-025 partial (6-max Drills have no end-of-set screen). Ten lanes in two waves, each in its own worktree and branch (`r1/<lane>`), merged on `r1-fix`, then fast-forwarded to `main`. Wave 1: data, grading, table, replay, tools, review. Wave 2 was cut from the wave-1 merge (4d77401): leaks, drills, sessions, home. Swarm kit: `KIT_ORIGIN` env picks the server (lanes served their own worktree).
+
+Lead fixes at merge: the "acted before the answer" chip line shortened to "answer not ready yet: graded when it lands" (it broke rule T11 in lounge/arcade/tv "After I act"); the provisional table line is now "rough, working N%" (B-037 made the nowrap status line overlap); warm-up pace counts unscored returns; Drill tile names match the B-007 sentences and include light-call; gear footer counts assisted decisions through js/all-hands.js. sw.js precaches js/all-hands.js, js/mix-util.js, js/safe-boot.js and js/preflop-pool.js (that one was missing before).
+
+Tests deliberately changed (each by the B-ID that intends it): run8-grade-test (B-003: "close is never a mistake" now narrowed to the chosen option; B-007/012/016/017/058 fixtures), run8-table-test (B-005 early records graded late; B-037 estimates keep green with "estimate, rough"), run7-read-test (B-039 slider floor/untouched, B-072 base rate), run8-drills-test (B-010, B-018, B-027, B-034, B-036, B-071), run8-ladder-test (B-030), run7-lessons-test (B-018 unscored returns), run6-backup-test / sync-test (B-001, B-002, B-053, B-054), pt-assist-test (B-032 filter chip), coach-shots (B-013), table-rules/table-shots (B-048: new rules T11-T13, end-of-hand frame, an "After I act" pass per look). No frozen gauge file changed (all FROZEN.sha256 hashes still match).
+
+### r1/data
+Data safety (R1 lane data, B-001/B-002/B-053/B-054):
+- js/backup.js: hasPlayData checks every store via PLAY_STORES; unknown app-prefixed keys count; sync.js uses the same check. checkStore() and SHAPES do per-store shape checks; validateBackup refuses damaged files and returns {summary, noHands}. repairStores() is the startup repair. summarize()/summaryText() feed the file name (fileName(d, summary) -> poker-coach-backup-YYYY-MM-DD-HHMM-<n>-hands.json), the file body's summary, the Saved message, the Replace question and the after-restore note (markRestored/takeRestoredNote, sessionStorage key pc-restored-note).
+- js/safe-boot.js (new, first import in js/app.js): runs repairStores before any store loads; shows the one-time repair and restore notes (#bootNotes .boot-note); shows the rescue screen #bootRescue (Save / Restore / Start fresh) if window.__poker never appears and an error fired during boot.
+- js/sync.js: signed-out Profile is quiet until [data-s=open] (Sign in to sync) is tapped; no health probe before that.
+- css/style.css: '/* R1 lane data */' block at the end (.boot-notes, .boot-note, .boot-rescue, .boot-card, .sync-quiet).
+How to test: node tools/run6-backup-test.js (64 checks: B-001 club-only confirm; B-002 damaged backups refused, repair unit tests, damaged-store boot, simulated boot failure shows the rescue screen and restoring from it works; B-053 name/body/question/note) and node tools/sync-test.js (B-001 club-only first-ask, B-054 quiet signed-out panel; the flow taps [data-s=open] before signing in). Shots in shots/backup/ (repaired-note, restored-note, rescue, no-hands-warning) and shots/sync/0-phone-sync-quiet.png. Junk-file repro set: the T06-F files (badhands.json, badsettings.json, junkstores.json).
+
+### r1/grading
+Grading lane (Round 01 fixes): one grade rule for every screen. js/br-view.js tierOf/gradeOptions/gradeBr/gradeWord/tierLabel (best/good/close/mistake; 0.5, 1 and 3 BB thresholds) is used by the app.js table chip, club-post-leaks isMistake, club-post-ladder judge and club-post decorate. No spot-level close veto (B-003, B-004). softenPick gap cap max(1 BB, 5% pot) and a 'safer pick' tag (B-006). Late grading (B-005): an early decision shows 'Not graded' and sets rec.early, the job finishes on lateClient, then lateGrade writes back into the record, H.lateGraded counts it once, and CP.earlyCount() = {n, late, ungraded}. Why text (B-014): the archetype behind the rule, bets/raises from the action, the gap vs the best option of a different action, plus reason.vs and reason.gaps. Sanity gate (B-057): poolbr sanityGate withholds impossible answers (sp.brInsane, CP.gateCount()). B-035: no equity line beside a table answer. B-037: estimates stay green with 'estimate, rough'. B-068: no green outline on withheld answers. data/club-post-items.json regenerated (close = another option grades good; new reasons; ids unchanged). How to check: node tools/r1-grading-test.js (shared rule, tiers, soften, late write-back counted once, reasons, insane view); node tools/r1-sanity-gate-test.js [--n=60]; plus run8-grade-test, run8-robust-test, run8-table-test --part c / --part d, run8-ladder-test --part data.
+
+### r1/table
+R1 lane table (branch r1/table, 18 commits on f56d64f):
+- Pre-actions (B-008): the row ignores taps for 400 ms after it appears (double tap on Call/Check/Raise/Next arms nothing); an armed button is amber with a check mark; self-played decisions are stored auto:true + assisted:true; pre-actions reset each street. Test: double-tap Call at ClubWPT, nothing armed; arm Call any before your turn, the stored decision has auto:true.
+- Coach default (B-013): new installs on "After I act"; "Coach on: not counted" pill on turning the coach on and on a table start with it on; Gear footer counts both stores.
+- Coach line (B-015): cleared on the deal; an earlier street's grade is dimmed with a "Flop:" prefix; Game switch keeps the sheet open, drops the hand (no fold logged), refreshes the Home tile.
+- After I act Why (B-020): the grade chip shows "?" after he acts and opens that decision's Why (snapshot of deskCoachDetail taken right after grade(); not assisted). Not tappable on his next turn.
+- Only Next hand advances (B-070). New table asks first mid-hand (B-063). Net line at hand end (B-056). Top-ups counted below 50 BB only (B-050).
+- Raise sheet: typed box snaps on blur and explains (B-067); header with mini hero cards and pot (B-073).
+- Settings (B-044): "6-max" label, sticky Done with fade, top bar shows the game name (ClubWPT / N-max) or "5/10 chips"; the unit button is labelled.
+- Looks (B-066): Paper hides the felt row; tile uses non-breaking hyphens; ClubWPT hand tag on one line.
+- Layout (B-048): new rules T11/T12/T13. table-shots judges end-of-hand frames plus an "After I act" pass (3 runs per look, ~19 min for all looks). Phone #status lost its 112 px padding (the pot float alone keeps text off the pot), the solver meter is one line, the seat-box hand name is one line with rank letters (shortHand), TV seat box fits 375x667.
+- Zoom (B-074): pinch zoom allowed; liftSheets ignores a zoomed viewport.
+How to check: node tools/table-shots.js (0 broken; before this lane 231 under the new rules). Optional: node tools/table-shots.js --w 375 --h 667 --looks classic,tv (0). keys-test, pt-assist-test, autofold-test, legib-chips, run7-default-test all pass.
+
+### r1/replay
+Replay & explanations (R1 lane replay, B-021/022/023/047/060/061/065/069):
+- New module js/mix-util.js (isUnreached, UNREACHED_WORDS): ADD TO sw.js PRECACHE and bump CACHE.
+- Flat placeholder preflop rows (preflop-8.bin: 10.4M of 12.2M rows are flat 1/k; no zero rows) are 'Not reached': not graded live (chip NOT GRADED, record unreached + estimate, out of leaks and chances), not graded in the replay, and table rows that are flat fall back to Balanced. readSpot sets cs.unreached via reachAt.
+- New record fields: rec.unreached, rec.line (street action line), rec.why (vs-this-table reason, preflop with a table answer).
+- explain.js: preflopDetail(game, seat, strat, chosen) gates price and limper bullets; priceApplies/factsFor filter old stored facts; streetLine/heroActWords/replayLine; exploitReason/exploitReasonHTML (pool vs Balanced widths and fold shares from full rows; cause only when supported).
+- Replay (app.js replayHTML): labelled grade chips (two when table and Balanced differ), one-line action per row, board on its own line, a single Balanced block plus one note when there is no table answer, one step open at a time, the generated table reason, and a redraw once the 8-seat answers load (openReplay calls loadStrategy).
+- size-lesson.js: handWords names his own holding; sizing bullets only when he bet; call/fold rows get the price-vs-wins bullet; no 'next card' on the river.
+- How to test: node tools/replay-explain-test.js (new, about 1,300-1,500 checks, ~40 s: isUnreached, B-022 on 400 bot hands, stored-fact filter, size-lesson gating, streetLine/replayLine, handWords, exploitReason over 228 real 8-seat spots incl. no-jargon and cause-vs-numbers). Plus coach-test, orbit-nav, run7-answers-test --hands 15, calib-verdict-test, run8-small-test. Kit: open Hands at 360x740 and 390x844 and tap a ClubWPT hand.
+
+### r1/tools
+R1 tools lane (branch r1/tools):
+- B-031: .btn.coach-pick styled in css/style.css (block '/* R1 lane tools */' at the end): green border + ring in var(--go) + tick, in every Look. js/drills.js marks the solver's top action; js/concepts.js adds coach-pick next to .rec.
+- B-039/B-072 (js/reads.js, app.js maybeReadTable): questions only for a type held by 1-2 seats, never repeated in a sitting (page-session Set; skip doesn't count). Slider floor = blind-guess rate rounded down to 5, no preset (class 'untouched' hides thumb and fill, Lock in waits for seat + touch). Entries store base + seats. stats() adds baseRate/refBrier/skill (Brier skill score); Progress row has data-base-rate and data-skill; reads stored before this assume base = truth.length/7. Toasts (#autoFoldNote) are hidden under any open panel via CSS :has.
+- B-040 (js/quiz.js): hint-only box before the answer (definition, method faded by fadeLevel, example, hint question); method repeats in the reveal; workedExample() picks numbers with a different ratio whose result is none of the buttons.
+- B-062/B-021/B-042 (js/library.js): table sizes 3-8, defaulting to settings.seats; UTG1 shown as UTG+1. Unreached hands (reachAt < 1%, or flat row < 5%) read 'not in range here'. Export = all 169 hands, CSV '#' header lines (spot, players, answer Balanced, stack 100 BB, rake 5% cap 4 BB preflop model, raise sizes) + columns hand, actions, in_range, raise_to_bb, spot, players; JSON gets meta; preview labelled '10 of 169'.
+- B-059/B-052/B-021 (js/lab.js, js/lab-core.js, js/lab-worker.js): validateLab() is the shared validator (size 5-300, pot 0-1000 exclusive of 0, stack 1-500, board all cards / no duplicates / right length, unknown range tokens named, 'every hand is blocked by the board', 3-way canDeal3). Node-lock bet share is checked 0-100, no clamp. The board note says which boards are supported. rootMix reports progress in chunks; custom solve shows a progress line + Cancel (timeout 20 s river / 120 s turn and flop). lockReport marks nodes under 0.5% reach for either player as 'unreached' (own reach from strategyAt, because solver.rangeAt goes uniform on zero-reach lines).
+How to test: node tools/r1-tools-test.js (new, pure: validator, deal check, lock unreached, quiz example vs buttons, read question rule, base rate/skill; ~10 s); node tools/run7-read-test.js (updated: slider floor/untouched, Lock in gating, button gap, base rate stored and shown); node tools/concepts-test.js; node tools/run6-drill-layout-test.js; node tools/run7-fixes-test.js --part reveal.
+Known caveat: tester-swarm/kit/profiles/veteran.json is not in the worktree or in the main checkout (only build.log), so kit checks used 'fresh' and 'fresh-club'.
+
+### r1/review
+R1 lane review (branch r1/review). New js/all-hands.js: one ClubWPT-aware reader. Lead: add 'js/all-hands.js' to sw.js FILES and bump CACHE.
+API for wave 2 (Today tile, Hands list, home):
+- AH.hands({mode:'all'|'clubwpt'|'six', live=true}): oldest first.
+- AH.decisions({mode, own}): [{hand, d}] with a mix; own drops assisted ones.
+- AH.assistedCount({mode}): {assisted, own, all}.
+- AH.gradeOf(d): {balanced, table, ungraded, likely}. balanced/table = {word, cls, mistake, bb|null}. ClubWPT postflop has table only; ClubWPT preflop can have both (gcls Balanced, pool table); 6-max has Balanced only.
+- AH.costOf(d): {bb|null, kind}.
+- AH.byCost: comparator, priced first.
+- AH.likelyMistake(d): B-019 flag.
+- AH.isMistake(d): either kind or flag.
+- AH.handMistake(h): for the History Mistakes filter, replacing H.handMistake.
+- AH.handDot(h): 'r'|'y'|'g'|'n' grey|'' for app.js handRows, replacing the gcls-only dot.
+- AH.clubPostOf(h), AH.clubPostSpots({since, until}): {n, ok, bb}, same rule as club-post counts()/isMistake.
+- AH.clubPostLeaks(): [{id, words, n, m, loss, per100, closed}].
+- AH.drillStats('clubwpt'|'six'): {n, ok}; ClubWPT reads pc-club-post-sched-v1 stats.
+- AH.netSummary(mode, {days}): {hands, net, tablePer100, balancedPer100, tablePriced, balancedPriced, tableBB, balancedBB, tableUnpriced, balancedUnpriced}.
+- AH.actionText, AH.costLineHTML(d), AH.likelyHTML(d), AH.likelyText(d).
+progress.js adds clubSessionHTML(), clubDays(), clubBbTrend() and progressPanelHTML(). progressHTML() stays 6-max only, so run7/run8 byte-identical checks still hold.
+Screens changed: Review (both tables, grade kind per line, mistakes costliest first, likely flags), Report (sections per table and kind, priced BB only), Progress (ClubWPT postflop block first), Analysis Leaks/Stats/Range, Why you're losing ('Where it happened', trend), replay rows (cost line, likely chip), gear footer 'Assisted X of Y' (current table).
+How to test: node tools/r1-review-test.js (new, no browser, 34 checks); node tools/run7-mode-test.js; node tools/run8-grade-test.js; node tools/pt-assist-test.js --only R; node tools/run6-reward-test.js; node tools/run6-chances-test.js.
+Kit check: play about 20 ClubWPT hands with coach 'after' (some acted fast, which leaves them as estimates), then open Review, Report, Progress, Analysis Leaks/Stats; none may show a sample.
+
+### r1/leaks
+R1 lane leaks (B-007, B-012, B-016, B-017, B-058):
+- ClubWPT postflop leak sentences come from the spot type plus what he chose in his mistakes. club-post-leaks.js LEAK_ACT_WORDS / leakWords; club-post.js stores ids[id].acts and wordsOf(id). Old stores rebuild acts once from pc-club-v1 hands (actsFilled flag). Progress shows only leaks he committed (CP.progressRows).
+- Home postflop card: 'Mistake in k of n spots'. BB/100 from 10 spots (early read with real BB lost below that), before → now from 10 per window, 'too few graded spots to call it clean' under 20. topLeak ranks priced (10+) leaks before early reads.
+- Progress ClubWPT postflop rows: 'Played right 64% → 71% (n spots)', direction colour (blue better, salmon worse, grey flat or early read, never green), 'n of 40 chances to a verdict'.
+- Home labels: 'Postflop (priority) · top ClubWPT leak' then 'Preflop · why you're losing'. 'Most frequent habit' until priced. Thin loose/tight pairs under 5 hands hidden (leak-words.js dropThinPairs in openLeakList).
+- 7th leak club-post-light-call (flop/turn bet, table pick fold). With the table answer withheld it is graded by equity vs price (eqLightCall: eq < need − 0.05; fold right, call wrong) into ids[light-call].eq, tagged rec.eqGrade, unpriced, out of leak-closed. Home and Progress show an 'Equity vs price (no table answer)' line. app.js sets rec.early at log time while the table answer is still working; history.lateGraded(rec,false) hands withheld late answers to the equity grade. Drill hint added; 34 drill spots relabelled to light-call (data/postflop-club-drills.json 'relabeled' note).
+How to test: node tools/run8-grade-test.js (new B-007/B-012/B-016/B-017/B-058 blocks); taskset -c 2-7,14-15 node tools/run8-proof-test.js; taskset -c 2-7,14-15 node tools/run8-drills-test.js --part data (2 re-pricing FAILs as in the baseline) and --part plan. Note: '--part data,plan' as written in the task matches neither branch and prints only OK, so run the two parts separately. On screen: Home and Progress in ClubWPT mode with the veteran kit profile.
+
+### r1/drills
+R1 lane drills (B-018, B-071, B-036, B-024, B-030, B-045)
+- js/club-post-drills.js
+  - planSession: drops flat spots (isFlat, all options within 0.5 BB); adds an ACT_SHARE 30% bet/call/raise quota; quotas are capped by the pool and kept reachable by a feasibility bound; due reviews take up to a third of the session (at least 2), open it, and carry review:'due'; returns plan.pool.
+  - makeSession: a miss queues one sibling return (siblingsOf: same leak, unused spot). It is inserted as an extra slot {review:'missed', of} at gap 2-3, at most a third of the session, and never requeued.
+  - record(id, leak, ok, day, {scored:false}) for returns; dueIds(day, servable) prunes items no session can serve.
+  - New exports: alwaysPassiveScore(items) -> {k, n} (spots or slots, lessons skipped); leakName (no closing full stop); ACT_SHARE, FLAT_BB, isFlat, siblingOf/siblingsOf.
+- js/schedule.js: dueItems, dueCount(kind), dueLine(kind) and nextDue(kind) are mode-aware. ClubWPT = 'club' items read from pc-club-post-sched-v1 plus 'quiz'; 6-max = pre, post and quiz. clubMode() reads settings.table.
+- js/club-lessons-ui.js (outside my files, small hunks)
+  - Sibling returns go to S.returns, not S.results, and carry data-unscored; the header reads 'like a spot you missed, not scored' or 'review from an earlier day'.
+  - showPost grades with br-view gradeOptions.
+  - todayCard and focusLabel use PD.leakName.
+  - dueIds gets the servable spots.
+- js/app.js: the Quiz tile uses dueLine('quiz').
+- js/quiz.js: returns get new numbers (same schedule id); one due line, updated in place.
+- js/postflop-drills.js (6-max): one sibling return per miss, unscored and not requeued. drill-plan.js leakLine has a new 'sibling' text.
+- Ladder (js/club-post-ladder.js, js/club-post-ui.js)
+  - New: ladderKeep, checkpointPool / drillPool (disjoint), drillItems, constantScores, CONTRAST_FROM borrowing. Checkpoints guarantee no constant answer reaches 6/8.
+  - Reveal uses the tierLabel tiers (amber Close). Summary reads 'Your misses gave up about X BB vs the best play'. Equity items are labelled 'counted ... not the table model'.
+- data/club-post-items.json gains 18 src:'equity' items (ids club-post-fold-river:fre1-6, frn1-4, club-post-call-maniac:cme1-8; pool 'cp' or 'drill'; eq{} and reason). All 76 table-model items are byte-identical.
+  - Builder: tools/build-club-post-items.js runEquityItem / EQ_ITEMS. --equity-only rebuilds only these items in about 1 s and keeps the rest of the file.
+- Copy: thin-value hint, leak sentence and rung steps say bet and size up against stations (B-024). Rung 1 has the new wording (B-030).
+How to test:
+- taskset -c 2-7,14-15 node tools/run8-drills-test.js --part plan
+  - sibling returns and their cap; scored items equal the plan; unscored record; due reviews first; B-071 flat spots; B-036 30% active over 420 gated plans; alwaysPassiveScore shape.
+- --part browser
+  - data-club-done counts only first tries; the ClubWPT due line equals the store; due spots are served first the next day.
+- taskset -c 2-7,14-15 node tools/run8-ladder-test.js
+  - equity items clear; pools disjoint; no constant answer passes any rung over 10 attempts; Ladder drills at least 30% active; rung 1 wording.
+- node tools/run7-lessons-test.js: counts planned (scored) items only.
+
+### r1/sessions
+R1 lane sessions (Warm-up, Today & drill session screens), branch r1/sessions.
+
+What changed:
+- js/club-lessons-ui.js (ClubWPT Drills / Today / Warm-up):
+  - neutral pre-answer prompt; leak words and lesson after the reveal; hints filtered to questions (B-010);
+  - reveal = tier chip + BB sentence + why + pick row, details behind 'Show numbers', no empty heads-up Balanced (B-034);
+  - end screen: right / close / missed, BB lost this set and vs last set, misses per habit, tappable misses, 'N come back tomorrow', Again / Play / Leak card, always-check/fold baseline (B-025, B-036);
+  - Stop with 0 just closes, otherwise 'Stopped after N' (B-051);
+  - grid or full-width answer rows (B-043);
+  - planCounts / servedText for one count and estimate; lesson slot always preflop; text items show cards (B-028).
+  - Exported pure helpers: neutralPrompt, hintParts / hintHTML, actsClass, passiveRight, alwaysPassiveScore, planCounts, servedText, comeBackTomorrow, todayState, homeStatusHTML, textCards, reasonOf.
+  - Sessions stored in pc-club-ladder-v1 now carry {close, miss, post, pre, bb, complete, day, passive, back}.
+- js/app.js:
+  - the ClubWPT #clubHomeStart is 'Start' (CLUBL.startToday) with today's warm-up line under it, repainted in todayHome when a panel closes (B-027, B-009);
+  - the warm-up door text comes from planCounts.
+- css/style.css (block '/* R1 lane sessions */'): hides #modeToday and #modeClubWarmup at ClubWPT, outlines Play there, and styles the reveal, end screen and answer rows.
+- js/today.js: isPlacementDue reads both stores through all-hands.js (B-009); the 6-max Today summary adds a tappable misses list and Play a new table / More drills / Leak card (B-025).
+- No new js files, so sw.js FILES needs nothing beyond the usual CACHE bump.
+
+How to test:
+- node tools/r1-sessions-test.js (new, pure, 1 s)
+- taskset -c 2-7,14-15 node tools/run8-drills-test.js --part browser
+- node tools/run7-lessons-test.js --part browser
+- taskset -c 2-7,14-15 node tools/run8-proof-test.js
+- node tools/run7-fixes-test.js
+- node tools/run6-drill-layout-test.js
+- Kit: open the veteran profile, tap #clubHomeStart, answer, Show numbers, Finish, close the panel. The home line should switch to 'Warm-up done today'.
+
+### r1/home
+R1 lane home (wave 2), branch r1/home.
+- One hand list (B-038a/B-026/B-032/B-033/B-019/B-046). js/analysis.js handListHTML/mountHandList is used by Hands and by Analysis > History. Filters sit behind a Filters chip. Pages are 10/25/50/All with Show more. ClubWPT orbits are blocks of 8 (orbitOf/orbitHands, review key 'c<n>'). Scope line on totals. Rows carry text tags plus priced cost with its kind. Mistakes filter = AH.handMistake; sort Cost via AH.byCost. openOrbitReview(hands, {key,label,club}).
+- Analysis (B-055/B-064): opens on History when no hand is live and greys the live-only tabs. draw() clears to Loading, keeps only the newest draw (token) and catches errors. The body marker is data-an-tab (never data-tab). Board guards a missing board before the first deal.
+- Home (B-011/B-029/B-049): drillAim() drives the Drill button, the Drills tile and the startDrills focus. clubLadderTile() paints #modeLadder from club-post-ladder state() at ClubWPT (ladder-ui homeOverride hook; repaints on closePanel). Club lessons ctx playTable = joinTable. todayCtx.joinTable exists for the sessions lane but today.js does not use it yet.
+- Table text (B-069/B-021): ownHand()/boxHand()/lineHand() name his own holding via size-lesson handWords. A placeholder mix (cs.unreached without a table row) shows 'not reached with <hand>', with no die, no green outline and no coach size.
+- desk.js: the Assisted row reads AH.assistedCount for this table.
+How to test: node tools/pt-assist-test.js (R opens the Filters chip first); node tools/orbit-nav.js (it binds fixed port 8776: in parallel lanes run a copy with the port changed); node tools/r1-review-test.js; node tools/run6-ladder-test.js; taskset -c 2-7,14-15 node tools/run8-ladder-test.js --part browser; node tools/table-shots.js (0 broken); node tools/desk-shots.js 0.
+New files: none, so no sw.js FILES change is needed. The lead bumps CACHE when shipping.
+
+### Tests on the merged r1-fix (before the hint fix; every file touched is covered)
+All pass: rules-test (109), coach-test (1002/0), run8-grade-test, r1-grading-test, r1-sanity-gate-test, r1-tools-test, r1-review-test, replay-explain-test (1311/0), run8-robust-test, run8-ladder-test, run8-proof-test, run7-mode-test, run7-read-test, run7-answers-test --hands 15, run8-small-test --part a, run6-backup-test, sync-test, run6-chances-test, run6-ladder-test, run7-lessons-test, run6-leakclosed-test, run6-leak-test (48/0), orbit-nav, run6-reward-test, run7-fixes-test (126 reveals), run6-drill-layout-test, pt-assist-test (A/B/C/R), concepts-test --no-browser (60,863/0), keys-test, autofold-test, table-shots (every look, 6p/8p/8p-after: 0 broken).
+Fixed after that run: r1-sessions-test failed 1 (the B-024 thin-value hint stated the play; B-010 wants a question); now OK, with run8-drills-test --part plan and run7-lessons-test re-run OK.
+Still failing, not caused by a behaviour change:
+- run8-drills-test FAILED 2, the same two strict re-pricing checks as the untouched baseline (f56d64f): stored drill intervals vs a fresh seed (spots 125, 202; max deviation 26 BB). Pre-existing; the drill builder is time-budgeted and noisy.
+- run6-today-test FAIL 5 (day-1 misses due tomorrow, day-2 reviews). Seed-sensitive: the frozen v6 learner's answers follow the page's random stream, and the replay lane's code draws random numbers in a different order. On this seed the learner's only day-1 miss comes back in the same session and is answered right, so it moves to step 1 (due in 3 days) and nothing is due tomorrow. schedule.js still puts a miss at due = tomorrow (checked directly). The test passes on every single lane branch and on the data+grading+table merge. Not edited: no backlog item intends a change there. Make the test seed several misses (or assert on a planted miss) in a later session.

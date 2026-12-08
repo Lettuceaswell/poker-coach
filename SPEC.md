@@ -172,3 +172,104 @@ Levi: "pursue the post-flop game most doggedly ... firstly and mostly in loose g
 - Kept: bet chips small and directly in front of the player who bet; bets and raises shown as % of the pot (blinds and calls stay in BB); Min and All-in always offered; postflop sizes 33/50/75/Pot; default size Min (coach showing: the coach's exact size, so green stays the coach's pick); the up arrow opens an empty typed box with the keyboard, slider above it.
 - Rejected here: remembered "your last size" as the default (it fought the Min default).
 - Kept (same day): opponents' stacks off the phone table; tap a seat for a ClubWPT-style profile (stack, VPIP, PFR, hands). The range peek moved behind a button in that profile.
+
+## Tester swarm Round 01 fixes, 2026-12-08 (R1-fix, CACHE v51)
+
+Levi approved "My pick" for all 24 DECISION items (no overrides). Each decision below says what was built; rules that changed an older written rule say so. Ten file-owned lanes in two waves, merged on `r1-fix`. Rejected: none.
+
+Changed written rules:
+- "Close spots are never mistakes" (2026-12-04) now reads: the CHOSEN option is graded against the pick, never the whole spot; an option that overlaps the pick and costs under 3 BB is never a mistake; overlap plus a loss of 1 BB or more is the amber "Close, costs ~N BB" tier (B-003/B-004).
+- Coach default for new installs is "After I act" (AUDIT #1, B-013). Saved settings keep their mode.
+- Self-played decisions (pre-actions, auto-fold) are stored auto + assisted and never count (B-008).
+- A 7th ClubWPT postflop leak, club-post-light-call (B-058); its equity-vs-price grades live in their own record, never in the vs-this-table record.
+
+Lead notes: the drills lane added maniac call-down contrast items to the Ladder (B-030), beyond the literal pick ("call sets/two pair, raise the nuts"), following claim C4 in tools/score/v8/claims.md. They are kept; drop them by deleting the mn(...) lines in tools/build-club-post-items.js and running it with --equity-only. B-016 says "n of 40 chances to a verdict" (leak-closed needs 2x20), not the backlog's "of 20".
+
+### Grading core
+
+- B-003 (auto): Grading compares only the CHOSEN option with the pick, never the whole spot. One shared rule in js/br-view.js (tierOf / gradeOptions / gradeBr / gradeWord) feeds the table chip, the leak record (club-post-leaks isMistake), the Ladder and warm-up judge, and the review chips. 'Close' / 'either is fine' only when the chosen option's band overlaps the pick. One BB number per verdict: the loss vs the pick. The written rule 'close spots are never mistakes' now reads 'a chosen option that overlaps the pick and costs under 3 BB is never a mistake'.
+- B-004 (decision a, built): Three tiers. Best = the pick. Good = overlaps and costs under 1 BB, or is clear of the pick by at most 0.5 BB. Close = overlaps but costs 1 BB or more: amber 'Close, costs ~N BB' ('Size, costs ~N BB' when only the size differs), never green, not a mistake. Mistake = 3 BB or more whatever the overlap, or clear of the pick by over 0.5 BB. The Ladder judge uses the same rule: Close is neither Right nor a mistake. tierLabel() is exported for the drill and review screens.
+- B-006 (decision a+b, built): softenPick swaps the pick only when the point gap is under max(1 BB, 5% of pot). A softened pick is labelled 'safer pick' (status line, Why panel, chip). The max-value option is never graded wrong: Good, plus 'worth more on our main read but risks more: not a mistake'.
+- B-005 (decision b+c, built): Acting before the table answer shows a 'Not graded' chip, sets rec.early, and is counted in pc-club-post-v1 early:{n, late}. The answer keeps solving on a second worker and the grade is written back into the hand record and the club-post chances once (trust gate, sanity gate and assisted rules apply). The chip updates in place if it is still showing.
+- B-057 (decision a, built; b investigated): Option-value sanity gate (poolbr sanityGate). Every value must lie within [-(stack he can still put in), pot + every call he can get], fold = 0, bands finite. A failing answer is withheld with a label, not graded, and counted (pc-club-post-v1 gate). Test: tools/r1-sanity-gate-test.js.
+- B-035 (decision a, built): No equity line beside a table answer (grade chip, replay step).
+- B-037 (decision b, built): Estimate answers keep the coach's green with the note 'estimate, rough'.
+
+### Table & defaults
+
+- B-013 (decision a): new installs default to Coach "After I act" (settings0.coach = 'after'); saved settings keep their mode. A "Coach on: not counted" pill shows over the seat box whenever the coach is turned on (seat box, T key, Gear) and once when a table starts with the coach already on. The Gear footer's Assisted N of M counts this table's decisions (6-max or ClubWPT store, via js/all-hands.js; it read only the 6-max store before).
+- B-056 (decision a): the end-of-hand line keeps "X wins N BB · hand" and adds his net for the hand underneath: "You: +36.2 BB" / "You lost 38 BB" / "You: even (0)". Gold up, red down; never green.
+- B-073 (decision a): the raise sheet header shows his two cards (mini) and "Pot X · to call Y". The sheet still sits fully above the simulated 336 px keyboard (S1-S4 pass at 390x844 and 375x667).
+- B-074 (decision a): pinch zoom allowed (user-scalable=no removed); double-tap zoom still off (touch-action: manipulation). A Text size setting stays parked. Table rules still pass in every look.
+- B-008 rule: decisions that play themselves (armed Check/Fold, Check, Call, Call any; auto-fold; fold-on-deal) are stored auto:true and assisted:true, so they never count toward leaks or the record. The swipe fast-fold counts as his own fold. A pre-action lasts one street.
+- B-070 rule: only the Next hand button (or its key) deals the next hand.
+- Table rules added (tools/table-rules.js): T11 coach/grade text never under the size row or actions; T12 seat-box parts never overlap; T13 floating notes never cover the table. table-shots also judges the end-of-hand frame and runs an "After I act" pass per look.
+
+### Data safety
+
+- B-001 (data safety): the 'has play' check that decides whether Restore asks first (and whether a first sync pulls or asks) counts every play store: the ClubWPT record, club drills and ladder, chances (both tables), leak state, schedules, Today, reads, concepts, progress and pf queue. Any other pc-/poker-coach-/pf- key counts when present, and an unreadable store counts. Only settings and key bindings don't count.
+- B-002 (Levi approved My pick): Restore parses and shape-checks each store before applying, refuses a damaged file and names the part, and warns and asks when the backup has no hands. At startup a damaged store resets only itself: junk hand entries are dropped and the good hands kept, a raw copy is saved as <key>-corrupt, and a one-time note says what happened. If boot still fails, a rescue screen (Save my data / Restore a backup / Start fresh) replaces the blank app.
+- B-053: backups say what is inside. The file name has date, time and hand count (poker-coach-backup-2026-12-07-1512-183-hands.json), the body has a summary, the Replace question shows both sides' counts, and a one-time note after a restore says what came back and from when.
+- B-054: when signed out, Your data shows a quiet 'Sync is not set up on this device' with a Sign in to sync button. No server probe, red error or Tailscale/BigOma wording until he taps it.
+
+### ClubWPT-aware review screens
+
+- B-019 (Levi approved pick b): an ungraded estimate gets a red-outlined 'Likely mistake vs price' flag only when all of these hold: it faced a bet, he did not fold, Balanced's top action is Fold at 90% or more (LIKELY_TOP = 0.9), and his equity was under half the price (LIKELY_EQ_SHARE = 0.5). No BB is claimed and it never enters a leak, chance or record. It counts as a mistake in Review, Report (on its own line) and AH.handMistake (for the Mistakes filter). A hand with only ungraded estimates gets a grey dot (AH.handDot 'n'). Logic is in js/all-hands.js.
+- B-046 (Levi approved pick c; b later): a BB cost is shown only from real values. vs this table uses the table answer's lossBB; Balanced uses solver option values (priceOf with a measured exploit; preflop only when option values are stored). Otherwise it says 'no BB price'. Mistakes are sorted by cost, unpriced last. A frequency gap is never printed as BB.
+- B-041 (Levi approved pick a): Analysis Stats shows, per table, net over all stored hands, net over the last 30 days, and BB lost to priced mistakes per 100 hands, split vs this table / Balanced. It reads the stores, so a new table never resets it. Unpriced mistakes are counted per kind, not priced.
+- B-009 rule: every review screen reads both hand stores through js/all-hands.js. vs this table and Balanced stay in separate sections and totals. A sample shows only when neither table has a stored hand, and it says why; all-assisted says so with no sample.
+
+### Replay & explanations
+
+- B-021 (built): a flat preflop row (equal 1/k, the solve's placeholder wherever a hand never gets) is 'Not reached', never an answer. It is never graded and never counted (rec.unreached + rec.estimate). The replay says 'Not reached: Balanced never takes this line with J4o, so there is no answer here to grade against.' A flat table row falls back to Balanced; a flat Balanced row with a real table row is graded against the table only. Shared helper: js/mix-util.js isUnreached(mix, {reach}).
+- B-022 (built): Why bullets fit the spot. The price shows only when facing a raise or calling behind limpers (never first in). The limper dead-money bullet shows only in unopened limped pots. Size-lesson sizing bullets show only when he bet or raised; a call or fold gets the price-vs-wins bullet instead.
+- B-023 (built): replay with no table answer shows one Balanced block and one note; one replay step open at a time.
+- B-047 (built, Levi's pick): every replay chip names its answer, e.g. 'Mistake vs this table' plus 'Best Balanced' as two chips when they differ, 'vs this table · Balanced agrees' when equal, 'Balanced' or 'no table answer' otherwise. 6-max chips stay unlabelled (one answer).
+- B-060 (built): one action line per replay row ('BTN bets 7.5 into 9 · UTG folds · you raise to 15'); preflop folds are omitted.
+- B-061 (built): the vs-this-table reason is generated from the model's per-seat numbers on the line (raiser width here vs Balanced, fold share to his raise). A cause is stated only when the numbers support it; otherwise the text says the players still to act account for the rest.
+- B-065 (built): replay row = chips + street / action line / board on its own line.
+- B-069 (partial): hand words name his own holding ('ace high, board paired') in the replay size lesson; the live coach line still uses best-five naming.
+
+### Tools & access
+
+- B-072 (decision a+b, Levi approved): Read the table only asks for an archetype that 1 or 2 seats hold (a blind tap is right at most 2 in 7), and never asks the same question (type + seats) twice in one sitting. Each read stores its base rate (answer seats / opponent seats). Calibration is scored against it: the Progress row gives the blind-guess rate vs his hit rate and a Brier skill score (1 - Brier / Brier of always stating the base rate). The confidence slider starts at the base rate, rounded down to 5, has no preset value and must be touched (B-039).
+- B-062 (decision a, Levi approved): the Library offers 3-8 players (UTG+1 and MP at 8 seats, MP at 7) and opens at the game's table size; Export follows the Library selection. Labelled Balanced.
+- B-021 rule (Library/Lab): a hand or node that (almost) no hand reaches never shows a mix. Library: hero reach under 1%, or a flat row under 5%, reads 'not in range here'. Lab node lock: under 0.5% of either range reads 'not reached'.
+- B-040 rule: the Quiz shows only the question and Hint before the answer; method and worked example sit behind Hint and fade with accuracy; the worked example never shares the question's ratio or any answer's value.
+- B-031 rule: on every revealed answer row (Drills, Quiz, Concepts, warm-up, ladder) the coach's pick is green in each Look's --go and carries a tick.
+
+### Leaks & measurement
+
+- B-017 (decision b, Levi approved): ClubWPT home keeps two leak cards: 'Postflop (priority) · top ClubWPT leak' first and 'Preflop · why you're losing' second (6-max keeps 'Why you're losing'). The top preflop habit is labelled 'Most frequent habit' until it is priced in BB, then 'Costliest habit'. A spot listed both too loose and too tight is hidden while the pair's combined count is under 5 hands (leak-words.js PAIR_MIN). One combined BB-ranked list (option a) waits until preflop leaks are priced.
+- B-058 (decision a, Levi approved): 7th ClubWPT postflop leak 'club-post-light-call' ('You call flop and turn bets with too little'). With a table answer it is a flop/turn bet whose table pick is fold, graded and priced like the other six. With the table answer withheld it is graded by equity vs price: the spot counts when equity < price − 5 points, a fold is right and a call is the mistake. That grade lives in its own record (pc-club-post-v1 ids.club-post-light-call.eq), is tagged rec.eqGrade kind 'equity-vs-price', and is never a table grade, never priced in BB and never part of leak-closed. 'Where your BB went' (option b) comes later.
+- B-012 rule: the ClubWPT top-leak card always shows 'k of n spots'. BB/100 shows from 10 spots (early read below that, with the real BB lost), before → now from 10 spots per window, and 'nothing leaking' from 20 graded spots ('too few graded spots to call it clean' below that).
+- B-007 rule: a postflop leak sentence is built from the leak id (spot type) plus the action he chose in his mistakes, so a call is never called a bluff or a bet.
+
+### Drill content, scheduling & Ladder
+
+- B-030 (DECISION, Levi approved b): The Ladder rungs now carry hand-written contrast items whose answers are checked by counting hands, not by the table model. Each item lists the bettor's range as hands at least as strong as a reference holding, in a tight, a middle and a loose version; the pick has to win under all three. Rung 1 gets 6 calls (sets, two pair made with both cards) and 4 raises (the nuts); the maniac rung gets 8 one-pair call-downs. These items pass the trust gate because their pick is not the model's (ladderKeep). Checkpoint items are held out of the drills (separate pools, no item in both), and no constant answer can pass a checkpoint: always Fold now scores 5/8 on rung 1 and 4/8 on rung 2. Rung 1 now reads: "Fold one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board", plus a paired-board line.
+- Lead may veto: the maniac call-down items go beyond the literal pick, which named only "call sets/two pair, raise the nuts". They follow research claim C4 ("vs a maniac, call down wider", tools/score/v8/claims.md), the family the trust gate withholds from the model. They are priced against "any two cards", with "bottom pair or better" as the tight version, so their range check is one-sided. That rung is still priced at -615 BB/100, labelled unproven. Drop them by deleting the mn(...) lines and running node tools/build-club-post-items.js --equity-only.
+- B-024 (DECISION, a): The thin-value lesson now says "bet; size up against players who call too much" (hint, leak sentence, rung steps, old club lesson). The rung's price still comes from the simulated "bet 40% pot" rule in data/club-post-lessons.json.
+- B-036 (DECISION, a+b; this lane built b): Every served ClubWPT set (warm-up, Today, Drills) and every Ladder drill set holds at least 30% bet/call/raise answers, with spots where Check or Fold is a mistake preferred. The top-leak, multiway and active quotas are capped by what the pool holds. Baseline helper for (a): club-post-drills.js alwaysPassiveScore(items) returns {k, n}, scored with the shared grade rule the way the session counts an answer (right unless it is a mistake).
+- B-071: A spot where every option is within 0.5 BB is left out of every scored set, the sibling pool, and Ladder drills and checkpoints.
+- B-018: A miss comes back once per session as an unscored sibling (same leak, new cards), inserted as an extra item capped at a third of the session. The original spot is due tomorrow (1/3/7/16 days). The home tiles count ClubWPT misses in ClubWPT mode.
+
+### Warm-up, Today & session screens
+
+- B-010 (a): ClubWPT drill items ask a neutral question before the answer, built from the spot ('A big bet: 80% of the pot. Your play?'). The leak sentence ('The habit this spot tests') and its lesson appear only after the reveal. Hints are rebuilt at render time from HINTS so they never state the play and every fade level ends on a question (retrieval without cues, Roediger & Karpicke 2006).
+- B-027 (a): The ClubWPT home has one Start (#clubHomeStart in the top card). It runs today's warm-up and then the table. The Today and Warm-up tiles are hidden at ClubWPT and Play is an outlined secondary card. 6-max home is unchanged.
+- B-034 (a): A warm-up/drill reveal is the grade chip (Best / Good / amber 'Close, costs ~N BB' / Mistake from BRV.tierLabel) plus one sentence with the BB, a one-line why, and the table's pick. Options, bands, reason and the multiway Balanced note sit behind 'Show numbers'. There is no empty heads-up Balanced block.
+- B-036 (a): Every ClubWPT session summary prints 'Always checking or folding would get k of n postflop spots without a miss; you got m', counted by the shared grade rule (club-post-drills alwaysPassiveScore). Rebalancing (b) is in the drills lane.
+- B-028 rule: one count and one time estimate (club-lessons-ui planCounts) on every screen that promises a session. The lesson slot in a postflop session is always a preflop lesson.
+
+### Home tiles, Hands & History
+
+- B-038 (decision a, built): One hand list, two doors. Hands (home) and Analysis > History mount the same renderer (js/analysis.js handListHTML/mountHandList) with one shared filter state. Neither entry point was removed. The filters and sort live on that one list.
+- B-026 (built): ClubWPT "orbits" in the hand list are blocks of 8 hands by hand number (an 8-handed orbit), not real table orbits; they close when full. 6-max keeps the real orbit counter. Review keys are 's<orbit>'/'c<n>'. Filters and sort apply to every stored hand; the list pages (10/25/50/All plus Show more). Every total carries its scope ('Showing 25 of 146 matching (400 stored) hands · both tables').
+- B-032 (built): hand-list filters sit behind one Filters chip, closed by default, which names what is on. Short labels: Won/Lost, Mistakes/Clean, Both/ClubWPT/6-max, Newest/Pot/Win/Loss/Cost, Page. All targets 44 px.
+- B-033 (built): hand rows use text tags instead of a coloured dot: mistake (with its priced cost and kind, or 'no BB price'), likely mistake (no BB), the amber grade's own word (rare play / close / size off), not graded. No green tag.
+- B-019 b and B-046 c (wired into lists): Mistakes filter = AH.handMistake (graded of either kind plus the likely flag). Sort 'Cost' = each hand's costliest mistake by AH.byCost, kinds never summed; picking Mistakes switches Newest to Cost.
+- B-055 (built): Analysis opens on History when no hand is live. Range/Opponents/Board/Odds are greyed but stay tappable.
+- B-011 (built): 'Drill this leak' aims the drills at the leak shown (6-max focus). At ClubWPT the button and tile name the postflop leak the ClubWPT drills actually aim at ('Drill your top postflop leak: …'), never the preflop leak shown above it.
+- B-029 (built): at ClubWPT the home Ladder tile shows the ClubWPT postflop ladder (rung k of 6, rung name, done count).
+- B-049 (built): ClubWPT warm-up/Today exits start a fresh table (joinTable), like the Play tile.

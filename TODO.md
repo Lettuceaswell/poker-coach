@@ -9,82 +9,82 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 Full detail (root cause with file:line, testers, effort): `tester-swarm/backlog.md`. Report: `tester-swarm/rounds/round-01/report.html`. Ranked by ROI; B-001…B-009 pinned (data loss, wrong grades, ClubWPT-blind screens). Mark items fixed in backlog.md with the commit.
 
 ### AUTO: fix without asking (50)
-- [ ] B-001 (blocker, S) Restore overwrites ClubWPT play without asking (data loss); sync uses the same check
-- [ ] B-002 (blocker, M) A damaged or partial backup is accepted and can leave the app permanently blank
-- [ ] B-003 (major, M) "Close" is decided for the whole spot, so a clearly worse choice is graded Good / "either is fine"
-- [ ] B-007 (major, M) The postflop leak sentence blames him for bluffing or betting one pair too big when he only called
-- [ ] B-008 (major, S) Double-tapping Call/Check/Next arms a pre-action that later acts for him and is logged as his own decision
-- [ ] B-009 (major, L) Screens that ignore ClubWPT play: Review, Report, Progress, Analysis Leaks/Stats/Range, Today tile, settings footer, leak "Where it happened"
-- [ ] B-011 (major, S) "Drill this leak" ignores the leak (preflop leak opens postflop drills); Drills tile "that leak" names nothing
-- [ ] B-012 (major, S) Top-leak card prices a leak, shows before → now, or calls him clean from 1-3 spots
-- [ ] B-014 (major, S) Why text contradicts itself ("A maniac rarely bluffs", station "raises the river" after a plain bet, gap vs a different option)
-- [ ] B-015 (major, S) Last hand's or street's grade stays over the new cards; game switch leaves stale coach line, home tile and slams the sheet
-- [ ] B-016 (minor, S) Progress postflop rows: one red for better/flat/worse, unlabeled "100% → 100%", no n or spots-to-verdict
-- [ ] B-018 (major, M) Missed spot returns 2-4 times in one session, unchanged and scored; missed postflop drills don't come back on later days
-- [ ] B-020 (major, S) In "After I act" mode he can't open the Why for the decision he just made
-- [ ] B-021 (major, S) Unreached spots show a flat 33/33/33 mix as if solved, and review grades against it
-- [ ] B-022 (minor, S) Why bullets that don't fit the spot ("Price: need 40%" when nobody bet, limper bullet in 3-bet pots)
-- [ ] B-023 (minor, S) "vs this table: none yet, showing Balanced" repeats the same bar twice plus "nothing to compare" on every step
-- [ ] B-025 (minor, M) Drill, Warm-up and Today end screens are dead ends: no misses, no BB, nothing due tomorrow, cryptic "...: 1" line
-- [ ] B-026 (minor, M) Hands list stops at 80, lumps every ClubWPT hand into "Orbit 1 · in progress", and its totals match neither home nor Stats
-- [ ] B-028 (minor, S) Warm-up promises don't match what is served (4 vs 5 min, 13 vs "12 postflop", preflop items, missing read-the-table refresher)
-- [ ] B-029 (minor, S) Home Ladder tile shows the old 6-max ladder ("Turn basics, rung 1 of 13") and never updates
-- [ ] B-031 (minor, S) Coach says "the green option" but no answer turns green in Drills, Quiz or Concepts
-- [ ] B-032 (minor, S) History filter block takes half the screen; 37-48 px buttons; sort labels wrap
-- [ ] B-033 (minor, S) Red/green dot on hand rows has no legend and can disagree with the result
-- [ ] B-039 (minor, S) Read-the-table sheet: slider starts at 75% with a 50% floor, question repeats, buttons touch, auto-fold toast covers it
-- [ ] B-040 (minor, S) Quiz shows the method and a "worked example" with the same answer before he answers
-- [ ] B-042 (minor, S) Export downloads only the 10-hand preview, no sizes, stack, rake or spot header
-- [ ] B-043 (minor, S) Drill answer pills overflow ("Raise to 41.3 BB" wraps to 4 lines)
-- [ ] B-044 (minor, S) Settings labels mislead ("6-max (default)", "NLHE 5/10") and the sheet has no Done button (half hidden on 375x667)
-- [ ] B-045 (minor, S) Small copy bugs: doubled full stop, "Nothing due today" twice, Ladder "Mistakes cost 103.6 BB in total"
-- [ ] B-047 (major, S) A red MISTAKE chip doesn't say which answer it was graded against (Balanced vs this table)
-- [ ] B-048 (minor, M) Table text collisions ("close" under size chips, hand name on the position circle, showdown cards cut at the left edge)
-- [ ] B-049 (minor, S) "Play at the ClubWPT table" after a warm-up resumes the old table instead of a fresh one
-- [ ] B-050 (minor, S) Top-up count rises on every small loss ("11 top-ups" while down 20 BB)
-- [ ] B-051 (minor, S) Stop on item 1 shows "Warm-up done, 0 of 0 right"
-- [ ] B-052 (minor, S) Lab flop board sits on "Solving..." 5-15 s with no progress or cancel
-- [ ] B-053 (minor, S) Restore and backup give no summary (counts, time)
-- [ ] B-054 (minor, S) Your data shows a red sync error and Tailscale jargon before any sign-in
-- [ ] B-055 (minor, S) Analysis opens on an empty Range tab outside a hand
-- [ ] B-059 (minor, M) Lab accepts nonsense input and answers confidently (bet 0/-50, pot <= 0, NaN on 3-way AA)
-- [ ] B-060 (major, M) Replay rows don't show what villains did (no bet sizes, pot, "facing a bet")
-- [ ] B-061 (minor, M) The table's exploit reasons are canned and contradict themselves
-- [ ] B-063 (minor, S) "New table" in the gear sheet drops the live hand with no confirm
-- [ ] B-064 (minor, S) Analysis Board tab shows another tab's text on slow net
-- [ ] B-065 (minor, S) Replay street rows wrap at 360 px
-- [ ] B-066 (minor, S) Looks polish: felt row does nothing in Paper, TV tile wraps "8-/MAX", hand tag wraps
-- [ ] B-067 (minor, S) Typed raise box keeps junk/9999 and silently rounds or caps
-- [ ] B-068 (minor, S) "Not trusted here yet" answer still lights a button green
-- [ ] B-069 (minor, S) Replay and coach text contradict the hand ("pair of nines" then "no pair")
-- [ ] B-070 (minor, S) One tap on the board after a hand skips the result and replay
-- [ ] B-071 (minor, S) Drills where every option is within 0.2 BB are scored and teach nothing
+- [x] B-001 (blocker, S) Restore overwrites ClubWPT play without asking (data loss); sync uses the same check · fixed R1-fix d680ba4
+- [x] B-002 (blocker, M) A damaged or partial backup is accepted and can leave the app permanently blank · fixed R1-fix be20bff
+- [x] B-003 (major, M) "Close" is decided for the whole spot, so a clearly worse choice is graded Good / "either is fine" · fixed R1-fix 300a920
+- [x] B-007 (major, M) The postflop leak sentence blames him for bluffing or betting one pair too big when he only called · fixed R1-fix 0894dbc
+- [x] B-008 (major, S) Double-tapping Call/Check/Next arms a pre-action that later acts for him and is logged as his own decision · fixed R1-fix 8c1de1a
+- [x] B-009 (major, L) Screens that ignore ClubWPT play: Review, Report, Progress, Analysis Leaks/Stats/Range, Today tile, settings footer, leak "Where it happened" · fixed R1-fix 62a26fe
+- [x] B-011 (major, S) "Drill this leak" ignores the leak (preflop leak opens postflop drills); Drills tile "that leak" names nothing · fixed R1-fix 03033ce
+- [x] B-012 (major, S) Top-leak card prices a leak, shows before → now, or calls him clean from 1-3 spots · fixed R1-fix 1cf4734
+- [x] B-014 (major, S) Why text contradicts itself ("A maniac rarely bluffs", station "raises the river" after a plain bet, gap vs a different option) · fixed R1-fix 528ae5e
+- [x] B-015 (major, S) Last hand's or street's grade stays over the new cards; game switch leaves stale coach line, home tile and slams the sheet · fixed R1-fix 2f3287a
+- [x] B-016 (minor, S) Progress postflop rows: one red for better/flat/worse, unlabeled "100% → 100%", no n or spots-to-verdict · fixed R1-fix 940d196
+- [x] B-018 (major, M) Missed spot returns 2-4 times in one session, unchanged and scored; missed postflop drills don't come back on later days · fixed R1-fix 1a0d7f8
+- [x] B-020 (major, S) In "After I act" mode he can't open the Why for the decision he just made · fixed R1-fix 925e1f8
+- [x] B-021 (major, S) Unreached spots show a flat 33/33/33 mix as if solved, and review grades against it · fixed R1-fix d8083f2
+- [x] B-022 (minor, S) Why bullets that don't fit the spot ("Price: need 40%" when nobody bet, limper bullet in 3-bet pots) · fixed R1-fix 1982d27
+- [x] B-023 (minor, S) "vs this table: none yet, showing Balanced" repeats the same bar twice plus "nothing to compare" on every step · fixed R1-fix 0f7bee4
+- [~] B-025 (minor, M) Drill, Warm-up and Today end screens are dead ends: no misses, no BB, nothing due tomorrow, cryptic "...: 1" line · partial R1-fix a9ef9bb (6-max Drills have no end-of-set screen)
+- [x] B-026 (minor, M) Hands list stops at 80, lumps every ClubWPT hand into "Orbit 1 · in progress", and its totals match neither home nor Stats · fixed R1-fix 262ceac
+- [x] B-028 (minor, S) Warm-up promises don't match what is served (4 vs 5 min, 13 vs "12 postflop", preflop items, missing read-the-table refresher) · fixed R1-fix a9ef9bb
+- [x] B-029 (minor, S) Home Ladder tile shows the old 6-max ladder ("Turn basics, rung 1 of 13") and never updates · fixed R1-fix 361cc79
+- [x] B-031 (minor, S) Coach says "the green option" but no answer turns green in Drills, Quiz or Concepts · fixed R1-fix 3fa278c
+- [x] B-032 (minor, S) History filter block takes half the screen; 37-48 px buttons; sort labels wrap · fixed R1-fix a1d5669
+- [x] B-033 (minor, S) Red/green dot on hand rows has no legend and can disagree with the result · fixed R1-fix e68ce4b
+- [x] B-039 (minor, S) Read-the-table sheet: slider starts at 75% with a 50% floor, question repeats, buttons touch, auto-fold toast covers it · fixed R1-fix 8d70fdb
+- [x] B-040 (minor, S) Quiz shows the method and a "worked example" with the same answer before he answers · fixed R1-fix cc9eb98
+- [x] B-042 (minor, S) Export downloads only the 10-hand preview, no sizes, stack, rake or spot header · fixed R1-fix d8083f2
+- [x] B-043 (minor, S) Drill answer pills overflow ("Raise to 41.3 BB" wraps to 4 lines) · fixed R1-fix a9ef9bb
+- [x] B-044 (minor, S) Settings labels mislead ("6-max (default)", "NLHE 5/10") and the sheet has no Done button (half hidden on 375x667) · fixed R1-fix 4f7452e
+- [x] B-045 (minor, S) Small copy bugs: doubled full stop, "Nothing due today" twice, Ladder "Mistakes cost 103.6 BB in total" · fixed R1-fix 1efe014
+- [x] B-047 (major, S) A red MISTAKE chip doesn't say which answer it was graded against (Balanced vs this table) · fixed R1-fix 0671bea
+- [x] B-048 (minor, M) Table text collisions ("close" under size chips, hand name on the position circle, showdown cards cut at the left edge) · fixed R1-fix c0db2f5
+- [x] B-049 (minor, S) "Play at the ClubWPT table" after a warm-up resumes the old table instead of a fresh one · fixed R1-fix 8518d17
+- [x] B-050 (minor, S) Top-up count rises on every small loss ("11 top-ups" while down 20 BB) · fixed R1-fix 691f68b
+- [x] B-051 (minor, S) Stop on item 1 shows "Warm-up done, 0 of 0 right" · fixed R1-fix a9ef9bb
+- [x] B-052 (minor, S) Lab flop board sits on "Solving..." 5-15 s with no progress or cancel · fixed R1-fix 8fcf3ad
+- [x] B-053 (minor, S) Restore and backup give no summary (counts, time) · fixed R1-fix dfa50b4
+- [x] B-054 (minor, S) Your data shows a red sync error and Tailscale jargon before any sign-in · fixed R1-fix ffb112a
+- [x] B-055 (minor, S) Analysis opens on an empty Range tab outside a hand · fixed R1-fix 18020f0
+- [x] B-059 (minor, M) Lab accepts nonsense input and answers confidently (bet 0/-50, pot <= 0, NaN on 3-way AA) · fixed R1-fix 8fcf3ad
+- [x] B-060 (major, M) Replay rows don't show what villains did (no bet sizes, pot, "facing a bet") · fixed R1-fix 9fc3541
+- [x] B-061 (minor, M) The table's exploit reasons are canned and contradict themselves · fixed R1-fix e2f1097
+- [x] B-063 (minor, S) "New table" in the gear sheet drops the live hand with no confirm · fixed R1-fix ab258aa
+- [x] B-064 (minor, S) Analysis Board tab shows another tab's text on slow net · fixed R1-fix 3289f46
+- [x] B-065 (minor, S) Replay street rows wrap at 360 px · fixed R1-fix 191eba4
+- [x] B-066 (minor, S) Looks polish: felt row does nothing in Paper, TV tile wraps "8-/MAX", hand tag wraps · fixed R1-fix e208262
+- [x] B-067 (minor, S) Typed raise box keeps junk/9999 and silently rounds or caps · fixed R1-fix 52e9114
+- [x] B-068 (minor, S) "Not trusted here yet" answer still lights a button green · fixed R1-fix 4774c22
+- [x] B-069 (minor, S) Replay and coach text contradict the hand ("pair of nines" then "no pair") · fixed R1-fix 3461eb9
+- [x] B-070 (minor, S) One tap on the board after a hand skips the result and replay · fixed R1-fix 6e6d23a
+- [x] B-071 (minor, S) Drills where every option is within 0.2 BB are scored and teach nothing · fixed R1-fix 3572fe8
 
 ### DECISION: Levi decides; "My pick" in backlog.md (24)
-- [ ] B-004 (major) After B-003, an option whose 95% band still overlaps the pick passes however many BB it loses (Ladder AJ: Call "Right" while Raise is worth 23 BB more). Add a gap rule? → pick: a
-- [ ] B-005 (major) Fast or multiway decisions go ungraded (stored as Estimate) with no warning, so live play barely feeds the leak record. How to handle? → pick: b + c
-- [ ] B-006 (major) The green "vs this table" pick is not the highest-BB row (softenPick swaps to a safer, cheaper option), and the higher row is graded "not the top choice". Keep softening? → pick: a + b
-- [ ] B-010 (major) Drill items print the leak sentence (and the Hint states the play) before he answers, often for leaks he doesn't have or that don't fit the spot. Change the prompt? → pick: a
-- [ ] B-013 (major) Coach defaults to "Always" (app.js:50), so a new player's hands all count as Assisted and no leak appears. Known in AUDIT #1, confirmed open. Change the default? → pick: a
-- [ ] B-017 (major) Home shows two "top leak" cards that disagree (count-ranked preflop "costliest, not yet priced" vs ClubWPT postflop). One list or two? → pick: b now
-- [ ] B-019 (major) Ungraded Estimate rows give no verdict even when Balanced says Fold 100% and his equity is 0-8% (40-100 BB call-downs look harmless; Mistakes filter hides them). Flag them? → pick: b
-- [ ] B-024 (minor) The "worth a small bet" lesson says bet small, but the pick is a pot-size bet and the small bet earns the same as checking. Which wins? → pick: a
-- [ ] B-027 (minor) Home has three doors to nearly the same warm-up (hero button, Today, Warm-up) and two equal primary buttons. Merge? → pick: a (ties to the feature-sprawl item in SPEC)
-- [ ] B-030 (major) Ladder rungs don't teach their lesson: rung 1 text says "fold one pair that is not top pair" then folds top pair, and after the trust gate its items are all Fold (8/8 by tapping Fold; checkpoint reuses 7 of 8); rung 2 mostly rewards raising. Fix how? → pick: b + reword ("one pair
-- [ ] B-034 (minor) Warm-up answer screen is a wall of numbers with an empty "Balanced" block every time. Trim? → pick: a
-- [ ] B-035 (minor) The equity line ("34% vs 31% needed") points one way while the pick goes the other. Keep it? → pick: a
-- [ ] B-036 (minor) Always tapping Fold/Check scores 6/8 in Warm-up and 11/13 in Today. Add a baseline or rebalance? → pick: a + b
-- [ ] B-037 (minor) Estimate answers look certain ("Raise 63, 100%" in green). Style them differently? → pick: b
-- [ ] B-038 (minor) Hands has no filters or sort; the useful ones live only in Analysis > History (two lists). Merge? → pick: a (fewer menus)
-- [ ] B-041 (minor) A new table wipes the long-run result from home and Stats, and the biggest home number is an unframed −880 BB. Add a lifetime/skill line? → pick: a
-- [ ] B-046 (major) Graded rows and the Mistakes list show no BB cost (preflop club rows have no EV). How to price? → pick: c now
-- [ ] B-056 (minor) End of hand names the winner and the gross pot, not what he won or lost. Add a net line? → pick: a
-- [ ] B-057 (major) "vs this table" values look impossible against the pot (+69 BB bluff in a 78 BB pot) and the picks follow them. What first? → pick: a then b (unverified; numbers visibly wrong on screen drive 
-- [ ] B-058 (major) The postflop leak list has no slot for a calling station's main leak: calling flop/turn bets too light. Add one? → pick: a
-- [ ] B-062 (minor) Library is 6-max only while Export says "8-handed UTG", and their UTG answers differ. Add 8-handed? → pick: a
-- [ ] B-072 (minor) Read-the-table gives a free RIGHT (same lineup, 4 of 7 seats are the asked type). Change the question? → pick: a + b (calibration training needs a base rate)
-- [ ] B-073 (minor) The raise sheet covers hole cards and pot while sizing. Show them? → pick: a (keeps the "sheet above the keyboard" rule)
-- [ ] B-074 (minor) No way to enlarge text (index.html:5 user-scalable=no, 12.5-13 px review text). Allow zoom? → pick: a now
+- [x] B-004 (major) After B-003, an option whose 95% band still overlaps the pick passes however many BB it loses (Ladder AJ: Call "Right" while Raise is worth 23 BB more). Add a gap rule? → pick: a · fixed R1-fix 9df9478
+- [x] B-005 (major) Fast or multiway decisions go ungraded (stored as Estimate) with no warning, so live play barely feeds the leak record. How to handle? → pick: b + c · fixed R1-fix 048b9d0
+- [x] B-006 (major) The green "vs this table" pick is not the highest-BB row (softenPick swaps to a safer, cheaper option), and the higher row is graded "not the top choice". Keep softening? → pick: a + b · fixed R1-fix c681cd8
+- [x] B-010 (major) Drill items print the leak sentence (and the Hint states the play) before he answers, often for leaks he doesn't have or that don't fit the spot. Change the prompt? → pick: a · fixed R1-fix a9ef9bb
+- [x] B-013 (major) Coach defaults to "Always" (app.js:50), so a new player's hands all count as Assisted and no leak appears. Known in AUDIT #1, confirmed open. Change the default? → pick: a · fixed R1-fix bfd6458
+- [x] B-017 (major) Home shows two "top leak" cards that disagree (count-ranked preflop "costliest, not yet priced" vs ClubWPT postflop). One list or two? → pick: b now · fixed R1-fix a9f5c4d
+- [x] B-019 (major) Ungraded Estimate rows give no verdict even when Balanced says Fold 100% and his equity is 0-8% (40-100 BB call-downs look harmless; Mistakes filter hides them). Flag them? → pick: b · fixed R1-fix 2766e6f
+- [x] B-024 (minor) The "worth a small bet" lesson says bet small, but the pick is a pot-size bet and the small bet earns the same as checking. Which wins? → pick: a · fixed R1-fix 1b59336
+- [x] B-027 (minor) Home has three doors to nearly the same warm-up (hero button, Today, Warm-up) and two equal primary buttons. Merge? → pick: a (ties to the feature-sprawl item in SPEC) · fixed R1-fix 341593d
+- [x] B-030 (major) Ladder rungs don't teach their lesson: rung 1 text says "fold one pair that is not top pair" then folds top pair, and after the trust gate its items are all Fold (8/8 by tapping Fold; checkpoint reuses 7 of 8); rung 2 mostly rewards raising. Fix how? → pick: b + reword ("one pair · fixed R1-fix 78968af
+- [x] B-034 (minor) Warm-up answer screen is a wall of numbers with an empty "Balanced" block every time. Trim? → pick: a · fixed R1-fix a9ef9bb
+- [x] B-035 (minor) The equity line ("34% vs 31% needed") points one way while the pick goes the other. Keep it? → pick: a · fixed R1-fix 347bcc0
+- [x] B-036 (minor) Always tapping Fold/Check scores 6/8 in Warm-up and 11/13 in Today. Add a baseline or rebalance? → pick: a + b · fixed R1-fix a9ef9bb
+- [x] B-037 (minor) Estimate answers look certain ("Raise 63, 100%" in green). Style them differently? → pick: b · fixed R1-fix 3a26ad1
+- [x] B-038 (minor) Hands has no filters or sort; the useful ones live only in Analysis > History (two lists). Merge? → pick: a (fewer menus) · fixed R1-fix 64c39fb
+- [x] B-041 (minor) A new table wipes the long-run result from home and Stats, and the biggest home number is an unframed −880 BB. Add a lifetime/skill line? → pick: a · fixed R1-fix b718aa9
+- [x] B-046 (major) Graded rows and the Mistakes list show no BB cost (preflop club rows have no EV). How to price? → pick: c now · fixed R1-fix 48f0522
+- [x] B-056 (minor) End of hand names the winner and the gross pot, not what he won or lost. Add a net line? → pick: a · fixed R1-fix 50304a7
+- [x] B-057 (major) "vs this table" values look impossible against the pot (+69 BB bluff in a 78 BB pot) and the picks follow them. What first? → pick: a then b (unverified; numbers visibly wrong on screen drive  · fixed R1-fix 14fbdef
+- [x] B-058 (major) The postflop leak list has no slot for a calling station's main leak: calling flop/turn bets too light. Add one? → pick: a · fixed R1-fix dab9e32
+- [x] B-062 (minor) Library is 6-max only while Export says "8-handed UTG", and their UTG answers differ. Add 8-handed? → pick: a · fixed R1-fix d8083f2
+- [x] B-072 (minor) Read-the-table gives a free RIGHT (same lineup, 4 of 7 seats are the asked type). Change the question? → pick: a + b (calibration training needs a base rate) · fixed R1-fix 3f2175d
+- [x] B-073 (minor) The raise sheet covers hole cards and pot while sizing. Show them? → pick: a (keeps the "sheet above the keyboard" rule) · fixed R1-fix ddb6cc8
+- [x] B-074 (minor) No way to enlarge text (index.html:5 user-scalable=no, 12.5-13 px review text). Allow zoom? → pick: a now · fixed R1-fix f5e9b64
 
 ### PARK: real, not now (21)
 - B-075 (minor) Two taps per drill item; zero-width "−24.5 to −24.5" range; landscape hides the action row
@@ -108,6 +108,19 @@ Full detail (root cause with file:line, testers, effort): `tester-swarm/backlog.
 - B-093 (minor) Preflop 100% squeeze with A8s graded Mistake, no BB price
 - B-094 (minor) Lab bet frequency doesn't fall with size
 - B-095 (idea) Typed answers for Quiz/Concepts math
+
+### R1-fix follow-ups (2026-12-08, from the fix lanes)
+- [ ] run6-today-test fails 5 since R1-fix (passed at baseline): seed-sensitive, the learner's one day-1 miss is repaired in-session so nothing is due tomorrow; schedule.js is right. Make the test plant several misses or assert on a planted one.
+- [ ] run8-drills-test 2 strict re-pricing checks fail (pre-existing at baseline): spots 125/202 move up to 26 BB on a fresh seed. Re-price those items with a longer budget.
+- [ ] B-025 rest: 6-max Drills and postflop drills are an endless stream with no end-of-set screen (a new feature; pitch via Feature Swipe).
+- [ ] B-058 rest: no Ladder rung or priced lesson for club-post-light-call (needs tools/club-post-lessons.js --only club-post-light-call); Review/Report/replay don't read rec.eqGrade yet; tools/build-club-drills.js SHARE has no entry for it; an early decision whose late answer never lands is never equity-graded.
+- [ ] B-030: Levi to confirm or veto the maniac call-down Ladder items (beyond the approved pick; claim C4). Drop: delete the mn(...) lines in tools/build-club-post-items.js, run it with --equity-only.
+- [ ] ClubWPT Progress shows a "Personal best" line the review lane added unasked (gated by noise.bestGain); pitch it via Feature Swipe or remove.
+- [ ] Pool model (B-057 b): villains call as equity vs random hands, so "station" seats fold most turn bets and turn bluffs price at 0.8-1.0x pot; hero continuation never narrows on later aggression. Needs a pool-model change (pool-stats/gauges are frozen).
+- [ ] Pool model (B-061): pool openers fold more to a 3-bet than Balanced (UTG1 49% vs 39%), against the calling-station story.
+- [ ] Frozen v2 reach "report" check expects one Total per report; Report now has one per table and answer kind, so that gauge may score lower (not edited).
+- [ ] tools/orbit-nav.js binds a fixed port (8776): parallel runs collide.
+- [ ] mw-cbet has only 8 clear checkpoint items (a retry shows the same 8).
 
 ### Swarm harness: open items H-006…H-011 in `tester-swarm/backlog.md` (rebuild profiles after fixes, local sync server run, offline run, orbit review check, real-iPhone checklist, 12-browser cap)
 
