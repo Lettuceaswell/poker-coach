@@ -1748,7 +1748,7 @@ function panelBack() {
 }
 function closePanel() {
   $('panel').classList.remove('on');
-  if ($('menu').classList.contains('on')) todayHome();
+  if ($('menu').classList.contains('on')) { todayHome(); clubLadderTile(); } // R1 B-029: a rung passed in the panel shows on the tile at once
   while (panelStack.length) { const v = panelStack.pop(); v.el.remove(); v.resolve(); }
 }
 $('panelClose').addEventListener('click', closePanel);
