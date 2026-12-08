@@ -24,7 +24,7 @@ export const RUNGS = {
     bal: 'bluffs with some missed draws here, but a station does not fold enough for that to pay' },
   'club-post-thin-value': { name: 'Bet thin for value on the river',
     idea: 'Loose players call river bets with second pair and ace-high. A decent made hand, heads-up on the river after a checked-down hand, should bet instead of checking and hoping to win at showdown.',
-    hint: 'What worse hands call this bet? Does checking win more?', steps: ['Is it checked to you on the river, heads-up?', 'Do you hold a pair that beats what a loose player calls with?', 'Then bet. Weak hands that cannot win when called should check.'], brief: 'Checked to you, decent pair, heads-up: bet.',
+    hint: 'What worse hands call this bet? Does checking win more?', steps: ['Is it checked to you on the river, heads-up?', 'Do you hold a pair that beats what a loose player calls with?', 'Then bet, and size up against players who call too much. Weak hands that cannot win when called should check.'], brief: 'Checked to you, decent pair, heads-up: bet; bigger against stations.',
     bal: 'bets a small amount with part of this range' },
   'club-post-mw-cbet': { name: 'Check more flops when several players are in',
     idea: 'You raised and two or three players called. Someone usually has a pair or a draw, and loose players do not fold. Bet when you have a strong hand or a strong draw; check the rest.',
