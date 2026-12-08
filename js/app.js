@@ -43,7 +43,7 @@ import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
-import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList } from './analysis.js';
+import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
 const SPEED = { slow: [1200, 2200], normal: [600, 1300], fast: [220, 480] };
@@ -2030,8 +2030,9 @@ function pivotalSpot(hands) {
   return best;
 }
 
-async function openOrbitReview(hands) {
-  const orbit = hands[0].orbit;
+// opts (B-026): { key, label, club } for a ClubWPT orbit (block of 8 hands, review key 'c<n>'); default = the 6-max orbit
+async function openOrbitReview(hands, opts = {}) {
+  const orbit = opts.key ?? hands[0].orbit, oLabel = opts.label || `Orbit ${orbit}`, club = !!opts.club;
   const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
   const ranked = hands.slice().sort((a, b) => H.strengthOf(b.cards) - H.strengthOf(a.cards));
   const reviews = (H.history.reviews ||= {});
@@ -2053,11 +2054,11 @@ async function openOrbitReview(hands) {
     for (const sp of rest.slice(0, 5)) { const key = `${sp.h.no}:${sp.i}`; spots.push({ ...sp, reason: 'Another call decision from this orbit', answers: ((rv.more ||= {})[key] ||= {}) }); }
     // a short orbit (as few as one hand) tops up with real call decisions from your recent hands that no review has asked about yet
     if (spots.length < 4) {
-      const asked = new Set(Object.values(reviews).flatMap(r => [r.hand != null ? `${r.hand}:${r.i}` : '', ...Object.keys(r.more || {})]));
-      const older = [];
-      for (const h of H.history.hands.slice(-40)) if (h.orbit !== orbit) h.decisions.forEach((d, i) => { if (d.need != null && !asked.has(`${h.no}:${i}`)) older.push({ h, d, i, score: spotScore(d) }); });
+      const asked = new Set(Object.entries(reviews).filter(([k]) => String(k)[0] === 'c' ? club : !club).flatMap(([, r]) => [r.hand != null ? `${r.hand}:${r.i}` : '', ...Object.keys(r.more || {})]));
+      const older = [], inOrbit = new Set(hands);
+      for (const h of (club ? H.clubHands() : H.history.hands).slice(-40)) if (!inOrbit.has(h)) h.decisions.forEach((d, i) => { if (d.need != null && !asked.has(`${h.no}:${i}`)) older.push({ h, d, i, score: spotScore(d) }); });
       older.sort((x, y) => y.score - x.score);
-      for (const sp of older.slice(0, 4 - spots.length)) spots.push({ ...sp, reason: `Another call decision, from orbit ${sp.h.orbit}`, answers: ((rv.more ||= {})[`${sp.h.no}:${sp.i}`] ||= {}) });
+      for (const sp of older.slice(0, 4 - spots.length)) spots.push({ ...sp, reason: `Another call decision, from orbit ${club ? Math.ceil(sp.h.no / 8) : sp.h.orbit}`, answers: ((rv.more ||= {})[`${sp.h.no}:${sp.i}`] ||= {}) });
     }
   }
   let cur = 0;
@@ -2076,7 +2077,8 @@ async function openOrbitReview(hands) {
   function verdictHTML(sp) {
     const qs = qsFor(sp), n = sp.answers.need, e = sp.answers.eq, d = sp.d;
     if (!n || (qs.length > 1 && !e)) return '';
-    const grade = `The coach graded your ${chosen(d)} <span class="grade ${d.gcls}">${d.grade}</span>.`;
+    const kind = AH.gradeOf(d).table ? ' (vs this table)' : d.gcls === 'n' ? '' : ' (Balanced)'; // B-026: the grade says its kind
+    const grade = `The coach graded your ${chosen(d)} <span class="grade ${d.gcls}">${d.grade}</span>${kind}.`;
     if (!e) return `<p class="verdict">${grade}</p>`;
     return renderVerdict(d, n.truth, e.truth, grade);
   }
@@ -2103,9 +2105,9 @@ async function openOrbitReview(hands) {
       ${spots.length > 1 ? `<button class="btn wide next-spot">Next spot · ${(cur + 1) % spots.length + 1} of ${spots.length}</button>` : ''}`;
   }
   // the orbit's hands first (strongest on top), the calibration questions below (scroll)
-  const html = `<section><h4>Orbit ${orbit}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
+  const html = `<section><h4>${oLabel}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
     ${d0 ? `<section class="cal-sec">${calInner()}</section>` : ''}`;
-  const done = openPanel(`Orbit ${orbit}`, html, `<span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span>`);
+  const done = openPanel(oLabel, html, `<span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span>`);
   const view = panelView();
   function wire() {
     const sp = spots[cur], qs = qsFor(sp);
@@ -2209,7 +2211,10 @@ function openHands() {
 $('panelBody').addEventListener('click', (e) => {
   if (e.target.closest('[data-go="drills"]')) { $('modeDrills').click(); return; }
   const oh = e.target.closest('[data-orbit]');
-  if (oh && !oh.disabled) openOrbitReview(H.allHands().filter(h => h.orbit === +oh.dataset.orbit));
+  if (oh && !oh.disabled) { // B-026: 's<orbit>' = 6-max orbit, 'c<n>' = ClubWPT hands (8 per orbit)
+    const k = oh.dataset.orbit, hs = orbitHands(H, k), club = k[0] === 'c', n = k.replace(/^[sc]/, '');
+    if (hs.length) openOrbitReview(hs, club ? { key: k, label: `Orbit ${n} · ClubWPT`, club } : {});
+  }
 });
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);

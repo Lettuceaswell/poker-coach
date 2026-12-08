@@ -23,7 +23,7 @@ import * as AH from './all-hands.js';
 
 const COMBOS169 = (() => { const a = new Array(169).fill(0); COMBOS.forEach(([x, y, c]) => { a[c]++; }); return a; })();
 const TABS = [['range', 'Range'], ['history', 'History'], ['opps', 'Opponents'], ['board', 'Board'], ['odds', 'Odds'], ['leaks', 'Leaks'], ['stats', 'Stats'], ['tools', 'Tools']];
-const state = { tab: 'range', n: 25, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
+const state = { tab: 'range', n: 25, show: 0, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
 
 // ---- pure helpers (also used by tools/pt-assist-test.js through window.__analysis) ----
 // rank of a class among a set of classes (weights > 0), combo-weighted, strongest first: share of the set at least as strong
@@ -131,18 +131,34 @@ function costRank(h) { const d = worstMistake(h); if (!d) return -2; const c = A
 // B-038 (a): ONE hand list. The Hands panel (home) and Analysis > History render this same list from the same filter state,
 // so there is no second list to drift. Newest with no result/grade filter keeps the orbit groups (orbit reviews open from
 // their heads); any other filter or sort is a flat list.
+// B-026: orbits per table. 6-max hands keep the 6-max orbit counter (closed when it moved on); ClubWPT hands were stamped
+// with that same counter, so they are grouped in blocks of 8 hands by hand number (one 8-handed orbit), closed once the block
+// is full or a later ClubWPT hand exists. Keys never collide: 's<orbit>' / 'c<block>'.
+export const CLUB_ORBIT = 8;
+export function orbitOf(h) { return h.mode === 'clubwpt' ? { key: 'c' + Math.ceil(h.no / CLUB_ORBIT), n: Math.ceil(h.no / CLUB_ORBIT), club: true } : { key: 's' + h.orbit, n: h.orbit, club: false }; }
+export function orbitHands(H, key) {
+  const club = String(key)[0] === 'c', n = +String(key).replace(/^[sc]/, '');
+  return club ? H.clubHands().filter(h => Math.ceil(h.no / CLUB_ORBIT) === n) : H.history.hands.filter(h => h.orbit === n);
+}
+function orbitClosed(H, o) {
+  if (!o.club) return o.n < H.history.orbit;
+  const ch = H.clubHands(), last = ch.length ? ch[ch.length - 1].no : 0;
+  return last > o.n * CLUB_ORBIT || ch.filter(h => Math.ceil(h.no / CLUB_ORBIT) === o.n).length >= CLUB_ORBIT;
+}
 function orbitGroupsHTML(x, hands) {
-  const H = x.H, keys = [...new Set(hands.map(h => h.orbit))];
-  return keys.map(o => {
-    const hs = hands.filter(h => h.orbit === o);
-    const net = hs.reduce((s, h) => s + h.net / h.bb, 0);
-    const closed = o < H.history.orbit;
-    return `<div class="orbit-group"><button class="orbit-head" data-orbit="${o}" ${closed ? '' : 'disabled'}>
-      <b>Orbit ${o}</b><span class="dim">${hs.length} hand${hs.length > 1 ? 's' : ''}${closed ? ' · review' : ' · in progress'}</span>
+  const H = x.H, keys = [...new Set(hands.map(h => orbitOf(h).key))];
+  return keys.map(k => {
+    const shown = hands.filter(h => orbitOf(h).key === k), o = orbitOf(shown[0]), whole = orbitHands(H, k);
+    const net = whole.reduce((s, h) => s + h.net / h.bb, 0);
+    const closed = orbitClosed(H, o);
+    const cnt = shown.length < whole.length ? `showing ${shown.length} of ${whole.length} hands` : `${whole.length} hand${whole.length > 1 ? 's' : ''}`;
+    return `<div class="orbit-group"><button class="orbit-head" data-orbit="${k}" ${closed ? '' : 'disabled'}>
+      <b>Orbit ${o.n}</b><span class="dim">${o.club ? 'ClubWPT' : '6-max'} · ${cnt}${closed ? ' · review' : ' · in progress'}</span>
       <span class="${net >= 0 ? 'up' : 'down'}">${net >= 0 ? '+' : ''}${net.toFixed(1)} BB</span></button>
-      <div class="hrows">${x.handRows(hs)}</div></div>`;
+      <div class="hrows">${x.handRows(shown)}</div></div>`;
   }).join('');
 }
+const TBL_WORD = { all: 'ClubWPT and 6-max', club: 'ClubWPT', six: '6-max' };
 export function handListHTML(x) {
   const H = x.H, every = H.allHands(); // both tables, newest last
   const segOf = (key, opts) => `<div class="seg an-seg hf-seg" data-hf="${key}">${opts.map(([v, l]) => `<button data-hfv="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -150,28 +166,34 @@ export function handListHTML(x) {
   const filters = `<div class="hf">${segOf('res', HF.res)}${segOf('grade', HF.grade)}${segOf('tbl', HF.tbl)}<div class="hf-sort"><span class="hf-k">Sort</span>${segOf('sort', HF.sort)}</div></div>`;
   if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
   const all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
-  const N = state.n === 'all' ? all.length : state.n;
-  let hands = all.slice(-N).reverse();
-  hands = hands.filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
+  // B-026: filters and sort apply to every stored hand; the list shows a page (10/25/50/All) and "Show more" adds a page
+  let hands = all.slice().reverse().filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
   if (state.sort === 'pot') hands.sort((a, b) => H.potOf(b) - H.potOf(a));
   else if (state.sort === 'win') hands.sort((a, b) => b.net / b.bb - a.net / a.bb);
   else if (state.sort === 'loss') hands.sort((a, b) => a.net / a.bb - b.net / b.bb);
   else if (state.sort === 'cost') hands.sort((a, b) => costRank(b) - costRank(a));
-  const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
-  const scope = state.n === 'all' ? `all ${all.length}` : `the last ${Math.min(N, all.length)}`;
+  const page = state.n === 'all' ? hands.length : state.n;
+  const show = state.n === 'all' ? hands.length : Math.max(page, state.show || 0);
+  const shown = hands.slice(0, show), left = hands.length - shown.length;
+  const net = shown.reduce((s, h) => s + h.net / h.bb, 0);
+  const filtered = hands.length !== all.length;
+  // scope on every total: how many are shown, of how many matching, of how many stored, which tables
+  const scope = `Showing ${shown.length} of ${hands.length}${filtered ? ` matching (${all.length} stored)` : ' stored'} hands · ${TBL_WORD[state.tbl]} · ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB on the ${shown.length} shown.`;
   const grouped = state.sort === 'new' && state.res === 'all' && state.grade === 'all';
   const list = !hands.length ? '<p class="dim">No hands match these filters.</p>'
-    : grouped ? `<div class="an-hands">${orbitGroupsHTML(x, hands)}</div>` : `<div class="hrows an-hands">${x.handRows(hands)}</div>`;
-  return `<div class="hl" data-hand-list>${nSeg}${filters}<p class="small dim an-count">${hands.length} of ${scope} hands, ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB. Tap a hand for its replay and review.</p>${list}</div>`;
+    : grouped ? `<div class="an-hands">${orbitGroupsHTML(x, shown)}</div>` : `<div class="hrows an-hands">${x.handRows(shown)}</div>`;
+  const more = left > 0 ? `<button class="btn wide hl-more" data-hl-more>Show ${Math.min(page, left)} more · ${left} left</button>` : '';
+  return `<div class="hl" data-hand-list>${nSeg}${filters}<p class="small dim an-count" data-scope>${scope} Tap a hand for its replay and review.</p>${list}${more}</div>`;
 }
 // one click handler for the list wherever it is shown (the host element is re-rendered in place)
 export function mountHandList(x, host) {
   const paint = () => { host.innerHTML = handListHTML(x); };
   host.addEventListener('click', (e) => {
     const n = e.target.closest('[data-n]');
-    if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; return paint(); }
+    if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; state.show = 0; return paint(); }
     const hv = e.target.closest('[data-hfv]');
-    if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return paint(); }
+    if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; state.show = 0; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return paint(); }
+    if (e.target.closest('[data-hl-more]')) { const page = state.n === 'all' ? 0 : state.n; state.show = Math.max(page, state.show || 0) + page; return paint(); }
   });
   paint();
 }
