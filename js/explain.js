@@ -5,6 +5,7 @@ import { POSITIONS, STACK } from './preflop-tree.js';
 import { preflopRanges, toCombos, narrow, equityVsRanges, strengthTable, COMBOS } from './ranges.js';
 import { EQ_VS_RANDOM } from './strength.js';
 import { rankOf, suitOf, evalHand, category } from './cards.js';
+import { diffDir, buckets } from './answers.js';
 
 const RN = ['Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Sevens', 'Eights', 'Nines', 'Tens', 'Jacks', 'Queens', 'Kings', 'Aces'];
 const COMBOS169 = Array.from({ length: 169 }, (_, c) => { const x = Math.floor(c / 13), y = c % 13; return x === y ? 6 : x > y ? 4 : 12; });
@@ -169,6 +170,57 @@ export function replayLine(d) {
   const mine = heroActWords(d);
   return before && before !== 'you act first' ? `${before} · ${mine}` : mine;
 }
+
+// ---------- B-061: why the table answer differs, from the model's own numbers ----------
+// The old reason was one canned sentence per direction ("calls too much ... so raise more"), which could argue against the pick.
+// This one reads the pool model's per-seat widths on the actual line: how wide the raiser is here (vs this table and Balanced),
+// and how often they fold to his raise. A cause is stated only when those numbers support it; otherwise it says what they are
+// and that the players still to act account for the rest. Pure: strategies in, { dir, text } out (dir = answers.diffDir).
+const widthOf = (reach) => { let w = 0; for (let c = 0; c < 169; c++) w += COMBOS169[c] * reach[c]; return w / 1326; };
+function foldShare(strat, node, reach) {
+  const fi = node.acts.findIndex(a => a.t === 'f'); if (fi < 0) return null;
+  let a = 0, t = 0;
+  for (let c = 0; c < 169; c++) { const w = COMBOS169[c] * reach[c]; if (!w) continue; const p = strategyAt(strat, node, c); if (!p) continue; a += w * p[fi]; t += w; }
+  return t ? a / t : null;
+}
+const ACTW = { raise: 'raises', call: 'calls', fold: 'folds' };
+export function exploitReason({ n, path, nodeId, tbl, bal }, balStrat, poolStrat) {
+  const d = diffDir(tbl, bal);
+  if (!d) return { dir: 'same', text: 'Both answers agree here.' };
+  const head = `The table answer ${ACTW[d.act]} ${pct(buckets(tbl)[d.act])} of the time here (Balanced: ${pct(buckets(bal)[d.act])}).`;
+  const tree = n ? treeFor(n) : null, node = tree && nodeId != null ? tree.nodes[nodeId] : null;
+  if (!node || !path || !balStrat || !poolStrat) return { dir: d.dir, text: head };
+  const heroP = node.p, labels = POSITIONS[n] || [];
+  let agg = null, raisesBefore = 0;
+  path.forEach((s, i) => { const nd = tree.nodes[s.id]; const a = nd && nd.acts[s.ai]; if (a && a.t === 'r') { raisesBefore++; if (s.p !== heroP) agg = { p: s.p, k: raisesBefore, i }; } });
+  if (!agg) return { dir: d.dir, text: head };
+  const rB = reachAt(balStrat, n, path, agg.p), rP = reachAt(poolStrat, n, path, agg.p);
+  const wB = widthOf(rB), wP = widthOf(rP);
+  const who = labels[agg.p] || 'The raiser';
+  const verb = agg.k === 1 ? 'opens' : agg.k === 2 ? '3-bets' : agg.k === 3 ? '4-bets' : 'raises';
+  const parts = [head, `This table's ${who} ${verb} ${pct(wP)} of hands here (Balanced: ${pct(wB)}).`];
+  // how the raiser answers his raise (players in between fold): the source of a raise's value
+  let fB = null, fP = null;
+  const ri = node.acts.reduce((best, a, i) => (a.t === 'r' && a.to < STACK && (best < 0 || a.to < node.acts[best].to) ? i : best), -1);
+  if (ri >= 0 && (d.act === 'raise' || d.act === 'fold' || d.act === 'call')) {
+    let nd = tree.nodes[node.acts[ri].next], guard = 0;
+    while (nd && !nd.term && nd.p !== agg.p && guard++ < 10) { const f = nd.acts.find(a => a.t === 'f'); if (!f) { nd = null; break; } nd = tree.nodes[f.next]; }
+    if (nd && !nd.term && nd.p === agg.p) { fB = foldShare(balStrat, nd, rB); fP = foldShare(poolStrat, nd, rP); }
+    if (fB != null && fP != null) parts.push(`Against your raise they fold ${pct(fP)} (Balanced: ${pct(fB)}).`);
+  }
+  const wider = wP > wB * 1.15, tighter = wP < wB * 0.87;
+  const foldLess = fB != null && fP < fB - 0.05, foldMore = fB != null && fP > fB + 0.05;
+  let cause = '';
+  if (d.dir === 'more-raise') cause = foldLess ? 'So the extra raises are for value: worse hands keep paying you, while pure bluffs gain less.' : foldMore ? 'So a raise wins the pot right away more often.' : wider ? 'Their hands are wider and weaker, so more of yours are ahead of them.' : '';
+  else if (d.dir === 'less-raise') cause = foldLess ? 'They fold less to a raise, so bluff-raises lose and only strong hands should raise.' : tighter ? 'Their hands are stronger, so fewer of yours raise for value.' : '';
+  else if (d.dir === 'more-call') cause = wider ? 'Their hands are wider and weaker, so more of yours can call.' : '';
+  else if (d.dir === 'less-call') cause = tighter ? 'Their hands are stronger, so the close calls lose.' : foldMore ? 'They fold to a raise more often, so raising beats calling.' : '';
+  else if (d.dir === 'more-fold') cause = tighter ? 'Their hands are stronger than Balanced assumes, so fold more.' : '';
+  else if (d.dir === 'less-fold') cause = wider ? 'Their hands are wider and weaker, so fold less.' : foldMore ? 'They fold to a raise more often, so raise instead of folding.' : '';
+  parts.push(cause || 'These numbers alone do not explain the change: the players still to act account for the rest.');
+  return { dir: d.dir, text: parts.join(' ') };
+}
+export const exploitReasonHTML = (r) => `<p class="why-diff" data-why-diff data-dir="${r.dir}">${r.text}</p>`;
 
 // B-022 for stored records (facts were baked into old records): does a price apply to this logged decision?
 // Postflop: he faced a bet. Preflop: he faced a raise, or called behind limpers. First-in (incl. the SB completing) never.

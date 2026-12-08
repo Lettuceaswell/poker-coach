@@ -119,5 +119,46 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
   ok(!/pair of nines/i.test(air) && /ace high, board paired/.test(air) && /no pair of its own/.test(air), 'size lesson: spot and bullets agree on his holding');
 }
 
+// ---- B-061: the table's reason comes from the model's numbers on the line, and never argues against them
+{
+  const { treeFor, strategyAt } = await import('../js/coach.js');
+  const { buildPoolTree } = await import('../js/preflop-pool.js');
+  const { POSITIONS } = await import('../js/preflop-tree.js');
+  const { diffDir } = await import('../js/answers.js');
+  const bal = decodeStrategy(8, zlib.gunzipSync(fs.readFileSync('data/preflop-8.bin.gz')));
+  const pt = buildPoolTree(8).tree;
+  const bytes = zlib.gunzipSync(fs.readFileSync('data/preflop-8-pool.bin.gz'));
+  const offsets = new Int32Array(pt.nodes.length).fill(-1), kx = new Int32Array(pt.nodes.length); let off = 0;
+  for (const nd of pt.nodes) { if (nd.term) continue; kx[nd.id] = nd.acts.length; offsets[nd.id] = off; off += 169 * nd.acts.length; }
+  const pool = { n: 8, offsets, data: bytes, kx };
+  const tree = treeFor(8), P = POSITIONS[8];
+  const JARGON = /\b(GTO|EV|MDF|SPR|NashConv|regret|equilibrium|solver|node|combo|polarized|range advantage|frequencies|exploit|indifferent)\b/i;
+  let n = 0, causal = 0;
+  const lines = [[['UTG', 'f'], ['UTG1', 'r'], ['MP', 'f'], ['HJ', 'f'], ['CO', 'f']], [['UTG', 'r'], ['UTG1', 'f'], ['MP', 'f'], ['HJ', 'f'], ['CO', 'f'], ['BTN', 'f'], ['SB', 'f']], [['UTG', 'f'], ['UTG1', 'f'], ['MP', 'f'], ['HJ', 'r'], ['CO', 'f']], [['UTG', 'r'], ['UTG1', 'f'], ['MP', 'f']]];
+  for (const line of lines) {
+    let node = tree.nodes[0]; const path = [];
+    for (const [pos, t] of line) { ok(P[node.p] === pos, `line order ${pos}`); const ai = node.acts.findIndex(a => a.t === t); path.push({ id: node.id, ai, p: node.p }); node = tree.nodes[node.acts[ai].next]; }
+    for (let c = 0; c < 169; c += 3) {
+      const mk = (pr) => node.acts.map((a, i) => ({ t: a.t, label: a.t, freq: pr[i] }));
+      const b = mk(strategyAt(bal, node, c)), t = mk(strategyAt(pool, node, c));
+      const r = E.exploitReason({ n: 8, path, nodeId: node.id, tbl: t, bal: b }, bal, pool);
+      const d = diffDir(t, b); n++;
+      ok(r.dir === (d ? d.dir : 'same'), `reason direction ${r.dir} = diffDir`);
+      ok(!JARGON.test(r.text), `no jargon: ${r.text}`);
+      const m = /opens (\d+)% of hands here \(Balanced: (\d+)%\)/.exec(r.text) || /3-bets (\d+)% of hands here \(Balanced: (\d+)%\)/.exec(r.text);
+      const fm = /fold (\d+)% \(Balanced: (\d+)%\)/.exec(r.text);
+      if (/wider and weaker/.test(r.text)) { causal++; ok(m && +m[1] > +m[2], `"wider" only when the table's width is bigger: ${r.text}`); }
+      if (/stronger/.test(r.text)) { causal++; ok(m && +m[1] < +m[2], `"stronger" only when the table's width is smaller: ${r.text}`); }
+      if (/fold less to a raise|worse hands keep paying/.test(r.text)) { causal++; ok(fm && +fm[1] < +fm[2], `"fold less" only when the table folds less: ${r.text}`); }
+      if (/wins the pot right away|fold to a raise more often/.test(r.text)) { causal++; ok(fm && +fm[1] > +fm[2], `"fold more" only when the table folds more: ${r.text}`); }
+      ok(!/calls too much and gives up too rarely/.test(r.text), 'no canned sentence');
+    }
+  }
+  console.log(`B-061: ${n} spots, ${causal} with a stated cause`);
+  ok(causal > 10, 'some reasons state a cause');
+  const neutral = E.exploitReason({ n: 8, path: null, nodeId: null, tbl: [{ t: 'r', freq: 1 }, { t: 'f', freq: 0 }], bal: [{ t: 'r', freq: 0.2 }, { t: 'f', freq: 0.8 }] }, null, null);
+  ok(neutral.dir === 'more-raise' && /80%|100% of the time/.test(neutral.text) && !/\bso\b/i.test(neutral.text), `no model loaded: numbers only, no invented cause: ${neutral.text}`);
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

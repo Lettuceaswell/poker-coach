@@ -12,7 +12,7 @@ import * as H from './history.js';
 import * as LS from './leakstate.js';
 import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
-import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes, priceApplies, factsFor, streetLine, replayLine } from './explain.js';
+import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes, priceApplies, factsFor, streetLine, replayLine, exploitReason, exploitReasonHTML } from './explain.js';
 import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
 import { openDrills } from './drills.js';
@@ -1580,7 +1580,8 @@ async function openCoachPanel() {
       if (cs.unreached) html += `<section><p class="unreached" data-unreached>${UNREACHED_WORDS.replace('this hand', cs.hand)} The flat mix below is a placeholder.</p></section>`; // B-021
       html += `<section><h4>Your range here${isClub() ? ' (Balanced)' : ''}</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
       html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
-      if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
+      const why = isClub() && cs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: cs.tbl, bal: cs.bal || cs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
+      if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${why ? answerBlocksHTML(cs, { why: false }) + why : answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
     }
   } else {
     const token = {};
@@ -1614,7 +1615,9 @@ function deskCoachDetail() {
     if (game.street === 'preflop') {
       const d = strat ? preflopDetail(game, heroI, strat) : null;
       if (!d) return { html: mixHtml };
-      return { html: mixHtml + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
+      const why = isClub() && spotCs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: spotCs.tbl, bal: spotCs.bal || spotCs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
+      const mh = why ? `<section><h4>Answers for ${spotCs.hand}</h4>${answerBlocksHTML(spotCs, { why: false })}${why}</section>` : mixHtml;
+      return { html: mh + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
     }
     const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved, isClub()), solved, !solved && spotCs.live);
     const html = build(null);
@@ -1740,7 +1743,11 @@ function gradeChipsHTML(d) {
 // B-023: with a table answer, both labelled blocks; without one, ONE Balanced block and one note (the old fallback repeated
 // the same bar twice plus "nothing to compare" on every step).
 function replayAnswersHTML(d) {
-  if (d.tmix) return answerBlocksHTML({ mix: d.tmix, tbl: d.tmix, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' });
+  if (d.tmix) { // B-061: the reason is built from the model's per-seat numbers on this line, not a canned sentence
+    const S = strategies[d.n];
+    const why = exploitReason({ n: d.n, path: d.path, nodeId: d.nodeId, tbl: d.tmix, bal: d.mix }, S && S.strat, S && S.pool && S.pool.strat);
+    return answerBlocksHTML({ mix: d.tmix, tbl: d.tmix, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }, { why: false }) + exploitReasonHTML(why);
+  }
   const top = [...d.mix].sort((a, b) => b.freq - a.freq)[0];
   const est = d.estimate || d.quality === 'estimate' ? ' <em data-estimate>estimate</em>' : '';
   const how = d.quality === 'estimate' || d.estimate ? 'an estimate of Balanced' : d.quality === 'approx' ? 'an approximate Balanced answer' : 'Balanced';
