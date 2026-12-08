@@ -13,6 +13,7 @@ import * as CH from './chances.js';
 import { leakPlan, leakLabel } from './skill.js';
 import { leakSentence, leakWhere } from './leak-words.js';
 import { gainOk } from './noise.js';
+import * as AH from './all-hands.js';
 
 export const KEY = 'pc-today-v1';
 // seconds per drill item = deciding (about 9) + reading the reveal and tapping Next (about 15); measured from the item
@@ -51,9 +52,14 @@ export function cur() { const s = load().sess; return s && s.day === dayKey() ? 
 const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 export const itemHist = (hist) => hist.item || [];
 const secPer = (arr, def) => (arr && arr.length >= 5 ? median(arr.slice(-40)) : def);
+// B-009: a placement round only for someone with no play anywhere: hands at either table (6-max or ClubWPT, through the one
+// club-aware reader) and drills of either kind count, so a ClubWPT regular is never sent to placement
 export function isPlacementDue(H) {
   const st = load();
-  return !st.placed && !(H.history.hands || []).length && (H.history.drills.n || 0) < 10;
+  if (st.placed || (H.history.hands || []).length) return false;
+  let club = 0, clubDrills = 0;
+  try { club = AH.hands({ mode: 'clubwpt', live: false }).length; clubDrills = AH.drillStats('clubwpt').n; } catch { /* no club store */ }
+  return !club && (H.history.drills.n || 0) + clubDrills < 10;
 }
 export function buildPlan(H, hist = load().hist) {
   const itemSecs = itemHist(hist);
@@ -355,6 +361,9 @@ function showSummary(s) {
     s.done = true; save();
   }
   const m = s.summary, miss = s.items.filter(i => !i.ok).length;
+  // B-025: the misses themselves, tappable (spot and what it trains), deduped by spot text
+  const seenM = new Set(), missList = s.items.filter(i => !i.ok && i.spot && !seenM.has(i.spot) && seenM.add(i.spot)).slice(0, 12)
+    .map(i => `<details class="rv-miss" data-miss><summary><span class="grade r">Miss</span> ${esc(i.spot)}</summary>${i.why || i.leak ? `<p class="small dim">${esc(i.why || i.leak)}</p>` : ''}<p class="small dim">${i.pre ? 'Preflop' : 'Postflop'} drill${i.review ? ', a review' : ''}.</p></details>`).join('');
   const rows = m.rows.map(r => `<div class="td-row" data-leak-row data-leak="${esc(r.key)}" data-acc-before="${r.before}" data-acc-now="${r.now}">
       <span class="td-row-n">${esc(r.text)}</span><b>${r.before}% → ${r.now}%</b><i class="small dim">your first ${r.nb} chances → your latest ${r.nn}</i></div>`).join('');
   const shown = m.due.slice(0, 8);
@@ -368,8 +377,15 @@ function showSummary(s) {
     <div class="td-bb" data-bb-saved="${m.bb.toFixed(1)}">${m.bb > 0 ? `About ${m.bb.toFixed(1)} BB saved in your play today` : 'No BB saved in your play yet: it counts only when a real gain shows up.'}</div>
     <div class="sec-h">Tomorrow</div>
     ${due ? `<ul class="td-dlist">${due}</ul>${m.due.length > shown.length ? `<p class="small dim">${m.due.length - shown.length} more</p>` : ''}` : '<p class="dim">Nothing is scheduled for tomorrow.</p>'}
-    <div class="drill-next-bar"><button class="btn primary wide" data-today-close>Done</button></div></div>`);
-  C.panelView().querySelector('[data-today-close]').addEventListener('click', () => C.closePanel());
+    ${missList ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missList}</div>` : ''}
+    <div class="td-end-btns"><button class="btn primary wide" type="button" data-today-play>Play a new table</button>
+    <button class="btn ghost wide" type="button" data-today-again>More drills</button><button class="btn ghost wide" type="button" data-today-leaks>Leak card</button></div>
+    <div class="drill-next-bar"><button class="btn wide" data-today-close>Done</button></div></div>`);
+  const v = C.panelView(), go = (id) => () => { C.closePanel(); const b = document.getElementById(id); if (b) b.click(); };
+  v.querySelector('[data-today-close]').addEventListener('click', () => C.closePanel());
+  v.querySelector('[data-today-play]').addEventListener('click', go('modeCash')); // Play from home: always a fresh table
+  v.querySelector('[data-today-again]').addEventListener('click', go('modeDrills'));
+  v.querySelector('[data-today-leaks]').addEventListener('click', go('menuLeaks'));
 }
 
 // ---------- home ----------

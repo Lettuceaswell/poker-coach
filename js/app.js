@@ -35,7 +35,7 @@ import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate } from './postflop/poolbr.js';
-import { installClubLessons } from './club-lessons-ui.js';
+import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
@@ -2204,6 +2204,10 @@ function todayHome() {
   const fl = TD.firstLeak();
   if (!openLeakList(1)[0] && fl) { $('leakHead').textContent = `First leak found: ${fl.text}`; $('leakSub').textContent = 'From your placement round. Today aims at it.'; $('menuLeaks').classList.add('has'); }
   TD.homeUpdate(H);
+  const cs = isClub() && document.querySelector('#clubHome .ch-today'); // B-009: the ClubWPT Start line follows today's warm-up (repaint on panel close)
+  if (cs) cs.outerHTML = clubHomeStatusHTML();
+  const wu = document.querySelector('#modeClubWarmup .mode-sub'); // B-028: the warm-up door says what it serves (no refresher promise)
+  if (wu && isClub()) { const c = clubPlanCounts('warmup'); wu.textContent = `About ${c.min} min: ${c.post} postflop spots, half on your top ClubWPT leak`; }
 }
 // ClubWPT home card + Progress rows: numbers straight from the club-post store (js/club-post.js); ClubWPT table only
 function clubProgressHTML() {
@@ -2220,7 +2224,15 @@ function paintClubHome() {
   const top = CP.topLeak(), pending = CP.pendingClosed();
   const totalN = Object.values(CP.data().ids).reduce((a, L) => a + (L.n || 0), 0);
   el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary() }); // R1 B-058: equity-vs-price light calls, own line
-  $('clubHomeStart').addEventListener('click', () => { markClubMoments(); closePanel(); (CLUBL.openToday || CLUBL.openWarmup)(); });
+  clubStartHero();
+}
+// B-027 / B-009: the one Start on the ClubWPT home: today's warm-up, then the table. The line under it is today's warm-up
+// (what it serves and how long, or done with its result and what comes back tomorrow). Today and Warm-up tiles hide at ClubWPT (css).
+function clubStartHero() {
+  const b = $('clubHomeStart'); if (!b) return;
+  b.textContent = 'Start'; b.setAttribute('aria-label', 'Start: warm-up, then the ClubWPT table');
+  b.insertAdjacentHTML('beforebegin', clubHomeStatusHTML());
+  b.addEventListener('click', () => { markClubMoments(); closePanel(); CLUBL.startToday(); });
 }
 function showMenu() {
   paused = true;

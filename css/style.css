@@ -1328,3 +1328,44 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .leak.cp-row .cp-eq { grid-column: 2; margin: 0; font-size: 13px; line-height: 1.35; color: #d8d8dc; }
 #clubHome .ch-eq { margin: 6px 0 0; font-size: 14px; line-height: 1.35; color: #d8d8dc; }
 .cp-eq .alab, .ch-eq .alab, .leak .cp-eq em.alab { font-style: normal; font-weight: 700; margin-right: 4px; color: #f2f2f5; }
+/* R1 lane sessions */
+/* B-027: at the ClubWPT table the Start hero (#clubHomeStart in #clubHome) is the one door to the warm-up and the one primary;
+   the Today and Warm-up tiles were doors to the same session, so they hide there, and Play becomes a secondary (outlined) card */
+.menu-inner:has(#clubHome:not([hidden])) #modeToday, .menu-inner:has(#clubHome:not([hidden])) #modeClubWarmup { display: none; }
+.menu-inner:has(#clubHome:not([hidden])) .mode-play { background: transparent; border-color: var(--line); color: var(--text); box-shadow: none; min-height: 112px; }
+.menu-inner:has(#clubHome:not([hidden])) .mode-play .mode-title { color: var(--text); font-size: 28px; }
+.menu-inner:has(#clubHome:not([hidden])) .mode-play .mode-kicker, .menu-inner:has(#clubHome:not([hidden])) .mode-play .mode-sub { color: var(--dim); }
+.menu-inner:has(#clubHome:not([hidden])) .mode-play .mode-go { color: var(--text); animation: none; }
+#clubHome .ch-today { display: block; margin-top: 10px; font-size: 15px; line-height: 1.35; color: var(--text); }
+/* B-010: the neutral question above the spot */
+.drill-ask { text-align: center; font-weight: 600; margin: 4px 0 2px !important; color: var(--text); }
+.drill-ask.small { font-size: 15px; }
+.cb-ask { font-weight: 600; }
+.drill-leak-after { margin: 10px 0 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.drill-leak-after .drill-leak { white-space: normal; text-align: left; margin: 0 0 4px !important; overflow: visible; }
+.drill-leak-after p { margin: 0; }
+/* B-034: verdict + one-line why + BB on the reveal; every number behind "Show numbers" (the pick row stays) */
+.rv-verdict { margin: 4px 0 6px; line-height: 1.35; }
+.rv-why { margin: 0 0 8px; color: var(--text); }
+.rv-more { height: 40px; flex: none; width: auto; padding: 0 16px; font-size: 15px; margin: 2px 0 6px; }
+.rv-numbers[data-collapsed] [data-answer="table"] > :not(.ans-lab):not(.optrows), .rv-numbers[data-collapsed] .optrow:not(.pick),
+.rv-numbers[data-collapsed] .optrow.pick small, .rv-numbers[data-collapsed] [data-answer="balanced"], .rv-numbers[data-collapsed] [data-answer="balanced-none"] { display: none; }
+/* B-043: more than 3 answers, or long labels: a two-column grid, or full-width rows */
+.drill-acts.acts-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.drill-acts.acts-wide { flex-direction: column; }
+.drill-acts.acts-grid .btn, .drill-acts.acts-wide .btn { height: auto; min-height: 52px; padding: 6px 10px; font-size: 16px; }
+.drill-acts.acts-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* B-025: end screen */
+.club-done .rv-misses { display: grid; gap: 8px; margin: 0 0 12px; }
+.rv-miss { border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.rv-miss summary { min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; font-size: 15px; padding: 6px 0; }
+.rv-miss[open] { padding-bottom: 10px; }
+.rv-miss p { margin: 4px 0; }
+.rv-cost { margin-left: auto; font-variant-numeric: tabular-nums; }
+.club-done-bar { display: grid; gap: 10px; }
+.club-done-bar .btn { flex: none; }
+/* B-028: a preflop text item shows its cards */
+.text-cards { margin: 4px 0 0; }
+.td-end-btns { display: grid; gap: 10px; margin: 14px 0 6px; }
+.td-end-btns .btn, .td-sum .rv-misses { flex: none; }
+.td-sum .rv-misses { display: grid; gap: 8px; margin: 0 0 12px; }
