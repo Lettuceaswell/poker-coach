@@ -40,7 +40,7 @@
    "close": false,
    "gap": 25.84,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 25.8 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 25.8 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -80,7 +80,7 @@
    "close": false,
    "gap": 18.42,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 18.4 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 18.4 BB over call 31 BB.",
    "want": ""
   },
   {
@@ -120,7 +120,7 @@
    "close": false,
    "gap": 33.88,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station rarely bluffs: when a calling station raises the river, medium hands are behind most of the time. Folding saves about 33.9 BB.",
+   "reason": "A calling station rarely bluffs: when a calling station bets the river, medium hands are behind most of the time. Folding saves about 33.9 BB over call 34.5 BB.",
    "want": ""
   },
   {
@@ -160,7 +160,7 @@
    "close": false,
    "gap": 25.89,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 25.9 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 25.9 BB over call 26 BB.",
    "want": ""
   },
   {
@@ -200,7 +200,7 @@
    "close": false,
    "gap": 10.71,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A big fish rarely bluffs: when a big fish raises the river, medium hands are behind most of the time. Folding saves about 10.7 BB.",
+   "reason": "A big fish rarely bluffs: when a big fish bets the river, medium hands are behind most of the time. Folding saves about 10.7 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -240,7 +240,7 @@
    "close": false,
    "gap": 27.2,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 27.2 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 27.2 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -280,7 +280,7 @@
    "close": false,
    "gap": 5.31,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a calling station could hold to call. Folding would give up about 5.3 BB.",
+   "reason": "You are ahead of enough of what a calling station could hold to call. Folding would give up about 12.5 BB.",
    "want": ""
   },
   {
@@ -320,7 +320,7 @@
    "close": false,
    "gap": 47.54,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 11.9 BB more than the next choice.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 47.5 BB more than call 27.5 BB.",
    "want": ""
   },
   {
@@ -360,7 +360,7 @@
    "close": false,
    "gap": 28.63,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 9.4 BB more than the next choice.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 28.6 BB more than call 17.5 BB.",
    "want": ""
   },
   {
@@ -400,7 +400,7 @@
    "close": false,
    "gap": 4.7,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a big fish could hold to call. Folding would give up about 4.7 BB.",
+   "reason": "You are ahead of enough of what a big fish could hold to call. Folding would give up about 12.5 BB.",
    "want": ""
   },
   {
@@ -440,7 +440,7 @@
    "close": false,
    "gap": 25.63,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 25.6 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 25.6 BB over call 26 BB.",
    "want": ""
   },
   {
@@ -480,7 +480,7 @@
    "close": false,
    "gap": 20.39,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station rarely bluffs: when a calling station raises the river, medium hands are behind most of the time. Folding saves about 20.4 BB.",
+   "reason": "A calling station rarely bluffs: when a calling station bets the river, medium hands are behind most of the time. Folding saves about 20.4 BB over call 29.5 BB.",
    "want": ""
   },
   {
@@ -520,7 +520,7 @@
    "close": false,
    "gap": 27.35,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player raises the river, medium hands are behind most of the time. Folding saves about 27.4 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 27.4 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -560,7 +560,7 @@
    "close": false,
    "gap": 30.87,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station rarely bluffs: when a calling station raises the river, medium hands are behind most of the time. Folding saves about 30.9 BB.",
+   "reason": "A calling station rarely bluffs: when a calling station bets the river, medium hands are behind most of the time. Folding saves about 30.9 BB over call 31 BB.",
    "want": ""
   },
   {
@@ -600,7 +600,7 @@
    "close": false,
    "gap": 5.81,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 5.8 BB.",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 11.5 BB.",
    "want": ""
   },
   {
@@ -640,7 +640,7 @@
    "close": false,
    "gap": 20.07,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A big fish rarely bluffs: when a big fish raises the river, medium hands are behind most of the time. Folding saves about 20.1 BB.",
+   "reason": "A big fish rarely bluffs: when a big fish bets the river, medium hands are behind most of the time. Folding saves about 20.1 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -673,7 +673,7 @@
    "close": false,
    "gap": 11.07,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.1 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.1 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -706,7 +706,7 @@
    "close": false,
    "gap": 11.07,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.1 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.1 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -739,7 +739,7 @@
    "close": false,
    "gap": 11.24,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -772,7 +772,7 @@
    "close": false,
    "gap": 11.14,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.1 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.1 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -805,7 +805,7 @@
    "close": false,
    "gap": 0.81,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.3 BB more than checking.",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.8 BB more than checking.",
    "want": "bet"
   },
   {
@@ -838,7 +838,7 @@
    "close": false,
    "gap": 11.16,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -871,7 +871,7 @@
    "close": false,
    "gap": 5.85,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 2.6 BB more than checking.",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 5.9 BB more than checking.",
    "want": "bet"
   },
   {
@@ -904,7 +904,7 @@
    "close": false,
    "gap": 11.17,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -937,7 +937,7 @@
    "close": false,
    "gap": 5.1,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 2.1 BB more than checking.",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 5.1 BB more than checking.",
    "want": "bet"
   },
   {
@@ -970,7 +970,7 @@
    "close": false,
    "gap": 11.25,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -1003,7 +1003,7 @@
    "close": false,
    "gap": 11.26,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.3 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a big fish could hold, so check and keep the pot small. That is worth about 11.3 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -1036,7 +1036,7 @@
    "close": false,
    "gap": 5,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 5 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what a calling station could hold, so check and keep the pot small. That is worth about 5 BB more than bet 11.4 BB.",
    "want": "bet"
   },
   {
@@ -1102,7 +1102,7 @@
    "close": false,
    "gap": 1.9,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.5 BB more than checking.",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 1.9 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1135,7 +1135,7 @@
    "close": false,
    "gap": 0.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.6 BB more than betting here.",
+   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.6 BB more than bet 5.1 BB.",
    "want": "check"
   },
   {
@@ -1168,7 +1168,7 @@
    "close": false,
    "gap": 2.28,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 0.6 BB more than checking.",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 2.3 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1234,7 +1234,7 @@
    "close": false,
    "gap": 1.38,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.3 BB more than checking.",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 1.4 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1267,7 +1267,7 @@
    "close": true,
    "gap": 0.03,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 5.1 BB (33% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "Close: Bet 5.1 BB (33% pot), Check and Bet 10.2 BB (66% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
    "want": "check"
   },
   {
@@ -1300,7 +1300,7 @@
    "close": false,
    "gap": 3,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 0.4 BB more than checking.",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 3 BB more than checking.",
    "want": "check"
   },
   {
@@ -1333,7 +1333,7 @@
    "close": false,
    "gap": 2.68,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.7 BB more than checking.",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 2.7 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1366,7 +1366,7 @@
    "close": false,
    "gap": 2.16,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 0.6 BB more than checking.",
+   "reason": "A big fish calls too much: bet thinner, no bluffs here. Betting is worth about 2.2 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1399,7 +1399,7 @@
    "close": true,
    "gap": 0.44,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.4 BB more than betting here.",
+   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.4 BB more than bet 15.5 BB.",
    "want": "check"
   },
   {
@@ -1432,7 +1432,7 @@
    "close": false,
    "gap": 1,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 0.2 BB more than checking.",
+   "reason": "A calling station calls too much: bet thinner, no bluffs here. Betting is worth about 1 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1465,7 +1465,7 @@
    "close": false,
    "gap": 1.63,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Check and Bet 3.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 1.6 BB more than bet 3.5 BB.",
    "want": "check"
   },
   {
@@ -1498,7 +1498,7 @@
    "close": false,
    "gap": 6.6,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 6.6 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1531,7 +1531,7 @@
    "close": false,
    "gap": 4.75,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 4.8 BB more than betting.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 4.8 BB more than bet 4.5 BB.",
    "want": "check"
   },
   {
@@ -1564,7 +1564,7 @@
    "close": false,
    "gap": 8.94,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 8.9 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1594,10 +1594,10 @@
     }
    ],
    "pick": "bet:6.9",
-   "close": false,
+   "close": true,
    "gap": 0.89,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 6.9 BB (66% pot) and Bet 10.5 BB (100% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Close: Bet 6.9 BB (66% pot), Check, Bet 3.5 BB (33% pot) and Bet 10.5 BB (100% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
    "want": "bet"
   },
   {
@@ -1627,7 +1627,7 @@
     }
    ],
    "pick": "check",
-   "close": false,
+   "close": true,
    "gap": 0.75,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Close: Check and Bet 4.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
@@ -1663,7 +1663,7 @@
    "close": false,
    "gap": 3.02,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Check and Bet 3.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 3 BB more than bet 3.5 BB.",
    "want": "check"
   },
   {
@@ -1729,7 +1729,7 @@
    "close": true,
    "gap": 0.29,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Check and Bet 4.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Close: Check, Bet 4.5 BB (33% pot) and Bet 8.9 BB (66% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
    "want": "check"
   },
   {
@@ -1762,7 +1762,7 @@
    "close": false,
    "gap": 1.77,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 3.5 BB (33% pot) and Bet 10.5 BB (100% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
    "want": "bet"
   },
   {
@@ -1795,7 +1795,7 @@
    "close": false,
    "gap": 4.87,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 10.5 BB (100% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "The field calls too much and rarely bluffs, so checking is worth about 4.9 BB more than bet 3.5 BB.",
    "want": "check"
   },
   {
@@ -1828,7 +1828,7 @@
    "close": true,
    "gap": 0.12,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 3.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Close: Bet 3.5 BB (33% pot), Check and Bet 6.9 BB (66% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
    "want": "bet"
   },
   {
@@ -1868,7 +1868,7 @@
    "close": false,
    "gap": 2.17,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 2.2 BB more than the next choice.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 2.2 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -1908,7 +1908,7 @@
    "close": false,
    "gap": 27.33,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than call 27.5 BB.",
    "want": "call"
   },
   {
@@ -1948,7 +1948,7 @@
    "close": false,
    "gap": 13.36,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 5.4 BB more than the next choice.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 13.4 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -1988,7 +1988,7 @@
    "close": false,
    "gap": 11.01,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 11 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 11 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -2012,23 +2012,23 @@
     {
      "key": "call",
      "label": "Call 10 BB",
-     "bb": 11.89,
-     "lo": 4.93,
-     "hi": 18.84
+     "bb": 9.58,
+     "lo": 7.27,
+     "hi": 11.9
     },
     {
      "key": "raise:25",
      "label": "Raise to 25 BB",
-     "bb": 4.48,
-     "lo": -3.77,
-     "hi": 12.73
+     "bb": 3.38,
+     "lo": 0.5,
+     "hi": 6.26
     }
    ],
    "pick": "call",
    "close": false,
-   "gap": 7.41,
+   "gap": 6.2,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Call 10 BB and Raise to 25 BB are within the margin of error here, so either is fine. The player to beat is most likely a maniac, who bets and raises a lot, bluffs included.",
+   "reason": "A maniac bluffs often enough that your hand is worth a call. Folding would give up about 9.6 BB.",
    "want": "call"
   },
   {
@@ -2068,7 +2068,7 @@
    "close": false,
    "gap": 24.66,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 24.7 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 24.7 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -2108,7 +2108,7 @@
    "close": false,
    "gap": 27.28,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than call 27.5 BB.",
    "want": "fold"
   },
   {
@@ -2148,7 +2148,7 @@
    "close": false,
    "gap": 28.87,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 29 BB here. Folding is worth about 28.9 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 29 BB here. Folding is worth about 28.9 BB more than call 29 BB.",
    "want": "fold"
   },
   {
@@ -2188,7 +2188,7 @@
    "close": false,
    "gap": 27.17,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.2 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.2 BB more than call 27.5 BB.",
    "want": "fold"
   },
   {
@@ -2228,7 +2228,7 @@
    "close": false,
    "gap": 14.9,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 1.4 BB more than the next choice.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 14.9 BB more than call 22 BB.",
    "want": "call"
   },
   {
@@ -2268,7 +2268,7 @@
    "close": false,
    "gap": 25.33,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 25.3 BB more than the next choice.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 25.3 BB more than call 25.5 BB.",
    "want": "fold"
   },
   {
@@ -2308,7 +2308,7 @@
    "close": false,
    "gap": 4.58,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 3.4 BB more than the next choice.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 4.6 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -2348,7 +2348,7 @@
    "close": false,
    "gap": 22.96,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 23 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
@@ -2388,7 +2388,7 @@
    "close": false,
    "gap": 18.96,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 16.3 BB and Raise to 22.8 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "reason": "A calling station calls too much and rarely bluffs, so raising earns about 19 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
@@ -2428,7 +2428,7 @@
    "close": false,
    "gap": 27.75,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 27.7 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
@@ -2468,7 +2468,7 @@
    "close": false,
    "gap": 5.95,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Fold and Call 6.5 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "reason": "A calling station rarely bluffs: when a calling station bets like this, medium hands are behind most of the time. Folding saves about 5.9 BB over call 6.5 BB.",
    "want": "call"
   },
   {
@@ -2508,7 +2508,7 @@
    "close": false,
    "gap": 16.38,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 16.4 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
@@ -2548,7 +2548,7 @@
    "close": false,
    "gap": 29.35,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 35 BB and Raise to 25 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "reason": "A calling station calls too much and rarely bluffs, so raising earns about 29.4 BB more than call 10 BB.",
    "want": "call"
   },
   {
@@ -2588,7 +2588,7 @@
    "close": false,
    "gap": 2.92,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Call 6.5 BB and Fold are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 2.9 BB.",
    "want": "call"
   },
   {
@@ -2628,7 +2628,7 @@
    "close": false,
    "gap": 5.53,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Fold and Call 8 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "reason": "A calling station rarely bluffs: when a calling station bets like this, medium hands are behind most of the time. Folding saves about 5.5 BB over call 8 BB.",
    "want": "call"
   },
   {
@@ -2668,7 +2668,7 @@
    "close": false,
    "gap": 2.7,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Fold and Call 8 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, medium hands are behind most of the time. Folding saves about 2.7 BB over call 8 BB.",
    "want": "fold"
   },
   {
@@ -2708,7 +2708,7 @@
    "close": false,
    "gap": 31.15,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a calling station, who calls too much and rarely bluffs.",
+   "reason": "A calling station calls too much and rarely bluffs, so raising earns about 31.1 BB more than call 6.5 BB.",
    "want": "raise"
   },
   {
@@ -2748,7 +2748,7 @@
    "close": false,
    "gap": 5.01,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets like this, medium hands are behind most of the time. Folding saves about 5 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, medium hands are behind most of the time. Folding saves about 5 BB over call 8 BB.",
    "want": "fold"
   },
   {
@@ -2788,7 +2788,7 @@
    "close": false,
    "gap": 26.87,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Raise to 22.8 BB and Raise to 16.3 BB are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 26.9 BB more than call 6.5 BB.",
    "want": "call"
   }
  ]
