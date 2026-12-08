@@ -56,7 +56,7 @@ ok(!JSON.parse(localStorage.getItem('pc-club-v1')).leaks || Object.keys(JSON.par
 // B-041 long run
 const n = AH.netSummary('clubwpt'), n30 = AH.netSummary('clubwpt', { days: 30 });
 ok(n.hands === 3 && n.net === -45 && n30.hands === 2 && n30.net === -55, 'net: all stored hands and last 30 days');
-ok(n.tablePer100 === Math.round(10 * 100 * 8.3 / 3) / 10 && n.balancedPer100 === null && n.unpriced === 2, 'mistakes per 100 hands kept by kind; unpriced Balanced mistakes counted, not priced: ' + JSON.stringify(n));
+ok(n.tablePer100 === Math.round(10 * 100 * 8.3 / 3) / 10 && n.balancedPer100 === null && n.balancedUnpriced === 2 && n.tableUnpriced === 0, 'mistakes per 100 hands kept by kind; unpriced Balanced mistakes counted, not priced: ' + JSON.stringify(n));
 ok(AH.netSummary('six').balancedPer100 != null && AH.netSummary('six').tablePer100 === null, '6-max: Balanced only');
 
 // screens (HTML captured through a fake openPanel)

@@ -247,6 +247,7 @@ function longRun(mode, always) {
   if (!all.hands && !always) return '';
   const name = mode === 'clubwpt' ? 'ClubWPT' : '6-max';
   const sign = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} BB`;
+  const unp = (k, kind) => (k ? `; ${k} ${kind} mistake${k > 1 ? 's have' : ' has'} no BB price and ${k > 1 ? 'are' : 'is'} not in these numbers` : '');
   if (!all.hands) return `<section data-long-run="${mode}"><h4 class="an-sec">${name} · long run</h4><p class="dim small">No ${name} hands stored yet.</p></section>`;
   const rows = [
     [`All stored hands (${all.hands})`, sign(all.net)],
@@ -255,7 +256,7 @@ function longRun(mode, always) {
   if (mode === 'clubwpt') rows.push(['BB lost to mistakes per 100 hands, vs this table', all.tablePer100 != null ? all.tablePer100.toFixed(1) : 'no priced mistake']);
   rows.push(['BB lost to mistakes per 100 hands, Balanced', all.balancedPer100 != null ? all.balancedPer100.toFixed(1) : 'no priced mistake']);
   return `<section data-long-run="${mode}"><h4 class="an-sec">${name} · long run</h4>${rows.map(([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`).join('')}
-    <p class="small dim">Unaffected by starting a new table. The store keeps your last 400 hands per table. Mistake BB counts only mistakes with a real BB price${all.unpriced ? `; ${all.unpriced} more mistake${all.unpriced > 1 ? 's have' : ' has'} no BB price and ${all.unpriced > 1 ? 'are' : 'is'} not in these numbers` : ''}. Assisted decisions are left out.</p></section>`;
+    <p class="small dim">Unaffected by starting a new table. The store keeps your last 400 hands per table. Mistake BB counts only mistakes with a real BB price${unp(all.tableUnpriced, 'vs this table')}${unp(all.balancedUnpriced, 'Balanced')}. Assisted decisions are left out.</p></section>`;
 }
 
 function tabTools(x) {
