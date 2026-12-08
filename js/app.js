@@ -847,7 +847,7 @@ function autoFoldNote(c) {
 }
 
 // ---------- settings ----------
-$('gearBtn').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
+$('gearBtn').addEventListener('click', () => { disarmNewTable(); applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
 $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit === 'bb' ? 'chips' : 'bb'; applySettings(); render(); save(); });
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -873,7 +873,18 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
 }));
 let resetRequested = false, reseatRequested = false;
 let lastHandRec = null;
+// R1 B-063: with a hand in play, New table asks first (a second tap within 4 s); between hands it acts at once
+let handLive = false, newTableArmed = 0;
+const NEW_TABLE_TXT = 'New table';
+function disarmNewTable() { newTableArmed = 0; const b = $('newTable'); b.textContent = NEW_TABLE_TXT; b.classList.remove('confirm'); }
 $('newTable').addEventListener('click', () => {
+  if (handLive && !(newTableArmed && performance.now() - newTableArmed < 4000)) {
+    newTableArmed = performance.now();
+    const b = $('newTable'); b.textContent = 'Drop this hand? Tap again for a new table'; b.classList.add('confirm');
+    setTimeout(() => { if (newTableArmed && performance.now() - newTableArmed >= 3990) disarmNewTable(); }, 4000);
+    return;
+  }
+  disarmNewTable();
   resetRequested = true;
   closeSheets();
   heroResolve?.({ type: 'fold' });
@@ -1007,6 +1018,7 @@ async function loop() {
     save();
     await gate();
     game.startHand();
+    handLive = true;
     graded = null; // R1 B-015: the last hand's grade never sits over the new cards
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
@@ -1082,6 +1094,7 @@ async function loop() {
       } else render();
     }
     if (resetRequested || reseatRequested) continue;
+    handLive = false;
     acting = -1;
     if (graded && graded.hand !== game.handNo) graded = null;
     session.hands++;
