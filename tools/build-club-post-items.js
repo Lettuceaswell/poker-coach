@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brAnswer, MODEL } from '../js/postflop/poolbr.js';
 import { gradeOptions } from '../js/br-view.js';
+import { evalCards } from '../js/postflop/eval7.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const C = (s) => '23456789TJQKA'.indexOf(s[0]) * 4 + 'shdc'.indexOf(s[1]);
@@ -76,6 +77,51 @@ export function runItem(it, opts = {}) {
     opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: r.reason && r.reason.text, want: it.want };
 }
 
+// ---------------- equity-checked contrast items (B-030 b) ----------------
+// The trust gate withholds the table model's pick for calling or raising a river bet (its maniac / passive claims failed the research
+// check), which left the fold rung all Fold and the maniac rung almost no calls. These hand-authored contrast items do not use the
+// table model: each states the bettor's range as hands at least as strong as a reference holding, counts every combination that is
+// not blocked by the board or his cards, and prices fold / call / raise from how often his hand wins (ties half), with ClubWPT rake
+// (5% capped at 8 BB). lo / hi come from a tighter and a looser version of the range, so a pick is "clear" only when it wins under
+// every version. Raise: he calls with the hands at least as strong as the `calls` reference and folds the rest.
+const RANKS = '23456789TJQKA';
+const rakeOf = (pot) => Math.min(0.05 * pot, 8);
+function rangeVs(boardC, heroC, refScore) { // combos at least as strong as the reference: [{c1, c2, s}]
+  const dead = new Set([...boardC, ...heroC]), out = [];
+  for (let a = 0; a < 52; a++) { if (dead.has(a)) continue; for (let b = a + 1; b < 52; b++) { if (dead.has(b)) continue;
+    const s = evalCards([...boardC, a, b]); if (s >= refScore) out.push({ c1: a, c2: b, s }); } }
+  return out;
+}
+const refOf = (boardC, ref) => (ref === 'any' ? -1 : evalCards([...boardC, ...cards(ref)]));
+function eqVs(heroScore, range) { if (!range.length) return 1; let w = 0; for (const r of range) w += heroScore > r.s ? 1 : heroScore === r.s ? 0.5 : 0; return w / range.length; }
+export function runEquityItem(it) {
+  const spot = buildSpot(it), boardC = spot.board, heroC = spot.hero, hs = evalCards([...boardC, ...heroC]);
+  const P = spot.pot / BB, b = spot.toCall / BB, stack = spot.stacks[0];
+  const R = Math.min(+(b * 2.5).toFixed(1), +(stack).toFixed(1)), allIn = R >= stack - 1e-9;
+  const evs = {};
+  for (const v of ['tight', 'mid', 'loose']) {
+    const range = rangeVs(boardC, heroC, refOf(boardC, it.range[v])), eq = eqVs(hs, range);
+    const call = eq * (P + b - rakeOf(P + b)) - b;
+    let raise = null;
+    if (it.calls) { const cr = range.filter(r => r.s >= refOf(boardC, it.calls[v])), c = range.length ? cr.length / range.length : 0, eqC = eqVs(hs, cr), fin = P + R + (R - b);
+      raise = (1 - c) * (P - rakeOf(P)) + c * (eqC * (fin - rakeOf(fin)) - R); }
+    evs[v] = { eq, n: range.length, call, raise };
+  }
+  const mk = (key, label, f) => { const xs = ['tight', 'mid', 'loose'].map(v => f(evs[v])); return { key, label, bb: +xs[1].toFixed(2), lo: +Math.min(...xs).toFixed(2), hi: +Math.max(...xs).toFixed(2) }; };
+  const o = [{ key: 'fold', label: 'Fold', bb: 0, lo: 0, hi: 0 }, mk('call', `Call ${+b.toFixed(1)} BB`, e => e.call)];
+  if (it.calls) o.push(mk(`raise:${R}`, allIn ? `All-in ${R} BB` : `Raise to ${R} BB`, e => e.raise));
+  const sorted = o.slice().sort((x, y) => y.bb - x.bb), pick = sorted[0].key, gap = sorted[0].bb - sorted[1].bb;
+  const close = o.some(x => x.key !== pick && gradeOptions(sorted[0], x).tier === 'good');
+  const eqm = evs.mid.eq, pct = (x) => Math.round(100 * x);
+  const who = it.v[0][1] === 'maniac' ? 'a maniac bets here with' : 'a passive player bets this big with';
+  const reason = `Counted, not modelled: of the ${evs.mid.n} hands ${who} (${it.rangeWords}), your hand wins about ${pct(eqm)}% (${pct(Math.min(evs.tight.eq, evs.loose.eq))}-${pct(Math.max(evs.tight.eq, evs.loose.eq))}% for a tighter or looser range). You need ${pct(b / (P + b))}% to call.`
+    + (it.calls ? ` A raise gets called by ${it.callsWords}.` : '');
+  return { id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, 10)), hand: pretty(it.hero),
+    pot: +P.toFixed(1), toCall: +b.toFixed(1), line: LINE_WORDS(it), opts: o, pick, close, gap: +gap.toFixed(2), src: 'equity', pool: it.pool,
+    eq: { mid: +eqm.toFixed(3), tight: +evs.tight.eq.toFixed(3), loose: +evs.loose.eq.toFixed(3), need: +(b / (P + b)).toFixed(3), range: it.range, calls: it.calls || null },
+    sizeNote: 'priced by counting hands, not by the table model', reason, want: it.want };
+}
+
 // ---------------- item definitions ----------------
 // helper: HU river facing a bet. arch = bettor archetype. flop/turn: villain bets (hero calls)
 const huRiverFacing = (id, hero, board, arch, frac, want, { turn = 'bet' } = {}) => ({ id, rung: 'club-post-fold-river', hero, board, v: [[3, arch]], pre: 'v', want,
@@ -130,6 +176,34 @@ ITEMS.push(
   pcf('pc7', 'JhTh', 'Js6d2c', [[3, 'casual'], [4, 'fish']], 'call'), pcf('pc8', 'Ac8c', '8h5d2s', [[3, 'fish'], [4, 'casual']], 'call', 0.75),
   pcf('pc9', '7s7d', 'Kd9c3h', [[3, 'casual'], [4, 'fish']], 'fold', 0.75), pcf('pc10', 'KdKh', 'Ks8d3c', [[3, 'fish'], [4, 'casual']], 'raise'),
   pcf('pc11', '6s5d', '6h Kc2s'.replace(' ', ''), [[3, 'casual'], [4, 'fish']], 'fold', 0.75), pcf('pc12', 'AhKs', 'Ad7c2s', [[3, 'casual'], [4, 'fish']], 'call'));
+// B-030 b: equity-checked contrast items (runEquityItem). pool 'cp' = checkpoint only, 'drill' = Ladder drills only (held apart).
+const eqLine = (frac) => [['flop', [[3, 'bet', 0.5], [0, 'call']]], ['turn', [[3, 'bet', 0.6], [0, 'call']]], ['river', [[3, 'bet', frac]]]];
+const PASSIVE_WORDS = 'top pair with a good kicker or better; tighter: two pair or better; looser: any top pair';
+const pv = (id, pool, hero, board, arch, frac, range, calls = null, callsWords = '') => ({ id, rung: 'club-post-fold-river', src: 'equity', pool, hero, board, v: [[3, arch]], pre: 'v',
+  line: eqLine(frac), range, rangeWords: PASSIVE_WORDS, calls, callsWords, want: calls ? 'raise' : 'call' });
+const mn = (id, pool, hero, board, frac, tight) => ({ id, rung: 'club-post-call-maniac', src: 'equity', pool, hero, board, v: [[3, 'maniac']], pre: 'v',
+  line: eqLine(frac), range: { tight, mid: 'any', loose: 'any' }, rangeWords: 'any two cards; tighter: bottom pair or better', want: 'call' });
+export const EQ_ITEMS = [
+  // call: sets and two pair made with both cards beat what a passive player bets big for value
+  pv('fre1', 'cp', '9c9d', 'Kd9h4s2c7h', 'casual', 0.8, { tight: 'Kc4c', mid: 'KhTc', loose: 'Ks3d' }),
+  pv('fre2', 'drill', 'KhQc', 'KsQd5c3h8s', 'fish', 0.8, { tight: 'Kc5d', mid: 'KcJd', loose: 'Kc6d' }),
+  pv('fre3', 'cp', '5h5c', 'AcJd5s9h2c', 'casual', 0.75, { tight: 'Ah9d', mid: 'AhTd', loose: 'Ah3d' }),
+  pv('fre4', 'drill', '4c4d', 'Qh8s4h2dJc', 'casual', 0.9, { tight: 'Qd8d', mid: 'QdTd', loose: 'Qd5c' }),
+  pv('fre5', 'cp', 'AdJh', 'AsJc6d3h9c', 'fish', 0.8, { tight: 'Ah6s', mid: 'AhTs', loose: 'Ah4s' }),
+  pv('fre6', 'drill', '7h7c', 'Kc7s3d9h2s', 'casual', 0.8, { tight: 'Kd3c', mid: 'KdTc', loose: 'Kd4c' }),
+  // raise: the best possible hand; he calls a raise with his strongest hands
+  pv('frn1', 'cp', 'AhKh', 'Qh7h2h9c4s', 'casual', 0.75, { tight: 'Qc9d', mid: 'QcTd', loose: 'Qc5d' }, { tight: '7c7d', mid: 'Qd9d', loose: 'QcJc' }, 'two pair or better (a set or better if he is tight, top pair with a good kicker if he is loose)'),
+  pv('frn2', 'drill', 'JdTc', '9s8h7d2c3s', 'fish', 0.8, { tight: '9c8c', mid: '9cTd', loose: '9c4d' }, { tight: '9d9c', mid: '9c8c', loose: '9cKd' }, 'two pair or better (a set if he is tight, top pair with a good kicker if he is loose)'),
+  Object.assign(pv('frn3', 'cp', '8d8h', 'Kh8c3d8s2h', 'casual', 0.8, { tight: 'KcQc', mid: 'KcTc', loose: 'Kc4c' }, { tight: 'KdKc', mid: 'KcQc', loose: 'Kc4c' }, 'a king with a good kicker or better (only kings full if he is tight, any king if he is loose)'),
+    { rangeWords: 'a king or better, which on this paired board is really one pair; tighter: a king with a good kicker; looser: any king' }),
+  pv('frn4', 'drill', 'QdQc', 'Qs9h4d2c7s', 'bigfish', 0.75, { tight: '9c7c', mid: 'QcJd', loose: 'Qc3d' }, { tight: '9d9c', mid: 'Qh9c', loose: 'QcJc' }, 'two pair or better (a set if he is tight, top pair with a good kicker if he is loose)'),
+  // maniac: one pair beats the many weak hands a maniac bets
+  mn('cme1', 'cp', 'Kd9d', 'Ks8d4c2h6s', 0.7, '2d3c'), mn('cme2', 'drill', 'QcJc', 'Qh8d3s2c5h', 0.75, '2d4c'),
+  mn('cme3', 'cp', '9h9s', 'Ad8s4c2h6d', 0.7, '2d3c'), mn('cme4', 'drill', 'Jd9d', 'Js7h3c2d8s', 0.8, '2c4c'),
+  mn('cme5', 'cp', 'TcTd', 'Qd7h4s2c9h', 0.8, '2d3d'), mn('cme6', 'drill', 'QdTd', 'Qs9h5c3d2s', 0.75, '2c4c'),
+  mn('cme7', 'cp', 'Kh8h', 'Kd7c4s3h2c', 0.7, '2d5d'), mn('cme8', 'drill', '7s7d', 'Th5c3s2d9c', 0.75, '2c4h'),
+];
+for (const it of EQ_ITEMS) it.id = it.rung + ':' + it.id;
 // pad shorter boards (mw/pc items define a 3-card flop; turn items need a 4th card)
 const TURN_CARD = { pc7: '2d', pc8: '5c' };
 for (const it of ITEMS) {
@@ -141,8 +215,13 @@ const SIZE = (a) => a;
 if (import.meta.url === 'file://' + process.argv[1]) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
   const out = path.resolve(ROOT, arg('--out', 'data/club-post-items.json')), only = arg('--only', null);
-  const spots = [], t0 = Date.now();
-  for (const it of ITEMS) { if (only && it.rung !== only) continue; const s = runItem(it); spots.push(s); console.log(s.id.padEnd(34), s.want.padEnd(6), s.pick.padEnd(10), s.close ? 'close' : 'clear', s.opts.map(o => `${o.key}:${o.bb}`).join(' ')); }
-  fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs', spots }, null, 1) + '\n');
+  // --equity-only: keep every table-model item of the current file byte for byte (ids, picks, close and reasons unchanged) and
+  // (re)build only the equity-checked items, which are exact counts and take a second
+  const eqOnly = process.argv.includes('--equity-only');
+  const spots = [], t0 = Date.now(), log = (s) => console.log(s.id.padEnd(34), (s.want || '').padEnd(6), s.pick.padEnd(10), s.close ? 'close' : 'clear', s.opts.map(o => `${o.key}:${o.bb}`).join(' '));
+  if (eqOnly) { const cur = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('--from', 'data/club-post-items.json')), 'utf8')); spots.push(...cur.spots.filter(x => x.src !== 'equity')); }
+  else for (const it of ITEMS) { if (only && it.rung !== only) continue; const s = runItem(it); spots.push(s); log(s); }
+  for (const it of EQ_ITEMS) { if (only && it.rung !== only) continue; const s = runEquityItem(it); spots.push(s); log(s); }
+  fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');
   console.log(`wrote ${out} (${spots.length} items) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }

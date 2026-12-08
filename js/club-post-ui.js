@@ -10,7 +10,7 @@ let LES = null, ITM = null, DRL = null, loading = null;
 function loadData() {
   if (loading) return loading;
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
-  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); for (const D of [ITM, DRL]) if (D && Array.isArray(D.spots)) D.spots = D.spots.filter(keepSpot); })(); // trust gate
+  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); if (DRL && Array.isArray(DRL.spots)) DRL.spots = DRL.spots.filter(keepSpot); if (ITM && Array.isArray(ITM.spots)) ITM.spots = ITM.spots.filter(P.ladderKeep); })(); // trust gate (equity-counted items keep: their pick is not the table model's)
   return loading;
 }
 const fmtBB = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)} BB`;
@@ -55,7 +55,9 @@ export function installPostLadder(ctx) {
   function answerHTML(it, chosenKey) {
     const bal = it.nPlayers > 2 ? `Balanced: not solved for ${it.nPlayers} players` : `Balanced: ${P.RUNGS[it.rung].bal} (approximate, not computed for this line)`;
     const rows = it.opts.map(o => `<div class="mixrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb}"><span>${esc(o.label)}</span><i></i><em>${fmtBB(o.bb)}</em></div>`).join('');
-    return `<div data-answer="table" data-br-state="ready"><p class="small">vs this table (our model of the pool; BB per option, best-paying size shown)</p><div class="mixrows">${rows}</div>
+    const head = it.src === 'equity' ? 'vs this table (counted against the hands this player bets here, not the table model; BB per option)' : 'vs this table (our model of the pool; BB per option, best-paying size shown)';
+    return `<div data-answer="table" data-br-state="ready"${it.src === 'equity' ? ' data-src="equity"' : ''}><p class="small">${head}</p><div class="mixrows">${rows}</div>
+      ${it.src === 'equity' && it.reason ? `<p class="small dim" data-equity-why="1">${esc(it.reason)}</p>` : ''}
       ${it.close ? '<p class="small dim" data-close="1">Close: the top options are within half a BB.</p>' : ''}</div>
       <div data-answer="balanced" class="small">${esc(bal)}</div>`;
   }
@@ -94,9 +96,9 @@ export function installPostLadder(ctx) {
     });
   }
   function startDrills(id) {
-    const all = P.itemsOf(ITM, id).filter(x => !P.isFlat(x)), tries = P.loadPost().post.drills[id]?.n || 0;
-    const sorted = all.slice().sort((a, b) => ((a.id + tries).length * 7 + a.id.charCodeAt(a.id.length - 1) * (tries + 1)) % 11 - ((b.id + tries).length * 7 + b.id.charCodeAt(b.id.length - 1) * (tries + 1)) % 11);
-    S = { mode: 'drill', id, items: sorted.slice(0, 8), i: 0, res: [], loss: 0, t0: Date.now() };
+    // B-030: drill items never include a checkpoint item; rule items mixed with contrast answers (P.drillItems)
+    const tries = P.loadPost().post.drills[id]?.n || 0;
+    S = { mode: 'drill', id, items: P.drillItems(ITM, id, DRL, tries), i: 0, res: [], loss: 0, t0: Date.now() };
     if (!S.items.length) return showRung(id);
     showItem();
   }

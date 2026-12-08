@@ -6,6 +6,7 @@
 // ({done:[{id,at,score,n}], tries:{id:n}, best:{id:k}, drills:{id:{n,ok}}}); nothing existing changes meaning.
 import { load, save } from './club-lessons.js';
 import { gradeOptions } from './br-view.js';
+import { untrustedPick } from './trust-gate.js';
 export const CP_N = 8, CP_PASS = 6, DRILL_MIN = 4;
 export const POST_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
 // the answer families the rung teaches (fold | check | call | bet | raise)
@@ -15,8 +16,8 @@ const isRule = (id, it) => RULE_FAMS[id].includes(fam(it.pick));
 const fam = (k) => String(k).split(':')[0];
 export const RUNGS = {
   'club-post-fold-river': { name: 'Fold medium hands to big river bets from passive players',
-    idea: 'A loose, passive player who bets big on the river almost always has a real hand: they do not bluff. One pair that is not top pair, or ace-high, mostly loses here. Fold it. Calling "to keep them honest" pays the whole bet again and again.',
-    hint: 'Does this player bluff? What can they beat with a bet this size?', steps: ['Is the bettor passive and loose, so a big bet means a real hand?', 'Is your hand one pair that is not near the top, or ace-high?', 'If both are yes, fold. Keep calling for sets, two pair and better.'], brief: 'Passive player, big river bet, medium hand: fold.',
+    idea: 'A loose, passive player who bets big on the river almost always has a real hand: they do not bluff. Fold one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board. On a paired board, "two pair" that uses the board\'s pair is really one pair: fold it too. Calling "to keep them honest" pays the whole bet again and again. Sets and two pair made with both your cards still call, and the best possible hand raises.',
+    hint: 'Does this player bluff? What can they beat with a bet this size?', steps: ['Is the bettor passive and loose, so a big bet means a real hand?', 'Is your hand one pair (even top pair with a weak kicker), or two pair only because the board is paired?', 'Then fold. Call with sets and two pair made with both your cards; raise the best possible hand.'], brief: 'Passive player, big river bet: fold one pair, call sets and real two pair, raise the nuts.',
     bal: 'calls often enough that bluffs cannot profit, but this player rarely bluffs' },
   'club-post-no-bluff-station': { name: 'Do not bluff calling stations',
     idea: 'A calling station who has already called your bets will not fold on the river. A bluff needs a fold. With nothing, check and give up; take their chips with real hands instead.',
@@ -63,11 +64,11 @@ export function fromDrill(sp) {
 // worked example: a clear spot of the rung from data/postflop-club-drills.json when it has one that teaches the rung, else from the built items
 export function exampleOf(items, id, drills = null) {
   if (drills && Array.isArray(drills.spots)) {
-    const d = drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2).map(fromDrill).filter(x => !x.close && isRule(id, x));
+    const d = drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2 && !untrustedPick(x)).map(fromDrill).filter(x => !x.close && isRule(id, x));
     const pick = d.find(x => x.nPlayers === 2) || d[0];
     if (pick) return pick;
   }
-  const all = itemsOf(items, id);
+  const all = split(items, id).drill.length ? split(items, id).drill : itemsOf(items, id); // never a checkpoint item when the drills have one
   return all.find(s => !s.close && isRule(id, s)) || all.find(s => isRule(id, s)) || all[0] || null;
 }
 // grade a chosen family key against an item with the one shared rule (br-view.js gradeOptions, B-003): the CHOSEN option vs the pick.
@@ -82,16 +83,81 @@ export function judge(it, chosenKey) {
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; };
 // B-071: every option within half a BB: teaches nothing, never in a drill set or a checkpoint
 export const isFlat = (it) => { const b = (it.opts || []).map(o => o.bb); return b.length >= 2 && Math.max(...b) - Math.min(...b) <= 0.5; };
-// items usable in a checkpoint: a clear gap between the best and the next option (never "close", never flat)
-export const checkpointPool = (items, id) => itemsOf(items, id).filter(s => !s.close && !isFlat(s));
-// 8 items, deterministic per (rung, attempt): at least 3 whose answer is the rung's, and at least 2 contrast answers where available
+// B-030 b: the Ladder keeps an item when the trust gate keeps it, or when its pick does not come from the table model at all:
+// src 'equity' items are priced by counting the bettor's hands (tools/build-club-post-items.js runEquityItem), so the gate's
+// reason (the model's call/raise claims failed the research check) does not apply to them.
+export const ladderKeep = (s) => s.src === 'equity' || !untrustedPick(s);
+// B-030 b: checkpoint items are held out of the drills. Per rung, the clear (not close, not flat) built items split into:
+//   checkpoint pool = every rule item, the contrast items needed to reach CP_N + 2 (at least 3 where available), and the
+//                     equity items marked pool 'cp';
+//   drill pool      = the other built items (contrast surplus, close ones), equity items marked pool 'drill', and the rung's
+//                     spots from data/postflop-club-drills.json (fromDrill). No item is in both.
+const CP_SPARE = 2;
+// contrast answers a rung may borrow from a neighbour rung of the same spot shape (heads-up river checked to you: value bet vs give
+// up; multiway flop: check vs bet), where its own items have too few (thin value had one clear Check, so always-Bet passed)
+export const CONTRAST_FROM = { 'club-post-thin-value': { from: ['club-post-no-bluff-station'], fams: ['check'] }, 'club-post-no-bluff-station': { from: ['club-post-thin-value'], fams: ['bet'] }, 'club-post-mw-cbet': { from: ['club-post-pot-control'], fams: ['bet'] } };
+const borrowOk = (id, s) => !!CONTRAST_FROM[id] && CONTRAST_FROM[id].fams.includes(fam(s.pick));
+const ACT = new Set(['bet', 'call', 'raise']);
+const isAct = (it) => ACT.has(fam(it.pick));
+function split(items, id) {
+  const all = itemsOf(items, id).filter(s => ladderKeep(s) && !isFlat(s)), sh = (a) => a.map(x => [hash('split:' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const eqCp = all.filter(s => s.src === 'equity' && s.pool === 'cp'), eqDr = all.filter(s => s.src === 'equity' && s.pool !== 'cp');
+  const built = all.filter(s => s.src !== 'equity'), clear = built.filter(s => !s.close);
+  const yes = [...clear.filter(s => isRule(id, s)), ...eqCp.filter(s => isRule(id, s))];
+  const borrowed = ((CONTRAST_FROM[id] || {}).from || []).flatMap(o => itemsOf(items, o)).filter(s => ladderKeep(s) && !isFlat(s) && !s.close && s.src !== 'equity' && borrowOk(id, s));
+  const noEq = eqCp.filter(s => !isRule(id, s)), noBuilt = [...sh(clear.filter(s => !isRule(id, s))), ...sh(borrowed)];
+  const wantNo = Math.max(3, CP_N + CP_SPARE - yes.length) - noEq.length, cpNo = noBuilt.slice(0, Math.max(0, wantNo));
+  const cp = [...yes, ...noEq, ...cpNo], inCp = new Set(cp.map(s => s.id));
+  return { cp, drill: [...built.filter(s => !inCp.has(s.id)), ...eqDr] };
+}
+// items usable in a checkpoint: clear and held out of the drills
+export const checkpointPool = (items, id) => split(items, id).cp.filter(s => !s.close);
+// Ladder drill items for a rung: never a checkpoint item; library spots of the rung's leak join (clear, not flat)
+export function drillPool(items, id, drills = null) {
+  const ok = (x) => x.opts && x.opts.length >= 2 && !untrustedPick(x);
+  const lib = drills && Array.isArray(drills.spots) ? drills.spots.filter(x => x.leak === id && ok(x)).map(fromDrill).filter(x => !isFlat(x)) : [];
+  const from = new Set((CONTRAST_FROM[id] || {}).from || []), borrowed = drills && Array.isArray(drills.spots) ? drills.spots.filter(x => from.has(x.leak) && ok(x)).map(fromDrill).filter(x => !isFlat(x) && !x.close && borrowOk(id, x)) : [];
+  return [...split(items, id).drill, ...lib, ...borrowed];
+}
+// what a constant policy (always the same family) scores on a set: {fam: k}. Families the items offer only.
+export function constantScores(set) {
+  const fams = new Set(); for (const it of set) for (const o of it.opts) fams.add(fam(o.key));
+  const out = {}; for (const f of fams) out[f] = set.filter(it => judge(it, f).ok).length;
+  return out;
+}
+// n items, deterministic per (rung, seed): at least 3 whose answer is the rung's and nNo contrast answers where available, then
+// no constant policy (always Fold, always Call ...) may reach `bar`: a rule item that policy gets right is swapped for a contrast item
+function compose(pool, id, seed, n, nNo0, bar, actMin = 0) {
+  const sh = (a) => a.map(x => [hash(seed + ':' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const yes = sh(pool.filter(s => isRule(id, s))), no0 = sh(pool.filter(s => !isRule(id, s))), no = [...no0.filter(isAct), ...no0.filter(s => !isAct(s))];
+  const nNo = Math.min(no.length, nNo0), nYes = Math.min(yes.length, n - nNo);
+  const out = [...yes.slice(0, nYes), ...no.slice(0, n - nYes)];
+  const spareNo = no.filter(s => !out.includes(s)), spareYes = yes.filter(s => !out.includes(s));
+  for (let guard = 0; guard < n; guard++) {
+    const sc = constantScores(out), hi = Object.entries(sc).find(([, k]) => k >= bar); if (!hi) break;
+    const f = hi[0], i = out.findIndex(it => judge(it, f).ok && isRule(id, it)), j = out.findIndex(it => judge(it, f).ok);
+    const swapIn = spareNo.find(s => !judge(s, f).ok) || spareYes.find(s => !judge(s, f).ok);
+    const at = i >= 0 ? i : j; if (at < 0 || !swapIn) break;
+    out[at] = swapIn; if (spareNo.includes(swapIn)) spareNo.splice(spareNo.indexOf(swapIn), 1); if (spareYes.includes(swapIn)) spareYes.splice(spareYes.indexOf(swapIn), 1);
+  }
+  // B-036: at least actMin bet/call/raise answers where the pool has them (a passive item beyond the first 3 rule items gives way)
+  const need = Math.ceil(actMin * Math.min(n, out.length));
+  for (let guard = 0; guard < n && out.filter(isAct).length < need; guard++) {
+    const inn = [...spareYes, ...spareNo].find(isAct); if (!inn) break;
+    const ruleN = out.filter(s => isRule(id, s)).length;
+    const at = out.findIndex(s => !isAct(s) && (!isRule(id, s) || ruleN > 3)); if (at < 0) break;
+    out[at] = inn; for (const a of [spareYes, spareNo]) if (a.includes(inn)) a.splice(a.indexOf(inn), 1);
+  }
+  return sh(out).slice(0, n);
+}
+// 8 items, deterministic per (rung, attempt): at least 3 whose answer is the rung's, at least 2 contrast answers where available,
+// and no constant answer passes (B-030: tapping Fold every time no longer clears rung 1)
 export function checkpointItems(items, id, attempt = 0) {
-  const pool = checkpointPool(items, id);
-  const sh = (a) => a.map(x => [hash(attempt + ':' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const yes = sh(pool.filter(s => isRule(id, s))), no = sh(pool.filter(s => !isRule(id, s)));
-  const nNo = Math.min(no.length, Math.max(2, Math.round(CP_N * 0.4))), nYes = Math.min(yes.length, CP_N - nNo);
-  const out = [...yes.slice(0, nYes), ...no.slice(0, CP_N - nYes)];
-  return sh(out).slice(0, CP_N);
+  return compose(checkpointPool(items, id), id, attempt, CP_N, Math.max(2, Math.round(CP_N * 0.4)), CP_PASS);
+}
+// one Ladder drill set of up to 8: rule items plus 3 contrast where the pool has them (B-036: >= 30% bet/call/raise on the passive rungs)
+export function drillItems(items, id, drills = null, tries = 0) {
+  return compose(drillPool(items, id, drills), id, 'd' + tries, 8, 3, 8, 0.3);
 }
 export function judgeCheckpoint(results) {
   const k = results.filter(Boolean).length, n = results.length, pass = n >= CP_N && k >= CP_PASS;

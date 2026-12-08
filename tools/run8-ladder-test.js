@@ -48,6 +48,23 @@ if (part === 'all' || part === 'data') {
     ok(cp.length === 8 && new Set(cp.map(x => x.id)).size === 8 && cp.filter(x => P.RULE_FAMS[id].includes(x.pick.split(':')[0])).length >= 3, `${id}: checkpoint = 8 distinct items, >= 3 teach the rung`);
     ok(cp.some((x, i) => cp1[i] && x.id !== cp1[i].id), `${id}: retry draws a different checkpoint`);
   }
+  { // B-030 b: what the app serves (the Ladder loader keeps trust-gated items plus the equity-counted ones)
+    const served = { ...itm, spots: itm.spots.filter(P.ladderKeep) };
+    const eq = itm.spots.filter(s => s.src === 'equity');
+    ok(eq.length >= 16 && eq.every(s => { const p = s.opts.find(o => o.key === s.pick); return s.eq && s.reason && s.opts.every(o => o.key === s.pick || p.lo > o.hi); }), `${eq.length} equity-counted contrast items, each clear under the tighter and the looser range (pick.lo above every other option's hi)`);
+    ok(['call', 'raise'].every(f => eq.some(s => s.rung === 'club-post-fold-river' && s.pick.startsWith(f))) && eq.some(s => s.rung === 'club-post-call-maniac' && s.pick === 'call'), 'contrast families: rung "fold to passive river bets" has calls (sets, two pair) and raises (the nuts); the maniac rung has calls');
+    const idea = P.RUNGS['club-post-fold-river'].idea;
+    ok(/even top pair with a weak kicker/.test(idea) && /only makes two pair with the board/.test(idea) && /paired board/.test(idea) && !/not top pair/.test(idea), 'rung 1 text: "one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board" + a paired-board line');
+    for (const id of P.POST_IDS) {
+      const cpP = P.checkpointPool(served, id), drP = P.drillPool(served, id, drl), both = cpP.filter(x => drP.some(y => y.id === x.id));
+      let worst = 0, wf = '', dmin = 1;
+      for (let a = 0; a < 10; a++) { const set = P.checkpointItems(served, id, a); for (const [f, k] of Object.entries(P.constantScores(set))) if (k > worst) { worst = k; wf = f; }
+        const d = P.drillItems(served, id, drl, a); dmin = Math.min(dmin, d.filter(x => /^(bet|call|raise)/.test(x.pick)).length / d.length); }
+      ok(cpP.length >= 8 && both.length === 0, `${id}: checkpoint pool ${cpP.length} items, held out of the ${drP.length}-item drill pool (shared: ${both.length})`);
+      ok(worst < P.CP_PASS, `${id}: no constant answer passes the checkpoint over 10 attempts (best: always ${wf} ${worst} of 8, bar ${P.CP_PASS})`);
+      ok(dmin >= 0.3, `${id}: Ladder drill sets hold >= 30% bet/call/raise answers (min ${(dmin * 100).toFixed(0)}%)`);
+    }
+  }
   ok(itm.model === les.model2 || /^clubwpt-/.test(itm.model), 'items carry the pool model hash ' + itm.model);
   // gating + store (pure)
   const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
@@ -80,7 +97,8 @@ if (part === 'all' || part === 'browser') {
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
   const list = (pg) => pg.$$eval('[data-rung-id^="club-post-"]', es => es.map(e => ({ id: e.dataset.rungId, bb: +e.dataset.bb, locked: e.dataset.locked, cp: e.querySelector('[data-rung-checkpoint]')?.dataset.passed })));
   const openLadder = async (pg) => { await pg.click('#modeLadder'); await pg.waitForSelector('[data-rung-id^="club-post-"]'); };
-  const itemFor = async (pg) => { const t = await pg.$eval('.drill-spot', e => e.textContent); return itm.spots.find(s => t.includes('Board ' + s.board) && t.includes('Your hand ' + s.hand) && t.includes(`Pot ${s.pot} BB`)); };
+  const lib = drl ? drl.spots.map(P.fromDrill) : []; // Ladder drills also serve the rung's library spots (B-030)
+  const itemFor = async (pg) => { const t = await pg.$eval('.drill-spot', e => e.textContent); return [...itm.spots, ...lib].find(s => t.includes('Board ' + s.board) && t.includes('Your hand ' + s.hand) && t.includes(`Pot ${s.pot} BB`)); };
   // answer the current item; mode 'right' clicks the BR pick, 'wrong' clicks the worst-paying option
   const answer = async (pg, mode) => {
     await pg.waitForSelector('.drill-acts button[data-i]');
