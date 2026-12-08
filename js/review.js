@@ -48,7 +48,8 @@ function gradeLines(d) {
   const g = AH.gradeOf(d), out = [];
   if (g.table) out.push(`<div><em class="alab">vs this table</em> <span class="grade ${g.table.cls}">${g.table.word}</span> ${d.br ? `pick ${d.br.pickLabel || d.br.pick}, you ${d.br.chosenLabel || AH.actionText(d)}` : d.pool && d.pool.pick ? `pick ${d.pool.pick}` : ''}</div>`);
   if (g.balanced) out.push(`<div><em class="alab">Balanced</em> <span class="grade ${g.balanced.cls}">${g.balanced.word}</span> ${mixLine(d.mix)}</div>`);
-  if (g.ungraded) out.push(`<div class="dim"><em class="alab">Not graded</em> ${d.mode === 'clubwpt' && d.street !== 'preflop' ? 'no table answer was ready' : 'graded only against an estimate'}. Balanced estimate: ${mixLine(d.mix)}</div>`);
+  if (g.likely) out.push(`<div class="rv-flag">${AH.likelyHTML(d)} ${AH.likelyText(d)}</div>`);
+  else if (g.ungraded) out.push(`<div class="dim"><em class="alab">Not graded</em> ${d.mode === 'clubwpt' && d.street !== 'preflop' ? 'no table answer was ready' : 'graded only against an estimate'}. Balanced estimate: ${mixLine(d.mix)}</div>`);
   return out.join('');
 }
 
@@ -67,9 +68,10 @@ export async function openReview(ctx) {
   // B-046 c: the price only where a real BB value exists (table answer lossBB, solver option values), "no BB price" otherwise
   const card = ({ hand, d }) => { const c = AH.costOf(d);
     return `<div class="f-card rv-miss">${head(hand, d)}<div>You chose ${AH.actionText(d)}.</div>${gradeLines(d)}
-      <div class="f-cost">${c.bb != null ? `Cost ${AH.bbText(c.bb)} (${c.kind === 'table' ? 'vs this table' : 'Balanced'})` : 'No BB price for this spot'}</div></div>`; };
+      <div class="f-cost">${c.bb != null ? `Cost ${AH.bbText(c.bb)} (${c.kind === 'table' ? 'vs this table' : 'Balanced'})` : d && AH.likelyMistake(d) ? 'No BB price: not graded' : 'No BB price for this spot'}</div></div>`; };
   const line = ({ hand, d, g }) => `<div class="f-line rv-ok"><b>Hand ${hand.no}</b> ${tag(hand)} · ${hand.pos || ''} ${d.street} · ${AH.actionText(d)} · ${g.ungraded ? 'not graded' : 'fine'}</div>`;
-  const miss = items.filter(x => x.g.table?.mistake || x.g.balanced?.mistake).sort(AH.byCost), ok = items.filter(x => !miss.includes(x));
+  // B-019: an ungraded estimate flagged "likely mistake vs price" counts with the mistakes (no BB price, so it sorts after the priced ones)
+  const miss = items.filter(x => x.g.table?.mistake || x.g.balanced?.mistake || x.g.likely).sort(AH.byCost), ok = items.filter(x => !miss.includes(x));
   const rows = (miss.length ? `<div class="sec-h">Mistakes, costliest first · ${miss.length}</div>${miss.map(card).join('')}` : '')
     + (ok.length ? `<details class="rv-oks"${miss.length ? '' : ' open'}><summary>No mistake: ${ok.length}</summary>${ok.map(line).join('')}</details>` : '');
   const asst = all.length - own.length;

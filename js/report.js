@@ -59,11 +59,12 @@ export async function openReport(ctx) {
       ${clean ? `<div class="f-line dim">${clean} other spot${clean > 1 ? 's' : ''}: no mistake</div>` : ''}
       <div class="f-line f-total">Total ${priced ? `${S.bb.toFixed(1)} BB` : 'no BB price'}</div>`;
   }).join('');
-  const ungraded = items.filter(x => AH.gradeOf(x.d).ungraded).length;
+  const ungraded = items.filter(x => AH.gradeOf(x.d).ungraded).length, likely = items.filter(x => AH.likelyMistake(x.d)).length;
   shown.kind = 'report'; shown.title = 'leak report by table, position and street'; shown.rows = exportRows; shown.total = totals.join('; ');
   openPanel('Report', `<div class="feat" data-feature="report">
     <p class="f-lead">Your own decisions at both tables (${items.length}${all.length > items.length ? `; ${all.length - items.length} assisted left out` : ''}). vs this table and Balanced are separate records and are never added together.${ungraded ? ` ${ungraded} decision${ungraded > 1 ? 's were' : ' was'} not graded (estimate only).` : ''}</p>
     ${secHTML || '<p class="dim">None of your decisions has a grade yet (estimates only).</p>'}
+    ${likely ? `<div class="sec-h">Not graded · likely mistakes vs price</div><div class="f-line" data-likely-count="${likely}">${likely} ungraded decision${likely > 1 ? 's' : ''} called or raised where Balanced folds 90% or more and your equity was under half the price. Likely mistakes; no BB price is claimed and they stay out of both records above.</div>` : ''}
     <button class="btn wide f-btn" data-go="export">Export this report</button></div>`);
   ctx.panelView().querySelector('[data-go="export"]').addEventListener('click', () => import('./library.js').then(m => m.openExport(ctx)));
 }
