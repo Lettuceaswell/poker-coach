@@ -705,7 +705,7 @@ $('actions').addEventListener('click', (e) => {
   heroAct(a);
 });
 
-['seats', 'board', 'status'].forEach(id => $(id).addEventListener('click', () => { if (game.handOver && nextResolve) nextResolve(); }));
+// R1 B-070: only "Next hand" deals the next hand; a tap on the board, a seat or the result line leaves the result and Replay up
 
 $('quick').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
