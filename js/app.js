@@ -1765,7 +1765,7 @@ function replayHTML(h) {
         ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(factsFor(d)) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
-        ${d.quality !== 'exact' && d.quality !== 'solved' && !(d.mode === 'clubwpt' && !d.br && !d.tmix) ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
+        ${d.quality !== 'exact' && d.quality !== 'solved' && !d.br && !(d.mode === 'clubwpt' && !d.tmix) ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
       </div></div>`;
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
