@@ -135,5 +135,8 @@ export function topLeak() {
 // Stored beside the leak ids in pc-club-post-v1 as early:{n, late}; the review screen reads earlyCount().
 export function noteEarly() { const s = load(); s.early = s.early || { n: 0, late: 0 }; s.early.n++; save(); }
 export function noteLate() { const s = load(); s.early = s.early || { n: 0, late: 0 }; s.early.late++; save(); }
+// B-057: table answers withheld because an option value was impossible (poolbr sanityGate): gate:{n, last}
+export function noteGate(why) { const s = load(); s.gate = s.gate || { n: 0, last: '' }; s.gate.n++; s.gate.last = String(why || '').slice(0, 160); save(); }
+export const gateCount = () => (load().gate || { n: 0, last: '' }).n;
 export const earlyCount = () => { const e = load().early || { n: 0, late: 0 }; return { n: e.n || 0, late: e.late || 0, ungraded: Math.max(0, (e.n || 0) - (e.late || 0)) }; };
-export const api = () => ({ topLeak, chances, closed, earlyCount, get gradingOn() { return gradingOn(); } });
+export const api = () => ({ topLeak, chances, closed, earlyCount, gateCount, get gradingOn() { return gradingOn(); } });

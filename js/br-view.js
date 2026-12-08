@@ -96,7 +96,7 @@ export function tableStatusHTML(sp) {
   }
   if (st === 'estimate') {
     const top = sp.bal && sp.bal.length ? [...sp.bal].sort((a, b) => b.freq - a.freq)[0] : null;
-    return `<span data-answer="table" data-br-state="estimate" data-estimate="1"${sp.brWithheld ? ' data-withheld="1"' : ''} class="ans-line"><em class="alab">vs this table (our model): ${sp.brWithheld ? 'not trusted here yet' : 'estimate'}</em>${top ? `<span class="mixline"><span class="mx"><b>${esc(top.label)}</b></span></span>` : ''}</span>`;
+    return `<span data-answer="table" data-br-state="estimate" data-estimate="1"${sp.brWithheld ? ' data-withheld="1"' : ''}${sp.brInsane ? ' data-insane="1"' : ''} class="ans-line"><em class="alab">vs this table (our model): ${sp.brWithheld ? 'not trusted here yet' : sp.brInsane ? 'numbers failed a check, not shown' : 'estimate'}</em>${top ? `<span class="mixline"><span class="mx"><b>${esc(top.label)}</b></span></span>` : ''}</span>`;
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
   const pv = provisional(sp);
@@ -143,7 +143,8 @@ export function tablePanelHTML(sp) {
   }
   if (st === 'estimate') {
     return `<div data-answer="table" data-br-state="estimate" data-estimate="1" class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}: estimate</h5>`
-      + (sp.brWithheld ? `<p class="dim small" data-withheld>Not shown here yet. Our table model suggests ${esc(sp.brWithheld)}, which goes against what is known about loose players, so until the model agrees with the research this spot falls back to ${sp.way > 2 ? 'a rough estimate' : 'the Balanced answer'}. It does not count toward your record.</p></div>` : '<p class="dim small">The table answer did not finish on this phone, so what you see is a rough estimate. It does not count toward your record.</p></div>');
+      + (sp.brInsane ? `<p class="dim small" data-insane>Not shown here: one of the table model's values is impossible from this spot (${esc(sp.brInsane)}), so this answer is withheld and the spot falls back to ${sp.way > 2 ? 'a rough estimate' : 'the Balanced answer'}. It does not count toward your record.</p></div>` : '')
+      + (sp.brInsane ? '' : sp.brWithheld ? `<p class="dim small" data-withheld>Not shown here yet. Our table model suggests ${esc(sp.brWithheld)}, which goes against what is known about loose players, so until the model agrees with the research this spot falls back to ${sp.way > 2 ? 'a rough estimate' : 'the Balanced answer'}. It does not count toward your record.</p></div>` : '<p class="dim small">The table answer did not finish on this phone, so what you see is a rough estimate. It does not count toward your record.</p></div>');
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
   const pv = provisional(sp);

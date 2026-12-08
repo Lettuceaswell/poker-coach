@@ -98,5 +98,13 @@ ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only 
   ok(n >= 20 && !bad14.length, `B-014 reasons on ${n} seeded spots: names, verbs and gaps agree${bad14.length ? ' -> ' + bad14.join(' | ') : ''}`);
 }
 
+// ---- B-057: a withheld (insane) table answer is labelled, not shown, not graded
+{
+  const { tablePanelHTML } = await import('../js/br-view.js');
+  const sp = { brState: 'estimate', brInsane: 'Bet 6 BB 51.0 BB is above 50.0 BB', bal: [{ t: 'c', label: 'Check', freq: 1 }], way: 2 };
+  ok(/data-insane/.test(tableStatusHTML(sp)) && /failed a check/.test(tableStatusHTML(sp)) && !/picked/.test(tableStatusHTML(sp)), 'status line: numbers failed a check, no green pick');
+  ok(/data-insane/.test(tablePanelHTML(sp)) && /does not count/.test(tablePanelHTML(sp)) && !/data-withheld/.test(tablePanelHTML(sp)), 'Why panel explains the withheld answer');
+}
+
 if (bad) { console.log(`\n${bad} FAILED`); process.exit(1); }
 console.log('\nPASS');

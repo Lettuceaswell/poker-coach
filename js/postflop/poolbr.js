@@ -1171,6 +1171,27 @@ function* answerGen(spot, opts) {
   res.ms = Date.now() - t0;
   return res;
 }
+// B-057 sanity gate (Levi approved a): every option's value must be possible from here.
+//   lower: -(chips he can still put in)            he cannot lose more than his stack behind
+//   upper: pot + what the others can still call     capped by his own stack behind (each opponent puts in at most min(their stack, his))
+//   fold is worth 0 from here (+-0.5 BB); bands must be finite and hold the point value.
+// -> null when it passes, else a short reason. The table answer is withheld (labelled, not graded) when it fails.
+export function sanityGate(spot, res) {
+  if (!res || !Array.isArray(res.options) || !res.options.length) return 'no options';
+  const bb = spot.bb, stk = spot.stacks || {}, me = +stk[spot.heroSeat] || 0, tol = 0.5;
+  const potBB = spot.pot / bb, heroBet = Math.max(0, (spot.currentBet - spot.toCall) / bb);
+  const behind = me; // spot.stacks are chips behind (not yet in front), in BB
+  const reach = spot.live.filter(s => s !== spot.heroSeat).reduce((a, s) => a + Math.max(0, Math.min(+stk[s] || 0, behind + heroBet)), 0);
+  const lo = -behind - tol, hi = potBB + reach + tol;
+  for (const o of res.options) {
+    if (![o.bb, o.lo, o.hi].every(Number.isFinite)) return `${o.label}: not a number`;
+    if (o.lo > o.bb + 1e-6 || o.hi < o.bb - 1e-6) return `${o.label}: band does not hold the value`;
+    if (o.key === 'fold' && Math.abs(o.bb) > tol) return `fold worth ${o.bb.toFixed(1)} BB, not 0`;
+    if (o.bb < lo) return `${o.label} ${o.bb.toFixed(1)} BB is below -${behind.toFixed(1)} BB (all he can still put in)`;
+    if (o.bb > hi) return `${o.label} ${o.bb.toFixed(1)} BB is above ${(hi - tol).toFixed(1)} BB (pot plus every call he can get)`;
+  }
+  return null;
+}
 export function brAnswer(spot, opts = {}) {
   const g = answerGen(spot, opts);
   for (;;) { const r = g.next(); if (r.done) return r.value; if (opts.onProgress) opts.onProgress(r.value); }
