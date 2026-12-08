@@ -131,4 +131,9 @@ export function topLeak() {
   }
   return best;
 }
-export const api = () => ({ topLeak, chances, closed, get gradingOn() { return gradingOn(); } });
+// B-005: decisions he made before the table answer was ready (shown "Not graded" at the table) and how many were graded later.
+// Stored beside the leak ids in pc-club-post-v1 as early:{n, late}; the review screen reads earlyCount().
+export function noteEarly() { const s = load(); s.early = s.early || { n: 0, late: 0 }; s.early.n++; save(); }
+export function noteLate() { const s = load(); s.early = s.early || { n: 0, late: 0 }; s.early.late++; save(); }
+export const earlyCount = () => { const e = load().early || { n: 0, late: 0 }; return { n: e.n || 0, late: e.late || 0, ungraded: Math.max(0, (e.n || 0) - (e.late || 0)) }; };
+export const api = () => ({ topLeak, chances, closed, earlyCount, get gradingOn() { return gradingOn(); } });

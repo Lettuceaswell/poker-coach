@@ -48,5 +48,36 @@ ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only 
   ok(/data-safer/.test(tableStatusHTML({ brState: 'ready', br: { ...sbr, close: true } })), 'status line labels a softened pick "safer pick"');
 }
 
+// ---- B-005: a decision made before the answer is graded later, written back once, counted once
+{
+  class Mem { constructor() { this.m = new Map(); } getItem(k) { return this.m.has(k) ? this.m.get(k) : null; } setItem(k, v) { this.m.set(k, String(v)); } removeItem(k) { this.m.delete(k); } key(i) { return [...this.m.keys()][i] ?? null; } get length() { return this.m.size; } }
+  globalThis.localStorage = new Mem(); globalThis.addEventListener = () => {};
+  const H = await import('../js/history.js'), CP = await import('../js/club-post.js');
+  CP.setPoolCheck({ hash: 'h', inBand: true }, 'h');
+  const game = { players: [{ isHero: true, cards: [0, 1], stack: 100, totalIn: 0 }], positions: () => ['BB'], bb: 2, board: [], result: null };
+  H.beginHand(game, 'clubwpt');
+  const PASS = { reg: 0, casual: 0.5, fish: 0.3, bigfish: 0.1, maniac: 0.1 };
+  const rec = { street: 'river', pos: 'BB', hand: 'A7o', chosen: 'c', grade: 'Not graded', gcls: 'n', mix: [], quality: 'estimate', answerKind: 'estimate', estimate: true, early: true, facing: true, board: [12, 25, 2, 33, 40], pot: 20, need: 0.4, mode: 'clubwpt' };
+  H.logDecision(rec);
+  ok(CP.data().ids && !Object.values(CP.data().ids).some(L => L.n), 'estimate at log time: no chance counted');
+  CP.noteEarly();
+  // the answer lands: app.js lateGrade fills the record like this, then calls H.lateGraded
+  const brl = { options: [{ key: 'fold', bb: 0, lo: -0.2, hi: 0.2 }, { key: 'call', bb: -3, lo: -3.4, hi: -2.6 }], pick: 'fold', posterior: { 1: PASS } };
+  const g = gradeBr(brl, 'call');
+  Object.assign(rec, { grade: gradeWord(g)[0], gcls: gradeWord(g)[1], answerKind: 'table', quality: 'table', lateGraded: true, br: { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier } });
+  delete rec.estimate;
+  CP.enrich(rec, brl, { hero: [12 + 13 * 1, 5], players: 2, bettor: 1, live: [1] });
+  rec.postLeak = rec.postLeak || 'club-post-fold-river';
+  H.lateGraded(rec, true); H.lateGraded(rec, true); CP.noteLate();
+  const n = Object.values(CP.data().ids).reduce((a, L) => a + L.n, 0);
+  ok(n === 1, `late grade counted exactly once (n=${n}) even when written back twice`);
+  const stored = JSON.parse(localStorage.getItem('pc-club-v1')).live.decisions[0];
+  ok(stored.grade === 'Mistake' && stored.answerKind === 'table' && stored.lateGraded && stored.early, 'the stored decision carries the late grade (history write-back)');
+  ok(CP.earlyCount().n === 1 && CP.earlyCount().late === 1 && CP.earlyCount().ungraded === 0, 'early count stored: ' + JSON.stringify(CP.earlyCount()));
+  const ast = { ...rec, assisted: true, lateCounted: false };
+  H.lateGraded(ast, true);
+  ok(Object.values(CP.data().ids).reduce((a, L) => a + L.n, 0) === 1, 'assisted late grade never counts');
+}
+
 if (bad) { console.log(`\n${bad} FAILED`); process.exit(1); }
 console.log('\nPASS');
