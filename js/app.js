@@ -818,7 +818,8 @@ document.querySelectorAll('.step').forEach(b => {
 // iOS keeps fixed sheets under its keyboard: lift the open sheet above it. Real phones measure it from visualViewport;
 // tools/table-shots.js drives the same function with a fixed keyboard height (Chromium has no on-screen keyboard).
 function liftSheets(kb) {
-  if (kb == null) { const v = window.visualViewport; kb = v ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; }
+  // R1 B-074: pinch zoom is allowed now; a zoomed visual viewport is smaller without any keyboard, so it is not read as one
+  if (kb == null) { const v = window.visualViewport; kb = v && !(v.scale > 1.01) ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; }
   document.querySelectorAll('.sheet').forEach(sh => { sh.style.bottom = kb > 40 ? kb + 'px' : ''; sh.classList.toggle('over-kb', kb > 40); });
   return kb;
 }
