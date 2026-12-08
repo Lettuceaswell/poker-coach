@@ -380,7 +380,11 @@ function render() {
     const verb = names.length > 1 ? 'split' : names[0] === 'You' ? 'win' : 'wins';
     $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}`;
   } else if (coachHTML()) {
-    $('status').innerHTML = coachHTML();
+    const html = coachHTML();
+    // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
+    const old = graded && html === graded.html && graded.street && graded.street !== game.street;
+    const stName = old ? graded.street[0].toUpperCase() + graded.street.slice(1) : '';
+    $('status').innerHTML = old ? `<span class="prev-grade">${html.replace('<span class="grade', `<em class="prev-st">${stName}:</em> <span class="grade`)}</span>` : html;
   } else {
     const st = game.street ? game.street[0].toUpperCase() + game.street.slice(1) : '';
     $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
@@ -856,8 +860,11 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
     if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
     else { settings.seats = settings.seats6 ?? 6; delete settings.seats6; }
     settings.table = v;
-    reseatRequested = true; closeSheets(); heroResolve?.({ type: 'fold' }); nextResolve?.();
+    // R1 B-015: the sheet stays open; the hand in play is dropped (never logged as his fold); the home tile and cards follow the new game
+    reseatRequested = true; graded = null; heroResolve?.({ type: 'fold' }); nextResolve?.();
     applySettings(); save();
+    if ($('menu').classList.contains('on')) { showMenu(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); }
+    else render();
     return;
   }
   settings[k] = v;
@@ -985,6 +992,7 @@ async function loop() {
     save();
     await gate();
     game.startHand();
+    graded = null; // R1 B-015: the last hand's grade never sits over the new cards
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
     pre = null; preAuto = false;
@@ -993,7 +1001,7 @@ async function loop() {
     startSweep();
     render();
     if (!autoFoldOnDeal()) await sleep(350);
-    while (!game.handOver && !resetRequested) {
+    while (!game.handOver && !resetRequested && !reseatRequested) {
       await gate();
       if (hero().folded) { fastForward(); break; }
       const i = game.toAct;
@@ -1021,6 +1029,7 @@ async function loop() {
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
           grade(auto);
+          if (graded) graded.street = game.street;
           autoPlayed = false;
           game.act(auto);
         } else {
@@ -1030,15 +1039,16 @@ async function loop() {
           render();
           const d = await new Promise(r => { heroResolve = r; });
           heroTurn = false;
-          if (resetRequested) break;
+          if (resetRequested || reseatRequested) break; // New table / Game switch: the hand is dropped, not graded as his
           grade(d.type, d.to);
+          if (graded) graded.street = game.street; // which street this grade belongs to (dimmed and named once the street moves on)
           game.act(d.type, d.to);
         }
         cs = null;
         brClient.cancel();
       } else {
         await think(i);
-        if (resetRequested) break;
+        if (resetRequested || reseatRequested) break;
         const d = decide(game, i);
         game.act(d.type, d.to);
       }
@@ -1052,7 +1062,7 @@ async function loop() {
         await sleep(settings.speed === 'fast' ? 300 : 600);
       } else render();
     }
-    if (resetRequested) continue;
+    if (resetRequested || reseatRequested) continue;
     acting = -1;
     if (graded && graded.hand !== game.handNo) graded = null;
     session.hands++;
