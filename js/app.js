@@ -1204,7 +1204,7 @@ function postflopSpot() {
   const t3 = !isClub() && way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
   const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need,
     pos, hand: desc, mix, quality: 'estimate', estimate: true, way,
-    why: `${way > 2 ? way + '-way ' : ''}estimate · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
+    why: `${way > 2 ? way + '-way ' : ''}estimate, rough · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
   };
   if (t3 && t3.state === 'done' && t3.mix) {
     const L = game.legal();
@@ -1294,7 +1294,7 @@ function meter(lv) {
 const ESTIMATE_NOTE = '<p class="dim" data-estimate>This answer is an estimate: few solved hands reach this spot, or it only maps approximately.</p>';
 function tag(sp) {
   if (sp.solved) return '';
-  if (sp.estimateSpot) return ' <em data-estimate>estimate</em>';
+  if (sp.estimateSpot) return ' <em data-estimate>estimate, rough</em>';
   if (sp.three) return ' <em>≈ 3-way solve</em>';
   if (sp.estimate) return ` <em>≈ ${sp.why}</em>`;
   if (sp.quality === 'approx') return ` <em>≈ ${sp.why}</em>`;
@@ -1309,7 +1309,7 @@ function statusBlocks(sp) {
   const balMix = (sp.bal || sp.mix).filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq);
   const topB = balMix[0];
   const bal = balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
-  const est = sp.estimateSpot ? ' <em data-estimate>estimate</em>' : '';
+  const est = sp.estimateSpot ? ' <em data-estimate>estimate, rough</em>' : '';
   const green = (mix, pick) => ordered(mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${pick === m ? 'picked' : ''}" style="${pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${pct(m)}</b></span>`).join('');
   if (sp.tbl) {
     return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;

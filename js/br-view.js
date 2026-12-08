@@ -96,11 +96,14 @@ export function tableStatusHTML(sp) {
   }
   if (st === 'estimate') {
     const top = sp.bal && sp.bal.length ? [...sp.bal].sort((a, b) => b.freq - a.freq)[0] : null;
-    return `<span data-answer="table" data-br-state="estimate" data-estimate="1"${sp.brWithheld ? ' data-withheld="1"' : ''}${sp.brInsane ? ' data-insane="1"' : ''} class="ans-line"><em class="alab">vs this table (our model): ${sp.brWithheld ? 'not trusted here yet' : sp.brInsane ? 'numbers failed a check, not shown' : 'estimate'}</em>${top ? `<span class="mixline"><span class="mx"><b>${esc(top.label)}</b></span></span>` : ''}</span>`;
+    // B-037: a plain estimate keeps the coach's green (green = the coach's pick) with the note "estimate, rough"; B-068: a withheld or
+    // failed answer is no pick at all, so it stays white
+    const off = !!(sp.brWithheld || sp.brInsane);
+    return `<span data-answer="table" data-br-state="estimate" data-estimate="1"${sp.brWithheld ? ' data-withheld="1"' : ''}${sp.brInsane ? ' data-insane="1"' : ''} class="ans-line"><em class="alab">vs this table (our model): ${sp.brWithheld ? 'not trusted here yet' : sp.brInsane ? 'numbers failed a check, not shown' : 'estimate'}</em>${top ? `<span class="mixline"><span class="mx">${off ? `<b>${esc(top.label)}</b>` : `<b class="picked" style="color:var(--go)">${esc(top.label)}</b>`}</span>${off ? '' : '<span class="mx dim" data-rough>estimate, rough</span>'}</span>` : ''}</span>`;
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
   const pv = provisional(sp);
-  return `<span data-answer="table" data-br-state="working" class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline">${pv ? `<span class="mx" data-provisional><b class="picked" style="color:var(--go)">${esc(pv.label)}</b></span>` : ''}<span class="mx dim" data-br-progress>${pv ? 'for now, ' : ''}working ${pc}%</span></span></span>`;
+  return `<span data-answer="table" data-br-state="working" class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline">${pv ? `<span class="mx" data-provisional><b class="picked" style="color:var(--go)">${esc(pv.label)}</b></span>` : ''}<span class="mx dim" data-br-progress>${pv ? 'for now (estimate, rough), ' : ''}working ${pc}%</span></span></span>`;
 }
 // Balanced beside it, white. Heads-up: the live Balanced mix. 3+ players: not solved, no number.
 export function balancedStatusHTML(sp, pctFn) {
