@@ -230,9 +230,9 @@ if (part === 'all' || part === 'browser') {
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       const stepOk = [...missed].every(id => st.items[id] && st.items[id].step === 0);
       ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: every missed item (returns included) is due next day (step 0); a right sibling return does not move it; pc-sched-v1 not written ` + JSON.stringify({ missed: [...missed], steps: Object.fromEntries([...missed].map(id => [id, st.items[id] && st.items[id].step])) }));
-      const doneTxt = await pg.evaluate(() => document.querySelector('[data-club-part=done]')?.textContent || '');
+      const doneN = await pg.evaluate(() => +(document.querySelector('[data-club-part=done]')?.dataset.clubDone || -1));
       const scored = rows.filter(r => r.rev !== '1').length;
-      ok(new RegExp(`of ${scored} right`).test(doneTxt), `summary scores only first tries: "of ${scored} right" (${rows.length} items shown, ${back.length} unscored returns)`);
+      ok(doneN === scored, `summary scores only first tries: data-club-done ${doneN} = ${scored} (${rows.length} items shown, ${back.length} unscored returns)`);
       await closeP(pg);
       const tile = await pg.evaluate(() => { return { due: document.querySelector('#dueSub')?.textContent, today: document.querySelector('#todayDue')?.textContent }; });
       console.log('  tiles day 0:', JSON.stringify(tile));
