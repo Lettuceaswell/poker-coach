@@ -633,6 +633,7 @@ function renderActions() {
 function highlightPick() {
   document.querySelectorAll('.rec').forEach(x => x.classList.remove('rec'));
   if (!heroTurn || !cs?.pick || settings.coach !== 'always') return;
+  if (cs.brWithheld || cs.brInsane) return; // B-068: a withheld table answer (trust gate or sanity gate) is no pick: no green outline
   const t = cs.pick.t;
   const sel = t === 'r' ? '#actions [data-a="raise"]' : t === 'c' ? '#actions [data-a="call"], #actions [data-a="check"]' : '#heroCards';
   document.querySelectorAll(sel).forEach(x => x.classList.add('rec'));
