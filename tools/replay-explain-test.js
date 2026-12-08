@@ -106,5 +106,18 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
   ok(E.replayLine({ street: 'flop', chosen: 'r', facing: false, firstAct: true, size: 4, sizeWord: 'Bet', sizePct: 50 }) === 'you bet 4 (50%)', 'old record: first to act, bets');
 }
 
+// ---- B-069: his own holding, never the board's pair
+{
+  const H = (h, b) => handWords(h.split(' ').map(x => card(x[0], x[1])), b.split(' ').map(x => card(x[0], x[1])));
+  ok(H('As Td', '9h 6c 9d') === 'ace high, board paired', `A-T on 9-6-9: "${H('As Td', '9h 6c 9d')}"`);
+  ok(H('Qh Th', '8s 3d 2c Kh') === 'queen high, king-high board', `Q-T on 8-3-2-K: "${H('Qh Th', '8s 3d 2c Kh')}"`);
+  ok(H('Ks Qd', '7h 7c 2d') === 'king high, board paired', 'K-Q on 7-7-2 (hand 192 kind): no "pair of sevens"');
+  ok(/^top pair/.test(H('As Kd', 'Ah 6c 2d')) && /^overpair/.test(H('Ks Kd', '9h 6c 2d')), 'real pairs still named');
+  ok(H('As Kd', '2h 3c 4d 5s 6h') === 'ace high, playing the board', 'board straight: playing the board');
+  ok(/^three nines/.test(H('9s 2d', '9h 6c 9d')), 'trips with his card named as trips');
+  const air = strip(sizeLessonHTML({ pot: 10, toCallBB: 0, curBB: 0, hero: [card('A', 's'), card('T', 'd')], board: [card('9', 'h'), card('6', 'c'), card('9', 'd')], hclass: 'air', size: 5, sizePct: 50, gcls: 'g', br: { pick: 'bet:5', chosen: 'bet:5', opts: [{ k: 'check', l: 'Check', bb: 0 }, { k: 'bet:5', l: 'Bet 5', bb: 1 }], bestBB: 1, chosenBB: 1, lossBB: 0 } }));
+  ok(!/pair of nines/i.test(air) && /ace high, board paired/.test(air) && /no pair of its own/.test(air), 'size lesson: spot and bullets agree on his holding');
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

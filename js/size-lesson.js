@@ -3,24 +3,47 @@
 // Pure (no DOM): takes one logged decision (history record with rec.br from the ClubWPT pool engine) and returns HTML.
 // Parts: the spot (the inputs), every size the model scored for this spot, then what those numbers say about sizing.
 // Numbers are the pool model's (our model of this table), never called exact; old records without the stored inputs degrade.
-import { rankOf, suitOf, rankLabel, describe } from './cards.js';
+import { rankOf, suitOf, rankLabel, describe, evalHand, category } from './cards.js';
 
 const f1 = (x) => (Math.round(x * 10) / 10).toString();
 const bb = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)} BB`;
 const keyAct = (k) => { if (k === 'fold') return { t: 'f', to: 0 }; if (k === 'check' || k === 'call') return { t: 'c', to: 0 }; const m = /^(?:bet|raise):([\d.]+)$/.exec(k || ''); return m ? { t: 'r', to: +m[1] } : { t: 'c', to: 0 }; };
 const RANKW = ['twos', 'threes', 'fours', 'fives', 'sixes', 'sevens', 'eights', 'nines', 'tens', 'jacks', 'queens', 'kings', 'aces'];
 
-// what the hand is, in table words
+// what the hand is, in table words. B-069: name HIS holding, never the board's: A-T on 9-6-9 is "ace high, board paired",
+// not "pair of nines" (describe() names the best five cards, which can be all board).
+const SINGLEW = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king', 'ace'];
+function boardOnly(br) { // the board's own made hand from rank counts: 0 none, 1 pair, 2 two pair, 3 trips, 6 full house, 7 quads
+  const cnt = {}; for (const r of br) cnt[r] = (cnt[r] || 0) + 1;
+  const v = Object.values(cnt).sort((a, b) => b - a);
+  return v[0] >= 4 ? 7 : v[0] === 3 && v[1] >= 2 ? 6 : v[0] === 3 ? 3 : v[0] === 2 && v[1] === 2 ? 2 : v[0] === 2 ? 1 : 0;
+}
+const BOARD_NOTE = { 1: 'board paired', 2: 'two pair on the board', 3: 'trips on the board', 6: 'a full house on the board', 7: 'quads on the board' };
 export function handWords(hero, board) {
   if (!hero || hero.length < 2 || !board || board.length < 3) return null;
   const hr = hero.map(rankOf), br = board.map(rankOf), top = Math.max(...br);
-  const made = describe([...hero, ...board]);
+  const all = [...hero, ...board];
+  const made = describe(all);
+  const catAll = category(evalHand(all));
+  const bCat = board.length >= 5 ? category(evalHand(board)) : boardOnly(br);
   const pairR = hr.find(r => br.includes(r));
-  if (hr[0] === hr[1] && !br.includes(hr[0])) return hr[0] > top ? `overpair (${RANKW[hr[0]]})` : `pocket ${RANKW[hr[0]]} under the board`;
-  if (pairR != null && hr.filter(r => br.includes(r)).length === 1 && !/Two|Three|Straight|Flush|Full|Four/i.test(made)) {
+  // his cards add nothing to what the board already makes (or only a kicker): name his high card and the board
+  const plays = board.length >= 5 ? evalHand(all) > evalHand(board) && (catAll > bCat || hr[0] === hr[1] || pairR != null) : catAll > bCat;
+  if (!plays) {
+    const hi = Math.max(...hr), note = bCat >= 4 ? 'playing the board' : BOARD_NOTE[bCat] || (hi < top ? `${SINGLEW[top]}-high board` : '');
+    return `${SINGLEW[hi]} high${note ? ', ' + note : ''}`;
+  }
+  if (hr[0] === hr[1] && !br.includes(hr[0])) {
+    if (catAll <= 2) return hr[0] > top ? `overpair (${RANKW[hr[0]]})` : `pocket ${RANKW[hr[0]]} under the board`;
+  }
+  if (pairR != null && hr.filter(r => br.includes(r)).length === 1 && catAll <= 2 && bCat === 0) {
     const kick = hr[0] === pairR ? hr[1] : hr[0];
     if (pairR === top) return `top pair, ${kick >= 9 ? 'good' : kick >= 6 ? 'medium' : 'weak'} kicker (${rankLabel(kick)})`;
     return pairR === [...new Set(br)].sort((a, b) => b - a)[1] ? 'second pair' : 'a low pair';
+  }
+  if (pairR != null && catAll === 2 && bCat === 1 && hr.filter(r => br.includes(r)).length === 1 && hr[0] !== hr[1]) {
+    const own = RANKW[pairR];
+    return `a pair of ${own} (two pair with the board's pair)`;
   }
   return made ? made.toLowerCase() : null;
 }
@@ -98,7 +121,7 @@ export function sizeLessonHTML(d, cardsTxt = (c) => String(c)) {
     else if (best !== bets[0] && best !== bets[bets.length - 1]) why.push(`Here a middle size wins most: bigger starts folding out the hands you beat, smaller leaves money on the table.`);
   }
   if (betting && (hc === 'strong' || hc === 'monster')) why.push(`Your hand is ${hc === 'monster' ? 'very strong' : 'strong'}: you are betting for value, so size for the most calls by worse hands, not for folds.`);
-  else if (betting && hc === 'air') why.push('Your hand has no pair: a bet here works as a bluff, so it only needs to be big enough to fold better hands.');
+  else if (betting && hc === 'air') why.push(`Your hand${hw ? ` (${hw})` : ''} has no pair of its own: a bet here works as a bluff, so it only needs to be big enough to fold better hands.`);
   if (betting && bw && bw.wet && (d.board || []).length < 5 && (hc === 'strong' || hc === 'monster' || hc === 'medium')) why.push('Draws are out there: a bigger bet makes them pay now instead of seeing the next card cheaply.');
   if (betting && d.stackBB != null && d.pot && d.stackBB / d.pot <= 4) why.push(`Only ${f1(d.stackBB / d.pot)}× the pot is behind: bigger bets now set up all-in by the river.`);
   const verdict = b.pick === b.chosen ? 'You made the table pick.'
