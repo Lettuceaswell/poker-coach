@@ -79,5 +79,24 @@ ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only 
   ok(Object.values(CP.data().ids).reduce((a, L) => a + L.n, 0) === 1, 'assisted late grade never counts');
 }
 
+// ---- B-014: the reason names the archetype behind its rule, says bets/raises from the action, and prices the pick against the option it names
+{
+  const { brAnswer, BANNED_RE } = await import('../js/postflop/poolbr.js');
+  const { seededDecision, spotFromGame } = await import('./run8-br-lib.js');
+  let n = 0, bad14 = [];
+  for (let seed = 50000; n < 24 && seed < 51000; seed++) {
+    const d = seededDecision(seed, { seats: [2, 3, 6, 8][seed % 4], street: ['flop', 'turn', 'river'][seed % 3] }); if (!d) continue;
+    const sp = spotFromGame(d.game, d.hero), r = brAnswer(sp, { seed: 5, samples: 48, timeBudgetMs: 150 }); n++;
+    const t = r.reason.text, hist = sp.history.filter(a => a.street === sp.street && a.type === 'raise' && a.seat !== sp.heroSeat);
+    if (BANNED_RE.test(t) || /maniac rarely bluffs|calling station gives up|big fish gives up/i.test(t)) bad14.push(t);
+    if (/raises the river/.test(t) && hist.length && !sp.history.filter(a => a.street === sp.street).slice(0, sp.history.filter(a => a.street === sp.street).lastIndexOf(hist[hist.length - 1])).some(a => a.type === 'raise')) bad14.push('plain bet called a raise: ' + t);
+    if (r.reason.gaps && Object.keys(r.reason.gaps).length !== r.options.length) bad14.push('gaps missing');
+    const m = /about ([\d.]+) BB more than (\w[^.]*)\./.exec(t);
+    if (m && r.reason.vs) { const vo = r.options.find(o => o.key === r.reason.vs); const pk = r.options.find(o => o.key === r.pick);
+      if (Math.abs((pk.bb - vo.bb) - +m[1]) > 0.06) bad14.push('gap does not match the named option: ' + t); }
+  }
+  ok(n >= 20 && !bad14.length, `B-014 reasons on ${n} seeded spots: names, verbs and gaps agree${bad14.length ? ' -> ' + bad14.join(' | ') : ''}`);
+}
+
 if (bad) { console.log(`\n${bad} FAILED`); process.exit(1); }
 console.log('\nPASS');

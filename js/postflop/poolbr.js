@@ -1043,50 +1043,78 @@ function* core(spot, opts, pool, budgetFrac) {
 function pickOf(out) { let bi = 0; for (let i = 1; i < out.length; i++) if (out[i].bb > out[bi].bb) bi = i; return bi; }
 const f1 = (x) => (Math.round(Math.abs(x) * 10) / 10).toString();
 
+const listWords = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 function behaviour(c) {
   const m = c.marg;
   const mass = (ks) => ks.reduce((a, k) => a + (m[k] || 0), 0);
   const top = ARCH.reduce((a, k) => ((m[k] || 0) > (m[a] || 0) ? k : a), 'reg');
-  return { top, station: mass(['fish', 'bigfish']), passive: mass(['casual', 'fish', 'bigfish']), maniac: m.maniac || 0 };
+  const topOf = (ks) => ks.reduce((a, k) => ((m[k] || 0) > (m[a] || 0) ? k : a), ks[0]);
+  return { top, station: mass(['fish', 'bigfish']), passive: mass(['casual', 'fish', 'bigfish']), maniac: m.maniac || 0,
+    topStation: topOf(['fish', 'bigfish']), topPassive: topOf(['casual', 'fish', 'bigfish']) };
 }
+// B-014: the reason names the archetype that triggered its rule (not just the single most likely type), says "bets" or "raises"
+// from the actual action on this street, and prices the pick against the option it names.
 function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   const o = res.options, pk = o[pickIdx], st = ctx.st;
   const seats = spot.live.filter(s => s !== spot.heroSeat);
-  const hist = (spot.history || []).filter(a => a.street === spot.street && a.type === 'raise' && a.seat !== spot.heroSeat);
+  const street = (spot.history || []).filter(a => a.street === spot.street);
+  const hist = street.filter(a => a.type === 'raise' && a.seat !== spot.heroSeat);
   const aggSeat = hist.length ? hist[hist.length - 1].seat : null;
   let focus = aggSeat != null ? aggSeat : seats[0];
   if (aggSeat == null && seats.length > 1) {
     let bestS = -1; for (const s of seats) { const b = behaviour({ marg: ctx.marg[s] }); if (b.station > bestS) { bestS = b.station; focus = s; } }
   }
   const b = behaviour({ marg: ctx.marg[focus] || {} });
-  const who = seats.length > 1 && aggSeat == null ? 'the field' : NAMES[b.top];
-  const Who = who[0].toUpperCase() + who.slice(1);
+  const field = seats.length > 1 && aggSeat == null;
+  const nameOf = (arch) => (field ? 'the field' : NAMES[arch]);
+  const cap = (w) => w[0].toUpperCase() + w.slice(1);
+  // the archetype behind each description, so the name and the claim always agree
+  const trait = b.station >= 0.45 ? { arch: b.topStation, verb: 'calls too much and rarely bluffs' }
+    : b.maniac >= 0.4 ? { arch: 'maniac', verb: 'bets and raises a lot, bluffs included' }
+    : b.passive >= 0.6 ? { arch: b.topPassive, verb: 'plays passively and rarely bluffs' }
+    : { arch: b.top, verb: 'mixes in some bluffs' };
+  const who = nameOf(trait.arch), Who = cap(who), verb = trait.verb;
+  // what the aggressor actually did on this street: the first raise of a street is a bet
+  let aggVerb = 'bets';
+  if (aggSeat != null) { const last = street.lastIndexOf(hist[hist.length - 1]); aggVerb = street.slice(0, last).some(a => a.type === 'raise') ? 'raises' : 'bets'; }
   const toCallBB = spot.toCall / spot.bb;
-  const verb = b.station >= 0.45 ? 'calls too much and rarely bluffs' : b.maniac >= 0.4 ? 'bets and raises a lot, bluffs included' : b.passive >= 0.6 ? 'plays passively and rarely bluffs' : 'mixes in some bluffs';
   const type = pk.key.split(':')[0];
   // close text names only the options whose band reaches the pick's and that cost under 1 BB: the rest are not "either is fine" (B-003, B-004)
   const near = close ? o.filter((x, i) => i !== pickIdx && x.hi >= pk.lo && pk.bb - x.bb < 1) : [];
   if (near.length) {
-    return { code: 'close', text: `Close: ${pk.label} and ${near.map(x => x.label).join(' and ')} are within the margin of error here, so either is fine. The player to beat is most likely ${who}, who ${verb}.` };
+    return { code: 'close', text: `Close: ${listWords([pk, ...near].map(x => x.label))} are within the margin of error here, so ${near.length > 1 ? 'any of them' : 'either'} is fine. The player to beat is most likely ${who}, who ${verb}.` };
   }
   const other = o.filter((x, i) => i !== pickIdx).reduce((a, x) => (x.bb > a.bb ? x : a), o.find((x, i) => i !== pickIdx));
-  const gain = f1(pk.bb - other.bb);
+  const lc = (l) => { const t = String(l).replace(/ \(\d+% pot\)$/, ''); return t[0].toLowerCase() + t.slice(1); };
+  const gain = f1(pk.bb - other.bb), vs = lc(other.label);
+  const vsKey = (k) => o.find(x => x.key === k);
+  const gainVs = (k) => { const x = vsKey(k); return x ? f1(pk.bb - x.bb) : gain; };
+  const base = { vs: other.key, gaps: Object.fromEntries(o.map(x => [x.key, +(pk.bb - x.bb).toFixed(2)])) }; // screens price the pick against HIS option from gaps
+  const R = (code, text) => ({ code, text, ...base });
   if (type === 'fold') {
-    if (aggSeat != null && b.passive >= 0.5) return { code: 'fold-passive-aggression', text: `${Who} rarely bluffs: when ${who} ${spot.street === 'river' ? 'raises the river' : 'bets like this'}, medium hands are behind most of the time. Folding saves about ${gain} BB.` };
-    return { code: 'fold-price', text: `Not enough of what they could hold is weaker than your hand to pay ${f1(toCallBB)} BB here. Folding is worth about ${gain} BB more than the next choice.` };
+    const passiveBettor = aggSeat != null && b.passive >= 0.5;
+    if (passiveBettor) {
+      const pw = nameOf(b.topPassive), Pw = cap(pw);
+      return R('fold-passive-aggression', `${Pw} rarely bluffs: when ${pw} ${aggVerb} ${spot.street === 'river' ? 'the river' : 'like this'}, medium hands are behind most of the time. Folding saves about ${gain} BB over ${vs}.`);
+    }
+    return R('fold-price', `Not enough of what they could hold is weaker than your hand to pay ${f1(toCallBB)} BB here. Folding is worth about ${gain} BB more than ${vs}.`);
   }
   if (type === 'call') {
-    if (b.maniac >= 0.4 || (b.top === 'reg' && b.passive < 0.4)) return { code: 'call-bluffy', text: `${Who} bluffs often enough that your hand is worth a call. Folding would give up about ${gain} BB.` };
-    return { code: 'call-ahead', text: `You are ahead of enough of what ${who} could hold to call. Folding would give up about ${gain} BB.` };
+    const g = gainVs('fold');
+    if (b.maniac >= 0.4) return R('call-bluffy', `${cap(nameOf('maniac'))} bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`);
+    if (b.top === 'reg' && b.passive < 0.4) return R('call-bluffy', `${cap(nameOf('reg'))} bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`);
+    return R('call-ahead', `You are ahead of enough of what ${who} could hold to call. Folding would give up about ${g} BB.`);
   }
-  if (type === 'raise') return { code: 'raise-value', text: `${Who} ${verb}, so raising earns about ${gain} BB more than the next choice.` };
+  if (type === 'raise') return R('raise-value', `${Who} ${verb}, so raising earns about ${gain} BB more than ${vs}.`);
   if (type === 'bet') {
-    if (q != null && q < 0.4) return { code: 'bet-bluff', text: `${Who} gives up often enough that a bet from a weak hand pays here, about ${gain} BB more than the next choice.` };
-    if (b.station >= 0.45) return { code: 'bet-thin-value', text: `${Who} calls too much: bet thinner, no bluffs here. Betting is worth about ${gain} BB more than checking.` };
-    return { code: 'bet-value', text: `Betting charges the weaker hands ${who} can have. It is worth about ${gain} BB more than the next choice.` };
+    if (q != null && q < 0.4) return R('bet-bluff', b.station >= 0.45
+      ? `Our model has ${who} folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about ${gain} BB more than ${vs}. Treat this one with care.`
+      : `${Who} gives up often enough that a bet from a weak hand pays here, about ${gain} BB more than ${vs}.`);
+    if (b.station >= 0.45) return R('bet-thin-value', `${Who} calls too much: bet thinner, no bluffs here. Betting is worth about ${gainVs('check')} BB more than checking.`);
+    return R('bet-value', `Betting charges the weaker hands ${who} can have. It is worth about ${gain} BB more than ${vs}.`);
   }
-  if (q != null && q < 0.45) return { code: 'check-weak', text: `Your hand is not strong enough to bet against what ${who} could hold, so check and keep the pot small. That is worth about ${gain} BB more than betting.` };
-  return { code: 'check-control', text: `${Who} ${verb}, so checking is worth about ${gain} BB more than betting here.` };
+  if (q != null && q < 0.45) return R('check-weak', `Your hand is not strong enough to bet against what ${who} could hold, so check and keep the pot small. That is worth about ${gain} BB more than ${vs}.`);
+  return R('check-control', `${Who} ${verb}, so checking is worth about ${gain} BB more than ${vs}.`);
 }
 // Robustness (VAL-BR-008). out = options with bb/lo/hi under the main pool, alt = {reg, shifted} option lists (same order) under the alternative pools.
 // worst(i) = most option i loses to that pool's best option over both alternative pools. When the pick's worst loss exceeds max(1 BB, 25% of pot)

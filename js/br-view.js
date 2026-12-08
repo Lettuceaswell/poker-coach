@@ -122,7 +122,7 @@ function closeNote(br) {
   const pk = pickOption(br), near = br.options.filter(o => o.key !== pk.key && o.hi >= pk.lo);
   if (!near.length) return '';
   const fine = near.filter(o => tierOf(false, pk.bb - o.bb, true) === 'good'), costly = near.filter(o => !fine.includes(o));
-  const names = (a) => a.map(o => esc(shortLabel(o.label))).join(' and ');
+  const names = (a) => { const w = a.map(o => esc(shortLabel(o.label))); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1]; };
   return (fine.length ? ` Close: ${names(fine)} ${fine.length > 1 ? 'overlap' : 'overlaps'} ${esc(shortLabel(pk.label))}, so either is fine.` : '')
     + (costly.length ? ` ${names(costly)} ${costly.length > 1 ? 'overlap' : 'overlaps'} it too but ${costly.length > 1 ? 'cost' : 'costs'} ${CLOSE_COST_BB} BB or more, so ${costly.length > 1 ? 'they are' : 'it is'} graded close, not fine.` : '')
     + ' Options that do not overlap are graded on their own.';
