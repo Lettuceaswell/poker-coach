@@ -1,6 +1,6 @@
 // Lab: the solver's features on the phone, all computed live by the existing postflop solver / equity estimator.
 // custom solve, node-lock, multiway estimate, stack depths. One menu entry; four feature roots inside #panel.
-import { parseRange, cardsOf, mixLine, roundMix } from './lab-core.js';
+import { parseRange, cardsOf, mixLine, roundMix, validateLab, checkNumber, checkBoard, canDeal3, UNREACHED } from './lab-core.js';
 import { THREEWAY_LAB_ITERS } from './postflop/solver3.js';
 import { equityVsRanges } from './ranges.js';
 import { COMBOS } from './ranges.js';
@@ -18,9 +18,9 @@ function solveJob(input, opts = {}) {
     const id = ++jobId;
     let w, done = false;
     const finish = (r) => { if (done) return; done = true; clearTimeout(kill); try { w && w.terminate(); } catch (e) { /* gone */ } resolve(r); };
-    const kill = setTimeout(() => finish({ error: 'solve timed out' }), 20000);
+    const kill = setTimeout(() => finish({ error: 'solve timed out' }), opts.timeout || 20000);
     try { w = new Worker(new URL('./lab-worker.js', import.meta.url), { type: 'module' }); } catch (e) { finish({ error: 'worker unavailable' }); return; }
-    if (opts.hold) { if (opts.hold.cancel) opts.hold.cancel(); opts.hold.cancel = () => finish({ error: 'replaced by a newer solve', replaced: true }); }
+    if (opts.hold) { if (opts.hold.cancel) opts.hold.cancel(); opts.hold.cancel = () => finish({ error: 'replaced by a newer solve', replaced: true }); opts.hold.stop = () => finish({ error: 'cancelled', cancelled: true }); }
     w.onmessage = (e) => { if (e.data.id !== id) return; if (e.data.progress !== undefined) { if (opts.onProgress) opts.onProgress(e.data.progress, e.data.of); return; } finish(e.data); };
     w.onerror = () => finish({ error: 'solver error' });
     w.postMessage({ id, input, iters: opts.iters || 600, kind: opts.kind, locks: opts.locks });
@@ -28,10 +28,10 @@ function solveJob(input, opts = {}) {
 }
 function spot({ board, oop, ip, pot, stack, size, start }) {
   const b = cardsOf(board);
-  if (b.length < 3 || b.length > 5 || new Set(b).size !== b.length) throw new Error('Board needs 3-5 distinct cards like Kd7c2h9s4d');
+  if (b.length < 3 || b.length > 5 || new Set(b).size !== b.length) throw new Error('Board needs 3-5 different cards like Kd7c2h9s4d');
   const r = [parseRange(oop, b), parseRange(ip, b)];
   if (!r[0].some(x => x > 0) || !r[1].some(x => x > 0)) throw new Error('Both ranges need at least one combo, like AA-TT,AKs');
-  const sizes = { bet: [Math.max(0.05, size / 100)], raise: [3], allin: true, maxBets: 2, allinThreshold: 0.67 };
+  const sizes = { bet: [+size / 100], raise: [3], allin: true, maxBets: 2, allinThreshold: 0.67 };
   return { board: b, pot: +pot, stack: +stack, ranges: r, sizes, ...(start ? { start } : {}) };
 }
 const TW_PRE = [
@@ -66,12 +66,13 @@ export function openLab(ctx) {
   <p class="f-lead">Lab: the same solver as live coaching, on spots you choose. River spots solve in about a second; the three-player solve takes a few.</p>
   <section data-feature="custom-solve" class="lab-sec"><h4>Custom solve</h4>
     <label class="f-row"><span>Bet size, percent of pot</span><input class="f-in" id="labSize" type="number" inputmode="numeric" value="${DEF.size}"></label>
-    <label class="f-row"><span>Board</span><input class="f-in" id="labBoard" type="text" value="${DEF.board}"></label>
+    <label class="f-row"><span>Board (3, 4 or 5 cards)</span><input class="f-in" id="labBoard" type="text" value="${DEF.board}"></label>
+    <p class="f-note" data-lab-boards>Supported boards: a river (5 cards) solves in about a second. A turn (4 cards) or a flop (3 cards) solves every card to come, so it takes a few seconds on a computer and 10-30 s on a phone; progress shows and you can cancel. Sizes 5-300 percent of the pot, pot above 0, stack 1-500 BB.</p>
     <label class="f-row"><span>OOP range</span><input class="f-in" id="labOop" type="text" value="${DEF.oop}"></label>
     <label class="f-row"><span>IP range</span><input class="f-in" id="labIp" type="text" value="${DEF.ip}"></label>
     <label class="f-row"><span>Pot (BB)</span><input class="f-in" id="labPot" type="number" inputmode="numeric" value="${DEF.pot}"></label>
     <label class="f-row"><span>Stack (BB)</span><input class="f-in" id="labStack" type="number" inputmode="numeric" value="${DEF.stack}"></label>
-    <button class="btn f-btn" id="labSolve">Solve</button><div class="f-rows" id="labOut"></div></section>
+    <div class="f-row lab-btns"><button class="btn f-btn" id="labSolve">Solve</button><button class="btn f-btn" id="labCancel" hidden>Cancel</button></div><div class="f-rows" id="labOut" aria-live="polite"></div></section>
   <section data-feature="nodelock" class="lab-sec"><h4>Node lock, per street</h4>
     <p class="f-note">Pick a player and a street, say how often that player bets there, and tap Lock. That decision is held fixed, everything else is re-solved, and you see how the other player responds. Turn and river are separate: fixing one leaves the other solved. Clear lock puts a street back to the free solve. Uses the ranges, pot and stack above on a turn board.</p>
     <label class="f-row"><span>Turn board (4 cards)</span><input class="f-in" id="labLkBoard" type="text" value="${DEF_LOCK_BOARD}"></label>
@@ -96,12 +97,24 @@ export function openLab(ctx) {
   </div>`;
   ctx.openPanel('Lab', html);
   const $ = (id) => document.getElementById(id);
-  const cur = () => ({ board: $('labBoard').value, oop: $('labOop').value, ip: $('labIp').value, pot: $('labPot').value, stack: $('labStack').value, size: +$('labSize').value || DEF.size });
+  const cur = () => ({ board: $('labBoard').value, oop: $('labOop').value, ip: $('labIp').value, pot: $('labPot').value, stack: $('labStack').value, size: $('labSize').value });
+  // B-059: every input goes through validateLab; a bad one stops the solve with a plain message, nothing is clamped
+  const check = (errs) => { if (errs.length) throw new Error(errs.join(' ')); };
+  const checkCur = (p, board = p.board, boardLabel = 'Board', boardLengths = [3, 4, 5]) => check(validateLab({ board, boardLabel, boardLengths, ranges: [['OOP range', p.oop], ['IP range', p.ip]], size: p.size, pot: p.pot, stack: p.stack }));
   const tok = { c: 0, l: 0, s: 0, t: 0 };
   const guard = async (out, pending, key, fn) => { const my = ++tok[key]; out.innerHTML = lines([pending]); try { const r = await fn(); if (my === tok[key] && r) out.innerHTML = lines(r); } catch (e) { if (my === tok[key]) out.innerHTML = lines([String(e.message || e)]); } };
 
-  const runCustom = () => guard($('labOut'), `Solving size ${$('labSize').value} percent of pot...`, 'c', async () => {
-    const p = cur(); const r = await solveJob(spot(p));
+  const cHold = {};
+  const runCustom = () => guard($('labOut'), 'Checking the spot...', 'c', async () => {
+    const p = cur(); checkCur(p);
+    const my = tok.c, nb = cardsOf(p.board).length, street = nb === 5 ? 'river' : nb === 4 ? 'turn' : 'flop';
+    $('labCancel').hidden = false;
+    $('labOut').innerHTML = lines([`Solving the ${street}, size ${p.size} percent of pot...`]);
+    const r = await solveJob(spot(p), { hold: cHold, timeout: nb === 5 ? 20000 : 120000, onProgress: (d, n) => { if (my === tok.c) $('labOut').innerHTML = lines([`Solving the ${street}: ${d} of ${n} iterations (${Math.round(100 * d / n)} percent). Cancel stops it.`]); } });
+    if (my === tok.c) $('labCancel').hidden = true;
+    if (r.replaced) return null;
+    if (r.cancelled) return ['Solve cancelled. Change the spot and tap Solve again.'];
+    if (r.error) throw new Error(r.error === 'solve timed out' ? `The ${street} solve took too long on this device. Try a river board (5 cards) or narrower ranges.` : r.error);
     return [`Board ${p.board}, bet ${p.size} percent of pot, pot ${p.pot} BB, stack ${p.stack} BB`, outLine(r.player === 1 ? 'IP' : 'OOP', r), `${r.combos || 0} combos in the acting range, 600 solver iterations`];
   });
   // ---- per-street lock: real fixed nodes in the solver (js/postflop/solver.js input.locks)
@@ -109,8 +122,7 @@ export function openLab(ctx) {
   const locks = { turn: null, river: null };
   const baseCache = new Map();
   const lockInput = (p) => {
-    const b = cardsOf($('labLkBoard').value);
-    if (b.length !== 4 || new Set(b).size !== 4) throw new Error('The lock spot needs a turn board of 4 different cards like Kd7c2h9s');
+    checkCur(p, $('labLkBoard').value, 'Turn board', [4]);
     const inp = spot({ ...p, board: $('labLkBoard').value });
     inp.sizes = { ...inp.sizes, allin: false };
     return inp;
@@ -118,7 +130,7 @@ export function openLab(ctx) {
   const lkLines = (r, tag) => {
     if (r.error) return [`${tag}: ${r.error}`];
     const o = [`${tag}`];
-    const add = (l, m) => { if (m) o.push(mixLine(l, m)); };
+    const add = (l, m) => { if (m === UNREACHED) o.push(`${l}: not reached (under 0.5 percent of hands get here with these decisions, so there is no strategy to show)`); else if (m) o.push(mixLine(l, m)); };
     add('Turn, OOP acts first', r.turn.oop); add('Turn, IP facing a bet', r.turn.ipVsBet); add('Turn, IP after a check', r.turn.ipAfterCheck);
     if (r.river.oop) {
       const c = cardStr(r.river.card), pre = `River ${c} after check, check`;
@@ -140,18 +152,21 @@ export function openLab(ctx) {
     return out;
   });
   STREETS.forEach(st => {
-    $('labLock_' + st).addEventListener('click', () => { const b = Math.max(0, Math.min(100, Math.round(+$('labLkB_' + st).value))); locks[st] = { player: +$('labLkP_' + st).value, bet: Number.isFinite(b) ? b : 70 }; runLock(); });
+    $('labLock_' + st).addEventListener('click', () => {
+      const raw = $('labLkB_' + st).value, e = checkNumber(`${st === 'turn' ? 'Turn' : 'River'} bet share`, raw, 0, 100, ' percent');
+      if (e) { ++tok.l; $('labLockOut').innerHTML = lines([e + ' The lock was not changed.']); return; }
+      locks[st] = { player: +$('labLkP_' + st).value, bet: Math.round(+raw) }; runLock();
+    });
     $('labClear_' + st).addEventListener('click', () => { locks[st] = null; runLock(); });
   });
 
   // ---- 3-way river: solver3 in a worker, progress line, a new solve replaces a running one
   const twHold = {};
   const runThree = () => guard($('labTwOut'), 'Checking the spot...', 't', async () => {
+    check(validateLab({ board: $('labTwBoard').value, boardLabel: 'The 3-way river board', boardLengths: [5], ranges: [0, 1, 2].map(k => [`Seat ${k + 1} range`, $('labTwR' + k).value]), size: $('labTwSize').value, pot: $('labTwPot').value }));
     const b = cardsOf($('labTwBoard').value), pot = +$('labTwPot').value, size = +$('labTwSize').value;
-    if (b.length !== 5 || new Set(b).size !== 5 || String($('labTwBoard').value).replace(/\s+/g, '').length !== 10) throw new Error('The 3-way river board needs 5 different cards like Kd7c2h9s4d');
-    if (!(pot > 0) || !(size >= 5 && size <= 300)) throw new Error('Pot must be above 0 and the bet size between 5 and 300 percent of the pot');
     const r = [0, 1, 2].map(k => parseRange($('labTwR' + k).value, b));
-    for (let k = 0; k < 3; k++) if (!r[k].some(x => x > 0)) throw new Error(`Seat ${k + 1} has no hands: the range is empty or every hand is removed by board cards`);
+    if (!canDeal3(r)) throw new Error('These three ranges cannot all be dealt at once: every deal gives two seats the same card. Widen at least one range.');
     const my = tok.t;
     const input = { board: b, pot, stack: Math.max(+$('labStack').value || 0, pot * 2), ranges: r, sizes: { bet: [size / 100], raise: [2.5], allin: false, maxBets: 2, allinThreshold: 0.67 } };
     const res = await solveJob(input, { kind: 'three', iters: THREEWAY_LAB_ITERS, hold: twHold, onProgress: (d, n) => { if (my === tok.t) $('labTwOut').innerHTML = lines([`Solving 3-way river: ${d} of ${n} iterations`]); } });
@@ -160,7 +175,7 @@ export function openLab(ctx) {
     const names = ['Seat 1 acts first', 'Seat 2 after a check', 'Seat 3 after two checks'];
     return [`3-way river, board ${$('labTwBoard').value}, pot ${pot} BB, bet ${size} percent of pot, ${res.combos.join(' / ')} combos per seat`,
       ...res.seats.map((m, k) => m ? mixLine(names[k], m) : `${names[k]}: no decision on this line`),
-      `Best-response gain at ${res.iters} iterations, in percent of the pot: seat 1 ${res.gain[0].toFixed(2)}, seat 2 ${res.gain[1].toFixed(2)}, seat 3 ${res.gain[2].toFixed(2)}`,
+      res.gain.every(Number.isFinite) ? `Best-response gain at ${res.iters} iterations, in percent of the pot: seat 1 ${res.gain[0].toFixed(2)}, seat 2 ${res.gain[1].toFixed(2)}, seat 3 ${res.gain[2].toFixed(2)}` : 'Best-response gain: not available for these ranges.',
       'No guarantee: three-player CFR has no equilibrium guarantee, so these strategies are a best effort and the gain shows how far from stable they are (0 would be stable).',
       `Phone budget: ${res.iters} iterations. The fast ranges take about 2 s on a phone, the wider preset up to about 10 s. The gain above is the one at that budget.`];
   });
@@ -173,6 +188,7 @@ export function openLab(ctx) {
   });
   tok.s2 = 0;
   $('labSolve').addEventListener('click', runCustom);
+  $('labCancel').addEventListener('click', () => { if (cHold.stop) cHold.stop(); $('labCancel').hidden = true; });
   $('labTwSolve').addEventListener('click', runThree);
   $('labTwPre').addEventListener('change', () => { TW_PRE[+$('labTwPre').value].r.forEach((t, k) => { $('labTwR' + k).value = t; }); });
   $('labMw').addEventListener('change', runMw);
