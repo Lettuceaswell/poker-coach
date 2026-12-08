@@ -1342,3 +1342,5 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .hl .hl-more { margin-top: 10px; }
 .hl .hf .an-seg { display: flex; }
 .hl .hf .an-seg button { flex: 1 1 0; }
+/* B-055: Analysis tabs that need a hand in play are greyed when none is live (still tappable) */
+.an-tabs button.an-off:not(.on) { opacity: .45; border-style: dashed; }

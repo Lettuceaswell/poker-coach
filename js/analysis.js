@@ -333,12 +333,18 @@ function tabTools(x) {
 
 const RENDER = { range: tabRange, history: tabHistory, opps: tabOpps, board: tabBoard, odds: tabOdds, leaks: tabLeaks, stats: tabStats, tools: tabTools };
 
+// B-055: Range, Opponents, Board and Odds read the hand in play. With no hand live (home screen, between hands, folded) Analysis
+// opens on History and those tabs are greyed (still tappable: each says what it needs). A live hand brings Range back.
+const LIVE_TABS = new Set(['range', 'opps', 'board', 'odds']);
+const handLive = (x) => { const g = x.game(); return !!(g && g.players && liveDecision(g)) && !(typeof document !== 'undefined' && document.getElementById('menu')?.classList.contains('on')); };
 export function openAnalysis(x) {
-  const g = x.game();
+  const g = x.game(), live = handLive(x);
+  if (!live && LIVE_TABS.has(state.tab)) { state.tab = 'history'; state.autoHist = true; }
+  else if (live && state.autoHist && state.tab === 'history') { state.tab = 'range'; state.autoHist = false; }
   const key = `${g.handNo}:${g.street}:${x.heroTurn()}`;
   if (state.key !== key) state.reveal = {}; // a reveal covers one decision only: the next street or turn hides it again and counts again
   state.key = key;
-  const shell = `<div class="an" data-feature-tab="analysis"><div class="an-tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="an-body"></div></div>`;
+  const shell = `<div class="an" data-feature-tab="analysis"><div class="an-tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" data-tab="${k}" class="${state.tab === k ? 'on' : ''}${!live && LIVE_TABS.has(k) ? ' an-off' : ''}"${!live && LIVE_TABS.has(k) ? ' title="Shows during a hand"' : ''}>${t}</button>`).join('')}</div><div class="an-body"></div></div>`;
   x.openPanel('Analysis', shell);
   const root = x.panelView().querySelector('.an');
   const body = root.querySelector('.an-body');
@@ -357,7 +363,7 @@ export function openAnalysis(x) {
   };
   root.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-tab]');
-    if (t) { state.tab = t.dataset.tab; return draw(); }
+    if (t) { state.tab = t.dataset.tab; state.autoHist = false; return draw(); }
     const rv = e.target.closest('[data-reveal]');
     if (rv) { state.reveal[rv.dataset.reveal] = true; x.markAssisted(); return draw(); }
     const tool = e.target.closest('[data-tool]');
