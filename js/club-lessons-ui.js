@@ -157,7 +157,7 @@ export function installClubLessons(ctx) {
     const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
     const nm = { flop: 'Flop', turn: 'Turn', river: 'River' }[sp.street];
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
-    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${top ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}" data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
+    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${top ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''} data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review === 'missed' ? ' · like a spot you missed, not scored' : it.review === 'due' ? ' · review from an earlier day' : ''}${top ? ' · your top ClubWPT leak' : ''}</p></div>
       <div class="drill"><p class="drill-leak small" data-leak-words>${esc(LEAK_WORDS[sp.leak] || '')}</p>
       <p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>

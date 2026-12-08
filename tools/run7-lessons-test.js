@@ -85,7 +85,8 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForSelector('[data-club-item]', { timeout: 10000 });
       let n = 0, top = 0;
       while (await pg.$('[data-club-item]')) {
-        n++; if ((await pg.getAttribute('[data-club-item]', 'data-top-leak')) === '1') top++;
+        // B-018: an unscored sibling return is an extra item outside the planned set: count the planned (scored) items only
+        if (!(await pg.$('[data-club-item][data-unscored]'))) { n++; if ((await pg.getAttribute('[data-club-item]', 'data-top-leak')) === '1') top++; }
         await pg.click('.drill-acts button[data-i="0"]'); await pg.click('[data-club-next]');
       }
       await pg.waitForSelector('[data-club-part=done]');
@@ -104,7 +105,7 @@ if (part === 'all' || part === 'browser') {
       for (;;) {
         await pg.waitForSelector('[data-club-item], [data-club-part=refresher], [data-club-part=done]');
         if (await pg.$('[data-club-part=done]')) break;
-        n++; if (await pg.$('[data-club-part=refresher]')) ref++; else if ((await pg.getAttribute('[data-club-item]', 'data-top-leak')) === '1') top++;
+        if (!(await pg.$('[data-club-item][data-unscored]'))) { n++; if (await pg.$('[data-club-part=refresher]')) ref++; else if ((await pg.getAttribute('[data-club-item]', 'data-top-leak')) === '1') top++; } // B-018: skip unscored returns
         await pg.click('.drill-acts button[data-i="0"]'); await pg.click('.drill-next-bar button');
       }
       const est = +(await pg.getAttribute('[data-club-part=done]', 'data-club-done'));
