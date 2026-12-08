@@ -71,12 +71,13 @@ export function exampleOf(items, id, drills = null) {
   return all.find(s => !s.close && isRule(id, s)) || all.find(s => isRule(id, s)) || all[0] || null;
 }
 // grade a chosen family key against an item with the one shared rule (br-view.js gradeOptions, B-003): the CHOSEN option vs the pick.
-// -> {ok: not a mistake, tier: 'best'|'good'|'close'|'mistake' (B-004: 'close' = overlaps but costs >= 1 BB, amber, still ok), close: chosen overlaps the pick, lossBB}
+// -> {ok: right (green: the pick, or a 'good' option), tier: 'best'|'good'|'close'|'mistake', mistake, close: chosen overlaps the pick, lossBB}
+// B-004: tier 'close' (overlaps but costs >= 1 BB) is amber, never green, so it is not ok (not "Right") and not a mistake either.
 export function judge(it, chosenKey) {
   const pick = it.opts.find(o => o.key === it.pick), ch = it.opts.find(o => o.key === chosenKey) || it.opts.find(o => fam(o.key) === fam(chosenKey));
-  if (!pick || !ch) return { ok: false, tier: null, close: false, lossBB: 0 };
+  if (!pick || !ch) return { ok: false, tier: null, mistake: false, close: false, lossBB: 0 };
   const g = gradeOptions(pick, ch);
-  return { ok: !g.mistake, tier: g.tier, close: g.close, lossBB: g.lossBB };
+  return { ok: g.tier === 'best' || g.tier === 'good', tier: g.tier, mistake: g.mistake, close: g.close, lossBB: g.lossBB };
 }
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; };
 // items usable in a checkpoint: a clear gap between the best and the next option (never "close")

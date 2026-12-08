@@ -15,7 +15,7 @@ const item = { opts: br.options, pick: br.pick };
 const cases = [['check', 'call', 0], ['fold', 'fold', 0], ['bet:6', 'raise', 6]];
 for (const [key, type, to] of cases) {
   const g = gradeBr(br, type, to), [word, cls] = gradeWord(g), j = judge(item, key);
-  ok((cls === 'r') === isMistake(recOf(g)) && (cls === 'r') === !j.ok && j.tier === g.tier, `${key}: chip ${word}/${cls}, leak record ${isMistake(recOf(g))}, ladder ${j.ok ? 'ok' : 'miss'} ${j.tier} agree`);
+  ok((cls === 'r') === isMistake(recOf(g)) && (cls === 'r') === j.mistake && (cls === 'g') === j.ok && j.tier === g.tier, `${key}: chip ${word}/${cls}, leak record ${isMistake(recOf(g))}, ladder ${j.ok ? 'ok' : 'miss'} ${j.tier} agree`);
 }
 ok(gradeBr(br, 'fold').tier === 'mistake', 'spot-level close no longer vetoes: fold 5 BB below the pick, clear of it, is a mistake');
 ok(gradeBr(br, 'check').close === true && gradeBr(br, 'fold').close === false, 'close flag is per chosen option (check overlaps, fold does not)');
@@ -29,7 +29,7 @@ const aj = { opts: [{ key: 'raise:30', bb: 35, lo: 9.6, hi: 60 }, { key: 'call',
 ok(!judge(aj, 'call').ok && judge(aj, 'call').tier === 'mistake', 'Ladder AJ: call 23 BB under the raise is a mistake although the bands overlap');
 const br4 = { options: [o('bet:6', 3, 1.5), o('check', 1.5, 1.5), o('fold', 2.5, 1)], pick: 'bet:6' };
 const g4 = gradeBr(br4, 'check'), w4 = gradeWord(g4);
-ok(g4.tier === 'close' && w4[1] === 'y' && /^Close, costs ~1\.5 BB$/.test(w4[0]) && !isMistake(recOf(g4)) && judge({ opts: br4.options, pick: 'bet:6' }, 'check').ok, `overlap, 1.5 BB: chip "${w4[0]}" amber, not a leak-record mistake, Ladder ok (tier close)`);
+ok(g4.tier === 'close' && w4[1] === 'y' && /^Close, costs ~1\.5 BB$/.test(w4[0]) && !isMistake(recOf(g4)) && !judge({ opts: br4.options, pick: 'bet:6' }, 'check').ok && !judge({ opts: br4.options, pick: 'bet:6' }, 'check').mistake, `overlap, 1.5 BB: chip "${w4[0]}" amber, not a leak-record mistake; Ladder: not Right (never green), not a mistake`);
 ok(gradeWord(gradeBr(br4, 'fold'))[0] === 'Good', 'overlap under 1 BB: Good');
 const brS = { options: [o('bet:6', 3, 1.5), o('bet:2', 1.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' };
 ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only close tier says Size, costs ~N BB');
