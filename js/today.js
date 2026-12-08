@@ -361,6 +361,9 @@ function showSummary(s) {
     s.done = true; save();
   }
   const m = s.summary, miss = s.items.filter(i => !i.ok).length;
+  // B-025: the misses themselves, tappable (spot and what it trains), deduped by spot text
+  const seenM = new Set(), missList = s.items.filter(i => !i.ok && i.spot && !seenM.has(i.spot) && seenM.add(i.spot)).slice(0, 12)
+    .map(i => `<details class="rv-miss" data-miss><summary><span class="grade r">Miss</span> ${esc(i.spot)}</summary>${i.why || i.leak ? `<p class="small dim">${esc(i.why || i.leak)}</p>` : ''}<p class="small dim">${i.pre ? 'Preflop' : 'Postflop'} drill${i.review ? ', a review' : ''}.</p></details>`).join('');
   const rows = m.rows.map(r => `<div class="td-row" data-leak-row data-leak="${esc(r.key)}" data-acc-before="${r.before}" data-acc-now="${r.now}">
       <span class="td-row-n">${esc(r.text)}</span><b>${r.before}% → ${r.now}%</b><i class="small dim">your first ${r.nb} chances → your latest ${r.nn}</i></div>`).join('');
   const shown = m.due.slice(0, 8);
@@ -374,8 +377,15 @@ function showSummary(s) {
     <div class="td-bb" data-bb-saved="${m.bb.toFixed(1)}">${m.bb > 0 ? `About ${m.bb.toFixed(1)} BB saved in your play today` : 'No BB saved in your play yet: it counts only when a real gain shows up.'}</div>
     <div class="sec-h">Tomorrow</div>
     ${due ? `<ul class="td-dlist">${due}</ul>${m.due.length > shown.length ? `<p class="small dim">${m.due.length - shown.length} more</p>` : ''}` : '<p class="dim">Nothing is scheduled for tomorrow.</p>'}
-    <div class="drill-next-bar"><button class="btn primary wide" data-today-close>Done</button></div></div>`);
-  C.panelView().querySelector('[data-today-close]').addEventListener('click', () => C.closePanel());
+    ${missList ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missList}</div>` : ''}
+    <div class="td-end-btns"><button class="btn primary wide" type="button" data-today-play>Play a new table</button>
+    <button class="btn ghost wide" type="button" data-today-again>More drills</button><button class="btn ghost wide" type="button" data-today-leaks>Leak card</button></div>
+    <div class="drill-next-bar"><button class="btn wide" data-today-close>Done</button></div></div>`);
+  const v = C.panelView(), go = (id) => () => { C.closePanel(); const b = document.getElementById(id); if (b) b.click(); };
+  v.querySelector('[data-today-close]').addEventListener('click', () => C.closePanel());
+  v.querySelector('[data-today-play]').addEventListener('click', go('modeCash')); // Play from home: always a fresh table
+  v.querySelector('[data-today-again]').addEventListener('click', go('modeDrills'));
+  v.querySelector('[data-today-leaks]').addEventListener('click', go('menuLeaks'));
 }
 
 // ---------- home ----------
