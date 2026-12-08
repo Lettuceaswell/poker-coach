@@ -1205,3 +1205,75 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 /* R1 lane grading */
 .safetag { font-style: normal; font-size: 13px; font-weight: 700; color: var(--go); border: 1px solid var(--go); border-radius: 8px; padding: 0 6px; text-transform: none; letter-spacing: 0; }
 .ans-line .safetag { padding: 0 5px; line-height: 16px; }
+/* R1 lane table */
+/* B-008: an armed pre-action is loud (amber, never green: green is the coach's pick) and says it is armed */
+#actions .btn.pre.on { border-color: #f0a83a; color: #ffc46b; background: rgba(240, 168, 58, .16); box-shadow: 0 0 0 1px #f0a83a inset; font-weight: 600; }
+#actions .btn.pre.on::before { content: "\2713\00a0"; }
+body[data-look="paper"] #actions .btn.pre.on { color: #8a4f00; border-color: #b86e00; background: rgba(184, 110, 0, .12); }
+/* B-013: "Coach on: decisions not counted" note when the coach is turned on (same pill as the auto-fold note) */
+#coachNote { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 190px); transform: translate(-50%, 8px); padding: 7px 12px; max-width: calc(100vw - 16px); border-radius: 999px; background: rgba(20,20,22,.94); color: #ffc46b; border: 1px solid #f0a83a; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 45; }
+#coachNote.on { opacity: 1; transform: translate(-50%, 0); }
+/* B-015: a grade from an earlier street is dimmed and named by its street */
+#status .prev-grade { opacity: .55; }
+#status .prev-grade .prev-st { font-style: normal; font-weight: 600; color: var(--text); margin-right: 2px; }
+/* B-020: after he acts ("After I act"), the grade chip opens that decision's Why */
+#status.why-tap .grade { cursor: pointer; position: relative; padding-right: 20px; }
+#status.why-tap .grade::after { content: "?"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-weight: 800; opacity: .85; }
+#status.why-tap .grade::before { content: ""; position: absolute; inset: -12px -6px; } /* 44 px tap target without moving the line */
+/* B-063: New table asks before dropping a hand in play */
+#newTable.confirm { border-color: #f0a83a; color: #ffc46b; font-weight: 600; }
+/* B-056: his net for the hand under the winner line (gold up, red down; green stays the coach's) */
+#status .net-line { font-weight: 700; font-size: 15px; color: var(--text); }
+#status .net-line.up { color: var(--win); }
+#status .net-line.down { color: #ff8a80; }
+body[data-look="paper"] #status .net-line.up { color: #8a6400; }
+body[data-look="paper"] #status .net-line.down { color: #b3261e; }
+/* B-067: the line under the typed box warns when the text will not be bet as typed */
+#raisePct.warn { color: #ffc46b; }
+body[data-look="paper"] #raisePct.warn { color: #8a4f00; }
+/* B-073: raise sheet header: his two cards (mini) and the pot, since the sheet covers both */
+.raise-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 38px; margin: -6px 0 8px; }
+.raise-cards { display: flex; gap: 4px; }
+.raise-cards .card.tiny { width: 27px; height: 37px; border-radius: 5px; position: relative; }
+.raise-cards .card.tiny .rk { font-size: 15px; top: 2px; left: 4px; }
+.raise-cards .card.tiny .st { font-size: 13px; right: 3px; bottom: 1px; }
+.raise-pot { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.raise-pot .rp-call { font-size: 14px; font-weight: 500; color: var(--dim); }
+#raiseSheet .grab { margin-bottom: 8px; }
+/* B-044: settings sheet: Done stays in reach at the bottom, with a fade above it that says there is more to scroll */
+#settingsSheet .set-done { position: sticky; bottom: calc(8px - max(env(safe-area-inset-bottom), 20px)); margin-top: 10px; z-index: 2; overflow: visible; }
+#settingsSheet .set-done::after { content: ""; position: absolute; left: -20px; right: -20px; top: calc(100% - 1px); height: 60px; background: rgba(20, 20, 23, .96); pointer-events: none; }
+body[data-look="paper"] #settingsSheet .set-done::after { background: rgba(244, 238, 226, .98); }
+#settingsSheet .set-done::before { content: ""; position: absolute; left: -20px; right: -20px; bottom: calc(100% + 1px); height: 28px; background: linear-gradient(rgba(20, 20, 23, 0), rgba(20, 20, 23, .92)); pointer-events: none; }
+body[data-look="paper"] #settingsSheet .set-done::before { background: linear-gradient(rgba(244, 238, 226, 0), rgba(244, 238, 226, .95)); }
+@media (max-width: 370px) { body:not(.desk) .blinds { font-size: 13px; letter-spacing: 0; } }
+/* B-066: the ClubWPT hand tag ("63 HJ · Q9o") stays on one line: the tag row takes the width left of the pot (the float reserved the
+   pot's width a second time inside the padding, leaving 132 px); Paper/TV use 13 px there */
+body:not(.desk) #status:has(> .club-ans)::before { display: none; }
+body:not(.desk) #status .club-ans .coach-top { width: calc(100% - var(--potw, 120px)); box-sizing: border-box; }
+.club-ans .coach-top .ct-txt { white-space: nowrap; }
+body[data-look="paper"] .club-ans .coach-top .ct-txt, body[data-look="tv"] .club-ans .coach-top .ct-txt { font-size: 13px; letter-spacing: 0; }
+#settingsSheet .set-row[hidden] { display: none; }
+/* B-048: phone status: the pot float alone keeps text off the pot. The old 112 px padding pushed the float left of the pot, so the
+   first two coach lines ran 132 px wide and a graded line spilled under the size chips (rule T11) */
+body:not(.desk) .status { padding-right: 0; }
+body:not(.desk) .status .coach { margin-right: 0; }
+/* B-048: the hand name in his seat box is one line (short form from shortHand()), so it never sits on the position circle */
+.hero-box .hero-hand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 4px; box-sizing: border-box; flex: none; }
+body[data-look="tv"] .hero-box .hero-hand { font-size: 14px; letter-spacing: .04em; }
+/* B-048: the solver meter's words stay on one line beside the mix bar (3 lines of "Solving · 4 passes · river estimated · rough ranges" ran under the size chips) */
+body:not(.desk) .mixfoot .mixbar { flex-basis: 120px; }
+body:not(.desk) .mixfoot .meter-row { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+body:not(.desk) .mixfoot .meter-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* B-048: TV on short phones (375x667): the seat box was taller than its row, so the stack sat on the table result (rule T12) */
+@media (max-height: 760px) {
+  body[data-look="tv"] .hero-box { padding-top: 10px; }
+  body[data-look="tv"] .hero-pos { height: 34px; font-size: 17px; }
+  body[data-look="tv"] .hero-stack { font-size: 26px; line-height: 1.15; }
+  body[data-look="tv"] .hero-net { line-height: 13px; margin-top: 0; }
+  body[data-look="tv"] .hero-box { padding-bottom: 8px; }
+  body[data-look="tv"] .hero-net { white-space: nowrap; font-size: 11px; }
+  body[data-look="tv"] .hero-net .hn-tu { display: inline; }
+  body[data-look="tv"] .hero-net .hn-tu::before { content: " · "; }
+}
+.hero-net .hn-tu { display: block; } /* B-048: the top-up count is its own line, except where the box is too short (TV, short phones) */

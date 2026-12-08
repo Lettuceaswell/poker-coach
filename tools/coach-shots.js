@@ -8,7 +8,7 @@ const b = await chromium.launch({ executablePath: '/usr/bin/chromium' });
 const p = await (await b.newContext({ viewport: { width: 393, height: 852 } })).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.goto('http://127.0.0.1:8774/'); await p.evaluate(() => localStorage.clear()); await p.reload();
-await p.evaluate(() => { window.__poker.settings.speed = 'fast'; window.__poker.settings.seats = 3; });
+await p.evaluate(() => { window.__poker.settings.speed = 'fast'; window.__poker.settings.seats = 3; window.__poker.settings.coach = 'always'; }); // R1 B-013: the default is now "After I act"; these shots need the coach shown
 await p.click('#modeCash');
 const shot = (n) => p.screenshot({ path: `shots/c-${n}.png` });
 const got = {};

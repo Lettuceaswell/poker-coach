@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -127,6 +127,7 @@
 <div id="sheetBg" class="sheet-bg"></div>
 <div id="raiseSheet" class="sheet">
   <div class="grab"></div>
+  <div id="raiseHead" class="raise-head"><span id="raiseCards" class="raise-cards"></span><span id="raisePot" class="raise-pot"></span></div>
   <div id="presets" class="presets"></div>
   <input id="raiseSlider" type="range" min="0" max="1000" step="1" aria-label="Size slider">
   <div class="raise-entry"><button class="step" data-d="-1" aria-label="Smaller">−</button>
@@ -142,7 +143,7 @@
   <div class="set-row"><span>Coach</span><div class="seg" data-key="coach"><button data-v="always">Always</button><button data-v="after">After I act</button><button data-v="off">Off</button></div></div>
   <div class="set-row"><span>Stacks</span><div class="seg" data-key="stacks"><button data-v="topup">Top up</button><button data-v="carry">Carry over</button><button data-v="reset">Reset</button></div></div>
   <div class="set-row"><span>Deck</span><div class="seg" data-key="fourColor"><button data-v="false">2-color</button><button data-v="true">4-color</button></div></div>
-  <div class="set-row set-stack"><span>Game</span><div class="seg" data-key="table"><button data-key="table" data-v="6max">6-max (default)</button><button data-key="table" data-v="clubwpt">ClubWPT 8-max</button></div></div>
+  <div class="set-row set-stack"><span>Game</span><div class="seg" data-key="table"><button data-key="table" data-v="6max">6-max</button><button data-key="table" data-v="clubwpt">ClubWPT 8-max</button></div></div>
   <div id="tableNote" class="set-note" hidden>5% rake, at most 8 BB; 100 BB stacks. 7 players: one seat sits out.</div>
   <div class="set-row"><span>Players</span><div class="seg" data-key="seats"><button data-key="seats" data-v="3" data-six>3</button><button data-key="seats" data-v="4" data-six>4</button><button data-key="seats" data-v="5" data-six>5</button><button data-key="seats" data-v="6" data-six>6</button><button data-key="seats" data-v="7" data-club hidden>7</button><button data-key="seats" data-v="8" data-club hidden>8</button></div></div>
   <div class="set-row"><span>Speed</span><div class="seg" data-key="speed"><button data-v="slow">Relaxed</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div></div>
@@ -156,6 +157,7 @@
   <button id="keysBtn" class="btn wide kb-only">Keyboard shortcuts</button>
   <button id="menuData" class="btn wide">Your data</button>
   <button id="newTable" class="btn wide">New table</button>
+  <button id="setDone" class="btn primary wide set-done">Done</button>
 </div>
 
 <button id="analysisBtn" class="an-btn">Analysis</button>

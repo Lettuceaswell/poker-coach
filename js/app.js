@@ -9,6 +9,7 @@ import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
 import * as H from './history.js';
+import * as CLUB from './club-store.js';
 import * as LS from './leakstate.js';
 import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
@@ -48,7 +49,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'always', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+// R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
@@ -89,7 +91,7 @@ function refill() {
   const taken = new Set(game.players.map(p => p.name));
   if (settings.stacks === 'reset') for (const p of game.players) p.stack = START;
   // auto top-up (like online auto-rebuy): short stacks go back to 100 BB, winners keep their chips
-  if (settings.stacks === 'topup') for (const p of game.players) if (p.stack < START) { if (p.isHero) session.topups = (session.topups || 0) + 1; p.stack = START; }
+  if (settings.stacks === 'topup') for (const p of game.players) if (p.stack < START) { if (p.isHero && p.stack < START / 2) session.topups = (session.topups || 0) + 1; p.stack = START; } // R1 B-050: a top-up counts only below 50 BB (small losses refill quietly)
   game.players.forEach((p, i) => {
     if (p.isHero) {
       if (p.stack < BB) { p.stack = START; session.buyins++; }
@@ -157,6 +159,7 @@ const chipText = (p) => (!p.bet ? '' : p.betPct != null && !p.allIn ? `${p.betPc
 
 // ---------- render ----------
 let boardShown = 0;
+let heroStart = null; // his stack when this hand was dealt (R1 B-056 net line)
 let heroKey = '';
 let acting = -1;
 
@@ -174,18 +177,42 @@ function applySettings() {
     if (lk === 'classic') el?.remove();
     else { if (!el) { el = document.createElement('link'); el.id = 'lookCss'; el.rel = 'stylesheet'; document.head.appendChild(el); } if (el.getAttribute('href') !== `css/look-${lk}.css`) el.setAttribute('href', `css/look-${lk}.css`); }
     document.body.dataset.look = lk;
+    const felt = document.querySelector('#settingsSheet .seg[data-key="felt"]')?.closest('.set-row'); if (felt) felt.hidden = lk === 'paper'; // R1 B-066: Paper has no felt
   }
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
   $('coachTog').classList.toggle('on', settings.coach === 'always');
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
-  $('blinds').textContent = `NLHE ${SB}/${BB}`; // short, so the Analysis button fits beside it
+  // R1 B-044: the game and the unit, not "NLHE 5/10" (read as real stakes); short, so the Analysis button fits beside it
+  $('blinds').textContent = settings.unit === 'bb' ? (isClub() ? 'ClubWPT' : `${settings.seats}-max`) : `${SB}/${BB} chips`;
+  $('unitBtn').setAttribute('aria-label', settings.unit === 'bb' ? 'Amounts in big blinds (tap for chips)' : 'Amounts in chips (tap for big blinds)');
+  $('unitBtn').title = $('unitBtn').getAttribute('aria-label');
   document.querySelectorAll('.seg').forEach(seg => {
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(seg.dataset.key === 'table' ? (settings.table || '6max') : settings[seg.dataset.key]) === b.dataset.v));
   });
   const net = session.net / BB;
   const acc = session.pfN ? ` · Preflop ${Math.round(100 * session.pfGood / session.pfN)}% (${session.pfN})` : '';
-  const as = H.assistedCount();
+  const as = assistedAll();
   $('sessionStats').textContent = `Hands ${session.hands} · Net ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB${acc} · Assisted ${as.assisted} of ${as.all} decisions (not counted)`;
+}
+
+// R1 B-013: assisted / all decisions over both tables (6-max store and the ClubWPT store, each with its live hand)
+function assistedAll() {
+  let n = 0, all = 0;
+  const count = (hands, live) => { for (const h of [...hands, ...(live && !hands.some(x => x.no === live.no) ? [live] : [])]) for (const d of h.decisions || []) { all++; if (d.assisted) n++; } };
+  count(H.history.hands || [], H.history.live);
+  try { const S = CLUB.load(); count(S.hands || [], S.live); } catch { /* no ClubWPT store yet */ }
+  return { assisted: n, own: all - n, all };
+}
+// R1 B-013: whenever the coach is turned on, say once that these decisions do not count
+let noteTimer = 0, coachNoteDue = false;
+function coachOnNote() {
+  let el = document.getElementById('coachNote');
+  if (!el) { el = document.createElement('div'); el.id = 'coachNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = 'Coach on: not counted';
+  const hb = $('heroBox').getBoundingClientRect(); // over the top of his seat box (the switch he just used), clear of the board and the buttons
+  if (hb.width && !$('menu').classList.contains('on')) { el.style.left = Math.round(hb.left + hb.width / 2) + 'px'; el.style.top = Math.round(hb.top + 8) + 'px'; el.style.bottom = 'auto'; }
+  else { el.style.left = ''; el.style.top = ''; el.style.bottom = ''; }
+  el.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
 
 function winnersSet() {
@@ -357,14 +384,23 @@ function render() {
     const names = [...wins.keys()].map(i => (ps[i].isHero ? 'You' : game.positions()[i] || 'Seat'));
     const total = [...payouts().values()].reduce((s, v) => s + v, 0);
     const verb = names.length > 1 ? 'split' : names[0] === 'You' ? 'win' : 'wins';
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}`;
+    // R1 B-056: what this hand did to his stack, under who won the pot (net, so a win shows what he gained, not the gross pot)
+    const dn = heroStart != null && !hero().out ? hero().stack - heroStart : null;
+    const u = settings.unit === 'bb' ? ' BB' : '';
+    const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
+    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}`;
   } else if (coachHTML()) {
-    $('status').innerHTML = coachHTML();
+    const html = coachHTML();
+    // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
+    const old = graded && html === graded.html && graded.street && graded.street !== game.street;
+    const stName = old ? graded.street[0].toUpperCase() + graded.street.slice(1) : '';
+    $('status').innerHTML = old ? `<span class="prev-grade">${html.replace('<span class="grade', `<em class="prev-st">${stName}:</em> <span class="grade`)}</span>` : html;
   } else {
     const st = game.street ? game.street[0].toUpperCase() + game.street.slice(1) : '';
     $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
   }
 
+  $('status').classList.toggle('why-tap', !!(graded && graded.why && !game.handOver && !heroTurn && $('status').querySelector('.grade'))); // not on his turn: the next decision would see it
   // hero
   const h = hero();
   const heroPaid = pays.get(heroI);
@@ -376,14 +412,24 @@ function render() {
   $('heroBox').classList.toggle('turn', heroTurn);
   $('heroStack').textContent = num(h.stack);
   // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it
-  { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<br>${session.topups} top-up${session.topups > 1 ? 's' : ''}` : ''}` : ''; }
-  $('heroHand').textContent = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
+  { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<span class="hn-tu">${session.topups} top-up${session.topups > 1 ? 's' : ''}</span>` : ''}` : ''; }
+  { const full = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
+    $('heroHand').textContent = shortHand(full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
   $('heroBox').classList.toggle('winner', wins.has(heroI));
   renderHeroCards(h);
   renderActions();
   applySweep();
   placeTable();
   desk.sync();
+}
+
+// R1 B-048: the seat box has room for one line: long hand names use rank letters ("Two Pair, Kings & Fives" -> "Two Pair, K & 5")
+const RANK_W = { Aces: 'A', Kings: 'K', Queens: 'Q', Jacks: 'J', Tens: 'T', Nines: '9', Eights: '8', Sevens: '7', Sixes: '6', Fives: '5', Fours: '4', Threes: '3', Twos: '2',
+  Ace: 'A', King: 'K', Queen: 'Q', Jack: 'J', Ten: 'T', Nine: '9', Eight: '8', Seven: '7', Six: '6', Five: '5', Four: '4', Three: '3', Two: '2' };
+function shortHand(t) {
+  if (t.length <= 15) return t;
+  const [head, ...rest] = t.split(', ');
+  return rest.length ? `${head}, ${rest.join(', ').replace(/\b(Aces|Kings|Queens|Jacks|Tens|Nines|Eights|Sevens|Sixes|Fives|Fours|Threes|Twos|Ace|King|Queen|Jack|Ten|Nine|Eight|Seven|Six|Five|Four|Three|Two)\b/g, (w) => RANK_W[w])}` : t;
 }
 
 // Bet chips and the two card backs of each opponent are placed from the real rects of the seat parts, the board and
@@ -494,6 +540,10 @@ let nextResolve = null;
 // advance action picked while waiting: null | 'checkfold' | 'check' | 'call' | 'callany'
 let pre = null;
 let preCall = 0;
+// R1 B-008: the pre-action row appears where Call/Check/Next just were, so a fast second tap used to arm it. Taps on it are
+// ignored for PRE_GUARD ms after it appears (rowKind changes into 'pre'), and an armed button is loud (amber, check mark).
+const PRE_GUARD = 400;
+let rowKind = '', preRowAt = 0;
 let selTo = 0;        // raise size picked for this decision
 let selLabel = '';
 let lastSizeLabel = ''; // the chip the decision opened on (his last size for this spot); marked, never changed by a solve
@@ -603,11 +653,13 @@ function renderActions() {
   if (heroTurn && !game.handOver && !userSized && settings.coach === 'always') pickDefault(game.legal()); // a coach answer that landed (or was re-read) since the deal sets the size
   renderQuick();
   if (game.handOver) {
+    rowKind = 'over';
     el.innerHTML = `<button class="btn sq replay-btn" data-a="replay" aria-label="Replay hand"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn primary next-btn" data-a="next">Next hand</button>`;
     return;
   }
   if (!heroTurn) {
     if (h.folded || h.allIn) {
+      rowKind = 'wait';
       el.classList.add('waiting');
       el.innerHTML = `<button class="btn" disabled>${h.allIn ? 'All-in' : 'Wait for the next hand'}</button>`;
       return;
@@ -617,10 +669,13 @@ function renderActions() {
     if (pre === 'check' && owe > 0) pre = null;
     if (pre === 'call' && owe !== preCall) pre = null;
     const mid = owe === 0 ? ['check', 'Check'] : ['call', `Call ${amt(owe)}`];
-    const b = (k, t) => `<button class="btn pre ${pre === k ? 'on' : ''}" data-pre="${k}">${t}</button>`;
+    if (rowKind !== 'pre') preRowAt = performance.now();
+    rowKind = 'pre';
+    const b = (k, t) => `<button class="btn pre ${pre === k ? 'on' : ''}" data-pre="${k}" aria-pressed="${pre === k}"${pre === k ? ' title="Armed: plays itself when it is your turn. Tap to cancel."' : ''}>${t}</button>`;
     el.innerHTML = b('checkfold', owe === 0 ? 'Check/Fold' : 'Fold') + b(mid[0], mid[1]) + b('callany', 'Call any');
     return;
   }
+  rowKind = 'turn';
   const L = game.legal();
   const callAll = L.toCall >= h.stack;
   const first = L.canCheck ? `<button class="btn" data-a="check">Check</button>`
@@ -654,6 +709,7 @@ function heroAct(type, to) {
 $('actions').addEventListener('click', (e) => {
   const p = e.target.closest('button[data-pre]');
   if (p) {
+    if (performance.now() - preRowAt < PRE_GUARD) return; // a double tap's second half, not a choice
     const k = p.dataset.pre;
     pre = pre === k ? null : k;
     if (pre === 'call') { const h = hero(); preCall = Math.min(game.currentBet - h.bet, h.stack); }
@@ -670,7 +726,7 @@ $('actions').addEventListener('click', (e) => {
   heroAct(a);
 });
 
-['seats', 'board', 'status'].forEach(id => $(id).addEventListener('click', () => { if (game.handOver && nextResolve) nextResolve(); }));
+// R1 B-070: only "Next hand" deals the next hand; a tap on the board, a seat or the result line leaves the result and Replay up
 
 $('quick').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -689,6 +745,9 @@ function openRaise() {
   raiseTo = 0;
   $('presets').innerHTML = sizes(L).map(([l, v]) => `<button data-l="${l}" data-to="${v}">${l}</button>`).join('');
   const inp = $('raiseInput'); inp.value = ''; inp.placeholder = `min ${num(L.minTo)}`;
+  // R1 B-073: the sheet covers his cards and the pot, so its header repeats them (mini cards, pot, what he faces)
+  $('raiseCards').innerHTML = hero().cards.map(c => cardHTML(c, 'tiny')).join('');
+  $('raisePot').innerHTML = `<span class="pot-lbl">Pot</span>${amt(game.totalPot)}${L.toCall ? ` <span class="rp-call">· to call ${amt(L.toCall)}</span>` : ''}`;
   $('raiseSheet').classList.add('on');
   $('sheetBg').classList.add('on');
   syncRaise();
@@ -709,7 +768,17 @@ function syncRaise(fromBox) {
   $('raiseSlider').value = Math.round(t * 1000);
   const potNow = game.totalPot + L.toCall;
   const pct = Math.round(((raiseTo - game.currentBet) / Math.max(1, potNow)) * 100);
-  $('raisePct').textContent = ok ? `${pct}% of the pot` : `Min ${num(L.minTo)} · max ${num(L.maxTo)}${settings.unit === 'bb' ? ' BB' : ''}`;
+  // R1 B-067: the line under the box says what the typed text will really do (junk, rounding, the cap, the minimum)
+  const u = settings.unit === 'bb' ? ' BB' : '';
+  const raw = $('raiseInput').value.trim(), typed = raw ? parseFloat(raw.replace(',', '.')) : NaN;
+  const junk = raw && typedTo(L) === null;
+  const capped = !junk && raw && typed * unitChips() > L.maxTo;
+  const rounded = !junk && raw && !capped && ok && Math.abs(typed * unitChips() - raiseTo) > 0.001;
+  $('raisePct').textContent = junk ? 'Numbers only (like 7.5)'
+    : capped ? `All-in is ${num(L.maxTo)}${u} · ${pct}% of the pot`
+    : rounded ? `Rounds to ${num(raiseTo)}${u} · ${pct}% of the pot`
+    : ok ? `${pct}% of the pot` : `Min ${num(L.minTo)}${u} · All-in ${num(L.maxTo)}${u}`;
+  $('raisePct').classList.toggle('warn', !!(junk || capped || rounded || (raw && !ok)));
   const go = $('raiseGo');
   go.disabled = !ok;
   go.innerHTML = !ok ? (raiseTo ? `Min is ${amt(L.minTo)}` : 'Type a size') : `${raiseWord(L, raiseTo) === 'All-in' || raiseWord(L, raiseTo) === 'Bet' ? raiseWord(L, raiseTo) : raiseWord(L, raiseTo) + ' to'} ${amt(raiseTo)}`;
@@ -717,6 +786,8 @@ function syncRaise(fromBox) {
 }
 const fillBox = () => { $('raiseInput').value = raiseTo ? String(+(raiseTo / unitChips()).toFixed(2)) : ''; };
 $('raiseInput').addEventListener('input', () => syncRaise(true));
+// R1 B-067: leaving the box snaps it to the size Go will bet (9999 -> All-in 100, 2.26 -> 2.5); raiseTo itself is unchanged
+$('raiseInput').addEventListener('blur', () => { if ($('raiseSheet').classList.contains('on') && raiseTo && $('raiseInput').value.trim()) { fillBox(); syncRaise(); } });
 $('raiseInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); if (!$('raiseGo').disabled) $('raiseGo').click(); }
   else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepRaise(e.key === 'ArrowUp' ? 1 : -1); }
@@ -749,7 +820,8 @@ document.querySelectorAll('.step').forEach(b => {
 // iOS keeps fixed sheets under its keyboard: lift the open sheet above it. Real phones measure it from visualViewport;
 // tools/table-shots.js drives the same function with a fixed keyboard height (Chromium has no on-screen keyboard).
 function liftSheets(kb) {
-  if (kb == null) { const v = window.visualViewport; kb = v ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; }
+  // R1 B-074: pinch zoom is allowed now; a zoomed visual viewport is smaller without any keyboard, so it is not read as one
+  if (kb == null) { const v = window.visualViewport; kb = v && !(v.scale > 1.01) ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; }
   document.querySelectorAll('.sheet').forEach(sh => { sh.style.bottom = kb > 40 ? kb + 'px' : ''; sh.classList.toggle('over-kb', kb > 40); });
   return kb;
 }
@@ -812,21 +884,26 @@ function autoFoldNote(c) {
 }
 
 // ---------- settings ----------
-$('gearBtn').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
+$('gearBtn').addEventListener('click', () => { disarmNewTable(); applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
+$('setDone').addEventListener('click', closeSheets); // R1 B-044: a visible way out of the settings sheet
 $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit === 'bb' ? 'chips' : 'bb'; applySettings(); render(); save(); });
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
   if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold') v = v === 'true';
   if (k === 'seats') v = +v;
-  if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false; // turning the coach off turns auto-fold off; he can turn it back on
+  if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false;
+  if (k === 'coach' && v === 'always' && settings.coach !== 'always') coachOnNote(); // turning the coach off turns auto-fold off; he can turn it back on
   if (k === 'table') {
     if (v === (settings.table || '6max')) return;
     if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
     else { settings.seats = settings.seats6 ?? 6; delete settings.seats6; }
     settings.table = v;
-    reseatRequested = true; closeSheets(); heroResolve?.({ type: 'fold' }); nextResolve?.();
+    // R1 B-015: the sheet stays open; the hand in play is dropped (never logged as his fold); the home tile and cards follow the new game
+    reseatRequested = true; graded = null; heroResolve?.({ type: 'fold' }); nextResolve?.();
     applySettings(); save();
+    if ($('menu').classList.contains('on')) { showMenu(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); }
+    else render();
     return;
   }
   settings[k] = v;
@@ -834,11 +911,36 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
 }));
 let resetRequested = false, reseatRequested = false;
 let lastHandRec = null;
+// R1 B-063: with a hand in play, New table asks first (a second tap within 4 s); between hands it acts at once
+let handLive = false, newTableArmed = 0;
+const NEW_TABLE_TXT = 'New table';
+function disarmNewTable() { newTableArmed = 0; const b = $('newTable'); b.textContent = NEW_TABLE_TXT; b.classList.remove('confirm'); }
 $('newTable').addEventListener('click', () => {
+  if (handLive && !(newTableArmed && performance.now() - newTableArmed < 4000)) {
+    newTableArmed = performance.now();
+    const b = $('newTable'); b.textContent = 'Drop this hand? Tap again for a new table'; b.classList.add('confirm');
+    setTimeout(() => { if (newTableArmed && performance.now() - newTableArmed >= 3990) disarmNewTable(); }, 4000);
+    return;
+  }
+  disarmNewTable();
   resetRequested = true;
   closeSheets();
   heroResolve?.({ type: 'fold' });
   nextResolve?.();
+});
+
+// R1 B-020: "After I act" mode: the grade chip opens the Why for the decision he just made. Snapshot taken in the loop right after
+// grade(), while the spot is still on the table; opening it later never marks anything assisted (he already acted).
+function whySnapshot() {
+  const w = deskCoachDetail(); if (!w || !w.html) return;
+  const g = graded; g.why = w.html; g.whyTitle = `${cs.pos} · ${cs.hand}`;
+  w.refine?.then(h => { if (h && g.why === w.html) g.why = h; });
+}
+$('status').addEventListener('click', (e) => {
+  const chip = e.target.closest('.grade');
+  if (!chip || !graded || !graded.why || !$('status').classList.contains('why-tap')) return;
+  e.stopPropagation();
+  openPanel(graded.whyTitle || 'Why', `<p class="dim why-after">Your decision is graded and counted; this is the coach's view of it.</p>${graded.why}`);
 });
 
 // ---------- swipe to fold: the cards follow your finger ----------
@@ -946,14 +1048,18 @@ async function loop() {
       session.hands = 0; session.net = 0; session.topups = 0; session.buyins = 1; session.pfN = 0; session.pfGood = 0;
       seatTable(null);
       pre = null;
+      if (settings.coach === 'always') coachNoteDue = true; // R1 B-013: a table that starts with the coach on says so once
     }
     if (reseatRequested) { reseatRequested = false; seatTable(null); pre = null; } // table type changed: new seats, stats kept
     refill();
     const h0 = hero();
     const startStack = h0.stack;
+    heroStart = startStack;
     save();
     await gate();
     game.startHand();
+    handLive = true;
+    graded = null; // R1 B-015: the last hand's grade never sits over the new cards
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
     pre = null; preAuto = false;
@@ -961,8 +1067,9 @@ async function loop() {
     acting = -1;
     startSweep();
     render();
+    if (coachNoteDue) { coachNoteDue = false; coachOnNote(); }
     if (!autoFoldOnDeal()) await sleep(350);
-    while (!game.handOver && !resetRequested) {
+    while (!game.handOver && !resetRequested && !reseatRequested) {
       await gate();
       if (hero().folded) { fastForward(); break; }
       const i = game.toAct;
@@ -970,6 +1077,7 @@ async function loop() {
       if (p.isHero) {
         acting = -1;
         const L = game.legal();
+        const preKind = pre; // what was armed: a row pre-action plays itself, so it is tagged auto and kept out of his record
         let auto = pre === 'fold' ? 'fold' // fast fold: always a fold, even when checking is free
           : pre === 'checkfold' ? (L.canCheck ? 'check' : 'fold')
           : pre === 'check' && L.canCheck ? 'check'
@@ -982,11 +1090,16 @@ async function loop() {
         const autoF = !auto && autoFoldSpot(cs);
         if (autoF) { auto = 'fold'; if (!cs) cs = readSpot(true); autoFoldNote(cs); } // coach off: still logged, as assisted
         if (preAuto && auto === 'fold' && !cs) cs = readSpot(true); // folded on the deal: logged as assisted
-        assisted = autoF || (preAuto && auto === 'fold') || (!auto && (settings.coach === 'always' || pendingAssist));
+        const rowAuto = !!auto && preKind !== 'fold' && !autoF && !(preAuto && auto === 'fold'); // armed Check/Fold, Check, Call, Call any
+        assisted = autoF || (preAuto && auto === 'fold') || rowAuto || (!auto && (settings.coach === 'always' || pendingAssist));
+        autoPlayed = autoF || (preAuto && auto === 'fold') || rowAuto; // R1 B-008: rec.auto, excluded like assisted
         pendingAssist = false;
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
+          const g0 = graded;
           grade(auto);
+          if (graded && graded !== g0) graded.street = game.street;
+          autoPlayed = false;
           game.act(auto);
         } else {
           userSized = false;
@@ -995,15 +1108,19 @@ async function loop() {
           render();
           const d = await new Promise(r => { heroResolve = r; });
           heroTurn = false;
-          if (resetRequested) break;
+          if (resetRequested || reseatRequested) break; // New table / Game switch: the hand is dropped, not graded as his
+          const g0 = graded;
           grade(d.type, d.to);
+          const fresh = graded && graded !== g0; // grade() made a new chip (it returns early when there is nothing to grade)
+          if (fresh) graded.street = game.street; // which street this grade belongs to (dimmed and named once the street moves on)
+          if (fresh && settings.coach === 'after') whySnapshot(); // R1 B-020: the chip opens this decision's Why (after he acted: not assisted)
           game.act(d.type, d.to);
         }
         cs = null;
         releaseBr();
       } else {
         await think(i);
-        if (resetRequested) break;
+        if (resetRequested || reseatRequested) break;
         const d = decide(game, i);
         game.act(d.type, d.to);
       }
@@ -1012,11 +1129,13 @@ async function loop() {
       if (game.handOver && !hero().folded) { await sleep(260); potToWinners(); }
       if (game.street !== street && !game.handOver) {
         street = game.street;
+        if (pre !== 'fold') pre = null; // a pre-action is for one street only (Check/Fold no longer stays armed into the next)
         render();
         await sleep(settings.speed === 'fast' ? 300 : 600);
       } else render();
     }
-    if (resetRequested) continue;
+    if (resetRequested || reseatRequested) continue;
+    handLive = false;
     acting = -1;
     if (graded && graded.hand !== game.handNo) graded = null;
     session.hands++;
@@ -1114,6 +1233,7 @@ onLoadStage(() => { if (stageT) return; stageT = setTimeout(() => { stageT = 0; 
 
 let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
+let autoPlayed = false; // R1 B-008: this decision played itself (armed pre-action, auto-fold): logged with auto:true and assisted
 let assisted = false; // the solver's pick was visible before he acted on this decision (coach 'always', Why?/Coach, Analysis reveal)
 let pendingAssist = false; // solver view opened mid-hand before his turn: counts for his next decision
 const markAssisted = () => {
@@ -1467,6 +1587,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;
+  if (autoPlayed) rec.auto = true; // R1 B-008 (table lane): played itself, never his choice
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot
@@ -2027,7 +2148,7 @@ function showMenu() {
   const h = game.players.find(p => p.isHero);
   const net = session.net / BB;
   // the tile names the table he will sit at (Levi: "6-Max Cash" was wrong at the ClubWPT 8-max table); Play starts a new one
-  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}-Max` : settings.seats === 6 ? '6-Max Cash' : `${settings.seats}-Handed Cash`;
+  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}\u2011Max` : settings.seats === 6 ? '6\u2011Max Cash' : `${settings.seats}\u2011Handed Cash`; // R1 B-066: non-breaking hyphen (TV look broke "8-" / "MAX")
   $('modeSub').textContent = session.hands
     ? `Last table: ${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB · Play starts a new table`
     : `${settings.seats} players · 100 BB each · No-Limit Hold'em`;
@@ -2102,7 +2223,7 @@ $('analysisBtn').addEventListener('click', () => openAnalysis(analysisCtx()));
 // Turning it on during your decision shows the solver's pick, so that decision counts as assisted.
 function toggleCoach() {
   settings.coach = settings.coach === 'always' ? 'after' : 'always';
-  if (settings.coach === 'always') { if (heroTurn && !cs) cs = readSpot(); markAssisted(); }
+  if (settings.coach === 'always') { if (heroTurn && !cs) cs = readSpot(); markAssisted(); coachOnNote(); }
   applySettings(); render(); save();
   return true;
 }
