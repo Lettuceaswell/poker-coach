@@ -399,7 +399,7 @@ function render() {
     $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
   }
 
-  $('status').classList.toggle('why-tap', !!(graded && graded.why && !game.handOver && $('status').querySelector('.grade')));
+  $('status').classList.toggle('why-tap', !!(graded && graded.why && !game.handOver && !heroTurn && $('status').querySelector('.grade'))); // not on his turn: the next decision would see it
   // hero
   const h = hero();
   const heroPaid = pays.get(heroI);
