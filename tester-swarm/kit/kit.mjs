@@ -13,7 +13,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from '/home/lettuceaswell/Projects/poker-coach/node_modules/playwright-core/index.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const ORIGIN = 'http://127.0.0.1:8765';
+export const ORIGIN = process.env.KIT_ORIGIN || 'http://127.0.0.1:8765'; // a lane worktree serves its own copy: KIT_ORIGIN=http://127.0.0.1:<port>
 export const DAY = 86400000;
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 export async function openApp({ profile = 'fresh', viewport = { width: 390, height: 844 }, insets = [47, 34], shotDir = null, offline = false, slowNet = false, startDays = 0 } = {}) {
