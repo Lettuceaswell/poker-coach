@@ -221,7 +221,7 @@ async function tabOpps(x) {
 
 async function tabBoard(x) {
   const g = x.game(), hero = g.players.find(p => p.isHero);
-  if (!g.board.length) return '<p class="dim">No board yet. The board read starts on the flop.</p>';
+  if (!g.board || !g.board.length || !hero) return /* B-064: before the first deal the game has no board array */ '<p class="dim">No board yet. The board read starts on the flop.</p>';
   const tags = boardTags(g.board);
   const dr = hero.cards.length && !hero.folded ? draws(hero.cards, g.board) : [];
   let html = `<section><h4>Texture</h4><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>
@@ -342,11 +342,16 @@ export function openAnalysis(x) {
   x.openPanel('Analysis', shell);
   const root = x.panelView().querySelector('.an');
   const body = root.querySelector('.an-body');
+  // B-064: the body only ever shows the tab that is lit. It clears at once (a slow tab shows "Loading" instead of the last
+  // tab's text), a result from an older draw is dropped (token), and a tab that throws says so instead of leaving stale text.
+  let tok = 0;
   const draw = async () => {
     root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
-    const tab = state.tab;
-    const html = await RENDER[tab](x);
-    if (state.tab !== tab) return;
+    const tab = state.tab, my = ++tok;
+    body.dataset.tab = tab; body.innerHTML = '<p class="dim small an-wait">Loading…</p>';
+    let html;
+    try { html = await RENDER[tab](x); } catch (e) { html = `<p class="dim">This tab could not load right now (${String(e && e.message || e).replace(/[<>&]/g, '')}).</p>`; }
+    if (my !== tok || state.tab !== tab) return;
     body.innerHTML = html;
     const host = body.querySelector('[data-hl-host]'); if (host) mountHandList(x, host);
   };
