@@ -1190,3 +1190,6 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 
 /* R1 lane replay */
 .unreached { margin: 8px 0 10px; font-size: 14px; color: var(--text); border-left: 3px solid var(--line); padding-left: 10px; }
+.gchip { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.gchip .grade { margin-right: 0; }
+.glab { font-size: 12px; color: var(--dim); }

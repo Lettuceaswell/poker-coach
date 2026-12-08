@@ -1723,6 +1723,19 @@ function stepUnreached(d, grid) {
   if (d.street !== 'preflop' || !d.mix) return false;
   return isUnreached(d.mix, { reach: grid && grid.reach && d.cls != null ? grid.reach[d.cls] : null });
 }
+// B-047: every replay chip says which answer it was graded against. With a table answer and a Balanced grade that differs,
+// two chips ("Mistake · vs this table", "Best · Balanced"); the two grades never merge into one unlabelled chip.
+function gradeChipsHTML(d) {
+  const chip = (g, c, lab) => `<span class="gchip"><span class="grade ${c || 'n'}">${g}</span>${lab ? `<small class="glab">${lab}</small>` : ''}</span>`;
+  if (d.mode !== 'clubwpt') return chip(d.grade, d.gcls, ''); // 6-max: one answer (the solver), nothing to tell apart
+  if (d.br) return chip(d.grade, d.gcls, 'vs this table');
+  if (d.pool) {
+    const same = d.pool.grade === d.grade;
+    return chip(d.pool.grade, d.pool.gcls || d.gcls, same ? 'vs this table · Balanced agrees' : 'vs this table') + (same ? '' : chip(d.grade, d.gcls, 'Balanced'));
+  }
+  if (d.gcls === 'n' || d.grade === 'Estimate') return chip(d.grade, d.gcls, 'no table answer');
+  return chip(d.grade, d.gcls, 'Balanced');
+}
 // B-023: with a table answer, both labelled blocks; without one, ONE Balanced block and one note (the old fallback repeated
 // the same bar twice plus "nothing to compare" on every step).
 function replayAnswersHTML(d) {
@@ -1744,7 +1757,7 @@ function replayHTML(h) {
       <div class="rstep-body">${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
     }
     return `<div class="rstep" data-k="${k}">
-      <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+      <div class="rstep-head">${gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
