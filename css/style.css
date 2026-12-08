@@ -1277,3 +1277,12 @@ body:not(.desk) .mixfoot .meter-text { white-space: nowrap; overflow: hidden; te
   body[data-look="tv"] .hero-net .hn-tu::before { content: " · "; }
 }
 .hero-net .hn-tu { display: block; } /* B-048: the top-up count is its own line, except where the box is too short (TV, short phones) */
+/* R1 lane replay */
+.unreached { margin: 8px 0 10px; font-size: 14px; color: var(--text); border-left: 3px solid var(--line); padding-left: 10px; }
+.gchip { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.gchip .grade { margin-right: 0; }
+.glab { font-size: 12px; color: var(--dim); }
+/* B-065: street + chips on the first line, the action on the second, the board on its own line (no wrapping at 360 px) */
+.rstep-head { flex-wrap: wrap; row-gap: 4px; }
+.rstep-head .rline { flex-basis: 100%; margin-left: 0; color: #d6d6da; line-height: 1.35; }
+.rstep-head .rboard { flex-basis: 100%; font-size: 15px; white-space: nowrap; }

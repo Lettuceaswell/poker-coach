@@ -3,7 +3,8 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt } from './coach.js';
+import { isUnreached, UNREACHED_WORDS } from './mix-util.js';
 import { RARE_VIS, spotClass } from './coverage.js';
 import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
@@ -13,7 +14,7 @@ import * as CLUB from './club-store.js';
 import * as LS from './leakstate.js';
 import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
-import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes } from './explain.js';
+import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes, priceApplies, factsFor, streetLine, replayLine, exploitReason, exploitReasonHTML } from './explain.js';
 import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
 import { openDrills } from './drills.js';
@@ -1256,6 +1257,8 @@ function readSpot(force) {
   if (m.quality === 'off') return { ...base, off: true, why: m.why };
   const probs = strategyAt(S.strat, m.node, cls);
   if (!probs) return { ...base, off: true, why: 'no data' };
+  // B-021: a flat row where this hand never gets is a placeholder, not an answer: logged, never graded
+  if (isUnreached(probs, { reach: reachAt(S.strat, n, m.path, m.node.p)[cls] })) base.unreached = true;
   const cur = Math.max(...game.players.map(p => p.bet)) / BB;
   // isolating limpers: the open size plus 1 BB per limper (unopened pots only)
   const iso = (a) => (a.t === 'r' && m.limpers && a.to < STACK && game.players.every(p => p.bet <= BB) ? a.to + m.limpers : a.to);
@@ -1275,7 +1278,7 @@ function readSpot(force) {
   const clubFirstIn = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB'].includes(base.pos) && game.players.every(p => p.bet <= BB);
   if (isClub() && S.pool && !m.limpers && m.quality === 'exact' && !clubFirstIn) {
     const tp = strategyAt(S.pool.strat, m.node, cls);
-    if (tp) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
+    if (tp && !isUnreached(tp)) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
   }
   // ClubWPT: thin or approximate spots (and limped 7/8-seat spots with no table answer) are labelled estimates, never counted as exact
   const estimate = isClub() && spotClass({ quality: m.quality, vis: S.vis[m.node.id], limpers: m.limpers, big: n >= 7, hasPool: !!S.pool }) === 'estimate';
@@ -1472,7 +1475,8 @@ function grade(type, toChips) {
   const topT = pickDir({ mix: sp.bal || sp.mix }); // one shared pick: the grade chip and the calibration verdict read the same function
   const mine = { freq: f };
   const top = topT === t ? mine : null;
-  const [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+  let [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+  if (sp.unreached) [bword, bcls] = ['Not graded', 'n']; // B-021: Balanced never reaches this spot with this hand
   let word = bword, cls = bcls, poolRec = null, brG = null;
   // no table answer was ready: nothing to grade against yet. Acted while it was still working (B-005): a visible "Not graded" chip,
   // counted, and the answer keeps working in the background so the grade is written back into the record when it lands (lateGrade).
@@ -1492,7 +1496,7 @@ function grade(type, toChips) {
     const tp = [...sp.tbl].sort((a, b) => b.freq - a.freq)[0];
     poolRec = { grade: word, gcls: cls, pick: tp ? tp.label : null, mix: sp.tbl.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })) };
   }
-  if (sp.quality === 'exact' && !sp.rare && !assisted) {
+  if (sp.quality === 'exact' && !sp.rare && !assisted && !sp.unreached) {
     session.pfN++;
     if (cls === 'g') session.pfGood++;
   }
@@ -1500,7 +1504,7 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${brG ? '' : tag(sp)}<br><span class="dim">${brG ? brDetail(sp.br, brG) : early ? 'acted before the table answer was ready: it is graded when the answer lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : early ? 'acted before the table answer was ready: it is graded when the answer lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
@@ -1572,6 +1576,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     need: L.toCall > 0 ? L.toCall / (game.totalPot + L.toCall) : null,
   };
   rec.curBB = game.currentBet / BB; rec.toCallBB = L.toCall / BB; // the sizing lesson's inputs (size-lesson.js)
+  try { rec.line = streetLine(game, heroI); } catch (e) { /* B-060: the replay row's action line is best-effort */ }
   { const me = game.players[heroI], opp = game.players.filter((q, i) => i !== heroI && !q.folded && !q.out);
     rec.stackBB = +(Math.min(me.stack + me.bet, ...opp.map(q => q.stack + q.bet).concat([Infinity])) / BB - L.toCall / BB).toFixed(1);
     rec.vs = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out).map(i => game.positions()[i]); }
@@ -1589,6 +1594,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (assisted) rec.assisted = true;
   if (autoPlayed) rec.auto = true; // R1 B-008 (table lane): played itself, never his choice
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
+  if (sp.unreached) { rec.unreached = true; rec.estimate = true; } // B-021: placeholder mix: kept in the hand, out of every leak and chance
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot
     const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
@@ -1599,8 +1605,9 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     rec.n = sp.n; rec.nodeId = sp.nodeId; rec.cls = sp.cls; rec.sit = preflopSit();
     try {
       const S = strategies[sp.n];
-      const d = S && S.strat ? preflopDetail(game, heroI, S.strat) : null;
+      const d = S && S.strat ? preflopDetail(game, heroI, S.strat, t) : null;
       if (d) { rec.facts = d.facts; if (d.eq != null) rec.eq = d.eq; rec.path = d.path.map(x => ({ id: x.id, ai: x.ai, p: x.p })); }
+      if (d && poolRec && sp.tbl && S.pool) rec.why = exploitReason({ n: sp.n, path: d.path, nodeId: d.node.id, tbl: sp.tbl, bal: sp.bal || sp.mix }, S.strat, S.pool.strat).text; // B-061: replay shows it even before the answers load
     } catch (e) { /* explanations are best-effort */ }
   } else {
     rec.eq = sp.eqNum ?? null;
@@ -1742,9 +1749,11 @@ async function openCoachPanel() {
     const d = strat ? preflopDetail(game, heroI, strat) : null;
     if (!d) { html = '<p class="dim">No solution for this spot yet.</p>'; }
     else {
+      if (cs.unreached) html += `<section><p class="unreached" data-unreached>${UNREACHED_WORDS.replace('this hand', cs.hand)} The flat mix below is a placeholder.</p></section>`; // B-021
       html += `<section><h4>Your range here${isClub() ? ' (Balanced)' : ''}</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
       html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
-      if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
+      const why = isClub() && cs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: cs.tbl, bal: cs.bal || cs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
+      if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${why ? answerBlocksHTML(cs, { why: false }) + why : answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
     }
   } else {
     const token = {};
@@ -1778,7 +1787,9 @@ function deskCoachDetail() {
     if (game.street === 'preflop') {
       const d = strat ? preflopDetail(game, heroI, strat) : null;
       if (!d) return { html: mixHtml };
-      return { html: mixHtml + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
+      const why = isClub() && spotCs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: spotCs.tbl, bal: spotCs.bal || spotCs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
+      const mh = why ? `<section><h4>Answers for ${spotCs.hand}</h4>${answerBlocksHTML(spotCs, { why: false })}${why}</section>` : mixHtml;
+      return { html: mh + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
     }
     const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved, isClub()), solved, !solved && spotCs.live);
     const html = build(null);
@@ -1881,18 +1892,68 @@ $('seats').addEventListener('click', (e) => {
 });
 
 // Replay of one logged hand
+// B-021: a stored preflop mix that is flat where his hand never gets (the solve's placeholder) is not an answer. New records
+// carry rec.unreached; old ones are recognised from the mix plus his own reach on the stored path.
+function stepUnreached(d, grid) {
+  if (d.unreached) return true;
+  if (d.street !== 'preflop' || !d.mix) return false;
+  return isUnreached(d.mix, { reach: grid && grid.reach && d.cls != null ? grid.reach[d.cls] : null });
+}
+// B-047: every replay chip says which answer it was graded against. With a table answer and a Balanced grade that differs,
+// two chips ("Mistake · vs this table", "Best · Balanced"); the two grades never merge into one unlabelled chip.
+function gradeChipsHTML(d) {
+  const chip = (g, c, lab) => `<span class="gchip"><span class="grade ${c || 'n'}">${g}</span>${lab ? `<small class="glab">${lab}</small>` : ''}</span>`;
+  if (d.mode !== 'clubwpt') return chip(d.grade, d.gcls, ''); // 6-max: one answer (the solver), nothing to tell apart
+  if (d.br) return chip(d.grade, d.gcls, 'vs this table');
+  if (d.pool) {
+    const same = d.pool.grade === d.grade;
+    return chip(d.pool.grade, d.pool.gcls || d.gcls, same ? 'vs this table · Balanced agrees' : 'vs this table') + (same ? '' : chip(d.grade, d.gcls, 'Balanced'));
+  }
+  if (d.gcls === 'n' || d.grade === 'Estimate') return chip(d.grade, d.gcls, 'no table answer');
+  return chip(d.grade, d.gcls, 'Balanced');
+}
+// B-023: with a table answer, both labelled blocks; without one, ONE Balanced block and one note (the old fallback repeated
+// the same bar twice plus "nothing to compare" on every step).
+function replayAnswersHTML(d) {
+  if (d.tmix) { // B-061: the reason is built from the model's per-seat numbers on this line, not a canned sentence
+    const S = strategies[d.n];
+    const why = exploitReason({ n: d.n, path: d.path, nodeId: d.nodeId, tbl: d.tmix, bal: d.mix }, S && S.strat, S && S.pool && S.pool.strat);
+    if (!(S && S.strat && S.pool) && d.why) why.text = d.why; // answers not loaded yet: the reason stored when he played
+    return answerBlocksHTML({ mix: d.tmix, tbl: d.tmix, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }, { why: false }) + exploitReasonHTML(why);
+  }
+  const top = [...d.mix].sort((a, b) => b.freq - a.freq)[0];
+  const est = d.estimate || d.quality === 'estimate' ? ' <em data-estimate>estimate</em>' : '';
+  const how = d.quality === 'estimate' || d.estimate ? 'an estimate of Balanced' : d.quality === 'approx' ? 'an approximate Balanced answer' : 'Balanced';
+  return `<div data-answer="balanced" class="ans-block" data-fallback><h5 class="ans-lab">Balanced${est}</h5>${mixRows(d.mix, top ? top.label : d.pick)}</div>`
+    + `<p class="why-diff" data-why-diff data-dir="same" data-no-table>No table answer here, so this step is graded against ${how}.</p>`;
+}
+const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNREACHED_WORDS.replace('this hand', d.hand) : UNREACHED_WORDS}</p>`;
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
     const grid = d.street === 'preflop' ? storedPreflopGrid(strategies, d) : null;
+    const balGone = stepUnreached(d, grid);
+    if (balGone && d.tmix && !isUnreached(d.tmix)) { // B-021: Balanced never gets here, the table answer does: grade vs the table only
+      const top = d.pool && d.pool.pick ? d.pool.pick : [...d.tmix].sort((a, b) => b.freq - a.freq)[0].label;
+      return `<div class="rstep" data-k="${k}">
+      <div class="rstep-head"><span class="gchip"><span class="grade ${d.pool ? d.pool.gcls || 'n' : 'n'}">${d.pool ? d.pool.grade : 'Not graded'}</span><small class="glab">vs this table</small></span><span class="gchip"><span class="grade n">Not graded</span><small class="glab">Balanced</small></span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
+      <div class="rstep-body"><div data-answer="table" class="ans-block"><h5 class="ans-lab">vs this table</h5>${mixRows(d.tmix, top)}</div>${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
+    }
+    if (balGone) {
+      return `<div class="rstep" data-k="${k}">
+      <div class="rstep-head"><span class="grade n">Not graded</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
+      <div class="rstep-body">${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
+    }
     return `<div class="rstep" data-k="${k}">
-      <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
-        <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
-        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
-      <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
-        ${d.need != null && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
-        ${d.facts ? factList(d.facts) : ''}
+      <div class="rstep-head">${gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span>
+        ${d.board && d.board.length ? `<span class="rboard">${cardsTxt(d.board)}</span>` : ''}</div>
+      <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
+        ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
+        ${d.facts ? factList(factsFor(d)) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
-        ${d.quality !== 'exact' && d.quality !== 'solved' ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
+        ${d.quality !== 'exact' && d.quality !== 'solved' && !d.br && !(d.mode === 'clubwpt' && !d.tmix) ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
       </div></div>`;
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
@@ -1900,17 +1961,38 @@ function replayHTML(h) {
     ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}`;
   return head + `<div class="rsteps">${steps}</div>`;
 }
-function openReplay(h) { return openPanel(`Hand ${h.no}`, replayHTML(h)); }
+function openReplay(h) {
+  const done = openPanel(`Hand ${h.no}`, replayHTML(h));
+  // B-061: a table answer's reason needs the 8-seat answers; older records stored none, so load them and redraw this view once
+  const n = (h.decisions.find(d => d.tmix && !d.why && d.n) || {}).n;
+  if (n && !(strategies[n] && strategies[n].strat && strategies[n].pool)) {
+    const view = panelView();
+    if (!strategies[n]) loadStrategy(n);
+    (async () => {
+      for (let i = 0; i < 240 && !(strategies[n] && strategies[n].strat && strategies[n].pool); i++) { if (strategies[n] === 'missing') return; await new Promise(r => setTimeout(r, 250)); }
+      if (!(strategies[n] && strategies[n].pool) || !view.isConnected) return;
+      const open = [...view.querySelectorAll('.rstep')].findIndex(x => x.classList.contains('open'));
+      view.innerHTML = replayHTML(h);
+      if (open >= 0) { const st = view.querySelectorAll('.rstep')[open]; if (st) st.classList.add('open'); }
+    })();
+  }
+  return done;
+}
 $('panelBody').addEventListener('click', (e) => {
   const st = e.target.closest('.rstep-head');
-  if (st) st.parentElement.classList.toggle('open');
+  if (st) { // B-023: one step open at a time, so a hand stays one screen on a phone
+    const step = st.parentElement, opening = !step.classList.contains('open');
+    if (opening) step.parentElement.querySelectorAll('.rstep.open').forEach(x => { if (x !== step) x.classList.remove('open'); });
+    step.classList.toggle('open', opening);
+  }
   const hr = e.target.closest('[data-hand]');
   if (hr) { const h = H.findHand(hr.dataset.hand); if (h) openReplay(h); }
 });
 
 function handRows(hands) {
   return hands.map(h => {
-    const worst = h.decisions.some(d => d.gcls === 'r') ? 'r' : h.decisions.some(d => d.gcls === 'y') ? 'y' : h.decisions.length ? 'g' : '';
+    const ds = h.decisions.filter(d => !stepUnreached(d, null)); // B-021: a placeholder spot never colours the hand
+    const worst = ds.some(d => d.gcls === 'r') ? 'r' : ds.some(d => d.gcls === 'y') ? 'y' : ds.length ? 'g' : '';
     const sub = `Pot ${(+H.potOf(h)).toFixed(1).replace(/\.0$/, '')} BB · ${h.street || (h.board && h.board.length >= 5 ? 'river' : h.board && h.board.length === 4 ? 'turn' : h.board && h.board.length === 3 ? 'flop' : 'preflop')}${h.mode === 'clubwpt' ? '' : ' · 6-max'}`;
     return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span></span><span class="hpos">${h.pos}</span>
       ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="dot ${worst}"></span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;

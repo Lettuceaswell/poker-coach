@@ -5,6 +5,7 @@ import { POSITIONS, STACK } from './preflop-tree.js';
 import { preflopRanges, toCombos, narrow, equityVsRanges, strengthTable, COMBOS } from './ranges.js';
 import { EQ_VS_RANDOM } from './strength.js';
 import { rankOf, suitOf, evalHand, category } from './cards.js';
+import { diffDir, buckets } from './answers.js';
 
 const RN = ['Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Sevens', 'Eights', 'Nines', 'Tens', 'Jacks', 'Queens', 'Kings', 'Aces'];
 const COMBOS169 = Array.from({ length: 169 }, (_, c) => { const x = Math.floor(c / 13), y = c % 13; return x === y ? 6 : x > y ? 4 : 12; });
@@ -27,12 +28,18 @@ function playShare(mixes) {
   return t ? w / t : 0;
 }
 
-function situation(game, heroSeat) {
-  const labels = game.positions();
+// preflop action before the hero's decision: raises, and limps made while the pot was still unopened
+function preflopBefore(game) {
   const before = [];
   for (const h of game.history) { if (h.street !== 'preflop') break; before.push(h); }
-  const raises = before.filter(h => h.type === 'raise');
-  const limps = before.filter(h => h.type === 'call' && h.amount <= game.bb && !raises.length);
+  const raises = [], limps = [];
+  for (const h of before) { if (h.type === 'raise') raises.push(h); else if (h.type === 'call' && h.amount <= game.bb && !raises.length) limps.push(h); }
+  return { raises, limps };
+}
+
+function situation(game, heroSeat) {
+  const labels = game.positions();
+  const { raises, limps } = preflopBefore(game);
   if (!raises.length) return limps.length ? `${limps.length} limper${limps.length > 1 ? 's' : ''} in, the pot is unopened` : 'Folded to you';
   const last = raises[raises.length - 1];
   const who = labels[last.seat];
@@ -51,7 +58,10 @@ function blockerFact(cards) {
 }
 
 // Everything the coach panel needs for a preflop decision.
-export function preflopDetail(game, heroSeat, strat) {
+// chosen ('f'|'c'|'r', optional): the action he took, when known (the logged record). B-022: each bullet is keyed on the spot:
+// the price only when there is a raise to call, or limpers he actually over-limped behind (the big blind's posted chips are
+// not a call in an unopened pot); the dead-money limper bullet only in an unopened pot with limpers in.
+export function preflopDetail(game, heroSeat, strat, chosen = null) {
   const m = mapSpot(game);
   if (!m.node || !strat) return null;
   const hero = game.players[heroSeat];
@@ -88,7 +98,10 @@ export function preflopDetail(game, heroSeat, strat) {
   // facing a raise: price vs equity against their range
   const L = game.legal();
   let eqOut = null, needOut = null;
-  if (L.toCall > 0) {
+  const { raises: rz, limps: lz } = preflopBefore(game);
+  const facingRaise = rz.length > 0 && rz[rz.length - 1].seat !== heroSeat;
+  const overLimp = !rz.length && lz.length > 0 && chosen === 'c';
+  if (L.toCall > 0 && (facingRaise || overLimp)) {
     const need = L.toCall / (game.totalPot + L.toCall);
     needOut = need;
     const raisers = game.history.filter(h => h.street === 'preflop' && h.type === 'raise');
@@ -101,7 +114,7 @@ export function preflopDetail(game, heroSeat, strat) {
       if (eq !== null) facts.push(`Price: you need ${pct(need)} to call; ${name} has ${pct(eq)} against ${game.positions()[agg]}'s range (before position effects).`);
     } else facts.push(`Price: you need ${pct(need)} to call.`);
   }
-  if (m.quality === 'approx' && /limper/.test(m.why || '')) facts.push('The solved tree has no limps, so this grid is the open range with the limper treated as dead money; raise a bit bigger (+1 BB per limper).');
+  if (m.limpers > 0 && !rz.length) facts.push('The solved tree has no limps, so this grid is the open range with the limper treated as dead money; raise a bit bigger (+1 BB per limper).');
   const bl = blockerFact(hero.cards);
   if (bl) facts.push(bl);
   if (reach[cls] < 0.05) facts.push(`The solver would almost never have ${className(cls)} here after your earlier action, so this spot has little data; treat the mix as rough.`);
@@ -109,6 +122,138 @@ export function preflopDetail(game, heroSeat, strat) {
 }
 
 const n0 = (game) => game.players.filter(p => !p.out).length;
+
+// B-060: this street's action before his decision, as one line ("BTN bets 5 into 12 · CO raises to 15"). Amounts in BB.
+// Preflop folds are left out (an 8-handed fold parade says nothing); postflop folds stay. His own earlier action reads "you".
+export function streetLine(game, heroSeat) {
+  const labels = game.positions(), bbv = game.bb;
+  const f = (chips) => { const v = chips / bbv; return Number.isInteger(v) ? `${v}` : (+v.toFixed(1)).toString(); };
+  const pre = game.street === 'preflop';
+  const acts = game.history.filter(h => h.street === game.street);
+  const contrib = new Map(); // street chips per seat, replayed from the history
+  if (pre) { if (game.sbI != null) contrib.set(game.sbI, Math.min(game.sb, game.players[game.sbI].totalIn)); if (game.bbI != null) contrib.set(game.bbI, Math.min(bbv, game.players[game.bbI].totalIn)); }
+  const streetStart = game.totalPot - game.players.reduce((t, p) => t + p.bet, 0);
+  let cur = pre ? bbv : 0, folds = 0;
+  const parts = [];
+  for (const h of acts) {
+    const who = h.seat === heroSeat ? 'you' : labels[h.seat];
+    const potNow = streetStart + [...contrib.values()].reduce((t, x) => t + x, 0);
+    if (h.type === 'fold') { if (pre) folds++; else parts.push(`${who} fold${who === 'you' ? '' : 's'}`); }
+    else if (h.type === 'check') parts.push(`${who} check${who === 'you' ? '' : 's'}`);
+    else if (h.type === 'call') parts.push(pre && cur <= bbv ? `${who} limp${who === 'you' ? '' : 's'}` : `${who} call${who === 'you' ? '' : 's'} ${f(h.amount)}`);
+    else if (h.type === 'raise') {
+      parts.push(!pre && cur === 0 ? `${who} bet${who === 'you' ? '' : 's'} ${f(h.amount)} into ${f(potNow)}` : `${who} raise${who === 'you' ? '' : 's'} to ${f(h.amount)}`);
+      cur = Math.max(cur, h.amount);
+    }
+    if (h.type !== 'fold' && h.type !== 'check') contrib.set(h.seat, h.amount);
+  }
+  if (!parts.length) return pre ? (folds || !acts.length ? 'folded to you' : '') : 'you act first';
+  return parts.join(' · ');
+}
+// His own action, for the end of that line
+export function heroActWords(d) {
+  if (d.chosen === 'f') return 'you fold';
+  if (d.chosen === 'c') return d.facing ? 'you call' : 'you check';
+  if (d.size) return `you ${(d.sizeWord || (d.street === 'preflop' ? 'Raise to' : 'Bet')).toLowerCase()} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}`;
+  return d.facing ? 'you raise' : 'you bet';
+}
+// The replay row's one line: what happened before him on this street, then what he did. Old records (no rec.line) use only
+// what they stored exactly: the bet he faced and the pot including it, or whether he was first in / checked to.
+export function replayLine(d) {
+  let before = d.line;
+  if (before == null) {
+    const m = /^Facing (?:(.+?)'s|a) (raise|bet) to ([\d.]+) BB · [\d.]+ BB to call into a ([\d.]+) BB pot/.exec(d.facingText || '');
+    if (m) before = `${m[1] || 'a player'} ${m[2] === 'bet' ? 'bets' : 'raises to'} ${m[3]} (pot ${m[4]} with it)`;
+    else if (d.street === 'preflop') before = d.sit === 'first in' ? 'folded to you' : d.sit === 'vs limpers' ? 'limpers in' : '';
+    else before = d.firstAct ? 'you act first' : d.facing ? 'facing a bet' : d.firstAct === false ? 'checked to you' : '';
+  }
+  const mine = heroActWords(d);
+  return before && before !== 'you act first' ? `${before} · ${mine}` : mine;
+}
+
+// ---------- B-061: why the table answer differs, from the model's own numbers ----------
+// The old reason was one canned sentence per direction ("calls too much ... so raise more"), which could argue against the pick.
+// This one reads the pool model's per-seat widths on the actual line: how wide the raiser is here (vs this table and Balanced),
+// and how often they fold to his raise. A cause is stated only when those numbers support it; otherwise it says what they are
+// and that the players still to act account for the rest. Pure: strategies in, { dir, text } out (dir = answers.diffDir).
+const widthOf = (reach) => { let w = 0; for (let c = 0; c < 169; c++) w += COMBOS169[c] * reach[c]; return w / 1326; };
+// One action's share of the FULL row. The pool tree has extra limp columns after the base ones; strategyAt() on a base node
+// reads only the base columns and renormalises, which would drop the pool's limps and inflate its open width.
+function fullShare(strat, node, c, ai) {
+  const off = strat.offsets[node.id]; if (!(off >= 0)) return null;
+  const K = strat.kx ? strat.kx[node.id] : node.acts.length;
+  let sum = 0; for (let i = 0; i < K; i++) sum += strat.data[off + c * K + i];
+  return sum ? strat.data[off + c * K + ai] / sum : 1 / K;
+}
+function reachFull(strat, tree, path, p) {
+  const r = new Float32Array(169).fill(1);
+  for (const st of path) { if (st.p !== p) continue; const nd = tree.nodes[st.id]; for (let c = 0; c < 169; c++) { const x = nd ? fullShare(strat, nd, c, st.ai) : 0; r[c] *= x == null ? 0 : x; } }
+  return r;
+}
+function foldShare(strat, node, reach) {
+  const fi = node.acts.findIndex(a => a.t === 'f'); if (fi < 0) return null;
+  let a = 0, t = 0;
+  for (let c = 0; c < 169; c++) { const w = COMBOS169[c] * reach[c]; if (!w) continue; const p = fullShare(strat, node, c, fi); if (p == null) continue; a += w * p; t += w; }
+  return t ? a / t : null;
+}
+const ACTW = { raise: 'raises', call: 'calls', fold: 'folds' };
+export function exploitReason({ n, path, nodeId, tbl, bal }, balStrat, poolStrat) {
+  const d = diffDir(tbl, bal);
+  if (!d) return { dir: 'same', text: 'Both answers agree here.' };
+  const head = `The table answer ${ACTW[d.act]} ${pct(buckets(tbl)[d.act])} of the time here (Balanced: ${pct(buckets(bal)[d.act])}).`;
+  const tree = n ? treeFor(n) : null, node = tree && nodeId != null ? tree.nodes[nodeId] : null;
+  if (!node || !path || !balStrat || !poolStrat) return { dir: d.dir, text: head };
+  const heroP = node.p, labels = POSITIONS[n] || [];
+  let agg = null, raisesBefore = 0;
+  path.forEach((s, i) => { const nd = tree.nodes[s.id]; const a = nd && nd.acts[s.ai]; if (a && a.t === 'r') { raisesBefore++; if (s.p !== heroP) agg = { p: s.p, k: raisesBefore, i }; } });
+  if (!agg) return { dir: d.dir, text: head };
+  const rB = reachFull(balStrat, tree, path, agg.p), rP = reachFull(poolStrat, tree, path, agg.p);
+  const wB = widthOf(rB), wP = widthOf(rP);
+  const who = labels[agg.p] || 'The raiser';
+  const verb = agg.k === 1 ? 'opens' : agg.k === 2 ? '3-bets' : agg.k === 3 ? '4-bets' : 'raises';
+  const parts = [head, `This table's ${who} ${verb} ${pct(wP)} of hands here (Balanced: ${pct(wB)}).`];
+  // how the raiser answers his raise (players in between fold): the source of a raise's value
+  let fB = null, fP = null;
+  const ri = node.acts.reduce((best, a, i) => (a.t === 'r' && a.to < STACK && (best < 0 || a.to < node.acts[best].to) ? i : best), -1);
+  if (ri >= 0 && (d.act === 'raise' || d.act === 'fold' || d.act === 'call')) {
+    let nd = tree.nodes[node.acts[ri].next], guard = 0;
+    while (nd && !nd.term && nd.p !== agg.p && guard++ < 10) { const f = nd.acts.find(a => a.t === 'f'); if (!f) { nd = null; break; } nd = tree.nodes[f.next]; }
+    if (nd && !nd.term && nd.p === agg.p) { fB = foldShare(balStrat, nd, rB); fP = foldShare(poolStrat, nd, rP); }
+    if (fB != null && fP != null) parts.push(`Against your raise they fold ${pct(fP)} (Balanced: ${pct(fB)}).`);
+  }
+  const wider = wP > wB * 1.15, tighter = wP < wB * 0.87;
+  const foldLess = fB != null && fP < fB - 0.05, foldMore = fB != null && fP > fB + 0.05;
+  let cause = '';
+  if (d.dir === 'more-raise') cause = foldLess ? 'So the extra raises are for value: worse hands keep paying you, while pure bluffs gain less.' : foldMore ? 'So a raise wins the pot right away more often.' : wider ? 'Their hands are wider and weaker, so more of yours are ahead of them.' : '';
+  else if (d.dir === 'less-raise') cause = foldLess ? 'They fold less to a raise, so bluff-raises lose and only strong hands should raise.' : tighter ? 'Their hands are stronger, so fewer of yours raise for value.' : '';
+  else if (d.dir === 'more-call') cause = wider ? 'Their hands are wider and weaker, so more of yours can call.' : '';
+  else if (d.dir === 'less-call') cause = tighter ? 'Their hands are stronger, so the close calls lose.' : foldMore ? 'They fold to a raise more often, so raising beats calling.' : '';
+  else if (d.dir === 'more-fold') cause = tighter ? 'Their hands are stronger than Balanced assumes, so fold more.' : '';
+  else if (d.dir === 'less-fold') cause = wider ? 'Their hands are wider and weaker, so fold less.' : foldMore ? 'They fold to a raise more often, so raise instead of folding.' : '';
+  parts.push(cause || 'These numbers alone do not explain the change: the players still to act account for the rest.');
+  return { dir: d.dir, text: parts.join(' ') };
+}
+export const exploitReasonHTML = (r) => `<p class="why-diff" data-why-diff data-dir="${r.dir}">${r.text}</p>`;
+
+// B-022 for stored records (facts were baked into old records): does a price apply to this logged decision?
+// Postflop: he faced a bet. Preflop: he faced a raise, or called behind limpers. First-in (incl. the SB completing) never.
+export function priceApplies(d) {
+  if (!d || d.need == null || !d.facing) return false;
+  if (d.street !== 'preflop') return true;
+  if (!d.sit) return true;
+  if (d.sit === 'first in') return false;
+  if (d.sit === 'vs limpers') return d.chosen === 'c';
+  return true;
+}
+// Stored preflop facts minus the bullets that don't fit the spot (old records kept them all).
+export function factsFor(d) {
+  if (!d || !d.facts) return [];
+  return d.facts.filter(f => {
+    if (/^Price:/.test(f)) return priceApplies(d);
+    if (/^The solved tree has no limps/.test(f)) return d.sit ? d.sit === 'vs limpers' : true;
+    return true;
+  });
+}
 
 // Rebuild a stored preflop decision's grid (for replays)
 export function storedPreflopGrid(strategies, rec) {
