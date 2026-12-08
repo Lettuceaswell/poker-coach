@@ -51,10 +51,10 @@ export async function openReport(ctx) {
     const bad = rows.filter(r => r.m), max = Math.max(...bad.map(r => r.bb), 0) || 1, clean = rows.length - bad.length;
     const priced = S.m - S.np;
     bad.forEach(r => exportRows.push({ label: `${s.title} · ${r.label}`, bb: r.m > r.np ? Math.round(r.bb * 10) / 10 : 'no BB price' }));
-    totals.push(`${s.title} ${priced ? (Math.round(S.bb * 10) / 10).toFixed(1) + ' BB' : 'no BB price'}`);
+    totals.push(`${s.title} ${priced ? (Math.round(S.bb * 10) / 10).toFixed(1) + ' BB' : 'no BB price'}`); // one total per section, never summed
     const cost = (r) => (r.m > r.np ? `${r.bb.toFixed(1)} BB${r.np ? ` + ${r.np} unpriced` : ''}` : 'no BB price');
     return `<div class="sec-h">${s.title}</div>
-      <div class="f-line dim">${S.n} graded decisions, ${S.m} mistake${S.m === 1 ? '' : 's'}${priced ? `; ${S.bb.toFixed(1)} BB lost on the ${priced} priced, ${(Math.round(1000 * S.bb / S.n) / 10).toFixed(1)} per 100 graded decisions` : ''}${S.np ? `; ${S.np} mistake${S.np > 1 ? 's have' : ' has'} no BB price` : ''}</div>
+      <div class="f-line dim">${S.n} graded decisions, ${S.m} mistake${S.m === 1 ? '' : 's'}${priced ? `; ${S.bb.toFixed(1)} big blinds lost on the ${priced} priced, ${(Math.round(1000 * S.bb / S.n) / 10).toFixed(1)} per 100 graded decisions` : ''}${S.np ? `; ${S.np} mistake${S.np > 1 ? 's have' : ' has'} no BB price` : ''}</div>
       ${bad.map(r => `<div class="f-line rp-bar"><span>${r.label} · ${r.m} of ${r.n} wrong</span><b class="${r.m > r.np ? '' : 'dim'}">${cost(r)}</b>${r.m > r.np ? `<i style="width:${Math.max(4, 100 * r.bb / max).toFixed(0)}%"></i>` : ''}</div>`).join('')}
       ${clean ? `<div class="f-line dim">${clean} other spot${clean > 1 ? 's' : ''}: no mistake</div>` : ''}
       <div class="f-line f-total">Total ${priced ? `${S.bb.toFixed(1)} BB` : 'no BB price'}</div>`;
