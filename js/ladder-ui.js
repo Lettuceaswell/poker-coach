@@ -57,6 +57,7 @@ export function installLadder(ctx) {
   // ---------- home ----------
   function refreshHome() {
     const el = document.getElementById('modeLadder'); if (!el) return;
+    if (ctx.homeOverride && ctx.homeOverride()) return; // R1 B-029: the ClubWPT table paints its own ladder on this tile
     const st = state();
     el.dataset.rung = st.place; el.dataset.rungs = st.n;
     el.querySelector('.mode-title').textContent = L.placeText(st);

@@ -20,6 +20,7 @@ import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } 
 import { openDrills } from './drills.js';
 import { installPostflopDrills, startDrills } from './postflop-drills.js';
 import { focusOf } from './drill-plan.js';
+import * as CPL from './club-post-ladder.js';
 import { openQuiz } from './quiz.js';
 import { openConcepts, menuLine as conceptLine } from './concepts.js';
 import { dueLine } from './schedule.js';
@@ -2207,7 +2208,25 @@ $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); }); // B-011: aim at the leak the screen names
-const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
+// B-029: at the ClubWPT table the home Ladder tile shows the ClubWPT postflop ladder (club-post-ladder state(), the rungs the
+// tile opens), never the 6-max ladder. Returns true when it painted the tile (ladder-ui's refreshHome then leaves it alone).
+let clubLes = null, clubLesLoad = null;
+function clubLadderTile() {
+  if (!isClub()) return false;
+  const el = $('modeLadder'); if (!el) return true;
+  if (!clubLes) {
+    clubLesLoad ||= fetch(new URL('../data/club-post-lessons.json', import.meta.url)).then(r => r.json()).catch(() => ({})).then(j => { clubLes = j || {}; clubLadderTile(); });
+    el.querySelector('.mode-title').textContent = 'ClubWPT postflop ladder';
+    el.querySelector('.mode-sub').textContent = 'Six rungs for loose games, priced vs this table';
+    return true;
+  }
+  const rows = CPL.state(clubLes), done = rows.filter(r => r.state === 'done').length, cur = rows.find(r => r.state === 'current');
+  el.dataset.rung = cur ? cur.index : rows.length; el.dataset.rungs = rows.length; el.dataset.ladder = 'clubwpt';
+  el.querySelector('.mode-title').textContent = cur ? `ClubWPT rung ${cur.index} of ${rows.length}` : 'Every rung passed';
+  el.querySelector('.mode-sub').textContent = cur ? `${cur.name} · ${done} done · checkpoint ${CPL.CP_PASS} of ${CPL.CP_N}` : `All ${rows.length} ClubWPT postflop rungs passed`;
+  return true;
+}
+const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy, homeOverride: () => { const c = clubLadderTile(); if (!c) delete $('modeLadder').dataset.ladder; return c; } });
 // B-049: the warm-up / Today exits ("Play at the ClubWPT table", Skip to play) sit him at a fresh table, like the Play tile (joinTable)
 const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); joinTable(); }, joinTable: () => { closePanel(); joinTable(); } });
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
