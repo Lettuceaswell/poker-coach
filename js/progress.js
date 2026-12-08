@@ -141,7 +141,7 @@ export function clubSessionHTML() {
   const g = days.length >= 2 ? bestGain(days.map(d => ({ k: d.ok, n: d.n }))) : null;
   const best = g ? `<div class="pg-best" data-earned="personal-best">Personal best: ${Math.round(100 * g.v)}% right, +${(100 * g.d).toFixed(1)} pts on your previous best day</div>` : '';
   const drl = dr.n ? `<p class="small dim">ClubWPT warm-up and drills: ${dr.ok} of ${dr.n} right (${Math.round(100 * dr.ok / dr.n)}%).</p>` : '';
-  const note = days.length ? '<p class="small dim">A graded spot is a postflop decision of one of the six ClubWPT leak types, made without the coach\'s pick on screen and graded against the table answer that was ready before you acted (the same count as your ClubWPT leaks).</p>' : '';
+  const note = days.length ? '<p class="small dim">A graded spot is a postflop decision of one of the seven ClubWPT leak types, made without the coach\'s pick on screen and graded against the table answer that was ready before you acted (the same count as your ClubWPT leaks).</p>' : '';
   return `<div class="pg pg-club">${head}${lead}${rows}${best}${drl}${note}</div>`;
 }
 // BB lost per 100 graded ClubWPT postflop spots, one point per day: the trend on the ClubWPT "Why you're losing" screen

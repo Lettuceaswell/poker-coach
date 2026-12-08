@@ -38,7 +38,7 @@ import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as AH from './all-hands.js';
-import { leakSentence, leakCost, leakHands } from './leak-words.js';
+import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
 import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
@@ -1584,7 +1584,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else rec.estimate = true;
+    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; } // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
     if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;
@@ -2120,7 +2120,7 @@ async function openOrbitReview(hands) {
 }
 
 // leaks still open (a spot whose leak closed is listed in its own section)
-const openLeakList = (n) => H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key))).slice(0, n);
+const openLeakList = (n) => dropThinPairs(H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key)))).slice(0, n); // R1 B-017: no thin loose/tight pair
 function closedLeakRows() {
   if (isClub()) return []; // 6-max leak-closed state (pc-leakstate-v1) never shows on the ClubWPT screen (B-009)
   return LS.closedList().map(c => {
@@ -2136,7 +2136,7 @@ function openLeaks() {
   const [top, ...rest] = leaks;
   const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
-    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">Costliest habit</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
+    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
       <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${isClub() ? clubBbTrend() : bbTrend()}
@@ -2209,8 +2209,7 @@ function todayHome() {
 function clubProgressHTML() {
   if (!isClub()) return '';
   CP.evaluate();
-  const cl = new Set(CP.closed());
-  return progressRowsHTML(CLUB_LEAK_IDS.filter(id => CP.chances(id).n).map(id => ({ id, chances: CP.chances(id), closed: cl.has(id) })));
+  return progressRowsHTML(CP.progressRows()); // R1 B-007: only leaks he committed, worded from what he chose
 }
 // the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
 function markClubMoments() { if (isClub()) CP.pendingClosed().forEach(m => CP.markShown(m.id)); }
@@ -2220,7 +2219,7 @@ function paintClubHome() {
   CP.evaluate();
   const top = CP.topLeak(), pending = CP.pendingClosed();
   const totalN = Object.values(CP.data().ids).reduce((a, L) => a + (L.n || 0), 0);
-  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending });
+  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary() }); // R1 B-058: equity-vs-price light calls, own line
   $('clubHomeStart').addEventListener('click', () => { markClubMoments(); closePanel(); (CLUBL.openToday || CLUBL.openWarmup)(); });
 }
 function showMenu() {
@@ -2236,7 +2235,8 @@ function showMenu() {
   LS.evaluate(H.history.leaks);
   const lk = openLeakList(1)[0];
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
-  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your costliest habit shows up here.';
+  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
+  $('menuLeaks').querySelector('.mode-kicker').textContent = isClub() ? 'Preflop · why you\'re losing' : 'Why you\'re losing'; // R1 B-017: two labelled cards, postflop first
   $('menuLeaks').classList.toggle('has', !!lk);
   todayHome();
   paintClubHome();

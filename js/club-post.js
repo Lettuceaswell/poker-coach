@@ -3,12 +3,13 @@
 //   pc-club-post-state-v1  {v:1, ids:{<leak id>:{state:'open'|'closed', before, now, at, total, shown}}}   (same rule as leakstate.js)
 // Both keys start with pc- so "Back up my play" holds them. 6-max stores (history, chances, leakstate) are never read or written here.
 // A chance = a live, unassisted ClubWPT postflop decision whose answerKind is 'table' (engine ready at the decision) and whose
-// spot type is one of the six leaks (club-post-leaks.js). Right = not a mistake. Mistake = br-view.js tierOf on the CHOSEN option vs the
+// spot type is one of the seven leaks (club-post-leaks.js). Right = not a mistake. Mistake = br-view.js tierOf on the CHOSEN option vs the
 // shown pick (B-003: no spot-level veto): the chosen option's band does not reach the pick's and the loss is over 0.5 BB.
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
-import { leakOfPost, isMistake, LEAK_WORDS, LEAK_IDS, handClassOf } from './club-post-leaks.js';
+import { leakOfPost, isMistake, LEAK_IDS, handClassOf, leakWords, actKind, eqLightCall } from './club-post-leaks.js';
 import { judge, N } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
+import * as CLUB from './club-store.js';
 
 export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1';
 const KEEP = 100;
@@ -83,11 +84,29 @@ export function enrich(rec, br, ctx) {
 export function counts(rec) {
   return !!(rec && rec.mode === 'clubwpt' && rec.street && rec.street !== 'preflop' && rec.answerKind === 'table' && !rec.assisted && rec.estimate !== true && rec.postLeak && rec.br);
 }
+export const LIGHT = 'club-post-light-call';
+// B-058: a light call with no table answer, graded by equity vs price (club-post-leaks.js eqLightCall). Kept in ids[LIGHT].eq
+// {n, m, seq}, apart from the vs-this-table n / m / loss / seq: never priced in BB, never in topLeak's price, never in leak-closed.
+// The record is tagged rec.eqGrade {kind:'equity-vs-price', mistake} so screens can name what it was graded against. Counted once.
+function recordEq(rec, t) {
+  const g = eqLightCall(rec);
+  if (!g || rec.eqGrade) return false;
+  rec.eqGrade = { kind: 'equity-vs-price', mistake: g.mistake };
+  const s = load(), L = s.ids[LIGHT] || (s.ids[LIGHT] = { n: 0, m: 0, loss: 0, seq: { f: '', l: '' }, last: 0 });
+  const E = L.eq || (L.eq = { n: 0, m: 0, seq: { f: '', l: '' } });
+  E.n++; if (g.mistake) E.m++;
+  E.seq.f.length < N && (E.seq.f += g.mistake ? '0' : '1');
+  E.seq.l = (E.seq.l + (g.mistake ? '0' : '1')).slice(-KEEP);
+  L.last = t; save();
+  return true;
+}
+export const eqSummary = () => { const E = (load().ids[LIGHT] || {}).eq; return E ? { n: E.n, m: E.m } : { n: 0, m: 0 }; };
 export function recordDecision(rec, t = Date.now()) {
-  if (!gradingOn() || !counts(rec)) return false;
+  if (!gradingOn()) return false;
+  if (!counts(rec)) return recordEq(rec, t);
   const s = load(), L = s.ids[rec.postLeak] || (s.ids[rec.postLeak] = { n: 0, m: 0, loss: 0, seq: { f: '', l: '' }, last: 0 });
   const bad = isMistake(rec);
-  L.n++; if (bad) { L.m++; L.loss += rec.br.lossBB; }
+  L.n++; if (bad) { L.m++; L.loss += rec.br.lossBB; const k = actKind(rec.br.chosen); if (k) { L.acts = L.acts || {}; L.acts[k] = (L.acts[k] || 0) + 1; } } // B-007: what he chose in his mistakes
   L.seq.f.length < N && (L.seq.f += bad ? '0' : '1');
   L.seq.l = (L.seq.l + (bad ? '0' : '1')).slice(-KEEP);
   L.last = t; save();
@@ -115,21 +134,51 @@ export function evaluate() {
   return out;
 }
 export const closed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed').map(([id]) => id);
-export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s }));
+export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s, words: wordsOf(id) }));
+// B-007: the sentence for a leak id, built from what he chose in his mistakes there (club-post-leaks.js leakWords)
+export const wordsOf = (id) => { fillActs(); return leakWords(id, (load().ids[id] || {}).acts); };
+// stores written before B-007 have no acts: rebuild them once from the stored ClubWPT hands (pc-club-v1, newest 400 hands), counting
+// the chosen kind of every counted mistake. Wording only; n / m / loss are never touched.
+function fillActs() {
+  const s = load();
+  if (s.actsFilled || !Object.values(s.ids).some(L => L.m && !L.acts)) return;
+  s.actsFilled = 1;
+  const need = new Set(Object.keys(s.ids).filter(id => s.ids[id].m && !s.ids[id].acts));
+  try {
+    const st = CLUB.load(), hs = [...(st.hands || []), ...(st.live && !(st.hands || []).some(h => h.no === st.live.no) ? [st.live] : [])];
+    for (const h of hs) for (const d of h.decisions || []) {
+      const L = counts(d) && need.has(d.postLeak) && s.ids[d.postLeak], k = L && actKind(d.br.chosen);
+      if (!L || !k || !isMistake(d)) continue;
+      L.acts = L.acts || {}; L.acts[k] = (L.acts[k] || 0) + 1;
+    }
+  } catch { /* no club store: default sentences */ }
+  save();
+}
 export function markShown(id) { const s = loadState().ids[id]; if (s) { s.shown = true; saveState(); } }
 
 // Top leak by cost: BB lost per 100 chances = (sum of lossBB over mistakes) / chances x 100, among ids with a mistake that are not closed.
-// -> {id, words, bb, n} (n = chances) or null.
+// B-012: a per-100 rate from a handful of spots is noise, so ids with PRICED_MIN chances or more rank first (by the rate); with none
+// that big, the early reads rank by the BB actually lost so far. -> {id, words, bb, n, m, loss, early} (n = chances) or null.
+export const PRICED_MIN = 10;
 export function topLeak() {
   const cl = new Set(closed());
   let best = null;
+  const score = (x) => [x.early ? 0 : 1, x.early ? x.loss : x.bb];
   for (const id of LEAK_IDS) {
     const L = load().ids[id];
     if (!L || !L.m || cl.has(id)) continue;
-    const bb = +(100 * L.loss / L.n).toFixed(1);
-    if (!best || bb > best.bb) best = { id, words: LEAK_WORDS[id], bb, n: L.n };
+    const x = { id, words: wordsOf(id), bb: +(100 * L.loss / L.n).toFixed(1), n: L.n, m: L.m, loss: +L.loss.toFixed(1), early: L.n < PRICED_MIN };
+    const a = score(x), b = best && score(best);
+    if (!best || a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) best = x;
   }
   return best;
+}
+// Progress rows (B-007): one per leak id he has actually committed (a mistake recorded) or closed; ids with chances but no
+// mistake are hidden. -> [{id, words, n, m, loss, chances, closed}]
+export function progressRows() {
+  const cl = new Set(closed());
+  return LEAK_IDS.filter(id => { const L = load().ids[id]; return L && ((L.n && (L.m || cl.has(id))) || (L.eq && L.eq.m)); })
+    .map(id => { const L = load().ids[id]; return { id, words: wordsOf(id), n: L.n, m: L.m, loss: +L.loss.toFixed(1), chances: chances(id), closed: cl.has(id), eq: L.eq ? { n: L.eq.n, m: L.eq.m } : null }; });
 }
 // B-005: decisions he made before the table answer was ready (shown "Not graded" at the table) and how many were graded later.
 // Stored beside the leak ids in pc-club-post-v1 as early:{n, late}; the review screen reads earlyCount().
@@ -139,4 +188,4 @@ export function noteLate() { const s = load(); s.early = s.early || { n: 0, late
 export function noteGate(why) { const s = load(); s.gate = s.gate || { n: 0, last: '' }; s.gate.n++; s.gate.last = String(why || '').slice(0, 160); save(); }
 export const gateCount = () => (load().gate || { n: 0, last: '' }).n;
 export const earlyCount = () => { const e = load().early || { n: 0, late: 0 }; return { n: e.n || 0, late: e.late || 0, ungraded: Math.max(0, (e.n || 0) - (e.late || 0)) }; };
-export const api = () => ({ topLeak, chances, closed, earlyCount, gateCount, get gradingOn() { return gradingOn(); } });
+export const api = () => ({ topLeak, chances, closed, earlyCount, gateCount, eqSummary, get gradingOn() { return gradingOn(); } });
