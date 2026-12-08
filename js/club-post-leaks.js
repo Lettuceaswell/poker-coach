@@ -1,15 +1,17 @@
 // ClubWPT postflop leak classifier (run 8, HOOKS "ClubWPT postflop leaks"). Pure: no DOM, no storage.
-// leakOfPost(rec) -> one of the six ids or null. It names the SPOT TYPE where the table answer (rec.br.pick) is the action
+// leakOfPost(rec) -> one of the seven ids or null. It names the SPOT TYPE where the table answer (rec.br.pick) is the action
 // the leak fails to take, so every such decision is a chance; whether he got it wrong is isMistake(rec), separate.
 // Record fields read (all written by club-post.js decorate()):
 //   street, facing (bool), need (toCall/(pot+toCall)), players (live players incl. hero), hero [c,c] + board [c..] (hand class),
 //   br: {pick, chosen, chosenBB, bestBB, lossBB, close, pickLo, chosenHi, posterior:{seat:{reg,casual,fish,bigfish,maniac}}, bettor:seat|null, live:[opp seats]}
 // Cards are ints 0..51 (rank = c>>2, 0 = deuce .. 12 = ace).
-// Order matters when two spot types overlap: fold-river, call-maniac, thin-value, no-bluff-station, mw-cbet, pot-control (first match wins).
+// Order matters when two spot types overlap: fold-river, call-maniac, thin-value, light-call, no-bluff-station, mw-cbet, pot-control (first match wins).
+// B-058: light-call (flop/turn bet, the table answer is fold) is also graded by equity vs price when the table answer is withheld:
+// eqLightCall(rec) below. That grade is its own record (pc-club-post-v1 ids[light-call].eq), never a vs-this-table grade.
 import { evalHand } from './cards.js';
 import { tierOf } from './br-view.js';
 
-export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
+export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call'];
 export const LEAK_WORDS = {
   'club-post-fold-river': 'You call big river bets from passive players with medium hands. They are value most of the time.',
   'club-post-no-bluff-station': 'You bluff when a calling station is in the hand. They call too often for a bluff to work.',
@@ -17,6 +19,7 @@ export const LEAK_WORDS = {
   'club-post-mw-cbet': 'You bet the flop too often when several players see it. Someone usually has a piece, so check more.',
   'club-post-call-maniac': 'You fold too much against a maniac. They bet with a lot of weak hands, so your medium hands can call.',
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
+  'club-post-light-call': 'You call flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
 };
 // B-007: the leak id names the SPOT TYPE; the sentence he reads is built from the id plus the action family he chose in his
 // mistakes there (actKind of rec.br.chosen: fold | check | call | bet | raise), so a call is never described as a bluff or a bet.
@@ -41,6 +44,9 @@ export const LEAK_ACT_WORDS = {
     call: 'You call one pair multiway when folding is better. Against several players one pair is often beaten.',
     fold: 'You fold one pair multiway when a call is better. Keep the pot small, but do not give up.',
     check: 'You check one pair against several players where a small bet is better.',
+  },
+  'club-post-light-call': {
+    raise: 'You raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
   },
 };
 export const actKind = (k) => { const x = String(k || '').split(':')[0]; return ['fold', 'check', 'call', 'bet', 'raise'].includes(x) ? x : null; };
@@ -119,6 +125,8 @@ export function leakOfPost(rec) {
   if (facing && maniacBettor && onePair && (pick === 'call' || pick === 'raise')) return LEAK_IDS[4];
   // 3. checks behind a hand worth a thin value bet (heads-up, unbet, one pair or better but not a monster) and the answer is to bet
   if (!facing && n <= 2 && onePair && pick === 'bet') return LEAK_IDS[2];
+  // 7. calls a flop or turn bet too light: facing a bet on the flop or turn and the table answer is fold (B-058)
+  if ((rec.street === 'flop' || rec.street === 'turn') && facing && pick === 'fold') return LEAK_IDS[6];
   // 2. bluffs with nothing when a calling station is in; the answer is to give up
   if (hc === 'air' && station && !(pick === 'bet' || pick === 'raise')) return LEAK_IDS[1];
   // 4. c-bets the flop multiway with a hand that is not strong; the answer is to check
@@ -129,4 +137,19 @@ export function leakOfPost(rec) {
     if (passive || small) return LEAK_IDS[5];
   }
   return null;
+}
+
+// ---- B-058: equity vs price for light calls when the table answer is withheld ----
+// A flop/turn decision facing a bet with no table grade (estimate: trust gate, sanity gate, solver error or no answer in time) is a
+// light-call chance when his equity is clearly under the price: eq < need - EQ_MARGIN. Folding is right; calling is the mistake.
+// Raises are left out (fold equity is not in this check). A decision still waiting for its late table answer (rec.early without
+// rec.lateWithheld) is not graded here: the late table grade may still land. -> null | {mistake, eq, need}
+export const EQ_MARGIN = 0.05;
+export function eqLightCall(rec) {
+  if (!rec || rec.mode !== 'clubwpt' || !(rec.street === 'flop' || rec.street === 'turn') || !rec.facing) return null;
+  if (rec.answerKind === 'table' || rec.assisted || rec.auto || rec.unreached) return null;
+  if (rec.early && !rec.lateWithheld) return null;
+  if (typeof rec.eq !== 'number' || typeof rec.need !== 'number' || !(rec.chosen === 'c' || rec.chosen === 'f')) return null;
+  if (!(rec.eq < rec.need - EQ_MARGIN)) return null;
+  return { mistake: rec.chosen === 'c', eq: rec.eq, need: rec.need };
 }

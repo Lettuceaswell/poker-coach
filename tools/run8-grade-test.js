@@ -42,6 +42,8 @@ const pos = {
   'club-post-no-bluff-station': [mk({ facing: false, ...hand(AIR), br: { pick: 'check', chosen: 'bet:8', posterior: { 1: STAT } } }), mk({ facing: true, ...hand(AIR), br: { pick: 'fold', posterior: { 1: STAT }, bettor: 1 } }), mk({ street: 'turn', facing: false, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', chosen: 'bet:6', posterior: { 1: post({ bigfish: .9, reg: .1 }) } } }), mk({ players: 3, street: 'river', facing: false, ...hand(AIR), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: STAT } } }), mk({ street: 'flop', facing: false, players: 2, ...hand(F.AIR), br: { pick: 'check', posterior: { 1: STAT } } })],
   'club-post-mw-cbet': [mk({ street: 'flop', facing: false, players: 3, ...hand(F.AIR), br: { pick: 'check', chosen: 'bet:3', posterior: { 1: REG, 2: REG }, live: [1, 2] } }), mk({ street: 'flop', facing: false, players: 4, ...hand(F.MED), br: { pick: 'check', live: [1, 2, 3], posterior: { 1: REG, 2: REG, 3: REG } } }), mk({ street: 'flop', facing: false, players: 3, ...hand(F.AIR), br: { pick: 'check', live: [1, 2], posterior: { 1: post({ casual: 1 }), 2: REG } } }), mk({ street: 'flop', facing: false, players: 5, ...hand(F.AIR), br: { pick: 'check', live: [1], posterior: { 1: REG } } }), mk({ street: 'flop', facing: false, players: 3, ...hand(F.MED), br: { pick: 'check', live: [1, 2], posterior: { 1: post({ casual: 1 }), 2: post({ casual: 1 }) } } })],
   'club-post-pot-control': [mk({ street: 'turn', facing: false, players: 3, ...hand(['Kh Ac', 'Ks 7d 2c 9h']), br: { pick: 'check', chosen: 'bet:12', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'river', facing: true, players: 3, ...hand(MED), need: 0.2, br: { pick: 'call', chosen: 'raise:30', live: [1, 2], bettor: 1, posterior: { 1: REG, 2: REG } } }), mk({ street: 'turn', facing: false, players: 4, pot: 30, ...hand(['7h Ac', 'Ks 7d 2c 9h']), br: { pick: 'bet:10', chosen: 'bet:25', live: [1, 2, 3], posterior: { 1: REG, 2: REG, 3: REG } } }), mk({ street: 'river', facing: false, players: 3, ...hand(STR), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'flop', facing: true, players: 3, need: 0.25, ...hand(F.STR), br: { pick: 'call', chosen: 'raise:20', bettor: 1, live: [1, 2], posterior: { 1: REG, 2: REG } } })],
+  // B-058: flop or turn, facing a bet, the table answer is fold (any hand class, any opponents)
+  'club-post-light-call': [mk({ street: 'flop', need: 0.3, ...hand(F.AIR), br: { pick: 'fold', posterior: { 1: REG } } }), mk({ street: 'turn', players: 4, ...hand(['7h Ac', 'Ks 7d 2c 9h']), br: { pick: 'fold', live: [1, 2, 3], posterior: { 1: REG, 2: REG, 3: REG } } }), mk({ street: 'flop', ...hand(F.AIR), br: { pick: 'fold', posterior: { 1: STAT } } }), mk({ street: 'turn', ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'fold', posterior: { 1: MAN } } }), mk({ street: 'flop', players: 3, ...hand(F.MED), br: { pick: 'fold', live: [1, 2], posterior: { 1: PASS, 2: REG } } })],
 };
 const neg = {
   'club-post-fold-river': [mk({ br: { pick: 'call' } }), mk({ ...hand(STR) }), mk({ ...hand(AIR) }), mk({ br: { posterior: { 1: MAN } } }), mk({ street: 'turn' }), mk({ need: 0.2 }), mk({ facing: false }), mk({ br: { posterior: { 1: REG } } })],
@@ -49,6 +51,7 @@ const neg = {
   'club-post-thin-value': [mk({ facing: false, br: { pick: 'check' } }), mk({ facing: false, ...hand(AIR), br: { pick: 'bet:6' } }), mk({ facing: false, ...hand(MON), br: { pick: 'bet:9' } }), mk({ facing: false, players: 3, br: { pick: 'bet:5', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ facing: true, br: { pick: 'bet:5' } }), mk({ facing: false, br: { pick: 'fold' } })],
   'club-post-no-bluff-station': [mk({ facing: false, ...hand(AIR), br: { pick: 'bet:8', posterior: { 1: STAT } } }), mk({ facing: false, ...hand(AIR), br: { pick: 'check', posterior: { 1: REG } } }), mk({ facing: false, ...hand(MED), br: { pick: 'check', posterior: { 1: STAT } } }), mk({ facing: false, ...hand(AIR), br: { pick: 'check', posterior: { 1: PASS } } }), mk({ facing: false, ...hand(AIR), br: { pick: 'check', posterior: { 1: MAN } } }), mk({ facing: false, ...hand(AIR), br: { pick: 'raise:20', posterior: { 1: STAT } } })],
   'club-post-mw-cbet': [mk({ street: 'flop', facing: false, players: 2, ...hand(F.AIR), br: { pick: 'check', posterior: { 1: REG } } }), mk({ street: 'flop', facing: false, players: 3, ...hand(F.AIR), br: { pick: 'bet:3', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'turn', facing: false, players: 3, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'flop', facing: false, players: 3, ...hand(F.MON), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'flop', facing: true, players: 3, need: 0.3, ...hand(F.AIR), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'flop', facing: false, players: 3, ...hand(F.STR), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } })],
+  'club-post-light-call': [mk({}), mk({ street: 'flop', ...hand(F.AIR), br: { pick: 'call', posterior: { 1: REG } } }), mk({ street: 'turn', facing: false, need: null, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', posterior: { 1: REG } } }), mk({ street: 'river', ...hand(AIR), br: { pick: 'fold', posterior: { 1: STAT } } }), mk({ street: 'flop', ...hand(F.MED), br: { pick: 'raise:9', posterior: { 1: REG } } }), mk({ street: 'preflop', br: { pick: 'fold' } })],
   'club-post-pot-control': [mk({ street: 'turn', facing: false, players: 2, ...hand(['Kh Ac', 'Ks 7d 2c 9h']), br: { pick: 'check' } }), mk({ street: 'turn', facing: false, players: 3, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'turn', facing: false, players: 3, pot: 30, ...hand(['Kh Ac', 'Ks 7d 2c 9h']), br: { pick: 'bet:20', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'turn', facing: false, players: 3, ...hand(['7h 7s', 'Ks 7d 2c 9h']), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'preflop', facing: false, players: 3, br: { pick: 'check' } }), mk({ street: 'river', facing: false, players: 3, ...hand(STR), br: { pick: 'bet:15', live: [1, 2], posterior: { 1: REG, 2: REG } } })],
 };
 for (const id of LEAK_IDS) {
@@ -58,7 +61,7 @@ for (const id of LEAK_IDS) {
   ok(n.length >= 5 && gotN.every(x => x !== id), `${id}: ${n.length} negatives never get it${gotN.every(x => x !== id) ? '' : ' got ' + JSON.stringify(gotN)}`);
 }
 ok(leakOfPost(null) === null && leakOfPost({ street: 'river' }) === null && leakOfPost({ street: 'preflop', br: { pick: 'fold' } }) === null, 'null / no br / preflop -> null');
-ok(LEAK_IDS.length === 6 && LEAK_IDS.every(id => /^[A-Z].*\.$/.test(LEAK_WORDS[id]) && !/\b(EV|equity|MDF|node|range advantage)\b/.test(LEAK_WORDS[id])), 'LEAK_WORDS: six plain sentences, no jargon');
+ok(LEAK_IDS.length === 7 && LEAK_IDS[6] === 'club-post-light-call' && LEAK_IDS.every(id => /^[A-Z].*\.$/.test(LEAK_WORDS[id]) && !/\b(EV|equity|MDF|node|range advantage)\b/.test(LEAK_WORDS[id])), 'LEAK_WORDS: seven plain sentences (B-058 adds light-call), no jargon');
 ok(LEAK_WORDS['club-post-fold-river'] === 'You call big river bets from passive players with medium hands. They are value most of the time.', 'fold-river sentence as specified');
 // mistake rule
 const b = (o) => ({ br: { pick: 'fold', chosen: 'call', lossBB: 2, close: false, pickLo: 0, chosenHi: -1, ...o } });
@@ -212,5 +215,34 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(!kept.some(k => k.startsWith('BTN vs open')) && kept.includes('UTG1 vs open|too tight') && kept.includes('UTG1 vs open|too loose') && kept.includes('CO first in|too loose'), 'BTN loose 3 + tight 1 (n 4) hidden; UTG1 pair at n 5 and a one-way leak kept: ' + kept.join(', '));
   ok(LW.leakRank(lk('x|too loose', 3)) === 'Most frequent habit' && LW.leakRank(lk('x|too loose', 3, 2.5)) === 'Costliest habit', 'rank label: Most frequent until priced in BB, then Costliest');
   ok(/data-leak-card="postflop">Postflop \(priority\)/.test(HM.homeInnerHTML({ top: null, chances: null, totalN: 0 })), 'ClubWPT home card labelled Postflop (priority)');
+}
+// ---------- B-058: light calls graded by equity vs price when the table answer is withheld ----------
+{
+  const HM = await import('../js/club-home.js'), LIGHT = 'club-post-light-call';
+  globalThis.localStorage = new Mem(); CP.reset();
+  const est = (o) => ({ street: 'flop', facing: true, need: 0.3, eq: 0.12, pot: 10, players: 3, mode: 'clubwpt', answerKind: 'estimate', quality: 'estimate', estimate: true, chosen: 'c', mix: [{ t: 'f', label: 'Fold', freq: 0.8 }, { t: 'c', label: 'Call', freq: 0.2 }], ...o });
+  CP.setPoolCheck(null); ok(!CP.recordDecision(est({})) && !localStorage.getItem(CP.KEY), 'gradingOn false: no equity grade either');
+  CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz');
+  const a = est({}), b = est({ chosen: 'f' }), c = est({ street: 'turn', eq: 0.28 }), d = est({ early: true }), e = est({ early: true, lateWithheld: 'trust gate' }), f = est({ assisted: true }), g = est({ chosen: 'r' }), h = est({ street: 'river' }), i = est({ facing: false, need: null });
+  const got = [a, b, c, d, e, f, g, h, i].map(r => CP.recordDecision(r));
+  ok(JSON.stringify(got) === JSON.stringify([true, true, false, false, true, false, false, false, false]), 'chances: flop call under the price, a fold, a late-withheld call count; within 5 points of the price, still waiting for the late answer, assisted, a raise, the river, unbet do not: ' + JSON.stringify(got));
+  ok(a.eqGrade && a.eqGrade.kind === 'equity-vs-price' && a.eqGrade.mistake === true && b.eqGrade.mistake === false && !c.eqGrade, 'record tagged eqGrade {kind: equity-vs-price, mistake}');
+  ok(!CP.recordDecision(a) && CP.eqSummary().n === 3 && CP.eqSummary().m === 2, 'counted once; eqSummary ' + JSON.stringify(CP.eqSummary()));
+  const st = JSON.parse(localStorage.getItem(CP.KEY)).ids[LIGHT];
+  ok(st.n === 0 && st.m === 0 && st.loss === 0 && st.eq.n === 3 && CP.chances(LIGHT).n === 0 && CP.topLeak() === null, 'kept apart from the vs-this-table record: table n/m/loss 0, no chance, no top leak, no BB price');
+  const rows = CP.progressRows(), lr = rows.find(r => r.id === LIGHT);
+  ok(lr && lr.eq.m === 2 && lr.n === 0, 'Progress lists light-call from its equity grades alone');
+  const ph = HM.progressRowsHTML(rows);
+  ok(/data-eq-light data-k="2" data-n="3"/.test(ph) && /Equity vs price/.test(ph) && !/Played right/.test(ph) && /No spot graded vs this table yet/.test(ph), 'Progress row: equity line labelled, no vs-this-table numbers');
+  const hh = HM.homeInnerHTML({ top: null, chances: null, totalN: 0, pending: [], eq: CP.eqSummary() });
+  ok(/data-eq-light/.test(hh) && /Not a table grade; no BB price/.test(hh) && !/BB every 100/.test(hh), 'home card: equity-vs-price line, never priced');
+  // a table-graded light call still counts in the table record, separately
+  const t = mk({ street: 'turn', ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'fold', chosen: 'call', lossBB: 3, pickLo: -0.2, chosenHi: -2, posterior: { 1: REG } } }); t.postLeak = leakOfPost(t);
+  ok(t.postLeak === LIGHT && CP.recordDecision(t) && CP.chances(LIGHT).n === 1 && CP.eqSummary().n === 3 && !t.eqGrade, 'table-graded light call: table record +1, equity record unchanged');
+  // late answer withheld: history.lateGraded hands it to the equity grade once
+  const H2 = await import('../js/history.js');
+  const late = est({ early: true }); ok(!CP.recordDecision(late), 'early estimate: not graded at log time');
+  late.lateWithheld = 'sanity gate'; H2.lateGraded(late, false); H2.lateGraded(late, false);
+  ok(late.eqGrade && CP.eqSummary().n === 4, 'late answer withheld: graded by equity vs price once (n ' + CP.eqSummary().n + ')');
 }
 console.log(fails ? `FAIL (${fails})` : 'PASS'); process.exit(fails ? 1 : 0);

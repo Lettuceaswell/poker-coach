@@ -26,14 +26,20 @@ export function closedMomentHTML(m) {
     <div class="lc-n"><span>${m.before.pct}%</span> <i>to</i> <b>${m.now.pct}%</b></div>
     <p class="lc-s">Right ${m.before.pct} percent of the time in your first ${m.before.n} spots here, ${m.now.pct} percent over your last ${m.now.n}. Played without coach help.</p></div>`;
 }
-// top = club-post topLeak() | null; chances = chances(top.id); totalN = all club postflop chances so far; pending = unshown closed moments
-export function homeInnerHTML({ top, chances, totalN = 0, pending = [] }) {
+// B-058: light calls graded by equity vs price (no table answer): their own line, never a table grade and never priced in BB
+export function eqLineHTML(eq, cls = 'small ch-eq') {
+  if (!eq || !eq.n) return '';
+  return `<p class="${cls}" data-eq-light data-k="${eq.m}" data-n="${eq.n}"><em class="alab">Equity vs price</em> (no table answer): you called ${eq.m} of ${eq.n} flop and turn bet${eq.n === 1 ? '' : 's'} your hand could not pay for (equity under the price). Not a table grade; no BB price.</p>`;
+}
+// top = club-post topLeak() | null; chances = chances(top.id); totalN = all club postflop chances so far; pending = unshown closed moments;
+// eq = club-post eqSummary() (B-058), shown only when it holds a mistake
+export function homeInnerHTML({ top, chances, totalN = 0, pending = [], eq = null }) {
   let body;
   if (top) body = `<span class="mode-title" data-club-top-leak="${esc(top.id)}"${top.n >= PRICE_MIN ? ` data-bb="${top.bb}"` : ' data-early="1"'}>${esc(top.words)} ${costHTML(top)}</span>${beforeNowHTML(chances)}`;
   else if (totalN >= CLEAN_MIN) body = `<span class="mode-title" data-club-empty="leakless">No open ClubWPT postflop leak</span><span class="mode-sub">Nothing is leaking over ${totalN} graded spots so far. It shows here the moment one does.</span>`;
   else if (totalN) body = `<span class="mode-title" data-club-empty="early">No ClubWPT postflop mistake yet</span><span class="mode-sub">${spotsTxt(totalN)} graded so far: too few graded spots to call it clean (${CLEAN_MIN} needed). Keep playing without peeking.</span>`;
   else body = `<span class="mode-title" data-club-empty="1">No ClubWPT postflop hands graded yet</span><span class="mode-sub">Play a few hands at the ClubWPT table. Your top postflop habit shows up here.</span>`;
-  return `${pending.map(closedMomentHTML).join('')}<span class="mode-kicker" data-leak-card="postflop">Postflop (priority) · top ClubWPT leak</span>${body}
+  return `${pending.map(closedMomentHTML).join('')}<span class="mode-kicker" data-leak-card="postflop">Postflop (priority) · top ClubWPT leak</span>${body}${eq && eq.m ? eqLineHTML(eq) : ''}
     <button id="clubHomeStart" class="btn primary wide" type="button">Warm up, then play</button>`;
 }
 // Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed:boolean}]
@@ -56,11 +62,12 @@ function rowStat(r) {
 }
 function verdictTxt(r) {
   const n = r.n ?? (r.chances && r.chances.n) ?? 0;
+  if (!n) return 'No spot graded vs this table yet.';
   if (r.closed) return 'Closed: played right over your latest 20 spots. It reopens if your play slips.';
   if (n < VERDICT_N) return `${n} of ${VERDICT_N} chances to a verdict (20 before, 20 now)`;
   return 'Verdict: still open. It closes at 80% right over your latest 20.';
 }
 export function progressRowsHTML(rows) {
   if (!rows.length) return '';
-  return `<div class="sec-h">ClubWPT postflop · vs this table</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak cp-row${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}<small class="cp-verdict" data-verdict>${verdictTxt(r)}</small></span>${rowStat(r)}</div>`).join('')}</div>`;
+  return `<div class="sec-h">ClubWPT postflop · vs this table</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak cp-row${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}<small class="cp-verdict" data-verdict>${verdictTxt(r)}</small></span>${(r.n ?? (r.chances && r.chances.n)) ? rowStat(r) : ''}${r.eq && r.eq.n ? eqLineHTML(r.eq, 'cp-eq') : ''}</div>`).join('')}</div>`;
 }

@@ -1584,7 +1584,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else rec.estimate = true;
+    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; } // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
     if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;
@@ -2219,7 +2219,7 @@ function paintClubHome() {
   CP.evaluate();
   const top = CP.topLeak(), pending = CP.pendingClosed();
   const totalN = Object.values(CP.data().ids).reduce((a, L) => a + (L.n || 0), 0);
-  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending });
+  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary() }); // R1 B-058: equity-vs-price light calls, own line
   $('clubHomeStart').addEventListener('click', () => { markClubMoments(); closePanel(); (CLUBL.openToday || CLUBL.openWarmup)(); });
 }
 function showMenu() {

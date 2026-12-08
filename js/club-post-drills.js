@@ -56,6 +56,7 @@ export const HINTS = {
   'club-post-mw-cbet': { idea: 'With several players someone usually has a piece of the flop.', steps: ['Count the players still in.', 'Each extra player makes a c-bet with a weak hand lose more often.', 'Check weak hands, bet the strong ones.'], brief: 'How many players, and is my hand strong?', min: 'How many players?' },
   'club-post-call-maniac': { idea: 'A maniac bets with many weak hands. Your medium hand is often best.', steps: ['Think of all the hands a maniac bets with.', 'Most of them are weaker than your pair.', 'Call, and let them keep betting.'], brief: 'How many weak hands does a maniac bet?', min: 'Maniac range?' },
   'club-post-pot-control': { idea: 'One pair in a pot with several players is not worth a big pot.', steps: ['Count the players.', 'One pair rarely wins a big multiway pot.', 'Keep the pot small: check, call, or bet small.'], brief: 'Is one pair worth a big pot with this many players?', min: 'Keep it small?' },
+  'club-post-light-call': { idea: 'A call has to win often enough to pay its price. Loose players bet real hands on the flop and turn.', steps: ['Work out the price: what you call over the pot after your call.', 'Count how often your hand wins from here, draws included.', 'If it wins less often than the price, fold.'], brief: 'Does my hand win often enough for this price?', min: 'Price vs hand?' },
 };
 export function hintHTML(leak, lvl, esc = (x) => x) {
   const h = HINTS[leak] || HINTS['club-post-thin-value'];

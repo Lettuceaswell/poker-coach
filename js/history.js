@@ -71,6 +71,7 @@ export function logDecision(rec) {
 export function lateGraded(rec, graded) {
   if (!rec) return;
   if (graded && !rec.lateCounted) { rec.lateCounted = true; if (rec.mode === 'clubwpt') CP.recordDecision(rec); }
+  else if (!graded && rec.mode === 'clubwpt') CP.recordDecision(rec); // R1 B-058: the late answer was withheld: a light call is graded by equity vs price (once)
   if (rec.mode === 'clubwpt') CLUB.persist(); else persist();
 }
 
