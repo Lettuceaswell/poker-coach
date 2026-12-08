@@ -1064,14 +1064,17 @@ async function maybeReadTable() {
   order.forEach(i => { pers[i] = ps[i].persona; });
   const done = openPanel('Read the table', RD.questionHTML(q, labels));
   const view = panelView();
-  let seat = null;
+  let seat = null, touched = false;
   const conf = view.querySelector('[data-read-conf]');
-  conf.addEventListener('input', () => { view.querySelector('[data-read-confval]').textContent = conf.value + '%'; });
+  const ready = () => { view.querySelector('[data-read-submit]').disabled = !(seat != null && touched); };
+  const touch = () => { touched = true; conf.classList.remove('untouched'); view.querySelector('[data-read-confval]').textContent = conf.value + '%'; ready(); };
+  ['input', 'change', 'pointerup', 'keyup'].forEach(ev => conf.addEventListener(ev, touch));
   view.addEventListener('click', (e) => {
     const s = e.target.closest('[data-read-seat]');
-    if (s) { seat = +s.dataset.readSeat; view.querySelectorAll('[data-read-seat]').forEach(b => { b.classList.toggle('on', b === s); b.style.borderColor = b === s ? '#fff' : '#666'; b.style.borderWidth = b === s ? '4px' : '2px'; }); view.querySelector('[data-read-submit]').disabled = false; return; }
+    if (s) { seat = +s.dataset.readSeat; view.querySelectorAll('[data-read-seat]').forEach(b => { b.classList.toggle('on', b === s); b.style.borderColor = b === s ? '#fff' : '#666'; b.style.borderWidth = b === s ? '4px' : '2px'; }); ready(); return; }
     if (e.target.closest('[data-read-skip]')) { panelBack(); return; }
-    if (e.target.closest('[data-read-submit]') && seat != null) {
+    if (e.target.closest('[data-read-submit]') && seat != null && touched) {
+      RD.markAsked(q);
       const entry = RD.add(RD.makeEntry(q, seat, +conf.value));
       view.innerHTML = RD.revealHTML(entry, labels, pers);
       return;

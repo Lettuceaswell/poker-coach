@@ -1194,3 +1194,14 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 .btn.coach-pick::before { content: "\2713"; color: var(--go); font-weight: 800; margin-right: 6px; }
 .btn.coach-pick:disabled { opacity: 1; }
 .btn.rec.coach-pick::before { color: inherit; }
+/* B-039: Read the table: no preset confidence (thumb hidden until touched), labelled ends, a gap between Lock in and Skip; toasts hide under any open panel */
+[data-read-table] .read-conf { width: 100%; margin-bottom: 4px; }
+[data-read-table] .read-conf.untouched { -webkit-appearance: none; appearance: none; background: transparent; }
+[data-read-table] .read-conf.untouched::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #3a3a3e; }
+[data-read-table] .read-conf.untouched::-moz-range-track { height: 6px; border-radius: 3px; background: #3a3a3e; }
+[data-read-table] [data-read-submit]:disabled { opacity: .45; }
+[data-read-table] .read-conf.untouched::-webkit-slider-thumb { opacity: 0; }
+[data-read-table] .read-conf.untouched::-moz-range-thumb { opacity: 0; }
+[data-read-table] .read-ends { display: flex; justify-content: space-between; margin: 2px 0 0; }
+[data-read-table] .read-btns { display: grid; gap: 14px; margin-top: 16px; }
+body:has(#panel.on) #autoFoldNote { display: none !important; }

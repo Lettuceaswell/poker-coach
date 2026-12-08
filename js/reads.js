@@ -14,19 +14,29 @@ export function add(entry, ls = globalThis.localStorage) {
   try { ls.setItem(KEY, JSON.stringify(a.slice(-500))); } catch { /* no storage */ }
   return entry;
 }
-// players: game.players; returns {archetype, truth:[player idx]} or null. Prefers the calling station.
-export function pickQuestion(players, handNo = 0) {
+// Questions answered this page session ("archetype:seats"): the same lineup never gets the same question twice in one sitting.
+const asked = new Set();
+export const askedKey = (q) => `${q.archetype}:${q.truth.slice().sort((a, b) => a - b).join(',')}`;
+export function markAsked(q, set = asked) { set.add(askedKey(q)); }
+// players: game.players; returns {archetype, truth:[player idx], seats, base} or null. Prefers the calling station.
+// base = the chance a blind tap is right (answer seats / opponent seats); it is the floor of the confidence slider.
+export function pickQuestion(players, handNo = 0, seen = asked) {
   const by = {};
-  players.forEach((p, i) => { if (!p.isHero && p.persona && NAMES[p.persona]) (by[p.persona] ||= []).push(i); });
-  const keys = Object.keys(by);
+  let seats = 0;
+  players.forEach((p, i) => { if (p.isHero) return; seats++; if (p.persona && NAMES[p.persona]) (by[p.persona] ||= []).push(i); });
+  const keys = Object.keys(by).filter(k => !seen.has(askedKey({ archetype: k, truth: by[k] })));
   if (!keys.length) return null;
-  const archetype = by.fish ? 'fish' : keys[handNo % keys.length];
-  return { archetype, truth: by[archetype] };
+  const archetype = keys.includes('fish') ? 'fish' : keys[handNo % keys.length];
+  return { archetype, truth: by[archetype], seats, base: by[archetype].length / Math.max(1, seats) };
 }
+// lowest confidence the slider offers: the blind-guess rate, rounded down to the 5-point step (never below 5)
+export const confFloor = (q) => Math.max(5, Math.floor(100 * (q.base || 1 / 7) / 5) * 5);
 export function makeEntry(q, seat, conf, now = Date.now()) {
-  return { t: now, seat, truth: q.truth.slice(), hit: q.truth.includes(seat), conf: Math.max(50, Math.min(100, Math.round(conf))), archetype: q.archetype };
+  const e = { t: now, seat, truth: q.truth.slice(), hit: q.truth.includes(seat), conf: Math.max(1, Math.min(100, Math.round(conf))), archetype: q.archetype };
+  if (q.base != null) { e.base = Math.round(q.base * 1000) / 1000; e.seats = q.seats; }
+  return e;
 }
-const BUCKETS = [[50, 69], [70, 84], [85, 100]];
+const BUCKETS = [[1, 49], [50, 69], [70, 84], [85, 100]];
 export function stats(reads) {
   const n = reads.length;
   if (!n) return { n: 0, hits: 0, hitRate: 0, avgConf: 0, gap: 0, brier: 0, buckets: [] };
@@ -61,12 +71,15 @@ function miniTable(seats, inner) {
 const CIRCLE = 'position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:12px;line-height:1.15;text-align:center';
 export function questionHTML(q, seats) {
   const btns = miniTable(seats, (s, pos) => `<li style="display:contents"><button class="read-seat" data-read-seat="${s.i}" aria-label="${esc(s.side || 'Seat')}" style="${pos};${CIRCLE};background:#222;color:#fff;border:2px solid #666">${esc(s.side || '')}</button></li>`);
+  const lo = confFloor(q);
+  // no preset confidence: the thumb stays hidden and Lock in stays off until he touches the slider (calibration measures him, not a default)
   return `<div data-read-table><h4>Read the table</h4><p>Which seat is the ${NAMES[q.archetype]}? Tap where they sit, relative to you.</p>
     ${btns}
-    <p class="small dim" style="margin-top:14px">How sure are you? <b data-read-confval>75%</b></p>
-    <input type="range" min="50" max="100" value="75" step="5" data-read-conf aria-label="Confidence">
-    <button class="btn wide primary" data-read-submit disabled>Lock in my read</button>
-    <button class="btn wide" data-read-skip>Skip</button></div>`;
+    <p class="small dim" style="margin-top:14px">How sure are you? <b data-read-confval>touch the slider</b></p>
+    <input type="range" class="read-conf untouched" min="${lo}" max="100" value="${Math.round((lo + 100) / 10) * 5}" step="5" data-read-conf aria-label="Confidence">
+    <p class="small dim read-ends"><span>${lo}% = a blind guess</span><span>100% = certain</span></p>
+    <div class="read-btns"><button class="btn wide primary" data-read-submit disabled>Lock in my read</button>
+    <button class="btn wide" data-read-skip>Skip</button></div></div>`;
 }
 export function revealHTML(entry, seats, personas) {
   const where = (s) => s.side ? `the seat on your ${s.side.toLowerCase()}` : 'that seat';

@@ -39,7 +39,11 @@ try {
   const txt = await p.locator('[data-read-table]').innerText();
   ok(/Which seat is the (Calling station|Regular|Casual|Big fish|Maniac)\?/.test(txt), 'question text: ' + txt.split('\n')[1]);
   ok(await p.locator('[data-read-seat]').count() === 7, '7 tappable opponent seats');
-  ok(await p.locator('input[type=range][data-read-conf]').evaluate(e => e.min === '50' && e.max === '100'), 'confidence slider 50-100');
+  // B-039: the floor is the blind-guess rate (answer seats / 7, rounded down to 5), no preset value, Lock in waits for a seat AND a slider touch
+  ok(await p.locator('input[type=range][data-read-conf]').evaluate(e => +e.min >= 5 && +e.min < 50 && e.max === '100' && e.classList.contains('untouched')), 'confidence slider runs from the blind-guess rate to 100, untouched');
+  await p.locator('[data-read-seat]').first().click();
+  ok(await p.locator('[data-read-submit]').isDisabled(), 'Lock in stays off after a seat tap until the slider is touched');
+  ok(await p.evaluate(() => { const a = document.querySelector('[data-read-submit]').getBoundingClientRect(), b = document.querySelector('[data-read-skip]').getBoundingClientRect(); return b.top - a.bottom >= 8; }), 'gap between Lock in and Skip');
   ok(await p.locator('[data-read-reveal]').count() === 0, 'no reveal before answering');
   await p.screenshot({ path: SHOT + '/question.png' });
   await p.click('[data-read-skip]'); await sleep(300);
