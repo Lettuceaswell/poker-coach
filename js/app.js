@@ -412,13 +412,23 @@ function render() {
   $('heroStack').textContent = num(h.stack);
   // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it
   { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<br>${session.topups} top-up${session.topups > 1 ? 's' : ''}` : ''}` : ''; }
-  $('heroHand').textContent = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
+  { const full = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
+    $('heroHand').textContent = shortHand(full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
   $('heroBox').classList.toggle('winner', wins.has(heroI));
   renderHeroCards(h);
   renderActions();
   applySweep();
   placeTable();
   desk.sync();
+}
+
+// R1 B-048: the seat box has room for one line: long hand names use rank letters ("Two Pair, Kings & Fives" -> "Two Pair, K & 5")
+const RANK_W = { Aces: 'A', Kings: 'K', Queens: 'Q', Jacks: 'J', Tens: 'T', Nines: '9', Eights: '8', Sevens: '7', Sixes: '6', Fives: '5', Fours: '4', Threes: '3', Twos: '2',
+  Ace: 'A', King: 'K', Queen: 'Q', Jack: 'J', Ten: 'T', Nine: '9', Eight: '8', Seven: '7', Six: '6', Five: '5', Four: '4', Three: '3', Two: '2' };
+function shortHand(t) {
+  if (t.length <= 15) return t;
+  const [head, ...rest] = t.split(', ');
+  return rest.length ? `${head}, ${rest.join(', ').replace(/\b(Aces|Kings|Queens|Jacks|Tens|Nines|Eights|Sevens|Sixes|Fives|Fours|Threes|Twos|Ace|King|Queen|Jack|Ten|Nine|Eight|Seven|Six|Five|Four|Three|Two)\b/g, (w) => RANK_W[w])}` : t;
 }
 
 // Bet chips and the two card backs of each opponent are placed from the real rects of the seat parts, the board and

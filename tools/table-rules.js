@@ -12,6 +12,10 @@
 //   T8  seat parts and chips stay clear of the top bar (back, Analysis, blinds, units, gear)
 //   T10 the coach/grade line never runs under the pot amount, and the hero box text stays inside the box
 //   T9  opponents' stacks are not on the table (phone): they live in the tap-to-open profile
+//   T11 the coach/grade line text never runs under the size row (quick chips, hero bet chip) or the action buttons (R1 B-048)
+//   T12 hero box text (hand name, stack, table result) never overlaps the position circle or each other (R1 B-048)
+//   T13 banners (coach-on note, auto-fold note) never cover the board, the coach line, the actions or a seat (R1 B-013)
+//   T5 also judges the end-of-hand frame: shown cards fully on screen (tools/table-shots.js now judges it)
 export const RULES = () => {
   const R = (e) => e.getBoundingClientRect();
   const vis = (e) => { if (!e) return false; const r = R(e), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && +cs.opacity > 0.05 && cs.display !== 'none'; };
@@ -64,6 +68,22 @@ export const RULES = () => {
     if (vis(pot) && pot.textContent.trim() && st) { const pr = R(pot); const w = document.createTreeWalker(st, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 1 && hit(r, pr, 2)) { out.push({ rule: 'T10', seat: 'status', what: 'coach text under the pot: ' + n.textContent.trim().slice(0, 24) }); break; } } }
     const hb = document.getElementById('heroBox'); if (hb) { const br = R(hb); for (const e of hb.querySelectorAll('.hero-hand, .hero-stack, .hero-net')) { if (!e.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(e); for (const r of rg.getClientRects()) if (r.width > 1 && (r.left < br.left - 1 || r.right > br.right + 1)) { out.push({ rule: 'T10', seat: 'hero', what: e.className + ' text outside the box' }); break; } } } }
+  { // T11: coach/grade text vs the size row and the action buttons
+    const st = document.getElementById('status');
+    const below = [...document.querySelectorAll('#quick button, #heroBet, #actions button')].filter(e => vis(e) && (e.id !== 'heroBet' || e.textContent.trim())).map(R);
+    if (st && below.length) { const w = document.createTreeWalker(st, NodeFilter.SHOW_TEXT); let n, done = false;
+      while (!done && (n = w.nextNode())) { if (!n.textContent.trim() || !vis(n.parentElement)) continue; const rg = document.createRange(); rg.selectNodeContents(n);
+        for (const r of rg.getClientRects()) { if (r.width <= 1) continue; if (below.some(b => hit(r, b, 1))) { out.push({ rule: 'T11', seat: 'status', what: 'coach text under the size row/actions: ' + n.textContent.trim().slice(0, 24) }); done = true; break; } } } } }
+  { // T12: hero box parts never overlap each other (3 px slack: a big font's glyph box bleeds past its own line box)
+    const hb = document.getElementById('heroBox');
+    if (hb && vis(hb)) { const txt = (e) => { const rs = []; const rg = document.createRange(); rg.selectNodeContents(e); for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) rs.push(r); return rs; };
+      const parts = [['hand', hb.querySelector('.hero-hand')], ['stack', hb.querySelector('.hero-stack')], ['net', hb.querySelector('.hero-net')], ['coach', hb.querySelector('.coach-tog')]].filter(([, e]) => e && vis(e) && e.textContent.trim()).map(([k, e]) => ({ k, rs: txt(e) }));
+      const posE = hb.querySelector('.hero-pos'); if (posE && vis(posE)) parts.push({ k: 'position', rs: [R(posE)] });
+      for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) if (parts[i].rs.some(a => parts[j].rs.some(b => hit(a, b, 3)))) out.push({ rule: 'T12', seat: 'hero', what: parts[i].k + ' on ' + parts[j].k }); } }
+  { // T13: floating notes never cover table parts
+    const notes = [...document.querySelectorAll('#coachNote, #autoFoldNote')].filter(e => vis(e) && e.classList.contains('on')).map(R);
+    if (notes.length) { const keep = [...document.querySelectorAll('#board .card, #status, #actions button, #seats .pos, #heroCards .card')].filter(vis).map(R);
+      for (const nr of notes) if (keep.some(k => hit(nr, k, 1))) out.push({ rule: 'T13', seat: 'note', what: 'banner covers the table' }); } }
   if (!g.handOver) g.players.forEach((p, i) => {
     if (!p.bet || p.isHero) return;
     const s = document.getElementById('seat-' + i), c = s?.querySelector('.bet-chip');
