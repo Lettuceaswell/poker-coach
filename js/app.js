@@ -2,7 +2,8 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt } from './coach.js';
+import { isUnreached, UNREACHED_WORDS } from './mix-util.js';
 import { RARE_VIS, spotClass } from './coverage.js';
 import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
@@ -1134,6 +1135,8 @@ function readSpot(force) {
   if (m.quality === 'off') return { ...base, off: true, why: m.why };
   const probs = strategyAt(S.strat, m.node, cls);
   if (!probs) return { ...base, off: true, why: 'no data' };
+  // B-021: a flat row where this hand never gets is a placeholder, not an answer: logged, never graded
+  if (isUnreached(probs, { reach: reachAt(S.strat, n, m.path, m.node.p)[cls] })) base.unreached = true;
   const cur = Math.max(...game.players.map(p => p.bet)) / BB;
   // isolating limpers: the open size plus 1 BB per limper (unopened pots only)
   const iso = (a) => (a.t === 'r' && m.limpers && a.to < STACK && game.players.every(p => p.bet <= BB) ? a.to + m.limpers : a.to);
@@ -1153,7 +1156,7 @@ function readSpot(force) {
   const clubFirstIn = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB'].includes(base.pos) && game.players.every(p => p.bet <= BB);
   if (isClub() && S.pool && !m.limpers && m.quality === 'exact' && !clubFirstIn) {
     const tp = strategyAt(S.pool.strat, m.node, cls);
-    if (tp) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
+    if (tp && !isUnreached(tp)) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
   }
   // ClubWPT: thin or approximate spots (and limped 7/8-seat spots with no table answer) are labelled estimates, never counted as exact
   const estimate = isClub() && spotClass({ quality: m.quality, vis: S.vis[m.node.id], limpers: m.limpers, big: n >= 7, hasPool: !!S.pool }) === 'estimate';
@@ -1341,7 +1344,8 @@ function grade(type, toChips) {
   const topT = pickDir({ mix: sp.bal || sp.mix }); // one shared pick: the grade chip and the calibration verdict read the same function
   const mine = { freq: f };
   const top = topT === t ? mine : null;
-  const [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+  let [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+  if (sp.unreached) [bword, bcls] = ['Not graded', 'n']; // B-021: Balanced never reaches this spot with this hand
   let word = bword, cls = bcls, poolRec = null, brG = null;
   if (brLive && !(sp.brState === 'ready' && sp.br)) { word = 'Estimate'; cls = 'n'; } // no table answer was ready: nothing to grade against
   if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: graded vs the shown pick, never a mistake when close
@@ -1363,7 +1367,7 @@ function grade(type, toChips) {
     const tp = [...sp.tbl].sort((a, b) => b.freq - a.freq)[0];
     poolRec = { grade: word, gcls: cls, pick: tp ? tp.label : null, mix: sp.tbl.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })) };
   }
-  if (sp.quality === 'exact' && !sp.rare && !assisted) {
+  if (sp.quality === 'exact' && !sp.rare && !assisted && !sp.unreached) {
     session.pfN++;
     if (cls === 'g') session.pfGood++;
   }
@@ -1371,7 +1375,7 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'Not reached: Balanced never takes your line with ' + sp.hand + ', so nothing to grade' : brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
@@ -1419,6 +1423,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   }
   if (assisted) rec.assisted = true;
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
+  if (sp.unreached) { rec.unreached = true; rec.estimate = true; } // B-021: placeholder mix: kept in the hand, out of every leak and chance
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot
     const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
@@ -1571,6 +1576,7 @@ async function openCoachPanel() {
     const d = strat ? preflopDetail(game, heroI, strat) : null;
     if (!d) { html = '<p class="dim">No solution for this spot yet.</p>'; }
     else {
+      if (cs.unreached) html += `<section><p class="unreached" data-unreached>${UNREACHED_WORDS.replace('this hand', cs.hand)} The flat mix below is a placeholder.</p></section>`; // B-021
       html += `<section><h4>Your range here${isClub() ? ' (Balanced)' : ''}</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
       html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
       if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
@@ -1710,9 +1716,23 @@ $('seats').addEventListener('click', (e) => {
 });
 
 // Replay of one logged hand
+// B-021: a stored preflop mix that is flat where his hand never gets (the solve's placeholder) is not an answer. New records
+// carry rec.unreached; old ones are recognised from the mix plus his own reach on the stored path.
+function stepUnreached(d, grid) {
+  if (d.unreached) return true;
+  if (d.street !== 'preflop' || !d.mix) return false;
+  return isUnreached(d.mix, { reach: grid && grid.reach && d.cls != null ? grid.reach[d.cls] : null });
+}
+const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNREACHED_WORDS.replace('this hand', d.hand) : UNREACHED_WORDS}</p>`;
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
     const grid = d.street === 'preflop' ? storedPreflopGrid(strategies, d) : null;
+    if (stepUnreached(d, grid)) {
+      return `<div class="rstep" data-k="${k}">
+      <div class="rstep-head"><span class="grade n">Not graded</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Raise to'} ${+d.size.toFixed(1)}` : 'Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
+      <div class="rstep-body">${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
+    }
     return `<div class="rstep" data-k="${k}">
       <div class="rstep-head"><span class="grade ${d.pool ? d.pool.gcls || d.gcls : d.gcls}">${d.pool ? d.pool.grade : d.grade}</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
@@ -1739,7 +1759,8 @@ $('panelBody').addEventListener('click', (e) => {
 
 function handRows(hands) {
   return hands.map(h => {
-    const worst = h.decisions.some(d => d.gcls === 'r') ? 'r' : h.decisions.some(d => d.gcls === 'y') ? 'y' : h.decisions.length ? 'g' : '';
+    const ds = h.decisions.filter(d => !stepUnreached(d, null)); // B-021: a placeholder spot never colours the hand
+    const worst = ds.some(d => d.gcls === 'r') ? 'r' : ds.some(d => d.gcls === 'y') ? 'y' : ds.length ? 'g' : '';
     const sub = `Pot ${(+H.potOf(h)).toFixed(1).replace(/\.0$/, '')} BB · ${h.street || (h.board && h.board.length >= 5 ? 'river' : h.board && h.board.length === 4 ? 'turn' : h.board && h.board.length === 3 ? 'flop' : 'preflop')}${h.mode === 'clubwpt' ? '' : ' · 6-max'}`;
     return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span></span><span class="hpos">${h.pos}</span>
       ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="dot ${worst}"></span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
