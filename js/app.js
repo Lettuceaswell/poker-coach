@@ -2240,7 +2240,7 @@ function showMenu() {
   $('menuLeaks').classList.toggle('has', !!lk);
   todayHome();
   paintClubHome();
-  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine(); $('conceptSub').textContent = conceptLine();
+  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); $('conceptSub').textContent = conceptLine();
   $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
   $('menuTrend').innerHTML = progressMini();
   LAD.refreshHome();

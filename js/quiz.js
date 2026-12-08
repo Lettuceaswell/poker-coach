@@ -237,10 +237,17 @@ let served = 0; // items shown in this page load (a quiz-only session counts its
 export function inSessionDue(streamN) { return q.some(x => x.due <= streamN); }
 export const crossDayDue = () => SCH.hasDue('quiz');
 export function nextSpec(H, streamN, opts = {}) {
+  // B-018: a returning question keeps its schedule identity (sig) but gets new numbers of the same kind (varied re-tests train the
+  // skill, identical ones the item: Schmidt & Bjork 1992)
+  const vary = (sp) => {
+    let v = newSpec(H, sp.kind);
+    if (sigOf(v) === sp.sig && sp.kind !== 'blocker' && sp.kind !== 'spr') { const alt = SAMPLE.filter(([P, B]) => P !== sp.P || B !== sp.B); const [P, B] = pick(alt); v = { kind: sp.kind, src: 'sample', P, B }; }
+    return { ...v, sig: sp.sig };
+  };
   const i = q.findIndex(x => x.due <= streamN);
-  if (i >= 0) { const x = q.splice(i, 1)[0]; return { spec: x.spec, review: true, box: x.box }; }
+  if (i >= 0) { const x = q.splice(i, 1)[0]; return { spec: vary(x.spec), review: true, box: x.box }; }
   const d = SCH.takeDue('quiz');
-  if (d && d.spec) return { spec: d.spec, review: true, box: 0, cross: true };
+  if (d && d.spec) return { spec: vary(d.spec), review: true, box: 0, cross: true };
   if (cyc == null) cyc = rnd(CYCLE.length);
   let kind = CYCLE[cyc++ % CYCLE.length];
   if (opts.moneyOnly && !MONEY_KINDS.includes(kind)) kind = pick(MONEY_KINDS);

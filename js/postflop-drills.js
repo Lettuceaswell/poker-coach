@@ -3,12 +3,12 @@
 // there is a chance the next item is a postflop spot (interleaving, Rohrer & Taylor 2007).
 // Ask first, reveal on tap (retrieval practice, Roediger & Karpicke 2006); the reveal prices every
 // option in BB against the best one (specific feedback, Hattie & Timperley 2007). A missed spot
-// returns in 2-3 items, then ~10, then ~22 (expanding gaps, Cepeda et al. 2006).
+// comes back once, 3-4 items later, as a sibling spot (same street, facing and line; unscored), and the spot itself is due
+// the next day through schedule.js (B-018; expanding gaps across days, Cepeda et al. 2006).
 // Only the solver's best option is ever green.
 const R = '23456789TJQKA', SG = { s: '♠', h: '♥', d: '♦', c: '♣' }, SI = { s: 0, h: 1, d: 2, c: 3 };
 const LINE_NAMES = { 'BTN-BB-SRP': 'BTN opens, BB calls', 'CO-BB-SRP': 'CO opens, BB calls', 'SB-BB-SRP': 'SB opens, BB calls', 'BTN-BB-3BP': 'BTN opens, BB 3-bets, BTN calls' };
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const GAPS = [[2, 3], [9, 11], [20, 24]];
 import { postflopLine } from './prior-action.js';
 import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, optName } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
@@ -36,11 +36,18 @@ const G = () => ctxRef.H.history.drills.n;
 const difOf = (x) => { const s = (SPOTS || []).find(y => y.id === x.id); return s ? 1 - Math.max(...s.mix) : null; };
 const ready = (x) => x.due <= G() && !holdReview(ctxRef.H, x, difOf(x));
 const isDue = (st) => st.q.some(ready);
+const recent = []; // spot ids shown in this page load (siblings avoid them)
+function siblingOf(all, o) {
+  const c = all.filter(x => x.id !== o.id && x.street === o.street && !!x.facing === !!o.facing && !recent.includes(x.id));
+  const same = c.filter(x => x.line === o.line && x.hero === o.hero), pool = same.length ? same : c;
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
 function pick(all, st, plan0) {
   const H = ctxRef.H, pl = plan0 || { focus: false, reviewOK: true, focusInfo: null };
   if (pl.reviewOK) {
     const i = st.q.findIndex(ready);
-    if (i >= 0) { const it = st.q.splice(i, 1)[0]; const s = all.find(x => x.id === it.id); if (s) return { s, box: it.box, review: 'missed', leak: leakForPost(leakPlan(H), s) }; }
+    // B-018: the one in-session return is a sibling (same street, facing and line; another spot), unscored; none left: dropped
+    if (i >= 0) { const it = st.q.splice(i, 1)[0]; const o = all.find(x => x.id === it.id); const s = o && siblingOf(all, o); if (s) return { s, box: 0, review: 'missed', ret: true, leak: leakForPost(leakPlan(H), s) }; }
     const cd = SCH.takeDue('post'); // across days: due items go before new ones
     if (cd) { const s = all.find(x => x.id === cd.id); if (s) return { s, box: 0, review: 'due', leak: leakForPost(leakPlan(H), s) }; }
   }
@@ -63,13 +70,13 @@ async function show() {
   const { openPanel, panelView, H } = ctxRef;
   const st = loadQ();
   const pl = planned; planned = null;
-  const { s, box, review, leak } = pick(all, st, pl); saveQ(st);
-  lastStreet = s.street;
+  const { s, box, review, leak, ret } = pick(all, st, pl); saveQ(st);
+  lastStreet = s.street; recent.push(s.id); if (recent.length > 40) recent.shift();
   const best = s.mix.indexOf(Math.max(...s.mix)), evBest = Math.max(...s.ev);
   const where = s.hero === 'OOP' ? 'You act first' : s.facing ? `IP, facing a ${s.facing} BB bet` : 'IP, checked to you';
   const nm = { flop: 'Flop', turn: 'Turn', river: 'River' }[s.street];
   const lvl = fadeLevel(H);
-  const ln = leakLine(H, { focus: !!pl?.focus && matchesFocus(pl.focusInfo, s), kind: 'post', type: 'postflop ' + s.street, leak, review });
+  const ln = leakLine(H, { focus: !!pl?.focus && matchesFocus(pl.focusInfo, s), kind: 'post', type: 'postflop ' + s.street, leak, review: ret ? 'sibling' : review });
   openPanel('Drills', `<div class="drill" data-judgment="drill-postflop" data-dif="${(1 - Math.max(...s.mix)).toFixed(3)}" data-review="${review ? 1 : 0}" data-leak="${esc(ln.leak)}" data-why="${esc(ln.why)}" data-solver="best:${best},worst:${s.mix.indexOf(Math.min(...s.mix))}">
     <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
     ${postflopLine(s) ? `<p class="drill-line">${esc(postflopLine(s))}</p>` : ''}
@@ -88,14 +95,15 @@ async function show() {
     const i = +b.dataset.i, f = s.mix[i], cost = evBest - s.ev[i];
     const [word, gc] = i === best || f >= 0.5 ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'y'] : ['Mistake', 'r'];
     const ok = gc !== 'r';
-    if (!ok) st.q.push({ id: s.id, box: 0, due: G() + (review ? 5 : 3) + Math.floor(Math.random() * (review ? 3 : 2)) }); // missed again on return: wait 4-6 items, not 2-3
-    else if (review && box + 1 < GAPS.length) { const g = GAPS[box + 1]; st.q.push({ id: s.id, box: box + 1, due: G() + 1 + g[0] + Math.floor(Math.random() * (g[1] - g[0] + 1)) }); }
-    SCH.record('post', s.id, ok, { id: s.id });
+    // B-018: one return per miss, as a sibling; the return is unscored (no drill stats, no reward) and never requeued; a missed
+    // return is due tomorrow like any miss. A cross-day review ('due') is scored as usual.
+    if (!ok && !ret) st.q.push({ id: s.id, box: 0, due: G() + 3 + Math.floor(Math.random() * 2) });
+    if (!ret || !ok) SCH.record('post', s.id, ok, { id: s.id });
     const cur = loadQ(); cur.q = st.q; saveQ(cur);
     const typeKey = 'postflop ' + s.street, prior = H.typeAccuracy(typeKey), lvl0 = levelBefore(H, typeKey);
-    H.recordDrill(ok, { n: 0, label: 'postflop', type: typeKey, where: s.facing > 0 ? `${s.street} facing a bet` : `${s.street} ${s.hero === 'OOP' ? 'acting first' : 'checked to'}` });
+    if (!ret) H.recordDrill(ok, { n: 0, label: 'postflop', type: typeKey, where: s.facing > 0 ? `${s.street} facing a bet` : `${s.street} ${s.hero === 'OOP' ? 'acting first' : 'checked to'}` });
     H.history.drills.queue = (H.history.drills.queue || []).filter(x => x.label !== 'postflop'); H.save(); // postflop reviews live in the postflop queue
-    const rwd = rewardFor({ correct: i === best, topFreq: s.mix[best], prior, now: H.typeAccuracy(typeKey), split: H.typeSplit(typeKey), review, label: typeKey }); // counts in drill stats; the dummy preflop-queue entry is ignored there
+    const rwd = ret ? null : rewardFor({ correct: i === best, topFreq: s.mix[best], prior, now: H.typeAccuracy(typeKey), split: H.typeSplit(typeKey), review, label: typeKey }); // counts in drill stats; the dummy preflop-queue entry is ignored there
     acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });
     const sizes = s.opts.map((o, k) => (/[\d.]/.test(o) && !/all-in/i.test(o) && s.mix[k] >= 0.01) ? `${optName(o).toLowerCase()} ${o.match(/[\d.]+/)[0]} BB` : null).filter(Boolean);
     const mixLine = s.opts.map((o, k) => `${optName(o)} ${Math.round(s.mix[k] * 100)}%`).filter((_, k) => s.mix[k] >= 0.01).join('  ') + (sizes.length ? ` (${sizes.join(', ')})` : '');
@@ -104,7 +112,7 @@ async function show() {
       ${revealMethodHTML(postflopParts(s), lvl)}
       <p class="cb-explain" data-coach="explain">${postflopExplain({ s, best, k: i, cost, bb })}</p>
       ${rwd ? rewardHTML(rwd) : ''}
-      ${ok ? progressLine(H, typeKey, 'Postflop ' + s.street, lvl0) : ''}
+      ${ok && !ret ? progressLine(H, typeKey, 'Postflop ' + s.street, lvl0) : ''}
       <table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${o}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>
       <p class="small dim">Solver mix and expected value in BB, measured from folding now. ${esc(s.prov || 'Ranges are approximate single raised pot ranges (Chen-score cutoffs).')}</p>`;
     const nb = document.createElement('div'); nb.className = 'drill-next-bar';

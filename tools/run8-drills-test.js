@@ -80,12 +80,34 @@ if (part === 'all' || part === 'plan') {
   }
   const one = spots.filter(s => s.leak === LEAK_IDS[0]); const p1 = PD.planSession(one, { topLeak: LEAK_IDS[0], n: 12, rng });
   ok(p1.slots.filter(s => s.kind === 'post').length >= 9, 'only one leak in the pool: still plans (run limit waived)');
-  // in-session return: miss -> back later in the same session
+  // in-session return (B-018): miss -> ONE return later in the same session, as a sibling (same leak, another spot), never requeued
   const plan = PD.planSession(spots, { topLeak: LEAK_IDS[0], n: 16, rng: mul(9) }), sess = PD.makeSession(plan, LEAK_IDS[0]);
   const first = sess.next(); sess.answer(first.spot, false, 0);
   const served = [first]; let s; while ((s = sess.next())) { served.push(s); if (s.review === 'missed') break; }
-  const gap = served.length - 1;
-  ok(served.some(x => x.review === 'missed' && x.spot.id === first.spot.id) && gap >= 2 && gap <= 3, `missed item returns ${gap} items later (gap 2-3)`);
+  const gap = served.length - 1, ret = served[served.length - 1];
+  ok(ret.review === 'missed' && ret.of === first.spot.id && ret.spot.id !== first.spot.id && ret.spot.leak === first.spot.leak && gap >= 2 && gap <= 3, `missed item comes back ${gap} items later (gap 2-3) as a sibling: same leak, another spot (${first.spot.id} -> ${ret.spot.id})`);
+  sess.answer(ret.spot, false, 0); let more = 0; while ((s = sess.next())) { if (s.review === 'missed') more++; }
+  ok(more === 0, `a missed return is not requeued: one return per spot per session (${more} extra)`);
+  { // over 200 sessions missing everything: every spot returns at most once, never as the identical spot
+    let dupBad = 0, identical = 0, rets = 0;
+    for (let t = 0; t < 200; t++) { const pl = PD.planSession(spots, { topLeak: LEAK_IDS[t % 6], n: 12, rng: mul(100 + t) }), se = PD.makeSession(pl, LEAK_IDS[t % 6]); const ids = []; let x;
+      while ((x = se.next())) { if (x.review === 'missed') { rets++; if (ids.includes(x.spot.id)) identical++; } if (x.kind === 'post') { ids.push(x.spot.id); se.answer(x.spot, false, 0); } }
+      if (new Set(ids).size !== ids.length) dupBad++; }
+    ok(rets > 0 && dupBad === 0 && identical === 0, `200 all-miss sessions: ${rets} sibling returns, no spot served twice in a session (${dupBad}), no identical re-ask (${identical})`);
+  }
+  { // unscored returns: a right answer leaves the miss due tomorrow and adds no stats; a missed return is due tomorrow
+    const d = SCH.dayOf(), n0 = PD.load().stats.n;
+    PD.record(901, LEAK_IDS[0], false, d); PD.record(902, LEAK_IDS[0], true, d, { scored: false });
+    ok(PD.load().items[901].due === d + 1 && !PD.load().items[902] && PD.load().stats.n === n0 + 1, 'unscored right return: nothing recorded, the miss stays due tomorrow, stats count only the scored miss');
+    PD.record(903, LEAK_IDS[0], false, d, { scored: false });
+    ok(PD.load().items[903].due === d + 1 && PD.load().stats.n === n0 + 1, 'unscored missed return: due tomorrow, still no stats');
+    const st = PD.load(); for (const k of [901, 903]) delete st.items[k]; st.stats.n = n0; st.stats.ok = st.stats.ok; st.leaks = {}; store[PD.KEY] = JSON.stringify(st);
+  }
+  { // due reviews go first and are tagged
+    const due = spots.filter(x => x.leak === LEAK_IDS[0]).slice(0, 3).map(x => x.id);
+    const p = PD.planSession(spots, { topLeak: LEAK_IDS[0], n: 12, rng: mul(3), due });
+    ok(p.slots.slice(0, 3).every(x => x.review === 'due' && due.includes(x.spot.id)), `due reviews open the session, tagged review 'due' (${p.slots.slice(0, 4).map(x => x.kind === 'post' ? x.spot.id + (x.review ? '/' + x.review : '') : 'L').join(' ')})`);
+  }
   const cat = (x) => `${x.spot.leak === LEAK_IDS[0]}|${x.spot.nPlayers >= 3}`;
   ok(plan.slots.length === 16, 'return replaced a planned slot (length kept)');
   // cross-day store
@@ -177,21 +199,32 @@ if (part === 'all' || part === 'browser') {
       const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if ((rs.length < 3 || rs.length >= 10) && !tried.has(sp.id)) { tried.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
       for (const r of rows) if (r.bad && r.leak) missed.add(r.id);
       console.log('  day-0 sequence:', rows.map(r => r.leak ? r.id + (r.rev === '1' ? 'r' : '') : 'L').join(' '), '| missed:', [...missed].join(' '));
-      const back = rows.filter(r => r.rev === '1' && missed.has(r.id));
-      ok(missed.size >= 1 && back.length >= 1, `missed ${missed.size} early items; ${back.length} came back later in the same session`);
+      // B-018: a miss comes back once as a sibling (another spot of the same leak, marked review), unscored
+      const back = rows.filter(r => r.rev === '1' && r.leak);
+      const ids = rows.filter(r => r.leak).map(r => r.id);
+      ok(missed.size >= 1 && back.length >= 1 && new Set(ids).size === ids.length, `missed ${missed.size} early items; ${back.length} sibling return(s) later in the same session; no spot served twice`);
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
-      const backIds = new Set(back.map(r => r.id)), stepOk = [...missed].every(id => st.items[id] && (backIds.has(id) ? st.items[id].step >= 1 : st.items[id].step === 0));
-      ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: each missed item is due next day (step 0) unless it came back right in the session (then step 1); pc-sched-v1 not written ` + JSON.stringify({ missed: [...missed], back: [...backIds], steps: Object.fromEntries([...missed].map(id => [id, st.items[id] && st.items[id].step])) }));
+      const stepOk = [...missed].every(id => st.items[id] && st.items[id].step === 0);
+      ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: every missed item (returns included) is due next day (step 0); a right sibling return does not move it; pc-sched-v1 not written ` + JSON.stringify({ missed: [...missed], steps: Object.fromEntries([...missed].map(id => [id, st.items[id] && st.items[id].step])) }));
+      const doneTxt = await pg.evaluate(() => document.querySelector('[data-club-part=done]')?.textContent || '');
+      const scored = rows.filter(r => r.rev !== '1').length;
+      ok(new RegExp(`of ${scored} right`).test(doneTxt), `summary scores only first tries: "of ${scored} right" (${rows.length} items shown, ${back.length} unscored returns)`);
+      await closeP(pg);
+      const tile = await pg.evaluate(() => { return { due: document.querySelector('#dueSub')?.textContent, today: document.querySelector('#todayDue')?.textContent }; });
+      console.log('  tiles day 0:', JSON.stringify(tile));
       console.log('  schedule dump (day 0):', JSON.stringify(Object.values(st.items).map(e => [e.id, e.step, e.due - e.last])));
-      await closeP(pg); await pg.evaluate(() => { window.__off += 864e5 + 3600e3; document.querySelector('#modeDrills').click(); });
+      await pg.evaluate(() => { window.__off += 864e5 + 3600e3; });
+      const dueNow = await pg.evaluate(async () => { const m = await import('/js/club-post-drills.js'), S = await import('/js/schedule.js'); return { due: m.dueIds(), day: S.dayOf(), line: S.dueLine(), count: S.dueCount() }; });
+      ok(dueNow.due.length >= 1 && dueNow.count === dueNow.due.length && /\d+ due today/.test(dueNow.line), `ClubWPT: the home due line counts the ClubWPT drill misses (${dueNow.line}; ${dueNow.due.length} due in pc-club-post-sched-v1)`);
+      await pg.evaluate(() => document.querySelector('#modeDrills').click());
       await pg.waitForSelector('[data-club-post]');
-      const dueNow = await pg.evaluate(async () => { const m = await import('/js/club-post-drills.js'); return { due: m.dueIds(), day: (await import('/js/schedule.js')).dayOf() }; });
       console.log('  due on day 1:', JSON.stringify(dueNow));
       const day1 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
       console.log('  day-1 served ids:', day1.filter(r => r.leak).map(r => r.id + (r.rev === '1' ? 'r' : '')).join(' '), '| missed:', [...missed].join(' '));
       const dueBack = dueNow.due.filter(id => day1.some(r => r.id === id));
-      const dueNeed = Math.min(2, dueNow.due.length); // by design a session injects at most 2 cross-day reviews; the rest stay due (checked next)
-      ok(dueNow.due.length >= 1 && dueBack.length >= dueNeed, `next day: ${dueBack.length} of ${dueNow.due.length} due items (missed yesterday) served again (at most 2 are injected per session, need >= ${dueNeed})`);
+      const dueNeed = Math.min(2, dueNow.due.length); // a session injects up to a third of its items as cross-day reviews (at least 2); the rest stay due
+      const firstDue = day1.filter(r => r.leak).slice(0, dueNeed).every(r => dueNow.due.includes(r.id) && r.rev === '1');
+      ok(dueNow.due.length >= 1 && dueBack.length >= dueNeed && firstDue, `next day: ${dueBack.length} of ${dueNow.due.length} due items (missed yesterday) served again, first in the session (need >= ${dueNeed})`);
       const st1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       console.log('  schedule dump (day 1):', JSON.stringify(Object.values(st1.items).filter(e => missed.has(e.id)).map(e => [e.id, e.step, e.due - e.last])));
       // fades

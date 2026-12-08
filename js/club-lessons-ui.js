@@ -158,7 +158,7 @@ export function installClubLessons(ctx) {
     const nm = { flop: 'Flop', turn: 'Turn', river: 'River' }[sp.street];
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
     return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${top ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}" data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review ? ' · missed before, back again' : ''}${top ? ' · your top ClubWPT leak' : ''}</p></div>
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review === 'missed' ? ' · like a spot you missed, not scored' : it.review === 'due' ? ' · review from an earlier day' : ''}${top ? ' · your top ClubWPT leak' : ''}</p></div>
       <div class="drill"><p class="drill-leak small" data-leak-words>${esc(LEAK_WORDS[sp.leak] || '')}</p>
       <p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>
@@ -179,9 +179,10 @@ export function installClubLessons(ctx) {
       acts.dataset.done = '1';
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), loss = Math.max(0, pk.bb - ch.bb);
       const mistake = ch.key !== pk.key && ch.hi < pk.lo && loss > 0.5, ok = !mistake;
-      S.results.push({ lesson: null, post: true, leak: sp.leak, mw: sp.nPlayers >= 3, ok, focus: sp.leak === S.topLeak });
-      PD.record(sp.id, sp.leak, ok);
-      S.sess.answer(sp, ok, it.box || 0);
+      const unscored = it.review === 'missed'; // B-018: an in-session sibling return is practice, not score (kept apart in S.returns)
+      (unscored ? (S.returns || (S.returns = [])) : S.results).push({ lesson: null, post: true, leak: sp.leak, mw: sp.nPlayers >= 3, ok, focus: sp.leak === S.topLeak, spot: sp });
+      PD.record(sp.id, sp.leak, ok, undefined, { scored: !unscored });
+      S.sess.answer(sp, ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: sp.reason }, continuation: sp.continuation || '' };
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '')

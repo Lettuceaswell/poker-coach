@@ -3,8 +3,12 @@
 //   * >= 50% of a session's items are the top ClubWPT postflop leak (deliberate practice on the weak spot, Ericsson et al. 1993),
 //     >= 40% are multiway; the other leaks interleave (Rohrer & Taylor 2007) with no more than 4 of one leak in a row
 //     (unless only one leak exists); at most 20% are the older preflop club lessons.
-//   * A missed item returns later the same session (gaps 2-3 then 9-11 items, the pf-drill-q pattern: expanding gaps, Cepeda et al. 2006)
-//     and on later days: store pc-club-post-sched-v1 steps 1 / 3 / 7 / 16 days (pc-sched-v1 is never touched).
+//   * B-018: a missed item comes back ONCE later the same session (gap 2-3 items) as a SIBLING spot: same leak, new cards and numbers
+//     (varied re-tests train the skill, identical ones train the item: Schmidt & Bjork 1992). The return is unscored: it never counts
+//     in the session score or drill stats, and answering it right does not move the miss off tomorrow. A sibling missed is itself due
+//     tomorrow. No sibling left unused: no return. The true repeat of the missed spot comes on later days: store pc-club-post-sched-v1,
+//     steps 1 / 3 / 7 / 16 days (pc-sched-v1 is never written; schedule.js reads this store for the home tiles in ClubWPT mode).
+//     Due reviews are served first in the session (up to a third of it) and carry review: 'due'.
 //   * Hints fade with drill accuracy through drill-coach.js fadeLevel (Renkl & Atkinson 2003; Kalyuga et al. 2003).
 //   * Drill results are kept per leak as drill chances. They never count toward "leak closed" (that reads live hands only).
 import { fadeLevel } from './drill-coach.js';
@@ -13,7 +17,7 @@ import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
 
 export const KEY = 'pc-club-post-sched-v1';
 export const STEPS = [1, 3, 7, 16];
-export const GAPS = [[2, 3], [9, 11]];
+export const GAPS = [[2, 3]];
 export const TOP_SHARE = 0.5, MW_SHARE = 0.4, MAX_RUN = 4;
 const MAX_ITEMS = 400;
 
@@ -32,9 +36,15 @@ function save(o) {
   if (ks.length > MAX_ITEMS) ks.sort((a, b) => o.items[a].due - o.items[b].due).slice(MAX_ITEMS).forEach(k => delete o.items[k]);
   try { ls().setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ }
 }
-// day: override for tests (a day number as schedule.dayOf gives)
-export function record(id, leak, ok, day = dayOf()) {
+// day: override for tests (a day number as schedule.dayOf gives). scored false (an in-session sibling return, B-018): no stats,
+// and a right answer changes nothing; a miss still puts the spot on tomorrow's queue.
+export function record(id, leak, ok, day = dayOf(), { scored = true } = {}) {
   const o = load(), e = o.items[id];
+  if (!scored) {
+    if (ok) return e || null;
+    o.items[id] = { id, leak, step: 0, due: day + STEPS[0], last: day, seen: (e ? e.seen : 0) + 1 };
+    save(o); return o.items[id];
+  }
   const step = !ok ? 0 : !e ? 1 : Math.min(e.step + 1, STEPS.length - 1);
   o.items[id] = { id, leak, step, due: day + STEPS[step], last: day, seen: (e ? e.seen : 0) + 1 };
   o.stats.n++; if (ok) o.stats.ok++;
@@ -87,7 +97,9 @@ export function planSession(spots, { topLeak = null, n = 12, rng = Math.random, 
   // cross-day reviews take slots of their own. A heads-up spot of another leak is only injected when the top leak has multiway spots to
   // keep the 40% multiway share (otherwise it stays due for the next session); at most 2 reviews per session.
   const topMw = spots.some(s => s.leak === topLeak && s.nPlayers >= 3);
-  const dueSpots = due.map(id => spots.find(s => s.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3 || topMw || !hasTop)).slice(0, 2);
+  const maxDue = Math.max(2, Math.floor(nPost / 3)); // B-018: up to a third of the session (at least 2) are reviews from earlier days
+  const dueSpots = due.map(id => spots.find(s => s.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3 || topMw || !hasTop)).slice(0, maxDue);
+  const dueSet = new Set(dueSpots.map(s => s.id));
   // injected cross-day reviews take a slot of their own category
   for (const s of dueSpots) { const k = bucket(s), p = pools.get(k); if (p) { const i = p.indexOf(s); if (i >= 0) p.splice(i, 1); } chosen.push(s); }
   const count = (f) => chosen.filter(f).length;
@@ -112,36 +124,56 @@ export function planSession(spots, { topLeak = null, n = 12, rng = Math.random, 
     let cand = left.filter(s => !(leaksIn.size > 1 && lastL === s.leak && k >= MAX_RUN));
     if (!cand.length) cand = left;
     // a leak that would still fit must not be starved: prefer the biggest remaining pile, but avoid extending a run past 2 while others wait
+    // due reviews go first (B-018: the session opens on what came due), still under the run limit
+    const dueC = cand.filter(s => dueSet.has(s.id)); if (dueC.length) cand = dueC;
     const mx = Math.max(...cand.map(s => cnt[s.leak] - (s.leak === lastL ? 0.5 : 0))), best = cand.filter(s => cnt[s.leak] - (s.leak === lastL ? 0.5 : 0) >= mx - 0.01);
     const s = best[Math.floor(rng() * best.length)]; left.splice(left.indexOf(s), 1); out.push(s);
   }
-  const slots = out.map(spot => ({ kind: 'post', spot }));
+  const slots = out.map(spot => (dueSet.has(spot.id) ? { kind: 'post', spot, review: 'due' } : { kind: 'post', spot }));
   // spread the lessons through the session (never first)
   for (let i = 0; i < nLess; i++) slots.splice(Math.min(slots.length, 2 + Math.floor((i + 1) * slots.length / (nLess + 1)) - 1), 0, { kind: 'lesson' });
-  return { slots, top: slots.filter(s => s.kind === 'post' && s.spot.leak === topLeak).length, mw: slots.filter(s => s.kind === 'post' && s.spot.nPlayers >= 3).length, lessons: nLess };
+  // pool: the spots siblings are drawn from when a miss comes back (makeSession)
+  return { slots, top: slots.filter(s => s.kind === 'post' && s.spot.leak === topLeak).length, mw: slots.filter(s => s.kind === 'post' && s.spot.nPlayers >= 3).length, lessons: nLess, due: dueSpots.length, pool: spots };
 }
 
-// ---- in-session returns ----
-// A live session wraps a plan; `next(pos)` serves the next planned slot, but a missed item whose gap has elapsed returns in
-// the place of a planned slot of the same kind (top leak or not, multiway or not) so the quotas hold.
+// ---- in-session returns (B-018) ----
+// A live session wraps a plan; `next()` serves the next planned slot, but a missed item whose gap has elapsed comes back once,
+// as a sibling (same leak, a spot not served or planned in this session; same pick family and category first), in the place of
+// a planned slot of the same kind (top leak or not, multiway or not) so the quotas hold. One return per missed spot per session;
+// a return is never requeued, whatever the answer. No unused sibling: the return is dropped (the miss is still due tomorrow).
+const famOf = (sp) => String(sp.pick || '').split(':')[0];
+export function siblingOf(spot, pool, used, cat) {
+  const c = pool.filter(s => s.leak === spot.leak && s.id !== spot.id && !used.has(s.id));
+  if (!c.length) return null;
+  const score = (s) => (cat(s) === cat(spot) ? 2 : 0) + (famOf(s) && famOf(s) === famOf(spot) ? 1 : 0) + (s.street && s.street === spot.street ? 0.5 : 0);
+  const top = Math.max(...c.map(score)), best = c.filter(s => score(s) === top);
+  return best[Math.floor(Math.random() * best.length)];
+}
 export function makeSession(plan, topLeak) {
-  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak };
+  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak, returned: new Set(), pool: plan.pool || plan.slots.filter(s => s.kind === 'post').map(s => s.spot) };
   const cat = (sp) => `${sp.leak === topLeak ? 1 : 0}|${sp.nPlayers >= 3 ? 1 : 0}`;
+  const used = () => new Set([...S.served, ...S.slots].filter(s => s && s.kind === 'post').map(s => s.spot.id));
   S.next = () => {
     if (S.pos >= S.slots.length) return null;
     const di = S.queue.findIndex(q => q.due <= S.pos);
     if (di >= 0) {
-      const q = S.queue[di], ok = (s) => s.kind === 'post' && s.spot.id !== q.spot.id;
-      // same category first; else a slot that can only lower neither quota (replaced slot is not top / not multiway unless the returning item is)
-      let j = S.slots.findIndex((s, i) => i >= S.pos && ok(s) && cat(s.spot) === cat(q.spot));
-      if (j < 0) { const [qt, qm] = cat(q.spot).split('|').map(Number); j = S.slots.findIndex((s, i) => { if (i < S.pos || !ok(s)) return false; const [t, m] = cat(s.spot).split('|').map(Number); return t <= qt && m <= qm; }); }
-      if (j >= 0) { S.queue.splice(di, 1); S.slots.splice(j, 1); S.slots.splice(S.pos, 0, { kind: 'post', spot: q.spot, review: 'missed', box: q.box }); }
+      const q = S.queue.splice(di, 1)[0], sib = siblingOf(q.spot, S.pool, used(), cat);
+      if (sib) {
+        const ok = (s) => s.kind === 'post' && !s.review;
+        // same category first; else a slot that can only lower neither quota (replaced slot is not top / not multiway unless the returning item is)
+        let j = S.slots.findIndex((s, i) => i >= S.pos && ok(s) && cat(s.spot) === cat(sib));
+        if (j < 0) { const [qt, qm] = cat(sib).split('|').map(Number); j = S.slots.findIndex((s, i) => { if (i < S.pos || !ok(s)) return false; const [t, m] = cat(s.spot).split('|').map(Number); return t <= qt && m <= qm; }); }
+        if (j >= 0) { S.slots.splice(j, 1); S.slots.splice(S.pos, 0, { kind: 'post', spot: sib, review: 'missed', of: q.spot.id }); }
+      }
     }
     const s = S.slots[S.pos++]; S.served.push(s); return s;
   };
-  S.answer = (spot, ok, box = 0) => { // a miss queues the next return; a correct return with boxes left queues the later one
-    if (!ok) S.queue.push({ spot, box: 0, due: S.pos - 1 + GAPS[0][0] + Math.floor(Math.random() * (GAPS[0][1] - GAPS[0][0] + 1)) });
-    else if (box === 0 && S.served.some(x => x.review === 'missed' && x.spot.id === spot.id)) S.queue.push({ spot, box: 1, due: S.pos - 1 + GAPS[1][0] + Math.floor(Math.random() * (GAPS[1][1] - GAPS[1][0] + 1)) });
+  // a miss of a scored item queues its one return; returns themselves never queue again
+  S.answer = (spot, ok) => {
+    const cur = S.served[S.served.length - 1], isReturn = !!(cur && cur.spot && cur.spot.id === spot.id && cur.review === 'missed');
+    if (ok || isReturn || S.returned.has(spot.id)) return;
+    S.returned.add(spot.id);
+    S.queue.push({ spot, due: S.pos - 1 + GAPS[0][0] + Math.floor(Math.random() * (GAPS[0][1] - GAPS[0][0] + 1)) });
   };
   return S;
 }

@@ -34,11 +34,27 @@ export function record(kind, id, ok, spec) {
   return o.items[k];
 }
 const served = new Set(); // handed out this page load but not answered yet
-export function dueItems(kind) {
-  const o = load(), today = dayOf();
-  return Object.entries(o.items).filter(([k, e]) => e.due <= today && (!kind || e.kind === kind)).sort((a, b) => a[1].due - b[1].due).map(([k, e]) => ({ key: k, ...e }));
+// B-018: the home tiles read due counts through here. With the ClubWPT table, Drills / Today / Warm-up serve ClubWPT postflop spots
+// whose misses live in pc-club-post-sched-v1 (club-post-drills.js; read here, never written), and never the 6-max 'pre'/'post' items,
+// so the count is what that mode's sessions will actually serve: ClubWPT = 'club' + 'quiz', 6-max = 'pre' + 'post' + 'quiz'.
+const CLUB_KEY = 'pc-club-post-sched-v1';
+export const clubMode = () => { try { const o = JSON.parse(localStorage.getItem('poker-coach-v1')); return !!(o && o.settings && o.settings.table === 'clubwpt'); } catch { return false; } };
+function clubItems() {
+  try {
+    const o = JSON.parse(localStorage.getItem(CLUB_KEY));
+    if (!o || !o.items || typeof o.items !== 'object') return [];
+    return Object.values(o.items).filter(e => e && Number.isFinite(e.due)).map(e => ({ key: 'club|' + e.id, kind: 'club', id: e.id, leak: e.leak, step: e.step, due: e.due, last: e.last, seen: e.seen }));
+  } catch { return []; }
 }
-export const dueCount = () => dueItems().length;
+function allItems() {
+  const club = clubMode(), own = Object.entries(load().items).map(([k, e]) => ({ key: k, ...e })).filter(e => !club || e.kind === 'quiz');
+  return club ? own.concat(clubItems()) : own;
+}
+export function dueItems(kind) {
+  const today = dayOf();
+  return allItems().filter(e => e.due <= today && (!kind || e.kind === kind)).sort((a, b) => a.due - b.due);
+}
+export const dueCount = (kind) => dueItems(kind).length;
 // next due item of this kind that has not been handed out yet this load; null when none
 export function takeDue(kind) {
   const it = dueItems(kind).find(x => !served.has(x.key));
@@ -46,15 +62,15 @@ export function takeDue(kind) {
   served.add(it.key); return it;
 }
 export const hasDue = (kind) => dueItems(kind).some(x => !served.has(x.key));
-export function nextDue() {
-  const o = load(), ds = Object.values(o.items).map(e => e.due);
+export function nextDue(kind) {
+  const ds = allItems().filter(e => !kind || e.kind === kind).map(e => e.due);
   return ds.length ? Math.min(...ds) : null;
 }
-// line for the menu / drill screen
-export function dueLine() {
-  const n = dueCount();
+// line for the menu / drill screen; kind 'quiz' for the Quiz tile and screens
+export function dueLine(kind) {
+  const n = dueCount(kind);
   if (n > 0) return `${n} due today`;
-  const nd = nextDue();
+  const nd = nextDue(kind);
   if (nd == null) return '0 due today';
   const wd = new Date(nd * DAY).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
   return `Nothing due today; next review ${wd}`;
