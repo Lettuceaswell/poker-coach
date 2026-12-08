@@ -14,12 +14,14 @@
 import { fadeLevel } from './drill-coach.js';
 import { dayOf } from './schedule.js';
 import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
+import { gradeOptions } from './br-view.js';
 
 export const KEY = 'pc-club-post-sched-v1';
 export const STEPS = [1, 3, 7, 16];
 export const GAPS = [[2, 3]];
-export const TOP_SHARE = 0.5, MW_SHARE = 0.4, MAX_RUN = 4;
+export const TOP_SHARE = 0.5, MW_SHARE = 0.4, MAX_RUN = 4, ACT_SHARE = 0.3; // B-036: >= 30% of a set's answers bet, call or raise
 const MAX_ITEMS = 400;
+const ACT_FAMS = new Set(['bet', 'call', 'raise']);
 
 const fresh = () => ({ v: 1, items: {}, stats: { n: 0, ok: 0 }, leaks: {} });
 const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
@@ -96,35 +98,63 @@ export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random,
   // one old preflop lesson in sessions of 12+ (at most 20%; the top-leak and multiway shares leave room for no more when the top leak is heads-up only)
   const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
   const hasTop = !!topLeak && spots.some(s => s.leak === topLeak);
-  const kTopFix = hasTop ? Math.min(nPost, Math.ceil(n * TOP_SHARE)) : 0;
-  const mwNeed = Math.min(nPost, Math.ceil(n * MW_SHARE));
-  const pools = new Map(); // key "<top>|<mw>" -> spots (unseen first)
+  // quotas, capped by what the pool holds (a small top leak, e.g. 7 maniac spots, must not cut a 30-item Today short)
+  const kTopFix = hasTop ? Math.min(nPost, Math.ceil(n * TOP_SHARE), spots.filter(s => s.leak === topLeak).length) : 0;
+  const mwNeed = Math.min(nPost, Math.ceil(n * MW_SHARE), spots.filter(s => s.nPlayers >= 3).length);
+  // B-036: at least ACT_SHARE of the set's answers are bet / call / raise, so always tapping Fold or Check cannot pass for skill
+  // (only when the spots carry their pick). Among those, spots where the passive answer is graded a mistake go first.
+  const isAct = (s) => ACT_FAMS.has(String(s.pick || '').split(':')[0]);
+  const passMiss = (s) => isAct(s) && alwaysPassiveScore([s]).k === 0;
+  const actNeed = spots.some(s => s.pick) ? Math.min(nPost, Math.ceil(n * ACT_SHARE), spots.filter(isAct).length) : 0;
+  const pools = new Map(); // key "<top>|<mw>|<act>" -> spots (unseen first)
   const order = spots.slice().sort((a, b) => (seen.has(a.id) ? 1 : 0) - (seen.has(b.id) ? 1 : 0) || a.id - b.id);
-  const bucket = (s) => `${s.leak === topLeak ? 1 : 0}|${s.nPlayers >= 3 ? 1 : 0}`;
+  const bucket = (s) => `${s.leak === topLeak ? 1 : 0}|${s.nPlayers >= 3 ? 1 : 0}|${isAct(s) ? 1 : 0}`;
   for (const s of order) { const k = bucket(s); (pools.get(k) || pools.set(k, []).get(k)).push(s); }
-  const take = (top, mw) => { // unseen first; take from the front of the (shuffled within seen-group) pool
-    const p = pools.get(`${top}|${mw}`); if (!p || !p.length) return null;
-    const unseen = p.filter(s => !seen.has(s.id)), pool = unseen.length ? unseen : p;
+  const take = (key) => { // unseen first; active spots where Check/Fold is a mistake first; random within the group
+    const p = pools.get(key); if (!p || !p.length) return null;
+    const unseen = p.filter(s => !seen.has(s.id)); let pool = unseen.length ? unseen : p;
+    const pm = pool.filter(passMiss); if (pm.length) pool = pm;
     const s = pool[Math.floor(rng() * pool.length)]; p.splice(p.indexOf(s), 1); return s;
   };
   const chosen = [];
-  // cross-day reviews take slots of their own. A heads-up spot of another leak is only injected when the top leak has multiway spots to
-  // keep the 40% multiway share (otherwise it stays due for the next session); at most 2 reviews per session.
-  const topMw = spots.some(s => s.leak === topLeak && s.nPlayers >= 3);
-  const maxDue = Math.max(2, Math.floor(nPost / 3)); // B-018: up to a third of the session (at least 2) are reviews from earlier days
-  const dueSpots = due.map(id => spots.find(s => s.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3 || topMw || !hasTop)).slice(0, maxDue);
-  const dueSet = new Set(dueSpots.map(s => s.id));
-  // injected cross-day reviews take a slot of their own category
-  for (const s of dueSpots) { const k = bucket(s), p = pools.get(k); if (p) { const i = p.indexOf(s); if (i >= 0) p.splice(i, 1); } chosen.push(s); }
   const count = (f) => chosen.filter(f).length;
+  const avail = (f) => { let k = 0; for (const p of pools.values()) for (const s of p) if (f(s)) k++; return k; };
+  // slots still needed to meet every quota after `extra` is added: top-leak items can also be multiway / active, others cannot be top
+  const need = (extra = null) => {
+    const c = (f) => count(f) + (extra && f(extra) ? 1 : 0);
+    const dT = hasTop ? Math.max(0, kTopFix - c(s => s.leak === topLeak)) : 0, dM = Math.max(0, mwNeed - c(s => s.nPlayers >= 3)), dA = Math.max(0, actNeed - c(isAct));
+    const tM = Math.min(dT, avail(s => s.leak === topLeak && s.nPlayers >= 3 && s !== extra)), tA = Math.min(dT, avail(s => s.leak === topLeak && isAct(s) && s !== extra));
+    return Math.max(dT + Math.max(0, dM - tM), dT + Math.max(0, dA - tA), dM, dA);
+  };
+  // cross-day reviews take slots of their own (B-018: up to a third of the session, at least 2), first in line; a review that would
+  // leave the quotas unreachable stays due for the next session. A heads-up spot of another leak is only injected when the top
+  // leak has multiway spots to keep the 40% multiway share.
+  const topMw = spots.some(s => s.leak === topLeak && s.nPlayers >= 3);
+  const maxDue = Math.max(2, Math.floor(nPost / 3));
+  const dueSpots = [];
+  for (const s of due.map(id => spots.find(x => x.id === id)).filter(s => s && (s.leak === topLeak || s.nPlayers >= 3 || topMw || !hasTop))) {
+    if (dueSpots.length >= maxDue) break;
+    const k = bucket(s), p = pools.get(k), i = p ? p.indexOf(s) : -1;
+    if (i < 0) continue;
+    if (need(s) > nPost - chosen.length - 1) continue;
+    p.splice(i, 1); chosen.push(s); dueSpots.push(s);
+  }
+  const dueSet = new Set(dueSpots.map(s => s.id));
+  const KEYS = []; for (const t of [1, 0]) for (const m of [1, 0]) for (const a of [1, 0]) KEYS.push([t, m, a]);
   while (chosen.length < nPost) {
-    const topNow = count(s => s.leak === topLeak), mwNow = count(s => s.nPlayers >= 3);
-    const wantTop = hasTop && topNow < kTopFix ? 1 : 0;
-    const wantMw = mwNow < mwNeed ? 1 : 0;
-    // preference order for the next slot: satisfy the scarcer quota first
-    const prefs = [[wantTop, wantMw], [wantTop, 1 - wantMw], [1 - wantTop, wantMw], [1 - wantTop, 1 - wantMw]];
-    let s = null;
-    for (const [t, m] of prefs) { if (!t && hasTop && topNow < kTopFix && chosen.length >= nPost - (kTopFix - topNow)) continue; s = take(t, m); if (s) break; }
+    const dT = hasTop ? Math.max(0, kTopFix - count(s => s.leak === topLeak)) : 0, dM = Math.max(0, mwNeed - count(s => s.nPlayers >= 3)), dA = Math.max(0, actNeed - count(isAct));
+    const left = nPost - chosen.length - 1; // slots after this one
+    // the next slot: the category that closes the most open quotas (top leak first, then multiway, then active) and keeps every
+    // quota reachable; otherwise the best that is left
+    let best = null, bestScore = -1;
+    for (const [t, m, a] of KEYS) {
+      const p = pools.get(`${t}|${m}|${a}`); if (!p || !p.length) continue;
+      const probe = p[0];
+      const fits = need(probe) <= left ? 1 : 0;
+      const sc = fits * 100 + (dT && t ? 8 : 0) + (dM && m ? 4 : 0) + (dA && a ? 2 : 0) - (!dT && t ? 0.5 : 0) + rng() * 0.1;
+      if (sc > bestScore) { bestScore = sc; best = `${t}|${m}|${a}`; }
+    }
+    const s = best && take(best);
     if (!s) break;
     chosen.push(s);
   }
@@ -143,7 +173,8 @@ export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random,
     const mx = Math.max(...cand.map(s => cnt[s.leak] - (s.leak === lastL ? 0.5 : 0))), best = cand.filter(s => cnt[s.leak] - (s.leak === lastL ? 0.5 : 0) >= mx - 0.01);
     const s = best[Math.floor(rng() * best.length)]; left.splice(left.indexOf(s), 1); out.push(s);
   }
-  const slots = out.map(spot => (dueSet.has(spot.id) ? { kind: 'post', spot, review: 'due' } : { kind: 'post', spot }));
+  const dueAll = new Set(due); // a due spot the quotas drew anyway is a review too
+  const slots = out.map(spot => (dueAll.has(spot.id) ? { kind: 'post', spot, review: 'due' } : { kind: 'post', spot }));
   // spread the lessons through the session (never first)
   for (let i = 0; i < nLess; i++) slots.splice(Math.min(slots.length, 2 + Math.floor((i + 1) * slots.length / (nLess + 1)) - 1), 0, { kind: 'lesson' });
   // pool: the spots siblings are drawn from when a miss comes back (makeSession)
@@ -165,7 +196,7 @@ export function siblingOf(spot, pool, used, cat) {
 }
 export function makeSession(plan, topLeak) {
   const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak, returned: new Set(), pool: plan.pool || plan.slots.filter(s => s.kind === 'post').map(s => s.spot) };
-  const cat = (sp) => `${sp.leak === topLeak ? 1 : 0}|${sp.nPlayers >= 3 ? 1 : 0}`;
+  const cat = (sp) => `${sp.leak === topLeak ? 1 : 0}|${sp.nPlayers >= 3 ? 1 : 0}|${ACT_FAMS.has(famOf(sp)) ? 1 : 0}`;
   const used = () => new Set([...S.served, ...S.slots].filter(s => s && s.kind === 'post').map(s => s.spot.id));
   S.next = () => {
     if (S.pos >= S.slots.length) return null;
@@ -176,7 +207,7 @@ export function makeSession(plan, topLeak) {
         const ok = (s) => s.kind === 'post' && !s.review;
         // same category first; else a slot that can only lower neither quota (replaced slot is not top / not multiway unless the returning item is)
         let j = S.slots.findIndex((s, i) => i >= S.pos && ok(s) && cat(s.spot) === cat(sib));
-        if (j < 0) { const [qt, qm] = cat(sib).split('|').map(Number); j = S.slots.findIndex((s, i) => { if (i < S.pos || !ok(s)) return false; const [t, m] = cat(s.spot).split('|').map(Number); return t <= qt && m <= qm; }); }
+        if (j < 0) { const [qt, qm, qa] = cat(sib).split('|').map(Number); j = S.slots.findIndex((s, i) => { if (i < S.pos || !ok(s)) return false; const [t, m, a] = cat(s.spot).split('|').map(Number); return t <= qt && m <= qm && a <= qa; }); }
         if (j >= 0) { S.slots.splice(j, 1); S.slots.splice(S.pos, 0, { kind: 'post', spot: sib, review: 'missed', of: q.spot.id }); }
       }
     }
@@ -190,6 +221,25 @@ export function makeSession(plan, topLeak) {
     S.queue.push({ spot, due: S.pos - 1 + GAPS[0][0] + Math.floor(Math.random() * (GAPS[0][1] - GAPS[0][0] + 1)) });
   };
   return S;
+}
+
+// B-036 baseline: what always tapping the passive button (Check where it exists, else Fold) would score on these items, by the one
+// shared grade rule (br-view gradeOptions), counted the way the warm-up / Today / Drills score counts an answer: right unless the
+// tier is 'mistake' (B-004: an amber 'close' is not a mistake). items: spots ({opts, pick}) or session slots
+// ({kind:'post', spot}); other entries (preflop lessons) are skipped. -> {k, n}: "always check/fold would get k of n".
+export function alwaysPassiveScore(items) {
+  let k = 0, n = 0;
+  for (const x of items || []) {
+    const sp = x && x.spot ? x.spot : x;
+    if (!sp || !Array.isArray(sp.opts) || !sp.opts.length || (x && x.kind && x.kind !== 'post')) continue;
+    const pk = sp.opts.find(o => o.key === sp.pick), ch = sp.opts.find(o => o.key === 'check') || sp.opts.find(o => o.key === 'fold');
+    if (!pk) continue;
+    n++;
+    if (!ch) continue;
+    const g = gradeOptions(pk, ch);
+    if (g && !g.mistake) k++;
+  }
+  return { k, n };
 }
 
 export const leakName = (id) => LEAK_WORDS[id] || '';

@@ -67,6 +67,25 @@ if (part === 'all' || part === 'plan') {
     if (p.slots.length !== n) runBad++;
   }
   ok(minTop >= 0.5 && minMw >= 0.4 && maxRun <= 4 && maxLess <= 0.2 && !runBad, `400 plans: top leak >= ${(minTop * 100).toFixed(0)}% (>= 50), multiway >= ${(minMw * 100).toFixed(0)}% (>= 40), longest same-leak run ${maxRun} (<= 4), lessons <= ${(maxLess * 100).toFixed(0)}% (<= 20), wrong length ${runBad}`);
+  { // B-036: on the trust-gated library (what the app serves), >= 30% of every set's answers bet, call or raise, the other shares
+    // still hold (quotas capped by the pool: maniac has 7 spots), every length is right, due reviews included; baseline exported
+    const { keepSpot } = await import('../js/trust-gate.js');
+    const G = D.spots.filter(keepSpot), act = (x) => /^(bet|call|raise)/.test(x.pick);
+    let minA = 1, minTop = 1, minMw = 1, lenBad = 0, pMax = 0, pSum = 0, pN = 0; const r3 = mul(36);
+    for (let t = 0; t < 420; t++) {
+      const top = [...LEAK_IDS, null][t % 7], n = [8, 12, 15, 30][t % 4], due = t % 3 ? [] : G.slice((t * 7) % 200, (t * 7) % 200 + 5).map(x => x.id);
+      const p = PD.planSession(G, { topLeak: top, n, rng: r3, due, lessons: n >= 12 }), post = p.slots.filter(x => x.kind === 'post');
+      const topCap = top ? Math.min(Math.ceil(n / 2), G.filter(x => x.leak === top && !PD.isFlat(x)).length) : 0;
+      minA = Math.min(minA, post.filter(x => act(x.spot)).length / n); minMw = Math.min(minMw, post.filter(x => x.spot.nPlayers >= 3).length / n);
+      if (top) minTop = Math.min(minTop, post.filter(x => x.spot.leak === top).length / topCap);
+      if (p.slots.length !== n) lenBad++;
+      const b = PD.alwaysPassiveScore(p.slots); pMax = Math.max(pMax, b.k / b.n); pSum += b.k / b.n; pN++;
+    }
+    ok(minA >= 0.3 && minMw >= 0.4 && minTop >= 1 && !lenBad, `420 gated plans (8/12/15/30 items, with due reviews): bet/call/raise answers >= ${(minA * 100).toFixed(0)}% (>= 30), multiway >= ${(minMw * 100).toFixed(0)}%, top leak at its (capped) quota, wrong length ${lenBad}`);
+    console.log(`INFO always check/fold baseline on those plans: mean ${(100 * pSum / pN).toFixed(0)}%, max ${(100 * pMax).toFixed(0)}%`);
+    const sp = G.find(x => /^bet/.test(x.pick) && x.opts.some(o => o.key === 'check')), b1 = PD.alwaysPassiveScore([{ kind: 'lesson' }, { kind: 'post', spot: sp }, sp]);
+    ok(b1.n === 2 && b1.k <= 2, `alwaysPassiveScore takes slots or spots, skips lessons: ${JSON.stringify(b1)}`);
+  }
   { // B-071: a spot where every option is within 0.5 BB never lands in a scored set (nor as a sibling)
     const flat = D.spots.filter(PD.isFlat); let served = 0;
     for (let t = 0; t < 200; t++) { const p = PD.planSession(D.spots, { topLeak: LEAK_IDS[t % 6], n: 12, rng: mul(700 + t), due: flat.slice(0, 3).map(x => x.id) }); served += p.slots.filter(x => x.kind === 'post' && PD.isFlat(x.spot)).length + p.pool.filter(PD.isFlat).length; }

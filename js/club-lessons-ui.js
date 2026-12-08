@@ -9,7 +9,7 @@ import { installPostLadder } from './club-post-ui.js';
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';
-import { tablePanelHTML, balancedPanelHTML } from './br-view.js';
+import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
 import { DEF_SEC_DRILL } from './today.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -178,7 +178,7 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1';
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), loss = Math.max(0, pk.bb - ch.bb);
-      const mistake = ch.key !== pk.key && ch.hi < pk.lo && loss > 0.5, ok = !mistake;
+      const mistake = gradeOptions(pk, ch).mistake, ok = !mistake; // the one shared rule (B-003/B-004), as PD.alwaysPassiveScore counts it
       const unscored = it.review === 'missed'; // B-018: an in-session sibling return is practice, not score (kept apart in S.returns)
       (unscored ? (S.returns || (S.returns = [])) : S.results).push({ lesson: null, post: true, leak: sp.leak, mw: sp.nPlayers >= 3, ok, focus: sp.leak === S.topLeak, spot: sp });
       PD.record(sp.id, sp.leak, ok, undefined, { scored: !unscored });
