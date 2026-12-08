@@ -37,7 +37,30 @@ export function homeInnerHTML({ top, chances, totalN = 0, pending = [] }) {
     <button id="clubHomeStart" class="btn primary wide" type="button">Warm up, then play</button>`;
 }
 // Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed:boolean}]
+// B-016: "Played right 64% -> 71% (n spots)", coloured by direction (better / worse; grey when flat or still an early read), and how far
+// the leak-closed verdict is: it needs VERDICT_N live chances (20 in the first window, 20 in the latest; js/leakstate.js judge).
+export const VERDICT_N = 40, FLAT_PTS = 5;
+export function dirOf(c) {
+  if (!pctOk(c)) return 'pending';
+  const d = c.now.pct - c.before.pct;
+  return Math.abs(d) < FLAT_PTS ? 'flat' : d > 0 ? 'up' : 'down';
+}
+const DIR_WORD = { up: 'better', down: 'worse', flat: 'about the same', pending: 'early read' };
+function rowStat(r) {
+  const c = r.chances || {}, n = r.n ?? c.n ?? 0, dir = dirOf(c);
+  if (dir === 'pending') {
+    const right = r.m != null ? n - r.m : null;
+    return `<em class="cp-dir dir-pending" data-dir="pending">${right != null ? `Played right ${right} of ${spotsTxt(n)}` : spotsTxt(n)} · early read</em>`;
+  }
+  return `<em class="cp-dir dir-${dir}" data-dir="${dir}" data-before-now data-before="${c.before.pct}" data-now="${c.now.pct}" title="${DIR_WORD[dir]}">Played right ${c.before.pct}% &rarr; ${c.now.pct}% (${spotsTxt(n)})</em>`;
+}
+function verdictTxt(r) {
+  const n = r.n ?? (r.chances && r.chances.n) ?? 0;
+  if (r.closed) return 'Closed: played right over your latest 20 spots. It reopens if your play slips.';
+  if (n < VERDICT_N) return `${n} of ${VERDICT_N} chances to a verdict (20 before, 20 now)`;
+  return 'Verdict: still open. It closes at 80% right over your latest 20.';
+}
 export function progressRowsHTML(rows) {
   if (!rows.length) return '';
-  return `<div class="sec-h">ClubWPT postflop</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}</span>${pctOk(r.chances) ? `<em data-before-now data-before="${r.chances.before.pct}" data-now="${r.chances.now.pct}">${r.chances.before.pct}% to ${r.chances.now.pct}%</em>` : '<em>too early</em>'}</div>`).join('')}</div>`;
+  return `<div class="sec-h">ClubWPT postflop · vs this table</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak cp-row${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}<small class="cp-verdict" data-verdict>${verdictTxt(r)}</small></span>${rowStat(r)}</div>`).join('')}</div>`;
 }

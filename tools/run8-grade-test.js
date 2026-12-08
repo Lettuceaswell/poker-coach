@@ -181,4 +181,15 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   const t = CP.topLeak();
   ok(t.id === 'club-post-fold-river' && !t.early && t.n === 12 && t.m === 3, 'topLeak: the priced leak (12 spots, 75 BB/100) beats a 2-spot early read at 2000 BB/100: ' + JSON.stringify(t));
 }
+// ---------- B-016: Progress rows label the numbers, colour by direction, say how far the verdict is ----------
+{
+  const HM = await import('../js/club-home.js');
+  const row = (n, m, b, w, closed = false) => { const bn = Math.min(20, Math.floor(n / 2)), nn = Math.min(20, n - bn); return { id: 'club-post-fold-river', words: 'W.', n, m, closed, chances: { before: { pct: b, n: bn }, now: { pct: w, n: nn }, n } }; };
+  const up = HM.progressRowsHTML([row(30, 9, 60, 75)]), down = HM.progressRowsHTML([row(30, 9, 75, 60)]), flat = HM.progressRowsHTML([row(30, 9, 70, 72)]), early = HM.progressRowsHTML([row(6, 2, 100, 100)]);
+  ok(/Played right 60% &rarr; 75% \(30 spots\)/.test(up) && /data-dir="up"/.test(up) && /dir-up/.test(up), 'better: "Played right 60% -> 75% (30 spots)", class dir-up');
+  ok(/data-dir="down"/.test(down) && /data-dir="flat"/.test(flat), 'worse = dir-down, 2 points = flat (grey)');
+  ok(/data-dir="pending"/.test(early) && /Played right 4 of 6 spots · early read/.test(early) && !/100%/.test(early) && !/data-before-now/.test(early), 'under 10 per window: "Played right 4 of 6 spots · early read", grey, no bare 100% -> 100%');
+  ok(/30 of 40 chances to a verdict/.test(up) && /Verdict: still open/.test(HM.progressRowsHTML([row(45, 9, 60, 75)])) && /Closed:/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'verdict line: n of 40 chances, then still open / closed');
+  ok(!/dir-up[^"]*"[^>]*style="[^"]*#3ee6a0/.test(up) && !/class="[^"]*\bgo\b/.test(up), 'no green on a Progress row');
+}
 console.log(fails ? `FAIL (${fails})` : 'PASS'); process.exit(fails ? 1 : 0);
