@@ -23,7 +23,7 @@ import * as AH from './all-hands.js';
 
 const COMBOS169 = (() => { const a = new Array(169).fill(0); COMBOS.forEach(([x, y, c]) => { a[c]++; }); return a; })();
 const TABS = [['range', 'Range'], ['history', 'History'], ['opps', 'Opponents'], ['board', 'Board'], ['odds', 'Odds'], ['leaks', 'Leaks'], ['stats', 'Stats'], ['tools', 'Tools']];
-const state = { tab: 'range', n: 25, show: 0, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
+const state = { tab: 'range', n: 25, show: 0, open: false, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
 
 // ---- pure helpers (also used by tools/pt-assist-test.js through window.__analysis) ----
 // rank of a class among a set of classes (weights > 0), combo-weighted, strongest first: share of the set at least as strong
@@ -118,12 +118,13 @@ async function tabRange(x) {
 
 // History filters (Levi, 2026-12-06): won/lost, mistakes/clean, which table, and sort by newest / pot / win / loss.
 // The count (10/25/50/All) picks the most recent hands first, then the filters and sort apply to those.
-const HF = {
+const HF = { // B-032: short labels, one line each
   res: [['all', 'All'], ['won', 'Won'], ['lost', 'Lost']],
-  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'No mistakes']],
-  tbl: [['all', 'Both tables'], ['club', 'ClubWPT'], ['six', '6-max']],
-  sort: [['new', 'Newest'], ['pot', 'Biggest pot'], ['win', 'Biggest win'], ['loss', 'Biggest loss'], ['cost', 'Costliest mistake']],
+  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'Clean']],
+  tbl: [['all', 'Both'], ['club', 'ClubWPT'], ['six', '6-max']],
+  sort: [['new', 'Newest'], ['pot', 'Pot'], ['win', 'Win'], ['loss', 'Loss'], ['cost', 'Cost']],
 };
+const HF_WORD = { res: { won: 'Won', lost: 'Lost' }, grade: { mistake: 'Mistakes', clean: 'Clean' }, tbl: { club: 'ClubWPT', six: '6-max' }, sort: { pot: 'Biggest pot', win: 'Biggest win', loss: 'Biggest loss', cost: 'Costliest mistake' } };
 // B-019 / B-046: the Mistakes filter is the one rule in js/all-hands.js (graded mistakes of either kind plus the likely-mistake
 // flag); a hand's cost is its costliest priced mistake (AH.byCost order: priced first by BB, then unpriced), never a sum of kinds.
 const worstMistake = (h) => (h.decisions || []).filter(AH.isMistake).sort(AH.byCost)[0] || null;
@@ -158,13 +159,17 @@ function orbitGroupsHTML(x, hands) {
       <div class="hrows">${x.handRows(shown)}</div></div>`;
   }).join('');
 }
-const TBL_WORD = { all: 'ClubWPT and 6-max', club: 'ClubWPT', six: '6-max' };
+const TBL_WORD = { all: 'both tables', club: 'ClubWPT', six: '6-max' };
 export function handListHTML(x) {
   const H = x.H, every = H.allHands(); // both tables, newest last
   const segOf = (key, opts) => `<div class="seg an-seg hf-seg" data-hf="${key}">${opts.map(([v, l]) => `<button data-hfv="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const nSeg = `<div class="seg an-seg" data-key="n">${[10, 25, 50, 'all'].map(v => `<button data-n="${v}" class="${String(state.n) === String(v) ? 'on' : ''}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>`;
-  const filters = `<div class="hf">${segOf('res', HF.res)}${segOf('grade', HF.grade)}${segOf('tbl', HF.tbl)}<div class="hf-sort"><span class="hf-k">Sort</span>${segOf('sort', HF.sort)}</div></div>`;
-  if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
+  // B-032: the filters sit behind one chip (closed by default) so the hands come first; the chip names what is on
+  const row = (k, label, seg) => `<div class="hf-row"><span class="hf-k">${label}</span>${seg}</div>`;
+  const on = ['res', 'grade', 'tbl', 'sort'].map(k => HF_WORD[k][state[k]]).filter(Boolean);
+  const chip = `<button class="hl-chip${on.length ? ' has' : ''}" data-hl-toggle aria-expanded="${state.open ? 'true' : 'false'}">Filters${on.length ? `: ${on.join(' · ')}` : ''}<i aria-hidden="true">${state.open ? '▴' : '▾'}</i></button>`;
+  const filters = `<div class="hf"${state.open ? '' : ' hidden'}>${row('res', 'Result', segOf('res', HF.res))}${row('grade', 'Grade', segOf('grade', HF.grade))}${row('tbl', 'Table', segOf('tbl', HF.tbl))}${row('sort', 'Sort', segOf('sort', HF.sort))}${row('n', 'Page', nSeg)}</div>`;
+  if (!every.length) return '<p class="dim">No hands yet.</p>';
   const all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
   // B-026: filters and sort apply to every stored hand; the list shows a page (10/25/50/All) and "Show more" adds a page
   let hands = all.slice().reverse().filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
@@ -178,12 +183,12 @@ export function handListHTML(x) {
   const net = shown.reduce((s, h) => s + h.net / h.bb, 0);
   const filtered = hands.length !== all.length;
   // scope on every total: how many are shown, of how many matching, of how many stored, which tables
-  const scope = `Showing ${shown.length} of ${hands.length}${filtered ? ` matching (${all.length} stored)` : ' stored'} hands · ${TBL_WORD[state.tbl]} · ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB on the ${shown.length} shown.`;
+  const scope = `Showing ${shown.length} of ${hands.length}${filtered ? ` matching (${all.length} stored)` : ' stored'} hands · ${TBL_WORD[state.tbl]} · ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB on these ${shown.length}.`;
   const grouped = state.sort === 'new' && state.res === 'all' && state.grade === 'all';
   const list = !hands.length ? '<p class="dim">No hands match these filters.</p>'
     : grouped ? `<div class="an-hands">${orbitGroupsHTML(x, shown)}</div>` : `<div class="hrows an-hands">${x.handRows(shown)}</div>`;
   const more = left > 0 ? `<button class="btn wide hl-more" data-hl-more>Show ${Math.min(page, left)} more · ${left} left</button>` : '';
-  return `<div class="hl" data-hand-list>${nSeg}${filters}<p class="small dim an-count" data-scope>${scope} Tap a hand for its replay and review.</p>${list}${more}</div>`;
+  return `<div class="hl" data-hand-list>${chip}${filters}<p class="small dim an-count" data-scope>${scope} Tap a hand to replay it.</p>${list}${more}</div>`;
 }
 // one click handler for the list wherever it is shown (the host element is re-rendered in place)
 export function mountHandList(x, host) {
@@ -193,6 +198,7 @@ export function mountHandList(x, host) {
     if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; state.show = 0; return paint(); }
     const hv = e.target.closest('[data-hfv]');
     if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; state.show = 0; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return paint(); }
+    if (e.target.closest('[data-hl-toggle]')) { state.open = !state.open; return paint(); }
     if (e.target.closest('[data-hl-more]')) { const page = state.n === 'all' ? 0 : state.n; state.show = Math.max(page, state.show || 0) + page; return paint(); }
   });
   paint();

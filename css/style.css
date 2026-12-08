@@ -1329,3 +1329,16 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .hrow .htag.n { color: #9a9aa0; }
 .hrow .htags { column-gap: 6px; row-gap: 0; }
 .hrow .htag-cost { font-weight: 600; white-space: nowrap; }
+/* B-032: hand-list filters collapse behind one chip; every target 44 px; one line per row */
+.hl-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); font-size: 14.5px; font-weight: 600; color: #e8e8ea; margin: 2px 0 6px; max-width: 100%; text-align: left; }
+.hl-chip.has { border-color: #f2f2f2; }
+.hl-chip i { font-style: normal; color: var(--dim); }
+.hl .hf { gap: 8px; margin: 0 0 8px; }
+.hl .hf[hidden] { display: none; }
+.hl .hf-row { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; }
+.hl .hf-row .hf-k { font-size: 12.5px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+.hl .hf .an-seg { margin: 0; }
+.hl .hf .an-seg button { height: 44px; min-height: 44px; min-width: 0; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+.hl .hl-more { margin-top: 10px; }
+.hl .hf .an-seg { display: flex; }
+.hl .hf .an-seg button { flex: 1 1 0; }

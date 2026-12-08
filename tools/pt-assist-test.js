@@ -186,6 +186,7 @@ if (!only || only === 'R') {
   await p.evaluate(async () => { const H = await import('./js/history.js'); const hs = H.history.hands; const t = hs.at(-1); for (let i = 0; i < 30; i++) hs.push({ ...t, no: t.no + 1 + i }); H.save(); });
   await p.click('#panelClose'); await p.click('#analysisBtn');
   await p.click('[data-tab="history"]');
+  if (await p.$('[data-hl-toggle][aria-expanded="false"]')) await p.click('[data-hl-toggle]'); // R1 B-032: the page-size row sits behind the Filters chip
   const total = (await db(p)).hands.length;
   for (const N of [10, 25]) {
     await p.click(`[data-n="${N}"]`); await p.waitForTimeout(200);
