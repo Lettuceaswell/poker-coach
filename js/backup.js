@@ -127,7 +127,7 @@ export function makeBackup(storage, now = new Date()) {
   return { app: APP, backupVersion: VERSION, createdAt: now.toISOString(), summary: summarize(stores), stores }; // summary: what is inside, for a person reading the file (B-053)
 }
 
-// -> { ok:true, keys, createdAt } | { ok:false, reason }
+// -> { ok:true, keys, createdAt, summary, noHands } | { ok:false, reason }
 export function validateBackup(obj) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, reason: 'This file is not a Poker Coach backup.' };
   if (obj.app !== APP) return { ok: false, reason: 'This file is not a Poker Coach backup.' };
