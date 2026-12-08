@@ -176,6 +176,7 @@ function applySettings() {
     if (lk === 'classic') el?.remove();
     else { if (!el) { el = document.createElement('link'); el.id = 'lookCss'; el.rel = 'stylesheet'; document.head.appendChild(el); } if (el.getAttribute('href') !== `css/look-${lk}.css`) el.setAttribute('href', `css/look-${lk}.css`); }
     document.body.dataset.look = lk;
+    const felt = document.querySelector('#settingsSheet .seg[data-key="felt"]')?.closest('.set-row'); if (felt) felt.hidden = lk === 'paper'; // R1 B-066: Paper has no felt
   }
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
   $('coachTog').classList.toggle('on', settings.coach === 'always');
@@ -2084,7 +2085,7 @@ function showMenu() {
   const h = game.players.find(p => p.isHero);
   const net = session.net / BB;
   // the tile names the table he will sit at (Levi: "6-Max Cash" was wrong at the ClubWPT 8-max table); Play starts a new one
-  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}-Max` : settings.seats === 6 ? '6-Max Cash' : `${settings.seats}-Handed Cash`;
+  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}\u2011Max` : settings.seats === 6 ? '6\u2011Max Cash' : `${settings.seats}\u2011Handed Cash`; // R1 B-066: non-breaking hyphen (TV look broke "8-" / "MAX")
   $('modeSub').textContent = session.hands
     ? `Last table: ${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB · Play starts a new table`
     : `${settings.seats} players · 100 BB each · No-Limit Hold'em`;

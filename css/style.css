@@ -1230,3 +1230,10 @@ body[data-look="paper"] #settingsSheet .set-done::after { background: rgba(244, 
 #settingsSheet .set-done::before { content: ""; position: absolute; left: -20px; right: -20px; bottom: calc(100% + 1px); height: 28px; background: linear-gradient(rgba(20, 20, 23, 0), rgba(20, 20, 23, .92)); pointer-events: none; }
 body[data-look="paper"] #settingsSheet .set-done::before { background: linear-gradient(rgba(244, 238, 226, 0), rgba(244, 238, 226, .95)); }
 @media (max-width: 370px) { body:not(.desk) .blinds { font-size: 13px; letter-spacing: 0; } }
+/* B-066: the ClubWPT hand tag ("63 HJ · Q9o") stays on one line: the tag row takes the width left of the pot (the float reserved the
+   pot's width a second time inside the padding, leaving 132 px); Paper/TV use 13 px there */
+body:not(.desk) #status:has(> .club-ans)::before { display: none; }
+body:not(.desk) #status .club-ans .coach-top { width: calc(100% - var(--potw, 120px)); box-sizing: border-box; }
+.club-ans .coach-top .ct-txt { white-space: nowrap; }
+body[data-look="paper"] .club-ans .coach-top .ct-txt, body[data-look="tv"] .club-ans .coach-top .ct-txt { font-size: 13px; letter-spacing: 0; }
+#settingsSheet .set-row[hidden] { display: none; }
