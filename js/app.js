@@ -438,6 +438,14 @@ function boxHand(cards, board, full) {
   if (t.length > 15) t = t.replace(/ under the board$/, '');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+// the coach line's top row is one line beside Why? and the pot: handWords phrases lose the bracket and, when long, keep the
+// part before the comma ("jack high"); the full phrase stays in rec.hand, the grade line and the Why panel
+function lineHand(t) {
+  if (!t) return t;
+  let s = t.replace(/\s*\([^)]*\)/g, '');
+  if (s.length > 20 && s.includes(', ') && s === s.toLowerCase()) s = s.split(', ')[0];
+  return s.replace(/ under the board$/, ', under');
+}
 function shortHand(t) {
   if (t.length <= 15) return t;
   const [head, ...rest] = t.split(', ');
@@ -1471,14 +1479,14 @@ function coachHTML() {
     if (isClub()) {
       const anim2 = roll !== shownRoll ? ' anim' : '';
       shownRoll = roll;
-      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt">${noPick(cs) ? '' : `<span class="die${anim2}">${roll}</span>`}${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
+      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt">${noPick(cs) ? '' : `<span class="die${anim2}">${roll}</span>`}${cs.pos} · ${lineHand(cs.hand)}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
     }
     const lv = cs.live ? `<span class="meter-row">${meter(cs.live)}</span>`
       : cs.three ? `<span class="meter-row"><span class="meter-text" data-coach="three-way">3-way solve · No guarantee</span></span>` : '';
     const anim = roll !== shownRoll ? ' anim' : '';
     shownRoll = roll;
-    if (cs.unreached) return `<span class="coach"><span class="coach-top"><span class="ct-txt">${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${unreachedLine(cs)}</span>`; // B-021
-    return `<span class="coach"><span class="coach-top"><span class="ct-txt"><span class="die${anim}">${roll}</span>${cs.pos} · ${cs.hand}${tag(cs)}</span><button class="why-btn">Why?</button></span><span class="mixline">${parts}</span><span class="mixfoot">${mixBar(cs.mix)}${lv}</span></span>`;
+    if (cs.unreached) return `<span class="coach"><span class="coach-top"><span class="ct-txt">${cs.pos} · ${lineHand(cs.hand)}</span><button class="why-btn">Why?</button></span>${unreachedLine(cs)}</span>`; // B-021
+    return `<span class="coach"><span class="coach-top"><span class="ct-txt"><span class="die${anim}">${roll}</span>${cs.pos} · ${lineHand(cs.hand)}${tag(cs)}</span><button class="why-btn">Why?</button></span><span class="mixline">${parts}</span><span class="mixfoot">${mixBar(cs.mix)}${lv}</span></span>`;
   }
   if (graded) return graded.html;
   return '';
