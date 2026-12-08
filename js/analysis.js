@@ -19,6 +19,7 @@ import { preflopDetail, boardTags, villainView, postflopDetail, draws } from './
 import { preflopRanges, toCombos, narrow, COMBOS, equityVsRanges } from './ranges.js';
 import { describe } from './cards.js';
 import { multiwayShares } from './multiway.js';
+import * as AH from './all-hands.js';
 
 const COMBOS169 = (() => { const a = new Array(169).fill(0); COMBOS.forEach(([x, y, c]) => { a[c]++; }); return a; })();
 const TABS = [['range', 'Range'], ['history', 'History'], ['opps', 'Opponents'], ['board', 'Board'], ['odds', 'Odds'], ['leaks', 'Leaks'], ['stats', 'Stats'], ['tools', 'Tools']];
@@ -40,10 +41,11 @@ export function rankInSet(cls, weights) {
   return { top: (above + mine / 2) / total, in: (weights[cls] || 0) > 0, total };
 }
 // the hero's own preflop range from stored hands: classes he played (didn't fold) first time he acted in this seat
-export function ownRange(H, pos, sit) {
+// list = the hands to read (default: the 6-max history); the Range tab passes the current table's store (B-009)
+export function ownRange(H, pos, sit, list = H.history.hands) {
   const seen = new Array(169).fill(0), played = new Array(169).fill(0);
   let hands = 0;
-  for (const h of H.history.hands) {
+  for (const h of list) {
     if (h.pos !== pos) continue;
     const d = (h.decisions || []).find(x => x.street === 'preflop' && x.cls != null);
     if (!d || (sit && d.sit !== sit)) continue;
@@ -56,6 +58,8 @@ export function ownRange(H, pos, sit) {
 const pct = (x) => `${Math.round(x * 100)}%`;
 const liveDecision = (g) => !g.handOver && !g.players.find(p => p.isHero).folded && g.players.some(p => p.isHero);
 const gated = (x) => liveDecision(x.game()) && x.settings.coach !== 'always';
+const clubOf = (x) => x.settings && x.settings.table === 'clubwpt';
+const modeOf = (x) => (clubOf(x) ? 'clubwpt' : 'six');
 
 function showBtn(tab, what) {
   return `<div class="an-hide"><p class="small dim">${what} is the solver's work, so it is hidden while a decision is waiting.</p><button class="btn wide an-show" data-reveal="${tab}">Show ${what.toLowerCase()} (counts this decision as assisted)</button></div>`;
@@ -77,13 +81,13 @@ async function tabRange(x) {
   const heroI = g.players.indexOf(hero), pos = g.positions()[heroI], cls = handClass(hero.cards);
   const pre = g.street === 'preflop';
   const sit = pre && x.heroTurn() ? x.sitOf() : null;
-  const own = ownRange(x.H, pos, sit);
+  const own = ownRange(x.H, pos, sit, AH.hands({ mode: modeOf(x), live: false }));
   const r = rankInSet(cls, own.w);
   let html = `<section><h4>Your range from ${pos}${sit ? ' ' + sit : ''}</h4>`;
   if (own.hands < 3) html += `<p class="dim small">Only ${own.hands} of your hands so far from here. Play more and your own range fills in.</p>`;
   else html += gridHTML({ weights: own.w, mark: cls });
   html += `<p class="an-big">${className(cls)}: ${r ? (r.in ? `top ${Math.max(1, Math.round(r.top * 100))} percent of your range` : `outside your usual range (it would be top ${Math.max(1, Math.round(r.top * 100))} percent of it)`) : 'not enough hands to rank yet'}</p>
-    <p class="dim small">Built from ${own.hands} hands you played from ${pos}. Brighter cell = you play it more often.</p></section>`;
+    <p class="dim small">Built from ${own.hands} ${clubOf(x) ? 'ClubWPT' : '6-max'} hands you played from ${pos}. Brighter cell = you play it more often.</p></section>`;
   const on = state.reveal.range;
   html += `<section><h4>Solver range for ${pos}</h4><label class="an-toggle"><input type="checkbox" id="anSolver" ${on ? 'checked' : ''}><span>Reveal the solver range</span></label>`;
   if (on) {
@@ -204,21 +208,33 @@ async function tabOdds(x) {
   return html;
 }
 
+// Leaks, both tables (B-009): ClubWPT postflop (vs this table, pc-club-post-v1, priced per 100 chances), ClubWPT preflop
+// (Balanced, pc-club-v1) and 6-max (Balanced). The table he sits at comes first; kinds are never merged into one list.
+const leakRows = (leaks) => `<div class="leaks">${leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}x`}</em></div>`).join('')}</div>`;
 function tabLeaks(x) {
-  const leaks = x.H.topLeaks(12), a = x.H.assistedCount();
-  return `${leaks.length ? `<div class="leaks">${leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}x`}</em></div>`).join('')}</div>` : '<p class="dim">No leaks yet. Decisions made with the solver pick on screen are not counted.</p>'}
-    <p class="small dim">${a.own} of ${a.all} decisions count toward leaks; ${a.assisted} were assisted.</p>`;
+  const club = AH.clubPostLeaks(), clubPre = x.H.topLeaks(12, 'clubwpt'), six = x.H.topLeaks(12);
+  const sec = {
+    clubPost: club.length ? `<h4 class="an-sec">ClubWPT postflop · vs this table</h4><div class="leaks">${club.map((l, k) => `<div class="leak${l.closed ? ' leak-done' : ''}" data-club-leak="${l.id}"><b>${l.closed ? '&#10003;' : k + 1}</b><span>${l.words}</span><em>−${l.per100.toFixed(1)} BB/100</em></div>`).join('')}</div><p class="small dim">BB lost per 100 graded chances of that spot type, against the table answer.</p>` : '',
+    clubPre: clubPre.length ? `<h4 class="an-sec">ClubWPT preflop · Balanced</h4>${leakRows(clubPre)}` : '',
+    six: six.length ? `<h4 class="an-sec">6-max · Balanced</h4>${leakRows(six)}` : '',
+  };
+  const order = clubOf(x) ? ['clubPost', 'clubPre', 'six'] : ['six', 'clubPost', 'clubPre'];
+  const body = order.map(k => sec[k]).join('');
+  const a = AH.assistedCount({ mode: modeOf(x) });
+  return `${body || '<p class="dim">No leaks yet at either table. Decisions made with the solver pick on screen are not counted.</p>'}
+    <p class="small dim">At the ${clubOf(x) ? 'ClubWPT' : '6-max'} table ${a.own} of ${a.all} decisions count toward leaks; ${a.assisted} were assisted.</p>`;
 }
 
 function tabStats(x) {
-  const s = x.session, a = x.H.assistedCount(), h = x.H.history;
+  const s = x.session, mode = modeOf(x), a = AH.assistedCount({ mode }), h = x.H.history, dr = AH.drillStats(mode);
   const net = s.net / x.bb;
   const rows = [
     ['Hands this table', s.hands], ['Net', `${net >= 0 ? '+' : ''}${net.toFixed(1)} BB`],
     ['Preflop accuracy (unassisted)', s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% of ${s.pfN}` : 'no data'],
     ['Decisions counted', a.own], ['Assisted decisions (not counted)', a.assisted],
-    ['Drills answered', h.drills.n], ['Calibration', h.calib.n ? `${h.calib.hits} of ${h.calib.n} caught` : 'no data'],
+    [clubOf(x) ? 'Warm-up and drill spots answered' : 'Drills answered', dr.n], ['Calibration', h.calib.n ? `${h.calib.hits} of ${h.calib.n} caught` : 'no data'],
   ];
+  if (clubOf(x)) { const c = AH.clubPostSpots(); rows.splice(3, 0, ['Postflop graded spots (vs this table)', c.n ? `${Math.round(100 * c.ok / c.n)}% right of ${c.n}` : 'no data']); }
   return `<section>${rows.map(([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`).join('')}</section>`;
 }
 

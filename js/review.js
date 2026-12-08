@@ -3,6 +3,7 @@
 import { strategyAt } from './coach.js';
 import { scenarios, walk } from './drills.js';
 import { classes } from './library.js';
+import * as AH from './all-hands.js';
 
 const NAME = { f: 'Fold', c: 'Call', r: 'Raise' };
 export const mixLine = (mix) => mix.filter(m => m.freq >= 0.005).map(m => `${NAME[m.t] || m.t} ${Math.round(m.freq * 100)}%`).join('  ');
@@ -20,11 +21,8 @@ export function decisionCost(rec) {
   return { cost: Math.round(Math.max(0, by[top] - (by[rec.chosen] || 0)) * 10) / 10, top, approx: true };
 }
 
-export function storedDecisions(H, { own = false } = {}) {
-  const out = [];
-  for (const h of [...H.history.hands, ...(H.history.live && !H.history.hands.some(x => x.no === H.history.live.no) ? [H.history.live] : [])]) for (const d of h.decisions || []) if (d.mix && d.mix.length && !(own && d.assisted)) out.push({ hand: h, d });
-  return out;
-}
+// both hand stores (6-max and ClubWPT, js/all-hands.js), oldest first; H is kept in the signature for old callers
+export function storedDecisions(H, { own = false } = {}) { return AH.decisions({ own }); }
 
 // Worked examples from the shipped solution when there are no stored hands yet.
 export function demoDecisions(S, n) {
@@ -42,22 +40,37 @@ export function demoDecisions(S, n) {
   return out;
 }
 
+const tag = (hand) => (AH.isClubHand(hand) ? 'ClubWPT' : '6-max');
+const head = (hand, d) => `<div class="rv-h"><b>Hand ${hand.no}</b><span>${tag(hand)} · ${hand.pos || ''} ${d.street} ${d.label || d.hand || ''}</span></div>`;
+// one decision, its grades kept apart: vs this table (pool model) and Balanced (the solver's equilibrium)
+function gradeLines(d) {
+  const g = AH.gradeOf(d), out = [];
+  if (g.table) out.push(`<div><em class="alab">vs this table</em> <span class="grade ${g.table.cls}">${g.table.word}</span> ${d.br ? `pick ${d.br.pickLabel || d.br.pick}, you ${d.br.chosenLabel || AH.actionText(d)}` : d.pool && d.pool.pick ? `pick ${d.pool.pick}` : ''}</div>`);
+  if (g.balanced) out.push(`<div><em class="alab">Balanced</em> <span class="grade ${g.balanced.cls}">${g.balanced.word}</span> ${mixLine(d.mix)}</div>`);
+  if (g.ungraded) out.push(`<div class="dim"><em class="alab">Not graded</em> ${d.mode === 'clubwpt' && d.street !== 'preflop' ? 'no table answer was ready' : 'graded only against an estimate'}. Balanced estimate: ${mixLine(d.mix)}</div>`);
+  return out.join('');
+}
+
 export async function openReview(ctx) {
-  const { strategies, loadStrategy, openPanel, H } = ctx;
-  let items = storedDecisions(H).slice(-30).reverse(), sample = false;
-  if (!items.length) {
+  const { strategies, loadStrategy, openPanel } = ctx;
+  const all = AH.decisions(), own = AH.decisions({ own: true });
+  if (!all.length) { // no stored decision in either table: say so, then two worked samples from the solution
     const n = ctx.seats || 6;
     if (!strategies[n] || strategies[n] === 'loading') { await loadStrategy(n); for (let i = 0; i < 80 && strategies[n] === 'loading'; i++) await new Promise(r => setTimeout(r, 100)); }
-    items = demoDecisions(strategies[n], n); sample = true;
+    const items = demoDecisions(strategies[n], n).map(x => ({ ...x, c: decisionCost(x.d) }));
+    const card = ({ d, c }) => `<div class="f-card rv-miss"><div class="rv-h"><b>Sample</b><span>${d.street} ${d.label}</span></div><div>You chose ${NAME[d.chosen]}. Solver: ${mixLine(d.mix)}</div><div class="f-cost">${c.cost ? `${Math.round(c.cost * 100)} points under the top action ${NAME[c.top]}` : 'Matches the top action'}</div></div>`;
+    return openPanel('Hand review', `<div class="feat" data-feature="review" data-sample><p class="f-lead">Sample: you have no stored hands at either table yet, so these are two worked decisions from the solution. Play hands and your own decisions replace them.</p>${items.map(card).join('')}</div>`);
   }
-  const costed = items.map(x => ({ ...x, c: decisionCost(x.d) }));
-  const card = ({ hand, d, c }) => `<div class="f-card rv-miss"><div class="rv-h"><b>${sample ? 'Sample' : 'Hand ' + hand.no}</b><span>${hand.pos || ''} ${d.street} ${d.label || ''}</span></div>
-      <div>You chose ${NAME[d.chosen] || d.chosen}. Solver: ${mixLine(d.mix)}</div>
-      <div class="f-cost">Cost ${c.cost.toFixed(1)} BB vs the top action ${NAME[c.top]}${c.approx ? ' (approx, from frequencies)' : ''}</div></div>`;
-  const line = ({ hand, d }) => `<div class="f-line rv-ok"><b>${sample ? 'Sample' : 'Hand ' + hand.no}</b> ${hand.pos || ''} ${d.street} · ${NAME[d.chosen] || d.chosen} · Cost 0 BB, matches the top action</div>`;
-  const miss = costed.filter(x => x.c.cost > 0).sort((a, b) => b.c.cost - a.c.cost), ok = costed.filter(x => x.c.cost === 0);
-  const rows = (miss.length ? `<div class="sec-h">Cost you BB · ${miss.length}</div>${miss.map(card).join('')}` : '')
-    + (ok.length ? `<details class="rv-oks"${miss.length ? '' : ' open'}><summary>Cost 0 BB: ${ok.length} matched the solver's top action</summary>${ok.map(line).join('')}</details>` : '');
+  if (!own.length) return openPanel('Hand review', `<div class="feat" data-feature="review"><p class="f-lead">All ${all.length} of your stored decisions were assisted (the coach's pick was on screen before you acted), so there is nothing of your own to review yet. Turn the coach to "after I act" and play a few hands.</p></div>`);
+  const items = own.slice(-30).reverse().map(x => ({ ...x, g: AH.gradeOf(x.d) }));
+  const legacyCost = (d) => (d.br ? Math.max(0, d.br.lossBB || 0) : decisionCost(d).cost);
+  const card = ({ hand, d }) => `<div class="f-card rv-miss">${head(hand, d)}<div>You chose ${AH.actionText(d)}.</div>${gradeLines(d)}
+      <div class="f-cost">Cost ${legacyCost(d).toFixed(1)} BB</div></div>`;
+  const line = ({ hand, d, g }) => `<div class="f-line rv-ok"><b>Hand ${hand.no}</b> ${tag(hand)} · ${hand.pos || ''} ${d.street} · ${AH.actionText(d)} · ${g.ungraded ? 'not graded' : 'fine'}</div>`;
+  const miss = items.filter(x => x.g.table?.mistake || x.g.balanced?.mistake), ok = items.filter(x => !miss.includes(x));
+  const rows = (miss.length ? `<div class="sec-h">Mistakes · ${miss.length}</div>${miss.map(card).join('')}` : '')
+    + (ok.length ? `<details class="rv-oks"${miss.length ? '' : ' open'}><summary>No mistake: ${ok.length}</summary>${ok.map(line).join('')}</details>` : '');
+  const asst = all.length - own.length;
   openPanel('Hand review', `<div class="feat" data-feature="review">
-    <p class="f-lead">${sample ? 'No stored hands yet, so these are two sample decisions from the solution. Play hands and they appear here.' : 'Your last 30 decisions against the solver, costliest first.'}</p>${rows}</div>`);
+    <p class="f-lead">Your last ${items.length} decisions at both tables, newest first.${asst ? ` ${asst} assisted decision${asst > 1 ? 's are' : ' is'} left out.` : ''}</p>${rows}</div>`);
 }
