@@ -2180,7 +2180,8 @@ $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()));
 $('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
-const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); play(); } });
+// B-049: the warm-up / Today exits ("Play at the ClubWPT table", Skip to play) sit him at a fresh table, like the Play tile (joinTable)
+const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); joinTable(); }, joinTable: () => { closePanel(); joinTable(); } });
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
 $('modeLadder').addEventListener('click', () => { closePanel(); if (isClub()) CLUBL.openLadder(); else LAD.open(); });
 $('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWarmup(); });
@@ -2189,7 +2190,8 @@ const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
   drillCtx: () => ({ strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }),
   installPostflopDrills, openDrills, startDrills,
-  playTable: () => { closePanel(); play(); },
+  playTable: () => { closePanel(); play(); }, // between the hands of a running Today session: same table
+  joinTable: () => { closePanel(); joinTable(); }, // B-049: a fresh table (Play tile path), for exits that start play
   backToToday: () => { showMenu(); TD.afterHands(true); },
 };
 TD.install(todayCtx); TD.wireBar();
