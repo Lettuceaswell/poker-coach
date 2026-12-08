@@ -1318,3 +1318,14 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 /* R1 lane home */
 /* B-011: the Drill button names the leak it aims at; long names wrap inside the button */
 .wl-top [data-drill-aim] { white-space: normal; height: auto; min-height: 52px; line-height: 1.25; padding: 10px 16px; text-wrap: balance; }
+/* B-033: hand rows carry a text tag instead of a colour-only dot (the dot column is gone) */
+.hrow { grid-template-columns: 1fr 48px 72px; }
+.hrow:has(.tagA) { grid-template-columns: 1fr auto auto 72px; }
+.hrow .htags { display: flex; flex-wrap: wrap; gap: 4px; }
+.hrow .htag { font-size: 12px; font-weight: 700; letter-spacing: .02em; line-height: 1.3; }
+.hrow .htag.r { color: #ff8a7a; }
+.hrow .htag.l { color: #ff9b8a; border: 1.5px solid #ff9b8a; border-radius: 7px; padding: 0 5px; }
+.hrow .htag.y { color: #f5c84a; }
+.hrow .htag.n { color: #9a9aa0; }
+.hrow .htags { column-gap: 6px; row-gap: 0; }
+.hrow .htag-cost { font-weight: 600; white-space: nowrap; }

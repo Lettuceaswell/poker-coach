@@ -1989,13 +1989,29 @@ $('panelBody').addEventListener('click', (e) => {
   if (hr) { const h = H.findHand(hr.dataset.hand); if (h) openReplay(h); }
 });
 
+// B-033: a short text tag replaces the colour-only dot (mistake / likely mistake / close / not graded); B-046: a priced mistake shows
+// its cost with its kind (vs this table or Balanced, never summed); B-019: the likely-mistake flag gets its own words, no BB claimed.
+// Reads the one grade rule in js/all-hands.js (AH.handDot / isMistake / costOf); placeholder spots never colour the hand (B-021).
+function handTag(h) {
+  const ds = (h.decisions || []).filter(d => !stepUnreached(d, null));
+  const dot = AH.handDot({ decisions: ds });
+  if (dot === 'r') {
+    const graded = ds.filter(d => { const g = AH.gradeOf(d); return g.balanced?.mistake || g.table?.mistake; });
+    if (!graded.length) return '<span class="htag l" data-tag="likely" title="Not graded, but Balanced folds 90% or more and your equity was far under the price. No BB price.">likely mistake</span>';
+    const worst = graded.map(AH.costOf).filter(c => c.bb != null).sort((a, b) => b.bb - a.bb)[0];
+    const cost = worst ? `−${worst.bb.toFixed(1)} BB ${worst.kind === 'table' ? 'vs this table' : 'Balanced'}` : 'no BB price';
+    return `<span class="htag r" data-tag="mistake">mistake</span><span class="htag r htag-cost" data-cost="${worst ? worst.bb : ''}">${cost}</span>`;
+  }
+  if (dot === 'y') return '<span class="htag y" data-tag="close">close</span>';
+  if (dot === 'n') return '<span class="htag n" data-tag="ungraded" title="Only estimates in this hand: nothing was graded.">not graded</span>';
+  return '';
+}
 function handRows(hands) {
   return hands.map(h => {
-    const ds = h.decisions.filter(d => !stepUnreached(d, null)); // B-021: a placeholder spot never colours the hand
-    const worst = ds.some(d => d.gcls === 'r') ? 'r' : ds.some(d => d.gcls === 'y') ? 'y' : ds.length ? 'g' : '';
     const sub = `Pot ${(+H.potOf(h)).toFixed(1).replace(/\.0$/, '')} BB · ${h.street || (h.board && h.board.length >= 5 ? 'river' : h.board && h.board.length === 4 ? 'turn' : h.board && h.board.length === 3 ? 'flop' : 'preflop')}${h.mode === 'clubwpt' ? '' : ' · 6-max'}`;
-    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span></span><span class="hpos">${h.pos}</span>
-      ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="dot ${worst}"></span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
+    const tg = handTag(h);
+    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span>${tg ? `<span class="htags">${tg}</span>` : ''}</span><span class="hpos">${h.pos}</span>
+      ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
   }).join('');
 }
 
