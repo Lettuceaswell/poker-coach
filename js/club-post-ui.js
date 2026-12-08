@@ -4,13 +4,14 @@
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
+import { tierLabel } from './br-view.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let LES = null, ITM = null, DRL = null, loading = null;
 function loadData() {
   if (loading) return loading;
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
-  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); for (const D of [ITM, DRL]) if (D && Array.isArray(D.spots)) D.spots = D.spots.filter(keepSpot); })(); // trust gate
+  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); if (DRL && Array.isArray(DRL.spots)) DRL.spots = DRL.spots.filter(keepSpot); if (ITM && Array.isArray(ITM.spots)) ITM.spots = ITM.spots.filter(P.ladderKeep); })(); // trust gate (equity-counted items keep: their pick is not the table model's)
   return loading;
 }
 const fmtBB = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)} BB`;
@@ -55,7 +56,9 @@ export function installPostLadder(ctx) {
   function answerHTML(it, chosenKey) {
     const bal = it.nPlayers > 2 ? `Balanced: not solved for ${it.nPlayers} players` : `Balanced: ${P.RUNGS[it.rung].bal} (approximate, not computed for this line)`;
     const rows = it.opts.map(o => `<div class="mixrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb}"><span>${esc(o.label)}</span><i></i><em>${fmtBB(o.bb)}</em></div>`).join('');
-    return `<div data-answer="table" data-br-state="ready"><p class="small">vs this table (our model of the pool; BB per option, best-paying size shown)</p><div class="mixrows">${rows}</div>
+    const head = it.src === 'equity' ? 'vs this table (counted against the hands this player bets here, not the table model; BB per option)' : 'vs this table (our model of the pool; BB per option, best-paying size shown)';
+    return `<div data-answer="table" data-br-state="ready"${it.src === 'equity' ? ' data-src="equity"' : ''}><p class="small">${head}</p><div class="mixrows">${rows}</div>
+      ${it.src === 'equity' && it.reason ? `<p class="small dim" data-equity-why="1">${esc(it.reason)}</p>` : ''}
       ${it.close ? '<p class="small dim" data-close="1">Close: the top options are within half a BB.</p>' : ''}</div>
       <div data-answer="balanced" class="small">${esc(bal)}</div>`;
   }
@@ -63,7 +66,8 @@ export function installPostLadder(ctx) {
     return `<div data-rung-example="1" data-example-item="${esc(it.id)}">${spotLine(it)}${answerHTML(it)}<p class="small">${esc(exWhy(it))}</p></div>`;
   }
   function exWhy(it) { const p = it.opts.find(o => o.key === it.pick), alt = it.opts.filter(o => o.key !== it.pick).sort((a, b) => b.bb - a.bb)[0];
-    return `Against this table the model pays ${fmtBB(p.bb)} for ${famName(p.key).toLowerCase()}${alt ? ` and ${fmtBB(alt.bb)} for ${famName(alt.key).toLowerCase()}` : ''}.`; }
+    const who = it.src === 'equity' ? 'Counted against the hands he bets here, it pays' : 'Against this table the model pays'; // equity items are not the table model
+    return `${who} ${fmtBB(p.bb)} for ${famName(p.key).toLowerCase()}${alt ? ` and ${fmtBB(alt.bb)} for ${famName(alt.key).toLowerCase()}` : ''}.`; }
 
   // ---------- items ----------
   // S: {mode: drill|cp, id, items, i, res[], t0}
@@ -84,9 +88,12 @@ export function installPostLadder(ctx) {
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const o = it.opts[+b.dataset.i], j = P.judge(it, o.key);
-      S.res.push(j.ok); S.loss += j.lossBB; if (!cp) P.noteDrill(S.id, j.ok);
+      S.res.push(j.ok); if (!j.ok) S.loss += j.lossBB; if (!cp) P.noteDrill(S.id, j.ok); // B-045: only misses count toward what was given up
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) x.classList.add('chosen'); if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${j.ok ? 'g' : 'r'}">${j.ok ? 'Right' : 'Not this table'}</span> ${j.ok ? 'That is the play against this table.' : `That costs about ${j.lossBB.toFixed(1)} BB here.`}</p>${answerHTML(it, o.key)}<p class="small">${esc(exWhy(it))}</p>`;
+      // B-045: the shared grade tiers (br-view tierLabel): Best / Good green, amber "Close, costs ~N BB" (not right, not a mistake), red Mistake
+      const [word, gc] = tierLabel(j.tier || 'mistake', j.lossBB);
+      const line = j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the green play.` : j.tier === 'close' ? `Close, but the green play pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
+      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${answerHTML(it, o.key)}<p class="small">${esc(exWhy(it))}</p>`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (cp ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
@@ -94,16 +101,16 @@ export function installPostLadder(ctx) {
     });
   }
   function startDrills(id) {
-    const all = P.itemsOf(ITM, id), tries = P.loadPost().post.drills[id]?.n || 0;
-    const sorted = all.slice().sort((a, b) => ((a.id + tries).length * 7 + a.id.charCodeAt(a.id.length - 1) * (tries + 1)) % 11 - ((b.id + tries).length * 7 + b.id.charCodeAt(b.id.length - 1) * (tries + 1)) % 11);
-    S = { mode: 'drill', id, items: sorted.slice(0, 8), i: 0, res: [], loss: 0, t0: Date.now() };
+    // B-030: drill items never include a checkpoint item; rule items mixed with contrast answers (P.drillItems)
+    const tries = P.loadPost().post.drills[id]?.n || 0;
+    S = { mode: 'drill', id, items: P.drillItems(ITM, id, DRL, tries), i: 0, res: [], loss: 0, t0: Date.now() };
     if (!S.items.length) return showRung(id);
     showItem();
   }
   function finishDrills() {
     const k = S.res.filter(Boolean).length;
     open('Ladder', `<div class="rung-screen" data-club-part="done" data-club-done="${S.res.length}"><h3 class="rung-title">Drills done</h3>
-      <p>${k} of ${S.res.length} right against this table.</p><p class="small dim">Mistakes cost about ${S.loss.toFixed(1)} BB in total here.</p>
+      <p>${k} of ${S.res.length} right against this table.</p><p class="small dim" data-gave-up="${S.loss.toFixed(1)}">${k === S.res.length ? 'No misses.' : `Your misses gave up about ${S.loss.toFixed(1)} BB vs the best play.`}</p>
       <div class="rung-bar"><button class="btn primary wide" type="button" data-club-back="1">Back to the rung</button></div></div>`);
     view().querySelector('[data-club-back]').addEventListener('click', () => showRung(S.id));
   }

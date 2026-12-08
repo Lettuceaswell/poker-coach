@@ -32,13 +32,13 @@ export const LESSONS = {
   },
   'thin-value': {
     name: 'Bet thin for value on the river',
-    idea: 'Weak players call river bets with second pair and ace-high. A decent but not great made hand, heads-up on the river, should bet about a third to half pot instead of checking and hoping to win at showdown.',
-    example: { spot: 'River, heads-up. Board K♠8♦4♣2♥6♠. You hold K♦9♦. Checked to you.', answer: 'Bet about 40% of the pot.', why: 'Worse kings and eights call a small bet from this kind of player. Checking wins the same pot but never gets the extra bet.' },
+    idea: 'Weak players call river bets with second pair and ace-high. A decent but not great made hand, heads-up on the river, should bet instead of checking and hoping to win at showdown; against players who call too much, size up.',
+    example: { spot: 'River, heads-up. Board K♠8♦4♣2♥6♠. You hold K♦9♦. Checked to you.', answer: 'Bet about 40% of the pot.', why: 'Worse kings and eights call a bet from this kind of player. Checking wins the same pot but never gets the extra bet.' },
     drills: [
-      { spot: 'River, heads-up. Board K♠8♦4♣2♥6♠. You hold K♦9♦. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 1, balancedNote: 'Balanced bets a small amount with part of this range', why: 'Weaker kings and eights call. Bet small.' },
-      { spot: 'River, heads-up. Board Q♥T♠5♦3♣2♠. You hold Q♣7♣. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 0, balancedNote: 'Balanced checks this more often than not', why: 'Queens are good enough: tens and worse queens call a small bet from a weak player.' },
+      { spot: 'River, heads-up. Board K♠8♦4♣2♥6♠. You hold K♦9♦. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 1, balancedNote: 'Balanced bets a small amount with part of this range', why: 'Weaker kings and eights call. Bet.' },
+      { spot: 'River, heads-up. Board Q♥T♠5♦3♣2♠. You hold Q♣7♣. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 0, balancedNote: 'Balanced checks this more often than not', why: 'Queens are good enough: tens and worse queens call a bet from a weak player.' },
       { spot: 'River, heads-up. Board A♠9♦8♣4♥2♦. You hold 5♠5♦. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 0, balanced: 0, balancedNote: 'Pocket fives are a showdown hand', why: 'Fives only lose to better hands and beat only bluffs and nothing; nothing worse calls. Check.' },
-      { spot: 'River, heads-up. Board J♣7♦4♠2♥9♣. You hold J♥8♥. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 1, balancedNote: 'Top pair is a small bet', why: 'Top pair with a weaker kicker still beats what weak players call with. Bet small.' },
+      { spot: 'River, heads-up. Board J♣7♦4♠2♥9♣. You hold J♥8♥. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 1, balancedNote: 'Top pair is a small bet', why: 'Top pair with a weaker kicker still beats what weak players call with. Bet.' },
     ],
   },
   'fold-river': {

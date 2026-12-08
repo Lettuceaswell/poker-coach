@@ -1,7 +1,7 @@
 {
  "v": 1,
  "model": "clubwpt-b9ec21fdd86bcad3",
- "built": "build-time (tools/build-club-post-items.js), seeded BR runs",
+ "built": "build-time (tools/build-club-post-items.js), seeded BR runs; src \"equity\" items priced by counting hands",
  "spots": [
   {
    "id": "club-post-fold-river:fr1",
@@ -2789,6 +2789,896 @@
    "gap": 26.87,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player plays passively and rarely bluffs, so raising earns about 26.9 BB more than call 6.5 BB.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:fre1",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 9♥ 4♠ 2♣ 7♥",
+   "hand": "9♣ 9♦",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 55.59,
+     "lo": 49.8,
+     "hi": 56.11
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 55.59,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.977,
+    "tight": 0.909,
+    "loose": 0.983,
+    "need": 0.307,
+    "range": {
+     "tight": "Kc4c",
+     "mid": "KhTc",
+     "loose": "Ks3d"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 132 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 98% (91-98% for a tighter or looser range). You need 31% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:fre2",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ Q♦ 5♣ 3♥ 8♠",
+   "hand": "K♥ Q♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 46.47,
+     "lo": 16.59,
+     "hi": 49.15
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 46.47,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.87,
+    "tight": 0.519,
+    "loose": 0.902,
+    "need": 0.307,
+    "range": {
+     "tight": "Kc5d",
+     "mid": "KcJd",
+     "loose": "Kc6d"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 100 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 87% (52-90% for a tighter or looser range). You need 31% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:fre3",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♣ J♦ 5♠ 9♥ 2♣",
+   "hand": "5♥ 5♣",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 40.37,
+     "lo": 11.51,
+     "hi": 45.36
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 40.37,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.808,
+    "tight": 0.457,
+    "loose": 0.868,
+    "need": 0.301,
+    "range": {
+     "tight": "Ah9d",
+     "mid": "AhTd",
+     "loose": "Ah3d"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 130 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 81% (46-87% for a tighter or looser range). You need 30% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:fre4",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 8♠ 4♥ 2♦ J♣",
+   "hand": "4♣ 4♦",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": 44.54,
+     "lo": 10.85,
+     "hi": 48.61
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 44.54,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.824,
+    "tight": 0.457,
+    "loose": 0.868,
+    "need": 0.321,
+    "range": {
+     "tight": "Qd8d",
+     "mid": "QdTd",
+     "loose": "Qd5c"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 142 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 82% (46-87% for a tighter or looser range). You need 32% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:fre5",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♠ J♣ 6♦ 3♥ 9♣",
+   "hand": "A♦ J♥",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 46.69,
+     "lo": 16.59,
+     "hi": 49.74
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 46.69,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.873,
+    "tight": 0.519,
+    "loose": 0.908,
+    "need": 0.307,
+    "range": {
+     "tight": "Ah6s",
+     "mid": "AhTs",
+     "loose": "Ah4s"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 102 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 87% (52-91% for a tighter or looser range). You need 31% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:fre6",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♣ 7♠ 3♦ 9♥ 2♠",
+   "hand": "7♥ 7♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 53.66,
+     "lo": 42.07,
+     "hi": 54.69
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 53.66,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.955,
+    "tight": 0.818,
+    "loose": 0.967,
+    "need": 0.307,
+    "range": {
+     "tight": "Kd3c",
+     "mid": "KdTc",
+     "loose": "Kd4c"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 132 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 95% (82-97% for a tighter or looser range). You need 31% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:frn1",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 7♥ 2♥ 9♣ 4♠",
+   "hand": "A♥ K♥",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 56.17,
+     "lo": 56.17,
+     "hi": 56.17
+    },
+    {
+     "key": "raise:65",
+     "label": "Raise to 65 BB",
+     "bb": 67.3,
+     "lo": 67.3,
+     "hi": 83.94
+    }
+   ],
+   "pick": "raise:65",
+   "close": false,
+   "gap": 11.13,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 1,
+    "tight": 1,
+    "loose": 1,
+    "need": 0.301,
+    "range": {
+     "tight": "Qc9d",
+     "mid": "QcTd",
+     "loose": "Qc5d"
+    },
+    "calls": {
+     "tight": "7c7d",
+     "mid": "Qd9d",
+     "loose": "QcJc"
+    }
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 180 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 100% (100-100% for a tighter or looser range). You need 30% to call. A raise gets called by two pair or better (a set or better if he is tight, top pair with a good kicker if he is loose).",
+   "want": "raise"
+  },
+  {
+   "id": "club-post-fold-river:frn2",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "9♠ 8♥ 7♦ 2♣ 3♠",
+   "hand": "J♦ 10♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 55.79,
+     "lo": 51.25,
+     "hi": 56.03
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": 65.64,
+     "lo": 65.64,
+     "hi": 83.03
+    }
+   ],
+   "pick": "raise:68.8",
+   "close": false,
+   "gap": 9.85,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.98,
+    "tight": 0.926,
+    "loose": 0.982,
+    "need": 0.307,
+    "range": {
+     "tight": "9c8c",
+     "mid": "9cTd",
+     "loose": "9c4d"
+    },
+    "calls": {
+     "tight": "9d9c",
+     "mid": "9c8c",
+     "loose": "9cKd"
+    }
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 220 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 98% (93-98% for a tighter or looser range). You need 31% to call. A raise gets called by two pair or better (a set if he is tight, top pair with a good kicker if he is loose).",
+   "want": "raise"
+  },
+  {
+   "id": "club-post-fold-river:frn3",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 8♣ 3♦ 8♠ 2♥",
+   "hand": "8♦ 8♥",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 57.53,
+     "lo": 57.53,
+     "hi": 57.53
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": 81.43,
+     "lo": 61.7,
+     "hi": 95.3
+    }
+   ],
+   "pick": "raise:68.8",
+   "close": false,
+   "gap": 23.9,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 1,
+    "tight": 1,
+    "loose": 1,
+    "need": 0.307,
+    "range": {
+     "tight": "KcQc",
+     "mid": "KcTc",
+     "loose": "Kc4c"
+    },
+    "calls": {
+     "tight": "KdKc",
+     "mid": "KcQc",
+     "loose": "Kc4c"
+    }
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 63 hands a passive player bets this big with (a king or better, which on this paired board is really one pair; tighter: a king with a good kicker; looser: any king), your hand wins about 100% (100-100% for a tighter or looser range). You need 31% to call. A raise gets called by a king with a good kicker or better (only kings full if he is tight, any king if he is loose).",
+   "want": "raise"
+  },
+  {
+   "id": "club-post-fold-river:frn4",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 9♥ 4♦ 2♣ 7♠",
+   "hand": "Q♦ Q♣",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A very loose player raised before the flop and you called. Flop: a very loose player bets 50% of the pot, you call. Turn: a very loose player bets 60% of the pot, you call. River: a very loose player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 56.17,
+     "lo": 56.17,
+     "hi": 56.17
+    },
+    {
+     "key": "raise:65",
+     "label": "Raise to 65 BB",
+     "bb": 62.48,
+     "lo": 60.57,
+     "hi": 85.92
+    }
+   ],
+   "pick": "raise:65",
+   "close": false,
+   "gap": 6.31,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 1,
+    "tight": 1,
+    "loose": 1,
+    "need": 0.301,
+    "range": {
+     "tight": "9c7c",
+     "mid": "QcJd",
+     "loose": "Qc3d"
+    },
+    "calls": {
+     "tight": "9d9c",
+     "mid": "Qh9c",
+     "loose": "QcJc"
+    }
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 102 hands a passive player bets this big with (top pair with a good kicker or better; tighter: two pair or better; looser: any top pair), your hand wins about 100% (100-100% for a tighter or looser range). You need 30% to call. A raise gets called by two pair or better (a set if he is tight, top pair with a good kicker if he is loose).",
+   "want": "raise"
+  },
+  {
+   "id": "club-post-call-maniac:cme1",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "K♦ 9♦",
+   "pot": 58.5,
+   "toCall": 24,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 24 BB",
+     "bb": 41.39,
+     "lo": 33.02,
+     "hi": 41.39
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 41.39,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.834,
+    "tight": 0.728,
+    "loose": 0.834,
+    "need": 0.291,
+    "range": {
+     "tight": "2d3c",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 83% (73-83% for a tighter or looser range). You need 29% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme2",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 8♦ 3♠ 2♣ 5♥",
+   "hand": "Q♣ J♣",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 43.39,
+     "lo": 35.15,
+     "hi": 43.39
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 43.39,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.844,
+    "tight": 0.744,
+    "loose": 0.844,
+    "need": 0.301,
+    "range": {
+     "tight": "2d4c",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 84% (74-84% for a tighter or looser range). You need 30% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme3",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 8♠ 4♣ 2♥ 6♦",
+   "hand": "9♥ 9♠",
+   "pot": 58.5,
+   "toCall": 24,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 24 BB",
+     "bb": 34.46,
+     "lo": 23.09,
+     "hi": 34.46
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 34.46,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.746,
+    "tight": 0.601,
+    "loose": 0.746,
+    "need": 0.291,
+    "range": {
+     "tight": "2d3c",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 75% (60-75% for a tighter or looser range). You need 29% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme4",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 7♥ 3♣ 2♦ 8♠",
+   "hand": "J♦ 9♦",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 44.13,
+     "lo": 34.73,
+     "hi": 44.13
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 44.13,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.842,
+    "tight": 0.732,
+    "loose": 0.842,
+    "need": 0.307,
+    "range": {
+     "tight": "2c4c",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 84% (73-84% for a tighter or looser range). You need 31% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme5",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 7♥ 4♠ 2♣ 9♥",
+   "hand": "10♣ 10♦",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 39.19,
+     "lo": 27.17,
+     "hi": 39.19
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 39.19,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.784,
+    "tight": 0.643,
+    "loose": 0.784,
+    "need": 0.307,
+    "range": {
+     "tight": "2d3d",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 78% (64-78% for a tighter or looser range). You need 31% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme6",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 9♥ 5♣ 3♦ 2♠",
+   "hand": "Q♦ 10♦",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 42.73,
+     "lo": 34.06,
+     "hi": 42.73
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 42.73,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.836,
+    "tight": 0.731,
+    "loose": 0.836,
+    "need": 0.301,
+    "range": {
+     "tight": "2c4c",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 84% (73-84% for a tighter or looser range). You need 30% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme7",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♣ 4♠ 3♥ 2♣",
+   "hand": "K♥ 8♥",
+   "pot": 58.5,
+   "toCall": 24,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 70% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 24 BB",
+     "bb": 40.76,
+     "lo": 31.98,
+     "hi": 40.76
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 40.76,
+   "src": "equity",
+   "pool": "cp",
+   "eq": {
+    "mid": 0.826,
+    "tight": 0.714,
+    "loose": 0.826,
+    "need": 0.291,
+    "range": {
+     "tight": "2d5d",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 83% (71-83% for a tighter or looser range). You need 29% to call.",
+   "want": "call"
+  },
+  {
+   "id": "club-post-call-maniac:cme8",
+   "rung": "club-post-call-maniac",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♥ 5♣ 3♠ 2♦ 9♣",
+   "hand": "7♠ 7♦",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A maniac raised before the flop and you called. Flop: a maniac bets 50% of the pot, you call. Turn: a maniac bets 60% of the pot, you call. River: a maniac bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 27.33,
+     "lo": 10.85,
+     "hi": 27.33
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 27.33,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.649,
+    "tight": 0.448,
+    "loose": 0.649,
+    "need": 0.301,
+    "range": {
+     "tight": "2c4h",
+     "mid": "any",
+     "loose": "any"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 65% (45-65% for a tighter or looser range). You need 30% to call.",
    "want": "call"
   }
  ]

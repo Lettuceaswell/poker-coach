@@ -72,6 +72,7 @@ export function leakLine(H, info) {
   let why;
   if (info.review === 'due') why = 'Review due today';
   else if (info.review === 'missed') why = 'Missed earlier, back for another try';
+  else if (info.review === 'sibling') why = 'Like a spot you missed earlier: practice, not scored'; // B-018 postflop return
   else if (info.leak) why = 'Next leak on your list';
   else if (!top.length) why = isFresh(H) ? 'New spot to find your level' : difficultyLine(H, info.type); // no leak on record: the level being served is the reason
   else if (isFresh(H)) why = 'New spot to find your level';

@@ -9,7 +9,7 @@ import { installPostLadder } from './club-post-ui.js';
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';
-import { tablePanelHTML, balancedPanelHTML } from './br-view.js';
+import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
 import { DEF_SEC_DRILL } from './today.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -157,8 +157,8 @@ export function installClubLessons(ctx) {
     const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
     const nm = { flop: 'Flop', turn: 'Turn', river: 'River' }[sp.street];
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
-    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${top ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}" data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review ? ' · missed before, back again' : ''}${top ? ' · your top ClubWPT leak' : ''}</p></div>
+    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${top ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''} data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review === 'missed' ? ' · like a spot you missed, not scored' : it.review === 'due' ? ' · review from an earlier day' : ''}${top ? ' · your top ClubWPT leak' : ''}</p></div>
       <div class="drill"><p class="drill-leak small" data-leak-words>${esc(LEAK_WORDS[sp.leak] || '')}</p>
       <p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>
@@ -178,10 +178,11 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1';
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), loss = Math.max(0, pk.bb - ch.bb);
-      const mistake = ch.key !== pk.key && ch.hi < pk.lo && loss > 0.5, ok = !mistake;
-      S.results.push({ lesson: null, post: true, leak: sp.leak, mw: sp.nPlayers >= 3, ok, focus: sp.leak === S.topLeak });
-      PD.record(sp.id, sp.leak, ok);
-      S.sess.answer(sp, ok, it.box || 0);
+      const mistake = gradeOptions(pk, ch).mistake, ok = !mistake; // the one shared rule (B-003/B-004), as PD.alwaysPassiveScore counts it
+      const unscored = it.review === 'missed'; // B-018: an in-session sibling return is practice, not score (kept apart in S.returns)
+      (unscored ? (S.returns || (S.returns = [])) : S.results).push({ lesson: null, post: true, leak: sp.leak, mw: sp.nPlayers >= 3, ok, focus: sp.leak === S.topLeak, spot: sp });
+      PD.record(sp.id, sp.leak, ok, undefined, { scored: !unscored });
+      S.sess.answer(sp, ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: sp.reason }, continuation: sp.continuation || '' };
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '')
@@ -199,7 +200,7 @@ export function installClubLessons(ctx) {
     const n = S.items.length, sec = paceSec(), min = Math.max(1, Math.round(n * sec / 60));
     ctx.openPanel('Today', `<div class="rung-screen" data-club-part="today-card" data-today="warmup" data-warmup-items="${n}" data-warmup-minutes="${min}" data-warmup-sec="${Math.round(sec)}">
       <h3 class="rung-title">Today: ClubWPT warm-up</h3>
-      <p>${n} postflop spots, about ${min} min${S.topLeak ? `, on your top leak: ${esc(LEAK_WORDS[S.topLeak])}` : ', mixed spots (no ClubWPT postflop leak recorded yet)'}. Then you play at the ClubWPT table.</p>
+      <p>${n} postflop spots, about ${min} min${S.topLeak ? `, on your top leak: ${esc(PD.leakName(S.topLeak))}` : ', mixed spots (no ClubWPT postflop leak recorded yet)'}. Then you play at the ClubWPT table.</p>
       <div class="rung-bar"><button class="btn primary wide" type="button" data-today-start>Start the warm-up</button></div>
       <div class="rung-bar"><button class="btn ghost wide" type="button" data-today-skip>Skip to play</button></div></div>`, '', { replace: true });
     const v = view();
@@ -210,10 +211,10 @@ export function installClubLessons(ctx) {
     const top = CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null;
     const n = kind === 'today' ? Math.max(8, Math.min(30, Math.round(TODAY_SEC / paceSec()))) : kind === 'warmup' ? 8 : 12;
     const st = PD.load(), seen = new Set(Object.keys(st.items).map(Number));
-    const plan = PD.planSession(POST.spots, { topLeak, n, seen, due: PD.dueIds(), lessons: kind !== 'warmup' });
+    const plan = PD.planSession(POST.spots, { topLeak, n, seen, due: PD.dueIds(undefined, POST.spots.filter(x => !PD.isFlat(x))), lessons: kind !== 'warmup' });
     const sess = PD.makeSession(plan, topLeak);
     S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), post: true, topLeak, focusLesson: foc.id,
-      focusLabel: topLeak ? LEAK_WORDS[topLeak] : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
+      focusLabel: topLeak ? PD.leakName(topLeak) : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
     if (kind === 'today') return todayCard(foc);
     showItem();
   }

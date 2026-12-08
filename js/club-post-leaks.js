@@ -15,7 +15,7 @@ export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', '
 export const LEAK_WORDS = {
   'club-post-fold-river': 'You call big river bets from passive players with medium hands. They are value most of the time.',
   'club-post-no-bluff-station': 'You bluff when a calling station is in the hand. They call too often for a bluff to work.',
-  'club-post-thin-value': 'You check behind hands that are worth a small bet. Loose players call with worse, so you leave money on the table.',
+  'club-post-thin-value': 'You check behind hands that are worth a bet. Loose players call with worse, so you leave money on the table.',
   'club-post-mw-cbet': 'You bet the flop too often when several players see it. Someone usually has a piece, so check more.',
   'club-post-call-maniac': 'You fold too much against a maniac. They bet with a lot of weak hands, so your medium hands can call.',
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
