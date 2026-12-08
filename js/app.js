@@ -1344,16 +1344,11 @@ function grade(type, toChips) {
   const [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
   let word = bword, cls = bcls, poolRec = null, brG = null;
   if (brLive && !(sp.brState === 'ready' && sp.br)) { word = 'Estimate'; cls = 'n'; } // no table answer was ready: nothing to grade against
-  if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: graded vs the shown pick, never a mistake when close
+  if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: the chosen option graded vs the shown pick
+    // one shared rule (br-view gradeBr/gradeWord, B-003): the chip, the leak record (club-post isMistake) and the review read the same tier.
+    // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move ("Wrong size" / "Size").
     brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB);
-    if (brG) {
-      // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move: say so
-      // a mistake is what the leak record counts (club-post isMistake): never in a close spot. A size-only gap over 0.5 BB that
-      // isn't a mistake is yellow "Size", so the chip and the review never disagree.
-      const sizeOnly = BRV.keyAction(brG.pick).t === 'r' && BRV.keyAction(brG.chosen).t === 'r' && brG.chosen !== brG.pick;
-      const bad = brG.mistake && !brG.close;
-      [word, cls] = bad ? [sizeOnly ? 'Wrong size' : 'Mistake', 'r'] : sizeOnly && brG.lossBB > 0.5 ? ['Size', 'y'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g'];
-    }
+    if (brG) [word, cls] = BRV.gradeWord(brG);
   }
   if (isClub() && sp.tbl) {
     // ClubWPT with a table answer: the chip grades the vs-this-table mix; the Balanced grade stays in the record's own fields
@@ -1371,7 +1366,7 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)}${brG.tier === 'best' ? ' (your choice)' : `, yours costs ${brG.lossBB.toFixed(1)} BB${brG.close ? ' · overlaps the pick' : ''}`}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
@@ -1410,7 +1405,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close, pickLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label), chosenLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.chosen).label), opts: sp.br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
+    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close, tier: brG.tier, pickLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label), chosenLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.chosen).label), opts: sp.br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
     if (brG) { // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
       const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
       const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);

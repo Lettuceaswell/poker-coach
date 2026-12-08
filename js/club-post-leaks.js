@@ -7,6 +7,7 @@
 // Cards are ints 0..51 (rank = c>>2, 0 = deuce .. 12 = ace).
 // Order matters when two spot types overlap: fold-river, call-maniac, thin-value, no-bluff-station, mw-cbet, pot-control (first match wins).
 import { evalHand } from './cards.js';
+import { tierOf } from './br-view.js';
 
 export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
 export const LEAK_WORDS = {
@@ -60,11 +61,12 @@ const PASSIVE = ['casual', 'fish', 'bigfish'], STATION = ['fish', 'bigfish'];
 const optKind = (k) => String(k || '').split(':')[0];
 const optBB = (k) => { const m = /:([\d.]+)/.exec(String(k || '')); return m ? +m[1] : 0; };
 
+// B-003: the CHOSEN option vs the pick only (br-view.js tierOf), the same rule as the table chip; the stored spot-level close flag is ignored.
 export function isMistake(rec) {
   const b = rec && rec.br;
-  if (!b || b.close || b.chosen == null || b.chosen === b.pick) return false;
-  if (typeof b.chosenHi === 'number' && typeof b.pickLo === 'number' && !(b.chosenHi < b.pickLo)) return false;
-  return typeof b.lossBB === 'number' && b.lossBB > MISTAKE_BB;
+  if (!b || b.chosen == null || typeof b.lossBB !== 'number') return false;
+  const overlap = typeof b.chosenHi === 'number' && typeof b.pickLo === 'number' && b.chosenHi >= b.pickLo;
+  return tierOf(b.chosen === b.pick, b.lossBB, overlap) === 'mistake';
 }
 
 export function leakOfPost(rec) {

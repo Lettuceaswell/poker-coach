@@ -3,11 +3,12 @@
 //   pc-club-post-state-v1  {v:1, ids:{<leak id>:{state:'open'|'closed', before, now, at, total, shown}}}   (same rule as leakstate.js)
 // Both keys start with pc- so "Back up my play" holds them. 6-max stores (history, chances, leakstate) are never read or written here.
 // A chance = a live, unassisted ClubWPT postflop decision whose answerKind is 'table' (engine ready at the decision) and whose
-// spot type is one of the six leaks (club-post-leaks.js). Right = not a mistake. Mistake = the shown pick's interval wholly above the
-// chosen option's (br.close false) AND the loss vs the shown pick is over 0.5 BB. Close spots are never mistakes.
+// spot type is one of the six leaks (club-post-leaks.js). Right = not a mistake. Mistake = br-view.js tierOf on the CHOSEN option vs the
+// shown pick (B-003: no spot-level veto): the chosen option's band does not reach the pick's and the loss is over 0.5 BB.
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
 import { leakOfPost, isMistake, LEAK_WORDS, LEAK_IDS, handClassOf } from './club-post-leaks.js';
 import { judge, N } from './leakstate.js';
+import { gradeOptions } from './br-view.js';
 
 export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1';
 const KEEP = 100;
@@ -62,7 +63,8 @@ export function decorate(rec, ctx) {
   if (!pk || !ch) { rec.answerKind = 'estimate'; return rec; }
   rec.answerKind = 'table';
   const r1 = (x) => +x.toFixed(3);
-  rec.br = { pick: pk.key, chosen: ch.key, chosenBB: r1(ch.bb), bestBB: r1(Math.max(...o.map(x => x.bb))), lossBB: r1(pk.bb - ch.bb), close: !!ctx.br.close };
+  const g = gradeOptions(pk, ch); // the shared rule (br-view.js): close = the CHOSEN option overlaps the pick, never the whole spot
+  rec.br = { pick: pk.key, chosen: ch.key, chosenBB: r1(ch.bb), bestBB: r1(Math.max(...o.map(x => x.bb))), lossBB: r1(pk.bb - ch.bb), close: g.close, tier: g.tier };
   return enrich(rec, ctx.br, ctx);
 }
 // Add the fields the classifier reads to a record that already has rec.br {pick, chosen, ...} (app.js builds the core; tests use decorate()).

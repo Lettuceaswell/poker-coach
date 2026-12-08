@@ -63,7 +63,8 @@ ok(LEAK_WORDS['club-post-fold-river'] === 'You call big river bets from passive 
 // mistake rule
 const b = (o) => ({ br: { pick: 'fold', chosen: 'call', lossBB: 2, close: false, pickLo: 0, chosenHi: -1, ...o } });
 ok(isMistake(b({})), 'mistake: clear, different, loss 2 BB');
-ok(!isMistake(b({ close: true })), 'close is never a mistake');
+ok(isMistake(b({ close: true })), 'B-003: a spot-level close flag no longer vetoes: the chosen option clear of the pick by 2 BB is a mistake');
+ok(!isMistake(b({ close: true, chosenHi: 0.1 })), 'B-003: a chosen option that overlaps the pick (close) and loses under 1 BB is not a mistake');
 ok(!isMistake(b({ lossBB: 0.5 })) && isMistake(b({ lossBB: 0.51 })), 'loss must exceed 0.5 BB');
 ok(!isMistake(b({ chosen: 'fold' })), 'chosen == pick is never a mistake');
 ok(!isMistake(b({ chosenHi: 0.2 })), 'chosen.hi >= pick.lo is not a mistake');
@@ -100,7 +101,7 @@ CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz'); ok(CP.gradingOn() && CP.a
 // chances
 play('c'); play('c'); play('f'); play('c', { close: true });
 let c = CP.chances(idF), st = JSON.parse(localStorage.getItem('pc-club-post-v1')).ids[idF];
-ok(c.n === 4 && st.n === 4 && st.m === 2, 'counted 4 chances, 2 mistakes (3 BB loss each; fold = right; close call = never a mistake): n=' + st.n + ' m=' + st.m);
+ok(c.n === 4 && st.n === 4 && st.m === 2, 'counted 4 chances, 2 mistakes (3 BB loss each; fold = right; a call that overlaps the pick and loses 0.2 BB = not a mistake): n=' + st.n + ' m=' + st.m);
 ok(st.loss === 6 && CP.topLeak() && CP.topLeak().id === idF && CP.topLeak().bb === 150 && CP.topLeak().n === 4 && CP.topLeak().words === LEAK_WORDS[idF], 'topLeak = ' + JSON.stringify(CP.topLeak()) + ' (BB lost per 100 chances)');
 play('c', { brState: 'working' }); play('c', { brState: 'estimate' }); play('c', { assisted: true }); play('c', { estimate: true });
 const e1 = play('c', { brState: 'estimate' });

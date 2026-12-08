@@ -30,13 +30,42 @@ export function chosenOption(br, type, toBB) {
   if (!rs.length) return null;
   return rs.reduce((b, o) => (Math.abs(keyAction(o.key).to - toBB) < Math.abs(keyAction(b.key).to - toBB) ? o : b));
 }
-// Mistake iff chosen.hi < pick.lo and the pick is worth more than 0.5 BB over it (close spots are never mistakes).
+// THE grade rule (B-003): only the CHOSEN option against the pick, never the spot. Every caller uses it (table chip gradeBr,
+// leak record club-post-leaks isMistake, Ladder/warm-up judge, review chips through the stored word), so they never disagree.
+//   same    chosen is the pick
+//   lossBB  pick.bb - chosen.bb (>= 0)
+//   overlap the chosen option's 95% band reaches the pick's (chosen.hi >= pick.lo); unknown counts as no overlap
+// tier: 'best' (the pick) | 'good' | 'mistake'. Mistake iff no overlap and the loss is over MISTAKE_MIN_BB.
+// "close" / "either is fine" wording is only for a chosen option that overlaps the pick.
+export const MISTAKE_MIN_BB = 0.5;
+export function tierOf(same, lossBB, overlap) {
+  if (same) return 'best';
+  const l = Math.max(0, +lossBB || 0);
+  if (!overlap && l > MISTAKE_MIN_BB) return 'mistake';
+  return 'good';
+}
+// grade two option rows {key, bb, lo, hi}: the pick and the chosen one
+export function gradeOptions(pk, ch) {
+  if (!pk || !ch) return null;
+  const same = pk.key === ch.key, lossBB = same ? 0 : Math.max(0, pk.bb - ch.bb);
+  const overlap = !same && typeof ch.hi === 'number' && typeof pk.lo === 'number' && ch.hi >= pk.lo;
+  const tier = tierOf(same, lossBB, overlap);
+  return { tier, lossBB: +lossBB.toFixed(2), close: overlap, mistake: tier === 'mistake' };
+}
+// the table chip's word and colour for a gradeBr result (one BB number per verdict: the loss vs the pick)
+export function gradeWord(g) {
+  if (!g) return ['Estimate', 'n'];
+  const sizeOnly = keyAction(g.pick).t === 'r' && keyAction(g.chosen).t === 'r' && g.chosen !== g.pick;
+  if (g.tier === 'mistake') return [sizeOnly ? 'Wrong size' : 'Mistake', 'r'];
+  if (g.tier === 'best') return ['Best', 'g'];
+  if (sizeOnly && g.lossBB > MISTAKE_MIN_BB) return ['Size', 'y'];
+  return ['Good', 'g'];
+}
 export function gradeBr(br, type, toBB) {
   const pk = pickOption(br), ch = chosenOption(br, type, toBB);
   if (!ch) return null;
-  const lossBB = Math.max(0, pk.bb - ch.bb);
-  const mistake = ch.hi < pk.lo && pk.bb - ch.bb > 0.5;
-  return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: +lossBB.toFixed(2), close: !!br.close, mistake };
+  const g = gradeOptions(pk, ch);
+  return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: g.lossBB, close: g.close, tier: g.tier, mistake: g.mistake, pickLo: +pk.lo.toFixed(3), chosenHi: +ch.hi.toFixed(3) };
 }
 
 // While the table answer is still being worked out, the pick shown is the coach's first read (labelled "for now").
@@ -75,6 +104,12 @@ function optRow(o, pick) {
   const act = keyAction(o.key);
   return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em><small>${sgn(o.lo)} to ${sgn(o.hi)}</small></div>`;
 }
+// close wording names only the options whose band reaches the pick's (B-003): the others are graded on their own
+function closeNote(br) {
+  const pk = pickOption(br), near = br.options.filter(o => o.key !== pk.key && o.hi >= pk.lo);
+  if (!near.length) return '';
+  return ` Close: ${near.map(o => esc(shortLabel(o.label))).join(' and ')} ${near.length > 1 ? 'overlap' : 'overlaps'} ${esc(shortLabel(pk.label))}, so either is fine; options that do not overlap are graded on their own.`;
+}
 export function tablePanelHTML(sp) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
@@ -83,7 +118,7 @@ export function tablePanelHTML(sp) {
     return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${br.close ? ' <em class="closetag">close</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
-      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${br.close ? ' Close means the top choices overlap, so either is fine.' : ''}</p>`
+      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${closeNote(br)}</p>`
       + `<p data-reason>${esc(br.reason.text)}</p>`
       + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
       + (br.robust && br.robust.softened ? `<p class="small" data-robust>${esc(br.robust.note || 'Shown with a safer option if the table plays differently than we model.')}</p>` : '')
