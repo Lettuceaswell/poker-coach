@@ -122,8 +122,12 @@ const HF = {
   res: [['all', 'All'], ['won', 'Won'], ['lost', 'Lost']],
   grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'No mistakes']],
   tbl: [['all', 'Both tables'], ['club', 'ClubWPT'], ['six', '6-max']],
-  sort: [['new', 'Newest'], ['pot', 'Biggest pot'], ['win', 'Biggest win'], ['loss', 'Biggest loss']],
+  sort: [['new', 'Newest'], ['pot', 'Biggest pot'], ['win', 'Biggest win'], ['loss', 'Biggest loss'], ['cost', 'Costliest mistake']],
 };
+// B-019 / B-046: the Mistakes filter is the one rule in js/all-hands.js (graded mistakes of either kind plus the likely-mistake
+// flag); a hand's cost is its costliest priced mistake (AH.byCost order: priced first by BB, then unpriced), never a sum of kinds.
+const worstMistake = (h) => (h.decisions || []).filter(AH.isMistake).sort(AH.byCost)[0] || null;
+function costRank(h) { const d = worstMistake(h); if (!d) return -2; const c = AH.costOf(d).bb; return c == null ? -1 : c; }
 function tabHistory(x) {
   const H = x.H, every = H.allHands(); // both tables, newest last
   const segOf = (key, opts) => `<div class="seg an-seg hf-seg" data-hf="${key}">${opts.map(([v, l]) => `<button data-hfv="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -132,10 +136,11 @@ function tabHistory(x) {
   let all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
   const N = state.n === 'all' ? all.length : state.n;
   let hands = all.slice(-N).reverse();
-  hands = hands.filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === H.handMistake(h)));
+  hands = hands.filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
   if (state.sort === 'pot') hands.sort((a, b) => H.potOf(b) - H.potOf(a));
   else if (state.sort === 'win') hands.sort((a, b) => b.net / b.bb - a.net / a.bb);
   else if (state.sort === 'loss') hands.sort((a, b) => a.net / a.bb - b.net / b.bb);
+  else if (state.sort === 'cost') hands.sort((a, b) => costRank(b) - costRank(a));
   if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
   const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
   const scope = state.n === 'all' ? `all ${all.length}` : `the last ${Math.min(N, all.length)}`;
@@ -293,7 +298,7 @@ export function openAnalysis(x) {
     const n = e.target.closest('[data-n]');
     if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; return draw(); }
     const hv = e.target.closest('[data-hfv]');
-    if (hv) { state[hv.closest('[data-hf]').dataset.hf] = hv.dataset.hfv; return draw(); }
+    if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return draw(); }
     const rv = e.target.closest('[data-reveal]');
     if (rv) { state.reveal[rv.dataset.reveal] = true; x.markAssisted(); return draw(); }
     const tool = e.target.closest('[data-tool]');
