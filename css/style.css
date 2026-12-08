@@ -1199,4 +1199,6 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 .boot-card h3 { margin: 0; font-size: 20px; }
 .boot-card p { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.4; }
 .boot-card .btn { min-height: 48px; }
+/* B-054: the quiet signed-out line in Your data */
 .sync-box .sync-quiet { color: var(--dim); }
+.sync-box .sync-quiet + .btn { margin-bottom: 14px; }

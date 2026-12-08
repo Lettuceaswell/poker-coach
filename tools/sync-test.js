@@ -78,6 +78,10 @@ await comp.reload(); await comp.waitForSelector('#menuSettings');
 // 1. phone creates the profile -> its play is pushed
 for (const p of [phone, comp]) await p.evaluate((s) => localStorage.setItem('pc-sync-v1', JSON.stringify({ server: s })), SRV); // the Server field's value
 await openData(phone);
+// B-054: signed out, Your data shows one quiet line and no probe/error until he taps Sign in
+ok(/Sync is not set up/.test(await phone.textContent('#syncBox')) && !(await phone.$('#syncBox .bad')) && !/Tailscale|BigOma/.test(await phone.textContent('#syncBox')) && !(await phone.$('#syncUser')), 'B-054 signed out: quiet "Sync is not set up", no red error, no jargon');
+await phone.screenshot({ path: path.join(shots, '0-phone-sync-quiet.png') });
+await phone.click('[data-s=open]');
 await phone.waitForSelector('[data-s=create]:not([hidden])');
 await phone.screenshot({ path: path.join(shots, '1-phone-signed-out.png') });
 await phone.fill('#syncUser', 'levi'); await phone.fill('#syncPass', 'correct horse');
@@ -93,7 +97,7 @@ ok((await raw('POST', '/api/signup', { user: 'other', pass: '12345678' })).statu
 ok((await raw('POST', '/api/login', { user: 'levi', pass: 'wrong pass' })).status === 401, 'wrong password -> 401');
 
 // 2. computer signs in: both have play -> asks; he picks "Use my profile" -> computer gets phone's play, its own copy stashed
-await openData(comp);
+await openData(comp); await comp.click('[data-s=open]');
 await comp.fill('#syncUser', 'Levi'); await comp.fill('#syncPass', 'correct horse');
 await comp.click('[data-s=in]');
 await comp.waitForSelector('[data-sync-state=first]', { timeout: 15000 });
@@ -156,7 +160,7 @@ await startSync();
 ok(await phone.evaluate(() => window.__pokerSync.syncNow()) === 'pushed', 'server back: offline edit pushed');
 
 // 9. sign out keeps play on the device, removes token
-await openData(phone); await phone.click('[data-s=out]'); await phone.waitForSelector('[data-sync-state=signed-out]');
+await openData(phone); await phone.click('[data-s=out]'); await phone.waitForSelector('[data-sync-state=signed-out]'); await phone.click('[data-s=open]');
 ok(!(await st(phone)).token && (await play(phone))['pc-offline-edit'] === '1', 'sign out: token gone, play stays');
 // 10. signing in after boot starts the 20 s auto-sync without a reload
 await phone.fill('#syncUser', 'levi'); await phone.fill('#syncPass', 'correct horse'); await phone.click('[data-s=in]');

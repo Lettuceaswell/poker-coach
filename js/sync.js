@@ -205,7 +205,7 @@ const ago = (iso) => {
 
 // ---------- the Profile block inside Gear → Your data ----------
 export function renderProfile(box) {
-  let off = null;
+  let off = null, wantsIn = false; // B-054: signed out = one quiet line until he taps Sign in; no probe, no error before that
   const paint = () => {
     if (!box.isConnected) { off && off(); return; }
     const st = getState();
@@ -236,8 +236,15 @@ export function renderProfile(box) {
   };
   const paintSignedOut = async () => {
     const st = getState();
+    if (!wantsIn) {
+      box.innerHTML = `<div class="sync-box" data-sync-state="signed-out">
+        <div class="f-line sync-quiet">Sync is not set up on this device. Your play is saved here.</div>
+        <button class="btn wide f-btn" data-s="open">Sign in to sync</button></div>`;
+      box.querySelector('[data-s=open]').addEventListener('click', () => { wantsIn = true; paintSignedOut(); box.querySelector('#syncUser')?.focus(); });
+      return;
+    }
     box.innerHTML = `<div class="sync-box" data-sync-state="signed-out">
-      <p class="f-lead">Sign in to keep the same play on your phone and computer. It syncs through BigOma.</p>
+      <p class="f-lead">Sign in to keep the same play on your phone and computer.</p>
       <input id="syncUser" class="f-input" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Name" aria-label="Name">
       <input id="syncPass" class="f-input" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
       <button class="btn wide f-btn primary" data-s="in">Sign in</button>
