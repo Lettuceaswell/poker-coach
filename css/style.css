@@ -1223,3 +1223,10 @@ body[data-look="paper"] #raisePct.warn { color: #8a4f00; }
 .raise-pot { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .raise-pot .rp-call { font-size: 14px; font-weight: 500; color: var(--dim); }
 #raiseSheet .grab { margin-bottom: 8px; }
+/* B-044: settings sheet: Done stays in reach at the bottom, with a fade above it that says there is more to scroll */
+#settingsSheet .set-done { position: sticky; bottom: calc(8px - max(env(safe-area-inset-bottom), 20px)); margin-top: 10px; z-index: 2; overflow: visible; }
+#settingsSheet .set-done::after { content: ""; position: absolute; left: -20px; right: -20px; top: calc(100% - 1px); height: 60px; background: rgba(20, 20, 23, .96); pointer-events: none; }
+body[data-look="paper"] #settingsSheet .set-done::after { background: rgba(244, 238, 226, .98); }
+#settingsSheet .set-done::before { content: ""; position: absolute; left: -20px; right: -20px; bottom: calc(100% + 1px); height: 28px; background: linear-gradient(rgba(20, 20, 23, 0), rgba(20, 20, 23, .92)); pointer-events: none; }
+body[data-look="paper"] #settingsSheet .set-done::before { background: linear-gradient(rgba(244, 238, 226, 0), rgba(244, 238, 226, .95)); }
+@media (max-width: 370px) { body:not(.desk) .blinds { font-size: 13px; letter-spacing: 0; } }

@@ -180,7 +180,10 @@ function applySettings() {
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
   $('coachTog').classList.toggle('on', settings.coach === 'always');
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
-  $('blinds').textContent = `NLHE ${SB}/${BB}`; // short, so the Analysis button fits beside it
+  // R1 B-044: the game and the unit, not "NLHE 5/10" (read as real stakes); short, so the Analysis button fits beside it
+  $('blinds').textContent = settings.unit === 'bb' ? (isClub() ? 'ClubWPT' : `${settings.seats}-max`) : `${SB}/${BB} chips`;
+  $('unitBtn').setAttribute('aria-label', settings.unit === 'bb' ? 'Amounts in big blinds (tap for chips)' : 'Amounts in chips (tap for big blinds)');
+  $('unitBtn').title = $('unitBtn').getAttribute('aria-label');
   document.querySelectorAll('.seg').forEach(seg => {
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(seg.dataset.key === 'table' ? (settings.table || '6max') : settings[seg.dataset.key]) === b.dataset.v));
   });
@@ -868,6 +871,7 @@ function autoFoldNote(c) {
 
 // ---------- settings ----------
 $('gearBtn').addEventListener('click', () => { disarmNewTable(); applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
+$('setDone').addEventListener('click', closeSheets); // R1 B-044: a visible way out of the settings sheet
 $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit === 'bb' ? 'chips' : 'bb'; applySettings(); render(); save(); });
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
