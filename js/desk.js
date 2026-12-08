@@ -4,6 +4,8 @@
 //   right = the coach for the current spot, the review of the hand that just ended, or (home / drills) the leak overview
 // Everything here reuses the app's own renderers via ctx; below the breakpoint the panes are display:none and sync() does nothing.
 
+import * as AH from './all-hands.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const MODES = [['always', 'Always'], ['after', 'After I act'], ['off', 'Off']];
@@ -46,7 +48,7 @@ export function installDesk(ctx) {
     const drill = panelOn && $('#panelBody .drill-acts, #panelBody .quiz-acts');
     const lk = H.topLeaks(1)[0];
     const net = s.net / 10;
-    const as = H.assistedCount();
+    const as = AH.assistedCount({ mode: ctx.settings.table === 'clubwpt' ? 'clubwpt' : 'six' }); // R1: this table's store, like the gear footer (B-009, B-013)
     const acc = s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% preflop (${s.pfN})` : 'no graded decisions yet';
     const hands = s.hands ? H.allHands().slice(-Math.min(s.hands, 40)).reverse() : [];
     return `<div class="dk-brand">Poker Coach<span>NLHE 5/10 · ${ctx.settings.seats} players</span></div>

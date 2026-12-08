@@ -23,7 +23,7 @@ import * as AH from './all-hands.js';
 
 const COMBOS169 = (() => { const a = new Array(169).fill(0); COMBOS.forEach(([x, y, c]) => { a[c]++; }); return a; })();
 const TABS = [['range', 'Range'], ['history', 'History'], ['opps', 'Opponents'], ['board', 'Board'], ['odds', 'Odds'], ['leaks', 'Leaks'], ['stats', 'Stats'], ['tools', 'Tools']];
-const state = { tab: 'range', n: 25, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
+const state = { tab: 'range', n: 25, show: 0, open: false, reveal: {}, key: '', res: 'all', grade: 'all', tbl: 'all', sort: 'new' };
 
 // ---- pure helpers (also used by tools/pt-assist-test.js through window.__analysis) ----
 // rank of a class among a set of classes (weights > 0), combo-weighted, strongest first: share of the set at least as strong
@@ -118,30 +118,92 @@ async function tabRange(x) {
 
 // History filters (Levi, 2026-12-06): won/lost, mistakes/clean, which table, and sort by newest / pot / win / loss.
 // The count (10/25/50/All) picks the most recent hands first, then the filters and sort apply to those.
-const HF = {
+const HF = { // B-032: short labels, one line each
   res: [['all', 'All'], ['won', 'Won'], ['lost', 'Lost']],
-  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'No mistakes']],
-  tbl: [['all', 'Both tables'], ['club', 'ClubWPT'], ['six', '6-max']],
-  sort: [['new', 'Newest'], ['pot', 'Biggest pot'], ['win', 'Biggest win'], ['loss', 'Biggest loss']],
+  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'Clean']],
+  tbl: [['all', 'Both'], ['club', 'ClubWPT'], ['six', '6-max']],
+  sort: [['new', 'Newest'], ['pot', 'Pot'], ['win', 'Win'], ['loss', 'Loss'], ['cost', 'Cost']],
 };
-function tabHistory(x) {
+const HF_WORD = { res: { won: 'Won', lost: 'Lost' }, grade: { mistake: 'Mistakes', clean: 'Clean' }, tbl: { club: 'ClubWPT', six: '6-max' }, sort: { pot: 'Biggest pot', win: 'Biggest win', loss: 'Biggest loss', cost: 'Costliest mistake' } };
+// B-019 / B-046: the Mistakes filter is the one rule in js/all-hands.js (graded mistakes of either kind plus the likely-mistake
+// flag); a hand's cost is its costliest priced mistake (AH.byCost order: priced first by BB, then unpriced), never a sum of kinds.
+const worstMistake = (h) => (h.decisions || []).filter(AH.isMistake).sort(AH.byCost)[0] || null;
+function costRank(h) { const d = worstMistake(h); if (!d) return -2; const c = AH.costOf(d).bb; return c == null ? -1 : c; }
+// B-038 (a): ONE hand list. The Hands panel (home) and Analysis > History render this same list from the same filter state,
+// so there is no second list to drift. Newest with no result/grade filter keeps the orbit groups (orbit reviews open from
+// their heads); any other filter or sort is a flat list.
+// B-026: orbits per table. 6-max hands keep the 6-max orbit counter (closed when it moved on); ClubWPT hands were stamped
+// with that same counter, so they are grouped in blocks of 8 hands by hand number (one 8-handed orbit), closed once the block
+// is full or a later ClubWPT hand exists. Keys never collide: 's<orbit>' / 'c<block>'.
+export const CLUB_ORBIT = 8;
+export function orbitOf(h) { return h.mode === 'clubwpt' ? { key: 'c' + Math.ceil(h.no / CLUB_ORBIT), n: Math.ceil(h.no / CLUB_ORBIT), club: true } : { key: 's' + h.orbit, n: h.orbit, club: false }; }
+export function orbitHands(H, key) {
+  const club = String(key)[0] === 'c', n = +String(key).replace(/^[sc]/, '');
+  return club ? H.clubHands().filter(h => Math.ceil(h.no / CLUB_ORBIT) === n) : H.history.hands.filter(h => h.orbit === n);
+}
+function orbitClosed(H, o) {
+  if (!o.club) return o.n < H.history.orbit;
+  const ch = H.clubHands(), last = ch.length ? ch[ch.length - 1].no : 0;
+  return last > o.n * CLUB_ORBIT || ch.filter(h => Math.ceil(h.no / CLUB_ORBIT) === o.n).length >= CLUB_ORBIT;
+}
+function orbitGroupsHTML(x, hands) {
+  const H = x.H, keys = [...new Set(hands.map(h => orbitOf(h).key))];
+  return keys.map(k => {
+    const shown = hands.filter(h => orbitOf(h).key === k), o = orbitOf(shown[0]), whole = orbitHands(H, k);
+    const net = whole.reduce((s, h) => s + h.net / h.bb, 0);
+    const closed = orbitClosed(H, o);
+    const cnt = shown.length < whole.length ? `showing ${shown.length} of ${whole.length} hands` : `${whole.length} hand${whole.length > 1 ? 's' : ''}`;
+    return `<div class="orbit-group"><button class="orbit-head" data-orbit="${k}" ${closed ? '' : 'disabled'}>
+      <b>Orbit ${o.n}</b><span class="dim">${o.club ? 'ClubWPT' : '6-max'} · ${cnt}${closed ? ' · review' : ' · in progress'}</span>
+      <span class="${net >= 0 ? 'up' : 'down'}">${net >= 0 ? '+' : ''}${net.toFixed(1)} BB</span></button>
+      <div class="hrows">${x.handRows(shown)}</div></div>`;
+  }).join('');
+}
+const TBL_WORD = { all: 'both tables', club: 'ClubWPT', six: '6-max' };
+export function handListHTML(x) {
   const H = x.H, every = H.allHands(); // both tables, newest last
   const segOf = (key, opts) => `<div class="seg an-seg hf-seg" data-hf="${key}">${opts.map(([v, l]) => `<button data-hfv="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const nSeg = `<div class="seg an-seg" data-key="n">${[10, 25, 50, 'all'].map(v => `<button data-n="${v}" class="${String(state.n) === String(v) ? 'on' : ''}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>`;
-  const filters = `<div class="hf">${segOf('res', HF.res)}${segOf('grade', HF.grade)}${segOf('tbl', HF.tbl)}<div class="hf-sort"><span class="hf-k">Sort</span>${segOf('sort', HF.sort)}</div></div>`;
-  let all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
-  const N = state.n === 'all' ? all.length : state.n;
-  let hands = all.slice(-N).reverse();
-  hands = hands.filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === H.handMistake(h)));
+  // B-032: the filters sit behind one chip (closed by default) so the hands come first; the chip names what is on
+  const row = (k, label, seg) => `<div class="hf-row"><span class="hf-k">${label}</span>${seg}</div>`;
+  const on = ['res', 'grade', 'tbl', 'sort'].map(k => HF_WORD[k][state[k]]).filter(Boolean);
+  const chip = `<button class="hl-chip${on.length ? ' has' : ''}" data-hl-toggle aria-expanded="${state.open ? 'true' : 'false'}">Filters${on.length ? `: ${on.join(' · ')}` : ''}<i aria-hidden="true">${state.open ? '▴' : '▾'}</i></button>`;
+  const filters = `<div class="hf"${state.open ? '' : ' hidden'}>${row('res', 'Result', segOf('res', HF.res))}${row('grade', 'Grade', segOf('grade', HF.grade))}${row('tbl', 'Table', segOf('tbl', HF.tbl))}${row('sort', 'Sort', segOf('sort', HF.sort))}${row('n', 'Page', nSeg)}</div>`;
+  if (!every.length) return '<p class="dim">No hands yet.</p>';
+  const all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
+  // B-026: filters and sort apply to every stored hand; the list shows a page (10/25/50/All) and "Show more" adds a page
+  let hands = all.slice().reverse().filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
   if (state.sort === 'pot') hands.sort((a, b) => H.potOf(b) - H.potOf(a));
   else if (state.sort === 'win') hands.sort((a, b) => b.net / b.bb - a.net / a.bb);
   else if (state.sort === 'loss') hands.sort((a, b) => a.net / a.bb - b.net / b.bb);
-  if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
-  const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
-  const scope = state.n === 'all' ? `all ${all.length}` : `the last ${Math.min(N, all.length)}`;
-  return `${nSeg}${filters}<p class="small dim an-count">${hands.length} of ${scope} hands, ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB. Tap a hand for its replay and review.</p>
-    ${hands.length ? `<div class="hrows an-hands">${x.handRows(hands)}</div>` : '<p class="dim">No hands match these filters.</p>'}`;
+  else if (state.sort === 'cost') hands.sort((a, b) => costRank(b) - costRank(a));
+  const page = state.n === 'all' ? hands.length : state.n;
+  const show = state.n === 'all' ? hands.length : Math.max(page, state.show || 0);
+  const shown = hands.slice(0, show), left = hands.length - shown.length;
+  const net = shown.reduce((s, h) => s + h.net / h.bb, 0);
+  const filtered = hands.length !== all.length;
+  // scope on every total: how many are shown, of how many matching, of how many stored, which tables
+  const scope = `Showing ${shown.length} of ${hands.length}${filtered ? ` matching (${all.length} stored)` : ' stored'} hands · ${TBL_WORD[state.tbl]} · ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB on these ${shown.length}.`;
+  const grouped = state.sort === 'new' && state.res === 'all' && state.grade === 'all';
+  const list = !hands.length ? '<p class="dim">No hands match these filters.</p>'
+    : grouped ? `<div class="an-hands">${orbitGroupsHTML(x, shown)}</div>` : `<div class="hrows an-hands">${x.handRows(shown)}</div>`;
+  const more = left > 0 ? `<button class="btn wide hl-more" data-hl-more>Show ${Math.min(page, left)} more · ${left} left</button>` : '';
+  return `<div class="hl" data-hand-list>${chip}${filters}<p class="small dim an-count" data-scope>${scope} Tap a hand to replay it.</p>${list}${more}</div>`;
 }
+// one click handler for the list wherever it is shown (the host element is re-rendered in place)
+export function mountHandList(x, host) {
+  const paint = () => { host.innerHTML = handListHTML(x); };
+  host.addEventListener('click', (e) => {
+    const n = e.target.closest('[data-n]');
+    if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; state.show = 0; return paint(); }
+    const hv = e.target.closest('[data-hfv]');
+    if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; state.show = 0; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return paint(); }
+    if (e.target.closest('[data-hl-toggle]')) { state.open = !state.open; return paint(); }
+    if (e.target.closest('[data-hl-more]')) { const page = state.n === 'all' ? 0 : state.n; state.show = Math.max(page, state.show || 0) + page; return paint(); }
+  });
+  paint();
+}
+const tabHistory = () => '<div class="hl-host" data-hl-host></div>';
 
 async function tabOpps(x) {
   const g = x.game();
@@ -159,7 +221,7 @@ async function tabOpps(x) {
 
 async function tabBoard(x) {
   const g = x.game(), hero = g.players.find(p => p.isHero);
-  if (!g.board.length) return '<p class="dim">No board yet. The board read starts on the flop.</p>';
+  if (!g.board || !g.board.length || !hero) return /* B-064: before the first deal the game has no board array */ '<p class="dim">No board yet. The board read starts on the flop.</p>';
   const tags = boardTags(g.board);
   const dr = hero.cards.length && !hero.folded ? draws(hero.cards, g.board) : [];
   let html = `<section><h4>Texture</h4><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>
@@ -271,29 +333,37 @@ function tabTools(x) {
 
 const RENDER = { range: tabRange, history: tabHistory, opps: tabOpps, board: tabBoard, odds: tabOdds, leaks: tabLeaks, stats: tabStats, tools: tabTools };
 
+// B-055: Range, Opponents, Board and Odds read the hand in play. With no hand live (home screen, between hands, folded) Analysis
+// opens on History and those tabs are greyed (still tappable: each says what it needs). A live hand brings Range back.
+const LIVE_TABS = new Set(['range', 'opps', 'board', 'odds']);
+const handLive = (x) => { const g = x.game(); return !!(g && g.players && liveDecision(g)) && !(typeof document !== 'undefined' && document.getElementById('menu')?.classList.contains('on')); };
 export function openAnalysis(x) {
-  const g = x.game();
+  const g = x.game(), live = handLive(x);
+  if (!live && LIVE_TABS.has(state.tab)) { state.tab = 'history'; state.autoHist = true; }
+  else if (live && state.autoHist && state.tab === 'history') { state.tab = 'range'; state.autoHist = false; }
   const key = `${g.handNo}:${g.street}:${x.heroTurn()}`;
   if (state.key !== key) state.reveal = {}; // a reveal covers one decision only: the next street or turn hides it again and counts again
   state.key = key;
-  const shell = `<div class="an" data-feature-tab="analysis"><div class="an-tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="an-body"></div></div>`;
+  const shell = `<div class="an" data-feature-tab="analysis"><div class="an-tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" data-tab="${k}" class="${state.tab === k ? 'on' : ''}${!live && LIVE_TABS.has(k) ? ' an-off' : ''}"${!live && LIVE_TABS.has(k) ? ' title="Shows during a hand"' : ''}>${t}</button>`).join('')}</div><div class="an-body"></div></div>`;
   x.openPanel('Analysis', shell);
   const root = x.panelView().querySelector('.an');
   const body = root.querySelector('.an-body');
+  // B-064: the body only ever shows the tab that is lit. It clears at once (a slow tab shows "Loading" instead of the last
+  // tab's text), a result from an older draw is dropped (token), and a tab that throws says so instead of leaving stale text.
+  let tok = 0;
   const draw = async () => {
     root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
-    const tab = state.tab;
-    const html = await RENDER[tab](x);
-    if (state.tab !== tab) return;
+    const tab = state.tab, my = ++tok;
+    body.dataset.anTab = tab; body.innerHTML = '<p class="dim small an-wait">Loading…</p>';
+    let html;
+    try { html = await RENDER[tab](x); } catch (e) { html = `<p class="dim">This tab could not load right now (${String(e && e.message || e).replace(/[<>&]/g, '')}).</p>`; }
+    if (my !== tok || state.tab !== tab) return;
     body.innerHTML = html;
+    const host = body.querySelector('[data-hl-host]'); if (host) mountHandList(x, host);
   };
   root.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-tab]');
-    if (t) { state.tab = t.dataset.tab; return draw(); }
-    const n = e.target.closest('[data-n]');
-    if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; return draw(); }
-    const hv = e.target.closest('[data-hfv]');
-    if (hv) { state[hv.closest('[data-hf]').dataset.hf] = hv.dataset.hfv; return draw(); }
+    if (t) { state.tab = t.dataset.tab; state.autoHist = false; return draw(); }
     const rv = e.target.closest('[data-reveal]');
     if (rv) { state.reveal[rv.dataset.reveal] = true; x.markAssisted(); return draw(); }
     const tool = e.target.closest('[data-tool]');

@@ -19,6 +19,8 @@ import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
 import { openDrills } from './drills.js';
 import { installPostflopDrills, startDrills } from './postflop-drills.js';
+import { focusOf } from './drill-plan.js';
+import * as CPL from './club-post-ladder.js';
 import { openQuiz } from './quiz.js';
 import { openConcepts, menuLine as conceptLine } from './concepts.js';
 import { dueLine } from './schedule.js';
@@ -28,7 +30,7 @@ import { openReport } from './report.js';
 import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import * as BRV from './br-view.js';
-import { sizeLessonHTML } from './size-lesson.js';
+import { sizeLessonHTML, handWords } from './size-lesson.js';
 import * as CP from './club-post.js';
 import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
@@ -41,7 +43,7 @@ import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
-import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
+import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
 const SPEED = { slow: [1200, 2200], normal: [600, 1300], fast: [220, 480] };
@@ -407,8 +409,8 @@ function render() {
   $('heroStack').textContent = num(h.stack);
   // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it
   { const n = session.net / BB; $('heroNet').innerHTML = session.hands ? `Table ${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} BB${session.topups ? `<span class="hn-tu">${session.topups} top-up${session.topups > 1 ? 's' : ''}</span>` : ''}` : ''; }
-  { const full = h.cards.length ? describe([...h.cards, ...(h.folded ? [] : b)]) : '';
-    $('heroHand').textContent = shortHand(full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
+  { const full = h.cards.length ? (h.folded ? describe(h.cards) : ownHand(h.cards, b)) : '';
+    $('heroHand').textContent = boxHand(h.cards, h.folded ? [] : b, full); $('heroHand').title = full; } // R1 B-048: one line, never over the position circle
   $('heroBox').classList.toggle('winner', wins.has(heroI));
   renderHeroCards(h);
   renderActions();
@@ -420,6 +422,30 @@ function render() {
 // R1 B-048: the seat box has room for one line: long hand names use rank letters ("Two Pair, Kings & Fives" -> "Two Pair, K & 5")
 const RANK_W = { Aces: 'A', Kings: 'K', Queens: 'Q', Jacks: 'J', Tens: 'T', Nines: '9', Eights: '8', Sevens: '7', Sixes: '6', Fives: '5', Fours: '4', Threes: '3', Twos: '2',
   Ace: 'A', King: 'K', Queen: 'Q', Jack: 'J', Ten: 'T', Nine: '9', Eight: '8', Seven: '7', Six: '6', Five: '5', Four: '4', Three: '3', Two: '2' };
+// B-069: name HIS holding, never the board's pair ("ace high, board paired", "top pair, good kicker (K)"): size-lesson handWords
+// on the flop and later; preflop and made hands keep the card-name words. Used by the live coach line (so rec.hand) and the hero box.
+function ownHand(cards, board) {
+  const all = [...cards, ...(board || [])], made = describe(all);
+  const w = board && board.length >= 3 && cards.length === 2 ? handWords(cards, board) : null;
+  return w && w !== made.toLowerCase() ? w : made;
+}
+// hero box: one line (B-048 / rule T12). Card-name words go through shortHand; handWords phrases drop the bracket and, if still
+// long, keep the part before the comma (the full phrase is the title)
+function boxHand(cards, board, full) {
+  if (!full || full === describe([...cards, ...(board || [])])) return shortHand(full || '');
+  let t = full.replace(/\s*\([^)]*\)/g, '');
+  if (t.length > 15) t = t.split(', ')[0];
+  if (t.length > 15) t = t.replace(/ under the board$/, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+// the coach line's top row is one line beside Why? and the pot: handWords phrases lose the bracket and, when long, keep the
+// part before the comma ("jack high"); the full phrase stays in rec.hand, the grade line and the Why panel
+function lineHand(t) {
+  if (!t) return t;
+  let s = t.replace(/\s*\([^)]*\)/g, '');
+  if (s.length > 20 && s.includes(', ') && s === s.toLowerCase()) s = s.split(', ')[0];
+  return s.replace(/ under the board$/, ', under');
+}
 function shortHand(t) {
   if (t.length <= 15) return t;
   const [head, ...rest] = t.split(', ');
@@ -594,8 +620,8 @@ function sizes(L) {
 // play), otherwise the minimum legal raise (Levi, 2026-12-06).
 function pickDefault(L) {
   const list = sizes(L);
-  const rs = (cs?.mix || []).filter(m => m.t === 'r');
-  const r = cs?.pick?.t === 'r' ? cs.pick : rs.sort((a, b) => b.freq - a.freq)[0];
+  const rs = (noPick(cs) ? [] : cs?.mix || []).filter(m => m.t === 'r');
+  const r = !noPick(cs) && cs?.pick?.t === 'r' ? cs.pick : rs.sort((a, b) => b.freq - a.freq)[0];
   lastSizeLabel = ''; lastSizeMine = false;
   if (settings.coach === 'always' && r && r.to && (r.freq >= 0.2 || cs.pick === r)) {
     selTo = clampTo(L, r.to * BB); // the coach's exact size, even when no chip has it (renderQuick adds one)
@@ -684,6 +710,7 @@ function highlightPick() {
   document.querySelectorAll('.rec').forEach(x => x.classList.remove('rec'));
   if (!heroTurn || !cs?.pick || settings.coach !== 'always') return;
   if (cs.brWithheld || cs.brInsane) return; // B-068: a withheld table answer (trust gate or sanity gate) is no pick: no green outline
+  if (noPick(cs)) return; // B-021: a placeholder (never-reached) mix is no pick either
   const t = cs.pick.t;
   const sel = t === 'r' ? '#actions [data-a="raise"]' : t === 'c' ? '#actions [data-a="call"], #actions [data-a="check"]' : '#heroCards';
   document.querySelectorAll(sel).forEach(x => x.classList.add('rec'));
@@ -1311,7 +1338,7 @@ function postflopSpot() {
   const h = hero();
   const e = estimate(game, heroI, S && S.strat ? S.strat : null);
   const pos = game.positions()[heroI];
-  const desc = describe([...h.cards, ...game.board]);
+  const desc = ownHand(h.cards, game.board); // B-069: his holding, not the board's pair
   if (!e) return { off: true, pos, hand: desc, why: 'no range data' };
   const cur = Math.max(...game.players.map(p => p.bet)) / BB;
   const mix = e.mix.map(m => ({
@@ -1424,18 +1451,23 @@ function tag(sp) {
 }
 
 // what goes in the status line
+// B-021: Balanced never reaches this spot with this hand (a flat placeholder row): no mix, no die, no green pick before he acts,
+// unless a real table answer exists for the spot (ClubWPT preflop pool row), which keeps its own line.
+function noPick(sp) { return !!(sp && sp.unreached && !sp.tbl); }
+const unreachedLine = (sp) => `<span class="mixline dim" data-unreached>not reached with ${sp.hand}: Balanced has no answer here</span>`;
 // ClubWPT status line: both answers by name. The table pick is green (class picked on a b), Balanced is white (data-pick).
 function statusBlocks(sp) {
   const pct = (m) => `${m.label} ${Math.round(m.freq * 100)}%`;
   const balMix = (sp.bal || sp.mix).filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq);
   const topB = balMix[0];
-  const bal = balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
+  const bal = sp.unreached ? `<span class="mx dim" data-unreached>not reached with ${sp.hand}</span>` : balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
   const est = sp.estimateSpot ? ' <em data-estimate>estimate, rough</em>' : '';
   const green = (mix, pick) => ordered(mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${pick === m ? 'picked' : ''}" style="${pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${pct(m)}</b></span>`).join('');
   if (sp.tbl) {
     return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
   }
-  // no table answer: the pick shown is Balanced, green only as this labelled fallback
+  // no table answer: the pick shown is Balanced, green only as this labelled fallback (and never for a placeholder, B-021)
+  if (sp.unreached) return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet' : 'vs this table: none yet'}</em></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
   return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet, showing Balanced' : 'vs this table: none yet, showing Balanced'}</em><span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
 }
 function coachHTML() {
@@ -1447,13 +1479,14 @@ function coachHTML() {
     if (isClub()) {
       const anim2 = roll !== shownRoll ? ' anim' : '';
       shownRoll = roll;
-      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt"><span class="die${anim2}">${roll}</span>${cs.pos} · ${cs.hand}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
+      return `<span class="coach club-ans"><span class="coach-top"><span class="ct-txt">${noPick(cs) ? '' : `<span class="die${anim2}">${roll}</span>`}${cs.pos} · ${lineHand(cs.hand)}</span><button class="why-btn">Why?</button></span>${cs.brKey ? BRV.tableStatusHTML(cs) + BRV.balancedStatusHTML(cs, (m) => `${m.label} ${Math.round(m.freq * 100)}%`) : statusBlocks(cs) + (cs.live ? `<span class="meter-row">${meter(cs.live)}</span>` : '')}</span>`;
     }
     const lv = cs.live ? `<span class="meter-row">${meter(cs.live)}</span>`
       : cs.three ? `<span class="meter-row"><span class="meter-text" data-coach="three-way">3-way solve · No guarantee</span></span>` : '';
     const anim = roll !== shownRoll ? ' anim' : '';
     shownRoll = roll;
-    return `<span class="coach"><span class="coach-top"><span class="ct-txt"><span class="die${anim}">${roll}</span>${cs.pos} · ${cs.hand}${tag(cs)}</span><button class="why-btn">Why?</button></span><span class="mixline">${parts}</span><span class="mixfoot">${mixBar(cs.mix)}${lv}</span></span>`;
+    if (cs.unreached) return `<span class="coach"><span class="coach-top"><span class="ct-txt">${cs.pos} · ${lineHand(cs.hand)}</span><button class="why-btn">Why?</button></span>${unreachedLine(cs)}</span>`; // B-021
+    return `<span class="coach"><span class="coach-top"><span class="ct-txt"><span class="die${anim}">${roll}</span>${cs.pos} · ${lineHand(cs.hand)}${tag(cs)}</span><button class="why-btn">Why?</button></span><span class="mixline">${parts}</span><span class="mixfoot">${mixBar(cs.mix)}${lv}</span></span>`;
   }
   if (graded) return graded.html;
   return '';
@@ -1500,7 +1533,7 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : early ? 'answer not ready yet: graded when it lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : early ? 'answer not ready yet: graded when it lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
@@ -1715,7 +1748,7 @@ function panelBack() {
 }
 function closePanel() {
   $('panel').classList.remove('on');
-  if ($('menu').classList.contains('on')) todayHome();
+  if ($('menu').classList.contains('on')) { todayHome(); clubLadderTile(); } // R1 B-029: a rung passed in the panel shows on the tile at once
   while (panelStack.length) { const v = panelStack.pop(); v.el.remove(); v.resolve(); }
 }
 $('panelClose').addEventListener('click', closePanel);
@@ -1987,13 +2020,33 @@ $('panelBody').addEventListener('click', (e) => {
   if (hr) { const h = H.findHand(hr.dataset.hand); if (h) openReplay(h); }
 });
 
+// B-033: a short text tag replaces the colour-only dot (mistake / likely mistake / close / not graded); B-046: a priced mistake shows
+// its cost with its kind (vs this table or Balanced, never summed); B-019: the likely-mistake flag gets its own words, no BB claimed.
+// Reads the one grade rule in js/all-hands.js (AH.handDot / isMistake / costOf); placeholder spots never colour the hand (B-021).
+function handTag(h) {
+  const ds = (h.decisions || []).filter(d => !stepUnreached(d, null));
+  const dot = AH.handDot({ decisions: ds });
+  if (dot === 'r') {
+    const graded = ds.filter(d => { const g = AH.gradeOf(d); return g.balanced?.mistake || g.table?.mistake; });
+    if (!graded.length) return '<span class="htag l" data-tag="likely" title="Not graded, but Balanced folds 90% or more and your equity was far under the price. No BB price.">likely mistake</span>';
+    const worst = graded.map(AH.costOf).filter(c => c.bb != null).sort((a, b) => b.bb - a.bb)[0];
+    const cost = worst ? `−${worst.bb.toFixed(1)} BB ${worst.kind === 'table' ? 'vs this table' : 'Balanced'}` : 'no BB price';
+    return `<span class="htag r" data-tag="mistake">mistake</span><span class="htag r htag-cost" data-cost="${worst ? worst.bb : ''}">${cost}</span>`;
+  }
+  if (dot === 'y') { // the stored grade word of the amber decision ('rare' on 6-max, 'close' on the table tier), never one word for both
+    const g = ds.map(AH.gradeOf).find(x => x.table?.cls === 'y' || x.balanced?.cls === 'y');
+    const w = String((g && (g.table?.cls === 'y' ? g.table.word : g.balanced.word)) || 'close').split(/[,(]/)[0].trim().toLowerCase();
+    return `<span class="htag y" data-tag="amber">${{ size: 'size off', rare: 'rare play' }[w] || w}</span>`;
+  }
+  if (dot === 'n') return '<span class="htag n" data-tag="ungraded" title="Only estimates in this hand: nothing was graded.">not graded</span>';
+  return '';
+}
 function handRows(hands) {
   return hands.map(h => {
-    const ds = h.decisions.filter(d => !stepUnreached(d, null)); // B-021: a placeholder spot never colours the hand
-    const worst = ds.some(d => d.gcls === 'r') ? 'r' : ds.some(d => d.gcls === 'y') ? 'y' : ds.length ? 'g' : '';
     const sub = `Pot ${(+H.potOf(h)).toFixed(1).replace(/\.0$/, '')} BB · ${h.street || (h.board && h.board.length >= 5 ? 'river' : h.board && h.board.length === 4 ? 'turn' : h.board && h.board.length === 3 ? 'flop' : 'preflop')}${h.mode === 'clubwpt' ? '' : ' · 6-max'}`;
-    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span></span><span class="hpos">${h.pos}</span>
-      ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="dot ${worst}"></span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
+    const tg = handTag(h);
+    return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span>${tg ? `<span class="htags">${tg}</span>` : ''}</span><span class="hpos">${h.pos}</span>
+      ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
   }).join('');
 }
 
@@ -2012,8 +2065,9 @@ function pivotalSpot(hands) {
   return best;
 }
 
-async function openOrbitReview(hands) {
-  const orbit = hands[0].orbit;
+// opts (B-026): { key, label, club } for a ClubWPT orbit (block of 8 hands, review key 'c<n>'); default = the 6-max orbit
+async function openOrbitReview(hands, opts = {}) {
+  const orbit = opts.key ?? hands[0].orbit, oLabel = opts.label || `Orbit ${orbit}`, club = !!opts.club;
   const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
   const ranked = hands.slice().sort((a, b) => H.strengthOf(b.cards) - H.strengthOf(a.cards));
   const reviews = (H.history.reviews ||= {});
@@ -2035,11 +2089,11 @@ async function openOrbitReview(hands) {
     for (const sp of rest.slice(0, 5)) { const key = `${sp.h.no}:${sp.i}`; spots.push({ ...sp, reason: 'Another call decision from this orbit', answers: ((rv.more ||= {})[key] ||= {}) }); }
     // a short orbit (as few as one hand) tops up with real call decisions from your recent hands that no review has asked about yet
     if (spots.length < 4) {
-      const asked = new Set(Object.values(reviews).flatMap(r => [r.hand != null ? `${r.hand}:${r.i}` : '', ...Object.keys(r.more || {})]));
-      const older = [];
-      for (const h of H.history.hands.slice(-40)) if (h.orbit !== orbit) h.decisions.forEach((d, i) => { if (d.need != null && !asked.has(`${h.no}:${i}`)) older.push({ h, d, i, score: spotScore(d) }); });
+      const asked = new Set(Object.entries(reviews).filter(([k]) => String(k)[0] === 'c' ? club : !club).flatMap(([, r]) => [r.hand != null ? `${r.hand}:${r.i}` : '', ...Object.keys(r.more || {})]));
+      const older = [], inOrbit = new Set(hands);
+      for (const h of (club ? H.clubHands() : H.history.hands).slice(-40)) if (!inOrbit.has(h)) h.decisions.forEach((d, i) => { if (d.need != null && !asked.has(`${h.no}:${i}`)) older.push({ h, d, i, score: spotScore(d) }); });
       older.sort((x, y) => y.score - x.score);
-      for (const sp of older.slice(0, 4 - spots.length)) spots.push({ ...sp, reason: `Another call decision, from orbit ${sp.h.orbit}`, answers: ((rv.more ||= {})[`${sp.h.no}:${sp.i}`] ||= {}) });
+      for (const sp of older.slice(0, 4 - spots.length)) spots.push({ ...sp, reason: `Another call decision, from orbit ${club ? Math.ceil(sp.h.no / 8) : sp.h.orbit}`, answers: ((rv.more ||= {})[`${sp.h.no}:${sp.i}`] ||= {}) });
     }
   }
   let cur = 0;
@@ -2058,9 +2112,13 @@ async function openOrbitReview(hands) {
   function verdictHTML(sp) {
     const qs = qsFor(sp), n = sp.answers.need, e = sp.answers.eq, d = sp.d;
     if (!n || (qs.length > 1 && !e)) return '';
-    const grade = `The coach graded your ${chosen(d)} <span class="grade ${d.gcls}">${d.grade}</span>.`;
+    const kind = AH.gradeOf(d).table ? ' (vs this table)' : d.gcls === 'n' ? '' : ' (Balanced)'; // B-026: the grade says its kind
+    const grade = `The coach graded your ${chosen(d)} <span class="grade ${d.gcls}">${d.grade}</span>${kind}.`;
     if (!e) return `<p class="verdict">${grade}</p>`;
-    return renderVerdict(d, n.truth, e.truth, grade);
+    // B-026: on a ClubWPT record the pick the verdict quotes is the Balanced mix (rec.mix), so it is named Balanced, never "the
+    // coach" beside a grade that may be vs this table
+    const v = renderVerdict(d, n.truth, e.truth, grade);
+    return d.mode === 'clubwpt' ? v.replace(/\band the coach (\w+)/, 'and Balanced $1') : v;
   }
   function calInner() {
     const sp = spots[cur], d = sp.d, qs = qsFor(sp);
@@ -2085,9 +2143,9 @@ async function openOrbitReview(hands) {
       ${spots.length > 1 ? `<button class="btn wide next-spot">Next spot · ${(cur + 1) % spots.length + 1} of ${spots.length}</button>` : ''}`;
   }
   // the orbit's hands first (strongest on top), the calibration questions below (scroll)
-  const html = `<section><h4>Orbit ${orbit}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
+  const html = `<section><h4>${oLabel}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
     ${d0 ? `<section class="cal-sec">${calInner()}</section>` : ''}`;
-  const done = openPanel(`Orbit ${orbit}`, html, `<span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span>`);
+  const done = openPanel(oLabel, html, `<span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span>`);
   const view = panelView();
   function wire() {
     const sp = spots[cur], qs = qsFor(sp);
@@ -2121,6 +2179,33 @@ async function openOrbitReview(hands) {
 
 // leaks still open (a spot whose leak closed is listed in its own section)
 const openLeakList = (n) => dropThinPairs(H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key)))).slice(0, n); // R1 B-017: no thin loose/tight pair
+// B-011: what Drills aim at, one answer for the "Drill this leak" button, the home Drills tile and the session itself.
+// 6-max: the leak shown on top (openLeakList), passed to startDrills as its focus (same shape as drill-plan focusOf), or, when
+// the drills have no spot for it, the top leak they can serve. ClubWPT: Drills run the ClubWPT postflop warm-up drills, which
+// aim at the top ClubWPT postflop leak (CP.topLeak), so the button and tile name that leak, never the preflop one on the panel.
+const CLUB_DRILL_NAMES = { 'club-post-fold-river': 'calling big river bets with medium hands', 'club-post-no-bluff-station': 'playing air against a calling station', 'club-post-thin-value': 'checking back thin value', 'club-post-mw-cbet': 'c-betting into several players', 'club-post-call-maniac': 'folding too much to a maniac', 'club-post-pot-control': 'playing one pair too big multiway', 'club-post-light-call': 'calling flop and turn bets too light' };
+const PRE_FOCUS = /^(UTG1|UTG|HJ|LJ|MP|CO|BTN|SB|BB) (first in|vs open|vs 3-bet)$/, POST_FOCUS = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/;
+function focusForLeak(l) {
+  const where = l.key.split('|')[0], post = POST_FOCUS.exec(where);
+  const leak = { ...l, rank: 1, post: !!post, bb: l.ev || 0 };
+  if (post) return { leak, key: l.key, post: true, street: post[1], facing: post[2] === 'facing a bet', where };
+  if (PRE_FOCUS.test(where) && where !== 'BB first in') return { leak, key: l.key, post: false, preKey: where, where };
+  return null;
+}
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lowFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+function drillAim() {
+  if (isClub()) {
+    const top = CP.topLeak();
+    return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your top postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
+      : { club: true, id: null, name: '', button: 'Postflop drills (no postflop leak recorded yet)' };
+  }
+  const shown = openLeakList(1)[0];
+  let focus = shown ? focusForLeak(shown) : null, same = !!focus;
+  if (!focus) { const f = focusOf(H); focus = f || null; }
+  const name = focus ? lowFirst(leakSentence(focus.leak).replace(/\.$/, '')) : '';
+  return { club: false, focus, name, button: !focus ? 'Drills (no leak to aim at yet)' : same ? 'Drill this leak' : `Drill your top drillable leak: ${name}` };
+}
 function closedLeakRows() {
   if (isClub()) return []; // 6-max leak-closed state (pc-leakstate-v1) never shows on the ClubWPT screen (B-009)
   return LS.closedList().map(c => {
@@ -2133,11 +2218,11 @@ function openLeaks() {
   const leaks = openLeakList(8), closed = closedLeakRows();
   const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
   if (!leaks.length) return openPanel("Why you're losing", closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
-  const [top, ...rest] = leaks;
+  const [top, ...rest] = leaks, aim = drillAim();
   const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
     <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
-      <button class="btn primary wide" data-go="drills">Drill this leak</button></div>
+      <button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.club ? aim.id || '' : aim.focus ? aim.focus.key : '')}">${esc(aim.button)}</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${isClub() ? clubBbTrend() : bbTrend()}
     ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
@@ -2155,32 +2240,45 @@ async function showClosedMoments() {
     await openPanel('Leak closed', LS.momentHTML(c, leakSentence(lk), lk.key));
   }
 }
+// B-038 (a): Hands opens the one hand list (filters, sort, orbit groups), the same list Analysis > History shows
 function openHands() {
-  const hands = H.allHands().slice(-80);
-  if (!hands.length) return openPanel('Hands', '<p class="dim">No hands yet.</p>');
-  const orbits = [...new Set(hands.map(h => h.orbit))].reverse();
-  const html = orbits.map(o => {
-    const hs = hands.filter(h => h.orbit === o);
-    const net = hs.reduce((s, h) => s + h.net / h.bb, 0);
-    const closed = o < H.history.orbit;
-    return `<div class="orbit-group"><button class="orbit-head" data-orbit="${o}" ${closed ? '' : 'disabled'}>
-      <b>Orbit ${o}</b><span class="dim">${hs.length} hand${hs.length > 1 ? 's' : ''}${closed ? ' · review' : ' · in progress'}</span>
-      <span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span></button>
-      <div class="hrows">${handRows(hs.slice().reverse())}</div></div>`;
-  }).join('');
-  return openPanel('Hands', html);
+  const done = openPanel('Hands', '<div class="hl-host" data-hl-host></div>');
+  mountHandList(analysisCtx(), panelView().querySelector('[data-hl-host]'));
+  return done;
 }
 $('panelBody').addEventListener('click', (e) => {
   if (e.target.closest('[data-go="drills"]')) { $('modeDrills').click(); return; }
   const oh = e.target.closest('[data-orbit]');
-  if (oh && !oh.disabled) openOrbitReview(H.allHands().filter(h => h.orbit === +oh.dataset.orbit));
+  if (oh && !oh.disabled) { // B-026: 's<orbit>' = 6-max orbit, 'c<n>' = ClubWPT hands (8 per orbit)
+    const k = oh.dataset.orbit, hs = orbitHands(H, k), club = k[0] === 'c', n = k.replace(/^[sc]/, '');
+    if (hs.length) openOrbitReview(hs, club ? { key: k, label: `Orbit ${n} · ClubWPT`, club } : {});
+  }
 });
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
 $('menuProgress').addEventListener('click', () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()));
-$('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); startDrills(dctx); });
-const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
-const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); play(); } });
+$('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); }); // B-011: aim at the leak the screen names
+// B-029: at the ClubWPT table the home Ladder tile shows the ClubWPT postflop ladder (club-post-ladder state(), the rungs the
+// tile opens), never the 6-max ladder. Returns true when it painted the tile (ladder-ui's refreshHome then leaves it alone).
+let clubLes = null, clubLesLoad = null;
+function clubLadderTile() {
+  if (!isClub()) return false;
+  const el = $('modeLadder'); if (!el) return true;
+  if (!clubLes) {
+    clubLesLoad ||= fetch(new URL('../data/club-post-lessons.json', import.meta.url)).then(r => r.json()).catch(() => ({})).then(j => { clubLes = j || {}; clubLadderTile(); });
+    el.querySelector('.mode-title').textContent = 'ClubWPT postflop ladder';
+    el.querySelector('.mode-sub').textContent = 'Six rungs for loose games, priced vs this table';
+    return true;
+  }
+  const rows = CPL.state(clubLes), done = rows.filter(r => r.state === 'done').length, cur = rows.find(r => r.state === 'current');
+  el.dataset.rung = cur ? cur.index : rows.length; el.dataset.rungs = rows.length; el.dataset.ladder = 'clubwpt';
+  el.querySelector('.mode-title').textContent = cur ? `ClubWPT rung ${cur.index} of ${rows.length}` : 'Every rung passed';
+  el.querySelector('.mode-sub').textContent = cur ? `${cur.name} · ${done} done · checkpoint ${CPL.CP_PASS} of ${CPL.CP_N}` : `All ${rows.length} ClubWPT postflop rungs passed`;
+  return true;
+}
+const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy, homeOverride: () => { const c = clubLadderTile(); if (!c) delete $('modeLadder').dataset.ladder; return c; } });
+// B-049: the warm-up / Today exits ("Play at the ClubWPT table", Skip to play) sit him at a fresh table, like the Play tile (joinTable)
+const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); joinTable(); }, joinTable: () => { closePanel(); joinTable(); } });
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
 $('modeLadder').addEventListener('click', () => { closePanel(); if (isClub()) CLUBL.openLadder(); else LAD.open(); });
 $('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWarmup(); });
@@ -2189,7 +2287,8 @@ const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
   drillCtx: () => ({ strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }),
   installPostflopDrills, openDrills, startDrills,
-  playTable: () => { closePanel(); play(); },
+  playTable: () => { closePanel(); play(); }, // between the hands of a running Today session: same table
+  joinTable: () => { closePanel(); joinTable(); }, // B-049: a fresh table (Play tile path), for exits that start play
   backToToday: () => { showMenu(); TD.afterHands(true); },
 };
 TD.install(todayCtx); TD.wireBar();
@@ -2253,7 +2352,7 @@ function showMenu() {
   todayHome();
   paintClubHome();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); $('conceptSub').textContent = conceptLine();
-  $('drillSub').textContent = lk ? 'Spots aimed at that leak' : 'Spots from your leaks';
+  { const aim = drillAim(); $('drillSub').textContent = aim.name ? `Aimed at: ${aim.name}` : aim.club ? 'Mixed postflop spots vs this table' : 'Spots from your leaks'; } // B-011: the tile names its leak
   $('menuTrend').innerHTML = progressMini();
   LAD.refreshHome();
   $('menu').classList.add('on');
