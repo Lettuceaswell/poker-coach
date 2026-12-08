@@ -1375,7 +1375,7 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'Not reached: Balanced never takes your line with ' + sp.hand + ', so nothing to grade' : brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
@@ -1758,7 +1758,15 @@ const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNR
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
     const grid = d.street === 'preflop' ? storedPreflopGrid(strategies, d) : null;
-    if (stepUnreached(d, grid)) {
+    const balGone = stepUnreached(d, grid);
+    if (balGone && d.tmix && !isUnreached(d.tmix)) { // B-021: Balanced never gets here, the table answer does: grade vs the table only
+      const top = d.pool && d.pool.pick ? d.pool.pick : [...d.tmix].sort((a, b) => b.freq - a.freq)[0].label;
+      return `<div class="rstep" data-k="${k}">
+      <div class="rstep-head"><span class="gchip"><span class="grade ${d.pool ? d.pool.gcls || 'n' : 'n'}">${d.pool ? d.pool.grade : 'Not graded'}</span><small class="glab">vs this table</small></span><span class="gchip"><span class="grade n">Not graded</span><small class="glab">Balanced</small></span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
+      <div class="rstep-body"><div data-answer="table" class="ans-block"><h5 class="ans-lab">vs this table</h5>${mixRows(d.tmix, top)}</div>${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
+    }
+    if (balGone) {
       return `<div class="rstep" data-k="${k}">
       <div class="rstep-head"><span class="grade n">Not graded</span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
