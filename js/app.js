@@ -1759,8 +1759,8 @@ function replayHTML(h) {
     }
     return `<div class="rstep" data-k="${k}">
       <div class="rstep-head">${gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
-        <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
-        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
+        ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span>
+        ${d.board && d.board.length ? `<span class="rboard">${cardsTxt(d.board)}</span>` : ''}</div>
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
         ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(factsFor(d)) : ''}
