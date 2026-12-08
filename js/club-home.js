@@ -12,7 +12,7 @@ export function beforeNowHTML(c) {
 // closed = [{id, before:{pct,n}, now:{pct,n}}] moments not shown yet (the caller marks them shown)
 export function closedMomentHTML(m) {
   return `<div class="leak-closed" data-earned="leak-closed" data-leak-closed="${esc(m.id)}" data-acc-before="${m.before.pct}" data-acc-now="${m.now.pct}">
-    <div class="lc-k">Leak closed</div><div class="lc-t">${esc(LEAK_WORDS[m.id] || m.id)}</div>
+    <div class="lc-k">Leak closed</div><div class="lc-t">${esc(m.words || LEAK_WORDS[m.id] || m.id)}</div>
     <div class="lc-n"><span>${m.before.pct}%</span> <i>to</i> <b>${m.now.pct}%</b></div>
     <p class="lc-s">Right ${m.before.pct} percent of the time in your first ${m.before.n} spots here, ${m.now.pct} percent over your last ${m.now.n}. Played without coach help.</p></div>`;
 }
@@ -25,8 +25,8 @@ export function homeInnerHTML({ top, chances, totalN = 0, pending = [] }) {
   return `${pending.map(closedMomentHTML).join('')}<span class="mode-kicker">Your top ClubWPT postflop leak</span>${body}
     <button id="clubHomeStart" class="btn primary wide" type="button">Warm up, then play</button>`;
 }
-// Progress: one row per leak that has chances. rows = [{id, chances, closed:boolean}]
+// Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed:boolean}]
 export function progressRowsHTML(rows) {
   if (!rows.length) return '';
-  return `<div class="sec-h">ClubWPT postflop</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(LEAK_WORDS[r.id] || r.id)}</span>${pctOk(r.chances) ? `<em data-before-now data-before="${r.chances.before.pct}" data-now="${r.chances.now.pct}">${r.chances.before.pct}% to ${r.chances.now.pct}%</em>` : '<em>too early</em>'}</div>`).join('')}</div>`;
+  return `<div class="sec-h">ClubWPT postflop</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}</span>${pctOk(r.chances) ? `<em data-before-now data-before="${r.chances.before.pct}" data-now="${r.chances.now.pct}">${r.chances.before.pct}% to ${r.chances.now.pct}%</em>` : '<em>too early</em>'}</div>`).join('')}</div>`;
 }

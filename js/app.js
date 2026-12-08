@@ -2209,8 +2209,7 @@ function todayHome() {
 function clubProgressHTML() {
   if (!isClub()) return '';
   CP.evaluate();
-  const cl = new Set(CP.closed());
-  return progressRowsHTML(CLUB_LEAK_IDS.filter(id => CP.chances(id).n).map(id => ({ id, chances: CP.chances(id), closed: cl.has(id) })));
+  return progressRowsHTML(CP.progressRows()); // R1 B-007: only leaks he committed, worded from what he chose
 }
 // the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
 function markClubMoments() { if (isClub()) CP.pendingClosed().forEach(m => CP.markShown(m.id)); }

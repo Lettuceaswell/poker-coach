@@ -12,7 +12,8 @@
 //   isMistake(d)              a mistake of either kind, or the likely-mistake flag (what the Mistakes filter counts)
 //   handMistake(h), handDot(h)  per hand: any mistake; dot 'r' | 'y' | 'g' | 'n' (grey: only ungraded estimates) | ''
 //   byCost(a, b)              sort comparator for mistakes: priced first by BB, then unpriced
-//   clubPostLeaks()           ClubWPT postflop leaks (vs this table) from pc-club-post-v1, priced per 100 chances
+//   clubPostLeaks()           ClubWPT postflop leaks (vs this table) from pc-club-post-v1, priced per 100 chances; words = the leak
+//                             sentence from what he chose in his mistakes (club-post.js wordsOf, the same line as the home card)
 //   clubPostOf(h)             one hand's graded ClubWPT postflop spots {n, ok, bb}
 //   clubPostSpots({since})    ClubWPT postflop graded spots: {n, ok, bb} (same rule as club-post.js counts / isMistake)
 //   drillStats(mode)          {n, ok}: 6-max drills (history) or ClubWPT warm-up/drills (pc-club-post-sched-v1)
@@ -23,7 +24,7 @@ import * as H from './history.js';
 import * as CLUB from './club-store.js';
 import * as CP from './club-post.js';
 import * as CPD from './club-post-drills.js';
-import { isMistake as clubPostMistake, LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
+import { isMistake as clubPostMistake, LEAK_IDS } from './club-post-leaks.js';
 
 const DAY = 86400000;
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -132,7 +133,7 @@ export function clubPostLeaks() {
   const ids = CP.data().ids, closed = new Set(CP.closed());
   return LEAK_IDS.filter(id => ids[id] && ids[id].m).map(id => {
     const L = ids[id];
-    return { id, words: LEAK_WORDS[id], n: L.n, m: L.m, loss: r1(L.loss), per100: r1(100 * L.loss / L.n), closed: closed.has(id) };
+    return { id, words: CP.wordsOf(id), n: L.n, m: L.m, loss: r1(L.loss), per100: r1(100 * L.loss / L.n), closed: closed.has(id) };
   }).sort((a, b) => b.per100 - a.per100);
 }
 

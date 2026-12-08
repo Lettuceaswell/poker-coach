@@ -133,4 +133,27 @@ ok(rr.ok && [...localStorage.m].every(([k, v]) => k === 'pc-backup-v1' || m2.get
 const before2 = JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]);
 globalThis.localStorage = m2; CP.reset();
 ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 'restored chances / closed / topLeak read equal');
+// ---------- B-007: the sentence comes from the leak id plus what he chose ----------
+{
+  const { leakWords, LEAK_ACT_WORDS } = L;
+  globalThis.localStorage = new Mem(); CP.reset(); CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz');
+  const potCall = (chosen) => { const r = mk({ street: 'river', facing: true, players: 4, need: 0.3, ...hand(MED), br: { pick: 'fold', chosen, lossBB: 4, pickLo: -0.2, chosenHi: -3, bettor: 1, live: [1, 2, 3], posterior: { 1: REG, 2: REG, 3: REG } } }); r.postLeak = leakOfPost(r); return r; };
+  const pc = potCall('call');
+  ok(pc.postLeak === 'club-post-pot-control', 'multiway one-pair river call where the pick is fold is a pot-control spot');
+  for (let i = 0; i < 3; i++) CP.recordDecision(potCall('call'));
+  const tl = CP.topLeak();
+  ok(tl && tl.id === 'club-post-pot-control' && tl.words === LEAK_ACT_WORDS['club-post-pot-control'].call && !/\b(bet|bets|raise|bluff)\b/i.test(tl.words.split('.')[0]), 'pot-control after calls reads "' + (tl && tl.words) + '" (no bet/raise/bluff)');
+  const st0 = JSON.parse(localStorage.getItem(CP.KEY)).ids['club-post-pot-control'];
+  ok(st0.acts && st0.acts.call === 3, 'store keeps the chosen kind of each mistake: ' + JSON.stringify(st0.acts));
+  const nb = (chosen) => { const r = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen, lossBB: 5, pickLo: -0.2, chosenHi: -4, posterior: { 1: STAT }, bettor: 1 } }); r.postLeak = leakOfPost(r); return r; };
+  for (let i = 0; i < 2; i++) CP.recordDecision(nb('call'));
+  ok(!/bluff/i.test(CP.wordsOf('club-post-no-bluff-station')), 'no-bluff-station on air facing a bet, he called: "' + CP.wordsOf('club-post-no-bluff-station') + '" never says he bluffed');
+  ok(leakWords('club-post-no-bluff-station', { bet: 2, call: 1 }) === LEAK_WORDS['club-post-no-bluff-station'] && leakWords('club-post-pot-control', { bet: 1 }) === LEAK_WORDS['club-post-pot-control'] && leakWords('club-post-pot-control', { call: 2, bet: 2 }) === LEAK_WORDS['club-post-pot-control'] && leakWords('club-post-mw-cbet', null) === LEAK_WORDS['club-post-mw-cbet'], 'leakWords: bets keep the default sentence; ties and no record fall back to it');
+  ok(Object.values(LEAK_ACT_WORDS).every(o => Object.values(o).every(w => /^[A-Z].*\.$/.test(w) && !/\b(EV|equity|MDF|node|range advantage)\b/.test(w))), 'action sentences: plain, no jargon');
+  const rows = CP.progressRows();
+  ok(rows.length === 2 && rows.every(r => r.m > 0) && rows.find(r => r.id === 'club-post-pot-control').words === tl.words, 'Progress rows only for leaks he committed, same sentence as the home card: ' + rows.map(r => r.id).join(','));
+  const clean = mk({ street: 'flop', facing: false, need: null, players: 3, ...hand(F.AIR), br: { pick: 'check', chosen: 'check', lossBB: 0, pickLo: -0.2, chosenHi: 0.2, live: [1, 2], posterior: { 1: REG, 2: REG } } }); clean.postLeak = leakOfPost(clean);
+  CP.recordDecision(clean);
+  ok(clean.postLeak === 'club-post-mw-cbet' && CP.progressRows().every(r => r.id !== clean.postLeak) && CP.chances(clean.postLeak).n === 1, 'a leak id with chances but no mistake (' + clean.postLeak + ') gets no Progress row');
+}
 console.log(fails ? `FAIL (${fails})` : 'PASS'); process.exit(fails ? 1 : 0);

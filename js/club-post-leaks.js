@@ -18,6 +18,39 @@ export const LEAK_WORDS = {
   'club-post-call-maniac': 'You fold too much against a maniac. They bet with a lot of weak hands, so your medium hands can call.',
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
 };
+// B-007: the leak id names the SPOT TYPE; the sentence he reads is built from the id plus the action family he chose in his
+// mistakes there (actKind of rec.br.chosen: fold | check | call | bet | raise), so a call is never described as a bluff or a bet.
+// LEAK_WORDS[id] is the default (the spot type's main error); a kind with no sentence of its own falls back to it.
+export const LEAK_ACT_WORDS = {
+  'club-post-fold-river': {
+    raise: 'You raise big river bets from passive players with medium hands. They are value most of the time.',
+  },
+  'club-post-no-bluff-station': {
+    call: 'You call bets with nothing when a calling station is in the hand. With no pair, fold.',
+    fold: 'You fold hands with nothing that are worth a call when a calling station is in the hand.',
+  },
+  'club-post-thin-value': {
+    bet: 'You bet the wrong size with hands worth a thin value bet. Bet small so worse hands call.',
+  },
+  'club-post-mw-cbet': {},
+  'club-post-call-maniac': {
+    call: 'You just call a maniac with hands worth a raise. They bet weak hands, so raise for value.',
+    raise: 'You raise a maniac with medium hands where calling is better. Let them keep betting their weak hands.',
+  },
+  'club-post-pot-control': {
+    call: 'You call one pair multiway when folding is better. Against several players one pair is often beaten.',
+    fold: 'You fold one pair multiway when a call is better. Keep the pot small, but do not give up.',
+    check: 'You check one pair against several players where a small bet is better.',
+  },
+};
+export const actKind = (k) => { const x = String(k || '').split(':')[0]; return ['fold', 'check', 'call', 'bet', 'raise'].includes(x) ? x : null; };
+// acts = {<kind>: <mistakes with that chosen kind>} (pc-club-post-v1 ids[id].acts). The most frequent kind picks the sentence; ties go to the default.
+export function leakWords(id, acts) {
+  const own = LEAK_ACT_WORDS[id] || {};
+  let best = null, bn = 0;
+  for (const [k, v] of Object.entries(acts || {})) if (v > bn) { best = k; bn = v; } else if (v === bn) best = null;
+  return (best && own[best]) || LEAK_WORDS[id] || id;
+}
 export const MISTAKE_BB = 0.5;       // loss vs the shown pick must exceed this
 export const BIG_NEED = 1 / 3;       // a bet of half the pot or more: toCall/(pot+toCall) >= 1/3
 export const PASSIVE_MIN = 0.6;      // posterior weight (casual+fish+bigfish) to call the bettor passive
