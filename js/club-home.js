@@ -2,12 +2,22 @@
 // Every number printed here is passed in by the caller straight from js/club-post.js (topLeak / chances / closed state), never recomputed.
 import { LEAK_WORDS } from './club-post-leaks.js';
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const pctOk = (c) => c && c.before && c.now && c.before.pct != null && c.now.pct != null && c.before.n > 0 && c.now.n > 0;
+// B-012 sample floors: a BB-per-100 price needs PRICE_MIN graded spots of that leak; before -> now needs WINDOW_MIN spots in EACH
+// window (first and latest); "nothing leaking" needs CLEAN_MIN graded spots in all. Under them the card says "early read".
+export const PRICE_MIN = 10, WINDOW_MIN = 10, CLEAN_MIN = 20;
+export const spotsTxt = (n) => `${n} spot${n === 1 ? '' : 's'}`;
+const pctOk = (c) => c && c.before && c.now && c.before.pct != null && c.now.pct != null && c.before.n >= WINDOW_MIN && c.now.n >= WINDOW_MIN;
 
 // before -> now: the share of live, unassisted chances at this leak played right, first window vs latest window
 export function beforeNowHTML(c) {
-  if (!pctOk(c)) return '<p class="small dim" data-before-note>Too early to compare. Play a few more hands like this without peeking.</p>';
-  return `<p class="ch-bn" data-before-now data-before="${c.before.pct}" data-now="${c.now.pct}">Played right <b>${c.before.pct}%</b> of the time in your first ${c.before.n} spots, <b>${c.now.pct}%</b> over your latest ${c.now.n}.</p>`;
+  if (!pctOk(c)) return `<p class="small dim" data-before-note>Too early to compare: before and now each need ${WINDOW_MIN} spots like this${c && c.n ? ` (you have ${spotsTxt(c.n)} in all)` : ''}. Play more of them without peeking.</p>`;
+  return `<p class="ch-bn" data-before-now data-before="${c.before.pct}" data-now="${c.now.pct}">Played right <b>${c.before.pct}%</b> of the time in your first ${spotsTxt(c.before.n)}, <b>${c.now.pct}%</b> over your latest ${c.now.n}.</p>`;
+}
+// "k of n spots" under the leak sentence, always; the BB/100 price only from PRICE_MIN spots, else an early read with the real loss so far
+function costHTML(top) {
+  const kn = `Mistake in ${top.m ?? '?'} of ${spotsTxt(top.n)} like this.`;
+  if (top.n >= PRICE_MIN) return `<span class="ch-cost" data-k="${top.m}" data-n="${top.n}">${kn} Costs you about ${top.bb} BB every 100 spots like this.</span>`;
+  return `<span class="ch-cost" data-k="${top.m}" data-n="${top.n}" data-early>${kn} Early read: ${top.loss != null ? `${top.loss} BB lost so far; ` : ''}a price per 100 spots shows at ${PRICE_MIN} spots.</span>`;
 }
 // closed = [{id, before:{pct,n}, now:{pct,n}}] moments not shown yet (the caller marks them shown)
 export function closedMomentHTML(m) {
@@ -19,8 +29,9 @@ export function closedMomentHTML(m) {
 // top = club-post topLeak() | null; chances = chances(top.id); totalN = all club postflop chances so far; pending = unshown closed moments
 export function homeInnerHTML({ top, chances, totalN = 0, pending = [] }) {
   let body;
-  if (top) body = `<span class="mode-title" data-club-top-leak="${esc(top.id)}" data-bb="${top.bb}">${esc(top.words)} <span class="ch-cost">Costs you about ${top.bb} BB every 100 spots like this.</span></span>${beforeNowHTML(chances)}`;
-  else if (totalN) body = `<span class="mode-title" data-club-empty="leakless">No open ClubWPT postflop leak</span><span class="mode-sub">Nothing is leaking over ${totalN} graded spots so far. It shows here the moment one does.</span>`;
+  if (top) body = `<span class="mode-title" data-club-top-leak="${esc(top.id)}"${top.n >= PRICE_MIN ? ` data-bb="${top.bb}"` : ' data-early="1"'}>${esc(top.words)} ${costHTML(top)}</span>${beforeNowHTML(chances)}`;
+  else if (totalN >= CLEAN_MIN) body = `<span class="mode-title" data-club-empty="leakless">No open ClubWPT postflop leak</span><span class="mode-sub">Nothing is leaking over ${totalN} graded spots so far. It shows here the moment one does.</span>`;
+  else if (totalN) body = `<span class="mode-title" data-club-empty="early">No ClubWPT postflop mistake yet</span><span class="mode-sub">${spotsTxt(totalN)} graded so far: too few graded spots to call it clean (${CLEAN_MIN} needed). Keep playing without peeking.</span>`;
   else body = `<span class="mode-title" data-club-empty="1">No ClubWPT postflop hands graded yet</span><span class="mode-sub">Play a few hands at the ClubWPT table. Your costliest postflop habit shows up here.</span>`;
   return `${pending.map(closedMomentHTML).join('')}<span class="mode-kicker">Your top ClubWPT postflop leak</span>${body}
     <button id="clubHomeStart" class="btn primary wide" type="button">Warm up, then play</button>`;

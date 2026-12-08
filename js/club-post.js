@@ -121,15 +121,19 @@ export const wordsOf = (id) => leakWords(id, (load().ids[id] || {}).acts);
 export function markShown(id) { const s = loadState().ids[id]; if (s) { s.shown = true; saveState(); } }
 
 // Top leak by cost: BB lost per 100 chances = (sum of lossBB over mistakes) / chances x 100, among ids with a mistake that are not closed.
-// -> {id, words, bb, n} (n = chances) or null.
+// B-012: a per-100 rate from a handful of spots is noise, so ids with PRICED_MIN chances or more rank first (by the rate); with none
+// that big, the early reads rank by the BB actually lost so far. -> {id, words, bb, n, m, loss, early} (n = chances) or null.
+export const PRICED_MIN = 10;
 export function topLeak() {
   const cl = new Set(closed());
   let best = null;
+  const score = (x) => [x.early ? 0 : 1, x.early ? x.loss : x.bb];
   for (const id of LEAK_IDS) {
     const L = load().ids[id];
     if (!L || !L.m || cl.has(id)) continue;
-    const bb = +(100 * L.loss / L.n).toFixed(1);
-    if (!best || bb > best.bb) best = { id, words: wordsOf(id), bb, n: L.n };
+    const x = { id, words: wordsOf(id), bb: +(100 * L.loss / L.n).toFixed(1), n: L.n, m: L.m, loss: +L.loss.toFixed(1), early: L.n < PRICED_MIN };
+    const a = score(x), b = best && score(best);
+    if (!best || a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) best = x;
   }
   return best;
 }

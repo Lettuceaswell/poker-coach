@@ -156,4 +156,29 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   CP.recordDecision(clean);
   ok(clean.postLeak === 'club-post-mw-cbet' && CP.progressRows().every(r => r.id !== clean.postLeak) && CP.chances(clean.postLeak).n === 1, 'a leak id with chances but no mistake (' + clean.postLeak + ') gets no Progress row');
 }
+// ---------- B-012: the home card never prices, compares or calls him clean from a handful of spots ----------
+{
+  const HM = await import('../js/club-home.js');
+  const top = (n, m, loss) => ({ id: 'club-post-fold-river', words: LEAK_WORDS['club-post-fold-river'], bb: +(100 * loss / n).toFixed(1), n, m, loss, early: n < 10 });
+  const ch = (n) => { const bn = Math.min(20, Math.floor(n / 2)), nn = Math.min(20, n - bn); return { before: { pct: 0, n: bn }, now: { pct: 50, n: nn }, n }; };
+  const h3 = HM.homeInnerHTML({ top: top(3, 1, 6.5), chances: ch(3), totalN: 3 });
+  ok(!/every 100|data-bb/.test(h3) && /Mistake in 1 of 3 spots/.test(h3) && /Early read: 6.5 BB lost so far/.test(h3) && !/data-before-now/.test(h3), '3 spots: "1 of 3 spots", early read with the real loss, no BB/100 price, no before -> now');
+  const h1 = HM.homeInnerHTML({ top: top(1, 1, 3), chances: ch(1), totalN: 1 });
+  ok(/of 1 spot like/.test(h1) && !/\b1 spots\b/.test(h1), 'one spot reads "1 spot", never "1 spots"');
+  const h12 = HM.homeInnerHTML({ top: top(12, 5, 20), chances: ch(12), totalN: 12 });
+  ok(/data-bb="166.7"/.test(h12) && /every 100 spots/.test(h12) && /Mistake in 5 of 12 spots/.test(h12) && !/data-before-now/.test(h12) && /each need 10 spots/.test(h12), '12 spots: price shown, still "k of n", before -> now held (6 and 6 per window)');
+  const h20 = HM.homeInnerHTML({ top: top(20, 8, 30), chances: ch(20), totalN: 20 });
+  ok(/data-before-now data-before="0" data-now="50"/.test(h20) && /first 10 spots/.test(h20), '20 spots: before -> now shown (10 and 10)');
+  const e5 = HM.homeInnerHTML({ top: null, chances: null, totalN: 5 }), e25 = HM.homeInnerHTML({ top: null, chances: null, totalN: 25 });
+  ok(/too few graded spots to call it clean/.test(e5) && !/Nothing is leaking/.test(e5) && /data-club-empty="early"/.test(e5), 'no mistake over 5 spots: "too few graded spots to call it clean"');
+  ok(/Nothing is leaking over 25 graded spots/.test(e25), 'no mistake over 25 spots: clean');
+  // ranking: a priced leak (>= 10 spots) outranks a huge per-100 rate from 2 spots
+  globalThis.localStorage = new Mem(); CP.reset(); CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz');
+  const fr = (bad) => { const r = mk({ br: { chosen: bad ? 'call' : 'fold', lossBB: bad ? 3 : 0, pickLo: -0.2, chosenHi: bad ? -2 : 0.2 } }); r.postLeak = leakOfPost(r); return r; };
+  for (let i = 0; i < 12; i++) CP.recordDecision(fr(i % 4 === 0));
+  const nb = () => { const r = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen: 'call', lossBB: 20, pickLo: -0.2, chosenHi: -19, posterior: { 1: STAT }, bettor: 1 } }); r.postLeak = leakOfPost(r); return r; };
+  CP.recordDecision(nb()); CP.recordDecision(nb());
+  const t = CP.topLeak();
+  ok(t.id === 'club-post-fold-river' && !t.early && t.n === 12 && t.m === 3, 'topLeak: the priced leak (12 spots, 75 BB/100) beats a 2-spot early read at 2000 BB/100: ' + JSON.stringify(t));
+}
 console.log(fails ? `FAIL (${fails})` : 'PASS'); process.exit(fails ? 1 : 0);
