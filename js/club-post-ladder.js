@@ -5,6 +5,7 @@
 // Pure module (no DOM). Progress lives in the existing store pc-club-ladder-v1 under the additive key `post`
 // ({done:[{id,at,score,n}], tries:{id:n}, best:{id:k}, drills:{id:{n,ok}}}); nothing existing changes meaning.
 import { load, save } from './club-lessons.js';
+import { gradeOptions } from './br-view.js';
 export const CP_N = 8, CP_PASS = 6, DRILL_MIN = 4;
 export const POST_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
 // the answer families the rung teaches (fold | check | call | bet | raise)
@@ -69,12 +70,14 @@ export function exampleOf(items, id, drills = null) {
   const all = itemsOf(items, id);
   return all.find(s => !s.close && isRule(id, s)) || all.find(s => isRule(id, s)) || all[0] || null;
 }
-// grade a chosen family key against an item (HOOKS rule: mistake iff chosen.hi < pick.lo and pick.bb - chosen.bb > 0.5)
+// grade a chosen family key against an item with the one shared rule (br-view.js gradeOptions, B-003): the CHOSEN option vs the pick.
+// -> {ok: right (green: the pick, or a 'good' option), tier: 'best'|'good'|'close'|'mistake', mistake, close: chosen overlaps the pick, lossBB}
+// B-004: tier 'close' (overlaps but costs >= 1 BB) is amber, never green, so it is not ok (not "Right") and not a mistake either.
 export function judge(it, chosenKey) {
   const pick = it.opts.find(o => o.key === it.pick), ch = it.opts.find(o => o.key === chosenKey) || it.opts.find(o => fam(o.key) === fam(chosenKey));
-  if (!pick || !ch) return { ok: false, lossBB: 0 };
-  const mistake = ch.hi < pick.lo && pick.bb - ch.bb > 0.5;
-  return { ok: !mistake, lossBB: +Math.max(0, pick.bb - ch.bb).toFixed(2) };
+  if (!pick || !ch) return { ok: false, tier: null, mistake: false, close: false, lossBB: 0 };
+  const g = gradeOptions(pick, ch);
+  return { ok: g.tier === 'best' || g.tier === 'good', tier: g.tier, mistake: g.mistake, close: g.close, lossBB: g.lossBB };
 }
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; };
 // items usable in a checkpoint: a clear gap between the best and the next option (never "close")

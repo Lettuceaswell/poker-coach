@@ -32,7 +32,7 @@ import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
-import { spotFromGame } from './postflop/poolbr.js';
+import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { installClubLessons } from './club-lessons-ui.js';
 import { progressHTML, progressMini, bbTrend } from './progress.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
@@ -634,6 +634,7 @@ function renderActions() {
 function highlightPick() {
   document.querySelectorAll('.rec').forEach(x => x.classList.remove('rec'));
   if (!heroTurn || !cs?.pick || settings.coach !== 'always') return;
+  if (cs.brWithheld || cs.brInsane) return; // B-068: a withheld table answer (trust gate or sanity gate) is no pick: no green outline
   const t = cs.pick.t;
   const sel = t === 'r' ? '#actions [data-a="raise"]' : t === 'c' ? '#actions [data-a="call"], #actions [data-a="check"]' : '#heroCards';
   document.querySelectorAll(sel).forEach(x => x.classList.add('rec'));
@@ -999,7 +1000,7 @@ async function loop() {
           game.act(d.type, d.to);
         }
         cs = null;
-        brClient.cancel();
+        releaseBr();
       } else {
         await think(i);
         if (resetRequested) break;
@@ -1205,7 +1206,7 @@ function postflopSpot() {
   const t3 = !isClub() && way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
   const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need,
     pos, hand: desc, mix, quality: 'estimate', estimate: true, way,
-    why: `${way > 2 ? way + '-way ' : ''}estimate · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
+    why: `${way > 2 ? way + '-way ' : ''}estimate, rough · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
   };
   if (t3 && t3.state === 'done' && t3.mix) {
     const L = game.legal();
@@ -1222,7 +1223,7 @@ function postflopSpot() {
 }
 
 // ---- ClubWPT postflop: the pool best response (run 8). One worker job per hero decision; buttons never wait.
-const brClient = createBrClient();
+let brClient = createBrClient(), lateClient = createBrClient(); // lateClient: finishes a job he acted before (B-005), at most one at a time
 let brJob = null; // {key, state:'working'|'ready'|'estimate', result, progress, ms}
 const pageStart = Date.now();
 function readsForSpot() { // reads Levi made this session: seat -> {archetype, conf}
@@ -1237,22 +1238,31 @@ function startBrJob() {
   const heroI = game.players.findIndex(p => p.isHero);
   let spot;
   try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
-  const tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length };
+  const tg = job.tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length };
   brClient.start(spot, { pool: 'clubwpt' }, {
     onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
     onResult: (r) => {
+      if (job.late) lateGrade(job, r, spot); // he already acted: write the grade back into his record (B-005)
       if (brJob !== job) return; job.ms = Date.now() - job.t0;
       const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick });
-      if (why) { job.state = 'estimate'; job.withheld = why; } else { job.state = 'ready'; job.result = r; } // trust gate (js/trust-gate.js)
+      const insane = why ? null : sanityGate(spot, r); // B-057: an option value that is impossible from here withholds the answer
+      if (why) { job.state = 'estimate'; job.withheld = why; } // trust gate (js/trust-gate.js)
+      else if (insane) { job.state = 'estimate'; job.insane = insane; CP.noteGate(insane); }
+      else { job.state = 'ready'; job.result = r; }
       onBrUpdate();
     },
-    onError: (e) => { if (brJob !== job) return; job.state = 'estimate'; job.err = String(e); job.ms = Date.now() - job.t0; onBrUpdate(); },
+    onError: (e) => { if (job.late) { job.late.rec.lateFailed = true; job.late = null; } if (brJob !== job) return; job.state = 'estimate'; job.err = String(e); job.ms = Date.now() - job.t0; onBrUpdate(); },
   });
   return job;
 }
+// after his decision: stop the table answer, unless he acted before it landed (B-005): then it finishes on lateClient for the late grade
+function releaseBr() {
+  if (brJob && brJob.late && brClient.busy()) { lateClient.cancel(); const c = lateClient; lateClient = brClient; brClient = c; brClient.force = lateClient.force; }
+  else brClient.cancel();
+}
 function attachBr(sp) {
   const job = startBrJob();
-  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null;
+  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brInsane = job.insane || null;
   if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); withRoll(sp); }
   return sp;
 }
@@ -1286,7 +1296,7 @@ function meter(lv) {
 const ESTIMATE_NOTE = '<p class="dim" data-estimate>This answer is an estimate: few solved hands reach this spot, or it only maps approximately.</p>';
 function tag(sp) {
   if (sp.solved) return '';
-  if (sp.estimateSpot) return ' <em data-estimate>estimate</em>';
+  if (sp.estimateSpot) return ' <em data-estimate>estimate, rough</em>';
   if (sp.three) return ' <em>≈ 3-way solve</em>';
   if (sp.estimate) return ` <em>≈ ${sp.why}</em>`;
   if (sp.quality === 'approx') return ` <em>≈ ${sp.why}</em>`;
@@ -1301,7 +1311,7 @@ function statusBlocks(sp) {
   const balMix = (sp.bal || sp.mix).filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq);
   const topB = balMix[0];
   const bal = balMix.map(m => `<span class="mx">${m === topB ? `<b data-pick>${pct(m)}</b>` : pct(m)}</span>`).join('');
-  const est = sp.estimateSpot ? ' <em data-estimate>estimate</em>' : '';
+  const est = sp.estimateSpot ? ' <em data-estimate>estimate, rough</em>' : '';
   const green = (mix, pick) => ordered(mix).filter(m => m.hi >= m.lo).map(m => `<span class="mx"><b class="${pick === m ? 'picked' : ''}" style="${pick === m ? 'color:var(--go)' : 'color:' + COLOR[m.t]}">${pct(m)}</b></span>`).join('');
   if (sp.tbl) {
     return `<span data-answer="table" class="ans-line"><em class="alab">vs this table</em>${est}<span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em><span class="mixline">${bal}</span></span>`;
@@ -1344,17 +1354,15 @@ function grade(type, toChips) {
   const top = topT === t ? mine : null;
   const [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
   let word = bword, cls = bcls, poolRec = null, brG = null;
-  if (brLive && !(sp.brState === 'ready' && sp.br)) { word = 'Estimate'; cls = 'n'; } // no table answer was ready: nothing to grade against
-  if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: graded vs the shown pick, never a mistake when close
+  // no table answer was ready: nothing to grade against yet. Acted while it was still working (B-005): a visible "Not graded" chip,
+  // counted, and the answer keeps working in the background so the grade is written back into the record when it lands (lateGrade).
+  const early = brLive && sp.brState === 'working';
+  if (brLive && !(sp.brState === 'ready' && sp.br)) { [word, cls] = early ? ['Not graded', 'n'] : ['Estimate', 'n']; }
+  if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: the chosen option graded vs the shown pick
+    // one shared rule (br-view gradeBr/gradeWord, B-003): the chip, the leak record (club-post isMistake) and the review read the same tier.
+    // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move ("Wrong size" / "Size").
     brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB);
-    if (brG) {
-      // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move: say so
-      // a mistake is what the leak record counts (club-post isMistake): never in a close spot. A size-only gap over 0.5 BB that
-      // isn't a mistake is yellow "Size", so the chip and the review never disagree.
-      const sizeOnly = BRV.keyAction(brG.pick).t === 'r' && BRV.keyAction(brG.chosen).t === 'r' && brG.chosen !== brG.pick;
-      const bad = brG.mistake && !brG.close;
-      [word, cls] = bad ? [sizeOnly ? 'Wrong size' : 'Mistake', 'r'] : sizeOnly && brG.lossBB > 0.5 ? ['Size', 'y'] : brG.chosen === brG.pick && !brG.close ? ['Best', 'g'] : ['Good', 'g'];
-    }
+    if (brG) [word, cls] = BRV.gradeWord(brG);
   }
   if (isClub() && sp.tbl) {
     // ClubWPT with a table answer: the chip grades the vs-this-table mix; the Balanced grade stays in the record's own fields
@@ -1372,10 +1380,54 @@ function grade(type, toChips) {
     .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${tag(sp)}<br><span class="dim">${brG ? `vs this table (our model): ${BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label)} ${BRV.bbText(brG.bestBB)}, you ${BRV.bbText(brG.chosenBB)}${brG.close ? ' · close' : ''}` : sp.brKey ? 'estimate: no table answer was ready' : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${sp.hand}${brG ? '' : tag(sp)}<br><span class="dim">${brG ? brDetail(sp.br, brG) : early ? 'acted before the table answer was ready: it is graded when the answer lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
-  logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
+  const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
+  graded.rec = rec;
+  if (early && rec && brJob && sp.brKey === brJob.key) watchLate(brJob, rec, sp, type, toChips);
+}
+// the chip's second line for a graded table answer: the pick and one BB number (his loss vs the pick)
+function brDetail(br, g) {
+  return `vs this table (our model): ${BRV.shortLabel(br.options.find(o => o.key === g.pick).label)}${BRV.softened(br) ? ' (safer pick)' : ''}${g.tier === 'best' ? ' (your choice)' : g.chosenBB > g.bestBB ? ', yours is worth more on our main read but risks more: not a mistake' : `, yours costs ${g.lossBB.toFixed(1)} BB${g.close ? ' · overlaps the pick' : ''}`}`;
+}
+// rec.br for a graded table answer (live and late grades write the same shape)
+function brRecord(br, g) {
+  const lab = (k) => BRV.shortLabel(br.options.find(o => o.key === k).label);
+  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
+}
+// classifier inputs for club-post.js enrich, taken at decision time (the game moves on before a late answer lands)
+function enrichCtx() {
+  const heroI = game.players.findIndex(p => p.isHero);
+  const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
+  const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
+  return { hero: game.players[heroI].cards.slice(), players: opp.length + 1, bettor: ag ? ag.seat : null, live: opp };
+}
+// B-005 (b): he acted before the table answer. Keep the job running; when it lands, grade the stored decision with the same rule
+// (trust gate and sanity gate included) and write the grade back into the hand record and the club-post chances, once.
+function watchLate(job, rec, sp, type, toChips) {
+  rec.early = true; CP.noteEarly();
+  job.late = { rec, type, toBB: (toChips || 0) / BB, ctx: enrichCtx(), estimateSpot: !!sp.estimateSpot, tg: job.tg };
+}
+function lateGrade(job, r, spot) {
+  const L = job.late; job.late = null;
+  if (!L || !r || L.rec.lateGraded) return;
+  const rec = L.rec;
+  const why = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick }) || (spot && sanityGate(spot, r));
+  if (why) { rec.lateWithheld = why; H.lateGraded(rec, false); return; }
+  const g = BRV.gradeBr(r, L.type, L.toBB);
+  if (!g) return;
+  const [word, cls] = BRV.gradeWord(g);
+  rec.grade = word; rec.gcls = cls; rec.answerKind = 'table'; rec.quality = 'table'; rec.lateGraded = true;
+  if (!L.estimateSpot) delete rec.estimate;
+  rec.br = brRecord(r, g); rec.pick = rec.br.pickLabel;
+  CP.enrich(rec, r, L.ctx);
+  H.lateGraded(rec, true);
+  CP.noteLate();
+  if (graded && graded.rec === rec) { // still on screen: swap the "Not graded" chip for the real one
+    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${word}</span> ${rec.pos} · ${rec.hand}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
+    const st = $('status'); if (st && st.querySelector('[data-early]')) st.innerHTML = graded.html;
+  }
 }
 
 // preflop situation label from the history before the hero acts
@@ -1411,12 +1463,8 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = { pick: brG.pick, chosen: brG.chosen, chosenBB: brG.chosenBB, bestBB: brG.bestBB, lossBB: brG.lossBB, close: brG.close, pickLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label), chosenLabel: BRV.shortLabel(sp.br.options.find(o => o.key === brG.chosen).label), opts: sp.br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) }; rec.pick = BRV.shortLabel(sp.br.options.find(o => o.key === brG.pick).label); } else rec.estimate = true;
-    if (brG) { // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
-      const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
-      const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
-      CP.enrich(rec, sp.br, { hero: game.players[heroI].cards.slice(), players: opp.length + 1, bettor: ag ? ag.seat : null, live: opp });
-    }
+    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else rec.estimate = true;
+    if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
@@ -1448,10 +1496,11 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
         H.addLeak(rec.leak);
       }
     }).catch(() => {});
-    return;
+    return rec;
   }
   rec.leak = H.leakOf(rec);
   H.logDecision(rec);
+  return rec;
 }
 
 // live postflop solver updates
@@ -1719,7 +1768,7 @@ function replayHTML(h) {
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
-        ${d.need != null ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
+        ${d.need != null && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
         ${d.facts ? factList(d.facts) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
         ${d.quality !== 'exact' && d.quality !== 'solved' ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
@@ -2024,7 +2073,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { client: brClient, job: () => brJob }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

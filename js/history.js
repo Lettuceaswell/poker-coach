@@ -65,6 +65,15 @@ export function logDecision(rec) {
   persist();
 }
 
+// B-005: a ClubWPT postflop decision made before the table answer landed was graded later (app.js lateGrade). rec is the same object
+// already stored in the live or finished hand, so this only records its chance (club-post counts it once: counts() was false at
+// log time because it was an estimate, and rec.lateGraded stops a second write-back) and persists the store that holds it.
+export function lateGraded(rec, graded) {
+  if (!rec) return;
+  if (graded && !rec.lateCounted) { rec.lateCounted = true; if (rec.mode === 'clubwpt') CP.recordDecision(rec); }
+  if (rec.mode === 'clubwpt') CLUB.persist(); else persist();
+}
+
 // leaks: only clear mistakes on exact/solved spots count
 export function addLeak(leak) {
   if (!leak) return;

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Builds data/club-post-items.json: the worked examples and drill/checkpoint items of the six ClubWPT postflop rungs.
 // Every item is a hand-described spot run through the pool best-response engine (js/postflop/poolbr.js brAnswer, robust on);
-// the stored options carry BB per option with intervals, the pick and the "close" flag. Items whose pick is close to the next option
-// are kept but flagged close (the UI never calls them clear). Shape follows HOOKS.md postflop-club-drills spots.
+// the stored options carry BB per option with intervals, the pick and the "close" flag. Items where another option is graded 'good'
+// against the pick by the shared rule (br-view.js gradeOptions: overlapping and under 1 BB, or within 0.5 BB) are kept but flagged close. Shape follows HOOKS.md postflop-club-drills spots.
 // Usage: taskset -c 2-7,14-15 node tools/build-club-post-items.js [--out data/club-post-items.json] [--only rungId]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brAnswer, MODEL } from '../js/postflop/poolbr.js';
+import { gradeOptions } from '../js/br-view.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const C = (s) => '23456789TJQKA'.indexOf(s[0]) * 4 + 'shdc'.indexOf(s[1]);
@@ -68,9 +69,11 @@ export function runItem(it, opts = {}) {
   const o = ['fold', 'check', 'call', 'bet', 'raise'].filter(f => best[f]).map(f => best[f]);
   const sorted = o.slice().sort((a, b) => b.bb - a.bb), gap = sorted.length > 1 ? sorted[0].bb - sorted[1].bb : 99;
   const pickFam = sorted[0].key;
+  // close (B-003/B-004): another option is graded 'good' against the pick by the shared rule (br-view gradeOptions): either is fine
+  const close = o.some(x => x.key !== pickFam && gradeOptions(sorted[0], x).tier === 'good');
   return { id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, { flop: 6, turn: 8, river: 10 }[spot.street])), hand: pretty(it.hero),
     pot: +(spot.pot / BB).toFixed(1), toCall: +(spot.toCall / BB).toFixed(1), line: LINE_WORDS(it),
-    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close: gap <= 0.5, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: r.reason && r.reason.text, want: it.want };
+    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: r.reason && r.reason.text, want: it.want };
 }
 
 // ---------------- item definitions ----------------

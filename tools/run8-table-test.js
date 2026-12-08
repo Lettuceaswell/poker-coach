@@ -223,7 +223,13 @@ await withEnv(root, {}, async (env) => {
     const recs = await p.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('pc-club-v1') || '{}'); return [...(s.hands || []), ...(s.live ? [s.live] : [])].flatMap(h => h.decisions || []).filter(r => r && r.street && r.street !== 'preflop'); } catch (e) { return []; } });
     const est = recs.filter(r => r.answerKind === 'estimate'), tbl = recs.filter(r => r.answerKind === 'table');
     console.log(`records: postflop ${recs.length}, estimate ${est.length}, table ${tbl.length}`);
-    ok(est.length >= early, `acting before ready logged answerKind 'estimate' (${est.length} records for ${early} early actions)`);
+    // B-005: an early decision is marked early and logged as an estimate; when the answer lands it is graded in place (lateGraded, answerKind table)
+    const earlyRecs = recs.filter(r => r.early);
+    console.log(`early ${earlyRecs.length}: still estimate ${earlyRecs.filter(r => r.answerKind === 'estimate').length}, graded late ${earlyRecs.filter(r => r.lateGraded).length}`);
+    // same tolerance as the old check (it counted every estimate record): early records plus any other estimate record cover the early actions
+    const earlyOrEst = recs.filter(r => r.early || r.answerKind === 'estimate').length;
+    ok(earlyRecs.length >= 1 && earlyOrEst >= early, `acting before ready marked the record early or estimate (${earlyRecs.length} early, ${earlyOrEst} early or estimate, for ${early} early actions)`);
+    ok(earlyRecs.every(r => (r.answerKind === 'estimate' && r.estimate === true && r.quality === 'estimate') || (r.lateGraded && r.answerKind === 'table' && r.br && r.br.pick)), 'early records are an estimate or a late table grade with br{}');
     ok(est.every(r => r.estimate === true && r.quality === 'estimate'), 'estimate records are estimate/quality estimate');
     ok(tbl.every(r => r.br && r.br.pick && r.mode === 'clubwpt'), 'table records carry br{}');
     const chAfter = await p.evaluate(() => { try { const st = JSON.parse(localStorage.getItem('pc-chances-club-v1') || '{}'); return Object.keys(st.spots || st).filter(k => /^(flop|turn|river)/.test(k)); } catch (e) { return ['parse error']; } });
@@ -243,7 +249,7 @@ await withEnv(root, {}, async (env) => {
         ok(cs.st === 'estimate' && !cs.br, `${mode}: cs.brState estimate, no cs.br`);
         const sc = await p.evaluate(SCAN_ANSWER);
         const T = sc.table[0]; ok(T && T.state === 'estimate' && T.est === '1' && /estimate/i.test(T.text), `${mode}: block estimate, data-estimate=1, word estimate: ${T && T.text}`);
-        ok(!(await p.evaluate(() => !!document.querySelector('#status b.picked'))), `${mode}: no green pick claim`);
+        ok(await p.evaluate(() => !!document.querySelector('#status [data-br-state="estimate"] b.picked') && /estimate, rough/.test(document.querySelector('#status [data-br-state="estimate"]').innerText)), `${mode}: B-037 the coach's estimate keeps its green with the note "estimate, rough"`);
         ok(sc.opts.length === 0, `${mode}: no option rows`);
         const en = await p.evaluate(() => [...document.querySelectorAll('#actions button[data-a]')].filter(b => b.getBoundingClientRect().width > 1).every(b => !b.disabled)); ok(en, `${mode}: buttons enabled`);
       } });

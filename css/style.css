@@ -1202,3 +1202,6 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 /* B-054: the quiet signed-out line in Your data */
 .sync-box .sync-quiet { color: var(--dim); }
 .sync-box .sync-quiet + .btn { margin-bottom: 14px; }
+/* R1 lane grading */
+.safetag { font-style: normal; font-size: 13px; font-weight: 700; color: var(--go); border: 1px solid var(--go); border-radius: 8px; padding: 0 6px; text-transform: none; letter-spacing: 0; }
+.ans-line .safetag { padding: 0 5px; line-height: 16px; }
