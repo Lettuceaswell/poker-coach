@@ -9,6 +9,7 @@
 import { leakOfPost, isMistake, LEAK_IDS, handClassOf, leakWords, actKind } from './club-post-leaks.js';
 import { judge, N } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
+import * as CLUB from './club-store.js';
 
 export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1';
 const KEEP = 100;
@@ -117,7 +118,24 @@ export function evaluate() {
 export const closed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed').map(([id]) => id);
 export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s, words: wordsOf(id) }));
 // B-007: the sentence for a leak id, built from what he chose in his mistakes there (club-post-leaks.js leakWords)
-export const wordsOf = (id) => leakWords(id, (load().ids[id] || {}).acts);
+export const wordsOf = (id) => { fillActs(); return leakWords(id, (load().ids[id] || {}).acts); };
+// stores written before B-007 have no acts: rebuild them once from the stored ClubWPT hands (pc-club-v1, newest 400 hands), counting
+// the chosen kind of every counted mistake. Wording only; n / m / loss are never touched.
+function fillActs() {
+  const s = load();
+  if (s.actsFilled || !Object.values(s.ids).some(L => L.m && !L.acts)) return;
+  s.actsFilled = 1;
+  const need = new Set(Object.keys(s.ids).filter(id => s.ids[id].m && !s.ids[id].acts));
+  try {
+    const st = CLUB.load(), hs = [...(st.hands || []), ...(st.live && !(st.hands || []).some(h => h.no === st.live.no) ? [st.live] : [])];
+    for (const h of hs) for (const d of h.decisions || []) {
+      const L = counts(d) && need.has(d.postLeak) && s.ids[d.postLeak], k = L && actKind(d.br.chosen);
+      if (!L || !k || !isMistake(d)) continue;
+      L.acts = L.acts || {}; L.acts[k] = (L.acts[k] || 0) + 1;
+    }
+  } catch { /* no club store: default sentences */ }
+  save();
+}
 export function markShown(id) { const s = loadState().ids[id]; if (s) { s.shown = true; saveState(); } }
 
 // Top leak by cost: BB lost per 100 chances = (sum of lossBB over mistakes) / chances x 100, among ids with a mistake that are not closed.
