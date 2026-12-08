@@ -34,9 +34,10 @@ ok(tc.hand.join() === 'Ah,Qd' && tc.board.join() === '9s,5d,2c', 'preflop/text i
 
 // B-036
 const sc = U.alwaysPassiveScore(D.spots);
-const manual = D.spots.filter(s => { const pk = s.opts.find(o => o.key === s.pick), pa = s.opts.find(o => o.key === 'check') || s.opts.find(o => o.key === 'fold'); const t = BRV.gradeOptions(pk, pa).tier; return t === 'best' || t === 'good'; }).length;
-ok(sc.n === D.spots.length && sc.k === manual && sc.k > 0 && sc.k < sc.n, `always check/fold baseline over the library: ${sc.k} of ${sc.n} graded right by the shared rule`);
-if (typeof PD.alwaysPassiveScore === 'function') console.log('  (drills lane export present: club-post-drills alwaysPassiveScore)');
+const manual = D.spots.filter(s => { const pk = s.opts.find(o => o.key === s.pick), pa = s.opts.find(o => o.key === 'check') || s.opts.find(o => o.key === 'fold'); return pa && !BRV.gradeOptions(pk, pa).mistake; }).length;
+ok(sc.n === D.spots.length && sc.k === manual && sc.k > 0 && sc.k < sc.n, `always check/fold baseline over the library: ${sc.k} of ${sc.n} without a miss by the shared rule`);
+if (typeof PD.alwaysPassiveScore === 'function') { const t = PD.alwaysPassiveScore(D.spots); ok(t.k === sc.k && t.n === sc.n, `drills lane export agrees: ${t.k} of ${t.n}`); }
+ok(U.servedText(0, 4) === '4 preflop spots', 'a preflop-only rung names no "0 postflop spots"');
 
 // B-043
 ok(U.actsClass(['Fold', 'Call', 'Raise']) === 'drill-acts' && U.actsClass(['a', 'b', 'c', 'd']).includes('acts-grid') && U.actsClass(['Fold', 'Raise to 41.3 BB']).includes('acts-wide'), 'answer rows: > 3 options a grid, long labels full width');

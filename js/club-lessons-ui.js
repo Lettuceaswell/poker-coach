@@ -79,8 +79,9 @@ export function installClubLessons(ctx) {
 
   // ---------- items ----------
   // S: {kind, items:[{lesson, drill, focus}], i, results[], t0}
-  // results row: {lesson, post, leak, mw, tier: best|good|close|mistake, ok (best/good), miss (mistake), lossBB, focus, passiveOk, ...miss details}
+  // results row: {lesson, post, leak, mw, tier: best|good|close|mistake, ok (best/good), miss (mistake), lossBB, focus, spot (postflop), ...miss details}
   let S = null;
+  const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
   const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', today: 'Today' }[kind] || 'Today');
   function itemHTML(it) {
     const d = CL.LESSONS[it.lesson].drills[it.drill], total = S.items.length;
@@ -117,8 +118,8 @@ export function installClubLessons(ctx) {
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1';
-      const i = +b.dataset.i, ok = i === d.table, pi = passiveIndex(d.opts);
-      S.results.push({ lesson: it2.lesson, ok, miss: !ok, tier: ok ? 'best' : 'mistake', lossBB: null, focus: it2.focus, passiveOk: pi >= 0 && pi === d.table,
+      const i = +b.dataset.i, ok = i === d.table;
+      S.results.push({ lesson: it2.lesson, ok, miss: !ok, tier: ok ? 'best' : 'mistake', lossBB: null, focus: it2.focus,
         what: d.spot, chose: d.opts[i], pickLabel: d.opts[d.table], why: d.why, name: CL.LESSONS[it2.lesson].name });
       CL.noteDrill(it2.lesson, ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === d.table) x.classList.add('coach-pick'); });
@@ -147,7 +148,7 @@ export function installClubLessons(ctx) {
     v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
-      const ok = b.dataset.i === '0'; S.results.push({ lesson: 'refresher', ok, miss: !ok, tier: ok ? 'best' : 'mistake', focus: false, passiveOk: false, what: 'Read the table: limps, calls every raise, never raises', chose: b.textContent, pickLabel: 'Calling station', why: 'Loose, passive and never raising is a calling station.' });
+      const ok = b.dataset.i === '0'; S.results.push({ lesson: 'refresher', ok, miss: !ok, tier: ok ? 'best' : 'mistake', focus: false, what: 'Read the table: limps, calls every raise, never raises', chose: b.textContent, pickLabel: 'Calling station', why: 'Loose, passive and never raising is a calling station.' });
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === 0) x.classList.add('coach-pick'); });
       v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this one'}</span> Loose, passive and never raising is a calling station: value-bet thinner, do not bluff him.</p>`;
       nextBar(v);
@@ -159,7 +160,7 @@ export function installClubLessons(ctx) {
     if (!S || S.finished) return;
     const R = S.results, done = R.length;
     // B-051: Stop before any answer just closes; nothing is saved
-    if (stopped && !done) { S.finished = true; if (ctx.closePanel) ctx.closePanel(); else ctx.openPanel(titleOf(S.kind), '', '', { replace: true }); return; }
+    if (stopped && !done) { S.finished = true; closeP(); return; }
     S.finished = true;
     const complete = !stopped;
     const ok = R.filter(r => r.ok).length, close = R.filter(r => r.tier === 'close').length, miss = R.filter(r => r.miss).length;
@@ -168,7 +169,10 @@ export function installClubLessons(ctx) {
     const bb = r1(post.reduce((a, r) => a + (r.tier === 'mistake' || r.tier === 'close' ? r.lossBB || 0 : 0), 0));
     const per = post.length ? r1(bb / post.length) : null;
     const prev = CL.load().sessions.filter(x => x.kind === S.kind && x.items && x.items.post > 0 && typeof x.items.bb === 'number').slice(-1)[0];
-    const passive = R.filter(r => r.passiveOk).length;
+    // B-036 baseline over the scored postflop spots, counted like the score's misses (a close call is not a miss): the drills lane's
+    // PD.alwaysPassiveScore when it is there (one definition for every screen), the same rule locally otherwise
+    const base = typeof PD.alwaysPassiveScore === 'function' ? PD.alwaysPassiveScore(post.map(r => r.spot)) : alwaysPassiveScore(post.map(r => r.spot));
+    const passive = base.k, postClean = post.filter(r => !r.miss).length;
     const back = comeBackTomorrow();
     if (done) CL.noteSession(S.kind, { n: done, focus: focusN, ok, close, miss, secs, post: post.length, pre: pre.length, bb, complete, day: dayOf(), passive, back });
     const prevPer = prev ? r1(prev.items.bb / prev.items.post) : null;
@@ -180,14 +184,14 @@ export function installClubLessons(ctx) {
     const seen = new Set(), misses = R.filter(r => r.miss || r.tier === 'close').filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
     const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? 'Close' : 'Miss'}</span> ${esc(r.head || r.what)}${r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
       ${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p></details>`).join('');
-    const servedTxt = servedText(post.length, pre.length, refN);
+    const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
     const head = stopped ? `Stopped after ${done}` : `${word} done`;
     const play = S.kind === 'today' || S.kind === 'warmup';
     ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${back}" data-club-complete="${complete ? 1 : 0}" data-passive="${passive}">
       <h3 class="rung-title">${head}</h3>
       <p data-club-score>${ok} of ${done} right${close ? `, ${close} close` : ''}${miss ? `, ${miss} missed` : ''} against this table${done ? ` in ${Math.max(1, Math.round(secs / 60))} min` : ''}.</p>
-      <p class="small dim" data-baseline>Always checking or folding would get ${passive} of ${done} right${ok > passive ? ', so you beat that baseline' : ok < passive ? ', so this set you did worse than that baseline' : ', the same as you'}.</p>
+      ${base.n ? `<p class="small dim" data-baseline data-base-k="${passive}" data-base-n="${base.n}">Always checking or folding would get ${passive} of ${base.n} postflop spots without a miss; you got ${postClean}${postClean > passive ? ', so you beat that baseline' : postClean < passive ? ', so this set the passive habit did better' : ', the same'}.</p>` : ''}
       ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Lost about ${bb.toFixed(1)} BB to misses and close calls this set (${per.toFixed(1)} BB per postflop spot), vs this table.` : 'No BB lost to misses this set, vs this table.'}${vsLast}</p>` : ''}
       <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.</p>
       ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
@@ -202,7 +206,7 @@ export function installClubLessons(ctx) {
     v.querySelectorAll('[data-today-play]').forEach(pb => pb.addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); }));
     const kind = S.kind, lesson = S.lesson;
     v.querySelector('[data-club-again]').addEventListener('click', () => (kind === 'today' ? startToday() : runSession(kind, { lesson })));
-    v.querySelector('[data-club-leaks]').addEventListener('click', () => { if (ctx.openLeaks) ctx.openLeaks(); });
+    v.querySelector('[data-club-leaks]').addEventListener('click', () => { closeP(); document.getElementById('menuLeaks')?.click(); });
   }
 
   // ---------- postflop club spots (data/postflop-club-drills.json) ----------
@@ -213,7 +217,7 @@ export function installClubLessons(ctx) {
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
     // B-010: a neutral prompt before he answers; the leak sentence and its lesson only after the reveal; the hint asks, never tells
     return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}" data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review ? ' · missed before, back again' : ''}</p></div>
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review === 'missed' ? ' · like a spot you missed, not scored' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>
       <p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
@@ -234,9 +238,10 @@ export function installClubLessons(ctx) {
       acts.dataset.done = '1';
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
       const g = BRV.gradeOptions(pk, ch), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
-      S.results.push({ lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, passiveOk: passiveRight(sp),
+      const unscored = it.review === 'missed'; // B-018 (drills lane): an in-session return is practice, kept apart from the score
+      (unscored ? (S.returns || (S.returns = [])) : S.results).push({ spot: sp, lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top,
         head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: firstSentence(reason) });
-      PD.record(sp.id, sp.leak, !mistake); // a close call is not a miss: it does not come back as one (B-004)
+      PD.record(sp.id, sp.leak, !mistake, undefined, { scored: !unscored }); // a close call is not a miss: it does not come back as one (B-004)
       S.sess.answer(sp, !mistake, it.box || 0);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, continuation: sp.continuation || '' };
@@ -272,7 +277,7 @@ export function installClubLessons(ctx) {
     const top = CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null;
     const c = planCounts(kind);
     const st = PD.load(), seen = new Set(Object.keys(st.items).map(Number));
-    const plan = PD.planSession(POST.spots, { topLeak, n: c.n, seen, due: PD.dueIds(), lessons: kind !== 'warmup' });
+    const plan = PD.planSession(POST.spots, { topLeak, n: c.n, seen, due: PD.dueIds(undefined, POST.spots.filter(x => !(typeof PD.isFlat === 'function' && PD.isFlat(x)))), lessons: kind !== 'warmup' });
     const sess = PD.makeSession(plan, topLeak);
     S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), post: true, topLeak, focusLesson: foc.id,
       focusLabel: topLeak ? LEAK_WORDS[topLeak] : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
@@ -343,14 +348,12 @@ export function actsClass(labels) {
   return `drill-acts${labels.length > 3 ? ' acts-grid' : long ? ' acts-wide' : ''}`;
 }
 // B-036 baseline: would always taking the passive option (check when allowed, else fold) be graded right here?
-export function passiveRight(sp) {
+export function passiveRight(sp) { // not a miss by the shared rule (an amber close is not a miss), as the score counts misses
   const pk = sp.opts.find(o => o.key === sp.pick), pa = sp.opts.find(o => o.key === 'check') || sp.opts.find(o => o.key === 'fold');
   if (!pk || !pa) return false;
-  const t = BRV.gradeOptions(pk, pa).tier;
-  return t === 'best' || t === 'good';
+  return !BRV.gradeOptions(pk, pa).mistake;
 }
-export const passiveIndex = (opts) => opts.findIndex(o => /^(check|fold)\b/i.test(o));
-export function alwaysPassiveScore(spots) { return { k: spots.filter(passiveRight).length, n: spots.length }; }
+export function alwaysPassiveScore(spots) { const s = spots.filter(x => x && x.opts && x.opts.some(o => o.key === x.pick)); return { k: s.filter(passiveRight).length, n: s.length }; }
 // B-028: one count and one time estimate for every screen (home Start card, Today card, end screen)
 export function planCounts(kind, pace = paceSec()) {
   const n = kind === 'today' ? Math.max(8, Math.min(30, Math.round(TODAY_SEC / pace))) : kind === 'warmup' ? 8 : 12;
@@ -362,6 +365,7 @@ export function servedText(post, pre, ref = 0) {
   if (pre) parts.push(`${pre} preflop spot${pre > 1 ? 's' : ''}`);
   if (ref) parts.push(`${ref} read-the-table question${ref > 1 ? 's' : ''}`);
   const p = `${post} postflop spot${post === 1 ? '' : 's'}`;
+  if (!post && parts.length) return parts.join(' and ');
   return parts.length ? `${parts.join(', ')} and ${p}` : p;
 }
 // "N come back tomorrow": spots in the ClubWPT spaced-review store due by tomorrow (missed ones return the next day)
