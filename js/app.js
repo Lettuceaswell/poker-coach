@@ -43,7 +43,7 @@ import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
-import { openAnalysis, rankInSet, ownRange, analysisState } from './analysis.js';
+import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
 const SPEED = { slow: [1200, 2200], normal: [600, 1300], fast: [220, 480] };
@@ -2200,20 +2200,11 @@ async function showClosedMoments() {
     await openPanel('Leak closed', LS.momentHTML(c, leakSentence(lk), lk.key));
   }
 }
+// B-038 (a): Hands opens the one hand list (filters, sort, orbit groups), the same list Analysis > History shows
 function openHands() {
-  const hands = H.allHands().slice(-80);
-  if (!hands.length) return openPanel('Hands', '<p class="dim">No hands yet.</p>');
-  const orbits = [...new Set(hands.map(h => h.orbit))].reverse();
-  const html = orbits.map(o => {
-    const hs = hands.filter(h => h.orbit === o);
-    const net = hs.reduce((s, h) => s + h.net / h.bb, 0);
-    const closed = o < H.history.orbit;
-    return `<div class="orbit-group"><button class="orbit-head" data-orbit="${o}" ${closed ? '' : 'disabled'}>
-      <b>Orbit ${o}</b><span class="dim">${hs.length} hand${hs.length > 1 ? 's' : ''}${closed ? ' · review' : ' · in progress'}</span>
-      <span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span></button>
-      <div class="hrows">${handRows(hs.slice().reverse())}</div></div>`;
-  }).join('');
-  return openPanel('Hands', html);
+  const done = openPanel('Hands', '<div class="hl-host" data-hl-host></div>');
+  mountHandList(analysisCtx(), panelView().querySelector('[data-hl-host]'));
+  return done;
 }
 $('panelBody').addEventListener('click', (e) => {
   if (e.target.closest('[data-go="drills"]')) { $('modeDrills').click(); return; }

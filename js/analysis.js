@@ -128,12 +128,28 @@ const HF = {
 // flag); a hand's cost is its costliest priced mistake (AH.byCost order: priced first by BB, then unpriced), never a sum of kinds.
 const worstMistake = (h) => (h.decisions || []).filter(AH.isMistake).sort(AH.byCost)[0] || null;
 function costRank(h) { const d = worstMistake(h); if (!d) return -2; const c = AH.costOf(d).bb; return c == null ? -1 : c; }
-function tabHistory(x) {
+// B-038 (a): ONE hand list. The Hands panel (home) and Analysis > History render this same list from the same filter state,
+// so there is no second list to drift. Newest with no result/grade filter keeps the orbit groups (orbit reviews open from
+// their heads); any other filter or sort is a flat list.
+function orbitGroupsHTML(x, hands) {
+  const H = x.H, keys = [...new Set(hands.map(h => h.orbit))];
+  return keys.map(o => {
+    const hs = hands.filter(h => h.orbit === o);
+    const net = hs.reduce((s, h) => s + h.net / h.bb, 0);
+    const closed = o < H.history.orbit;
+    return `<div class="orbit-group"><button class="orbit-head" data-orbit="${o}" ${closed ? '' : 'disabled'}>
+      <b>Orbit ${o}</b><span class="dim">${hs.length} hand${hs.length > 1 ? 's' : ''}${closed ? ' · review' : ' · in progress'}</span>
+      <span class="${net >= 0 ? 'up' : 'down'}">${net >= 0 ? '+' : ''}${net.toFixed(1)} BB</span></button>
+      <div class="hrows">${x.handRows(hs)}</div></div>`;
+  }).join('');
+}
+export function handListHTML(x) {
   const H = x.H, every = H.allHands(); // both tables, newest last
   const segOf = (key, opts) => `<div class="seg an-seg hf-seg" data-hf="${key}">${opts.map(([v, l]) => `<button data-hfv="${v}" class="${state[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const nSeg = `<div class="seg an-seg" data-key="n">${[10, 25, 50, 'all'].map(v => `<button data-n="${v}" class="${String(state.n) === String(v) ? 'on' : ''}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>`;
   const filters = `<div class="hf">${segOf('res', HF.res)}${segOf('grade', HF.grade)}${segOf('tbl', HF.tbl)}<div class="hf-sort"><span class="hf-k">Sort</span>${segOf('sort', HF.sort)}</div></div>`;
-  let all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
+  if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
+  const all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
   const N = state.n === 'all' ? all.length : state.n;
   let hands = all.slice(-N).reverse();
   hands = hands.filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
@@ -141,12 +157,25 @@ function tabHistory(x) {
   else if (state.sort === 'win') hands.sort((a, b) => b.net / b.bb - a.net / a.bb);
   else if (state.sort === 'loss') hands.sort((a, b) => a.net / a.bb - b.net / b.bb);
   else if (state.sort === 'cost') hands.sort((a, b) => costRank(b) - costRank(a));
-  if (!every.length) return `${nSeg}<p class="dim">No hands yet.</p>`;
   const net = hands.reduce((s, h) => s + h.net / h.bb, 0);
   const scope = state.n === 'all' ? `all ${all.length}` : `the last ${Math.min(N, all.length)}`;
-  return `${nSeg}${filters}<p class="small dim an-count">${hands.length} of ${scope} hands, ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB. Tap a hand for its replay and review.</p>
-    ${hands.length ? `<div class="hrows an-hands">${x.handRows(hands)}</div>` : '<p class="dim">No hands match these filters.</p>'}`;
+  const grouped = state.sort === 'new' && state.res === 'all' && state.grade === 'all';
+  const list = !hands.length ? '<p class="dim">No hands match these filters.</p>'
+    : grouped ? `<div class="an-hands">${orbitGroupsHTML(x, hands)}</div>` : `<div class="hrows an-hands">${x.handRows(hands)}</div>`;
+  return `<div class="hl" data-hand-list>${nSeg}${filters}<p class="small dim an-count">${hands.length} of ${scope} hands, ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB. Tap a hand for its replay and review.</p>${list}</div>`;
 }
+// one click handler for the list wherever it is shown (the host element is re-rendered in place)
+export function mountHandList(x, host) {
+  const paint = () => { host.innerHTML = handListHTML(x); };
+  host.addEventListener('click', (e) => {
+    const n = e.target.closest('[data-n]');
+    if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; return paint(); }
+    const hv = e.target.closest('[data-hfv]');
+    if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return paint(); }
+  });
+  paint();
+}
+const tabHistory = () => '<div class="hl-host" data-hl-host></div>';
 
 async function tabOpps(x) {
   const g = x.game();
@@ -291,14 +320,11 @@ export function openAnalysis(x) {
     const html = await RENDER[tab](x);
     if (state.tab !== tab) return;
     body.innerHTML = html;
+    const host = body.querySelector('[data-hl-host]'); if (host) mountHandList(x, host);
   };
   root.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-tab]');
     if (t) { state.tab = t.dataset.tab; return draw(); }
-    const n = e.target.closest('[data-n]');
-    if (n) { state.n = n.dataset.n === 'all' ? 'all' : +n.dataset.n; return draw(); }
-    const hv = e.target.closest('[data-hfv]');
-    if (hv) { const k = hv.closest('[data-hf]').dataset.hf; state[k] = hv.dataset.hfv; if (k === 'grade' && hv.dataset.hfv === 'mistake' && state.sort === 'new') state.sort = 'cost'; return draw(); }
     const rv = e.target.closest('[data-reveal]');
     if (rv) { state.reveal[rv.dataset.reveal] = true; x.markAssisted(); return draw(); }
     const tool = e.target.closest('[data-tool]');
