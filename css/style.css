@@ -1214,3 +1214,12 @@ body[data-look="paper"] #status .net-line.down { color: #b3261e; }
 /* B-067: the line under the typed box warns when the text will not be bet as typed */
 #raisePct.warn { color: #ffc46b; }
 body[data-look="paper"] #raisePct.warn { color: #8a4f00; }
+/* B-073: raise sheet header: his two cards (mini) and the pot, since the sheet covers both */
+.raise-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 38px; margin: -6px 0 8px; }
+.raise-cards { display: flex; gap: 4px; }
+.raise-cards .card.tiny { width: 27px; height: 37px; border-radius: 5px; position: relative; }
+.raise-cards .card.tiny .rk { font-size: 15px; top: 2px; left: 4px; }
+.raise-cards .card.tiny .st { font-size: 13px; right: 3px; bottom: 1px; }
+.raise-pot { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.raise-pot .rp-call { font-size: 14px; font-weight: 500; color: var(--dim); }
+#raiseSheet .grab { margin-bottom: 8px; }

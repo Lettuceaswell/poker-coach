@@ -729,6 +729,9 @@ function openRaise() {
   raiseTo = 0;
   $('presets').innerHTML = sizes(L).map(([l, v]) => `<button data-l="${l}" data-to="${v}">${l}</button>`).join('');
   const inp = $('raiseInput'); inp.value = ''; inp.placeholder = `min ${num(L.minTo)}`;
+  // R1 B-073: the sheet covers his cards and the pot, so its header repeats them (mini cards, pot, what he faces)
+  $('raiseCards').innerHTML = hero().cards.map(c => cardHTML(c, 'tiny')).join('');
+  $('raisePot').innerHTML = `<span class="pot-lbl">Pot</span>${amt(game.totalPot)}${L.toCall ? ` <span class="rp-call">· to call ${amt(L.toCall)}</span>` : ''}`;
   $('raiseSheet').classList.add('on');
   $('sheetBg').classList.add('on');
   syncRaise();
