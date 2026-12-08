@@ -1199,3 +1199,7 @@ body[data-look="paper"] #actions .btn.pre.on { color: #8a4f00; border-color: #b8
 /* B-015: a grade from an earlier street is dimmed and named by its street */
 #status .prev-grade { opacity: .55; }
 #status .prev-grade .prev-st { font-style: normal; font-weight: 600; color: var(--text); margin-right: 2px; }
+/* B-020: after he acts ("After I act"), the grade chip opens that decision's Why */
+#status.why-tap .grade { cursor: pointer; position: relative; padding-right: 20px; }
+#status.why-tap .grade::after { content: "?"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-weight: 800; opacity: .85; }
+#status.why-tap .grade::before { content: ""; position: absolute; inset: -12px -6px; } /* 44 px tap target without moving the line */

@@ -390,6 +390,7 @@ function render() {
     $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
   }
 
+  $('status').classList.toggle('why-tap', !!(graded && graded.why && !game.handOver && $('status').querySelector('.grade')));
   // hero
   const h = hero();
   const heroPaid = pays.get(heroI);
@@ -879,6 +880,20 @@ $('newTable').addEventListener('click', () => {
   nextResolve?.();
 });
 
+// R1 B-020: "After I act" mode: the grade chip opens the Why for the decision he just made. Snapshot taken in the loop right after
+// grade(), while the spot is still on the table; opening it later never marks anything assisted (he already acted).
+function whySnapshot() {
+  const w = deskCoachDetail(); if (!w || !w.html) return;
+  const g = graded; g.why = w.html; g.whyTitle = `${cs.pos} · ${cs.hand}`;
+  w.refine?.then(h => { if (h && g.why === w.html) g.why = h; });
+}
+$('status').addEventListener('click', (e) => {
+  const chip = e.target.closest('.grade');
+  if (!chip || !graded || !graded.why || !$('status').classList.contains('why-tap')) return;
+  e.stopPropagation();
+  openPanel(graded.whyTitle || 'Why', `<p class="dim why-after">Your decision is graded and counted; this is the coach's view of it.</p>${graded.why}`);
+});
+
 // ---------- swipe to fold: the cards follow your finger ----------
 (() => {
   const el = $('heroCards');
@@ -1028,8 +1043,9 @@ async function loop() {
         pendingAssist = false;
         if (auto) {
           if (auto !== 'fold' || pre !== null) await sleep(200);
+          const g0 = graded;
           grade(auto);
-          if (graded) graded.street = game.street;
+          if (graded && graded !== g0) graded.street = game.street;
           autoPlayed = false;
           game.act(auto);
         } else {
@@ -1040,8 +1056,11 @@ async function loop() {
           const d = await new Promise(r => { heroResolve = r; });
           heroTurn = false;
           if (resetRequested || reseatRequested) break; // New table / Game switch: the hand is dropped, not graded as his
+          const g0 = graded;
           grade(d.type, d.to);
-          if (graded) graded.street = game.street; // which street this grade belongs to (dimmed and named once the street moves on)
+          const fresh = graded && graded !== g0; // grade() made a new chip (it returns early when there is nothing to grade)
+          if (fresh) graded.street = game.street; // which street this grade belongs to (dimmed and named once the street moves on)
+          if (fresh && settings.coach === 'after') whySnapshot(); // R1 B-020: the chip opens this decision's Why (after he acted: not assisted)
           game.act(d.type, d.to);
         }
         cs = null;
