@@ -98,7 +98,6 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
   if (g.toAct !== 0) { g.act('raise', 20); }
   const ln = E.streetLine(g, 0);
   const potStart = g.totalPot - g.players.reduce((t, p) => t + p.bet, 0);
-  console.log("flop line:", ln);
   ok(g.toAct !== 0 || /bets 2 into /.test(ln), `flop bet line: "${ln}" (pot at street start ${potStart / 10} BB)`);
   ok(E.replayLine({ street: 'flop', line: ln, chosen: 'f', facing: true }) === `${ln} · you fold`, 'replay line ends with his action');
   ok(E.replayLine({ street: 'river', chosen: 'f', facing: true, facingText: "Facing CO's bet to 14 BB · 14 BB to call into a 58 BB pot (their bet included)" }) === 'CO bets 14 (pot 58 with it) · you fold', 'old record: line from facingText');

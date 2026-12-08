@@ -165,7 +165,7 @@ export function replayLine(d) {
     const m = /^Facing (?:(.+?)'s|a) (raise|bet) to ([\d.]+) BB · [\d.]+ BB to call into a ([\d.]+) BB pot/.exec(d.facingText || '');
     if (m) before = `${m[1] || 'a player'} ${m[2] === 'bet' ? 'bets' : 'raises to'} ${m[3]} (pot ${m[4]} with it)`;
     else if (d.street === 'preflop') before = d.sit === 'first in' ? 'folded to you' : d.sit === 'vs limpers' ? 'limpers in' : '';
-    else before = d.firstAct ? 'you act first' : d.facing ? 'facing a bet' : 'checked to you';
+    else before = d.firstAct ? 'you act first' : d.facing ? 'facing a bet' : d.firstAct === false ? 'checked to you' : '';
   }
   const mine = heroActWords(d);
   return before && before !== 'you act first' ? `${before} · ${mine}` : mine;
