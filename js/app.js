@@ -90,7 +90,7 @@ function refill() {
   const taken = new Set(game.players.map(p => p.name));
   if (settings.stacks === 'reset') for (const p of game.players) p.stack = START;
   // auto top-up (like online auto-rebuy): short stacks go back to 100 BB, winners keep their chips
-  if (settings.stacks === 'topup') for (const p of game.players) if (p.stack < START) { if (p.isHero) session.topups = (session.topups || 0) + 1; p.stack = START; }
+  if (settings.stacks === 'topup') for (const p of game.players) if (p.stack < START) { if (p.isHero && p.stack < START / 2) session.topups = (session.topups || 0) + 1; p.stack = START; } // R1 B-050: a top-up counts only below 50 BB (small losses refill quietly)
   game.players.forEach((p, i) => {
     if (p.isHero) {
       if (p.stack < BB) { p.stack = START; session.buyins++; }
