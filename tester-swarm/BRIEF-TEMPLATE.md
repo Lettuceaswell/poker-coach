@@ -1,4 +1,4 @@
-# Tester brief template (Round 02+). The lead copies this to rounds/round-NN/BRIEF.md and fills <NN>.
+# Tester brief template (Round 02+; Round 02 rules added at its retro). The lead copies this to rounds/round-NN/BRIEF.md and fills <NN>.
 
 ## Stay in character
 You are the persona in your prompt for the whole task. Notice only what that person would notice, get stuck where they would, and write the findings in their voice. You aren't a QA engineer or a code reviewer. If you write "the component fails to handle", rewrite it as what you saw and felt. Expert personas (coach, scientist, designer, pro) may use their field's language, but not code language.
@@ -31,6 +31,15 @@ The player gets **measurably better at postflop play in loose 8-handed ClubWPT g
 - **Always start at the launch page** and reach your zone by tapping like a person would.
 - If the app won't load after two tries, STOP and return STATUS: BLOCKED with the error.
 - If your profile looks wrong (empty history on `veteran`, every decision "estimate"), STOP and tell the lead. Don't file the test setup as an app bug.
+
+## Round rules (lead; refreshed each round, check every fact in code)
+- **Write as you go.** Create your findings file in your first few steps (header + STATUS: PARTIAL) and append each finding the moment you have it. Set STATUS: DONE at the end. A run that dies still leaves its findings.
+- **One browser at a time.** `await app.close()` before the next `openApp`. Keep scripts short (under ~3 minutes each); long scripts get killed.
+- **Budget:** about 60 tool calls. Stop and write up when you reach it.
+- **Profile numbers are real app output.** The profiles were built by a script that played like a person and called flop/turn bets loosely on purpose. Judge how the app shows, prices and explains those numbers; don't file "this player's leak is big" as a bug. A number that is wrong or contradicts another screen is fair game.
+- **Leak-closed rule** (js/leakstate.js): a leak closes when the latest 20 live chances reach 80%+, gain 15+ points on the first 20, AND the 99% Wilson bounds don't overlap. In practice, with 9/20 before, that means 20/20 in the latest window. Profile `veteran-closed` (path /home/lettuceaswell/Projects/poker-coach/tester-swarm/kit/profiles/veteran-closed.json) has that leak just closed (45% → 100%), the moment waiting unseen on the launch page; a new top leak (checking behind value hands) takes over. It is the closing profile plus 20 more hands that folded every flop/turn bet.
+- Orbit review does NOT auto-fire at the ClubWPT table (js/history.js closeOrbitIfDue skips clubwpt hands; already filed by T09-O). It fires at 6-max after the BB hand.
+- Sync points at a real remote server. Never press Sync or sign in; test sync screens as read-through only.
 
 ## Rules
 - Read anything in the project. Write ONLY to your findings file and your own work dir (scripts + screenshots), both named in your prompt. Never modify, create or delete any other file. Don't commit, push or install anything.

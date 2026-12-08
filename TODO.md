@@ -4,6 +4,20 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Tester swarm Round 02 (2026-12-08): 99 new items from 24 runs
+
+Full detail: `tester-swarm/backlog.md` (B-096…B-194). Report: `tester-swarm/rounds/round-02/report.html`. 27 DECISIONs wait for Levi. Fix first, in order:
+- [ ] B-007 (regressed, S) leak sentence tie case and drill habit line fall back to "bet or raise one pair too big"
+- [ ] B-014 (regressed, S) data/postflop-club-drills.json still holds 9 "A maniac rarely bluffs" reasons; fallback wording
+- [ ] B-096 (DECISION, L) bots and the "vs this table" model fold the turn 74-90% (bots.js:18-19,101; poolbr.js:350)
+- [ ] B-097 (DECISION) light-call leak counts only fold-is-right spots: blanket folding closes it; over-folds book nowhere
+- [ ] B-098 (DECISION) trust gate one-sided (trust-gate.js:9-10)
+- [ ] B-099 (DECISION) mistakes outside the 7 leak types count as right in Progress (progress.js:24)
+- [ ] B-100 (DECISION) close rule unreachable when the first 20 were ~50%+ right (leakstate.js:29)
+- [ ] B-101 (AUTO) a 1 BB bet is graded as the nearest size, up to all-in (no distance limit)
+- [ ] B-102 (AUTO) Progress headline is the latest day only, captioned as all-time (progress.js:136,151)
+- [ ] B-103 (AUTO) the "before" window re-splits until 40 chances (club-post.js:121-125)
+
 ## Tester swarm Round 01 (2026-12-07): 95 items from 24 tester runs
 
 Full detail (root cause with file:line, testers, effort): `tester-swarm/backlog.md`. Report: `tester-swarm/rounds/round-01/report.html`. Ranked by ROI; B-001…B-009 pinned (data loss, wrong grades, ClubWPT-blind screens). Mark items fixed in backlog.md with the commit.

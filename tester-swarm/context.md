@@ -3,7 +3,7 @@
 **Project:** Poker Coach
 **Type:** pwa (plain-JS, phone-first, no build step)
 **Interaction mode:** live (local copy on http://127.0.0.1:8765, Playwright Chromium at iPhone 17e size 390x844 with notch/home-bar insets)
-**Bootstrapped:** 2026-12-07 · **Last revised:** 2026-12-07 (Round 01 retro: kit moved into the project, graded profiles, clock travel)
+**Bootstrapped:** 2026-12-07 · **Last revised:** 2026-12-08 (Round 02 retro: veteran-closed profile, orbit review off at ClubWPT)
 
 ## What it is
 A no-limit hold'em trainer that runs entirely on the phone. You play hands at a simulated table against bots modelled on the ClubWPT Gold pool (8-handed, loose, recreational, 5% rake), a coach grades each decision two ways (Balanced = solver equilibrium, vs this table = best response to the pool model), the app finds your costliest leaks in BB, and then trains them with drills, lessons, a ladder, concept cards and spaced repetition. Used before or after a real session, never during one (the site bans tools while its client is open).
@@ -35,7 +35,7 @@ Levi gets **measurably better at postflop play in loose 8-handed ClubWPT games**
 ## How to run and drive
 Server: `python3 -m http.server 8765 --bind 127.0.0.1` from the project root (the lead starts it once per round).
 Kit: `tester-swarm/kit/kit.mjs`; full setup checklist and drive commands are in `methods.md`.
-Profiles: `fresh` (true first launch: the app's own defaults, currently 6-max and coach "After I act" since R1-fix), `fresh-club`, `veteran` (graded ClubWPT history, flop/turn light-call leak; rebuilt R1-fix), `kit/profiles/veteran-closing.json` (same player after improving, leak at or near closed). Build with `kit/build-profile.mjs`.
+Profiles: `fresh` (true first launch: the app's own defaults, currently 6-max and coach "After I act" since R1-fix), `fresh-club`, `veteran` (graded ClubWPT history, flop/turn light-call leak; rebuilt R1-fix), `kit/profiles/veteran-closing.json` (same player after improving; 16/20 latest, can't close on its own), `kit/profiles/veteran-closed.json` (closing + 20 hands folding every flop/turn bet: light-call leak closed 45% → 100%, moment unseen). Build with `kit/build-profile.mjs`, then `kit/extend-closed.mjs`.
 
 ## Known risks
 - Nothing measured on the real iPhone; insets are simulated.

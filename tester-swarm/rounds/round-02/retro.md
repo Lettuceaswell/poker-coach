@@ -6,12 +6,13 @@
 The core loop completes for every rung. No blockers. But **the end of the critical path is untrustworthy**: the app's "vs this table" answers are built on bots that fold the turn 74-80% as calling stations (B-096), the top leak can be closed by folding everything (B-097), most leaks can never close (B-100), and Progress shows the latest day as if it were all-time (B-102). The measurement looks finished and lies in four places.
 
 ## Regression sweep
-74 fixed items: 61 pass, 2 regressed (B-007 tie case; B-014 stale drill data), 4 partial, 10 not checked (B-019, B-024, B-045, B-048, B-057, B-061, B-066, B-068, B-071, B-072 — no spot came up or budget).
+Sweep raw result over the 74 fixed items (T00-R + other runs): 61 pass, 3 fail (B-014, B-035, B-040), 10 not checked (B-019, B-024, B-045, B-048, B-057, B-061, B-066, B-068, B-071, B-072 — no spot came up or budget).
+After triage: regressed B-007 (tie case; overrides the sweep's pass) and B-014 (stale drill data); partial B-004, B-030, B-035 (incomplete fix, not a regression), B-061; B-040 stays fixed (its fix covered the Quiz; the new surfaces are B-108).
 
 ## Tester scores (per persona; detail in scores.md)
 | ID | Unique | Top sev | False pos | In char | Verdict |
 |---|---|---|---|---|---|
-| T09 Vic (field veteran) | 5 | major | 0 | yes | promote: fed 7 of 8 new pins |
+| T09 Vic (field veteran) | 5 | major | 0 | yes | promote: fed 6 new pins + the B-007 regression |
 | T10 Nate (ClubWPT grinder) | 5 | major | 0 | yes | promote: bot sim found B-096 |
 | T11 Okafor (learning scientist) | 5 | major | 0 | yes | promote: light-call drills all Fold, close-rule power |
 | T12 Kim (reward designer) | 3 | major | 0 | yes | promote: B-007 regression, farmable reward |
