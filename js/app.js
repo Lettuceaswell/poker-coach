@@ -2033,7 +2033,11 @@ function handTag(h) {
     const cost = worst ? `−${worst.bb.toFixed(1)} BB ${worst.kind === 'table' ? 'vs this table' : 'Balanced'}` : 'no BB price';
     return `<span class="htag r" data-tag="mistake">mistake</span><span class="htag r htag-cost" data-cost="${worst ? worst.bb : ''}">${cost}</span>`;
   }
-  if (dot === 'y') return '<span class="htag y" data-tag="close">close</span>';
+  if (dot === 'y') { // the stored grade word of the amber decision ('rare' on 6-max, 'close' on the table tier), never one word for both
+    const g = ds.map(AH.gradeOf).find(x => x.table?.cls === 'y' || x.balanced?.cls === 'y');
+    const w = String((g && (g.table?.cls === 'y' ? g.table.word : g.balanced.word)) || 'close').split(/[,(]/)[0].trim().toLowerCase();
+    return `<span class="htag y" data-tag="amber">${{ size: 'size off', rare: 'rare play' }[w] || w}</span>`;
+  }
   if (dot === 'n') return '<span class="htag n" data-tag="ungraded" title="Only estimates in this hand: nothing was graded.">not graded</span>';
   return '';
 }
