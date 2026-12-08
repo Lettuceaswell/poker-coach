@@ -27,12 +27,18 @@ function playShare(mixes) {
   return t ? w / t : 0;
 }
 
-function situation(game, heroSeat) {
-  const labels = game.positions();
+// preflop action before the hero's decision: raises, and limps made while the pot was still unopened
+function preflopBefore(game) {
   const before = [];
   for (const h of game.history) { if (h.street !== 'preflop') break; before.push(h); }
-  const raises = before.filter(h => h.type === 'raise');
-  const limps = before.filter(h => h.type === 'call' && h.amount <= game.bb && !raises.length);
+  const raises = [], limps = [];
+  for (const h of before) { if (h.type === 'raise') raises.push(h); else if (h.type === 'call' && h.amount <= game.bb && !raises.length) limps.push(h); }
+  return { raises, limps };
+}
+
+function situation(game, heroSeat) {
+  const labels = game.positions();
+  const { raises, limps } = preflopBefore(game);
   if (!raises.length) return limps.length ? `${limps.length} limper${limps.length > 1 ? 's' : ''} in, the pot is unopened` : 'Folded to you';
   const last = raises[raises.length - 1];
   const who = labels[last.seat];
@@ -51,7 +57,10 @@ function blockerFact(cards) {
 }
 
 // Everything the coach panel needs for a preflop decision.
-export function preflopDetail(game, heroSeat, strat) {
+// chosen ('f'|'c'|'r', optional): the action he took, when known (the logged record). B-022: each bullet is keyed on the spot:
+// the price only when there is a raise to call, or limpers he actually over-limped behind (the big blind's posted chips are
+// not a call in an unopened pot); the dead-money limper bullet only in an unopened pot with limpers in.
+export function preflopDetail(game, heroSeat, strat, chosen = null) {
   const m = mapSpot(game);
   if (!m.node || !strat) return null;
   const hero = game.players[heroSeat];
@@ -88,7 +97,10 @@ export function preflopDetail(game, heroSeat, strat) {
   // facing a raise: price vs equity against their range
   const L = game.legal();
   let eqOut = null, needOut = null;
-  if (L.toCall > 0) {
+  const { raises: rz, limps: lz } = preflopBefore(game);
+  const facingRaise = rz.length > 0 && rz[rz.length - 1].seat !== heroSeat;
+  const overLimp = !rz.length && lz.length > 0 && chosen === 'c';
+  if (L.toCall > 0 && (facingRaise || overLimp)) {
     const need = L.toCall / (game.totalPot + L.toCall);
     needOut = need;
     const raisers = game.history.filter(h => h.street === 'preflop' && h.type === 'raise');
@@ -101,7 +113,7 @@ export function preflopDetail(game, heroSeat, strat) {
       if (eq !== null) facts.push(`Price: you need ${pct(need)} to call; ${name} has ${pct(eq)} against ${game.positions()[agg]}'s range (before position effects).`);
     } else facts.push(`Price: you need ${pct(need)} to call.`);
   }
-  if (m.quality === 'approx' && /limper/.test(m.why || '')) facts.push('The solved tree has no limps, so this grid is the open range with the limper treated as dead money; raise a bit bigger (+1 BB per limper).');
+  if (m.limpers > 0 && !rz.length) facts.push('The solved tree has no limps, so this grid is the open range with the limper treated as dead money; raise a bit bigger (+1 BB per limper).');
   const bl = blockerFact(hero.cards);
   if (bl) facts.push(bl);
   if (reach[cls] < 0.05) facts.push(`The solver would almost never have ${className(cls)} here after your earlier action, so this spot has little data; treat the mix as rough.`);
@@ -109,6 +121,26 @@ export function preflopDetail(game, heroSeat, strat) {
 }
 
 const n0 = (game) => game.players.filter(p => !p.out).length;
+
+// B-022 for stored records (facts were baked into old records): does a price apply to this logged decision?
+// Postflop: he faced a bet. Preflop: he faced a raise, or called behind limpers. First-in (incl. the SB completing) never.
+export function priceApplies(d) {
+  if (!d || d.need == null || !d.facing) return false;
+  if (d.street !== 'preflop') return true;
+  if (!d.sit) return true;
+  if (d.sit === 'first in') return false;
+  if (d.sit === 'vs limpers') return d.chosen === 'c';
+  return true;
+}
+// Stored preflop facts minus the bullets that don't fit the spot (old records kept them all).
+export function factsFor(d) {
+  if (!d || !d.facts) return [];
+  return d.facts.filter(f => {
+    if (/^Price:/.test(f)) return priceApplies(d);
+    if (/^The solved tree has no limps/.test(f)) return d.sit ? d.sit === 'vs limpers' : true;
+    return true;
+  });
+}
 
 // Rebuild a stored preflop decision's grid (for replays)
 export function storedPreflopGrid(strategies, rec) {

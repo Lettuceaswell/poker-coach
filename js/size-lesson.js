@@ -77,12 +77,19 @@ export function sizeLessonHTML(d, cardsTxt = (c) => String(c)) {
     parts.push(`<p><em class="alab">vs this table (our model)</em> <b style="color:var(--go)">${pick}</b> ${bb(b.bestBB)} · you: ${mine} ${bb(b.chosenBB)}</p>`);
   }
 
-  // 3. what it says about sizing
+  // 3. what it says about sizing. B-022: the sizing bullets only when he bet or raised; facing a bet or checking, the
+  // bullets are the call/fold logic (price vs how often he wins), never "smaller wins more" under a call or a fold.
   const why = [];
-  if (d.size != null && d.sizePct != null && d.pot != null) why.push(`Size is the bet as a share of the pot: you bet ${f1(d.size)} into ${f1(d.pot + (d.toCallBB || 0))}, so ${d.sizePct}%.${pA.t === 'r' ? ` The pick, ${pick}, is ${pctOf(pA.to, d)}%.` : ''}`);
+  const hc = d.hclass;
+  const betting = cA.t === 'r';
+  if (!betting) {
+    if (d.toCallBB > 0 && d.need != null) why.push(`Facing a bet: you put in ${f1(d.toCallBB)} BB to win a pot of ${f1((d.pot || 0) + d.toCallBB)} BB, so a call needs to win ${Math.round(d.need * 100)}% of the time${d.eq != null ? `; against the hands they play like this you win about ${Math.round(d.eq * 100)}%` : ''}.`);
+    else if (!(d.toCallBB > 0) && pA.t === 'r') why.push(`Nobody has bet. The table pick bets: checking gives up what ${pick} wins against this table.`);
+  }
+  if (betting && d.size != null && d.sizePct != null && d.pot != null) why.push(`Size is the bet as a share of the pot: you bet ${f1(d.size)} into ${f1(d.pot + (d.toCallBB || 0))}, so ${d.sizePct}%.${pA.t === 'r' ? ` The pick, ${pick}, is ${pctOf(pA.to, d)}%.` : ''}`);
   const bets = opts.filter(o => o.a.t === 'r').sort((x, y) => x.a.to - y.a.to);
-  if (d.size != null && bets.length && d.size < bets[0].a.to - 0.05) why.push(`Your ${d.sizePct}% is smaller than any size the model scores, so it was scored as its nearest one (${bets[0].l}). Tiny bets let the hands you beat stay in for almost nothing.`);
-  if (bets.length >= 2) {
+  if (betting && d.size != null && bets.length && d.size < bets[0].a.to - 0.05) why.push(`Your ${d.sizePct}% is smaller than any size the model scores, so it was scored as its nearest one (${bets[0].l}). Tiny bets let the hands you beat stay in for almost nothing.`);
+  if (betting && bets.length >= 2) {
     const up = bets[bets.length - 1].bb > bets[0].bb + 0.3, down = bets[0].bb > bets[bets.length - 1].bb + 0.3;
     const best = bets.reduce((x, y) => (y.bb > x.bb ? y : x));
     const bluff = d.hclass === 'air';
@@ -90,15 +97,14 @@ export function sizeLessonHTML(d, cardsTxt = (c) => String(c)) {
     else if (down && best === bets[0]) why.push(bluff ? 'Here smaller wins more: a small bet already gets most of the folds it is going to get, and the bigger bets risk more without buying many extra folds.' : 'Here smaller wins more: big bets fold out the hands you beat and get called mostly by better ones.');
     else if (best !== bets[0] && best !== bets[bets.length - 1]) why.push(`Here a middle size wins most: bigger starts folding out the hands you beat, smaller leaves money on the table.`);
   }
-  const hc = d.hclass;
-  if (hc === 'strong' || hc === 'monster') why.push(`Your hand is ${hc === 'monster' ? 'very strong' : 'strong'}: you are betting for value, so size for the most calls by worse hands, not for folds.`);
-  else if (hc === 'air') why.push('Your hand has no pair: a bet here works as a bluff, so it only needs to be big enough to fold better hands.');
-  if (bw && bw.wet && (hc === 'strong' || hc === 'monster' || hc === 'medium')) why.push('Draws are out there: a bigger bet makes them pay now instead of seeing the next card cheaply.');
-  if (d.stackBB != null && d.pot && d.stackBB / d.pot <= 4) why.push(`Only ${f1(d.stackBB / d.pot)}× the pot is behind: bigger bets now set up all-in by the river.`);
+  if (betting && (hc === 'strong' || hc === 'monster')) why.push(`Your hand is ${hc === 'monster' ? 'very strong' : 'strong'}: you are betting for value, so size for the most calls by worse hands, not for folds.`);
+  else if (betting && hc === 'air') why.push('Your hand has no pair: a bet here works as a bluff, so it only needs to be big enough to fold better hands.');
+  if (betting && bw && bw.wet && (d.board || []).length < 5 && (hc === 'strong' || hc === 'monster' || hc === 'medium')) why.push('Draws are out there: a bigger bet makes them pay now instead of seeing the next card cheaply.');
+  if (betting && d.stackBB != null && d.pot && d.stackBB / d.pot <= 4) why.push(`Only ${f1(d.stackBB / d.pot)}× the pot is behind: bigger bets now set up all-in by the river.`);
   const verdict = b.pick === b.chosen ? 'You made the table pick.'
     : sizeOnly ? (graded ? `Right move, wrong size: about ${b.lossBB.toFixed(1)} BB given up.` : `Right move, different size: about ${b.lossBB.toFixed(1)} BB less on average${b.close ? '. The spot is close (the top sizes overlap), so it is not counted as a mistake' : ''}.`)
     : `The table pick is ${pick}; ${mine} is about ${b.lossBB.toFixed(1)} BB worse${graded ? '' : b.close ? ', not counted as a mistake (close spot)' : ''}.`;
   parts.push(`<h4 class="sl-h">What it says</h4><p class="sl-verdict">${verdict}</p>${why.length ? `<ul class="sl-why">${why.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}`);
-  parts.push('<p class="dim small">Sizing check, every bet: value or bluff? How wide do they call? Draws to charge? How much is behind?</p>');
+  if (betting || pA.t === 'r') parts.push('<p class="dim small">Sizing check, every bet: value or bluff? How wide do they call? Draws to charge? How much is behind?</p>');
   return `<div class="size-lesson">${parts.join('')}</div>`;
 }

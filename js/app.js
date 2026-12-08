@@ -12,7 +12,7 @@ import * as H from './history.js';
 import * as LS from './leakstate.js';
 import * as TD from './today.js';
 import { installLadder } from './ladder-ui.js';
-import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes } from './explain.js';
+import { preflopDetail, postflopDetail, villainView, storedPreflopGrid, nodeMixes, priceApplies, factsFor } from './explain.js';
 import { gridHTML } from './grid.js';
 import { coachBlocks, explainText, isExpert, spotNums, renderVerdict, pickDir } from './calib-coach.js';
 import { openDrills } from './drills.js';
@@ -1434,7 +1434,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
     rec.n = sp.n; rec.nodeId = sp.nodeId; rec.cls = sp.cls; rec.sit = preflopSit();
     try {
       const S = strategies[sp.n];
-      const d = S && S.strat ? preflopDetail(game, heroI, S.strat) : null;
+      const d = S && S.strat ? preflopDetail(game, heroI, S.strat, t) : null;
       if (d) { rec.facts = d.facts; if (d.eq != null) rec.eq = d.eq; rec.path = d.path.map(x => ({ id: x.id, ai: x.ai, p: x.p })); }
     } catch (e) { /* explanations are best-effort */ }
   } else {
@@ -1738,8 +1738,8 @@ function replayHTML(h) {
         <span class="dim">${d.board && d.board.length ? cardsTxt(d.board) : ''}</span>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
-        ${d.need != null ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
-        ${d.facts ? factList(d.facts) : ''}
+        ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
+        ${d.facts ? factList(factsFor(d)) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
         ${d.quality !== 'exact' && d.quality !== 'solved' ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}
       </div></div>`;
