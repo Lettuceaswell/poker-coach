@@ -183,33 +183,30 @@ export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random,
 
 // ---- in-session returns (B-018) ----
 // A live session wraps a plan; `next()` serves the next planned slot, but a missed item whose gap has elapsed comes back once,
-// as a sibling (same leak, a spot not served or planned in this session; same pick family and category first), in the place of
-// a planned slot of the same kind (top leak or not, multiway or not) so the quotas hold. One return per missed spot per session;
-// a return is never requeued, whatever the answer. No unused sibling: the return is dropped (the miss is still due tomorrow).
+// as a sibling (same leak, a spot not served or planned in this session; same pick family and category first), inserted as an
+// extra unscored item so the planned set and its quotas never change. One return per missed spot, at most a third of the session
+// (at least 2); a return is never requeued, whatever the answer. No unused sibling: the return is dropped (still due tomorrow).
 const famOf = (sp) => String(sp.pick || '').split(':')[0];
-export function siblingOf(spot, pool, used, cat) {
+// siblings of a missed spot, best first: same category, then same pick family, then same street (random within a score)
+export function siblingsOf(spot, pool, used, cat) {
   const c = pool.filter(s => s.leak === spot.leak && s.id !== spot.id && !used.has(s.id));
-  if (!c.length) return null;
-  const score = (s) => (cat(s) === cat(spot) ? 2 : 0) + (famOf(s) && famOf(s) === famOf(spot) ? 1 : 0) + (s.street && s.street === spot.street ? 0.5 : 0);
-  const top = Math.max(...c.map(score)), best = c.filter(s => score(s) === top);
-  return best[Math.floor(Math.random() * best.length)];
+  const score = (s) => (cat(s) === cat(spot) ? 2 : 0) + (famOf(s) && famOf(s) === famOf(spot) ? 1 : 0) + (s.street && s.street === spot.street ? 0.5 : 0) + Math.random() * 0.1;
+  return c.map(s => [score(s), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
+export const siblingOf = (spot, pool, used, cat) => siblingsOf(spot, pool, used, cat)[0] || null;
 export function makeSession(plan, topLeak) {
-  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak, returned: new Set(), pool: plan.pool || plan.slots.filter(s => s.kind === 'post').map(s => s.spot) };
+  const nPost0 = plan.slots.filter(s => s.kind === 'post').length;
+  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak, returned: new Set(), retN: 0, maxRet: Math.max(2, Math.floor(nPost0 / 3)), pool: plan.pool || plan.slots.filter(s => s.kind === 'post').map(s => s.spot) };
   const cat = (sp) => `${sp.leak === topLeak ? 1 : 0}|${sp.nPlayers >= 3 ? 1 : 0}|${ACT_FAMS.has(famOf(sp)) ? 1 : 0}`;
   const used = () => new Set([...S.served, ...S.slots].filter(s => s && s.kind === 'post').map(s => s.spot.id));
   S.next = () => {
     if (S.pos >= S.slots.length) return null;
     const di = S.queue.findIndex(q => q.due <= S.pos);
     if (di >= 0) {
-      const q = S.queue.splice(di, 1)[0], sib = siblingOf(q.spot, S.pool, used(), cat);
-      if (sib) {
-        const ok = (s) => s.kind === 'post' && !s.review;
-        // same category first; else a slot that can only lower neither quota (replaced slot is not top / not multiway unless the returning item is)
-        let j = S.slots.findIndex((s, i) => i >= S.pos && ok(s) && cat(s.spot) === cat(sib));
-        if (j < 0) { const [qt, qm, qa] = cat(sib).split('|').map(Number); j = S.slots.findIndex((s, i) => { if (i < S.pos || !ok(s)) return false; const [t, m, a] = cat(s.spot).split('|').map(Number); return t <= qt && m <= qm && a <= qa; }); }
-        if (j >= 0) { S.slots.splice(j, 1); S.slots.splice(S.pos, 0, { kind: 'post', spot: sib, review: 'missed', of: q.spot.id }); }
-      }
+      // the sibling is inserted as an extra, unscored item: the scored set and its quotas (top leak, multiway, active) stay as
+      // planned. At most maxRet returns per session; later misses wait for tomorrow.
+      const q = S.queue.splice(di, 1)[0], sib = S.retN < S.maxRet ? siblingOf(q.spot, S.pool, used(), cat) : null;
+      if (sib) { S.retN++; S.slots.splice(S.pos, 0, { kind: 'post', spot: sib, review: 'missed', of: q.spot.id }); }
     }
     const s = S.slots[S.pos++]; S.served.push(s); return s;
   };

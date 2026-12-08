@@ -117,7 +117,7 @@ if (part === 'all' || part === 'plan') {
     for (let t = 0; t < 200; t++) { const pl = PD.planSession(spots, { topLeak: LEAK_IDS[t % 6], n: 12, rng: mul(100 + t) }), se = PD.makeSession(pl, LEAK_IDS[t % 6]); const ids = []; let x;
       while ((x = se.next())) { if (x.review === 'missed') { rets++; if (ids.includes(x.spot.id)) identical++; } if (x.kind === 'post') { ids.push(x.spot.id); se.answer(x.spot, false, 0); } }
       if (new Set(ids).size !== ids.length) dupBad++; }
-    ok(rets > 0 && dupBad === 0 && identical === 0, `200 all-miss sessions: ${rets} sibling returns, no spot served twice in a session (${dupBad}), no identical re-ask (${identical})`);
+    ok(rets > 0 && rets <= 200 * 4 && dupBad === 0 && identical === 0, `200 all-miss sessions: ${rets} sibling returns (at most a third of each session), no spot served twice in a session (${dupBad}), no identical re-ask (${identical})`);
   }
   { // unscored returns: a right answer leaves the miss due tomorrow and adds no stats; a missed return is due tomorrow
     const d = SCH.dayOf(), n0 = PD.load().stats.n;
@@ -133,7 +133,8 @@ if (part === 'all' || part === 'plan') {
     ok(p.slots.slice(0, 3).every(x => x.review === 'due' && due.includes(x.spot.id)), `due reviews open the session, tagged review 'due' (${p.slots.slice(0, 4).map(x => x.kind === 'post' ? x.spot.id + (x.review ? '/' + x.review : '') : 'L').join(' ')})`);
   }
   const cat = (x) => `${x.spot.leak === LEAK_IDS[0]}|${x.spot.nPlayers >= 3}`;
-  ok(plan.slots.length === 16, 'return replaced a planned slot (length kept)');
+  { const se = PD.makeSession(plan, LEAK_IDS[0]), got = []; let x, i = 0; while ((x = se.next())) { if (!x.review) got.push(x.spot ? x.spot.id : 'L'); if (x.kind === 'post') se.answer(x.spot, i++ % 2 === 1); }
+    ok(JSON.stringify(got) === JSON.stringify(plan.slots.map(y => (y.spot ? y.spot.id : 'L'))), 'returns are extra, unscored items: the scored items are exactly the plan (its quotas hold)'); }
   // cross-day store
   const before = JSON.stringify(SCH.dump());
   const d0 = SCH.dayOf();
