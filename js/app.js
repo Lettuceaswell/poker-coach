@@ -1720,6 +1720,7 @@ function replayHTML(h) {
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you">You: ${d.chosen === 'f' ? 'Fold' : d.chosen === 'r' ? (d.size ? `${d.sizeWord || 'Bet'} ${+d.size.toFixed(1)}${d.sizePct != null ? ` (${d.sizePct}%)` : ''}` : 'Bet/Raise') : (d.facing ? 'Call' : 'Check')}</span></div>
       <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? answerBlocksHTML({ mix: d.tmix || d.mix, tbl: d.tmix || null, bal: d.mix, pick: d.pool ? { label: d.pool.pick } : null, estimateSpot: !!d.estimate, estimate: d.quality === 'estimate' }) : mixRows(d.mix, d.pick)}
         ${d.need != null ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
+        ${AH.costLineHTML(d)}
         ${d.facts ? factList(d.facts) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
         ${d.quality !== 'exact' && d.quality !== 'solved' ? `<p class="dim small">Graded against an ${d.quality === 'estimate' ? 'estimate' : 'approximate solution'}.</p>` : ''}

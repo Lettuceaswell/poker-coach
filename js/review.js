@@ -8,7 +8,8 @@ import * as AH from './all-hands.js';
 const NAME = { f: 'Fold', c: 'Call', r: 'Raise' };
 export const mixLine = (mix) => mix.filter(m => m.freq >= 0.005).map(m => `${NAME[m.t] || m.t} ${Math.round(m.freq * 100)}%`).join('  ');
 
-// cost in BB of the action taken. EV from the solution when stored, else frequency gap (approx).
+// cost in BB of the action taken, from the solution's option values when stored. Without values there is no BB price
+// (B-046 c): cost is null and gap is the frequency gap (0-1), which is never shown as BB.
 export function decisionCost(rec) {
   const by = {}; rec.mix.forEach(m => { by[m.t] = (by[m.t] || 0) + m.freq; });
   const top = Object.keys(by).reduce((a, b) => (by[b] > by[a] ? b : a));
@@ -18,7 +19,7 @@ export function decisionCost(rec) {
     const mine = rec.mix.map((m, i) => ({ m, v: rec.values[i] })).filter(x => x.m.t === rec.chosen).map(x => x.v);
     return { cost: Math.round(Math.max(0, best - (mine.length ? Math.max(...mine) : Math.min(...rec.values))) * 10) / 10, top, approx: false };
   }
-  return { cost: Math.round(Math.max(0, by[top] - (by[rec.chosen] || 0)) * 10) / 10, top, approx: true };
+  return { cost: null, top, approx: true, gap: Math.max(0, by[top] - (by[rec.chosen] || 0)) };
 }
 
 // both hand stores (6-max and ClubWPT, js/all-hands.js), oldest first; H is kept in the signature for old callers
@@ -58,17 +59,18 @@ export async function openReview(ctx) {
     const n = ctx.seats || 6;
     if (!strategies[n] || strategies[n] === 'loading') { await loadStrategy(n); for (let i = 0; i < 80 && strategies[n] === 'loading'; i++) await new Promise(r => setTimeout(r, 100)); }
     const items = demoDecisions(strategies[n], n).map(x => ({ ...x, c: decisionCost(x.d) }));
-    const card = ({ d, c }) => `<div class="f-card rv-miss"><div class="rv-h"><b>Sample</b><span>${d.street} ${d.label}</span></div><div>You chose ${NAME[d.chosen]}. Solver: ${mixLine(d.mix)}</div><div class="f-cost">${c.cost ? `${Math.round(c.cost * 100)} points under the top action ${NAME[c.top]}` : 'Matches the top action'}</div></div>`;
+    const card = ({ d, c }) => `<div class="f-card rv-miss"><div class="rv-h"><b>Sample</b><span>${d.street} ${d.label}</span></div><div>You chose ${NAME[d.chosen]}. Solver: ${mixLine(d.mix)}</div><div class="f-cost">${c.cost === 0 ? 'Matches the top action' : `${Math.round((c.gap ?? 0) * 100)} points under the top action ${NAME[c.top]} (no BB price)`}</div></div>`;
     return openPanel('Hand review', `<div class="feat" data-feature="review" data-sample><p class="f-lead">Sample: you have no stored hands at either table yet, so these are two worked decisions from the solution. Play hands and your own decisions replace them.</p>${items.map(card).join('')}</div>`);
   }
   if (!own.length) return openPanel('Hand review', `<div class="feat" data-feature="review"><p class="f-lead">All ${all.length} of your stored decisions were assisted (the coach's pick was on screen before you acted), so there is nothing of your own to review yet. Turn the coach to "after I act" and play a few hands.</p></div>`);
   const items = own.slice(-30).reverse().map(x => ({ ...x, g: AH.gradeOf(x.d) }));
-  const legacyCost = (d) => (d.br ? Math.max(0, d.br.lossBB || 0) : decisionCost(d).cost);
-  const card = ({ hand, d }) => `<div class="f-card rv-miss">${head(hand, d)}<div>You chose ${AH.actionText(d)}.</div>${gradeLines(d)}
-      <div class="f-cost">Cost ${legacyCost(d).toFixed(1)} BB</div></div>`;
+  // B-046 c: the price only where a real BB value exists (table answer lossBB, solver option values), "no BB price" otherwise
+  const card = ({ hand, d }) => { const c = AH.costOf(d);
+    return `<div class="f-card rv-miss">${head(hand, d)}<div>You chose ${AH.actionText(d)}.</div>${gradeLines(d)}
+      <div class="f-cost">${c.bb != null ? `Cost ${AH.bbText(c.bb)} (${c.kind === 'table' ? 'vs this table' : 'Balanced'})` : 'No BB price for this spot'}</div></div>`; };
   const line = ({ hand, d, g }) => `<div class="f-line rv-ok"><b>Hand ${hand.no}</b> ${tag(hand)} · ${hand.pos || ''} ${d.street} · ${AH.actionText(d)} · ${g.ungraded ? 'not graded' : 'fine'}</div>`;
-  const miss = items.filter(x => x.g.table?.mistake || x.g.balanced?.mistake), ok = items.filter(x => !miss.includes(x));
-  const rows = (miss.length ? `<div class="sec-h">Mistakes · ${miss.length}</div>${miss.map(card).join('')}` : '')
+  const miss = items.filter(x => x.g.table?.mistake || x.g.balanced?.mistake).sort(AH.byCost), ok = items.filter(x => !miss.includes(x));
+  const rows = (miss.length ? `<div class="sec-h">Mistakes, costliest first · ${miss.length}</div>${miss.map(card).join('')}` : '')
     + (ok.length ? `<details class="rv-oks"${miss.length ? '' : ' open'}><summary>No mistake: ${ok.length}</summary>${ok.map(line).join('')}</details>` : '');
   const asst = all.length - own.length;
   openPanel('Hand review', `<div class="feat" data-feature="review">

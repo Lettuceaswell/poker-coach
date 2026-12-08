@@ -1,7 +1,7 @@
 // Aggregated report on stored hands (data-feature="report"): mistakes and BB lost by position and street, both tables.
 // Each section is one table and one kind of grade: vs this table (pool model) and Balanced (solver) never share a total.
 import { shown } from './library.js';
-import { decisionCost, demoDecisions } from './review.js';
+import { demoDecisions } from './review.js';
 import * as AH from './all-hands.js';
 
 const SECTIONS = [
@@ -9,7 +9,6 @@ const SECTIONS = [
   { key: 'club-bal', table: 'ClubWPT', kind: 'balanced', title: 'ClubWPT · Balanced' },
   { key: 'six-bal', table: '6-max', kind: 'balanced', title: '6-max · Balanced' },
 ];
-const costOfGrade = (d, gr, kind) => (kind === 'table' ? (d.br ? Math.max(0, d.br.lossBB || 0) : 0) : decisionCost(d).cost);
 
 function aggregate(items) {
   const out = {};
@@ -18,10 +17,11 @@ function aggregate(items) {
     for (const kind of ['table', 'balanced']) {
       const gr = g[kind]; if (!gr) continue;
       const sec = SECTIONS.find(s => s.table === AH.tableOf(hand) && s.kind === kind); if (!sec) continue;
-      const S = out[sec.key] || (out[sec.key] = { n: 0, m: 0, bb: 0, rows: {} });
-      const k = `${hand.pos || '?'} ${d.street}`, R = S.rows[k] || (S.rows[k] = { label: k, n: 0, m: 0, bb: 0 });
+      const S = out[sec.key] || (out[sec.key] = { n: 0, m: 0, bb: 0, np: 0, rows: {} });
+      const k = `${hand.pos || '?'} ${d.street}`, R = S.rows[k] || (S.rows[k] = { label: k, n: 0, m: 0, bb: 0, np: 0 });
       S.n++; R.n++;
-      if (gr.mistake) { S.m++; R.m++; const c = costOfGrade(d, gr, kind); S.bb += c; R.bb += c; }
+      // B-046 c: BB only from real values (gr.bb); a mistake with none is counted as "no BB price", never priced
+      if (gr.mistake) { S.m++; R.m++; if (gr.bb != null) { S.bb += gr.bb; R.bb += gr.bb; } else { S.np++; R.np++; } }
     }
   }
   return out;
@@ -49,13 +49,15 @@ export async function openReport(ctx) {
   const secHTML = SECTIONS.filter(s => agg[s.key]).map(s => {
     const S = agg[s.key], rows = Object.values(S.rows).sort((a, b) => b.bb - a.bb || b.m - a.m);
     const bad = rows.filter(r => r.m), max = Math.max(...bad.map(r => r.bb), 0) || 1, clean = rows.length - bad.length;
-    bad.forEach(r => exportRows.push({ label: `${s.title} · ${r.label}`, bb: Math.round(r.bb * 10) / 10 }));
-    totals.push(`${s.title} ${(Math.round(S.bb * 10) / 10).toFixed(1)} BB`);
+    const priced = S.m - S.np;
+    bad.forEach(r => exportRows.push({ label: `${s.title} · ${r.label}`, bb: r.m > r.np ? Math.round(r.bb * 10) / 10 : 'no BB price' }));
+    totals.push(`${s.title} ${priced ? (Math.round(S.bb * 10) / 10).toFixed(1) + ' BB' : 'no BB price'}`);
+    const cost = (r) => (r.m > r.np ? `${r.bb.toFixed(1)} BB${r.np ? ` + ${r.np} unpriced` : ''}` : 'no BB price');
     return `<div class="sec-h">${s.title}</div>
-      <div class="f-line dim">${S.n} graded decisions, ${S.m} mistake${S.m === 1 ? '' : 's'}, ${(Math.round(1000 * S.bb / S.n) / 10).toFixed(1)} BB lost per 100 decisions</div>
-      ${bad.map(r => `<div class="f-line rp-bar"><span>${r.label} · ${r.m} of ${r.n} wrong</span><b>${r.bb.toFixed(1)} BB</b><i style="width:${Math.max(4, 100 * r.bb / max).toFixed(0)}%"></i></div>`).join('')}
+      <div class="f-line dim">${S.n} graded decisions, ${S.m} mistake${S.m === 1 ? '' : 's'}${priced ? `; ${S.bb.toFixed(1)} BB lost on the ${priced} priced, ${(Math.round(1000 * S.bb / S.n) / 10).toFixed(1)} per 100 graded decisions` : ''}${S.np ? `; ${S.np} mistake${S.np > 1 ? 's have' : ' has'} no BB price` : ''}</div>
+      ${bad.map(r => `<div class="f-line rp-bar"><span>${r.label} · ${r.m} of ${r.n} wrong</span><b class="${r.m > r.np ? '' : 'dim'}">${cost(r)}</b>${r.m > r.np ? `<i style="width:${Math.max(4, 100 * r.bb / max).toFixed(0)}%"></i>` : ''}</div>`).join('')}
       ${clean ? `<div class="f-line dim">${clean} other spot${clean > 1 ? 's' : ''}: no mistake</div>` : ''}
-      <div class="f-line f-total">Total ${S.bb.toFixed(1)} BB</div>`;
+      <div class="f-line f-total">Total ${priced ? `${S.bb.toFixed(1)} BB` : 'no BB price'}</div>`;
   }).join('');
   const ungraded = items.filter(x => AH.gradeOf(x.d).ungraded).length;
   shown.kind = 'report'; shown.title = 'leak report by table, position and street'; shown.rows = exportRows; shown.total = totals.join('; ');
