@@ -2,7 +2,7 @@
 // Pure decide()/hash, then a real server/sync-server.js on a temp dir and two Playwright contexts ("phone", "computer").
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 import { decide, hashStores, playStores, replaceStores } from '../js/sync.js';
-import { makeBackup, applyBackup } from '../js/backup.js';
+import { makeBackup, applyBackup, hasPlayData } from '../js/backup.js';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/sync'); fs.mkdirSync(shots, { recursive: true });
@@ -18,6 +18,8 @@ ok(D({ localHash: 'x', remoteRev: 4 }) === 'conflict', 'both moved -> conflict')
 ok(D({ baseRev: null, remoteRev: 0 }) === 'push', 'first link, empty profile -> push');
 ok(D({ baseRev: null, remoteRev: 5, localHasPlay: false }) === 'pull', 'first link, empty device -> pull');
 ok(D({ baseRev: null, remoteRev: 5, localHasPlay: true }) === 'first-ask', 'first link, both have play -> ask');
+{ const m = new Mem(); m.setItem('poker-coach-history-v1', JSON.stringify({ hands: [], drills: { n: 0 }, leaks: {} })); m.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', decisions: [] }], leaks: {} }));
+  ok(D({ baseRev: null, remoteRev: 5, localHasPlay: hasPlayData(m) }) === 'first-ask', 'B-001 first link, device with only ClubWPT play -> ask (not a silent pull)'); }
 ok(hashStores({ a: '1', b: '2' }) === hashStores({ b: '2', a: '1' }) && hashStores({ a: '1' }) !== hashStores({ a: '2' }) && hashStores({ ab: '' }) !== hashStores({ a: 'b' }), 'hash: order-free, value- and boundary-sensitive');
 { const m = new Mem(); m.setItem('pc-sync-v1', '{"token":"t"}'); m.setItem('pc-backup-v1', '{}'); m.setItem('poker-coach-v1', 'a');
   ok(Object.keys(playStores(m)).join() === 'poker-coach-v1', 'sync + backup-date keys are not play');

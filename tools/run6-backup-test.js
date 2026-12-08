@@ -1,6 +1,6 @@
 // Back up / Restore test. node tools/run6-backup-test.js [--shots dir]
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath } from 'url';
-import { makeBackup, validateBackup, applyBackup, fileName } from '../js/backup.js';
+import { makeBackup, validateBackup, applyBackup, fileName, hasPlayData } from '../js/backup.js';
 import { startServer, launch, sleep, seedScript } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/backup'); fs.mkdirSync(shots, { recursive: true });
@@ -22,6 +22,14 @@ for (const [n, o] of [['null', null], ['array', []], ['foreign app', { ...bk, ap
 const f = new Mem(); f.setItem('k', 'v'); const real = f.setItem.bind(f); f.setItem = (k, v) => { if (k === 'pc-new-v1') throw new Error('quota'); real(k, v); };
 ok(!applyBackup(f, bk).ok && f.length === 1 && f.getItem('k') === 'v', 'write failure rolls back');
 ok(fileName(new Date(2026, 11, 1)) === 'poker-coach-backup-2026-12-01.json', 'file name');
+// B-001: every play store counts, preferences and empty boot stores do not
+{ const j = JSON.stringify, boot = { 'poker-coach-history-v1': j({ hands: [], orbit: 1, reviews: {}, calib: { n: 0, hits: 0, width: 0 }, leaks: {}, drills: { n: 0, good: 0, queue: [] } }), 'pc-chances-v1': j({ v: 1, backfilled: true, spots: {} }), 'poker-coach-v1': j({ settings: { table: 'clubwpt' } }), 'pc-backup-v1': j({ last: 'x' }), stray: '1' };
+  const mem = (o) => { const m = new Mem(); for (const k in o) m.setItem(k, o[k]); return m; };
+  ok(!hasPlayData(mem(boot)), 'B-001 fresh boot stores + settings = no play');
+  for (const [k, v] of [['pc-club-v1', { v: 1, hands: [{ no: 1, mode: 'clubwpt', decisions: [] }], leaks: {} }], ['pc-club-post-sched-v1', { v: 1, items: { a: { due: 1 } }, stats: { n: 0, ok: 0 }, leaks: {} }],
+    ['pc-club-post-v1', { v: 1, ids: { x: { n: 1 } } }], ['pc-club-ladder-v1', { v: 1, drills: { a: { n: 1, ok: 1 } }, sessions: [] }], ['pc-chances-club-v1', { v: 1, spots: { a: '1' } }], ['pc-leakstate-v1', { v: 1, spots: { a: {} } }], ['pc-reads-v1', [{ a: 1 }]], ['pc-some-new-store-v1', { v: 1 }]])
+    ok(hasPlayData(mem({ ...boot, [k]: j(v) })), 'B-001 counts as play: ' + k);
+  ok(hasPlayData(mem({ ...boot, 'pc-club-v1': '{broken' })), 'B-001 an unreadable play store counts (ask rather than overwrite)'); }
 // ---- browser ----
 const srv = await startServer(path.join(here, '..')), br = await launch();
 const ctx = await br.newContext({ viewport: { width: 430, height: 932 }, acceptDownloads: true });
@@ -58,6 +66,12 @@ await p.screenshot({ path: path.join(shots, 'refused.png') });
 // cancel leaves data
 await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo'); await p.click('#restoreNo');
 { const d = await dump(); delete d['pc-backup-v1']; ok(JSON.stringify(d) === JSON.stringify(live), 'cancel changes nothing'); }
+// B-001: a device with only ClubWPT play gets the "Replace my data?" question, and Cancel keeps it
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem('poker-coach-v1', JSON.stringify({ settings: { table: 'clubwpt', seats: 8 } })); localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', t: 1, pos: 'BTN', cards: ['As', 'Kd'], n: 8, start: 100, bb: 1, decisions: [], net: 2 }], leaks: {}, live: null })); });
+{ const before = await dump(); await p.setInputFiles('#restoreFile', file); await p.waitForSelector('#restoreGo', { timeout: 3000 }).catch(() => {});
+  ok(await p.isVisible('#restoreGo'), 'B-001 club-only device: restore asks first');
+  if (await p.isVisible('#restoreNo')) await p.click('#restoreNo');
+  const d = await dump(); delete d['pc-backup-v1']; delete before['pc-backup-v1']; ok(JSON.stringify(d) === JSON.stringify(before), 'B-001 club-only device: cancel keeps the ClubWPT hands'); }
 // clear, restore
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem('stray', '1'); });
 await p.screenshot({ path: path.join(shots, 'confirm.png') });

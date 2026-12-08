@@ -11,15 +11,45 @@ const isDeviceKey = (k) => DEVICE_KEYS.includes(k);
 
 const keysOf = (st) => { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); return ks; };
 
-// true when the device holds hands, drill answers or scheduled reviews (so a restore would overwrite something)
+// ---- the app's play stores: what "has play in it" means for each (B-001) ----
+// Every store the app writes, keyed by its localStorage key. has(o) = this parsed store holds his play (a restore or a
+// first sync would destroy something). Preferences (settings, key bindings) are not play. Any OTHER key with the app's
+// prefixes (pc-, poker-coach-, pf-) counts as play when present, so a store added later can never be skipped silently.
+const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const n0 = (a) => (Array.isArray(a) ? a.length : 0) > 0;
+const k0 = (o) => isObj(o) && Object.keys(o).length > 0;
+const num = (x) => typeof x === 'number' && x > 0;
+export const PREF_KEYS = ['poker-coach-v1', 'poker-coach-keys-v1', 'poker-coach-keyopts-v1'];
+export const PLAY_STORES = {
+  'poker-coach-history-v1': (o) => n0(o.hands) || num(o.drills && o.drills.n) || !!o.live || k0(o.reviews) || num(o.calib && o.calib.n) || k0(o.leaks),
+  'pc-club-v1': (o) => n0(o.hands) || !!o.live || k0(o.leaks),
+  'pc-club-post-v1': (o) => k0(o.ids),
+  'pc-club-post-state-v1': (o) => k0(o.ids),
+  'pc-club-post-sched-v1': (o) => k0(o.items) || num(o.stats && o.stats.n) || k0(o.leaks),
+  'pc-club-ladder-v1': (o) => k0(o.drills) || n0(o.sessions) || Object.keys(o).some(k => !['v', 'drills', 'sessions'].includes(k)),
+  'pc-ladder-v1': (o) => n0(o.done) || k0(o.tries) || k0(o.best) || k0(o.drills),
+  'pc-chances-v1': (o) => k0(o.spots),
+  'pc-chances-club-v1': (o) => k0(o.spots),
+  'pc-leakstate-v1': (o) => k0(o.spots),
+  'pc-sched-v1': (o) => k0(o.items),
+  'pc-today-v1': (o) => !isObj(o.hist) || Object.values(o.hist).some(n0) || !!o.firstLeak || !!o.placed || !!o.sess,
+  'pc-reads-v1': (o) => n0(o),
+  'pc-concepts-v1': (o) => k0(o.items) || Object.keys(o).some(k => k !== 'items' && k !== 'v'),
+  'poker-coach-progress-v1': (o) => n0(o.sessions),
+  'pf-drill-q': (o) => (isObj(o) ? num(o.n) || n0(o.q) : !!o),
+};
+const appKey = (k) => /^(pc-|poker-coach-|pf-)/.test(k);
+// true when this one store holds play; an unreadable store counts (better to ask than to overwrite it)
+export function storeHasPlay(k, raw) {
+  if (isDeviceKey(k) || PREF_KEYS.includes(k) || !appKey(k) || raw == null || raw === '') return false;
+  const has = PLAY_STORES[k];
+  if (!has) return true;
+  try { const o = JSON.parse(raw); return o == null ? false : !!has(o); } catch (e) { return true; }
+}
+// true when the device holds any play (hands at either table, drills, reviews, leaks, ladders...), so a restore or a
+// first sync would overwrite something. Restore asks first; sync.js asks instead of pulling.
 export function hasPlayData(ls) {
-  try {
-    const h = JSON.parse(ls.getItem('poker-coach-history-v1') || 'null');
-    if (h && ((h.hands && h.hands.length) || (h.drills && h.drills.n) || (h.live))) return true;
-    const sc = JSON.parse(ls.getItem('pc-sched-v1') || 'null');
-    if (sc && sc.items && Object.keys(sc.items).length) return true;
-    return ['pc-today-v1', 'pc-ladder-v1', 'pc-leakstate-v1'].some(k => ls.getItem(k));
-  } catch (e) { return true; }
+  try { return keysOf(ls).some(k => storeHasPlay(k, ls.getItem(k))); } catch (e) { return true; }
 }
 export function makeBackup(storage, now = new Date()) {
   const stores = {};
