@@ -85,16 +85,25 @@ export function barOf(before, n = 0) {
   return { path, ...needOf(path, n, before) };
 }
 // pure. seq = this spot's sequence oldest->newest (live only). prev = stored spot record or undefined. total = all live chances.
-// fam = sequences of the other halves of the same decision type (light-call <-> over-fold): the one-button gate is judged on the
-// latest window of this spot plus their latest windows, so a constant player who is "right" on one half fails on the other.
+// fam = sequences of the other halves of the same decision type (light-call <-> over-fold): the close statistic, the fast route
+// and the one-button gate are all judged on ONE family window (this spot's latest plus theirs, see below), so a constant player
+// who is "right" on one half fails on the other, and the bar on home shows exactly the numbers the close uses.
 export function judge(seq, prev, total = String(seq || '').length, fam = []) {
   const st = prev && prev.state;
-  const w = windows(seq, total), now = w.now, nowR = winOf(w.xs.slice(-REOPEN_N)), x40 = w.xs.slice(w.before.n).slice(-ABS_MAX), now40 = { ...winOf(x40), base: baseline(x40) } /* the absolute path's window: all chances after the first, up to 100; base = one button on the SAME spots (HEAL W2-CLIMB: the bar shows one window) */;
-  const bar = barOf(w.before, now40.n);
-  const gateXs = [...w.xs.slice(w.before.n).slice(-N), ...fam.flatMap(f => { const v = windows(f); return v.xs.slice(v.before.n).slice(-N); })];
-  const base = baseline(gateXs), gk = winOf(gateXs);
+  const w = windows(seq, total), now = w.now, nowR = winOf(w.xs.slice(-REOPEN_N));
+  // HEAL W2-CLIMB: ONE family window for the bar, the close and the one-button gate. Each half of the decision (light-call +
+  // over-fold = every flop/turn bet he faced) gives its latest chances after its own first window, the halves sharing ABS_MAX
+  // (and FAST_N for the fast route) evenly; a one-sided half alone can no longer show "one button: 8 of 8". A leak with no
+  // family (or whose other half has no chances yet) is exactly the old single-sequence rule.
+  const halves = [w, ...fam.map(f => windows(f))].filter((v, i) => i === 0 || v.xs.length > v.before.n), H = halves.length;
+  const famX = halves.flatMap(v => v.xs.slice(v.before.n).slice(-Math.floor(ABS_MAX / H)));
+  const fastX = halves.flatMap(v => v.xs.slice(v.before.n).slice(-Math.floor(FAST_N / H)));
+  const fb = H > 1 ? winOf(halves.flatMap(v => v.xs.slice(0, v.before.n))) : w.before; // the family's first windows (path choice)
+  const now40 = { ...winOf(famX), base: baseline(famX) }; // the bar's window = the close window = the gate window
+  const bar = barOf(fb, now40.n);
+  const base = now40.base, gk = { k: now40.k, n: now40.n, pct: now40.pct };
   const gate = base ? { ok: gk.n > 0 && gk.k / gk.n - base.k / base.n >= BASE_MARGIN, you: gk, base } : { ok: true, you: gk, base: null };
-  const fast = winOf(w.xs.slice(w.before.n).slice(-FAST_N)); // the fast route's window (latest 40 after the first window)
+  const fast = winOf(fastX); // the fast route: 37 of the family's latest 40 after the first windows
   const info = { before: w.before, now, now40, fast, bar, gate, early: w.early };
   if (st === 'closed') {
     if (nowR.n >= REOPEN_N && nowR.k / nowR.n < REOPEN_BAR) return { state: 'open', reopened: true, ...info };
@@ -102,13 +111,13 @@ export function judge(seq, prev, total = String(seq || '').length, fam = []) {
   }
   if (total < 2 * N || now.n < N) return { state: 'open', ...info };
   if (bar.path === 'fine') { // "not a leak" only when the first windows also beat pressing one button (a constant folder is not "fine" at light-call)
-    const bx = [...w.xs.slice(0, w.before.n), ...fam.flatMap(f => { const v = windows(f); return v.xs.slice(0, v.before.n); })], bb = baseline(bx), bk = winOf(bx);
+    const bx = halves.flatMap(v => v.xs.slice(0, v.before.n)), bb = baseline(bx), bk = winOf(bx);
     if (!bb || bk.k / bk.n - bb.k / bb.n >= BASE_MARGIN) return { state: 'fine', ...info };
     info.bar = { path: 'abs', ...absNeed(now40.n) }; // high but no better than one button: it must prove itself on the absolute path
   }
   if (prev && prev.reopenedAt != null && total - prev.reopenedAt < REOPEN_FRESH) return { state: 'open', ...info };
   const fastOk = fast.n >= FAST_N && fast.k >= FAST_K;
-  const pass = fastOk || (info.bar.path === 'gain' ? passGain(now40.k, now40.n, w.before) : passAbs(now40.k, now40.n));
+  const pass = fastOk || (info.bar.path === 'gain' ? passGain(now40.k, now40.n, fb) : passAbs(now40.k, now40.n));
   if (pass && gate.ok) return { state: 'closed', closed: true, path: info.bar.path, ...info, before: { pct: w.before.pct, n: w.before.n, k: w.before.k }, now: { pct: now.pct, n: now.n, k: now.k } };
   return { state: 'open', blocked: pass && !gate.ok ? 'baseline' : null, ...info };
 }

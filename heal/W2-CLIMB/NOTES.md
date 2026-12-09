@@ -77,3 +77,15 @@ Stage gates I own: Balanced-mix and Orbit math off at 0-1, orbit card and calibr
   - run8-proof and run8-grade: pass;
   - ledger, constant-policy, run6-leak, run6-leakclosed, run6-today and run6-reward: pass.
 - Re-shot `shots/after/stage1-veteran.png` and `after-close.png`.
+
+## Send-back 2 (overseer): the family window is the bar and the close
+- `leakstate.judge()` now uses one family window for three things: the close statistic (abs/gain paths), the fast route and the one-button gate.
+  - The window is this half's latest chances after its first window, plus the other half's (light-call + over-fold). The halves share ABS_MAX (and FAST_N) evenly.
+  - The path is chosen on the family's first windows.
+  - A leak with no family, or whose other half has no chances yet, follows the old single-sequence rule, except that the gate window is now up to 100 instead of 20.
+- The bar shows exactly those numbers:
+  - veteran: "Right lately: 4 of 12 (tapping one button: 8)";
+  - after-close: "43 of 66 (one button 50) · Fixed at about 55 of 66".
+- stage-test now asserts that the bar's window equals the gate's window.
+- constant-policy-test still holds: 0 closes for the 4 constant players over 60 days; the improving player closes.
+- These all pass: stage-test (123), ledger, constant-policy, run8-proof, run8-grade, run6-leak/-leakclosed/-today/-reward, data-invariant, grade and r1-sessions.
