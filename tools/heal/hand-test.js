@@ -14,10 +14,18 @@ const cs = (s) => s.split(' ').map(card);
 // [hero, board, strength, name, plays?, note]
 const T = [
   // ---- the four named repros (B-196)
-  ['6s 2h', '6d Qd Kd 9c Kc', 'strong', 'two pair, kings and sixes (the kings are on the board)', false, 'K K 6 6 + Q: two pair, the kings are the board pair'],
-  ['2h 2s', 'Qs 4s 4d 7d', 'strong', 'two pair, fours and twos (the fours are on the board)', false, '4 4 2 2 + Q'],
-  ['2h 2s', '5c Td 6h Jc Jd', 'strong', 'two pair, jacks and twos (the jacks are on the board)', false, 'J J 2 2 + T'],
-  ['2h 2s', '4c 4d 7h', 'strong', 'two pair, fours and twos (the fours are on the board)', false, '4 4 2 2 + 7'],
+  ['6s 2h', '6d Qd Kd 9c Kc', 'weak', 'a pair of sixes, plus the kings on the board (two pair)', false, 'K K 6 6 + Q: his pair of sixes is the bottom of Q 9 6 (the kings are shared)'],
+  ['2h 2s', 'Qs 4s 4d 7d', 'weak', 'a pair of twos, plus the fours on the board (two pair)', false, '4 4 2 2 + Q'],
+  ['2h 2s', '5c Td 6h Jc Jd', 'weak', 'a pair of twos, plus the jacks on the board (two pair)', false, 'J J 2 2 + T'],
+  ['2h 2s', '4c 4d 7h', 'weak', 'a pair of twos, plus the fours on the board (two pair)', false, '4 4 2 2 + 7'],
+  // ---- two pair that uses the board's pair: rated by HIS pair among the unpaired board cards (overseer review)
+  ['Ks Qh', 'Kd 7c 7h 2s', 'strong', 'a pair of kings, plus the sevens on the board (two pair)', false, 'K K 7 7 + Q: top pair, Q kicker, board pair shared'],
+  ['Ks 3h', 'Kd 7c 7h 2s', 'medium', 'a pair of kings, plus the sevens on the board (two pair)', false, 'K K 7 7 + 3: top pair, weak kicker'],
+  ['Qh 3d', 'Ks Kc Ah Qs', 'medium', 'a pair of queens, plus the kings on the board (two pair)', false, 'K K Q Q + A: queens are second of A Q'],
+  ['5d 3h', '5c Js Jd 9s', 'medium', 'a pair of fives, plus the jacks on the board (two pair)', false, 'J J 5 5 + 9: fives are second of 9 5'],
+  ['9d 9h', '5s 5c 2d', 'strong', 'a pair of nines, plus the fives on the board (two pair)', false, '9 9 5 5 + 2: overpair to the unpaired 2'],
+  ['9d 3h', 'Ks Kc 9s Jd 2h', 'medium', 'a pair of nines, plus the kings on the board (two pair)', false, 'K K 9 9 + J: nines are second of J 9 2'],
+  ['9d 3h', 'Ks Kc 9s Jd Qh', 'weak', 'a pair of nines, plus the kings on the board (two pair)', false, 'K K 9 9 + Q: nines are bottom of Q J 9'],
   // ---- board plays (B-110)
   ['Qh Jd', 'Ks Qs 9s 7s 4s', 'nothing', 'queen high, playing the board', true, 'board flush K Q 9 7 4 of spades; his Q J are off-suit'],
   ['As 3h', 'Ks Qs 9s 5s 2d', 'monster', 'flush, ace high', false, 'A K Q 9 5 spades: he holds the ace of the suit'],
@@ -31,7 +39,7 @@ const T = [
   ['Ah Kd', '9h 9c 9d 4s 4c', 'nothing', 'ace high, playing the board', true, 'board full house 9s over 4s'],
   ['Ad 3h', '5s 5c 5d 5h 2c', 'nothing', 'ace high, playing the board', true, 'quads on the board, ace kicker only'],
   ['Ad 3h', 'Ks Kc 6s 6d 2h', 'nothing', 'ace high, two pair on the board', true, 'K K 6 6 + A on the board'],
-  ['9d 9h', 'Ks Kc 6s 6d 2h', 'strong', 'two pair, kings and nines (the kings are on the board)', false, 'K K 9 9 + 6: his nines replace the board sixes'],
+  ['9d 9h', 'Ks Kc 6s 6d 2h', 'strong', 'a pair of nines, plus the kings on the board (two pair)', false, 'K K 9 9 + 6: his nines replace the board sixes'],
   // ---- sets, trips, boats
   ['7h 7d', '7c Kh 2s', 'veryStrong', 'three sevens (a set)', false, 'pocket sevens + a seven'],
   ['7h 7d', '7c Kh Ks', 'monster', 'full house, sevens over kings', false, 'set + board pair = 7 7 7 K K'],
@@ -74,7 +82,7 @@ const T = [
   ['9c 8d', '7h 6s 5c', 'monster', 'straight, nine high', false, '5 6 7 8 9'],
   ['Ah 5h', 'Kh 9h 2h', 'monster', 'flush, ace high', false, 'five hearts'],
   ['Kd 6h', 'Ks 6c 2d', 'veryStrong', 'two pair, kings and sixes', false, 'both his cards pair the board'],
-  ['Kd Kh', '7s 7c 2d', 'strong', 'two pair, kings and sevens (the sevens are on the board)', false, 'K K 7 7: pocket pair over the board pair'],
+  ['Kd Kh', '7s 7c 2d', 'strong', 'a pair of kings, plus the sevens on the board (two pair)', false, 'K K 7 7: pocket pair over the board pair'],
 ];
 for (const [h, b, st, name, plays, note] of T) {
   const c = H.classify(cs(h), cs(b));
@@ -85,6 +93,7 @@ for (const [h, b, st, name, plays, note] of T) {
   ok(!/\b(medium) two pair/.test(c.name), `${tag}: no "medium" two pair`);
 }
 ok(H.classify(cs('6s 2h'), cs('6d Qd Kd 9c Kc')).fragile === true, 'two pair under the board pair is fragile');
+ok(H.classify(cs('Ks Qh'), cs('Kd 7c 7h 2s')).fragile === false && H.classify(cs('Ks Qh'), cs('Kd 7c 7h 2s')).strength === 'strong', 'top pair + board pair is strong, not fragile');
 ok(H.classify(cs('Kd Kh'), cs('7s 7c 2d')).fragile === false, 'pocket pair over the board pair is not');
 ok(H.classify(cs('9h 8h'), cs('7h 6d 2h')).combo === true && H.classify(cs('Ah 5h'), cs('Kh 9h 2c')).combo === false, 'combo flag');
 ok(H.classify(cs('9c 8d'), cs('7h 6s 2c')).outs === 8, 'open-ender has 8 outs');
@@ -93,9 +102,9 @@ ok(H.classify(cs('Ah 5h'), cs('Kh 9h 2c')).outs === 9, 'flush draw has 9 outs');
 // ---- the old naming path is gone (B-196, V1)
 for (const [h, b] of [['6s 2h', '6d Qd Kd 9c Kc'], ['2h 2s', 'Qs 4s 4d 7d'], ['2h 2s', '5c Td 6h Jc Jd'], ['2h 2s', '4c 4d 7h']]) {
   const w = handWords(cs(h), cs(b));
-  ok(/^two pair, /.test(w) && !/pocket|a pair of|under the board/.test(w), `size-lesson handWords("${h}" on ${b}) = "${w}"`);
+  ok(/^a pair of \w+, plus the \w+ on the board \(two pair\)$/.test(w) && !/pocket|under the board/.test(w), `size-lesson handWords("${h}" on ${b}) = "${w}"`);
   const c = H.classify(cs(h), cs(b));
-  ok(/^two pair/.test(c.short) && /^two pair/.test(c.box) && c.box.length <= 15 && c.short.length <= 20, `short forms keep "two pair": "${c.short}" / "${c.box}"`);
+  ok(/board pair$/.test(c.short) && c.short.length <= 20 && c.box.length <= 15 && !/two pair/.test(c.short + c.box), `short forms show HIS pair, not two pair: "${c.short}" / "${c.box}"`);
 }
 
 // ---- short forms (B-227)
@@ -103,7 +112,9 @@ ok(H.shortPhrase('pocket fours under the board') === 'pocket 4s', 'chip: pocket 
 ok(H.shortPhrase('pocket nines (second pair)') === 'pocket 9s', 'chip: pocket 9s');
 ok(H.shortPhrase('pocket queens under the board') === 'pocket queens', 'chip: pocket queens');
 ok(H.shortPhrase('top pair, good kicker (K)') === 'top pair', 'chip: top pair');
-ok(H.shortPhrase('two pair, kings and sixes (the kings are on the board)') === 'two pair, K & 6', 'chip: two pair letters');
+ok(H.shortPhrase('a pair of sixes, plus the kings on the board (two pair)') === '6s + board pair', 'chip: his pair + board pair');
+ok(H.shortPhrase('a pair of kings, plus the sevens on the board (two pair)') === 'kings + board pair' && H.shortPhrase('a pair of kings, plus the sevens on the board (two pair)', 15) === 'pair of kings', 'chip/box: high pair');
+ok(H.shortPhrase('two pair, kings and sixes') === 'two pair, K & 6', 'chip: two pair letters');
 ok(H.shortPhrase('two pair, tens and fives', 20) === 'two pair, T & 5', 'chip: tens');
 ok(H.shortPhrase('Two Pair, Kings & Fives') === 'Two Pair, Kings & Fives', 'card-name words pass through');
 ok(H.shortPhrase('second pair + nut flush draw', 15) === 'nut flush draw', 'box keeps the draw');
@@ -137,13 +148,14 @@ for (let i = 0; i < 20000; i++) {
   if (nb === 5 && [4, 5, 6, 8].includes(c.cat) && c.plays !== (evalHand(board) === evalHand(all))) { ok(false, `plays vs board eval ${hero} ${board} ${c.name}`); break; }
   if (c.plays && c.strength !== 'nothing' && c.strength !== 'draw') { ok(false, `plays but ${c.strength}: ${c.name}`); break; }
   if (c.cat >= 4 && !c.plays && c.strength !== 'monster') { ok(false, `made ${c.name} not monster`); break; }
-  if (c.cat === 2 && !c.plays && !/^two pair, /.test(c.name)) { ok(false, `two pair not named: ${c.name}`); break; }
-  if (c.cat === 2 && !c.plays && c.strength === 'medium') { ok(false, `two pair medium: ${c.name}`); break; }
+  if (c.cat === 2 && !c.plays && !/^two pair, |\(two pair\)/.test(c.name)) { ok(false, `two pair not named: ${c.name}`); break; }
+  if (c.cat === 2 && !c.plays && !c.boardPair && c.strength !== 'veryStrong') { ok(false, `two pair medium: ${c.name}`); break; }
   if (c.short.length > 30 || c.box.length > 22) { ok(false, `short too long: ${c.short} / ${c.box}`); }
   const oldc = handClassOf(hero, board), newc = H.legacyClass(c.strength);
   if (oldc !== newc) { const k = `${oldc}->${newc} (${c.made}${c.plays ? ', board plays' : ''}${c.boardPair ? ', board pair' : ''})`; diffs[k] = (diffs[k] || 0) + 1; }
 }
 // every difference from the old 4-word class must be one of the known fixes: a board-made hand he adds nothing to (B-110), or a board-paired two pair (B-145)
+// weak/medium pair + board pair now maps to medium (the old list said so too); only top-pair/overpair + board pair stays strong
 // plus trips with a weak kicker, which the old list called monster and the new list calls strong (a set or a good kicker stays very strong)
 const known = (k) => /board plays/.test(k) || /two pair.*board pair/.test(k) || /^monster->strong \(three of a kind\)/.test(k);
 const unknown = Object.keys(diffs).filter(k => !known(k));

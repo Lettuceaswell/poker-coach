@@ -13,7 +13,7 @@
 //     draw        no pair, but a flush or straight draw
 //     weak        third pair or lower, a pocket pair under the board, bottom pair
 //     medium      one decent pair: second pair, top pair with a weak/medium kicker, a pocket pair between board cards
-//     strong      top pair with a good kicker, overpair, TWO PAIR WHERE THE BOARD SUPPLIES ONE OF THE PAIRS, trips with a weak kicker
+//     strong      top pair with a good kicker, overpair, trips with a weak kicker
 //     veryStrong  two pair using both his cards, a set, trips with a good kicker
 //     monster     straight, flush, full house, quads, straight flush (made with at least one of his cards)
 //   "medium" is reserved for hands (B-226): bet sizes say "half-pot", never "medium".
@@ -36,7 +36,7 @@ export const STRENGTHS = [
   { key: 'draw', label: 'a draw', blurb: 'No pair, but a flush or straight is one card away.' },
   { key: 'weak', label: 'a weak pair', blurb: 'Third pair or lower, or a pocket pair under the board.' },
   { key: 'medium', label: 'one decent pair', blurb: 'Second pair, or top pair with a so-so kicker.' },
-  { key: 'strong', label: 'a strong hand', blurb: 'Top pair with a good kicker, an overpair, or two pair where the board has one of the pairs.' },
+  { key: 'strong', label: 'a strong hand', blurb: 'Top pair with a good kicker, an overpair, or trips with a weak kicker.' },
   { key: 'veryStrong', label: 'a very strong hand', blurb: 'Two pair using both your cards, a set, or trips with a good kicker.' },
   { key: 'monster', label: 'a monster', blurb: 'Straight, flush, full house or better, made with your cards.' },
 ];
@@ -156,9 +156,18 @@ export function classify(hero, board) {
     const [p1, p2] = made;
     const onBoard = made.filter(r => !hr.includes(r));
     o.boardPair = onBoard.length > 0; o.pairRank = 'twopair';
-    o.strength = onBoard.length ? 'strong' : 'veryStrong';
-    o.fragile = onBoard.length > 0 && onBoard[0] > Math.min(...made.filter(r => hr.includes(r)));
-    name = `two pair, ${RW[p1]} and ${RW[p2]}${onBoard.length ? ` (the ${RW[onBoard[0]]} are on the board)` : ''}`;
+    if (!onBoard.length) { o.strength = 'veryStrong'; name = `two pair, ${RW[p1]} and ${RW[p2]}`; }
+    else {
+      // the board's pair is shared by everyone: rate HIS pair among the unpaired board cards (HEAL review: 6s2h on K K Q 9 6 is bottom pair)
+      const own = Math.max(...made.filter(r => hr.includes(r)));
+      const bc = {}; for (const r of br) bc[r] = (bc[r] || 0) + 1;
+      const unp = bd.filter(r => bc[r] === 1), above = unp.filter(r => r > own).length;
+      if (hr[0] === hr[1]) o.strength = above === 0 ? 'strong' : unp.length && own < Math.min(...unp) ? 'weak' : above === 1 ? 'medium' : 'weak';
+      else if (above === 0) { const kick = hr[0] === own ? hr[1] : hr[0]; o.kicker = kclass(kick); o.strength = o.kicker === 'good' ? 'strong' : 'medium'; }
+      else o.strength = above === 1 ? 'medium' : 'weak';
+      o.fragile = onBoard[0] > own;
+      name = `a pair of ${RW[own]}, plus the ${RW[onBoard[0]]} on the board (two pair)`;
+    }
   } else if (cat === 3) {
     const t = made[0], hip = hr.filter(r => r === t).length;
     if (hip === 2) { o.pairRank = 'set'; o.strength = 'veryStrong'; name = `three ${RW[t]} (a set)`; }
@@ -194,6 +203,8 @@ export function shortPhrase(t, max = 20) {
   let s = String(t).replace(/\s*\([^)]*\)/g, '');
   if (s !== s.toLowerCase()) return s.replace(/ under the board$/, ', under'); // card-name words ("Two Pair, Kings & Fives"): app.js shortHand owns those
   s = s.replace(/^pocket (\w+)( under the board)?/, (m, w) => `pocket ${rankWordShort(w)}`);
+  const bp = /^a pair of (\w+), plus the \w+ on the board/.exec(s); // two pair that uses the board's pair: lead with HIS part (the shared pair is not his)
+  if (bp) { const w = rankWordShort(bp[1]); s = `${w} + board pair`; if (s.length > max) s = `pair of ${w}`; return s; }
   const tp = /^two pair, (\w+) and (\w+)/.exec(s);
   if (tp && s.length > max) s = s.replace(tp[0], `two pair, ${LET[RW.indexOf(tp[1])]} & ${LET[RW.indexOf(tp[2])]}`);
   if (s.length > max && s.includes(' + ')) {

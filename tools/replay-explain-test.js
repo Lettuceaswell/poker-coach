@@ -114,8 +114,8 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
   ok(/^top pair/.test(H('As Kd', 'Ah 6c 2d')) && /^overpair/.test(H('Ks Kd', '9h 6c 2d')), 'real pairs still named');
   ok(H('As Kd', '2h 3c 4d 5s 6h') === 'ace high, playing the board', 'board straight: playing the board');
   ok(/^three nines/.test(H('9s 2d', '9h 6c 9d')), 'trips with his card named as trips');
-  ok(H('6s 2h', '6d Qd Kd 9c Kc') === 'two pair, kings and sixes (the kings are on the board)', 'HEAL W1-HAND B-196: two pair with the board pair is two pair, never "a pair of sixes"');
-  ok(/^two pair, fours and twos/.test(H('2h 2s', 'Qs 4s 4d 7d')) && !/pocket/.test(H('2h 2s', '4c 4d 7h')), 'B-196: pocket twos on a paired board is two pair (V1: the catAll <= 2 guard)');
+  ok(H('6s 2h', '6d Qd Kd 9c Kc') === 'a pair of sixes, plus the kings on the board (two pair)', 'HEAL W1-HAND B-196: two pair with the board pair names HIS pair first, then the shared one');
+  ok(/^a pair of twos, plus the fours on the board \(two pair\)/.test(H('2h 2s', 'Qs 4s 4d 7d')) && !/pocket/.test(H('2h 2s', '4c 4d 7h')), 'B-196: pocket twos on a paired board is two pair (V1: the catAll <= 2 guard)');
   const air = strip(sizeLessonHTML({ pot: 10, toCallBB: 0, curBB: 0, hero: [card('A', 's'), card('T', 'd')], board: [card('9', 'h'), card('6', 'c'), card('9', 'd')], hclass: 'air', size: 5, sizePct: 50, gcls: 'g', br: { pick: 'bet:5', chosen: 'bet:5', opts: [{ k: 'check', l: 'Check', bb: 0 }, { k: 'bet:5', l: 'Bet 5', bb: 1 }], bestBB: 1, chosenBB: 1, lossBB: 0 } }));
   ok(!/pair of nines/i.test(air) && /ace high, board paired/.test(air) && /no pair of its own/.test(air), 'size lesson: spot and bullets agree on his holding');
 }
