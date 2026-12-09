@@ -31,7 +31,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 |---|---|---|---|---|---|---|---|
 | Preflop accuracy | MCCFR, flat postflop guess (realization factors) | full solves with postflop played out | HU only, user-supplied ranges | Monker abstracted multiway | Behind | calibrated realization from real flop solves (refused so far; needs a redesign) | NashConv per file |
 | Postflop accuracy (live) | phone, ~1–3 s, 8%+ of pot from GTO at 60 s | ~0.3% of pot pre-solved; AI solves in seconds | ~0.3–0.5% of pot after minutes | — | Far behind | pre-solved library (started), warm-started turn/river re-solves | % of pot per answer, shown in app |
-| Postflop accuracy (pre-solved) | ClubWPT flop library, quality set by the 2026-12-09 pilot (see tools/solve9/STATUS.md) | same as above | same | — | Behind (measure) | more seconds per flop, full-depth trees | accepted files under the bar |
+| Postflop accuracy (pre-solved) | ClubWPT flop library v1 (2026-12-09): 2,556 flops over 30 lines, median 0.29% of pot, but in a depth-limited game (river not played out); exact hits ≈3% of his heads-up ClubWPT flops | full-tree solves, huge library | full tree | — | Behind | full-depth or deeper trees (2.4–6.6 GB/flop, ~100x slower); more flops per line; limp lines | accepted files; hit rate in play |
 | Bet sizes per street | flop 33/75/all-in, turn 66, river limited | many | as many as set | — | Behind | SOLVE-SPEC §3: wide for opponents, narrow for coached | sizes in tree |
 | Off-tree bets | exact-size re-solve or pseudo-harmonic mapping, labelled | re-solve *(unverified)* | manual | — | Even | — | offtree-test |
 | Multiway postflop | 3-way river CFR+, solver-narrowed ranges, pool best response any width | up to 3-way | none (HU only) | DeepSolver multiway *(unverified)* | **Ahead vs a model**, Behind on equilibrium | 3-way flop solves of common loose spots | multiway-narrow-test, paired sim |
@@ -81,4 +81,5 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 5. **$0 with your own compute**: the library grows every night.
 
 ## Change log
+- 2026-12-09: flop library v1 shipped (v54); pre-solved row updated.
 - 2026-12-09: created from the backend comparison; expanded with table sizes, stacks, rake, pool, learning and product rows.
