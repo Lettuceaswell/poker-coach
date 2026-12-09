@@ -8,7 +8,8 @@
     "stopsWhen": "where it breaks: shown one tap away from every place the rule is stated (PLAN R4, B-242)",
     "nextLayer": "the rule id or Concepts card ('card:<id>') that explains what happens past the boundary",
     "proof": "{ kind: 'sim' | 'solver' | 'math' | 'model', basis: plain words, value?: BB per 100 spots, ci95?: BB per 100 spots, n?: spots, proven: bool }",
-    "stage": "lowest stage (0-5) the rule is shown at"
+    "stage": "lowest stage (0-5) the rule is shown at",
+    "unless": "optional: the rule's own boundary for the next-time line, keyed by the pick's family (f fold, c check/call, r bet, rf raise a bet): { when, to, cls? (the hand class the boundary names) }; used when no engine or class boundary is teachable (decider.js teachableFlip)"
   },
   "glossary": {
     "calling station": "A player who calls a lot and rarely bets or raises without a good hand. Hard to bluff, pays off good hands.",
@@ -34,6 +35,7 @@
       "says": "Facing a bet, call when you win more often than the price asks.",
       "worksWhen": "On the river, or when no more big bets are likely before showdown.",
       "stopsWhen": "With more streets to come: draws can call a bit below the price, weak pairs need a cushion above it.",
+      "unless": {"c": {"when": "you win less often than the price asks", "to": "fold"}},
       "nextLayer": "price.later",
       "proof": { "kind": "math", "basis": "A call breaks even when it wins call / (pot + call) of the time.", "proven": true },
       "stage": 1
@@ -43,6 +45,7 @@
       "says": "Facing a bet, fold when you win less often than the price asks.",
       "worksWhen": "On the river, or with a hand that does not improve.",
       "stopsWhen": "With a big draw against a player who pays off when you hit, a call can pay below the price.",
+      "unless": {"f": {"when": "you hold a big draw against a player who pays off when you hit", "to": "call"}},
       "nextLayer": "price.later",
       "proof": { "kind": "math", "basis": "A call loses when it wins less than call / (pot + call) of the time.", "proven": true },
       "stage": 1
@@ -52,6 +55,7 @@
       "says": "With cards to come, later bets change the price: draws gain, weak pairs lose.",
       "worksWhen": "On the flop and turn, when more bets are likely.",
       "stopsWhen": "On the river there is nothing later: the plain price decides.",
+      "unless": {"f": {"when": "it is the river and you win more often than the price asks", "to": "call"}, "c": {"when": "it is the river and you win less often than the price asks", "to": "fold"}},
       "nextLayer": "card:pot-odds",
       "proof": { "kind": "model", "basis": "The table model plays every later street out (poolbr continuation); the gap between price and pick is the later streets.", "proven": true },
       "stage": 2
@@ -61,6 +65,7 @@
       "says": "One pair facing a big river bet from a passive player: fold.",
       "worksWhen": "Against passive players (calling stations, casual players) who rarely bluff the river.",
       "stopsWhen": "Top pair with a good kicker or stronger can call; against a maniac or a player who has shown river bluffs, call more.",
+      "unless": {"f": {"when": "you hold top pair with a good kicker or stronger", "to": "call", "cls": "strong"}},
       "nextLayer": "call.maniac",
       "proof": { "kind": "sim", "basis": "Paired simulation, 300,000 hands: folding a medium hand to a big passive river bet vs calling it.", "value": 1960, "ci95": 184.9, "n": 632, "proven": true },
       "stage": 1
@@ -70,6 +75,7 @@
       "says": "Against a maniac, call down with one decent pair or stronger.",
       "worksWhen": "Heads-up against a player who bets and raises a lot, bluffs included.",
       "stopsWhen": "Against a passive player the same bet means a strong hand: fold one pair. Against the maniac, raise only with two pair or stronger; call with the rest.",
+      "unless": {"c": {"when": "he is a passive player, not a maniac", "to": "fold"}, "rf": {"when": "you hold less than two pair", "to": "call", "cls": "strong"}},
       "nextLayer": "fold.passive-big-bet",
       "proof": { "kind": "sim", "basis": "Paired simulation, 300,000 hands: calling a medium hand vs folding it against a maniac on the turn or river. Not proven yet (below zero, wide band).", "value": -524.1, "ci95": 585.9, "n": 249, "proven": false },
       "stage": 3
@@ -79,6 +85,7 @@
       "says": "Bet your good hands: loose players call with worse.",
       "worksWhen": "Heads-up against calling stations and casual players, with a hand that beats most of what calls.",
       "stopsWhen": "On a scary card (flush or straight completes) or against a player who folds a lot, check a hand that is only a little ahead.",
+      "unless": {"r": {"when": "a scary card lands (a flush or straight completes) and you are only a little ahead", "to": "check"}},
       "nextLayer": "size.by-strength",
       "proof": { "kind": "sim", "basis": "Paired simulation, 300,000 hands: betting 40% pot with a good made hand on the river vs checking it back.", "value": 228.7, "ci95": 80.1, "n": 2905, "proven": true },
       "stage": 2
@@ -88,6 +95,7 @@
       "says": "Against loose callers: strong hands bet big, hands a little ahead bet small.",
       "worksWhen": "Against calling stations and big fish who call with many worse hands.",
       "stopsWhen": "Scare cards: check hands a little ahead. Balanced play bets small with many hands at once instead.",
+      "unless": {"r": {"when": "a scary card lands (a flush or straight completes) and you are only a little ahead", "to": "check"}},
       "nextLayer": "card:range-shapes",
       "proof": { "kind": "model", "basis": "The table model prices every size (a third, two thirds, the pot); the pick follows hand strength in the drills (T10, T17 checks).", "proven": true },
       "stage": 3
@@ -97,6 +105,7 @@
       "says": "Don't bluff a calling station: he calls with almost anything.",
       "worksWhen": "Against players read as calling stations or big fish, on the river most of all.",
       "stopsWhen": "If he has shown he folds to bets this size, a bluff can work: only bet then, and only small.",
+      "unless": {"r": {"when": "he has not shown he folds to bets this size", "to": "check"}, "c": {"when": "he has shown he folds to bets this size", "to": "bet small"}},
       "nextLayer": "bluff.folders",
       "proof": { "kind": "sim", "basis": "Paired simulation, 300,000 hands: checking nothing on the river against a station vs bluffing 60% pot.", "value": 348.1, "ci95": 234.9, "n": 553, "proven": true },
       "stage": 1
@@ -106,6 +115,7 @@
       "says": "Bet a weak hand only when this player folds often enough.",
       "worksWhen": "Against players who give up when they miss (regulars, casual players on scary boards).",
       "stopsWhen": "Against calling stations and with three or more players: someone calls.",
+      "unless": {"r": {"when": "he is a calling station or three or more players are in", "to": "check"}, "rf": {"when": "he is a calling station or three or more players are in", "to": "fold"}},
       "nextLayer": "bluff.no-station",
       "proof": { "kind": "math", "basis": "A bet of B into pot P must make them fold B / (P + B) of the time to break even.", "proven": true },
       "stage": 2
@@ -115,6 +125,7 @@
       "says": "Check a weak hand when worse hands won't call a bet.",
       "worksWhen": "When a bet only gets called by stronger hands and folds out worse ones.",
       "stopsWhen": "When the player folds a lot, a small bet can take the pot; with a draw, a bet can win now or later.",
+      "unless": {"c": {"when": "he folds a lot to a small bet, heads-up", "to": "bet small"}},
       "nextLayer": "bluff.folders",
       "proof": { "kind": "model", "basis": "The table model prices check and every bet size from here.", "proven": true },
       "stage": 1
@@ -124,6 +135,7 @@
       "says": "With three or more players, bet only strong hands; check the rest.",
       "worksWhen": "Multiway pots: someone usually has a piece, so bluffs and thin bets get called.",
       "stopsWhen": "Heads-up, bet more often: one player misses more often than three.",
+      "unless": {"c": {"when": "you hold top pair with a good kicker or stronger", "to": "bet", "cls": "strong"}, "r": {"when": "you hold only one decent pair or weaker", "to": "check", "cls": "medium"}},
       "nextLayer": "value.loose-callers",
       "proof": { "kind": "sim", "basis": "Paired simulation, 300,000 hands: with 2+ opponents, betting half pot only with a strong hand vs betting every time.", "value": 87.2, "ci95": 57.3, "n": 9010, "proven": true },
       "stage": 2
@@ -133,6 +145,7 @@
       "says": "One pair in a big multiway pot: call or fold, don't raise.",
       "worksWhen": "Flop and turn with three or more players and one pair facing a bet.",
       "stopsWhen": "Two pair or stronger can raise; heads-up, top pair plays faster. Not proven yet in the simulation.",
+      "unless": {"c": {"when": "you hold two pair or stronger", "to": "raise", "cls": "veryStrong"}},
       "nextLayer": "multiway.strong-only",
       "proof": { "kind": "sim", "basis": "Paired simulation, 300,000 hands: calling one pair vs raising 3x in multiway flop/turn pots. Not proven (wide band).", "value": 15.2, "ci95": 249.1, "n": 2169, "proven": false },
       "stage": 3
@@ -142,6 +155,7 @@
       "says": "Raise a bet with a very strong hand: worse hands still pay.",
       "worksWhen": "Against loose players who call raises with one pair.",
       "stopsWhen": "Against a passive player's big bet on the river, one pair or two pair with the board's pair just calls.",
+      "unless": {"rf": {"when": "it is a passive player's big river bet and you hold one pair, or two pair with the board's pair", "to": "call", "cls": "medium"}},
       "nextLayer": "size.by-strength",
       "proof": { "kind": "model", "basis": "The table model prices call and raise sizes from here.", "proven": true },
       "stage": 2
@@ -151,6 +165,7 @@
       "says": "With a big draw, betting or calling can pay before you hit.",
       "worksWhen": "Flop and turn, a flush draw or open-ended straight draw, one or two opponents.",
       "stopsWhen": "On the river a missed draw is nothing; against several players a bet rarely wins at once.",
+      "unless": {"r": {"when": "three or more players are in and your draw is small", "to": "check"}, "c": {"when": "it is the river and the draw missed", "to": "fold"}, "rf": {"when": "three or more players are in", "to": "call"}},
       "nextLayer": "price.later",
       "proof": { "kind": "model", "basis": "The table model credits draws with later bets (HEAL W1-POOL continuation, B-259).", "proven": true },
       "stage": 2

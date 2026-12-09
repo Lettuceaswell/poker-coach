@@ -126,3 +126,21 @@ Runs: `why-shots.js --max-ms 1500000` (01-11, seed 20261209), then `--only post-
 - **Stage.** `getStage()` is a stub (1). W2-CLIMB: `setStageSource(stage.getStage)` or replace the import.
 - **Non-club 6-max postflop Why** keeps its old layout (no Decider head); its drill reveal uses the Decider.
 - `reason-test` needs no fixtures; ~5 min for 320 seeded decisions. It fails on the base (no `reasonFor`).
+
+## 7. Sendback status at pause (2026-12-09)
+Overseer sendback on a450d81: flip boundaries that are model quirks were taught as rules (shot 15 "then raise" with queen high 4-way; shot 09 "set → check vs a regular").
+1. **Done.** `teachableFlip(f, D, s)` in js/decider.js is the one filter. It rejects 5 cases: (1) no pair, or a draw smaller than an open-ender or flush draw, told to bet/raise with 3+ players; (2) a two-pair-or-better hand that bets or raises, flipped to check/call; (3) a strong hand or better told to check because 3+ players are in (contradicts multiway.strong-only); (4) a type the read never seriously considered: not the top type, and not the second type at 25% or more; for "regulars", no read has a regular; (5) a draw boundary on the river. `pickFlip` keeps the first teachable candidate from `flipCandidates`. Added candidate: a value bet's floor is "one decent pair or weaker (then check)".
+2. **Done.** Fallback order: `ruleFlip` uses the quoted rule's new `unless` field in data/rules.json (keyed f/c/r/rf, {when, to, cls?}), itself filtered. When the registry isn't loaded yet, a plain-words boundary stands in. Every postflop next-time line now has a boundary; 185 had none before.
+3. **Done.** reason-test gates the 5 cases plus "every rule has a boundary", using its own `realDraw` copy. On a450d81 the gate fails 608 times: 185 no boundary, 160 strong hand checking multiway, 147 two-pair+ told to check/call, 47 "regulars" with no regular in any read, 8 no-pair bets 3-way, plus read-type and river failures. Final code passes 61964/61964. 523 of 1763 corpus lines changed. Engine flips fell from 66 to 20 (+1 reg) of 300 seeded.
+4. **Partial.** The spots of 09 and 15 can't be reproduced, because why-shots' choices are random. With the new code their next lines (rebuilt in node from the same hand, board, flip and reads) read:
+   - 09: "… very strong hand … → bet big, unless you hold only top pair or weaker (then check)."
+   - 15: "no pair, queen high, … 4 players → fold, unless the bet is a fifth of the pot or smaller (then call)."
+
+   New phone shots, all viewed and TRUE:
+   - 16: top pair + nut flush draw, bet big HU, floor at one decent pair.
+   - 17: king high 4-way, check unless top pair with a good kicker or stronger.
+   - 18: ace high + gutshot HU, check unless a pair.
+
+   Not yet shot: a very strong hand's value bet, and a 3+-way no-pair spot that faces a bet. The why4 run was stopped at the pause.
+5. **Tests rerun on the final code:** reason-test, rules-consistency (264/264, now checks `unless`), replay-explain 1506/0, coach 903→900/0, r1-grading and calib-verdict: all PASS. **Not rerun:** table-shots (no layout change since 0 breaks), run7-answers, run8-*, the other tools/heal tests.
+- Left: the two missing re-shoots, and confirming the read-type filter isn't too strict. It drops most "unless he is a maniac" boundaries when the read is a low-confidence passive type.

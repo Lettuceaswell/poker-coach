@@ -27,6 +27,7 @@
 // spotData (preflop): { street:'preflop', hero|hand (cards) or cls (169 index), pos, sit ('first in'|'vs open'|'vs limpers'|'vs 3-bet'|'vs 4-bet+'),
 //   nSeats, answer, mix [{t,label,freq}] (the graded answer), mixes? (169 mixes of the same node, for the engine flip), chosen? 'f'|'c'|'r', toCall? }
 import { classify, strengthLabel, preflopName, preflopNameOfClass, STRENGTH_KEYS } from './handclass.js';
+import { rule } from './rules.js';
 
 export const NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac' };
 export const TYPE_WORD = { reg: 'regular', casual: 'casual player', fish: 'calling station', bigfish: 'big fish', maniac: 'maniac' };
@@ -190,7 +191,8 @@ function decidePost(s) {
   return D;
 }
 
-function pickFlip(s, D, x) {
+function flipCandidates(s, D, x) { // every boundary in order of preference; pickFlip keeps the first teachable one
+  const C = [];
   const facing = D.facing, fl = s.flips || {};
   const toWord = (key) => actOf(key, facing);
   const fam = (key) => famOf(key);
@@ -202,25 +204,25 @@ function pickFlip(s, D, x) {
     || ((x.readFlip.to === 'fish' || x.readFlip.to === 'bigfish') && fam(x.readFlip.pick) === 'r' && weakHand));
   if (x.readFlip && x.readFlip.pick && fam(x.readFlip.pick) !== x.f && !againstType) {
     const who = D.players >= 3 && D.read && D.read.pos ? D.read.pos : 'he';
-    return { cue: 'read', when: `${who} is ${NAMES[x.readFlip.to] || 'a different type'}`, to: toWord(x.readFlip.pick), toKey: x.readFlip.pick, source: 'engine', seat: x.readFlip.seat, arch: x.readFlip.to };
+    C.push({ cue: 'read', when: `${who} is ${NAMES[x.readFlip.to] || 'a different type'}`, to: toWord(x.readFlip.pick), toKey: x.readFlip.pick, source: 'engine', seat: x.readFlip.seat, arch: x.readFlip.to });
   }
   // 2. read sensitivity, re-asked by the engine with folds shifted (B-256)
   if (x.sensFlip && x.sensFlip.pick && fam(x.sensFlip.pick) !== x.f) {
-    return { cue: x.sensFlip.dir, when: x.sensFlip.dir === 'foldMore' ? 'they fold more often than most players here' : 'they call more often than most players here', to: toWord(x.sensFlip.pick), toKey: x.sensFlip.pick, source: 'engine' };
+    C.push({ cue: x.sensFlip.dir, when: x.sensFlip.dir === 'foldMore' ? 'they fold more often than most players here' : 'they call more often than most players here', to: toWord(x.sensFlip.pick), toKey: x.sensFlip.pick, source: 'engine' });
   }
   // 3. a whole table of regulars (the robustness re-ask, every seat a thinking player)
   if (fl.reg && fl.reg.pick && fam(fl.reg.pick) !== x.f) {
-    return { cue: 'reg', when: D.players >= 3 ? 'the others are thinking regulars' : 'he is a thinking regular', to: toWord(fl.reg.pick), toKey: fl.reg.pick, source: 'engine' };
+    C.push({ cue: 'reg', when: D.players >= 3 ? 'the others are thinking regulars' : 'he is a thinking regular', to: toWord(fl.reg.pick), toKey: fl.reg.pick, source: 'engine' });
   }
   // 4. the price (facing a bet): pot odds on the engine's win chance. Rule threshold.
   if (facing && x.win != null) {
     if (x.f === 'f' && x.win > 0.04 && x.win < 0.5) {
       const fStar = x.win / (1 - 2 * x.win); // bet / pot-before at which the call breaks even
-      if (fStar >= 0.15 && fStar < x.faceFrac) return { cue: 'price', when: `the bet is ${fracWords(fStar)} or smaller`, to: 'call', toKey: 'call', source: 'rule', frac: +fStar.toFixed(2) };
+      if (fStar >= 0.15 && fStar < x.faceFrac) C.push({ cue: 'price', when: `the bet is ${fracWords(fStar)} or smaller`, to: 'call', toKey: 'call', source: 'rule', frac: +fStar.toFixed(2) });
     }
     if (x.f === 'c' && x.win < 0.5) {
       const fStar = x.win / (1 - 2 * x.win);
-      if (fStar > x.faceFrac && fStar <= 2.5) return { cue: 'price', when: `the bet is bigger than ${fracWords(fStar)}`, to: 'fold', toKey: 'fold', source: 'rule', frac: +fStar.toFixed(2) };
+      if (fStar > x.faceFrac && fStar <= 2.5) C.push({ cue: 'price', when: `the bet is bigger than ${fracWords(fStar)}`, to: 'fold', toKey: 'fold', source: 'rule', frac: +fStar.toFixed(2) });
     }
   }
   // 5. his hand one class stronger or weaker (rule threshold on the one class list)
@@ -231,19 +233,61 @@ function pickFlip(s, D, x) {
     const sw = sizeWord(x.faceFrac), big = sw === 'big' || sw === 'huge' || sw === 'over-bet' || x.faceFrac > 0.75;
     const callFloor = D.street === 'river' ? (big ? 'strong' : sw === 'half-pot' ? 'medium' : 'weak') : D.street === 'turn' ? (big ? 'medium' : 'weak') : 'weak';
     const SI = (k) => STRENGTH_KEYS.indexOf(k);
-    if (x.f === 'f' && facing && st !== 'draw') { const up = SI(st) < SI(callFloor) ? callFloor : nextStronger[st]; if (up) return { cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }; }
-    if (x.f === 'c' && facing && st !== 'draw' && SI(st) >= SI(callFloor)) { const dn = nextWeaker[callFloor]; if (dn && CLASS_CEIL_WORDS[dn]) return { cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }; }
-    if (x.f === 'f' && facing) { const up = nextStronger[st]; if (up) return { cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }; }
-    if (x.f === 'c' && facing) { const dn = nextWeaker[st]; if (dn && CLASS_CEIL_WORDS[dn]) return { cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }; }
+    if (x.f === 'f' && facing && st !== 'draw') { const up = SI(st) < SI(callFloor) ? callFloor : nextStronger[st]; if (up) C.push({ cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }); }
+    if (x.f === 'c' && facing && st !== 'draw' && SI(st) >= SI(callFloor)) { const dn = nextWeaker[callFloor]; if (dn && CLASS_CEIL_WORDS[dn]) C.push({ cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }); }
+    if (x.f === 'f' && facing) { const up = nextStronger[st]; if (up) C.push({ cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }); }
+    if (x.f === 'c' && facing) { const dn = nextWeaker[st]; if (dn && CLASS_CEIL_WORDS[dn]) C.push({ cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }); }
     // checked to him: the class where betting starts. Multiway that is a strong hand (rule multiway.strong-only), never "one decent pair"
-    if (x.f === 'c' && !facing) { const SI = (k) => STRENGTH_KEYS.indexOf(k); const up = D.players >= 3 && SI(st) < SI('strong') ? 'strong' : nextStronger[st]; if (up) return { cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'bet', toKey: 'bet', source: 'rule', cls: up }; }
+    if (x.f === 'c' && !facing) { const SI = (k) => STRENGTH_KEYS.indexOf(k); const up = D.players >= 3 && SI(st) < SI('strong') ? 'strong' : nextStronger[st]; if (up) C.push({ cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'bet', toKey: 'bet', source: 'rule', cls: up }); }
     if (x.f === 'r' && !facing) {
-      if (D.players < 3 && STRENGTH_KEYS.indexOf(st) >= 4) return { cue: 'players', when: 'two or more other players are in', to: 'check', toKey: 'check', source: 'rule' };
-      const dn = nextWeaker[st]; if (dn) return { cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold only ${CLASS_CEIL_WORDS[dn]}`, to: 'check', toKey: 'check', source: 'rule', cls: dn };
+      if (D.players < 3 && STRENGTH_KEYS.indexOf(st) >= 4) C.push({ cue: 'players', when: 'two or more other players are in', to: 'check', toKey: 'check', source: 'rule' });
+      const dn = nextWeaker[st]; if (dn) C.push({ cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold only ${CLASS_CEIL_WORDS[dn]}`, to: 'check', toKey: 'check', source: 'rule', cls: dn });
+      if (SI(st) > SI('medium')) C.push({ cue: 'hand', when: `you hold only ${CLASS_CEIL_WORDS.medium}`, to: 'check', toKey: 'check', source: 'rule', cls: 'medium' }); // the floor of a value bet, multiway too
     }
-    if (x.f === 'r' && facing) { const dn = nextWeaker[st]; if (dn) return { cue: 'hand', when: `you hold only ${CLASS_CEIL_WORDS[dn] || 'nothing'}`, to: 'call', toKey: 'call', source: 'rule', cls: dn }; }
+    if (x.f === 'r' && facing) { const dn = nextWeaker[st]; if (dn) C.push({ cue: 'hand', when: `you hold only ${CLASS_CEIL_WORDS[dn] || 'nothing'}`, to: 'call', toKey: 'call', source: 'rule', cls: dn }); }
   }
-  return null;
+  return C;
+}
+// ---- teachableFlip (HEAL W2-DECIDER, overseer 2026-12-09): a boundary is part of the rule, so it must be TRUE as a rule for a
+// stage-1 player, not only a corner of the model. One place decides; a rejected boundary falls to the next candidate, then to the
+// quoted rule's own boundary in data/rules.json (`unless`). Rejected:
+//   1. no pair and no real draw (gutshot / backdoors only) told to bet or raise with 3+ players (a bluff into several players);
+//   2. a very strong hand (two pair, a set or better) that bets or raises, told to check or just call instead;
+//   3. a strong hand or better told to check because 3+ players are in (contradicts multiway.strong-only: multiway, bet strong hands);
+//   4. a player type the read did not seriously consider (not his top type, nor the second type at 25%+; for "the others are
+//      thinking regulars", no opponent's read has a regular as a real chance);
+//   5. a draw boundary on the river (nothing is left to draw to).
+const SI_ = (k) => STRENGTH_KEYS.indexOf(k);
+export const realDraw = (h) => !!(h && (h.flushDraw || h.combo || /open-ended|double gutshot/.test(String(h.straightDraw || '') + ' ' + (h.draws || []).join(' '))));
+export function teachableFlip(f, D, s) {
+  if (!f) return false;
+  const toFam = famOf(f.toKey || f.to), aggressive = toFam === 'r' || /^(bet|raise)/.test(f.to);
+  const cls = f.cls || D.hand.strength; // the hand the boundary talks about: its own class for a hand cue, else his hand
+  const players = f.cue === 'players' ? 3 : D.players;
+  if (aggressive && players >= 3 && (cls === 'nothing' || (cls === 'draw' && !(f.cls ? false : realDraw(D.hand))))) return false; // 1
+  if (famOf(D.pick.key) === 'r' && (f.to === 'check' || f.to === 'call') && (cls === 'veryStrong' || cls === 'monster')) return false; // 2
+  if (f.to === 'check' && players >= 3 && SI_(cls) >= SI_('strong')) return false; // 3
+  const considered = (r, a) => !!r && (r.arch === a || (r.arch2 === a && (r.p2 || 0) >= 0.25));
+  if (f.cue === 'read' && !considered(D.read, f.arch)) return false; // 4
+  if (f.cue === 'reg' && !(s.reads || []).some(r => considered(r, 'reg'))) return false; // 4
+  if (D.street === 'river' && /draw/.test(f.when)) return false; // 5
+  return true;
+}
+// the quoted rule's own boundary (data/rules.json `unless`, keyed by the pick's family; 'rf' = raising a bet), when every candidate fails
+function ruleFlip(D, s) {
+  const f = famOf(D.pick.key), key = f === 'r' && D.facing ? 'rf' : f;
+  for (const id of D.rules) { const r = rule(id), u = r && r.unless && r.unless[key]; const c = u && { cue: 'rule', when: u.when, to: u.to, toKey: u.to.split(' ')[0], source: 'rule', rule: id, ...(u.cls ? { cls: u.cls } : {}) }; if (c && teachableFlip(c, D, s)) return c; }
+  // registry not loaded yet (first spots of a session): the same boundary in plain words
+  return f === 'r' ? { cue: 'rule', when: 'a scary card lands (a flush or straight completes)', to: D.facing ? 'call' : 'check', toKey: D.facing ? 'call' : 'check', source: 'rule' }
+    : f === 'c' && !D.facing ? { cue: 'rule', when: 'you hold top pair with a good kicker or stronger', to: 'bet', toKey: 'bet', source: 'rule' }
+    : f === 'c' ? { cue: 'rule', when: 'you win less often than the price asks', to: 'fold', toKey: 'fold', source: 'rule' }
+    : { cue: 'rule', when: 'you win more often than the price asks', to: 'call', toKey: 'call', source: 'rule' };
+}
+function pickFlip(s, D, x) {
+  const C = flipCandidates(s, D, x);
+  const ok = C.find(c => teachableFlip(c, D, s));
+  D.flipFiltered = C.length ? C[0] !== ok : true; // the boundary differs from the old first-candidate one (or there was none)
+  return ok || ruleFlip(D, s);
 }
 export function fracWords(f) {
   if (f <= 0.2) return 'a fifth of the pot';

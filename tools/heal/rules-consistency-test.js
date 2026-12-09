@@ -11,6 +11,10 @@ for (const r of R.rules) {
   ok(r.says && r.says.split(/\s+/).length <= 15, `${r.id}: says has ${r.says && r.says.split(/\s+/).length} words (max 15)`);
   ok(r.proof && typeof r.proof.kind === 'string' && typeof r.proof.basis === 'string' && typeof r.proof.proven === 'boolean', `${r.id}: proof {kind, basis, proven} missing`);
   ok(Number.isInteger(r.stage) && r.stage >= 0 && r.stage <= 6, `${r.id}: stage ${r.stage}`);
+  if (r.unless) for (const [k, u] of Object.entries(r.unless)) { // the rule's own next-time boundary (decider.js ruleFlip)
+    ok(['f', 'c', 'r', 'rf'].includes(k) && u && typeof u.when === 'string' && u.when.length > 5 && /^(fold|check|call|bet|raise)\b/.test(u.to || ''), `${r.id}: unless.${k} malformed`);
+    ok(!/\b(best|better|equity|range|solver|EV|GTO|MDF)\b/.test(u.when), `${r.id}: unless.${k} jargon`);
+    ok(!u.cls || ['nothing', 'draw', 'weak', 'medium', 'strong', 'veryStrong', 'monster'].includes(u.cls), `${r.id}: unless.${k}.cls ${u.cls}`); }
   ok(!/\b(best|better|equity|range|solver|EV|GTO|MDF)\b/.test(r.says + ' ' + r.worksWhen + ' ' + r.stopsWhen), `${r.id}: jargon in the shown text`);
 }
 // every rule id quoted in decider.js / reason.js exists

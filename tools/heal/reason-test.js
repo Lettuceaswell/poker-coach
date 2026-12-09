@@ -10,6 +10,9 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { reasonFor, diffLine, classNoun, actPhrase } from '../../js/reason.js';
 import { famOf, actOf, NAMES } from '../../js/decider.js';
+const realDraw = (h) => !!(h && (h.flushDraw || h.combo || /open-ended|double gutshot/.test(String(h.straightDraw || '') + ' ' + (h.draws || []).join(' ')))); // own copy: the gate must not trust the filter
+import { loadRules } from '../../js/rules.js';
+await loadRules();
 import { whyDiff } from '../../js/answers.js';
 import { brAnswer, BANNED_RE, READ_SHIFT, flipBar } from '../../js/postflop/poolbr.js';
 import { seededDecision, spotFromGame } from '../run8-br-lib.js';
@@ -17,7 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; };
 const N = arg('--n', 300), SAMPLES = arg('--samples', 48);
 const J = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-let checks = 0, bad = 0; const fails = {};
+let checks = 0, bad = 0, filtered = 0; const fails = {};
 const ok = (c, kind, msg) => { checks++; if (!c) { bad++; (fails[kind] ||= []).push(msg); } };
 const r1 = (x) => Math.round(Math.abs(x) * 10) / 10;
 const ARCH_RE = /\b(calling station|big fish|casual player|maniac|regular|passive player|loose player|very loose player)s?\b/gi;
@@ -63,6 +66,20 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   // the river has no later street; a multiway check's "then bet" boundary is a strong hand (rule multiway.strong-only)
   if (D.kind !== 'pre' && D.street === 'river') ok(!/pay you later|later bets/.test(line), 'river', `${label}: river reason talks about later streets: ${line}`);
   if (D.kind !== 'pre' && !D.facing && D.players >= 3 && famOf(D.pick.key) === 'c' && D.flip && D.flip.cue === 'hand') ok(/top pair with a good kicker|two pair|straight|stronger hand/.test(D.flip.when) || ['strong', 'veryStrong', 'monster'].includes(D.flip.cls), 'next', `${label}: multiway check boundary below a strong hand: ${r.next}`);
+  // the boundary must be true as a rule (overseer 2026-12-09; decider.js teachableFlip). cls = the hand the boundary talks about.
+  if (D.kind !== 'pre') {
+    ok(cond || / unless .+ \(then /.test(r.next), 'boundary', `${label}: next-time rule without a boundary: ${r.next}`);
+    if (D.flip && !cond) {
+      const cls = D.flip.cls || D.hand.strength, toR = /^(bet|raise)/.test(D.flip.to), pl = D.flip.cue === 'players' ? 3 : D.players;
+      ok(!(toR && pl >= 3 && (cls === 'nothing' || (cls === 'draw' && !realDraw(D.hand)))), 'boundary', `${label}: no pair / small draw told to bet with 3+ players: ${r.next}`);
+      ok(!(famOf(D.pick.key) === 'r' && /^(check|call)$/.test(D.flip.to) && (cls === 'veryStrong' || cls === 'monster')), 'boundary', `${label}: two pair / set or better told to check or call: ${r.next}`);
+      ok(!(D.street === 'river' && /draw/.test(D.flip.when)), 'boundary', `${label}: draw boundary on the river: ${r.next}`);
+      ok(!(D.flip.to === 'check' && pl >= 3 && ['strong', 'veryStrong', 'monster'].includes(cls)), 'boundary', `${label}: strong hand told to check multiway: ${r.next}`);
+      if (D.flip.cue === 'read') ok(D.read && (D.read.arch === D.flip.arch || (D.read.arch2 === D.flip.arch && D.read.p2 >= 0.25)), 'boundary', `${label}: flip to a type the read never considered (${D.read && D.read.arch} ${D.read && D.read.p}, 2nd ${D.read && D.read.arch2}): ${r.next}`);
+      if (D.flip.cue === 'reg') ok((sd.reads || []).some(x => x.arch === 'reg' || (x.arch2 === 'reg' && x.p2 >= 0.25)), 'boundary', `${label}: "thinking regulars" with no regular in any read: ${r.next}`);
+    }
+    if (D.flipFiltered) filtered++;
+  }
   if (cond) ok(D.decidedBy === 'bluff', 'next', `${label}: station condition on a non-bluff: ${r.next}`);
   else if (D.flip) {
     ok(nx && nx[3] && nx[3].split(' ')[0] !== actOf(D.pick.key, D.facing), 'next', `${label}: flip keeps the same action: ${r.next}`);
@@ -114,6 +131,7 @@ for (let seed = 70000; nSeed < N && seed < 80000; seed++) {
 }
 console.log(`seeded: ${nSeed} decisions in ${Math.round((Date.now() - t0) / 1000)} s; flips: engine ${engineFlips} (${engineHeld} re-asked and changed), rule ${ruleFlips}, none ${noFlip}; by cue ${JSON.stringify(cue)}`);
 ok(nSeed >= Math.min(N, 300), 'count', `only ${nSeed} seeded decisions`);
+console.log(`boundaries changed by the teachable filter (or added where there was none): ${filtered} of ${nBaked + nSeed} postflop lines`);
 
 // ---- "Both answers agree" only when the action AND the size agree (B-204)
 {
