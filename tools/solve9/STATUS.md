@@ -1,7 +1,38 @@
 # solve9: ClubWPT 8-max flop library, night of 2026-12-09
 
-## Final summary
-(filled in at the end of the night)
+## Final summary (05:10 CST)
+- **Solved 2,690 (line, flop) files, accepted 2,556, rejected 134, 0 solver failures.** 14 runners, 00:42-04:40, all exited at the deadline on their own (9 files were cut short by the deadline; they passed or failed the bar like any other). Peak memory well under the cap (system "used" never above 19 GB with other agents; each runner ~350 MB).
+- Quality of accepted files: exploitability p50 0.29%, p90 0.52%, p99 0.89%, max 0.999% of the flop pot (bar 1.0%); median 77 s per flop; 912 files hit the 100 s cap before 0.3%.
+- Rejections: 111 over the 1.0% bar (46 of them SB-BB-LMP: wide ranges, pot 2 BB, 100 s is not enough), 24 sanity (nut hand folding facing a bet at a node reached >= 2%: unconverged low-reach nodes, 16 vs a root jam, 8 vs a jam after checking). Rejected files stay on disk (untracked), out of the manifest; reasons in `tools/solve9/rejects.json`.
+- Coverage: 30 lines (table below), 31-182 flops each. **Expected exact-hit share: about 3.1% of the hero's heads-up ClubWPT flops** (line share x raw flops covered; estimate from the line-frequency sim, not measured in the app). The ceiling is low because 31.6% of hero heads-up flops are off the Balanced tree (pool limps) and the on-tree mass is spread over many lines (top line 3.2%). Further limits on real hits, not measured: stacks carry over above 100 BB (top-up only refills short stacks), so a spot where both players are above ~104 BB misses (pot/stack tolerance 4%); a flop bet must be within 6% of the tree's 66% size; nodes reached < 2% are not answered.
+- Size: 36 MB on disk for all 2,690; the 2,556 accepted files + manifest committed (~34 MB, ~13.5 KB per file, JSON; manifest 0.8 MB). Well under the 150 MB line; a full library (30 lines x 1755 flops) would be ~710 MB and needs a split (per-line packs or gzip-on-disk + DecompressionStream), see TODO.
+- App: `js/flop-lib.js` (new) + `js/app.js` (not a HEAL-owned file, so no separate call-site commit was needed): at a ClubWPT table, heads-up on the flop, an exact match sets the Balanced answer from the library (`provenance: "solved"`, iterations, exploitability; meter reads "Solved · within x% of pot · pre-solved overnight · river estimated"). The live solve still runs (its ranges feed the turn solve) but no longer replaces a library answer on the flop. Any miss: nothing changes. Not exercised end to end in the real app UI with a library hit (random flops rarely hit); the browser path is tested with engine games in Chromium.
+- sw.js (not edited): the existing network-first handler runtime-caches every same-origin GET, so library files work offline after first fetch. At ship, add `js/flop-lib.js` to FILES (app.js imports it at boot). Precaching the manifest is optional.
+
+### Tests (exit codes)
+| Test | Result |
+|---|---|
+| `node tools/solve9/lib-test.js` (final manifest) | exit 0, 8482 passed, 0 failed (includes: library ranges == live phone ranges on all 30 lines, via the real `preflopRanges`) |
+| `node tools/solve9/lib-browser-test.js` | exit 0, 6 passed (Chromium; own server on port 0, closed) |
+| `node tools/postflop-test.js --quick` | exit 0 |
+| `node tools/wasm-parity-test.js --quick` | exit 0 |
+| `node tools/rules-test.js` | exit 0 (109 passed) |
+| `node tools/coach-test.js` | exit 0 (1044 passed) |
+| `node tools/run7-load-test.js --part load` | exit 0 (ALL PASSED) |
+| `node tools/run8-table-test.js --part ab` | exit 0, ALL OK (after the solve, cores free). A first try at 01:00 on cores 0-1 under the 14 runners + HEAL's table-shots gave 5 "no ready answer within 6 s" on 3-way/4+-way spots (CPU-starved, multiway paths my change does not touch); stopped, re-run clean. |
+| `node tools/table-shots.js` | not run: no table layout or sizing change (only the meter text gains "pre-solved overnight" on a hit) |
+The postflop/wasm/rules/coach/load tests ran at 00:50 on commit c2188e44 (app.js + flop-lib already in); no app/solver code changed after that.
+
+### Unsure / for the overseer
+- **Tree:** the brief said flop bets 33%/75%; the live code solves 66% only. I followed the code (the brief also said "exactly the live phone tree"). If the phone tree changes, `accept.js` rejects every file (it re-parses `postflop-coach.js` at HEAD) and the library must be re-solved.
+- **Rake** is not in the postflop solve (none of the phone's solves have it). The stamp says so in words.
+- **HEAL rebase:** `accept.js` re-checks against HEAD: SOLVE-SPEC.md, solver.js, eval7.js, wasm-loader.js, kernels.wasm, preflop-tree.js, preflop-8.bin.gz, lines8.js, run.js must be unchanged since the stamped commit, and the live flop sizes literal in postflop-coach.js must still match. If HEAL changes any of those, re-run `node tools/solve9/accept.js` after the rebase: it empties the manifest rather than ship a stale answer. Changes to js/ranges.js preflopRanges semantics would not be caught by accept, only by `lib-test.js` (ranges equality check), so run lib-test after the rebase.
+- The SOLVE-SPEC.md I committed fills the OPEN stake/cap lines; it is still headed DRAFT and `solves/SPEC.sha256` is not written (editing SOLVE-SPEC.md now would change the spec hash and reject the whole library).
+- The exploitability numbers are in the depth-limited game (no river betting), the same game the phone solves; they are not a full-game number.
+- Accept's quality number is the runner's own exact best-response at the end of the solve (stamped); accept does not re-solve. Its independent parts are the stamp/commit/input checks, the range rebuild, row sums and the nut-fold sanity.
+- A preflop-8 oddity showed up: BTN flatting UTG1 has almost no 99-TT or suited connectors, so UTG1 leads all-in 28% on T92 (a right answer to a strange range). Logged in TODO.
+- app.js's ClubWPT game rakes 5% cap 8 BB; the spec says cap 6 BB at 0.05/0.10 (not touched: game engine config).
+
 
 ## Setup
 - Spec: `SOLVE-SPEC.md` committed in 7174765 (sha256 `3053ff41…`; library directory `data/club-flop-lib/3053ff41/`). Values: 8 seats, 100 BB, 0.05/0.10, rake 5% cap 6 BB, postflop tree = the live phone flop tree.
@@ -35,10 +66,10 @@ Plan: 30 lines x 1755 canonical flops, weighted-random order (weight = line shar
 
 ## Progress
 <!-- PROGRESS -->
-Updated Wed Dec 09 2026 04:40:10 (auto, tools/solve9/status.js)
+Updated Wed Dec 09 2026 05:02:41 (auto, tools/solve9/status.js)
 - Solved files: 2690 (0 solver failures), accepted 2556, rejected 134
 - Mean seconds/flop 74, mean exploitability 0.402% of pot, max 13.295%
-- Rate last 30 min: 12.1 flops/min; at that rate ~0 more by 04:40 (total ~2690)
+- Rate last 30 min: 3.2 flops/min; at that rate ~0 more by 04:40 (total ~2690)
 - Expected exact-hit share of hero heads-up ClubWPT flops covered so far: 3.12% (line share x raw-flop weight; misses fall back to the live solve)
 
 | Line | Share of hero HU flops | Accepted | Rejected |
