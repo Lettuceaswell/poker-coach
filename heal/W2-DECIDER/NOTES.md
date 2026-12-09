@@ -110,7 +110,7 @@ The shots are in heal/W2-DECIDER/shots/; the run in progress at stop (shots8) ov
   1. Rerun `node tools/table-shots.js` and check whether the T10 "Full House, Queens" breaks are deterministic. If they are, shorten the grade line's hand name for made hands (lineHand) or let the status wrap before the pot.
   2. Rerun `node tools/heal/why-shots.js --max-ms 1500000`, view every shot, and update §4. Confirm 07/11 now show the high card, and the action-first chip lines (`Fold: …`, `Next time fold: …`).
   3. run8-table-test still fails 1 (17 + 8 decisions < 30), the same as the base. run8-drills fails 2 (strict re-price), the same as the base.
-  4. After the commit, update tester-swarm/backlog.md statuses: run `python3 /tmp/w2d-backlog.py <sha>` from the worktree. The script maps 23 fixed and 4 partial items, and it may be gone after a reboot. The table in §1 has the same content.
+  4. After the commit, update tester-swarm/backlog.md statuses: done in the follow-up commit, pointing at e5b4981.
 
 ## 5. For the overseer
 - **Baked data.** The drill, item and 6-max spots carry no `win`, `flips` or `reason` from the Decider yet, so reveals compute the line at reveal time with a strength proxy instead of the win %.
