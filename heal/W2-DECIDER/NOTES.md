@@ -110,7 +110,7 @@ Runs: `why-shots.js --max-ms 1500000` (01-11, seed 20261209), then `--only post-
 - Verdict: 12 of 15 TRUE as shot; 3 FALSE (10, 11, 14), all fixed at the Decider/reason source and gated in reason-test (the new checks fail on b29ad2d: 37 river lines, 55 multiway boundaries). No banned phrases on any shot ("bet thinner", "the green option", "Both agree", the station line, solver words). Every rule carries its boundary ("unless …"). Chips read action first.
 - Missing: a postflop fold heads-up. Three runs (~50 min) never reached one; fold is covered postflop multiway (14, 15) and preflop (01).
 
-## 6. Status: done (2026-12-09)
+## 6. Status: done (2026-12-09, code at 3cb2078)
 - table-shots: 0 breaks in all 15 look×mode runs (two causes fixed: the coach line's "SB · Full House, Queens over Fives" under the pot in classic-8p, and the hero box's long full-house name in arcade-8p; both now use `cardWordsFit` in app.js: rank letters, then the head "Full House" when still long).
 - why-shots: 15 shots reviewed (§4); 3 false lines fixed at the source.
 - Tests: §3.
