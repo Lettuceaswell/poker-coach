@@ -4,6 +4,15 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## HEAL (paused 2026-12-09): resume from heal/HANDOFF.md
+Wave 1 is live (v55). Steps 1-5 below are in order; detail in heal/HANDOFF.md, plan and decisions in heal/PLAN.md, builder rules in heal/BUILDER.md.
+1. Finish W2-DECIDER (branch heal/W2-DECIDER; its NOTES.md lists where it stopped).
+2. W2-WIRE: merge W2-SESSIONS 9679e78, W2-CLIMB 5505447, W2-CURRICULUM 340fa79 and W2-DECIDER; swap the stubs; run tools/heal/rebuild-all-data.js.
+3. Ship Wave 2 after the tools/heal gates, the solve9 accept/lib-test, LOG tests and table-shots at 0 breaks. Message the solve9 session before pushing.
+4. Wave 3: W3-TABLE, W3-SAFE, W3-DEPTH (PLAN section 4). DEPTH must respect tools/solve9/accept.js protections.
+5. Final verify pass, then rebuild swarm profiles and known-issues and write the Round 04 launch line.
+Open partials: see tester-swarm/backlog.md rows "partial HEAL/..." and heal/HANDOFF.md "Known open points".
+
 ## HEAL W1-LEDGER follow-ups (2026-12-09)
 - Over-fold (`club-post-over-fold`) has no drill spots. Drills aim at the first ranked leak that has drills, and the home button says "top drillable". Build over-fold drill spots: flop/turn bets where the table answer is call.
 - B-112 rest: the warm-up end screen (club-lessons-ui.js finish) should count "postflop without a mistake (K best)" like Progress and Stats, with preflop on its own line.
