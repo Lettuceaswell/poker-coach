@@ -16,9 +16,9 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 Full detail: `tester-swarm/backlog.md` (B-096…B-194). Report: `tester-swarm/rounds/round-02/report.html`. 27 DECISIONs wait for Levi. Fix first, in order:
 - [ ] B-007 (regressed, S) leak sentence tie case and drill habit line fall back to "bet or raise one pair too big"
 - [ ] B-014 (regressed, S) data/postflop-club-drills.json still holds 9 "A maniac rarely bluffs" reasons; fallback wording
-- [ ] B-096 (DECISION, L) bots and the "vs this table" model fold the turn 74-90% (bots.js:18-19,101; poolbr.js:350)
+- [x] B-096 (DECISION, L) bots and the "vs this table" model fold the turn 74-90% (bots.js:18-19,101; poolbr.js:350)
 - [ ] B-097 (DECISION) light-call leak counts only fold-is-right spots: blanket folding closes it; over-folds book nowhere
-- [ ] B-098 (DECISION) trust gate one-sided (trust-gate.js:9-10)
+- [x] B-098 (DECISION) trust gate one-sided (trust-gate.js:9-10) · HEAL/W1-POOL (ledger hook for gradeWithheld still to wire, see heal/W1-POOL/NOTES.md)
 - [ ] B-099 (DECISION) mistakes outside the 7 leak types count as right in Progress (progress.js:24)
 - [ ] B-100 (DECISION) close rule unreachable when the first 20 were ~50%+ right (leakstate.js:29)
 - [ ] B-101 (AUTO) a 1 BB bet is graded as the nearest size, up to all-in (no distance limit)
@@ -118,7 +118,7 @@ Full detail (root cause with file:line, testers, effort): `tester-swarm/backlog.
 - B-082 (minor) Easy preflop items take postflop slots; preflop reveal shows no BB
 - B-083 (minor) No first-run orientation; home opens on an empty leak card; Play drops you mid-hand
 - B-084 (minor) Concepts quiz ideas before teaching them; one lucky guess pushes an idea a week out
-- B-085 (major) "vs this table" tells him to cold-call JTo/KJo/A6o vs early opens
+- B-085 (major) "vs this table" tells him to cold-call JTo/KJo/A6o vs early opens · partial HEAL/W1-POOL: flagged out of line in pool-answer.js; needs the pool preflop re-solve
 - B-086 (idea) Ask "how sure?" before drill reveals; calibration curve for drills
 - B-087 (idea) Opponent profile should show postflop tendencies and the assumed villain type on the grade line
 - B-088 (minor) Library ergonomics: no 13x13 grid, odd order, forgets selection, unlabeled sizes
@@ -137,7 +137,7 @@ Full detail (root cause with file:line, testers, effort): `tester-swarm/backlog.
 - [ ] B-058 rest: no Ladder rung or priced lesson for club-post-light-call (needs tools/club-post-lessons.js --only club-post-light-call); Review/Report/replay don't read rec.eqGrade yet; tools/build-club-drills.js SHARE has no entry for it; an early decision whose late answer never lands is never equity-graded.
 - [ ] B-030: Levi to confirm or veto the maniac call-down Ladder items (beyond the approved pick; claim C4). Drop: delete the mn(...) lines in tools/build-club-post-items.js, run it with --equity-only.
 - [ ] ClubWPT Progress shows a "Personal best" line the review lane added unasked (gated by noise.bestGain); pitch it via Feature Swipe or remove.
-- [ ] Pool model (B-057 b): villains call as equity vs random hands, so "station" seats fold most turn bets and turn bluffs price at 0.8-1.0x pot; hero continuation never narrows on later aggression. Needs a pool-model change (pool-stats/gauges are frozen).
+- [x] Pool model (B-057 b) · HEAL/W1-POOL retune + equity continuation: villains call as equity vs random hands, so "station" seats fold most turn bets and turn bluffs price at 0.8-1.0x pot; hero continuation never narrows on later aggression. Needs a pool-model change (pool-stats/gauges are frozen).
 - [ ] Pool model (B-061): pool openers fold more to a 3-bet than Balanced (UTG1 49% vs 39%), against the calling-station story.
 - [ ] Frozen v2 reach "report" check expects one Total per report; Report now has one per table and answer kind, so that gauge may score lower (not edited).
 - [ ] tools/orbit-nav.js binds a fixed port (8776): parallel runs collide.

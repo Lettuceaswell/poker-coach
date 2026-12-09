@@ -86,7 +86,8 @@ function resultFrom(node, row, exact, why, vis) {
   const acts = node.acts.map((a, i) => ({ t: a.t, to: a.to, f: row[i], key: a.t === 'f' ? 'fold' : a.t === 'c' ? 'call' : `raise:${a.to}` }));
   const mix = {};
   for (const a of acts) mix[a.key] = a.f;
-  return { mix, acts, exact, estimate: !exact, why, vis };
+  // B-223/B-260 provenance: a preflop solve (B-085/B-188: 'preflop solve with a simple postflop model'); approximate spots stay labelled
+  return { mix, acts, exact, estimate: !exact, why, vis, provenance: 'solved', basis: 'preflop solve with a simple postflop model' };
 }
 
 export function poolMixAt(g, seat = g.toAct) {
@@ -96,7 +97,27 @@ export function poolMixAt(g, seat = g.toAct) {
   const row = strategyAt(POOL, w.node, handClass(g.players[seat].cards));
   if (!row) return null;
   const vis = POOL.vis ? POOL.vis[w.node.id] : 255;
-  return resultFrom(w.node, row, w.quality === 'exact' && vis >= RARE_VIS, w.quality === 'exact' ? (vis < RARE_VIS ? 'few hands seen here' : '') : w.why, vis);
+  const res = resultFrom(w.node, row, w.quality === 'exact' && vis >= RARE_VIS, w.quality === 'exact' ? (vis < RARE_VIS ? 'few hands seen here' : '') : w.why, vis);
+  const odd = outOfLine(g, seat, res, BAL ? balancedMixAt(g, seat) : null);
+  if (odd) { res.exact = false; res.estimate = true; res.suspect = odd; res.why = 'out of line with Balanced: on the re-solve list'; }
+  return res;
+}
+// B-085 cold-call guard: the pool preflop solve (a preflop solve with a simple postflop model) plays offsuit hands such as JTo, KJo
+// and A6o against an UTG/UTG+1/MP open where Balanced folds them. Until the overnight re-solve, such answers are marked (estimate,
+// not graded): facing exactly one raise from an early seat, no caller yet, an offsuit non-pair hand, Balanced folds >= 90% and the
+// pool answer plays it (call + raise) >= 50%. -> 'cold-call-vs-early-open' or null.
+export const EARLY_OPENERS = ['UTG', 'UTG1', 'MP'];
+export function outOfLine(g, seat, pool, bal) {
+  if (!pool || !bal) return null;
+  const pre = []; for (const h of g.history) { if (h.street !== 'preflop') break; pre.push(h); }
+  const raises = pre.filter(h => h.type === 'raise');
+  if (raises.length !== 1 || pre.some(h => h.type === 'call')) return null;
+  const labels = g.positions();
+  if (!EARLY_OPENERS.includes(labels[raises[0].seat]) || labels[seat] === 'BB') return null; // the big blind defends wide: not a cold call
+  const c = g.players[seat].cards; if (!c || c.length !== 2) return null;
+  if ((c[0] >> 2) === (c[1] >> 2) || (c[0] & 3) === (c[1] & 3)) return null; // pairs and suited hands: not this guard
+  const play = (m) => 1 - (m.mix.fold || 0);
+  return (bal.mix.fold || 0) >= 0.9 && play(pool) >= 0.5 ? 'cold-call-vs-early-open' : null;
 }
 
 export function balancedMixAt(g, seat = g.toAct) {

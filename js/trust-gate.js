@@ -1,13 +1,48 @@
 // Trust gate (Levi, 2026-12-03: "I need to trust that this app will get my post-flop game where it needs to go").
 // Run 8's table model agreed with only 3 of 8 sourced direction claims (tools/score/v8/claims.md). In the spot families whose
 // claims still fail, the "vs this table" pick is shown only when it points the way the research says; otherwise it is withheld
-// (labelled fallback, never graded). Families: river facing a bet (C3 passive raise, C4 maniac call-down, C7 passive double
-// barrel: folding is the researched default, so a call or raise pick is withheld) and the turn with 3+ players (C8: check one
-// pair more multiway, so a bet or raise pick is withheld).
-export function untrustedPick({ street, toCall, nPlayers, pick }) {
-  const a = String(pick || '').split(':')[0];
+// (labelled fallback, never graded as a table answer).
+//
+// HEAL/W1-POOL (B-098 a, B-238 a): the gate is now two-sided.
+//   1. River facing a bet (C3 passive raise, C4 maniac call-down, C7 passive double barrel): a call or raise pick is withheld.
+//   2. Three or more players, ANY street (C8 and the multiway model bias; was the turn only): a bet or raise pick is withheld.
+//   3. A bet or raise from a weak hand into a player read as a calling station ("care" answers; B-238): withheld until the B-096
+//      retune is verified on real play. answer.bluffVsStation (poolbr) marks them; baked drills without the field are matched on the
+//      old care sentence ("Our model has ... folding to a bet").
+// A withheld answer facing a bet on the turn or river is still graded, two-sided, on price: gradeWithheld() compares hero's chance to
+// win against the hands that act this way (answer.price.eq) with the price (answer.price.need). A fold far above the price is a miss,
+// exactly like a call far below it (a gate that can only say "right" for folding trains folding).
+export const PRICE_MARGIN = 0.10; // ten points either side of the price is "close" (not graded either way)
+
+const kind = (pick) => String(pick || '').split(':')[0];
+const CARE_RE = /^Our model has .* folding to a bet/;
+export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, reason = null }) {
+  const a = kind(pick);
+  const aggressive = a === 'bet' || a === 'raise';
+  const reasonText = typeof reason === 'string' ? reason : reason && reason.text;
+  if (aggressive && ((answer && answer.bluffVsStation) || (reasonText && CARE_RE.test(reasonText)))) return 'betting or raising a weak hand into a player who calls too much';
   if (street === 'river' && toCall > 0 && a !== 'fold') return 'calling or raising a river bet';
-  if (street === 'turn' && nPlayers >= 3 && (a === 'bet' || a === 'raise')) return 'betting the turn with three or more players';
+  if (nPlayers >= 3 && aggressive) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
   return null;
 }
 export const keepSpot = (s) => !untrustedPick(s);
+
+// Two-sided grade of a withheld facing-bet answer. price = answer.price {eq, need}; chosen = 'fold' | 'call' | 'raise' (or a key).
+// -> null when not gradable here, else { verdict: 'miss' | 'fine', eq, need, margin, side: 'over-fold' | 'over-call' | null, missBy }.
+// The ledger (club-post-leaks.js) books 'miss' as a facing-bet mistake in the direction named by `side` (W1-LEDGER wires it).
+export function gradeWithheld({ street, toCall, price, chosen }) {
+  if (!(toCall > 0) || !price || !(street === 'turn' || street === 'river')) return null;
+  const { eq, need } = price;
+  if (!Number.isFinite(eq) || !Number.isFinite(need)) return null;
+  const c = kind(chosen);
+  const out = { eq, need, margin: PRICE_MARGIN, verdict: 'fine', side: null, missBy: 0 };
+  if (c === 'fold' && eq >= need + PRICE_MARGIN) { out.verdict = 'miss'; out.side = 'over-fold'; out.missBy = +(eq - need).toFixed(3); }
+  else if ((c === 'call' || c === 'raise') && eq <= need - PRICE_MARGIN) { out.verdict = 'miss'; out.side = 'over-call'; out.missBy = +(need - eq).toFixed(3); }
+  return out;
+}
+// One object for a table answer's gate state (data only; screens word it): { withheld, priceGrade(chosen) }.
+export function gateOf(answer, { street, toCall, nPlayers }) {
+  const withheld = answer ? untrustedPick({ street, toCall, nPlayers, pick: answer.pick, answer, reason: answer.reason }) : null;
+  return { withheld, twoSided: !!(withheld && toCall > 0 && (street === 'turn' || street === 'river') && answer && answer.price),
+    price: answer ? answer.price || null : null };
+}
