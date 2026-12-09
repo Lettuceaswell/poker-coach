@@ -2,9 +2,10 @@
 // app's own recording functions, Today/Drills session driver, and the shared multi-day simulations (memoised).
 import { mulberry32, newPage, closePage, sleep, visCount, isVis, visText, visAttr, tap, waitVis, reload, DAY, T0, scoreScreen, scoreAnswerRow } from './lib.js';
 
-const UTG = { key: 'UTG first in|too loose', pos: 'UTG', sit: 'first in', dir: 'loose', ev: 0.30, spot: /UTG\W+folded to you/i, word: 'utg' };
-const BBL = { key: 'BB vs open|too tight', pos: 'BB', sit: 'vs open', dir: 'tight', ev: 0.15, spot: /BB\W+\w+\W+opens/i, word: 'bb' };
-const FLOPL = { key: 'flop facing a bet|too loose', street: 'flop', facing: true, dir: 'loose', ev: 0.30, spot: /^flop\b.*facing/i, word: 'flop' };
+const UTG = { key: 'UTG first in|too loose', pos: 'UTG', sit: 'first in', dir: 'loose', ev: 1.5, spot: /UTG\W+folded to you/i, word: 'utg' };
+const BBL = { key: 'BB vs open|too tight', pos: 'BB', sit: 'vs open', dir: 'tight', ev: 1.2, spot: /BB\W+\w+\W+opens/i, word: 'bb' };
+const FLOPL = { key: 'flop facing a bet|too loose', street: 'flop', facing: true, dir: 'loose', ev: 1.5, spot: /^flop\b.*facing/i, word: 'flop' };
+// HEAL W1-WIRE (B-255/B-252): planted leaks cost more than the 1 BB Fine bar; at 0.15-0.30 BB the one scale grades them Fine (no leak)
 const improving = (d) => 0.7 - 0.6 * (Math.min(d, 8) - 1) / 7; // 0.7 on day 1 -> 0.1 on day 8
 export const LEARNERS = {
   'L-improve': { seed: 710001, leaks: [UTG, BBL], err: improving, drillsPerDay: 12, livePerLeak: 12, dec: 1 },

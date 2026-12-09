@@ -213,7 +213,7 @@ if (part === 'all' || part === 'browser') {
       ok(post.every(r => !r.words && r.wordsAfter.length > 20 && r.line.length > 10 && !/undefined|NaN/.test(r.line + r.wordsAfter)), `${S.n}: every item shows the action line, no leak sentence before the answer, the leak in words after the reveal`);
       // B-034: Balanced only where it says something (multiway: not solved); no empty heads-up Balanced block
       ok(post.every(r => /vs this table/.test(r.table) && r.picks === 1 && r.opts >= 2 && (r.spot.nPlayers >= 3 ? /Balanced/.test(r.balanced) : !r.balanced) && !r.green), `${S.n}: reveal has "vs this table" options with BB, one green pick, Balanced (multiway) beside it and not green`);
-      ok(post.every(r => (r.spot.nPlayers >= 3 ? new RegExp(`not solved for ${r.spot.nPlayers} players`).test(r.balanced) : true) && (!r.spot.close || (r.closeAttr && /close/.test(r.table)))), `${S.n}: multiway Balanced says "not solved for N players"; close spots say close`);
+      ok(post.every(r => (r.spot.nPlayers >= 3 ? new RegExp(`not solved for ${r.spot.nPlayers} players`).test(r.balanced) : true) && (!r.spot.close || (r.closeAttr && /near tie/.test(r.table)))), `${S.n}: multiway Balanced says "not solved for N players"; close spots say "near tie" (W1-GRADE B-216 word)`);
       await pg.waitForSelector('[data-club-part=done]'); ok(pg.errs.length === 0, `${S.n}: no page errors ${pg.errs[0] || ''}`);
       await pg.context().close();
     }
