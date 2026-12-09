@@ -4,6 +4,7 @@
 
 import { whyDiffHTML } from './answers.js';
 import { readsHTML } from './drill-reads.js';
+import * as G from './grade.js';
 export const MODEL_LABEL = 'vs this table (our model of the pool)';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const bbText = (x) => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(1)} BB`;
@@ -25,61 +26,84 @@ export function brMix(br) {
   const o = pickOption(br), a = keyAction(o.key);
   return [{ t: a.t, to: a.to, freq: 1, label: shortLabel(o.label) }];
 }
-// which option did he choose? type 'fold'|'check'|'call'|'raise', to = BB raise-to (nearest size)
+// which option did he choose? type 'fold'|'check'|'call'|'raise', to = BB raise-to. The nearest priced size (kept for old callers;
+// gradeBr prices an off-menu size properly with chosenValue, B-101).
 export function chosenOption(br, type, toBB) {
   if (type === 'fold') return br.options.find(o => o.key === 'fold') || null;
   if (type === 'check' || type === 'call') return br.options.find(o => o.key === 'check' || o.key === 'call') || null;
   const rs = br.options.filter(o => keyAction(o.key).t === 'r');
   if (!rs.length) return null;
-  return rs.reduce((b, o) => (Math.abs(keyAction(o.key).to - toBB) < Math.abs(keyAction(b.key).to - toBB) ? o : b));
+  return rs.reduce((b, o) => (Math.abs(Math.log(Math.max(0.01, toBB) / keyAction(o.key).to)) < Math.abs(Math.log(Math.max(0.01, toBB) / keyAction(b.key).to)) ? o : b));
 }
-// THE grade rule (B-003): only the CHOSEN option against the pick, never the spot. Every caller uses it (table chip gradeBr,
-// leak record club-post-leaks isMistake, Ladder/warm-up judge, review chips through the stored word), so they never disagree.
-//   same    chosen is the pick
-//   lossBB  pick.bb - chosen.bb (>= 0)
-//   overlap the chosen option's 95% band reaches the pick's (chosen.hi >= pick.lo); unknown counts as no overlap
-// tier (B-004, Levi approved option a):
-//   'best'    the pick
-//   'mistake' the loss is >= MISTAKE_GAP_BB (3 BB) whatever the bands, or the bands do not overlap and the loss is over MISTAKE_MIN_BB
-//   'close'   the bands overlap but the loss is >= CLOSE_COST_BB (1 BB): amber "Close, costs ~N BB", never green, not a mistake
-//   'good'    the rest (overlapping and under 1 BB, or clear of the pick by at most 0.5 BB)
-// "close" / "either is fine" wording is only for a chosen option that overlaps the pick.
-export const MISTAKE_MIN_BB = 0.5, CLOSE_COST_BB = 1, MISTAKE_GAP_BB = 3;
-export function tierOf(same, lossBB, overlap) {
-  if (same) return 'best';
-  const l = Math.max(0, +lossBB || 0);
-  if (l >= MISTAKE_GAP_BB) return 'mistake';
-  if (overlap) return l >= CLOSE_COST_BB ? 'close' : 'good';
-  return l > MISTAKE_MIN_BB ? 'mistake' : 'good';
+// B-101: what his bet/raise is worth. On the menu (within ~20% of a priced size, G.OFFTREE_TOL): that option. Off it: linear in the
+// raise-to between the two neighbouring priced sizes, the check/call as the bottom anchor (a min-bet sits between check and the
+// smallest bet, never snapped to all-in), marked est. -> {key, label, bb, lo, hi, est, offTree} | null
+export function chosenValue(br, type, toBB) {
+  if (type !== 'raise' && type !== 'bet') { const o = chosenOption(br, type, toBB); return o && { ...o, est: false, offTree: false }; }
+  const rs = br.options.filter(o => keyAction(o.key).t === 'r');
+  if (!rs.length) return null;
+  const to = +toBB || 0;
+  const pts = rs.map(o => ({ to: keyAction(o.key).to, bb: o.bb, o }));
+  const passive = br.options.find(o => o.key === 'check' || o.key === 'call');
+  if (passive) {
+    const m = /([\d.]+)/.exec(passive.key === 'call' ? passive.label : '');
+    pts.push({ to: passive.key === 'check' ? 0 : (m ? +m[1] : 0), bb: passive.bb, o: passive, anchor: true });
+  }
+  const iv = G.interpolateValue(pts, to);
+  if (!iv) return null;
+  if (iv.exact && !iv.lo.anchor) return { ...iv.lo.o, est: false, offTree: false };
+  const nearest = chosenOption(br, 'raise', to);
+  const word = br.options.some(o => o.key === 'check') ? 'bet' : 'raise';
+  const fmt = (x) => String(Math.round(x * 10) / 10);
+  return { key: `${word}:${fmt(to)}`, label: `${word === 'bet' ? 'Bet' : 'Raise to'} ${fmt(to)} BB (between the sizes we price)`, bb: iv.bb,
+    lo: Math.min(iv.lo.o.lo, iv.hi.o.lo), hi: Math.max(iv.lo.o.hi, iv.hi.o.hi), est: true, offTree: true, near: nearest && nearest.key,
+    between: [iv.lo.o.key, iv.hi.o.key] };
 }
-// how any screen shows a tier: word + grade class (g green, y amber, r red). Other screens (drills, review) render the tier with this.
-export function tierLabel(tier, lossBB, sizeOnly = false) {
-  const n = `~${Math.max(0, +lossBB || 0).toFixed(1)} BB`;
-  if (tier === 'best') return ['Best', 'g'];
-  if (tier === 'mistake') return [sizeOnly ? 'Wrong size' : 'Mistake', 'r'];
-  if (tier === 'close') return [`${sizeOnly ? 'Size' : 'Close'}, costs ${n}`, 'y'];
-  if (sizeOnly && lossBB > MISTAKE_MIN_BB) return ['Size', 'y'];
-  return ['Good', 'g'];
+// THE grade rule, one scale for every surface (HEAL W1-GRADE, js/grade.js): only the CHOSEN option against the pick, never the spot.
+// Callers: table chip (gradeBr), leak record (club-post-leaks isMistake -> tierOf), Ladder/warm-up judge and drills (gradeOptions),
+// review chips (grade.js recordGrade). Tier: 'best' | 'fine' | 'mistake' (| 'none' from grade.js). Band overlap no longer decides
+// (B-109); it is still reported as `close` for old readers.
+// Old constants kept for importers; MISTAKE_MIN_BB/CLOSE_COST_BB now both mean the Fine floor (1 BB), MISTAKE_GAP_BB the ceiling.
+export const MISTAKE_MIN_BB = G.FINE_FLOOR_BB, CLOSE_COST_BB = G.FINE_FLOOR_BB, MISTAKE_GAP_BB = G.FINE_CEIL_BB;
+// overlap is ignored (kept in the signature for old callers); pot (BB) sets the Fine bar, without it the bar is 1 BB
+// Legacy tier keys (kept so callers outside this lane keep working): 'best' | 'good' (= Fine) | 'mistake'. 'close' is never produced.
+export const legacyTier = (t) => (t === 'fine' ? 'good' : t);
+export function tierOf(same, lossBB, overlap, pot) {
+  return legacyTier(G.gradeLoss({ same, lossBB, pot }).tier);
 }
-// grade two option rows {key, bb, lo, hi}: the pick and the chosen one
-export function gradeOptions(pk, ch) {
+// how any screen shows a tier: [label, grade class]. Old tiers ('good', 'close') are mapped onto the new scale by their loss.
+export function tierLabel(tier, lossBB, sizeOnly = false, pot) {
+  if (tier === 'none') return [G.WORDS.none, 'n'];
+  const t = tier === 'best' || tier === 'fine' || tier === 'mistake' ? tier : tier === 'good' ? 'fine' : G.tierFromOld(tier, lossBB, pot);
+  if (t !== 'mistake') return [G.WORDS[t], G.CLS[t]];
+  const w = sizeOnly ? 'Mistake: size' : 'Mistake', bb = G.r1(lossBB);
+  return [typeof lossBB === 'number' && bb > 0 ? `${w} −${bb.toFixed(1)} BB` : w, 'r'];
+}
+// grade two option rows {key, bb, lo, hi}: the pick and the chosen one. pot (BB) optional.
+export function gradeOptions(pk, ch, pot) {
   if (!pk || !ch) return null;
   const same = pk.key === ch.key, lossBB = same ? 0 : Math.max(0, pk.bb - ch.bb);
   const overlap = !same && typeof ch.hi === 'number' && typeof pk.lo === 'number' && ch.hi >= pk.lo;
-  const tier = tierOf(same, lossBB, overlap);
-  return { tier, lossBB: +lossBB.toFixed(2), close: overlap, mistake: tier === 'mistake' };
+  const sizeOnly = !same && keyAction(pk.key).t === 'r' && keyAction(ch.key).t === 'r';
+  const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est });
+  return { tier: legacyTier(g.tier), lossBB: g.bb ?? +lossBB.toFixed(2), close: overlap, mistake: g.tier === 'mistake', word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: g.est };
 }
-// the table chip's word and colour for a gradeBr result (one BB number per verdict: the loss vs the pick)
+// the table chip's [label, class] for a gradeBr result (one BB number per verdict: the loss vs the pick, in the label)
 export function gradeWord(g) {
-  if (!g) return ['Estimate', 'n'];
+  if (!g) return [G.WORDS.none, 'n'];
+  if (g.label && g.cls) return [g.label, g.cls];
   const sizeOnly = keyAction(g.pick).t === 'r' && keyAction(g.chosen).t === 'r' && g.chosen !== g.pick;
-  return tierLabel(g.tier, g.lossBB, sizeOnly);
+  return tierLabel(g.tier, g.lossBB, sizeOnly, g.pot);
 }
-export function gradeBr(br, type, toBB) {
-  const pk = pickOption(br), ch = chosenOption(br, type, toBB);
+// opts.pot: the pot in BB at the decision (the Fine bar follows it). The result carries the grade.js fields (word, label, cls).
+export function gradeBr(br, type, toBB, opts = {}) {
+  const pk = pickOption(br), ch = chosenValue(br, type, toBB);
   if (!ch) return null;
-  const g = gradeOptions(pk, ch);
-  return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: g.lossBB, close: g.close, tier: g.tier, mistake: g.mistake, pickLo: +pk.lo.toFixed(3), chosenHi: +ch.hi.toFixed(3) };
+  const pot = opts.pot ?? br.pot;
+  const g = gradeOptions(pk, ch, pot);
+  return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: g.lossBB, close: g.close, tier: g.tier, mistake: g.mistake,
+    pickLo: +pk.lo.toFixed(3), chosenHi: +ch.hi.toFixed(3), word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: !!ch.est, offTree: !!ch.offTree,
+    ...(ch.offTree ? { chosenLabel: ch.label, between: ch.between } : {}), ...(pot != null ? { pot: +(+pot).toFixed(1) } : {}) };
 }
 
 // While the table answer is still being worked out, the pick shown is the coach's first read (labelled "for now").
@@ -93,7 +117,7 @@ export function tableStatusHTML(sp) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
     const o = pickOption(sp.br);
-    return `<span data-answer="table" data-br-state="ready"${sp.br.close ? ' data-close="1"' : ''} class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx"><b class="picked" style="color:var(--go)">${esc(shortLabel(o.label))}</b></span>${softened(sp.br) ? '<span class="mx"><em class="safetag" data-safer>safer pick</em></span>' : ''}${sp.br.close ? '<span class="mx"><em class="closetag">close</em></span>' : ''}</span></span>`;
+    return `<span data-answer="table" data-br-state="ready"${sp.br.close ? ' data-close="1"' : ''} class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx"><b class="picked" style="color:var(--go)">${esc(shortLabel(o.label))}</b></span>${softened(sp.br) ? '<span class="mx"><em class="safetag" data-safer>safer pick</em></span>' : ''}${sp.br.close ? '<span class="mx"><em class="closetag">near tie</em></span>' : ''}</span></span>`;
   }
   if (st === 'estimate') {
     const top = sp.bal && sp.bal.length ? [...sp.bal].sort((a, b) => b.freq - a.freq)[0] : null;
@@ -112,8 +136,8 @@ export function balancedStatusHTML(sp, pctFn) {
   const bal = (sp.bal || sp.mix).filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq);
   const top = bal[0];
   const parts = bal.map(m => `<span class="mx">${m === top ? `<b data-pick>${pctFn(m)}</b>` : pctFn(m)}</span>`).join('');
-  const busy = sp.live && sp.live.pending ? ' (solving)' : '';
-  return `<span data-answer="balanced" class="ans-line"><em class="alab">Balanced${busy}</em><span class="mixline">${parts}</span></span>`;
+  const pv = G.balancedProvenance(sp);
+  return `<span data-answer="balanced" class="ans-line" data-prov="${pv.kind}"><em class="alab">${pv.label}</em><span class="mixline">${parts}</span></span>`;
 }
 
 // ---- Why panel
@@ -121,25 +145,27 @@ function optRow(o, pick) {
   const act = keyAction(o.key);
   return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em><small>${sgn(o.lo)} to ${sgn(o.hi)}</small></div>`;
 }
-// close wording names only the options whose band reaches the pick's (B-003): the others are graded on their own
-function closeNote(br) {
-  const pk = pickOption(br), near = br.options.filter(o => o.key !== pk.key && o.hi >= pk.lo);
-  if (!near.length) return '';
-  const fine = near.filter(o => tierOf(false, pk.bb - o.bb, true) === 'good'), costly = near.filter(o => !fine.includes(o));
-  const names = (a) => { const w = a.map(o => esc(shortLabel(o.label))); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1]; };
-  return (fine.length ? ` Close: ${names(fine)} ${fine.length > 1 ? 'overlap' : 'overlaps'} ${esc(shortLabel(pk.label))}, so either is fine.` : '')
-    + (costly.length ? ` ${names(costly)} ${costly.length > 1 ? 'overlap' : 'overlaps'} it too but ${costly.length > 1 ? 'cost' : 'costs'} ${CLOSE_COST_BB} BB or more, so ${costly.length > 1 ? 'they are' : 'it is'} graded close, not fine.` : '')
-    + ' Options that do not overlap are graded on their own.';
+// B-216: no "close" / "either is fine" wording. Names the other options that are Fine on the one scale (grade.js), nothing else.
+function closeNote(br, pot) {
+  const pk = pickOption(br), bar = G.fineBar(pot);
+  const fine = br.options.filter(o => o.key !== pk.key && G.gradeLoss({ same: false, lossBB: pk.bb - o.bb, pot }).tier !== 'mistake');
+  if (!fine.length) return '';
+  const w = fine.map(o => esc(shortLabel(o.label)));
+  const names = w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1];
+  return ` ${names} ${fine.length > 1 ? 'are' : 'is'} within ${r1s(bar)} BB of ${esc(shortLabel(pk.label))}, so ${fine.length > 1 ? 'they grade' : 'it grades'} Fine.`;
 }
+const r1s = (x) => String(G.r1(x));
+// B-117: the pick's row first, then by value, so a "safer pick" never sits below a row it is shown over
+const rowOrder = (br) => [...br.options].sort((a, b) => (b.key === br.pick) - (a.key === br.pick) || b.bb - a.bb);
 export function tablePanelHTML(sp) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
     const br = sp.br;
-    const opts = br.options.map(o => optRow(o, br.pick)).join('');
-    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag">close</em>' : ''}</h5>`
+    const opts = rowOrder(br).map(o => optRow(o, br.pick)).join('');
+    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag">near tie</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
-      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${closeNote(br)}</p>`
+      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${closeNote(br, sp.potBB ?? br.pot)}</p>`
       + (br.reads && br.reads.length ? `<p class="small" data-read>${readsHTML(br.reads, esc)}</p>` : '')
       + `<p data-reason>${esc(br.reason.text)}</p>`
       + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
@@ -158,7 +184,8 @@ export function tablePanelHTML(sp) {
 export function balancedPanelHTML(sp, rowsFn) {
   if (sp.way > 2) return `<div data-answer="balanced" data-not-solved="${sp.way}" class="ans-block"><h5 class="ans-lab">Balanced: not solved for ${sp.way} players</h5><p class="dim small">Balanced play is only worked out for heads-up pots, so there is no Balanced number here.</p></div>`;
   const bal = sp.bal || sp.mix;
-  return `<div data-answer="balanced" class="ans-block"><h5 class="ans-lab">Balanced${sp.live && sp.live.pending ? ' (solving)' : ''}</h5>${rowsFn(bal)}</div>`;
+  const pv = G.balancedProvenance(sp);
+  return `<div data-answer="balanced" class="ans-block" data-prov="${pv.kind}"><h5 class="ans-lab">${pv.label}</h5>${rowsFn(bal)}${pv.kind === 'early' && pv.iter ? `<p class="dim small" data-early-solve>Early solve: ${pv.iter} rounds${pv.exploit != null ? `, still off by about ${G.r1(pv.exploit)}% of the pot` : ''}${pv.depthLimited ? ', later streets guessed' : ''}. The mix can still move.</p>` : ''}${pv.kind === 'reply' ? '<p class="dim small" data-reply>Your hand is outside the range the solve plays here, so this is the best reply for your exact hand against its strategy.</p>' : ''}</div>`;
 }
 const BARC = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' };
 // Why the two answers differ, heads-up only (3+ players has no Balanced number to compare with)

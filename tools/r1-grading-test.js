@@ -20,19 +20,20 @@ for (const [key, type, to] of cases) {
 ok(gradeBr(br, 'fold').tier === 'mistake', 'spot-level close no longer vetoes: fold 5 BB below the pick, clear of it, is a mistake');
 ok(gradeBr(br, 'check').close === true && gradeBr(br, 'fold').close === false, 'close flag is per chosen option (check overlaps, fold does not)');
 ok(gradeBr(br, 'raise', 6).tier === 'best' && gradeWord(gradeBr(br, 'raise', 6))[0] === 'Best', 'the pick is Best');
-ok(tierOf(false, 0.5, false) === 'good' && tierOf(false, 0.51, false) === 'mistake', 'clear of the pick: mistake only over 0.5 BB');
+ok(tierOf(false, 1, false) === 'good' && tierOf(false, 1.1, false) === 'mistake', 'HEAL B-109: no pot -> Fine up to 1 BB, Mistake above, whatever the bands');
 
 // ---- B-004: third tier. Overlap with a point loss >= 1 BB is 'close' (amber, costs ~N BB, never green, not a mistake); >= 3 BB is a mistake whatever the bands
-ok(tierOf(false, 0.9, true) === 'good' && tierOf(false, 1, true) === 'close' && tierOf(false, 2.9, true) === 'close' && tierOf(false, 3, true) === 'mistake', 'overlap: <1 good, 1..3 close, >=3 mistake');
+ok(tierOf(false, 0.9, true) === 'good' && tierOf(false, 1.1, true) === 'mistake' && tierOf(false, 1.4, true, 14) === 'good' && tierOf(false, 1.6, true, 40) === 'mistake', 'HEAL B-109/B-252: overlap ignored; Fine bar clamp(10% pot, 1, 1.5) BB');
 // the Ladder AJ case (T11-D-11): call hi 20.4 reaches raise lo 9.6, but raise is worth 23 BB more -> mistake
 const aj = { opts: [{ key: 'raise:30', bb: 35, lo: 9.6, hi: 60 }, { key: 'call', bb: 12, lo: 3.6, hi: 20.4 }, { key: 'fold', bb: 0, lo: 0, hi: 0 }], pick: 'raise:30' };
 ok(!judge(aj, 'call').ok && judge(aj, 'call').tier === 'mistake', 'Ladder AJ: call 23 BB under the raise is a mistake although the bands overlap');
 const br4 = { options: [o('bet:6', 3, 1.5), o('check', 1.5, 1.5), o('fold', 2.5, 1)], pick: 'bet:6' };
 const g4 = gradeBr(br4, 'check'), w4 = gradeWord(g4);
-ok(g4.tier === 'close' && w4[1] === 'y' && /^Close, costs ~1\.5 BB$/.test(w4[0]) && !isMistake(recOf(g4)) && !judge({ opts: br4.options, pick: 'bet:6' }, 'check').ok && !judge({ opts: br4.options, pick: 'bet:6' }, 'check').mistake, `overlap, 1.5 BB: chip "${w4[0]}" amber, not a leak-record mistake; Ladder: not Right (never green), not a mistake`);
-ok(gradeWord(gradeBr(br4, 'fold'))[0] === 'Good', 'overlap under 1 BB: Good');
+ok(g4.tier === 'mistake' && w4[1] === 'r' && w4[0] === 'Mistake −1.5 BB' && isMistake(recOf(g4)) && judge({ opts: br4.options, pick: 'bet:6' }, 'check').mistake, `HEAL: overlap, 1.5 BB (no pot): chip "${w4[0]}" red with its BB, leak record and Ladder agree`);
+ok(gradeWord(gradeBr(br4, 'fold'))[0] === 'Fine', 'under 1 BB: Fine');
 const brS = { options: [o('bet:6', 3, 1.5), o('bet:2', 1.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' };
-ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only close tier says Size, costs ~N BB');
+ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Mistake: size −1.8 BB' && gradeWord(gradeBr(brS, 'raise', 2, { pot: 20 }))[0] === 'Mistake: size −1.8 BB', 'size alone costs over the bar: Mistake: size -N BB');
+ok(gradeWord(gradeBr({ options: [o('bet:6', 3, 1.5), o('bet:4', 2.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' }, 'raise', 4))[0] === 'Fine', 'size alone under the bar: Fine (B-004 R3)');
 
 // ---- B-006: soften only when the point gap is under max(1 BB, 5% of pot); the max-value option is never graded wrong
 {
@@ -44,7 +45,7 @@ ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only 
   ok(softenGap(8) === 1 && softenGap(60) === 3, 'gap cap = max(1 BB, 5% of pot)');
   const sbr = { options: [o('bet:6', 2, 1), o('check', 1.6, 0.8)], pick: 'check', robust: { softened: true } };
   const g = gradeBr(sbr, 'raise', 6);
-  ok(g.tier === 'good' && gradeWord(g)[1] === 'g' && !isMistake(recOf(g)), 'softened pick: choosing the max-value option is Good, never a mistake (B-006 b)');
+  ok((g.tier === 'best' || g.tier === 'good') && gradeWord(g)[1] === 'g' && !isMistake(recOf(g)), 'softened pick: choosing the max-value option is Best/Fine, never a mistake (B-006 b)');
   ok(/data-safer/.test(tableStatusHTML({ brState: 'ready', br: { ...sbr, close: true } })), 'status line labels a softened pick "safer pick"');
 }
 
@@ -72,7 +73,7 @@ ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Size, costs ~1.8 BB', 'size-only 
   const n = Object.values(CP.data().ids).reduce((a, L) => a + L.n, 0);
   ok(n === 1, `late grade counted exactly once (n=${n}) even when written back twice`);
   const stored = JSON.parse(localStorage.getItem('pc-club-v1')).live.decisions[0];
-  ok(stored.grade === 'Mistake' && stored.answerKind === 'table' && stored.lateGraded && stored.early, 'the stored decision carries the late grade (history write-back)');
+  ok(/^Mistake/.test(stored.grade) && stored.answerKind === 'table' && stored.lateGraded && stored.early, 'the stored decision carries the late grade (history write-back)');
   ok(CP.earlyCount().n === 1 && CP.earlyCount().late === 1 && CP.earlyCount().ungraded === 0, 'early count stored: ' + JSON.stringify(CP.earlyCount()));
   const ast = { ...rec, assisted: true, lateCounted: false };
   H.lateGraded(ast, true);
