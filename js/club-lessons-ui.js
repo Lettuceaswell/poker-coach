@@ -285,7 +285,7 @@ export function installClubLessons(ctx) {
     v.querySelector('[data-today-skip]').addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); });
   }
   function runPostSession(kind, foc, opts = {}) {
-    const top = CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null;
+    const top = CP.drillTop ? CP.drillTop() : CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null; // HEAL W1-LEDGER: first ranked leak that has drills
     const c = planCounts(kind);
     const st = PD.load(), seen = new Set(Object.keys(st.items).map(Number));
     const plan = PD.planSession(POST.spots, { topLeak, n: c.n, seen, due: PD.dueIds(undefined, POST.spots.filter(x => !(typeof PD.isFlat === 'function' && PD.isFlat(x)))), lessons: kind !== 'warmup' });

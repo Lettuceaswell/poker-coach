@@ -15,12 +15,17 @@ const ID = 'club-post-fold-river';
 const R = '23456789TJQKA'; const cd = (s) => R.indexOf(s[0]) * 4 + 'shdc'.indexOf(s[1]); const cds = (s) => s.split(' ').map(cd);
 const PASS = { reg: .1, casual: .5, fish: .4, bigfish: 0, maniac: 0 };
 let seedN = 1; const rnd = () => { seedN = (seedN * 1664525 + 1013904223) >>> 0; return seedN / 4294967296; };
-const mkRec = (bad) => ({ street: 'river', facing: true, need: 0.4, pot: 20, players: 2, mode: 'clubwpt', answerKind: 'table', hero: cds('7h Ac'), board: cds('Ks 7d 2c 9h 3c'),
-  br: { pick: 'fold', chosen: bad ? 'call' : 'fold', chosenBB: bad ? -8 : 0, bestBB: 0, lossBB: bad ? 8 : 0, close: false, pickLo: -0.2, chosenHi: bad ? -7 : 0.1, bettor: 1, live: [1], posterior: { 1: PASS } } });
+// HEAL R2: the spot type holds both answers (every 3rd spot the table answer is call), so a learner who folds everything cannot
+// close it (one-button gate) and a learner who reads the spot can
+let pickN = 0;
+const mkRec = (bad) => { const call = pickN++ % 3 === 2, pick = call ? 'call' : 'fold', chosen = bad ? (call ? 'fold' : 'call') : pick;
+  const opts = [{ k: 'fold', bb: 0, lo: -0.2, hi: 0.2 }, { k: 'call', bb: call ? 8 : -8, lo: call ? 7 : -9, hi: call ? 9 : -7 }];
+  return { street: 'river', facing: true, need: 0.4, pot: 20, players: 2, mode: 'clubwpt', answerKind: 'table', hero: cds('7h Ac'), board: cds('Ks 7d 2c 9h 3c'),
+    br: { pick, chosen, chosenBB: bad ? -8 : 0, bestBB: call ? 8 : 0, lossBB: bad ? 8 : 0, close: false, pickLo: call ? 7 : -0.2, chosenHi: bad ? -7 : 0.1, opts, bettor: 1, live: [1], posterior: { 1: PASS } } }; };
 const rec = (bad) => { const r = mkRec(bad); r.postLeak = L.leakOfPost(r); return r; };
 // one learner run on a fake clock (Date.now = day x 24 h)
 function learner(improving) {
-  localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'H', inBand: true }, 'H'); seedN = 7;
+  localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'H', inBand: true }, 'H'); seedN = 7; pickN = 0;
   const real = Date.now; let day = 0, closedDay = null; const log = [];
   Date.now = () => 1_800_000_000_000 + day * 86_400_000;
   for (day = 1; day <= 8; day++) {

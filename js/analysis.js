@@ -20,6 +20,7 @@ import { preflopRanges, toCombos, narrow, COMBOS, equityVsRanges } from './range
 import { describe } from './cards.js';
 import { multiwayShares } from './multiway.js';
 import * as AH from './all-hands.js';
+import * as LEDGER from './ledger.js';
 
 const COMBOS169 = (() => { const a = new Array(169).fill(0); COMBOS.forEach(([x, y, c]) => { a[c]++; }); return a; })();
 const TABS = [['range', 'Range'], ['history', 'History'], ['opps', 'Opponents'], ['board', 'Board'], ['odds', 'Odds'], ['leaks', 'Leaks'], ['stats', 'Stats'], ['tools', 'Tools']];
@@ -120,15 +121,24 @@ async function tabRange(x) {
 // The count (10/25/50/All) picks the most recent hands first, then the filters and sort apply to those.
 const HF = { // B-032: short labels, one line each
   res: [['all', 'All'], ['won', 'Won'], ['lost', 'Lost']],
-  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'Clean']],
+  grade: [['all', 'All'], ['mistake', 'Mistakes'], ['clean', 'Clean'], ['ungraded', 'Not graded']],
   tbl: [['all', 'Both'], ['club', 'ClubWPT'], ['six', '6-max']],
   sort: [['new', 'Newest'], ['pot', 'Pot'], ['win', 'Win'], ['loss', 'Loss'], ['cost', 'Cost']],
 };
-const HF_WORD = { res: { won: 'Won', lost: 'Lost' }, grade: { mistake: 'Mistakes', clean: 'Clean' }, tbl: { club: 'ClubWPT', six: '6-max' }, sort: { pot: 'Biggest pot', win: 'Biggest win', loss: 'Biggest loss', cost: 'Costliest mistake' } };
+const HF_WORD = { res: { won: 'Won', lost: 'Lost' }, grade: { mistake: 'Mistakes', clean: 'Clean', ungraded: 'Not graded' }, tbl: { club: 'ClubWPT', six: '6-max' }, sort: { pot: 'Biggest pot', win: 'Biggest win', loss: 'Biggest loss', cost: 'Costliest mistake' } };
 // B-019 / B-046: the Mistakes filter is the one rule in js/all-hands.js (graded mistakes of either kind plus the likely-mistake
 // flag); a hand's cost is its costliest priced mistake (AH.byCost order: priced first by BB, then unpriced), never a sum of kinds.
-const worstMistake = (h) => (h.decisions || []).filter(AH.isMistake).sort(AH.byCost)[0] || null;
-function costRank(h) { const d = worstMistake(h); if (!d) return -2; const c = AH.costOf(d).bb; return c == null ? -1 : c; }
+// HEAL B-114 (data): a hand's cost is the SUM of its priced mistakes (ledger.handCost, with the count); unpriced-only hands next
+function costRank(h) { const c = LEDGER.handCost(h); if (!c.n) return -2; return c.bb > 0 ? c.bb : -1; }
+// HEAL B-149: Clean = at least one graded decision and no mistake (likely mistakes included); Not graded = nothing graded at all
+const gradedAny = (h) => (h.decisions || []).some(d => { const g = AH.gradeOf(d); return !d.assisted && (g.table || g.balanced); });
+function gradeIs(h, g) {
+  const mis = AH.handMistake(h);
+  if (g === 'mistake') return mis;
+  if (g === 'clean') return !mis && gradedAny(h);
+  if (g === 'ungraded') return !mis && !gradedAny(h);
+  return true;
+}
 // B-038 (a): ONE hand list. The Hands panel (home) and Analysis > History render this same list from the same filter state,
 // so there is no second list to drift. Newest with no result/grade filter keeps the orbit groups (orbit reviews open from
 // their heads); any other filter or sort is a flat list.
@@ -172,7 +182,7 @@ export function handListHTML(x) {
   if (!every.length) return '<p class="dim">No hands yet.</p>';
   const all = every.filter(h => state.tbl === 'all' || (state.tbl === 'club') === (h.mode === 'clubwpt'));
   // B-026: filters and sort apply to every stored hand; the list shows a page (10/25/50/All) and "Show more" adds a page
-  let hands = all.slice().reverse().filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || (state.grade === 'mistake') === AH.handMistake(h)));
+  let hands = all.slice().reverse().filter(h => (state.res === 'all' || (state.res === 'won' ? h.net > 0 : h.net < 0)) && (state.grade === 'all' || gradeIs(h, state.grade)));
   if (state.sort === 'pot') hands.sort((a, b) => H.potOf(b) - H.potOf(a));
   else if (state.sort === 'win') hands.sort((a, b) => b.net / b.bb - a.net / a.bb);
   else if (state.sort === 'loss') hands.sort((a, b) => a.net / a.bb - b.net / b.bb);
@@ -270,55 +280,78 @@ async function tabOdds(x) {
   return html;
 }
 
-// Leaks, both tables (B-009): ClubWPT postflop (vs this table, pc-club-post-v1, priced per 100 chances), ClubWPT preflop
-// (Balanced, pc-club-v1) and 6-max (Balanced). The table he sits at comes first; kinds are never merged into one list.
-const leakRows = (leaks) => `<div class="leaks">${leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}x`}</em></div>`).join('')}</div>`;
+// Leaks, both tables (B-009): ClubWPT postflop (vs this table), ClubWPT preflop (vs this table; Balanced apart, B-198) and 6-max
+// (Balanced). HEAL W1-LEDGER: every list and count from js/ledger.js, ranked the same way as the home card (B-177); ClubWPT
+// postflop rows priced in BB per 100 hands played with n and an early-read flag (B-132 / B-120); closed leaks listed apart (B-136).
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const preCost = (l) => (l.ev ? `−${l.ev.toFixed(1)} BB · ${l.n}×` : `${l.n}×, no BB price`);
+const leakRows = (leaks) => `<div class="leaks">${leaks.map((l, k) => `<div class="leak" data-pre-leak="${esc(l.key)}" data-kind="${l.kind}"><b>${k + 1}</b><span>${leakSentence(l)}</span><em>${preCost(l)}</em></div>`).join('')}</div>`;
 function tabLeaks(x) {
-  const club = AH.clubPostLeaks(), clubPre = x.H.topLeaks(12, 'clubwpt'), six = x.H.topLeaks(12);
+  const club = AH.clubPostLeaks(), open = club.filter(l => !l.closed && !l.other), shut = club.filter(l => l.closed), other = club.filter(l => l.other);
+  const preT = LEDGER.preLeaks('clubwpt', { kind: 'table' }).slice(0, 12), preB = LEDGER.preLeaks('clubwpt', { kind: 'balanced' }).slice(0, 12), six = LEDGER.preLeaks('six').slice(0, 12);
+  const row = (l, k) => `<div class="leak${l.closed ? ' leak-done' : ''}" data-club-leak="${l.id}" data-per100h="${l.per100}"><b>${l.closed ? '&#10003;' : l.other ? '·' : k + 1}</b><span>${esc(l.words)}</span><em style="text-align:right">−${l.per100.toFixed(1)} BB<br><small>per 100 hands<br>${l.n} spot${l.n === 1 ? '' : 's'}${l.early ? ', early' : ''}</small></em></div>`;
   const sec = {
-    clubPost: club.length ? `<h4 class="an-sec">ClubWPT postflop · vs this table</h4><div class="leaks">${club.map((l, k) => `<div class="leak${l.closed ? ' leak-done' : ''}" data-club-leak="${l.id}"><b>${l.closed ? '&#10003;' : k + 1}</b><span>${l.words}</span><em>−${l.per100.toFixed(1)} BB/100</em></div>`).join('')}</div><p class="small dim">BB lost per 100 graded chances of that spot type, against the table answer.</p>` : '',
-    clubPre: clubPre.length ? `<h4 class="an-sec">ClubWPT preflop · Balanced</h4>${leakRows(clubPre)}` : '',
+    clubPost: club.length ? `<h4 class="an-sec">ClubWPT postflop · vs this table</h4><div class="leaks">${open.map(row).join('')}</div>${other.length ? `<div class="leaks">${other.map(row).join('')}</div>` : ''}${shut.length ? `<div class="sec-h">Closed</div><div class="leaks">${shut.map(row).join('')}</div>` : ''}<p class="small dim">BB lost per 100 hands you played at ClubWPT (all time), against the table answer; biggest first, the same number and order as the home card. With few spots a leak's cost is steadied toward your average, so one big hand cannot put it on top. "Early read" = under 10 spots, listed last.</p>` : '',
+    clubPre: preT.length ? `<h4 class="an-sec">ClubWPT preflop · vs this table</h4>${leakRows(preT)}` : '',
+    clubPreBal: preB.length ? `<h4 class="an-sec">ClubWPT preflop · Balanced (no table answer; kept apart)</h4>${leakRows(preB)}` : '',
     six: six.length ? `<h4 class="an-sec">6-max · Balanced</h4>${leakRows(six)}` : '',
   };
-  const order = clubOf(x) ? ['clubPost', 'clubPre', 'six'] : ['six', 'clubPost', 'clubPre'];
+  const order = clubOf(x) ? ['clubPost', 'clubPre', 'clubPreBal', 'six'] : ['six', 'clubPost', 'clubPre', 'clubPreBal'];
   const body = order.map(k => sec[k]).join('');
-  const a = AH.assistedCount({ mode: modeOf(x) });
+  const c = LEDGER.decisionCounts({ scope: modeOf(x) });
   return `${body || '<p class="dim">No leaks yet at either table. Decisions made with the solver pick on screen are not counted.</p>'}
-    <p class="small dim">At the ${clubOf(x) ? 'ClubWPT' : '6-max'} table ${a.own} of ${a.all} decisions count toward leaks; ${a.assisted} were assisted.</p>`;
+    <p class="small dim" data-counted>At the ${clubOf(x) ? 'ClubWPT' : '6-max'} table (all stored hands): ${c.graded} of ${c.all} decisions graded and counted (${c.ungraded} not graded, ${c.assisted} assisted).</p>`;
 }
 
+// HEAL B-120 / B-126 / B-150 / B-210 / B-246: "This table" holds only this table's numbers; lifetime numbers live in the long-run
+// block; every count says what it counts and of how many; one accuracy rule (Close counts as right) shared with Progress and Report.
 function tabStats(x) {
-  const s = x.session, mode = modeOf(x), a = AH.assistedCount({ mode }), h = x.H.history, dr = AH.drillStats(mode);
+  const s = x.session, mode = modeOf(x), h = x.H.history;
+  const t = s.t0 ? LEDGER.summary({ scope: mode, window: 'session', since: s.t0 }) : null;
   const net = s.net / x.bb;
   const rows = [
-    ['Hands this table', s.hands], ['Net', `${net >= 0 ? '+' : ''}${net.toFixed(1)} BB`],
-    ['Preflop accuracy (unassisted)', s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% of ${s.pfN}` : 'no data'],
-    ['Decisions counted', a.own], ['Assisted decisions (not counted)', a.assisted],
-    [clubOf(x) ? 'Warm-up and drill spots answered' : 'Drills answered', dr.n], ['Calibration', h.calib.n ? `${h.calib.hits} of ${h.calib.n} caught` : 'no data'],
+    ['Hands this table', s.hands], ['Net this table', `${net >= 0 ? '+' : ''}${net.toFixed(1)} BB`],
+    [`Preflop accuracy this table (${clubOf(x) ? 'chip grade' : 'Balanced'}, unassisted)`, s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% of ${s.pfN}` : 'no data'],
   ];
-  if (clubOf(x)) { const c = AH.clubPostSpots(); rows.splice(3, 0, ['Postflop graded spots (vs this table)', c.n ? `${Math.round(100 * c.ok / c.n)}% right of ${c.n}` : 'no data']); }
+  if (t) {
+    if (clubOf(x)) rows.push(['Postflop graded spots this table (vs this table)', t.n ? `${t.pct}% right of ${t.n}` : 'none yet']);
+    rows.push(['Decisions this table', `${t.decisions - t.assisted - t.ungraded} graded of ${t.decisions} (${t.ungraded} not graded, ${t.assisted} assisted)`]);
+  }
   const line = ([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`;
   const order = clubOf(x) ? ['clubwpt', 'six'] : ['six', 'clubwpt'];
-  const long = order.map((m, i) => longRun(m, i === 0)).join('');
+  const long = order.map((m, i) => longRun(m, i === 0, x)).join('');
   return `<section><h4 class="an-sec">This table</h4>${rows.map(line).join('')}</section>${long}`;
 }
-// B-041: the long run, from the stored hands of each table; a new table never resets it. vs this table and Balanced
-// mistake costs stay on separate lines, and only priced mistakes are counted in BB (the rest are counted, unpriced).
-function longRun(mode, always) {
-  const all = AH.netSummary(mode), d30 = AH.netSummary(mode, { days: 30 });
+// B-041 / HEAL: the long run, from js/ledger.js (stored hands + hands past the 400-hand store); a new table never resets it.
+// vs this table and Balanced stay on separate lines; at ClubWPT there is no Balanced postflop grade, said so (B-210).
+function longRun(mode, always, x) {
+  const all = LEDGER.summary({ scope: mode, window: 'all' }), d30 = LEDGER.summary({ scope: mode, window: 'days', days: 30 });
   if (!all.hands && !always) return '';
   const name = mode === 'clubwpt' ? 'ClubWPT' : '6-max';
   const sign = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} BB`;
-  const unp = (k, kind) => (k ? `; ${k} ${kind} mistake${k > 1 ? 's have' : ' has'} no BB price and ${k > 1 ? 'are' : 'is'} not in these numbers` : '');
   if (!all.hands) return `<section data-long-run="${mode}"><h4 class="an-sec">${name} · long run</h4><p class="dim small">No ${name} hands stored yet.</p></section>`;
+  const w = all.winrate, dr = AH.drillStats(mode), c = LEDGER.decisionCounts({ scope: mode });
   const rows = [
-    [`All stored hands (${all.hands})`, sign(all.net)],
-    [`Last 30 days (${d30.hands} hand${d30.hands === 1 ? '' : 's'})`, d30.hands ? sign(d30.net) : 'no hands'],
+    [`${all.label}`, `${sign(all.net)}${all.legacyHands ? ` (results of ${all.hands - all.legacyHands} hands)` : ''}`],
+    ['Win rate per 100 hands', w ? `${sign(w.per100)}${w.n >= 30 ? ` (${sign(w.lo)} to ${sign(w.hi)})` : ' (under 30 hands: not sure yet)'}` : 'no data'],
+    [`${d30.label} (${d30.hands} hand${d30.hands === 1 ? '' : 's'})`, d30.hands ? sign(d30.net) : 'no hands'],
   ];
-  if (mode === 'clubwpt') rows.push(['BB lost to mistakes per 100 hands, vs this table', all.tablePer100 != null ? all.tablePer100.toFixed(1) : 'no priced mistake']);
-  rows.push(['BB lost to mistakes per 100 hands, Balanced', all.balancedPer100 != null ? all.balancedPer100.toFixed(1) : 'no priced mistake']);
+  if (mode === 'clubwpt') {
+    rows.push(['Postflop graded spots (vs this table)', all.n ? `${all.pct}% right of ${all.n} (Close counts as right)` : 'none yet']);
+    rows.push(['BB lost to postflop mistakes per 100 hands, vs this table', all.n ? all.per100Hands.toFixed(1) : 'no graded spot']);
+    rows.push(['Preflop graded vs this table', all.pre.table.n ? `${all.pre.table.n - all.pre.table.m} right of ${all.pre.table.n}` : 'none yet']);
+    rows.push(['Preflop graded Balanced (no table answer)', all.pre.balanced.n ? `${all.pre.balanced.n - all.pre.balanced.m} right of ${all.pre.balanced.n}` : 'none']);
+    rows.push(['Balanced postflop', 'not measured at this table']);
+  } else {
+    rows.push(['Graded spots (Balanced)', all.n ? `${all.pct}% right of ${all.n}` : 'none yet']);
+    rows.push(['BB lost to mistakes per 100 hands, Balanced', all.n && all.m > all.unpriced ? all.per100Hands.toFixed(1) : 'no priced mistake']);
+  }
+  rows.push(['Decisions counted', `${c.graded} graded of ${c.all} stored (${c.ungraded} not graded, ${c.assisted} assisted)`]);
+  rows.push([mode === 'clubwpt' ? 'Warm-up and drill postflop answers without a mistake' : 'Drills answered right', `${dr.ok} of ${dr.n}`]);
+  if (mode === 'six') rows.push(['Calibration', x.H.history.calib.n ? `${x.H.history.calib.hits} of ${x.H.history.calib.n} caught` : 'no data']);
+  const note = mode === 'clubwpt' ? all.balancedPost.why : `Mistake BB counts only mistakes with a real BB price${all.unpriced ? `; ${all.unpriced} mistake${all.unpriced > 1 ? 's have' : ' has'} no BB price and ${all.unpriced > 1 ? 'are' : 'is'} counted, not priced` : ''}.`;
   return `<section data-long-run="${mode}"><h4 class="an-sec">${name} · long run</h4>${rows.map(([k, v]) => `<div class="f-line an-stat"><span>${k}</span><b>${v}</b></div>`).join('')}
-    <p class="small dim">Unaffected by starting a new table. The store keeps your last 400 hands per table. Mistake BB counts only mistakes with a real BB price${unp(all.tableUnpriced, 'vs this table')}${unp(all.balancedUnpriced, 'Balanced')}. Assisted decisions are left out.</p></section>`;
+    <p class="small dim">Unaffected by starting a new table; hands past the 400 the app keeps still count here. ${note} Assisted decisions are left out.</p></section>`;
 }
 
 function tabTools(x) {
@@ -331,6 +364,7 @@ function tabTools(x) {
     ${btn('review', 'Review', 'Your decisions vs the solver')}${btn('report', 'Report', 'BB lost by position')}${btn('export', 'Export', 'Take your data out')}</div>`;
 }
 
+export const _tabs = { leaks: (x) => tabLeaks(x), stats: (x) => tabStats(x) }; // node tests (tools/heal/ledger-test.js)
 const RENDER = { range: tabRange, history: tabHistory, opps: tabOpps, board: tabBoard, odds: tabOdds, leaks: tabLeaks, stats: tabStats, tools: tabTools };
 
 // B-055: Range, Opponents, Board and Odds read the hand in play. With no hand live (home screen, between hands, folded) Analysis

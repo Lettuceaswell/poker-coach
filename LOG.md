@@ -61,6 +61,8 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tester-swarm/kit/build-profile.mjs` · `tester-swarm/kit/kit.mjs` | Tester swarm harness (2026-12-07): persona testers drive the app at iPhone 17e size through the kit (`act()` waits for the coach answer, `travel(days)` moves the clock); the builder writes graded `veteran` / `veteran-closing` profiles; `kit/known-issues.mjs` regenerates the known list from `tester-swarm/backlog.md`. Setup checklist in `tester-swarm/methods.md`; Round 01 report `tester-swarm/rounds/round-01/report.html` (95 items) |
 | `node tester-swarm/kit/extend-closed.mjs` | Tester swarm Round 02 (2026-12-08): continues `veteran-closing` (folds every flop/turn bet) until the light-call leak closes, writes `kit/profiles/veteran-closed.json` with the leak-closed moment unseen. Round 02 report `tester-swarm/rounds/round-02/report.html` (99 new items B-096…B-194, 27 decisions; B-007/B-014 regressed) |
 | `node tools/r1-grading-test.js` | R1 grading (B-003/004/005/006/014/057): one shared grade rule in js/br-view.js (tiers best/good/close/mistake at 0.5/1/3 BB), chosen-vs-pick only, softenPick cap and "safer pick", late grade written back once, Why reasons name the right archetype and action |
+| `node tools/heal/ledger-test.js` | HEAL W1-LEDGER (R1): one ledger. 520 ClubWPT + 520 6-max hands through the real recorder. Every screen agrees per window (ledger, leak record, Leaks list, Progress, Analysis Stats/Leaks, Report window). Lifetime totals never fall past the 400 cap. Labels; pinning; B-162; reload; old-format migration (~5 s) |
+| `node tools/heal/constant-policy-test.js` | HEAL W1-LEDGER (R2): always fold/call/check/bet players over 60 days never close a leak, read "better", look clean or beat the one-button baseline. An improving player closes (~20 s) |
 | `node tools/r1-sanity-gate-test.js [--n=60]` | B-057: option values inside [-(stack he can still put in), pot + calls]; failing answers withheld and counted; 0 of 60 real answers fail |
 | `node tools/r1-review-test.js` | B-009/B-019/B-041/B-046: js/all-hands.js reads both stores; Review/Report/Progress/Stats count ClubWPT hands; Balanced and vs-this-table never summed; likely-mistake flag; BB only where priced |
 | `node tools/replay-explain-test.js` | B-021/022/060/061/069: isUnreached (flat placeholder rows), Why bullets fit the spot on 400 bot hands, replay action lines, handWords, generated exploit reasons over 228 real 8-seat spots (~1,500 checks, ~40 s) |
@@ -75,6 +77,19 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
+
+## 2026-12-09 HEAL W1-LEDGER: one ledger (branch heal/W1-LEDGER)
+- **New:**
+  - `js/ledger.js`: the single read model for every count (scopes clubwpt/six; windows all/last/day/session/days). It feeds home, Progress, Analysis Stats/Leaks and Report.
+  - New store `pc-ledger-v1` holds retired per-day totals. history.js capStore retires dropped hands and pins open-leak hands.
+- **Postflop record rules v2** (`pc-club-post-v1.rules = 2`, migrates on load):
+  - Typed leak ids, with over-fold and "other spots" buckets.
+  - One-button policies stored per chance; sequence codes 'a'..'p'.
+  - Close rule: two paths plus the one-button gate.
+  - Reopen events and retention check.
+  - Booked at endHand (B-162).
+- **How to test:** run the two gate tests (`tools/heal/ledger-test.js`, `tools/heal/constant-policy-test.js`), then run8-grade, run6-leakclosed, run8-proof, r1-grading, r1-review, run6-price.
+- **Notes and shots:** `heal/W1-LEDGER/NOTES.md`.
 
 ## 2026-11-27 Zenith run (autonomous, branch zenith-app)
 

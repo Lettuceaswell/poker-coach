@@ -39,6 +39,7 @@ import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
+import * as LEDGER from './ledger.js';
 import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
@@ -58,7 +59,7 @@ const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', fel
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
-const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, ...saved.session };
+const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, t0: Date.now(), ...saved.session };
 let hintsLeft = saved.hintsLeft ?? 3;
 
 function save() {
@@ -1066,7 +1067,7 @@ async function loop() {
   for (;;) {
     if (resetRequested) {
       resetRequested = false;
-      session.hands = 0; session.net = 0; session.topups = 0; session.buyins = 1; session.pfN = 0; session.pfGood = 0;
+      session.hands = 0; session.net = 0; session.topups = 0; session.buyins = 1; session.pfN = 0; session.pfGood = 0; session.t0 = Date.now(); // HEAL: the ledger's 'This table' window
       seatTable(null);
       pre = null;
       if (settings.coach === 'always') coachNoteDue = true; // R1 B-013: a table that starts with the coach on says so once
@@ -2178,12 +2179,13 @@ async function openOrbitReview(hands, opts = {}) {
 }
 
 // leaks still open (a spot whose leak closed is listed in its own section)
-const openLeakList = (n) => dropThinPairs(H.topLeaks(60, isClub() ? 'clubwpt' : undefined).filter(l => !LS.isClosed(LS.whereOf(l.key)))).slice(0, n); // R1 B-017: no thin loose/tight pair
+// HEAL B-177 / B-198: the one ranked list (js/ledger.js preLeaks) that Analysis > Leaks shows too; at ClubWPT the table-graded list, Balanced only when no table-graded leak exists
+const openLeakList = (n) => (isClub() ? (LEDGER.preLeaks('clubwpt', { kind: 'table' }).length ? LEDGER.preLeaks('clubwpt', { kind: 'table' }) : LEDGER.preLeaks('clubwpt', { kind: 'balanced' })) : LEDGER.preLeaks('six')).slice(0, n);
 // B-011: what Drills aim at, one answer for the "Drill this leak" button, the home Drills tile and the session itself.
 // 6-max: the leak shown on top (openLeakList), passed to startDrills as its focus (same shape as drill-plan focusOf), or, when
 // the drills have no spot for it, the top leak they can serve. ClubWPT: Drills run the ClubWPT postflop warm-up drills, which
 // aim at the top ClubWPT postflop leak (CP.topLeak), so the button and tile name that leak, never the preflop one on the panel.
-const CLUB_DRILL_NAMES = { 'club-post-fold-river': 'calling big river bets with medium hands', 'club-post-no-bluff-station': 'playing air against a calling station', 'club-post-thin-value': 'checking back thin value', 'club-post-mw-cbet': 'c-betting into several players', 'club-post-call-maniac': 'folding too much to a maniac', 'club-post-pot-control': 'playing one pair too big multiway', 'club-post-light-call': 'calling flop and turn bets too light' };
+const CLUB_DRILL_NAMES = { 'club-post-fold-river': 'calling big river bets with medium hands', 'club-post-no-bluff-station': 'playing air against a calling station', 'club-post-thin-value': 'checking back thin value', 'club-post-mw-cbet': 'c-betting into several players', 'club-post-call-maniac': 'folding too much to a maniac', 'club-post-pot-control': 'playing one pair too big multiway', 'club-post-light-call': 'calling flop and turn bets too light', 'club-post-over-fold': 'folding to flop and turn bets too much' };
 const PRE_FOCUS = /^(UTG1|UTG|HJ|LJ|MP|CO|BTN|SB|BB) (first in|vs open|vs 3-bet)$/, POST_FOCUS = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/;
 function focusForLeak(l) {
   const where = l.key.split('|')[0], post = POST_FOCUS.exec(where);
@@ -2196,8 +2198,8 @@ const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const lowFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 function drillAim() {
   if (isClub()) {
-    const top = CP.topLeak();
-    return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your top postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
+    const top = CP.drillTop(), first = CP.topLeak(); // HEAL W1-LEDGER: drills exist for the 7 original leak types, not yet for over-folding
+    return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your ${first && first.id === top.id ? 'top' : 'top drillable'} postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
       : { club: true, id: null, name: '', button: 'Postflop drills (no postflop leak recorded yet)' };
   }
   const shown = openLeakList(1)[0];
@@ -2312,17 +2314,17 @@ function todayHome() {
 function clubProgressHTML() {
   if (!isClub()) return '';
   CP.evaluate();
-  return progressRowsHTML(CP.progressRows()); // R1 B-007: only leaks he committed, worded from what he chose
+  return progressRowsHTML(CP.progressRows()); // R1 B-007: only leaks he committed, worded from what he chose; HEAL: priced per 100 hands, the bar, closed since (ledger data)
 }
 // the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
-function markClubMoments() { if (isClub()) CP.pendingClosed().forEach(m => CP.markShown(m.id)); }
+function markClubMoments() { if (isClub()) { CP.pendingClosed().forEach(m => CP.markShown(m.id)); CP.pendingReopened().forEach(m => CP.markReopenSeen(m.id)); } }
 function paintClubHome() {
   const el = $('clubHome'); if (!el) return;
   if (!isClub()) { el.innerHTML = ''; return; }
   CP.evaluate();
-  const top = CP.topLeak(), pending = CP.pendingClosed();
-  const totalN = Object.values(CP.data().ids).reduce((a, L) => a + (L.n || 0), 0);
-  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary() }); // R1 B-058: equity-vs-price light calls, own line
+  const top = CP.topLeak(), pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id) }));
+  const totalN = LEDGER.summary({ scope: 'clubwpt' }).n; // HEAL: the ledger's all-time graded spots (the same count as Progress)
+  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened() }); // R1 B-058 / HEAL B-122: equity line only under light-call
   clubStartHero();
 }
 // B-027 / B-009: the one Start on the ClubWPT home: today's warm-up, then the table. The line under it is today's warm-up
@@ -2347,7 +2349,7 @@ function showMenu() {
   const lk = openLeakList(1)[0];
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
-  $('menuLeaks').querySelector('.mode-kicker').textContent = isClub() ? 'Preflop · why you\'re losing' : 'Why you\'re losing'; // R1 B-017: two labelled cards, postflop first
+  $('menuLeaks').querySelector('.mode-kicker').textContent = isClub() ? `Preflop · ${lk && lk.kind === 'balanced' ? 'Balanced' : 'vs this table'} · why you're losing` : 'Why you\'re losing'; // HEAL B-198: the card names its engine // R1 B-017: two labelled cards, postflop first
   $('menuLeaks').classList.toggle('has', !!lk);
   todayHome();
   paintClubHome();

@@ -3,6 +3,7 @@
 import { shown } from './library.js';
 import { demoDecisions } from './review.js';
 import * as AH from './all-hands.js';
+import * as LEDGER from './ledger.js';
 
 const SECTIONS = [
   { key: 'club-table', table: 'ClubWPT', kind: 'table', title: 'ClubWPT · vs this table' },
@@ -16,6 +17,7 @@ function aggregate(items) {
     const g = AH.gradeOf(d);
     for (const kind of ['table', 'balanced']) {
       const gr = g[kind]; if (!gr) continue;
+      if (kind === 'table' && d.street !== 'preflop' && !d.cp) continue; // HEAL B-150: the counted record only (js/ledger.js rule), so Report = Stats = Progress
       const sec = SECTIONS.find(s => s.table === AH.tableOf(hand) && s.kind === kind); if (!sec) continue;
       const S = out[sec.key] || (out[sec.key] = { n: 0, m: 0, bb: 0, np: 0, rows: {} });
       const k = `${hand.pos || '?'} ${d.street}`, R = S.rows[k] || (S.rows[k] = { label: k, n: 0, m: 0, bb: 0, np: 0 });
@@ -27,6 +29,11 @@ function aggregate(items) {
   return out;
 }
 
+// HEAL B-150: one reconciling line from the ledger (the same numbers as Analysis > Stats and Progress)
+function recon() {
+  const a = LEDGER.summary({ scope: 'clubwpt', window: 'last', n: 1e9 });
+  return `<div class="f-line dim" data-reconcile data-post="${a.n}" data-pre="${a.pre.table.n}">Same count as Stats and Progress: ${a.n} postflop graded spots in your stored hands + ${a.pre.table.n} preflop decisions graded vs this table. Close counts as right.</div>`;
+}
 export async function openReport(ctx) {
   const { strategies, loadStrategy, openPanel } = ctx;
   const all = AH.decisions(), items = AH.decisions({ own: true });
@@ -54,7 +61,7 @@ export async function openReport(ctx) {
     totals.push(`${s.title} ${priced ? (Math.round(S.bb * 10) / 10).toFixed(1) + ' BB' : 'no BB price'}`); // one total per section, never summed
     const cost = (r) => (r.m > r.np ? `${r.bb.toFixed(1)} BB${r.np ? ` + ${r.np} unpriced` : ''}` : 'no BB price');
     return `<div class="sec-h">${s.title}</div>
-      <div class="f-line dim">${S.n} graded decisions, ${S.m} mistake${S.m === 1 ? '' : 's'}${priced ? `; ${S.bb.toFixed(1)} big blinds lost on the ${priced} priced, ${(Math.round(1000 * S.bb / S.n) / 10).toFixed(1)} per 100 graded decisions` : ''}${S.np ? `; ${S.np} mistake${S.np > 1 ? 's have' : ' has'} no BB price` : ''}</div>
+      ${s.key === 'club-table' ? recon() : ''}<div class="f-line dim">${S.n} graded decisions, ${S.m} mistake${S.m === 1 ? '' : 's'}${priced ? `; ${S.bb.toFixed(1)} big blinds lost on the ${priced} priced, ${(Math.round(1000 * S.bb / S.n) / 10).toFixed(1)} per 100 graded decisions` : ''}${S.np ? `; ${S.np} mistake${S.np > 1 ? 's have' : ' has'} no BB price` : ''}</div>
       ${bad.map(r => `<div class="f-line rp-bar"><span>${r.label} · ${r.m} of ${r.n} wrong</span><b class="${r.m > r.np ? '' : 'dim'}">${cost(r)}</b>${r.m > r.np ? `<i style="width:${Math.max(4, 100 * r.bb / max).toFixed(0)}%"></i>` : ''}</div>`).join('')}
       ${clean ? `<div class="f-line dim">${clean} other spot${clean > 1 ? 's' : ''}: no mistake</div>` : ''}
       <div class="f-line f-total">Total ${priced ? `${S.bb.toFixed(1)} BB` : 'no BB price'}</div>`;

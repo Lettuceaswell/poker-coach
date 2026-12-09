@@ -7,7 +7,7 @@ class Mem { constructor() { this.m = new Map(); } get length() { return this.m.s
 globalThis.localStorage = new Mem(); globalThis.addEventListener = () => {};
 const DAY = 864e5, now = Date.now();
 const mix = (f, c, r) => [{ t: 'f', label: 'Fold', freq: f }, { t: 'c', label: 'Call', freq: c }, { t: 'r', label: 'Bet', freq: r }];
-const brMist = { street: 'turn', mode: 'clubwpt', answerKind: 'table', quality: 'table', chosen: 'c', facing: true, grade: 'Mistake', gcls: 'r', mix: mix(0.9, 0.1, 0), postLeak: 'club-post-fold-river', br: { pick: 'fold', chosen: 'call', lossBB: 6.2, close: false, pickLo: 1, chosenHi: 0, pickLabel: 'Fold', chosenLabel: 'Call' } };
+const brMist = { street: 'turn', mode: 'clubwpt', answerKind: 'table', quality: 'table', chosen: 'c', facing: true, grade: 'Mistake', gcls: 'r', mix: mix(0.9, 0.1, 0), postLeak: 'club-post-fold-river', cp: 1 /* HEAL: counted in the vs-this-table record */, br: { pick: 'fold', chosen: 'call', lossBB: 6.2, close: false, pickLo: 1, chosenHi: 0, pickLabel: 'Fold', chosenLabel: 'Call' } };
 const brSmall = { ...brMist, br: { ...brMist.br, lossBB: 2.1 } };
 const brOk = { ...brMist, chosen: 'f', grade: 'Best', gcls: 'g', br: { ...brMist.br, chosen: 'fold', lossBB: 0 } };
 const est = { street: 'river', mode: 'clubwpt', answerKind: 'estimate', quality: 'estimate', estimate: true, chosen: 'c', facing: true, grade: 'Estimate', gcls: 'n', mix: mix(0.96, 0.04, 0), need: 0.29, eq: 0.08 };
@@ -31,7 +31,7 @@ ok(g6.balanced && !g6.table, '6-max: Balanced only');
 ok(AH.clubPostSpots().n === 3 && AH.clubPostSpots().ok === 1 && AH.clubPostSpots().bb === 8.3, 'clubPostSpots: 3 graded, 1 right, 8.3 BB (assisted left out)');
 const cl = P.clubSessionHTML();
 ok(/data-progress="clubwpt"/.test(cl) && /graded spot/.test(cl), 'Progress: ClubWPT postflop block appears');
-ok(!/ClubWPT/.test(P.progressHTML()), 'Progress: the 6-max block carries no ClubWPT number');
+ok(!/ClubWPT[^.<]*\d/.test(P.progressHTML()), 'Progress: the 6-max block carries no ClubWPT number (HEAL B-171: it may point to them)');
 
 // B-046 c: price only from real values
 ok(AH.costOf(brMist).bb === 6.2 && AH.costOf(brMist).kind === 'table', 'cost: table answer lossBB');

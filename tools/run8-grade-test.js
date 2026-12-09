@@ -54,6 +54,20 @@ const neg = {
   'club-post-light-call': [mk({}), mk({ street: 'flop', ...hand(F.AIR), br: { pick: 'call', posterior: { 1: REG } } }), mk({ street: 'turn', facing: false, need: null, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', posterior: { 1: REG } } }), mk({ street: 'river', ...hand(AIR), br: { pick: 'fold', posterior: { 1: STAT } } }), mk({ street: 'flop', ...hand(F.MED), br: { pick: 'raise:9', posterior: { 1: REG } } }), mk({ street: 'preflop', br: { pick: 'fold' } })],
   'club-post-pot-control': [mk({ street: 'turn', facing: false, players: 2, ...hand(['Kh Ac', 'Ks 7d 2c 9h']), br: { pick: 'check' } }), mk({ street: 'turn', facing: false, players: 3, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'turn', facing: false, players: 3, pot: 30, ...hand(['Kh Ac', 'Ks 7d 2c 9h']), br: { pick: 'bet:20', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'turn', facing: false, players: 3, ...hand(['7h 7s', 'Ks 7d 2c 9h']), br: { pick: 'check', live: [1, 2], posterior: { 1: REG, 2: REG } } }), mk({ street: 'preflop', facing: false, players: 3, br: { pick: 'check' } }), mk({ street: 'river', facing: false, players: 3, ...hand(STR), br: { pick: 'bet:15', live: [1, 2], posterior: { 1: REG, 2: REG } } })],
 };
+// HEAL R2 (B-097 / B-195): a leak is typed by the SITUATION, not by the table answer. Fixtures that differed from a positive only by
+// the answer are positives now; a facing-a-bet spot left no-bluff-station (it never reads "you call"); a flop bet into one pair
+// multiway left pot-control for the flop/turn facing-a-bet pair (light-call / over-fold).
+const mv = (from, is, to) => { for (const i of [...is].sort((a, b) => b - a)) to.push(from.splice(i, 1)[0]); };
+mv(neg['club-post-fold-river'], [0], pos['club-post-fold-river']);
+mv(pos['club-post-no-bluff-station'], [1], neg['club-post-no-bluff-station']);
+mv(neg['club-post-no-bluff-station'], [0, 5], pos['club-post-no-bluff-station']);
+mv(neg['club-post-thin-value'], [0, 5], pos['club-post-thin-value']); neg['club-post-thin-value'].push(mk({ facing: false, ...hand(MON), br: { pick: 'check' } }));
+mv(neg['club-post-mw-cbet'], [1], pos['club-post-mw-cbet']);
+mv(neg['club-post-call-maniac'], [0], pos['club-post-call-maniac']);
+mv(pos['club-post-pot-control'], [4], neg['club-post-pot-control']);
+mv(neg['club-post-pot-control'], [2, 5], pos['club-post-pot-control']);
+{ const lc = neg['club-post-light-call']; ok(leakOfPost(lc[1]) === L.OVER_FOLD && leakOfPost(lc[4]) === L.OVER_FOLD && leakOfPost(lc[0]) !== L.OVER_FOLD, 'HEAL B-097: a flop/turn bet where the answer is call or raise is an over-fold chance'); }
+ok(L.bookOf(mk({ br: { posterior: { 1: REG } } })) === L.OTHER && L.bookOf(mk({ street: 'preflop' })) === null, 'HEAL B-099 c: a graded spot no type claims books to "other spots"');
 for (const id of LEAK_IDS) {
   const p = pos[id], n = neg[id];
   const gotP = p.map(leakOfPost), gotN = n.map(leakOfPost);
@@ -81,12 +95,12 @@ const POS = ['UTG', 'MP', 'CO', 'BTN', 'SB', 'BB'];
 const optsOf = (pick, bad) => [{ key: 'fold', bb: pick === 'fold' ? 0 : -9, lo: pick === 'fold' ? -0.2 : -9.5, hi: pick === 'fold' ? 0.2 : -8.5 }, { key: 'call', bb: pick === 'call' ? 1 : -3.5, lo: pick === 'call' ? 0.6 : -3.9, hi: pick === 'call' ? 1.4 : -3.1 }];
 const mkOpts = (close) => close ? [{ key: 'fold', bb: 0, lo: -1, hi: 1 }, { key: 'call', bb: -0.2, lo: -1.5, hi: 1.2 }] : [{ key: 'fold', bb: 0, lo: -0.3, hi: 0.3 }, { key: 'call', bb: -3, lo: -3.4, hi: -2.6 }];
 let seat = 0;
-function play(chosen, { close = false, brState = 'ready', assisted = false, estimate = false, to = null, posterior = PASS } = {}) {
+function play(chosen, { close = false, brState = 'ready', assisted = false, estimate = false, to = null, posterior = PASS, pick = 'fold' } = {}) {
   const game = { players: [{ isHero: true, cards: cds('7h Ac'), stack: 100, totalIn: 0 }], positions: () => [POS[seat++ % 6]], bb: 2, board: cds('Ks 7d 2c 9h 3c'), result: null };
   H.beginHand(game, 'clubwpt');
   const rec = { street: 'river', pos: 'BB', hand: 'A7o', chosen, grade: 'Good', gcls: 'g', mix: [{ t: 'f', label: 'Fold', freq: 0.9 }, { t: 'c', label: 'Call', freq: 0.1 }], quality: 'solved', facing: true, firstAct: false, board: cds('Ks 7d 2c 9h 3c'), pot: 20, need: 0.4, mode: 'clubwpt', answerKind: 'balanced-fallback' };
   if (assisted) rec.assisted = true; if (estimate) rec.estimate = true;
-  const br = brState === 'ready' ? { options: mkOpts(close), pick: 'fold', close, posterior: { 1: posterior } } : null;
+  const br = brState === 'ready' ? { options: pick === 'fold' ? mkOpts(close) : optsOf(pick), pick, close, posterior: { 1: posterior } } : null; // HEAL: pick 'call' = folding is the mistake
   CP.decorate(rec, { br, brState, to, hero: cds('7h Ac'), players: 2, bettor: 1, live: [1] });
   rec.leak = H.leakOf(rec);
   H.logDecision(rec); H.endHand(game);
@@ -105,21 +119,23 @@ CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz'); ok(CP.gradingOn() && CP.a
 play('c'); play('c'); play('f'); play('c', { close: true });
 let c = CP.chances(idF), st = JSON.parse(localStorage.getItem('pc-club-post-v1')).ids[idF];
 ok(c.n === 4 && st.n === 4 && st.m === 2, 'counted 4 chances, 2 mistakes (3 BB loss each; fold = right; a call that overlaps the pick and loses 0.2 BB = not a mistake): n=' + st.n + ' m=' + st.m);
-ok(st.loss === 6 && CP.topLeak() && CP.topLeak().id === idF && CP.topLeak().bb === 150 && CP.topLeak().n === 4 && CP.topLeak().words === LEAK_WORDS[idF], 'topLeak = ' + JSON.stringify(CP.topLeak()) + ' (BB lost per 100 chances)');
+{ const hp = CP.handsPlayed(), t = CP.topLeak(); ok(st.loss === 6 && t && t.id === idF && t.bb === Math.round(10 * 100 * 6 / hp) / 10 && t.perSpot === 150 && t.n === 4 && t.words === LEAK_WORDS[idF], 'HEAL B-132: topLeak priced per 100 hands played (' + hp + ' hands), per 100 spots second: ' + JSON.stringify(t)); }
 play('c', { brState: 'working' }); play('c', { brState: 'estimate' }); play('c', { assisted: true }); play('c', { estimate: true });
 const e1 = play('c', { brState: 'estimate' });
 ok(e1.answerKind === 'estimate' && !e1.br && !e1.postLeak, 'estimate / not-ready record: answerKind estimate, no br, no postLeak');
 ok(CP.chances(idF).n === 4, 'working / estimate / assisted / estimate:true records never count (still 4)');
-const pf = play('c', { posterior: REG }); ok(pf.postLeak === null && CP.chances(idF).n === 4, 'non-leak spot (bettor not passive) has no postLeak and no chance');
+const pf = play('c', { posterior: REG }); ok(pf.postLeak === L.OTHER && CP.chances(idF).n === 4 && CP.chances(L.OTHER).n === 1 && CP.chances(L.OTHER).n === CP.data().ids[L.OTHER].n, 'HEAL B-099 c: a spot no type claims (bettor not passive) books to "other spots", not to the leak');
 // flat 50% never closes
 CP.reset(); localStorage.removeItem('pc-club-post-v1'); localStorage.removeItem('pc-club-post-state-v1'); CP.reset();
 for (let i = 0; i < 60; i++) play(i % 2 ? 'f' : 'c'); ok(CP.closed().length === 0, 'flat 50% over 60 chances never closes');
 // closing: 20 wrong then 20 right (total 45 chances so far counting 5 above)
 CP.reset(); localStorage.removeItem('pc-club-post-v1'); localStorage.removeItem('pc-club-post-state-v1'); CP.reset();
-for (let i = 0; i < 20; i++) play('c');
-ok(CP.closed().length === 0 && CP.chances(idF).now.pct === 0, '20 mistakes: not closed');
-for (let i = 0; i < 19; i++) play('f'); ok(CP.closed().length === 0, '39 chances: not closed (needs 2x20)');
-play('f'); ok(CP.closed().includes(idF), 'closed after 20 wrong then 20 right (80% bar + gain): ' + JSON.stringify(CP.chances(idF)));
+// HEAL R2: the type holds both answers (fold right / call right), so the one-button gate can be beaten by real skill
+const pk = (i) => (i % 2 ? 'call' : 'fold'), wrong = (i) => (pk(i) === 'fold' ? 'c' : 'f'), right = (i) => (pk(i) === 'fold' ? 'f' : 'c');
+for (let i = 0; i < 20; i++) play(wrong(i), { pick: pk(i) });
+ok(CP.closed().length === 0 && CP.chances(idF).before.pct === 0 && CP.chances(idF).now.n === 0, '20 mistakes: not closed (before 0%, nothing after it yet)');
+for (let i = 0; i < 19; i++) play(right(i), { pick: pk(i) }); ok(CP.closed().length === 0, '39 chances: not closed (needs 2x20)');
+play(right(19), { pick: pk(19) }); ok(CP.closed().includes(idF), 'closed after 20 wrong then 20 right (80% bar + gain + beats one button): ' + JSON.stringify(CP.chances(idF)));
 ok(CP.topLeak() === null && CP.pendingClosed().length === 1, 'closed leak leaves topLeak; moment pending');
 // 6-max untouched
 const after = derived(), afterDump = dump();
@@ -148,10 +164,10 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(tl && tl.id === 'club-post-pot-control' && tl.words === LEAK_ACT_WORDS['club-post-pot-control'].call && !/\b(bet|bets|raise|bluff)\b/i.test(tl.words.split('.')[0]), 'pot-control after calls reads "' + (tl && tl.words) + '" (no bet/raise/bluff)');
   const st0 = JSON.parse(localStorage.getItem(CP.KEY)).ids['club-post-pot-control'];
   ok(st0.acts && st0.acts.call === 3, 'store keeps the chosen kind of each mistake: ' + JSON.stringify(st0.acts));
-  const nb = (chosen) => { const r = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen, lossBB: 5, pickLo: -0.2, chosenHi: -4, posterior: { 1: STAT }, bettor: 1 } }); r.postLeak = leakOfPost(r); return r; };
+  const nb = (chosen) => { const r = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen, lossBB: 5, pickLo: -0.2, chosenHi: -4, posterior: { 1: STAT }, bettor: 1 } }); r.postLeak = L.bookOf(r); return r; };
   for (let i = 0; i < 2; i++) CP.recordDecision(nb('call'));
-  ok(!/bluff/i.test(CP.wordsOf('club-post-no-bluff-station')), 'no-bluff-station on air facing a bet, he called: "' + CP.wordsOf('club-post-no-bluff-station') + '" never says he bluffed');
-  ok(leakWords('club-post-no-bluff-station', { bet: 2, call: 1 }) === LEAK_WORDS['club-post-no-bluff-station'] && leakWords('club-post-pot-control', { bet: 1 }) === LEAK_WORDS['club-post-pot-control'] && leakWords('club-post-pot-control', { call: 2, bet: 2 }) === LEAK_WORDS['club-post-pot-control'] && leakWords('club-post-mw-cbet', null) === LEAK_WORDS['club-post-mw-cbet'], 'leakWords: bets keep the default sentence; ties and no record fall back to it');
+  ok(nb('call').postLeak === L.OTHER && !/bluff/i.test(CP.wordsOf(L.OTHER)) && /you call/.test(CP.wordsOf(L.OTHER)), 'HEAL B-195: air facing a river bet is no longer a no-bluff-station spot; his calls read "' + CP.wordsOf(L.OTHER) + '"');
+  ok(leakWords('club-post-no-bluff-station', { bet: 2, call: 1 }) === LEAK_WORDS['club-post-no-bluff-station'] && leakWords('club-post-pot-control', { bet: 1 }) === LEAK_ACT_WORDS['club-post-pot-control'].bet && leakWords('club-post-pot-control', { call: 2, bet: 2 }, { bet: 9, call: 1 }) === LEAK_ACT_WORDS['club-post-pot-control'].bet && leakWords('club-post-pot-control', { call: 2, fold: 2 }) === LEAK_ACT_WORDS['club-post-pot-control'].call && leakWords('club-post-mw-cbet', null) === LEAK_WORDS['club-post-mw-cbet'], 'HEAL B-007: leakWords from the act; a tie goes to the costlier act, then a fixed order, never to the default; no record = default');
   ok(Object.values(LEAK_ACT_WORDS).every(o => Object.values(o).every(w => /^[A-Z].*\.$/.test(w) && !/\b(EV|equity|MDF|node|range advantage)\b/.test(w))), 'action sentences: plain, no jargon');
   const rows = CP.progressRows();
   ok(rows.length === 2 && rows.every(r => r.m > 0) && rows.find(r => r.id === 'club-post-pot-control').words === tl.words, 'Progress rows only for leaks he committed, same sentence as the home card: ' + rows.map(r => r.id).join(','));
@@ -162,16 +178,18 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
 // ---------- B-012: the home card never prices, compares or calls him clean from a handful of spots ----------
 {
   const HM = await import('../js/club-home.js');
-  const top = (n, m, loss) => ({ id: 'club-post-fold-river', words: LEAK_WORDS['club-post-fold-river'], bb: +(100 * loss / n).toFixed(1), n, m, loss, early: n < 10 });
-  const ch = (n) => { const bn = Math.min(20, Math.floor(n / 2)), nn = Math.min(20, n - bn); return { before: { pct: 0, n: bn }, now: { pct: 50, n: nn }, n }; };
+  const top = (n, m, loss) => ({ id: 'club-post-fold-river', words: LEAK_WORDS['club-post-fold-river'], bb: +(100 * loss / 50).toFixed(1), perSpot: +(100 * loss / n).toFixed(1), n, m, loss, early: n < 10 }); // HEAL B-132: bb = per 100 hands (50 hands)
+  const ch = (n) => { const bn = Math.min(20, n), nn = Math.min(20, n - bn); return { before: { pct: 0, n: bn, k: 0 }, now: { pct: 50, n: nn, k: Math.round(nn / 2) }, n }; }; // HEAL B-103: before = the first 20, now = after it
   const h3 = HM.homeInnerHTML({ top: top(3, 1, 6.5), chances: ch(3), totalN: 3 });
   ok(!/every 100|data-bb/.test(h3) && /Mistake in 1 of 3 spots/.test(h3) && /Early read: 6.5 BB lost so far/.test(h3) && !/data-before-now/.test(h3), '3 spots: "1 of 3 spots", early read with the real loss, no BB/100 price, no before -> now');
   const h1 = HM.homeInnerHTML({ top: top(1, 1, 3), chances: ch(1), totalN: 1 });
   ok(/of 1 spot like/.test(h1) && !/\b1 spots\b/.test(h1), 'one spot reads "1 spot", never "1 spots"');
   const h12 = HM.homeInnerHTML({ top: top(12, 5, 20), chances: ch(12), totalN: 12 });
-  ok(/data-bb="166.7"/.test(h12) && /every 100 spots/.test(h12) && /Mistake in 5 of 12 spots/.test(h12) && !/data-before-now/.test(h12) && /each need 10 spots/.test(h12), '12 spots: price shown, still "k of n", before -> now held (6 and 6 per window)');
+  ok(/data-bb="40"/.test(h12) && /40 BB per 100 hands/.test(h12) && /166.7 BB per 100 spots/.test(h12) && /vs this table/.test(h12) && /Mistake in 5 of 12 spots/.test(h12) && !/data-before-now/.test(h12) && /each need 10 spots/.test(h12), '12 spots: price shown, still "k of n", before -> now held (6 and 6 per window)');
   const h20 = HM.homeInnerHTML({ top: top(20, 8, 30), chances: ch(20), totalN: 20 });
-  ok(/data-before-now data-before="0" data-now="50"/.test(h20) && /first 10 spots/.test(h20), '20 spots: before -> now shown (10 and 10)');
+  ok(!/data-before-now/.test(h20) && /data-before-note/.test(h20), 'HEAL B-103: 20 spots = the first window only, no before -> now yet');
+  const h30 = HM.homeInnerHTML({ top: top(30, 8, 30), chances: ch(30), totalN: 30 });
+  ok(/data-before-now data-before="0" data-now="50"/.test(h30) && /first 20 spots/.test(h30) && /latest 10/.test(h30) && /data-bar/.test(h30) && /Closes at/.test(h30), 'HEAL B-103 / B-209: 30 spots: first 20 (frozen) -> latest 10, the close bar under it');
   const e5 = HM.homeInnerHTML({ top: null, chances: null, totalN: 5 }), e25 = HM.homeInnerHTML({ top: null, chances: null, totalN: 25 });
   ok(/too few graded spots to call it clean/.test(e5) && !/Nothing is leaking/.test(e5) && /data-club-empty="early"/.test(e5), 'no mistake over 5 spots: "too few graded spots to call it clean"');
   ok(/Nothing is leaking over 25 graded spots/.test(e25), 'no mistake over 25 spots: clean');
@@ -179,7 +197,7 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   globalThis.localStorage = new Mem(); CP.reset(); CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz');
   const fr = (bad) => { const r = mk({ br: { chosen: bad ? 'call' : 'fold', lossBB: bad ? 3 : 0, pickLo: -0.2, chosenHi: bad ? -2 : 0.2 } }); r.postLeak = leakOfPost(r); return r; };
   for (let i = 0; i < 12; i++) CP.recordDecision(fr(i % 4 === 0));
-  const nb = () => { const r = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen: 'call', lossBB: 20, pickLo: -0.2, chosenHi: -19, posterior: { 1: STAT }, bettor: 1 } }); r.postLeak = leakOfPost(r); return r; };
+  const nb = () => { const r = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen: 'call', lossBB: 20, pickLo: -0.2, chosenHi: -19, posterior: { 1: STAT }, bettor: 1 } }); r.postLeak = L.bookOf(r); return r; };
   CP.recordDecision(nb()); CP.recordDecision(nb());
   const t = CP.topLeak();
   ok(t.id === 'club-post-fold-river' && !t.early && t.n === 12 && t.m === 3, 'topLeak: the priced leak (12 spots, 75 BB/100) beats a 2-spot early read at 2000 BB/100: ' + JSON.stringify(t));
@@ -187,23 +205,23 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
 // ---------- B-016: Progress rows label the numbers, colour by direction, say how far the verdict is ----------
 {
   const HM = await import('../js/club-home.js');
-  const row = (n, m, b, w, closed = false) => { const bn = Math.min(20, Math.floor(n / 2)), nn = Math.min(20, n - bn); return { id: 'club-post-fold-river', words: 'W.', n, m, closed, chances: { before: { pct: b, n: bn }, now: { pct: w, n: nn }, n } }; };
-  const up = HM.progressRowsHTML([row(30, 9, 60, 75)]), down = HM.progressRowsHTML([row(30, 9, 75, 60)]), flat = HM.progressRowsHTML([row(30, 9, 70, 72)]), early = HM.progressRowsHTML([row(6, 2, 100, 100)]);
-  ok(/Played right 60% &rarr; 75% \(30 spots\)/.test(up) && /data-dir="up"/.test(up) && /dir-up/.test(up), 'better: "Played right 60% -> 75% (30 spots)", class dir-up');
-  ok(/data-dir="down"/.test(down) && /data-dir="flat"/.test(flat), 'worse = dir-down, 2 points = flat (grey)');
+  const row = (n, m, b, w, closed = false) => { const bn = Math.min(20, n), nn = Math.min(20, n - bn); return { id: 'club-post-fold-river', words: 'W.', n, m, closed, chances: { before: { pct: b, n: bn }, now: { pct: w, n: nn }, n } }; };
+  const up = HM.progressRowsHTML([row(40, 9, 20, 95)]), down = HM.progressRowsHTML([row(40, 9, 95, 20)]), flat = HM.progressRowsHTML([row(40, 9, 70, 72)]), early = HM.progressRowsHTML([row(6, 2, 100, 100)]), noisy = HM.progressRowsHTML([row(30, 9, 60, 75)]);
+  ok(/Played right 20% &rarr; 95% \(40 spots\)/.test(up) && /data-dir="up"/.test(up) && /dir-up/.test(up), 'better: "Played right 20% -> 95% (40 spots)", class dir-up');
+  ok(/data-dir="down"/.test(down) && /data-dir="flat"/.test(flat) && /data-dir="flat"/.test(noisy) && /no clear change yet/.test(noisy), 'worse = dir-down; HEAL B-142: 60% -> 75% over 20 and 10 spots is inside the noise guard: grey "no clear change yet"');
   ok(/data-dir="pending"/.test(early) && /Played right 4 of 6 spots · early read/.test(early) && !/100%/.test(early) && !/data-before-now/.test(early), 'under 10 per window: "Played right 4 of 6 spots · early read", grey, no bare 100% -> 100%');
-  ok(/30 of 40 chances to a verdict/.test(up) && /Verdict: still open/.test(HM.progressRowsHTML([row(45, 9, 60, 75)])) && /Closed:/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'verdict line: n of 40 chances, then still open / closed');
+  ok(/Closes at 16 of 20 right over your latest 20/.test(HM.progressRowsHTML([row(45, 9, 60, 75)])) && /you have 15 of your first 20/.test(HM.progressRowsHTML([row(15, 3, 60, 75)])) && /Closed/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'HEAL B-209: one finish line with the distance to it, then closed');
   ok(!/dir-up[^"]*"[^>]*style="[^"]*#3ee6a0/.test(up) && !/class="[^"]*\bgo\b/.test(up), 'no green on a Progress row');
 }
 // ---------- B-007: stores written before the fix get their acts rebuilt once from the stored ClubWPT hands ----------
 {
   globalThis.localStorage = new Mem(); CP.reset();
   const CLUB = await import('../js/club-store.js'); CLUB.reset();
-  const d = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen: 'call', lossBB: 5, pickLo: -0.2, chosenHi: -4, posterior: { 1: STAT }, bettor: 1 } }); d.postLeak = leakOfPost(d);
+  const d = mk({ street: 'river', facing: true, ...hand(AIR), br: { pick: 'fold', chosen: 'call', lossBB: 5, pickLo: -0.2, chosenHi: -4, posterior: { 1: STAT }, bettor: 1 } }); d.postLeak = 'club-post-no-bluff-station'; // what the old rules booked
   localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', decisions: [d, d] }], leaks: {}, live: null }));
   localStorage.setItem(CP.KEY, JSON.stringify({ v: 1, ids: { [d.postLeak]: { n: 5, m: 2, loss: 10, seq: { f: '00111', l: '00111' }, last: 1 } } }));
   CLUB.reset(); CP.reset();
-  ok(d.postLeak === 'club-post-no-bluff-station' && !/bluff/i.test(CP.wordsOf(d.postLeak)) && JSON.parse(localStorage.getItem(CP.KEY)).ids[d.postLeak].acts.call === 2 && JSON.parse(localStorage.getItem(CP.KEY)).ids[d.postLeak].n === 5, 'old store without acts: rebuilt once from stored hands (2 calls), sentence no longer says bluff, n untouched');
+  { const S = CP.data(), O = S.ids[L.OTHER]; ok(O && O.n === 2 && O.acts.call === 2 && !/bluff/i.test(CP.wordsOf(L.OTHER)) && S.legacy && S.legacy.n === 3 && JSON.parse(localStorage.getItem(CP.KEY)).rules === 2, 'HEAL rules v2: an old store is rebuilt once from the stored hands (air facing a bet -> other spots, 2 calls), the 3 spots no longer stored kept as legacy so lifetime totals never fall'); }
   CLUB.reset();
 }
 // ---------- B-017: thin loose/tight pairs hidden, 'Most frequent' until priced, two labelled cards ----------
@@ -234,8 +252,8 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(lr && lr.eq.m === 2 && lr.n === 0, 'Progress lists light-call from its equity grades alone');
   const ph = HM.progressRowsHTML(rows);
   ok(/data-eq-light data-k="2" data-n="3"/.test(ph) && /Equity vs price/.test(ph) && !/Played right/.test(ph) && /No spot graded vs this table yet/.test(ph), 'Progress row: equity line labelled, no vs-this-table numbers');
-  const hh = HM.homeInnerHTML({ top: null, chances: null, totalN: 0, pending: [], eq: CP.eqSummary() });
-  ok(/data-eq-light/.test(hh) && /Not a table grade; no BB price/.test(hh) && !/BB every 100/.test(hh), 'home card: equity-vs-price line, never priced');
+  const hh = HM.homeInnerHTML({ top: null, chances: null, totalN: 0, pending: [], eq: CP.eqSummary() }), hl = HM.homeInnerHTML({ top: { id: LIGHT, words: 'W.', n: 3, m: 1, loss: 2, bb: 1, perSpot: 50 }, chances: null, totalN: 3, pending: [], eq: CP.eqSummary() });
+  ok(!/data-eq-light/.test(hh) && /data-eq-light/.test(hl) && /Equity vs price/.test(hl) && !/BB per 100 hands[^<]*Equity/.test(hl), 'HEAL B-122: the equity-vs-price line shows only under light-call as the top leak, never priced');
   // a table-graded light call still counts in the table record, separately
   const t = mk({ street: 'turn', ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'fold', chosen: 'call', lossBB: 3, pickLo: -0.2, chosenHi: -2, posterior: { 1: REG } } }); t.postLeak = leakOfPost(t);
   ok(t.postLeak === LIGHT && CP.recordDecision(t) && CP.chances(LIGHT).n === 1 && CP.eqSummary().n === 3 && !t.eqGrade, 'table-graded light call: table record +1, equity record unchanged');

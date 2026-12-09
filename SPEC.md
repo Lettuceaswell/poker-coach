@@ -273,3 +273,34 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - B-011 (built): 'Drill this leak' aims the drills at the leak shown (6-max focus). At ClubWPT the button and tile name the postflop leak the ClubWPT drills actually aim at ('Drill your top postflop leak: …'), never the preflop leak shown above it.
 - B-029 (built): at ClubWPT the home Ladder tile shows the ClubWPT postflop ladder (rung k of 6, rung name, done count).
 - B-049 (built): ClubWPT warm-up/Today exits start a fresh table (joinTable), like the Play tile.
+
+### HEAL W1-LEDGER: one ledger (2026-12-09, built)
+
+- **R1 / B-126 / B-150 (built):** `js/ledger.js` is the one read model.
+  - Every count on home, Progress, Analysis Stats and Leaks, Report and the end-of-table line comes from `summary({scope, window})`. Windows: all, last N hands, day, session, last N days. Every window carries a label.
+  - Hands leaving the 400-hand store are retired into per-day totals (pc-ledger-v1), so lifetime totals never fall.
+  - Hands lost before the ledger existed are counted from hand numbers and labelled.
+- **B-097 a+b, B-195 (built):** a postflop spot's leak type comes from the situation, not his pick.
+  - Flop/turn bets are one pair of types: light-call (table says fold, he calls or raises) and over-fold (table says call or raise, he folds). For the one-button gate the pair is judged as one family.
+- **B-099 c (built):** every graded postflop spot is booked to a type or to "other spots".
+- **B-198 (built):** at ClubWPT, preflop leaks are graded on the table answer when it coloured the chip. Balanced preflop leaks are kept apart and labelled.
+- **B-210 (built):** ClubWPT Balanced postflop is "not measured", never 0.
+- **B-100 a, B-103, B-209, B-230 (built):** close rule in `leakstate.judge`. The before window is frozen at the first 20 chances. Two paths:
+  - **Gain** (first window under 55%): latest 20 at least 80%, +15 points, 99% Wilson intervals apart.
+  - **Absolute:** 58 of the latest 60.
+
+  Both need the latest window to beat the best one-button policy (always check or fold, check or call, bet or raise) by 10 points on the same spots. "Not a leak" needs the same.
+  - One finish line text with the distance to it.
+  - Old closes the new rule refuses are revoked.
+  - Gate test: `tools/heal/constant-policy-test.js`. Constant players never close or read "better"; a learner does.
+- **B-136 (built, data):**
+  - Reopen = last 15 chances under 65% right, recorded as an event.
+  - Retention check = 5 chances starting 7 days after a close.
+  - Closed leaks are listed apart, in past tense.
+- **B-129 a, B-132 (built):**
+  - Ranking uses BB per 100 hands played, with the per-spot rate steadied toward his pooled rate (10 pseudo-spots). The number shown is the ranking number.
+  - Per 100 spots is a labelled second number.
+  - Hands behind an open leak's price are pinned past the cap (max 60).
+- **B-246 (built, data):** win rate per 100 hands with a 95% range, also in buy-ins.
+- **B-162 (built):** ClubWPT decisions are booked into the records when the hand is saved, not when he acts.
+- **B-112 (partial):** Progress and Stats say "postflop answers without a mistake, Close counts". The warm-up end screen still counts Best only.
