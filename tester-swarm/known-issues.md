@@ -1,8 +1,172 @@
-# Already known (generated 2026-12-08 by kit/known-issues.mjs; do not edit by hand)
+# Already known (generated 2026-12-09 by kit/known-issues.mjs; do not edit by hand)
 
 A finding that repeats an OPEN item below scores 0. A new angle on one (a different screen, a worse consequence, a cheaper repro) scores as a new finding if you say which item it extends.
 
-## Open backlog items (21)
+## Open backlog items (192)
+- B-007: The postflop leak sentence blames him for bluffing or betting one pair too big when he only called
+- B-014: Why text contradicts itself ("A maniac rarely bluffs", station "raises the river" after a plain bet, gap vs a different option)
+- B-061: The table's exploit reasons are canned and contradict themselves
+- B-101: An off-tree bet is graded as the nearest solver size: a 1 BB min-bet is priced as "All-in 39.2" (38 BB of fake leak cost) or called Best vs a 33% bet
+- B-102: Progress headline is the latest day only under an all-time caption ("50%, 2 days, 114 graded spots" was tonight's 14 spots); sparkline weights a 4-spot day like a 127-spot day
+- B-103: The "before" in before -> now keeps moving (43% -> 47% -> 53%) and can flip to "worse" with no change in play; price is all-time only
+- B-104: The pinned Next/Finish bar covers the verdict, reason and BB after answering; landscape answer buttons cover the question
+- B-106: The set's "item N of M" grows with every miss (1 of 13 -> 17 of 17) and the minute estimate ignores returns
+- B-107: The decision that ends his hand (any fold, a river or all-in call) never shows its grade at the table
+- B-108: Answer shown before he answers on new surfaces: orbit calibration and Today placement print the method and a worked example with the answer's own numbers; Ladder rung 1's worked example is drill 6
+- B-110: Board-only made hands are classed as one pair: a wheel or a board flush where hero pairs a board card counts as "medium", so thin-value items and live leak chances say "bet, worse hands call"
+- B-111: Ladder rung 3 drills: always Check scores 8 of 8; the first bet answer appears only in the checkpoint
+- B-112: The same warm-up has two scores (end screen "5 of 13" vs Progress "8 of 12"); a set with a missed preflop item reads "7 of 7 (100%)"
+- B-113: Ladder end screens (drills done, checkpoint fail, Stop) list no misses and no BB
+- B-117: "Safer pick" wording is backwards for a Check ("yours is worth more ... but risks more"), and a "safer" bet sits below the check row
+- B-118: One step, different BB numbers ("about 4.3 BB worse" vs "cost 4.4 BB"); replay prices Close rows but not Mistake rows
+- B-119: Folding KK preflop: replay shows MISTAKE (Balanced) but the Hands row says "not graded" and Mistakes/Clean file it under Clean
+- B-120: Stats and Leaks mislabel scope: lifetime rows under "THIS TABLE", "739 of 739 count" while 219 were ungraded, leak prices with no n
+- B-121: Leak-closed moment headlines the fault sentence in present tense, has no BB and no "vs this table" tag
+- B-122: The light-call "you called 5 of 8 ... could not pay for" line sits under the NEW top leak right below "Leak closed", with no time frame
+- B-126: Graded-spot totals go DOWN as he plays (195 -> 181), day 1 of the trend is rewritten, "Last 30 days (400 hands)" is really the last 400 hands
+- B-127: Ladder examples and items contradict their rung text: a board-flush chop as the "thin value" example, an all-in as the "call down" example, TPTK folded under "worth a raise"
+- B-133: Drill prompt sizes a faced bet against a pot that includes later callers: "small, 25%" when it was 50%
+- B-134: With "After I act", a Why opened for the last decision swaps to the NEXT decision's answers while he decides, and that decision isn't marked Assisted
+- B-137: Leaving a set early loses it: the back arrow closes with no summary, a reload restarts Today at item 1 though answers were scored, and "Last set" skips partial sets silently
+- B-139: Orbit-review verdict states a rule whose numbers say "call" (need 25%, had 31%) then says fold; builds a raise rule from the call price
+- B-140: An Estimate spot's Why opens "Your decision is graded and counted" then says "It does not count"
+- B-141: Chip's hand name drops the draw ("second pair" for second pair + nut flush draw), so a jam looks crazy
+- B-142: Progress colours one-answer swings as better/worse (8/12 -> 7/12 red)
+- B-143: Warm-up miss list opens without the board or hole cards
+- B-144: The same top-leak spot (5h Jc on 2c Ac Kh) is dealt as a new item in most sessions across days
+- B-145: The Why calls ten-high or a gutshot a "medium hand" (69 baked copies)
+- B-146: Rung 3 drills reuse rung 2 items, including an off-shape river spot in the "multiway flop" rung
+- B-147: Rung text gaps: rung 1 "sets still call" while the sets dealt are the nuts (raise); rung 3 "you raised and two or three called" over limped 4-5 player items
+- B-148: Warm-up size follows tap speed with no floor: after a mashed day it serves 30+ spots and still says "about 5 min"
+- B-149: "Clean" filter includes ungraded hands
+- B-150: Report and Stats counts don't reconcile (72% vs 67% on the same 60 decisions; 245 + 60 vs 267)
+- B-151: Review is hard to study from: cards lack hole cards, board and units; "costliest first" covers only the last 30 decisions
+- B-152: The Play tile shows ClubWPT's result under "6-Max Cash", then mixes both games after a Game switch
+- B-153: A restore that drops a whole game's history (187 ClubWPT hands) gets the same calm question; nothing keeps a copy
+- B-156: Table layering: bet chips drawn over the Why sheet, Paper look clips the swipe hint, size chips 2 px into the action row
+- B-157: One session, three names: "Warm-up" card, "Today" counter, "Warm-up done"
+- B-158: Hand-end win chip shows the gross pot in gold (+10 BB, net +7) and covers the winner's cards
+- B-159: Drills tile keeps "N due today" after a set cleared them, until reload
+- B-160: Same rung-6 spot (9h9s on Ad8s4c2h6d vs a maniac) is "Fold, calling costs 11 BB" in a drill and "Call +34.5 BB" in the checkpoint
+- B-162: A mid-hand reload drops the hand but keeps its graded mistake in the leak record ("1 of 1", 3.68 BB) with no hand to open
+- B-163: Hints fade on lifetime accuracy pooled over all leaks (blind folds included), and opening a Hint isn't recorded
+- B-165: Switching Game mid-hand in the gear sheet drops the hand with no confirm
+- B-166: A 6-way river answer worked 11.9 s then ended as an Estimate
+- B-167: Rows read "mistake -0.0 BB Balanced" next to winning hands
+- B-168: "KK is near the top of that range (top 18% by strength)" reads as if kings were a top-18% hand
+- B-169: End screen says "27 come back tomorrow" while home says 12 are due today
+- B-170: "Where it happened" rows show the hand's last street and final pot, not the leak decision
+- B-171: Progress's 6-max block says "No sessions yet" to a ClubWPT player with 114 drill answers
+- B-172: Ladder tile "0 done, checkpoint 6 of 8" reads as 6 of 8 passed
+- B-173: Drill touch layout: answers jump 50-100 px on reveal, Ladder/Concepts answers in the top half with wrapped pills, 40 px ghost buttons, Show numbers under Next
+- B-174: His own wrong tap isn't marked, the verdict has no aria-live, cards have no accessible names
+- B-175: No pressed/loading state for ~1 s after tapping a tile on a slow link
+- B-176: Replay shows two "Turn" rows for one turn and chips carry no BB
+- B-177: Home's preflop leak card shows the #2 habit while Analysis > Leaks ranks another first
+- B-178: Report export isn't machine-readable (text in the BB column, no counts); "UTG1" vs Library "UTG+1"
+- B-179: Library never says "preflop only, 100 BB, rake cap"; first-in completes labelled "Call" not "Limp"
+- B-180: Restore silently rolls back device settings (Look, Coach, Amounts)
+- B-181: Auto-fold's note says Coach Off turns it off, but it can be switched on with Coach Off and is silently cleared later
+- B-182: Table coach pill cycles Always/After only (no Off) and says "Coach on" where the sheet says "Always"
+- B-183: Suits in Ladder lesson text ignore the 4-colour deck setting
+- B-184: Lounge look: drill background stops with a hard seam two-thirds down
+- B-186: A parseable but hand-edited backup passes the check, then breaks Hands/startup, and the replaced data is gone
+- B-187: A second open tab overwrites a restore on its next hand
+- B-195: Two "call too much" leaks show opposite scores for one habit: Progress "You call bets with nothing ... Played right 82%" next to home "Mistake in 19 of 19"
+- B-196: The hand name under his cards ignores a board pair: two pair shows as "a pair of sixes" / "pocket twos", and "Ace high" when the board pair plays
+- B-197: The baked drill file disagrees with itself: "Call BEST" at -4.2 BB while Fold is +0.0 (7 of 258 picks are not the best row), and 11 of 36 priced reason lines quote a different BB than their rows
+- B-198: At the ClubWPT table the #1 preflop "Why you're losing" habit is graded against Balanced ("hands the solver folds") while the chip graded the same click against the table
+- B-199: Balanced says "Fold 100%" with a jack-high flush facing a 16 BB river bet into 44.5 (the sheet's own bullets say win about 90%, need 26%)
+- B-200: "Bet thinner" is printed over pot-size picks, full houses and overpairs, and every reader takes it as "bet smaller"
+- B-201: The Why gives three strength numbers that point different ways ("beats 94% of the hands you would play this way" / "win 57% against theirs" / "across all ... 49%"; 19% / 13% / 73% next to a +80 BB bet)
+- B-202: The red MISTAKE chip doesn't look tappable (an unexplained "?") and stops opening the Why on his own turn, so the mistake he is reading can't be explained
+- B-203: BB figures are long-run averages (later streets included, or practice) but read as this hand's money: "calling 6.5 cost 17 BB", "BEST" check at -4.9 BB, "Folding saves 25.8 BB", "Lost about 47.8 BB" in a drill, MISTAKE on a pot he won
+- B-204: "Both answers agree here" when the table bets pot and Balanced jams (or table 15.5 vs Balanced 10), and the why-they-differ line is one of six canned causes, always the opponents
+- B-205: The withheld-answer note says "our table model suggests betting the turn ... goes against what is known" while the line still shows "Bet 6.5", even when he faces a bet, and never says what to do instead
+- B-206: Table notation a beginner can't read: "83s/52o" as his hand's only name, "BB" as both seat and money ("MISTAKE BB"), unlabelled "80%"/"107%" raise chips, "1 top-up" for a bust, T♠/low-card-first on the end card
+- B-207: After a miss the drill names a colour, not a move: "Against this table the green option is worth 17.0 BB more"
+- B-208: A right answer carries the least information: 111 of 111 BEST reveals say "That is the play" with no BB edge and nothing about his hand
+- B-209: "28 of 40 chances to a verdict" reads as 12 spots from closing; the real bar (80% over the latest 20) is hidden until 40, and one goal has four finish lines (10, 14, 20, 40)
+- B-210: At ClubWPT "Balanced: no priced mistake" reads as a clean record; there is no Balanced postflop grade there at all
+- B-211: The table "Balanced" flop line ("Call 98% · All-in 2%") is shown from a 90-144-iteration, depth-limited solve with no mark
+- B-212: A mid-hand grade is replaced by the next decision's line before he reads it: checking trips "MISTAKE ... costs 15.8 BB" is gone when the bot bets
+- B-213: Drill cards are not labelled: five cards in two rows and no "board" / "your hand", so Q Q J over 9 J read as "queens and jacks"
+- B-214: The pot-odds card's "pot" is before the bet; the drill and Ladder header's "pot" already includes it, so the card's formula gives 5-8 points too low on the app's own drills
+- B-215: The chip's Balanced mix reads as chips or certainty: "Fold 100%", "Bet 84% · Bet 16%" (same word twice, no sizes), "Raise 58% · Check 42%" on a GOOD check
+- B-216: "Close" means fine and not fine in one Why paragraph ("so either is fine" ... "graded close, not fine") and "finished" on home (LEAK CLOSED)
+- B-217: "Range" means three things: a group of hands, a BB error band ("95% range ±0.85", "the ranges overlap") and his own low-high guess (Orbit), two of them in one panel
+- B-218: Multiway Whys never name which player is the bettor ("when a calling station bets like this" with two opponents) and size changes in 4-way pots come with no multiway reason
+- B-219: Cross-day reviews redeal the exact missed hand (answered from memory) and never retire spots he got right: 7 day-0 hands back on day 2, the same KK spot on 3 visits
+- B-220: "Drill your top postflop leak: calling flop and turn bets too light" wraps to three lines in a two-line button; the third is cut off
+- B-221: Ladder rungs sell themselves in statistics: "+9.28 BB per spot vs this table (1091 spots in 400k simulated hands, 95% range ±0.85)"
+- B-222: Maniac rung and hint say "Call, and let them keep betting"; the leak sentence for the same rung blames him for just calling ("raise for value")
+- B-223: Multiway green picks labelled "vs this table (our model)" come from a pot-odds rule of thumb, not the table model
+- B-224: Red means five things on one Why: suit, MISTAKE, raise, minus, and "bets or raises" in the hand-strength bars, so the bars read as a page of errors
+- B-225: "WHY YOU'RE LOSING" sits under "Last table: 5 hands · +2.0 BB"
+- B-226: Words doing two jobs: "medium" sizes the bet and the hand on one drill screen, "cards" means flash cards and playing cards, "spot" is defined only in a 50-word sentence, "After this choice I assume you play on like this" reads as an order
+- B-227: Chip text cut mid-name: "SB · pocket fours, under"
+- B-004: After B-003, an option whose 95% band still overlaps the pick passes however many BB it loses (Ladder AJ: Call "Right" while Raise is worth 23 BB more). Add a gap rule?
+- B-030: Ladder rungs don't teach their lesson: rung 1 text says "fold one pair that is not top pair" then folds top pair, and after the trust gate its items are all Fold (8/8 by tapping Fold; checkpoint reuses 7 of 8); rung 2 mostly rewards raising. Fix how?
+- B-035: The equity line ("34% vs 31% needed") points one way while the pick goes the other. Keep it?
+- B-096: ClubWPT bots and the "vs this table" model fold far too much on the turn. Bots fold to a turn bet more than to a flop or river bet (heads-up turn fold: fish 74%, bigfish 80%, casual 90%; LEAD-VERIFY V1, 40k hands). The pool model copies them (poolbr.js:32, :350), so the coach teaches stabbing stations (ace-high pot stab 3-way +3.4 BB, third pair "bet thinner" at 28%) and fines checks. Cause: bots.js:18-19 fcutL 1.5/1.4 vs flop 0.5/0.33 and river 0.8/0.75; LOG.md:438 set the turn bar to hold WTSD (unsourced ASSUMPTION); tools/score/v8/pool-config.js:14-23 has no turn or river fold target, so the gauge passes 19/19. Retune? Separate sub-question (V5): Hand 184 picks Fold with twos full on A7722 (25.5 BB "mistake") from the river-raise posterior (rraise 0.9), not the turn wall; check it in the same re-score
+- B-097: The light-call leak is one-sided: only fold-is-right spots are chances, so blanket folding aces and closes it; over-folds book to the wrong leak or none; its drills are all Fold. leakOfPost tags a spot by its correct answer: a light-call chance is flop/turn, facing a bet, pick = fold (club-post-leaks.js:129), so folding is always BEST there; the B-058 equity backup (:148-155) is one-sided too. A fold where the pick is call/raise books as call-maniac (:125), as no-bluff-station (:131, no facing guard: an over-fold filed as "you bluff a station"), as pot-control with the bet/raise sentence (:135-137), or as no leak (null). Drills inherit the tag (tools/build-club-drills.js:15/95/122): 34 light-call items, 0 with a non-fold pick. veteran-closed closed it 45% -> 100% by folding every flop/turn bet (LEAD #1; V6). Fix how?
+- B-098: Trust gate is one-sided: river folds can be graded right but never wrong; multiway turn bets are withheld while the same bias on multiway flops/rivers is graded red. trust-gate.js:9 withholds river call/raise picks and :10 multiway turn bet/raise picks (app.js:1395 stores an estimate), so a river fold of Broadway at 72% vs a 31% price is an unpriced Estimate, while multiway flop bets with the same model bias are red Mistakes even when the Why says "Treat this one with care" (poolbr.js:1113-1116; 10.2 BB for checking bottom pair 4-way). T00-T: 8 of 45 decisions ended estimate (6 turn, 2 river), all matching the gate. Widen the gate and make withheld facing-bet spots two-sided?
+- B-099: Graded table mistakes that fit none of the 7 leak types vanish: Progress says "100% right, 0.0 BB lost" on a night with an 8.2 BB Mistake chip. Lead-verified: progress.js:24 counts a decision with no leak id as right (`if (!r.leak) ok++`); leakOfPost returns null for spots outside the 7 types, and Progress counts only rec.postLeak (club-post.js:84). T10-W: a multiway ace-high check fined 8.2 BB, plus 12.3, 1.9 and 1.8 BB over 3 nights, all invisible. Count them?
+- B-100: A leak whose first 20 chances were ~50%+ right can never close, yet its row says "closes at 80% over your latest 20". leakstate.js:29 needs now >= 80%, gain >= 15 pts AND Wilson (z 2.58) lower bound of now > upper bound of before. 20/20 lo = 0.75; 9/20 hi = 0.71 (can close), 11/20 hi = 0.786 (cannot), so any first window >= ~50% is permanently open (LEAD #2, lead-checked). Station leak 16/20, one pair 12/20, multiway c-bet 16/19 can never close. Row text is a fixed string (club-home.js:68). Change the rule?
+- B-105: After the warm-up (and after table hands) home's one big button still says "Start" and runs another warm-up; the table is never promoted. app.js:2331-2334 clubStartHero always sets "Start" -> startToday(); the done line says "Start runs another, then the table" (club-lessons-ui.js:382); the end screen puts Play under a 12-row miss list, two screens down. Only table play moves a leak (leakstate.js:1-2). Extends B-027 (one door holds on a cold launch). Change the hero after the warm-up?
+- B-109: Tier colour doesn't follow BB or pot: 0.5 BB red while 0.8 BB is "Good", 1.1 BB red vs 2.8 BB amber, 2.5 BB lost in a 3.5 BB pot only "Close"; warm-up miss list unsorted. Reopens B-004. br-view.js:42-50 tierOf uses band overlap plus a fixed 3 BB gap (MISTAKE_GAP_BB) and MISTAKE_BB 0.5 (club-post-leaks.js:60), so colour follows overlap, not size. New since B-004(a): four testers saw non-monotonic chips on the table, warm-up and Ladder. Make tiers monotonic in BB?
+- B-114: A Hands row prices only the worst single step at the final pot and street; a preflop fold shows others' "Pot 171 BB, turn" with +0.0. Reopens B-046 (c). SPEC:271 (B-046 c) prices the costliest mistake, never summed; worstMistake (analysis.js:130). New: a multi-street calling leak shows half its cost (17.4 of 25.6 BB) and Cost sort ranks it low. Sum or label?
+- B-115: ClubWPT "Why you're losing" leads with a 2-hand unpriced preflop habit; the priority postflop leak is only a button label; home postflop card can't be tapped; a postflop set's "Leak card" opens the preflop page. openLeakList at ClubWPT is H.topLeaks(..., "clubwpt"), the preflop Balanced list (app.js:2181), headed "Most frequent habit" (leak-words.js:56) with no minimum n; the close-rule footer is static (app.js:2229) while closedLeakRows returns [] at ClubWPT (app.js:2210). New angle on B-017 (home fixed, panel not). Restructure?
+- B-116: Ladder rungs 5-6 "LOST money in the simulation: unproven" still gate progress, count toward "every rung passed", and grade thin-value checks as mistakes. Rung values come from data/club-post-lessons.json bbPer100Spots (club-post-ladder.js:44-47); nothing gates a rung or its drill items on a negative value. SPEC.md:151 removed iso-raise for a value that did not clear 0. Same rule here?
+- B-123: Fold gesture: swipe-up folds even when Check is free (graded Mistake); facing a bet fold is swipe-only and a short flick fails silently; hero cards have no aria name. app.js:990-998 folds on any 70 px swipe while heroTurn with no check-free test; renderActions (app.js:697-706) offers Check/Call, Raise, More only (V3, screenshot work/lead-verify/shots/01-facing-bet.png); T03-W's "Fold" was the pre-action row (app.js:695), stored auto and never counted. Swipe-to-fold stays (CLAUDE.md). What else?
+- B-124: The primary Bet/Raise button defaults to Min (1 BB into 17 BB), so a hurried tap makes a tiny bet that is then mis-graded (B-101). Reopens SPEC:172. app.js:630 pickDefault falls back to list[0] = Min unless the coach is on or a saved preference applies (Levi 2026-12-06, SPEC:172). New: with no small sizes in the tree, every hurried Min tap becomes a priced fake mistake. Change the default?
+- B-125: A constant answer lands exactly one under the checkpoint bar (5 of 8, bar 6) on rungs 1, 4, 5, 6. compose swaps items only until no constant reaches the bar (club-post-ladder.js:136-142), so constant = bar - 1 by construction. Tighten?
+- B-128: Orbit review never opens at ClubWPT (even with the setting On), and ClubWPT "orbits" are blocks of 8 hand numbers that span tables; the Orbit/Calibration switches do nothing there. Reopens B-026. history.js:119 closeOrbitIfDue returns null for mode "clubwpt" (LEAD #3, deliberate code; SPEC says it opens after the BB hand); blocks of 8 are the B-026 fix (SPEC:268). New: calibration only runs inside the orbit review, so his real game gets none. What should ClubWPT do?
+- B-129: The top leak's price and #1 rank can rest on one hand (43.5 of 105.8 BB at n=24), and that hand has aged out of storage. topLeak ranks priced ids by 100*loss/n (club-post.js:166-176): no shrinkage, outlier guard or frequency weight; the hands fall out of the 400-hand store (history.js:9). Rank differently?
+- B-130: Due reviews pile up faster than sets serve them (8 -> 22 -> 46 -> 59 due); yesterday's miss waits behind older reviews. planSession caps cross-day reviews at max(2, floor(nPost/3)) (club-post-drills.js:134) and fills the rest with new spots; every scored answer joins the schedule (:51); due items are served oldest first (:61). Rebalance?
+- B-131: The Ladder has no rung for his top leak (calling flop/turn bets too light); home Ladder points at river folds. RUNGS are fixed (club-post-ladder.js:17-41); club-post-light-call is in LEAK_IDS (club-post-leaks.js:14) but not in RULE_FAMS/RUNGS. Add one?
+- B-132: Four "BB lost per 100" figures for one player (932.5 per 100 spots, 508.7 per 100 decisions, 566.3 per 100 graded spots, 666.5 per 100 hands). Not verified (denominators read from screens); none labelled as different from tracker BB/100. One unit?
+- B-135: The light-call hint says "work out the price and how often you win", but the reveal never shows either number. Narrows B-035. B-035(a) hid the equity line beside a table answer; the light-call hint (club-post-drills.js:77) asks for exactly those two numbers, so he can check his answer but not his working. Show them in drills?
+- B-136: Closed-leak lifecycle is thin: reopens silently, close forgotten after Start, no "still closed" check-in or delayed re-test; Analysis ranks the closed leak 2nd at lifetime -388.9. Reopen is silent by design (leakstate.js:4; club-post.js:131); moment marked shown on Start (app.js:2318); ClubWPT list never shows closed leaks (app.js:2210); Analysis puts the tick in place of k+1 and prices on lifetime (analysis.js:278). Build it out?
+- B-138: A failed checkpoint's retry serves 7 of the same 8 items with answers already shown. Checkpoint pool is CP_N + CP_SPARE = 10 (club-post-ladder.js:95, :109), reshuffled per attempt (:155-156), so a pass can be memory. Change?
+- B-154: The verdict line with the BB cost is the smallest, dimmest text on the table (13.5 px grey). Measured by the tester, not checked in CSS; tags and bet chips are 11-13 px. Enlarge?
+- B-155: One stray tap on his seat box turns Coach on, so the following hands silently count as Assisted. Reopens B-013. app.js:2422 heroBox click -> toggleCoach (the seat-box switch is part of the B-013 decision). New: a mis-tap silently removes hands from the record. Guard it?
+- B-161: Orbit review leads with a correct preflop fold and calibration arithmetic; the orbit's worst postflop decisions aren't flagged, priced or turned into a "next time" rule. Reopens SPEC item 10. SPEC:16-20 (item 10) sets strongest-hand-first order with calibration on real spots. New: on graded hands the worst decision is buried and unpriced; the orbit list is sorted by hand strength (T07-C2-13). Extends park B-078. Reorder?
+- B-164: Villain stacks are shown nowhere, though stacks run 85-285 BB and the coach prices in BB. Design gap. Show stacks?
+- B-185: Rake is taken but never shown (pot 19.1, "You win 18.2"). Design gap; 5% rake is part of his real game (CLUBWPT.md). Show it?
+- B-188: 8-max preflop charts look off: UTG folds 77/66 but opens ATo; BTN vs CO 3-bets 99/TT/JTs/KQo 100%. Not verified; extends park B-089 to new spots; likely the preflop terminal/realization model. What now?
+- B-228: The reason line is chosen from the answer and the opponent label, never from what decided it, so one sentence ("calls too much and rarely bluffs") sits over Fold, Bet and Call and no reusable rule survives. Every reason is picked by the kind of pick (poolbr.js:1097-1117); its only variable is the opponent type. "Rarely bluffs" sat over Fold 76, Bet 23, Call 10 times in 176 reveals; 0 of 176 name his hand class. Six runs built a rule from the opponent label and saw it fail. Rebuild the reason? (goes beyond B-061 / B-014: the cause is how the line is chosen)
+- B-229: Every leak is defined by its right answer, so each practice set has one right action (light-call Fold 87 of 87, thin value Bet 48 of 48); a no-look policy passes, and the next leak flips the lesson with no bridge. The tagger files a spot under a leak only when the table pick is that leak's action (club-post-leaks.js:111-140). Fold-every-bet scored 10 of 10 BEST; right after the close, three checks were fined in a row. Change how sets are built? (generalises B-097 (light-call only) to all seven leaks)
+- B-230: No signal measures learning: the numbers that moved tracked fold rate or sample size, and the one with a control (the no-thought baseline) showed zero skill. Home card frozen through days of drills, Progress 61/67/33/100/100%, end-of-set better/worse flips, LEAK CLOSED reached by folding everything; only the T15V end card compares him with "fold or check everything" and he tied it. What should "better" mean? (ties together B-097, B-099, B-102, B-136)
+- B-231: Stages: the climb has no visible arc. A leak closing is a card swap with no tally or next step; warm-up, quiz, table coach and home tiles read the same on day 1, at hand 187 and after a close. The only thing that changes as he climbs is the sentence inside one card. Give the app stages?
+- B-232: The ClubWPT path never teaches the floor: which hands to play at a loose 8-handed table, position, how to read his hands from the action, or tilt / stop-loss. A coach's first lessons to a losing rec are not in the ClubWPT path: no starting-hand lesson (one preflop rung, value 3-bets only), no position rung or card, hand reading jumps to combo counting, and tilt/bankroll appear nowhere. Add a floor?
+- B-233: Concepts' first contact is a random 14-idea quick check (MDF, equity realization, "polarized" first), every "Don't remember" re-queued (14 → 28 cards), a 40-blank grid card and two equal doors. concepts.js:479 shuffles all 14 for a day-1 player and a veteran alike; the home tile pitches "MDF, bluff math". Order it? (extends park B-084)
+- B-234: The Why opens with "Your decision is graded and counted", BB rows with 95% bands and "overlap ... graded close, not fine" before any reason; the one line he needs is last or below the fold. About 14 ideas on one phone sheet; Duane read "close" and left. Reorder?
+- B-235: His top leak's only rule ("fold when your hand can't win often enough for the price") can't be run below stage 3 (no outs or win-% method), and at stage 3 it breaks on draws vs stations with a false "You are ahead" reason. 5 of 5 stage 1-2 testers asked "how do I know how often I win?"; the hint asks for it, outs (x2/x4) live only in the Orbit coach, which never opens at ClubWPT; T10 followed the closed-leak rule on a gutshot vs a station and was fined 3.9 BB with "You are ahead". What should the rule be? (B-135 is one cause (reveal hides the numbers); this is the rule itself)
+- B-236: Opponent types are never defined (only "calling station", in a refresher that likely never serves), the read line lists every seat at "3 in 10" without marking the bettor, and rungs treat a 4-in-10 (or a given 0.8) read as fact. Every exploit rule starts with "is the bettor passive?", a call the student was never taught to make, and the real ClubWPT client shows no tags. What should a read teach? (refresher path: club-lessons-ui.js:146-154 vs runPostSession :278-286)
+- B-237: Nothing says which answer to follow, Balanced or "vs this table", or that "this table" is a model and not his table (the Ladder alone says "The pool is a model, not your table"). 34 of 56 postflop decisions had no Balanced at all (3+ players); when both exist there is no rule for choosing. Name them and give the rule?
+- B-238: Bluffing calling stations: rung 4 says never, the Fold-equity card says fold equity is zero, while live Whys and drills pick bets and raises vs stations ("a calling station gives up often enough") under "calls too much and rarely bluffs". The pool model's over-folding (B-096) now shows on rivers and in thin-value drills too, and four orders for one nothing hand (Fold, Bet, Raise, Check) hit a stage-1 player. Hold these picks back? (extends B-096 (turn fold wall) to rivers, drills and the rung/card contradiction)
+- B-239: Hand strength has three naming systems that disagree ("medium" covers two pair with the board pair, top pair is "medium" in one lesson and "worth a raise" in another), and no layer teaches that strength depends on the action and the number of players. 6 of 9 player runs left with a wrong hand-strength rule ("two pair is medium, fold it", "pair = bet it", "sixes are bad"). Define hand classes once? (builds on B-145, B-110)
+- B-240: Practice never shows on home: 10 right drill folds over 3 days (and 14 days of sets) leave the leak card, Ladder and Concepts word for word the same, and the aim stays "call less" while his misses became "bet more". Only table hands move the leak card, and nothing says so; closing the price leak leaves "Pot odds: Not checked". Should practice count, or say it doesn't? (related B-105, B-136)
+- B-241: The Ladder is frozen at "rung 1 of 6 · 0 done" on day 1, at hand 187 and after closing a leak; no placement, no test-out, and a winning reg must pass five checkpoints to reach the maniac rung. Neither table hands, warm-ups nor a closed leak count toward the Ladder. Place him? (different from B-131 (no rung for the top leak))
+- B-242: Fish rules are stated as laws ("they do not bluff", "calling to keep them honest pays the whole bet") and never point at the theory that bounds them (MDF's "When it lies" arrives late, as recognition, in another room). Rung 1, the MDF card and the drill's Balanced note give three rules with no bridge; a student carries "fold to big river bets" up to regs. Tie them?
+- B-243: After the light-call leak closes, home's new #1 leak is thin value ("costs about 441 BB every 100 spots"), while the Ladder's thin-value rung says it "LOST money in the simulation: unproven, not advice" and is locked. Either the leak price or the rung value is wrong, and the player can't tell. Reconcile? (extends B-116 (unproven rungs) with the home collision)
+- B-244: "What do I do next time?" is never answered in words: not under the chip, not in the replay of his own leak hand, not at hand end. The answer sits behind a tap, a colour or a 95% band. Add one plain "Next time" line? (pairs with the reason decision; T15V-8 extends B-118 / B-176)
+- B-245: Preflop feedback is all outcome: "MISTAKE ... Fold 100%" with no reason, hand group or BB (134 of 134 lines), BEST on JTo/A9o next to MISTAKE on K5o, and some calls get no line at all. Two testers built false starting-hand rules ("aces and jacks call, kings don't"; "raising is bad"). Give preflop a reason? (related B-046, park B-082; T15-10 (no line on J3o) not verified)
+- B-246: "Am I winning, and how much in real money?" has no answer: no win rate per 100 hands with a "how sure" range, no buy-ins or dollars; the only per-100 figures are mistake-loss rates (932 per 100 next to a 760 total). +196 BB over 16 hands reads as skill; -759.7 BB means nothing in money. Add a results line? (different from B-132 (several mistake-loss rates))
+- B-247: The Ladder is sorted "best-paying first" by simulation BB, so a beginner starts on river folds, ClubWPT preflop is one rung, the 6-max Ladder opens on "Turn basics" with opening hands last, and the top rung is the least-proven one. Rung order is a money sort, not a curriculum (data/ladder.json order by per100 x cost; club ladder "best-paying first"). Re-order by what a player needs first?
+- B-248: On a fresh install an "Orbit 1" review opens by itself at his first big-blind hand, covers Next and asks for a "90% range" on break-even math. V5: app.js:56 defaults orbitReview and calibration on; history.js:118-124 and app.js:1168-1180 open it with no stage, first-launch or hands-played gate. Gate it? (extends park B-083 (R2 note) with the stage gate; distinct from B-128 (ClubWPT))
+- B-249: No path past the fish: the Ladder ends at "call maniacs", no rung covers regulars, the table model's villains never read his line (so "they call with worse" is true by construction), and node lock sits unreachable at the bottom of Lab. A student who masters all six rungs has habits a reg exploits, and nothing in the app says where the exploits stop. Build a stage-4/5 layer?
+- B-250: Value sizing vs stations is taught three opposite ways: rung "size up", leak line "bet small so worse hands call", lesson "about 40%", Concepts "merged → small", while the picks follow hand strength (strong big, thin small, scare card check). club-post-ladder.js:28, club-post-drills.js:73, club-post-leaks.js:36, club-lessons.js:36, concepts.js:338. One sizing rule?
+- B-251: Concepts stops at heads-up math: no multiway version of the four bet numbers, no position, texture or adjusting card, ranges after MDF, and no equity card though cards lean on "equity" and "range". Most ClubWPT pots are 3-4 way; his bluff math says a third-pot stab needs 25% folds from three players. Extend the deck?
+- B-252: About twelve answer words on two scales (Best, Good, Close, Size, Wrong size, Mistake, Rare, NOT QUITE, MISS, NOT GRADED, "estimate, rough", NOT THIS TABLE, "fine"). "Was that right?" can't be ranked; "Rare" reads as praise, "NOT THIS TABLE" as "wrong table", "BEST · rough · equity 16%" as cheap. Lock a vocabulary?
+- B-253: Concepts is an island: cards have no "use it at the table" step or worked example, formulas need inputs never given, no "next idea" door, and the Why's range/nut-advantage numbers never name their card. The bridge content exists (board read, link lists in the data) but nothing joins it. Link it? (extends park B-194 (Concepts linked to leak sub-skills))
+- B-254: The answer never gets deeper as he does: always one green action; Balanced shows only how often, the table only what it's worth, so the two can't be compared. The engine has per-action values for both answers but each screen shows half. Layer the answer by stage?
+- B-255: Balanced grades by how often the solver takes an action, not by what it costs: a 0-BB equilibrium play is "Rare" or red, and the preflop leak list counts it. app.js:1507 Best/Good/Rare/Mistake by frequency (>= 50/15/3%); history.js:203 files a leak at f < 15%. Grade by BB instead?
+- B-256: "95% sure" bands measure dice noise inside the bot model (±0.1 BB on a river), not whether the model of humans is right. The band holds "a calling station rarely bluffs" fixed (CLUBWPT.md B6 calls it folk wisdom). Replace with a sensitivity line? (the tier rule (B-004, B-109) is built on the same bands)
+- B-257: "You lost 100 BB" never says which choices cost it; the per-step costs vanish and don't add up. Three 100 BB losses with nine-high, ace-high and K5o looked the same; the chips had said 14.6 and 34.0 BB. Add a hand-end recap? (beyond B-107 (the ending decision's grade))
+- B-258: Balanced and "vs this table" don't play the same game (Balanced flop/turn tree has one 66% size and no rake; the table has 33/66/100% and 5% rake) and the gap is blamed on the opponents. "Balanced checks, the table bets small" is partly the tree (postflop-coach.js:110-111; poolbr.js:467 rakes). Fix the comparison?
+- B-259: Flop and turn table values assume he never bluffs later (and never check-raises), so draws, floats and semi-bluffs are priced as give-ups. CONTINUATION_ROLL (poolbr.js:876) plays on by equity vs price and never bluffs. Mark or model it?
 - B-075: Two taps per drill item; zero-width "−24.5 to −24.5" range; landscape hides the action row
 - B-076: Small misc: Players 7 forgotten, Chips unit only at the table, backup mashing saves 3 files, phone Back leaves the app, VPIP/PFR missing
 - B-077: Newcomer jargon and unlabeled controls on the table and in drills (BB, positions, "Balanced", opponent labels, gross vs net EV)
@@ -24,18 +188,23 @@ A finding that repeats an OPEN item below scores 0. A new angle on one (a differ
 - B-093: Preflop 100% squeeze with A8s graded Mistake, no BB price
 - B-094: Lab bet frequency doesn't fall with size
 - B-095: Typed answers for Quiz/Concepts math
+- B-189: Accessibility bundle: 2-colour default deck, no text-size control (1.3x breaks the table, hides All-in), exits in the top 54 px, one Accessibility group
+- B-190: A returned miss answered right passes silently; make it a "fixed it (+5.1 BB)" moment and count returns fixed on the end card
+- B-191: One-tap "Fast session" (4 items then the table) for 2-minute bursts
+- B-192: Check priced at -9.8 BB where folding later caps the loss near 3 BB
+- B-193: Coach line ran "BalancedCall 51%" together and printed the answer twice (seen once in 14 hands)
+- B-194: Ideas: villain range in replay; Concepts linked to the leak's sub-skills; range width % in Library; big-text toggle; reset-settings row; restore warns about sync; backup confirms the file landed
+- B-260: One provenance tag on every answer and number ("solve · converged" / "solve · early" / "table model" / "rule of thumb"), tap for the source map
 
-## Fixed or decided: RE-TEST these (74)
+## Fixed or decided: RE-TEST these (68)
 Broken again = a regression, which scores as a major finding. Say "regression of B-xxx".
 - B-001: Restore overwrites ClubWPT play without asking (data loss); sync uses the same check (fixed R1-fix d680ba4)
 - B-002: A damaged or partial backup is accepted and can leave the app permanently blank (fixed R1-fix be20bff)
 - B-003: "Close" is decided for the whole spot, so a clearly worse choice is graded Good / "either is fine" (fixed R1-fix 300a920)
-- B-007: The postflop leak sentence blames him for bluffing or betting one pair too big when he only called (fixed R1-fix 0894dbc)
 - B-008: Double-tapping Call/Check/Next arms a pre-action that later acts for him and is logged as his own decision (fixed R1-fix 8c1de1a)
 - B-009: Screens that ignore ClubWPT play: Review, Report, Progress, Analysis Leaks/Stats/Range, Today tile, settings footer, leak "Where it happened" (fixed R1-fix 62a26fe)
 - B-011: "Drill this leak" ignores the leak (preflop leak opens postflop drills); Drills tile "that leak" names nothing (fixed R1-fix 03033ce)
 - B-012: Top-leak card prices a leak, shows before → now, or calls him clean from 1-3 spots (fixed R1-fix 1cf4734)
-- B-014: Why text contradicts itself ("A maniac rarely bluffs", station "raises the river" after a plain bet, gap vs a different option) (fixed R1-fix 528ae5e)
 - B-015: Last hand's or street's grade stays over the new cards; game switch leaves stale coach line, home tile and slams the sheet (fixed R1-fix 2f3287a)
 - B-016: Progress postflop rows: one red for better/flat/worse, unlabeled "100% → 100%", no n or spots-to-verdict (fixed R1-fix 940d196)
 - B-018: Missed spot returns 2-4 times in one session, unchanged and scored; missed postflop drills don't come back on later days (fixed R1-fix 1a0d7f8)
@@ -67,7 +236,6 @@ Broken again = a regression, which scores as a major finding. Say "regression of
 - B-055: Analysis opens on an empty Range tab outside a hand (fixed R1-fix 18020f0)
 - B-059: Lab accepts nonsense input and answers confidently (bet 0/-50, pot <= 0, NaN on 3-way AA) (fixed R1-fix 8fcf3ad)
 - B-060: Replay rows don't show what villains did (no bet sizes, pot, "facing a bet") (fixed R1-fix 9fc3541)
-- B-061: The table's exploit reasons are canned and contradict themselves (fixed R1-fix e2f1097)
 - B-063: "New table" in the gear sheet drops the live hand with no confirm (fixed R1-fix ab258aa)
 - B-064: Analysis Board tab shows another tab's text on slow net (fixed R1-fix 3289f46)
 - B-065: Replay street rows wrap at 360 px (fixed R1-fix 191eba4)
@@ -77,18 +245,15 @@ Broken again = a regression, which scores as a major finding. Say "regression of
 - B-069: Replay and coach text contradict the hand ("pair of nines" then "no pair") (fixed R1-fix 3461eb9)
 - B-070: One tap on the board after a hand skips the result and replay (fixed R1-fix 6e6d23a)
 - B-071: Drills where every option is within 0.2 BB are scored and teach nothing (fixed R1-fix 3572fe8)
-- B-004: After B-003, an option whose 95% band still overlaps the pick passes however many BB it loses (Ladder AJ: Call "Right" while Raise is worth 23 BB more). Add a gap rule? (fixed R1-fix 9df9478)
 - B-005: Fast or multiway decisions go ungraded (stored as Estimate) with no warning, so live play barely feeds the leak record. How to handle? (fixed R1-fix 048b9d0)
-- B-006: The green "vs this table" pick is not the highest-BB row (softenPick swaps to a safer, cheaper option), and the higher row is graded "not the top choice". Keep softening? (fixed R1-fix c681cd8)
+- B-006: The green "vs this table" pick is not the highest-BB row (softenPick swaps to a safer, cheaper option), and the higher row is graded "not the top choice". Keep softening? (fixed R1-fix c681cd8; R3: see B-197)
 - B-010: Drill items print the leak sentence (and the Hint states the play) before he answers, often for leaks he doesn't have or that don't fit the spot. Change the prompt? (fixed R1-fix a9ef9bb)
 - B-013: Coach defaults to "Always" (app.js:50), so a new player's hands all count as Assisted and no leak appears. Known in AUDIT #1, confirmed open. Change the default? (fixed R1-fix bfd6458)
 - B-017: Home shows two "top leak" cards that disagree (count-ranked preflop "costliest, not yet priced" vs ClubWPT postflop). One list or two? (fixed R1-fix a9f5c4d)
 - B-019: Ungraded Estimate rows give no verdict even when Balanced says Fold 100% and his equity is 0-8% (40-100 BB call-downs look harmless; Mistakes filter hides them). Flag them? (fixed R1-fix 2766e6f)
 - B-024: The "worth a small bet" lesson says bet small, but the pick is a pot-size bet and the small bet earns the same as checking. Which wins? (fixed R1-fix 1b59336)
 - B-027: Home has three doors to nearly the same warm-up (hero button, Today, Warm-up) and two equal primary buttons. Merge? (fixed R1-fix 341593d)
-- B-030: Ladder rungs don't teach their lesson: rung 1 text says "fold one pair that is not top pair" then folds top pair, and after the trust gate its items are all Fold (8/8 by tapping Fold; checkpoint reuses 7 of 8); rung 2 mostly rewards raising. Fix how? (fixed R1-fix 78968af)
 - B-034: Warm-up answer screen is a wall of numbers with an empty "Balanced" block every time. Trim? (fixed R1-fix a9ef9bb)
-- B-035: The equity line ("34% vs 31% needed") points one way while the pick goes the other. Keep it? (fixed R1-fix 347bcc0)
 - B-036: Always tapping Fold/Check scores 6/8 in Warm-up and 11/13 in Today. Add a baseline or rebalance? (fixed R1-fix a9ef9bb)
 - B-037: Estimate answers look certain ("Raise 63, 100%" in green). Style them differently? (fixed R1-fix 3a26ad1)
 - B-038: Hands has no filters or sort; the useful ones live only in Analysis > History (two lists). Merge? (fixed R1-fix 64c39fb)

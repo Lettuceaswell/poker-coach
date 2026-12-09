@@ -1,6 +1,6 @@
 # Tester Swarm — Methods
 
-**Interaction mode:** live · **Last updated:** Round 02 retro (2026-12-08)
+**Interaction mode:** live · **Last updated:** Round 03 retro (2026-12-09)
 
 ## Setup checklist (lead, every test round, in this order)
 1. Start the server once: `python3 -m http.server 8765 --bind 127.0.0.1` from the project root, in the background. Check `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/` returns 200.
@@ -40,6 +40,11 @@ Screen map: `node tester-swarm/kit/map.mjs <dir>`.
 | **Carry state across openApp** (promoted R2) | clock travel | Dump localStorage to a JSON in the work dir and pass its path as `profile` to the next openApp | R2: T13-R's 16-day trajectory on one phone |
 | **Blanket-strategy profile** (new R2) | lead | Build a profile by one blanket rule (fold every bet) and ask whether the app rewards it | R2: exposed B-097 from three angles |
 | **Write as you go** (new R2) | all | Findings file created early, appended per finding, STATUS at the end | R2: no run lost findings |
+| **Teach-back + transfer** (new R3) | all live runs | After every coach/Why/reveal: restate it in persona words, say what you'll do next time, then check the next similar spot | R3: exposed 24 formed rules, 0 fully true (Okafor catalogue) |
+| **Question-first** (new R3) | low stages | Write the question in your head before reading the screen; record whether the screen answered it | R3: Bea's question-coverage table |
+| **Wave-2 log mining** (new R3) | analysts (opus, no browser) | Experts read every wave-1 think-aloud log + screenshots for wrong takeaways and unanswered questions | R3: T16 8 and T11 root causes; highest unique counts |
+| **Frozen snapshot on own port** (new R3) | lead | `git worktree add --detach ../poker-swarmN <live sha>`, copy data/*.bin *.vis, serve on its own port via systemd-run, `KIT_ORIGIN=` in every command | R3: no clash with a live editing session |
+| **Pre-declared headline gaps** (new R3) | lead | Name the known headline gaps in the brief so testers file moments, not the headline | R3: 1 repeat in 212 |
 
 ## Dropped
 | Method | Dropped | Why |

@@ -3,7 +3,7 @@
 **Project:** Poker Coach
 **Type:** pwa (plain-JS, phone-first, no build step)
 **Interaction mode:** live (local copy on http://127.0.0.1:8765, Playwright Chromium at iPhone 17e size 390x844 with notch/home-bar insets)
-**Bootstrapped:** 2026-12-07 · **Last revised:** 2026-12-08 (Round 02 retro: veteran-closed profile, orbit review off at ClubWPT)
+**Bootstrapped:** 2026-12-07 · **Last revised:** 2026-12-09 (Round 03: vision-gap round on snapshot d4221bb, port 8790; vision clause added from CLAUDE.md "Who it has to work for")
 
 ## What it is
 A no-limit hold'em trainer that runs entirely on the phone. You play hands at a simulated table against bots modelled on the ClubWPT Gold pool (8-handed, loose, recreational, 5% rake), a coach grades each decision two ways (Balanced = solver equilibrium, vs this table = best response to the pool model), the app finds your costliest leaks in BB, and then trains them with drills, lessons, a ladder, concept cards and spaced repetition. Used before or after a real session, never during one (the site bans tools while its client is open).
@@ -11,6 +11,9 @@ A no-limit hold'em trainer that runs entirely on the phone. You play hands at a 
 ## Who it's for
 - Levi: plays NLHE cash on ClubWPT Gold, 8-handed loose rec games. Weakest and most valuable area: **postflop play in loose games**.
 - Players like him who want to beat soft online cash games and study on a phone in short sessions.
+
+## The vision (Levi, 2026-12-08; CLAUDE.md "Who it has to work for")
+A low-IQ player climbs from losing, to crushing a loose 8-handed table, to one day beating pros. Every screen must be legible to him and answer his real, unspoken questions. Concepts are legible at the bottom and have substance to the top; the simple version stays true. Open idea: the app advances with him through stages (epochs). Round 03 measured the gap: rounds/round-03/delta-map.md.
 
 ## Critical path (every tester is judged against this)
 Levi gets **measurably better at postflop play in loose 8-handed ClubWPT games**, and can see it inside the app. Loop: play hands at the ClubWPT table → each decision is graded (Balanced / vs this table) → the costliest leak shows in BB → drills, lessons and reviews aim at that leak → the leak's cost drops and the app shows the before → now.

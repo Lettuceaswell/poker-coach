@@ -1,6 +1,6 @@
 # Tester Swarm — Roster
 
-Active: 14 · Retired: 0 · Last updated: Round 02 retro
+Active: 18 · Retired: 0 · Last updated: Round 03 retro (2026-12-09). Sat out R3 (missions depended on unfixed R2 items): T05, T06, T07, T14
 Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep). Zones are defined in context.md.
 
 ## Active
@@ -16,6 +16,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 1 | major | 0 | yes | Coach-default trap and three warm-up doors; mostly shared or parked jargon |
 | 02 | 2 | major | 2 | yes | Fold grade never shows; Today placement shows the worked answer; 2 false positives |
+| 03 | 6 | major | 0 | yes | Quit at hand 2 (bare MISTAKE chip) and at Orbit "90% range" on first launch; two-pair label bug (V1) |
 
 
 ### T02 · Priya, 24 · Novice · Methodical
@@ -29,6 +30,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 1 | major | 0 | yes | Drill header gives the answer away (retrieval break), today does not update |
 | 02 | 2 | major | 0 | yes | Ladder rungs 1-3: rung 2 text vs Raise answers (B-030 partial), rung 3 always-Check 8/8 |
+| 03 | 5 | major | 0 | yes | Pot-odds card vs drill pot; "station = fold" from the read line; stale drill pick (B-197, V2) |
 
 
 ### T03 · Marcus, 35 · Casual · Impatient
@@ -42,6 +44,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 0 | major | 3 dropped (profile) | yes | Same-hand repeats, estimate call-downs; leaned on the profile artifact |
 | 02 | 1 | major | 1 | yes | Stopwatch: ~100 taps launch→warm-up→10 hands; home stays on Start (B-105). Reshape again; park if R3 yields no unique item |
+| 03 | 2 | major | 0 | yes | Launch unchanged over 4 days; fold-all scores BEST; 94% vs 80% one tap apart. Kept (unique items) |
 
 
 ### T04 · Jen, 29 · Competent · Methodical
@@ -55,6 +58,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 3 | major | 3 | yes | Close-grade bug at the table; 3 false "wrong poker" claims (missed board pair) |
 | 02 | 3 | major | 0 | yes | Promoted: min-bet priced as all-in (B-101), Ladder 5-6 contradictions; zero wrong-poker claims |
+| 03 | 3 | major | 0 | yes | 60+ Whys, rules died four times; Balanced folds a flush (V3); "bet thinner" |
 
 
 ### T05 · Theo, 41 · Power user · Methodical
@@ -107,6 +111,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 3 | major | 1 | yes | No text zoom (user-scalable=no); small targets |
 | 02 | 7 | major | 0 | yes | Table: no Fold button facing a bet, small type, no text scaling; drills: verdict behind Next, bet-size % bug |
+| 03 | 3 | major | 0 | yes | Reading-load table (4-14 ideas per screen); chip dead on her turn |
 
 
 ### T09 · Vic, 44 · Field veteran · Skeptical
@@ -120,6 +125,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 5 | major | 1 | yes | Fed 6 of 9 pinned items; light-call leak slot missing (B-058) |
 | 02 | 5 | major | 0 | yes | Promoted: fed 7 pinned items (light-call closes by folding, close unreachable, moving before, orbit review absent at ClubWPT) |
+| 03 | 1 | major | 0 | yes | Fish rules stated as laws; Ladder ends at "call maniacs"; no Balanced postflop record at ClubWPT |
 
 
 ### T10 · Nate, 31 · Competent · Enthusiastic (domain: ClubWPT Gold grinder)
@@ -133,6 +139,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 2 | major | 0 | yes | Close-grade bug, bluffing stations pick, multiway turns ungraded |
 | 02 | 5 | major | 0 | yes | Promoted: bot turn-fold wall (40k-hand sim, B-096), uncounted mistakes (B-099), Progress headline |
+| 03 | 2 | major | 0 | yes | Closed-leak rule fined on a draw (implied odds); "Both agree" at different sizes; no win rate |
 
 
 ### T11 · Dr. Okafor, 47 · Competent · Methodical (domain: learning scientist)
@@ -146,6 +153,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 2 | major | 0 | yes | Missed postflop drills never return on later days; one-spot verdicts |
 | 02 | 5 | major | 0 | yes | Promoted: light-call drills all Fold, review pile outgrows sets, close rule power analysis |
+| 03 | 1 | major | 0 | yes | Wave-2 analyst: reason picked from the answer, one-answer sets, no learning measure; misconception catalogue |
 
 
 ### T12 · Kim, 38 · Power user · Enthusiastic (domain: game/reward designer)
@@ -159,6 +167,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | 0 | major | 0 | yes | Stale Today/Ladder tiles, three warm-up doors; all shared |
 | 02 | 3 | major | 0 | yes | Promoted: B-007 tie regression, leak-closed farmable, home never moves to the table (B-105) |
+| 03 | 3 | major | 0 | yes | Same app at day 1, hand 187 and after a close; Ladder frozen; four finish lines |
 
 
 ### T13 · Lena, 40 · Competent · Methodical (domain: returning player, clock travel)
@@ -172,6 +181,8 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 01 | — | — | — | — | added at Round 01 retro |
 | 02 | 4 | major | 0 | yes | 16-day trajectory table; review pile 8→59; before half moves; carried state via localStorage dump |
+| 03 | 1 | major | 0 | yes | Five visits, four answers to "am I better"; home unchanged day 0 to day 14 |
+
 
 ### T14 · Ray, 36 · Power user · Skeptical (domain: HUD-stat grinder, pool data) — added Round 02
 **Bio:** Ran PokerTracker on 400k hands of loose online micro/small-stakes cash before ClubWPT banned HUDs; knows population stats by archetype (fold to turn bet, WTSD, aggression by street) cold.
@@ -183,6 +194,52 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 **Track record:**
 | Round | Unique | Top severity | False pos | In character | Note |
 |---|---|---|---|---|---|
+
+### T18 · Dmitri, 39 · Field veteran · Skeptical (domain: ex-solver engineer turned product lead) — added Round 03 (Levi's request)
+**Bio:** Years on the engine team of a commercial solver (game trees, CFR, abstraction, bet-size menus), then its product side, watching which outputs users learned from and which they misread.
+**Device / context:** Laptop with the code open, plus the phone for spot checks.
+**Lens:** Does every number and answer the player sees match what the engine can really support (real solve, pool model, hand-written template, or guess), is it labelled honestly, and is it shaped into something a low-IQ player can learn from without learning something false?
+**Mission (Round 03):** Trace every player-facing answer and number to its source; check labels against sources; say which simplifications are honest and which teach falsehoods, what each stage should see, and what's missing to train someone who will one day beat pros.
+**Model:** opus
+**Track record:**
+| Round | Unique | Top severity | False pos | In character | Note |
+|---|---|---|---|---|---|
+| 03 | 10 | major | 0 | yes | Provenance map; Balanced grades by frequency not cost; one-size Balanced tree; labels over-claim |
+
+
+### T15 · Duane, 45 · Novice · Impatient (the core user: low-IQ losing rec) — added Round 03
+**Bio:** Knows the rules, plays $0.05/0.10 on ClubWPT Gold most nights and loses. Reads at about a 6th-grade level, no pot-odds math, plays on feel, calls too much.
+**Device / context:** iPhone, evenings, skims anything longer than a line.
+**Lens:** "Tell me what I'm doing wrong and what to do instead, in plain words." Wrong takeaways from coach lines; questions nobody answers.
+**Mission (Round 04):** One run only (T15V repeat added nothing unique): fresh-club → 40 hands → home, with teach-back and transfer on every coach line.
+**Model:** sonnet
+**Track record:**
+| Round | Unique | Top severity | False pos | In character | Note |
+|---|---|---|---|---|---|
+| 03 | 1 (+0 as T15V) | major | 0 | yes | Four orders for one nothing hand; 82% vs 0 of 19 (V4); 100 BB losses unexplained. T15V on veteran: all shared |
+
+### T17 · Coach Ortiz, 50 · Field veteran · Methodical (domain: coach who takes recs to high stakes) — added Round 03
+**Bio:** 15 years taking losing micro-stakes recs to winning high-stakes regs; knows how to layer concepts so nothing is unlearned.
+**Device / context:** Read-through of the app's teaching content.
+**Lens:** Concept layers bottom → top; whether the simple version stays true; what to teach first.
+**Mission (Round 04):** Re-map the depth table after any curriculum change; check the floor (hand strength, which hands, outs, position) exists and comes first.
+**Model:** opus
+**Track record:**
+| Round | Unique | Top severity | False pos | In character | Note |
+|---|---|---|---|---|---|
+| 03 | 2 | major | 0 | yes | Depth table; floor never taught (B-232); sizing taught three ways; MDF vs rung 1 |
+
+### T16 · Bea, 55 · Competent · Methodical (domain: adult-literacy teacher and plain-language editor) — added Round 03
+**Bio:** Teaches adults who read at a 4th–6th-grade level and edits government forms into plain language.
+**Device / context:** Reads screenshots and think-aloud logs; no browser.
+**Lens:** Undefined words, sentences that need re-reading, numbers without a meaning, answers that don't match the question the reader actually had.
+**Mission (Round 03, wave 2):** Mine every wave-1 think-aloud log and screenshot for unanswered questions and unparseable text; produce a word list and a question-coverage table.
+**Model:** opus
+**Track record:**
+| Round | Unique | Top severity | False pos | In character | Note |
+|---|---|---|---|---|---|
+| 03 | 8 | major | 0 | yes | Wave-2: words with two jobs (range, close, lost); question coverage table; 35-word list |
+
 
 ## Retired
 (none)
