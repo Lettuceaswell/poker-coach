@@ -30,6 +30,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   const st = D.hand.strength;
   const named = st === 'nothing' ? /^No pair/.test(line) : st === 'draw' ? /draw|gutshot|ender/i.test(first) : line.includes(`(${classNoun(st)})`);
   ok(named, 'hand-class', `${label}: ${st}: ${line}`);
+  ok(!/the board plays/.test(line), 'hand-class', `${label}: "the board plays" while his high card counts: ${line}`);
   // 1b archetypes: only the read's own words
   const allowed = new Set();
   if (D.read) for (const w of [D.read.noun, D.read.words, NAMES[D.read.arch], NAMES[D.read.arch2]]) for (const m of String(w || '').matchAll(ARCH_RE)) allowed.add(m[1].toLowerCase());
@@ -59,6 +60,9 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   ok(nx && nx[1].split(' ')[0] === actOf(D.pick.key, D.facing), 'next', `${label}: next "${r.next}" vs pick ${D.pick.key}`);
   // a no-pair rule names the high card, board pair or not, so it never reads as "any no-pair hand"
   if (D.kind !== 'pre' && D.hand && D.hand.strength === 'nothing' && /^\w+ high/i.test(D.hand.name || '')) ok(/ high,/.test(r.next), 'next', `${label}: no-pair rule without the high card: ${r.next}`);
+  // the river has no later street; a multiway check's "then bet" boundary is a strong hand (rule multiway.strong-only)
+  if (D.kind !== 'pre' && D.street === 'river') ok(!/pay you later|later bets/.test(line), 'river', `${label}: river reason talks about later streets: ${line}`);
+  if (D.kind !== 'pre' && !D.facing && D.players >= 3 && famOf(D.pick.key) === 'c' && D.flip && D.flip.cue === 'hand') ok(/top pair with a good kicker|two pair|straight|stronger hand/.test(D.flip.when) || ['strong', 'veryStrong', 'monster'].includes(D.flip.cls), 'next', `${label}: multiway check boundary below a strong hand: ${r.next}`);
   if (cond) ok(D.decidedBy === 'bluff', 'next', `${label}: station condition on a non-bluff: ${r.next}`);
   else if (D.flip) {
     ok(nx && nx[3] && nx[3].split(' ')[0] !== actOf(D.pick.key, D.facing), 'next', `${label}: flip keeps the same action: ${r.next}`);

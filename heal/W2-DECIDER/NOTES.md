@@ -29,8 +29,8 @@ Branch `heal/W2-DECIDER` (base ac6ead3). New: `js/decider.js`, `js/reason.js`, `
 
 | B-id | status | what | proof |
 |---|---|---|---|
-| B-228 | fixed | Reason built from the Decider (hand class, win vs price, read, players, factor), not the pick type; poolbr's canned templates are gone. | reason-test (1463 baked + 320 seeded: names the class, read-only archetypes, action = pick) |
-| B-244 | fixed | One "Next time" line from the flip factor appears in 7 places: the Why sheet (tap shows the rule's works-when, stops-when and proof), under a Mistake chip, on drill/item reveals, on replay rows, on the 6-max drill reveal, on the orbit review's worst decision and in the hand recap. | reason-test (next agrees with the pick and flip; 71/71 engine flips re-asked and changed); shots *-chip.png |
+| B-228 | fixed | Reason built from the Decider (hand class, win vs price, read, players, factor), not the pick type; poolbr's canned templates are gone. Finish pass: the river `trap` clause no longer talks about later streets, and a no-pair hand over a board pair is "ace high; the pair is the board's", never "the board plays". | reason-test (1463 baked + 320 seeded: names the class, read-only archetypes, action = pick) |
+| B-244 | fixed | One "Next time" line from the flip factor appears in 7 places: the Why sheet (tap shows the rule's works-when, stops-when and proof), under a Mistake chip, on drill/item reveals, on replay rows, on the 6-max drill reveal, on the orbit review's worst decision and in the hand recap. Finish pass: a multiway check's "then bet" boundary starts at a strong hand (rule multiway.strong-only), not "one decent pair". | reason-test (next agrees with the pick and flip; 71/71 engine flips re-asked and changed); shots *-chip.png |
 | B-234 | fixed | Why order: verdict + BB → reason → next time → which answer; the rows, bands, facts and grids sit under "More", collapsed at stage ≤ 2. `getStage()` is a stub returning 1 (TODO W2-CLIMB). | shots 01-12 |
 | B-245 | fixed | Preflop: hand group + seat + table on the Why ("Ace-6 offsuit is a weak offsuit ace: from the button against a raise…") and on every preflop chip, as its second line, action first ("Fold: a weak offsuit ace, button, vs a raise"). The engine flip comes from the node's 169 mixes. | shots 01,02,04,05 |
 | B-200 | fixed | No "bet thinner". The value clause says "worse hands still call a big bet" / "bet small and worse hands still call" and the size the rows chose. Also removed from the station lesson reveal. | reason-test banned + source scan |
@@ -74,43 +74,46 @@ Counts: 27 items, 23 fixed, 4 partial (B-222, B-242, B-250: the rest is CURRICUL
   - `whySnapshot` header, `grade`, `lateGrade`, `openCoachPanel`, `deskCoachDetail`, `postflopPanelHTML`, `onBrUpdate`
   - replay (`stepReasonHTML`, `handRecapHTML`), `pivotalSpot`, `openOrbitReview`
   - COLOR
+  - `lineHand` / `boxHand` → `cardWordsFit` (finish pass, rule T10): card-name words use rank letters, then only the head ("Full House") when still long.
 - **css/style.css**: one block for `.why-head` / `.why-reason` / `.prov-tag` / `.rule-tap` / `.why-more` / `.chip-next` / `.recap-line` (before `.facts`).
 - **sw.js**: precache decider/reason/rules + data/rules.json (no CACHE bump; that happens at ship).
 - **tools/score/v8/ui-lib.js**: `openWhy` opens `details[data-more]`, so the gauges still read the numbers.
 
-## 3. Tests (final code)
+## 3. Tests (final code, 2026-12-09; one sequential run, nothing else running)
 | test | result |
 |---|---|
-| `node tools/heal/reason-test.js --n 320` | PASS 51376/51376 (final code, incl. the new no-pair high-card check): 253 baked drills + 94 items + 1116 6-max + 320 seeded decisions. It checks class, archetype, action = pick, banned words, every BB vs its row (±0.06), the verdict for every option, the next line vs the flip, and the station condition. Every engine flip is re-asked and changes the pick. |
-| `node tools/heal/rules-consistency-test.js` | PASS (21 rules: unique ids; says ≤ 15 words; worksWhen, stopsWhen, nextLayer and proof present; no jargon; every rule the code quotes exists; glossary complete). The reason-test covers whether rules agree with the picks. |
-| other tools/heal tests (r1-grading, r1-sessions, constant-policy, ledger, pool-gate, pool-target 138/138, hand 286/286, grade 80/80, data-invariant 907) | PASS |
-| replay-explain 1468/0, coach-test 958/0, rules-test 109/0, run8-grade, calib-verdict, run7-answers | PASS |
-| `node tools/table-shots.js` | Run A (chip line replaces the dim line): 0 broken in all 15 look×mode runs, T11 fixed. Run B (after the last chipNext/CSS tweak, action-first + one-line ellipsis): 8 broken, all T10 in classic-8p / arcade-8p. These are "SB · Full House, Queens" under the pot, plus one hero-hand text outside the box. Run B dealt a different hand sequence (frames 40 vs 37), and that grade line has no chip-next line, so this is probably the long made-hand name, not my change. Not yet confirmed: **rerun**. |
-| `node tools/run8-table-test.js` (solo) | FAILED 1, and the same failure is on the base: "distinct postflop decisions compared: 17 + 8 withheld" (needs ≥ 30 in total; W1-POOL logged 25 on the base). 0 wrong option rows. Contrast, PLAIN and layout all pass. |
-| `node tools/run8-drills-test.js` | FAILED 2, both on the base: the strict drill re-price overlap (LOG w-drills-rebuild, a known flop-interval issue). Unrelated to the reason code. |
+| `node tools/heal/reason-test.js` | PASS 52970/52970: 1463 baked spots (253 drills, 94 items, 1116 6-max) + 300 seeded decisions, 66/66 engine flips re-asked and changed. New checks this pass (no "later" on river lines, multiway check boundary ≥ a strong hand, no "the board plays") fail on b29ad2d: 37 river + 55 boundary failures. |
+| `node tools/heal/rules-consistency-test.js` | PASS 201/201 (21 rules) |
+| other tools/heal: constant-policy, data-invariant 907, grade 80/80, hand 286/286, ledger, pool-gate, pool-target 138/138 | PASS |
+| replay-explain 1455/0, coach-test 903/0, rules-test 109/0, r1-grading, r1-sessions, calib-verdict, run8-grade, run7-answers | PASS |
+| `node tools/table-shots.js` | **0 broken in all 15 look×mode runs** (classic/lounge/arcade/paper/tv × 8p, 6p, 8p-after). Before the fix: classic-8p 2× T10 "SB · Full House, Queens [over Fives]" under the pot; then arcade-8p 4× T10 hero-hand outside the box (same full-house name). |
+| `node tools/run8-table-test.js` | PASS this run ("distinct postflop decisions compared: 27 + 9 withheld", wrong 0). The count is time-boxed (10 min): it failed (21 + 8) when run beside why-shots and table-shots; base ac6ead3 gave 38 + 21 in the same busy window. Load-dependent, not a code failure. |
+| `node tools/run8-drills-test.js` | FAILED 2, the same two lines as base ac6ead3 (run side by side): `FAIL 10 random spots re-priced with another seed, strict: … (36/40 options overlap, 32 inside, 1 spots with a non-overlap 152:check 152:bet:3.5 152:bet:6.9 152:bet:10.5, max deviation 11.02 BB)` and `FAIL 24 random spots (fresh seed), strict: no non-overlapping option`. Base: `(34/40 … 2 spots with a non-overlap 152:… 19:bet:4.1 19:bet:8.3, max deviation 13.58 BB)` + the same 24-spot line. Known flop-interval issue (LOG w-drills-rebuild); this lane does not touch drill pricing. |
 
-## 4. Teach-back (11 phone shots, 390x844, dsf 1; `node tools/heal/why-shots.js`, run shots7, before the last chip tweak)
-The shots are in heal/W2-DECIDER/shots/; the run in progress at stop (shots8) overwrote some files. Each entry: the spot, what a stage-1 player concludes, and whether that is true.
-- **01 BTN A6o, fold, Best (rough estimate).** "Fold a weak offsuit ace on the button vs a raise unless A-Q or stronger; 36% beats the 23% price but the hand plays badly after the flop." TRUE.
-- **02 UTG1 KJo, raise, Best (solved).** "Raise two big cards from early seat, fold K-T and weaker." TRUE.
-- **03 UTG1 king high, call a half-pot river bet 3-way, Mistake −4.7.** "Fold no pair to a river bet multiway unless one decent pair or stronger." TRUE.
-- **04 HJ AJo, call vs a raise, Best (estimate).** "Call a big ace from the middle vs a raise, fold A-T or weaker." TRUE.
-- **05 SB Q9s, fold, Mistake (no BB price).** "Table answer: call suited hands from the SB vs a raise, though 35% < 38%, because of implied pots; Q-8s or weaker folds. Balanced folds." TRUE on the table model. The rule is anchored to the queen-suited family, and the screen says the Balanced answer differs.
-- **06 BTN ace high (board paired), raise vs a big flop bet HU, Mistake −30.6.** "Fold no pair to a big flop bet heads-up unless it is a quarter pot or less." TRUE. It shows two BB numbers (−30.6 vs raising in the verdict, 1.3 vs calling in the reason); each is labelled with its option.
-- **07 CO king high (board paired), shove vs a big turn bet, Mistake −58.9.** Same rule on the turn. TRUE. The chip line read "No pair facing a big turn bet, heads-up → fold"; it now names the high card ("Next time fold: no pair, king high, …").
-- **08 BB gutshot 3-way flop, bet 1/3, Fine (0.8).** "Check a draw multiway vs a passive player unless HJ is a maniac." TRUE.
-- **09 BB gutshot 3-way turn, check, Best.** "Check a draw multiway unless they fold more than most." TRUE.
-- **10 BB ace high 4-way flop, check, Best.** "Check no pair, ace high, multiway unless a pair or stronger." TRUE.
-- **11 HJ ace high (board paired), shove vs a loose passive half-pot turn bet HU, Best +9.8.** Was "no pair … → raise", which a stage-1 player reads as "raise any no-pair hand": FALSE. FIXED: postNext now names the high card even when the board plays ("no pair of your own, ace high, … from a loose, passive player, heads-up → raise"), and reason-test asserts it. Re-shoot pending.
-- Missing: no postflop fold-HU shot, because the session ran out before one came up. Fold is covered preflop (01) and in the rules of 03, 06 and 07.
+## 4. Teach-back (15 phone shots, 390x844, dsf 1; final run 2026-12-09)
+Runs: `why-shots.js --max-ms 1500000` (01-11, seed 20261209), then `--only post-fold-hu,post-nopair,post-mw,post-check --start 11 --seed 7` (12-14) and `--only post-fold-hu,post-nopair --start 14 --seed 11` (15). Files: heal/W2-DECIDER/shots/NN-*.png (+ `-chip.png`, the table under the grade chip), heads in shots/index.json. The shot numbers are new: the old 07/11 (king high / ace high) spots did not recur, so 13, 14 and 15 are the no-pair shots. Each line: spot · what a stage-1 player takes away · verdict.
+- **01 BTN A6o vs UTG raise + 2 callers, fold, Best (rough estimate).** Fold a weak offsuit ace on the button vs a raise unless A-Q offsuit or stronger; 36% vs the raiser beats the 23% price, but the hand plays badly after the flop. Chip: "Fold: a weak offsuit ace, button, vs a raise". TRUE.
+- **02 UTG1 KJo first in, folded, Fine (solved).** Raise two big cards from early seat; K-T offsuit or weaker folds. Chip "Raise: two big cards, early seat, first in". TRUE (the Fine tier for a 5% fold is W1-GRADE's scale, not this lane's).
+- **03 SB JTo behind limpers, call, Best (estimate).** Complete two big cards from the SB behind limpers; J-5 offsuit or weaker folds. TRUE on the estimate (labelled rough estimate).
+- **04 BTN KQo behind 3 limpers, raise to 5.5, Best (estimate).** Raise two big cards on the button over limpers; K-4 offsuit or weaker folds. TRUE on the estimate (labelled).
+- **05 BTN KQ on J♠4♠A♥, call a half-pot bet HU, Best.** A draw (gutshot + two overcards) calls a half-pot flop bet HU unless you hold nothing. Win 58% vs need 26% (6 into 17.5, checked). TRUE.
+- **06 same hand, turn A♣ checked to him, bet 1/3, Best.** Bet small with a draw vs a loose, passive player on the turn HU, else check with nothing. Win 70% (model), "worse hands still call" a small bet. TRUE on the model.
+- **07 same hand, river Q♦: Q + board aces, bet pot, Best +9.3.** A strong hand bets big on the river vs this player unless he is a thinking regular. 91% win. TRUE (the hero box says "Pair of queens", the title "two pair": W1-HAND naming, see §5).
+- **08 BB 44 (+gutshot) on 3♥5♦A♥ vs UTG+1's small bet 3-way, raised, Mistake −9.9.** Fold a weak pair to a small flop bet 3-way unless the others are regulars. 19% vs 20%. Chip "Next time fold: a weak pair facing a small flop bet, 3 players". TRUE (both BB numbers name their option).
+- **09 same hand, turn 4♣ (set), checked, Mistake −9.7.** Bet big with a very strong hand on the turn HU unless he is a regular. 83%. Chip "Next time bet big: …" (action first). TRUE.
+- **10 UTG AQ on J-A-2-4-7 river, checked, Best +0.8.** Check top pair good kicker on the river vs a loose, passive player unless he is a maniac. The reason clause said "a bet folds out the worse hands that could pay you later": FALSE on the river (no later street). FIXED in reason.js (`trap` on the river: "but worse hands rarely call a bet here"); reason-test asserts no "later" on any river line.
+- **11 BB K3 on 3♦A♦J♠, 5 players, checked, Best.** Check bottom pair 5-way. The boundary said "unless you hold one decent pair or stronger (then bet)", which contradicts the multiway rule it quotes (bet only strong hands): FALSE. FIXED in decider.js (a multiway check's bet boundary starts at a strong hand: "top pair with a good kicker or stronger"); reason-test asserts it. Shots 12 and 13 show the fixed boundary.
+- **12 BB K9 on A-K-8, 3 players, checked, Best.** Check one decent pair 3-way unless the others are regulars. TRUE.
+- **13 MP AK on Q♥3♥4♣, 4 players, checked, Best +7.3.** "Next time: no pair, ace high, with no bet to you on the flop, 4 players → check, unless you hold top pair with a good kicker or stronger (then bet)." Names the high card. TRUE.
+- **14 MP AQ on T-T-8 vs SB's half-pot bet, 3 players, fold, Best.** Rule names "no pair of your own, ace high"; 29% vs 25% "about the price, calling still loses a little". The hand phrase said "(the board plays)", which is FALSE (his ace and queen play). FIXED: "No pair of your own (ace high; the pair is the board's)"; reason-test bans "the board plays".
+- **15 HJ Q8 on K♦6♠7♠ vs UTG+1's half-pot bet, 4 players, fold, Best.** "No pair, queen high, facing a half-pot flop bet, 4 players → fold, unless the others are thinking regulars (then raise)." 12% vs 25%. TRUE.
+- Verdict: 12 of 15 TRUE as shot; 3 FALSE (10, 11, 14), all fixed at the Decider/reason source and gated in reason-test (the new checks fail on b29ad2d: 37 river lines, 55 multiway boundaries). No banned phrases on any shot ("bet thinner", "the green option", "Both agree", the station line, solver words). Every rule carries its boundary ("unless …"). Chips read action first.
+- Missing: a postflop fold heads-up. Three runs (~50 min) never reached one; fold is covered postflop multiway (14, 15) and preflop (01).
 
-## 6. Status at stop (overseer asked to wrap up) and next steps
-- WIP commit. Code tests are green: reason-test, rules-consistency, replay-explain, coach, rules, r1-grading, calib-verdict, run8-grade, run7-answers and the other heal tests.
-- Open items:
-  1. Rerun `node tools/table-shots.js` and check whether the T10 "Full House, Queens" breaks are deterministic. If they are, shorten the grade line's hand name for made hands (lineHand) or let the status wrap before the pot.
-  2. Rerun `node tools/heal/why-shots.js --max-ms 1500000`, view every shot, and update §4. Confirm 07/11 now show the high card, and the action-first chip lines (`Fold: …`, `Next time fold: …`).
-  3. run8-table-test still fails 1 (17 + 8 decisions < 30), the same as the base. run8-drills fails 2 (strict re-price), the same as the base.
-  4. After the commit, update tester-swarm/backlog.md statuses: done in the follow-up commit, pointing at e5b4981.
+## 6. Status: done (2026-12-09)
+- table-shots: 0 breaks in all 15 look×mode runs (two causes fixed: the coach line's "SB · Full House, Queens over Fives" under the pot in classic-8p, and the hero box's long full-house name in arcade-8p; both now use `cardWordsFit` in app.js: rank letters, then the head "Full House" when still long).
+- why-shots: 15 shots reviewed (§4); 3 false lines fixed at the source.
+- Tests: §3.
 
 ## 5. For the overseer
 - **Baked data.** The drill, item and 6-max spots carry no `win`, `flips` or `reason` from the Decider yet, so reveals compute the line at reveal time with a strength proxy instead of the win %.

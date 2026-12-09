@@ -40,7 +40,8 @@ export const classNoun = (k) => CLASS_NOUN[k] || strengthLabel(k) || 'your hand'
 export function handPhrase(h) {
   if (!h || !h.strength) return 'Your hand';
   const n = String(h.name || '');
-  if (h.strength === 'nothing') return h.plays ? 'No pair of your own (the board plays)' : `No pair (${n.split(',')[0]})`;
+  // a board pair he only kickers: his high card still counts, so never "the board plays" (that means none of his cards do)
+  if (h.strength === 'nothing') { const hi = (/^(\w+ high)/i.exec(n) || [])[1]; return h.plays ? `No pair of your own (${hi ? hi.toLowerCase() + '; ' : ''}the pair is the board's)` : `No pair (${n.split(',')[0]})`; }
   if (h.strength === 'draw') { const d = (h.draws && h.draws.length ? h.draws.join(' + ') : 'a draw'); const w = /^(flush|nut|open|double|gutshot|combo)/.test(d) ? (/^[aeiou]/i.test(d) ? 'An ' : 'A ') + d : cap(d); return /draw|gutshot|ender/.test(w) ? w : `${w} (a draw)`; }
   const bp = /^a pair of (\w+), plus the (\w+) on the board/.exec(n);
   const base = bp ? `Your ${bp[1]} plus the board's ${bp[2]}` : cap(n.replace(/\s*\((?:two pair|a set|trips[^)]*)\)/, '').replace(/\s*\([^)]*\)$/, ''));
@@ -90,7 +91,7 @@ function clauseOf(D) {
       return `so the bet must make them fold ${pc(D.mustWork || 0.33)}% of the time, and ${r && r.noun && D.readDecides ? r.noun.replace(/^a /, 'this ') : 'they'} fold that often`;
     }
     case 'weak': return D.players >= 3 ? 'and with several players someone usually has you beat' : 'and worse hands rarely call a bet';
-    case 'trap': return 'and a bet folds out the worse hands that could pay you later';
+    case 'trap': return st === 'river' ? 'but worse hands rarely call a bet here' : 'and a bet folds out the worse hands that could pay you later'; // the river has no later street
     case 'players': return `but with ${D.players} players a bet gets called by stronger hands too`;
     default: return '';
   }

@@ -448,15 +448,22 @@ function ownHand(cards, board) {
 // hero box: one line (B-048 / rule T12). Card-name words go through shortHand; handWords phrases drop the bracket and, if still
 // long, keep the part before the comma (the full phrase is the title)
 function boxHand(cards, board, full) {
-  if (!full || full === describe([...cards, ...(board || [])])) return shortHand(full || '');
+  if (!full || full === describe([...cards, ...(board || [])])) return cardWordsFit(full || '', 17);
   const t = shortPhrase(full, 15); // js/handclass.js: one source for the short forms (B-196, B-227)
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // the coach line's top row is one line beside Why? and the pot: handWords phrases lose the bracket and, when long, keep the
 // part before the comma ("jack high"); the full phrase stays in rec.hand, the grade line and the Why panel
 function lineHand(t) {
-  return t ? shortPhrase(t, 20) : t; // B-227: "pocket 4s", "two pair, K & 6"; the bracket and long form stay in rec.hand
+  if (!t) return t;
+  const s = shortPhrase(t, 20); // B-227: "pocket 4s", "two pair, K & 6"; the bracket and long form stay in rec.hand
+  if (s === s.toLowerCase()) return s;
+  // card-name words ("Full House, Queens over Fives"): rank letters like the hero box, and only the head when still long
+  // ("Full House"), so the top row never runs under the pot (rule T10); the full name stays in the Why title
+  return cardWordsFit(s, 16);
 }
+// card-name words on one line: rank letters ("Full House, Q over 5"), then only the head ("Full House") when still longer than max
+function cardWordsFit(t, max) { const h = shortHand(t); return h.length > max ? h.split(', ')[0] : h; }
 function shortHand(t) {
   if (t.length <= 15) return t;
   const [head, ...rest] = t.split(', ');

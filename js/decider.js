@@ -235,7 +235,8 @@ function pickFlip(s, D, x) {
     if (x.f === 'c' && facing && st !== 'draw' && SI(st) >= SI(callFloor)) { const dn = nextWeaker[callFloor]; if (dn && CLASS_CEIL_WORDS[dn]) return { cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }; }
     if (x.f === 'f' && facing) { const up = nextStronger[st]; if (up) return { cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }; }
     if (x.f === 'c' && facing) { const dn = nextWeaker[st]; if (dn && CLASS_CEIL_WORDS[dn]) return { cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }; }
-    if (x.f === 'c' && !facing) { const up = nextStronger[st]; if (up) return { cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'bet', toKey: 'bet', source: 'rule', cls: up }; }
+    // checked to him: the class where betting starts. Multiway that is a strong hand (rule multiway.strong-only), never "one decent pair"
+    if (x.f === 'c' && !facing) { const SI = (k) => STRENGTH_KEYS.indexOf(k); const up = D.players >= 3 && SI(st) < SI('strong') ? 'strong' : nextStronger[st]; if (up) return { cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'bet', toKey: 'bet', source: 'rule', cls: up }; }
     if (x.f === 'r' && !facing) {
       if (D.players < 3 && STRENGTH_KEYS.indexOf(st) >= 4) return { cue: 'players', when: 'two or more other players are in', to: 'check', toKey: 'check', source: 'rule' };
       const dn = nextWeaker[st]; if (dn) return { cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold only ${CLASS_CEIL_WORDS[dn]}`, to: 'check', toKey: 'check', source: 'rule', cls: dn };
