@@ -9,6 +9,7 @@ import { RARE_VIS, spotClass } from './coverage.js';
 import { STACK, POSITIONS } from './preflop-tree.js';
 import { estimate } from './ranges.js';
 import * as pf from './postflop-coach.js';
+import * as FL from './flop-lib.js';
 import * as H from './history.js';
 import * as CLUB from './club-store.js';
 import * as LS from './leakstate.js';
@@ -1362,6 +1363,7 @@ function postflopSpot() {
   }));
   const way = e.villains + 1;
   if (way === 2) pf.request(game, heroI, S && S.strat ? S.strat : null).catch(() => {});
+  if (way === 2 && isClub() && game.street === 'flop') libAsk(heroI); // pre-solved flop library (exact matches only; the live solve keeps running)
   // exactly three on the river: the three-player solve (pf.request3), the estimate until it lands or if it times out
   const t3 = !isClub() && way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
   const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need, potBB: game.totalPot / BB, provenance: e.provenance || 'rule', // potBB: the Fine bar (grade.js); provenance: B-223
@@ -1449,7 +1451,7 @@ function meter(lv) {
     fill = Math.min(1, lv.elapsed / lv.maxMs);
     text = `${lv.done ? 'Solved' : 'Solving'} · ${lv.iter} passes`;
   }
-  const notes = [lv.depthLimited ? 'river estimated' : '', lv.approx ? 'bet size off-tree' : '', lv.source === 'rough' || lv.source === 'narrowed' ? 'rough ranges' : ''].filter(Boolean);
+  const notes = [lv.lib ? 'pre-solved overnight' : '', lv.depthLimited ? 'river estimated' : '', lv.approx ? 'bet size off-tree' : '', lv.source === 'rough' || lv.source === 'narrowed' ? 'rough ranges' : ''].filter(Boolean);
   return `<span class="meter"><i style="width:${Math.round(fill * 100)}%"></i></span><span class="meter-text">${text}${notes.length ? ' · ' + notes.join(' · ') : ''}</span>`;
 }
 
@@ -1695,10 +1697,34 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   return rec;
 }
 
+// ClubWPT flop library (js/flop-lib.js, tools/solve9/): an exact line + flop + size match answers the Balanced flop
+// decision from the overnight solve; the live solve still runs (its ranges feed the turn), but no longer replaces it.
+const libKey = () => `${game.handNo}:${game.history.length}`;
+function libAsk(heroI) {
+  const key = libKey();
+  FL.lookup({ game, heroSeat: heroI, tree: treeFor(8) }).then(a => {
+    if (!a || !heroTurn || !cs || game.street !== 'flop' || libKey() !== key) return;
+    const L = game.legal();
+    const nm = a.actions.map((x, i) => ({
+      t: x.type === 'fold' ? 'f' : x.type === 'check' || x.type === 'call' ? 'c' : 'r',
+      to: x.amount, freq: a.probs[i],
+      label: x.type === 'fold' ? 'Fold' : x.type === 'check' ? 'Check' : x.type === 'call' ? 'Call'
+        : x.type === 'allin' || x.amount * BB >= L.maxTo ? 'All-in' : `${x.type === 'bet' ? 'Bet' : 'Raise'} ${num(x.amount * BB)}`,
+    }));
+    cs.lib = a; cs.solved = true;
+    cs.live = { iter: a.iterations, exploit: a.exploit, done: true, depthLimited: true, lib: true, source: 'solver' };
+    cs.balProvenance = 'solved'; // B-223 (W1-WIRE): a library answer is an overnight solve
+    if (isClub()) { cs.bal = nm.map(m => ({ ...m })); if (cs.brState !== 'ready') { cs.mix = nm; cs.provenance = 'solved'; withRoll(cs); } }
+    else { cs.mix = nm; cs.provenance = 'solved'; withRoll(cs); }
+    refreshCoach();
+  }).catch(() => {});
+}
+
 // live postflop solver updates
 let lastPickKey = '';
 pf.setUpdateHandler((m, cur) => {
   if (!heroTurn || !cs || !cs.live || game.street === 'preflop') return;
+  if (cs.lib && game.street === 'flop') return; // the pre-solved flop answer stands
   if (m.error) { cs.live = { error: m.error }; return refreshCoach(); }
   const st = m.strategies && Object.values(m.strategies)[0];
   cs.live = { iter: m.iter, exploit: m.exploit, done: m.done, elapsed: m.elapsedMs, maxMs: { flop: 20000, turn: 30000, river: 8000 }[game.street],

@@ -8,6 +8,14 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 - Over-fold (`club-post-over-fold`) has no drill spots. Drills aim at the first ranked leak that has drills, and the home button says "top drillable". Build over-fold drill spots: flop/turn bets where the table answer is call.
 - B-112 rest: the warm-up end screen (club-lessons-ui.js finish) should count "postflop without a mistake (K best)" like Progress and Stats, with preflop on its own line.
 - W2-CLIMB: home wording and layout on top of the ledger (`LEDGER.summary`, `barText`, `skillOf`). The data is labelled; the card is still long.
+## ClubWPT flop library (solve9, 2026-12-09)
+- [ ] sw.js at ship: add `js/flop-lib.js` to FILES (app.js imports it at boot); the library files themselves are runtime-cached by the existing network-first handler, no precache needed (manifest optional).
+- [ ] Rake-aware postflop solver (5% cap 6 BB at terminals; JS + WASM kernels + parity tests); then re-solve the library under a new spec hash.
+- [ ] More flops per line: one night covers ~5-8% of each line's flops; exact hits are a few % of hero heads-up flops. Keep running nights on the same plan (runners skip finished files), or solve the top lines to 100% first.
+- [ ] Re-solve rejected files (mostly SB-BB limped pots: wide ranges, 100 s is not enough) with a longer budget under a new runner flag; write-once means a new spec or a side directory.
+- [ ] Library answers for turn/river: the live turn solve narrows from the live flop solve; with a library hit the flop answer and the live flop solve can differ slightly (both converge to the same game).
+- [ ] Preflop-8 oddity seen in the library: BTN flatting UTG1 has almost no 99-TT/suited connectors, so on T92 UTG1 leads all-in 28% (a correct answer to a strange range). Check the 8-max flat ranges (audit thin coverage, solve-audit item 4).
+- [ ] app.js ClubWPT game rake is { 5%, cap 8 BB }; the spec now says cap 6 BB at 0.05/0.10.
 
 ## Drill reads (2026-12-08, Levi playtest)
 - [x] v52: drills show the table model's read before he answers.

@@ -4,3 +4,5 @@ data/*.bin
 data/*.vis
 data/calib/*.bin
 data/calib/*.vis
+tools/solve9/claims/
+*.tmp[0-9]*
