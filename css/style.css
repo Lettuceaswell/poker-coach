@@ -1403,3 +1403,11 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 /* 2026-12-08: a drill whose text (action line + read) would push the hole cards under the pinned answer row gets smaller cards */
 .drill.tight .drill-cards .card { width: 62px; height: 86px; } .drill.tight .drill-cards .card .rk { font-size: 28px; } .drill.tight .drill-cards .card .st { font-size: 20px; }
 .drill.tight .drill-board .card { width: 48px; height: 66px; } .drill.tight .drill-board .card .rk { font-size: 22px; } .drill.tight .drill-board .card .st { font-size: 15px; }
+/* HEAL W2-SESSIONS: the quick visit button (B-191), the "Fixed it" moment (B-190), the optional "how sure?" row (B-086), cards in the miss list (B-143) */
+#clubHome .ch-today .ch-quick { display: block; margin-top: 8px; min-height: 44px; width: 100%; font-size: 15px; }
+.rv-fixed { margin: 6px 0; padding: 8px 10px; border: 1px solid #c9a24a; border-radius: 10px; background: rgba(201, 162, 74, 0.12); color: var(--text); font-size: 15px; }
+.how-sure { display: flex; align-items: center; gap: 6px; margin: 4px 0; flex-wrap: wrap; justify-content: center; }
+.how-sure .btn { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+.how-sure .btn[aria-pressed="true"] { border-color: var(--text); }
+.rv-cards { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 6px 0; transform: scale(0.8); transform-origin: center; }
+.rv-cards .drill-board, .rv-cards .drill-cards { margin: 0; }

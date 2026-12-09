@@ -143,7 +143,7 @@ export function balancedStatusHTML(sp, pctFn) {
 // ---- Why panel
 function optRow(o, pick) {
   const act = keyAction(o.key);
-  return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em><small>${sgn(o.lo)} to ${sgn(o.hi)}</small></div>`;
+  return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em><small>${Math.abs(o.hi - o.lo) < 0.05 ? '' : `${sgn(o.lo)} to ${sgn(o.hi)}`}</small></div>`; // HEAL B-075: no zero-width "-24.5 to -24.5" range
 }
 // B-216: no "close" / "either is fine" wording. Names the other options that are Fine on the one scale (grade.js), nothing else.
 function closeNote(br, pot) {

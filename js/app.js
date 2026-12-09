@@ -1803,6 +1803,7 @@ function openPanel(title, html, aside = '', { replace = false } = {}) {
   return done;
 }
 function panelBack() {
+  if (typeof CLUBL !== 'undefined' && CLUBL.leave && CLUBL.leave()) return; // HEAL W2-SESSIONS B-137: leaving a set through the back arrow shows its summary and saves it
   const top = panelStack.pop();
   if (top) { top.el.remove(); top.resolve(); }
   if (!panelStack.length) return closePanel();
@@ -1810,10 +1811,10 @@ function panelBack() {
 }
 function closePanel() {
   $('panel').classList.remove('on');
-  if ($('menu').classList.contains('on')) { todayHome(); clubLadderTile(); } // R1 B-029: a rung passed in the panel shows on the tile at once
+  if ($('menu').classList.contains('on')) { todayHome(); clubLadderTile(); $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); } // R1 B-029: a rung passed in the panel shows on the tile at once; HEAL B-159: so does the Drills tile's due count
   while (panelStack.length) { const v = panelStack.pop(); v.el.remove(); v.resolve(); }
 }
-$('panelClose').addEventListener('click', closePanel);
+$('panelClose').addEventListener('click', () => { if (typeof CLUBL !== 'undefined' && CLUBL.leave && CLUBL.leave()) return; closePanel(); }); // HEAL W2-SESSIONS B-137
 $('panelBack').addEventListener('click', panelBack);
 
 const SUITG = ['♠', '♥', '♦', '♣'];

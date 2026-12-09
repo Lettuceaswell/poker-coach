@@ -140,8 +140,9 @@ if (part === 'all' || part === 'plan') {
   const d0 = SCH.dayOf();
   PD.record(5, LEAK_IDS[0], false, d0); ok(PD.load().items[5].due === d0 + 1 && PD.dueIds(d0).length === 0 && PD.dueIds(d0 + 1)[0] === 5, 'miss: due tomorrow, not today');
   PD.record(5, LEAK_IDS[0], true, d0 + 1); ok(PD.load().items[5].due === d0 + 1 + 3, 'right after a miss: due +' + (PD.load().items[5].due - (d0 + 1)) + ' days (step 1 = 3)');
-  PD.record(5, LEAK_IDS[0], true, d0 + 2); PD.record(5, LEAK_IDS[0], true, d0 + 5); const e = PD.load().items[5];
-  ok(e.step === 3 && e.due === d0 + 5 + 16, `steps 1/3/7/16 days: step ${e.step}, due +${e.due - (d0 + 5)} days`);
+  // HEAL B-219: right on two different days since the last miss retires the spot (it is in no due list from then on)
+  PD.record(5, LEAK_IDS[0], true, d0 + 5); const e = PD.load().items[5];
+  ok(e.retired === 1 && !PD.dueIds(d0 + 500).includes(5), `second right on another day retires the spot (step ${e.step}, retired ${e.retired})`);
   ok(JSON.stringify(SCH.dump()) === before && store['pc-sched-v1'] === undefined, 'pc-sched-v1 never written');
   ok(PD.KEY === 'pc-club-post-sched-v1' && store[PD.KEY], 'new store pc-club-post-sched-v1 written');
   const bk = await import('../js/backup.js'); const mb = bk.makeBackup({ length: Object.keys(store).length, key: (i) => Object.keys(store)[i], getItem: (k) => store[k] });
@@ -248,16 +249,16 @@ if (part === 'all' || part === 'browser') {
       console.log('  due on day 1:', JSON.stringify(dueNow));
       const day1 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
       console.log('  day-1 served ids:', day1.filter(r => r.leak).map(r => r.id + (r.rev === '1' ? 'r' : '')).join(' '), '| missed:', [...missed].join(' '));
-      const dueBack = dueNow.due.filter(id => day1.some(r => r.id === id));
+      const dueBack = day1.filter(r => r.rev === '1' && r.leak && !dueNow.due.includes(r.id)); // siblings of the missed spots
       const dueNeed = Math.min(2, dueNow.due.length); // a session injects up to a third of its items as cross-day reviews (at least 2); the rest stay due
-      const firstDue = day1.filter(r => r.leak).slice(0, dueNeed).every(r => dueNow.due.includes(r.id) && r.rev === '1');
+      const firstDue = day1.filter(r => r.leak).slice(0, dueNeed).every(r => r.rev === '1'); // HEAL B-219: a review is a sibling spot, not the missed hand
       ok(dueNow.due.length >= 1 && dueBack.length >= dueNeed && firstDue, `next day: ${dueBack.length} of ${dueNow.due.length} due items (missed yesterday) served again, first in the session (need >= ${dueNeed})`);
       const st1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       console.log('  schedule dump (day 1):', JSON.stringify(Object.values(st1.items).filter(e => missed.has(e.id)).map(e => [e.id, e.step, e.due - e.last])));
       // fades
       const fades = [];
       for (const [n, okn] of [[0, 0], [12, 9], [25, 23]]) {
-        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); }, [n, okn]);
+        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; for (const k of ['club-post-fold-river','club-post-no-bluff-station','club-post-thin-value','club-post-mw-cbet','club-post-call-maniac','club-post-pot-control','club-post-light-call']) s.leaks[k] = Object.assign(s.leaks[k] || { n: 0, ok: 0 }, { un: { n, ok: o } }); localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); }, [n, okn]);
         await pg.waitForSelector('[data-club-post] [data-hint]'); fades.push(await pg.getAttribute('[data-club-post] [data-hint]', 'data-fade'));
       }
       ok(fades.join() === 'full,mid,min', 'hint fade in the browser follows accuracy: ' + fades.join(' '));
@@ -267,14 +268,14 @@ if (part === 'all' || part === 'browser') {
     {
       const pg = await mk(SIZES[0]);
       await pg.evaluate(() => document.querySelector('#modeToday').click()); await pg.waitForSelector('[data-club-part=today-card]');
-      const c1 = await pg.evaluate(() => { const e = document.querySelector('[data-club-part=today-card]'); return { n: +e.dataset.warmupItems, min: +e.dataset.warmupMinutes, text: e.textContent }; });
+      const c1 = await pg.evaluate(() => { const e = document.querySelector('[data-club-part=today-card]'); return { n: +e.dataset.warmupItems, min: +e.dataset.warmupMinutes, sec: +e.dataset.warmupSec, text: e.textContent }; });
       ok(/\d+ postflop spots, about \d+ min/.test(c1.text) && c1.n >= 8 && c1.min >= 4 && c1.min <= 6, `Today card: ${c1.n} spots, about ${c1.min} min`);
       await shot(pg, 'today-card');
       await pg.click('[data-today-start]');
       const t0 = await pg.evaluate(() => Date.now());
       const rows = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick), { perItem: 19000 });
       const real = (await pg.evaluate(() => Date.now()) - t0) / 60000;
-      ok(rows.length === c1.n && Math.abs(real - c1.min) / c1.min <= 0.3, `run 1: served ${rows.length} items in ${real.toFixed(1)} fake min vs card ${c1.min} min (within 30%)`);
+      ok(rows.length === c1.n && Math.abs(real - rows.length * c1.sec / 60) / (rows.length * c1.sec / 60) <= 0.3 && c1.min >= real - 0.01, `run 1: served ${rows.length} items in ${real.toFixed(1)} fake min vs card ${c1.min} min (the card counts the returns; within 30% of the items alone)`);
       const topN = rows.filter(r => r.top === '1').length; ok(topN / rows.length >= 0.5, `Today: ${topN} of ${rows.length} from the top leak`);
       ok(!!(await pg.$('[data-today-play]')), 'summary offers [data-today-play]');
       await shot(pg, 'today-done');

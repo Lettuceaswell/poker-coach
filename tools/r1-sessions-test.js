@@ -26,8 +26,8 @@ ok(D.spots.every(s => !/^Close:/.test(U.reasonOf(s)) && U.reasonOf(s).length > 1
 
 // B-028
 const c24 = U.planCounts('today', 24), c18 = U.planCounts('today', 18), w = U.planCounts('warmup', 24), d = U.planCounts('drills', 24);
-ok(c24.n === 13 && c24.pre === 1 && c24.post === 12 && c24.min === 5, 'Today at 24 s/item: 13 items = 12 postflop + 1 preflop, 5 min ' + JSON.stringify(c24));
-ok(c18.n === 17 && c18.min === 5 && w.n === 8 && w.pre === 0 && d.n === 12 && d.pre === 1, 'measured pace and the other kinds ' + JSON.stringify({ c18, w, d }));
+ok(c24.n === 13 && c24.pre === 1 && c24.post === 12 && c24.min === 6, 'Today at 24 s/item: 13 items = 12 postflop + 1 preflop, 6 min with the returns he will probably get (B-148) ' + JSON.stringify(c24));
+ok(c18.n === 17 && c18.min === 6 && w.n === 8 && w.pre === 0 && d.n === 12 && d.pre === 1, 'measured pace and the other kinds ' + JSON.stringify({ c18, w, d }));
 ok(U.servedText(12, 1) === '1 preflop spot and 12 postflop spots' && U.servedText(8, 0) === '8 postflop spots' && /\d+ postflop spots, about/.test(U.servedText(12, 1) + ', about'), 'served text names what is served');
 const tc = U.textCards('You raised and two players called. Flop 9♠5♦2♣, you hold A♥Q♦. Checked to you.');
 ok(tc.hand.join() === 'Ah,Qd' && tc.board.join() === '9s,5d,2c', 'preflop/text items: cards read from the text ' + JSON.stringify(tc));
@@ -45,10 +45,10 @@ ok(U.actsClass(['Fold', 'Call', 'Raise']) === 'drill-acts' && U.actsClass(['a', 
 // B-009 / B-025: come back tomorrow reads the spaced store
 const day = 20000;
 mem[PD.KEY] = JSON.stringify({ v: 1, items: { 1: { id: 1, step: 0, due: day + 1 }, 2: { id: 2, step: 1, due: day + 3 }, 3: { id: 3, step: 0, due: day } }, stats: { n: 3, ok: 1 }, leaks: {} });
-ok(U.comeBackTomorrow(day) === 2, 'come back tomorrow = spots due by tomorrow in pc-club-post-sched-v1');
+ok(U.comeBackTomorrow(day) === 2 && PD.dueCounts(day).now === 1 && PD.dueCounts(day).tomorrow === 1, 'due by tomorrow in pc-club-post-sched-v1: 1 still due today + 1 tomorrow (B-169)');
 const st = U.todayState(day);
 ok(!st.done && st.plan.n >= 8 && /data-today-status="todo"/.test(U.homeStatusHTML(st)), 'home Start line before the warm-up: what it serves and how long');
 mem['pc-club-ladder-v1'] = JSON.stringify({ v: 1, sessions: [{ at: 1, kind: 'today', items: { n: 13, ok: 9, close: 1, miss: 3, post: 12, bb: 4.2, complete: true, day } }] });
 const st2 = U.todayState(day), h2 = U.homeStatusHTML(st2);
-ok(st2.done && /done today: 9 of 13 right, 1 close/.test(h2) && /2 come back tomorrow/.test(h2), 'home Start line after the warm-up: done, result, come back tomorrow: ' + h2.replace(/<[^>]+>/g, ''));
+ok(st2.done && /done today: 9 of 13 without a miss, 1 close/.test(h2) && /1 still due today, 1 more comes back tomorrow/.test(h2), 'home Start line after the warm-up: done, result, come back tomorrow: ' + h2.replace(/<[^>]+>/g, ''));
 console.log(bad ? `FAILED ${bad}` : 'r1-sessions-test OK'); process.exit(bad ? 1 : 0);
