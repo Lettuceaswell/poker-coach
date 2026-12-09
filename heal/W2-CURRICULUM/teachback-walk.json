@@ -1,0 +1,65 @@
+[
+ {
+  "id": "club-floor-hand-class",
+  "stateBefore": "Open: checkpoint 6 of 8 to climb",
+  "drill": "8/8",
+  "drillMiss": [],
+  "cpOn": true,
+  "cp": "8/8",
+  "cpMiss": [],
+  "verdict": "Know what you have Checkpoint passed. You got 8 of 8 right, over the bar of 6. The next rung is open. No misses. Open the next rung All rungs"
+ },
+ {
+  "id": "club-floor-position",
+  "stateBefore": "Open: checkpoint 6 of 8 to climb",
+  "drill": "8/8",
+  "drillMiss": [],
+  "cpOn": true,
+  "cp": "8/8",
+  "cpMiss": [],
+  "verdict": "Know who acts last Checkpoint passed. You got 8 of 8 right, over the bar of 6. The next rung is open. No misses. Open the next rung All rungs"
+ },
+ {
+  "id": "club-floor-hands-to-play",
+  "stateBefore": "Open: checkpoint 6 of 8 to climb",
+  "drill": "8/8",
+  "drillMiss": [],
+  "cpOn": true,
+  "cp": "8/8",
+  "cpMiss": [],
+  "verdict": "Which hands to play, by seat Checkpoint passed. You got 8 of 8 right, over the bar of 6. The next rung is open. No misses. Open the next rung All rungs"
+ },
+ {
+  "id": "club-floor-outs",
+  "stateBefore": "Open: checkpoint 6 of 8 to climb",
+  "drill": "8/8",
+  "drillMiss": [],
+  "cpOn": true,
+  "cp": "8/8",
+  "cpMiss": [],
+  "verdict": "Count your outs: x2 and x4 Checkpoint passed. You got 8 of 8 right, over the bar of 6. The next rung is open. No misses. Open the next rung All rungs"
+ },
+ {
+  "id": "club-floor-whos-who",
+  "stateBefore": "Open: checkpoint 6 of 8 to climb",
+  "drill": "8/8",
+  "drillMiss": [],
+  "cpOn": true,
+  "cp": "8/8",
+  "cpMiss": [],
+  "verdict": "Who's who at the table Checkpoint passed. You got 8 of 8 right, over the bar of 6. The next rung is open. No misses. Open the next rung All rungs"
+ },
+ {
+  "after": [
+   "1 Know what you have Name your hand with the board first. Passed · best 8 of 8",
+   "2 Know who acts last After the flop, the button acts last. Passed · best 8 of 8",
+   "3 Which hands to play, by seat Folded to you: raise your seat's list. Passed · best 8 of 8",
+   "4 Count your outs: x2 and x4 Outs x 2 per card to come. Passed · best 8 of 8",
+   "5 Who's who at the table Hands played + bets or calls = type. Passed · best 8 of 8",
+   "6 Price your flop and turn calls Call when you win more than the price. Open: checkpoint 6",
+   "7 Set a stop before you sit Set your stop before you sit. Locked until the rung above is p",
+   "8 Fold one pair to big river bets from passive players Passive player, big river bet: fold"
+  ],
+  "errors": []
+ }
+]

@@ -12,6 +12,12 @@ Wave 1 is live (v55). Steps 1-5 below are in order; detail in heal/HANDOFF.md, p
 4. Wave 3: W3-TABLE, W3-SAFE, W3-DEPTH (PLAN section 4). DEPTH must respect tools/solve9/accept.js protections.
 5. Final verify pass, then rebuild swarm profiles and known-issues and write the Round 04 launch line.
 Open partials: see tester-swarm/backlog.md rows "partial HEAL/..." and heal/HANDOFF.md "Known open points".
+## HEAL W2-CURRICULUM follow-ups (2026-12-09)
+- [ ] W3-DEPTH: the vs-this-table preflop answer for "folded to you" spots is implausible; hands-to-play teaches the Balanced chart until it is fixed.
+- [ ] After W2-DECIDER merges: run `node tools/heal/rebuild-all-data.js --check` (folds the curriculum rules into data/rules.json; DECIDER wins on shared ids) and confirm curriculum-test still passes.
+- [ ] B-108 rest: orbit calibration (calib-coach.js) and drill-coach "Worked here" show the answer's numbers before he answers (W2-DECIDER files).
+- [ ] sw.js at ship: bump CACHE (the four new files are in FILES).
+- [ ] Light-call "+3 per overcard" can mislead on paired or flush-complete boards; add a boundary item if one turns up.
 
 ## HEAL W1-LEDGER follow-ups (2026-12-09)
 - Over-fold (`club-post-over-fold`) has no drill spots. Drills aim at the first ranked leak that has drills, and the home button says "top drillable". Build over-fold drill spots: flop/turn bets where the table answer is call.

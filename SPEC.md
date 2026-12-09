@@ -385,4 +385,15 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - **B-077 / B-236 a / B-226 (built on this lane's surfaces):** `js/glossary.js` is the one meaning per word; every glossary word on home and the Leaks panel is a dotted, tappable word; types say how to spot them and the default when unsure.
 - **B-240 a (UI built):** practice on the goal ("Practice: 6 of 8 right · only table hands fix it") and a "fixed it" line; the data contract is in heal/W2-CLIMB/NOTES.md (W2-SESSIONS).
 - **B-121 / B-122 / B-136 a (UI built):** leak-fixed card in the past tense with BB, tag, windows, tally and next up, tappable; the reopen card is as big; the closed list shows the week check-up; the equity-vs-price line moved to the Leaks panel under light-call.
+### HEAL W2-CURRICULUM (2026-12-09): the curriculum teaches the floor first
+- Decision (B-247 a, B-232 a): the ClubWPT Ladder runs in dependency order, not by simulated BB: floor (hand class, position, hands to play, outs, who's who, light-call, stop-loss pledge), then the exploit rungs (fold-river, no-bluff-station, thin-value, pot-control), then upper rungs (sizing, multiway). Built: js/club-post-ladder.js PATH/TIER, data/floor-items.json.
+- Decision (B-247 a): hands to play teaches the Balanced 8-handed chart, labelled Balanced; the seat lists name every raise (no "and more").
+- Decision (B-229 a+b): every set (drill, checkpoint, test-out, leak set) is at least 40% contrast pairs, and the best constant answer scores at most half (4 of 8). Pair halves have opposite answers and carry the cue shown on the reveal.
+- Decision (R4: B-127, B-147, B-030, B-238, B-250, B-242): a rung's text matches its items (a per-rung FITS filter drops items the text would answer wrong); one bluffing rule ("bluff only players who have shown they fold"), one sizing rule ("a hand a little ahead bets small, a strong hand bets big"); every rule carries worksWhen / stopsWhen / nextLayer.
+- Decision (B-214, B-133): "pot" is everything in the middle now, his bet included; a bet's size is measured against the pot before it.
+- Decision (B-243, B-116): home's #1 leak is never an unproven rung; call-maniac is off the path (sim value below 0); pot-control stays on the path because its items are counted (equity), marked "Unproven".
+- Decision (B-241): placement by test-out (6 spots, pass 5) on floor rungs and on any rung his record shows he plays well; stage ≥ 3 makes the floor optional.
+- Decision (B-131 a, B-235): the light-call rule at stage 1 is "outs x 2, plus 3 outs for each of your cards above the board, against call / (pot + call)" (teach-back: x 2 alone folded 12 of 21 calling draws).
+- Decision (B-233, B-084, B-253, B-251): Concepts teach in stage order (2 new per session), a new idea opens taught before its question, "Don't remember" does not double the queue; every card has inputs, a use-it step, an example and a next-idea door.
+- Rejected here: B-095 typed answers (optional; not built).
 

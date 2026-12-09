@@ -41,7 +41,9 @@
    "gap": 24.52,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player rarely bluffs: when a casual player bets the river, one decent pair is behind most of the time. Folding saves about 24.5 BB over call 27.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr1|club-post-fold-river:frt1",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr2",
@@ -81,7 +83,9 @@
    "gap": 13.64,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player rarely bluffs: when a casual player bets the river, one decent pair is behind most of the time. Folding saves about 13.6 BB over call 31 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr2|club-post-fold-river:frt2",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr3",
@@ -121,7 +125,9 @@
    "gap": 32.98,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A loose player rarely bluffs: when a loose player bets the river, a weak pair is behind most of the time. Folding saves about 33 BB over call 34.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr3|club-post-fold-river:frt3",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr4",
@@ -161,7 +167,9 @@
    "gap": 25.85,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player rarely bluffs: when a casual player bets the river, your hand is behind most of the time. Folding saves about 25.9 BB over call 26 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr4|club-post-fold-river:frt4",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr5",
@@ -201,7 +209,9 @@
    "gap": 8.38,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A very loose player rarely bluffs: when a very loose player bets the river, one decent pair is behind most of the time. Folding saves about 8.4 BB over call 27.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr5|club-post-fold-river:frt5",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr6",
@@ -241,7 +251,9 @@
    "gap": 19.65,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player rarely bluffs: when a casual player bets the river, your hand is behind most of the time. Folding saves about 19.7 BB over all-in 83.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr6|club-post-fold-river:frt6",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "withheld": "calling or raising a river bet",
@@ -445,7 +457,9 @@
    "gap": 25.32,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player rarely bluffs: when a casual player bets the river, a weak pair is behind most of the time. Folding saves about 25.3 BB over call 26 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr11|club-post-fold-river:frt11",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr12",
@@ -525,7 +539,9 @@
    "gap": 27.14,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A casual player rarely bluffs: when a casual player bets the river, your hand is behind most of the time. Folding saves about 27.1 BB over call 27.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr13|club-post-fold-river:frt13",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr14",
@@ -565,7 +581,9 @@
    "gap": 30.73,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A loose player rarely bluffs: when a loose player bets the river, a weak pair is behind most of the time. Folding saves about 30.7 BB over call 31 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr14|club-post-fold-river:frt14",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "withheld": "calling or raising a river bet",
@@ -646,7 +664,9 @@
    "gap": 15.43,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A very loose player rarely bluffs: when a very loose player bets the river, one decent pair is behind most of the time. Folding saves about 15.4 BB over call 27.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-fold-river:fr16|club-post-fold-river:frt16",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "withheld": "betting or raising a weak hand into a player who calls too much",
@@ -2949,7 +2969,9 @@
    "gap": 4.82,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 4.8 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-pot-control:pc15|club-post-pot-control:pct15",
+   "pairCue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
   },
   {
    "id": "club-post-pot-control:pc16",
@@ -2989,7 +3011,9 @@
    "gap": 2.05,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "You are ahead of enough of what a loose player could hold to call. Folding would give up about 2.5 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-pot-control:pc16|club-post-pot-control:pct16",
+   "pairCue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
   },
   {
    "id": "club-post-pot-control:pc17",
@@ -3029,7 +3053,9 @@
    "gap": 1.39,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 1.4 BB.",
-   "want": ""
+   "want": "",
+   "pair": "club-post-pot-control:pc17|club-post-pot-control:pct17",
+   "pairCue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
   },
   {
    "id": "club-post-pot-control:pc18",
@@ -3794,6 +3820,602 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A loose player rarely bluffs: when a loose player bets like this, a weak pair is behind most of the time. Folding saves about 3.5 BB over call 3.5 BB.",
    "want": ""
+  },
+  {
+   "id": "club-post-pot-control:pct13",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♦ 9♣ 3♥",
+   "hand": "9♠ 8♠",
+   "pot": 28.5,
+   "toCall": 9,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 85% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9 BB",
+     "bb": 24.89,
+     "lo": 6.97,
+     "hi": 42.81
+    },
+    {
+     "key": "raise:22.5",
+     "label": "Raise to 22.5 BB",
+     "bb": 10.81,
+     "lo": -6.72,
+     "hi": 28.34
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 14.08,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 24.9 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc13",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct14",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "J♥ 9♠ 3♣",
+   "hand": "6♣ 6♦",
+   "pot": 28.5,
+   "toCall": 9,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 85% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9 BB",
+     "bb": 10.44,
+     "lo": -4.49,
+     "hi": 25.38
+    },
+    {
+     "key": "raise:22.5",
+     "label": "Raise to 22.5 BB",
+     "bb": -5.44,
+     "lo": -20.4,
+     "hi": 9.52
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 10.44,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a loose player could hold to call. Folding would give up about 10.4 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc14",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct15",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♣ 7♦ 2♠",
+   "hand": "A♥ 7♥",
+   "pot": 29.5,
+   "toCall": 9.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 90% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9.5 BB",
+     "bb": -2.05,
+     "lo": -11.71,
+     "hi": 7.62
+    },
+    {
+     "key": "raise:23.8",
+     "label": "Raise to 23.8 BB",
+     "bb": -27.6,
+     "lo": -43.09,
+     "hi": -12.11
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 2.05,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, one decent pair is behind most of the time. Folding saves about 2 BB over call 9.5 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc15",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
+   "pair": "club-post-pot-control:pc15|club-post-pot-control:pct15",
+   "pairCue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct16",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "K♠ 10♥ 4♣",
+   "hand": "Q♦ 10♦",
+   "pot": 28.5,
+   "toCall": 9,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 85% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9 BB",
+     "bb": -10.05,
+     "lo": -12.9,
+     "hi": -7.19
+    },
+    {
+     "key": "raise:22.5",
+     "label": "Raise to 22.5 BB",
+     "bb": -26.89,
+     "lo": -33.72,
+     "hi": -20.07
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 10.05,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A loose player rarely bluffs: when a loose player bets like this, one decent pair is behind most of the time. Folding saves about 10 BB over call 9 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc16",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
+   "pair": "club-post-pot-control:pc16|club-post-pot-control:pct16",
+   "pairCue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct17",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "10♠ 6♥ 2♣",
+   "hand": "8♣ 8♦",
+   "pot": 29.5,
+   "toCall": 9.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 90% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9.5 BB",
+     "bb": -8.93,
+     "lo": -12.14,
+     "hi": -5.72
+    },
+    {
+     "key": "raise:23.8",
+     "label": "Raise to 23.8 BB",
+     "bb": -12.49,
+     "lo": -25.1,
+     "hi": 0.12
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 8.93,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, one decent pair is behind most of the time. Folding saves about 8.9 BB over call 9.5 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc17",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
+   "pair": "club-post-pot-control:pc17|club-post-pot-control:pct17",
+   "pairCue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct22",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "8♦ 6♣ 2♠",
+   "hand": "7♥ 6♥",
+   "pot": 29.5,
+   "toCall": 9.5,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 90% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9.5 BB",
+     "bb": 6.29,
+     "lo": -5.25,
+     "hi": 17.83
+    },
+    {
+     "key": "raise:23.8",
+     "label": "Raise to 23.8 BB",
+     "bb": -2.44,
+     "lo": -17.77,
+     "hi": 12.89
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 6.29,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a loose player could hold to call. Folding would give up about 6.3 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc22",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct23",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "Q♦ 8♥ 3♠",
+   "hand": "10♠ 10♣",
+   "pot": 28.5,
+   "toCall": 9,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 85% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9 BB",
+     "bb": 11.88,
+     "lo": -2.02,
+     "hi": 25.78
+    },
+    {
+     "key": "raise:22.5",
+     "label": "Raise to 22.5 BB",
+     "bb": -0.53,
+     "lo": -16.07,
+     "hi": 15.02
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 11.88,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 11.9 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc23",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "withheld": "raising the flop with three or more players",
+   "id": "club-post-pot-control:pct28",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 4,
+   "board": "10♥ 8♦ 4♣",
+   "hand": "J♠ 10♠",
+   "pot": 49.5,
+   "toCall": 12,
+   "line": "You raised before the flop and 3 players called. Flop: a casual player bets 90% of the pot, a loose player calls, a very loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 12 BB",
+     "bb": 4.21,
+     "lo": -13.9,
+     "hi": 22.32
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": 6.74,
+     "lo": -25.32,
+     "hi": 38.8
+    }
+   ],
+   "pick": "raise:97",
+   "close": false,
+   "gap": 2.53,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 2.5 BB more than call 12 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc28",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "withheld": "raising the flop with three or more players",
+   "id": "club-post-pot-control:pct4",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "9♥ 5♠ 2♣",
+   "hand": "10♦ 9♦",
+   "pot": 17.5,
+   "toCall": 3.5,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 33% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 3.5 BB",
+     "bb": 1.97,
+     "lo": -3.08,
+     "hi": 7.01
+    },
+    {
+     "key": "raise:12.3",
+     "label": "Raise to 12.3 BB",
+     "bb": 10.1,
+     "lo": -4.61,
+     "hi": 24.82
+    }
+   ],
+   "pick": "raise:12.3",
+   "close": false,
+   "gap": 8.14,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 8.1 BB more than call 3.5 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc4",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct8",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "8♥ 5♦ 2♠",
+   "hand": "A♣ 8♣",
+   "pot": 17.5,
+   "toCall": 3.5,
+   "line": "You raised before the flop and 2 players called. Flop: a loose player bets 33% of the pot, a casual player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 3.5 BB",
+     "bb": -6.84,
+     "lo": -18.47,
+     "hi": 4.8
+    },
+    {
+     "key": "raise:12.3",
+     "label": "Raise to 12.3 BB",
+     "bb": -4.25,
+     "lo": -22.45,
+     "hi": 13.94
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 4.25,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A loose player rarely bluffs: when a loose player bets like this, even a strong hand is behind most of the time. Folding saves about 4.3 BB over raise to 12.3 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc8",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct11",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "6♥ K♣ 2♠",
+   "hand": "6♠ 5♦",
+   "pot": 17.5,
+   "toCall": 3.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 33% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 3.5 BB",
+     "bb": -3.84,
+     "lo": -5.27,
+     "hi": -2.4
+    },
+    {
+     "key": "raise:8.8",
+     "label": "Raise to 8.8 BB",
+     "bb": -9.64,
+     "lo": -13.67,
+     "hi": -5.61
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 3.84,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, one decent pair is behind most of the time. Folding saves about 3.8 BB over call 3.5 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc11",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct29",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "A♦ 7♥ 3♣",
+   "hand": "9♣ 9♠",
+   "pot": 17.5,
+   "toCall": 3.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 33% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 3.5 BB",
+     "bb": -1.87,
+     "lo": -4.64,
+     "hi": 0.9
+    },
+    {
+     "key": "raise:8.8",
+     "label": "Raise to 8.8 BB",
+     "bb": -12.71,
+     "lo": -17.7,
+     "hi": -7.72
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 1.87,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, one decent pair is behind most of the time. Folding saves about 1.9 BB over call 3.5 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc29",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct26",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 4,
+   "board": "K♣ 6♦ 2♥",
+   "hand": "8♠ 8♥",
+   "pot": 49.5,
+   "toCall": 12,
+   "line": "You raised before the flop and 3 players called. Flop: a casual player bets 90% of the pot, a loose player calls, a very loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 12 BB",
+     "bb": -9.74,
+     "lo": -12.96,
+     "hi": -6.51
+    },
+    {
+     "key": "raise:30",
+     "label": "Raise to 30 BB",
+     "bb": -16.9,
+     "lo": -29.65,
+     "hi": -4.14
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 9.74,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, one decent pair is behind most of the time. Folding saves about 9.7 BB over call 12 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc26",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
+  },
+  {
+   "id": "club-post-pot-control:pct19",
+   "rung": "club-post-pot-control",
+   "street": "flop",
+   "nPlayers": 3,
+   "board": "10♦ 8♣ 2♥",
+   "hand": "5♠ 5♥",
+   "pot": 29.5,
+   "toCall": 9.5,
+   "line": "You raised before the flop and 2 players called. Flop: a casual player bets 90% of the pot, a loose player calls.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 9.5 BB",
+     "bb": -7.4,
+     "lo": -9.81,
+     "hi": -5
+    },
+    {
+     "key": "raise:23.8",
+     "label": "Raise to 23.8 BB",
+     "bb": -18.96,
+     "lo": -23.96,
+     "hi": -13.95
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 7.4,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, a weak pair is behind most of the time. Folding saves about 7.4 BB over call 9.5 BB.",
+   "want": "",
+   "twinOf": "club-post-pot-control:pc19",
+   "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not"
   },
   {
    "id": "club-post-fold-river:fre1",
@@ -4684,6 +5306,2828 @@
    "sizeNote": "priced by counting hands, not by the table model",
    "reason": "Counted, not modelled: of the 990 hands a maniac bets here with (any two cards; tighter: bottom pair or better), your hand wins about 65% (45-65% for a tighter or looser range). You need 30% to call.",
    "want": "call"
+  },
+  {
+   "id": "club-post-fold-river:frt1",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "4♥ 4♦",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 41.08,
+     "lo": 25.83,
+     "hi": 47.02
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 41.08,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.807,
+    "tight": 0.627,
+    "loose": 0.877,
+    "need": 0.307,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:8"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 212 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 81% (63-88% for a tighter or looser range). You need 31% to call.",
+   "want": "call",
+   "twinOf": "fr1",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr1|club-post-fold-river:frt1",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt2",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ J♠ 5♦ 3♣ 2♠",
+   "hand": "5♥ 5♣",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": 44.24,
+     "lo": 29.01,
+     "hi": 49.58
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 44.24,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.821,
+    "tight": 0.655,
+    "loose": 0.879,
+    "need": 0.321,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:J"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 212 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 82% (65-88% for a tighter or looser range). You need 32% to call.",
+   "want": "call",
+   "twinOf": "fr2",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr2|club-post-fold-river:frt2",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt3",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ J♠ 4♦ 2♥ 9♠",
+   "hand": "9♦ 9♣",
+   "pot": 69,
+   "toCall": 34.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 100% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 34.5 BB",
+     "bb": 52.44,
+     "lo": 40.81,
+     "hi": 56.57
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 52.44,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.884,
+    "tight": 0.766,
+    "loose": 0.926,
+    "need": 0.333,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:A",
+     "loose": "kind:pair:J"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 190 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 88% (77-93% for a tighter or looser range). You need 33% to call.",
+   "want": "call",
+   "twinOf": "fr3",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr3|club-post-fold-river:frt3",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt4",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 8♣ 4♦ 2♥ 6♠",
+   "hand": "8♥ 8♦",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 43.34,
+     "lo": 30.03,
+     "hi": 45.44
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 43.34,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.844,
+    "tight": 0.682,
+    "loose": 0.869,
+    "need": 0.301,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:J",
+     "loose": "kind:pair:8"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 224 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 84% (68-87% for a tighter or looser range). You need 30% to call.",
+   "want": "call",
+   "twinOf": "fr4",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr4|club-post-fold-river:frt4",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt5",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♥ 7♦ 3♠ 2♣ 8♥",
+   "hand": "7♥ 7♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A very loose player raised before the flop and you called. Flop: a very loose player bets 50% of the pot, you call. Turn: a very loose player bets 60% of the pot, you call. River: a very loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 43.48,
+     "lo": 28.15,
+     "hi": 47.79
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 43.48,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.835,
+    "tight": 0.655,
+    "loose": 0.886,
+    "need": 0.307,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:T",
+     "loose": "kind:pair:8"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 230 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 83% (65-89% for a tighter or looser range). You need 31% to call.",
+   "want": "call",
+   "twinOf": "fr5",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr5|club-post-fold-river:frt5",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt6",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "9♥ 6♥ 2♣ 3♦ K♠",
+   "hand": "6♠ 6♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 47.98,
+     "lo": 37.63,
+     "hi": 51.49
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 47.98,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.888,
+    "tight": 0.766,
+    "loose": 0.929,
+    "need": 0.307,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:9"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 196 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 89% (77-93% for a tighter or looser range). You need 31% to call.",
+   "want": "call",
+   "twinOf": "fr6",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr6|club-post-fold-river:frt6",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt11",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♣ 3♠ 2♥ 9♦",
+   "hand": "7♠ 7♥",
+   "pot": 60.5,
+   "toCall": 26,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 75% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 26 BB",
+     "bb": 53.44,
+     "lo": 49.85,
+     "hi": 54.5
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 53.44,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.967,
+    "tight": 0.923,
+    "loose": 0.98,
+    "need": 0.301,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:9"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 180 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 97% (92-98% for a tighter or looser range). You need 30% to call.",
+   "want": "call",
+   "twinOf": "fr11",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr11|club-post-fold-river:frt11",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt13",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 9♣ 3♥ 2♦ 7♠",
+   "hand": "3♣ 3♠",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A casual player raised before the flop and you called. Flop: a casual player bets 50% of the pot, you call. Turn: a casual player bets 60% of the pot, you call. River: a casual player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 53.27,
+     "lo": 47.71,
+     "hi": 54.92
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 53.27,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.95,
+    "tight": 0.885,
+    "loose": 0.969,
+    "need": 0.307,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:9"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 180 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 95% (88-97% for a tighter or looser range). You need 31% to call.",
+   "want": "call",
+   "twinOf": "fr13",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr13|club-post-fold-river:frt13",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt14",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 9♠ 8♣ 4♥ 2♦",
+   "hand": "8♥ 8♦",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": 50.06,
+     "lo": 39.22,
+     "hi": 54.17
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 50.06,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.884,
+    "tight": 0.766,
+    "loose": 0.929,
+    "need": 0.321,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:A",
+     "loose": "kind:pair:9"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 190 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 88% (77-93% for a tighter or looser range). You need 32% to call.",
+   "want": "call",
+   "twinOf": "fr14",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr14|club-post-fold-river:frt14",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt16",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 9♣ 4♦ 6♥ 2♣",
+   "hand": "4♥ 4♣",
+   "pot": 62,
+   "toCall": 27.5,
+   "line": "A very loose player raised before the flop and you called. Flop: a very loose player bets 50% of the pot, you call. Turn: a very loose player bets 60% of the pot, you call. River: a very loose player bets 80% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 46.68,
+     "lo": 34.91,
+     "hi": 50.67
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 46.68,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.872,
+    "tight": 0.734,
+    "loose": 0.919,
+    "need": 0.307,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:9"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 196 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 87% (73-92% for a tighter or looser range). You need 31% to call.",
+   "want": "call",
+   "twinOf": "fr16",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr16|club-post-fold-river:frt16",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc1a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♥ 2♣ 3♠ 5♦",
+   "hand": "Q♣ J♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -16.15,
+     "lo": -23,
+     "hi": -16.15
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 16.15,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc1b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -16.15
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.877,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your queen high, king-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc1a|club-post-no-bluff-station:nbc1b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc1b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♥ 2♣ 3♠ 5♦",
+   "hand": "A♣ A♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.44,
+     "lo": 25.95,
+     "hi": 26.44
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 37.21,
+     "lo": 37.21,
+     "hi": 38.69
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 10.77,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc1a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 25.95,
+     "bet:23": 37.55
+    },
+    "mid": {
+     "check": 26.44,
+     "bet:23": 37.21
+    },
+    "loose": {
+     "check": 26.44,
+     "bet:23": 38.69
+    }
+   },
+   "eq": {
+    "mid": 0.807,
+    "calls": 0.928,
+    "eqCallers": 0.792
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 93% of his hands). Your overpair (aces) beats 79% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc1a|club-post-no-bluff-station:nbc1b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc2a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 9♣ 3♠ 2♥ 4♣",
+   "hand": "J♣ 10♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -16.15,
+     "lo": -23,
+     "hi": -16.15
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 16.15,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc2b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -16.15
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.877,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your jack high, queen-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc2a|club-post-no-bluff-station:nbc2b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc2b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♦ 9♣ 3♠ 2♥ 4♣",
+   "hand": "A♣ A♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.44,
+     "lo": 25.95,
+     "hi": 26.44
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 37.21,
+     "lo": 37.21,
+     "hi": 38.69
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 10.77,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc2a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 25.95,
+     "bet:23": 37.55
+    },
+    "mid": {
+     "check": 26.44,
+     "bet:23": 37.21
+    },
+    "loose": {
+     "check": 26.44,
+     "bet:23": 38.69
+    }
+   },
+   "eq": {
+    "mid": 0.807,
+    "calls": 0.928,
+    "eqCallers": 0.792
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 93% of his hands). Your overpair (aces) beats 79% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc2a|club-post-no-bluff-station:nbc2b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc3a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 10♥ 2♣ 3♠ 9♦",
+   "hand": "Q♣ 8♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -14.86,
+     "lo": -23,
+     "hi": -14.86
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 14.86,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc3b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -14.86
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.854,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 85% of his hands). Your queen high, king-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc3a|club-post-no-bluff-station:nbc3b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc3b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 10♥ 2♣ 3♠ 9♦",
+   "hand": "A♣ A♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.83,
+     "lo": 26.29,
+     "hi": 26.83
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 37.88,
+     "lo": 37.88,
+     "hi": 39.61
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 11.05,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc3a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 26.29,
+     "bet:23": 38.34
+    },
+    "mid": {
+     "check": 26.83,
+     "bet:23": 37.88
+    },
+    "loose": {
+     "check": 26.83,
+     "bet:23": 39.61
+    }
+   },
+   "eq": {
+    "mid": 0.819,
+    "calls": 0.916,
+    "eqCallers": 0.802
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 92% of his hands). Your overpair (aces) beats 80% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc3a|club-post-no-bluff-station:nbc3b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc4a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 9♠ 7♣ 2♦ 8♥",
+   "hand": "Q♣ 10♣",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -15.17,
+     "lo": -23,
+     "hi": -15.17
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 15.17,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc4b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -15.17
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.86,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 86% of his hands). Your queen high, ace-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc4a|club-post-no-bluff-station:nbc4b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc4b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ 9♠ 7♣ 2♦ 8♥",
+   "hand": "A♣ K♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.15,
+     "lo": 25.24,
+     "hi": 26.15
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 35.53,
+     "lo": 35.53,
+     "hi": 38.01
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 9.38,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc4a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 25.24,
+     "bet:23": 35.9
+    },
+    "mid": {
+     "check": 26.15,
+     "bet:23": 35.53
+    },
+    "loose": {
+     "check": 26.15,
+     "bet:23": 38.01
+    }
+   },
+   "eq": {
+    "mid": 0.798,
+    "calls": 0.88,
+    "eqCallers": 0.77
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your top pair, good kicker (K) beats 77% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc4a|club-post-no-bluff-station:nbc4b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc5a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "9♦ 6♥ 3♣ 2♠ J♦",
+   "hand": "Q♣ 10♣",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -14.91,
+     "lo": -23,
+     "hi": -14.91
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 14.91,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc5b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -14.91
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.855,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 85% of his hands). Your queen high beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc5a|club-post-no-bluff-station:nbc5b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc5b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "9♦ 6♥ 3♣ 2♠ J♦",
+   "hand": "A♣ A♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.83,
+     "lo": 26.29,
+     "hi": 26.83
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 37.88,
+     "lo": 37.88,
+     "hi": 39.61
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 11.05,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc5a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 26.29,
+     "bet:23": 38.34
+    },
+    "mid": {
+     "check": 26.83,
+     "bet:23": 37.88
+    },
+    "loose": {
+     "check": 26.83,
+     "bet:23": 39.61
+    }
+   },
+   "eq": {
+    "mid": 0.819,
+    "calls": 0.916,
+    "eqCallers": 0.802
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 92% of his hands). Your overpair (aces) beats 80% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc5a|club-post-no-bluff-station:nbc5b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc6a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 8♦ 4♣ 2♠ 3♦",
+   "hand": "Q♣ J♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -16.78,
+     "lo": -23,
+     "hi": -16.78
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 16.78,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc6b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -16.78
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.888,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 89% of his hands). Your queen high, ace-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc6a|club-post-no-bluff-station:nbc6b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc6b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 8♦ 4♣ 2♠ 3♦",
+   "hand": "A♣ K♣",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 21.24,
+     "lo": 20.01,
+     "hi": 21.24
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 24.57,
+     "lo": 23.7,
+     "hi": 26.56
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 3.33,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc6a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 20.01,
+     "bet:23": 23.7
+    },
+    "mid": {
+     "check": 21.24,
+     "bet:23": 24.57
+    },
+    "loose": {
+     "check": 21.24,
+     "bet:23": 26.56
+    }
+   },
+   "eq": {
+    "mid": 0.648,
+    "calls": 0.904,
+    "eqCallers": 0.611
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 90% of his hands). Your top pair, good kicker (K) beats 61% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc6a|club-post-no-bluff-station:nbc6b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc7a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 8♠ 3♣ 2♥ 7♦",
+   "hand": "Q♣ J♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -14.73,
+     "lo": -23,
+     "hi": -14.73
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 14.73,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc7b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -14.73
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.852,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 85% of his hands). Your queen high, king-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc7a|club-post-no-bluff-station:nbc7b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc7b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 8♠ 3♣ 2♥ 7♦",
+   "hand": "A♣ A♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 27.49,
+     "lo": 26.99,
+     "hi": 27.49
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 39.37,
+     "lo": 39.37,
+     "hi": 41.14
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 11.88,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc7a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 26.99,
+     "bet:23": 39.98
+    },
+    "mid": {
+     "check": 27.49,
+     "bet:23": 39.37
+    },
+    "loose": {
+     "check": 27.49,
+     "bet:23": 41.14
+    }
+   },
+   "eq": {
+    "mid": 0.839,
+    "calls": 0.914,
+    "eqCallers": 0.824
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 91% of his hands). Your overpair (aces) beats 82% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc7a|club-post-no-bluff-station:nbc7b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc8a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 8♥ 4♣ 2♦ 9♥",
+   "hand": "J♣ 7♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -14.86,
+     "lo": -23,
+     "hi": -14.86
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 14.86,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc8b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -14.86
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.854,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 85% of his hands). Your jack high, queen-high board beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc8a|club-post-no-bluff-station:nbc8b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc8b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 8♥ 4♣ 2♦ 9♥",
+   "hand": "A♣ A♠",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.83,
+     "lo": 26.29,
+     "hi": 26.83
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 37.88,
+     "lo": 37.88,
+     "hi": 39.61
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 11.05,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc8a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 26.29,
+     "bet:23": 38.34
+    },
+    "mid": {
+     "check": 26.83,
+     "bet:23": 37.88
+    },
+    "loose": {
+     "check": 26.83,
+     "bet:23": 39.61
+    }
+   },
+   "eq": {
+    "mid": 0.819,
+    "calls": 0.916,
+    "eqCallers": 0.802
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 92% of his hands). Your overpair (aces) beats 80% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc8a|club-post-no-bluff-station:nbc8b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc9a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 8♠ 4♦ 9♦ 2♣",
+   "hand": "Q♣ 6♣",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -15.04,
+     "lo": -23,
+     "hi": -15.04
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 15.04,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc9b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -15.04
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.857,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 86% of his hands). Your queen high beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc9a|club-post-no-bluff-station:nbc9b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc9b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♠ 8♠ 4♦ 9♦ 2♣",
+   "hand": "A♣ A♦",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you bet 60% of the pot, a loose player calls. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.21,
+     "lo": 25.62,
+     "hi": 26.21
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 36.46,
+     "lo": 36.46,
+     "hi": 38.15
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 10.25,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc9a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 25.62,
+     "bet:23": 36.78
+    },
+    "mid": {
+     "check": 26.21,
+     "bet:23": 36.46
+    },
+    "loose": {
+     "check": 26.21,
+     "bet:23": 38.15
+    }
+   },
+   "eq": {
+    "mid": 0.8,
+    "calls": 0.918,
+    "eqCallers": 0.782
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 92% of his hands). Your overpair (aces) beats 78% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc9a|club-post-no-bluff-station:nbc9b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc10a",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♦ 7♥ 4♠ 2♣ 9♦",
+   "hand": "Q♣ J♣",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": -15.04,
+     "lo": -23,
+     "hi": -15.04
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 15.04,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc10b",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 0,
+     "bet:23": -23
+    },
+    "mid": {
+     "check": 0,
+     "bet:23": -15.04
+    },
+    "loose": {
+     "check": 0,
+     "bet:23": -23
+    }
+   },
+   "eq": {
+    "mid": 0,
+    "calls": 0.857,
+    "eqCallers": 0
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 86% of his hands). Your queen high beats 0% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-no-bluff-station:nbc10a|club-post-no-bluff-station:nbc10b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-no-bluff-station:nbc10b",
+   "rung": "club-post-no-bluff-station",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♦ 7♥ 4♠ 2♣ 9♦",
+   "hand": "A♣ A♥",
+   "pot": 34.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a very loose player called. Flop: a very loose player checks, you bet 50% of the pot, a very loose player calls. Turn: a very loose player checks, you bet 60% of the pot, a very loose player calls. River: a very loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 26.21,
+     "lo": 25.62,
+     "hi": 26.21
+    },
+    {
+     "key": "bet:23",
+     "label": "Bet 23 BB",
+     "bb": 36.46,
+     "lo": 36.46,
+     "hi": 38.15
+    }
+   ],
+   "pick": "bet:23",
+   "close": false,
+   "gap": 10.25,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-no-bluff-station:nbc10a",
+   "cue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid",
+   "byRange": {
+    "tight": {
+     "check": 25.62,
+     "bet:23": 36.78
+    },
+    "mid": {
+     "check": 26.21,
+     "bet:23": 36.46
+    },
+    "loose": {
+     "check": 26.21,
+     "bet:23": 38.15
+    }
+   },
+   "eq": {
+    "mid": 0.8,
+    "calls": 0.918,
+    "eqCallers": 0.782
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 92% of his hands). Your overpair (aces) beats 78% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-no-bluff-station:nbc10a|club-post-no-bluff-station:nbc10b",
+   "pairCue": "your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid"
+  },
+  {
+   "id": "club-post-thin-value:tvc1a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "A♣ 6♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.32,
+     "lo": 6.29,
+     "hi": 9.59
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 5.61,
+     "lo": 0.76,
+     "hi": 9.2
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 1.71,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc1b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 6.29,
+     "bet:10.3": 0.76
+    },
+    "mid": {
+     "check": 7.32,
+     "bet:10.3": 5.61
+    },
+    "loose": {
+     "check": 9.59,
+     "bet:10.3": 9.2
+    }
+   },
+   "eq": {
+    "mid": 0.497,
+    "calls": 0.878,
+    "eqCallers": 0.427
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your third pair beats 43% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc1a|club-post-thin-value:tvc1b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc1b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 8♦ 4♣ 2♥ 6♠",
+   "hand": "A♣ K♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 11.96,
+     "lo": 11.57,
+     "hi": 12.81
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 16.41,
+     "lo": 12.07,
+     "hi": 16.68
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 4.45,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc1a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.57,
+     "bet:10.3": 12.07
+    },
+    "mid": {
+     "check": 11.96,
+     "bet:10.3": 16.41
+    },
+    "loose": {
+     "check": 12.81,
+     "bet:10.3": 16.68
+    }
+   },
+   "eq": {
+    "mid": 0.812,
+    "calls": 0.878,
+    "eqCallers": 0.786
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your top pair, good kicker (A) beats 79% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc1a|club-post-thin-value:tvc1b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc2a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 10♠ 5♦ 3♣ 2♠",
+   "hand": "A♣ 5♠",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.1,
+     "lo": 6.18,
+     "hi": 9.56
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 5.24,
+     "lo": 1.33,
+     "hi": 8.98
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 1.86,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc2b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 6.18,
+     "bet:10.3": 1.33
+    },
+    "mid": {
+     "check": 7.1,
+     "bet:10.3": 5.24
+    },
+    "loose": {
+     "check": 9.56,
+     "bet:10.3": 8.98
+    }
+   },
+   "eq": {
+    "mid": 0.482,
+    "calls": 0.893,
+    "eqCallers": 0.42
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 89% of his hands). Your third pair beats 42% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc2a|club-post-thin-value:tvc2b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc2b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♥ 10♠ 5♦ 3♣ 2♠",
+   "hand": "A♣ Q♠",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 11.85,
+     "lo": 11.5,
+     "hi": 12.78
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 16.29,
+     "lo": 11.69,
+     "hi": 16.46
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 4.44,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc2a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.5,
+     "bet:10.3": 11.69
+    },
+    "mid": {
+     "check": 11.85,
+     "bet:10.3": 16.29
+    },
+    "loose": {
+     "check": 12.78,
+     "bet:10.3": 16.46
+    }
+   },
+   "eq": {
+    "mid": 0.804,
+    "calls": 0.893,
+    "eqCallers": 0.781
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 89% of his hands). Your top pair, good kicker (A) beats 78% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc2a|club-post-thin-value:tvc2b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc3a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♠ 9♦ 8♣ 4♥ 2♦",
+   "hand": "K♣ 4♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 5.32,
+     "lo": 3.97,
+     "hi": 8.36
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 0.92,
+     "lo": 0.92,
+     "hi": 6.17
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 4.4,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc3b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 3.97,
+     "bet:10.3": 1.32
+    },
+    "mid": {
+     "check": 5.32,
+     "bet:10.3": 0.92
+    },
+    "loose": {
+     "check": 8.36,
+     "bet:10.3": 6.17
+    }
+   },
+   "eq": {
+    "mid": 0.361,
+    "calls": 0.875,
+    "eqCallers": 0.27
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your third pair beats 27% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc3a|club-post-thin-value:tvc3b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc3b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♠ 9♦ 8♣ 4♥ 2♦",
+   "hand": "A♣ K♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 12.31,
+     "lo": 11.96,
+     "hi": 13.09
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 17.2,
+     "lo": 12.76,
+     "hi": 17.2
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 4.89,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc3a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.96,
+     "bet:10.3": 12.76
+    },
+    "mid": {
+     "check": 12.31,
+     "bet:10.3": 17.2
+    },
+    "loose": {
+     "check": 13.09,
+     "bet:10.3": 17.19
+    }
+   },
+   "eq": {
+    "mid": 0.836,
+    "calls": 0.875,
+    "eqCallers": 0.812
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your top pair, good kicker (K) beats 81% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc3a|club-post-thin-value:tvc3b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc4a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♣ 7♦ 4♠ 2♥ 9♣",
+   "hand": "A♣ 4♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 5.32,
+     "lo": 3.97,
+     "hi": 8.36
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 0.92,
+     "lo": 0.92,
+     "hi": 6.17
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 4.4,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc4b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 3.97,
+     "bet:10.3": 1.32
+    },
+    "mid": {
+     "check": 5.32,
+     "bet:10.3": 0.92
+    },
+    "loose": {
+     "check": 8.36,
+     "bet:10.3": 6.17
+    }
+   },
+   "eq": {
+    "mid": 0.361,
+    "calls": 0.875,
+    "eqCallers": 0.27
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your third pair beats 27% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc4a|club-post-thin-value:tvc4b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc4b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "J♣ 7♦ 4♠ 2♥ 9♣",
+   "hand": "A♣ J♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 11.98,
+     "lo": 11.58,
+     "hi": 12.87
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 16.43,
+     "lo": 11.89,
+     "hi": 16.67
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 4.45,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc4a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.58,
+     "bet:10.3": 11.89
+    },
+    "mid": {
+     "check": 11.98,
+     "bet:10.3": 16.43
+    },
+    "loose": {
+     "check": 12.87,
+     "bet:10.3": 16.67
+    }
+   },
+   "eq": {
+    "mid": 0.813,
+    "calls": 0.875,
+    "eqCallers": 0.787
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your top pair, good kicker (A) beats 79% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc4a|club-post-thin-value:tvc4b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc5a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 9♠ 5♣ 3♥ 2♦",
+   "hand": "K♣ 5♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 5.6,
+     "lo": 4.63,
+     "hi": 7.81
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 1.84,
+     "lo": -1.66,
+     "hi": 5.64
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 3.76,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc5b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 4.63,
+     "bet:10.3": -1.66
+    },
+    "mid": {
+     "check": 5.6,
+     "bet:10.3": 1.84
+    },
+    "loose": {
+     "check": 7.81,
+     "bet:10.3": 5.64
+    }
+   },
+   "eq": {
+    "mid": 0.38,
+    "calls": 0.904,
+    "eqCallers": 0.314
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 90% of his hands). Your third pair beats 31% of the hands that call. Too few worse hands call: check.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-thin-value:tvc5b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ 9♠ 5♣ 3♥ 2♦",
+   "hand": "A♣ K♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 9.54,
+     "lo": 8.99,
+     "hi": 10.8
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 11.03,
+     "lo": 7.07,
+     "hi": 12.6
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": true,
+   "gap": 1.49,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc5a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 8.99,
+     "bet:10.3": 7.07
+    },
+    "mid": {
+     "check": 9.54,
+     "bet:10.3": 11.03
+    },
+    "loose": {
+     "check": 10.8,
+     "bet:10.3": 12.6
+    }
+   },
+   "eq": {
+    "mid": 0.648,
+    "calls": 0.904,
+    "eqCallers": 0.611
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 90% of his hands). Your top pair, good kicker (K) beats 61% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tvc6a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♥ 7♦ 3♠ 2♣ 8♥",
+   "hand": "A♣ 7♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.45,
+     "lo": 6.43,
+     "hi": 9.68
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 5.91,
+     "lo": 0.76,
+     "hi": 9.41
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 1.54,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc6b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 6.43,
+     "bet:10.3": 0.76
+    },
+    "mid": {
+     "check": 7.45,
+     "bet:10.3": 5.91
+    },
+    "loose": {
+     "check": 9.68,
+     "bet:10.3": 9.41
+    }
+   },
+   "eq": {
+    "mid": 0.506,
+    "calls": 0.878,
+    "eqCallers": 0.437
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your third pair beats 44% of the hands that call. Too few worse hands call: check.",
+   "want": "check"
+  },
+  {
+   "id": "club-post-thin-value:tvc6b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "10♥ 7♦ 3♠ 2♣ 8♥",
+   "hand": "A♣ 10♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 11.57,
+     "lo": 11.13,
+     "hi": 12.54
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 15.51,
+     "lo": 11.05,
+     "hi": 16.06
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": true,
+   "gap": 3.94,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc6a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.13,
+     "bet:10.3": 11.05
+    },
+    "mid": {
+     "check": 11.57,
+     "bet:10.3": 15.51
+    },
+    "loose": {
+     "check": 12.54,
+     "bet:10.3": 16.06
+    }
+   },
+   "eq": {
+    "mid": 0.786,
+    "calls": 0.878,
+    "eqCallers": 0.756
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 88% of his hands). Your top pair, good kicker (A) beats 76% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet"
+  },
+  {
+   "id": "club-post-thin-value:tvc7a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 8♣ 3♠ 2♥ 5♦",
+   "hand": "A♣ 5♠",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.1,
+     "lo": 6.18,
+     "hi": 9.56
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 5.24,
+     "lo": 0.83,
+     "hi": 8.98
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 1.86,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc7b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 6.18,
+     "bet:10.3": 0.83
+    },
+    "mid": {
+     "check": 7.1,
+     "bet:10.3": 5.24
+    },
+    "loose": {
+     "check": 9.56,
+     "bet:10.3": 8.98
+    }
+   },
+   "eq": {
+    "mid": 0.482,
+    "calls": 0.893,
+    "eqCallers": 0.42
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 89% of his hands). Your third pair beats 42% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc7a|club-post-thin-value:tvc7b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc7b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 8♣ 3♠ 2♥ 5♦",
+   "hand": "A♣ K♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 11.98,
+     "lo": 11.65,
+     "hi": 12.87
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 16.6,
+     "lo": 12.22,
+     "hi": 16.67
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 4.62,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc7a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.65,
+     "bet:10.3": 12.22
+    },
+    "mid": {
+     "check": 11.98,
+     "bet:10.3": 16.6
+    },
+    "loose": {
+     "check": 12.87,
+     "bet:10.3": 16.67
+    }
+   },
+   "eq": {
+    "mid": 0.813,
+    "calls": 0.893,
+    "eqCallers": 0.791
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 89% of his hands). Your top pair, good kicker (A) beats 79% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc7a|club-post-thin-value:tvc7b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc8a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 9♦ 8♣ 3♥ 2♠",
+   "hand": "A♣ 3♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 5.31,
+     "lo": 3.93,
+     "hi": 8.51
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 0.88,
+     "lo": 0.88,
+     "hi": 6.37
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 4.43,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc8b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 3.93,
+     "bet:10.3": 1.64
+    },
+    "mid": {
+     "check": 5.31,
+     "bet:10.3": 0.88
+    },
+    "loose": {
+     "check": 8.51,
+     "bet:10.3": 6.37
+    }
+   },
+   "eq": {
+    "mid": 0.361,
+    "calls": 0.872,
+    "eqCallers": 0.267
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your third pair beats 27% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc8a|club-post-thin-value:tvc8b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc8b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♠ 9♦ 8♣ 3♥ 2♠",
+   "hand": "A♣ K♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 12.54,
+     "lo": 12.22,
+     "hi": 13.28
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 17.72,
+     "lo": 13.23,
+     "hi": 17.72
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 5.18,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc8a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 12.22,
+     "bet:10.3": 13.23
+    },
+    "mid": {
+     "check": 12.54,
+     "bet:10.3": 17.72
+    },
+    "loose": {
+     "check": 13.28,
+     "bet:10.3": 17.49
+    }
+   },
+   "eq": {
+    "mid": 0.852,
+    "calls": 0.872,
+    "eqCallers": 0.83
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your top pair, good kicker (A) beats 83% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc8a|club-post-thin-value:tvc8b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc9a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♠ 4♣ 2♥ 9♦",
+   "hand": "A♣ 4♥",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 5.45,
+     "lo": 4.08,
+     "hi": 8.6
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 1.2,
+     "lo": 1.2,
+     "hi": 6.58
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 4.25,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc9b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 4.08,
+     "bet:10.3": 1.64
+    },
+    "mid": {
+     "check": 5.45,
+     "bet:10.3": 1.2
+    },
+    "loose": {
+     "check": 8.6,
+     "bet:10.3": 6.58
+    }
+   },
+   "eq": {
+    "mid": 0.37,
+    "calls": 0.872,
+    "eqCallers": 0.277
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your third pair beats 28% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc9a|club-post-thin-value:tvc9b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc9b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♦ 7♠ 4♣ 2♥ 9♦",
+   "hand": "A♣ K♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a casual player called. Flop: a casual player checks, you bet 50% of the pot, a casual player calls. Turn: a casual player checks, you check. River: a casual player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 12.54,
+     "lo": 12.22,
+     "hi": 13.28
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 17.72,
+     "lo": 13.23,
+     "hi": 17.72
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 5.18,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc9a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 12.22,
+     "bet:10.3": 13.23
+    },
+    "mid": {
+     "check": 12.54,
+     "bet:10.3": 17.72
+    },
+    "loose": {
+     "check": 13.28,
+     "bet:10.3": 17.49
+    }
+   },
+   "eq": {
+    "mid": 0.852,
+    "calls": 0.872,
+    "eqCallers": 0.83
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a casual player reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your top pair, good kicker (A) beats 83% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc9a|club-post-thin-value:tvc9b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc10a",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 8♦ 3♣ 2♥ 6♠",
+   "hand": "A♣ 6♣",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.49,
+     "lo": 6.46,
+     "hi": 9.83
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 5.99,
+     "lo": 1.06,
+     "hi": 9.6
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "gap": 1.5,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc10b",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 6.46,
+     "bet:10.3": 1.06
+    },
+    "mid": {
+     "check": 7.49,
+     "bet:10.3": 5.99
+    },
+    "loose": {
+     "check": 9.83,
+     "bet:10.3": 9.6
+    }
+   },
+   "eq": {
+    "mid": 0.509,
+    "calls": 0.875,
+    "eqCallers": 0.439
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your third pair beats 44% of the hands that call. Too few worse hands call: check.",
+   "want": "check",
+   "pair": "club-post-thin-value:tvc10a|club-post-thin-value:tvc10b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
+  },
+  {
+   "id": "club-post-thin-value:tvc10b",
+   "rung": "club-post-thin-value",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "Q♠ 8♦ 3♣ 2♥ 6♠",
+   "hand": "A♣ Q♦",
+   "pot": 15.5,
+   "toCall": 0,
+   "line": "You raised before the flop and a loose player called. Flop: a loose player checks, you bet 50% of the pot, a loose player calls. Turn: a loose player checks, you check. River: a loose player checks.",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 12.11,
+     "lo": 11.73,
+     "hi": 12.96
+    },
+    {
+     "key": "bet:10.3",
+     "label": "Bet 10.3 BB",
+     "bb": 16.74,
+     "lo": 12.33,
+     "hi": 16.88
+    }
+   ],
+   "pick": "bet:10.3",
+   "close": false,
+   "gap": 4.63,
+   "src": "equity",
+   "pool": "drill",
+   "twinOf": "club-post-thin-value:tvc10a",
+   "cue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them",
+   "byRange": {
+    "tight": {
+     "check": 11.73,
+     "bet:10.3": 12.33
+    },
+    "mid": {
+     "check": 12.11,
+     "bet:10.3": 16.74
+    },
+    "loose": {
+     "check": 12.96,
+     "bet:10.3": 16.88
+    }
+   },
+   "eq": {
+    "mid": 0.822,
+    "calls": 0.875,
+    "eqCallers": 0.797
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: a calling station reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about 87% of his hands). Your top pair, good kicker (A) beats 80% of the hands that call. Enough worse hands call: bet.",
+   "want": "bet",
+   "pair": "club-post-thin-value:tvc10a|club-post-thin-value:tvc10b",
+   "pairCue": "your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them"
   }
  ]
 }

@@ -1,140 +1,234 @@
-// ClubWPT postflop Ladder screens (run 8): rung list rows (BB order, gated), one rung = idea + worked example (BR numbers),
-// fading drills, checkpoint. Logic in js/club-post-ladder.js. Answers: "vs this table" (green pick row) with Balanced beside it in white.
-// Before or after a session only. Rewards stay plain: grade chip + a pass/fail line.
+// ClubWPT Ladder screens (run 8, rebuilt HEAL W2-CURRICULUM): rung rows in dependency order (the floor, loose-game rungs, upper
+// rungs), one rung = idea + its rule (rulebook.js, works / stops / next layer) + a worked contrast pair, fading drills, checkpoint;
+// a short test-out for rungs he already knows (B-241); the stop-loss rung is a commitment and a check-in, never graded.
+// Logic in js/club-post-ladder.js. Every answer says its kind: Balanced, vs this table, or a fact that is the same at every table.
+// Before or after a session only. Rewards stay plain: grade chip, the cue that flips the answer, a pass/fail line, misses with BB.
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
 import { tierLabel } from './br-view.js';
-import { readsHTML } from './drill-reads.js';
+import { readsHTML, bettorOf } from './drill-reads.js';
+import { loadRules, ruleBoxHTML } from './rulebook.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let LES = null, ITM = null, DRL = null, loading = null;
+let LES = null, ITM = null, DRL = null, loading = null, CHANCES = null;
 function loadData() {
   if (loading) return loading;
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
-  loading = (async () => { LES = await get('club-post-lessons.json'); ITM = await get('club-post-items.json'); DRL = await get('postflop-club-drills.json'); if (DRL && Array.isArray(DRL.spots)) DRL.spots = DRL.spots.filter(keepSpot); if (ITM && Array.isArray(ITM.spots)) ITM.spots = ITM.spots.filter(P.ladderKeep); })(); // trust gate (equity-counted items keep: their pick is not the table model's)
+  loading = (async () => {
+    const [les, post, floor, drl] = await Promise.all([get('club-post-lessons.json'), get('club-post-items.json'), get('floor-items.json'), get('postflop-club-drills.json'), loadRules()]);
+    LES = les; DRL = drl; ITM = P.mergeItems(post, floor);
+    if (DRL && Array.isArray(DRL.spots)) DRL.spots = DRL.spots.filter(keepSpot);
+    ITM.spots = ITM.spots.filter(P.ladderKeep); // trust gate (counted and choice items keep: their answer is not the table model's)
+    // W2-CLIMB js/stage.js (shim): the floor stops blocking from stage 3; no stage module -> no gating
+    try { const S = await import('./stage.js'); const g = S.getStage && S.getStage(); P.setStage(g && Number.isFinite(g.stage) ? g.stage : null); } catch { P.setStage(null); }
+    try { const CP = await import('./club-post.js'); CHANCES = CP.chances; } catch { CHANCES = null; }
+  })();
   return loading;
 }
 const fmtBB = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)} BB`;
-const bbText = (r) => r.bb == null ? 'not priced yet' : `${r.bb >= 0 ? '+' : ''}${(r.bb / 100).toFixed(2)} BB per spot`;
-const famName = (k) => ({ fold: 'Fold', check: 'Check', call: 'Call', bet: 'Bet', raise: 'Raise' }[String(k).split(':')[0]] || k);
+const famName = (k) => ({ fold: 'Fold', check: 'Check', call: 'Call', bet: 'Bet', raise: 'Raise', small: 'Bet small', big: 'Bet big' }[String(k).split(':')[0]] || k);
+const TIER_WORDS = { floor: 'The basics: every rung above needs them. Not priced on their own.', exploit: 'Loose games: where the money is', upper: 'Upper rungs' };
+// what kind of answer a rung's items carry (CLAUDE.md: every answer says Balanced or vs this table)
+const KIND_WORDS = { 'club-floor-hand-class': 'A fact: the same at every table', 'club-floor-position': 'A fact: the same at every table', 'club-floor-outs': 'Arithmetic: the same at every table',
+  'club-floor-hands-to-play': 'Balanced (the 8-handed solve)', 'club-floor-whos-who': 'vs this table (reading the players)', 'club-upper-multiway': 'Arithmetic: the same Balanced or vs this table' };
+const cardName = (id) => ({ potodds: 'Pot odds', equity: 'Equity: your chance to win', outs: 'Outs', position: 'Position', playertypes: 'Player types', handaction: 'Hand strength depends on the action', texture: 'Board texture', multiway: 'Multiway numbers', realize: 'Realizing equity', implied: 'Implied odds', spr: 'Stack-to-pot ratio', shape: 'Range shape', rangeadv: 'Range advantage', combos: 'Combos', blockers: 'Blockers', mixed: 'Mixed strategies', mdf: 'Minimum defense', ev: 'Expected value' }[id] || null);
+
+// the spot before he answers: never the answer, never the cue (B-108). Pot is everything in the middle, his bet included (B-214).
+export function spotLine(it) {
+  if (it.kind === 'choice') {
+    const cards = it.board || it.hand ? `<p class="drill-spot">${it.board ? `Board ${esc(it.board)}` : ''}${it.board && it.hand ? ' · ' : ''}${it.hand ? `Your hand ${esc(it.hand)}` : ''}</p>` : '';
+    return `${cards}<p class="drill-line" data-q="1">${esc(it.q)}</p>`;
+  }
+  const potNote = it.toCall ? '<p class="small dim" data-pot-def="1">Pot = everything in the middle now, his bet included. A bet\'s size (like 60% of the pot) is measured against the pot before it.</p>' : '';
+  return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true, bettor: bettorOf(it.line) })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
+}
+// B-108: the item screen before he answers: the spot, the hint (drills only) and the buttons. Never the answer, the cue or the why.
+export function preAnswerHTML(it, mode, R, lvl) {
+  const graded = mode !== 'drill';
+  const parts = { definition: R.idea, inputs: it.kind === 'choice' ? 'The spot above.' : `Pot ${it.pot} BB (his bet included), ${it.toCall} BB to call, ${it.nPlayers} players.`, steps: R.steps, example: 'See the worked example on the rung screen.', brief: R.brief, hint: R.hint };
+  return `<div class="drill">${spotLine(it)}
+        ${graded ? '' : `<div data-hint="1" data-fade="${lvl}">${hintBoxHTML(parts, lvl, null)}</div>`}
+        <div class="drill-acts">${it.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div><div class="drill-out"></div></div>`;
+}
 
 export function installPostLadder(ctx) {
   const view = () => ctx.panelView();
+  const rowOf = (id) => P.state(LES).find(r => r.id === id) || P.offPathRows(LES).find(r => r.id === id);
   // ---------- list ----------
   function rowsHTML() {
+    let tier = '';
     return P.state(LES).map((r) => {
-      const d = r.state === 'done' ? `Passed · best ${r.best} of ${P.CP_N}` : r.state === 'current' ? 'Open: checkpoint ' + P.CP_PASS + ' of ' + P.CP_N + ' to climb' : 'Locked until the rung above is passed';
-      const price = r.bb == null ? 'not priced yet' : `Worth about ${bbText(r)} vs this table (${r.n} spots in ${Math.round(r.hands / 1000)}k simulated hands, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : r.bb < 0 ? ', and it LOST money in the simulation: unproven, not advice' : ''}`;
-      return `<button class="rung" type="button" data-rung-id="${r.id}" data-bb="${r.bb ?? ''}" data-locked="${r.locked ? 1 : 0}" data-rung-state="${r.state}" data-rung-rank="${r.index}" ${r.locked ? 'disabled' : ''}>
+      const head = r.tier !== tier ? `<p class="rung-tier small" data-rung-tier="${r.tier}">${esc(TIER_WORDS[r.tier])}</p>` : ''; tier = r.tier;
+      const d = r.state === 'done' ? (r.kind === 'pledge' ? 'Stop set' : r.testedOut ? 'Tested out' : `Passed · best ${r.best} of ${P.CP_N}`) : r.state === 'optional' ? 'Optional at your stage' : r.state === 'current' ? (r.kind === 'pledge' ? 'Open: set your stop' : `Open: checkpoint ${P.CP_PASS} of ${P.CP_N} to climb`) : (P.canTestOut(r, CHANCES) ? 'Locked · you can test out' : 'Locked until the rung above is passed');
+      return `${head}<button class="rung" type="button" data-rung-id="${r.id}" data-bb="${r.bb ?? ''}" data-locked="${r.locked ? 1 : 0}" data-rung-state="${r.state}" data-rung-rank="${r.index}" data-rung-tier="${r.tier}">
         <span class="rung-n">${r.index}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
-        <span class="rung-sub small dim">${esc(price)}</span>${P.unproven(r) ? `<span class="rung-sub small" data-rung-unproven="1">${esc(P.UNPROVEN_WORDS)}</span>` : ''}
+        <span class="rung-sub small" data-rung-short="1">${esc(P.RUNGS[r.id].short)}</span>${P.valueWords(r) ? `
+        <span class="rung-sub small dim" data-rung-value="1">${esc(P.valueWords(r))}</span>` : ''}
         <span class="rung-sub small dim" data-rung-checkpoint="1" data-passed="${r.state === 'done' ? 1 : 0}">${esc(d)}</span></span></button>`;
     }).join('') + P.offPathRows(LES).map((r) => `<div class="rung rung-off" data-rung-off="${r.id}" data-bb="${r.bb ?? ''}">
         <span class="rung-n">&ndash;</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
         <span class="rung-sub small dim">Off the path for now. ${esc(r.off)}</span></span></div>`).join(''); // HEAL W1-LADDER (B-116 / B-243 a)
   }
   const open = (title, html) => ctx.openPanel(title, html);
-  // ---------- rung: idea + example ----------
-  function showRung(id, back) {
-    const R = P.RUNGS[id], row = P.state(LES).find(r => r.id === id), ex = P.exampleOf(ITM, id, DRL);
-    const done = row.state === 'done', ready = row.drills.n >= P.DRILL_MIN;
-    open('Ladder', `<div class="rung-screen" data-club-part="idea" data-rung-screen="${id}" data-locked="${row.locked ? 1 : 0}">
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All lessons</button></div>
-      <h3 class="rung-title">${esc(R.name)}</h3><p class="rung-idea" data-rung-idea="1">${esc(R.idea)}</p>
-      <p class="small dim">Worth about ${esc(bbText(row))} vs this table (our model of the pool; the simulation averages every spot where the rule applies, the example below is one hand).</p>
-      ${P.unproven(row) ? `<p class="small" data-rung-unproven="1">${esc(P.UNPROVEN_WORDS)}</p>` : ''}
-      ${row.bb != null && row.bb + row.ci < 0 ? '<p class="small" data-rung-warn="1">Warning: in the simulation, following this rule earned less than the common mistake against the pool model. Treat it as unproven until a better version is priced.</p>' : ''}
-      <h4>Worked example</h4>${ex ? exampleHTML(ex) : '<p class="small dim">Example not built yet.</p>'}
-      <div class="rung-bar"><button class="btn primary wide" type="button" data-club-start="1">Start the drills</button>
-        <button class="btn wide" type="button" data-club-cp="1" ${ready || done ? '' : 'disabled'}>${done ? 'Retake the checkpoint' : ready ? 'Take the checkpoint' : 'Checkpoint locked'}</button>
-        <p class="small dim" data-rung-checkpoint="1" data-passed="${done ? 1 : 0}">${done ? 'Checkpoint passed.' : `Checkpoint: ${P.CP_N} items without hints, pass at ${P.CP_PASS}. It opens the next rung${ready ? '' : `, after ${P.DRILL_MIN} drills`}.`}</p></div></div>`);
+  // ---------- rung: idea + rule + worked contrast pair ----------
+  function showRung(id) {
+    const R = P.RUNGS[id], row = rowOf(id);
+    if (R.kind === 'pledge') return showPledge(id, row);
+    const pair = P.examplePair(ITM, id, DRL), done = row.state === 'done', locked = row.locked, rdy = P.cpReady(id), testOut = P.canTestOut(row, CHANCES);
+    const more = P.valueMore(row);
+    open('Ladder', `<div class="rung-screen" data-club-part="idea" data-rung-screen="${id}" data-locked="${locked ? 1 : 0}" data-rung-tier="${R && P.TIER[id]}">
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All rungs</button></div>
+      <h3 class="rung-title">${esc(R.name)}</h3>
+      ${locked ? `<p class="small" data-rung-preview="1">Preview: this rung opens when the ones above it are passed${testOut ? ', or test out now' : ''}.</p>` : ''}
+      ${cardBodyHTML(R)}
+      ${P.valueWords(row) ? `<p class="small dim" data-rung-value="1">${esc(P.valueWords(row))}${more ? ` <details class="rung-more"><summary>More</summary><span class="small dim">${esc(more)} The example below is one hand.</span></details>` : ''}</p>` : ''}
+      ${R.chart && ITM.chart ? chartHTML(ITM.chart) : ''}
+      <h4>Worked example${pair.length === 2 ? ': two spots, one difference' : ''}</h4>${pair.length ? exampleHTML(pair) : '<p class="small dim">Example not built yet.</p>'}
+      <div class="rung-bar">${locked ? '' : `<button class="btn primary wide" type="button" data-club-start="1">Start the drills</button>
+        <button class="btn wide" type="button" data-club-cp="1" ${rdy.ready || done ? '' : 'disabled'}>${done ? 'Retake the checkpoint' : rdy.ready ? 'Take the checkpoint' : 'Checkpoint locked'}</button>`}
+        ${testOut ? `<button class="btn wide" type="button" data-club-testout="1">Test out (${P.TO_N} spots, pass at ${P.TO_PASS})</button>` : ''}
+        <p class="small dim" data-rung-checkpoint="1" data-passed="${done ? 1 : 0}">${done ? 'Checkpoint passed.' : locked ? '' : `Checkpoint: ${P.CP_N} spots without hints, pass at ${P.CP_PASS}. It opens the next rung. ${rdy.ready ? '' : rdy.why}`}</p></div></div>`);
     const v = view();
     v.querySelector('[data-club-list]').addEventListener('click', showList);
-    v.querySelector('[data-club-start]').addEventListener('click', () => startDrills(id));
-    v.querySelector('[data-club-cp]').addEventListener('click', () => startCheckpoint(id));
+    v.querySelector('[data-club-start]')?.addEventListener('click', () => startDrills(id));
+    v.querySelector('[data-club-cp]')?.addEventListener('click', () => startCheckpoint(id));
+    v.querySelector('[data-club-testout]')?.addEventListener('click', () => startTestOut(id));
   }
-  function spotLine(it) {
-    return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>`;
+  // the rung card (legibility): intro (<= 2 sentences), key, ONE rule box, "How to work it out" (<= 4 short steps; folded at stage <= 1 when long)
+  function cardBodyHTML(R, { steps = true } = {}) {
+    const key = R.key ? `<dl class="rung-key" data-rung-key="1">${R.key.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
+    const fold = R.steps.join(' ').length > 240 && (P.stageNow() ?? 1) <= 1;
+    return `<p class="rung-idea" data-rung-idea="1">${esc(R.intro)}</p>${key}${ruleBoxHTML(R.rule, { cardName })}
+      ${steps ? `<details class="rung-how" data-rung-how="1"${fold ? '' : ' open'}><summary>How to work it out</summary><ol class="small">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}`;
   }
-  function answerHTML(it, chosenKey) {
+  function chartHTML(chart) {
+    return `<div class="rung-chart" data-rung-chart="1"><p class="small"><b>Raise when everyone folds to you (Balanced, 8 handed):</b></p>${Object.values(chart).map(c => `<p class="small">${esc(c.words)} <span class="dim">(about ${Math.round(c.share * 100)}% of hands)</span></p>`).join('')}</div>`;
+  }
+  // stop-loss: a commitment and a check-in, never graded
+  function showPledge(id, row) {
+    const R = P.RUNGS[id], pl = P.pledgeOf(), d = P.loadPost().post, last = d.checkins.slice(-5);
+    open('Ladder', `<div class="rung-screen" data-club-part="pledge" data-rung-screen="${id}" data-locked="${row.locked ? 1 : 0}">
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All rungs</button></div>
+      <h3 class="rung-title">${esc(R.name)}</h3>${cardBodyHTML(R, { steps: false })}
+      <form class="pledge" data-pledge="1"><p><b>My stop:</b> I stand up when I am down
+        <select name="buyins">${[1, 2, 3].map(n => `<option value="${n}"${(pl ? pl.buyins : 2) === n ? ' selected' : ''}>${n} buy-in${n > 1 ? 's' : ''}</option>`).join('')}</select>.</p>
+        <p><b>My tilt signs</b> (any one means stand up):</p>
+        ${P.PLEDGE_SIGNS.map((s, i) => `<label class="pledge-sign small"><input type="checkbox" name="sign" value="${i}"${pl && pl.signs.includes(s) ? ' checked' : ''}> ${esc(s)}</label>`).join('')}
+        <button class="btn primary wide" type="submit" data-pledge-save="1">${pl ? 'Update my stop' : 'Set my stop'}</button></form>
+      ${pl ? `<div class="pledge-check" data-pledge-check="1"><p><b>After a session:</b> did you keep your stop?</p>
+        <div class="drill-acts"><button class="btn" type="button" data-kept="1">Kept it</button><button class="btn" type="button" data-kept="0">Broke it</button></div>
+        <p class="small dim" data-checkins="${last.length}">${last.length ? `Last ${last.length}: ${last.map(c => (c.kept ? 'kept' : 'broke')).join(', ')}.` : 'No check-ins yet.'}</p></div>` : ''}
+      <p class="small dim">Not graded: a stop is a promise you keep, not a right answer.</p></div>`);
+    const v = view();
+    v.querySelector('[data-club-list]').addEventListener('click', showList);
+    v.querySelector('[data-pledge]').addEventListener('submit', (e) => { e.preventDefault(); const f = e.currentTarget;
+      P.savePledge({ buyins: f.buyins.value, signs: [...f.querySelectorAll('input[name=sign]:checked')].map(x => P.PLEDGE_SIGNS[+x.value]) }); showPledge(id, rowOf(id)); });
+    v.querySelectorAll('[data-kept]').forEach(b => b.addEventListener('click', () => { P.checkIn(b.dataset.kept === '1'); showPledge(id, rowOf(id)); }));
+  }
+  function answerHTML(it) {
+    if (it.kind === 'choice') {
+      const rows = it.opts.map(o => `<div class="mixrow optrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}"><span>${esc(o.label)}</span><em>${o.key === it.pick ? 'the answer' : ''}</em></div>`).join('');
+      return `<div data-answer="table" data-br-state="ready" data-src="choice"><p class="small">${esc(KIND_WORDS[it.rung] || 'vs this table')}</p><div class="mixrows">${rows}</div>
+        <p class="small dim" data-why="1">${esc(it.why || '')}</p></div>`;
+    }
     const bal = it.nPlayers > 2 ? `Balanced: not solved for ${it.nPlayers} players` : `Balanced: ${P.RUNGS[it.rung].bal} (approximate, not computed for this line)`;
     const rows = it.opts.map(o => `<div class="mixrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb}"><span>${esc(o.label)}</span><i></i><em>${fmtBB(o.bb)}</em></div>`).join('');
-    const head = it.src === 'equity' ? 'vs this table (counted against the hands this player bets here, not the table model; BB per option)' : 'vs this table (our model of the pool; BB per option, best-paying size shown)';
-    return `<div data-answer="table" data-br-state="ready"${it.src === 'equity' ? ' data-src="equity"' : ''}><p class="small">${head}</p><div class="mixrows">${rows}</div>
-      ${it.src === 'equity' && it.reason ? `<p class="small dim" data-equity-why="1">${esc(it.reason)}</p>` : ''}
+    const counted = it.src === 'equity' || it.src === 'counted';
+    const head = counted ? 'vs this table (counted against the hands this player bets or calls with here, not the table model; BB per option)' : 'vs this table (our model of the pool; BB per option, best-paying size shown)';
+    const why = it.reason || it.why;
+    return `<div data-answer="table" data-br-state="ready"${counted ? ' data-src="equity"' : ''}><p class="small">${head}</p><div class="mixrows">${rows}</div>
+      ${counted && why ? `<p class="small dim" data-equity-why="1">${esc(why)}</p>` : ''}
       ${it.close ? '<p class="small dim" data-close="1">Close: the top options are within half a BB.</p>' : ''}</div>
       <div data-answer="balanced" class="small">${esc(bal)}</div>`;
   }
-  function exampleHTML(it) {
-    return `<div data-rung-example="1" data-example-item="${esc(it.id)}">${spotLine(it)}${answerHTML(it)}<p class="small">${esc(exWhy(it))}</p></div>`;
+  const cueHTML = (it) => it.pairCue ? `<p class="pair-cue" data-pair-cue="1"><b>The cue:</b> ${esc(it.pairCue)}</p>` : '';
+  function exampleHTML(pair) {
+    const one = (it, k) => `<div class="rung-ex-half" data-example-item="${esc(it.id)}">${pair.length === 2 ? `<p class="small"><b>Spot ${k + 1}</b></p>` : ''}${spotLine(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}</div>`;
+    return `<div data-rung-example="1">${pair.map(one).join('')}${pair.length === 2 ? cueHTML(pair[0]) : ''}</div>`;
   }
   function exWhy(it) { const p = it.opts.find(o => o.key === it.pick), alt = it.opts.filter(o => o.key !== it.pick).sort((a, b) => b.bb - a.bb)[0];
-    const who = it.src === 'equity' ? 'Counted against the hands he bets here, it pays' : 'Against this table the model pays'; // equity items are not the table model
+    const who = it.src === 'equity' || it.src === 'counted' ? 'Counted against the hands he plays here, it pays' : 'Against this table the model pays';
     return `${who} ${fmtBB(p.bb)} for ${famName(p.key).toLowerCase()}${alt ? ` and ${fmtBB(alt.bb)} for ${famName(alt.key).toLowerCase()}` : ''}.`; }
 
   // ---------- items ----------
-  // S: {mode: drill|cp, id, items, i, res[], t0}
+  // S: {mode: drill|cp|to, id, items, i, res[], miss[], loss, t0}
   let S = null;
   function showItem() {
-    if (S.i >= S.items.length) return S.mode === 'cp' ? finishCheckpoint() : finishDrills();
-    const it = S.items[S.i], cp = S.mode === 'cp', R = P.RUNGS[S.id], lvl = P.fadeOf();
-    const parts = { definition: R.idea, inputs: `Pot ${it.pot} BB, ${it.toCall} BB to call, ${it.nPlayers} players.`, steps: R.steps, example: 'See the worked example on the rung screen.', brief: R.brief, hint: R.hint };
-    open('Ladder', `<div class="rung-screen club-item" data-club-part="item" data-club-post="1" data-leak="${S.id}" data-mw="${it.nPlayers > 2 ? 1 : 0}" data-club-index="${S.i}" data-club-total="${S.items.length}" data-club-mode="${S.mode}">
+    if (S.i >= S.items.length) return S.mode === 'drill' ? finishDrills() : S.mode === 'cp' ? finishCheckpoint() : finishTestOut();
+    const it = S.items[S.i], graded = S.mode !== 'drill', R = P.RUNGS[S.id], lvl = P.fadeOf();
+    const count = S.mode === 'cp' ? `Checkpoint ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.CP_PASS} right.` : S.mode === 'to' ? `Test-out ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.TO_PASS} right.` : `Drill ${S.i + 1} of ${S.items.length} · ${esc(R.name)}`;
+    open('Ladder', `<div class="rung-screen club-item" data-club-part="item" data-club-post="1" data-leak="${S.id}" data-mw="${it.nPlayers > 2 ? 1 : 0}" data-club-index="${S.i}" data-club-total="${S.items.length}" data-club-mode="${S.mode}" data-item-kind="${it.kind || 'bb'}" data-item-id="${esc(it.id)}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button>
-        <p class="small dim rung-count">${cp ? `Checkpoint item ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.CP_PASS} right.` : `Drill ${S.i + 1} of ${S.items.length} · ${esc(R.name)}`}</p></div>
-      <div class="drill">${spotLine(it)}
-        ${cp ? '' : `<div data-hint="1" data-fade="${lvl}">${hintBoxHTML(parts, lvl, null)}</div>`}
-        <div class="drill-acts">${it.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div><div class="drill-out"></div></div></div>`);
+        <p class="small dim rung-count">${count}</p></div>
+      ${preAnswerHTML(it, S.mode, R, lvl)}</div>`);
     const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => showRung(S.id));
     wireHint(v);
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const o = it.opts[+b.dataset.i], j = P.judge(it, o.key);
-      S.res.push(j.ok); if (!j.ok) S.loss += j.lossBB; if (!cp) P.noteDrill(S.id, j.ok); // B-045: only misses count toward what was given up
+      S.res.push(j.ok); if (!j.ok) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) x.classList.add('chosen'); if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
-      // B-045: the shared grade tiers (br-view tierLabel): Best / Good green, amber "Close, costs ~N BB" (not right, not a mistake), red Mistake
-      const [word, gc] = tierLabel(j.tier || 'mistake', j.lossBB);
-      const line = j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the green play.` : j.tier === 'close' ? `Close, but the green play pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${answerHTML(it, o.key)}<p class="small">${esc(exWhy(it))}</p>`;
+      const [word, gc] = it.kind === 'choice' ? (j.ok ? ['Right', 'g-best'] : ['Not this one', 'g-mistake']) : tierLabel(j.tier || 'mistake', j.lossBB);
+      const line = it.kind === 'choice' ? (j.ok ? '' : `The answer: ${esc(it.opts.find(x => x.key === it.pick).label)}.`)
+        : j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the green play.` : j.tier === 'close' ? `Close, but the green play pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
+      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${cueHTML(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
-      bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (cp ? 'See the result' : 'Finish') : 'Next'}</button>`;
+      bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
       bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
     });
   }
+  const newS = (mode, id, items) => ({ mode, id, items, i: 0, res: [], miss: [], loss: 0, t0: Date.now() });
   function startDrills(id) {
-    // B-030: drill items never include a checkpoint item; rule items mixed with contrast answers (P.drillItems)
-    const tries = P.loadPost().post.drills[id]?.n || 0;
-    S = { mode: 'drill', id, items: P.drillItems(ITM, id, DRL, tries), i: 0, res: [], loss: 0, t0: Date.now() };
+    const tries = P.loadPost().post.sets[id] || 0;
+    S = newS('drill', id, P.drillItems(ITM, id, DRL, tries));
     if (!S.items.length) return showRung(id);
     showItem();
   }
+  // B-113: every end screen lists the misses, each with what it cost
+  function missesHTML() {
+    if (!S.miss.length) return '<p class="small dim" data-misses="0">No misses.</p>';
+    return `<div class="misses" data-misses="${S.miss.length}"><p class="small"><b>Your misses</b></p>${S.miss.map(({ it, chosen, j }) => {
+      const right = it.opts.find(o => o.key === it.pick), what = it.kind === 'choice' ? (it.q.length > 80 ? it.q.slice(0, 77) + '...' : it.q) : `${it.hand} on ${it.board}${it.toCall ? `, ${it.toCall} BB to call` : ''}`;
+      return `<p class="small miss-row" data-miss="${esc(it.id)}">${esc(what)}: you chose ${esc(chosen.label)}, the answer is ${esc(right.label)}${it.kind === 'choice' ? '' : ` (cost about ${j.lossBB.toFixed(1)} BB)`}.${it.pairCue ? ` <span class="dim">Cue: ${esc(it.pairCue)}</span>` : ''}</p>`; }).join('')}</div>`;
+  }
   function finishDrills() {
-    const k = S.res.filter(Boolean).length;
+    const k = S.res.filter(Boolean).length; P.noteDrillSet(S.id);
+    const bb = S.miss.some(m => m.it.kind !== 'choice');
     open('Ladder', `<div class="rung-screen" data-club-part="done" data-club-done="${S.res.length}"><h3 class="rung-title">Drills done</h3>
-      <p>${k} of ${S.res.length} right against this table.</p><p class="small dim" data-gave-up="${S.loss.toFixed(1)}">${k === S.res.length ? 'No misses.' : `Your misses gave up about ${S.loss.toFixed(1)} BB vs the best play.`}</p>
+      <p>${k} of ${S.res.length} right.</p>${bb ? `<p class="small dim" data-gave-up="${S.loss.toFixed(1)}">Your misses gave up about ${S.loss.toFixed(1)} BB vs the best play.</p>` : ''}
+      ${missesHTML()}
       <div class="rung-bar"><button class="btn primary wide" type="button" data-club-back="1">Back to the rung</button></div></div>`);
     view().querySelector('[data-club-back]').addEventListener('click', () => showRung(S.id));
   }
   function startCheckpoint(id) {
-    const tries = P.loadPost().post.tries[id] || 0;
-    S = { mode: 'cp', id, items: P.checkpointItems(ITM, id, tries, DRL), i: 0, res: [], loss: 0, t0: Date.now() };
-    if (S.items.length < P.CP_N) { showRung(id); const n = view().querySelector('.rung-bar [data-rung-checkpoint]'); if (n) n.textContent = 'This checkpoint is not ready: too few priced spots. It comes back after more spots are priced.'; return; } // was a silent no-op (W1-LADDER)
+    const d = P.loadPost(), rdy = P.cpReady(id, d); if (!rdy.ready && !d.post.done.some(x => x.id === id)) return showRung(id);
+    S = newS('cp', id, P.checkpointItems(ITM, id, d.post.tries[id] || 0, DRL, d.post.seen[id]));
+    if (S.items.length < P.CP_N) { showRung(id); const n = view().querySelector('.rung-bar [data-rung-checkpoint]'); if (n) n.textContent = 'This checkpoint is not ready: too few priced spots. It comes back after more spots are priced.'; return; }
     showItem();
   }
-  function finishCheckpoint() {
-    const j = P.recordCheckpoint(S.id, S.res), nxt = j.pass ? P.state(LES).find(r => r.state === 'current') : null;
+  function startTestOut(id) {
+    const tries = P.loadPost().post.tries[id] || 0;
+    S = newS('to', id, P.testOutItems(ITM, id, tries, DRL));
+    if (S.items.length < P.TO_N) return showRung(id);
+    showItem();
+  }
+  function resultScreen(j, nxtOk) {
+    const nxt = j.pass ? P.state(LES).find(r => r.state === 'current') : null;
     open('Ladder', `<div class="rung-screen" data-club-part="checkpoint-result"><h3 class="rung-title">${esc(P.RUNGS[S.id].name)}</h3>
-      <div class="cp-result" data-rung-checkpoint="1" data-passed="${j.pass ? 1 : 0}" data-checkpoint="${j.pass ? 'pass' : 'fail'}"><p class="cp-line"><b>${j.pass ? 'Checkpoint passed.' : 'Not yet.'}</b> ${esc(j.reason)}</p>
-      <p class="small dim">${j.pass ? (nxt ? 'The next rung is open.' : 'Every rung passed.') : 'Drill this rung again, then retry.'}</p></div>
+      <div class="cp-result" data-rung-checkpoint="1" data-passed="${j.pass ? 1 : 0}" data-checkpoint="${j.pass ? 'pass' : 'fail'}"><p class="cp-line"><b>${j.pass ? (S.mode === 'to' ? 'Tested out.' : 'Checkpoint passed.') : 'Not yet.'}</b> ${esc(j.reason)}</p>
+      <p class="small dim">${j.pass ? (nxt ? 'The next rung is open.' : 'Every rung passed.') : nxtOk}</p></div>
+      ${missesHTML()}
       <div class="rung-bar">${j.pass && nxt ? `<button class="btn primary wide" type="button" data-club-open="${nxt.id}">Open the next rung</button>` : `<button class="btn primary wide" type="button" data-club-open="${S.id}">${j.pass ? 'Back to the rung' : 'Back to the drills'}</button>`}
-        <button class="btn wide" type="button" data-club-list="1">All lessons</button></div></div>`);
+        <button class="btn wide" type="button" data-club-list="1">All rungs</button></div></div>`);
     const v = view();
     v.querySelector('[data-club-open]').addEventListener('click', (e) => showRung(e.currentTarget.dataset.clubOpen));
     v.querySelector('[data-club-list]').addEventListener('click', showList);
   }
+  function finishCheckpoint() { resultScreen(P.recordCheckpoint(S.id, S.res, Date.now(), S.items.map(x => x.id)), 'Do a new drill set first; the retry swaps in spots you have not seen.'); }
+  function finishTestOut() { resultScreen(P.recordTestOut(S.id, S.res), 'Learn this rung the usual way: drills, then the checkpoint.'); }
   let showList = () => {};
-  return { load: loadData, rowsHTML, showRung, setList: (f) => { showList = f; }, ids: P.POST_IDS };
+  return { load: loadData, rowsHTML, showRung, setList: (f) => { showList = f; }, ids: P.ALL_IDS };
 }

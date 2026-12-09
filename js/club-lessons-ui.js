@@ -1,12 +1,13 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
-import { readsHTML, readsWhyHTML } from './drill-reads.js';
+import { readsHTML, readsWhyHTML, bettorOf } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
 // Learning design as the 6-max ladder: one idea, a worked example, then retrieval practice with immediate feedback
 // (Roediger & Karpicke 2006); items interleave the focus leak's lesson with the others (Rohrer & Taylor 2007).
 import * as CL from './club-lessons.js';
 import { installPostLadder } from './club-post-ui.js';
+import { ruleBoxHTML } from './rulebook.js'; // W2-CURRICULUM R4: a lesson quotes its registry rule
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';
@@ -57,8 +58,7 @@ export function installClubLessons(ctx) {
     const rows = CL.rank(DATA).filter(r => !SUPERSEDED.has(r.id)).map((r, i) => `<button class="rung" data-rung-id="${CL.rungId(r.id)}" data-bb="${r.bb ?? ''}" data-rung-rank="${i + 1}">
       <span class="rung-n">${i + 1}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
       <span class="rung-sub small dim">Worth about ${esc(bbText(r))}${r.bb == null ? '' : ` (spots in the simulation: ${r.n}, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : ''}`} · vs this table</span></span></button>`).join('');
-    return `<div class="ladder" data-club-ladder="1"><p class="ladder-place">ClubWPT lessons, best-paying first</p>
-      <p class="small dim">Each lesson is one idea, a worked example and drills. The BB value comes from simulated hands against a model of the ClubWPT pool: what following the lesson earns over the common mistake, in the spots where it comes up. The pool is a model, not your table.</p>
+    return `<div class="ladder" data-club-ladder="1"><p class="ladder-place" data-ladder-intro="1">The basics first, then the rungs that win money.</p>
       <div class="rung-list" data-post-rungs="1">${PU.rowsHTML()}</div>
       <p class="small dim">Before the flop</p><div class="rung-list">${rows}</div></div>`;
   }
@@ -66,13 +66,14 @@ export function installClubLessons(ctx) {
   PU.setList(() => showList());
   function showList() {
     ctx.openPanel('Ladder', listHTML());
-    view().addEventListener('click', (e) => { const b = e.target.closest('[data-rung-id]'); if (!b || b.disabled) return; if (b.dataset.rungId.startsWith('club-post-')) PU.showRung(b.dataset.rungId); else showIdea(b.dataset.rungId.slice(5)); });
+    // W2-CURRICULUM: floor / upper rungs route to the post ladder too; locked rungs open as a preview
+    view().addEventListener('click', (e) => { const b = e.target.closest('[data-rung-id]'); if (!b || b.disabled) return; if (PU.ids.includes(b.dataset.rungId)) PU.showRung(b.dataset.rungId); else showIdea(b.dataset.rungId.slice(5)); });
   }
   function showIdea(id) {
     const L = CL.LESSONS[id], r = CL.rank(DATA).find(x => x.id === id), ex = L.example;
     ctx.openPanel('Ladder', `<div class="rung-screen" data-club-part="idea" data-club-lesson="${id}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All lessons</button></div>
-      <h3 class="rung-title">${esc(L.name)}</h3><p class="rung-idea">${esc(L.idea)}</p>
+      <h3 class="rung-title">${esc(L.name)}</h3><p class="rung-idea">${esc(L.idea)}</p>${L.rule ? ruleBoxHTML(L.rule) : ''}
       <p class="small dim">Worth about ${esc(bbText(r))} in the pool model, vs this table.</p>
       <h4>Worked example</h4><p class="drill-spot">${esc(ex.spot)}</p>
       <div data-answer="table"><div class="mixrow pick"><span>vs this table</span><b class="picked">${esc(ex.answer)}</b></div></div>
@@ -280,7 +281,7 @@ export function installClubLessons(ctx) {
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${it.review === 'missed' ? ' · like a spot you missed' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>${sp.reads && sp.reads.length ? `
-      <p class="drill-line" data-reads>${readsHTML(sp.reads, esc, { compact: true })}</p>` : ''}
+      <p class="drill-line" data-reads>${readsHTML(sp.reads, esc, { compact: true, bettor: bettorOf(sp.line) })}</p>` : ''}
       <p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
       ${hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
@@ -413,11 +414,21 @@ export const LEAK_SHORT = {
 export const reasonOf = (sp) => String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, '');
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
 // B-010: the question under the spot line names the bet size, never the habit or the play
+// B-133 / B-214 (W2-CURRICULUM): a faced bet is sized against the pot BEFORE the bet and before any later callers. The action line
+// states that size ("bets 60% of the pot"), so it is read from there; pot - toCall is used only when nobody called after the bet;
+// otherwise the prompt gives the bet in BB only.
 export function neutralPrompt(sp) {
   if (!(sp.toCall > 0)) return 'Your play?';
-  const before = sp.pot - sp.toCall, f = before > 0 ? sp.toCall / before : 1; // pot includes the bet
+  const line = String(sp.line || ''), m = [...line.matchAll(/bets (?:about )?(\d+)% of the pot/g)].pop();
+  let f = m ? +m[1] / 100 : null;
+  if (f == null) { // "Turn: X bet 6 BB, Y called, 1 folded." -> the pot before = pot - bet x (1 + callers after it); a raise: BB only
+    const last = line.split(/(?:Preflop|Flop|Turn|River):/).pop(), b = last.match(/\bbets? (\d+(?:\.\d+)?) BB/);
+    if (b && !/raised|raises/.test(last)) { const after = last.slice(b.index), n = (after.match(/\bcall(?:s|ed)\b/g) || []).length, before = sp.pot - +b[1] * (1 + n); f = before > 0 ? +b[1] / before : null; }
+    else if (!last.trim()) { const before = sp.pot - sp.toCall; f = before > 0 ? sp.toCall / before : null; }
+  }
+  if (f == null) return `A ${+(+sp.toCall).toFixed(1)} BB bet to you. Your play?`;
   const size = f >= 0.6 ? 'A big bet' : f >= 0.4 ? 'A medium bet' : 'A small bet';
-  return `${size}: ${Math.round(f * 100)}% of the pot. Your play?`;
+  return `${size}: ${Math.round(f * 100)}% of the pot before the bet. Your play?`;
 }
 // B-010: hints ask and never state the play. Built at render time from club-post-drills HINTS: sentences or steps that tell
 // him what to do (check, bet small, call, keep the pot small...) are dropped, and every level ends on a question.

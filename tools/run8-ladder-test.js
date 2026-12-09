@@ -17,7 +17,9 @@ const shots = (() => { const i = process.argv.indexOf('--shots'); return i > 0 ?
 let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
 const les = JSON.parse(fs.readFileSync('data/club-post-lessons.json', 'utf8'));
-const itm = JSON.parse(fs.readFileSync('data/club-post-items.json', 'utf8'));
+// W2-CURRICULUM: the Ladder serves club-post items and the floor items (merged as js/club-post-ui.js loadData does)
+const itm = P.mergeItems(JSON.parse(fs.readFileSync('data/club-post-items.json', 'utf8')), JSON.parse(fs.readFileSync('data/floor-items.json', 'utf8')));
+const GRADED = P.PATH_IDS.filter(id => P.RUNGS[id].kind !== 'pledge'), ACTION = (id) => !!P.RULE_FAMS[id];
 const drl = fs.existsSync('data/postflop-club-drills.json') ? JSON.parse(fs.readFileSync('data/postflop-club-drills.json', 'utf8')) : null;
 
 if (part === 'all' || part === 'data') {
@@ -42,29 +44,35 @@ if (part === 'all' || part === 'data') {
   ok(/iso-raise/i.test(log) && /iso-raise/i.test(spec) && /180000|180k/i.test(log) && /dropped/i.test(spec), 'LOG.md and SPEC.md record the iso-raise decision with n');
   // HEAL W1-LADDER: off-path rungs (P.OFF_PATH, B-116/B-243 a) are not graded; tools/heal/ladder-constant-test.js proves they still fail
   ok(P.PATH_IDS.length >= 4 && Object.keys(P.OFF_PATH).every(id => P.POST_IDS.includes(id) && /coming back after more spots are priced/i.test(P.OFF_PATH[id])), `on the path: ${P.PATH_IDS.length} rungs; off (coming back after more spots are priced): ${Object.keys(P.OFF_PATH).join(', ') || 'none'}`);
-  for (const id of P.PATH_IDS) {
+  for (const id of GRADED) {
     const all = P.itemsOf(itm, id), pool = P.checkpointPool(itm, id, drl), ex = P.exampleOf(itm, id, drl);
     ok(all.length >= 8 && pool.length >= 8, `${id}: ${all.length} items, ${pool.length} clear (not close)`);
-    ok(ex && ex.opts.length >= 2 && ex.opts.every(o => Number.isFinite(o.bb)) && ex.pick, `${id}: worked example with BR numbers per option (${ex && ex.id}${ex && ex.fromDrills ? ', from postflop-club-drills.json' : ''})`);
+    ok(ex && ex.opts.length >= 2 && (ex.kind === 'choice' || ex.opts.every(o => Number.isFinite(o.bb))) && ex.pick, `${id}: worked example with an answer (BR numbers per option on BB items) (${ex && ex.id}${ex && ex.fromDrills ? ', from postflop-club-drills.json' : ''})`);
     const cp = P.checkpointItems(itm, id, 0, drl), cp1 = P.checkpointItems(itm, id, 1, drl);
-    ok(cp.length === 8 && new Set(cp.map(x => x.id)).size === 8 && cp.filter(x => P.RULE_FAMS[id].includes(x.pick.split(':')[0])).length >= 3, `${id}: checkpoint = 8 distinct items, >= 3 teach the rung`);
+    ok(cp.length === 8 && new Set(cp.map(x => x.id)).size === 8 && (!ACTION(id) || cp.filter(x => P.RULE_FAMS[id].includes(x.pick.split(':')[0])).length >= 3), `${id}: checkpoint = 8 distinct items${ACTION(id) ? ', >= 3 teach the rung' : ''}`);
     ok(cp.some((x, i) => cp1[i] && x.id !== cp1[i].id), `${id}: retry draws a different checkpoint`);
   }
   { // B-030 b: what the app serves (the Ladder loader keeps trust-gated items plus the equity-counted ones)
     const served = { ...itm, spots: itm.spots.filter(P.ladderKeep) };
     const eq = itm.spots.filter(s => s.src === 'equity');
-    ok(eq.length >= 16 && eq.every(s => { const p = s.opts.find(o => o.key === s.pick); return s.eq && s.reason && s.opts.every(o => o.key === s.pick || p.lo > o.hi); }), `${eq.length} equity-counted contrast items, each clear under the tighter and the looser range (pick.lo above every other option's hi)`);
+    // W2-CURRICULUM: a served equity item is clear under the tighter and the looser range: pick.lo above every other option's hi, or
+    // (checked-river items, byRange) the pick is the best option under each of the three ranges. Close items never grade a pair.
+    const robust = (s) => { const p = s.opts.find(o => o.key === s.pick); if (s.opts.every(o => o.key === s.pick || p.lo > o.hi)) return true;
+      return !!s.byRange && Object.values(s.byRange).every(r => s.opts.every(o => o.key === s.pick || r[s.pick] > r[o.key])); };
+    const eqServed = eq.filter(s => !s.close);
+    ok(eqServed.length >= 16 && eqServed.every(s => s.eq && (s.reason || s.why) && robust(s)), `${eqServed.length} clear equity-counted items (${eq.length - eqServed.length} close ones drill only), each clear under the tighter and the looser range`);
+    ok(eq.filter(s => s.pair).every(s => !s.close), 'no close equity item is half of a contrast pair');
     ok(['call', 'raise'].every(f => eq.some(s => s.rung === 'club-post-fold-river' && s.pick.startsWith(f))) && eq.some(s => s.rung === 'club-post-call-maniac' && s.pick === 'call'), 'contrast families: rung "fold to passive river bets" has calls (sets, two pair) and raises (the nuts); the maniac rung has calls');
-    const idea = P.RUNGS['club-post-fold-river'].idea;
+    const idea = P.rungText('club-post-fold-river'); // the card's words: intro + key + steps (legibility send-back)
     ok(/even top pair with a weak kicker/.test(idea) && /only makes two pair with the board/.test(idea) && /paired board/.test(idea) && !/not top pair/.test(idea), 'rung 1 text: "one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board" + a paired-board line');
-    for (const id of P.PATH_IDS) {
+    for (const id of GRADED) {
       const cpP = P.checkpointPool(served, id, drl), drP = P.drillPool(served, id, drl), both = cpP.filter(x => drP.some(y => y.id === x.id));
       let worst = 0, wf = '', dmin = 1;
       for (let a = 0; a < 10; a++) { const set = P.checkpointItems(served, id, a, drl); for (const [f, k] of Object.entries(P.constantScores(set))) if (k > worst) { worst = k; wf = f; }
         const d = P.drillItems(served, id, drl, a); dmin = Math.min(dmin, d.filter(x => /^(bet|call|raise)/.test(x.pick)).length / d.length); }
       ok(cpP.length >= 8 && both.length === 0, `${id}: checkpoint pool ${cpP.length} items, held out of the ${drP.length}-item drill pool (shared: ${both.length})`);
       ok(worst < P.CP_PASS, `${id}: no constant answer passes the checkpoint over 10 attempts (best: always ${wf} ${worst} of 8, bar ${P.CP_PASS})`);
-      ok(dmin >= 0.3, `${id}: Ladder drill sets hold >= 30% bet/call/raise answers (min ${(dmin * 100).toFixed(0)}%)`);
+      if (ACTION(id)) ok(dmin >= 0.3, `${id}: Ladder drill sets hold >= 30% bet/call/raise answers (min ${(dmin * 100).toFixed(0)}%)`);
     }
   }
   ok(itm.model === les.model2 || /^clubwpt-/.test(itm.model), 'items carry the pool model hash ' + itm.model);
@@ -97,15 +105,15 @@ if (part === 'all' || part === 'browser') {
     return pg;
   };
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
-  const list = (pg) => pg.$$eval('[data-rung-id^="club-post-"]', es => es.map(e => ({ id: e.dataset.rungId, bb: +e.dataset.bb, locked: e.dataset.locked, cp: e.querySelector('[data-rung-checkpoint]')?.dataset.passed })));
-  const openLadder = async (pg) => { await pg.click('#modeLadder'); await pg.waitForSelector('[data-rung-id^="club-post-"]'); };
+  const list = (pg) => pg.$$eval('[data-post-rungs] [data-rung-id]', es => es.map(e => ({ id: e.dataset.rungId, bb: +e.dataset.bb, locked: e.dataset.locked, cp: e.querySelector('[data-rung-checkpoint]')?.dataset.passed })));
+  const openLadder = async (pg) => { await pg.click('#modeLadder'); await pg.waitForSelector('[data-post-rungs] [data-rung-id]'); };
   const lib = drl ? drl.spots.map(P.fromDrill) : []; // Ladder drills also serve the rung's library spots (B-030)
-  const itemFor = async (pg) => { const t = await pg.$eval('.drill-spot', e => e.textContent); return [...itm.spots, ...lib].find(s => t.includes('Board ' + s.board) && t.includes('Your hand ' + s.hand) && t.includes(`Pot ${s.pot} BB`)); };
+  const itemFor = async (pg) => { const id = await pg.$eval('[data-item-id]', e => e.dataset.itemId); return [...itm.spots, ...lib].find(s => s.id === id); };
   // answer the current item; mode 'right' clicks the BR pick, 'wrong' clicks the worst-paying option
   const answer = async (pg, mode) => {
     await pg.waitForSelector('.drill-acts button[data-i]');
     const it = await itemFor(pg); if (!it) throw new Error('item not found for spot');
-    const worst = it.opts.reduce((a, o) => (o.bb < a.bb ? o : a));
+    const worst = it.kind === 'choice' ? it.opts.find(o => o.key !== it.pick) : it.opts.reduce((a, o) => (o.bb < a.bb ? o : a));
     const idx = it.opts.findIndex(o => o.key === (mode === 'right' ? it.pick : worst.key));
     await pg.click(`.drill-acts button[data-i="${idx}"]`); await pg.waitForSelector('.drill-out [data-answer="table"]');
     return it;
@@ -116,19 +124,20 @@ if (part === 'all' || part === 'browser') {
       const pg = await mk(vp), tag = `${vp.width}x${vp.height}`;
       await openLadder(pg);
       const rows = await list(pg);
-      ok(rows.length === P.PATH_IDS.length && rows.every((r, i, a) => i === 0 || a[i - 1].bb >= r.bb), `[${tag}] ${P.PATH_IDS.length} on-path rungs sorted by data-bb desc: ${rows.map(r => r.id.slice(10) + ':' + r.bb).join(' ')}`);
-      ok(rows.every(r => Math.abs(r.bb - les.lessons.find(l => l.id === r.id).bbPer100Spots) < 1e-6), `[${tag}] data-bb equals the pricing JSON`);
+      ok(rows.length === P.PATH_IDS.length && rows.every((r, i) => r.id === P.PATH_IDS[i]), `[${tag}] ${P.PATH_IDS.length} on-path rungs in dependency order (W2-CURRICULUM): ${rows.map(r => r.id.slice(5)).join(' ')}`);
+      ok(rows.every(r => { const l = les.lessons.find(x => x.id === r.id); return l ? Math.abs(r.bb - l.bbPer100Spots) < 1e-6 : true; }), `[${tag}] data-bb equals the pricing JSON where a rung is priced`);
       ok(rows[0].locked === '0' && rows.slice(1).every(r => r.locked === '1') && rows.every(r => r.cp === '0'), `[${tag}] only the first rung is unlocked; checkpoints not passed`);
       const ov = await pg.evaluate(() => { const b = document.getElementById('panelBody'); const r = [...document.querySelectorAll('[data-rung-id^="club-post-"]')].every(e => e.getBoundingClientRect().right <= window.innerWidth + 1); return { x: b.scrollWidth <= b.clientWidth + 1, r }; });
-      ok((await pg.$$('[data-rung-id="club-iso-raise"]')).length === 0, `[${tag}] no "raise bigger vs limpers" rung in the ClubWPT ladder`);
+      ok((await pg.$$('[data-post-rungs] [data-rung-id="club-iso-raise"]')).length === 0, `[${tag}] no "raise bigger vs limpers" rung in the ClubWPT ladder`);
       ok(ov.x && ov.r, `[${tag}] no horizontal overflow on the list`);
       await shot(pg, `list-${tag}`);
-      await pg.click(`[data-rung-id="${rows[1].id}"]`, { force: true, timeout: 800 }).catch(() => {});
-      ok(!(await pg.$('[data-rung-screen]')), `[${tag}] a locked rung does not open`);
+      await pg.click(`[data-rung-id="${rows[1].id}"]`); await pg.waitForSelector('[data-rung-screen]');
+      ok((await pg.$eval('[data-rung-screen]', e => e.dataset.locked)) === '1' && !(await pg.$('[data-club-start]')) && !(await pg.$('[data-club-cp]')), `[${tag}] a locked rung opens as a preview: no drills, no checkpoint`);
+      await pg.click('[data-club-list]'); await pg.waitForSelector('[data-post-rungs] [data-rung-id]');
       await pg.click(`[data-rung-id="${rows[0].id}"]`); await pg.waitForSelector('[data-rung-idea]');
       const idea = await pg.$eval('[data-rung-idea]', e => e.textContent), exT = await pg.$eval('[data-rung-example]', e => e.innerText);
       ok(idea.length > 60 && !/\b(EV|equity|MDF|GTO)\b/.test(idea), `[${tag}] one idea in plain words`);
-      ok(/vs this table/.test(exT) && /Balanced/.test(exT) && (await pg.$$('[data-rung-example] [data-opt][data-bb]')).length >= 2, `[${tag}] example names vs this table + Balanced with BB per option`);
+      ok(/vs this table|Balanced|same at every table/.test(exT) && (await pg.$$('[data-rung-example] [data-opt]')).length >= 2 && (await pg.$$('[data-rung-example] [data-example-item]')).length === 2 && !!(await pg.$('[data-rung-example] [data-pair-cue]')), `[${tag}] example: a contrast pair with its cue, each answer says its kind`);
       ok(await pg.$eval('[data-rung-example] .mixrow.pick', () => true).catch(() => false), `[${tag}] pick row is the green .mixrow.pick`);
       await shot(pg, `idea-${tag}`);
       if (tag !== '430x932') { await pg.context().close(); continue; }
@@ -151,15 +160,24 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForSelector('[data-rung-checkpoint][data-passed]');
       ok((await pg.$eval('.cp-result[data-rung-checkpoint]', e => e.dataset.passed)) === '0', `[${tag}] worst answers: checkpoint data-passed=0`);
       await shot(pg, `checkpoint-fail-${tag}`);
-      await pg.click('[data-club-list]'); await pg.waitForSelector('[data-rung-id^="club-post-"]');
+      ok(!!(await pg.$('.misses[data-misses="8"]')), `[${tag}] B-113: the checkpoint end screen lists all 8 misses`);
+      await pg.click('[data-club-list]'); await pg.waitForSelector('[data-post-rungs] [data-rung-id]');
       let r2 = await list(pg);
       ok(r2[0].locked === '0' && r2[1].locked === '1', `[${tag}] fail: the next rung stays locked`);
-      await pg.click(`[data-rung-id="${r2[0].id}"]`); await pg.waitForSelector('[data-club-cp]'); await pg.click('[data-club-cp]');
+      await pg.click(`[data-rung-id="${r2[0].id}"]`); await pg.waitForSelector('[data-club-cp]');
+      ok(await pg.$eval('[data-club-cp]', e => e.disabled), `[${tag}] B-138: after a fail the checkpoint waits for a new drill set`);
+      await pg.click('[data-club-start]'); // a fresh drill set
+      for (let k = 0; k < 8; k++) { await answer(pg, k % 3 ? 'right' : 'wrong'); await pg.click('.drill-next-bar .btn'); }
+      await pg.waitForSelector('[data-club-part="done"]');
+      ok(!!(await pg.$('[data-misses]')), `[${tag}] B-113: the drill end screen lists the misses`);
+      await pg.click('[data-club-back]'); await pg.waitForSelector('[data-club-cp]');
+      ok(!(await pg.$eval('[data-club-cp]', e => e.disabled)), `[${tag}] after a new drill set the checkpoint opens again`);
+      await pg.click('[data-club-cp]');
       for (let k = 0; k < 8; k++) { await answer(pg, 'right'); await pg.click('.drill-next-bar .btn'); }
       await pg.waitForSelector('.cp-result[data-rung-checkpoint]');
       ok((await pg.$eval('.cp-result[data-rung-checkpoint]', e => e.dataset.passed)) === '1', `[${tag}] BR answers: checkpoint data-passed=1`);
       await shot(pg, `checkpoint-pass-${tag}`);
-      await pg.click('[data-club-list]'); await pg.waitForSelector('[data-rung-id^="club-post-"]');
+      await pg.click('[data-club-list]'); await pg.waitForSelector('[data-post-rungs] [data-rung-id]');
       r2 = await list(pg);
       ok(r2[0].cp === '1' && r2[1].locked === '0' && r2[2].locked === '1', `[${tag}] pass: rung 1 passed, rung 2 open, rung 3 locked`);
       await pg.reload(); await pg.waitForSelector('#modeLadder'); await openLadder(pg);
@@ -194,9 +212,14 @@ if (part === 'all' || part === 'browser') {
       await pg.reload(); await pg.waitForSelector('#modeLadder');
       for (const id of order) {
         await openLadder(pg); await pg.click(`[data-rung-id="${id}"]`); await pg.waitForSelector('[data-rung-idea]');
+        if (P.RUNGS[id].kind === 'pledge') { ok(!!(await pg.$('[data-pledge]')) && !!(await pg.$('.rule-box[data-rule-id]')), `${id.slice(5)}: a commitment form with its rule, not graded`); await pg.click('#panelClose').catch(() => {}); await pg.waitForTimeout(250); continue; }
+        ok((await pg.$$('.rule-box[data-rule-id]')).length === 1, `${id.slice(5)}: quotes ONE rule (works / stops / next layer)`);
         const t = await pg.$eval('[data-rung-example]', e => e.innerText), items = P.itemsOf(itm, id), ex = P.exampleOf(itm, id, drl);
+        if (ex.kind === 'choice') { ok(/same at every table|Balanced|vs this table|Arithmetic/.test(t) && !!(await pg.$('[data-rung-example] .mixrow.pick')), `${id.slice(5)}: example says its kind, answer marked`); }
+        else {
         const mwLabel = ex.nPlayers > 2 ? new RegExp(`Balanced: not solved for ${ex.nPlayers} players`).test(t) : /Balanced: /.test(t);
         ok(/vs this table/.test(t) && mwLabel && (await pg.$$('[data-rung-example] [data-opt][data-bb]')).length >= 2, `${id.slice(10)}: example labelled (${ex.nPlayers} players: ${ex.nPlayers > 2 ? 'not solved for N players' : 'Balanced: approximate'}), BB per option`);
+        }
         await pg.click('[data-club-cp]'); await pg.waitForSelector('[data-club-mode="cp"]');
         ok((await pg.$eval('.rung-count', e => e.textContent)).includes('of 8'), `${id.slice(10)}: checkpoint of 8 loads`);
         await pg.click('#panelClose').catch(() => {}); await pg.waitForTimeout(250);

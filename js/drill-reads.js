@@ -12,11 +12,20 @@ export function readOne(r, short = false) {
 }
 // compact (drills, before he answers): type and odds only, so the hole cards stay clear of the pinned answer row;
 // the full lines (with "mostly from ...") come with the answer, in the numbers panel
-export function readsLines(reads, { compact = false } = {}) {
+// B-236 (W2-CURRICULUM): the bettor is marked, and when the read on him is a guess (about 4 in 10 or less) the line says the default:
+// play him as the table average (rule read.unsure). bettor: a seat name ('SB', 'UTG+1') or the read's own `bettor: true` mark.
+export const UNSURE_AT = 0.45;
+export const UNSURE_WORDS = 'A guess: play him as the table average (loose and passive).';
+// the seat that made the last bet or raise in an action line ("Turn: UTG bet 7 BB, MP raised to 23.5 BB")
+export function bettorOf(line) { const m = [...String(line || '').matchAll(/\b(UTG\+?\d?|MP|HJ|CO|BTN|SB|BB)\b (?:bet|bets|raised|raises)\b/g)].pop(); return m ? m[1] : null; }
+export function readsLines(reads, { compact = false, bettor = null } = {}) {
   if (!Array.isArray(reads) || !reads.length) return [];
-  if (!compact && reads.length === 1) return [`Our read: ${readOne(reads[0])}.`];
-  if (compact) return ['Our read: ' + reads.map(r => `${r.pos} ${READ_NAMES[r.arch].replace(/^an? /, '')} ${tenths(r.p)} in 10${r.group ? ` (${r.group.name} ${tenths(r.group.p)} in 10)` : ''}`).join(' · ') + '.'];
-  return ['Our read:', ...reads.map(r => readOne(r, true) + '.')];
+  const isB = (r) => !!r.bettor || (bettor && r.pos === bettor) || (reads.length === 1 && /bettor/i.test(r.pos));
+  const tag = (r) => (isB(r) && !/bettor/i.test(r.pos) ? `${r.pos} (the bettor)` : r.pos);
+  const b = reads.find(isB), unsure = b && b.p < UNSURE_AT ? ` ${UNSURE_WORDS}` : '';
+  if (!compact && reads.length === 1) return [`Our read: ${readOne({ ...reads[0], pos: tag(reads[0]) })}.${unsure}`];
+  if (compact) return ['Our read: ' + reads.map(r => `${tag(r)} ${READ_NAMES[r.arch].replace(/^an? /, '')} ${tenths(r.p)} in 10${r.group ? ` (${r.group.name} ${tenths(r.group.p)} in 10)` : ''}`).join(' · ') + '.' + unsure];
+  return ['Our read:', ...reads.map(r => readOne({ ...r, pos: tag(r) }, true) + '.'), ...(unsure ? [unsure.trim()] : [])];
 }
 export const readsLine = (reads, o) => readsLines(reads, o).join(' ');
 // HTML: one line per opponent (text escaped by the caller's esc)

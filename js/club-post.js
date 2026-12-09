@@ -12,6 +12,7 @@
 // HEAL B-162: chances are written when the hand is SAVED (history.js endHand), not when he acts, so a mid-hand reload that drops
 // the hand leaves no orphan mistake. rec.cp = 1 marks a counted decision (written once; the ledger counts exactly these).
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
+import { isUnproven } from './rung-value.js'; // HEAL W2-CURRICULUM B-243 (generated: tools/build-rung-value.js)
 import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS } from './club-post-leaks.js';
 import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
@@ -288,9 +289,11 @@ export function priceOf(id) {
 // Top leak: the open record type with a mistake and the highest expected BB per 100 hands; under PRICED_MIN chances it is an
 // early read ranked after every priced leak by BB lost so far. Closed, "fine" and the other-spots bucket never lead.
 // -> {id, words, bb (per 100 hands played), perSpot, n, m, loss, early, maxShare, hands} or null
-export function topLeak() { return rankedLeaks()[0] || null; }
+// HEAL W2-CURRICULUM (B-243): the #1 leak is never a rung the Ladder marks unproven (its simulated value's 95% range reaches 0);
+// those still rank (after the proven ones, marked unproven) on the leak lists, but never lead the home card.
+export function topLeak() { return rankedLeaks().find(l => !l.unproven) || null; }
 // the leak the drills aim at: the highest-ranked open leak that has drill spots (the 7 drill-backed ids; over-fold has none yet)
-export function drillTop() { return rankedLeaks().find(l => LEAK_IDS.includes(l.id)) || null; }
+export function drillTop() { const r = rankedLeaks(); return r.find(l => LEAK_IDS.includes(l.id) && !l.unproven) || r.find(l => LEAK_IDS.includes(l.id)) || null; } // B-243: proven first
 export function rankedLeaks() {
   const cl = new Set(closed()), out = [];
   for (const id of RECORD_IDS) {
@@ -298,9 +301,9 @@ export function rankedLeaks() {
     if (!L || !L.m || cl.has(id)) continue;
     if (chances(id).state === 'fine') continue;
     const p = priceOf(id);
-    out.push({ id, words: wordsOf(id), bb: p.per100Hands, expected: p.expected, perSpot: p.perSpot, n: L.n, m: L.m, loss: r1(L.loss), early: L.n < PRICED_MIN, maxShare: p.maxShare, hands: p.hands });
+    out.push({ id, words: wordsOf(id), bb: p.per100Hands, expected: p.expected, perSpot: p.perSpot, n: L.n, m: L.m, loss: r1(L.loss), early: L.n < PRICED_MIN, maxShare: p.maxShare, hands: p.hands, unproven: isUnproven(id) });
   }
-  return out.sort((a, b) => (a.early - b.early) || (a.early ? b.loss - a.loss : b.expected - a.expected));
+  return out.sort((a, b) => (a.unproven - b.unproven) || (a.early - b.early) || (a.early ? b.loss - a.loss : b.expected - a.expected)); // B-243: unproven last
 }
 // Progress rows (B-007): one per type he has actually committed (a mistake recorded) or closed, plus "other spots" when it holds a
 // mistake (B-099 c). -> [{id, words, n, m, loss, chances, closed, closedInfo, price, eq}]

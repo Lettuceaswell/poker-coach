@@ -55,7 +55,8 @@ if (part === 'all' || part === 'browser') {
     const pg = await mk(true);
     await pg.click('#modeLadder'); await pg.waitForSelector('[data-rung-id^="club-"]');
     // run 8: the four postflop lessons became the club-post-* rungs (tools/run8-ladder-test.js); these are the preflop ones below them
-    const OLD = '[data-rung-id^="club-"]:not([data-rung-id^="club-post-"])';
+    // W2-CURRICULUM: the floor (club-floor-*) and upper (club-upper-*) rungs are the dependency-ordered ladder (tools/heal/curriculum-test.js)
+    const OLD = '[data-rung-id^="club-"]:not([data-rung-id^="club-post-"]):not([data-rung-id^="club-floor-"]):not([data-rung-id^="club-upper-"])';
     const rungs = await pg.$$eval(OLD, es => es.map(e => ({ id: e.dataset.rungId, bb: +e.dataset.bb })));
     ok(rungs.length === CL.IDS.filter(id => !['fold-river', 'fewer-bluffs', 'thin-value', 'multiway-cbet'].includes(id)).length && rungs.every((r, i, a) => i === 0 || a[i - 1].bb >= r.bb), `club rungs: ${rungs.map(r => r.id.slice(5) + ':' + r.bb).join(' ')}`);
     ok(rungs.every(r => Math.abs(r.bb - data.lessons.find(l => 'club-' + l.id === r.id).bbPer100) < 1e-6), 'data-bb matches data/club-lessons.json');
