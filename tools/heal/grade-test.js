@@ -158,5 +158,15 @@ for (const pot of [3, 8, 14, 40]) {
   ok(G.wordFromStored('Rare', 'y')[0] === 'Fine' && G.wordFromStored('Wrong size', 'r')[0] === 'Mistake', 'old stored words map onto the four words');
 }
 
+// ---- 7. B-019 recheck: an ungraded estimate with Balanced Fold 100% and 0-8% equity is still flagged (no BB claimed)
+{
+  class Mem { constructor() { this.m = new Map(); } getItem(k) { return this.m.has(k) ? this.m.get(k) : null; } setItem(k, v) { this.m.set(k, String(v)); } removeItem(k) { this.m.delete(k); } key(i) { return [...this.m.keys()][i] ?? null; } get length() { return this.m.size; } }
+  globalThis.localStorage = globalThis.localStorage || new Mem(); globalThis.addEventListener = globalThis.addEventListener || (() => {});
+  const AH = await import('../../js/all-hands.js');
+  const d = { mode: 'clubwpt', street: 'river', chosen: 'c', facing: true, need: 0.3, eq: 0.05, grade: 'Not graded', gcls: 'n', answerKind: 'estimate', estimate: true, quality: 'estimate', mix: [{ t: 'f', freq: 1, label: 'Fold' }, { t: 'c', freq: 0, label: 'Call' }] };
+  ok(AH.likelyMistake(d) && AH.costOf(d).bb === null, 'B-019: ungraded call-down with Balanced Fold 100% and 5% equity vs 30% price is flagged, no BB claimed');
+  ok(G.recordGrade(d).balanced.word === 'Not graded', 'and its chip on the scale stays Not graded (why: no table answer was ready)');
+}
+
 console.log(`${bad ? 'FAIL' : 'PASS'} grade-test: ${n - bad}/${n} checks`);
 process.exit(bad ? 1 : 0);

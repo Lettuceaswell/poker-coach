@@ -1551,7 +1551,7 @@ function brDetail(br, g) {
   const pk = BRV.shortLabel(br.options.find(o => o.key === g.pick).label);
   const tail = g.tier === 'best' ? (g.chosen === g.pick ? ' (your choice)' : ', yours is worth the same')
     : g.chosenBB > g.bestBB ? ', yours is worth a little more on our main read; the pick holds up better if the table plays differently'
-    : g.tier === 'fine' ? `, yours is within ${G.r1(G.fineBar(g.pot))} BB of it`
+    : g.tier === 'fine' || g.tier === 'good' ? `, yours is within ${G.r1(G.fineBar(g.pot))} BB of it`
     : '';
   return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · your size priced between the two nearest sizes (estimate)' : ''}`;
 }
@@ -2058,7 +2058,7 @@ function handTag(h) {
   if (dot === 'r') {
     const graded = ds.filter(d => { const g = AH.gradeOf(d); return g.balanced?.mistake || g.table?.mistake; });
     if (!graded.length) return '<span class="htag l" data-tag="likely" title="Not graded, but Balanced folds 90% or more and your equity was far under the price. No BB price.">likely mistake</span>';
-    const worst = graded.map(AH.costOf).filter(c => c.bb != null).sort((a, b) => b.bb - a.bb)[0];
+    const worst = graded.map(AH.costOf).filter(c => c.bb != null && c.bb >= G.ZERO_BB).sort((a, b) => b.bb - a.bb)[0]; // B-167: never "−0.0 BB"
     const cost = worst ? `−${worst.bb.toFixed(1)} BB ${worst.kind === 'table' ? 'vs this table' : 'Balanced'}` : 'no BB price';
     return `<span class="htag r" data-tag="mistake">mistake</span><span class="htag r htag-cost" data-cost="${worst ? worst.bb : ''}">${cost}</span>`;
   }
