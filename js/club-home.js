@@ -154,10 +154,11 @@ export function climbHTML(k) {
     + done + goal + fx + nx + tp + '</div>';
 }
 // the hero (B-105 a): practice first; once today's practice is done (or at stage 0) the table, practice as a small link.
-// h = {mode:'practice'|'play', line, link}
+// h = {mode:'practice'|'play', line, link, status}. status = the daily set's own line (W2-SESSIONS homeStatusHTML: resume, backlog,
+// due counts, the [data-club-quick] button), already HTML; it replaces the plain line when given (HEAL W2-WIRE).
 export function heroHTML(h) {
   const play = h.mode === 'play';
-  return `${h.line ? `<span class="mode-sub ch-today" data-today-status="${h.done ? 'done' : 'todo'}">${esc(h.line)}</span>` : ''}<button id="clubHomeStart" class="btn primary wide" type="button" data-hero="${play ? 'play' : 'practice'}">${play ? 'Play at the ClubWPT table' : "Today's practice"}</button>`
+  return `${h.status ? h.status : h.line ? `<span class="mode-sub ch-today" data-today-status="${h.done ? 'done' : 'todo'}">${esc(h.line)}</span>` : ''}<button id="clubHomeStart" class="btn primary wide" type="button" data-hero="${play ? 'play' : 'practice'}">${play ? 'Play at the ClubWPT table' : "Today's practice"}</button>`
     + (h.link ? `<button class="ch-link" type="button" data-hero-link="${play ? 'practice' : 'play'}">${esc(h.link)}</button>` : '');
 }
 // the whole ClubWPT card. Old inputs (top, chances, totalN, pending, eq, reopened) keep their meaning; climb + hero are new.

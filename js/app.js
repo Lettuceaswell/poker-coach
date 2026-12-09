@@ -44,7 +44,7 @@ import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { outOfLine } from './pool-answer.js';
-import { installClubLessons, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
+import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as LEDGER from './ledger.js';
 import * as AH from './all-hands.js';
@@ -2455,10 +2455,10 @@ function climbModel(st = STAGE.getStage()) {
 }
 // B-105 a: practice first; once today's practice is done (or before his first hand) the table, practice as a small link
 function heroModel(stage) {
-  const ts = clubTodayState();
-  if (ts.done) { const d = ts.done; return { mode: 'play', done: true, line: `Today's practice done: ${d.ok} of ${d.n} right.`, link: 'Practice again' }; }
-  if (stage === 0) return { mode: 'play', line: '', link: "Or start with today's practice" };
-  return { mode: 'practice', line: `${ts.plan.n} spots, about ${ts.plan.min} min, then the table.`, link: 'Skip to the table' };
+  const ts = clubTodayState(), status = clubHomeStatusHTML(ts); // HEAL W2-WIRE: the line is W2-SESSIONS' status (resume, backlog, due, Quick 2 minutes)
+  if (ts.done) { const d = ts.done; return { mode: 'play', done: true, line: `Today's practice done: ${d.ok} of ${d.n} right.`, status, link: 'Practice again' }; }
+  if (stage === 0 && !ts.resume) return { mode: 'play', line: '', link: "Or start with today's practice" };
+  return { mode: 'practice', line: `${ts.plan.n} spots, about ${ts.plan.min} min, then the table.`, status, link: 'Skip to the table' };
 }
 function firstRunIndex(stage) { const c = STAGE.loadClimb(); return stage === 0 && !c.firstRunDone ? Math.min(c.firstRunAt || 0, FIRST_RUN.length - 1) : null; }
 // B-248 a: an orbit that just closed is offered on home (never a panel over Next); auto = from stage 2

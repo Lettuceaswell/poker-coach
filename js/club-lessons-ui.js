@@ -15,6 +15,7 @@ import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
 import * as LEDGER from './ledger.js';
+import { getStage } from './stage.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let DATA = null, loading = null;
@@ -266,9 +267,8 @@ export function installClubLessons(ctx) {
     requestAnimationFrame(run); setTimeout(run, 450);
   }
   // ---------- postflop club spots (data/postflop-club-drills.json) ----------
-  // B-086: the optional "how sure?" before the answer, from the stage where calibration starts (stage 3 and up; ctx.stageOf() when the
-  // home lane supplies the stage, else a measured stand-in: 150 scored drill answers)
-  const sureOn = () => { try { return ctx.stageOf ? ctx.stageOf() >= 3 : PD.load().stats.n >= 150; } catch { return false; } };
+  // B-086: the optional "how sure?" before the answer, stage 3 and up (HEAL W2-WIRE: the stage is W2-CLIMB's stage.js, one source)
+  const sureOn = () => { try { return getStage().stage >= 3; } catch { return false; } };
   const SURE = [['guess', 'Guess'], ['think', 'Think so'], ['sure', 'Sure']];
   function postItemHTML(it) {
     const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
@@ -474,20 +474,20 @@ export function todayState(day = dayOf()) {
   const resume = run && run.results && run.results.length ? { done: run.scoredDone || 0, total: run.total0 || 0 } : null;
   return { done: last && !resume ? last.items : null, resume, plan: planCounts('today'), dueNow: c.now, due: c, back: c.tomorrow };
 }
-// the line under the home Start hero (B-137 resume, B-130 backlog, B-169 the same due counts as the end screen, B-191 the quick button)
+// the line over the home hero (HEAL W2-WIRE: CLIMB's hero words, no "Start" or "Warm-up" name, B-105) (B-137 resume, B-130 backlog, B-169 the same due counts as the end screen, B-191 the quick button)
 export function homeStatusHTML(st = todayState()) {
   const quick = `<button class="btn ghost ch-quick" type="button" data-club-quick>Quick 2 minutes</button>`, c = st.due || PD.dueCounts();
   const left = c.now > c.cap ? ` ${PD.backlogLine(c)}` : '';
   if (st.resume) {
     const r = st.resume;
-    return `<span class="mode-sub ch-today" data-today-status="resume" data-resume-done="${r.done}" data-resume-total="${r.total}">Today's set: ${r.done} of ${r.total} done. Start picks up at item ${Math.min(r.done + 1, r.total)}.${left}${quick}</span>`;
+    return `<span class="mode-sub ch-today" data-today-status="resume" data-resume-done="${r.done}" data-resume-total="${r.total}">Today's practice: ${r.done} of ${r.total} done. It picks up at item ${Math.min(r.done + 1, r.total)}.${left}${quick}</span>`;
   }
   if (st.done) {
     const d = st.done, right = d.right != null ? d.right : d.ok;
-    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${right}" data-today-n="${d.n}">Today's practice done: ${right} of ${d.n} right${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${PD.leftLine(c)} Start runs another, then the table.${quick}</span>`;
+    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${right}" data-today-n="${d.n}">Today's practice done: ${right} of ${d.n} right${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${PD.leftLine(c)}${quick}</span>`;
   }
   const p = st.plan;
-  return `<span class="mode-sub ch-today" data-today-status="todo" data-warmup-items="${p.n}" data-warmup-minutes="${p.min}">Warm-up: ${servedText(p.post, p.pre)}, about ${p.min} min${c.now ? ` (${c.now} due back today)` : ''}, then the ClubWPT table.${left}${quick}</span>`;
+  return `<span class="mode-sub ch-today" data-today-status="todo" data-warmup-items="${p.n}" data-warmup-minutes="${p.min}">${servedText(p.post, p.pre)}, about ${p.min} min${c.now ? ` (${c.now} due back today)` : ''}, then the table.${left}${quick}</span>`;
 }
 // B-010 / B-028: preflop text items show their cards: "with K♠K♦" / "hold A♥Q♦" is his hand, "Flop 9♠5♦2♣" the board
 const cardsTxt = (cs) => (cs || []).map(c => (c[0] === 'T' ? '10' : c[0]) + SG[c[1]]).join('');
