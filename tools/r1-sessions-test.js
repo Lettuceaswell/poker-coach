@@ -50,5 +50,5 @@ const st = U.todayState(day);
 ok(!st.done && st.plan.n >= 8 && /data-today-status="todo"/.test(U.homeStatusHTML(st)), 'home Start line before the warm-up: what it serves and how long');
 mem['pc-club-ladder-v1'] = JSON.stringify({ v: 1, sessions: [{ at: 1, kind: 'today', items: { n: 13, ok: 9, close: 1, miss: 3, post: 12, bb: 4.2, complete: true, day } }] });
 const st2 = U.todayState(day), h2 = U.homeStatusHTML(st2);
-ok(st2.done && /done today: 9 of 13 without a miss, 1 close/.test(h2) && /1 still due today, 1 more comes back tomorrow/.test(h2), 'home Start line after the warm-up: done, result, come back tomorrow: ' + h2.replace(/<[^>]+>/g, ''));
+ok(st2.done && /practice done: 9 of 13 right/.test(h2) && /1 still due today, 1 more comes back tomorrow/.test(h2), 'home Start line after the warm-up: done, result, come back tomorrow: ' + h2.replace(/<[^>]+>/g, ''));
 console.log(bad ? `FAILED ${bad}` : 'r1-sessions-test OK'); process.exit(bad ? 1 : 0);

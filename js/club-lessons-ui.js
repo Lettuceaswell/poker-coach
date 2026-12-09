@@ -214,21 +214,25 @@ export function installClubLessons(ctx) {
       ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p></details>`).join('');
     const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
-    const head = stopped ? `Stopped after ${done} of ${total}` : paused ? `Quick set done: ${done} of ${total} of today's set` : `${word} done`;
+    const head0 = { warmup: "Today's practice: done", today: "Today's practice: done", drills: 'Drills done', rung: 'Session done' }[S.kind] || 'Done';
+    const head = stopped ? `Stopped after ${done} of ${total}` : paused ? `Quick set done: ${done} of ${total} of today's set` : head0;
     const play = S.kind === 'today' || S.kind === 'warmup', resumable = !complete && !!S.sess && done < total;
     ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${dc.tomorrow}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
       <h3 class="rung-title">${head}</h3>
       ${resumable ? `<p class="small" data-saved>Saved. ${total - done} left in this set; Start picks up at item ${done + 1}.</p>` : ''}
-      <p data-club-score>${right} of ${done} without a miss${close ? ` (${close} of them close)` : ''}${miss ? `, ${miss} missed` : ''} against this table${done ? ` in ${Math.max(1, Math.round(secs / 60))} min` : ''}.</p>
+      <p data-club-score>${right} of ${done} right${miss ? `, ${miss} missed` : ''}.</p>
+      ${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
       ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}
-      ${skill.you.n ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base ? skill.base.k : passive}" data-base-n="${skill.base ? skill.base.n : base.n}">${esc(skill.line)} (postflop spots without a miss${beats ? '; you beat the one-button play' : ''}).</p>` : ''}
-      ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than last time.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} without a miss${prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
-      ${pre.length ? `<p class="small dim" data-pre-line>Preflop: ${pre.filter(r => !r.miss).length} of ${pre.length} without a miss.</p>` : ''}
-      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Lost about ${bb.toFixed(1)} BB to misses and close calls this set (${per.toFixed(1)} BB per postflop spot), vs this table.` : 'No BB lost to misses this set, vs this table.'}</p>` : ''}
-      <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.${retiredN ? ` ${retiredN} spot${retiredN > 1 ? 's' : ''} done for good (right on two different days).` : ''}</p>
-      ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
+      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}
       ${missHTML ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missHTML}</div>` : ''}
       <p class="small" data-come-back="${dc.tomorrow}" data-due-now="${dc.now}">${PD.leftLine(dc)}${dc.now > dc.cap ? ` ${esc(PD.backlogLine(dc))}` : ''}</p>
+      <details class="rv-more-row" data-more><summary>More</summary>
+        ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than last time.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} right${prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
+        ${pre.length ? `<p class="small dim" data-pre-line>Preflop: ${pre.filter(r => !r.miss).length} of ${pre.length} right.</p>` : ''}
+        ${post.length ? `<p class="small dim">${per != null ? `${per.toFixed(1)} BB per postflop spot. ` : ''}${close ? `${close} of the right answers were a close call. ` : ''}</p>` : ''}
+        <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.${retiredN ? ` ${retiredN} spot${retiredN > 1 ? 's' : ''} done for good (right on two different days).` : ''}</p>
+        ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
+      </details>
       <div class="rung-bar club-done-bar">
         ${play ? `<button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button>` : ''}
         ${resumable ? `<button class="btn ${play ? 'ghost' : 'primary'} wide" type="button" data-club-resume>Keep going (${total - done} left)</button>` : ''}
@@ -480,7 +484,7 @@ export function homeStatusHTML(st = todayState()) {
   }
   if (st.done) {
     const d = st.done, right = d.right != null ? d.right : d.ok;
-    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${right}" data-today-n="${d.n}">Warm-up done today: ${right} of ${d.n} without a miss${d.close ? `, ${d.close} close` : ''}${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${PD.leftLine(c)} Start runs another, then the table.${quick}</span>`;
+    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${right}" data-today-n="${d.n}">Today's practice done: ${right} of ${d.n} right${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${PD.leftLine(c)} Start runs another, then the table.${quick}</span>`;
   }
   const p = st.plan;
   return `<span class="mode-sub ch-today" data-today-status="todo" data-warmup-items="${p.n}" data-warmup-minutes="${p.min}">Warm-up: ${servedText(p.post, p.pre)}, about ${p.min} min${c.now ? ` (${c.now} due back today)` : ''}, then the ClubWPT table.${left}${quick}</span>`;
