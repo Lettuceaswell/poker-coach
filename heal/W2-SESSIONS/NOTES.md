@@ -34,7 +34,7 @@ Counts: 17 rows; 15 fixed, 1 partial, 1 not done.
 - Not touched: today.js beyond a 12 s pace floor (6-max Today keeps its reviews rule; the ClubWPT surface is club-lessons-ui), postflop-drills.js, drills.js, drill-coach.js (6-max hint, B-163 there not done).
 
 ## 3. Tests
-See the commit message / final reply for the pass list. run8-drills-test: --part plan and --part browser pass; the data part (2 known strict re-price failures) is unchanged.
+Pass (exit 0): sessions-test, r1-sessions, r1-review, r1-grading, run6-today, run6-drill-target, run6-reward, run6-reward-browser, run6-backup, run8-grade, run7-lessons, run8-drills --part plan and --part browser, all tools/heal tests. Fail, same on base ac6ead3: run8-ladder-test (ladder checkpoint data, 12 FAIL lines on base too). v6 gauge serve 25/25, return 15/15, proof 13/25 (13/25 on base); no timeout. table-shots not run (no table layout change). run8-drills-test: --part plan and --part browser pass; the data part (2 known strict re-price failures) is unchanged.
 
 ## 4. For the overseer
 - Review ordering note: the planner's "no more than 4 of one leak in a row" rule applies to new slots only; reviews come first in priority order.
