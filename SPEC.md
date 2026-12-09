@@ -273,3 +273,9 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - B-011 (built): 'Drill this leak' aims the drills at the leak shown (6-max focus). At ClubWPT the button and tile name the postflop leak the ClubWPT drills actually aim at ('Drill your top postflop leak: …'), never the preflop leak shown above it.
 - B-029 (built): at ClubWPT the home Ladder tile shows the ClubWPT postflop ladder (rung k of 6, rung name, done count).
 - B-049 (built): ClubWPT warm-up/Today exits start a fresh table (joinTable), like the Play tile.
+
+### HEAL W1-HAND: one hand classifier (B-196, B-110, B-141, B-145, B-239, B-226, B-227)
+- Decision: `js/handclass.js` is the only place that names or classes what he holds. One 7-class list: nothing / draw / weak / medium / strong / veryStrong / monster (header of the module). "medium" is for hands only.
+- Decision: two pair that uses the board's pair is "strong" (fragile flag when his pair is under the board pair), never "medium"; two pair using both his cards is very strong. A hand the board makes (flush, straight, boat, board pair) that he adds nothing to is "nothing" (B-110).
+- Decision: top-pair "good kicker" means ten or better everywhere (size-lesson used jack+, the leak classifier ten+).
+- Built: names with the draw ("second pair + nut flush draw"), short forms for the chip/box (`shortPhrase`: "pocket 4s", "two pair, K & 6"), preflop names in words (`preflopName`), `legacyClass()` bridge to the old air/medium/strong/monster words. Gate: `tools/heal/hand-test.js`.

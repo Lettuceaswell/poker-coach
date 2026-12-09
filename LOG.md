@@ -644,3 +644,7 @@ Fixed after that run: r1-sessions-test failed 1 (the B-024 thin-value hint state
 Still failing:
 - run8-drills-test FAILED 2, the same two strict re-pricing checks as the untouched baseline (f56d64f): stored drill intervals vs a fresh seed (spots 125, 202; max deviation 26 BB). Pre-existing; the drill builder is time-budgeted and noisy.
 - run6-today-test FAIL 5 (day-1 misses due tomorrow, day-2 reviews): a regression against the baseline, which passed. Cause is seed sensitivity, not scheduling: the frozen v6 learner's answers follow the page's random stream, and the replay lane's code draws random numbers in a different order. On this seed the learner's only day-1 miss comes back in the same session and is answered right, so it moves to step 1 (due in 3 days) and nothing is due tomorrow. schedule.js still puts a miss at due = tomorrow (checked directly). The test passes on every single lane branch and on the data+grading+table merge. Not edited: no backlog item intends a change there. Make the test seed several misses (or assert on a planted miss) in a later session.
+
+## HEAL W1-HAND (2026-12-09): one hand classifier
+- New `js/handclass.js` (classify, handWords, shortPhrase, preflopName, startRank/rangeStrengthWords, STRENGTHS, legacyClass). `size-lesson.js` handWords now calls it; app.js `lineHand`/`boxHand` use `shortPhrase`.
+- Test: `node tools/heal/hand-test.js` (60+ hand-derived boards, 20k-deal fuzz vs evaluator and the old handClassOf). Also replay-explain-test, coach-test, rules-test, table-shots.

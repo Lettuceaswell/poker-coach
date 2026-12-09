@@ -31,6 +31,7 @@ import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import * as BRV from './br-view.js';
 import { sizeLessonHTML, handWords } from './size-lesson.js';
+import { shortPhrase } from './handclass.js';
 import * as CP from './club-post.js';
 import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
@@ -433,18 +434,13 @@ function ownHand(cards, board) {
 // long, keep the part before the comma (the full phrase is the title)
 function boxHand(cards, board, full) {
   if (!full || full === describe([...cards, ...(board || [])])) return shortHand(full || '');
-  let t = full.replace(/\s*\([^)]*\)/g, '');
-  if (t.length > 15) t = t.split(', ')[0];
-  if (t.length > 15) t = t.replace(/ under the board$/, '');
+  const t = shortPhrase(full, 15); // js/handclass.js: one source for the short forms (B-196, B-227)
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // the coach line's top row is one line beside Why? and the pot: handWords phrases lose the bracket and, when long, keep the
 // part before the comma ("jack high"); the full phrase stays in rec.hand, the grade line and the Why panel
 function lineHand(t) {
-  if (!t) return t;
-  let s = t.replace(/\s*\([^)]*\)/g, '');
-  if (s.length > 20 && s.includes(', ') && s === s.toLowerCase()) s = s.split(', ')[0];
-  return s.replace(/ under the board$/, ', under');
+  return t ? shortPhrase(t, 20) : t; // B-227: "pocket 4s", "two pair, K & 6"; the bracket and long form stay in rec.hand
 }
 function shortHand(t) {
   if (t.length <= 15) return t;
