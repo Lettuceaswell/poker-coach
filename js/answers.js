@@ -3,7 +3,7 @@
 //   "Balanced"      = the equilibrium answer (white pick)
 // A mix is an array of { t: 'f'|'c'|'r', label, freq }.
 
-export const NO_TABLE = 'Balanced — no table answer here yet';
+export const NO_TABLE = 'Balanced · no table answer yet';
 export const AGREE_PTS = 10; // the biggest gap between the two answers must reach this many points to count as a difference
 
 const sumBy = (mix, t) => mix.filter(m => m.t === t).reduce((a, m) => a + m.freq, 0);
