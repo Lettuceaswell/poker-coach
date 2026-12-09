@@ -185,7 +185,7 @@ export function balancedPanelHTML(sp, rowsFn) {
   if (sp.way > 2) return `<div data-answer="balanced" data-not-solved="${sp.way}" class="ans-block"><h5 class="ans-lab">Balanced: not solved for ${sp.way} players</h5><p class="dim small">Balanced play is only worked out for heads-up pots, so there is no Balanced number here.</p></div>`;
   const bal = sp.bal || sp.mix;
   const pv = G.balancedProvenance(sp);
-  return `<div data-answer="balanced" class="ans-block" data-prov="${pv.kind}"><h5 class="ans-lab">${pv.label}</h5>${rowsFn(bal)}${pv.kind === 'early' && pv.iter ? `<p class="dim small" data-early-solve>Early solve: ${pv.iter} rounds${pv.exploit != null ? `, still off by about ${G.r1(pv.exploit)}% of the pot` : ''}${pv.depthLimited ? ', later streets guessed' : ''}. The mix can still move.</p>` : ''}${pv.kind === 'reply' ? '<p class="dim small" data-reply>Your hand is outside the range the solve plays here, so this is the best reply for your exact hand against its strategy.</p>' : ''}</div>`;
+  return `<div data-answer="balanced" class="ans-block" data-prov="${pv.kind}"><h5 class="ans-lab">${pv.label}</h5>${rowsFn(bal)}${pv.kind === 'early' && pv.iter ? `<p class="dim small" data-early-solve>Early solve: ${pv.iter} rounds${pv.exploit != null ? `, still off by about ${G.r1(pv.exploit)}% of the pot` : ''}${pv.depthLimited ? ', later streets guessed' : ''}. The mix can still move.</p>` : ''}${pv.kind === 'reply' ? '<p class="dim small" data-reply>The balanced player never holds your hand here, so this is the best play for your exact hand against how it plays.</p>' : ''}</div>`;
 }
 const BARC = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' };
 // Why the two answers differ, heads-up only (3+ players has no Balanced number to compare with)
