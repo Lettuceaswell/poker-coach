@@ -29,7 +29,7 @@ export const WORDS = { best: 'Best', fine: 'Fine', mistake: 'Mistake', none: 'No
 export const CLS = { best: 'g', fine: 'g', mistake: 'r', none: 'n' }; // red only for Mistake (B-224)
 // why a step is not graded (the chip's second line and the replay say this)
 export const WHY = {
-  early: 'too early: the answer was not ready when you acted',
+  early: 'too early',
   untrusted: 'not trusted here yet',
   unsolved: 'not solved for this spot',
   unreached: 'not reached with this hand',
