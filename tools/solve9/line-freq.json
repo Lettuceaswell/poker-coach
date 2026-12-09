@@ -1,0 +1,1771 @@
+{
+ "hands": 80000,
+ "seed": 7,
+ "rake": {
+  "pct": 0.05,
+  "capBB": 8
+ },
+ "huFlops": 30058,
+ "heroFlops": 3070,
+ "offTree": 970,
+ "rows": [
+  {
+   "acts": "off-tree",
+   "name": "off-tree",
+   "n": 970,
+   "share": 0.316
+  },
+  {
+   "acts": "r,f,f,f,f,f,f,c",
+   "name": "UTG-BB-SRP",
+   "n": 97,
+   "share": 0.0316
+  },
+  {
+   "acts": "f,f,f,f,r,f,f,c",
+   "name": "CO-BB-SRP",
+   "n": 83,
+   "share": 0.027
+  },
+  {
+   "acts": "f,r,f,f,f,f,f,c",
+   "name": "UTG1-BB-SRP",
+   "n": 80,
+   "share": 0.0261
+  },
+  {
+   "acts": "r,f,f,f,c,f,f,f",
+   "name": "UTG-CO-SRP",
+   "n": 78,
+   "share": 0.0254
+  },
+  {
+   "acts": "f,f,f,f,f,r,f,c",
+   "name": "BTN-BB-SRP",
+   "n": 77,
+   "share": 0.0251
+  },
+  {
+   "acts": "r,f,f,f,f,c,f,f",
+   "name": "UTG-BTN-SRP",
+   "n": 77,
+   "share": 0.0251
+  },
+  {
+   "acts": "f,r,f,f,f,c,f,f",
+   "name": "UTG1-BTN-SRP",
+   "n": 66,
+   "share": 0.0215
+  },
+  {
+   "acts": "f,f,f,r,f,f,f,c",
+   "name": "HJ-BB-SRP",
+   "n": 60,
+   "share": 0.0195
+  },
+  {
+   "acts": "f,f,r,f,f,c,f,f",
+   "name": "MP-BTN-SRP",
+   "n": 48,
+   "share": 0.0156
+  },
+  {
+   "acts": "f,f,r,f,f,f,f,c",
+   "name": "MP-BB-SRP",
+   "n": 46,
+   "share": 0.015
+  },
+  {
+   "acts": "f,f,r,f,c,f,f,f",
+   "name": "MP-CO-SRP",
+   "n": 42,
+   "share": 0.0137
+  },
+  {
+   "acts": "r,f,f,f,f,f,c,f",
+   "name": "UTG-SB-SRP",
+   "n": 42,
+   "share": 0.0137
+  },
+  {
+   "acts": "f,f,f,f,f,f,c,c",
+   "name": "SB-BB-LMP",
+   "n": 40,
+   "share": 0.013
+  },
+  {
+   "acts": "f,f,f,r,f,c,f,f",
+   "name": "HJ-BTN-SRP",
+   "n": 38,
+   "share": 0.0124
+  },
+  {
+   "acts": "f,r,f,f,c,f,f,f",
+   "name": "UTG1-CO-SRP",
+   "n": 37,
+   "share": 0.0121
+  },
+  {
+   "acts": "f,f,f,f,r,f,c,f",
+   "name": "CO-SB-SRP",
+   "n": 36,
+   "share": 0.0117
+  },
+  {
+   "acts": "f,f,f,f,f,r,c,f",
+   "name": "BTN-SB-SRP",
+   "n": 36,
+   "share": 0.0117
+  },
+  {
+   "acts": "f,f,r,f,f,f,c,f",
+   "name": "MP-SB-SRP",
+   "n": 36,
+   "share": 0.0117
+  },
+  {
+   "acts": "f,r,f,c,f,f,f,f",
+   "name": "UTG1-HJ-SRP",
+   "n": 35,
+   "share": 0.0114
+  },
+  {
+   "acts": "r,f,f,c,f,f,f,f",
+   "name": "UTG-HJ-SRP",
+   "n": 32,
+   "share": 0.0104
+  },
+  {
+   "acts": "f,f,f,f,r,c,f,f",
+   "name": "CO-BTN-SRP",
+   "n": 32,
+   "share": 0.0104
+  },
+  {
+   "acts": "r,f,c,f,f,f,f,f",
+   "name": "UTG-MP-SRP",
+   "n": 30,
+   "share": 0.0098
+  },
+  {
+   "acts": "f,r,c,f,f,f,f,f",
+   "name": "UTG1-MP-SRP",
+   "n": 29,
+   "share": 0.0094
+  },
+  {
+   "acts": "r,f,f,r,f,f,f,f,c",
+   "name": "UTG-HJ-3BP",
+   "n": 29,
+   "share": 0.0094
+  },
+  {
+   "acts": "r,c,f,f,f,f,f,f",
+   "name": "UTG-UTG1-SRP",
+   "n": 28,
+   "share": 0.0091
+  },
+  {
+   "acts": "f,f,f,r,f,f,c,f",
+   "name": "HJ-SB-SRP",
+   "n": 28,
+   "share": 0.0091
+  },
+  {
+   "acts": "r,f,f,f,f,r,f,f,c",
+   "name": "UTG-BTN-3BP",
+   "n": 27,
+   "share": 0.0088
+  },
+  {
+   "acts": "r,r,f,f,f,f,f,f,c",
+   "name": "UTG-UTG1-3BP",
+   "n": 27,
+   "share": 0.0088
+  },
+  {
+   "acts": "f,r,f,f,f,f,c,f",
+   "name": "UTG1-SB-SRP",
+   "n": 27,
+   "share": 0.0088
+  },
+  {
+   "acts": "r,f,r,f,f,f,f,f,c",
+   "name": "UTG-MP-3BP",
+   "n": 24,
+   "share": 0.0078
+  },
+  {
+   "acts": "f,f,f,r,c,f,f,f",
+   "name": "HJ-CO-SRP",
+   "n": 22,
+   "share": 0.0072
+  },
+  {
+   "acts": "f,f,f,r,r,f,f,f,c",
+   "name": "HJ-CO-3BP",
+   "n": 20,
+   "share": 0.0065
+  },
+  {
+   "acts": "f,f,r,c,f,f,f,f",
+   "name": "MP-HJ-SRP",
+   "n": 19,
+   "share": 0.0062
+  },
+  {
+   "acts": "f,r,f,r,f,f,f,f,c",
+   "name": "UTG1-HJ-3BP",
+   "n": 18,
+   "share": 0.0059
+  },
+  {
+   "acts": "f,r,f,f,r,f,f,f,c",
+   "name": "UTG1-CO-3BP",
+   "n": 17,
+   "share": 0.0055
+  },
+  {
+   "acts": "f,r,r,f,f,f,f,f,c",
+   "name": "UTG1-MP-3BP",
+   "n": 16,
+   "share": 0.0052
+  },
+  {
+   "acts": "f,f,r,f,r,f,f,f,c",
+   "name": "MP-CO-3BP",
+   "n": 15,
+   "share": 0.0049
+  },
+  {
+   "acts": "r,f,f,f,r,f,f,f,c",
+   "name": "UTG-CO-3BP",
+   "n": 15,
+   "share": 0.0049
+  },
+  {
+   "acts": "f,f,f,f,r,r,f,f,c",
+   "name": "CO-BTN-3BP",
+   "n": 15,
+   "share": 0.0049
+  },
+  {
+   "acts": "f,f,r,r,f,f,f,f,c",
+   "name": "MP-HJ-3BP",
+   "n": 13,
+   "share": 0.0042
+  },
+  {
+   "acts": "f,f,r,f,c,r,f,f,f,c",
+   "name": "MP-CO-BTN-3BP-MPr.COc.BTNr.COc",
+   "n": 12,
+   "share": 0.0039
+  },
+  {
+   "acts": "f,f,f,f,f,f,r,c",
+   "name": "SB-BB-SRP",
+   "n": 12,
+   "share": 0.0039
+  },
+  {
+   "acts": "f,f,f,r,f,r,f,f,c",
+   "name": "HJ-BTN-3BP",
+   "n": 10,
+   "share": 0.0033
+  },
+  {
+   "acts": "f,r,f,f,f,r,f,f,c",
+   "name": "UTG1-BTN-3BP",
+   "n": 10,
+   "share": 0.0033
+  },
+  {
+   "acts": "f,f,r,f,f,r,f,f,c",
+   "name": "MP-BTN-3BP",
+   "n": 9,
+   "share": 0.0029
+  },
+  {
+   "acts": "r,f,f,f,r,c,f,f,f",
+   "name": "UTG-CO-BTN-3BP",
+   "n": 8,
+   "share": 0.0026
+  },
+  {
+   "acts": "r,c,r,f,f,f,f,f,c,f",
+   "name": "UTG-UTG1-MP-3BP-UTGr.UTG1c.MPr.UTGc",
+   "n": 8,
+   "share": 0.0026
+  },
+  {
+   "acts": "f,f,f,f,r,f,r,f,c",
+   "name": "CO-SB-3BP",
+   "n": 7,
+   "share": 0.0023
+  },
+  {
+   "acts": "r,f,c,f,r,f,f,f,f,c",
+   "name": "UTG-MP-CO-3BP-UTGr.MPc.COr.MPc",
+   "n": 7,
+   "share": 0.0023
+  },
+  {
+   "acts": "r,f,f,f,c,r,f,f,f,c",
+   "name": "UTG-CO-BTN-3BP-UTGr.COc.BTNr.COc",
+   "n": 7,
+   "share": 0.0023
+  },
+  {
+   "acts": "f,f,r,c,r,f,f,f,f,c",
+   "name": "MP-HJ-CO-3BP-MPr.HJc.COr.HJc",
+   "n": 6,
+   "share": 0.002
+  },
+  {
+   "acts": "r,f,c,f,f,r,f,f,f,c",
+   "name": "UTG-MP-BTN-3BP-UTGr.MPc.BTNr.MPc",
+   "n": 6,
+   "share": 0.002
+  },
+  {
+   "acts": "f,r,f,r,c,f,f,f,f",
+   "name": "UTG1-HJ-CO-3BP",
+   "n": 6,
+   "share": 0.002
+  },
+  {
+   "acts": "r,f,f,f,f,f,f,r,c",
+   "name": "UTG-BB-3BP",
+   "n": 6,
+   "share": 0.002
+  },
+  {
+   "acts": "r,f,c,r,f,f,f,f,c,f",
+   "name": "UTG-MP-HJ-3BP-UTGr.MPc.HJr.UTGc",
+   "n": 6,
+   "share": 0.002
+  },
+  {
+   "acts": "f,f,f,f,f,f,c,r,c",
+   "name": "SB-BB-SRP-SBc.BBr.SBc",
+   "n": 6,
+   "share": 0.002
+  },
+  {
+   "acts": "f,f,f,r,c,r,f,f,f,c",
+   "name": "HJ-CO-BTN-3BP-HJr.COc.BTNr.COc",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "f,r,f,f,c,f,r,f,f,c",
+   "name": "UTG1-CO-SB-3BP-UTG1r.COc.SBr.COc",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "f,f,f,f,f,r,r,f,c",
+   "name": "BTN-SB-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "r,f,f,c,r,f,f,f,f,c",
+   "name": "UTG-HJ-CO-3BP-UTGr.HJc.COr.HJc",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "r,r,c,f,f,f,f,f,f",
+   "name": "UTG-UTG1-MP-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "r,f,f,f,r,f,f,c,f",
+   "name": "UTG-CO-BB-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "r,r,f,f,f,f,f,c,f",
+   "name": "UTG-UTG1-BB-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "r,r,f,f,c,f,f,f,f",
+   "name": "UTG-UTG1-CO-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "f,r,f,f,f,f,f,r,c",
+   "name": "UTG1-BB-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "r,f,f,f,f,f,r,f,c",
+   "name": "UTG-SB-3BP",
+   "n": 5,
+   "share": 0.0016
+  },
+  {
+   "acts": "f,f,r,f,c,r,f,f,c,f",
+   "name": "MP-CO-BTN-3BP-MPr.COc.BTNr.MPc",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,r,f,f,f,r,f,f,r,c",
+   "name": "UTG1-BTN-4BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,c,f,f,r,f,f,f,f,c",
+   "name": "UTG-UTG1-CO-3BP-UTGr.UTG1c.COr.UTG1c",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,r,f,f,f,r,f,c",
+   "name": "MP-SB-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,f,f,r,f,c,f,f,f",
+   "name": "UTG-HJ-BTN-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,f,f,r,r,c,f,f",
+   "name": "CO-BTN-SB-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,r,f,f,c,r,f,f,c",
+   "name": "MP-BTN-SB-3BP-MPr.BTNc.SBr.BTNc",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,f,f,f,c,r,f,f,c,f",
+   "name": "UTG-CO-BTN-3BP-UTGr.COc.BTNr.UTGc",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,c,r,f,f,f,f,f,f,c",
+   "name": "UTG-UTG1-MP-3BP-UTGr.UTG1c.MPr.UTG1c",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,r,f,f,c,r,f,f,f,c",
+   "name": "UTG1-CO-BTN-3BP-UTG1r.COc.BTNr.COc",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,f,f,r,f,r,c,f",
+   "name": "CO-SB-BB-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,f,c,f,r,f,f,f,c,f",
+   "name": "UTG-MP-CO-3BP-UTGr.MPc.COr.UTGc",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,r,f,c,f,f,f,f,f",
+   "name": "UTG-UTG1-HJ-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,r,r,f,c,f,f,f",
+   "name": "MP-HJ-BTN-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,f,r,f,c,f,f,f,f",
+   "name": "UTG-MP-CO-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,r,f,r,f,f,c,f",
+   "name": "MP-CO-BB-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,r,f,f,f,c,f,f,f",
+   "name": "UTG-UTG1-BTN-3BP",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "f,f,r,c,f,r,f,f,c,f",
+   "name": "MP-HJ-BTN-3BP-MPr.HJc.BTNr.MPc",
+   "n": 4,
+   "share": 0.0013
+  },
+  {
+   "acts": "r,f,r,f,f,f,f,c,f",
+   "name": "UTG-MP-BB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,f,f,f,r,f,c",
+   "name": "UTG1-SB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,c,f,r,f,f,f,f,f,c",
+   "name": "UTG-UTG1-HJ-3BP-UTGr.UTG1c.HJr.UTG1c",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,f,f,f,c,f,r,f,f,c",
+   "name": "UTG-CO-SB-3BP-UTGr.COc.SBr.COc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,f,c,f,f,r,f,f,c,f",
+   "name": "UTG-MP-BTN-3BP-UTGr.MPc.BTNr.UTGc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,r,f,f,f,c,f",
+   "name": "UTG1-HJ-BB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,r,c,f,r,f,f,f,c",
+   "name": "MP-HJ-BTN-3BP-MPr.HJc.BTNr.HJc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,r,f,r,c,f,f,f",
+   "name": "MP-CO-BTN-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,f,r,f,r,f,r,f,c",
+   "name": "HJ-BTN-BB-4BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,f,r,f,f,f,r,c",
+   "name": "HJ-BB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,f,r,f,f,f,c,f,f",
+   "name": "UTG-MP-SB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,f,f,f,c,f,f,r,f,c",
+   "name": "UTG-CO-BB-3BP-UTGr.COc.BBr.COc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,c,r,f,f,f,f,c",
+   "name": "UTG1-HJ-CO-3BP-UTG1r.HJc.COr.HJc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,f,f,f,f,r,f,f,r,c",
+   "name": "UTG-BTN-4BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,f,f,r,r,f,c,f",
+   "name": "CO-BTN-BB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,r,f,c,f,f,f,f",
+   "name": "UTG1-MP-CO-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,r,f,f,f,f,c,f,f",
+   "name": "UTG-UTG1-SB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,c,f,r,f,f,f,f,c",
+   "name": "UTG1-MP-CO-3BP-UTG1r.MPc.COr.MPc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,c,f,f,r,f,f,f,c,f",
+   "name": "UTG-UTG1-CO-3BP-UTGr.UTG1c.COr.UTGc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,f,r,c,f,f,f",
+   "name": "UTG1-CO-BTN-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "r,f,f,c,r,f,f,f,c,f",
+   "name": "UTG-HJ-CO-3BP-UTGr.HJc.COr.UTGc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,f,c,f,r,c,f,f",
+   "name": "UTG1-CO-SB-BB-3BP-UTG1r.COc.SBr.BBc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,r,r,c,f,f,f,f",
+   "name": "MP-HJ-CO-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,c,f,r,f,f,f,c",
+   "name": "UTG1-HJ-BTN-3BP-UTG1r.HJc.BTNr.HJc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,c,r,f,f,f,c,f",
+   "name": "UTG1-HJ-CO-3BP-UTG1r.HJc.COr.UTG1c",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,r,f,f,r,f,c,f",
+   "name": "MP-BTN-BB-3BP",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,f,r,c,r,f,f,f,c,f",
+   "name": "MP-HJ-CO-3BP-MPr.HJc.COr.MPc",
+   "n": 3,
+   "share": 0.001
+  },
+  {
+   "acts": "f,r,f,c,f,f,r,f,c,f",
+   "name": "UTG1-HJ-SB-3BP-UTG1r.HJc.SBr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,r,c,f,f,f,f,f",
+   "name": "UTG-MP-HJ-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,f,r,c,f,r,c,f",
+   "name": "CO-BTN-BB-3BP-COr.BTNc.BBr.COc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,f,r,f,f,r,c",
+   "name": "HJ-BTN-4BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,c,f,f,f,f,r,f,c",
+   "name": "UTG1-MP-BB-3BP-UTG1r.MPc.BBr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,f,c,f,r,f,c",
+   "name": "UTG-BTN-BB-3BP-UTGr.BTNc.BBr.BTNc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,f,c,f,r,c,f",
+   "name": "HJ-BTN-BB-3BP-HJr.BTNc.BBr.HJc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,c,f,f,f,r,f,f,f,c",
+   "name": "UTG-UTG1-BTN-3BP-UTGr.UTG1c.BTNr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,f,f,c,r,c,f",
+   "name": "UTG-SB-BB-3BP-UTGr.SBc.BBr.UTGc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,f,r,f,c,f",
+   "name": "UTG-BTN-BB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,r,f,f,f,r,c",
+   "name": "UTG-CO-4BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,f,r,r,f,r,f,c",
+   "name": "CO-BTN-BB-4BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,r,f,f,c,f,f,f",
+   "name": "UTG-MP-BTN-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,r,f,f,c,f,f",
+   "name": "UTG-HJ-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,c,f,r,f,f,f,r,f,c",
+   "name": "UTG-MP-CO-4BP-UTGr.MPc.COr.UTGr.COc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,f,f,c,f,r,c,f",
+   "name": "MP-BTN-BB-3BP-MPr.BTNc.BBr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,f,f,r,f,c",
+   "name": "HJ-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,r,c,f,f,f,f,f",
+   "name": "UTG1-MP-HJ-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,f,f,c,r,f,f,c,f",
+   "name": "UTG1-CO-BTN-3BP-UTG1r.COc.BTNr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,c,f,f,r,f,c",
+   "name": "HJ-CO-BB-3BP-HJr.COc.BBr.COc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,f,f,f,r,c,f,f",
+   "name": "UTG1-BTN-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,f,f,f,r,r,c",
+   "name": "SB-BB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,r,f,f,f,c,f",
+   "name": "UTG-HJ-BB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,f,f,c,f,f,r,f,c",
+   "name": "UTG1-CO-BB-3BP-UTG1r.COc.BBr.COc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,f,c,f,r,c,f",
+   "name": "UTG-BTN-BB-3BP-UTGr.BTNc.BBr.UTGc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,r,f,f,f,f,f,r,c",
+   "name": "UTG1-MP-4BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,c,f,r,c,f,f",
+   "name": "UTG-CO-SB-BB-3BP-UTGr.COc.SBr.BBc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,f,r,f,c,r,f,c",
+   "name": "CO-SB-BB-3BP-COr.SBc.BBr.SBc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,f,f,r,f,r,c",
+   "name": "BTN-BB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,c,f,r,f,f,f,c,f",
+   "name": "UTG1-MP-CO-3BP-UTG1r.MPc.COr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,r,f,f,c,f,f",
+   "name": "MP-HJ-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,c,f,r,f,f,f,f,c,f",
+   "name": "UTG-UTG1-HJ-3BP-UTGr.UTG1c.HJr.UTGc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,f,c,r,f,f,c",
+   "name": "HJ-BTN-SB-3BP-HJr.BTNc.SBr.BTNc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,c,f,r,f,c,f",
+   "name": "UTG-CO-SB-3BP-UTGr.COc.SBr.UTGc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,f,r,c,r,f,r,f,c",
+   "name": "CO-BTN-SB-4BP-COr.BTNc.SBr.COr.SBc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,f,f,c,r,f,c",
+   "name": "UTG-SB-BB-3BP-UTGr.SBc.BBr.SBc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,f,f,c,r,f,c,f",
+   "name": "MP-BTN-SB-3BP-MPr.BTNc.SBr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,f,c,f,r,f,f,c",
+   "name": "MP-CO-SB-3BP-MPr.COc.SBr.COc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,f,r,c,f,f",
+   "name": "HJ-BTN-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,c,r,f,f,f,f,f,c",
+   "name": "UTG-MP-HJ-3BP-UTGr.MPc.HJr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,c,f,f,r,f,f,c",
+   "name": "MP-HJ-SB-3BP-MPr.HJc.SBr.HJc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,f,c,f,f,r,c,f",
+   "name": "MP-CO-BB-3BP-MPr.COc.BBr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,c,f,f,f,r,f,f,c",
+   "name": "UTG1-MP-SB-3BP-UTG1r.MPc.SBr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,f,r,f,r,f,c,f",
+   "name": "HJ-BTN-BB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,f,r,r,f,c,f,c,r,r,f,f,c",
+   "name": "MP-HJ-BTN-BB-5BP-MPr.HJr.BTNc.BBc.MPr.HJr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,c,f,r,c,f,f,f,f,f",
+   "name": "UTG-UTG1-HJ-CO-3BP-UTGr.UTG1c.HJr.COc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,c,f,f,r,f,f,c,f",
+   "name": "UTG1-MP-BTN-3BP-UTG1r.MPc.BTNr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,c,r,f,f,f,f,c,f",
+   "name": "UTG1-MP-HJ-3BP-UTG1r.MPc.HJr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,c,r,f,f,f,f,f,c",
+   "name": "UTG1-MP-HJ-3BP-UTG1r.MPc.HJr.MPc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,f,f,f,f,c,r,f,c",
+   "name": "UTG1-SB-BB-3BP-UTG1r.SBc.BBr.SBc",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "f,r,f,r,f,f,c,f,f",
+   "name": "UTG1-HJ-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,f,f,f,f,r,c,f,f",
+   "name": "UTG-BTN-SB-3BP",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,c,f,f,f,f,r,f,f,c",
+   "name": "UTG-UTG1-SB-3BP-UTGr.UTG1c.SBr.UTG1c",
+   "n": 2,
+   "share": 0.0007
+  },
+  {
+   "acts": "r,c,f,f,f,f,r,c,f,f",
+   "name": "UTG-UTG1-SB-BB-3BP-UTGr.UTG1c.SBr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,r,c,f,f,f,f,r,f,r,f,c",
+   "name": "UTG-UTG1-MP-BB-5BP-UTGr.UTG1r.MPc.BBr.UTG1r.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,f,f,r,f,c",
+   "name": "MP-HJ-BB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,r,f,f,f,r,c",
+   "name": "UTG1-CO-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,c,r,c,f,f,f,f,f",
+   "name": "UTG1-MP-HJ-CO-3BP-UTG1r.MPc.HJr.COc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,r,f,f,f,f,c",
+   "name": "MP-HJ-CO-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,f,f,f,f,r,c",
+   "name": "UTG-MP-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,c,f,f,f,r,f,c",
+   "name": "UTG1-HJ-BB-3BP-UTG1r.HJc.BBr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,r,f,c,f,f",
+   "name": "UTG1-CO-SB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,r,f,f,c,f,r,c,f",
+   "name": "UTG-HJ-SB-4BP-UTGr.HJr.SBc.UTGr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,r,f,r,f,f,c",
+   "name": "UTG1-CO-SB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,c,r,r,f,f,f,c",
+   "name": "MP-CO-BTN-SB-4BP-MPr.COc.BTNr.SBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,r,f,f,f,c,f,f",
+   "name": "UTG-UTG1-HJ-BB-3BP-UTGr.UTG1c.HJr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,c,f,r,f,c,f",
+   "name": "UTG1-CO-SB-3BP-UTG1r.COc.SBr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,c,f,f,r,f,c",
+   "name": "MP-CO-BB-3BP-MPr.COc.BBr.COc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,f,c,r,c,f,f",
+   "name": "UTG-BTN-SB-BB-3BP-UTGr.BTNc.SBr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,f,c,f,r,f,c,f",
+   "name": "UTG1-HJ-BTN-BB-4BP-UTG1r.HJr.BTNc.BBr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,f,r,f,f,f,r,c",
+   "name": "UTG1-HJ-BTN-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,r,c,f,f,f",
+   "name": "HJ-CO-BTN-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,r,f,f,r,f,f,f,c",
+   "name": "UTG1-MP-BTN-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,c,f,f,r,f,r,f,c",
+   "name": "UTG1-HJ-SB-4BP-UTG1r.HJc.SBr.UTG1r.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,r,f,f,r,f,c,r,c,f",
+   "name": "UTG-HJ-SB-5BP-UTGr.HJr.SBr.UTGc.HJr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,f,f,c,f",
+   "name": "MP-HJ-BB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,f,r,f,f,c,f",
+   "name": "UTG-HJ-BTN-3BP-UTGr.HJc.BTNr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,c,f,f,r,f,f,f,c",
+   "name": "UTG1-MP-BTN-3BP-UTG1r.MPc.BTNr.MPc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,c,f,r,f,c,f,f,f",
+   "name": "UTG-MP-CO-SB-3BP-UTGr.MPc.COr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,f,r,f,r,r,c",
+   "name": "MP-SB-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,f,c,r,f,c,f",
+   "name": "UTG1-BTN-SB-3BP-UTG1r.BTNc.SBr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,c,r,f,c,f,f,f",
+   "name": "UTG1-HJ-CO-SB-3BP-UTG1r.HJc.COr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,r,r,f,f,f,f,c",
+   "name": "UTG-HJ-CO-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,r,f,f,f,f,c",
+   "name": "UTG1-HJ-CO-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,r,f,f,f,c",
+   "name": "MP-HJ-BTN-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,r,f,f,r,r,f,c",
+   "name": "UTG-CO-BB-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,c,f,f,r,f,f,c",
+   "name": "UTG1-HJ-SB-3BP-UTG1r.HJc.SBr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,f,f,r,c",
+   "name": "CO-BB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,f,r,f,f,f,c",
+   "name": "UTG-MP-BTN-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,c,f,f,f,r,c,f",
+   "name": "UTG1-HJ-CO-4BP-UTG1r.HJr.COc.UTG1r.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,f,f,f,f,r,r,c",
+   "name": "UTG-MP-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,f,r,f,r,f,c",
+   "name": "UTG-BTN-BB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,f,f,r,f,f,r,f,c",
+   "name": "UTG-UTG1-BTN-4BP-UTGr.UTG1c.BTNr.UTGr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,f,f,r,f,f,c",
+   "name": "UTG-MP-SB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,c,r,f,f,c,f",
+   "name": "HJ-CO-BTN-3BP-HJr.COc.BTNr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,f,c,r,f,f,c",
+   "name": "UTG1-BTN-SB-3BP-UTG1r.BTNc.SBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,r,r,f,f,c",
+   "name": "MP-BTN-SB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,r,c,f,f,f,f",
+   "name": "UTG-HJ-CO-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,r,r,f,f,f,c",
+   "name": "UTG-CO-BTN-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,f,f,r,r,c",
+   "name": "MP-BB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,f,r,f,c,f,f,f",
+   "name": "UTG-UTG1-CO-SB-3BP-UTGr.UTG1c.COr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,f,r,f,c,f,f",
+   "name": "UTG-HJ-BTN-BB-3BP-UTGr.HJc.BTNr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,c,r,f,f,c",
+   "name": "CO-BTN-SB-3BP-COr.BTNc.SBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,c,f,f,f,r,f,c,f",
+   "name": "UTG1-MP-SB-3BP-UTG1r.MPc.SBr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,f,r,f,f,c,f,f",
+   "name": "UTG-UTG1-CO-BB-3BP-UTGr.UTG1c.COr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,c,f,r,f,c",
+   "name": "CO-BTN-BB-3BP-COr.BTNc.BBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,c,f,f,r,c,f",
+   "name": "UTG1-CO-BB-3BP-UTG1r.COc.BBr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,c,r,c,f,f,f",
+   "name": "UTG1-CO-BTN-SB-3BP-UTG1r.COc.BTNr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,r,f,c,f,r,c,f",
+   "name": "HJ-CO-SB-4BP-HJr.COr.SBc.HJr.COc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,f,c,r,f,c",
+   "name": "MP-SB-BB-3BP-MPr.SBc.BBr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,r,c,f,r,f,c,f",
+   "name": "UTG1-CO-BTN-BB-4BP-UTG1r.COr.BTNc.BBr.COc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,f,r,f,f,f,c",
+   "name": "UTG-HJ-BTN-3BP-UTGr.HJc.BTNr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,r,f,f,r,f,f,r,c",
+   "name": "UTG-HJ-CO-BB-5BP-UTGr.HJc.COr.BBr.COr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,r,f,f,f,r,c",
+   "name": "MP-CO-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,f,f,c,f,r,c,f",
+   "name": "UTG-MP-SB-4BP-UTGr.MPr.SBc.UTGr.MPc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,c,f,f,r,c,f",
+   "name": "UTG-CO-BB-3BP-UTGr.COc.BBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,c,r,f,f,r,f,r,c",
+   "name": "MP-CO-BTN-5BP-MPr.COc.BTNr.MPr.BTNr.MPc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,f,f,r,c,f",
+   "name": "UTG-SB-BB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,c,f,f,r,f,c,f,f",
+   "name": "UTG-MP-BTN-BB-3BP-UTGr.MPc.BTNr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,r,f,f,c,f,f,f",
+   "name": "UTG1-MP-BTN-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,r,f,f,f,r,f,c",
+   "name": "UTG-HJ-CO-4BP-UTGr.HJc.COr.UTGr.COc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,c,r,f,c,f,f",
+   "name": "HJ-CO-BTN-BB-3BP-HJr.COc.BTNr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,r,f,c,f,f",
+   "name": "HJ-CO-SB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,f,f,f,r,r,c",
+   "name": "MP-HJ-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,r,f,r,f,r,c",
+   "name": "CO-BTN-BB-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,r,c,f,f",
+   "name": "MP-BTN-SB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,r,c,f,f,f,f,f,f",
+   "name": "UTG-UTG1-MP-HJ-3BP-UTGr.UTG1c.MPr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,c,r,c,r,f,f,f,r,f,c",
+   "name": "MP-HJ-CO-BTN-SB-5BP-MPr.HJc.COr.BTNc.SBr.COr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,r,f,r,f,f,f,f,f,c",
+   "name": "UTG-UTG1-HJ-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,f,r,f,f,r,c",
+   "name": "MP-HJ-SB-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,r,c,f,f,r,f,f,r,f,f,c",
+   "name": "UTG-UTG1-MP-BTN-5BP-UTGr.UTG1r.MPc.BTNr.UTGr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,r,f,f,f,f,c",
+   "name": "UTG-MP-CO-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,r,f,f,r,c",
+   "name": "CO-BTN-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,r,f,f,f,c,f,f",
+   "name": "UTG1-MP-SB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,c,f,r,r,f,f,c",
+   "name": "MP-CO-SB-BB-4BP-MPr.COc.SBr.BBr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,f,r,c,r,c,f",
+   "name": "BTN-SB-BB-3BP-BTNr.SBc.BBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,f,c,r,f,c,f",
+   "name": "HJ-BTN-SB-3BP-HJr.BTNc.SBr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,r,f,f,c,f",
+   "name": "UTG1-CO-BB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,f,c,r,f,c,f",
+   "name": "UTG-BTN-SB-3BP-UTGr.BTNc.SBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,f,c,r,f,f,c",
+   "name": "UTG-BTN-SB-3BP-UTGr.BTNc.SBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,r,f,c,f,f,f",
+   "name": "UTG-HJ-CO-SB-3BP-UTGr.HJc.COr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,c,r,f,f,c,r,c,f",
+   "name": "UTG-CO-BTN-4BP-UTGr.COc.BTNr.UTGc.COr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,r,c,f,f,f,f,f,r,c,f",
+   "name": "UTG-UTG1-MP-4BP-UTGr.UTG1r.MPc.UTGr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,r,f,f,r,r,c",
+   "name": "MP-BTN-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,c,r,f,f,f,r,f,c",
+   "name": "UTG1-HJ-CO-BTN-5BP-UTG1r.HJr.COc.BTNr.HJr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,c,f,r,f,f,c",
+   "name": "HJ-CO-SB-3BP-HJr.COc.SBr.COc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,c,f,r,f,f,c,f,f",
+   "name": "UTG1-MP-CO-BB-3BP-UTG1r.MPc.COr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,r,f,f,f,f,r,f,c",
+   "name": "UTG-MP-BB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,r,c,f,r,f,f,r,f,c",
+   "name": "UTG-HJ-CO-SB-5BP-UTGr.HJr.COc.SBr.HJr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,c,f,f,r,c,f",
+   "name": "HJ-CO-BB-3BP-HJr.COc.BBr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,r,f,f,f,r,r,c",
+   "name": "UTG1-CO-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,f,f,f,f,r,c",
+   "name": "UTG1-HJ-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,r,f,f,c,r,r,f,c",
+   "name": "UTG-CO-BB-5BP-UTGr.COr.BBc.UTGr.COr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,r,f,f,f,c,r,c,f",
+   "name": "UTG1-HJ-BB-4BP-UTG1r.HJr.BBc.UTG1r.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,r,f,f,r,r,c",
+   "name": "CO-BTN-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,r,r,r,c,f,f,f,f,f,f",
+   "name": "UTG-UTG1-MP-HJ-CO-5BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,c,r,f,c,f,f",
+   "name": "UTG1-CO-BTN-BB-3BP-UTG1r.COc.BTNr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,c,f,f,r,c,f",
+   "name": "MP-HJ-BTN-4BP-MPr.HJr.BTNc.MPr.HJc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,c,f,f,f,r,f,c,f",
+   "name": "UTG-MP-SB-3BP-UTGr.MPc.SBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,r,f,f,r,f,f,c",
+   "name": "MP-HJ-SB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,r,f,f,f,f,r,f,r,c",
+   "name": "UTG-UTG1-HJ-5BP-UTGr.UTG1c.HJr.UTGr.HJr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,f,r,f,c,r,r,f,c",
+   "name": "CO-SB-BB-4BP-COr.SBc.BBr.COr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,f,f,r,f,r,c",
+   "name": "UTG1-SB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,f,r,f,f,r,f,r,c",
+   "name": "HJ-SB-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,r,f,c,f,f,f,f",
+   "name": "UTG-UTG1-HJ-BTN-3BP-UTGr.UTG1c.HJr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,r,f,f,f,f,r,c",
+   "name": "UTG-HJ-4BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,f,f,f,f,r,c,f",
+   "name": "UTG-UTG1-BB-3BP-UTGr.UTG1c.BBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,c,f,r,f,f,f,r,f,r,c",
+   "name": "UTG1-MP-CO-5BP-UTG1r.MPc.COr.UTG1r.COr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,f,r,f,f,r,f,c",
+   "name": "UTG-HJ-BTN-4BP-UTGr.HJc.BTNr.UTGr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,c,f,r,f,c",
+   "name": "MP-BTN-BB-3BP-MPr.BTNc.BBr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,c,f,f,f,r,c,f",
+   "name": "UTG-HJ-BB-3BP-UTGr.HJc.BBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,c,f,f,f,f,r,f,c,f",
+   "name": "UTG-UTG1-SB-3BP-UTGr.UTG1c.SBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,c,r,c,f,r,f,c,f,f,f",
+   "name": "UTG-MP-HJ-CO-SB-4BP-UTGr.MPc.HJr.COc.SBr.UTGc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,f,c,r,c,f",
+   "name": "MP-SB-BB-3BP-MPr.SBc.BBr.MPc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,c,r,c,c,r,f,r,f,f,c",
+   "name": "UTG1-CO-BTN-SB-BB-5BP-UTG1r.COc.BTNr.SBc.BBc.UTG1r.BTNr.UTG1c",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,r,f,f,c,r,f,f,r,f,c",
+   "name": "UTG1-CO-BTN-4BP-UTG1r.COc.BTNr.UTG1r.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,c,r,f,c,f,f",
+   "name": "UTG-CO-BTN-BB-3BP-UTGr.COc.BTNr.BBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "r,f,f,f,c,f,r,f,r,f,c",
+   "name": "UTG-CO-SB-4BP-UTGr.COc.SBr.UTGr.SBc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,r,f,c,r,c,f",
+   "name": "MP-BTN-BB-4BP-MPr.BTNr.BBc.MPr.BTNc",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,f,f,r,c",
+   "name": "MP-BB-3BP",
+   "n": 1,
+   "share": 0.0003
+  },
+  {
+   "acts": "f,f,r,f,f,f,r,c,f",
+   "name": "MP-SB-BB-3BP",
+   "n": 1,
+   "share": 0.0003
+  }
+ ]
+}
