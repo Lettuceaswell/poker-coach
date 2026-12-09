@@ -104,7 +104,8 @@ for (const S of SIZES) for (const SF of SURF) {
   try { await SF.open(p); } catch (e) { bad(`${S.n} ${SF.n}: could not open (${e.message.split('\n')[0]})`); await ctx.close(); continue; }
   let shot = 0;
   for (let i = 0; i < SF.items * (PART === 'probe' ? 1 : 1); i++) {
-    try { await p.waitForSelector(ACT); await sleep(i === 0 ? 600 : 60);
+    try { if (SF.n === 'concepts') { await p.waitForSelector(`${ACT}, [data-ask-me]`); const a = await p.$('[data-ask-me]'); if (a) await a.click(); } // HEAL W2-CURRICULUM B-084: a new idea is taught first, then one question
+      await p.waitForSelector(ACT); await sleep(i === 0 ? 600 : 60);
       if (SF.n === 'drills') { // VAL-FIX-003: prior action in its own element, drill-spot text untouched
         const d = await p.evaluate(() => ({ line: (document.querySelector('.drill-line') || {}).textContent || '', spot: (document.querySelector('.drill-spot') || {}).textContent || '', kind: document.querySelector('.drill').dataset.judgment }));
         const typ = d.kind === 'drill-postflop' ? 'post-' + d.spot.split(' · ')[0] : /folded to you/.test(d.spot) ? 'pre-first' : /3-bets/.test(d.spot) ? 'pre-3bet' : 'pre-open';

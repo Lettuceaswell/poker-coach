@@ -160,7 +160,9 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   const pc = potCall('call');
   ok(pc.postLeak === 'club-post-pot-control', 'multiway one-pair river call where the pick is fold is a pot-control spot');
   for (let i = 0; i < 3; i++) CP.recordDecision(potCall('call'));
-  const tl = CP.topLeak();
+  // HEAL W2-WIRE: pot-control is an unproven rung (W2-CURRICULUM B-243), so it never leads home (topLeak); its sentence is read off the ranked list
+  const tl = CP.rankedLeaks().find(l => l.id === 'club-post-pot-control');
+  ok(tl && tl.unproven && !(CP.topLeak() && CP.topLeak().id === 'club-post-pot-control'), 'B-243: unproven pot-control is ranked but never the top leak');
   ok(tl && tl.id === 'club-post-pot-control' && tl.words === LEAK_ACT_WORDS['club-post-pot-control'].call && !/\b(bet|bets|raise|bluff)\b/i.test(tl.words.split('.')[0]), 'pot-control after calls reads "' + (tl && tl.words) + '" (no bet/raise/bluff)');
   const st0 = JSON.parse(localStorage.getItem(CP.KEY)).ids['club-post-pot-control'];
   ok(st0.acts && st0.acts.call === 3, 'store keeps the chosen kind of each mistake: ' + JSON.stringify(st0.acts));
