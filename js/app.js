@@ -24,7 +24,7 @@ import { focusOf } from './drill-plan.js';
 import * as CPL from './club-post-ladder.js';
 import { openQuiz } from './quiz.js';
 import { openConcepts, menuLine as conceptLine } from './concepts.js';
-import { dueLine } from './schedule.js';
+import { dueLine, dayOf } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
@@ -35,13 +35,16 @@ import * as G from './grade.js';
 import { sizeLessonHTML, handWords } from './size-lesson.js';
 import { shortPhrase, preflopName } from './handclass.js';
 import * as CP from './club-post.js';
-import { homeInnerHTML, progressRowsHTML } from './club-home.js';
+import { homeInnerHTML, progressRowsHTML, resultsText, recapText, leakPanelHTML, goalName, firstRunHTML, orbitCardHTML, climbHTML, FIRST_RUN } from './club-home.js';
+import * as STAGE from './stage.js';
+import { installGlossary, defineIn } from './glossary.js';
+import * as PD from './club-post-drills.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate } from './postflop/poolbr.js';
 import { outOfLine } from './pool-answer.js';
-import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts } from './club-lessons-ui.js';
+import { installClubLessons, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as LEDGER from './ledger.js';
 import * as AH from './all-hands.js';
@@ -58,12 +61,19 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: true, calibration: true, ripple: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: true, ...saved.settings };
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
+// HEAL W2-CLIMB B-248: Orbit review and Calibration follow the stage ('auto'): off at stages 0-1, a dismissible home card from
+// stage 2. Saved settings carried the old default (true) for everyone, so true becomes 'auto' once; an explicit Off stays off.
+if (settings.climbV !== 1) { if (settings.orbitReview === true) settings.orbitReview = 'auto'; if (settings.calibration === true) settings.calibration = 'auto'; settings.climbV = 1; }
+STAGE.setSettings(() => settings);
 const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, t0: Date.now(), ...saved.session };
+// HEAL W2-CLIMB B-105 / B-152: the Play tile's recap is the ledger's 'This table' window (since t0). A save from before t0 existed
+// starts the window at the first hand of the current table (its last session.hands hands of that game), not at this page load.
+if (saved.session && saved.session.hands && !saved.session.t0) { try { const hs = AH.hands({ mode: (saved.settings || {}).table === 'clubwpt' ? 'clubwpt' : 'six', live: false }).map(h => h.t || 0).sort((a, b) => a - b); session.t0 = hs.length ? hs[Math.max(0, hs.length - saved.session.hands)] : Date.now(); } catch { /* keep now */ } }
 let hintsLeft = saved.hintsLeft ?? 3;
 
 function save() {
@@ -199,14 +209,23 @@ function applySettings() {
   $('unitBtn').setAttribute('aria-label', settings.unit === 'bb' ? 'Amounts in big blinds (tap for chips)' : 'Amounts in chips (tap for big blinds)');
   $('unitBtn').title = $('unitBtn').getAttribute('aria-label');
   document.querySelectorAll('.seg').forEach(seg => {
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(seg.dataset.key === 'table' ? (settings.table || '6max') : seg.dataset.key === 'stake' ? (settings.stake || 'low') : settings[seg.dataset.key]) === b.dataset.v));
+    const k = seg.dataset.key, cur = k === 'table' ? (settings.table || '6max') : k === 'stake' ? (settings.stake || 'low') : k === 'stakeUsd' ? (settings.stakeUsd ?? 'off') : k === 'stageOverride' ? (settings.stageOverride ?? 'auto') : k === 'aimHigher' ? (settings.aimHigher === true) : settings[k]; // HEAL W2-CLIMB: defaults of the new rows
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(cur) === b.dataset.v));
   });
+  { // HEAL W2-CLIMB: Aim higher shows from stage 4 (B-231); the stage test row stays hidden until revealed (5 taps on the stats line)
+    const st = STAGE.computeStage({ ...STAGE.inputs(), override: null });
+    $('aimRow').hidden = !(st >= 4 || settings.aimHigher === true);
+    $('stageRow').hidden = !(settings.stageOverride != null && settings.stageOverride !== 'auto') && !stageRowShown;
+  }
   const net = session.net / BB;
   const acc = session.pfN ? ` · Preflop ${Math.round(100 * session.pfGood / session.pfN)}% (${session.pfN})` : '';
   const as = AH.assistedCount({ mode: isClub() ? 'clubwpt' : 'six' }); // this table's store (B-009, B-013)
   $('sessionStats').textContent = `Hands ${session.hands} · Net ${net >= 0 ? '+' : ''}${net.toFixed(1)} BB${acc} · Assisted ${as.assisted} of ${as.all} decisions (not counted)`;
 }
 
+// HEAL W2-CLIMB: the hidden stage test row (B-231 debug override): 5 taps on the settings stats line reveal it
+let stageRowShown = false, statTaps = 0, statT = 0;
+$('sessionStats').addEventListener('click', () => { const t = performance.now(); statTaps = t - statT < 800 ? statTaps + 1 : 1; statT = t; if (statTaps >= 5) { stageRowShown = true; $('stageRow').hidden = false; } });
 // R1 B-013: whenever the coach is turned on, say once that these decisions do not count
 let noteTimer = 0, coachNoteDue = false;
 function coachOnNote() {
@@ -917,7 +936,9 @@ $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit ===
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if (k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold') v = v === 'true';
+  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
+  if (k === 'stageOverride' && v !== 'auto') v = +v;
+  if (k === 'stakeUsd') v = v === 'off' ? null : +v;
   if (k === 'seats') v = +v;
   if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false;
   if (k === 'coach' && v === 'always' && settings.coach !== 'always') coachOnNote(); // turning the coach off turns auto-fold off; he can turn it back on
@@ -936,6 +957,7 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
   settings[k] = v;
   if (k === 'stake' && game.rake) game.rake.capBB = rakeCapBB(); // the rake cap follows the stake from this pot on
   applySettings(); render(); save();
+  if ((k === 'stageOverride' || k === 'stakeUsd' || k === 'aimHigher') && $('menu').classList.contains('on')) { showMenu(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); } // HEAL W2-CLIMB
 }));
 let resetRequested = false, reseatRequested = false;
 let lastHandRec = null;
@@ -1175,7 +1197,7 @@ async function loop() {
     const orbitHands = H.closeOrbitIfDue(doneHand);
     if (hero().folded) {
       await sleep(150);
-      if (orbitHands && settings.orbitReview && !TD.handsActive()) await openOrbitReview(orbitHands);
+      if (orbitHands) offerOrbit(orbitHands); // B-248: a home card, never a panel over Next
       await maybeReadTable();
       await showClosedMoments();
       if (tdBack) { showMenu(); TD.afterHands(false); }
@@ -1186,7 +1208,7 @@ async function loop() {
     lastHandRec = doneHand;
     await new Promise(r => { nextResolve = r; });
     nextResolve = null;
-    if (orbitHands && settings.orbitReview && !TD.handsActive()) await openOrbitReview(orbitHands);
+    if (orbitHands) offerOrbit(orbitHands);
     await maybeReadTable();
     await showClosedMoments();
     if (tdBack) { showMenu(); TD.afterHands(false); }
@@ -2143,7 +2165,7 @@ async function openOrbitReview(hands, opts = {}) {
   const reviews = (H.history.reviews ||= {});
   let rv = reviews[orbit];
   if (!rv) {
-    const sp = settings.calibration ? pivotalSpot(hands) : null;
+    const sp = STAGE.calibOn(settings.calibration) ? pivotalSpot(hands) : null; // B-248: calibration follows the stage ('auto')
     rv = reviews[orbit] = { hand: sp ? sp.h.no : null, i: sp ? sp.i : null, reason: sp ? sp.reason : '', answers: {} };
     H.save();
   }
@@ -2284,22 +2306,42 @@ function closedLeakRows() {
     return lk ? { c, lk } : null;
   }).filter(Boolean);
 }
+// HEAL W2-CLIMB B-115 a / B-220: at ClubWPT the panel leads with the postflop top leak (the priority, the same leak as home's goal):
+// its sentence, cost, bar, skill line, a short "Drill it" button with the leak named above it, and where it happened. Preflop
+// follows as "Preflop, also seen" (5+ times only). No static close footer at ClubWPT.
+function openClubLeaks() {
+  CP.evaluate();
+  const top = CP.topLeak(), aim = drillAim(), pre = openLeakList(8).filter(l => (l.n || 0) >= 5);
+  const ex = top ? LEDGER.leakHands(top.id, 3) : [];
+  const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
+  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary())}
+      ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p><button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.id)}">Drill it</button>` : ''}</div>` : '<p class="dim">No postflop leak yet. Play some hands at the ClubWPT table without the coach on: only your own choices count.</p>';
+  const html = `<div class="why-lose">${head}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}</div>`;
+  const done = openPanel(topIsLosing() ? "Why you're losing" : 'What to fix first', html);
+  defineIn(panelView());
+  return done;
+}
+const topIsLosing = () => { const w = LEDGER.summary({ scope: isClub() ? 'clubwpt' : 'six' }).winrate; return !!(w && w.n && w.per100 < 0); };
 function openLeaks() {
+  if (isClub()) return openClubLeaks();
   LS.evaluate(H.history.leaks);
   const leaks = openLeakList(8), closed = closedLeakRows();
   const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
-  if (!leaks.length) return openPanel("Why you're losing", closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
+  const title = topIsLosing() ? "Why you're losing" : 'What to fix first'; // B-225
+  if (!leaks.length) return openPanel(title, closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
   const [top, ...rest] = leaks, aim = drillAim();
   const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
     <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
-      <button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.club ? aim.id || '' : aim.focus ? aim.focus.key : '')}">${esc(aim.button)}</button></div>
+      ${aim.focus && aim.button !== 'Drill this leak' ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}<button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.club ? aim.id || '' : aim.focus ? aim.focus.key : '')}">${aim.focus ? 'Drill it' : esc(aim.button)}</button></div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${isClub() ? clubBbTrend() : bbTrend()}
     ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
     ${closedHTML}
     <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak closes after you play it right at least 80% of the time over your last 20 table chances, clearly better than when you started.</p></div>`;
-  return openPanel("Why you're losing", html);
+  const done = openPanel(title, html);
+  defineIn(panelView());
+  return done;
 }
 // gold earned moment for leaks that just closed (end of the hand), numbers straight from the store
 async function showClosedMoments() {
@@ -2341,10 +2383,14 @@ function clubLadderTile() {
     el.querySelector('.mode-sub').textContent = 'Rungs for loose games, priced vs this table';
     return true;
   }
-  const rows = CPL.state(clubLes), done = rows.filter(r => r.state === 'done').length, cur = rows.find(r => r.state === 'current');
-  el.dataset.rung = cur ? cur.index : rows.length; el.dataset.rungs = rows.length; el.dataset.ladder = 'clubwpt';
-  el.querySelector('.mode-title').textContent = cur ? `ClubWPT rung ${cur.index} of ${rows.length}` : 'Every rung passed';
-  el.querySelector('.mode-sub').textContent = cur ? `${cur.name} · ${done} done · checkpoint ${CPL.CP_PASS} of ${CPL.CP_N}` : `All ${rows.length} ClubWPT postflop rungs passed`;
+  // HEAL W2-CLIMB B-172 / B-241 (UI): the tile reads as rungs done; a leak fixed at the table counts as its rung passed (placement
+  // from his play; W1-LADDER owns the data, this union is idempotent once state() places rungs itself)
+  const fixedIds = new Set(CP.closed()), rows = CPL.state(clubLes), isDone = (r) => r.state === 'done' || fixedIds.has(r.id);
+  const done = rows.filter(isDone).length, cur = rows.find(r => !isDone(r)), placed = rows.filter(r => r.state !== 'done' && fixedIds.has(r.id)).length;
+  el.dataset.rung = cur ? cur.index : rows.length; el.dataset.rungs = rows.length; el.dataset.ladder = 'clubwpt'; el.dataset.rungsDone = done;
+  el.querySelector('.mode-title').textContent = cur ? `Rungs done: ${done} of ${rows.length}` : 'Every rung passed';
+  el.querySelector('.mode-sub').textContent = cur ? `Now: ${cur.name}${placed ? ` · ${placed} passed by fixing the leak at the table` : ''}` : `All ${rows.length} ClubWPT postflop rungs passed`;
+  defineIn(el);
   return true;
 }
 const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy, homeOverride: () => { const c = clubLadderTile(); if (!c) delete $('modeLadder').dataset.ladder; return c; } });
@@ -2369,13 +2415,18 @@ $('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
+// HEAL W2-CLIMB: home answers his five questions, one short line each, from one source each:
+//   Am I winning?            Play tile: the win rate in buy-ins and BB per 100 hands with its range (ledger winRate, B-246)
+//   What did I do wrong?     the leak card: the top leak's sentence (postflop first at ClubWPT, B-115 a)
+//   What do I do next time?  the second sentence of that card, and the goal on the climb strip
+//   What should I do today?  the one big button: Today's practice, then Play at the table (B-105 a)
+//   Am I getting better?     the climb strip: leaks fixed N of 7, the goal's bar, the skill line vs one button (B-230)
 // home card for Today: the placement round's first leak while no priced leak exists; preview + due count
 function todayHome() {
   const fl = TD.firstLeak();
-  if (!openLeakList(1)[0] && fl) { $('leakHead').textContent = `First leak found: ${fl.text}`; $('leakSub').textContent = 'From your placement round. Today aims at it.'; $('menuLeaks').classList.add('has'); }
+  if (!isClub() && !openLeakList(1)[0] && fl) { $('leakHead').textContent = `First leak found: ${fl.text}`; $('leakSub').textContent = 'From your placement round. Today\'s practice aims at it.'; $('menuLeaks').classList.add('has'); }
   TD.homeUpdate(H);
-  const cs = isClub() && document.querySelector('#clubHome .ch-today'); // B-009: the ClubWPT Start line follows today's warm-up (repaint on panel close)
-  if (cs) cs.outerHTML = clubHomeStatusHTML();
+  if (isClub() && $('menu').classList.contains('on')) paintClubHome(); // B-009: the hero follows today's practice (repaint on panel close)
   const wu = document.querySelector('#modeClubWarmup .mode-sub'); // B-028: the warm-up door says what it serves (no refresher promise)
   if (wu && isClub()) { const c = clubPlanCounts('warmup'); wu.textContent = `About ${c.min} min: ${c.post} postflop spots, half on your top ClubWPT leak`; }
 }
@@ -2387,45 +2438,131 @@ function clubProgressHTML() {
 }
 // the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
 function markClubMoments() { if (isClub()) { CP.pendingClosed().forEach(m => CP.markShown(m.id)); CP.pendingReopened().forEach(m => CP.markReopenSeen(m.id)); } }
+// B-240: practice on a leak, from the drill store (W2-SESSIONS owns it: practiceOf when it exists, else the per-leak drill count)
+const practiceOf = (id) => { try { return PD.practiceOf ? PD.practiceOf(id) : PD.drillChances(id); } catch { return null; } };
+const fixedToday = () => { try { const f = PD.load().fixed; return Array.isArray(f) ? f.filter(x => x && x.day === dayOf()).length : 0; } catch { return 0; } };
+// the climb strip's data (B-231 a): stage + next, leaks fixed of 7 with the closed list (B-136 UI), the goal (top leak)
+function climbModel(st = STAGE.getStage()) {
+  const k = { stage: st.stage, name: st.name, next: st.next, of: 0, fixed: 0, closedList: [] };
+  if (isClub()) {
+    const fams = STAGE.families(), cl = new Set(CP.closed());
+    k.of = fams.length; k.fixed = fams.filter(f => f.closed).length;
+    k.closedList = fams.filter(f => f.closed).map(f => { const id = f.ids.find(i => cl.has(i)), ci = CP.closedInfo(id), r = ci && ci.retain; return { id, name: goalName(id, ''), held: r && r.done ? !!r.held : null }; });
+    const top = CP.topLeak(); if (top) k.practice = practiceOf(top.id);
+    k.fixedToday = fixedToday();
+  } else { k.fixed = LS.closedList().length; }
+  return k;
+}
+// B-105 a: practice first; once today's practice is done (or before his first hand) the table, practice as a small link
+function heroModel(stage) {
+  const ts = clubTodayState();
+  if (ts.done) { const d = ts.done; return { mode: 'play', done: true, line: `Today's practice done: ${d.ok} of ${d.n} right.`, link: 'Practice again' }; }
+  if (stage === 0) return { mode: 'play', line: '', link: "Or start with today's practice" };
+  return { mode: 'practice', line: `${ts.plan.n} spots, about ${ts.plan.min} min, then the table.`, link: 'Skip to the table' };
+}
+function firstRunIndex(stage) { const c = STAGE.loadClimb(); return stage === 0 && !c.firstRunDone ? Math.min(c.firstRunAt || 0, FIRST_RUN.length - 1) : null; }
+// B-248 a: an orbit that just closed is offered on home (never a panel over Next); auto = from stage 2
+function offerOrbit(hands) {
+  if (!STAGE.orbitOn(settings.orbitReview) || !hands || !hands.length) return;
+  STAGE.patchClimb({ orbit: { key: 's' + hands[0].orbit, n: hands.length, at: Date.now() } });
+}
+const orbitCard = () => { const o = STAGE.loadClimb().orbit; return o && STAGE.orbitOn(settings.orbitReview) ? o : null; };
 function paintClubHome() {
   const el = $('clubHome'); if (!el) return;
   if (!isClub()) { el.innerHTML = ''; return; }
   CP.evaluate();
-  const top = CP.topLeak(), pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id) }));
-  const totalN = LEDGER.summary({ scope: 'clubwpt' }).n; // HEAL: the ledger's all-time graded spots (the same count as Progress)
-  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened() }); // R1 B-058 / HEAL B-122: equity line only under light-call
+  const st = STAGE.getStage(), k = climbModel(st), top = CP.topLeak(), next = (CP.rankedLeaks()[0] || null);
+  const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: k.fixed, of: k.of, next: next ? goalName(next.id, next.words) : null }));
+  const totalN = STAGE.inputs().graded; // HEAL: the ledger's all-time graded spots (the same count as Progress; the club-post record when the hand store is empty)
+  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
+  el.dataset.stage = st.stage;
   clubStartHero();
+  defineIn(el);
 }
-// B-027 / B-009: the one Start on the ClubWPT home: today's warm-up, then the table. The line under it is today's warm-up
-// (what it serves and how long, or done with its result and what comes back tomorrow). Today and Warm-up tiles hide at ClubWPT (css).
+// the 6-max home: the same climb strip (stage, fixed, next) without the ClubWPT goal; first-run cards at stage 0
+function paintSixClimb() {
+  const el = $('sixClimb'); if (!el) return;
+  if (isClub()) { el.innerHTML = ''; el.hidden = true; return; }
+  const st = STAGE.getStage(), k = climbModel(st), fr = firstRunIndex(st.stage);
+  el.hidden = false; el.dataset.stage = st.stage;
+  el.innerHTML = (fr != null ? firstRunHTML(fr) : '') + orbitCardHTML(orbitCard()) + climbHTML({ ...k, of: 0 });
+  defineIn(el);
+}
+// B-027 / B-105: the one big button on the ClubWPT home. Practice -> today's practice (CLUBL.startToday); play -> a fresh table.
 function clubStartHero() {
   const b = $('clubHomeStart'); if (!b) return;
-  b.textContent = 'Start'; b.setAttribute('aria-label', 'Start: warm-up, then the ClubWPT table');
-  b.insertAdjacentHTML('beforebegin', clubHomeStatusHTML());
-  b.addEventListener('click', () => { markClubMoments(); closePanel(); CLUBL.startToday(); });
+  const play = b.dataset.hero === 'play';
+  b.setAttribute('aria-label', play ? 'Play at the ClubWPT table' : "Today's practice, then the ClubWPT table");
+  b.addEventListener('click', () => { markClubMoments(); closePanel(); if (play) joinTable(); else CLUBL.startToday(); });
+  const l = document.querySelector('#clubHome [data-hero-link]');
+  if (l) l.addEventListener('click', () => { markClubMoments(); closePanel(); if (l.dataset.heroLink === 'play') joinTable(); else CLUBL.startToday(); });
+}
+// home taps that are not one button: first-run cards, the orbit card, the goal / moments (open the leak or Progress)
+$('menu').addEventListener('click', (e) => {
+  const fr = e.target.closest('[data-fr-next]');
+  if (fr) { const v = fr.dataset.frNext; STAGE.patchClimb(v === 'done' ? { firstRunDone: Date.now() } : { firstRunAt: +v }); paintClubHome(); paintSixClimb(); return; }
+  if (e.target.closest('[data-orbit-x]')) { STAGE.patchClimb({ orbit: null }); paintClubHome(); paintSixClimb(); return; }
+  if (e.target.closest('[data-orbit-go]')) { const o = STAGE.loadClimb().orbit; STAGE.patchClimb({ orbit: null }); const hs = o ? orbitHands(H, o.key) : []; paintClubHome(); paintSixClimb(); if (hs.length) openOrbitReview(hs); return; }
+  const go = e.target.closest('#clubHome [data-go], #sixClimb [data-go]');
+  if (go) { if (go.dataset.go === 'leaks') openLeaks(); else if (go.dataset.go === 'lab') openLab(featCtx()); else openPanel('Progress', progressPanelHTML() + clubProgressHTML()); }
+});
+// B-225 / B-115 a: the leak card. ClubWPT: the postflop top leak leads (the priority), preflop is one small line under it.
+// Its header says "Why you're losing" only while he is losing; otherwise "What to fix first".
+function paintLeakCard(wr) {
+  const losing = !!(wr && wr.n && wr.per100 < 0);
+  const head = losing ? "Why you're losing" : 'What to fix first';
+  const lk = openLeakList(1)[0];
+  if (isClub()) {
+    const top = CP.topLeak();
+    $('leakHead').textContent = top ? top.words : lk ? leakSentence(lk) : 'No leaks yet';
+    $('leakSub').textContent = top ? (top.n >= 10 ? `Costs you about ${Math.round(top.bb)} BB per 100 hands · vs this table` : `Early read: ${top.m} of ${top.n} spots · vs this table`) : lk ? leakCost(lk) : 'Play a few hands. Your first leak shows up here.'; // preflop: the panel's "Preflop, also seen"
+    $('menuLeaks').querySelector('.mode-kicker').textContent = head;
+    $('menuLeaks').classList.toggle('has', !!(top || lk));
+    $('menuLeaks').dataset.losing = losing ? '1' : '0';
+    return;
+  }
+  $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
+  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
+  $('menuLeaks').querySelector('.mode-kicker').textContent = head;
+  $('menuLeaks').classList.toggle('has', !!lk);
+  $('menuLeaks').dataset.losing = losing ? '1' : '0';
+}
+// B-152 / B-105 / B-246: the Play tile names the game he will sit at, this game's last-table recap (the ledger's 'This table'
+// window is per game, so a Game switch never mixes them) and his win rate in plain words with its range
+function paintPlayTile(scope) {
+  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}‑Max` : settings.seats === 6 ? '6‑Max Cash' : `${settings.seats}‑Handed Cash`; // R1 B-066: non-breaking hyphen
+  const sess = LEDGER.summary({ scope, window: 'session', since: session.t0 }), all = LEDGER.summary({ scope });
+  const res = resultsText(all.winrate, settings.stakeUsd || null), recap = recapText(sess);
+  const sub = $('modeSub');
+  sub.innerHTML = '';
+  const line = (cls, txt, attr) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; if (attr) s.setAttribute(attr, ''); sub.appendChild(s); };
+  if (res) { line('pl-res', res.head, 'data-winrate'); if (res.sub) line('pl-range', res.sub); }
+  if (recap) line('pl-recap', recap, 'data-recap');
+  if (!res && !recap) sub.textContent = `${settings.seats} players · 100 BB each · No-Limit Hold'em`;
+  return all.winrate;
+}
+// B-172 / B-241 (UI): the 6-max Ladder tile (ladder-ui.js) and the Concepts tile follow the stage; the ClubWPT tile is clubLadderTile
+function paintStageTiles(stage) {
+  const cs = $('modeConcepts').querySelector('.mode-sub:not(.cc-sub)');
+  if (cs) cs.textContent = STAGE.stageGates(stage).concepts === 'basics' ? 'Short poker ideas, then recall them' : 'EV, pot odds, MDF, bluff math: recall the what, get the why';
 }
 function showMenu() {
   paused = true;
   closeSheets();
-  const h = game.players.find(p => p.isHero);
-  const net = session.net / BB;
-  // the tile names the table he will sit at (Levi: "6-Max Cash" was wrong at the ClubWPT 8-max table); Play starts a new one
-  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}\u2011Max` : settings.seats === 6 ? '6\u2011Max Cash' : `${settings.seats}\u2011Handed Cash`; // R1 B-066: non-breaking hyphen (TV look broke "8-" / "MAX")
-  $('modeSub').textContent = session.hands
-    ? `Last table: ${session.hands} hands · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB · Play starts a new table`
-    : `${settings.seats} players · 100 BB each · No-Limit Hold'em`;
+  const scope = isClub() ? 'clubwpt' : 'six';
+  const wr = paintPlayTile(scope);
   LS.evaluate(H.history.leaks);
-  const lk = openLeakList(1)[0];
-  $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
-  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
-  $('menuLeaks').querySelector('.mode-kicker').textContent = isClub() ? `Preflop · ${lk && lk.kind === 'balanced' ? 'Balanced' : 'vs this table'} · why you're losing` : 'Why you\'re losing'; // HEAL B-198: the card names its engine // R1 B-017: two labelled cards, postflop first
-  $('menuLeaks').classList.toggle('has', !!lk);
+  paintLeakCard(wr);
+  $('menuLeaks').hidden = STAGE.getStage().stage === 0; // stage 0: no leak can exist yet; the climb strip says how one shows up
   todayHome();
   paintClubHome();
+  paintSixClimb();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); $('conceptSub').textContent = conceptLine();
   { const aim = drillAim(); $('drillSub').textContent = aim.name ? `Aimed at: ${aim.name}` : aim.club ? 'Mixed postflop spots vs this table' : 'Spots from your leaks'; } // B-011: the tile names its leak
   $('menuTrend').innerHTML = progressMini();
   LAD.refreshHome();
+  paintStageTiles(STAGE.getStage().stage);
+  defineIn($('menu'));
   $('menu').classList.add('on');
   desk.sync();
 }
@@ -2457,7 +2594,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 
 // test hook
-window.__poker = { liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: tap a dotted word anywhere
+window.__poker = { stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

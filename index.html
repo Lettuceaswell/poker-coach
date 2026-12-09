@@ -90,8 +90,8 @@
       <button id="menuHands" class="more-btn">Hands</button><button id="menuProgress" class="more-btn">Progress</button><button id="menuAnalysis" class="more-btn">Analysis</button>
     </div>
     <button id="modeToday" class="mode mode-today">
-      <span class="mode-kicker">Daily session</span>
-      <span class="mode-title">Today</span>
+      <span class="mode-kicker">Daily</span>
+      <span class="mode-title">Today's practice</span>
       <span id="todaySub" class="mode-sub"></span>
       <span id="todayDue" class="mode-sub td-due"><b data-due-count>0</b> due reviews</span>
     </button>
@@ -111,9 +111,11 @@
     <!-- ClubWPT only (hidden at 6-max by applySettings via [data-club]); after every other home button in DOM, CSS order places it -->
     <button id="modeClubWarmup" class="mode mode-warmup" data-club hidden>
       <span class="mode-kicker">Before you open ClubWPT</span>
-      <span class="mode-title">Warm-up</span>
+      <span class="mode-title">Today's practice</span>
       <span class="mode-sub">About 4 minutes: your top ClubWPT leak, then one read-the-table refresher</span>
     </button>
+    <!-- HEAL W2-CLIMB: the climb strip at the 6-max table (stage, next, first-run cards); filled by showMenu. CSS order puts it first. -->
+    <div id="sixClimb" class="mode mode-climb" hidden></div>
     <!-- ClubWPT only; last in DOM (reach crawl unchanged), CSS order puts it first. Filled by showMenu from the club-post store. -->
     <div id="clubHome" class="mode mode-club-home" data-club hidden></div>
   </div>
@@ -150,8 +152,11 @@
   <div class="set-row"><span>Speed</span><div class="seg" data-key="speed"><button data-v="slow">Relaxed</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div></div>
   <div class="set-row"><span>Look</span><div class="seg" data-key="look"><button data-v="classic">Classic</button><button data-v="lounge">Lounge</button><button data-v="arcade">Arcade</button><button data-v="paper">Paper</button><button data-v="tv">TV</button></div></div>
   <div class="set-row"><span>Table</span><div class="seg" data-key="felt"><button data-v="black">Black</button><button data-v="green">Green</button><button data-v="navy">Navy</button></div></div>
-  <div class="set-row"><span>Orbit review</span><div class="seg" data-key="orbitReview"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
-  <div class="set-row"><span>Calibration</span><div class="seg" data-key="calibration"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+  <div class="set-row"><span>Orbit review<small class="set-sub">Auto: from stage 2, as a card on home</small></span><div class="seg" data-key="orbitReview"><button data-v="auto">Auto</button><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+  <div class="set-row"><span>Calibration<small class="set-sub">Auto: from stage 2</small></span><div class="seg" data-key="calibration"><button data-v="auto">Auto</button><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+  <div class="set-row set-stack"><span>My big blind<small class="set-sub">Shows your win rate in dollars too</small></span><div class="seg" data-key="stakeUsd"><button data-v="off">Off</button><button data-v="0.02">$0.02</button><button data-v="0.05">$0.05</button><button data-v="0.1">$0.10</button><button data-v="0.2">$0.20</button><button data-v="0.5">$0.50</button></div></div>
+  <div class="set-row" id="aimRow" hidden><span>Aim higher<small class="set-sub">Stage 5: tougher tables. Opens at stage 4.</small></span><div class="seg" data-key="aimHigher"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+  <div class="set-row set-stack" id="stageRow" hidden><span>Stage (test)<small class="set-sub">Hidden test setting: forces the stage everywhere</small></span><div class="seg" data-key="stageOverride"><button data-v="auto">Auto</button><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
   <div class="set-row"><span>Auto-fold<small class="set-sub">Folds the hands the coach folds before the flop. Switching the coach off turns this off.</small></span><div class="seg" data-key="autoFold"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
   <div class="set-row"><span>Turn-order highlight</span><div class="seg" data-key="ripple"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
   <div class="set-row stats"><span id="sessionStats"></span></div>

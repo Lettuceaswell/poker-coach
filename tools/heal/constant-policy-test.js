@@ -129,7 +129,9 @@ const improving = (s, day) => { const err = Math.max(0.03, 0.6 - 0.57 * (day - 1
 {
   const c = CP.chances(L.LEAK_IDS[6]), rows = CP.progressRows(), r = rows.find(x => x.id === L.LEAK_IDS[6]);
   const home = HM.homeInnerHTML({ top: { id: L.LEAK_IDS[6], words: 'w', n: c.n, m: 1, loss: 1, bb: 1, perSpot: 1 }, chances: c, totalN: 99 });
-  ok(c.bar && c.bar.text && r && r.chances.bar.text === c.bar.text && home.includes(c.bar.text.replace(/&/g, '&amp;')) && HM.progressRowsHTML(rows).includes(c.bar.text.replace(/&/g, '&amp;')), 'one bar per leak: home card and Progress row show the same sentence: "' + c.bar.text + '"');
+  // HEAL W2-CLIMB: home renders the same bar object in one short line (data-need / data-at / data-of), Progress the full sentence
+  const hb = /data-bar data-need="([^"]*)" data-at="([^"]*)" data-of="([^"]*)"/.exec(home);
+  ok(c.bar && c.bar.text && r && r.chances.bar.text === c.bar.text && hb && hb[1] === String(c.bar.need ?? '') && hb[2] === String(c.bar.at ?? '') && hb[3] === String(c.bar.of ?? '') && home.includes(HM.barShort(c.bar, c)) && HM.progressRowsHTML(rows).includes(c.bar.text.replace(/&/g, '&amp;')), 'one bar per leak: home card (short line) and Progress row (sentence) render the same object: "' + c.bar.text + '"');
 }
 console.log(fails ? `constant-policy-test: FAIL (${fails})` : 'constant-policy-test: all passed (4 constant players x 60 days: 0 closes, 0 better, 0 clean; the improving player closes)');
 process.exit(fails ? 1 : 0);

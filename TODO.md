@@ -16,7 +16,14 @@ Open partials: see tester-swarm/backlog.md rows "partial HEAL/..." and heal/HAND
 ## HEAL W1-LEDGER follow-ups (2026-12-09)
 - Over-fold (`club-post-over-fold`) has no drill spots. Drills aim at the first ranked leak that has drills, and the home button says "top drillable". Build over-fold drill spots: flop/turn bets where the table answer is call.
 - B-112 rest: the warm-up end screen (club-lessons-ui.js finish) should count "postflop without a mistake (K best)" like Progress and Stats, with preflop on its own line.
-- W2-CLIMB: home wording and layout on top of the ledger (`LEDGER.summary`, `barText`, `skillOf`). The data is labelled; the card is still long.
+- [x] W2-CLIMB: home wording and layout on top of the ledger (`LEDGER.summary`, `barText`, `skillOf`): built (climb strip, one line per question).
+## HEAL W2-CLIMB follow-ups (2026-12-09)
+- W2-SESSIONS: write `fixed: [{id, leak, day}]` (last 30) into pc-club-post-sched-v1 when a scored right answer follows a miss on the same item, and optionally export `practiceOf(leak)` -> {n, ok, base:{policy,k,n}} (first-sight answers with one-button counts). Home already renders both (B-240).
+- W2-CURRICULUM: concepts.js reads `stageGates().concepts` ('basics' at stages 0-1: start at hand strength, position, the price; MDF later); the 6-max Ladder tile (ladder-ui.js refreshHome) still says "0 done · checkpoint: 6 of 8" (B-172 there); placement in `CPL.state()` (B-241: closed leak passes its rung; the home tile already unions it).
+- W2-DECIDER / W3: read `stageGates()` for Balanced mix lines (stage 2+), both answers with BB per option and sizes (3+), and use `defineTerms(html)` on Why/answer text.
+- W3-TABLE: B-128 real ClubWPT orbit counter (ClubWPT has no auto orbit review yet), whose turn / which seat on the table itself (B-077 table half).
+- Glossary: a phone check of how many dotted words a stage-1 reader tolerates on one card (speculative: underline every occurrence vs the first per card).
+
 ## ClubWPT flop library (solve9, 2026-12-09)
 - [ ] sw.js at ship: add `js/flop-lib.js` to FILES (app.js imports it at boot); the library files themselves are runtime-cached by the existing network-first handler, no precache needed (manifest optional).
 - [ ] Rake-aware postflop solver (5% cap 6 BB at terminals; JS + WASM kernels + parity tests); then re-solve the library under a new spec hash.

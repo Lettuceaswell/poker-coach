@@ -3,7 +3,7 @@
 // state, prices), never recomputed. HEAL W1-LEDGER: one cost unit (BB per 100 hands played, B-132), the real close bar and the
 // distance to it (B-209), before -> now coloured only past the noise guard (B-142), the one-button baseline beside the score
 // (B-230), "vs this table" on every price and on the closed card (B-121), the equity line only under light-call with a window (B-122).
-import { LEAK_WORDS, CLOSED_WORDS, OTHER } from './club-post-leaks.js';
+import { LEAK_WORDS, CLOSED_WORDS, OTHER, LEAK_ACT_WORDS } from './club-post-leaks.js';
 import { wilson } from './noise.js';
 import { Z, barText } from './leakstate.js';
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,15 +34,22 @@ function barHTML(bar, c) {
   const g = c && c.gate && c.gate.base ? ` data-skill data-you="${c.gate.you.k}" data-base="${c.gate.base.k}"` : ''; // the numbers are in bar.text (leakstate barText)
   return `<p class="small ch-bar" data-bar data-need="${bar.need ?? ''}" data-at="${bar.at ?? ''}"${g}>${esc(bar.text)}</p>`;
 }
-// closed = [{id, words, before:{pct,n}, now:{pct,n}, price?}] moments not shown yet (the caller marks them shown). B-121: past-tense
-// line per id, "vs this table", and the BB it was costing.
+// HEAL W2-CLIMB B-121 / B-122 / B-136 UI: the leak-fixed moment. Past tense, "vs this table", the BB it was costing, the time
+// frame (first spots -> latest spots), the tally ("1 of 7 fixed") and what is next. Tappable (opens Progress). The caller marks
+// it shown. m = {id, words, before:{pct,n}, now:{pct,n}, price?, fixed?, of?, next?}
 export function closedMomentHTML(m) {
   const t = m.words || CLOSED_WORDS[m.id] || LEAK_WORDS[m.id] || m.id;
-  const bb = m.price && m.price.per100Hands != null ? ` It was costing you ${m.price.per100Hands} BB per 100 hands.` : '';
-  return `<div class="leak-closed" data-earned="leak-closed" data-leak-closed="${esc(m.id)}" data-acc-before="${m.before.pct}" data-acc-now="${m.now.pct}">
-    <div class="lc-k">Leak closed · vs this table</div><div class="lc-t">${esc(t)}</div>
-    <div class="lc-n"><span>${m.before.pct}%</span> <i>to</i> <b>${m.now.pct}%</b></div>
-    <p class="lc-s">Right ${m.before.pct} percent of the time in your first ${m.before.n} spots here, ${m.now.pct} percent over your last ${m.now.n}, and better than pressing one button. Played without coach help.${bb} It reopens if your play slips; a check-up comes in about a week.</p></div>`;
+  const bb = m.price && m.price.per100Hands != null ? `Was costing you ${m.price.per100Hands} BB per 100 hands. ` : '';
+  const tally = m.fixed != null ? ` · ${m.fixed} of ${m.of || 7}` : '';
+  return `<div class="leak-closed" role="button" tabindex="0" data-go="progress" data-earned="leak-closed" data-leak-closed="${esc(m.id)}" data-acc-before="${m.before.pct}" data-acc-now="${m.now.pct}"${m.fixed != null ? ` data-fixed="${m.fixed}"` : ''}>
+    <div class="lc-k">&#10003; Leak fixed${tally} · vs this table</div><div class="lc-t">${esc(t)}</div>
+    <p class="lc-s">${bb}Right ${m.before.pct}% in your first ${m.before.n} spots, ${m.now.pct}% in your last ${m.now.n}.</p>${m.next ? `<p class="lc-next" data-next-up>Next up: <b>${esc(m.next)}</b></p>` : ''}</div>`;
+}
+// B-136: a reopen is as visible as the close: same card, its own colour
+export function reopenMomentHTML(r) {
+  return `<div class="leak-closed lc-back" role="button" tabindex="0" data-go="progress" data-leak-reopened="${esc(r.id)}">
+    <div class="lc-k">Leak back · vs this table</div><div class="lc-t">${esc(r.words)}</div>
+    <p class="lc-s">Your last 15 spots there slipped under 65% right. It is a goal again.</p></div>`;
 }
 // B-058 / B-122: light calls graded by equity vs price (no table answer), with their window; shown only under light-call
 export function eqLineHTML(eq, cls = 'small ch-eq') {
@@ -54,17 +61,122 @@ export function eqLineHTML(eq, cls = 'small ch-eq') {
     : `${eq.m} of your ${eq.n} flop and turn calls were with hands too weak for the price`;
   return `<p class="${cls}" data-eq-light data-k="${eq.m}" data-n="${eq.n}"><em class="alab">Equity vs price</em> When no table answer was shown, ${what}.${w}</p>`;
 }
-// top = club-post topLeak() | null; chances = chances(top.id); bar = ledger.barText(chances); totalN = all graded spots so far;
-// pending = unshown closed moments; eq = eqSummary() (B-058); reopened = club-post pendingReopened() (B-136)
-export function homeInnerHTML({ top, chances, bar = chances ? barText(chances) : null, totalN = 0, pending = [], eq = null, reopened = [] }) {
-  let body;
-  if (top) body = `<span class="mode-title" data-club-top-leak="${esc(top.id)}"${top.n >= PRICE_MIN ? ` data-bb="${top.bb}"` : ' data-early="1"'}>${esc(top.words)} ${costHTML(top)}</span>${beforeNowHTML(chances)}${barHTML(bar, chances)}`;
-  else if (totalN >= CLEAN_MIN) body = `<span class="mode-title" data-club-empty="leakless">No open ClubWPT postflop leak</span><span class="mode-sub">Nothing is leaking over ${totalN} graded spots so far ${TAG}. It shows here the moment one does.</span>`;
-  else if (totalN) body = `<span class="mode-title" data-club-empty="early">No ClubWPT postflop mistake yet</span><span class="mode-sub">${spotsTxt(totalN)} graded so far: too few graded spots to call it clean (${CLEAN_MIN} needed). Keep playing without peeking.</span>`;
-  else body = `<span class="mode-title" data-club-empty="1">No ClubWPT postflop hands graded yet</span><span class="mode-sub">Play a few hands at the ClubWPT table. Your top postflop habit shows up here.</span>`;
-  const re = reopened.map(r => `<p class="small lc-reopen" data-leak-reopened="${esc(r.id)}"><b>Leak reopened</b> ${TAG}: ${esc(r.words)} Your last 15 spots there slipped under 65% right.</p>`).join('');
-  return `${pending.map(closedMomentHTML).join('')}${re}<span class="mode-kicker" data-leak-card="postflop">Postflop (priority) · top ClubWPT leak</span>${body}${top && top.id === 'club-post-light-call' && eq && eq.m ? eqLineHTML(eq) : ''}
-    <button id="clubHomeStart" class="btn primary wide" type="button">Warm up, then play</button>`;
+// ---------------- HEAL W2-CLIMB: the climb strip and the home card (B-231 a, B-240, B-241, B-105, B-230 / B-246 UI) ----------------
+// One short line per question. Every number comes from the caller (ledger / club-post / stage / club-post-drills); nothing here counts.
+// The short goal name per leak and the action he gets wrong there (the act is read from the leak's own sentence, club-post-leaks).
+export const GOALS = {
+  'club-post-light-call': { call: 'Call less light', raise: 'Raise less light', _: 'Call less light' },
+  'club-post-over-fold': { fold: 'Fold less to flop and turn bets', call: 'Raise your strong hands more', raise: 'Just call more often', size: 'Raise the right size', _: 'Fold less to flop and turn bets' },
+  'club-post-fold-river': { call: 'Fold more to big river bets', raise: 'Stop raising big river bets', fold: 'Call big river bets at a good price', size: 'Raise the river the right size', _: 'Fold more to big river bets' },
+  'club-post-no-bluff-station': { bet: 'Stop bluffing calling stations', check: 'Bet more with no pair', size: 'Bluff the right size', _: 'Stop bluffing calling stations' },
+  'club-post-thin-value': { check: 'Bet one pair for value', bet: 'Check more one pairs', size: 'Bet small with one pair', _: 'Bet one pair for value' },
+  'club-post-mw-cbet': { bet: 'Bet less into many players', check: 'Bet more into many players', size: 'Bet the right size multiway', _: 'Bet less into many players' },
+  'club-post-call-maniac': { fold: 'Call maniacs more', call: 'Raise maniacs for value', raise: 'Just call maniacs more', size: 'Raise maniacs the right size', _: 'Call maniacs more' },
+  'club-post-pot-control': { bet: 'Keep one-pair pots small', raise: 'Keep one-pair pots small', call: 'Fold one pair multiway more', fold: 'Keep calling with one pair multiway', check: 'Bet small with one pair', size: 'Bet small with one pair', _: 'Keep one-pair pots small' },
+  [OTHER]: { _: 'Clean up your other spots' },
+};
+export function goalName(id, words) {
+  const g = GOALS[id]; if (!g) return String(words || id).split('.')[0];
+  const act = Object.entries(LEAK_ACT_WORDS[id] || {}).find(([, w]) => w === words);
+  return (act && g[act[0]]) || g._;
+}
+const nOf = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
+// the bar (B-209) as two lines from the one bar object (HEAL W2-CLIMB send-back: one window for every number):
+// "Right lately: 4 of 8 (tapping one button: 8)" / "Fixed at about 31 of 35, and beating one button"
+export function barShort(bar, c) {
+  if (!bar) return '';
+  if (bar.path === 'closed' || bar.path === 'fine') return '';
+  if (bar.line1) return bar.line1;
+  if (bar.at == null) { const seen = c && c.before ? c.before.n : 0; return `${seen} of your first ${20} spots played: the count starts after them`; }
+  const winN = (bar.of || 0) - (bar.left || 0);
+  return `Right lately: ${bar.at} of ${winN}`;
+}
+export const barTarget = (bar) => (bar && bar.line2 && bar.path !== 'closed' && bar.path !== 'fine' ? bar.line2 : '');
+// the skill line (B-230): "You: 4 of 12 · one button: 8 of 12" (same spots on both sides)
+export const skillShort = (g) => (g && g.base && g.you && g.you.n ? `You: ${g.you.k} of ${g.you.n} · one button: ${g.base.k} of ${g.base.n}` : '');
+// the win rate (B-246 UI): plain words, buy-ins first, BB and dollars after. wr = ledger winRate(); stake = $ per big blind or null
+const bi = (x) => { const a = Math.abs(x); return a >= 1 ? String(Math.round(a)) : a >= 0.05 ? a.toFixed(1) : '0'; };
+export function resultsText(wr, stake = null) {
+  if (!wr || !wr.n) return null;
+  if (wr.n < 30) return { head: `Too few hands to tell if you are winning (${nOf(wr.n, 'hand')})`, sub: '', sure: false };
+  const up = wr.per100 >= 0, lo = wr.buyinsLo, hi = wr.buyinsHi;
+  const range = lo >= 0 ? `from ${bi(lo)} to ${bi(hi)} buy-ins up` : hi <= 0 ? `from ${bi(hi)} to ${bi(lo)} buy-ins down` : `from ${bi(lo)} down to ${bi(hi)} up`;
+  const usd = stake ? ` · about $${Math.abs(wr.per100 * stake).toFixed(2)}` : '';
+  return { head: `${up ? 'Winning' : 'Losing'} about ${bi(wr.buyins)} buy-ins per 100 hands`, sub: `${up ? '+' : '−'}${Math.abs(wr.per100)} BB per 100${usd} · could be anywhere ${range}`, sure: wr.sure === 'some', up };
+}
+// the table session recap (B-105 a): s = ledger summary {window:'session'}
+export function recapText(s) {
+  if (!s || !s.hands) return '';
+  const net = s.net || 0, m = s.m || 0;
+  return `Last table: ${nOf(s.hands, 'hand')} · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB${s.n ? ` · ${nOf(m, 'mistake')}` : ''}`;
+}
+// B-083: the first-run orientation, 3 short cards (one shows at a time; "Next" / "Got it")
+export const FIRST_RUN = [
+  { t: 'What this is', s: 'A poker coach for loose online cash games. You play practice hands here; the app checks each choice and finds your leaks.' },
+  { t: 'What to tap', s: 'The big white button starts. At the table tap Fold, Check, Call or Raise, or swipe your cards up to fold. Tap any dotted word to see what it means.' },
+  { t: 'Which seat is you', s: 'You are the seat at the bottom with your two cards face up. The ring that lights up shows whose turn it is.' },
+];
+export function firstRunHTML(i = 0) {
+  const c = FIRST_RUN[i] || FIRST_RUN[0], last = i >= FIRST_RUN.length - 1;
+  return `<div class="first-run" data-first-run="${i}"><div class="fr-k">Start here · ${i + 1} of ${FIRST_RUN.length}</div><div class="fr-t">${esc(c.t)}</div><p class="fr-s">${esc(c.s)}</p>
+    <div class="fr-row"><span class="fr-dots">${FIRST_RUN.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button class="btn fr-next" type="button" data-fr-next="${last ? 'done' : i + 1}">${last ? 'Got it' : 'Next'}</button></div></div>`;
+}
+// B-248 a: the orbit review is offered as a dismissible card on home, never a panel over Next
+export function orbitCardHTML(o) {
+  if (!o) return '';
+  return `<div class="orbit-card" data-orbit-card="${esc(o.key)}"><span>Orbit ${esc(String(o.key).replace(/^[sc]/, ''))} review ready · ${nOf(o.n, 'hand')}</span><button class="btn oc-go" type="button" data-orbit-go>Review</button><button class="oc-x" type="button" data-orbit-x aria-label="Dismiss the orbit review">&#10005;</button></div>`;
+}
+// the climb strip. k = {stage, name, next, fixed, of, closedList:[{id,name,held}], top, chances, practice, fixedToday}
+export function climbHTML(k) {
+  const pips = Array.from({ length: k.of || 7 }, (_, i) => `<i class="${i < (k.fixed || 0) ? 'on' : ''}"></i>`).join('');
+  const done = (k.closedList || []).length ? `<div class="cl-done" data-closed-list>${k.closedList.map(c => `<span data-closed-id="${esc(c.id)}">&#10003; ${esc(c.name)}${c.held === true ? ' · held' : c.held === false ? ' · slipping' : ''}</span>`).join('')}</div>` : '';
+  let goal = '';
+  if (k.top) {
+    const t = k.top, g = t.n >= PRICE_MIN ? ` data-bb="${t.bb}"` : ' data-early="1"';
+    const bar = k.chances ? (k.chances.bar && k.chances.bar.text != null ? k.chances.bar : barText(k.chances)) : null, b = barShort(bar, k.chances);
+    const tg = barTarget(bar), need = bar && bar.need != null ? bar.need : null; // one window: line 1, the meter and line 2 all read the bar object
+    const fill = need && bar.at != null ? Math.max(0, Math.min(100, Math.round(100 * bar.at / need))) : null;
+    const pr = k.practice && k.practice.n ? `<p class="cl-prac" data-practice data-k="${k.practice.ok}" data-n="${k.practice.n}">Practice: ${k.practice.ok} of ${k.practice.n} right${k.practice.base ? ` (one button ${k.practice.base.k})` : ''} · only table hands fix it</p>` : '';
+    goal = `<div class="cl-goal" role="button" tabindex="0" data-go="leaks" data-club-top-leak="${esc(t.id)}"${g}><span class="cl-gk">Goal</span> ${esc(goalName(t.id, t.words))}</div>`
+      + (b ? `<p class="cl-bar" data-bar data-need="${bar.need ?? ''}" data-at="${bar.at ?? ''}" data-of="${bar.of ?? ''}" data-win="${bar.win ? bar.win.n : ''}" data-one="${bar.one ?? ''}">${esc(b)}</p>` : '')
+      + (fill != null ? `<div class="cl-meter" data-meter="${fill}" role="img" aria-label="${bar.at} right of the ${need} that fix it"><i style="width:${fill}%"></i></div>` : '')
+      + (tg ? `<p class="cl-target" data-target>${esc(tg)}</p>` : '')
+      + pr;
+  } else if (k.empty) goal = `<div class="cl-goal cl-none" data-club-empty="${k.empty}">${esc(k.emptyText || '')}</div>`;
+  const fx = k.fixedToday ? `<p class="cl-fixit" data-fixed-it="${k.fixedToday}">&#10003; Fixed it: ${nOf(k.fixedToday, 'practice miss', )} right on the second try today</p>` : '';
+  if (k.stage === 0 && !k.top) goal = ''; // stage 0: the next line says it once
+  const nx = !k.next ? '' : k.stage === 0 ? `<p class="cl-next cl-first" data-next-stage="1"${k.empty ? ` data-club-empty="${k.empty}"` : ''}>Play a few hands: your first leak shows up here.</p>`
+    : `<p class="cl-next" data-next-stage="${k.next.stage}">Stage ${k.next.stage} next: ${esc(k.next.need)}.${k.next.opens ? ` Opens ${esc(k.next.opens)}.` : ''}</p>`;
+  // stage 4-5 (stageGates.thinkingPlayers): the entry to the thinking-players layer (the Lab's node lock today; W3-DEPTH grows it)
+  const tp = k.stage >= 4 ? `<button class="ch-link cl-think" type="button" data-go="lab" data-thinking>Thinking players: test your answer against opponents who adjust (Lab)</button>` : '';
+  return `<div class="climb" data-climb data-stage="${k.stage}"><div class="cl-k">Stage ${k.stage} · ${esc(k.name)}</div>`
+    + (k.of ? `<div class="cl-fixed" data-fixed="${k.fixed || 0}" data-of="${k.of}"><span>Leaks fixed <b>${k.fixed || 0} of ${k.of}</b></span><span class="cl-pips" aria-hidden="true">${pips}</span></div>` : '')
+    + done + goal + fx + nx + tp + '</div>';
+}
+// the hero (B-105 a): practice first; once today's practice is done (or at stage 0) the table, practice as a small link.
+// h = {mode:'practice'|'play', line, link}
+export function heroHTML(h) {
+  const play = h.mode === 'play';
+  return `${h.line ? `<span class="mode-sub ch-today" data-today-status="${h.done ? 'done' : 'todo'}">${esc(h.line)}</span>` : ''}<button id="clubHomeStart" class="btn primary wide" type="button" data-hero="${play ? 'play' : 'practice'}">${play ? 'Play at the ClubWPT table' : "Today's practice"}</button>`
+    + (h.link ? `<button class="ch-link" type="button" data-hero-link="${play ? 'practice' : 'play'}">${esc(h.link)}</button>` : '');
+}
+// the whole ClubWPT card. Old inputs (top, chances, totalN, pending, eq, reopened) keep their meaning; climb + hero are new.
+export function homeInnerHTML({ top, chances, totalN = 0, pending = [], eq = null, reopened = [], climb = null, hero = null, first = null, orbit = null }) {
+  const k = { stage: 1, name: 'Learning', of: 7, fixed: 0, ...(climb || {}), top, chances };
+  if (!top) {
+    if (totalN >= CLEAN_MIN) { k.empty = 'leakless'; k.emptyText = `Nothing is leaking over ${totalN} graded spots. Keep playing.`; }
+    else if (totalN) { k.empty = 'early'; k.emptyText = `${spotsTxt(totalN)} graded: too few graded spots to call it clean (${CLEAN_MIN} needed).`; }
+    else { k.empty = '1'; k.emptyText = 'No leak yet. Play a few hands: your first leak shows up here.'; }
+  }
+  return `${first != null ? firstRunHTML(first) : ''}${orbitCardHTML(orbit)}${pending.map(closedMomentHTML).join('')}${reopened.map(reopenMomentHTML).join('')}${climbHTML(k)}${heroHTML(hero || { mode: 'practice' })}`;
+}
+// the full leak card for the Leaks panel (B-115 a): the sentence, cost, the long bar and the skill line
+// B-122: the equity-vs-price line sits here, only under light-call (the top leak), with its window
+export function leakPanelHTML(top, chances, eq = null) {
+  if (!top) return '';
+  const bar = chances ? chances.bar : null;
+  const eqL = top.id === 'club-post-light-call' && eq && eq.m ? `<p class="small ch-eq" data-eq-light data-k="${eq.m}" data-n="${eq.n}">Also: ${eq.m} of ${eq.n} calls below the price when no table answer showed.${eq.latest && eq.before && eq.n > eq.before.n ? ` Latest ${eq.latest.n}: ${eq.latest.m}; first ${eq.before.n}: ${eq.before.m}.` : ''}</p>` : '';
+  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div><div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}${eqL}`;
 }
 // Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed, closedInfo, price, bar}]
 // B-142: better / worse only when the latest window's 99% Wilson interval clears the first window's (the close rule's guard); else grey.
