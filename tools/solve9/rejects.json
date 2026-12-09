@@ -1,0 +1,807 @@
+{
+ "3053ff41/BTN-BB-SRP/6c4d2h.json": {
+  "why": [
+   "exploitability 1.6327% > bar 1%"
+  ],
+  "exploitPct": 1.6327
+ },
+ "3053ff41/BTN-BB-SRP/6c5d4d.json": {
+  "why": [
+   "exploitability 1.2401% > bar 1%"
+  ],
+  "exploitPct": 1.2401
+ },
+ "3053ff41/BTN-BB-SRP/7c4d3h.json": {
+  "why": [
+   "exploitability 1.0726% > bar 1%"
+  ],
+  "exploitPct": 1.0726
+ },
+ "3053ff41/BTN-BB-SRP/9c8d6c.json": {
+  "why": [
+   "exploitability 5.7509% > bar 1%"
+  ],
+  "exploitPct": 5.7509
+ },
+ "3053ff41/BTN-BB-SRP/Jc6c2d.json": {
+  "why": [
+   "exploitability 2.3794% > bar 1%"
+  ],
+  "exploitPct": 2.3794
+ },
+ "3053ff41/BTN-BB-SRP/Jc8d5h.json": {
+  "why": [
+   "exploitability 1.3547% > bar 1%"
+  ],
+  "exploitPct": 1.3547
+ },
+ "3053ff41/BTN-BB-SRP/Kc6d3h.json": {
+  "why": [
+   "exploitability 1.9918% > bar 1%"
+  ],
+  "exploitPct": 1.9918
+ },
+ "3053ff41/BTN-BB-SRP/Kc9c6d.json": {
+  "why": [
+   "exploitability 1.2754% > bar 1%"
+  ],
+  "exploitPct": 1.2754
+ },
+ "3053ff41/BTN-BB-SRP/Qc4d2h.json": {
+  "why": [
+   "exploitability 1.1318% > bar 1%"
+  ],
+  "exploitPct": 1.1318
+ },
+ "3053ff41/BTN-BB-SRP/Qc7d6h.json": {
+  "why": [
+   "exploitability 1.0266% > bar 1%"
+  ],
+  "exploitPct": 1.0266
+ },
+ "3053ff41/BTN-BB-SRP/QcTd2c.json": {
+  "why": [
+   "exploitability 1.445% > bar 1%"
+  ],
+  "exploitPct": 1.445
+ },
+ "3053ff41/CO-BB-SRP/3c3d2c.json": {
+  "why": [
+   "exploitability 3.3787% > bar 1%"
+  ],
+  "exploitPct": 3.3787
+ },
+ "3053ff41/CO-BB-SRP/6c3d2h.json": {
+  "why": [
+   "exploitability 1.2463% > bar 1%"
+  ],
+  "exploitPct": 1.2463
+ },
+ "3053ff41/CO-BB-SRP/6c5d3d.json": {
+  "why": [
+   "exploitability 2.0841% > bar 1%"
+  ],
+  "exploitPct": 2.0841
+ },
+ "3053ff41/CO-BB-SRP/7c5c2d.json": {
+  "why": [
+   "exploitability 1.4848% > bar 1%"
+  ],
+  "exploitPct": 1.4848
+ },
+ "3053ff41/CO-BB-SRP/Tc5c2d.json": {
+  "why": [
+   "exploitability 1.5783% > bar 1%"
+  ],
+  "exploitPct": 1.5783
+ },
+ "3053ff41/CO-BTN-SRP/AcTd7c.json": {
+  "why": [
+   "nut hand folds at node 2 (218/255)"
+  ],
+  "exploitPct": 0.3924
+ },
+ "3053ff41/CO-BTN-SRP/Jc8d3h.json": {
+  "why": [
+   "exploitability 1.6492% > bar 1%"
+  ],
+  "exploitPct": 1.6492
+ },
+ "3053ff41/CO-BTN-SRP/KcKdQh.json": {
+  "why": [
+   "exploitability 1.5266% > bar 1%"
+  ],
+  "exploitPct": 1.5266
+ },
+ "3053ff41/CO-BTN-SRP/QcTd5h.json": {
+  "why": [
+   "exploitability 1.4576% > bar 1%"
+  ],
+  "exploitPct": 1.4576
+ },
+ "3053ff41/CO-BTN-SRP/Tc8c5d.json": {
+  "why": [
+   "exploitability 3.0022% > bar 1%"
+  ],
+  "exploitPct": 3.0022
+ },
+ "3053ff41/CO-SB-SRP/5c4d4h.json": {
+  "why": [
+   "nut hand folds at node 0,2 (155/255)"
+  ],
+  "exploitPct": 0.3506
+ },
+ "3053ff41/CO-SB-SRP/Ac3c2d.json": {
+  "why": [
+   "nut hand folds at node 0,2 (187/255)"
+  ],
+  "exploitPct": 0.2633
+ },
+ "3053ff41/CO-SB-SRP/KcQd4h.json": {
+  "why": [
+   "exploitability 1.8933% > bar 1%"
+  ],
+  "exploitPct": 1.8933
+ },
+ "3053ff41/HJ-BB-SRP/6c5c2d.json": {
+  "why": [
+   "exploitability 1.2314% > bar 1%"
+  ],
+  "exploitPct": 1.2314
+ },
+ "3053ff41/HJ-BB-SRP/Jc8d3h.json": {
+  "why": [
+   "exploitability 1.2829% > bar 1%"
+  ],
+  "exploitPct": 1.2829
+ },
+ "3053ff41/HJ-BB-SRP/Kc7d2d.json": {
+  "why": [
+   "exploitability 1.7719% > bar 1%"
+  ],
+  "exploitPct": 1.7719
+ },
+ "3053ff41/HJ-BB-SRP/Qc5d2c.json": {
+  "why": [
+   "exploitability 1.0284% > bar 1%"
+  ],
+  "exploitPct": 1.0284
+ },
+ "3053ff41/HJ-BTN-SRP/6c3d2c.json": {
+  "why": [
+   "exploitability 1.2092% > bar 1%",
+   "nut hand folds at node 2 (163/255)"
+  ],
+  "exploitPct": 1.2092
+ },
+ "3053ff41/HJ-BTN-SRP/7c6c3d.json": {
+  "why": [
+   "nut hand folds at node 2 (150/255)"
+  ],
+  "exploitPct": 0.2958
+ },
+ "3053ff41/HJ-BTN-SRP/7c6d3c.json": {
+  "why": [
+   "nut hand folds at node 2 (156/255)"
+  ],
+  "exploitPct": 0.2783
+ },
+ "3053ff41/HJ-BTN-SRP/Jc8d6c.json": {
+  "why": [
+   "nut hand folds at node 2 (183/255)"
+  ],
+  "exploitPct": 0.2943
+ },
+ "3053ff41/HJ-BTN-SRP/Kc9d4h.json": {
+  "why": [
+   "exploitability 1.4737% > bar 1%"
+  ],
+  "exploitPct": 1.4737
+ },
+ "3053ff41/HJ-BTN-SRP/Qc3c2d.json": {
+  "why": [
+   "nut hand folds at node 2 (4/255)"
+  ],
+  "exploitPct": 0.2763
+ },
+ "3053ff41/HJ-BTN-SRP/Qc7d6c.json": {
+  "why": [
+   "nut hand folds at node 2 (102/255)"
+  ],
+  "exploitPct": 0.2256
+ },
+ "3053ff41/HJ-BTN-SRP/Qc8d7h.json": {
+  "why": [
+   "nut hand folds at node 2 (39/255)"
+  ],
+  "exploitPct": 0.2595
+ },
+ "3053ff41/HJ-SB-SRP/5c3d3h.json": {
+  "why": [
+   "nut hand folds at node 0,2 (151/255)"
+  ],
+  "exploitPct": 0.2919
+ },
+ "3053ff41/HJ-SB-SRP/5c4d4h.json": {
+  "why": [
+   "nut hand folds at node 0,2 (151/255)"
+  ],
+  "exploitPct": 0.567
+ },
+ "3053ff41/HJ-SB-SRP/9c7d3h.json": {
+  "why": [
+   "exploitability 2.1586% > bar 1%"
+  ],
+  "exploitPct": 2.1586
+ },
+ "3053ff41/HJ-SB-SRP/Tc9d3h.json": {
+  "why": [
+   "nut hand folds at node 0,2 (96/255)"
+  ],
+  "exploitPct": 0.6409
+ },
+ "3053ff41/HJ-SB-SRP/Tc9d5h.json": {
+  "why": [
+   "nut hand folds at node 0,2 (109/255)"
+  ],
+  "exploitPct": 0.2924
+ },
+ "3053ff41/MP-BB-SRP/AcTd3h.json": {
+  "why": [
+   "exploitability 1.1818% > bar 1%"
+  ],
+  "exploitPct": 1.1818
+ },
+ "3053ff41/MP-BB-SRP/Tc6d2c.json": {
+  "why": [
+   "exploitability 1.3843% > bar 1%"
+  ],
+  "exploitPct": 1.3843
+ },
+ "3053ff41/MP-BTN-SRP/Kc5c3d.json": {
+  "why": [
+   "exploitability 1.3573% > bar 1%"
+  ],
+  "exploitPct": 1.3573
+ },
+ "3053ff41/MP-BTN-SRP/Kc9d8c.json": {
+  "why": [
+   "nut hand folds at node 2 (29/255)"
+  ],
+  "exploitPct": 0.2552
+ },
+ "3053ff41/MP-BTN-SRP/Qc8d2c.json": {
+  "why": [
+   "nut hand folds at node 2 (8/255)"
+  ],
+  "exploitPct": 0.2776
+ },
+ "3053ff41/MP-BTN-SRP/Qc8d2h.json": {
+  "why": [
+   "nut hand folds at node 2 (5/255)"
+  ],
+  "exploitPct": 0.2606
+ },
+ "3053ff41/MP-BTN-SRP/Tc9c2d.json": {
+  "why": [
+   "nut hand folds at node 2 (180/255)"
+  ],
+  "exploitPct": 0.4729
+ },
+ "3053ff41/MP-SB-SRP/8c6d3h.json": {
+  "why": [
+   "exploitability 2.0505% > bar 1%"
+  ],
+  "exploitPct": 2.0505
+ },
+ "3053ff41/MP-SB-SRP/8c6d4h.json": {
+  "why": [
+   "exploitability 1.0484% > bar 1%"
+  ],
+  "exploitPct": 1.0484
+ },
+ "3053ff41/SB-BB-LMP/2c2d2h.json": {
+  "why": [
+   "exploitability 3.8267% > bar 1%"
+  ],
+  "exploitPct": 3.8267
+ },
+ "3053ff41/SB-BB-LMP/5c4c3d.json": {
+  "why": [
+   "exploitability 6.9167% > bar 1%"
+  ],
+  "exploitPct": 6.9167
+ },
+ "3053ff41/SB-BB-LMP/5c4d3d.json": {
+  "why": [
+   "exploitability 1.258% > bar 1%"
+  ],
+  "exploitPct": 1.258
+ },
+ "3053ff41/SB-BB-LMP/6c6d3c.json": {
+  "why": [
+   "exploitability 1.1246% > bar 1%"
+  ],
+  "exploitPct": 1.1246
+ },
+ "3053ff41/SB-BB-LMP/7c5d4h.json": {
+  "why": [
+   "exploitability 4.69% > bar 1%"
+  ],
+  "exploitPct": 4.69
+ },
+ "3053ff41/SB-BB-LMP/7c6d5h.json": {
+  "why": [
+   "exploitability 1.611% > bar 1%"
+  ],
+  "exploitPct": 1.611
+ },
+ "3053ff41/SB-BB-LMP/8c3c2d.json": {
+  "why": [
+   "exploitability 1.0593% > bar 1%"
+  ],
+  "exploitPct": 1.0593
+ },
+ "3053ff41/SB-BB-LMP/8c4c4d.json": {
+  "why": [
+   "exploitability 13.295% > bar 1%"
+  ],
+  "exploitPct": 13.295
+ },
+ "3053ff41/SB-BB-LMP/8c5d3h.json": {
+  "why": [
+   "exploitability 1.6895% > bar 1%"
+  ],
+  "exploitPct": 1.6895
+ },
+ "3053ff41/SB-BB-LMP/8c7c7d.json": {
+  "why": [
+   "exploitability 1.1557% > bar 1%"
+  ],
+  "exploitPct": 1.1557
+ },
+ "3053ff41/SB-BB-LMP/8c7d6d.json": {
+  "why": [
+   "exploitability 5.7539% > bar 1%"
+  ],
+  "exploitPct": 5.7539
+ },
+ "3053ff41/SB-BB-LMP/Ac6d3d.json": {
+  "why": [
+   "exploitability 1.4879% > bar 1%"
+  ],
+  "exploitPct": 1.4879
+ },
+ "3053ff41/SB-BB-LMP/Ac7d7h.json": {
+  "why": [
+   "exploitability 2.5632% > bar 1%"
+  ],
+  "exploitPct": 2.5632
+ },
+ "3053ff41/SB-BB-LMP/Ac8d2h.json": {
+  "why": [
+   "exploitability 1.4076% > bar 1%"
+  ],
+  "exploitPct": 1.4076
+ },
+ "3053ff41/SB-BB-LMP/Ac9d2c.json": {
+  "why": [
+   "exploitability 1.0222% > bar 1%"
+  ],
+  "exploitPct": 1.0222
+ },
+ "3053ff41/SB-BB-LMP/Ac9d3d.json": {
+  "why": [
+   "exploitability 1.8331% > bar 1%"
+  ],
+  "exploitPct": 1.8331
+ },
+ "3053ff41/SB-BB-LMP/AcJd7d.json": {
+  "why": [
+   "exploitability 1.0841% > bar 1%"
+  ],
+  "exploitPct": 1.0841
+ },
+ "3053ff41/SB-BB-LMP/AcQc3d.json": {
+  "why": [
+   "exploitability 1.2003% > bar 1%"
+  ],
+  "exploitPct": 1.2003
+ },
+ "3053ff41/SB-BB-LMP/AcQd3h.json": {
+  "why": [
+   "exploitability 1.0579% > bar 1%"
+  ],
+  "exploitPct": 1.0579
+ },
+ "3053ff41/SB-BB-LMP/AcQd9d.json": {
+  "why": [
+   "exploitability 1.3132% > bar 1%"
+  ],
+  "exploitPct": 1.3132
+ },
+ "3053ff41/SB-BB-LMP/AcTd9h.json": {
+  "why": [
+   "exploitability 1.384% > bar 1%"
+  ],
+  "exploitPct": 1.384
+ },
+ "3053ff41/SB-BB-LMP/Jc8d2d.json": {
+  "why": [
+   "exploitability 1.0324% > bar 1%"
+  ],
+  "exploitPct": 1.0324
+ },
+ "3053ff41/SB-BB-LMP/Jc9d4c.json": {
+  "why": [
+   "exploitability 1.6893% > bar 1%"
+  ],
+  "exploitPct": 1.6893
+ },
+ "3053ff41/SB-BB-LMP/Jc9d9h.json": {
+  "why": [
+   "exploitability 2.7393% > bar 1%"
+  ],
+  "exploitPct": 2.7393
+ },
+ "3053ff41/SB-BB-LMP/Kc7d5h.json": {
+  "why": [
+   "exploitability 1.9724% > bar 1%"
+  ],
+  "exploitPct": 1.9724
+ },
+ "3053ff41/SB-BB-LMP/Kc8d5h.json": {
+  "why": [
+   "exploitability 2.4914% > bar 1%"
+  ],
+  "exploitPct": 2.4914
+ },
+ "3053ff41/SB-BB-LMP/Kc8d7h.json": {
+  "why": [
+   "exploitability 2.3481% > bar 1%"
+  ],
+  "exploitPct": 2.3481
+ },
+ "3053ff41/SB-BB-LMP/Kc9d2d.json": {
+  "why": [
+   "exploitability 1.5681% > bar 1%"
+  ],
+  "exploitPct": 1.5681
+ },
+ "3053ff41/SB-BB-LMP/KcJd4h.json": {
+  "why": [
+   "exploitability 1.1646% > bar 1%"
+  ],
+  "exploitPct": 1.1646
+ },
+ "3053ff41/SB-BB-LMP/KcQd8h.json": {
+  "why": [
+   "exploitability 3.6838% > bar 1%"
+  ],
+  "exploitPct": 3.6838
+ },
+ "3053ff41/SB-BB-LMP/KcQdJd.json": {
+  "why": [
+   "exploitability 1.0127% > bar 1%"
+  ],
+  "exploitPct": 1.0127
+ },
+ "3053ff41/SB-BB-LMP/KcTd2h.json": {
+  "why": [
+   "exploitability 1.7846% > bar 1%"
+  ],
+  "exploitPct": 1.7846
+ },
+ "3053ff41/SB-BB-LMP/KcTd8d.json": {
+  "why": [
+   "exploitability 1.2229% > bar 1%"
+  ],
+  "exploitPct": 1.2229
+ },
+ "3053ff41/SB-BB-LMP/Qc5c4d.json": {
+  "why": [
+   "exploitability 1.0827% > bar 1%"
+  ],
+  "exploitPct": 1.0827
+ },
+ "3053ff41/SB-BB-LMP/Qc5d4h.json": {
+  "why": [
+   "exploitability 1.3669% > bar 1%"
+  ],
+  "exploitPct": 1.3669
+ },
+ "3053ff41/SB-BB-LMP/Qc8d2h.json": {
+  "why": [
+   "exploitability 1.1363% > bar 1%"
+  ],
+  "exploitPct": 1.1363
+ },
+ "3053ff41/SB-BB-LMP/Qc9d7d.json": {
+  "why": [
+   "exploitability 5.9507% > bar 1%"
+  ],
+  "exploitPct": 5.9507
+ },
+ "3053ff41/SB-BB-LMP/Qc9d8d.json": {
+  "why": [
+   "exploitability 1.2938% > bar 1%"
+  ],
+  "exploitPct": 1.2938
+ },
+ "3053ff41/SB-BB-LMP/QcJd4h.json": {
+  "why": [
+   "exploitability 1.4109% > bar 1%"
+  ],
+  "exploitPct": 1.4109
+ },
+ "3053ff41/SB-BB-LMP/QcJd9c.json": {
+  "why": [
+   "exploitability 1.2376% > bar 1%"
+  ],
+  "exploitPct": 1.2376
+ },
+ "3053ff41/SB-BB-LMP/Tc4d3d.json": {
+  "why": [
+   "exploitability 1.8915% > bar 1%"
+  ],
+  "exploitPct": 1.8915
+ },
+ "3053ff41/SB-BB-LMP/Tc7d3c.json": {
+  "why": [
+   "exploitability 1.4887% > bar 1%"
+  ],
+  "exploitPct": 1.4887
+ },
+ "3053ff41/SB-BB-LMP/Tc7d6h.json": {
+  "why": [
+   "exploitability 1.3722% > bar 1%"
+  ],
+  "exploitPct": 1.3722
+ },
+ "3053ff41/SB-BB-LMP/Tc8d3d.json": {
+  "why": [
+   "exploitability 2.8545% > bar 1%"
+  ],
+  "exploitPct": 2.8545
+ },
+ "3053ff41/SB-BB-LMP/TcTd8c.json": {
+  "why": [
+   "exploitability 1.3538% > bar 1%"
+  ],
+  "exploitPct": 1.3538
+ },
+ "3053ff41/SB-BB-LMP/TcTd8h.json": {
+  "why": [
+   "exploitability 1.0025% > bar 1%"
+  ],
+  "exploitPct": 1.0025
+ },
+ "3053ff41/UTG-BB-SRP/5c4d4h.json": {
+  "why": [
+   "exploitability 1.3089% > bar 1%"
+  ],
+  "exploitPct": 1.3089
+ },
+ "3053ff41/UTG-BB-SRP/8c3d3h.json": {
+  "why": [
+   "exploitability 2.5713% > bar 1%"
+  ],
+  "exploitPct": 2.5713
+ },
+ "3053ff41/UTG-BB-SRP/8c4c2d.json": {
+  "why": [
+   "exploitability 2.041% > bar 1%"
+  ],
+  "exploitPct": 2.041
+ },
+ "3053ff41/UTG-BB-SRP/Kc9c5d.json": {
+  "why": [
+   "exploitability 1.076% > bar 1%"
+  ],
+  "exploitPct": 1.076
+ },
+ "3053ff41/UTG-BTN-SRP/6c5d4h.json": {
+  "why": [
+   "exploitability 1.4961% > bar 1%"
+  ],
+  "exploitPct": 1.4961
+ },
+ "3053ff41/UTG-BTN-SRP/9c3d2c.json": {
+  "why": [
+   "exploitability 1.0691% > bar 1%"
+  ],
+  "exploitPct": 1.0691
+ },
+ "3053ff41/UTG-BTN-SRP/Jc5c2d.json": {
+  "why": [
+   "exploitability 1.2027% > bar 1%"
+  ],
+  "exploitPct": 1.2027
+ },
+ "3053ff41/UTG-BTN-SRP/QcJdTc.json": {
+  "why": [
+   "nut hand folds at node 2 (28/255)"
+  ],
+  "exploitPct": 0.2521
+ },
+ "3053ff41/UTG-BTN-SRP/Tc4d3h.json": {
+  "why": [
+   "exploitability 1.3253% > bar 1%"
+  ],
+  "exploitPct": 1.3253
+ },
+ "3053ff41/UTG-CO-SRP/JcTd7h.json": {
+  "why": [
+   "exploitability 1.2439% > bar 1%"
+  ],
+  "exploitPct": 1.2439
+ },
+ "3053ff41/UTG-HJ-SRP/5c3d2h.json": {
+  "why": [
+   "nut hand folds at node 2 (5/255)"
+  ],
+  "exploitPct": 0.8094
+ },
+ "3053ff41/UTG-HJ-SRP/AcQd5h.json": {
+  "why": [
+   "exploitability 1.0452% > bar 1%"
+  ],
+  "exploitPct": 1.0452
+ },
+ "3053ff41/UTG-HJ-SRP/AcTd8h.json": {
+  "why": [
+   "exploitability 1.094% > bar 1%"
+  ],
+  "exploitPct": 1.094
+ },
+ "3053ff41/UTG-MP-SRP/5c3d2d.json": {
+  "why": [
+   "exploitability 1.3036% > bar 1%"
+  ],
+  "exploitPct": 1.3036
+ },
+ "3053ff41/UTG-MP-SRP/KcTd8h.json": {
+  "why": [
+   "exploitability 3.1548% > bar 1%"
+  ],
+  "exploitPct": 3.1548
+ },
+ "3053ff41/UTG-SB-SRP/6c4d2h.json": {
+  "why": [
+   "exploitability 1.0119% > bar 1%"
+  ],
+  "exploitPct": 1.0119
+ },
+ "3053ff41/UTG-SB-SRP/Ac5d5h.json": {
+  "why": [
+   "nut hand folds at node 0,1 (5/255)"
+  ],
+  "exploitPct": 0.2742
+ },
+ "3053ff41/UTG-SB-SRP/AcQd9h.json": {
+  "why": [
+   "exploitability 1.2872% > bar 1%"
+  ],
+  "exploitPct": 1.2872
+ },
+ "3053ff41/UTG-UTG1-SRP/Tc7d5c.json": {
+  "why": [
+   "exploitability 1.5135% > bar 1%"
+  ],
+  "exploitPct": 1.5135
+ },
+ "3053ff41/UTG1-BB-SRP/Kc6c3d.json": {
+  "why": [
+   "exploitability 1.2601% > bar 1%"
+  ],
+  "exploitPct": 1.2601
+ },
+ "3053ff41/UTG1-BB-SRP/Tc6d6h.json": {
+  "why": [
+   "exploitability 1.5114% > bar 1%"
+  ],
+  "exploitPct": 1.5114
+ },
+ "3053ff41/UTG1-BTN-SRP/7c5d4c.json": {
+  "why": [
+   "exploitability 1.1615% > bar 1%"
+  ],
+  "exploitPct": 1.1615
+ },
+ "3053ff41/UTG1-BTN-SRP/8c5d2h.json": {
+  "why": [
+   "exploitability 1.6307% > bar 1%"
+  ],
+  "exploitPct": 1.6307
+ },
+ "3053ff41/UTG1-BTN-SRP/8c7d3h.json": {
+  "why": [
+   "exploitability 2.8452% > bar 1%"
+  ],
+  "exploitPct": 2.8452
+ },
+ "3053ff41/UTG1-BTN-SRP/Jc8c5d.json": {
+  "why": [
+   "exploitability 1.7096% > bar 1%"
+  ],
+  "exploitPct": 1.7096
+ },
+ "3053ff41/UTG1-BTN-SRP/Jc9d6h.json": {
+  "why": [
+   "exploitability 2.5635% > bar 1%"
+  ],
+  "exploitPct": 2.5635
+ },
+ "3053ff41/UTG1-BTN-SRP/QcJdTc.json": {
+  "why": [
+   "nut hand folds at node 2 (31/255)"
+  ],
+  "exploitPct": 0.2031
+ },
+ "3053ff41/UTG1-CO-SRP/8c6d2d.json": {
+  "why": [
+   "exploitability 1.049% > bar 1%"
+  ],
+  "exploitPct": 1.049
+ },
+ "3053ff41/UTG1-CO-SRP/9c6d4h.json": {
+  "why": [
+   "exploitability 1.4478% > bar 1%"
+  ],
+  "exploitPct": 1.4478
+ },
+ "3053ff41/UTG1-CO-SRP/Ac5d2c.json": {
+  "why": [
+   "nut hand folds at node 1 (7/255)"
+  ],
+  "exploitPct": 0.2703
+ },
+ "3053ff41/UTG1-CO-SRP/Jc7c6d.json": {
+  "why": [
+   "exploitability 1.0766% > bar 1%"
+  ],
+  "exploitPct": 1.0766
+ },
+ "3053ff41/UTG1-CO-SRP/KcTd7h.json": {
+  "why": [
+   "exploitability 1.8506% > bar 1%"
+  ],
+  "exploitPct": 1.8506
+ },
+ "3053ff41/UTG1-CO-SRP/Qc8d6h.json": {
+  "why": [
+   "exploitability 1.0611% > bar 1%"
+  ],
+  "exploitPct": 1.0611
+ },
+ "3053ff41/UTG1-HJ-SRP/4c2c2d.json": {
+  "why": [
+   "exploitability 1.3354% > bar 1%"
+  ],
+  "exploitPct": 1.3354
+ },
+ "3053ff41/UTG1-HJ-SRP/Jc9d5h.json": {
+  "why": [
+   "exploitability 2.6532% > bar 1%"
+  ],
+  "exploitPct": 2.6532
+ },
+ "3053ff41/UTG1-HJ-SRP/Tc8c2d.json": {
+  "why": [
+   "exploitability 1.1303% > bar 1%"
+  ],
+  "exploitPct": 1.1303
+ },
+ "3053ff41/UTG1-MP-SRP/7c5d3h.json": {
+  "why": [
+   "exploitability 1.3024% > bar 1%"
+  ],
+  "exploitPct": 1.3024
+ },
+ "3053ff41/UTG1-SB-SRP/7c5d4h.json": {
+  "why": [
+   "nut hand folds at node 0,2 (160/255)"
+  ],
+  "exploitPct": 0.4561
+ }
+}

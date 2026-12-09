@@ -35,42 +35,42 @@ Plan: 30 lines x 1755 canonical flops, weighted-random order (weight = line shar
 
 ## Progress
 <!-- PROGRESS -->
-Updated Wed Dec 09 2026 00:48:30 (auto, tools/solve9/status.js)
-- Solved files: 50 (0 solver failures), accepted 48, rejected 2
-- Mean seconds/flop 73, mean exploitability 0.374% of pot, max 1.568%
-- Rate last 30 min: 8.4 flops/min; at that rate ~1953 more by 04:40 (total ~2003)
-- Expected exact-hit share of hero heads-up ClubWPT flops covered so far: 0.05% (line share x raw-flop weight; misses fall back to the live solve)
+Updated Wed Dec 09 2026 04:40:10 (auto, tools/solve9/status.js)
+- Solved files: 2690 (0 solver failures), accepted 2556, rejected 134
+- Mean seconds/flop 74, mean exploitability 0.402% of pot, max 13.295%
+- Rate last 30 min: 12.1 flops/min; at that rate ~0 more by 04:40 (total ~2690)
+- Expected exact-hit share of hero heads-up ClubWPT flops covered so far: 3.12% (line share x raw-flop weight; misses fall back to the live solve)
 
 | Line | Share of hero HU flops | Accepted | Rejected |
 |---|---|---|---|
-| UTG-BB-SRP | 3.2% | 3 | 0 |
-| CO-BB-SRP | 2.7% | 2 | 0 |
-| UTG1-BB-SRP | 2.6% | 3 | 0 |
-| UTG-CO-SRP | 2.5% | 1 | 0 |
-| BTN-BB-SRP | 2.5% | 3 | 0 |
-| UTG-BTN-SRP | 2.5% | 2 | 0 |
-| UTG1-BTN-SRP | 2.1% | 6 | 0 |
-| HJ-BB-SRP | 1.9% | 0 | 0 |
-| MP-BTN-SRP | 1.6% | 0 | 0 |
-| MP-BB-SRP | 1.5% | 5 | 0 |
-| MP-CO-SRP | 1.4% | 2 | 0 |
-| UTG-SB-SRP | 1.4% | 3 | 0 |
-| SB-BB-LMP | 1.3% | 0 | 2 |
-| HJ-BTN-SRP | 1.2% | 0 | 0 |
-| UTG1-CO-SRP | 1.2% | 0 | 0 |
-| CO-SB-SRP | 1.2% | 2 | 0 |
-| BTN-SB-SRP | 1.2% | 1 | 0 |
-| MP-SB-SRP | 1.2% | 1 | 0 |
-| UTG1-HJ-SRP | 1.1% | 0 | 0 |
-| UTG-HJ-SRP | 1.0% | 2 | 0 |
-| CO-BTN-SRP | 1.0% | 1 | 0 |
-| UTG-MP-SRP | 1.0% | 0 | 0 |
-| UTG1-MP-SRP | 0.9% | 1 | 0 |
-| UTG-HJ-3BP | 0.9% | 3 | 0 |
-| UTG-UTG1-SRP | 0.9% | 0 | 0 |
-| HJ-SB-SRP | 0.9% | 2 | 0 |
-| UTG-BTN-3BP | 0.9% | 0 | 0 |
-| UTG-UTG1-3BP | 0.9% | 2 | 0 |
-| UTG1-SB-SRP | 0.9% | 1 | 0 |
-| UTG-MP-3BP | 0.8% | 2 | 0 |
+| UTG-BB-SRP | 3.2% | 182 | 4 |
+| CO-BB-SRP | 2.7% | 155 | 5 |
+| UTG1-BB-SRP | 2.6% | 129 | 2 |
+| UTG-CO-SRP | 2.5% | 141 | 1 |
+| BTN-BB-SRP | 2.5% | 157 | 11 |
+| UTG-BTN-SRP | 2.5% | 148 | 5 |
+| UTG1-BTN-SRP | 2.1% | 133 | 6 |
+| HJ-BB-SRP | 1.9% | 139 | 4 |
+| MP-BTN-SRP | 1.6% | 88 | 5 |
+| MP-BB-SRP | 1.5% | 100 | 2 |
+| MP-CO-SRP | 1.4% | 74 | 0 |
+| UTG-SB-SRP | 1.4% | 80 | 3 |
+| SB-BB-LMP | 1.3% | 31 | 46 |
+| HJ-BTN-SRP | 1.2% | 56 | 8 |
+| UTG1-CO-SRP | 1.2% | 64 | 6 |
+| CO-SB-SRP | 1.2% | 69 | 3 |
+| BTN-SB-SRP | 1.2% | 69 | 0 |
+| MP-SB-SRP | 1.2% | 69 | 2 |
+| UTG1-HJ-SRP | 1.1% | 71 | 3 |
+| UTG-HJ-SRP | 1.0% | 65 | 3 |
+| CO-BTN-SRP | 1.0% | 62 | 5 |
+| UTG-MP-SRP | 1.0% | 57 | 2 |
+| UTG1-MP-SRP | 0.9% | 46 | 1 |
+| UTG-HJ-3BP | 0.9% | 62 | 0 |
+| UTG-UTG1-SRP | 0.9% | 59 | 1 |
+| HJ-SB-SRP | 0.9% | 49 | 5 |
+| UTG-BTN-3BP | 0.9% | 51 | 0 |
+| UTG-UTG1-3BP | 0.9% | 57 | 0 |
+| UTG1-SB-SRP | 0.9% | 33 | 1 |
+| UTG-MP-3BP | 0.8% | 60 | 0 |
 <!-- /PROGRESS -->
