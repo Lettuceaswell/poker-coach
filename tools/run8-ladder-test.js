@@ -63,7 +63,7 @@ if (part === 'all' || part === 'data') {
     ok(eqServed.length >= 16 && eqServed.every(s => s.eq && (s.reason || s.why) && robust(s)), `${eqServed.length} clear equity-counted items (${eq.length - eqServed.length} close ones drill only), each clear under the tighter and the looser range`);
     ok(eq.filter(s => s.pair).every(s => !s.close), 'no close equity item is half of a contrast pair');
     ok(['call', 'raise'].every(f => eq.some(s => s.rung === 'club-post-fold-river' && s.pick.startsWith(f))) && eq.some(s => s.rung === 'club-post-call-maniac' && s.pick === 'call'), 'contrast families: rung "fold to passive river bets" has calls (sets, two pair) and raises (the nuts); the maniac rung has calls');
-    const idea = P.RUNGS['club-post-fold-river'].idea;
+    const idea = P.rungText('club-post-fold-river'); // the card's words: intro + key + steps (legibility send-back)
     ok(/even top pair with a weak kicker/.test(idea) && /only makes two pair with the board/.test(idea) && /paired board/.test(idea) && !/not top pair/.test(idea), 'rung 1 text: "one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board" + a paired-board line');
     for (const id of GRADED) {
       const cpP = P.checkpointPool(served, id, drl), drP = P.drillPool(served, id, drl), both = cpP.filter(x => drP.some(y => y.id === x.id));
@@ -213,7 +213,7 @@ if (part === 'all' || part === 'browser') {
       for (const id of order) {
         await openLadder(pg); await pg.click(`[data-rung-id="${id}"]`); await pg.waitForSelector('[data-rung-idea]');
         if (P.RUNGS[id].kind === 'pledge') { ok(!!(await pg.$('[data-pledge]')) && !!(await pg.$('.rule-box[data-rule-id]')), `${id.slice(5)}: a commitment form with its rule, not graded`); await pg.click('#panelClose').catch(() => {}); await pg.waitForTimeout(250); continue; }
-        ok((await pg.$$('.rule-box[data-rule-id]')).length >= 1, `${id.slice(5)}: quotes its rule (works / stops / next layer)`);
+        ok((await pg.$$('.rule-box[data-rule-id]')).length === 1, `${id.slice(5)}: quotes ONE rule (works / stops / next layer)`);
         const t = await pg.$eval('[data-rung-example]', e => e.innerText), items = P.itemsOf(itm, id), ex = P.exampleOf(itm, id, drl);
         if (ex.kind === 'choice') { ok(/same at every table|Balanced|vs this table|Arithmetic/.test(t) && !!(await pg.$('[data-rung-example] .mixrow.pick')), `${id.slice(5)}: example says its kind, answer marked`); }
         else {

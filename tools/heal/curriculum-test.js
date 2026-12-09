@@ -44,6 +44,17 @@ ok(['club-floor-hand-class', 'club-floor-hands-to-play', 'club-floor-position', 
 // 2. rules with boundaries
 const quoted = new Map(); const q = (id, who) => { if (!quoted.has(id)) quoted.set(id, []); quoted.get(id).push(who); };
 for (const id of P.ALL_IDS) for (const r of P.rungRules(id, itm)) q(r, 'rung ' + id);
+// legibility (overseer send-back 2026-12-09): one rule box per rung, an intro of at most 2 sentences, at most 4 short steps, a list line of <= 8 words
+{ const sentences = (t) => t.split(/(?<=[.!?])\s+(?=[A-Z"])/).filter(Boolean).length;
+  for (const id of P.ALL_IDS) { const R = P.RUNGS[id];
+    ok(typeof R.rule === 'string' && !!RB.rule(R.rule) && R.rules[0] === R.rule, `${id}: one rule box (${R.rule})`);
+    ok(sentences(R.intro) <= 2, `${id}: intro is at most 2 sentences (${sentences(R.intro)})`);
+    ok(R.steps.length >= 1 && R.steps.length <= 4 && R.steps.every(x => x.length <= 70), `${id}: "How to work it out" is at most 4 short steps (${R.steps.length}, longest ${Math.max(...R.steps.map(x => x.length))})`);
+    ok(R.short && R.short.split(/\s+/).length <= 8, `${id}: the list line is the rule in <= 8 words ("${R.short}")`);
+    ok(!R.key || R.key.every(([a, b]) => a.length <= 30 && b.length <= 110), `${id}: key lines are short`); }
+  const ui = fs.readFileSync('js/club-post-ui.js', 'utf8');
+  ok(!/slice\(0, 2\)\.join/.test(ui) && (ui.match(/ruleBoxHTML\(/g) || []).length === 1, 'the rung card renders exactly one rule box (cardBodyHTML)');
+  ok(!/every rung above it needs it/.test(ui + P.valueWords({ tier: 'floor', bb: null })), 'the floor note is said once, in the section header'); }
 for (const [id, L] of Object.entries(CL.LESSONS)) { ok(!!L.rule, `lesson ${id} quotes a rule`); if (L.rule) q(L.rule, 'lesson ' + id); }
 for (const c of C.CONCEPTS) q(C.ruleOf(c.id), 'card ' + c.id);
 for (const s of itm.spots) if (s.rule) q(s.rule, 'item ' + s.id);
@@ -74,7 +85,7 @@ for (const id of GRADED) {
 for (const id of GRADED) {
   const c0 = P.checkpointItems(served, id, 0, drl), c1 = P.checkpointItems(served, id, 1, drl, c0.map(x => x.id)), pool = P.checkpointPool(served, id, drl);
   const fresh = c1.filter(x => !c0.some(y => y.id === x.id)).length;
-  ok(fresh >= Math.min(4, pool.length - 8), `${id}: a retry brings ${fresh} unseen spots (checkpoint pool ${pool.length})`);
+  ok(fresh >= Math.min(4, pool.length - 8) && (id !== 'club-upper-sizing' || fresh >= 4), `${id}: a retry brings ${fresh} unseen spots (checkpoint pool ${pool.length})`);
 }
 
 // 5. no sharing

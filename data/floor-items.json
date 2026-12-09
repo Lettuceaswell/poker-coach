@@ -6532,110 +6532,6 @@
    "clear": true,
    "street": "river",
    "nPlayers": 2,
-   "board": "K♣ 7♦ 3♥ 2♠ 9♥",
-   "hand": "A♣ K♥",
-   "pot": 125,
-   "toCall": 0,
-   "line": "River, heads-up. A calling station checks to you. Pot 125 BB.",
-   "reads": [
-    {
-     "pos": "The other player",
-     "arch": "fish",
-     "p": 0.7
-    }
-   ],
-   "opts": [
-    {
-     "key": "check",
-     "label": "Check",
-     "bb": 101.35,
-     "lo": 101.25,
-     "hi": 101.45
-    },
-    {
-     "key": "small",
-     "label": "Bet small: 41.7 BB (a third)",
-     "bb": 130.68,
-     "lo": 130.58,
-     "hi": 130.78
-    },
-    {
-     "key": "big",
-     "label": "Bet big: 93.8 BB (three quarters)",
-     "bb": 155.28,
-     "lo": 155.18,
-     "hi": 155.38
-    }
-   ],
-   "pick": "big",
-   "rule": "size.by-strength",
-   "name": "top pair, good kicker (A)",
-   "strength": "strong",
-   "why": "Top pair, good kicker (A). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 101.3 BB, small 130.7 BB, big 155.3 BB on average. A model of a station, not a solve.",
-   "id": "club-upper-sizing:g6-1a",
-   "rung": "club-upper-sizing",
-   "pair": "club-upper-sizing:g6-1",
-   "pairCue": "your hand: top pair, good kicker (A) beats most of what calls a big bet; third pair only beats what calls a small one",
-   "pool": "drill"
-  },
-  {
-   "kind": "bb",
-   "src": "counted",
-   "clear": true,
-   "street": "river",
-   "nPlayers": 2,
-   "board": "K♣ 7♦ 3♥ 2♠ 9♥",
-   "hand": "A♣ 7♥",
-   "pot": 125,
-   "toCall": 0,
-   "line": "River, heads-up. A calling station checks to you. Pot 125 BB.",
-   "reads": [
-    {
-     "pos": "The other player",
-     "arch": "fish",
-     "p": 0.7
-    }
-   ],
-   "opts": [
-    {
-     "key": "check",
-     "label": "Check",
-     "bb": 63.14,
-     "lo": 63.04,
-     "hi": 63.24
-    },
-    {
-     "key": "small",
-     "label": "Bet small: 41.7 BB (a third)",
-     "bb": 65.69,
-     "lo": 65.59,
-     "hi": 65.79
-    },
-    {
-     "key": "big",
-     "label": "Bet big: 93.8 BB (three quarters)",
-     "bb": 56.83,
-     "lo": 56.73,
-     "hi": 56.93
-    }
-   ],
-   "pick": "small",
-   "rule": "size.by-strength",
-   "name": "third pair",
-   "strength": "weak",
-   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 63.1 BB, small 65.7 BB, big 56.8 BB on average. A model of a station, not a solve.",
-   "id": "club-upper-sizing:g6-1b",
-   "rung": "club-upper-sizing",
-   "pair": "club-upper-sizing:g6-1",
-   "pairCue": "your hand: top pair, good kicker (A) beats most of what calls a big bet; third pair only beats what calls a small one",
-   "pool": "drill"
-  },
-  {
-   "kind": "bb",
-   "src": "counted",
-   "clear": true,
-   "street": "river",
-   "nPlayers": 2,
    "board": "A♠ Q♦ 8♣ 5♥ 3♦",
    "hand": "A♣ A♥",
    "pot": 110,
@@ -6740,11 +6636,11 @@
    "clear": true,
    "street": "river",
    "nPlayers": 2,
-   "board": "A♠ Q♦ 8♣ 5♥ 3♦",
-   "hand": "A♣ K♣",
-   "pot": 110,
+   "board": "K♥ Q♥ 10♣ 6♠ 5♣",
+   "hand": "A♣ A♥",
+   "pot": 105,
    "toCall": 0,
-   "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
+   "line": "River, heads-up. A calling station checks to you. Pot 105 BB.",
    "reads": [
     {
      "pos": "The other player",
@@ -6756,34 +6652,34 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 87.34,
-     "lo": 87.24,
-     "hi": 87.44
+     "bb": 80.47,
+     "lo": 80.37,
+     "hi": 80.57
     },
     {
      "key": "small",
-     "label": "Bet small: 36.7 BB (a third)",
-     "bb": 111.57,
-     "lo": 111.47,
-     "hi": 111.67
+     "label": "Bet small: 35 BB (a third)",
+     "bb": 101.34,
+     "lo": 101.24,
+     "hi": 101.44
     },
     {
      "key": "big",
-     "label": "Bet big: 82.5 BB (three quarters)",
-     "bb": 131.32,
-     "lo": 131.22,
-     "hi": 131.42
+     "label": "Bet big: 78.8 BB (three quarters)",
+     "bb": 120.51,
+     "lo": 120.41,
+     "hi": 120.61
     }
    ],
    "pick": "big",
    "rule": "size.by-strength",
-   "name": "top pair, good kicker (K)",
+   "name": "overpair (aces)",
    "strength": "strong",
-   "why": "Top pair, good kicker (K). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 87.3 BB, small 111.6 BB, big 131.3 BB on average. A model of a station, not a solve.",
-   "id": "club-upper-sizing:g17-1a",
+   "why": "Overpair (aces). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 80.5 BB, small 101.3 BB, big 120.5 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g27-0a",
    "rung": "club-upper-sizing",
-   "pair": "club-upper-sizing:g17-1",
-   "pairCue": "your hand: top pair, good kicker (K) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pair": "club-upper-sizing:g27-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
    "pool": "drill"
   },
   {
@@ -6792,11 +6688,11 @@
    "clear": true,
    "street": "river",
    "nPlayers": 2,
-   "board": "A♠ Q♦ 8♣ 5♥ 3♦",
-   "hand": "K♣ 8♥",
-   "pot": 110,
+   "board": "K♥ Q♥ 10♣ 6♠ 5♣",
+   "hand": "A♣ 10♦",
+   "pot": 105,
    "toCall": 0,
-   "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
+   "line": "River, heads-up. A calling station checks to you. Pot 105 BB.",
    "reads": [
     {
      "pos": "The other player",
@@ -6808,35 +6704,659 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 55.06,
-     "lo": 54.96,
-     "hi": 55.16
+     "bb": 52.55,
+     "lo": 52.45,
+     "hi": 52.65
     },
     {
      "key": "small",
-     "label": "Bet small: 36.7 BB (a third)",
-     "bb": 56.77,
-     "lo": 56.67,
-     "hi": 56.87
+     "label": "Bet small: 35 BB (a third)",
+     "bb": 54.04,
+     "lo": 53.94,
+     "hi": 54.14
     },
     {
      "key": "big",
-     "label": "Bet big: 82.5 BB (three quarters)",
-     "bb": 48.21,
-     "lo": 48.11,
-     "hi": 48.31
+     "label": "Bet big: 78.8 BB (three quarters)",
+     "bb": 45.91,
+     "lo": 45.81,
+     "hi": 46.01
     }
    ],
    "pick": "small",
    "rule": "size.by-strength",
    "name": "third pair",
    "strength": "weak",
-   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 55.1 BB, small 56.8 BB, big 48.2 BB on average. A model of a station, not a solve.",
-   "id": "club-upper-sizing:g17-1b",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 52.5 BB, small 54.0 BB, big 45.9 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g27-0b",
    "rung": "club-upper-sizing",
-   "pair": "club-upper-sizing:g17-1",
-   "pairCue": "your hand: top pair, good kicker (K) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pair": "club-upper-sizing:g27-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
    "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 10♦ 9♣ 5♥ 3♠",
+   "hand": "A♣ A♥",
+   "pot": 90,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 70,
+     "lo": 69.9,
+     "hi": 70.1
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 30 BB (a third)",
+     "bb": 87.89,
+     "lo": 87.79,
+     "hi": 87.99
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 67.5 BB (three quarters)",
+     "bb": 105.68,
+     "lo": 105.58,
+     "hi": 105.78
+    }
+   ],
+   "pick": "big",
+   "rule": "size.by-strength",
+   "name": "overpair (aces)",
+   "strength": "strong",
+   "why": "Overpair (aces). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 70.0 BB, small 87.9 BB, big 105.7 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g28-0a",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g28-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "cp"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 10♦ 9♣ 5♥ 3♠",
+   "hand": "A♣ 9♦",
+   "pot": 90,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 45.81,
+     "lo": 45.71,
+     "hi": 45.91
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 30 BB (a third)",
+     "bb": 47.16,
+     "lo": 47.06,
+     "hi": 47.26
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 67.5 BB (three quarters)",
+     "bb": 40.98,
+     "lo": 40.88,
+     "hi": 41.08
+    }
+   ],
+   "pick": "small",
+   "rule": "size.by-strength",
+   "name": "third pair",
+   "strength": "weak",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 45.8 BB, small 47.2 BB, big 41.0 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g28-0b",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g28-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "cp"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ Q♠ J♥ 8♣ 3♦",
+   "hand": "A♣ A♥",
+   "pot": 95,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 95 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 85.94,
+     "lo": 85.84,
+     "hi": 86.04
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 31.7 BB (a third)",
+     "bb": 113.42,
+     "lo": 113.32,
+     "hi": 113.52
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 71.3 BB (three quarters)",
+     "bb": 138.57,
+     "lo": 138.47,
+     "hi": 138.67
+    }
+   ],
+   "pick": "big",
+   "rule": "size.by-strength",
+   "name": "three aces (a set)",
+   "strength": "veryStrong",
+   "why": "Three aces (a set). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 85.9 BB, small 113.4 BB, big 138.6 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g32-0a",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g32-0",
+   "pairCue": "your hand: three aces (a set) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ Q♠ J♥ 8♣ 3♦",
+   "hand": "K♣ J♣",
+   "pot": 95,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 95 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 48.36,
+     "lo": 48.26,
+     "hi": 48.46
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 31.7 BB (a third)",
+     "bb": 49.96,
+     "lo": 49.86,
+     "hi": 50.06
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 71.3 BB (three quarters)",
+     "bb": 44.64,
+     "lo": 44.54,
+     "hi": 44.74
+    }
+   ],
+   "pick": "small",
+   "rule": "size.by-strength",
+   "name": "third pair",
+   "strength": "weak",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 48.4 BB, small 50.0 BB, big 44.6 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g32-0b",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g32-0",
+   "pairCue": "your hand: three aces (a set) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ Q♣ J♥ 6♦ 3♦",
+   "hand": "A♣ K♣",
+   "pot": 90,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 71.64,
+     "lo": 71.54,
+     "hi": 71.74
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 30 BB (a third)",
+     "bb": 90.66,
+     "lo": 90.56,
+     "hi": 90.76
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 67.5 BB (three quarters)",
+     "bb": 108.13,
+     "lo": 108.03,
+     "hi": 108.23
+    }
+   ],
+   "pick": "big",
+   "rule": "size.by-strength",
+   "name": "top pair, good kicker (K)",
+   "strength": "strong",
+   "why": "Top pair, good kicker (K). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 71.6 BB, small 90.7 BB, big 108.1 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g40-0a",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g40-0",
+   "pairCue": "your hand: top pair, good kicker (K) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "cp"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♥ Q♣ J♥ 6♦ 3♦",
+   "hand": "K♣ J♣",
+   "pot": 90,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 46.93,
+     "lo": 46.83,
+     "hi": 47.03
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 30 BB (a third)",
+     "bb": 49.05,
+     "lo": 48.95,
+     "hi": 49.15
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 67.5 BB (three quarters)",
+     "bb": 44.84,
+     "lo": 44.74,
+     "hi": 44.94
+    }
+   ],
+   "pick": "small",
+   "rule": "size.by-strength",
+   "name": "third pair",
+   "strength": "weak",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 46.9 BB, small 49.0 BB, big 44.8 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g40-0b",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g40-0",
+   "pairCue": "your hand: top pair, good kicker (K) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "cp"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 10♥ 8♠ 4♦ 2♣",
+   "hand": "A♣ A♥",
+   "pot": 100,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 100 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 79.68,
+     "lo": 79.58,
+     "hi": 79.78
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 33.3 BB (a third)",
+     "bb": 101.39,
+     "lo": 101.29,
+     "hi": 101.49
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 75 BB (three quarters)",
+     "bb": 123.3,
+     "lo": 123.2,
+     "hi": 123.4
+    }
+   ],
+   "pick": "big",
+   "rule": "size.by-strength",
+   "name": "overpair (aces)",
+   "strength": "strong",
+   "why": "Overpair (aces). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 79.7 BB, small 101.4 BB, big 123.3 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g41-0a",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g41-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ 10♥ 8♠ 4♦ 2♣",
+   "hand": "A♣ 8♣",
+   "pot": 100,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 100 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 51.28,
+     "lo": 51.18,
+     "hi": 51.38
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 33.3 BB (a third)",
+     "bb": 53.38,
+     "lo": 53.28,
+     "hi": 53.48
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 75 BB (three quarters)",
+     "bb": 47.2,
+     "lo": 47.1,
+     "hi": 47.3
+    }
+   ],
+   "pick": "small",
+   "rule": "size.by-strength",
+   "name": "third pair",
+   "strength": "weak",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 51.3 BB, small 53.4 BB, big 47.2 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g41-0b",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g41-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ J♦ 9♠ 6♣ 2♣",
+   "hand": "A♣ A♥",
+   "pot": 90,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 70,
+     "lo": 69.9,
+     "hi": 70.1
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 30 BB (a third)",
+     "bb": 87.89,
+     "lo": 87.79,
+     "hi": 87.99
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 67.5 BB (three quarters)",
+     "bb": 106.27,
+     "lo": 106.17,
+     "hi": 106.37
+    }
+   ],
+   "pick": "big",
+   "rule": "size.by-strength",
+   "name": "overpair (aces)",
+   "strength": "strong",
+   "why": "Overpair (aces). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 70.0 BB, small 87.9 BB, big 106.3 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g52-0a",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g52-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ J♦ 9♠ 6♣ 2♣",
+   "hand": "A♣ 9♣",
+   "pot": 90,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 45.81,
+     "lo": 45.71,
+     "hi": 45.91
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 30 BB (a third)",
+     "bb": 47.16,
+     "lo": 47.06,
+     "hi": 47.26
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 67.5 BB (three quarters)",
+     "bb": 41.57,
+     "lo": 41.47,
+     "hi": 41.67
+    }
+   ],
+   "pick": "small",
+   "rule": "size.by-strength",
+   "name": "third pair",
+   "strength": "weak",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 45.8 BB, small 47.2 BB, big 41.6 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g52-0b",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g52-0",
+   "pairCue": "your hand: overpair (aces) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "drill"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♣ Q♠ 9♣ 6♥ 3♥",
+   "hand": "A♦ A♠",
+   "pot": 85,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 85 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 80.75,
+     "lo": 80.65,
+     "hi": 80.85
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 28.3 BB (a third)",
+     "bb": 107.3,
+     "lo": 107.2,
+     "hi": 107.4
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 63.8 BB (three quarters)",
+     "bb": 131.6,
+     "lo": 131.5,
+     "hi": 131.7
+    }
+   ],
+   "pick": "big",
+   "rule": "size.by-strength",
+   "name": "three aces (a set)",
+   "strength": "veryStrong",
+   "why": "Three aces (a set). Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 80.8 BB, small 107.3 BB, big 131.6 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g55-0a",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g55-0",
+   "pairCue": "your hand: three aces (a set) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "cp"
+  },
+  {
+   "kind": "bb",
+   "src": "counted",
+   "clear": true,
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♣ Q♠ 9♣ 6♥ 3♥",
+   "hand": "K♣ 9♦",
+   "pot": 85,
+   "toCall": 0,
+   "line": "River, heads-up. A calling station checks to you. Pot 85 BB.",
+   "reads": [
+    {
+     "pos": "The other player",
+     "arch": "fish",
+     "p": 0.7
+    }
+   ],
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 44.33,
+     "lo": 44.23,
+     "hi": 44.43
+    },
+    {
+     "key": "small",
+     "label": "Bet small: 28.3 BB (a third)",
+     "bb": 46.13,
+     "lo": 46.03,
+     "hi": 46.23
+    },
+    {
+     "key": "big",
+     "label": "Bet big: 63.8 BB (three quarters)",
+     "bb": 41.07,
+     "lo": 40.97,
+     "hi": 41.17
+    }
+   ],
+   "pick": "small",
+   "rule": "size.by-strength",
+   "name": "third pair",
+   "strength": "weak",
+   "why": "Third pair. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check 44.3 BB, small 46.1 BB, big 41.1 BB on average. A model of a station, not a solve.",
+   "id": "club-upper-sizing:g55-0b",
+   "rung": "club-upper-sizing",
+   "pair": "club-upper-sizing:g55-0",
+   "pairCue": "your hand: three aces (a set) beats most of what calls a big bet; third pair only beats what calls a small one",
+   "pool": "cp"
   },
   {
    "kind": "choice",

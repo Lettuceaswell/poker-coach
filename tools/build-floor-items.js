@@ -414,8 +414,14 @@ for (const [i, [kind, a, b, cue0]] of SZ_PAIRS.entries()) {
   pairUp(SZ, 'z' + (i + 1), A, B, cue);
 }
 
-// fill to SZ_TARGET pairs by a fixed search: boards x (a strong hand that bets big) x (a thin hand that bets small)
-const SZ_TARGET = 14, SZ_BOARDS = ['Ks8d4c2h6s', 'Qh9c5d3s2c', 'Jd7s4c2h3d', 'Ah9d6c3s2h', 'Tc8h5s2d4h', '9d6h3c2s8c', 'Kc7d3h2s9h', 'AdJc7h4s2c', 'Qc8s6d3h2d', 'Js9c5d3h2s', 'Kd Tc6s4h2c', '8c7d4s3h2d', 'Ah8c5d3s2h', 'KsJd6c4h2d', 'Qd7c4s3h2s', 'Jc9d6s3c2h', 'Th7d4c3s2h', 'As Qd 8c 5h 3d', 'Kh9s6d4c2s', 'Qs Jh 7d 4c 2h', '9h7c5s3d2c', 'Ac Td 6s 4h 2d'];
+// fill to SZ_TARGET pairs by a fixed search (up to 4 pairs a board, so the checkpoint pool can swap on a retry): boards x (a strong hand that bets big) x (a thin hand that bets small)
+const SZ_TARGET = 16, SZ_BOARDS = ['Ks8d4c2h6s', 'Qh9c5d3s2c', 'Jd7s4c2h3d', 'Ah9d6c3s2h', 'Tc8h5s2d4h', '9d6h3c2s8c', 'Kc7d3h2s9h', 'AdJc7h4s2c', 'Qc8s6d3h2d', 'Js9c5d3h2s', 'Kd Tc6s4h2c', '8c7d4s3h2d', 'Ah8c5d3s2h', 'KsJd6c4h2d', 'Qd7c4s3h2s', 'Jc9d6s3c2h', 'Th7d4c3s2h', 'As Qd 8c 5h 3d', 'Kh9s6d4c2s', 'Qs Jh 7d 4c 2h', '9h7c5s3d2c', 'Ac Td 6s 4h 2d'];
+{ // seeded harvest (overseer 2026-12-09: >= 4 more sizing items so a checkpoint retry can swap): 120 more river boards, no flush possible
+  let x = 0x5eed2501; const rnd = () => { x = (x + 0x6D2B79F5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let k = 0; k < 120; k++) { const cs = new Set(); while (cs.size < 5) cs.add(Math.floor(rnd() * 52));
+    const b = [...cs].sort((p, q) => q - p).map(c => RK[c >> 2] + SU[c & 3]).join(''); const suits = {}; for (const c of cs) suits[c & 3] = (suits[c & 3] || 0) + 1;
+    if (Math.max(...Object.values(suits)) <= 2 && new Set([...cs].map(c => c >> 2)).size === 5) SZ_BOARDS.push(b); } }
+const SZ_P = (bi) => [40, 36, 30, 44, 32, 28, 50, 38, 34, 32, 42, 30, 36, 40, 34, 30, 38, 44, 32, 36, 30, 42][bi] ?? [30, 34, 38, 42, 36, 40][bi % 6];
 for (const [bi, board0] of SZ_BOARDS.entries()) {
   if (out.filter(x => x.rung === SZ).length / 2 >= SZ_TARGET) break;
   const board = board0.replace(/\s+/g, ''), bc = cards(board), strong = [], thin = [];
@@ -425,11 +431,13 @@ for (const [bi, board0] of SZ_BOARDS.entries()) {
     if ((c.strength === 'veryStrong' || c.strength === 'strong') && strong.length < 16 && (a + b) % 2 === 0) strong.push(hcard(a) + hcard(b));
     if ((c.strength === 'medium' || c.strength === 'weak') && c.pairRank !== 'top' && c.pairRank !== 'overpair' && thin.length < 40) thin.push(hcard(a) + hcard(b));
   }
-  const P = Math.round([40, 36, 30, 44, 32, 28, 50, 38, 34, 32, 42, 30, 36, 40, 34, 30, 38, 44, 32, 36, 30, 42][bi] * 2.5);
+  const P = Math.round(SZ_P(bi) * 2.5);
+  try { szItem({ board, hero: strong[0] || thin[0], P }); } catch (e) { continue; } // a board the station model cannot describe (no reference hand): skip
   let done = 0; const usedT = new Set();
-  for (const st of strong) { if (done >= 2) break; const A = szItem({ board, hero: st, P }); if (!A.clear || A.pick !== 'big') continue;
-    for (const th of thin) { if (usedT.has(th)) continue; const B = szItem({ board, hero: th, P }); if (!B.clear || B.pick !== 'small') continue;
-      usedT.add(th); pairUp(SZ, 'g' + bi + '-' + done, A, B, `your hand: ${A.name} beats most of what calls a big bet; ${B.name} only beats what calls a small one`); done++; break; } }
+  const usedN = new Set(); // a different hand name each time (no suit-only twins)
+  for (const st of strong) { if (done >= 4) break; const A = szItem({ board, hero: st, P }); if (!A.clear || A.pick !== 'big' || usedN.has(A.name)) continue;
+    for (const th of thin) { if (usedT.has(th)) continue; const rk2 = th[0] + th[2]; if (usedN.has(rk2)) continue; const B = szItem({ board, hero: th, P }); if (!B.clear || B.pick !== 'small') continue;
+      usedT.add(th); usedN.add(A.name); usedN.add(rk2); pairUp(SZ, 'g' + bi + '-' + done, A, B, `your hand: ${A.name} beats most of what calls a big bet; ${B.name} only beats what calls a small one`); done++; break; } }
 }
 
 // ---------------- (i) multiway numbers (B-251) ----------------

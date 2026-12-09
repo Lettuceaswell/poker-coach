@@ -28,7 +28,7 @@ function loadData() {
 }
 const fmtBB = (x) => `${x >= 0 ? '+' : ''}${x.toFixed(1)} BB`;
 const famName = (k) => ({ fold: 'Fold', check: 'Check', call: 'Call', bet: 'Bet', raise: 'Raise', small: 'Bet small', big: 'Bet big' }[String(k).split(':')[0]] || k);
-const TIER_WORDS = { floor: 'The floor: read the hand, the seat, the players', exploit: 'Loose games: where the money is', upper: 'Upper rungs' };
+const TIER_WORDS = { floor: 'The basics: every rung above needs them. Not priced on their own.', exploit: 'Loose games: where the money is', upper: 'Upper rungs' };
 // what kind of answer a rung's items carry (CLAUDE.md: every answer says Balanced or vs this table)
 const KIND_WORDS = { 'club-floor-hand-class': 'A fact: the same at every table', 'club-floor-position': 'A fact: the same at every table', 'club-floor-outs': 'Arithmetic: the same at every table',
   'club-floor-hands-to-play': 'Balanced (the 8-handed solve)', 'club-floor-whos-who': 'vs this table (reading the players)', 'club-upper-multiway': 'Arithmetic: the same Balanced or vs this table' };
@@ -63,7 +63,8 @@ export function installPostLadder(ctx) {
       const d = r.state === 'done' ? (r.kind === 'pledge' ? 'Stop set' : r.testedOut ? 'Tested out' : `Passed · best ${r.best} of ${P.CP_N}`) : r.state === 'optional' ? 'Optional at your stage' : r.state === 'current' ? (r.kind === 'pledge' ? 'Open: set your stop' : `Open: checkpoint ${P.CP_PASS} of ${P.CP_N} to climb`) : (P.canTestOut(r, CHANCES) ? 'Locked · you can test out' : 'Locked until the rung above is passed');
       return `${head}<button class="rung" type="button" data-rung-id="${r.id}" data-bb="${r.bb ?? ''}" data-locked="${r.locked ? 1 : 0}" data-rung-state="${r.state}" data-rung-rank="${r.index}" data-rung-tier="${r.tier}">
         <span class="rung-n">${r.index}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
-        <span class="rung-sub small dim" data-rung-value="1">${esc(P.valueWords(r))}</span>
+        <span class="rung-sub small" data-rung-short="1">${esc(P.RUNGS[r.id].short)}</span>${P.valueWords(r) ? `
+        <span class="rung-sub small dim" data-rung-value="1">${esc(P.valueWords(r))}</span>` : ''}
         <span class="rung-sub small dim" data-rung-checkpoint="1" data-passed="${r.state === 'done' ? 1 : 0}">${esc(d)}</span></span></button>`;
     }).join('') + P.offPathRows(LES).map((r) => `<div class="rung rung-off" data-rung-off="${r.id}" data-bb="${r.bb ?? ''}">
         <span class="rung-n">&ndash;</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
@@ -75,15 +76,13 @@ export function installPostLadder(ctx) {
     const R = P.RUNGS[id], row = rowOf(id);
     if (R.kind === 'pledge') return showPledge(id, row);
     const pair = P.examplePair(ITM, id, DRL), done = row.state === 'done', locked = row.locked, rdy = P.cpReady(id), testOut = P.canTestOut(row, CHANCES);
-    const rules = P.rungRules(id, ITM).map(rid => ruleBoxHTML(rid, { cardName })).filter(Boolean).slice(0, 2).join('');
     const more = P.valueMore(row);
     open('Ladder', `<div class="rung-screen" data-club-part="idea" data-rung-screen="${id}" data-locked="${locked ? 1 : 0}" data-rung-tier="${R && P.TIER[id]}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All rungs</button></div>
       <h3 class="rung-title">${esc(R.name)}</h3>
       ${locked ? `<p class="small" data-rung-preview="1">Preview: this rung opens when the ones above it are passed${testOut ? ', or test out now' : ''}.</p>` : ''}
-      <p class="rung-idea" data-rung-idea="1">${esc(R.idea)}</p>
-      ${rules}
-      <p class="small dim" data-rung-value="1">${esc(P.valueWords(row))}${more ? ` <details class="rung-more"><summary>More</summary><span class="small dim">${esc(more)} The example below is one hand.</span></details>` : ''}</p>
+      ${cardBodyHTML(R)}
+      ${P.valueWords(row) ? `<p class="small dim" data-rung-value="1">${esc(P.valueWords(row))}${more ? ` <details class="rung-more"><summary>More</summary><span class="small dim">${esc(more)} The example below is one hand.</span></details>` : ''}</p>` : ''}
       ${R.chart && ITM.chart ? chartHTML(ITM.chart) : ''}
       <h4>Worked example${pair.length === 2 ? ': two spots, one difference' : ''}</h4>${pair.length ? exampleHTML(pair) : '<p class="small dim">Example not built yet.</p>'}
       <div class="rung-bar">${locked ? '' : `<button class="btn primary wide" type="button" data-club-start="1">Start the drills</button>
@@ -96,6 +95,13 @@ export function installPostLadder(ctx) {
     v.querySelector('[data-club-cp]')?.addEventListener('click', () => startCheckpoint(id));
     v.querySelector('[data-club-testout]')?.addEventListener('click', () => startTestOut(id));
   }
+  // the rung card (legibility): intro (<= 2 sentences), key, ONE rule box, "How to work it out" (<= 4 short steps; folded at stage <= 1 when long)
+  function cardBodyHTML(R, { steps = true } = {}) {
+    const key = R.key ? `<dl class="rung-key" data-rung-key="1">${R.key.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
+    const fold = R.steps.join(' ').length > 240 && (P.stageNow() ?? 1) <= 1;
+    return `<p class="rung-idea" data-rung-idea="1">${esc(R.intro)}</p>${key}${ruleBoxHTML(R.rule, { cardName })}
+      ${steps ? `<details class="rung-how" data-rung-how="1"${fold ? '' : ' open'}><summary>How to work it out</summary><ol class="small">${R.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}`;
+  }
   function chartHTML(chart) {
     return `<div class="rung-chart" data-rung-chart="1"><p class="small"><b>Raise when everyone folds to you (Balanced, 8 handed):</b></p>${Object.values(chart).map(c => `<p class="small">${esc(c.words)} <span class="dim">(about ${Math.round(c.share * 100)}% of hands)</span></p>`).join('')}</div>`;
   }
@@ -104,8 +110,7 @@ export function installPostLadder(ctx) {
     const R = P.RUNGS[id], pl = P.pledgeOf(), d = P.loadPost().post, last = d.checkins.slice(-5);
     open('Ladder', `<div class="rung-screen" data-club-part="pledge" data-rung-screen="${id}" data-locked="${row.locked ? 1 : 0}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All rungs</button></div>
-      <h3 class="rung-title">${esc(R.name)}</h3><p class="rung-idea" data-rung-idea="1">${esc(R.idea)}</p>
-      ${ruleBoxHTML(R.rules[0], { cardName })}
+      <h3 class="rung-title">${esc(R.name)}</h3>${cardBodyHTML(R, { steps: false })}
       <form class="pledge" data-pledge="1"><p><b>My stop:</b> I stand up when I am down
         <select name="buyins">${[1, 2, 3].map(n => `<option value="${n}"${(pl ? pl.buyins : 2) === n ? ' selected' : ''}>${n} buy-in${n > 1 ? 's' : ''}</option>`).join('')}</select>.</p>
         <p><b>My tilt signs</b> (any one means stand up):</p>

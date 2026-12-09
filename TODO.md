@@ -5,7 +5,6 @@
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
 ## HEAL W2-CURRICULUM follow-ups (2026-12-09)
-- [ ] Sizing rung: the checkpoint pool is exactly 8, so a retry serves the same spots; price more sizing contrast pairs (tools/build-floor-items.js sizing search, slow: run as a systemd-run unit).
 - [ ] W3-DEPTH: the vs-this-table preflop answer for "folded to you" spots is implausible; hands-to-play teaches the Balanced chart until it is fixed.
 - [ ] After W2-DECIDER merges: run `node tools/heal/rebuild-all-data.js --check` (folds the curriculum rules into data/rules.json; DECIDER wins on shared ids) and confirm curriculum-test still passes.
 - [ ] B-108 rest: orbit calibration (calib-coach.js) and drill-coach "Worked here" show the answer's numbers before he answers (W2-DECIDER files).

@@ -51,14 +51,14 @@
  },
  {
   "after": [
-   "1 Know what you have A basic: every rung above it needs it. Not priced on its own. Passed ",
-   "2 Know who acts last A basic: every rung above it needs it. Not priced on its own. Passed ",
-   "3 Which hands to play, by seat A basic: every rung above it needs it. Not priced on its ow",
-   "4 Count your outs: x2 and x4 A basic: every rung above it needs it. Not priced on its own.",
-   "5 Who's who at the table A basic: every rung above it needs it. Not priced on its own. Pas",
-   "6 Price your flop and turn calls A basic: every rung above it needs it. Not priced on its ",
-   "7 Set a stop before you sit A basic: every rung above it needs it. Not priced on its own. ",
-   "8 Fold one pair to big river bets from passive players Wins about 19.6 BB each time it com"
+   "1 Know what you have Name your hand with the board first. Passed · best 8 of 8",
+   "2 Know who acts last After the flop, the button acts last. Passed · best 8 of 8",
+   "3 Which hands to play, by seat Folded to you: raise your seat's list. Passed · best 8 of 8",
+   "4 Count your outs: x2 and x4 Outs x 2 per card to come. Passed · best 8 of 8",
+   "5 Who's who at the table Hands played + bets or calls = type. Passed · best 8 of 8",
+   "6 Price your flop and turn calls Call when you win more than the price. Open: checkpoint 6",
+   "7 Set a stop before you sit Set your stop before you sit. Locked until the rung above is p",
+   "8 Fold one pair to big river bets from passive players Passive player, big river bet: fold"
   ],
   "errors": []
  }

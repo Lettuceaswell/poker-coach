@@ -1417,3 +1417,11 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .pledge-sign { display: flex; gap: 10px; align-items: center; min-height: 44px; }
 .pledge-sign input { width: 22px; height: 22px; flex: none; }
 .rung-chart p { margin: 4px 0; }
+/* HEAL W2-CURRICULUM: rung card key + steps */
+.rung-key { margin: 6px 0 10px; display: grid; gap: 4px; }
+.rung-key div { display: grid; grid-template-columns: minmax(96px, 38%) 1fr; gap: 8px; font-size: .9em; }
+.rung-key dt { font-weight: 600; }
+.rung-key dd { margin: 0; opacity: .85; }
+.rung-how { margin: 8px 0; }
+.rung-how summary { font-weight: 600; cursor: pointer; }
+.rung-how ol { margin: 6px 0 0 1.2em; padding: 0; display: grid; gap: 3px; }

@@ -53,8 +53,7 @@ export function installClubLessons(ctx) {
     const rows = CL.rank(DATA).filter(r => !SUPERSEDED.has(r.id)).map((r, i) => `<button class="rung" data-rung-id="${CL.rungId(r.id)}" data-bb="${r.bb ?? ''}" data-rung-rank="${i + 1}">
       <span class="rung-n">${i + 1}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
       <span class="rung-sub small dim">Worth about ${esc(bbText(r))}${r.bb == null ? '' : ` (spots in the simulation: ${r.n}, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : ''}`} · vs this table</span></span></button>`).join('');
-    return `<div class="ladder" data-club-ladder="1"><p class="ladder-place">ClubWPT ladder: the basics first, then the money rungs</p>
-      <p class="small dim">Each rung is one idea, two spots that differ in one thing, drills and a checkpoint. A rung opens when the ones it builds on are passed; if you already know one, test out. Where a rung is priced, the value comes from simulated hands against a model of the ClubWPT pool, not your table.</p>
+    return `<div class="ladder" data-club-ladder="1"><p class="ladder-place" data-ladder-intro="1">The basics first, then the rungs that win money.</p>
       <div class="rung-list" data-post-rungs="1">${PU.rowsHTML()}</div>
       <p class="small dim">Before the flop</p><div class="rung-list">${rows}</div></div>`;
   }

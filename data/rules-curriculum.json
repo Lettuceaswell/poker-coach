@@ -371,6 +371,20 @@
    "owner": "W2-CURRICULUM"
   },
   {
+   "id": "rung.pot-control",
+   "stage": 2,
+   "says": "One middling pair: call small bets, fold big ones, never raise.",
+   "worksWhen": "Against loose players: a small bet (about a third of the pot) comes from a wide range; a big bet from a passive player means two pair or better.",
+   "stopsWhen": "Two pair or better is not one pair: it can raise for value. Against a maniac a big bet is wide too: call one decent pair (the maniac rung).",
+   "nextLayer": "price.call",
+   "proof": {
+    "kind": "math",
+    "basis": "Counted for the next card against the hands that bet each size (data/floor-items.json pot-control pairs); the rung's simulated value does not clear zero yet.",
+    "proven": false
+   },
+   "owner": "W2-CURRICULUM"
+  },
+  {
    "id": "rung.stop-loss",
    "stage": 0,
    "says": "Set a stop-loss before you sit down, and leave when you hit it or feel tilted.",

@@ -60,6 +60,15 @@ Also fixed from the walk:
 - The sizing example read "Our read: Station calling station 7 in 10". The seat label is now "The other player".
 - `card.position` now carries pre.seat's rule ("Play fewer hands from early seats and more from the button..."), so there is one wording.
 
+## Send-back (overseer, legibility) — done
+
+| Ask | What changed | Proof |
+|---|---|---|
+| 1. One rule box per rung; intro ≤ 2 sentences; method as ≤ 4 short steps; then the worked example | Each rung in `RUNGS` now has `rule` (one id), `intro`, an optional `key` (short definitions, e.g. the 7 hand classes, the outs counts, the 5 player types), and `steps` (≤ 4, ≤ 70 chars), shown as "How to work it out". The steps fold at stage ≤ 1 only past 240 characters; none are that long now. `cardBodyHTML` renders exactly one `ruleBoxHTML`. `idea` (the hint coach's definition) is built from intro + key, so there is one source. Light-call's box is now `price.call`. Pot-control has a new `rung.pot-control` rule (49 rules now). | curriculum-test: one rule box per rung, intro ≤ 2 sentences, ≤ 4 short steps, short key lines; run8-ladder-test now requires exactly 1 rule box; shots/x01-card-post-light-call.png, 02-card-floor-hand-class.png |
+| 2. Floor note said once; each row's second line is its rule in ≤ 8 words | The floor header reads "The basics: every rung above needs them. Not priced on their own." Each row shows `short` (≤ 8 words), plus a value line only where there is one. | curriculum-test (≤ 8 words, floor note said once); shots/16-ladder-after.png |
+| 3. Ladder intro is one line | "The basics first, then the rungs that win money." | shots/16-ladder-after.png |
+| 4. ≥ 4 more sizing items | A seeded harvest of 120 more river boards (no flush possible) adds up to 4 pairs per board with distinct hands. Sizing went from 18 to 28 items, and its checkpoint pool from 8 to 14. A retry now brings 6 unseen spots. The floor build takes about 150 s (was 70 s). | curriculum-test: sizing retry ≥ 4 unseen |
+
 ## 2. Files touched outside the lane
 
 | File | Why |
@@ -89,7 +98,7 @@ Also fixed from the walk:
 
 ## 4. Risks and decisions
 
-- **Sizing checkpoint pool is exactly 8.** A retry can't swap in unseen sizing spots: it serves the same 8, in a new order. More priced sizing pairs are needed (the search is slow; 9 pairs were found).
+- Sizing pool: fixed in the send-back (checkpoint pool 14, a retry brings 6 unseen).
 - **Hands to play uses the Balanced 8-max chart.** The pool's vs-this-table preflop answer is implausible (W3-DEPTH should look at it). The rung says "Balanced" on every answer.
 - **The rules registry has two homes.** `data/rules-curriculum.json` carries 20 copies of W2-DECIDER rules, so the curriculum runs without DECIDER. When DECIDER's `data/rules.json` lands, `rebuild-all-data.js` folds the curriculum rules into it, and DECIDER wins on shared ids. Check after merge that the DECIDER versions of `rung.*`/`price.*` still match the rung texts: curriculum-test covers this.
 - **Stage shim.** The app imports `./stage.js` (W2-CLIMB) dynamically. It is absent in this tree, so the request 404s and there is no gating. The same goes for `data/rules.json`. These are the only console 404s in the walk.

@@ -12,7 +12,7 @@
 import { load, save } from './club-lessons.js';
 import { gradeOptions } from './br-view.js';
 import { keepSpot } from './trust-gate.js';
-import { classify } from './handclass.js';
+import { classify, STRENGTHS } from './handclass.js';
 export const CP_N = 8, CP_PASS = 6, DRILL_MIN = 4, TO_N = 6, TO_PASS = 5;
 // B-125 a: no constant answer may reach CP_PASS - 1 (a constant scores at most 4 of 8); for other sizes at most half
 export const CONST_BAR = CP_PASS - 1;
@@ -35,69 +35,115 @@ const actionRung = (id) => !!RULE_FAMS[id]; // B-036: the >= 30% bet/call/raise 
 export const RUNGS = {
   // ---------------- the floor (stages 0-2) ----------------
   'club-floor-hand-class': { name: 'Know what you have', kind: 'choice', needs: [], rules: ['rung.hand-class'],
-    idea: 'Before you choose anything, name your hand with the board. There are seven classes: nothing yet, a draw, a weak pair, one decent pair, a strong hand, a very strong hand, a monster. Top pair with a good kicker or an overpair is strong. Two pair made with both your cards, or a set, is very strong. A straight, a flush or better made with your cards is a monster. If the board makes the hand and your cards add nothing, you have nothing.',
-    hint: 'What are your best five cards, and which of them are yours?', steps: ['Find your best five cards: your two plus the board.', 'Check that your own cards make the hand, not just the board.', 'Name the class: nothing, draw, weak pair, decent pair, strong, very strong, monster.'], brief: 'Name the class first: your best five cards, made with your own cards.',
+    hint: 'What are your best five cards, and which of them are yours?', brief: 'Name the class first: your best five cards, made with your own cards.',
     bal: 'the same: what you hold does not depend on the table' },
   'club-floor-position': { name: 'Know who acts last', kind: 'choice', needs: [], rules: ['rung.position'],
-    idea: 'After the flop the order is the same every street: the small blind first, then the big blind, then around the table, and the button last. Acting last is worth money: you see what everyone did before you choose. The blinds act first after the flop on every street, so they need better hands to play.',
-    hint: 'Who sits between you and the button?', steps: ['Find the button.', 'After the flop, the first player still in to the button\'s left acts first.', 'The player closest to the button (or on it) acts last.'], brief: 'After the flop: small blind first, button last.',
+    hint: 'Who sits between you and the button?', brief: 'After the flop: small blind first, button last.',
     bal: 'the same: seat order is a rule of the game' },
   'club-floor-hands-to-play': { name: 'Which hands to play, by seat', kind: 'choice', needs: ['club-floor-position'], rules: ['pre.seat', 'pre.cut'], chart: true,
-    idea: 'When everyone folds to you, raise the hands on your seat\'s list and fold the rest; do not limp. At eight handed the first seat raises about 1 hand in 10, the cutoff about 1 in 4, the button about 1 in 2: the fewer players left behind you, the more hands you can raise. Weak kickers are the hands that cost the most: ace-small offsuit and king-small fold in the early seats. These lists are the Balanced 8-handed solve.',
-    hint: 'How many players are still to act behind you?', steps: ['Count the players still to act behind you.', 'Is the hand on your seat\'s list (see the chart)?', 'On the list: raise. Not on it: fold.'], brief: 'Folded to you: raise your seat\'s list, fold the rest, never limp.',
+    hint: 'How many players are still to act behind you?', brief: 'Folded to you: raise your seat\'s list, fold the rest, never limp.',
     bal: 'this list is the Balanced 8-handed solve' },
   'club-floor-outs': { name: 'Count your outs: x2 and x4', kind: 'choice', needs: ['club-floor-hand-class'], rules: ['rung.outs'],
-    idea: 'An out is a card that finishes your hand. A flush draw has 9 outs, an open-ended straight draw 8, a gutshot 4; a flush draw plus an open-ended straight draw 15, a flush draw plus a gutshot 12 (count each card once). To turn outs into a chance: with one card to come, outs x 2 is about your percent; when you are all-in on the flop and see both cards, outs x 4.',
-    hint: 'Which cards finish your hand? One card to come or two?', steps: ['Count the cards that finish your straight or flush.', 'One card to come (or more betting to come): outs x 2.', 'All-in on the flop, both cards to come: outs x 4.'], brief: 'Outs x 2 for the next card, x 4 when all-in on the flop.',
+    hint: 'Which cards finish your hand? One card to come or two?', brief: 'Outs x 2 for the next card, x 4 when all-in on the flop.',
     bal: 'the same arithmetic' },
   'club-floor-whos-who': { name: 'Who\'s who at the table', kind: 'choice', needs: [], rules: ['rung.whos-who', 'read.unsure'],
-    idea: 'Watch two things: how many hands a player plays, and whether he bets or calls. Plays many hands (6 in 10 or more) and calls: a calling station. Plays almost every hand and calls even big bets: a big fish. Plays many hands and bets and raises them: a maniac. Plays some hands (3 to 5 in 10), calls more than he bets and bets mostly good ones: a casual player. Plays few or some hands and raises them instead of calling: a regular. Not sure yet (a guess of about 4 in 10 or weaker)? Play him as the table average: loose and passive.',
-    hint: 'How many hands does he play? Does he bet, or call?', steps: ['How many hands does he play?', 'When he is in, does he bet and raise, or call?', 'Name the type; about 4 in 10 sure or less, play him as the table average.'], brief: 'Hands played + bets or calls = the type; unsure = table average.',
+    hint: 'How many hands does he play? Does he bet, or call?', brief: 'Hands played + bets or calls = the type; unsure = table average.',
     bal: 'Balanced play ignores who he is; this rung is how you start to use it' },
   'club-post-light-call': { name: 'Price your flop and turn calls', kind: 'bb', needs: ['club-floor-outs', 'club-floor-whos-who'], rules: ['rung.light-call', 'price.call', 'price.fold'],
-    idea: 'When someone bets, compare your chance with the price. The price is your call divided by the pot after you call (the pot is everything in the middle, his bet included). Your chance is how often you are best after the next card: outs x 2 for a draw, and with a draw add 3 outs for each of your cards above every board card (pairing it is often best too). Call when your chance beats the price; fold when it does not. A good draw calls a small bet and folds to a huge one; bottom pair folds even a small bet from a player who bets real hands.',
-    hint: 'What does the call cost, against the pot after you call? How often are you best after the next card?', steps: ['Price: your call / (the pot + your call).', 'Your chance: outs x 2 for a draw (+3 outs per card of yours above the board), or how often your pair is still best.', 'Chance above the price: call. Below: fold.'], brief: 'Chance above the price: call. Below: fold.',
+    hint: 'What does the call cost, against the pot after you call? How often are you best after the next card?', brief: 'Chance above the price: call. Below: fold.',
     bal: 'defends by the same price, against a wider betting range' },
   'club-floor-stop-loss': { name: 'Set a stop before you sit', kind: 'pledge', needs: [], rules: ['rung.stop-loss'],
-    idea: 'A stop is a line you set before the session: when you lose that many buy-ins, or notice a tilt sign, you stand up. It does not win a hand; it keeps one bad night from costing a month. Choose your stop and your signs now, then check in after each session.',
-    hint: '', steps: ['Pick your stop: how many buy-ins down ends the session.', 'Pick the tilt signs you will watch for.', 'After the session, say whether you kept it.'], brief: 'Set the stop before you sit; keep it.',
+    hint: '', brief: 'Set the stop before you sit; keep it.',
     bal: 'not a poker answer: a commitment you keep' },
   // ---------------- exploit rungs: loose games ----------------
   'club-post-fold-river': { name: 'Fold one pair to big river bets from passive players', kind: 'bb', needs: ['club-floor-hand-class', 'club-floor-whos-who'], rules: ['fold.passive-big-bet'],
-    idea: 'A loose, passive player who bets big on the river almost always has a real hand: they do not bluff. Fold one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board. On a paired board, "two pair" that uses the board\'s pair is really one pair: fold it too. Calling "to keep them honest" pays the whole bet again and again. Sets, two pair made with both your cards, straights and flushes still call, and the best possible hand raises. Top pair with a good kicker is the close one: it can call.',
-    hint: 'Does this player bluff? What can they beat with a bet this size?', steps: ['Is the bettor passive and loose, so a big bet means a real hand?', 'Is your hand one pair (even top pair with a weak kicker), or two pair only because the board is paired?', 'Then fold. Call with sets, real two pair, straights and flushes; raise the best possible hand.'], brief: 'Passive player, big river bet: fold one pair; call sets, real two pair, straights and flushes; raise the nuts.',
+    hint: 'Does this player bluff? What can they beat with a bet this size?', brief: 'Passive player, big river bet: fold one pair; call sets, real two pair, straights and flushes; raise the nuts.',
     bal: 'calls often enough that bluffs cannot profit, but this player rarely bluffs' },
   'club-post-no-bluff-station': { name: 'Do not bluff calling stations', kind: 'bb', needs: ['club-floor-hand-class', 'club-floor-whos-who'], rules: ['bluff.no-station'],
-    idea: 'A bluff only works on a player who folds. A calling station who has called your bets will not fold on the river. With nothing, check and give up; bet the hands that win when he calls.',
-    hint: 'Has this player folded to you in this hand? What does a bet need from them?', steps: ['Has the other player called your bets so far?', 'Does your hand win when he calls?', 'No: check. Yes: bet.'], brief: 'Station called twice: bet hands that win when called, check the rest.',
+    hint: 'Has this player folded to you in this hand? What does a bet need from them?', brief: 'Station called twice: bet hands that win when called, check the rest.',
     bal: 'bluffs with some missed draws here, but a station does not fold enough for that to pay' },
   'club-post-thin-value': { name: 'Bet thin for value on the river', kind: 'bb', needs: ['club-floor-hand-class', 'club-floor-whos-who'], rules: ['value.loose-callers'],
-    idea: 'Loose players call river bets with second pair and ace-high. When it is checked to you on the river heads-up, a decent pair (top pair, or a good second pair) should bet instead of checking and hoping to win at showdown. A weak pair that only beats a bluff checks: worse hands do not call it. How much to bet is the rung "Bet size by hand strength".',
-    hint: 'What worse hands call this bet? Does checking win more?', steps: ['Is it checked to you on the river, heads-up?', 'Does your pair beat the hands a loose player calls with?', 'Yes: bet. A weak pair that only beats bluffs: check.'], brief: 'Checked to you, decent pair, heads-up: bet. Weak pair: check.',
+    hint: 'What worse hands call this bet? Does checking win more?', brief: 'Checked to you, decent pair, heads-up: bet. Weak pair: check.',
     bal: 'bets a small amount with part of this range' },
   'club-post-pot-control': { name: 'One pair: call small bets, fold big ones', kind: 'bb', needs: ['club-post-light-call'], rules: ['price.call', 'price.fold', 'multiway.one-pair-small'],
-    idea: 'With one middling pair, keep the pot small. A small bet from a loose player comes from a wide range: call it. A big bet from a passive player means two pair or better: fold. Do not raise one pair: that folds out the hands you beat and keeps the ones that beat you. Two pair or better is different: it can raise for value.',
-    hint: 'How big is the bet, against the pot before it? What does this player bet that big with?', steps: ['Is your hand one middling pair?', 'How big is the bet: a third of the pot, or the whole pot?', 'Small: call. Big from a passive player: fold. Raise only two pair or better.'], brief: 'One pair: call small, fold big, do not raise.',
+    hint: 'How big is the bet, against the pot before it? What does this player bet that big with?', brief: 'One pair: call small, fold big, do not raise.',
     bal: 'raises very little with one pair in multiway pots' },
   // ---------------- upper rungs ----------------
   'club-upper-sizing': { name: 'Bet size by hand strength', kind: 'bb', needs: ['club-post-thin-value'], rules: ['size.by-strength'],
-    idea: 'Against a calling station on the river, the size follows your hand. A strong hand bets big: he calls a big bet with any pair, so he pays you the most. A thin hand (second pair) bets small: he calls a small bet with ace-high, but only better pairs call a big one. One rule for every size: bet the size the worse hands still call.',
-    hint: 'Which of his hands call a small bet? Which call a big one? Do you beat them?', steps: ['Name your hand: strong, or thin (second pair)?', 'Strong: bet big; any pair calls.', 'Thin: bet small; only a small bet gets called by worse.'], brief: 'Strong: big. Thin: small. The size the worse hands still call.',
+    hint: 'Which of his hands call a small bet? Which call a big one? Do you beat them?', brief: 'Strong: big. Thin: small. The size the worse hands still call.',
     bal: 'uses a few sizes for every hand, so the size does not give the hand away' },
   'club-upper-multiway': { name: 'With more players, bluff less', kind: 'choice', needs: ['club-post-no-bluff-station'], rules: ['rung.multiway-numbers', 'multiway.strong-only'],
-    idea: 'A bluff needs everyone to fold. If each player folds half the time, one folds 50% of the time, two both fold 25%, three all fold about 13%. A half-pot bluff needs 33% folds: it pays against one player and loses against three. Value goes the other way: more players means more callers, so bet your strong hands.',
-    hint: 'How often do ALL of them fold? How often does this bet need?', steps: ['Each player\'s fold chance, multiplied together: the chance all fold.', 'The bet needs: bet / (pot + bet).', 'All-fold chance above the need: bluff. Below: check.'], brief: 'Multiply the folds; bluff only when all-fold beats the need.',
+    hint: 'How often do ALL of them fold? How often does this bet need?', brief: 'Multiply the folds; bluff only when all-fold beats the need.',
     bal: 'bluffs far less often in multiway pots too' },
   // ---------------- off the path ----------------
   'club-post-mw-cbet': { name: 'Check more flops when several players are in', kind: 'bb', needs: ['club-upper-multiway'], rules: ['multiway.strong-only'],
-    idea: 'You raised and two or three players called. Someone usually has a pair or a draw, and loose players do not fold. Bet when you have a strong hand or a strong draw; check the rest.',
-    hint: 'How many players can call? What do you beat if they all check back?', steps: ['Count the players: two or more behind means someone has something.', 'Is your hand strong, or a big draw?', 'Strong: bet. Ace-high, small pairs and weak draws: check.'], brief: 'Several callers: bet strong hands, check the rest.',
+    hint: 'How many players can call? What do you beat if they all check back?', brief: 'Several callers: bet strong hands, check the rest.',
     bal: 'also checks most hands in multiway pots' },
   'club-post-call-maniac': { name: 'Against maniacs: call down, raise your strong hands', kind: 'bb', needs: ['club-floor-whos-who', 'club-post-light-call'], rules: ['call.maniac'],
-    idea: 'A maniac bets with almost anything, so a bet from them says little. Folding your medium hands to every bet hands them the pot. Call with one decent pair or better; raise your very strong hands (two pair or better), because he keeps betting and calling with worse. Fold only the hands that cannot win.',
-    hint: 'Does a maniac bet with hands you beat? Is your hand strong enough to raise?', steps: ['Is the bettor a maniac who bets with weak hands too?', 'One decent pair or better: call.', 'Two pair or better: raise. No showdown value: fold.'], brief: 'Maniac bets are wide: call one decent pair, raise two pair or better.',
+    hint: 'Does a maniac bet with hands you beat? Is your hand strong enough to raise?', brief: 'Maniac bets are wide: call one decent pair, raise two pair or better.',
     bal: 'defends often enough that bets with weak hands cannot profit' },
 };
+
+// ---------- the rung card (legibility, overseer 2026-12-09): ONE rule box, an intro of at most 2 sentences, an optional key of
+// short definitions, "How to work it out" in at most 4 short steps, then the worked example. `short` is the rule in <= 8 words
+// for the list row. `idea` (the hint coach's definition) is derived from intro + key, so the card and the coach never differ.
+const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const CARD = {
+  'club-floor-hand-class': { rule: 'rung.hand-class', short: 'Name your hand with the board first.',
+    intro: 'Before you choose anything, name your hand with the board. Only what your own cards make counts.',
+    key: STRENGTHS.slice().reverse().map(x => [cap1(x.label), x.blurb]),
+    steps: ['Find your best five cards: your two plus the board.', 'Check your own cards make the hand, not just the board.', 'Name the class from the list above.'] },
+  'club-floor-position': { rule: 'rung.position', short: 'After the flop, the button acts last.',
+    intro: 'After the flop the order is the same every street: small blind first, button last. Acting last is worth money: you see what everyone did first.',
+    steps: ['Find the button.', 'Order after the flop: small blind, big blind, then around the table.', 'The player on the button (or nearest it) acts last.'] },
+  'club-floor-hands-to-play': { rule: 'pre.seat', short: 'Folded to you: raise your seat\'s list.',
+    intro: 'When everyone folds to you, raise the hands on your seat\'s list and fold the rest; never limp. The fewer players left behind you, the more hands you raise.',
+    steps: ['Find your seat\'s list in the chart below (Balanced, 8 handed).', 'On the list: raise. Not on it: fold.', 'Weak kickers (ace-small, king-small offsuit) fold early.'] },
+  'club-floor-outs': { rule: 'rung.outs', short: 'Outs x 2 per card to come.',
+    intro: 'An out is a card that finishes your straight or flush. Count each card once.',
+    key: [['Flush draw', '9 outs'], ['Open-ended straight draw', '8 outs'], ['Gutshot', '4 outs'], ['Flush draw + open-ended', '15 outs'], ['Flush draw + gutshot', '12 outs']],
+    steps: ['Count your outs (list above).', 'One card to come: outs x 2 = your percent.', 'All-in on the flop, both cards to come: outs x 4.'] },
+  'club-floor-whos-who': { rule: 'rung.whos-who', short: 'Hands played + bets or calls = type.',
+    intro: 'Watch two things: how many hands he plays, and whether he bets or just calls. When you are 4 in 10 sure or less, play him as the table average: loose and passive.',
+    key: [['Calling station', 'plays many hands (6 in 10 or more) and calls'], ['Big fish', 'plays almost every hand, calls even big bets'], ['Maniac', 'plays many hands, bets and raises them'], ['Casual player', 'plays some hands (3 to 5 in 10), calls more than he bets'], ['Regular', 'plays few or some hands, raises instead of calling']],
+    steps: ['How many hands does he play?', 'When he is in, does he bet and raise, or call?', 'Name the type; 4 in 10 sure or less: table average.'] },
+  'club-post-light-call': { rule: 'price.call', short: 'Call when you win more than the price.',
+    intro: 'When someone bets, compare your chance with the price. Call when your chance is bigger; fold when it is smaller.',
+    steps: ['Price: your call ÷ (pot + your call). The pot includes his bet.', 'Your chance with a draw: outs x 2.', 'Add 3 outs for each of your cards above the board.', 'Chance above the price: call. Below: fold.'] },
+  'club-floor-stop-loss': { rule: 'rung.stop-loss', short: 'Set your stop before you sit.',
+    intro: 'A stop is the line where you stand up: so many buy-ins down, or a tilt sign. It keeps one bad night from costing a month.',
+    steps: ['Pick your stop: how many buy-ins down ends the session.', 'Pick the tilt signs you will watch for.', 'After the session, say whether you kept it.'] },
+  'club-post-fold-river': { rule: 'fold.passive-big-bet', short: 'Passive player, big river bet: fold one pair.',
+    intro: 'A loose, passive player who bets big on the river almost always has a real hand. Calling "to keep him honest" pays the whole bet again and again.',
+    key: [['Fold', 'one pair, even top pair with a weak kicker; on a paired board, a pair that only makes two pair with the board'], ['Close (can call)', 'top pair with a good kicker'], ['Call', 'sets, two pair with both your cards, straights, flushes'], ['Raise', 'the best possible hand']],
+    steps: ['Is the bettor passive, so a big bet means a real hand?', 'Find your hand in the list above.', 'Fold, call or raise as the list says.'] },
+  'club-post-no-bluff-station': { rule: 'bluff.no-station', short: 'Never bluff a calling station.',
+    intro: 'A bluff only works on a player who folds, and a calling station does not fold. With nothing, check and give up; bet the hands that win when he calls.',
+    steps: ['Has he called your bets so far?', 'Does your hand win when he calls?', 'No: check. Yes: bet.'] },
+  'club-post-thin-value': { rule: 'value.loose-callers', short: 'Checked to you: bet a decent pair.',
+    intro: 'Loose players call river bets with second pair and ace-high. Checked to you heads-up, a decent pair bets; a weak pair that only beats a bluff checks.',
+    steps: ['Checked to you on the river, heads-up?', 'Does your pair beat what a loose player calls with?', 'Yes: bet. Only beats bluffs: check.', 'How much: the rung "Bet size by hand strength".'] },
+  'club-post-pot-control': { rule: 'rung.pot-control', short: 'One pair: call small, fold big.',
+    intro: 'With one middling pair, keep the pot small. Raise only two pair or better.',
+    steps: ['Is your hand one middling pair?', 'How big is the bet against the pot before it?', 'Small (about a third): call. Big from a passive player: fold.', 'Never raise one pair.'] },
+  'club-upper-sizing': { rule: 'size.by-strength', short: 'Strong bets big, thin bets small.',
+    intro: 'Against a calling station on the river, bet the size the worse hands still call. He calls a big bet with any pair, but only better hands call big when you are thin.',
+    steps: ['Name your hand: strong, or thin (second pair)?', 'Strong: bet big.', 'Thin: bet small.'] },
+  'club-upper-multiway': { rule: 'rung.multiway-numbers', short: 'More players: bluff less, value more.',
+    intro: 'A bluff needs everyone to fold, so each extra player cuts your chance. Value goes the other way: more players, more callers.',
+    key: [['Each folds half the time', 'one player 50%, two 25%, three about 13%'], ['A half-pot bluff needs', '33% folds']],
+    steps: ['Multiply the fold chances: the chance all fold.', 'The bet needs: bet ÷ (pot + bet).', 'All-fold above the need: bluff. Below: check.'] },
+  'club-post-mw-cbet': { rule: 'multiway.strong-only', short: 'Several callers: bet strong hands only.',
+    intro: 'You raised and two or three players called: someone usually has a pair or a draw. Bet strong hands and strong draws; check the rest.',
+    steps: ['Count the players: two or more behind means someone has something.', 'Is your hand strong, or a big draw?', 'Strong: bet. Ace-high, small pairs, weak draws: check.'] },
+  'club-post-call-maniac': { rule: 'call.maniac', short: 'Maniac: call a pair, raise two pair.',
+    intro: 'A maniac bets with almost anything, so his bet says little. Folding your medium hands hands him the pot.',
+    steps: ['Is the bettor a maniac who bets weak hands too?', 'One decent pair or better: call.', 'Two pair or better: raise. No showdown value: fold.'] },
+};
+for (const [id, c] of Object.entries(CARD)) Object.assign(RUNGS[id], c, { rules: [c.rule, ...RUNGS[id].rules.filter(r => r !== c.rule)],
+  idea: [c.intro, ...(c.key || []).map(([a, b]) => `${a}: ${b}.`)].join(' ') });
+// every word the rung card shows (tests read this)
+export const rungText = (id) => { const R = RUNGS[id]; return [R.intro, ...(R.key || []).map(([a, b]) => `${a}: ${b}.`), ...R.steps].join(' '); };
 // every rule id a rung quotes: its declared rules plus every rule its items cite (B-127: text and items share the rule)
 export function rungRules(id, items = null) {
   const s = new Set(RUNGS[id].rules); for (const it of itemsOf(items, id)) if (it.rule) s.add(it.rule); return [...s];
@@ -232,7 +278,7 @@ export const UNPROVEN_WORDS = "Unproven: our simulation can't yet show it wins."
 // B-221: the value in plain words; the statistics go under "More"
 export function valueWords(r) {
   if (!r) return '';
-  if (r.bb == null) return r.tier === 'floor' ? 'A basic: every rung above it needs it. Not priced on its own.' : 'Not priced yet.';
+  if (r.bb == null) return r.tier === 'floor' ? '' : 'Not priced yet.'; // floor: said once in the section header
   if (unproven(r)) return UNPROVEN_WORDS;
   return `Wins about ${(r.bb / 100).toFixed(1)} BB each time it comes up, in our simulation.`;
 }
@@ -241,6 +287,7 @@ export const valueMore = (r) => r && r.bb != null ? `${r.bb >= 0 ? '+' : ''}${r.
 // Unknown stage (stage.js not loaded): no gating.
 let STAGE = null;
 export const setStage = (n) => { STAGE = Number.isFinite(n) ? n : null; };
+export const stageNow = () => STAGE;
 export const getStageSeen = () => STAGE;
 export const floorFree = (stage = STAGE) => stage != null && stage >= 3;
 
