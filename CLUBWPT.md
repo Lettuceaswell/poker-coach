@@ -14,6 +14,7 @@ Levi's ask: how the app feels now compared with the top products; where we can b
 | A6 | His own site's hand review grades him against GTO. | **True.** ClubWPT bought Upswing in August 2025. Its paid Hand Analysis, built on Lucid Trainer, grades every hand you play against GTO. It will call profitable exploits "mistakes". | pokerlistings "from sweepstakes poker to poker solver" |
 | A8 | His real hands can be imported. | **False.** There's no export and no tracker support. Entering hands by hand is the only route. | pokertracker.com forum t=104895; americanhandconverter.com ClubWPT page |
 | A7 | Stacks are 100 BB. | **Mostly.** Buy-ins run 50–200 BB (single source); auto top-up exists. 100 BB stays the default. | WPD (UNVERIFIED) |
+| A9 | Tables play with antes. | **No per-hand ante (Levi, 2026-12-09).** A new player posts 1 BB once when joining a table (a post-to-play), then hands are blinds only. Solves stay blinds-only. Straddles not reported. Tip: join just before the big blind reaches your seat. | Levi |
 
 ## B. The app today against that game (measured tonight)
 
