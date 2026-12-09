@@ -331,7 +331,7 @@
   {
    "id": "rung.outs",
    "stage": 1,
-   "says": "Count your outs. One card to come: outs x 2. Two cards and no more bets: outs x 4.",
+   "says": "Count your outs, each card once. One card to come: outs x 2. Two cards and no more bets: outs x 4.",
    "worksWhen": "With a draw: a flush draw has 9 outs, an open-ended straight draw 8, a gutshot 4.",
    "stopsWhen": "Facing a bet on the flop you only buy one card for that price: use x 2, not x 4. An out that also gives him a better hand (a flush card when he could hold a bigger flush) is worth less.",
    "nextLayer": "card:equity",
@@ -346,7 +346,7 @@
    "id": "rung.whos-who",
    "stage": 1,
    "says": "Name each player by what he does: how many hands he plays, and whether he bets or just calls.",
-   "worksWhen": "After you have seen him play a few hands: plays many hands and calls = calling station; almost every hand, calling even big bets = big fish; many hands, betting and raising = maniac; some hands, betting mostly good ones = casual player; few hands, raised = regular.",
+   "worksWhen": "After you have seen him play a few hands: plays many hands and calls = calling station; almost every hand, calling even big bets = big fish; many hands, betting and raising = maniac; some hands (3 to 5 in 10), calling more than betting = casual player; few or some hands, raising instead of calling = regular.",
    "stopsWhen": "A read from a few hands is a guess. When you are under 5 in 10 sure, play him as the table average: loose and passive.",
    "nextLayer": "read.unsure",
    "proof": {
@@ -359,7 +359,7 @@
   {
    "id": "rung.light-call",
    "stage": 1,
-   "says": "Facing a flop or turn bet: call when your chance to be best after the next card (outs x 2 for a draw) beats the price, call / (pot + call); fold when it does not. A weak pair often does not, even against a small bet.",
+   "says": "Facing a flop or turn bet: call when your chance to be best after the next card (outs x 2 for a draw, plus 3 outs for each of your cards above the board) beats the price, call / (pot + call); fold when it does not. A weak pair often does not, even against a small bet.",
    "worksWhen": "Against one or two passive players who bet with a pair or better, when you count only the next card.",
    "stopsWhen": "Against a calling station a big draw can call a little more: he pays you when you hit. A weak pair facing a big bet with more streets to come loses more later than the price shows.",
    "nextLayer": "price.later",
@@ -457,7 +457,7 @@
   {
    "id": "card.position",
    "stage": 1,
-   "says": "Play more hands from late seats and fewer from early seats.",
+   "says": "Play fewer hands from early seats and more from the button: acting last after the flop is worth chips.",
    "worksWhen": "Before the flop at a full table, and after the flop when you act last.",
    "stopsWhen": "The blinds act first after the flop in every hand, so they play fewer hands, not more, even though they already paid.",
    "nextLayer": "card:spr",

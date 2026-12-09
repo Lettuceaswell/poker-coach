@@ -101,22 +101,28 @@ const clsParts = (cls) => { const r = Math.floor(cls / 13), c = cls % 13; return
 const clsOf = (hi, lo, suited) => (hi === lo ? hi * 13 + hi : suited ? hi * 13 + lo : lo * 13 + hi);
 const ans = (m) => (!m ? null : m.raise >= 0.75 ? 'raise' : m.fold >= 0.75 ? 'fold' : null);
 const RN = (r) => (r === 8 ? '10' : RK[r]);
-// the chart in plain groups: per seat, the weakest pair, suited ace, offsuit ace ... that raises (Balanced, >= 75% raise)
+// the chart in plain groups: per seat, for each top card (pairs, aces, kings ... threes, suited and offsuit) the weakest
+// second card that still raises (Balanced, >= 75% raise), plus any raise the groups miss: the words cover every raise (W2-CURRICULUM teach-back)
+const PLURAL = ['twos', 'threes', 'fours', 'fives', 'sixes', 'sevens', 'eights', 'nines', 'tens', 'jacks', 'queens', 'kings', 'aces'];
 function chartWords(chart) {
   const out = {};
   for (const s of SEATS) {
     const raises = (cls) => ans(chart[s][cls]) === 'raise';
-    const low = (f) => { let lo = null; for (let k = 12; k >= 0; k--) { if (f(k)) lo = k; else if (lo != null) break; } return lo; };
-    const pair = low(k => raises(clsOf(k, k))), sa = low(k => k < 12 && raises(clsOf(12, k, true))), oa = low(k => k < 12 && raises(clsOf(12, k, false)));
-    const sk = low(k => k < 11 && raises(clsOf(11, k, true))), ok = low(k => k < 11 && raises(clsOf(11, k, false)));
+    const low = (top, f) => { let lo = null; for (let k = top; k >= 0; k--) { if (f(k)) lo = k; else break; } return lo; };
     const share = (() => { let n = 0; for (let cls = 0; cls < 169; cls++) { const p = clsParts(cls), w = p.pair ? 6 : p.suited ? 4 : 12; n += (chart[s][cls] ? chart[s][cls].raise : 0) * w; } return n / 1326; })();
-    const parts = [];
-    if (pair != null) parts.push(`pairs ${RN(pair)}-${RN(pair)} and up`);
-    if (sa != null) parts.push(`suited aces A-${RN(sa)} and up`);
-    if (oa != null) parts.push(`offsuit aces A-${RN(oa)} and up`);
-    if (sk != null) parts.push(`suited kings K-${RN(sk)} and up`);
-    if (ok != null) parts.push(`offsuit kings K-${RN(ok)} and up`);
-    out[s] = { words: `${SEAT_WORDS[s]}: ${parts.join(', ')}${s === 'BTN' || s === 'CO' ? ', plus suited connectors and more' : ''}.`, share: +share.toFixed(3) };
+    const parts = [], covered = new Set();
+    const pair = low(12, k => raises(clsOf(k, k)));
+    if (pair != null) { parts.push(`pairs ${RN(pair)}-${RN(pair)} and up`); for (let k = pair; k <= 12; k++) covered.add(clsOf(k, k)); }
+    for (let hi = 12; hi >= 1; hi--) for (const suited of [true, false]) {
+      const lo = low(hi - 1, k => raises(clsOf(hi, k, suited)));
+      if (lo == null) continue;
+      for (let k = lo; k < hi; k++) covered.add(clsOf(hi, k, suited));
+      parts.push(`${suited ? 'suited' : 'offsuit'} ${PLURAL[hi]} ${RN(hi)}-${RN(lo)}${lo < hi - 1 ? ' and up' : ''}`);
+    }
+    const also = [];
+    for (let cls = 0; cls < 169; cls++) if (raises(cls) && !covered.has(cls)) { const p = clsParts(cls); also.push(p.pair ? `${RN(p.hi)}-${RN(p.hi)}` : `${RN(p.hi)}-${RN(p.lo)} ${p.suited ? 'suited' : 'offsuit'}`); }
+    if (also.length) parts.push('also ' + also.join(', '));
+    out[s] = { words: `${SEAT_WORDS[s]}: ${parts.join(', ')}.`, share: +share.toFixed(3) };
   }
   return out;
 }
@@ -197,7 +203,7 @@ for (const [i, [b, h1, h2]] of OU_DRAWS.entries()) {
 const WW = 'club-floor-whos-who';
 export const TYPE_KEYS = ['station', 'bigfish', 'casual', 'maniac', 'reg'];
 const TYPE_LABEL = { station: 'Calling station', bigfish: 'Big fish', casual: 'Casual player', maniac: 'Maniac', reg: 'Regular', average: 'Not sure: play him as the table average' };
-const TYPE_WHY = { station: 'plays a lot of hands and calls bets, but rarely bets or raises without a good hand', bigfish: 'plays almost every hand and calls even big bets with weak hands', casual: 'plays some hands, calls more than he bets, and bets mostly with good hands', maniac: 'plays a lot of hands and bets and raises most of them, weak hands too', reg: 'plays few hands, raises when he plays, and folds when he is beaten' };
+const TYPE_WHY = { station: 'plays a lot of hands and calls bets, but rarely bets or raises without a good hand', bigfish: 'plays almost every hand and calls even big bets with weak hands', casual: 'plays some hands, calls more than he bets, and bets mostly with good hands', maniac: 'plays a lot of hands and bets and raises most of them, weak hands too', reg: 'plays few or some hands (up to about 4 in 10), raises when he plays instead of calling, and folds when he is beaten' };
 const WW_PAIRS = [
   ['He has played 7 of the last 10 hands. He calls bets on every street and has raised once in an hour. At showdown he had second pair.', 'station',
    'He has played 7 of the last 10 hands. He bets or raises almost every time he is in, and at showdown he had ace-high.', 'maniac', 'whether he bets: calling a lot is a station, betting a lot is a maniac'],
@@ -258,7 +264,8 @@ function lcItem({ board, hero, arch, P, frac, kinds, rangeWords }) {
   const pick = call.bb > 0 ? 'call' : 'fold', p = pick === 'call' ? call : fold, o = pick === 'call' ? fold : call;
   const clear = p.lo > o.hi && Math.abs(call.bb) >= 1 && gradeOptions(p, o).tier === 'mistake';
   const c = classify(heroC, boardC), need = b / (potIn + b), street = c.street;
-  const outsW = c.outs ? ` ${c.outs} outs x 2 = about ${2 * c.outs}% to hit the next card.` : '';
+  const topB = Math.max(...boardC.map(x => x >> 2)), overN = c.strength === 'draw' ? heroC.filter(x => (x >> 2) > topB).length : 0, outsN = (c.outs || 0) + 3 * overN;
+  const outsW = c.outs ? (overN ? ` ${c.outs} outs + 3 for ${overN === 1 ? 'your card' : 'each of your 2 cards'} above the board = ${outsN} outs x 2 = about ${2 * outsN}% to be best after the next card.` : ` ${c.outs} outs x 2 = about ${2 * c.outs}% to hit the next card.`) : '';
   return { kind: 'bb', src: 'equity', clear, street, nPlayers: 2, board: pretty(board), hand: pretty(hero), pot: potIn, toCall: b, priceBase: P,
     line: `${cap(ARCH_WORDS[arch])} bets ${b} BB into ${P} BB on the ${street} (about ${pc(frac)}% of the pot before his bet).`,
     reads: [{ pos: 'Bettor', arch: arch === 'fish' ? 'fish' : 'casual', p: 0.7 }],
@@ -377,7 +384,7 @@ function szItem({ board, hero, P }) {
   const s = opts.slice().sort((x, y) => y.bb - x.bb), c = classify(heroC, boardC);
   const clear = s[0].bb - s[1].bb >= 1.0 && gradeOptions(s[0], s[1]).tier === 'mistake';
   return { kind: 'bb', src: 'counted', clear, street: 'river', nPlayers: 2, board: pretty(board), hand: pretty(hero), pot: P, toCall: 0, line: `River, heads-up. A calling station checks to you. Pot ${P} BB.`,
-    reads: [{ pos: 'Station', arch: 'fish', p: 0.7 }], opts, pick: s[0].key, rule: 'size.by-strength', name: c.name, strength: c.strength,
+    reads: [{ pos: 'The other player', arch: 'fish', p: 0.7 }], opts, pick: s[0].key, rule: 'size.by-strength', name: c.name, strength: c.strength,
     why: `${cap(c.name)}. Counted against a stated station range (he reached the river with ace-high or better; he calls a third-pot bet with all of it, a three-quarter bet with any pair): check ${opts[0].bb.toFixed(1)} BB, small ${opts[1].bb.toFixed(1)} BB, big ${opts[2].bb.toFixed(1)} BB on average. A model of a station, not a solve.` };
 }
 const SZ_PAIRS = [ // 'hand': a strong hand against second pair on one board; 'river': the same hand, a blank against a flush-completing river

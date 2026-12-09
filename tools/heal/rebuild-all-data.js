@@ -6,7 +6,7 @@
 //   byte; a full model re-price is `node tools/build-club-post-items.js`, hours, run as a systemd-run unit), the rung values for
 //   the home leak ranking, then the registry fold: rules in data/rules-curriculum.json that data/rules.json (W2-DECIDER) lacks are
 //   appended to it; for an id both hold, data/rules.json wins.
-// Usage: node tools/heal/rebuild-all-data.js [--check]   (--check: rebuild, then run tools/heal/curriculum-test.js)
+// Usage: node tools/heal/rebuild-all-data.js [--check]   (--check: rebuild, then run tools/heal/curriculum-test.js and teachback-test.js)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,5 +34,5 @@ if (fs.existsSync(REG) && fs.existsSync(CUR)) {
   if (add.length) { reg.rules = [...(reg.rules || []), ...add]; fs.writeFileSync(REG, JSON.stringify(reg, null, 1) + '\n'); }
   console.log(`ok    registry: ${add.length} curriculum rules folded into data/rules.json (${have.size} already there)`);
 } else console.log('skip  registry fold: data/rules.json (W2-DECIDER) not in this tree; js/rulebook.js reads data/rules-curriculum.json');
-if (process.argv.includes('--check')) { const r = spawnSync(process.execPath, ['tools/heal/curriculum-test.js'], { cwd: ROOT, stdio: 'inherit' }); if (r.status) failed++; }
+if (process.argv.includes('--check')) for (const t of ['tools/heal/curriculum-test.js', 'tools/heal/teachback-test.js']) { const r = spawnSync(process.execPath, [t], { cwd: ROOT, stdio: 'inherit' }); if (r.status) failed++; }
 process.exit(failed ? 1 : 0);

@@ -457,7 +457,7 @@ export const CONCEPTS = [
     gen: {
       what() {
         const T = [['He plays many hands and calls bets, but rarely bets or raises.', 'Calling station'], ['He plays almost every hand and calls even big bets with weak hands.', 'Big fish'],
-          ['He plays a lot of hands and bets and raises most of them.', 'Maniac'], ['He plays some hands, calls more than he bets, and bets mostly good hands.', 'Casual player'], ['He plays few hands, raises when he plays, and folds when beaten.', 'Regular']];
+          ['He plays a lot of hands and bets and raises most of them.', 'Maniac'], ['He plays some hands, calls more than he bets, and bets mostly good hands.', 'Casual player'], ['He plays few or some hands, raises instead of calling, and folds when beaten.', 'Regular']];
         const t = pick(T);
         return { q: `${t[0]} What is he?`, choices: shuffle(T.map(x => ({ label: x[1], ok: x[1] === t[1] }))), explain: `${t[1]}: ${t[0].toLowerCase()}` };
       },

@@ -3,27 +3,27 @@
  "built": "tools/build-floor-items.js: every answer computed (handclass, the 8-handed Balanced solve, seat order, outs, the type list, counted equity, probability)",
  "chart": {
   "UTG": {
-   "words": "first seat (UTG): pairs 9-9 and up, suited aces A-9 and up, offsuit aces A-10 and up, suited kings K-10 and up, offsuit kings K-Q and up.",
+   "words": "first seat (UTG): pairs 9-9 and up, suited aces A-9 and up, offsuit aces A-10 and up, suited kings K-10 and up, offsuit kings K-Q, suited queens Q-J.",
    "share": 0.102
   },
   "UTG1": {
-   "words": "second seat (UTG+1): pairs 8-8 and up, suited aces A-8 and up, offsuit aces A-10 and up, suited kings K-10 and up, offsuit kings K-J and up.",
+   "words": "second seat (UTG+1): pairs 8-8 and up, suited aces A-8 and up, offsuit aces A-10 and up, suited kings K-10 and up, offsuit kings K-J and up, suited queens Q-J.",
    "share": 0.118
   },
   "MP": {
-   "words": "middle seat (MP): pairs 7-7 and up, suited aces A-7 and up, offsuit aces A-9 and up, suited kings K-10 and up, offsuit kings K-J and up.",
+   "words": "middle seat (MP): pairs 7-7 and up, suited aces A-7 and up, offsuit aces A-9 and up, suited kings K-10 and up, offsuit kings K-J and up, suited queens Q-10 and up.",
    "share": 0.145
   },
   "HJ": {
-   "words": "hijack (HJ): pairs 5-5 and up, suited aces A-3 and up, offsuit aces A-7 and up, suited kings K-10 and up, offsuit kings K-J and up.",
+   "words": "hijack (HJ): pairs 5-5 and up, suited aces A-3 and up, offsuit aces A-7 and up, suited kings K-10 and up, offsuit kings K-J and up, suited queens Q-10 and up, offsuit queens Q-J, suited jacks J-10.",
    "share": 0.19
   },
   "CO": {
-   "words": "cutoff (CO): pairs 3-3 and up, suited aces A-2 and up, offsuit aces A-4 and up, suited kings K-9 and up, offsuit kings K-10 and up, plus suited connectors and more.",
+   "words": "cutoff (CO): pairs 3-3 and up, suited aces A-2 and up, offsuit aces A-4 and up, suited kings K-9 and up, offsuit kings K-10 and up, suited queens Q-9 and up, offsuit queens Q-10 and up, suited jacks J-9 and up, suited tens 10-9.",
    "share": 0.263
   },
   "BTN": {
-   "words": "button (BTN): pairs 2-2 and up, suited aces A-2 and up, offsuit aces A-2 and up, suited kings K-2 and up, offsuit kings K-5 and up, plus suited connectors and more.",
+   "words": "button (BTN): pairs 2-2 and up, suited aces A-2 and up, offsuit aces A-2 and up, suited kings K-2 and up, offsuit kings K-5 and up, suited queens Q-2 and up, offsuit queens Q-8 and up, suited jacks J-6 and up, offsuit jacks J-9 and up, suited tens 10-6 and up, offsuit tens 10-9, suited nines 9-6 and up, suited eights 8-6 and up, suited sevens 7-6, suited sixes 6-5, suited fives 5-4.",
    "share": 0.459
   }
  },
@@ -3026,7 +3026,7 @@
    ],
    "pick": "reg",
    "rule": "rung.whos-who",
-   "why": "Regular: he plays few hands, raises when he plays, and folds when he is beaten.",
+   "why": "Regular: he plays few or some hands (up to about 4 in 10), raises when he plays instead of calling, and folds when he is beaten.",
    "id": "club-floor-whos-who:b3a",
    "rung": "club-floor-whos-who",
    "pair": "club-floor-whos-who:b3",
@@ -3169,7 +3169,7 @@
    ],
    "pick": "reg",
    "rule": "rung.whos-who",
-   "why": "Regular: he plays few hands, raises when he plays, and folds when he is beaten.",
+   "why": "Regular: he plays few or some hands (up to about 4 in 10), raises when he plays instead of calling, and folds when he is beaten.",
    "id": "club-floor-whos-who:b5b",
    "rung": "club-floor-whos-who",
    "pair": "club-floor-whos-who:b5",
@@ -3223,7 +3223,7 @@
    ],
    "pick": "reg",
    "rule": "rung.whos-who",
-   "why": "Regular: he plays few hands, raises when he plays, and folds when he is beaten.",
+   "why": "Regular: he plays few or some hands (up to about 4 in 10), raises when he plays instead of calling, and folds when he is beaten.",
    "id": "club-floor-whos-who:b6b",
    "rung": "club-floor-whos-who",
    "pair": "club-floor-whos-who:b6",
@@ -3331,7 +3331,7 @@
    ],
    "pick": "reg",
    "rule": "rung.whos-who",
-   "why": "Regular: he plays few hands, raises when he plays, and folds when he is beaten.",
+   "why": "Regular: he plays few or some hands (up to about 4 in 10), raises when he plays instead of calling, and folds when he is beaten.",
    "id": "club-floor-whos-who:b8b",
    "rung": "club-floor-whos-who",
    "pair": "club-floor-whos-who:b8",
@@ -3659,7 +3659,7 @@
     "loose": 0.265,
     "need": 0.199
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 25% of the time (24-27% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 25% of the time (24-27% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:q1a",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:q1",
@@ -3867,7 +3867,7 @@
     "loose": 0.265,
     "need": 0.199
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 25% of the time (24-27% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 25% of the time (24-27% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:q9a",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:q9",
@@ -3919,7 +3919,7 @@
     "loose": 0.265,
     "need": 0.353
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 25% of the time (24-27% for a tighter or looser range). The price: 24 / (44 + 24) = 35%. Below the price: fold. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 25% of the time (24-27% for a tighter or looser range). The price: 24 / (44 + 24) = 35%. Below the price: fold. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:q9b",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:q9",
@@ -4075,7 +4075,7 @@
     "loose": 0.279,
     "need": 0.167
    },
-   "why": "Jack high + open-ended straight draw. 8 outs x 2 = about 16% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 27% of the time (25-28% for a tighter or looser range). The price: 5 / (25 + 5) = 17%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Jack high + open-ended straight draw. 8 outs + 3 for each of your 2 cards above the board = 14 outs x 2 = about 28% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 27% of the time (25-28% for a tighter or looser range). The price: 5 / (25 + 5) = 17%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:q13a",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:q13",
@@ -4127,7 +4127,7 @@
     "loose": 0.279,
     "need": 0.333
    },
-   "why": "Jack high + open-ended straight draw. 8 outs x 2 = about 16% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 27% of the time (25-28% for a tighter or looser range). The price: 20 / (40 + 20) = 33%. Below the price: fold. (Counted for one card, no later bets.)",
+   "why": "Jack high + open-ended straight draw. 8 outs + 3 for each of your 2 cards above the board = 14 outs x 2 = about 28% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 27% of the time (25-28% for a tighter or looser range). The price: 20 / (40 + 20) = 33%. Below the price: fold. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:q13b",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:q13",
@@ -4179,7 +4179,7 @@
     "loose": 0.288,
     "need": 0.199
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g0ha",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g0h",
@@ -4283,7 +4283,7 @@
     "loose": 0.288,
     "need": 0.199
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 6.6 / (26.6 + 6.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g0pa",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g0p",
@@ -4335,7 +4335,7 @@
     "loose": 0.288,
     "need": 0.375
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 30 / (50 + 30) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 30 / (50 + 30) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g0pb",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g0p",
@@ -4387,7 +4387,7 @@
     "loose": 0.304,
     "need": 0.198
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (28-30% for a tighter or looser range). The price: 7.9 / (31.9 + 7.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for each of your 2 cards above the board = 15 outs x 2 = about 30% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (28-30% for a tighter or looser range). The price: 7.9 / (31.9 + 7.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g1ha",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g1h",
@@ -4491,7 +4491,7 @@
     "loose": 0.304,
     "need": 0.198
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (28-30% for a tighter or looser range). The price: 7.9 / (31.9 + 7.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for each of your 2 cards above the board = 15 outs x 2 = about 30% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (28-30% for a tighter or looser range). The price: 7.9 / (31.9 + 7.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g1pa",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g1p",
@@ -4543,7 +4543,7 @@
     "loose": 0.304,
     "need": 0.375
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (28-30% for a tighter or looser range). The price: 36 / (60 + 36) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for each of your 2 cards above the board = 15 outs x 2 = about 30% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (28-30% for a tighter or looser range). The price: 36 / (60 + 36) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g1pb",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g1p",
@@ -4595,7 +4595,7 @@
     "loose": 0.304,
     "need": 0.198
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (29-30% for a tighter or looser range). The price: 5.9 / (23.9 + 5.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for each of your 2 cards above the board = 15 outs x 2 = about 30% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (29-30% for a tighter or looser range). The price: 5.9 / (23.9 + 5.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g3ha",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g3h",
@@ -4699,7 +4699,7 @@
     "loose": 0.304,
     "need": 0.198
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (29-30% for a tighter or looser range). The price: 5.9 / (23.9 + 5.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for each of your 2 cards above the board = 15 outs x 2 = about 30% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (29-30% for a tighter or looser range). The price: 5.9 / (23.9 + 5.9) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g3pa",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g3p",
@@ -4751,7 +4751,7 @@
     "loose": 0.304,
     "need": 0.375
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (29-30% for a tighter or looser range). The price: 27 / (45 + 27) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for each of your 2 cards above the board = 15 outs x 2 = about 30% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 30% of the time (29-30% for a tighter or looser range). The price: 27 / (45 + 27) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g3pb",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g3p",
@@ -4803,7 +4803,7 @@
     "loose": 0.287,
     "need": 0.199
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 8.6 / (34.6 + 8.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 8.6 / (34.6 + 8.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g4ha",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g4h",
@@ -4907,7 +4907,7 @@
     "loose": 0.287,
     "need": 0.199
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 8.6 / (34.6 + 8.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 8.6 / (34.6 + 8.6) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g4pa",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g4p",
@@ -4959,7 +4959,7 @@
     "loose": 0.287,
     "need": 0.375
    },
-   "why": "Ace high + nut flush draw. 9 outs x 2 = about 18% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 39 / (65 + 39) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
+   "why": "Ace high + nut flush draw. 9 outs + 3 for your card above the board = 12 outs x 2 = about 24% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 28% of the time (24-29% for a tighter or looser range). The price: 39 / (65 + 39) = 38%. Below the price: fold. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g4pb",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g4p",
@@ -5011,7 +5011,7 @@
     "loose": 0.279,
     "need": 0.199
    },
-   "why": "Jack high + open-ended straight draw. 8 outs x 2 = about 16% to hit the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 27% of the time (25-28% for a tighter or looser range). The price: 7.3 / (29.3 + 7.3) = 20%. Above the price: call. (Counted for one card, no later bets.)",
+   "why": "Jack high + open-ended straight draw. 8 outs + 3 for each of your 2 cards above the board = 14 outs x 2 = about 28% to be best after the next card. Counted against his betting hands (second pair or better; tighter: top pair or better; looser: any pair), you are best after the next card about 27% of the time (25-28% for a tighter or looser range). The price: 7.3 / (29.3 + 7.3) = 20%. Above the price: call. (Counted for one card, no later bets.)",
    "id": "club-post-light-call:g5ha",
    "rung": "club-post-light-call",
    "pair": "club-post-light-call:g5h",
@@ -5915,7 +5915,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 100 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -5967,7 +5967,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 100 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6019,7 +6019,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6071,7 +6071,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 90 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6123,7 +6123,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6175,7 +6175,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6227,7 +6227,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 80 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6279,7 +6279,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 80 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6331,7 +6331,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 70 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6383,7 +6383,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 70 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6435,7 +6435,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 125 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6487,7 +6487,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 125 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6539,7 +6539,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 125 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6591,7 +6591,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 125 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6643,7 +6643,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6695,7 +6695,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6747,7 +6747,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
@@ -6799,7 +6799,7 @@
    "line": "River, heads-up. A calling station checks to you. Pot 110 BB.",
    "reads": [
     {
-     "pos": "Station",
+     "pos": "The other player",
      "arch": "fish",
      "p": 0.7
     }
