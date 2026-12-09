@@ -13,16 +13,16 @@ const reset = () => { globalThis.localStorage = new Mem(); C.reset(); LS.reset()
 const run = (bits, o) => { for (const b of bits) live(b === '1', o); return LS.evaluate(H.history.leaks); };
 const rep = (s, n) => s.repeat(n);
 
-// 1 improving: 20 at 25% then 20 at 90% closes only once the last 20 qualify, never before 40 chances
+// 1 improving: 20 at 25% then 90% closes once 35 chances after the first window qualify (HEAL), never before 55 chances
 reset();
 const before = rep('0001', 5);              // 25%
 let closedEarly = false;
 for (let i = 0; i < before.length; i++) { live(before[i] === '1'); if (LS.evaluate(H.history.leaks).length) closedEarly = true; }
 ok(!closedEarly && !LS.isClosed(WHERE), 'a leak with 20 chances at 25% stays open');
-const after = rep('1111111110', 2);        // 90%
+const after = rep('1111111110', 4);        // 90%
 let firstClose = -1;
 for (let i = 0; i < after.length; i++) { live(after[i] === '1'); if (LS.evaluate(H.history.leaks).length && firstClose < 0) firstClose = i + 1; }
-ok(LS.isClosed(WHERE) && firstClose === 20, `improving closes only after the full window (closed at +${firstClose}, total ${C.accuracy(WHERE, { source: 'live' }).chances})`);
+ok(LS.isClosed(WHERE) && firstClose === 35, `improving closes only after the full window (closed at +${firstClose}, total ${C.accuracy(WHERE, { source: 'live' }).chances})`);
 const sp = LS.spots()[WHERE];
 ok(sp.before.pct === 25 && sp.now.pct === 90 && sp.before.n === 20 && sp.now.n === 20, `store holds before ${sp.before.pct} now ${sp.now.pct}`);
 ok(LS.pendingClosed().length === 1 && LS.pendingClosed()[0].where === WHERE, 'pendingClosed lists it once');
@@ -46,7 +46,7 @@ ok(a.length === 0 && C.accuracy(WHERE, { source: 'live' }).chances === 20, 'assi
 reset(); run(rep('1110111', 6)); ok(!LS.isClosed(WHERE), 'steady 86% from the start has no gain over before: not closed');
 
 // 6 close -> regress -> reopen -> cannot close without fresh criterion
-reset(); run(rep('0001', 5)); run(rep('1111111110', 2)); ok(LS.isClosed(WHERE), 'closed');
+reset(); run(rep('0001', 5)); run(rep('1111111110', 4)); ok(LS.isClosed(WHERE), 'closed');
 run(rep('1', 5)); ok(LS.isClosed(WHERE), 'a few more right keeps it closed');
 run(rep('0', 3)); ok(LS.isClosed(WHERE), 'a small slip (last 15: 3 wrong, 80%) keeps it closed');
 run(rep('0', 5));
@@ -59,10 +59,11 @@ let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; re
 let events = 0;
 for (let run_ = 0; run_ < 200; run_++) { reset(); let n = 0; for (let i = 0; i < 8 * 24; i++) { live(rnd() > 0.7); n += LS.evaluate(H.history.leaks).length; } events += n; }
 ok(events === 0, `stagnant learner (error 0.7, 192 chances, 200 seeded runs): ${events} closes`);
-// lucky-but-flat 80% from day one (high accuracy, no gain) never closes either
-events = 0;
-for (let run_ = 0; run_ < 200; run_++) { reset(); for (let i = 0; i < 192; i++) { live(rnd() > 0.2); events += LS.evaluate(H.history.leaks).length; } }
-ok(events <= 2, `flat 80% learner (200 runs x 150 looks, no real gain): ${events} closes (<= 1% allowed: a lucky cold first window is indistinguishable from a real gain)`);
+// HEAL send-back: a steady 80% player closing is correct (80% is the bar we tell him; the one-button gate stops the farmers).
+// A steady 70% player stays under it: closes within 120 chances in under 5% of 200 seeded runs (targets: constant-policy-test).
+let runs70 = 0;
+for (let run_ = 0; run_ < 200; run_++) { reset(); let c = 0; for (let i = 0; i < 120; i++) { live(rnd() > 0.3); c += LS.evaluate(H.history.leaks).length; } if (c) runs70++; }
+ok(runs70 < 10, `flat 70% player (200 runs x 120 chances): closes in ${runs70} runs (< 5%)`);
 // improving learner 30% -> 90% closes in most seeded runs
 let closedRuns = 0;
 for (let run_ = 0; run_ < 200; run_++) { reset(); let c = 0; for (let i = 0; i < 80; i++) { live(rnd() < (i < 25 ? 0.3 : 0.92)); c += LS.evaluate(H.history.leaks).length; } if (c) closedRuns++; }
@@ -78,7 +79,7 @@ try {
     const g = { players: [{ isHero: true, cards: [1, 2], stack: 100, totalIn: 0 }], positions: () => ['BTN'], bb: 2, board: [], result: null };
     const go = (pos, right) => { const r = { street: 'preflop', pos, sit: 'first in', chosen: right ? 'r' : 'f', mix: mixA, quality: 'exact' }; r.leak = H.leakOf(r); H.beginHand(g); H.logDecision(r); H.endHand(g); };
     for (const b of '0001'.repeat(5)) go('BTN', b === '1');
-    for (const b of '1111111110'.repeat(2)) go('BTN', b === '1');
+    for (const b of '1111111110'.repeat(4)) go('BTN', b === '1');
     for (let i = 0; i < 12; i++) go('CO', false);            // open leak, fewer chances
     return { closed: LS.spots() };
   });

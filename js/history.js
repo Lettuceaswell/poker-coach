@@ -5,6 +5,7 @@ import { EQ_VS_RANDOM } from './strength.js';
 import * as CH from './chances.js';
 import * as CLUB from './club-store.js';
 import * as CP from './club-post.js';
+import * as CPL from './club-post-leaks.js';
 
 const KEY = 'poker-coach-history-v1';
 const MAX_HANDS = 400;
@@ -50,12 +51,11 @@ export function beginHand(game, mode) {
 export function logDecision(rec) {
   if (!cur) return;
   if (cur.mode === 'clubwpt') {
+    // HEAL B-162: ClubWPT chances, leaks and the vs-this-table record are written when the hand is SAVED (endHand), so a
+    // mid-hand reload that drops the hand leaves no orphan mistake behind
     rec.mode = 'clubwpt';
     cur.decisions.push(rec);
     CLUB.load().live = cur;
-    CH.recordLive(rec);
-    CP.recordDecision(rec); // postflop vs the table answer: counts only when gradingOn (club-post.js)
-    if (!rec.assisted && rec.estimate !== true) addLeak(rec.leak);
     CLUB.persist();
     return;
   }
@@ -71,15 +71,27 @@ export function logDecision(rec) {
 // log time because it was an estimate, and rec.lateGraded stops a second write-back) and persists the store that holds it.
 export function lateGraded(rec, graded) {
   if (!rec) return;
-  if (graded && !rec.lateCounted) { rec.lateCounted = true; if (rec.mode === 'clubwpt') CP.recordDecision(rec); }
-  else if (!graded && rec.mode === 'clubwpt') CP.recordDecision(rec); // R1 B-058: the late answer was withheld: a light call is graded by equity vs price (once)
+  const live = !!(cur && cur.decisions.includes(rec)); // HEAL B-162: still in the live hand: endHand writes it with the rest
+  if (graded && !rec.lateCounted) { rec.lateCounted = true; if (rec.mode === 'clubwpt' && !live) CP.recordDecision(rec); }
+  else if (!graded && rec.mode === 'clubwpt' && !live) CP.recordDecision(rec); // R1 B-058: the late answer was withheld: a light call is graded by equity vs price (once)
   if (rec.mode === 'clubwpt') CLUB.persist(); else persist();
+}
+// HEAL B-162: write a finished ClubWPT hand's decisions into the per-spot chances, the leak list and the vs-this-table record
+function bookClubHand(h) {
+  for (const rec of h.decisions || []) {
+    if (rec.booked) continue;
+    rec.booked = 1;
+    CH.recordLive(rec);
+    CP.recordDecision(rec); // postflop vs the table answer: counts only when gradingOn (club-post.js); once (rec.cp)
+    if (!rec.assisted && rec.estimate !== true) addLeak(rec.leak);
+  }
 }
 
 // leaks: only clear mistakes on exact/solved spots count
 export function addLeak(leak) {
-  if (!leak) return;
-  if (leak.mode === 'clubwpt') { CLUB.addLeak(leak); return; }
+  if (!leak || leak.added) return;
+  leak.added = 1; // once per decision (the 6-max price lands async; ClubWPT books at endHand)
+  if (leak.mode === 'clubwpt') { CLUB.addLeak(leak); const L = CLUB.leaks()[leak.key]; if (L && leak.kind) L.kind = leak.kind; CLUB.persist(); return; }
   const L = db.leaks[leak.key] || { key: leak.key, label: leak.label, n: 0, cost: 0, ev: 0, last: 0 };
   L.n++; L.cost += leak.cost; if (leak.ev) L.ev += leak.ev; L.last = Date.now();
   db.leaks[leak.key] = L;
@@ -103,17 +115,39 @@ export function endHand(game) {
   if (club) {
     const S = CLUB.load();
     S.hands.push(done);
-    if (S.hands.length > MAX_HANDS) S.hands = S.hands.slice(-MAX_HANDS);
     S.live = null;
+    bookClubHand(done);
+    if (S.hands.length > MAX_HANDS) S.hands = capStore(S, S.hands, 'clubwpt');
     CLUB.persist();
     return done;
   }
   db.hands.push(done);
-  if (db.hands.length > MAX_HANDS) db.hands = db.hands.slice(-MAX_HANDS);
+  if (db.hands.length > MAX_HANDS) db.hands = capStore(db, db.hands, 'six');
   db.live = null;
   persist();
   return done;
 }
+
+// HEAL B-126 / B-129: the 400-hand store cap. Hands that leave the store are first added to the ledger's permanent per-day totals
+// (ledger.js retire), so lifetime counts never fall as he plays; a dropped hand that holds a priced mistake of a leak that is still
+// open is kept in store.pinned (newest PIN_MAX), so the hands behind a live leak's price stay reachable ("Where it happened").
+export const PIN_MAX = 60;
+let retireFn = null;
+export function setRetire(fn) { retireFn = fn; }
+function capStore(S, hands, scope) {
+  const drop = hands.slice(0, hands.length - MAX_HANDS), keep = hands.slice(-MAX_HANDS);
+  if (retireFn) for (const h of drop) retireFn(h, scope);
+  const pin = drop.filter(h => pinnable(h, scope));
+  if (pin.length) S.pinned = [...(S.pinned || []), ...pin].slice(-PIN_MAX);
+  if (S.pinned) S.pinned = S.pinned.filter(h => pinnable(h, scope)); // a leak that closed releases its hands
+  return keep;
+}
+function pinnable(h, scope) {
+  const ds = h.decisions || [];
+  if (scope === 'clubwpt') { const cl = new Set(CP.closed()); return ds.some(d => d.cp && d.postLeak && !cl.has(d.postLeak) && d.br && d.br.lossBB > 0 && CPL.isMistake(d)); }
+  return ds.some(d => d.leak && d.leak.ev > 0 && !d.assisted && db.leaks[d.leak.key]);
+}
+export const pinnedHands = (scope) => ((scope === 'clubwpt' ? CLUB.load().pinned : db.pinned) || []);
 
 // After the hero's BB hand the orbit closes. Returns the orbit's hands or null.
 export function closeOrbitIfDue(lastHand) {
@@ -180,10 +214,15 @@ export function spotOf(d) {
   return `${d.street} ${d.firstAct ? 'acting first' : 'checked to'}`;
 }
 // Classify a decision against the solver mix: too tight / loose / passive / aggressive
+// HEAL B-198: at the ClubWPT table a preflop leak is graded on the TABLE answer (rec.tmix, the mix that coloured his chip) when one
+// existed, booked under '<where>|<dir>|table' with kind 'table'; without one it is a Balanced leak (kind 'balanced'), kept in its
+// own list. The two are never ranked or summed together (CLAUDE.md).
 export function leakOf(rec) {
   if (rec.assisted || rec.estimate === true) return null;
-  if (!rec.mix || !rec.mix.length || !(rec.quality === 'exact' || rec.quality === 'solved')) return null;
-  const by = {}; rec.mix.forEach(m => { by[m.t] = (by[m.t] || 0) + m.freq; });
+  const tbl = rec.mode === 'clubwpt' && rec.street === 'preflop' && rec.tmix && rec.tmix.length;
+  const mix = tbl ? rec.tmix : rec.mix;
+  if (!mix || !mix.length || !(tbl || rec.quality === 'exact' || rec.quality === 'solved')) return null;
+  const by = {}; mix.forEach(m => { by[m.t] = (by[m.t] || 0) + m.freq; });
   const f = by[rec.chosen] ?? 0;
   if (f >= 0.15) return null; // in the strategy often enough
   const play = (by.c || 0) + (by.r || 0);
@@ -194,9 +233,9 @@ export function leakOf(rec) {
   else dir = 'too aggressive';
   const where = spotOf(rec);
   const cost = 1 - f;
-  const ev = rec.street === 'preflop' ? preflopPrice(rec) : (priceOf(rec) ?? 0);
-  const out = { key: `${where}|${dir}`, label: `${where}: ${dir}`, cost, ev, play };
-  if (rec.mode === 'clubwpt') out.mode = 'clubwpt';
+  const ev = tbl ? 0 : rec.street === 'preflop' ? preflopPrice(rec) : (priceOf(rec) ?? 0);
+  const out = { key: `${where}|${dir}${tbl ? '|table' : ''}`, label: `${where}: ${dir}`, cost, ev, play };
+  if (rec.mode === 'clubwpt') { out.mode = 'clubwpt'; out.kind = tbl ? 'table' : 'balanced'; }
   return out;
 }
 

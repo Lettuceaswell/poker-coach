@@ -24,7 +24,7 @@ import * as H from './history.js';
 import * as CLUB from './club-store.js';
 import * as CP from './club-post.js';
 import * as CPD from './club-post-drills.js';
-import { isMistake as clubPostMistake, LEAK_IDS } from './club-post-leaks.js';
+import { isMistake as clubPostMistake } from './club-post-leaks.js';
 
 const DAY = 86400000;
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -84,7 +84,12 @@ export function gradeOf(d) {
   const ungraded = !balanced && !table;
   return { balanced, table, ungraded, likely: ungraded && likelyRaw(d) };
 }
+// HEAL B-119: a red Balanced chip on a spot the solver only estimated (not exact/solved: the 8-max placeholder rows, an approximate
+// spot) is not a priced grade, but the replay shows it red, so the Hands row, the Mistakes filter and Clean read it as a likely
+// mistake too (one predicate for all three; no BB is claimed).
+const roughRed = (d) => !d.assisted && !d.unreached && d.gcls === 'r' && d.mix && d.mix.length && !(d.mode === 'clubwpt' && d.street && d.street !== 'preflop');
 function likelyRaw(d) {
+  if (roughRed(d)) return true;
   if (!d.facing || d.need == null || d.eq == null || d.chosen === 'f') return false;
   const top = balancedTop(d);
   return !!top && top.t === 'f' && top.freq >= LIKELY_TOP && d.eq < d.need * LIKELY_EQ_SHARE;
@@ -115,7 +120,7 @@ export function handDot(h) {
 export function clubPostOf(h) {
   let n = 0, ok = 0, bb = 0;
   for (const d of (h && h.decisions) || []) {
-    if (!CP.counts(d)) continue;
+    if (!(d.cp && CP.counts(d))) continue; // the counted vs-this-table record (club-post.js rec.cp): same rule as js/ledger.js
     n++;
     if (clubPostMistake(d)) bb += Math.max(0, d.br.lossBB || 0); else ok++;
   }
@@ -129,12 +134,15 @@ export function clubPostSpots({ since = 0, until = Infinity } = {}) {
   }
   return { n, ok, bb: r1(bb) };
 }
+// HEAL B-132 / B-177: the same ranking as the home card (club-post rankedLeaks: expected BB per 100 hands played), then closed ones
+// (B-136: listed apart, priced on their latest window), then "other spots". per100 = BB per 100 hands played; perSpot = per 100 spots.
 export function clubPostLeaks() {
   const ids = CP.data().ids, closed = new Set(CP.closed());
-  return LEAK_IDS.filter(id => ids[id] && ids[id].m).map(id => {
-    const L = ids[id];
-    return { id, words: CP.wordsOf(id), n: L.n, m: L.m, loss: r1(L.loss), per100: r1(100 * L.loss / L.n), closed: closed.has(id) };
-  }).sort((a, b) => b.per100 - a.per100);
+  const row = (id) => { const L = ids[id], p = CP.priceOf(id); return { id, words: CP.wordsOf(id), n: L.n, m: L.m, loss: r1(L.loss), per100: p.per100Hands, perSpot: p.perSpot, maxShare: p.maxShare, early: L.n < CP.PRICED_MIN, closed: closed.has(id), other: id === CP.OTHER }; };
+  const open = CP.rankedLeaks().map(l => row(l.id));
+  const shut = CP.RECORD_IDS.filter(id => closed.has(id) && ids[id]).map(row);
+  const other = ids[CP.OTHER] && ids[CP.OTHER].m ? [row(CP.OTHER)] : [];
+  return [...open, ...shut, ...other];
 }
 
 // ---- drills / warm-up ----

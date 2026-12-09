@@ -1,17 +1,45 @@
-// ClubWPT postflop leak classifier (run 8, HOOKS "ClubWPT postflop leaks"). Pure: no DOM, no storage.
-// leakOfPost(rec) -> one of the seven ids or null. It names the SPOT TYPE where the table answer (rec.br.pick) is the action
-// the leak fails to take, so every such decision is a chance; whether he got it wrong is isMistake(rec), separate.
-// Record fields read (all written by club-post.js decorate()):
+// ClubWPT postflop leak classifier (run 8; HEAL W1-LEDGER rules v2). Pure: no DOM, no storage.
+// HEAL R2 (B-097, B-195): a leak is a DECISION TYPE, scored in both directions. leakOfPost(rec) names the spot type from the
+// situation only (street, bet faced, players, hand class, who bet), never from the right answer, so every spot of the type is a
+// chance whatever the pick, and a one-button player (always fold / always call / always bet) scores what that button is worth there.
+// The one exception is the flop/turn facing-a-bet pair: the same type split by the table answer into its two habits,
+// light-call (the answer is fold: he continues too light) and its mirror over-fold (the answer is to continue: he folds too much).
+// A close on either side is judged on BOTH halves together (leakstate.js judge, FAMILY below), so folding every bet cannot close it.
+// bookOf(rec) = leakOfPost(rec) || OTHER: every graded table spot is booked once (B-099 c: "other spots" holds what no type claims).
+// Whether he got it wrong is isMistake(rec), separate. Record fields read (written by club-post.js decorate()/enrich()):
 //   street, facing (bool), need (toCall/(pot+toCall)), players (live players incl. hero), hero [c,c] + board [c..] (hand class),
-//   br: {pick, chosen, chosenBB, bestBB, lossBB, close, pickLo, chosenHi, posterior:{seat:{reg,casual,fish,bigfish,maniac}}, bettor:seat|null, live:[opp seats]}
+//   br: {pick, chosen, chosenBB, bestBB, lossBB, close, pickLo, chosenHi, opts:[{k,bb,lo,hi}], posterior:{seat:{...}}, bettor, live}
 // Cards are ints 0..51 (rank = c>>2, 0 = deuce .. 12 = ace).
-// Order matters when two spot types overlap: fold-river, call-maniac, thin-value, light-call, no-bluff-station, mw-cbet, pot-control (first match wins).
-// B-058: light-call (flop/turn bet, the table answer is fold) is also graded by equity vs price when the table answer is withheld:
-// eqLightCall(rec) below. That grade is its own record (pc-club-post-v1 ids[light-call].eq), never a vs-this-table grade.
+// Order (first match wins): fold-river, call-maniac, thin-value, flop/turn facing a bet (light-call | over-fold), no-bluff-station,
+// mw-cbet, pot-control; else other.
+// B-058: light-call is also graded by equity vs price when the table answer is withheld: eqLightCall(rec) below. That grade is its
+// own record (pc-club-post-v1 ids[light-call].eq), never a vs-this-table grade.
 import { evalHand } from './cards.js';
 import { tierOf } from './br-view.js';
 
+// LEAK_IDS: the seven drill-backed types (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
+// BOOK_IDS adds the "other spots" bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
 export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call'];
+export const OVER_FOLD = 'club-post-over-fold', OTHER = 'club-post-other';
+export const RECORD_IDS = [...LEAK_IDS, OVER_FOLD];
+export const BOOK_IDS = [...RECORD_IDS, OTHER];
+// the two halves of one decision type: a close needs skill on both (B-097 + the one-button gate)
+export const FAMILY = { 'club-post-light-call': ['club-post-light-call', OVER_FOLD], [OVER_FOLD]: ['club-post-light-call', OVER_FOLD] };
+export const familyOf = (id) => FAMILY[id] || [id];
+// The spot type in plain words (no fault): headings, the closed card, rows with no mistake yet
+export const SPOT_WORDS = {
+  'club-post-fold-river': 'Big river bets from passive players, with a medium hand',
+  'club-post-no-bluff-station': 'No pair, no bet to face, a calling station in the hand',
+  'club-post-thin-value': 'One pair heads-up, no bet to face',
+  'club-post-mw-cbet': 'The flop against several players, no bet to face, without a strong hand',
+  'club-post-call-maniac': 'A maniac bets into your pair',
+  'club-post-pot-control': 'One pair against several players',
+  'club-post-light-call': 'Flop and turn bets where folding is right',
+  [OVER_FOLD]: 'Flop and turn bets where calling or raising is right',
+  [OTHER]: 'Other graded spots',
+};
+// Default sentence per id (the type's classic fault). Shown only when no mistake has been recorded yet; leakWords() below picks
+// the sentence for what he actually chose.
 export const LEAK_WORDS = {
   'club-post-fold-river': 'You call big river bets from passive players with medium hands. They are value most of the time.',
   'club-post-no-bluff-station': 'You bluff when a calling station is in the hand. They call too often for a bluff to work.',
@@ -20,43 +48,97 @@ export const LEAK_WORDS = {
   'club-post-call-maniac': 'You fold too much against a maniac. They bet with a lot of weak hands, so your medium hands can call.',
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
   'club-post-light-call': 'You call flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
+  [OVER_FOLD]: 'You fold to flop and turn bets too often. When the price is small for your hand, call.',
+  [OTHER]: 'Mistakes in other spots: none of the leak types above.',
 };
-// B-007: the leak id names the SPOT TYPE; the sentence he reads is built from the id plus the action family he chose in his
-// mistakes there (actKind of rec.br.chosen: fold | check | call | bet | raise), so a call is never described as a bluff or a bet.
-// LEAK_WORDS[id] is the default (the spot type's main error); a kind with no sentence of its own falls back to it.
+// B-007 / B-195: the sentence he reads = id + the action family he chose in his mistakes there (actKey: fold | check | call | bet |
+// raise, or 'size' when he chose the right action at the wrong size). Every action that can be a mistake in a type has its own
+// sentence, so a tie or an unusual action never falls back to a bet/raise default. No sentence appears under two ids (tested).
 export const LEAK_ACT_WORDS = {
   'club-post-fold-river': {
+    call: LEAK_WORDS['club-post-fold-river'],
     raise: 'You raise big river bets from passive players with medium hands. They are value most of the time.',
+    fold: 'You fold medium hands to big river bets from passive players when the price is good enough to call.',
+    size: 'You raise big river bets from passive players at the wrong size.',
   },
   'club-post-no-bluff-station': {
-    call: 'You call bets with nothing when a calling station is in the hand. With no pair, fold.',
-    fold: 'You fold hands with nothing that are worth a call when a calling station is in the hand.',
+    bet: LEAK_WORDS['club-post-no-bluff-station'],
+    check: 'You check with no pair where a bet works, even with a calling station in the hand.',
+    size: 'You bet with no pair into a calling station at the wrong size.',
   },
   'club-post-thin-value': {
-    bet: 'You bet the wrong size with hands worth a thin value bet. Bet small so worse hands call.',
+    check: 'You check behind one pair heads-up when it is worth a bet. Loose players call with worse.',
+    bet: 'You bet one pair heads-up where checking is better. Worse hands fold and better hands call.',
+    size: 'You bet the wrong size with one pair heads-up. Bet small so worse hands call.',
   },
-  'club-post-mw-cbet': {},
+  'club-post-mw-cbet': {
+    bet: LEAK_WORDS['club-post-mw-cbet'],
+    check: 'You check the flop against several players where a bet is better.',
+    size: 'You bet the flop against several players at the wrong size.',
+  },
   'club-post-call-maniac': {
+    fold: LEAK_WORDS['club-post-call-maniac'],
     call: 'You just call a maniac with hands worth a raise. They bet weak hands, so raise for value.',
     raise: 'You raise a maniac with medium hands where calling is better. Let them keep betting their weak hands.',
+    size: 'You raise a maniac at the wrong size.',
   },
   'club-post-pot-control': {
+    bet: 'You bet one pair too big against several players. Keep the pot small with one pair.',
+    raise: 'You raise one pair against several players. Keep the pot small with one pair.',
     call: 'You call one pair multiway when folding is better. Against several players one pair is often beaten.',
     fold: 'You fold one pair multiway when a call is better. Keep the pot small, but do not give up.',
     check: 'You check one pair against several players where a small bet is better.',
+    size: 'You bet one pair at the wrong size against several players. Keep it small.',
   },
   'club-post-light-call': {
+    call: LEAK_WORDS['club-post-light-call'],
     raise: 'You raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
   },
+  [OVER_FOLD]: {
+    fold: LEAK_WORDS[OVER_FOLD],
+    call: 'You just call flop and turn bets with hands worth a raise.',
+    raise: 'You raise flop and turn bets where just calling is better.',
+    size: 'You raise flop and turn bets at the wrong size.',
+  },
+  [OTHER]: {
+    fold: 'Other spots: you fold where a call or a raise is better.',
+    check: 'Other spots: you check where a bet is better.',
+    call: 'Other spots: you call where a fold or a raise is better.',
+    bet: 'Other spots: you bet where a check is better.',
+    raise: 'Other spots: you raise where a fold or a call is better.',
+    size: 'Other spots: you pick the right action at the wrong size.',
+  },
 };
+// tie order per id: the type's classic fault first (used only when two actions have the same count AND the same BB)
+const TIE_ORDER = ['call', 'bet', 'fold', 'raise', 'check', 'size'];
 export const actKind = (k) => { const x = String(k || '').split(':')[0]; return ['fold', 'check', 'call', 'bet', 'raise'].includes(x) ? x : null; };
-// acts = {<kind>: <mistakes with that chosen kind>} (pc-club-post-v1 ids[id].acts). The most frequent kind picks the sentence; ties go to the default.
-export function leakWords(id, acts) {
-  const own = LEAK_ACT_WORDS[id] || {};
-  let best = null, bn = 0;
-  for (const [k, v] of Object.entries(acts || {})) if (v > bn) { best = k; bn = v; } else if (v === bn) best = null;
-  return (best && own[best]) || LEAK_WORDS[id] || id;
+// the action family of a mistake: 'size' when the chosen action is the pick's action at another size, else its kind
+export function actKey(rec) {
+  const b = rec && rec.br; if (!b) return null;
+  const c = actKind(b.chosen), p = actKind(b.pick);
+  return c && c === p && b.chosen !== b.pick ? 'size' : c;
 }
+// acts = {<key>: <mistakes with that key>}, actLoss = {<key>: BB}. Most frequent wins, then most BB, then TIE_ORDER; an act with no
+// sentence of its own (cannot happen for a type's reachable actions) uses the type's default.
+export function leakWords(id, acts, actLoss) {
+  const own = LEAK_ACT_WORDS[id] || {};
+  const ks = Object.entries(acts || {}).filter(([, v]) => v > 0).map(([k]) => k);
+  if (!ks.length) return LEAK_WORDS[id] || id;
+  ks.sort((a, b) => (acts[b] - acts[a]) || (((actLoss || {})[b] || 0) - ((actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)));
+  return own[ks[0]] || LEAK_WORDS[id] || id;
+}
+// B-121: the closed phrasing (past habit, now fixed), per id
+export const CLOSED_WORDS = {
+  'club-post-fold-river': 'You now play big river bets from passive players right with medium hands.',
+  'club-post-no-bluff-station': 'You now play hands with nothing right when a calling station is in.',
+  'club-post-thin-value': 'You now bet one pair heads-up when it is worth a bet.',
+  'club-post-mw-cbet': 'You now play the flop right against several players.',
+  'club-post-call-maniac': 'You now play your pairs right against a maniac.',
+  'club-post-pot-control': 'You now keep the pot the right size with one pair multiway.',
+  'club-post-light-call': 'You now fold the flop and turn bets your hand cannot pay for.',
+  [OVER_FOLD]: 'You now call the flop and turn bets your hand can pay for.',
+  [OTHER]: 'Your other spots are clean.',
+};
 export const MISTAKE_BB = 0.5;       // loss vs the shown pick must exceed this
 export const BIG_NEED = 1 / 3;       // a bet of half the pot or more: toCall/(pot+toCall) >= 1/3
 export const PASSIVE_MIN = 0.6;      // posterior weight (casual+fish+bigfish) to call the bettor passive
@@ -98,7 +180,6 @@ export function handClassOf(hero, board) {
 const sumArch = (p, ks) => (p ? ks.reduce((s, k) => s + (p[k] || 0), 0) : 0);
 const PASSIVE = ['casual', 'fish', 'bigfish'], STATION = ['fish', 'bigfish'];
 const optKind = (k) => String(k || '').split(':')[0];
-const optBB = (k) => { const m = /:([\d.]+)/.exec(String(k || '')); return m ? +m[1] : 0; };
 
 // B-003: the CHOSEN option vs the pick only (br-view.js tierOf), the same rule as the table chip; the stored spot-level close flag is ignored.
 export function isMistake(rec) {
@@ -118,26 +199,48 @@ export function leakOfPost(rec) {
   const passiveBettor = sumArch(bet, PASSIVE) >= PASSIVE_MIN, maniacBettor = sumArch(bet, ['maniac']) >= MANIAC_MIN;
   const station = opps.some(s => sumArch(post[s], STATION) >= STATION_MIN);
   const medium = hc === 'medium', onePair = hc === 'medium' || hc === 'strong';
-  const passive = pick === 'check' || pick === 'call' || pick === 'fold';
-  // 1. calls a big river bet or raise from a passive player with a medium hand; the table answer is fold
-  if (rec.street === 'river' && facing && (rec.need || 0) >= BIG_NEED && passiveBettor && medium && pick === 'fold') return LEAK_IDS[0];
-  // 5. folds too much vs a maniac: facing a maniac's bet with a pair and the table answer is to continue
-  if (facing && maniacBettor && onePair && (pick === 'call' || pick === 'raise')) return LEAK_IDS[4];
-  // 3. checks behind a hand worth a thin value bet (heads-up, unbet, one pair or better but not a monster) and the answer is to bet
-  if (!facing && n <= 2 && onePair && pick === 'bet') return LEAK_IDS[2];
-  // 7. calls a flop or turn bet too light: facing a bet on the flop or turn and the table answer is fold (B-058)
-  if ((rec.street === 'flop' || rec.street === 'turn') && facing && pick === 'fold') return LEAK_IDS[6];
-  // 2. bluffs with nothing when a calling station is in; the answer is to give up
-  if (hc === 'air' && station && !(pick === 'bet' || pick === 'raise')) return LEAK_IDS[1];
-  // 4. c-bets the flop multiway with a hand that is not strong; the answer is to check
-  if (rec.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong' && pick === 'check') return LEAK_IDS[3];
-  // 6. one pair multiway: the answer keeps the pot small (check, call, or a bet of half the pot or less)
-  if (n >= 3 && onePair) {
-    const small = pick === 'bet' && optBB(b.pick) <= 0.5 * (rec.pot || 0);
-    if (passive || small) return LEAK_IDS[5];
-  }
+  // 1. a big river bet from a passive player into a medium hand (call, fold or raise all scored)
+  if (rec.street === 'river' && facing && (rec.need || 0) >= BIG_NEED && passiveBettor && medium) return LEAK_IDS[0];
+  // 2. a maniac bets into his pair
+  if (facing && maniacBettor && onePair) return LEAK_IDS[4];
+  // 3. one pair (not a monster) heads-up with no bet to face: bet for thin value or check
+  if (!facing && n <= 2 && onePair) return LEAK_IDS[2];
+  // 4. a flop or turn bet (B-097): every one is a chance; the table answer only says which half of the pair it tests
+  if ((rec.street === 'flop' || rec.street === 'turn') && facing) return pick === 'fold' ? LEAK_IDS[6] : OVER_FOLD;
+  // 5. no pair, no bet to face, a calling station in the hand (B-195: never a facing spot, so never "you call ...")
+  if (!facing && hc === 'air' && station) return LEAK_IDS[1];
+  // 6. the flop against several players with no bet to face and no strong hand: c-bet or check
+  if (rec.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') return LEAK_IDS[3];
+  // 7. one pair against several players: keep the pot small (any action scored)
+  if (n >= 3 && onePair) return LEAK_IDS[5];
   return null;
 }
+// every graded table spot books to exactly one id (B-099 c)
+export const bookOf = (rec) => (rec && rec.br && rec.br.pick && rec.street && rec.street !== 'preflop' ? leakOfPost(rec) || OTHER : null);
+
+// ---- one-button policies (B-230 / HEAL R2): what a player who always pressed one button would score on the same spot ----
+// fold: fold to a bet, else check. call: call a bet, else check. bet: raise a bet / bet when checked to (its best-graded size, so
+// the baseline is never underrated). Graded with the same tierOf rule as his choice, against the options stored on the record
+// (rec.br.opts [{k, bb, lo, hi}]). Records without options fall back to "the policy's action is the pick's action".
+export const POLICIES = ['fold', 'call', 'bet'];
+const polKeys = (pol, facing) => pol === 'fold' ? [facing ? 'fold' : 'check'] : pol === 'call' ? [facing ? 'call' : 'check'] : [facing ? 'raise' : 'bet'];
+export function policyRight(rec, pol) {
+  const b = rec && rec.br; if (!b || !b.pick) return null;
+  const want = polKeys(pol, !!rec.facing), opts = b.opts || [];
+  const pk = opts.find(o => o.k === b.pick);
+  const mine = opts.filter(o => want.includes(actKind(o.k)));
+  if (pk && mine.length) {
+    return mine.some(o => {
+      const same = o.k === b.pick, loss = Math.max(0, pk.bb - o.bb);
+      const overlap = !same && typeof o.hi === 'number' && typeof pk.lo === 'number' && o.hi >= pk.lo;
+      return tierOf(same, loss, overlap) !== 'mistake';
+    });
+  }
+  if (opts.length && !mine.length) return false;       // the button is not on offer here (e.g. no raise left): counts as wrong
+  return want.includes(actKind(b.pick));              // old record without options: right only when it is the pick's action
+}
+// {fold, call, bet} -> 1/0 per policy
+export const policiesOf = (rec) => Object.fromEntries(POLICIES.map(p => [p, policyRight(rec, p) ? 1 : 0]));
 
 // ---- B-058: equity vs price for light calls when the table answer is withheld ----
 // A flop/turn decision facing a bet with no table grade (estimate: trust gate, sanity gate, solver error or no answer in time) is a

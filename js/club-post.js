@@ -1,17 +1,23 @@
-// ClubWPT postflop grading vs the table answer (run 8, VAL-GRADE-001). Pure of DOM; localStorage only through the two stores below.
-//   pc-club-post-v1        {v:1, ids:{<leak id>:{n:<chances>, m:<mistakes>, loss:<sum lossBB over mistakes>, seq:{f:<first 20 results>, l:<last 100>}, last:<ms>}}}
-//   pc-club-post-state-v1  {v:1, ids:{<leak id>:{state:'open'|'closed', before, now, at, total, shown}}}   (same rule as leakstate.js)
+// ClubWPT postflop grading vs the table answer (run 8, VAL-GRADE-001; HEAL W1-LEDGER rules v2). Pure of DOM; localStorage only
+// through the two stores below.
+//   pc-club-post-v1        {v:1, rules:2, ids:{<id>:{n:<chances>, m:<mistakes>, loss:<sum lossBB over mistakes>, maxLoss, acts:{<actKey>:n},
+//                           actLoss:{<actKey>:BB}, seq:{f:<first 20 codes>, l:<last 100 codes>}, last:<ms>, eq?}}, legacy?:{n,m,loss}, early, gate}
+//   pc-club-post-state-v1  {v:1, rules:2, ids:{<id>:{state:'open'|'closed', before, now, at, total, shown, path, reopens:[...], retain}}}
 // Both keys start with pc- so "Back up my play" holds them. 6-max stores (history, chances, leakstate) are never read or written here.
-// A chance = a live, unassisted ClubWPT postflop decision whose answerKind is 'table' (engine ready at the decision) and whose
-// spot type is one of the seven leaks (club-post-leaks.js). Right = not a mistake. Mistake = br-view.js tierOf on the CHOSEN option vs the
-// shown pick (B-003: no spot-level veto): the chosen option's band does not reach the pick's and the loss is over 0.5 BB.
+// A chance = a live, unassisted ClubWPT postflop decision whose answerKind is 'table' (engine ready at the decision), booked to its
+// decision type (club-post-leaks.js bookOf: one of the eight leak types, else "other spots", B-099 c). Right = not a mistake.
+// Mistake = br-view.js tierOf on the CHOSEN option vs the shown pick (B-003). Each chance also stores what the three one-button
+// policies would have scored there (club-post-leaks policiesOf), so every score can sit beside its baseline (B-230) and a leak
+// cannot close by pressing one button (leakstate.js judge gate).
+// HEAL B-162: chances are written when the hand is SAVED (history.js endHand), not when he acts, so a mid-hand reload that drops
+// the hand leaves no orphan mistake. rec.cp = 1 marks a counted decision (written once; the ledger counts exactly these).
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
-import { leakOfPost, isMistake, LEAK_IDS, handClassOf, leakWords, actKind, eqLightCall } from './club-post-leaks.js';
-import { judge, N } from './leakstate.js';
+import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS } from './club-post-leaks.js';
+import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
 
-export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1';
+export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1', RULES = 2;
 const KEEP = 100;
 let store = null, state = null, check = null, personaHash = null;
 
@@ -33,13 +39,13 @@ export async function init(url = 'data/pool-check.json') {
 }
 
 // ---- stores ----
-const fresh = () => ({ v: 1, ids: {} });
+const fresh = () => ({ v: 1, rules: RULES, ids: {} });
 function loadKey(k) {
   try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.v === 1 && o.ids && typeof o.ids === 'object') return o; } catch { /* fresh */ }
   return fresh();
 }
-const load = () => store || (store = loadKey(KEY));
-const loadState = () => state || (state = loadKey(STATE_KEY));
+const load = () => { if (!store) { store = loadKey(KEY); if (store.rules !== RULES) migrate(); } return store; };
+const loadState = () => { if (!state) { load(); state = state || loadKey(STATE_KEY); } return state; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(load())); } catch { /* memory only */ } };
 const saveState = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(loadState())); } catch { /* memory only */ } };
 export function reset() { store = null; state = null; }   // re-read from storage (tests, restore)
@@ -70,21 +76,28 @@ export function decorate(rec, ctx) {
 }
 // Add the fields the classifier reads to a record that already has rec.br {pick, chosen, ...} (app.js builds the core; tests use decorate()).
 // ctx = {hero:[c,c], players: live players incl. hero, bettor: seat|null, live: [opp seats]}
+// HEAL: every option keeps its value band (lo/hi) so the one-button baselines are graded by the same rule as his choice.
 export function enrich(rec, br, ctx) {
   const o = (br && br.options) || [], pk = o.find(x => x.key === rec.br.pick), ch = o.find(x => x.key === rec.br.chosen);
   if (pk) rec.br.pickLo = +pk.lo.toFixed(3);
   if (ch) rec.br.chosenHi = +ch.hi.toFixed(3);
+  if (o.length) {
+    const old = rec.br.opts || [];
+    rec.br.opts = o.map(x => ({ ...(old.find(y => y.k === x.key) || {}), k: x.key, bb: +(+x.bb).toFixed(2), ...(typeof x.lo === 'number' ? { lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) } : {}) }));
+  }
   rec.br.posterior = (br && br.posterior) || {}; rec.br.bettor = ctx.bettor ?? null; rec.br.live = ctx.live || [];
   rec.hero = ctx.hero; rec.players = ctx.players; rec.hclass = handClassOf(ctx.hero, rec.board);
-  rec.postLeak = leakOfPost(rec);
+  rec.postLeak = bookOf(rec);
   return rec;
 }
 
 // ---- chances ----
+// the one predicate for a graded ClubWPT postflop spot (vs this table)
 export function counts(rec) {
-  return !!(rec && rec.mode === 'clubwpt' && rec.street && rec.street !== 'preflop' && rec.answerKind === 'table' && !rec.assisted && rec.estimate !== true && rec.postLeak && rec.br);
+  return !!(rec && rec.mode === 'clubwpt' && rec.street && rec.street !== 'preflop' && rec.answerKind === 'table' && !rec.assisted && rec.estimate !== true && rec.postLeak && BOOK_IDS.includes(rec.postLeak) && rec.br);
 }
 export const LIGHT = 'club-post-light-call';
+const blank = () => ({ n: 0, m: 0, loss: 0, maxLoss: 0, seq: { f: '', l: '' }, last: 0 });
 // B-058: a light call with no table answer, graded by equity vs price (club-post-leaks.js eqLightCall). Kept in ids[LIGHT].eq
 // {n, m, seq}, apart from the vs-this-table n / m / loss / seq: never priced in BB, never in topLeak's price, never in leak-closed.
 // The record is tagged rec.eqGrade {kind:'equity-vs-price', mistake} so screens can name what it was graded against. Counted once.
@@ -92,7 +105,7 @@ function recordEq(rec, t) {
   const g = eqLightCall(rec);
   if (!g || rec.eqGrade) return false;
   rec.eqGrade = { kind: 'equity-vs-price', mistake: g.mistake };
-  const s = load(), L = s.ids[LIGHT] || (s.ids[LIGHT] = { n: 0, m: 0, loss: 0, seq: { f: '', l: '' }, last: 0 });
+  const s = load(), L = s.ids[LIGHT] || (s.ids[LIGHT] = blank());
   const E = L.eq || (L.eq = { n: 0, m: 0, seq: { f: '', l: '' } });
   E.n++; if (g.mistake) E.m++;
   E.seq.f.length < N && (E.seq.f += g.mistake ? '0' : '1');
@@ -100,85 +113,196 @@ function recordEq(rec, t) {
   L.last = t; save();
   return true;
 }
-export const eqSummary = () => { const E = (load().ids[LIGHT] || {}).eq; return E ? { n: E.n, m: E.m } : { n: 0, m: 0 }; };
+// B-122: the equity line keeps a window: latest 20 against the first 20, never a bare lifetime count
+export function eqSummary() {
+  const E = (load().ids[LIGHT] || {}).eq;
+  if (!E) return { n: 0, m: 0 };
+  const w = windows(E.n <= E.seq.l.length ? E.seq.l : E.seq.f + E.seq.l, E.n);
+  return { n: E.n, m: E.m, before: { n: w.before.n, m: w.before.n - w.before.k }, latest: { n: w.now.n, m: w.now.n - w.now.k } };
+}
+// add one counted decision to the store (no save, no judge): shared by the live path and the migration rebuild
+function book(s, rec, t) {
+  const L = s.ids[rec.postLeak] || (s.ids[rec.postLeak] = blank());
+  const bad = isMistake(rec), loss = bad ? Math.max(0, rec.br.lossBB) : 0;
+  L.n++;
+  if (bad) {
+    L.m++; L.loss = +(L.loss + loss).toFixed(3); L.maxLoss = Math.max(L.maxLoss || 0, loss);
+    const k = actKey(rec); if (k) { L.acts = L.acts || {}; L.acts[k] = (L.acts[k] || 0) + 1; L.actLoss = L.actLoss || {}; L.actLoss[k] = +((L.actLoss[k] || 0) + loss).toFixed(3); } // B-007
+  }
+  const c = encode(!bad, policiesOf(rec));
+  L.seq.f.length < N && (L.seq.f += c);
+  L.seq.l = (L.seq.l + c).slice(-KEEP);
+  L.last = t;
+  rec.cp = 1;
+  return { L, bad };
+}
 export function recordDecision(rec, t = Date.now()) {
   if (!gradingOn()) return false;
+  if (rec && rec.cp) return false;   // counted once (live path, late grade, migration)
   if (!counts(rec)) return recordEq(rec, t);
-  const s = load(), L = s.ids[rec.postLeak] || (s.ids[rec.postLeak] = { n: 0, m: 0, loss: 0, seq: { f: '', l: '' }, last: 0 });
-  const bad = isMistake(rec);
-  L.n++; if (bad) { L.m++; L.loss += rec.br.lossBB; const k = actKind(rec.br.chosen); if (k) { L.acts = L.acts || {}; L.acts[k] = (L.acts[k] || 0) + 1; } } // B-007: what he chose in his mistakes
-  L.seq.f.length < N && (L.seq.f += bad ? '0' : '1');
-  L.seq.l = (L.seq.l + (bad ? '0' : '1')).slice(-KEEP);
-  L.last = t; save();
+  const s = load(), { bad } = book(s, rec, t);
+  retain(rec.postLeak, !bad, t);
+  save();
   evaluate();
   return true;
 }
+// B-136: a closed leak's retention check: the first RETAIN_N chances from about a week after the close
+function retain(id, right, t) {
+  const S = loadState().ids[id];
+  if (!S || S.state !== 'closed' || !S.retain || S.retain.done || t < S.retain.due) return;
+  S.retain.n++; if (right) S.retain.k++;
+  if (S.retain.n >= RETAIN_N) { S.retain.done = t; S.retain.held = S.retain.k >= RETAIN_N - 1; }
+  saveState();
+}
 const seqOf = (L) => (L.n <= L.seq.l.length ? L.seq.l : L.seq.f + L.seq.l);
-const win = (s) => (s.length ? { pct: Math.round(100 * [...s].filter(c => c === '1').length / s.length), n: s.length } : { pct: null, n: 0 });
+const famSeqs = (id) => familyOf(id).filter(x => x !== id).map(x => load().ids[x]).filter(Boolean).map(seqOf);
+// before -> now for one id (B-103: before anchored at the first chance, now = the latest 20 after it, never overlapping), the one
+// close bar and the distance to it (B-209), and the one-button baseline on the same spots (B-230). -> judge() info + n
 export function chances(id) {
   const L = load().ids[id];
-  if (!L) return { before: { pct: null, n: 0 }, now: { pct: null, n: 0 }, n: 0 };
-  const q = seqOf(L), bn = Math.min(N, Math.floor(L.n / 2)), nn = Math.min(N, L.n - bn);
-  return { before: bn ? win(q.slice(0, bn)) : win(''), now: nn ? win(q.slice(-nn)) : win(''), n: L.n };
+  if (!L || !L.n) return { before: { pct: null, n: 0, k: 0 }, now: { pct: null, n: 0, k: 0 }, n: 0, early: true, bar: { path: null, need: null }, gate: { ok: true, you: { k: 0, n: 0 }, base: null }, state: 'open' };
+  const j = judge(seqOf(L), loadState().ids[id], L.n, famSeqs(id));
+  const S = loadState().ids[id];
+  const c = { before: j.before, now: j.now, now40: j.now40, n: L.n, early: j.early, bar: j.bar, gate: j.gate, fam: familyOf(id).length > 1 ? 1 : 0, state: S && S.state === 'closed' ? 'closed' : j.state === 'fine' ? 'fine' : 'open', blocked: j.blocked || null };
+  c.bar = barText(c); // B-209: the one bar object of this leak; every screen renders c.bar
+  return c;
 }
 
-// ---- leak-closed: js/leakstate.js judge() (2x20 live chances, 80% bar, 15 point gain, Wilson) on this store ----
+// ---- leak-closed: js/leakstate.js judge() (two paths + the one-button gate, B-100 / B-230) on this store ----
 export function evaluate() {
   const st = loadState(), out = [];
-  for (const id of Object.keys(load().ids)) {
-    const L = load().ids[id], prev = st.ids[id], j = judge(seqOf(L), prev, L.n);
-    if (j.closed) { st.ids[id] = { state: 'closed', before: j.before, now: j.now, at: Date.now(), total: L.n, shown: false }; out.push(id); }
-    else if (j.reopened) st.ids[id] = { state: 'open', at: Date.now(), total: L.n, reopenedAt: L.n, shown: true };
+  for (const id of RECORD_IDS) {
+    const L = load().ids[id]; if (!L || !L.n) continue;
+    const prev = st.ids[id], j = judge(seqOf(L), prev, L.n, famSeqs(id)), reopens = (prev && prev.reopens) || [];
+    if (j.closed) { st.ids[id] = { state: 'closed', before: j.before, now: j.now, at: Date.now(), total: L.n, shown: false, path: j.path, reopens, retain: { due: Date.now() + RETAIN_DAYS * 864e5, n: 0, k: 0 } }; out.push(id); }
+    else if (j.reopened) st.ids[id] = { state: 'open', at: Date.now(), total: L.n, reopenedAt: L.n, shown: true, reopens: [...reopens, { at: Date.now(), total: L.n, closedAt: prev.at }].slice(-10), reopenSeen: false };
   }
+  st.rules = RULES;
   if (out.length || Object.keys(st.ids).length) saveState();
   return out;
 }
 export const closed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed').map(([id]) => id);
-export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s, words: wordsOf(id) }));
-// B-007: the sentence for a leak id, built from what he chose in his mistakes there (club-post-leaks.js leakWords)
-export const wordsOf = (id) => { fillActs(); return leakWords(id, (load().ids[id] || {}).acts); };
-// stores written before B-007 have no acts: rebuild them once from the stored ClubWPT hands (pc-club-v1, newest 400 hands), counting
-// the chosen kind of every counted mistake. Wording only; n / m / loss are never touched.
-function fillActs() {
-  const s = load();
-  if (s.actsFilled || !Object.values(s.ids).some(L => L.m && !L.acts)) return;
-  s.actsFilled = 1;
-  const need = new Set(Object.keys(s.ids).filter(id => s.ids[id].m && !s.ids[id].acts));
-  try {
-    const st = CLUB.load(), hs = [...(st.hands || []), ...(st.live && !(st.hands || []).some(h => h.no === st.live.no) ? [st.live] : [])];
-    for (const h of hs) for (const d of h.decisions || []) {
-      const L = counts(d) && need.has(d.postLeak) && s.ids[d.postLeak], k = L && actKind(d.br.chosen);
-      if (!L || !k || !isMistake(d)) continue;
-      L.acts = L.acts || {}; L.acts[k] = (L.acts[k] || 0) + 1;
-    }
-  } catch { /* no club store: default sentences */ }
-  save();
+export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s, words: CLOSED_WORDS[id] || wordsOf(id), spot: SPOT_WORDS[id] }));
+// B-136: a reopen is an event he sees (as visible as the close), once
+export const pendingReopened = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'open' && s.reopens && s.reopens.length && s.reopenSeen === false).map(([id, s]) => ({ id, ...s.reopens.at(-1), words: wordsOf(id) }));
+export function markReopenSeen(id) { const s = loadState().ids[id]; if (s) { s.reopenSeen = true; saveState(); } }
+// B-136: "Closed since <date>, k of n right since", the reopen history and the retention check, per closed id
+export function closedInfo(id) {
+  const S = loadState().ids[id], L = load().ids[id];
+  if (!S || S.state !== 'closed' || !L) return null;
+  const since = Math.max(0, L.n - (S.total || L.n)), tail = since ? [...seqOf(L)].slice(-Math.min(since, KEEP)) : [];
+  const k = windows(tail.join('')).xs.filter(x => x.r).length;
+  return { at: S.at, since, k: since > KEEP ? null : k, sinceN: Math.min(since, KEEP), path: S.path || null, reopens: (S.reopens || []).length, retain: S.retain || null, before: S.before, now: S.now };
 }
+// B-007: the sentence for a leak id, built from what he chose in his mistakes there (club-post-leaks.js leakWords)
+export const wordsOf = (id) => { const L = load().ids[id] || {}; return leakWords(id, L.acts, L.actLoss); };
 export function markShown(id) { const s = loadState().ids[id]; if (s) { s.shown = true; saveState(); } }
 
-// Top leak by cost: BB lost per 100 chances = (sum of lossBB over mistakes) / chances x 100, among ids with a mistake that are not closed.
-// B-012: a per-100 rate from a handful of spots is noise, so ids with PRICED_MIN chances or more rank first (by the rate); with none
-// that big, the early reads rank by the BB actually lost so far. -> {id, words, bb, n, m, loss, early} (n = chances) or null.
-export const PRICED_MIN = 10;
-export function topLeak() {
-  const cl = new Set(closed());
-  let best = null;
-  const score = (x) => [x.early ? 0 : 1, x.early ? x.loss : x.bb];
-  for (const id of LEAK_IDS) {
+// ---- migration to rules v2 (HEAL W1-LEDGER) ----
+// The leak types changed (two-sided, typed by situation, "other spots"), so per-type records are rebuilt from the stored ClubWPT
+// hands (pc-club-v1, finished hands + pinned ones) under the new classifier, and every decision that counts gets rec.cp = 1 and its
+// new postLeak. Spots the old store counted whose hands already left the 400-hand store cannot be re-typed: their totals are kept
+// as legacy {n, m, loss} so lifetime totals never fall (the ledger adds them to "all time", labelled). The equity-vs-price light
+// calls (B-058), early and gate counters carry over unchanged. Closed states are re-judged under the new rule; a leak closed by
+// the old one-sided rule stays closed only if it passes the new one (B-097: a fold-everything close is not a close).
+export const eligible = (d) => !!(d && d.mode === 'clubwpt' && d.street && d.street !== 'preflop' && d.answerKind === 'table' && !d.assisted && d.estimate !== true && d.br && d.br.pick);
+function migrate() {
+  const old = store, oldState = (() => { try { const o = JSON.parse(localStorage.getItem(STATE_KEY)); return o && o.ids ? o : null; } catch { return null; } })();
+  const ns = { v: 1, rules: RULES, ids: {} };
+  for (const k of ['early', 'gate', 'actsFilled']) if (old[k] != null) ns[k] = old[k];
+  const oldIds = old.ids || {};
+  if (oldIds[LIGHT] && oldIds[LIGHT].eq) ns.ids[LIGHT] = { ...blank(), eq: oldIds[LIGHT].eq };
+  let hs = [];
+  try { const cs = CLUB.load(); hs = [...(cs.pinned || []), ...(cs.hands || [])].sort((a, b) => (a.t || 0) - (b.t || 0)); } catch { /* no club store */ }
+  const oldTot = { n: 0, m: 0, loss: 0 }, oldStored = { n: 0, m: 0, loss: 0 };
+  for (const L of Object.values(oldIds)) { oldTot.n += L.n || 0; oldTot.m += L.m || 0; oldTot.loss += L.loss || 0; }
+  let touched = false; const byId = {};
+  for (const h of hs) for (const d of h.decisions || []) {
+    if (!eligible(d)) continue;
+    if (d.postLeak && old.rules !== RULES) {
+      const b = byId[d.postLeak] || (byId[d.postLeak] = { n: 0, m: 0, loss: 0 });
+      oldStored.n++; b.n++; if (isMistake(d)) { oldStored.m++; b.m++; const x = Math.max(0, d.br.lossBB || 0); oldStored.loss += x; b.loss += x; }
+    }
+    if (!d.hclass && d.hero && d.board) d.hclass = handClassOf(d.hero, d.board);
+    d.postLeak = bookOf(d); delete d.cp;
+    book(ns, d, h.t || 0); touched = true;
+  }
+  const lg = { n: Math.max(0, oldTot.n - oldStored.n), m: Math.max(0, oldTot.m - oldStored.m), loss: +Math.max(0, oldTot.loss - oldStored.loss).toFixed(2) };
+  // per leak: chances whose hands are gone keep their old type (they cannot be re-read), so the record and its rank carry on;
+  // n / m / loss only (the close rule reads the stored sequence, rebuilt above). Labelled legacy on every screen that totals them.
+  lg.ids = {};
+  for (const id of RECORD_IDS) {
+    const o = oldIds[id], b = byId[id] || { n: 0, m: 0, loss: 0 }; if (!o) continue;
+    const r = { n: Math.max(0, (o.n || 0) - b.n), m: Math.max(0, (o.m || 0) - b.m), loss: +Math.max(0, (o.loss || 0) - b.loss).toFixed(2) };
+    r.m = Math.min(r.m, r.n); if (!r.n) continue;
+    lg.ids[id] = r; const L = ns.ids[id] || (ns.ids[id] = blank()); L.n += r.n; L.m += r.m; L.loss = +(L.loss + r.loss).toFixed(2); L.legacy = r;
+  }
+  if (lg.n) ns.legacy = lg;
+  store = ns;
+  if (touched) try { CLUB.persist(); } catch { /* memory only */ }
+  save();
+  // re-judge: keep the close date of a leak that still passes, drop a close the new rule does not grant (recorded as revoked)
+  const prevIds = (oldState && oldState.ids) || {};
+  state = { v: 1, rules: RULES, ids: {} };
+  evaluate();
+  for (const [id, p] of Object.entries(prevIds)) {
+    if (p.state !== 'closed') continue;
+    const now = state.ids[id];
+    if (now && now.state === 'closed') Object.assign(now, { at: p.at, shown: p.shown !== false });
+    else state.ids[id] = { state: 'open', at: Date.now(), total: (ns.ids[id] || {}).n || 0, revoked: { at: Date.now(), closedAt: p.at, why: 'rules-v2' }, reopens: [] };
+  }
+  saveState();
+}
+
+// ---- ranking (B-129 a, B-132 a): BB per 100 HANDS PLAYED, the one unit for every cost headline ----
+// rate per spot is shrunk toward the pooled rate of all his graded spots (PRIOR_K pseudo-spots), so one huge hand at small n cannot
+// carry a leak to #1; expected cost = shrunk rate x how often the spot comes up per hand x 100. handsPlayed() = ClubWPT hands he
+// played in all (the ledger sets it: stored + retired); the per-100-spots rate is kept as a labelled second number.
+export const PRICED_MIN = 10, PRIOR_K = 10;
+let handsFn = () => { try { return CLUB.hands().length; } catch { return 0; } };
+export function setHandCount(fn) { handsFn = fn; }
+export const handsPlayed = () => Math.max(1, handsFn() || 0);
+const r1 = (x) => Math.round(x * 10) / 10;
+export function priceOf(id) {
+  const ids = load().ids, L = ids[id];
+  if (!L || !L.n) return null;
+  let pn = 0, pl = 0; for (const k of BOOK_IDS) { const x = ids[k]; if (x) { pn += x.n || 0; pl += x.loss || 0; } }
+  const prior = pn ? pl / pn : 0, hands = handsPlayed();
+  const shrunk = (L.loss + PRIOR_K * prior) / (L.n + PRIOR_K);
+  return {
+    // the headline and the ranking key are one number (B-129 a): from PRICED_MIN spots on, the steadied (shrunk) cost per 100 hands
+    // played; under it (an early read, ranked last) what it cost so far. raw = BB lost / hands, kept for the arithmetic line.
+    per100Hands: L.n >= PRICED_MIN ? r1(100 * shrunk * L.n / hands) : r1(100 * L.loss / hands),
+    expected: r1(100 * shrunk * L.n / hands),
+    raw: r1(100 * L.loss / hands),
+    perSpot: r1(100 * L.loss / L.n),                   // per 100 spots like this (labelled second number)
+    maxShare: L.loss > 0 ? +((L.maxLoss || 0) / L.loss).toFixed(2) : 0, // B-129: "one hand is 40% of this"
+    hands,
+  };
+}
+// Top leak: the open record type with a mistake and the highest expected BB per 100 hands; under PRICED_MIN chances it is an
+// early read ranked after every priced leak by BB lost so far. Closed, "fine" and the other-spots bucket never lead.
+// -> {id, words, bb (per 100 hands played), perSpot, n, m, loss, early, maxShare, hands} or null
+export function topLeak() { return rankedLeaks()[0] || null; }
+// the leak the drills aim at: the highest-ranked open leak that has drill spots (the 7 drill-backed ids; over-fold has none yet)
+export function drillTop() { return rankedLeaks().find(l => LEAK_IDS.includes(l.id)) || null; }
+export function rankedLeaks() {
+  const cl = new Set(closed()), out = [];
+  for (const id of RECORD_IDS) {
     const L = load().ids[id];
     if (!L || !L.m || cl.has(id)) continue;
-    const x = { id, words: wordsOf(id), bb: +(100 * L.loss / L.n).toFixed(1), n: L.n, m: L.m, loss: +L.loss.toFixed(1), early: L.n < PRICED_MIN };
-    const a = score(x), b = best && score(best);
-    if (!best || a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) best = x;
+    if (chances(id).state === 'fine') continue;
+    const p = priceOf(id);
+    out.push({ id, words: wordsOf(id), bb: p.per100Hands, expected: p.expected, perSpot: p.perSpot, n: L.n, m: L.m, loss: r1(L.loss), early: L.n < PRICED_MIN, maxShare: p.maxShare, hands: p.hands });
   }
-  return best;
+  return out.sort((a, b) => (a.early - b.early) || (a.early ? b.loss - a.loss : b.expected - a.expected));
 }
-// Progress rows (B-007): one per leak id he has actually committed (a mistake recorded) or closed; ids with chances but no
-// mistake are hidden. -> [{id, words, n, m, loss, chances, closed}]
+// Progress rows (B-007): one per type he has actually committed (a mistake recorded) or closed, plus "other spots" when it holds a
+// mistake (B-099 c). -> [{id, words, n, m, loss, chances, closed, closedInfo, price, eq}]
 export function progressRows() {
   const cl = new Set(closed());
-  return LEAK_IDS.filter(id => { const L = load().ids[id]; return L && ((L.n && (L.m || cl.has(id))) || (L.eq && L.eq.m)); })
-    .map(id => { const L = load().ids[id]; return { id, words: wordsOf(id), n: L.n, m: L.m, loss: +L.loss.toFixed(1), chances: chances(id), closed: cl.has(id), eq: L.eq ? { n: L.eq.n, m: L.eq.m } : null }; });
+  return BOOK_IDS.filter(id => { const L = load().ids[id]; return L && ((L.n && (L.m || cl.has(id))) || (L.eq && L.eq.m)); })
+    .map(id => { const L = load().ids[id]; return { id, words: cl.has(id) ? (CLOSED_WORDS[id] || wordsOf(id)) : wordsOf(id), spot: SPOT_WORDS[id], n: L.n, m: L.m, loss: r1(L.loss), chances: chances(id), closed: cl.has(id), closedInfo: closedInfo(id), price: priceOf(id), other: id === OTHER, eq: id === LIGHT && L.eq && !cl.has(id) ? eqSummary() : null }; });
 }
 // B-005: decisions he made before the table answer was ready (shown "Not graded" at the table) and how many were graded later.
 // Stored beside the leak ids in pc-club-post-v1 as early:{n, late}; the review screen reads earlyCount().
@@ -188,4 +312,6 @@ export function noteLate() { const s = load(); s.early = s.early || { n: 0, late
 export function noteGate(why) { const s = load(); s.gate = s.gate || { n: 0, last: '' }; s.gate.n++; s.gate.last = String(why || '').slice(0, 160); save(); }
 export const gateCount = () => (load().gate || { n: 0, last: '' }).n;
 export const earlyCount = () => { const e = load().early || { n: 0, late: 0 }; return { n: e.n || 0, late: e.late || 0, ungraded: Math.max(0, (e.n || 0) - (e.late || 0)) }; };
-export const api = () => ({ topLeak, chances, closed, earlyCount, gateCount, eqSummary, get gradingOn() { return gradingOn(); } });
+export const legacy = () => load().legacy || null;
+export const api = () => ({ topLeak, chances, closed, earlyCount, gateCount, eqSummary, rankedLeaks, closedInfo, get gradingOn() { return gradingOn(); } });
+export { LEAK_IDS, RECORD_IDS, BOOK_IDS, OTHER, OVER_FOLD, LEAK_WORDS, SPOT_WORDS, CLOSED_WORDS, leakOfPost };

@@ -293,3 +293,39 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - B-199: when his hand is outside the range the HU solve plays (forced in at weight 0.02), the coach answers with the best reply for his exact hand from the solver's option values (`postflop-coach.heroReply`), labelled "Balanced (best reply for your hand)". Test showed the forced weight itself does not change a combo's strategy (identical mixes at 0.02 and 1 over 18 configs), and the reported Fold 100% did not reproduce from the solver, so this is a guard, not a proven root-cause fix.
 - B-211: `grade.balancedProvenance`: solved only at a measured exploit ≤ 1% of pot (the same bar as the BB price: at 1% the worst value miss is 0.2 pot, run6-price-test); otherwise "Balanced (early solve)", with rounds, distance and "later streets guessed" in the Why panel. Depth-limited flops are never measured, so they always read early.
 - B-215 (decided: sizes named + how often, not "(mostly)"): the chip's Balanced line reads "Bet 2/3 pot 84% of the time · Bet 1/3 pot 16%", "Fold every time", "Raise to 3x 58% of the time · Call 42%". Status-line mixes are unchanged (stage gating is W2-CLIMB).
+### HEAL W1-LEDGER: one ledger (2026-12-09, built)
+
+- **R1 / B-126 / B-150 (built):** `js/ledger.js` is the one read model.
+  - Every count on home, Progress, Analysis Stats and Leaks, Report and the end-of-table line comes from `summary({scope, window})`. Windows: all, last N hands, day, session, last N days. Every window carries a label.
+  - Hands leaving the 400-hand store are retired into per-day totals (pc-ledger-v1), so lifetime totals never fall.
+  - Hands lost before the ledger existed are counted from hand numbers and labelled.
+- **B-097 a+b, B-195 (built):** a postflop spot's leak type comes from the situation, not his pick.
+  - Flop/turn bets are one pair of types: light-call (table says fold, he calls or raises) and over-fold (table says call or raise, he folds). For the one-button gate the pair is judged as one family.
+- **B-099 c (built):** every graded postflop spot is booked to a type or to "other spots".
+- **B-198 (built):** at ClubWPT, preflop leaks are graded on the table answer when it coloured the chip. Balanced preflop leaks are kept apart and labelled.
+- **B-210 (built):** ClubWPT Balanced postflop is "not measured", never 0.
+- **B-100 a, B-103, B-209, B-230 (built):** close rule in `leakstate.judge`. The before window is frozen at the first 20 chances. Two paths:
+  - **Gain** (first window under 55%): latest 20 at least 80%, +15 points, 99% Wilson intervals apart.
+  - **Absolute:** (first pick 58 of the latest 60; replaced below).
+
+  Both need the latest window to beat the best one-button policy (always check or fold, check or call, bet or raise) by 10 points on the same spots. "Not a leak" needs the same.
+  - **Re-picked after the overseer send-back** (2026-12-09):
+    - Both paths use one statistic over every chance after the first window (the latest 100): at least 82% right and a 95% Wilson lower bound of at least 0.71.
+    - The absolute path closes from 40 chances, the gain path from 35 with a real gain (+15 points, 95% bounds apart). The 58-of-60 pick is replaced.
+    - Fast route: 37 of the latest 40.
+    - Measured, 10000 runs: true 85% closes within 60 in 79-80%, true 80% within 80 in 53%, true 70% within 100 in 5%, one-button players 0.
+    - One bar object per leak is shown on every screen (B-209).
+  - One finish line text with the distance to it.
+  - Old closes the new rule refuses are revoked.
+  - Gate test: `tools/heal/constant-policy-test.js`. Constant players never close or read "better"; a learner does.
+- **B-136 (built, data):**
+  - Reopen = last 15 chances under 65% right, recorded as an event.
+  - Retention check = 5 chances starting 7 days after a close.
+  - Closed leaks are listed apart, in past tense.
+- **B-129 a, B-132 (built):**
+  - Ranking uses BB per 100 hands played, with the per-spot rate steadied toward his pooled rate (10 pseudo-spots). The number shown is the ranking number.
+  - Per 100 spots is a labelled second number.
+  - Hands behind an open leak's price are pinned past the cap (max 60).
+- **B-246 (built, data):** win rate per 100 hands with a 95% range, also in buy-ins.
+- **B-162 (built):** ClubWPT decisions are booked into the records when the hand is saved, not when he acts.
+- **B-112 (partial):** Progress and Stats say "postflop answers without a mistake, Close counts". The warm-up end screen still counts Best only.

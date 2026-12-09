@@ -70,9 +70,12 @@ ok(gradeWord(gradeBr({ options: [o('bet:6', 3, 1.5), o('bet:4', 2.2, 1.5), o('ch
   CP.enrich(rec, brl, { hero: [12 + 13 * 1, 5], players: 2, bettor: 1, live: [1] });
   rec.postLeak = rec.postLeak || 'club-post-fold-river';
   H.lateGraded(rec, true); H.lateGraded(rec, true); CP.noteLate();
+  const n0 = Object.values(CP.data().ids).reduce((a, L) => a + L.n, 0);
+  ok(n0 === 0, `HEAL B-162: a late grade inside the live hand waits for the hand to be saved (n=${n0})`);
+  H.endHand({ ...game, players: [{ isHero: true, cards: [0, 1], stack: 100, totalIn: 0, folded: false }], board: rec.board, totalPot: 20, positions: () => ['BB'] });
   const n = Object.values(CP.data().ids).reduce((a, L) => a + L.n, 0);
   ok(n === 1, `late grade counted exactly once (n=${n}) even when written back twice`);
-  const stored = JSON.parse(localStorage.getItem('pc-club-v1')).live.decisions[0];
+  const stored = JSON.parse(localStorage.getItem('pc-club-v1')).hands[0].decisions[0];
   ok(/^Mistake/.test(stored.grade) && stored.answerKind === 'table' && stored.lateGraded && stored.early, 'the stored decision carries the late grade (history write-back)');
   ok(CP.earlyCount().n === 1 && CP.earlyCount().late === 1 && CP.earlyCount().ungraded === 0, 'early count stored: ' + JSON.stringify(CP.earlyCount()));
   const ast = { ...rec, assisted: true, lateCounted: false };

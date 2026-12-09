@@ -30,7 +30,8 @@ export function leakSentence(leak) {
   const [where, dir] = leak.key.split('|');
   const post = postMatch(where);
   const word = post && (POST_DIR[post[2] === 'facing a bet' ? 'facing a bet' : 'open'][dir]);
-  return `${cap(leakWhere(leak.key))}, ${word || DIR[dir] || dir}.`;
+  const txt = `${cap(leakWhere(leak.key))}, ${word || DIR[dir] || dir}.`;
+  return leak.kind === 'table' ? txt.replace(/the solver/g, 'the table answer') : txt; // HEAL B-198: graded vs this table, not Balanced
 }
 
 // cost line: BB when the solver priced it, otherwise how often

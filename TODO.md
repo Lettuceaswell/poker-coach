@@ -4,6 +4,11 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## HEAL W1-LEDGER follow-ups (2026-12-09)
+- Over-fold (`club-post-over-fold`) has no drill spots. Drills aim at the first ranked leak that has drills, and the home button says "top drillable". Build over-fold drill spots: flop/turn bets where the table answer is call.
+- B-112 rest: the warm-up end screen (club-lessons-ui.js finish) should count "postflop without a mistake (K best)" like Progress and Stats, with preflop on its own line.
+- W2-CLIMB: home wording and layout on top of the ledger (`LEDGER.summary`, `barText`, `skillOf`). The data is labelled; the card is still long.
+
 ## Drill reads (2026-12-08, Levi playtest)
 - [x] v52: drills show the table model's read before he answers.
 - [x] v53: one read per opponent from the engine (poolbr readsFor: type, odds, a sure group, the action that moved it most), shown in drills (compact, one line, before the answer; "Why we read X that way" after) and in the live table's Why panel. Reasons name the seat with "probably" when the named type is under 6 in 10, a group ("a passive player") when only the group is sure, and each type's own trait. Drill reasons rebuilt from stored prices + stored close flag (tools/add-drill-reads.mjs). Ladder reasons use the line's words ("a loose player"). Cards shrink / panel nudges so hole cards never start under the answer row. Test: `node tools/reads-test.mjs`.
