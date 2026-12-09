@@ -11,6 +11,9 @@ import { Game } from '../../js/engine.js';
 import { treeFor } from '../../js/coach.js';
 import { checkFile, liveFlopSizes, REACH_MIN } from './accept.js';
 import { quantRow } from './run.js';
+import { preflopRanges, toCombos, COMBOS } from '../../js/ranges.js';
+import { comboIndex } from '../../js/postflop/solver.js';
+import { loadPreflop8, lineRanges, solverRanges } from './lines8.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = path.join(ROOT, 'data/club-flop-lib');
@@ -157,6 +160,23 @@ for (const [acts, L] of Object.entries(man.lines).slice(0, 5)) {
   ok(await FL.lookup({ game: g, heroSeat, tree }) === null, 'non-8-seat table -> null');
 }
 ok(gameHits > 0, 'live-game lookups hit');
+
+// 6. library ranges == the ranges the live phone solve builds (js/postflop-coach.js request(): preflopRanges ->
+//    toCombos(board) -> solver order -> weights < 0.02 dropped), on real engine games for every plan line
+{
+  const strat = loadPreflop8(), map = COMBOS.map(([a, b]) => comboIndex(a, b));
+  const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/solve9/plan.json'), 'utf8'));
+  for (const L of plan.lines) {
+    const flop = [...classes][Math.floor(rnd() * 1755)];
+    const { g } = await gameFor(L.acts, flop, PERMS[0], 0, 0);
+    const { ranges: pre, quality } = preflopRanges(g, strat);
+    const oop = g.next(g.button, p => !p.folded && !p.out), ip = g.players.map((p, i) => i).find(i => !g.players[i].folded && i !== oop);
+    const liveR = [oop, ip].map(seat => { const w = toCombos(pre.get(seat), g.board), o = new Float32Array(1326); for (let j = 0; j < 1326; j++) o[map[j]] = w[j]; for (let i = 0; i < 1326; i++) if (o[i] < 0.02) o[i] = 0; return o; });
+    const libR = solverRanges(lineRanges(L.acts.split(',')), g.board);
+    let maxd = 0; for (let p = 0; p < 2; p++) for (let i = 0; i < 1326; i++) maxd = Math.max(maxd, Math.abs(liveR[p][i] - libR[p][i]));
+    ok(quality === 'solver' && maxd < 1e-6, `live ranges == library ranges on ${L.line} (quality ${quality}, max diff ${maxd})`);
+  }
+}
 // manifest missing -> null
 FL.resetCache(); FL.setFetcher(async () => null);
 { const [acts, L] = Object.entries(man.lines)[0]; const flop = Object.keys(L.files)[0]; const f = JSON.parse(fs.readFileSync(path.join(LIB, L.files[flop]))); const r = FL.decodeNode(f.nodes[0]);
