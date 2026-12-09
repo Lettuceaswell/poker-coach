@@ -58,7 +58,7 @@ export function fromDrill(sp) {
   const best = {}; for (const o of sp.opts) { const f = fam(o.key); if (!best[f] || o.bb > best[f].bb) best[f] = o; }
   const opts = ['fold', 'check', 'call', 'bet', 'raise'].filter(f => best[f]).map(f => best[f]);
   const sorted = opts.slice().sort((a, b) => b.bb - a.bb), gap = sorted.length > 1 ? sorted[0].bb - sorted[1].bb : 99;
-  return { id: 'drill:' + sp.id, rung: sp.leak, street: sp.street, nPlayers: sp.nPlayers, board: prettyCards(sp.board), hand: prettyCards(sp.hand), pot: sp.pot, toCall: sp.toCall, line: sp.line,
+  return { id: 'drill:' + sp.id, rung: sp.leak, street: sp.street, nPlayers: sp.nPlayers, board: prettyCards(sp.board), hand: prettyCards(sp.hand), pot: sp.pot, toCall: sp.toCall, line: sp.line, reads: sp.reads,
     opts: opts.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi })), pick: sorted[0].key, close: gap <= 0.5, gap, fromDrills: true };
 }
 // worked example: a clear spot of the rung from data/postflop-club-drills.json when it has one that teaches the rung, else from the built items

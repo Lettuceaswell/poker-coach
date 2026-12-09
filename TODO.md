@@ -4,6 +4,11 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## Drill reads (2026-12-08, Levi playtest)
+- [x] ClubWPT drill reasons named a villain type ("a maniac") the spot never showed. Each spot now carries `reads` (table model's posterior from this hand's betting, js/drill-reads.js, tools/add-drill-reads.mjs) and shows "Our read from how they played this hand: SB is most likely a maniac (about 7 in 10)" before he answers, in Today/Drills and ladder drill items. Check: every type a reason names is in that spot's read (0 of 258 mismatch).
+- [ ] Reason fallback pairs a type with the wrong trait: "most likely a calling station, who mixes in some bluffs" (poolbr buildReason, trait fallback uses b.top with the generic verb). Use the type's own trait.
+- [ ] Pre-existing: run8-drills-test re-price fails on spot 125 (call vs raise ~26 BB off the stored value; fails on unchanged main too). Re-price or drop spot 125.
+
 ## Tester swarm Round 02 (2026-12-08): 99 new items from 24 runs
 
 Full detail: `tester-swarm/backlog.md` (B-096…B-194). Report: `tester-swarm/rounds/round-02/report.html`. 27 DECISIONs wait for Levi. Fix first, in order:
