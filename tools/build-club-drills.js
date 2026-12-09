@@ -13,6 +13,7 @@ import { Game } from '../js/engine.js';
 import { makeBot, decide } from '../js/bots.js';
 import { spotFromGame, brAnswer, MODEL, PERSONA_HASH } from '../js/postflop/poolbr.js';
 import { leakOfPost, handClassOf, LEAK_IDS } from '../js/club-post-leaks.js';
+import { untrustedPick } from '../js/trust-gate.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE_BUDGET_MS = 450, FULL_MS = LIVE_BUDGET_MS * 4, QUICK_MS = 90;
@@ -145,7 +146,10 @@ if (!isMainThread) {
   const picked = [];
   if (reprice) {
     // --reprice: same harvested spots (same hands, lines, seeds), every price and leak re-derived by the current engine at the full budget
-    const old = JSON.parse(fs.readFileSync(out)); old.spots.forEach((s, i) => { picked.push({ key: i, seed: s.seed, street: s.street, mw: s.nPlayers >= 3, hclass: s.hclass, spot: s._spot, line: s.line }); });
+    // HEAL W1-WIRE: ids are kept (no renumbering), the hand class is re-read with handclass.js (via handClassOf), and the rake cap is
+    // the app's default (6 BB, CLUBWPT.md); spots that no longer fit a drill leak, or whose pick is now a kind the trust gate
+    // withholds (a bluff into a station, a multiway bet, a river call), are dropped and listed in data.dropped.
+    const old = JSON.parse(fs.readFileSync(out)); old.spots.forEach((s, i) => { const sp = { ...s._spot, rake: s._spot.rake ? { ...s._spot.rake, capBB: RAKE.capBB } : s._spot.rake }; picked.push({ key: i, id: s.id, seed: s.seed, street: s.street, mw: s.nPlayers >= 3, hclass: handClassOf(sp.hero, sp.board), spot: sp, line: s.line }); });
   } else {
   const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver })));
   let cands = partsA.flat().map((c, i) => ({ ...c, key: i }));
@@ -174,21 +178,31 @@ if (!isMainThread) {
   const per = Array.from({ length: W }, () => []); picked.forEach((c, i) => per[i % W].push(c));
   const priced = (await Promise.all(per.map(items => run({ phase: 'B', items })))).flat();
   const byKey = Object.fromEntries(picked.map(c => [c.key, c]));
-  let spots = [];
+  let spots = []; const dropped = [];
   for (const p of priced) {
-    const c = byKey[p.key]; if (!p.leak) continue;
+    const c = byKey[p.key];
     const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
+    { // W1-WIRE: every build (re-price, fresh or merge) drops spots that fit no drill leak or whose pick the trust gate withholds
+      const bestBB = Math.max(...r.options.map(o => o.bb)), pkO = r.options.find(o => o.key === r.pick);
+      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason });
+      if (why) { dropped.push({ id: c.id, seed: c.seed, pick: r.pick, why }); continue; }
+    }
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak,
       opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close,
-      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, _spot: sp });
+      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, ...(r.robust && r.robust.softened ? { safer: { top: r.robust.top, note: r.robust.note } } : {}), ...(reprice ? { id: c.id } : {}), _spot: sp }); // safer: the labelled softened pick (B-197)
   }
   let prev = null; if (mergeFrom) { prev = JSON.parse(fs.readFileSync(path.resolve(ROOT, mergeFrom))); spots = prev.spots.concat(spots); }
   spots.sort((a, b) => a.seed - b.seed || (a.street < b.street ? -1 : 1));
-  spots.forEach((s, i) => { s.id = i; });
+  // ids (W1-WIRE): --reprice keeps every surviving spot's id; --merge keeps the previous file's ids and numbers the new spots after
+  // its highest id; a fresh build numbers from 0
+  if (mergeFrom) { let next = Math.max(-1, ...prev.spots.map(x => x.id)) + 1; for (const x of spots) if (x.id == null) x.id = next++; }
+  else if (!reprice) spots.forEach((s, i) => { s.id = i; });
   const n = spots.length, frac = (f) => +(100 * spots.filter(f).length / n).toFixed(1);
   const stats = { n, flop: frac(s => s.street === 'flop'), turn: frac(s => s.street === 'turn'), river: frac(s => s.street === 'river'), multiway: frac(s => s.nPlayers >= 3), close: frac(s => s.close),
     byLeak: Object.fromEntries(LEAK_IDS.map(i => [i, spots.filter(s => s.leak === i).length])) };
   const data = { v: 1, repriced: reprice ? new Date().toISOString().slice(0, 10) : undefined, model: MODEL, built: new Date().toISOString().slice(0, 10), command: [...(prev ? [prev.command + ' && '] : []), `node tools/build-club-drills.js${reprice ? ' --reprice' : ''} --hands ${hands} --workers ${W} --target ${target} --seed ${seed0}${only ? ' --only ' + only : ''}${forceRiver ? ' --force-river' : ''}${mergeFrom ? ' --merge <previous output>' : ''}`].join(''), budgetMs: FULL_MS, liveBudgetMs: LIVE_BUDGET_MS, seeds: { start: prev ? prev.seeds.start : seed0, hands: (prev ? prev.seeds.hands : 0) + W * hands, also: prev ? [...(prev.seeds.also || []), { start: seed0, hands: W * hands, only: only || null, forceRiver }] : undefined }, stats, spots };
+  data.rakeCapBB = RAKE.capBB; data.dropped = [...(prev && prev.dropped ? prev.dropped : []), ...dropped];
+  if (mergeFrom && prev.repriced) data.repriced = prev.repriced;
   if (reprice) { const old = JSON.parse(fs.readFileSync(out)); data.command = old.command.replace(/ && node tools\/build-club-drills\.js --reprice$/, '') + ' && node tools/build-club-drills.js --reprice'; data.seeds = old.seeds; data.built = old.built; }
   fs.writeFileSync(out, JSON.stringify(data));
   console.error(JSON.stringify(stats), `${((Date.now() - t0) / 1000).toFixed(0)}s hash ${PERSONA_HASH}`);

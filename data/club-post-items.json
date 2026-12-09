@@ -1,6 +1,6 @@
 {
  "v": 1,
- "model": "clubwpt-b9ec21fdd86bcad3",
+ "model": "clubwpt-c11f0d06069ffe9c",
  "built": "build-time (tools/build-club-post-items.js), seeded BR runs; src \"equity\" items priced by counting hands",
  "spots": [
   {
@@ -24,23 +24,23 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -25.84,
-     "lo": -25.94,
-     "hi": -25.74
+     "bb": -24.52,
+     "lo": -24.62,
+     "hi": -24.42
     },
     {
-     "key": "raise:68.8",
-     "label": "Raise to 68.8 BB",
-     "bb": -65.65,
-     "lo": -65.75,
-     "hi": -65.55
+     "key": "raise:83.5",
+     "label": "All-in 83.5 BB",
+     "bb": -42.31,
+     "lo": -42.41,
+     "hi": -42.21
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 25.84,
+   "gap": 24.52,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 25.8 BB over call 27.5 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, one decent pair is behind most of the time. Folding saves about 24.5 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -64,23 +64,23 @@
     {
      "key": "call",
      "label": "Call 31 BB",
-     "bb": -18.42,
-     "lo": -18.52,
-     "hi": -18.32
+     "bb": -13.64,
+     "lo": -13.74,
+     "hi": -13.54
     },
     {
-     "key": "raise:77.5",
-     "label": "Raise to 77.5 BB",
-     "bb": -53.59,
-     "lo": -53.69,
-     "hi": -53.49
+     "key": "raise:83.5",
+     "label": "All-in 83.5 BB",
+     "bb": -31.82,
+     "lo": -31.92,
+     "hi": -31.72
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 18.42,
+   "gap": 13.64,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 18.4 BB over call 31 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, one decent pair is behind most of the time. Folding saves about 13.6 BB over call 31 BB.",
    "want": ""
   },
   {
@@ -104,23 +104,23 @@
     {
      "key": "call",
      "label": "Call 34.5 BB",
-     "bb": -33.88,
-     "lo": -33.98,
-     "hi": -33.78
+     "bb": -32.98,
+     "lo": -33.08,
+     "hi": -32.88
     },
     {
      "key": "raise:83.5",
      "label": "All-in 83.5 BB",
-     "bb": -82.24,
-     "lo": -82.34,
-     "hi": -82.14
+     "bb": -79.38,
+     "lo": -79.48,
+     "hi": -79.28
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 33.88,
+   "gap": 32.98,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player rarely bluffs: when a loose player bets the river, medium hands are behind most of the time. Folding saves about 33.9 BB over call 34.5 BB.",
+   "reason": "A loose player rarely bluffs: when a loose player bets the river, a weak pair is behind most of the time. Folding saves about 33 BB over call 34.5 BB.",
    "want": ""
   },
   {
@@ -144,23 +144,23 @@
     {
      "key": "call",
      "label": "Call 26 BB",
-     "bb": -25.89,
-     "lo": -25.99,
-     "hi": -25.79
+     "bb": -25.85,
+     "lo": -25.95,
+     "hi": -25.75
     },
     {
      "key": "raise:65",
      "label": "Raise to 65 BB",
-     "bb": -64.51,
-     "lo": -64.61,
-     "hi": -64.41
+     "bb": -51.05,
+     "lo": -51.15,
+     "hi": -50.95
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 25.89,
+   "gap": 25.85,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 25.9 BB over call 26 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, your hand is behind most of the time. Folding saves about 25.9 BB over call 26 BB.",
    "want": ""
   },
   {
@@ -184,23 +184,23 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -10.71,
-     "lo": -10.81,
-     "hi": -10.61
+     "bb": -8.38,
+     "lo": -8.48,
+     "hi": -8.28
     },
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": -37.61,
-     "lo": -37.71,
-     "hi": -37.51
+     "bb": -32.83,
+     "lo": -32.93,
+     "hi": -32.73
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 10.71,
+   "gap": 8.38,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A very loose player rarely bluffs: when a very loose player bets the river, medium hands are behind most of the time. Folding saves about 10.7 BB over call 27.5 BB.",
+   "reason": "A very loose player rarely bluffs: when a very loose player bets the river, one decent pair is behind most of the time. Folding saves about 8.4 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -224,26 +224,27 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -27.2,
-     "lo": -27.3,
-     "hi": -27.1
+     "bb": -26.16,
+     "lo": -26.26,
+     "hi": -26.06
     },
     {
-     "key": "raise:68.8",
-     "label": "Raise to 68.8 BB",
-     "bb": -66.6,
-     "lo": -66.7,
-     "hi": -66.5
+     "key": "raise:83.5",
+     "label": "All-in 83.5 BB",
+     "bb": -19.65,
+     "lo": -19.75,
+     "hi": -19.55
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 27.2,
+   "gap": 19.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 27.2 BB over call 27.5 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, your hand is behind most of the time. Folding saves about 19.7 BB over all-in 83.5 BB.",
    "want": ""
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-fold-river:fr7",
    "rung": "club-post-fold-river",
    "street": "river",
@@ -264,26 +265,27 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": 12.49,
-     "lo": 12.39,
-     "hi": 12.59
+     "bb": 15.57,
+     "lo": 15.47,
+     "hi": 15.67
     },
     {
      "key": "raise:83.5",
      "label": "All-in 83.5 BB",
-     "bb": 7.18,
-     "lo": 7.08,
-     "hi": 7.28
+     "bb": 14.23,
+     "lo": 14.13,
+     "hi": 14.33
     }
    ],
    "pick": "call",
    "close": false,
-   "gap": 5.31,
+   "gap": 1.34,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a loose player could hold to call. Folding would give up about 12.5 BB.",
+   "reason": "You are ahead of enough of what a loose player could hold to call. Folding would give up about 15.6 BB.",
    "want": ""
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-fold-river:fr8",
    "rung": "club-post-fold-river",
    "street": "river",
@@ -304,26 +306,27 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": 54.3,
-     "lo": 54.2,
-     "hi": 54.4
+     "bb": 53.84,
+     "lo": 53.74,
+     "hi": 53.94
     },
     {
      "key": "raise:83.5",
      "label": "All-in 83.5 BB",
-     "bb": 101.83,
-     "lo": 101.73,
-     "hi": 101.93
+     "bb": 88.55,
+     "lo": 88.45,
+     "hi": 88.65
     }
    ],
    "pick": "raise:83.5",
    "close": false,
-   "gap": 47.54,
+   "gap": 34.71,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 47.5 BB more than call 27.5 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 34.7 BB more than call 27.5 BB.",
    "want": ""
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-fold-river:fr9",
    "rung": "club-post-fold-river",
    "street": "river",
@@ -344,26 +347,27 @@
     {
      "key": "call",
      "label": "Call 17.5 BB",
-     "bb": 32.86,
-     "lo": 32.76,
-     "hi": 32.96
+     "bb": 35.03,
+     "lo": 34.93,
+     "hi": 35.13
     },
     {
      "key": "raise:83.5",
      "label": "All-in 83.5 BB",
-     "bb": 61.49,
-     "lo": 61.39,
-     "hi": 61.59
+     "bb": 49.29,
+     "lo": 49.19,
+     "hi": 49.39
     }
    ],
    "pick": "raise:83.5",
    "close": false,
-   "gap": 28.63,
+   "gap": 14.26,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 28.6 BB more than call 17.5 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 14.3 BB more than call 17.5 BB.",
    "want": ""
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-fold-river:fr10",
    "rung": "club-post-fold-river",
    "street": "river",
@@ -384,23 +388,23 @@
     {
      "key": "call",
      "label": "Call 31 BB",
-     "bb": 12.49,
-     "lo": 12.39,
-     "hi": 12.59
+     "bb": 14.45,
+     "lo": 14.35,
+     "hi": 14.55
     },
     {
      "key": "raise:77.5",
      "label": "Raise to 77.5 BB",
-     "bb": 7.79,
-     "lo": 7.69,
-     "hi": 7.89
+     "bb": 11.12,
+     "lo": 11.02,
+     "hi": 11.22
     }
    ],
    "pick": "call",
    "close": false,
-   "gap": 4.7,
+   "gap": 3.32,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a very loose player could hold to call. Folding would give up about 12.5 BB.",
+   "reason": "You are ahead of enough of what a very loose player could hold to call. Folding would give up about 14.4 BB.",
    "want": ""
   },
   {
@@ -424,23 +428,23 @@
     {
      "key": "call",
      "label": "Call 26 BB",
-     "bb": -25.63,
-     "lo": -25.73,
-     "hi": -25.53
+     "bb": -25.32,
+     "lo": -25.42,
+     "hi": -25.22
     },
     {
      "key": "raise:65",
      "label": "Raise to 65 BB",
-     "bb": -63.7,
-     "lo": -63.8,
-     "hi": -63.6
+     "bb": -48.19,
+     "lo": -48.29,
+     "hi": -48.09
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 25.63,
+   "gap": 25.32,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 25.6 BB over call 26 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, a weak pair is behind most of the time. Folding saves about 25.3 BB over call 26 BB.",
    "want": ""
   },
   {
@@ -464,23 +468,23 @@
     {
      "key": "call",
      "label": "Call 29.5 BB",
-     "bb": -20.39,
-     "lo": -20.49,
-     "hi": -20.29
+     "bb": -13.09,
+     "lo": -13.19,
+     "hi": -12.99
     },
     {
      "key": "raise:73.8",
      "label": "Raise to 73.8 BB",
-     "bb": -56.7,
-     "lo": -56.8,
-     "hi": -56.6
+     "bb": -42.62,
+     "lo": -42.72,
+     "hi": -42.52
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 20.39,
+   "gap": 13.09,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player rarely bluffs: when a loose player bets the river, medium hands are behind most of the time. Folding saves about 20.4 BB over call 29.5 BB.",
+   "reason": "A loose player rarely bluffs: when a loose player bets the river, one decent pair is behind most of the time. Folding saves about 13.1 BB over call 29.5 BB.",
    "want": ""
   },
   {
@@ -504,23 +508,23 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -27.35,
-     "lo": -27.45,
-     "hi": -27.25
+     "bb": -27.14,
+     "lo": -27.24,
+     "hi": -27.04
     },
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": -68.38,
-     "lo": -68.48,
-     "hi": -68.28
+     "bb": -50.82,
+     "lo": -50.92,
+     "hi": -50.72
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 27.35,
+   "gap": 27.14,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets the river, medium hands are behind most of the time. Folding saves about 27.4 BB over call 27.5 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets the river, your hand is behind most of the time. Folding saves about 27.1 BB over call 27.5 BB.",
    "want": ""
   },
   {
@@ -544,26 +548,27 @@
     {
      "key": "call",
      "label": "Call 31 BB",
-     "bb": -30.87,
-     "lo": -30.97,
-     "hi": -30.77
+     "bb": -30.73,
+     "lo": -30.83,
+     "hi": -30.63
     },
     {
      "key": "raise:77.5",
      "label": "Raise to 77.5 BB",
-     "bb": -77.08,
-     "lo": -77.18,
-     "hi": -76.98
+     "bb": -75.72,
+     "lo": -75.82,
+     "hi": -75.62
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 30.87,
+   "gap": 30.73,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player rarely bluffs: when a loose player bets the river, medium hands are behind most of the time. Folding saves about 30.9 BB over call 31 BB.",
+   "reason": "A loose player rarely bluffs: when a loose player bets the river, a weak pair is behind most of the time. Folding saves about 30.7 BB over call 31 BB.",
    "want": ""
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-fold-river:fr15",
    "rung": "club-post-fold-river",
    "street": "river",
@@ -584,23 +589,23 @@
     {
      "key": "call",
      "label": "Call 29.5 BB",
-     "bb": 11.55,
-     "lo": 11.45,
-     "hi": 11.65
+     "bb": 12.61,
+     "lo": 12.51,
+     "hi": 12.71
     },
     {
      "key": "raise:73.8",
      "label": "Raise to 73.8 BB",
-     "bb": 5.74,
-     "lo": 5.64,
-     "hi": 5.84
+     "bb": 0.99,
+     "lo": 0.89,
+     "hi": 1.09
     }
    ],
    "pick": "call",
    "close": false,
-   "gap": 5.81,
+   "gap": 11.62,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 11.5 BB.",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 12.6 BB.",
    "want": ""
   },
   {
@@ -624,26 +629,28 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -20.07,
-     "lo": -20.17,
-     "hi": -19.97
+     "bb": -15.43,
+     "lo": -15.53,
+     "hi": -15.33
     },
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": -54.96,
-     "lo": -55.06,
-     "hi": -54.86
+     "bb": -44.7,
+     "lo": -44.8,
+     "hi": -44.6
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 20.07,
+   "gap": 15.43,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A very loose player rarely bluffs: when a very loose player bets the river, medium hands are behind most of the time. Folding saves about 20.1 BB over call 27.5 BB.",
+   "reason": "A very loose player rarely bluffs: when a very loose player bets the river, one decent pair is behind most of the time. Folding saves about 15.4 BB over call 27.5 BB.",
    "want": ""
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb1",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -657,26 +664,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 0.13,
-     "lo": 0.03,
-     "hi": 0.23
+     "bb": 0.1,
+     "lo": 0,
+     "hi": 0.2
     },
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -10.94,
-     "lo": -11.04,
-     "hi": -10.84
+     "bb": 14.71,
+     "lo": 14.61,
+     "hi": 14.81
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.07,
+   "gap": 14.61,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a loose player could hold, so check and keep the pot small. That is worth about 11.1 BB more than bet 11.4 BB.",
+   "reason": "Our model has a loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 14.6 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb2",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -690,26 +699,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 0.16,
-     "lo": 0.06,
-     "hi": 0.26
+     "bb": 0.22,
+     "lo": 0.12,
+     "hi": 0.32
     },
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -10.91,
-     "lo": -11.01,
-     "hi": -10.81
+     "bb": 16.25,
+     "lo": 16.15,
+     "hi": 16.35
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.07,
+   "gap": 16.03,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a very loose player could hold, so check and keep the pot small. That is worth about 11.1 BB more than bet 11.4 BB.",
+   "reason": "Our model has a very loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 16 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb3",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -730,19 +741,21 @@
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -11.14,
-     "lo": -11.24,
-     "hi": -11.04
+     "bb": 13.34,
+     "lo": 13.24,
+     "hi": 13.44
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.24,
+   "gap": 13.24,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a loose player could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
+   "reason": "Our model has a loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 13.2 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb4",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -763,16 +776,16 @@
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -11.04,
-     "lo": -11.14,
-     "hi": -10.94
+     "bb": 13.26,
+     "lo": 13.16,
+     "hi": 13.36
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.14,
+   "gap": 13.16,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a very loose player could hold, so check and keep the pot small. That is worth about 11.1 BB more than bet 11.4 BB.",
+   "reason": "Our model has a very loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 13.2 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
@@ -789,26 +802,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 17.92,
-     "lo": 17.82,
-     "hi": 18.02
+     "bb": 31.2,
+     "lo": 31.1,
+     "hi": 31.3
     },
     {
      "key": "bet:34.5",
      "label": "Bet 34.5 BB (100% pot)",
-     "bb": 18.73,
-     "lo": 18.63,
-     "hi": 18.83
+     "bb": 44.63,
+     "lo": 44.53,
+     "hi": 44.73
     }
    ],
    "pick": "bet:34.5",
    "close": false,
-   "gap": 0.81,
+   "gap": 13.43,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 0.8 BB more than checking.",
+   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 13.4 BB more than checking.",
    "want": "bet"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb6",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -822,23 +837,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 0.16,
-     "lo": 0.06,
-     "hi": 0.26
+     "bb": 0.12,
+     "lo": 0.02,
+     "hi": 0.22
     },
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -11,
-     "lo": -11.1,
-     "hi": -10.9
+     "bb": 10.59,
+     "lo": 10.49,
+     "hi": 10.69
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.16,
+   "gap": 10.48,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a very loose player could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
+   "reason": "Our model has a very loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 10.5 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
@@ -855,26 +870,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 21.13,
-     "lo": 21.03,
-     "hi": 21.23
+     "bb": 31.14,
+     "lo": 31.04,
+     "hi": 31.24
     },
     {
      "key": "bet:34.5",
      "label": "Bet 34.5 BB (100% pot)",
-     "bb": 26.98,
-     "lo": 26.88,
-     "hi": 27.08
+     "bb": 37.64,
+     "lo": 37.54,
+     "hi": 37.74
     }
    ],
    "pick": "bet:34.5",
    "close": false,
-   "gap": 5.85,
+   "gap": 6.49,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 5.9 BB more than checking.",
+   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 6.5 BB more than checking.",
    "want": "bet"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb8",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -895,16 +912,16 @@
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -11.07,
-     "lo": -11.17,
-     "hi": -10.97
+     "bb": 10.5,
+     "lo": 10.4,
+     "hi": 10.6
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.17,
+   "gap": 10.4,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a loose player could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
+   "reason": "Our model has a loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 10.4 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
@@ -921,26 +938,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 21,
-     "lo": 20.9,
-     "hi": 21.1
+     "bb": 31.75,
+     "lo": 31.65,
+     "hi": 31.85
     },
     {
      "key": "bet:34.5",
      "label": "Bet 34.5 BB (100% pot)",
-     "bb": 26.09,
-     "lo": 25.99,
-     "hi": 26.19
+     "bb": 40.46,
+     "lo": 40.36,
+     "hi": 40.56
     }
    ],
    "pick": "bet:34.5",
    "close": false,
-   "gap": 5.1,
+   "gap": 8.71,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A very loose player calls too much: bet thinner, no bluffs here. Betting is worth about 5.1 BB more than checking.",
+   "reason": "A very loose player calls too much: bet thinner, no bluffs here. Betting is worth about 8.7 BB more than checking.",
    "want": "bet"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-no-bluff-station:nb10",
    "rung": "club-post-no-bluff-station",
    "street": "river",
@@ -954,23 +973,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 0.14,
-     "lo": 0.04,
-     "hi": 0.24
+     "bb": 2.66,
+     "lo": 2.56,
+     "hi": 2.76
     },
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -11.11,
-     "lo": -11.21,
-     "hi": -11.01
+     "bb": 10.16,
+     "lo": 10.06,
+     "hi": 10.26
     }
    ],
-   "pick": "check",
+   "pick": "bet:11.4",
    "close": false,
-   "gap": 11.25,
+   "gap": 7.5,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a loose player could hold, so check and keep the pot small. That is worth about 11.2 BB more than bet 11.4 BB.",
+   "reason": "Our model has a loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 7.5 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
@@ -987,23 +1006,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 0.38,
-     "lo": 0.28,
-     "hi": 0.48
+     "bb": 14.15,
+     "lo": 14.05,
+     "hi": 14.25
     },
     {
      "key": "bet:11.4",
      "label": "Bet 11.4 BB (33% pot)",
-     "bb": -10.88,
-     "lo": -10.98,
-     "hi": -10.78
+     "bb": 12.84,
+     "lo": 12.74,
+     "hi": 12.94
     }
    ],
    "pick": "check",
    "close": false,
-   "gap": 11.26,
+   "gap": 1.32,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a very loose player could hold, so check and keep the pot small. That is worth about 11.3 BB more than bet 11.4 BB.",
+   "reason": "Your hand is not strong enough to bet against what a very loose player could hold, so check and keep the pot small. That is worth about 1.3 BB more than bet 11.4 BB.",
    "want": "check"
   },
   {
@@ -1020,23 +1039,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 9.84,
-     "lo": 9.74,
-     "hi": 9.94
+     "bb": 30.41,
+     "lo": 30.31,
+     "hi": 30.51
     },
     {
-     "key": "bet:11.4",
-     "label": "Bet 11.4 BB (33% pot)",
-     "bb": 4.84,
-     "lo": 4.74,
-     "hi": 4.94
+     "key": "bet:34.5",
+     "label": "Bet 34.5 BB (100% pot)",
+     "bb": 38.64,
+     "lo": 38.54,
+     "hi": 38.74
     }
    ],
-   "pick": "check",
+   "pick": "bet:34.5",
    "close": false,
-   "gap": 5,
+   "gap": 8.23,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what a loose player could hold, so check and keep the pot small. That is worth about 5 BB more than bet 11.4 BB.",
+   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 8.2 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1053,23 +1072,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 14.22,
-     "lo": 14.12,
-     "hi": 14.32
+     "bb": 12.9,
+     "lo": 12.8,
+     "hi": 13
     },
     {
-     "key": "bet:15.5",
-     "label": "Bet 15.5 BB (100% pot)",
-     "bb": 15,
-     "lo": 14.9,
-     "hi": 15.1
+     "key": "bet:5.1",
+     "label": "Bet 5.1 BB (33% pot)",
+     "bb": 13.03,
+     "lo": 12.93,
+     "hi": 13.13
     }
    ],
-   "pick": "bet:15.5",
-   "close": false,
-   "gap": 0.78,
+   "pick": "bet:5.1",
+   "close": true,
+   "gap": 0.13,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 15.5 BB (100% pot) and Bet 10.2 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "Close: Bet 5.1 BB (33% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely a passive player, who plays passively and rarely bluffs.",
    "want": "bet"
   },
   {
@@ -1086,23 +1105,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 14.02,
-     "lo": 13.92,
-     "hi": 14.12
+     "bb": 14.13,
+     "lo": 14.03,
+     "hi": 14.23
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 15.92,
-     "lo": 15.82,
-     "hi": 16.02
+     "bb": 15.88,
+     "lo": 15.78,
+     "hi": 15.98
     }
    ],
    "pick": "bet:15.5",
    "close": false,
-   "gap": 1.9,
+   "gap": 1.76,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1.9 BB more than checking.",
+   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1.8 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1119,23 +1138,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 11.91,
-     "lo": 11.81,
-     "hi": 12.01
+     "bb": 8.26,
+     "lo": 8.16,
+     "hi": 8.36
     },
     {
      "key": "bet:5.1",
      "label": "Bet 5.1 BB (33% pot)",
-     "bb": 11.27,
-     "lo": 11.17,
-     "hi": 11.37
+     "bb": 8.02,
+     "lo": 7.92,
+     "hi": 8.12
     }
    ],
    "pick": "check",
-   "close": false,
-   "gap": 0.65,
+   "close": true,
+   "gap": 0.25,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.6 BB more than bet 5.1 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.2 BB more than bet 5.1 BB.",
    "want": "check"
   },
   {
@@ -1152,21 +1171,21 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 14.23,
-     "lo": 14.13,
-     "hi": 14.33
+     "bb": 14.26,
+     "lo": 14.16,
+     "hi": 14.36
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 16.51,
-     "lo": 16.41,
-     "hi": 16.61
+     "bb": 16.52,
+     "lo": 16.42,
+     "hi": 16.62
     }
    ],
    "pick": "bet:15.5",
    "close": false,
-   "gap": 2.28,
+   "gap": 2.26,
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A very loose player calls too much: bet thinner, no bluffs here. Betting is worth about 2.3 BB more than checking.",
    "want": "bet"
@@ -1185,23 +1204,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 13.81,
-     "lo": 13.71,
-     "hi": 13.91
+     "bb": 12.38,
+     "lo": 12.28,
+     "hi": 12.48
     },
     {
-     "key": "bet:5.1",
-     "label": "Bet 5.1 BB (33% pot)",
-     "bb": 14.22,
-     "lo": 14.12,
-     "hi": 14.32
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 14.35,
+     "lo": 14.25,
+     "hi": 14.45
     }
    ],
-   "pick": "bet:5.1",
-   "close": true,
-   "gap": 0.4,
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 1.97,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 5.1 BB (33% pot) and Bet 10.2 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "Betting charges the weaker hands a casual player can have. It is worth about 2 BB more than check.",
    "want": "bet"
   },
   {
@@ -1218,23 +1237,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 14.03,
-     "lo": 13.93,
-     "hi": 14.13
+     "bb": 14.01,
+     "lo": 13.91,
+     "hi": 14.11
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 15.41,
-     "lo": 15.31,
-     "hi": 15.51
+     "bb": 15.09,
+     "lo": 14.99,
+     "hi": 15.19
     }
    ],
    "pick": "bet:15.5",
    "close": false,
-   "gap": 1.38,
+   "gap": 1.08,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1.4 BB more than checking.",
+   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1.1 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1251,26 +1270,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 13.55,
-     "lo": 13.45,
-     "hi": 13.65
+     "bb": 11.24,
+     "lo": 11.14,
+     "hi": 11.34
     },
     {
-     "key": "bet:5.1",
-     "label": "Bet 5.1 BB (33% pot)",
-     "bb": 13.57,
-     "lo": 13.47,
-     "hi": 13.67
+     "key": "bet:15.5",
+     "label": "Bet 15.5 BB (100% pot)",
+     "bb": 11.33,
+     "lo": 11.23,
+     "hi": 11.43
     }
    ],
-   "pick": "bet:5.1",
+   "pick": "bet:15.5",
    "close": true,
-   "gap": 0.03,
+   "gap": 0.09,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 5.1 BB (33% pot), Check and Bet 10.2 BB (66% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
+   "reason": "Close: Bet 15.5 BB (100% pot) and Check are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
    "want": "check"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-thin-value:tv8",
    "rung": "club-post-thin-value",
    "street": "river",
@@ -1284,23 +1305,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 6.37,
-     "lo": 6.27,
-     "hi": 6.47
+     "bb": 5.96,
+     "lo": 5.86,
+     "hi": 6.06
     },
     {
      "key": "bet:5.1",
      "label": "Bet 5.1 BB (33% pot)",
-     "bb": 9.37,
-     "lo": 9.27,
-     "hi": 9.47
+     "bb": 9.18,
+     "lo": 9.08,
+     "hi": 9.28
     }
    ],
    "pick": "bet:5.1",
    "close": false,
-   "gap": 3,
+   "gap": 3.22,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A very loose player calls too much: bet thinner, no bluffs here. Betting is worth about 3 BB more than checking.",
+   "reason": "Our model has a very loose player folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 3.2 BB more than check. Treat this one with care.",
    "want": "check"
   },
   {
@@ -1317,23 +1338,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 14.51,
-     "lo": 14.41,
-     "hi": 14.61
+     "bb": 14.38,
+     "lo": 14.28,
+     "hi": 14.48
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 17.19,
-     "lo": 17.09,
-     "hi": 17.29
+     "bb": 16.24,
+     "lo": 16.14,
+     "hi": 16.34
     }
    ],
    "pick": "bet:15.5",
    "close": false,
-   "gap": 2.68,
+   "gap": 1.86,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 2.7 BB more than checking.",
+   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1.9 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1350,23 +1371,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 14.49,
-     "lo": 14.39,
-     "hi": 14.59
+     "bb": 14.51,
+     "lo": 14.41,
+     "hi": 14.61
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 16.66,
-     "lo": 16.56,
-     "hi": 16.76
+     "bb": 16.45,
+     "lo": 16.35,
+     "hi": 16.55
     }
    ],
    "pick": "bet:15.5",
    "close": false,
-   "gap": 2.16,
+   "gap": 1.94,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A very loose player calls too much: bet thinner, no bluffs here. Betting is worth about 2.2 BB more than checking.",
+   "reason": "A very loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1.9 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1383,23 +1404,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 12.1,
-     "lo": 12,
-     "hi": 12.2
+     "bb": 6.32,
+     "lo": 6.22,
+     "hi": 6.42
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 11.66,
-     "lo": 11.56,
-     "hi": 11.76
+     "bb": 12.63,
+     "lo": 12.53,
+     "hi": 12.73
     }
    ],
-   "pick": "check",
-   "close": true,
-   "gap": 0.44,
+   "pick": "bet:15.5",
+   "close": false,
+   "gap": 6.31,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so checking is worth about 0.4 BB more than bet 15.5 BB.",
+   "reason": "Close: Bet 15.5 BB (100% pot) and Bet 10.2 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
    "want": "check"
   },
   {
@@ -1416,23 +1437,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 13.87,
-     "lo": 13.77,
-     "hi": 13.97
+     "bb": 13.74,
+     "lo": 13.64,
+     "hi": 13.84
     },
     {
      "key": "bet:15.5",
      "label": "Bet 15.5 BB (100% pot)",
-     "bb": 14.87,
-     "lo": 14.77,
-     "hi": 14.97
+     "bb": 14.79,
+     "lo": 14.69,
+     "hi": 14.89
     }
    ],
    "pick": "bet:15.5",
-   "close": false,
-   "gap": 1,
+   "close": true,
+   "gap": 1.04,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much: bet thinner, no bluffs here. Betting is worth about 1 BB more than checking.",
+   "reason": "Close: Bet 15.5 BB (100% pot) and Bet 10.2 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely a loose player, who calls too much and rarely bluffs.",
    "want": "bet"
   },
   {
@@ -1449,26 +1470,27 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": -0.97,
-     "lo": -3.13,
-     "hi": 1.19
+     "bb": 1.38,
+     "lo": -0.68,
+     "hi": 3.43
     },
     {
      "key": "bet:3.5",
      "label": "Bet 3.5 BB (33% pot)",
-     "bb": -2.59,
-     "lo": -6.59,
-     "hi": 1.41
+     "bb": -3.55,
+     "lo": -8.02,
+     "hi": 0.93
     }
    ],
    "pick": "check",
    "close": false,
-   "gap": 1.63,
+   "gap": 4.92,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 1.6 BB more than bet 3.5 BB.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 4.9 BB more than bet 3.5 BB.",
    "want": "check"
   },
   {
+   "withheld": "betting the flop with three or more players",
    "id": "club-post-mw-cbet:mc2",
    "rung": "club-post-mw-cbet",
    "street": "flop",
@@ -1482,23 +1504,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 10.52,
-     "lo": 6.31,
-     "hi": 14.74
+     "bb": 10.77,
+     "lo": 3.97,
+     "hi": 17.58
     },
     {
      "key": "bet:10.5",
      "label": "Bet 10.5 BB (100% pot)",
-     "bb": 17.12,
-     "lo": 9.77,
-     "hi": 24.47
+     "bb": 26.27,
+     "lo": 13.95,
+     "hi": 38.59
     }
    ],
    "pick": "bet:10.5",
    "close": false,
-   "gap": 6.6,
+   "gap": 15.5,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 6.6 BB more than checking.",
+   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 15.5 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1515,26 +1537,27 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 1.07,
-     "lo": -0.25,
-     "hi": 2.39
+     "bb": 0.87,
+     "lo": -0.66,
+     "hi": 2.4
     },
     {
      "key": "bet:4.5",
      "label": "Bet 4.5 BB (33% pot)",
-     "bb": -3.68,
-     "lo": -6.32,
-     "hi": -1.05
+     "bb": -3.58,
+     "lo": -6.78,
+     "hi": -0.38
     }
    ],
    "pick": "check",
    "close": false,
-   "gap": 4.75,
+   "gap": 4.45,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 4.8 BB more than bet 4.5 BB.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 4.5 BB more than bet 4.5 BB.",
    "want": "check"
   },
   {
+   "withheld": "betting the flop with three or more players",
    "id": "club-post-mw-cbet:mc4",
    "rung": "club-post-mw-cbet",
    "street": "flop",
@@ -1548,26 +1571,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 9.57,
-     "lo": 3.35,
-     "hi": 15.79
+     "bb": 12.58,
+     "lo": 1.02,
+     "hi": 24.13
     },
     {
      "key": "bet:10.5",
      "label": "Bet 10.5 BB (100% pot)",
-     "bb": 18.51,
-     "lo": 10.41,
-     "hi": 26.62
+     "bb": 19.02,
+     "lo": 2.56,
+     "hi": 35.48
     }
    ],
    "pick": "bet:10.5",
    "close": false,
-   "gap": 8.94,
+   "gap": 6.44,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 8.9 BB more than checking.",
+   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 6.4 BB more than checking.",
    "want": "bet"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-mw-cbet:mc5",
    "rung": "club-post-mw-cbet",
    "street": "flop",
@@ -1581,23 +1606,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 7.69,
-     "lo": 3.71,
-     "hi": 11.67
+     "bb": 16.95,
+     "lo": 9.9,
+     "hi": 23.99
     },
     {
-     "key": "bet:6.9",
-     "label": "Bet 6.9 BB (66% pot)",
-     "bb": 8.57,
-     "lo": 4.44,
-     "hi": 12.71
+     "key": "bet:10.5",
+     "label": "Bet 10.5 BB (100% pot)",
+     "bb": 20.83,
+     "lo": 10.09,
+     "hi": 31.57
     }
    ],
-   "pick": "bet:6.9",
-   "close": true,
-   "gap": 0.89,
+   "pick": "bet:10.5",
+   "close": false,
+   "gap": 3.88,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 6.9 BB (66% pot), Check, Bet 3.5 BB (33% pot) and Bet 10.5 BB (100% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Our model has the field folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 3.9 BB more than check. Treat this one with care.",
    "want": "bet"
   },
   {
@@ -1614,23 +1639,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": -1.82,
-     "lo": -5.39,
-     "hi": 1.76
+     "bb": 2.14,
+     "lo": 0.05,
+     "hi": 4.24
     },
     {
      "key": "bet:4.5",
      "label": "Bet 4.5 BB (33% pot)",
-     "bb": -2.56,
-     "lo": -9.53,
-     "hi": 4.4
+     "bb": -5.04,
+     "lo": -9.35,
+     "hi": -0.72
     }
    ],
    "pick": "check",
-   "close": true,
-   "gap": 0.75,
+   "close": false,
+   "gap": 7.18,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Check and Bet 4.5 BB (33% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 7.2 BB more than bet 4.5 BB.",
    "want": "check"
   },
   {
@@ -1647,26 +1672,27 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": -0.17,
-     "lo": -2.75,
-     "hi": 2.4
+     "bb": 2.12,
+     "lo": -3.63,
+     "hi": 7.87
     },
     {
      "key": "bet:3.5",
      "label": "Bet 3.5 BB (33% pot)",
-     "bb": -3.19,
-     "lo": -8.06,
-     "hi": 1.68
+     "bb": 0.45,
+     "lo": -4.49,
+     "hi": 5.39
     }
    ],
    "pick": "check",
    "close": false,
-   "gap": 3.02,
+   "gap": 1.67,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 3 BB more than bet 3.5 BB.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 1.7 BB more than bet 3.5 BB.",
    "want": "check"
   },
   {
+   "withheld": "betting the flop with three or more players",
    "id": "club-post-mw-cbet:mc8",
    "rung": "club-post-mw-cbet",
    "street": "flop",
@@ -1680,23 +1706,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 4.66,
-     "lo": 0.53,
-     "hi": 8.8
+     "bb": 8.68,
+     "lo": 0.33,
+     "hi": 17.04
     },
     {
      "key": "bet:10.5",
      "label": "Bet 10.5 BB (100% pot)",
-     "bb": 10.27,
-     "lo": 3.44,
-     "hi": 17.1
+     "bb": 16.74,
+     "lo": 0,
+     "hi": 33.47
     }
    ],
    "pick": "bet:10.5",
    "close": false,
-   "gap": 5.61,
+   "gap": 8.05,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "The field calls too much: bet thinner, no bluffs here. Betting is worth about 8.1 BB more than checking.",
    "want": "bet"
   },
   {
@@ -1713,26 +1739,28 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 2.58,
-     "lo": -1.41,
-     "hi": 6.57
+     "bb": 2.19,
+     "lo": -2.55,
+     "hi": 6.92
     },
     {
      "key": "bet:4.5",
      "label": "Bet 4.5 BB (33% pot)",
-     "bb": 2.29,
-     "lo": -5.17,
-     "hi": 9.75
+     "bb": -0.42,
+     "lo": -7.09,
+     "hi": 6.24
     }
    ],
    "pick": "check",
-   "close": true,
-   "gap": 0.29,
+   "close": false,
+   "gap": 2.61,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Check, Bet 4.5 BB (33% pot) and Bet 8.9 BB (66% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 2.6 BB more than bet 4.5 BB.",
    "want": "check"
   },
   {
+   "withheld": "betting or raising a weak hand into a player who calls too much",
+   "bluffVsStation": true,
    "id": "club-post-mw-cbet:mc10",
    "rung": "club-post-mw-cbet",
    "street": "flop",
@@ -1746,23 +1774,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 3.15,
-     "lo": 0.37,
-     "hi": 5.93
+     "bb": 2.02,
+     "lo": -1.54,
+     "hi": 5.58
     },
     {
      "key": "bet:10.5",
      "label": "Bet 10.5 BB (100% pot)",
-     "bb": 4.92,
-     "lo": -0.14,
-     "hi": 9.98
+     "bb": 3.83,
+     "lo": -4.88,
+     "hi": 12.54
     }
    ],
    "pick": "bet:10.5",
    "close": false,
-   "gap": 1.77,
+   "gap": 1.81,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 10.5 BB (100% pot) and Bet 6.9 BB (66% pot) are within the margin of error here, so either is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Our model has the field folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about 1.8 BB more than check. Treat this one with care.",
    "want": "bet"
   },
   {
@@ -1779,23 +1807,23 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 2.11,
-     "lo": -3.54,
-     "hi": 7.75
+     "bb": 1.94,
+     "lo": -1.56,
+     "hi": 5.45
     },
     {
      "key": "bet:3.5",
      "label": "Bet 3.5 BB (33% pot)",
-     "bb": -2.76,
-     "lo": -11.65,
-     "hi": 6.12
+     "bb": -0.02,
+     "lo": -7.35,
+     "hi": 7.31
     }
    ],
    "pick": "check",
    "close": false,
-   "gap": 4.87,
+   "gap": 1.96,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "The field calls too much and rarely bluffs, so checking is worth about 4.9 BB more than bet 3.5 BB.",
+   "reason": "The field calls too much and rarely bluffs, so checking is worth about 2 BB more than bet 3.5 BB.",
    "want": "check"
   },
   {
@@ -1812,26 +1840,27 @@
     {
      "key": "check",
      "label": "Check",
-     "bb": 6.77,
-     "lo": 3.67,
-     "hi": 9.87
+     "bb": 5.75,
+     "lo": 1.3,
+     "hi": 10.19
     },
     {
      "key": "bet:3.5",
      "label": "Bet 3.5 BB (33% pot)",
-     "bb": 6.89,
-     "lo": 1.8,
-     "hi": 11.97
+     "bb": 3.16,
+     "lo": -5.88,
+     "hi": 12.2
     }
    ],
-   "pick": "bet:3.5",
-   "close": true,
-   "gap": 0.12,
+   "pick": "check",
+   "close": false,
+   "gap": 2.59,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Close: Bet 3.5 BB (33% pot), Check and Bet 6.9 BB (66% pot) are within the margin of error here, so any of them is fine. The player to beat is most likely the field, who calls too much and rarely bluffs.",
+   "reason": "Your hand is not strong enough to bet against what the field could hold, so check and keep the pot small. That is worth about 2.6 BB more than bet 3.5 BB.",
    "want": "bet"
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-call-maniac:cm1",
    "rung": "club-post-call-maniac",
    "street": "river",
@@ -1852,23 +1881,23 @@
     {
      "key": "call",
      "label": "Call 25.5 BB",
-     "bb": 19.85,
-     "lo": 19.75,
-     "hi": 19.95
+     "bb": 20.33,
+     "lo": 20.23,
+     "hi": 20.43
     },
     {
      "key": "raise:82.5",
      "label": "All-in 82.5 BB",
-     "bb": 22.02,
-     "lo": 21.92,
-     "hi": 22.12
+     "bb": 21.51,
+     "lo": 21.41,
+     "hi": 21.61
     }
    ],
    "pick": "raise:82.5",
    "close": false,
-   "gap": 2.17,
+   "gap": 1.18,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 2.2 BB more than call 25.5 BB.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 1.2 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -1892,26 +1921,27 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -27.33,
-     "lo": -27.43,
-     "hi": -27.23
+     "bb": -27.05,
+     "lo": -27.15,
+     "hi": -26.95
     },
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": -68.48,
-     "lo": -68.58,
-     "hi": -68.38
+     "bb": -66.74,
+     "lo": -66.84,
+     "hi": -66.64
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 27.33,
+   "gap": 27.05,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than call 27.5 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27 BB more than call 27.5 BB.",
    "want": "call"
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-call-maniac:cm3",
    "rung": "club-post-call-maniac",
    "street": "river",
@@ -1932,23 +1962,23 @@
     {
      "key": "call",
      "label": "Call 25.5 BB",
-     "bb": 28.3,
-     "lo": 28.2,
-     "hi": 28.4
+     "bb": 28.7,
+     "lo": 28.6,
+     "hi": 28.8
     },
     {
      "key": "raise:82.5",
      "label": "All-in 82.5 BB",
-     "bb": 41.65,
-     "lo": 41.55,
-     "hi": 41.75
+     "bb": 41.46,
+     "lo": 41.36,
+     "hi": 41.56
     }
    ],
    "pick": "raise:82.5",
    "close": false,
-   "gap": 13.36,
+   "gap": 12.76,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 13.4 BB more than call 25.5 BB.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 12.8 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -1972,23 +2002,23 @@
     {
      "key": "call",
      "label": "Call 25.5 BB",
-     "bb": -11.01,
-     "lo": -11.11,
-     "hi": -10.91
+     "bb": -8.3,
+     "lo": -8.4,
+     "hi": -8.2
     },
     {
      "key": "raise:63.8",
      "label": "Raise to 63.8 BB",
-     "bb": -42.16,
-     "lo": -42.26,
-     "hi": -42.06
+     "bb": -36.99,
+     "lo": -37.09,
+     "hi": -36.89
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 11.01,
+   "gap": 8.3,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 11 BB more than call 25.5 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 8.3 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -2012,23 +2042,23 @@
     {
      "key": "call",
      "label": "Call 10 BB",
-     "bb": 9.58,
-     "lo": 7.27,
-     "hi": 11.9
+     "bb": 4.68,
+     "lo": -3.36,
+     "hi": 12.73
     },
     {
      "key": "raise:25",
      "label": "Raise to 25 BB",
-     "bb": 3.38,
-     "lo": 0.5,
-     "hi": 6.26
+     "bb": -7.87,
+     "lo": -16.02,
+     "hi": 0.28
     }
    ],
    "pick": "call",
    "close": false,
-   "gap": 6.2,
+   "gap": 4.68,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bluffs often enough that your hand is worth a call. Folding would give up about 9.6 BB.",
+   "reason": "A maniac bluffs often enough that your hand is worth a call. Folding would give up about 4.7 BB.",
    "want": "call"
   },
   {
@@ -2052,23 +2082,23 @@
     {
      "key": "call",
      "label": "Call 25.5 BB",
-     "bb": -24.66,
-     "lo": -24.76,
-     "hi": -24.56
+     "bb": -21.73,
+     "lo": -21.83,
+     "hi": -21.63
     },
     {
      "key": "raise:63.8",
      "label": "Raise to 63.8 BB",
-     "bb": -62.67,
-     "lo": -62.77,
-     "hi": -62.57
+     "bb": -57.25,
+     "lo": -57.35,
+     "hi": -57.15
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 24.66,
+   "gap": 21.73,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 24.7 BB more than call 25.5 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 21.7 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
@@ -2092,23 +2122,23 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -27.28,
-     "lo": -27.38,
-     "hi": -27.18
+     "bb": -26.76,
+     "lo": -26.86,
+     "hi": -26.66
     },
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": -68.32,
-     "lo": -68.42,
-     "hi": -68.22
+     "bb": -65.41,
+     "lo": -65.51,
+     "hi": -65.31
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 27.28,
+   "gap": 26.76,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.3 BB more than call 27.5 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 26.8 BB more than call 27.5 BB.",
    "want": "fold"
   },
   {
@@ -2132,23 +2162,23 @@
     {
      "key": "call",
      "label": "Call 29 BB",
-     "bb": -28.87,
-     "lo": -28.97,
-     "hi": -28.77
+     "bb": -28.73,
+     "lo": -28.83,
+     "hi": -28.63
     },
     {
      "key": "raise:72.5",
      "label": "Raise to 72.5 BB",
-     "bb": -72.22,
-     "lo": -72.32,
-     "hi": -72.12
+     "bb": -70.01,
+     "lo": -70.11,
+     "hi": -69.91
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 28.87,
+   "gap": 28.73,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 29 BB here. Folding is worth about 28.9 BB more than call 29 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 29 BB here. Folding is worth about 28.7 BB more than call 29 BB.",
    "want": "fold"
   },
   {
@@ -2172,26 +2202,27 @@
     {
      "key": "call",
      "label": "Call 27.5 BB",
-     "bb": -27.17,
-     "lo": -27.27,
-     "hi": -27.07
+     "bb": -26.3,
+     "lo": -26.4,
+     "hi": -26.2
     },
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": -68.26,
-     "lo": -68.36,
-     "hi": -68.16
+     "bb": -65.29,
+     "lo": -65.39,
+     "hi": -65.19
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 27.17,
+   "gap": 26.3,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 27.2 BB more than call 27.5 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 27.5 BB here. Folding is worth about 26.3 BB more than call 27.5 BB.",
    "want": "fold"
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-call-maniac:cm10",
    "rung": "club-post-call-maniac",
    "street": "river",
@@ -2212,23 +2243,23 @@
     {
      "key": "call",
      "label": "Call 22 BB",
-     "bb": 28.02,
-     "lo": 27.92,
-     "hi": 28.12
+     "bb": 31.67,
+     "lo": 31.57,
+     "hi": 31.77
     },
     {
      "key": "raise:82.5",
      "label": "All-in 82.5 BB",
-     "bb": 42.92,
-     "lo": 42.82,
-     "hi": 43.02
+     "bb": 50.31,
+     "lo": 50.21,
+     "hi": 50.41
     }
    ],
    "pick": "raise:82.5",
    "close": false,
-   "gap": 14.9,
+   "gap": 18.64,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 14.9 BB more than call 22 BB.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 18.6 BB more than call 22 BB.",
    "want": "call"
   },
   {
@@ -2252,26 +2283,27 @@
     {
      "key": "call",
      "label": "Call 25.5 BB",
-     "bb": -25.33,
-     "lo": -25.43,
-     "hi": -25.23
+     "bb": -25.03,
+     "lo": -25.13,
+     "hi": -24.93
     },
     {
      "key": "raise:63.8",
      "label": "Raise to 63.8 BB",
-     "bb": -63.4,
-     "lo": -63.5,
-     "hi": -63.3
+     "bb": -61.55,
+     "lo": -61.65,
+     "hi": -61.45
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 25.33,
+   "gap": 25.03,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 25.3 BB more than call 25.5 BB.",
+   "reason": "Not enough of what they could hold is weaker than your hand to pay 25.5 BB here. Folding is worth about 25 BB more than call 25.5 BB.",
    "want": "fold"
   },
   {
+   "withheld": "calling or raising a river bet",
    "id": "club-post-call-maniac:cm12",
    "rung": "club-post-call-maniac",
    "street": "river",
@@ -2292,26 +2324,27 @@
     {
      "key": "call",
      "label": "Call 25.5 BB",
-     "bb": 21.45,
-     "lo": 21.35,
-     "hi": 21.55
+     "bb": 23.48,
+     "lo": 23.38,
+     "hi": 23.58
     },
     {
      "key": "raise:82.5",
      "label": "All-in 82.5 BB",
-     "bb": 26.03,
-     "lo": 25.93,
-     "hi": 26.13
+     "bb": 29.98,
+     "lo": 29.88,
+     "hi": 30.08
     }
    ],
    "pick": "raise:82.5",
    "close": false,
-   "gap": 4.58,
+   "gap": 6.5,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 4.6 BB more than call 25.5 BB.",
+   "reason": "A maniac bets and raises a lot, bluffs included, so raising earns about 6.5 BB more than call 25.5 BB.",
    "want": "call"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc1",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2332,26 +2365,27 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 6.64,
-     "lo": -7.15,
-     "hi": 20.43
+     "bb": 24.51,
+     "lo": 6.14,
+     "hi": 42.88
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": 29.6,
-     "lo": 9.64,
-     "hi": 49.56
+     "bb": 45.67,
+     "lo": 21.91,
+     "hi": 69.43
     }
    ],
    "pick": "raise:22.8",
    "close": false,
-   "gap": 22.96,
+   "gap": 21.16,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 23 BB more than call 6.5 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 21.2 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc2",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2372,26 +2406,27 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 16.19,
-     "lo": 4.29,
-     "hi": 28.09
+     "bb": 23.88,
+     "lo": 5.73,
+     "hi": 42.03
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": 35.15,
-     "lo": 15.44,
-     "hi": 54.86
+     "bb": 36.02,
+     "lo": 11.84,
+     "hi": 60.21
     }
    ],
    "pick": "raise:22.8",
    "close": false,
-   "gap": 18.96,
+   "gap": 12.14,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 19 BB more than call 6.5 BB.",
+   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 12.1 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc3",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2412,23 +2447,23 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 29.19,
-     "lo": 15.14,
-     "hi": 43.24
+     "bb": 52.7,
+     "lo": 27.83,
+     "hi": 77.58
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": 56.94,
-     "lo": 38.28,
-     "hi": 75.59
+     "bb": 74.67,
+     "lo": 46.01,
+     "hi": 103.34
     }
    ],
    "pick": "raise:22.8",
    "close": false,
-   "gap": 27.75,
+   "gap": 21.97,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 27.7 BB more than call 6.5 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 22 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
@@ -2452,26 +2487,27 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": -5.95,
-     "lo": -12.76,
-     "hi": 0.86
+     "bb": -5.12,
+     "lo": -13.02,
+     "hi": 2.78
     },
     {
      "key": "raise:16.3",
      "label": "Raise to 16.3 BB",
-     "bb": -7.6,
-     "lo": -18.54,
-     "hi": 3.34
+     "bb": -9.5,
+     "lo": -19.41,
+     "hi": 0.41
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 5.95,
+   "gap": 5.12,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player rarely bluffs: when a loose player bets like this, medium hands are behind most of the time. Folding saves about 5.9 BB over call 6.5 BB.",
+   "reason": "A loose player rarely bluffs: when a loose player bets like this, even a strong hand is behind most of the time. Folding saves about 5.1 BB over call 6.5 BB.",
    "want": "call"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc5",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2492,26 +2528,27 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 16.03,
-     "lo": 2.35,
-     "hi": 29.71
+     "bb": 15.34,
+     "lo": -7.58,
+     "hi": 38.26
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": 32.41,
-     "lo": 15.72,
-     "hi": 49.09
+     "bb": 50.68,
+     "lo": 20.53,
+     "hi": 80.83
     }
    ],
    "pick": "raise:22.8",
    "close": false,
-   "gap": 16.38,
+   "gap": 35.34,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 16.4 BB more than call 6.5 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 35.3 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc6",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2532,26 +2569,27 @@
     {
      "key": "call",
      "label": "Call 10 BB",
-     "bb": 1.06,
-     "lo": -21.98,
-     "hi": 24.11
+     "bb": 105.71,
+     "lo": 73.69,
+     "hi": 137.74
     },
     {
      "key": "raise:35",
      "label": "Raise to 35 BB",
-     "bb": 30.42,
-     "lo": 1.12,
-     "hi": 59.72
+     "bb": 139.77,
+     "lo": 105.47,
+     "hi": 174.06
     }
    ],
    "pick": "raise:35",
    "close": false,
-   "gap": 29.35,
+   "gap": 34.05,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 29.4 BB more than call 10 BB.",
+   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 34.1 BB more than call 10 BB.",
    "want": "call"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc7",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2572,23 +2610,23 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 2.92,
-     "lo": -9.76,
-     "hi": 15.6
+     "bb": -3.88,
+     "lo": -21.72,
+     "hi": 13.95
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": -6.68,
-     "lo": -26.35,
-     "hi": 12.99
+     "bb": 0.73,
+     "lo": -26.73,
+     "hi": 28.19
     }
    ],
-   "pick": "call",
-   "close": false,
-   "gap": 2.92,
+   "pick": "raise:22.8",
+   "close": true,
+   "gap": 0.73,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 2.9 BB.",
+   "reason": "Close: Raise to 22.8 BB and Fold are within the margin of error here, so either is fine. The player to beat is most likely a casual player, who plays passively and rarely bluffs.",
    "want": "call"
   },
   {
@@ -2612,23 +2650,23 @@
     {
      "key": "call",
      "label": "Call 8 BB",
-     "bb": -5.53,
-     "lo": -19.65,
-     "hi": 8.58
+     "bb": -3.36,
+     "lo": -10.33,
+     "hi": 3.61
     },
     {
-     "key": "raise:20",
-     "label": "Raise to 20 BB",
-     "bb": -15.15,
-     "lo": -33.94,
-     "hi": 3.64
+     "key": "raise:28",
+     "label": "Raise to 28 BB",
+     "bb": -3.92,
+     "lo": -21.78,
+     "hi": 13.93
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 5.53,
+   "gap": 3.36,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player rarely bluffs: when a loose player bets like this, medium hands are behind most of the time. Folding saves about 5.5 BB over call 8 BB.",
+   "reason": "A loose player rarely bluffs: when a loose player bets like this, even a strong hand is behind most of the time. Folding saves about 3.4 BB over call 8 BB.",
    "want": "call"
   },
   {
@@ -2652,26 +2690,27 @@
     {
      "key": "call",
      "label": "Call 8 BB",
-     "bb": -2.7,
-     "lo": -8.02,
-     "hi": 2.62
+     "bb": 2.15,
+     "lo": -5.43,
+     "hi": 9.72
     },
     {
      "key": "raise:20",
      "label": "Raise to 20 BB",
-     "bb": -13.75,
-     "lo": -19.18,
-     "hi": -8.31
+     "bb": -8.36,
+     "lo": -18.94,
+     "hi": 2.23
     }
    ],
-   "pick": "fold",
+   "pick": "call",
    "close": false,
-   "gap": 2.7,
+   "gap": 2.15,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets like this, medium hands are behind most of the time. Folding saves about 2.7 BB over call 8 BB.",
+   "reason": "You are ahead of enough of what a casual player could hold to call. Folding would give up about 2.1 BB.",
    "want": "fold"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc10",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2692,23 +2731,23 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 67.03,
-     "lo": 56.1,
-     "hi": 77.96
+     "bb": 130.58,
+     "lo": 119.21,
+     "hi": 141.94
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": 98.18,
-     "lo": 87.31,
-     "hi": 109.04
+     "bb": 157.19,
+     "lo": 146.74,
+     "hi": 167.64
     }
    ],
    "pick": "raise:22.8",
    "close": false,
-   "gap": 31.15,
+   "gap": 26.61,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 31.1 BB more than call 6.5 BB.",
+   "reason": "A loose player calls too much and rarely bluffs, so raising earns about 26.6 BB more than call 6.5 BB.",
    "want": "raise"
   },
   {
@@ -2732,26 +2771,27 @@
     {
      "key": "call",
      "label": "Call 8 BB",
-     "bb": -5.01,
-     "lo": -7.92,
-     "hi": -2.11
+     "bb": -6.14,
+     "lo": -8.28,
+     "hi": -4
     },
     {
      "key": "raise:20",
      "label": "Raise to 20 BB",
-     "bb": -15.72,
-     "lo": -20.67,
-     "hi": -10.78
+     "bb": -17.08,
+     "lo": -21.62,
+     "hi": -12.55
     }
    ],
    "pick": "fold",
    "close": false,
-   "gap": 5.01,
+   "gap": 6.14,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player rarely bluffs: when a casual player bets like this, medium hands are behind most of the time. Folding saves about 5 BB over call 8 BB.",
+   "reason": "A casual player rarely bluffs: when a casual player bets like this, one decent pair is behind most of the time. Folding saves about 6.1 BB over call 8 BB.",
    "want": "fold"
   },
   {
+   "withheld": "raising the flop with three or more players",
    "id": "club-post-pot-control:pc12",
    "rung": "club-post-pot-control",
    "street": "flop",
@@ -2772,23 +2812,23 @@
     {
      "key": "call",
      "label": "Call 6.5 BB",
-     "bb": 22.61,
-     "lo": 5.89,
-     "hi": 39.34
+     "bb": 41.15,
+     "lo": 17.24,
+     "hi": 65.06
     },
     {
      "key": "raise:22.8",
      "label": "Raise to 22.8 BB",
-     "bb": 49.49,
-     "lo": 29.12,
-     "hi": 69.86
+     "bb": 57.84,
+     "lo": 29.36,
+     "hi": 86.32
     }
    ],
    "pick": "raise:22.8",
    "close": false,
-   "gap": 26.87,
+   "gap": 16.69,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 26.9 BB more than call 6.5 BB.",
+   "reason": "A casual player plays passively and rarely bluffs, so raising earns about 16.7 BB more than call 6.5 BB.",
    "want": "call"
   },
   {
@@ -3101,14 +3141,14 @@
     {
      "key": "raise:65",
      "label": "Raise to 65 BB",
-     "bb": 67.3,
-     "lo": 67.3,
-     "hi": 83.94
+     "bb": 67.88,
+     "lo": 67.88,
+     "hi": 85.49
     }
    ],
    "pick": "raise:65",
    "close": false,
-   "gap": 11.13,
+   "gap": 11.71,
    "src": "equity",
    "pool": "cp",
    "eq": {
@@ -3159,14 +3199,14 @@
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": 65.64,
-     "lo": 65.64,
-     "hi": 83.03
+     "bb": 66.15,
+     "lo": 66.15,
+     "hi": 84.48
     }
    ],
    "pick": "raise:68.8",
    "close": false,
-   "gap": 9.85,
+   "gap": 10.36,
    "src": "equity",
    "pool": "drill",
    "eq": {
@@ -3217,14 +3257,14 @@
     {
      "key": "raise:68.8",
      "label": "Raise to 68.8 BB",
-     "bb": 81.43,
-     "lo": 61.7,
-     "hi": 95.3
+     "bb": 82.67,
+     "lo": 61.85,
+     "hi": 97.3
     }
    ],
    "pick": "raise:68.8",
    "close": false,
-   "gap": 23.9,
+   "gap": 25.14,
    "src": "equity",
    "pool": "cp",
    "eq": {
@@ -3275,14 +3315,14 @@
     {
      "key": "raise:65",
      "label": "Raise to 65 BB",
-     "bb": 62.48,
-     "lo": 60.57,
-     "hi": 85.92
+     "bb": 62.77,
+     "lo": 60.75,
+     "hi": 87.59
     }
    ],
    "pick": "raise:65",
    "close": false,
-   "gap": 6.31,
+   "gap": 6.6,
    "src": "equity",
    "pool": "drill",
    "eq": {

@@ -7,8 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brAnswer, MODEL } from '../js/postflop/poolbr.js';
+import { brAnswer, MODEL, reasonFromStored } from '../js/postflop/poolbr.js';
 import { gradeOptions } from '../js/br-view.js';
+import { untrustedPick } from '../js/trust-gate.js';
 import { evalCards } from '../js/postflop/eval7.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -75,9 +76,12 @@ export function runItem(it, opts = {}) {
   const pickFam = sorted[0].key;
   // close (B-003/B-004): another option is graded 'good' against the pick by the shared rule (br-view gradeOptions): either is fine
   const close = o.some(x => x.key !== pickFam && gradeOptions(sorted[0], x).tier === 'good');
-  return { id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, { flop: 6, turn: 8, river: 10 }[spot.street])), hand: pretty(it.hero),
+  // HEAL W1-WIRE: a table-model item whose pick the trust gate withholds (a bluff into a station, a multiway bet, a river call) is
+  // marked withheld (kept for its id, never served graded: trust-gate keepSpot / club-post-ladder ladderKeep skip it)
+  const withheld = untrustedPick({ street: spot.street, toCall: spot.toCall, nPlayers: spot.live.length, pick: pickFam, answer: r, reason: r.reason });
+  return { ...(withheld ? { withheld } : {}), ...(r.bluffVsStation ? { bluffVsStation: true } : {}), id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, { flop: 6, turn: 8, river: 10 }[spot.street])), hand: pretty(it.hero),
     pot: +(spot.pot / BB).toFixed(1), toCall: +(spot.toCall / BB).toFixed(1), line: LINE_WORDS(it),
-    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: r.reason && lineWords(r.reason.text), want: it.want };
+    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: lineWords(pickFam === r.pick ? r.reason && r.reason.text : reasonFromStored(spot, o, pickFam, close).reason.text), want: it.want }; // W1-WIRE: the reason argues for the stored pick (B-197)
 }
 
 // ---------------- equity-checked contrast items (B-030 b) ----------------
@@ -88,7 +92,7 @@ export function runItem(it, opts = {}) {
 // (5% capped at 8 BB). lo / hi come from a tighter and a looser version of the range, so a pick is "clear" only when it wins under
 // every version. Raise: he calls with the hands at least as strong as the `calls` reference and folds the rest.
 const RANKS = '23456789TJQKA';
-const rakeOf = (pot) => Math.min(0.05 * pot, 8);
+const rakeOf = (pot) => Math.min(0.05 * pot, 6); // ClubWPT cap at the default stake (CLUBWPT.md, W1-WIRE)
 function rangeVs(boardC, heroC, refScore) { // combos at least as strong as the reference: [{c1, c2, s}]
   const dead = new Set([...boardC, ...heroC]), out = [];
   for (let a = 0; a < 52; a++) { if (dead.has(a)) continue; for (let b = a + 1; b < 52; b++) { if (dead.has(b)) continue;

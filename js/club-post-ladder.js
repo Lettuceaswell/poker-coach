@@ -6,7 +6,7 @@
 // ({done:[{id,at,score,n}], tries:{id:n}, best:{id:k}, drills:{id:{n,ok}}}); nothing existing changes meaning.
 import { load, save } from './club-lessons.js';
 import { gradeOptions } from './br-view.js';
-import { untrustedPick } from './trust-gate.js';
+import { untrustedPick, keepSpot } from './trust-gate.js';
 export const CP_N = 8, CP_PASS = 6, DRILL_MIN = 4;
 export const POST_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
 // the answer families the rung teaches (fold | check | call | bet | raise)
@@ -64,7 +64,7 @@ export function fromDrill(sp) {
 // worked example: a clear spot of the rung from data/postflop-club-drills.json when it has one that teaches the rung, else from the built items
 export function exampleOf(items, id, drills = null) {
   if (drills && Array.isArray(drills.spots)) {
-    const d = drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2 && !untrustedPick(x)).map(fromDrill).filter(x => !x.close && isRule(id, x));
+    const d = drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2 && keepSpot(x)).map(fromDrill).filter(x => !x.close && isRule(id, x));
     const pick = d.find(x => x.nPlayers === 2) || d[0];
     if (pick) return pick;
   }
@@ -86,7 +86,7 @@ export const isFlat = (it) => { const b = (it.opts || []).map(o => o.bb); return
 // B-030 b: the Ladder keeps an item when the trust gate keeps it, or when its pick does not come from the table model at all:
 // src 'equity' items are priced by counting the bettor's hands (tools/build-club-post-items.js runEquityItem), so the gate's
 // reason (the model's call/raise claims failed the research check) does not apply to them.
-export const ladderKeep = (s) => s.src === 'equity' || !untrustedPick(s);
+export const ladderKeep = (s) => s.src === 'equity' || keepSpot(s); // trust-gate.js keepSpot: also the baked withheld / bluffVsStation marks (W1-WIRE)
 // B-030 b: checkpoint items are held out of the drills. Per rung, the clear (not close, not flat) built items split into:
 //   checkpoint pool = every rule item, the contrast items needed to reach CP_N + 2 (at least 3 where available), and the
 //                     equity items marked pool 'cp';
@@ -114,7 +114,7 @@ function split(items, id) {
 export const checkpointPool = (items, id) => split(items, id).cp.filter(s => !s.close);
 // Ladder drill items for a rung: never a checkpoint item; library spots of the rung's leak join (clear, not flat)
 export function drillPool(items, id, drills = null) {
-  const ok = (x) => x.opts && x.opts.length >= 2 && !untrustedPick(x);
+  const ok = (x) => x.opts && x.opts.length >= 2 && keepSpot(x);
   const lib = drills && Array.isArray(drills.spots) ? drills.spots.filter(x => x.leak === id && ok(x)).map(fromDrill).filter(x => !isFlat(x)) : [];
   const from = new Set((CONTRAST_FROM[id] || {}).from || []), borrowed = drills && Array.isArray(drills.spots) ? drills.spots.filter(x => from.has(x.leak) && ok(x)).map(fromDrill).filter(x => !isFlat(x) && !x.close && borrowOk(id, x)) : [];
   return [...split(items, id).drill, ...lib, ...borrowed];

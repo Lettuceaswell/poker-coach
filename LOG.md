@@ -728,3 +728,9 @@ How to test:
 - `node tools/pool-check-r8.js --frozen`.
 
 Drill data (data/postflop-club-drills.json) is stale until the drill lane re-prices it: run8-drills-test fails the hash check.
+
+## HEAL W1-WIRE (2026-12-09): Wave 1 merged, wired and re-priced
+- Merged heal/W1-HAND, W1-GRADE, W1-LEDGER, W1-POOL into heal/W1 (doc conflicts kept every lane's entries; one code conflict in app.js postflopSpot base: both `potBB` and `provenance` kept; r1-grading-test took LEDGER's store path with GRADE's `/^Mistake/` check).
+- Wired: handclass into club-post-leaks / club-post (`strength` on records), explain.js preflop names, poolbr fold reason noun, app.js ownHand preflop; pot-aware isMistake/policyRight; history.leakOf on grade.balancedIsMistake; withheld turn/river price grades (club-post-leaks `withheldGrade`, club-post recordEq, app.js `rec.wprice`); B-085 outOfLine in readSpot; rake cap by stake (`RAKE_CAP_BB`, Settings > Stakes); run8-table-test counts withheld decisions toward its 30.
+- Re-priced: `node tools/build-club-drills.js --reprice` (+ a `--merge` harvest at seeds 9300000+ for the leaks the re-price emptied), `node tools/build-club-post-items.js`, `node tools/club-post-lessons.js --workers 6`, all at the 6 BB cap; model hash in the files. See heal/W1-WIRE/NOTES.md for counts.
+- Test: `node tools/heal/data-invariant-test.js` (pick = best row or labelled safer pick within 1 BB; every quoted BB = its row; model hash = live; no withheld kind served). Plus every tools/heal test and the LOG tests listed in heal/W1-WIRE/NOTES.md. sw.js CACHE v54; js/ledger.js and js/pool-answer.js precached.

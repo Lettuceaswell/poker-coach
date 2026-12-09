@@ -32,7 +32,7 @@ function aggregate(items) {
 // HEAL B-150: one reconciling line from the ledger (the same numbers as Analysis > Stats and Progress)
 function recon() {
   const a = LEDGER.summary({ scope: 'clubwpt', window: 'last', n: 1e9 });
-  return `<div class="f-line dim" data-reconcile data-post="${a.n}" data-pre="${a.pre.table.n}">Same count as Stats and Progress: ${a.n} postflop graded spots in your stored hands + ${a.pre.table.n} preflop decisions graded vs this table. Close counts as right.</div>`;
+  return `<div class="f-line dim" data-reconcile data-post="${a.n}" data-pre="${a.pre.table.n}">Same count as Stats and Progress: ${a.n} postflop graded spots in your stored hands + ${a.pre.table.n} preflop decisions graded vs this table. Fine counts as right.</div>`;
 }
 export async function openReport(ctx) {
   const { strategies, loadStrategy, openPanel } = ctx;

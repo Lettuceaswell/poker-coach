@@ -10,7 +10,7 @@
 // The rules (one predicate each, shared with the Hands list and the stores):
 //   ClubWPT postflop graded spot = a decision counted in the vs-this-table record (rec.cp, club-post.js recordDecision): live,
 //     unassisted, the table answer was ready, booked to a leak type or "other spots" (B-099 c). Right = not a mistake
-//     (club-post-leaks isMistake = the table chip's rule; Close counts as right). BB lost = lossBB of its mistakes (all priced).
+//     (club-post-leaks isMistake = the table chip's rule; Fine counts as right). BB lost = lossBB of its mistakes (all priced).
 //   ClubWPT preflop: graded vs the table answer when one coloured the chip (rec.pool), else Balanced; two separate tallies (B-198).
 //   There is no Balanced postflop grade at the ClubWPT table (B-210): balancedPost is reported as "not measured", never as 0.
 //   6-max graded spot = a decision with a solver mix on an exact/solved spot (Balanced); mistake = a recorded leak or a red chip

@@ -25,7 +25,8 @@ export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, r
   if (nPlayers >= 3 && aggressive) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
   return null;
 }
-export const keepSpot = (s) => !untrustedPick(s);
+// a baked spot (drills, items) carries the engine's flag as s.bluffVsStation and a build-time verdict as s.withheld (W1-WIRE)
+export const keepSpot = (s) => !(s && s.withheld) && !untrustedPick({ ...s, answer: s && (s.answer || (s.bluffVsStation ? { bluffVsStation: true } : null)) });
 
 // Two-sided grade of a withheld facing-bet answer. price = answer.price {eq, need}; chosen = 'fold' | 'call' | 'raise' (or a key).
 // -> null when not gradable here, else { verdict: 'miss' | 'fine', eq, need, margin, side: 'over-fold' | 'over-call' | null, missBy }.

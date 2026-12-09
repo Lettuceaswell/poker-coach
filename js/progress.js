@@ -147,8 +147,8 @@ export function clubSessionHTML() {
     : days.length ? '<p class="small dim" data-trend-wait>A trend shows after 3 days of graded play.</p>' : `<p class="dim small">No graded ClubWPT postflop spots yet in ${all.hands} hand${all.hands === 1 ? '' : 's'}. A spot is graded when the table answer was ready before you acted and the coach's pick was not on screen.</p>`;
   const g = days.length >= 2 && LEDGER.beatsBaseline(all.skill) ? bestGain(days.map(d => ({ k: d.ok, n: d.n }))) : null;
   const best = g ? `<div class="pg-best" data-earned="personal-best">Personal best: ${Math.round(100 * g.v)}% right, +${(100 * g.d).toFixed(1)} pts on your previous best day</div>` : '';
-  const drl = dr.n ? `<p class="small dim">ClubWPT warm-up and drills, all time: ${dr.ok} of ${dr.n} postflop answers without a mistake (${Math.round(100 * dr.ok / dr.n)}%; Close counts, preflop items not included).</p>` : '';
-  const note = all.n ? `<p class="small dim">A graded spot is any postflop decision you made without the coach's pick on screen, graded against the table answer that was ready before you acted (the same count as your ClubWPT leaks, plus "other spots"). Close counts as right. ${all.ungraded} decision${all.ungraded === 1 ? ' was' : 's were'} not graded. ${all.balancedPost.why}</p>` : '';
+  const drl = dr.n ? `<p class="small dim">ClubWPT warm-up and drills, all time: ${dr.ok} of ${dr.n} postflop answers without a mistake (${Math.round(100 * dr.ok / dr.n)}%; Fine counts, preflop items not included).</p>` : '';
+  const note = all.n ? `<p class="small dim">A graded spot is any postflop decision you made without the coach's pick on screen, graded against the table answer that was ready before you acted (the same count as your ClubWPT leaks, plus "other spots"). Fine counts as right. ${all.ungraded} decision${all.ungraded === 1 ? ' was' : 's were'} not graded. ${all.balancedPost.why}</p>` : '';
   return `<div class="pg pg-club">${head}${winRateHTML(all)}${lead}${skillHTML(all.skill)}${today}${trend}${best}${drl}${note}</div>`;
 }
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

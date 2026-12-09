@@ -304,7 +304,7 @@ function tabLeaks(x) {
 }
 
 // HEAL B-120 / B-126 / B-150 / B-210 / B-246: "This table" holds only this table's numbers; lifetime numbers live in the long-run
-// block; every count says what it counts and of how many; one accuracy rule (Close counts as right) shared with Progress and Report.
+// block; every count says what it counts and of how many; one accuracy rule (Fine counts as right) shared with Progress and Report.
 function tabStats(x) {
   const s = x.session, mode = modeOf(x), h = x.H.history;
   const t = s.t0 ? LEDGER.summary({ scope: mode, window: 'session', since: s.t0 }) : null;
@@ -337,7 +337,7 @@ function longRun(mode, always, x) {
     [`${d30.label} (${d30.hands} hand${d30.hands === 1 ? '' : 's'})`, d30.hands ? sign(d30.net) : 'no hands'],
   ];
   if (mode === 'clubwpt') {
-    rows.push(['Postflop graded spots (vs this table)', all.n ? `${all.pct}% right of ${all.n} (Close counts as right)` : 'none yet']);
+    rows.push(['Postflop graded spots (vs this table)', all.n ? `${all.pct}% right of ${all.n} (Fine counts as right)` : 'none yet']);
     rows.push(['BB lost to postflop mistakes per 100 hands, vs this table', all.n ? all.per100Hands.toFixed(1) : 'no graded spot']);
     rows.push(['Preflop graded vs this table', all.pre.table.n ? `${all.pre.table.n - all.pre.table.m} right of ${all.pre.table.n}` : 'none yet']);
     rows.push(['Preflop graded Balanced (no table answer)', all.pre.balanced.n ? `${all.pre.balanced.n - all.pre.balanced.m} right of ${all.pre.balanced.n}` : 'none']);
