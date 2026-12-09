@@ -9,6 +9,7 @@
 // at the table with a worked example, its rule, the next idea), then one recall question. New ideas come in stage order (B-233).
 // "Don't remember" shows the answer and is scheduled for tomorrow, but does not come back in the same run (no doubled queue).
 import { rule, ruleBoxHTML, loadRules } from './rulebook.js';
+import { getStage } from './stage.js';
 
 const STORE = 'pc-concepts-v1';
 export const STEPS = [1, 3, 7, 16, 35, 80];
@@ -545,7 +546,7 @@ export const GUIDE = {
 export const ORDER = ['equity', 'outs', 'potodds', 'ev', 'position', 'playertypes', 'handaction', 'texture', 'alpha', 'foldeq', 'implied', 'multiway', 'realize', 'spr', 'mdf', 'bluffshare', 'combos', 'blockers', 'rangeadv', 'shape', 'mixed'];
 export const stageOf = (cid) => { const r = rule('card.' + cid); return r && Number.isFinite(r.stage) ? r.stage : 2; };
 export const ruleOf = (cid) => 'card.' + cid;
-let STAGE = null; // W2-CLIMB js/stage.js (shim): unknown -> the floor cap (stage 2)
+let STAGE = null; // set from W2-CLIMB js/stage.js on open; unknown -> the floor cap (stage 2)
 export const setStage = (n) => { STAGE = Number.isFinite(n) ? n : null; };
 export const stageCap = () => Math.max(2, STAGE ?? 2);
 const rankOf = (cid) => stageOf(cid) * 100 + (ORDER.includes(cid) ? ORDER.indexOf(cid) : 99);
@@ -682,7 +683,7 @@ const backHTML = (c, card) => `<div class="cc-back">
 // ctx: { openPanel, panelView, H, closePanel }
 export async function openConcepts(ctx) {
   await loadRules().catch(() => null);
-  try { const S = await import('./stage.js'); const g = S.getStage && S.getStage(); setStage(g && Number.isFinite(g.stage) ? g.stage : null); } catch { setStage(null); }
+  try { setStage(getStage().stage); } catch { setStage(null); } // HEAL W2-WIRE: W2-CLIMB's stage.js (was a dynamic-import shim)
   home(ctx);
 }
 const cardName = (id) => (byId[id] ? byId[id].name : null);

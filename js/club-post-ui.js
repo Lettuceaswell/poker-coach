@@ -9,10 +9,13 @@ import { hintBoxHTML, wireHint } from './drill-coach.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, bettorOf } from './drill-reads.js';
 import { loadRules, ruleBoxHTML } from './rulebook.js';
+import { getStage } from './stage.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let LES = null, ITM = null, DRL = null, loading = null, CHANCES = null;
 function loadData() {
+  // W2-CLIMB js/stage.js (HEAL W2-WIRE: static import, read on every open so a stage change shows): the floor stops blocking from stage 3
+  try { P.setStage(getStage().stage); } catch { P.setStage(null); }
   if (loading) return loading;
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
   loading = (async () => {
@@ -20,8 +23,6 @@ function loadData() {
     LES = les; DRL = drl; ITM = P.mergeItems(post, floor);
     if (DRL && Array.isArray(DRL.spots)) DRL.spots = DRL.spots.filter(keepSpot);
     ITM.spots = ITM.spots.filter(P.ladderKeep); // trust gate (counted and choice items keep: their answer is not the table model's)
-    // W2-CLIMB js/stage.js (shim): the floor stops blocking from stage 3; no stage module -> no gating
-    try { const S = await import('./stage.js'); const g = S.getStage && S.getStage(); P.setStage(g && Number.isFinite(g.stage) ? g.stage : null); } catch { P.setStage(null); }
     try { const CP = await import('./club-post.js'); CHANCES = CP.chances; } catch { CHANCES = null; }
   })();
   return loading;
