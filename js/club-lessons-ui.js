@@ -14,6 +14,7 @@ import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
+import * as LEDGER from './ledger.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let DATA = null, loading = null;
@@ -32,9 +33,12 @@ const SG = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' }, SI = { s: 0, 
 const cardH = (c) => `<div class="card s-${SI[c[1]]}"><span class="rk">${c[0] === 'T' ? '10' : c[0]}</span><span class="st">${SG[c[1]]}</span></div>`;
 const median = (a) => { const t = [...a].sort((x, y) => x - y), m = t.length >> 1; return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
 // measured seconds per item from his recent club sessions (>= 5 items each); the default until there is a measurement
+// B-148: the pace comes from the time each item really took (the median of items that took at least 4 s), floored at PACE_FLOOR so a day of
+// mashed taps cannot size tomorrow's set; older sessions without that fall back to their total time per answered item
+export const PACE_FLOOR = 15, PACE_CEIL = 60, SET_MIN = 8, SET_MAX = 20, QUICK_N = 4, RET_RATE = 0.25;
 export function paceSec() {
-  const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5 && x.items.secs > 0).slice(-5).map(x => x.items.secs / (x.items.answered || x.items.n)); // answered: the unscored returns take time too (B-018)
-  return xs.length ? Math.max(10, median(xs)) : DEF_SEC_DRILL; // nobody reads and decides a postflop spot in under 10 s: a faster median is a skipped session
+  const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5).slice(-5).map(x => x.items.med || (x.items.secs > 0 ? x.items.secs / (x.items.answered || x.items.n) : 0)).filter(x => x > 0);
+  return xs.length ? Math.min(PACE_CEIL, Math.max(PACE_FLOOR, median(xs))) : DEF_SEC_DRILL;
 }
 export const TODAY_SEC = 300;
 const SUPERSEDED = new Set(['fold-river', 'fewer-bluffs', 'thin-value', 'multiway-cbet']); // now the club-post-* rungs (real postflop spots)
@@ -82,14 +86,28 @@ export function installClubLessons(ctx) {
   // S: {kind, items:[{lesson, drill, focus}], i, results[], t0}
   // results row: {lesson, post, leak, mw, tier: best|good|close|mistake, ok (best/good), miss (mistake), lossBB, focus, spot (postflop), ...miss details}
   let S = null;
+  // B-106: "item N of M" counts the scored items of the set, fixed when it starts. A practice return (an unscored sibling of a miss) is not
+  // numbered: it says so, and the set's count never grows.
+  const isRet = (x) => !!(x && x.kind === 'post' && x.review === 'missed');
+  const total0 = () => (S.sess ? S.sess.total0 : S.items.length);
+  const scoredBefore = () => S.items.slice(0, S.i).filter(x => !isRet(x)).length;
+  const numLabel = (lab, it) => (isRet(it) ? `Practice return, not scored · ${scoredBefore()} of ${total0()} done` : `${lab} ${scoredBefore() + 1} of ${total0()}`);
+  const lean = (r) => { const { spot, ...o } = r; return o; };
+  const hydrate = (r) => ({ ...r, spot: POST ? POST.spots.find(x => x.id === r.id) || null : null });
+  // B-137: the set is saved after every answer; a reload or a later visit picks it up
+  function persist() {
+    if (!S || !S.sess || S.kind === 'rung') return;
+    PD.saveRun({ day: dayOf(), kind: S.kind, runId: S.runId, topLeak: S.topLeak, focusLesson: S.focusLesson, focusLabel: S.focusLabel, snap: S.sess.snapshot(), total0: total0(),
+      scoredDone: S.results.length, results: S.results.map(lean), returns: (S.returns || []).map(lean), acc: Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), itemSecs: S.itemSecs || [], limit: S.limit || 0 });
+  }
   const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
   const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', today: 'Today' }[kind] || 'Today');
   function itemHTML(it) {
-    const d = CL.LESSONS[it.lesson].drills[it.drill], total = S.items.length;
+    const d = CL.LESSONS[it.lesson].drills[it.drill], total = total0();
     const lab = { rung: 'Drill', drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
     // B-010: no lesson name before he answers (it names the play); the Ladder rung is one lesson by design, so it keeps it
-    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="${it.lesson}" data-top-leak="${it.focus ? 1 : 0}" data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${S.kind === 'rung' ? ' · ' + esc(CL.LESSONS[it.lesson].name) : ' · before the flop'}</p></div>
+    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="${it.lesson}" data-top-leak="${it.focus ? 1 : 0}" data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${S.kind === 'rung' ? ' · ' + esc(CL.LESSONS[it.lesson].name) : ' · before the flop'}</p></div>
       <div class="drill">${textCardsHTML(d.spot)}<p class="drill-spot">${esc(d.spot)}</p>
       <p class="drill-ask small" data-ask>Your play?</p>
       <div class="${actsClass(d.opts)}">${d.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o)}</button>`).join('')}</div>
@@ -99,7 +117,7 @@ export function installClubLessons(ctx) {
     const bar = document.createElement('div'); bar.className = 'drill-next-bar';
     bar.innerHTML = `<button class="btn primary wide drill-next" type="button" data-club-next="1"${S.kind === 'today' ? ' data-today-next' : ''}>${S.i + 1 >= S.items.length ? 'Finish' : 'Next'}</button>`;
     v.appendChild(bar);
-    bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
+    bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); clearTimeout(S.auto); (S.itemSecs || (S.itemSecs = [])).push(Math.max(1, Math.min(120, Math.round((Date.now() - (S.shownAt || Date.now())) / 1000)))); S.i++; showItem(); });
   }
   function wireNumbers(v) { // B-034: details behind "Show numbers"
     const b = v.querySelector('[data-show-numbers]'), box = v.querySelector('[data-numbers]');
@@ -107,7 +125,10 @@ export function installClubLessons(ctx) {
   }
   function showItem() {
     if (S.i >= S.items.length) return finish();
+    if (S.limit && S.results.length + (S.returns || []).length - S.visit0 >= S.limit) return finish(false, true); // B-191: the quick visit ends after its items; the set stays
+    S.shownAt = Date.now();
     const it = S.sess ? S.sess.next() : S.items[S.i];
+    S.cur = it; S.answered = false;
     if (it && it.kind === 'post') return showPost(it);
     // B-028: the lesson slot is a preflop lesson (the postflop text lessons are superseded by the real postflop spots it sits among)
     if (it && it.kind === 'lesson') { const id = SUPERSEDED.has(S.focusLesson) ? (CL.rank(DATA).find(r => !SUPERSEDED.has(r.id)) || { id: S.focusLesson }).id : S.focusLesson; const fi = CL.planItems(id, 1, DATA)[0]; S.items[S.i] = Object.assign(it, fi, { focus: false }); }
@@ -118,7 +139,7 @@ export function installClubLessons(ctx) {
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
-      acts.dataset.done = '1';
+      acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ok = i === d.table;
       S.results.push({ lesson: it2.lesson, ok, miss: !ok, tier: ok ? 'best' : 'mistake', lossBB: null, focus: it2.focus,
         what: d.spot, chose: d.opts[i], pickLabel: d.opts[d.table], why: d.why, name: CL.LESSONS[it2.lesson].name });
@@ -127,14 +148,14 @@ export function installClubLessons(ctx) {
       const bal = d.balanced == null
         ? `<p class="small dim" data-answer="balanced-none">Balanced: no single answer, it mixes. ${esc(d.balancedNote)}</p>`
         : `<div class="small" data-answer="balanced"><span>Balanced</span>: <span data-pick="${d.balanced}">${esc(d.opts[d.balanced])}</span> <span class="dim">(${esc(d.balancedNote)}; approximate, not a computed 8-seat solve)</span></div>`;
-      v.querySelector('.drill-out').innerHTML = `<p class="rv-verdict"><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this table'}</span> ${ok ? 'That is the play against this table.' : 'Against this table the better play is the green one.'} <span class="dim">No BB price on this one.</span></p>
+      v.querySelector('.drill-out').innerHTML = `<p class="rv-verdict"><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this table'}</span> ${ok ? 'That is the play against this table.' : 'Against this table the better play is the green one.'} ${(() => { const rk = DATA ? CL.rank(DATA).find(x => x.id === it2.lesson) : null; return rk && rk.bb != null ? `<span class="dim" data-pre-bb>Worth about ${esc(bbText(rk))} over the common mistake (model, vs this table).</span>` : '<span class="dim">No BB price on this one.</span>'; })()}</p>
         <p class="small rv-why">${esc(d.why)}</p>
         <div data-answer="table"><div class="mixrow pick"><span>vs this table</span><b class="picked">${esc(d.opts[d.table])}</b></div></div>
         <p class="small dim rv-lesson" data-lesson-after>Lesson: ${esc(CL.LESSONS[it2.lesson].name)}${it2.focus && S.kind !== 'rung' ? ' (your top ClubWPT leak)' : ''}</p>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
         <div class="rv-numbers" data-numbers data-collapsed>${bal}</div>`;
       wireNumbers(v);
-      nextBar(v);
+      nextBar(v); persist();
     });
   }
   function refresherItem() { // one read-the-table refresher (text only; the live drill lives in Read the table)
@@ -156,58 +177,85 @@ export function installClubLessons(ctx) {
     });
   }
 
-  // ---------- end screen (B-025, B-036, B-051) ----------
-  function finish(stopped = false) {
+  // ---------- end screen (B-025, B-036, B-051; HEAL W2: B-106, B-112, B-137, B-143, B-169, B-190) ----------
+  // stopped: he tapped Stop / Back (partial set, saved, resumable); paused: a quick visit ended (the set stays open)
+  function finish(stopped = false, paused = false) {
     if (!S || S.finished) return;
     const R = S.results, done = R.length;
     // B-051: Stop before any answer just closes; nothing is saved
-    if (stopped && !done) { S.finished = true; closeP(); return; }
+    if (stopped && !done) { S.finished = true; PD.clearRun(S.kind); closeP(); return; }
     S.finished = true;
-    const complete = !stopped;
-    const ok = R.filter(r => r.ok).length, close = R.filter(r => r.tier === 'close').length, miss = R.filter(r => r.miss).length;
+    if (stopped && S.sess && S.cur && !S.answered) { S.sess.pos--; S.sess.served.pop(); S.i = S.sess.pos; } // the item on screen was not answered: it is served again on resume
+    const complete = !stopped && !paused, total = total0(), day = dayOf();
+    const miss = R.filter(r => r.miss).length, close = R.filter(r => r.tier === 'close').length, right = done - miss, ok = R.filter(r => r.ok).length;
     const focusN = R.filter(r => r.focus).length, post = R.filter(r => r.post), pre = R.filter(r => !r.post && r.lesson !== 'refresher'), refN = R.filter(r => r.lesson === 'refresher').length;
-    const secs = Math.round((Date.now() - S.t0) / 1000);
+    const secs = Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), real = (S.itemSecs || []).filter(x => x >= 4), med = real.length >= 3 ? Math.round(median(real)) : 0; // B-148: item times, not tap speed
     const bb = r1(post.reduce((a, r) => a + (r.tier === 'mistake' || r.tier === 'close' ? r.lossBB || 0 : 0), 0));
     const per = post.length ? r1(bb / post.length) : null;
-    const prev = CL.load().sessions.filter(x => x.kind === S.kind && x.items && x.items.post > 0 && typeof x.items.bb === 'number').slice(-1)[0];
-    // B-036 baseline over the scored postflop spots, counted like the score's misses (a close call is not a miss): the drills lane's
-    // PD.alwaysPassiveScore when it is there (one definition for every screen), the same rule locally otherwise
-    const base = typeof PD.alwaysPassiveScore === 'function' ? PD.alwaysPassiveScore(post.map(r => r.spot)) : alwaysPassiveScore(post.map(r => r.spot));
-    const passive = base.k, postClean = post.filter(r => !r.miss).length;
-    const back = comeBackTomorrow();
-    if (done) CL.noteSession(S.kind, { n: done, answered: done + (S.returns ? S.returns.length : 0), focus: focusN, ok, close, miss, secs, post: post.length, pre: pre.length, bb, complete, day: dayOf(), passive, back });
-    const prevPer = prev ? r1(prev.items.bb / prev.items.post) : null;
-    const vsLast = per == null ? '' : prevPer == null ? ' First priced set of this kind, so nothing to compare yet.'
-      : per < prevPer ? ` Last set: ${prevPer.toFixed(1)} BB per spot, so ${(prevPer - per).toFixed(1)} BB per spot better.` : per > prevPer ? ` Last set: ${prevPer.toFixed(1)} BB per spot, so ${(per - prevPer).toFixed(1)} BB per spot worse.` : ` Same as last set (${prevPer.toFixed(1)} BB per spot).`;
-    // misses by habit (labelled "misses"), then the tappable list itself
+    // B-036 / B-230: the skill line on the same spots: his right count against the best one-button play (ledger.skillOf)
+    const spots = post.filter(r => r.spot), skill = LEDGER.skillOf(spots.map(r => ({ right: !r.miss, pol: LEDGER.itemPolicies(r.spot), key: r.id })));
+    const base = typeof PD.alwaysPassiveScore === 'function' ? PD.alwaysPassiveScore(post.map(r => r.spot).filter(Boolean)) : alwaysPassiveScore(post.map(r => r.spot).filter(Boolean));
+    const passive = base.k, beats = LEDGER.beatsBaseline(skill);
+    // B-190: returns fixed (a returned miss answered right with a different answer than the one that missed)
+    const fixedRows = [...R, ...(S.returns || [])].filter(r => r.fixed), fixedBB = r1(fixedRows.reduce((a, r) => a + (r.fixed.bb || 0), 0)), retiredN = post.filter(r => r.retired).length;
+    // "better than last time" is counted on spots he had never seen only (a repeat answers from memory), and only with a real step up
+    const fs = post.filter(r => r.first), fk = fs.filter(r => !r.miss).length, fn = fs.length;
+    const prev = CL.load().sessions.filter(x => x.runId !== S.runId && (x.kind === 'today' || x.kind === 'warmup') === (S.kind === 'today' || S.kind === 'warmup') && x.items && x.items.fn > 0).slice(-1)[0];
+    const better = !!prev && PD.betterThanLast({ fk, fn }, { fk: prev.items.fk, fn: prev.items.fn }, beats);
+    const dc = PD.dueCounts(day);
+    noteRun({ n: done, answered: done + (S.returns ? S.returns.length : 0), focus: focusN, ok, right, close, miss, secs, med, post: post.length, pre: pre.length, bb, complete, partial: !complete, day, passive, back: dc.tomorrow, fk, fn, beats, fixed: fixedRows.length, total });
+    if (complete) PD.clearRun(S.kind); else persist();
+    // misses by habit (labelled "misses"), then the tappable list itself (B-143: with the board and his cards)
     const by = {};
     for (const r of R) if (r.miss) { const k = r.post ? (LEAK_SHORT[r.leak] || 'Postflop') : r.lesson === 'refresher' ? 'Read the table' : r.name; by[k] = (by[k] || 0) + 1; }
     const seen = new Set(), misses = R.filter(r => r.miss || r.tier === 'close').filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
+    const cardsRow = (r) => (r.board && r.board.length ? `<div class="rv-cards" data-miss-cards><div class="drill-board">${r.board.map(cardH).join('')}</div><div class="drill-cards">${(r.hand || []).map(cardH).join('')}</div></div>` : '');
     const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? 'Close' : 'Miss'}</span> ${esc(r.head || r.what)}${r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
-      ${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p></details>`).join('');
+      ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p></details>`).join('');
     const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
-    const head = stopped ? `Stopped after ${done}` : `${word} done`;
-    const play = S.kind === 'today' || S.kind === 'warmup';
-    ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${back}" data-club-complete="${complete ? 1 : 0}" data-passive="${passive}">
+    const head0 = { warmup: "Today's practice: done", today: "Today's practice: done", drills: 'Drills done', rung: 'Session done' }[S.kind] || 'Done';
+    const head = stopped ? `Stopped after ${done} of ${total}` : paused ? `Quick set done: ${done} of ${total} of today's set` : head0;
+    const play = S.kind === 'today' || S.kind === 'warmup', resumable = !complete && !!S.sess && done < total;
+    ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${dc.tomorrow}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
       <h3 class="rung-title">${head}</h3>
-      <p data-club-score>${ok} of ${done} right${close ? `, ${close} close` : ''}${miss ? `, ${miss} missed` : ''} against this table${done ? ` in ${Math.max(1, Math.round(secs / 60))} min` : ''}.</p>
-      ${base.n ? `<p class="small dim" data-baseline data-base-k="${passive}" data-base-n="${base.n}">Always checking or folding would get ${passive} of ${base.n} postflop spots without a miss; you got ${postClean}${postClean > passive ? ', so you beat that baseline' : postClean < passive ? ', so this set the passive habit did better' : ', the same'}.</p>` : ''}
-      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Lost about ${bb.toFixed(1)} BB to misses and close calls this set (${per.toFixed(1)} BB per postflop spot), vs this table.` : 'No BB lost to misses this set, vs this table.'}${vsLast}</p>` : ''}
-      <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.</p>
-      ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
+      ${resumable ? `<p class="small" data-saved>Saved. ${total - done} left in this set; Start picks up at item ${done + 1}.</p>` : ''}
+      <p data-club-score>${right} of ${done} right${miss ? `, ${miss} missed` : ''}.</p>
+      ${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
+      ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}
+      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}
       ${missHTML ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missHTML}</div>` : ''}
-      <p class="small" data-come-back="${back}">${back ? `${back} spot${back > 1 ? 's' : ''} come${back > 1 ? '' : 's'} back tomorrow.` : 'Nothing comes back tomorrow.'}</p>
+      <p class="small" data-come-back="${dc.tomorrow}" data-due-now="${dc.now}">${PD.leftLine(dc)}${dc.now > dc.cap ? ` ${esc(PD.backlogLine(dc))}` : ''}</p>
+      <details class="rv-more-row" data-more><summary>More</summary>
+        ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than last time.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} right${prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
+        ${pre.length ? `<p class="small dim" data-pre-line>Preflop: ${pre.filter(r => !r.miss).length} of ${pre.length} right.</p>` : ''}
+        ${post.length ? `<p class="small dim">${per != null ? `${per.toFixed(1)} BB per postflop spot. ` : ''}${close ? `${close} of the right answers were a close call. ` : ''}</p>` : ''}
+        <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.${retiredN ? ` ${retiredN} spot${retiredN > 1 ? 's' : ''} done for good (right on two different days).` : ''}</p>
+        ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
+      </details>
       <div class="rung-bar club-done-bar">
-        ${play ? '<button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button>' : ''}
-        <button class="btn ${play ? 'ghost' : 'primary'} wide" type="button" data-club-again>Again</button>
+        ${play ? `<button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button>` : ''}
+        ${resumable ? `<button class="btn ${play ? 'ghost' : 'primary'} wide" type="button" data-club-resume>Keep going (${total - done} left)</button>` : ''}
+        <button class="btn ${play || resumable ? 'ghost' : 'primary'} wide" type="button" data-club-again>${resumable ? 'Start a new set' : 'Again'}</button>
         ${play ? '' : '<button class="btn ghost wide" type="button" data-today-play>Play at the ClubWPT table</button>'}
         <button class="btn ghost wide" type="button" data-club-leaks>Leak card</button></div></div>`, '', { replace: true });
     const v = view();
     v.querySelectorAll('[data-today-play]').forEach(pb => pb.addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); }));
     const kind = S.kind, lesson = S.lesson;
-    v.querySelector('[data-club-again]').addEventListener('click', () => (kind === 'today' ? startToday() : runSession(kind, { lesson })));
+    v.querySelector('[data-club-again]').addEventListener('click', () => { PD.clearRun(kind); return kind === 'today' ? startToday() : runSession(kind, { lesson, fresh: true }); });
+    const rb = v.querySelector('[data-club-resume]'); if (rb) rb.addEventListener('click', () => { S.finished = false; S.t0 = Date.now(); S.acc = secs; S.visit0 = S.results.length + (S.returns || []).length; S.limit = 0; S.i = S.sess ? S.sess.pos : S.i; showItem(); });
     v.querySelector('[data-club-leaks]').addEventListener('click', () => { closeP(); document.getElementById('menuLeaks')?.click(); });
+  }
+  // one record per set (a set he leaves and resumes is one entry, kept up to date: "Last set" includes partial sets, B-137)
+  function noteRun(items) {
+    const d = CL.load(), rec = { at: Date.now(), kind: S.kind, runId: S.runId, items }, i = d.sessions.findIndex(x => x.runId === S.runId);
+    if (i >= 0) d.sessions[i] = rec; else d.sessions.push(rec);
+    d.sessions = d.sessions.slice(-30); CL.save(d);
+  }
+  // the back arrow and the close button leave a set through Stop: a summary of what was done, saved (B-137). true: handled
+  function leave() {
+    if (!S || S.finished || !view() || !view().querySelector('[data-club-part="item"], [data-club-part="refresher"]')) return false;
+    finish(true); return true;
   }
 
   // the hole cards must not start under the pinned answer row (2026-12-08: the read line made long spots overflow): smaller cards
@@ -218,19 +266,23 @@ export function installClubLessons(ctx) {
     requestAnimationFrame(run); setTimeout(run, 450);
   }
   // ---------- postflop club spots (data/postflop-club-drills.json) ----------
+  // B-086: the optional "how sure?" before the answer, from the stage where calibration starts (stage 3 and up; ctx.stageOf() when the
+  // home lane supplies the stage, else a measured stand-in: 150 scored drill answers)
+  const sureOn = () => { try { return ctx.stageOf ? ctx.stageOf() >= 3 : PD.load().stats.n >= 150; } catch { return false; } };
+  const SURE = [['guess', 'Guess'], ['think', 'Think so'], ['sure', 'Sure']];
   function postItemHTML(it) {
-    const sp = it.spot, total = S.items.length, lvl = PD.fadeOf();
+    const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
     const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
     const nm = STREET[sp.street];
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
     // B-010: a neutral prompt before he answers; the leak sentence and its lesson only after the reveal; the hint asks, never tells
-    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''} data-club-index="${S.i}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${S.i}" data-today-total="${total}"` : ''}>
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review === 'missed' ? ' · like a spot you missed, not scored' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
+    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
+      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${it.review === 'missed' ? ' · like a spot you missed' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>${sp.reads && sp.reads.length ? `
       <p class="drill-line" data-reads>${readsHTML(sp.reads, esc, { compact: true })}</p>` : ''}
       <p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
-      ${hintHTML(sp.leak, lvl)}
+      ${hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
       <div class="${actsClass(sp.opts.map(o => o.label))}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
@@ -240,19 +292,23 @@ export function installClubLessons(ctx) {
     ctx.openPanel(titleOf(S.kind), postItemHTML(it), '', { replace: true });
     const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
     fitDrill(v);
+    let hintOpened = false, sure = null; // B-163: opening the hint is recorded with the answer; B-086: the optional confidence
     const ht = v.querySelector('[data-coach="hint-toggle"]'), hb = v.querySelector('[data-coach="hint"]');
-    if (ht) ht.addEventListener('click', () => { hb.hidden = !hb.hidden; ht.setAttribute('aria-expanded', String(!hb.hidden)); });
+    if (ht) ht.addEventListener('click', () => { hb.hidden = !hb.hidden; if (!hb.hidden) hintOpened = true; ht.setAttribute('aria-expanded', String(!hb.hidden)); });
+    v.querySelectorAll('[data-sure]').forEach(sb => sb.addEventListener('click', () => { sure = sb.dataset.sure; v.querySelectorAll('[data-sure]').forEach(x => x.setAttribute('aria-pressed', String(x === sb))); }));
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
-      acts.dataset.done = '1';
+      acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
       const g = BRV.gradeOptions(pk, ch), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
       const unscored = it.review === 'missed'; // B-018 (drills lane): an in-session return is practice, kept apart from the score
-      (unscored ? (S.returns || (S.returns = [])) : S.results).push({ spot: sp, lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top,
-        head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: firstSentence(reason) });
-      PD.record(sp.id, sp.leak, !mistake, undefined, { scored: !unscored }); // a close call is not a miss: it does not come back as one (B-004)
-      S.sess.answer(sp, !mistake, it.box || 0);
+      // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
+      const out = PD.answerSlot(S.sess, it, { key: ch.key, mistake, loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
+      if (sure) PD.noteSure(sure, !mistake);
+      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
+        board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: firstSentence(reason) };
+      (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, reads: sp.reads, continuation: sp.continuation || '' };
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
@@ -262,7 +318,10 @@ export function installClubLessons(ctx) {
         : tier === 'mistake' ? `Against this table the green option is worth ${loss.toFixed(1)} BB more.`
           : tier === 'close' ? `The ranges overlap, but the green option is worth about ${loss.toFixed(1)} BB more here.`
             : `Within ${BRV.CLOSE_COST_BB} BB of the green option${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
-      v.querySelector('.drill-out').innerHTML = `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>
+      // B-190: a returned miss answered right with a different answer is a moment of its own, with the BB it was costing
+      const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. You missed a spot like this${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
+      const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
+      v.querySelector('.drill-out').innerHTML = `${fixedHTML}<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>${sureHTML}
         <p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
@@ -271,6 +330,15 @@ export function installClubLessons(ctx) {
         <p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p></div>`;
       wireNumbers(v);
       nextBar(v);
+      persist();
+      if (out.fixed) { const fx = v.querySelector('[data-fixed]'); if (fx && fx.scrollIntoView) setTimeout(() => fx.scrollIntoView({ block: 'center' }), 60); } // the moment must be on screen, not under the pinned Next
+      // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
+      if (S.limit && tier === 'best' && !out.fixed) {
+        const nb = v.querySelector('.drill-next'), note = document.createElement('p'); note.className = 'small dim'; note.dataset.auto = '1'; note.textContent = 'Next in 2 seconds. Tap anywhere to stay.';
+        v.querySelector('.drill-out').appendChild(note);
+        S.auto = setTimeout(() => { if (nb && nb.isConnected) nb.click(); }, 2000);
+        v.addEventListener('pointerdown', () => { clearTimeout(S.auto); note.remove(); }, { once: true });
+      }
     });
   }
   function todayCard() {
@@ -284,15 +352,27 @@ export function installClubLessons(ctx) {
     v.querySelector('[data-today-start]').addEventListener('click', () => { S.t0 = Date.now(); showItem(); });
     v.querySelector('[data-today-skip]').addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); });
   }
+  const lessonEasy = (id) => { const r = CL.load().drills[id]; return !!(r && r.n >= 4 && r.ok / r.n >= 0.9); }; // B-082: an easy preflop item does not take a postflop slot
   function runPostSession(kind, foc, opts = {}) {
     const top = CP.drillTop ? CP.drillTop() : CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null; // HEAL W1-LEDGER: first ranked leak that has drills
-    const c = planCounts(kind);
-    const st = PD.load(), seen = new Set(Object.keys(st.items).map(Number));
-    const plan = PD.planSession(POST.spots, { topLeak, n: c.n, seen, due: PD.dueIds(undefined, POST.spots.filter(x => !(typeof PD.isFlat === 'function' && PD.isFlat(x)))), lessons: kind !== 'warmup' });
+    const sk = kind === 'quick' ? 'today' : kind, day = dayOf();
+    // B-137: a set he left is picked up where it stopped (same day, same kind), unless he asked for a new one
+    const run = opts.fresh ? null : PD.loadRun(day, sk);
+    if (run && run.snap) {
+      const sess = PD.restoreSession(run.snap, POST.spots, run.topLeak);
+      if (sess) {
+        S = { kind: sk, items: sess.slots, sess, i: sess.pos, results: run.results.map(hydrate), returns: (run.returns || []).map(hydrate), t0: Date.now(), acc: run.acc || 0, post: true, topLeak: run.topLeak, focusLesson: run.focusLesson, focusLabel: run.focusLabel, runId: run.runId, itemSecs: run.itemSecs || [] };
+        S.visit0 = S.results.length + S.returns.length; S.limit = kind === 'quick' ? QUICK_N : 0;
+        return showItem();
+      }
+    }
+    PD.clearRun(sk);
+    const c = planCounts(sk), lessonId = SUPERSEDED.has(foc.id) ? (CL.rank(DATA).find(r => !SUPERSEDED.has(r.id)) || { id: foc.id }).id : foc.id;
+    const plan = PD.planDay(POST.spots, { topLeak, n: c.n, day, lessons: sk !== 'warmup' && !lessonEasy(lessonId) });
     const sess = PD.makeSession(plan, topLeak);
-    S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), post: true, topLeak, focusLesson: foc.id,
+    S = { kind: sk, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, focusLesson: foc.id, runId: 'r' + Date.now().toString(36), itemSecs: [], visit0: 0, limit: kind === 'quick' ? QUICK_N : 0,
       focusLabel: topLeak ? PD.leakName(topLeak) : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
-    if (kind === 'today' && !opts.direct) return todayCard();
+    if (sk === 'today' && !opts.direct && kind !== 'quick') return todayCard();
     showItem();
   }
 
@@ -305,7 +385,7 @@ export function installClubLessons(ctx) {
     let items;
     if (kind === 'rung') items = CL.planItems(opts.lesson, 8, DATA).map(x => ({ ...x, lesson: opts.lesson, drill: x.drill % CL.LESSONS[opts.lesson].drills.length, focus: true })).slice(0, CL.LESSONS[opts.lesson].drills.length);
     else {
-      const n = { drills: 12, today: 12, warmup: 8 }[kind];
+      const n = { drills: 12, today: 12, quick: 12, warmup: 8 }[kind];
       items = CL.planItems(foc.id, n, DATA);
       if (kind === 'warmup') items.splice(Math.floor(items.length / 2), 0, refresherItem());
     }
@@ -314,7 +394,10 @@ export function installClubLessons(ctx) {
   }
   // the home Start hero: the warm-up straight away (no card), then the table from its end screen (B-027)
   const startToday = () => runSession('today', { direct: true });
-  return { openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, estSec: (n) => n * SEC_PER_ITEM };
+  const startQuick = () => runSession('quick', { direct: true }); // B-191: 4 items of today's set, then the table
+  // the Quick button lives in the home status line, which app.js repaints; one delegated listener serves every copy
+  document.addEventListener('click', (e) => { const q = e.target.closest && e.target.closest('[data-club-quick]'); if (q) { e.stopPropagation(); closeP(); startQuick(); } }, true);
+  return { openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
 }
 
 // ---------- pure helpers (node-importable) ----------
@@ -366,10 +449,13 @@ export function passiveRight(sp) { // not a miss by the shared rule (an amber cl
 }
 export function alwaysPassiveScore(spots) { const s = spots.filter(x => x && x.opts && x.opts.some(o => o.key === x.pick)); return { k: s.filter(passiveRight).length, n: s.length }; }
 // B-028: one count and one time estimate for every screen (home Start card, Today card, end screen)
+// B-028 / B-148: one count and one time estimate for every screen (home Start card, Today card, end screen). The set size follows a time
+// budget (TODAY_SEC at his pace) between SET_MIN and SET_MAX; the minutes count the practice returns he will probably get (ret).
 export function planCounts(kind, pace = paceSec()) {
-  const n = kind === 'today' ? Math.max(8, Math.min(30, Math.round(TODAY_SEC / pace))) : kind === 'warmup' ? 8 : 12;
-  const pre = kind !== 'warmup' && n >= 12 ? 1 : 0;
-  return { n, post: n - pre, pre, sec: pace, min: Math.max(1, Math.round(n * pace / 60)) };
+  const n = kind === 'quick' ? QUICK_N : kind === 'today' ? Math.max(SET_MIN, Math.min(SET_MAX, Math.round(TODAY_SEC / pace))) : kind === 'warmup' ? 8 : 12;
+  const pre = kind !== 'warmup' && kind !== 'quick' && n >= 12 ? 1 : 0, post = n - pre;
+  const ret = Math.min(Math.max(2, Math.floor(post / 3)), Math.round(post * RET_RATE));
+  return { n, post, pre, ret, sec: pace, min: Math.max(1, Math.round((n + ret) * pace / 60)) };
 }
 export function servedText(post, pre, ref = 0) {
   const parts = [];
@@ -379,21 +465,29 @@ export function servedText(post, pre, ref = 0) {
   if (!post && parts.length) return parts.join(' and ');
   return parts.length ? `${parts.join(', ')} and ${p}` : p;
 }
-// "N come back tomorrow": spots in the ClubWPT spaced-review store due by tomorrow (missed ones return the next day)
-export function comeBackTomorrow(day = dayOf()) { return Object.values(PD.load().items).filter(e => e.due <= day + 1).length; }
-// B-009: today's ClubWPT warm-up for the home Start card: done (with its summary) or what it will serve
+// spots in the ClubWPT spaced-review store due by tomorrow (the old single number; the screens now say "N still due today, M tomorrow" through PD.dueCounts, B-169)
+export function comeBackTomorrow(day = dayOf()) { const c = PD.dueCounts(day); return c.now + c.tomorrow; }
+// B-009 / B-137: today's ClubWPT warm-up for the home Start card: done (with its summary), part way (resume), or what it will serve
 export function todayState(day = dayOf()) {
   const last = CL.load().sessions.filter(x => (x.kind === 'today' || x.kind === 'warmup') && x.items && x.items.day === day && x.items.complete).slice(-1)[0];
-  return { done: last ? last.items : null, plan: planCounts('today'), dueNow: PD.dueIds(day).length, back: comeBackTomorrow(day) };
+  const run = PD.loadRun(day, 'today'), c = PD.dueCounts(day);
+  const resume = run && run.results && run.results.length ? { done: run.scoredDone || 0, total: run.total0 || 0 } : null;
+  return { done: last && !resume ? last.items : null, resume, plan: planCounts('today'), dueNow: c.now, due: c, back: c.tomorrow };
 }
-// the line under the home Start hero
+// the line under the home Start hero (B-137 resume, B-130 backlog, B-169 the same due counts as the end screen, B-191 the quick button)
 export function homeStatusHTML(st = todayState()) {
+  const quick = `<button class="btn ghost ch-quick" type="button" data-club-quick>Quick 2 minutes</button>`, c = st.due || PD.dueCounts();
+  const left = c.now > c.cap ? ` ${PD.backlogLine(c)}` : '';
+  if (st.resume) {
+    const r = st.resume;
+    return `<span class="mode-sub ch-today" data-today-status="resume" data-resume-done="${r.done}" data-resume-total="${r.total}">Today's set: ${r.done} of ${r.total} done. Start picks up at item ${Math.min(r.done + 1, r.total)}.${left}${quick}</span>`;
+  }
   if (st.done) {
-    const d = st.done;
-    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${d.ok}" data-today-n="${d.n}">Warm-up done today: ${d.ok} of ${d.n} right${d.close ? `, ${d.close} close` : ''}${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${st.back ? `${st.back} come${st.back > 1 ? '' : 's'} back tomorrow.` : 'Nothing comes back tomorrow.'} Start runs another, then the table.</span>`;
+    const d = st.done, right = d.right != null ? d.right : d.ok;
+    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${right}" data-today-n="${d.n}">Today's practice done: ${right} of ${d.n} right${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${PD.leftLine(c)} Start runs another, then the table.${quick}</span>`;
   }
   const p = st.plan;
-  return `<span class="mode-sub ch-today" data-today-status="todo" data-warmup-items="${p.n}" data-warmup-minutes="${p.min}">Warm-up: ${servedText(p.post, p.pre)}, about ${p.min} min${st.dueNow ? ` (${st.dueNow} due back today)` : ''}, then the ClubWPT table.</span>`;
+  return `<span class="mode-sub ch-today" data-today-status="todo" data-warmup-items="${p.n}" data-warmup-minutes="${p.min}">Warm-up: ${servedText(p.post, p.pre)}, about ${p.min} min${c.now ? ` (${c.now} due back today)` : ''}, then the ClubWPT table.${left}${quick}</span>`;
 }
 // B-010 / B-028: preflop text items show their cards: "with K♠K♦" / "hold A♥Q♦" is his hand, "Flop 9♠5♦2♣" the board
 const cardsTxt = (cs) => (cs || []).map(c => (c[0] === 'T' ? '10' : c[0]) + SG[c[1]]).join('');

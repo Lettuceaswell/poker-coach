@@ -23,46 +23,97 @@ export const TOP_SHARE = 0.5, MW_SHARE = 0.4, MAX_RUN = 4, ACT_SHARE = 0.3; // B
 const MAX_ITEMS = 400;
 const ACT_FAMS = new Set(['bet', 'call', 'raise']);
 
-const fresh = () => ({ v: 1, items: {}, stats: { n: 0, ok: 0 }, leaks: {} });
+const fresh = () => ({ v: 1, items: {}, stats: { n: 0, ok: 0 }, leaks: {}, shown: {}, reviews: { day: 0, n: 0 } });
 const ls = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 export function load() {
   const s = ls();
   try {
     const o = JSON.parse(s.getItem(KEY));
-    if (o && o.v === 1 && o.items && typeof o.items === 'object') { o.stats = o.stats || { n: 0, ok: 0 }; o.leaks = o.leaks || {}; return o; }
+    if (o && o.v === 1 && o.items && typeof o.items === 'object') { o.stats = o.stats || { n: 0, ok: 0 }; o.leaks = o.leaks || {}; o.shown = o.shown || {}; o.reviews = o.reviews || { day: 0, n: 0 }; return o; }
   } catch { /* fresh */ }
   return fresh();
 }
 function save(o) {
   const ks = Object.keys(o.items);
   if (ks.length > MAX_ITEMS) ks.sort((a, b) => o.items[a].due - o.items[b].due).slice(MAX_ITEMS).forEach(k => delete o.items[k]);
+  const sh = Object.keys(o.shown); // B-144: the days spots were last shown, newest 500 kept
+  if (sh.length > 500) sh.sort((a, b) => o.shown[a] - o.shown[b]).slice(0, sh.length - 500).forEach(k => delete o.shown[k]);
   try { ls().setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ }
 }
+// HEAL W2-SESSIONS. One store, one set of rules for what is due, what a review is, and when a spot is done.
+//   B-130  at most REVIEW_CAP reviews are served a day; due ones go first (yesterday's misses, then the costliest), new spots take the rest
+//   B-219  a cross-day review is served as a sibling (same leak, same answer class, other cards); a spot answered right on two
+//          different days since its last miss is retired
+//   B-190  a returned miss answered right with a different answer than the one that missed is "fixed it" (+ the BB it cost)
+//   B-144  every spot's last shown day is kept (o.shown); new spots skip scheduled spots and spots shown in the last SEEN_DAYS days
+//   B-163  hint fade is per leak, on answers given without opening the hint; hint-assisted answers are counted apart
+// two answer classes are the same when the action is, and the size too when both name one
+export function sameClass(a, b) { const [x, xs] = String(a).split(':'), [y, ys] = String(b).split(':'); return x === y && (xs == null || ys == null || xs === ys); }
+export const REVIEW_CAP = 20, SEEN_DAYS = 7, NEW_HEAVY = 0.25, RETIRED = 1e9;
 // day: override for tests (a day number as schedule.dayOf gives). scored false (an in-session sibling return, B-018): no stats,
 // and a right answer changes nothing; a miss still puts the spot on tomorrow's queue.
-export function record(id, leak, ok, day = dayOf(), { scored = true } = {}) {
-  const o = load(), e = o.items[id];
+// opts: scored, of (the scheduled spot this answer is a review of: a sibling was served instead of it), chose (option key), loss (BB the
+// miss cost), hint (the hint was opened), review (a cross-day review: counts toward the day's review cap).
+// -> the stored item (legacy shape); `record.last` holds {item, fixed, retired} of the latest call.
+export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, chose = null, loss = 0, hint = false, review = false } = {}) {
+  const o = load(), key = of != null ? of : id, e = o.items[key];
+  o.shown[id] = day; if (of != null) o.shown[of] = day;
+  const out = { item: null, fixed: null, retired: false };
   if (!scored) {
-    if (ok) return e || null;
-    o.items[id] = { id, leak, step: 0, due: day + STEPS[0], last: day, seen: (e ? e.seen : 0) + 1 };
-    save(o); return o.items[id];
+    if (ok) { out.item = e || null; record.last = out; save(o); return out.item; }
+    o.items[id] = { id, leak, step: 0, due: day + STEPS[0], last: day, seen: (o.items[id] ? o.items[id].seen : 0) + 1, streak: 0, cost: Math.max(loss || 0, (o.items[id] || {}).cost || 0), miss: { ck: chose, loss: +(loss || 0).toFixed(2), day } };
+    save(o); out.item = o.items[id]; record.last = out; return out.item;
   }
   const step = !ok ? 0 : !e ? 1 : Math.min(e.step + 1, STEPS.length - 1);
-  o.items[id] = { id, leak, step, due: day + STEPS[step], last: day, seen: (e ? e.seen : 0) + 1 };
+  const sameDay = !!(e && e.rd === day);
+  const streak = !ok ? 0 : sameDay ? (e.streak || 0) : ((e && e.streak) || 0) + 1;
+  if (ok && e && e.miss && (!e.miss.ck || !sameClass(e.miss.ck, chose))) out.fixed = { bb: e.miss.loss || 0 };
+  const it = { id: key, leak: e ? e.leak : leak, step, due: day + STEPS[step], last: day, seen: (e ? e.seen : 0) + 1, streak, cost: Math.max(!ok ? loss || 0 : 0, (e && e.cost) || 0) };
+  if (ok) it.rd = day;
+  if (!ok) it.miss = { ck: chose, loss: +(loss || 0).toFixed(2), day }; // what he chose, what it cost: "fixed it" is judged against this
+  if (ok && streak >= 2) { it.retired = 1; it.due = RETIRED; out.retired = true; } // right on two different days since the last miss
+  o.items[key] = it;
   o.stats.n++; if (ok) o.stats.ok++;
   const L = o.leaks[leak] || (o.leaks[leak] = { n: 0, ok: 0 }); L.n++; if (ok) L.ok++;
-  save(o); return o.items[id];
+  const A = hint ? (L.hint || (L.hint = { n: 0, ok: 0 })) : (L.un || (L.un = { n: 0, ok: 0 })); A.n++; if (ok) A.ok++; // B-163
+  if (review) { if (o.reviews.day !== day) o.reviews = { day, n: 0 }; o.reviews.n++; }
+  save(o); out.item = it; record.last = out; return it;
 }
+record.last = null;
+// the due reviews, in the order a session serves them (B-130): yesterday's misses first, then the costliest, then the oldest due.
 // servable: optional list of the spots a session can serve (trust-gated, not flat). Items outside it are dropped from the store,
 // so the home tiles never count a review no session would serve (B-071).
-export function dueIds(day = dayOf(), servable = null) {
+export function dueItems(day = dayOf(), servable = null) {
   const o = load();
   if (servable) { const ok = new Set(servable.map(s => s.id)); let n = 0; for (const k of Object.keys(o.items)) if (!ok.has(o.items[k].id)) { delete o.items[k]; n++; } if (n) save(o); }
-  return Object.values(o.items).filter(e => e.due <= day).sort((a, b) => a.due - b.due).map(e => e.id);
+  const y = (e) => (e.step === 0 && e.last >= day - 1 ? 0 : 1);
+  return Object.values(o.items).filter(e => !e.retired && e.due <= day).sort((a, b) => y(a) - y(b) || (b.cost || 0) - (a.cost || 0) || a.due - b.due || a.id - b.id);
+}
+export const dueIds = (day = dayOf(), servable = null) => dueItems(day, servable).map(e => e.id);
+export const reviewsToday = (day = dayOf()) => { const r = load().reviews; return r && r.day === day ? r.n : 0; };
+// B-169: ONE answer to "what is due" for the home line, the Drills tile and every end screen. now = due today (overdue included),
+// tomorrow = due exactly tomorrow; capLeft = reviews a set may still serve today; catchUpDays = days the backlog takes at the cap.
+export function dueCounts(day = dayOf(), servable = null) {
+  const now = dueItems(day, servable).length, tomorrow = Object.values(load().items).filter(e => !e.retired && e.due === day + 1).length;
+  return { now, tomorrow, cap: REVIEW_CAP, capLeft: Math.max(0, REVIEW_CAP - reviewsToday(day)), catchUpDays: Math.max(1, Math.ceil(now / REVIEW_CAP)) };
+}
+export function backlogLine(c) {
+  if (!c.now) return 'No reviews waiting.';
+  if (c.now <= c.cap) return `${c.now} review${c.now === 1 ? '' : 's'} due today.`;
+  return `${c.now} reviews waiting, about ${c.catchUpDays} days to catch up.`;
+}
+// "12 still due today, 15 tomorrow" (B-169)
+export function leftLine(c) {
+  const parts = [];
+  if (c.now) parts.push(`${c.now} still due today`);
+  if (c.tomorrow) parts.push(`${c.tomorrow} ${c.now ? 'more ' : ''}${c.tomorrow === 1 ? 'comes' : 'come'} back tomorrow`);
+  return parts.length ? parts.join(', ') + '.' : 'Nothing comes back tomorrow.';
 }
 export const drillChances = (leak) => load().leaks[leak] || { n: 0, ok: 0 };
-export function fadeOf() {
-  const st = load().stats;
+// B-163: with a leak id the level follows that leak's answers given WITHOUT opening the hint; without one, the old pooled level
+export function fadeOf(leak = null) {
+  const o = load(), L = leak ? o.leaks[leak] : null;
+  const st = leak ? (L && L.un) || { n: 0, ok: 0 } : o.stats;
   return fadeLevel({ history: { drills: { n: st.n } }, drillAccuracy: () => (st.n ? st.ok / st.n : null) });
 }
 
@@ -94,19 +145,19 @@ export function isFlat(sp) {
 const pickRand = (arr, rng) => arr.splice(Math.floor(rng() * arr.length), 1)[0];
 // spots: [{id, leak, nPlayers}]; topLeak: leak id or null; n: items in the session (incl. lessons).
 // -> {slots:[{kind:'post', spot}|{kind:'lesson'}], top, mw, lessons}
-export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true } = {}) {
-  const spots = spots0.filter(s => !isFlat(s));
+export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true, shareN = 0 } = {}) {
+  const spots = spots0.filter(s => !isFlat(s)), nq = shareN || n; // nq: the size the top-leak / multiway / active shares are taken of (planDay counts its lesson slot)
   // one old preflop lesson in sessions of 12+ (at most 20%; the top-leak and multiway shares leave room for no more when the top leak is heads-up only)
   const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
   const hasTop = !!topLeak && spots.some(s => s.leak === topLeak);
   // quotas, capped by what the pool holds (a small top leak, e.g. 7 maniac spots, must not cut a 30-item Today short)
-  const kTopFix = hasTop ? Math.min(nPost, Math.ceil(n * TOP_SHARE), spots.filter(s => s.leak === topLeak).length) : 0;
-  const mwNeed = Math.min(nPost, Math.ceil(n * MW_SHARE), spots.filter(s => s.nPlayers >= 3).length);
+  const kTopFix = hasTop ? Math.min(nPost, Math.ceil(nq * TOP_SHARE), spots.filter(s => s.leak === topLeak).length) : 0;
+  const mwNeed = Math.min(nPost, Math.ceil(nq * MW_SHARE), spots.filter(s => s.nPlayers >= 3).length);
   // B-036: at least ACT_SHARE of the set's answers are bet / call / raise, so always tapping Fold or Check cannot pass for skill
   // (only when the spots carry their pick). Among those, spots where the passive answer is graded a mistake go first.
   const isAct = (s) => ACT_FAMS.has(String(s.pick || '').split(':')[0]);
   const passMiss = (s) => isAct(s) && alwaysPassiveScore([s]).k === 0;
-  const actNeed = spots.some(s => s.pick) ? Math.min(nPost, Math.ceil(n * ACT_SHARE), spots.filter(isAct).length) : 0;
+  const actNeed = spots.some(s => s.pick) ? Math.min(nPost, Math.ceil(nq * ACT_SHARE), spots.filter(isAct).length) : 0;
   const pools = new Map(); // key "<top>|<mw>|<act>" -> spots (unseen first)
   const order = spots.slice().sort((a, b) => (seen.has(a.id) ? 1 : 0) - (seen.has(b.id) ? 1 : 0) || a.id - b.id);
   const bucket = (s) => `${s.leak === topLeak ? 1 : 0}|${s.nPlayers >= 3 ? 1 : 0}|${isAct(s) ? 1 : 0}`;
@@ -189,15 +240,20 @@ export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random,
 // (at least 2); a return is never requeued, whatever the answer. No unused sibling: the return is dropped (still due tomorrow).
 const famOf = (sp) => String(sp.pick || '').split(':')[0];
 // siblings of a missed spot, best first: same category, then same pick family, then same street (random within a score)
-export function siblingsOf(spot, pool, used, cat) {
+// score: the answer class first (B-219: same leak, same pick, same kind of decision), then the category and the street
+const keyOf = (sp) => String(sp.pick || '');
+const facingOf = (sp) => (sp.toCall > 0 ? 1 : 0);
+export function siblingsOf(spot, pool, used, cat, rng = Math.random) {
   const c = pool.filter(s => s.leak === spot.leak && s.id !== spot.id && !used.has(s.id));
-  const score = (s) => (cat(s) === cat(spot) ? 2 : 0) + (famOf(s) && famOf(s) === famOf(spot) ? 1 : 0) + (s.street && s.street === spot.street ? 0.5 : 0) + Math.random() * 0.1;
+  const score = (s) => (keyOf(s) && keyOf(s) === keyOf(spot) ? 8 : 0) + (famOf(s) && famOf(s) === famOf(spot) ? 4 : 0) + (facingOf(s) === facingOf(spot) ? 3 : 0)
+    + (cat(s) === cat(spot) ? 2 : 0) + (s.street && s.street === spot.street ? 0.5 : 0) + rng() * 0.1;
   return c.map(s => [score(s), s]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
-export const siblingOf = (spot, pool, used, cat) => siblingsOf(spot, pool, used, cat)[0] || null;
-export function makeSession(plan, topLeak) {
+export const siblingOf = (spot, pool, used, cat, rng = Math.random) => siblingsOf(spot, pool, used, cat, rng)[0] || null;
+export function makeSession(plan, topLeak, { rng = Math.random } = {}) {
   const nPost0 = plan.slots.filter(s => s.kind === 'post').length;
-  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak, returned: new Set(), retN: 0, maxRet: Math.max(2, Math.floor(nPost0 / 3)), pool: plan.pool || plan.slots.filter(s => s.kind === 'post').map(s => s.spot) };
+  const S = { slots: plan.slots.slice(), pos: 0, queue: [], served: [], topLeak, returned: new Set(), retN: 0, maxRet: Math.max(2, Math.floor(nPost0 / 3)), missInfo: {},
+    total0: plan.slots.length, pool: plan.pool || plan.slots.filter(s => s.kind === 'post').map(s => s.spot) };
   const cat = (sp) => `${sp.leak === topLeak ? 1 : 0}|${sp.nPlayers >= 3 ? 1 : 0}|${ACT_FAMS.has(famOf(sp)) ? 1 : 0}`;
   const used = () => new Set([...S.served, ...S.slots].filter(s => s && s.kind === 'post').map(s => s.spot.id));
   S.next = () => {
@@ -206,20 +262,108 @@ export function makeSession(plan, topLeak) {
     if (di >= 0) {
       // the sibling is inserted as an extra, unscored item: the scored set and its quotas (top leak, multiway, active) stay as
       // planned. At most maxRet returns per session; later misses wait for tomorrow.
-      const q = S.queue.splice(di, 1)[0], sib = S.retN < S.maxRet ? siblingOf(q.spot, S.pool, used(), cat) : null;
+      const q = S.queue.splice(di, 1)[0], sib = S.retN < S.maxRet ? siblingOf(q.spot, S.pool, used(), cat, rng) : null;
       if (sib) { S.retN++; S.slots.splice(S.pos, 0, { kind: 'post', spot: sib, review: 'missed', of: q.spot.id }); }
     }
     const s = S.slots[S.pos++]; S.served.push(s); return s;
   };
-  // a miss of a scored item queues its one return; returns themselves never queue again
-  S.answer = (spot, ok) => {
+  // a miss of a scored item queues its one return; returns themselves never queue again. info: {ck, loss} what he chose and what it cost
+  S.answer = (spot, ok, info = null) => {
     const cur = S.served[S.served.length - 1], isReturn = !!(cur && cur.spot && cur.spot.id === spot.id && cur.review === 'missed');
     if (ok || isReturn || S.returned.has(spot.id)) return;
-    S.returned.add(spot.id);
-    S.queue.push({ spot, due: S.pos - 1 + GAPS[0][0] + Math.floor(Math.random() * (GAPS[0][1] - GAPS[0][0] + 1)) });
+    S.returned.add(spot.id); if (info) S.missInfo[spot.id] = info;
+    S.queue.push({ spot, due: S.pos - 1 + GAPS[0][0] + Math.floor(rng() * (GAPS[0][1] - GAPS[0][0] + 1)) });
   };
+  // B-137: what a reload needs (spots by id; the plan's pool comes back from the library)
+  S.snapshot = () => ({ slots: S.slots.map(x => (x.kind === 'post' ? { k: 'post', id: x.spot.id, review: x.review || null, of: x.of != null ? x.of : null, exact: x.exact ? 1 : 0 } : { k: 'lesson', item: x.lesson != null ? { lesson: x.lesson, drill: x.drill, focus: x.focus } : null })), pos: S.pos,
+    queue: S.queue.map(q => ({ id: q.spot.id, due: q.due })), returned: [...S.returned], retN: S.retN, maxRet: S.maxRet, missInfo: S.missInfo, total0: S.total0, served: S.served.length });
   return S;
 }
+// a session back from its snapshot; spots: the library's spots
+export function restoreSession(snap, spots, topLeak, { rng = Math.random } = {}) {
+  const byId = new Map(spots.map(s => [s.id, s]));
+  const slots = [];
+  for (const x of snap.slots) {
+    if (x.k === 'post') { const sp = byId.get(x.id); if (!sp) return null; slots.push({ kind: 'post', spot: sp, ...(x.review ? { review: x.review } : {}), ...(x.of != null ? { of: x.of } : {}), ...(x.exact ? { exact: true } : {}) }); } else slots.push({ kind: 'lesson', ...(x.item || {}) });
+  }
+  const S = makeSession({ slots, pool: spots }, topLeak, { rng });
+  S.slots = slots; S.pos = snap.pos; S.served = slots.slice(0, snap.served != null ? snap.served : snap.pos); S.retN = snap.retN || 0; S.maxRet = snap.maxRet || S.maxRet; S.total0 = snap.total0 || slots.length;
+  S.returned = new Set(snap.returned || []); S.missInfo = snap.missInfo || {};
+  S.queue = (snap.queue || []).map(q => ({ spot: byId.get(q.id), due: q.due })).filter(q => q.spot);
+  return S;
+}
+
+// ---- the day's set (B-130, B-219, B-144) ----
+// A sibling for a spot that is due: the SAME leak and kind of decision (facing a bet or not), the same answer class (the same pick, else
+// the same pick family) and other cards. Spots that are scheduled or were shown lately are not used while another exists. null: no sibling.
+export function twinOf(spot, pool, { used = new Set(), items = {}, shown = {}, day = dayOf(), rng = Math.random } = {}) {
+  const base = pool.filter(s => s.leak === spot.leak && s.id !== spot.id && !used.has(s.id));
+  const strict = base.filter(s => facingOf(s) === facingOf(spot) && famOf(s) === famOf(spot));
+  const pickFrom = (c) => {
+    const fresh = c.filter(s => !items[s.id] && !(shown[s.id] > day - SEEN_DAYS)), cand = fresh.length ? fresh : c.filter(s => !items[s.id]).length ? c.filter(s => !items[s.id]) : c;
+    if (!cand.length) return null;
+    const sc = (s) => (keyOf(s) === keyOf(spot) ? 8 : 0) + (s.street === spot.street ? 1 : 0) + ((s.nPlayers >= 3) === (spot.nPlayers >= 3) ? 1 : 0) + rng() * 0.1;
+    return cand.map(s => [sc(s), s]).sort((a, b) => b[0] - a[0])[0][1];
+  };
+  return pickFrom(strict) || pickFrom(base.filter(s => facingOf(s) === facingOf(spot))) || pickFrom(base);
+}
+// The day's set. n items in all (a lesson slot counts); reviews first, up to the daily cap, as siblings; new spots take the rest, and
+// fewer of them while the backlog is over the cap; a new spot is never one that is scheduled or was shown in the last SEEN_DAYS days
+// (the set is shorter rather than a repeat). -> planSession's plan + {reviews, backlog, heavy, short}
+export function planDay(spots0, { topLeak = null, n = 12, rng = Math.random, day = dayOf(), lessons = true, shortOnly = false } = {}) {
+  const spots = spots0.filter(s => !isFlat(s)), o = load();
+  const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
+  const dueIt = dueItems(day, spots), capLeft = Math.max(0, REVIEW_CAP - reviewsToday(day)), heavy = dueIt.length > REVIEW_CAP;
+  let rs = Math.min(dueIt.length, capLeft, nPost);
+  if (heavy) rs = Math.min(rs, nPost - Math.min(nPost, Math.ceil(nPost * NEW_HEAVY)));
+  const used = new Set(), revSlots = [];
+  for (const e of dueIt) {
+    if (revSlots.length >= rs) break;
+    const orig = spots.find(x => x.id === e.id); if (!orig) continue;
+    used.add(orig.id);
+    const tw = twinOf(orig, spots, { used, items: o.items, shown: o.shown, day, rng });
+    if (tw) { used.add(tw.id); revSlots.push({ kind: 'post', spot: tw, review: 'due', of: orig.id }); } else revSlots.push({ kind: 'post', spot: orig, review: 'due', of: orig.id, exact: true });
+  }
+  const newN = nPost - revSlots.length;
+  const fresh = spots.filter(s => !used.has(s.id) && !o.items[s.id] && !(o.shown[s.id] > day - SEEN_DAYS));
+  const np = newN > 0 && fresh.length ? planSession(fresh, { topLeak, n: newN, rng, due: [], seen: new Set(), lessons: false, shareN: newN + nLess }) : { slots: [], top: 0, mw: 0 };
+  const slots = [...revSlots, ...np.slots];
+  for (let i = 0; i < nLess; i++) slots.splice(Math.min(slots.length, 2 + Math.floor((i + 1) * slots.length / (nLess + 1)) - 1), 0, { kind: 'lesson' });
+  return { slots, top: slots.filter(s => s.kind === 'post' && s.spot.leak === topLeak).length, mw: slots.filter(s => s.kind === 'post' && s.spot.nPlayers >= 3).length, lessons: nLess,
+    due: revSlots.length, reviews: revSlots.length, backlog: dueIt.length, heavy, short: np.slots.length < newN, pool: spots };
+}
+// One answer, booked once (the UI and the 21-day simulation both come through here). a: {key, mistake, loss, hint}.
+// -> {ok, first (a spot he had never seen: counted for "better than last time"), fixed ({bb} or null: "Fixed it"), retired}
+// the class of an answer: the action and, for a bet or raise, its size as a share of the pot (a "bet 33%" is the same answer in every spot)
+export function classOf(sp, key) {
+  const o = (sp.opts || []).find(x => x.key === key), m = o && /(\d+)% pot/.exec(o.label || '');
+  return String(key).split(':')[0] + (m ? ':' + Math.round(+m[1] / 10) * 10 : '');
+}
+export function answerSlot(S, slot, a, day = dayOf()) {
+  a = { ...a, key: classOf(slot.spot, a.key) };
+  const sp = slot.spot, ok = !a.mistake, unscored = slot.review === 'missed', o0 = load();
+  const first = !unscored && !(sp.id in o0.shown) && !(sp.id in o0.items);
+  record(sp.id, sp.leak, ok, day, { scored: !unscored, of: slot.review === 'due' && slot.of != null && slot.of !== sp.id ? slot.of : null, chose: a.key, loss: a.loss || 0, hint: !!a.hint, review: slot.review === 'due' });
+  const out = record.last || {};
+  S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
+  let fixed = out.fixed || null;
+  if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && !sameClass(mi.ck, a.key)) fixed = { bb: mi.loss || 0, inSession: true }; }
+  return { ok, first, fixed, retired: !!out.retired };
+}
+// "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the
+// best one-button play on the same spots (a player who taps one button gets no "better"). cur/prev: {fk, fn}; beats: bool
+export function betterThanLast(cur, prev, beats, { minN = 6, step = 0.15 } = {}) {
+  if (!cur || !prev || cur.fn < minN || prev.fn < minN) return false;
+  return !!beats && cur.fk / cur.fn - prev.fk / prev.fn >= step;
+}
+// ---- the saved run (B-137): one store for the set he is in; a reload resumes it ----
+export const RUN_KEY = 'pc-club-run-v1';
+const runs = () => { try { const r = JSON.parse(ls().getItem(RUN_KEY)); return r && r.v === 2 && r.runs ? r : { v: 2, runs: {} }; } catch { return { v: 2, runs: {} }; } };
+export const loadRun = (day = dayOf(), kind = 'today') => { const r = runs().runs[kind]; return r && r.day === day && !r.finished ? r : null; };
+export const saveRun = (r) => { const o = runs(); o.runs[r.kind] = r; try { ls().setItem(RUN_KEY, JSON.stringify(o)); } catch { /* memory only */ } };
+export const clearRun = (kind = null) => { const o = runs(); if (kind) delete o.runs[kind]; else o.runs = {}; try { ls().setItem(RUN_KEY, JSON.stringify(o)); } catch { /* none */ } };
+// B-086: how sure he said he was, and how often that was right (calibration, kept apart from the score)
+export function noteSure(level, ok) { const o = load(), c = o.cal || (o.cal = {}), L = c[level] || (c[level] = { n: 0, ok: 0 }); L.n++; if (ok) L.ok++; save(o); return L; }
 
 // B-036 baseline: what always tapping the passive button (Check where it exists, else Fold) would score on these items, by the one
 // shared grade rule (br-view gradeOptions), counted the way the warm-up / Today / Drills score counts an answer: right unless the

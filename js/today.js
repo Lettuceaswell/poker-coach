@@ -51,7 +51,9 @@ export function cur() { const s = load().sess; return s && s.day === dayKey() ? 
 // ---------- plan ----------
 const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 export const itemHist = (hist) => hist.item || [];
-const secPer = (arr, def) => (arr && arr.length >= 5 ? median(arr.slice(-40)) : def);
+// HEAL B-148: the measured pace is floored at SEC_FLOOR (taps faster than that are skipping, not reading), so a mashed day cannot size the next plan
+export const SEC_FLOOR = 12;
+const secPer = (arr, def) => (arr && arr.length >= 5 ? Math.max(SEC_FLOOR, median(arr.slice(-40))) : def);
 // B-009: a placement round only for someone with no play anywhere: hands at either table (6-max or ClubWPT, through the one
 // club-aware reader) and drills of either kind count, so a ClubWPT regular is never sent to placement
 export function isPlacementDue(H) {

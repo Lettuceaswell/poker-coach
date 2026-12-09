@@ -43,7 +43,7 @@ function clubItems() {
   try {
     const o = JSON.parse(localStorage.getItem(CLUB_KEY));
     if (!o || !o.items || typeof o.items !== 'object') return [];
-    return Object.values(o.items).filter(e => e && Number.isFinite(e.due)).map(e => ({ key: 'club|' + e.id, kind: 'club', id: e.id, leak: e.leak, step: e.step, due: e.due, last: e.last, seen: e.seen }));
+    return Object.values(o.items).filter(e => e && Number.isFinite(e.due) && !e.retired).map(e => ({ key: 'club|' + e.id, kind: 'club', id: e.id, leak: e.leak, step: e.step, due: e.due, last: e.last, seen: e.seen }));
   } catch { return []; }
 }
 function allItems() {
