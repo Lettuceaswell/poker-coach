@@ -130,7 +130,8 @@ export function climbHTML(k) {
   let goal = '';
   if (k.top) {
     const t = k.top, g = t.n >= PRICE_MIN ? ` data-bb="${t.bb}"` : ' data-early="1"';
-    const bar = k.chances ? k.chances.bar : null, b = barShort(bar, k.chances), sk = skillShort(k.chances && k.chances.gate);
+    const bar = k.chances ? (k.chances.bar && k.chances.bar.text != null ? k.chances.bar : barText(k.chances)) : null, b = barShort(bar, k.chances);
+    const sk = skillShort(k.chances && k.chances.gate) && `${skillShort(k.chances.gate)}${k.chances.fam ? ' (all flop and turn bets)' : ''}`; // the gate spans the light-call / over-fold pair
     const pr = k.practice && k.practice.n ? `<p class="cl-prac" data-practice data-k="${k.practice.ok}" data-n="${k.practice.n}">Practice: ${k.practice.ok} of ${k.practice.n} right${k.practice.base ? ` (one button ${k.practice.base.k})` : ''} · only table hands fix it</p>` : '';
     goal = `<div class="cl-goal" role="button" tabindex="0" data-go="leaks" data-club-top-leak="${esc(t.id)}"${g}><span class="cl-gk">Goal</span> ${esc(goalName(t.id, t.words))}</div>`
       + (b ? `<p class="cl-bar" data-bar data-need="${bar.need ?? ''}" data-at="${bar.at ?? ''}" data-of="${bar.of ?? ''}">${esc(b)}</p>` : '')
@@ -158,18 +159,19 @@ export function heroHTML(h) {
 export function homeInnerHTML({ top, chances, totalN = 0, pending = [], eq = null, reopened = [], climb = null, hero = null, first = null, orbit = null }) {
   const k = { stage: 1, name: 'Learning', of: 7, fixed: 0, ...(climb || {}), top, chances };
   if (!top) {
-    if (totalN >= CLEAN_MIN) { k.empty = 'leakless'; k.emptyText = `No open leak over ${totalN} graded spots. Keep playing.`; }
+    if (totalN >= CLEAN_MIN) { k.empty = 'leakless'; k.emptyText = `Nothing is leaking over ${totalN} graded spots. Keep playing.`; }
     else if (totalN) { k.empty = 'early'; k.emptyText = `${spotsTxt(totalN)} graded: too few graded spots to call it clean (${CLEAN_MIN} needed).`; }
     else { k.empty = '1'; k.emptyText = 'No leak yet. Play a few hands: your first leak shows up here.'; }
   }
-  const eqL = top && top.id === 'club-post-light-call' && eq && eq.m ? `<p class="cl-eq" data-eq-light data-k="${eq.m}" data-n="${eq.n}">Also: ${eq.m} of ${eq.n} calls below the price when no table answer showed.</p>` : '';
-  return `${first != null ? firstRunHTML(first) : ''}${orbitCardHTML(orbit)}${pending.map(closedMomentHTML).join('')}${reopened.map(reopenMomentHTML).join('')}${climbHTML(k)}${eqL}${heroHTML(hero || { mode: 'practice' })}`;
+  return `${first != null ? firstRunHTML(first) : ''}${orbitCardHTML(orbit)}${pending.map(closedMomentHTML).join('')}${reopened.map(reopenMomentHTML).join('')}${climbHTML(k)}${heroHTML(hero || { mode: 'practice' })}`;
 }
 // the full leak card for the Leaks panel (B-115 a): the sentence, cost, the long bar and the skill line
-export function leakPanelHTML(top, chances) {
+// B-122: the equity-vs-price line sits here, only under light-call (the top leak), with its window
+export function leakPanelHTML(top, chances, eq = null) {
   if (!top) return '';
   const bar = chances ? chances.bar : null;
-  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div><div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}`;
+  const eqL = top.id === 'club-post-light-call' && eq && eq.m ? `<p class="small ch-eq" data-eq-light data-k="${eq.m}" data-n="${eq.n}">Also: ${eq.m} of ${eq.n} calls below the price when no table answer showed.${eq.latest && eq.before && eq.n > eq.before.n ? ` Latest ${eq.latest.n}: ${eq.latest.m}; first ${eq.before.n}: ${eq.before.m}.` : ''}</p>` : '';
+  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div><div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}${eqL}`;
 }
 // Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed, closedInfo, price, bar}]
 // B-142: better / worse only when the latest window's 99% Wilson interval clears the first window's (the close rule's guard); else grey.

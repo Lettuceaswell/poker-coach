@@ -2,7 +2,7 @@
 // flags every surface reads to decide what to show. getStage() and stageGates() are the only API the other lanes use.
 //
 // Stages (0-5) and their thresholds (T below; one place, tested by tools/heal/stage-test.js):
-//   0 New            no hands played at either table.
+//   0 New            no hands played at either table (and no graded spot on record).
 //   1 Learning       under 300 hands, or clearly losing: the 95% range of his win rate is wholly below 0 (over at least
 //                    30 hands with a known result). A bad night inside the noise is not "losing".
 //   2 Steadying      300+ hands and not clearly losing.
@@ -48,7 +48,7 @@ export function computeStage(inp) {
   const o = inp.override;
   if (o !== undefined && o !== null && o !== 'auto' && o !== '' && Number.isFinite(+o)) return Math.max(0, Math.min(5, Math.round(+o)));
   const hands = inp.hands || 0;
-  if (!hands) return 0;
+  if (!hands && !inp.graded) return 0; // a graded spot means he has played, even when the hand store was cleared
   const wr = inp.wr, sure = wr && wr.n >= T.WR_MIN_HANDS;
   const clearlyLosing = !!(sure && wr.hi < 0);
   if (hands < T.HANDS_STEADY || clearlyLosing) return 1;
@@ -78,7 +78,8 @@ export function inputs() {
   let closed, skillFams;
   if (scope === 'clubwpt') { CP.evaluate(); const f = families(); closed = f.filter(x => x.closed).length; skillFams = f.filter(x => x.positive).length; }
   else { closed = LS.closedList().length; skillFams = 0; }
-  return { scope, hands, graded: sum.n, wr, closed, skillFams, aimHigher: s.aimHigher === true, override: s.stageOverride };
+  const cpN = Object.values(CP.data().ids || {}).reduce((a, L) => a + (L.n || 0), 0);
+  return { scope, hands, graded: Math.max(sum.n, scope === 'clubwpt' ? cpN : 0), wr, closed, skillFams, aimHigher: s.aimHigher === true, override: s.stageOverride };
 }
 // -> {stage, name, inp, next:{stage, need, opens}|null, forced}
 export function getStage() {

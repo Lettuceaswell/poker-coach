@@ -2313,9 +2313,9 @@ function openClubLeaks() {
   const top = CP.topLeak(), aim = drillAim(), pre = openLeakList(8).filter(l => (l.n || 0) >= 5);
   const ex = top ? LEDGER.leakHands(top.id, 3) : [];
   const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
-  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id))}
+  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary())}
       ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p><button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.id)}">Drill it</button>` : ''}</div>` : '<p class="dim">No postflop leak yet. Play some hands at the ClubWPT table without the coach on: only your own choices count.</p>';
-  const html = `<div class="why-lose">${head}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}</div>`;
+  const html = `<div class="why-lose">${head}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}</div>`;
   const done = openPanel(topIsLosing() ? "Why you're losing" : 'What to fix first', html);
   defineIn(panelView());
   return done;
@@ -2472,7 +2472,7 @@ function paintClubHome() {
   CP.evaluate();
   const st = STAGE.getStage(), k = climbModel(st), top = CP.topLeak(), next = (CP.rankedLeaks()[0] || null);
   const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: k.fixed, of: k.of, next: next ? goalName(next.id, next.words) : null }));
-  const totalN = LEDGER.summary({ scope: 'clubwpt' }).n; // HEAL: the ledger's all-time graded spots (the same count as Progress)
+  const totalN = STAGE.inputs().graded; // HEAL: the ledger's all-time graded spots (the same count as Progress; the club-post record when the hand store is empty)
   el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
   el.dataset.stage = st.stage;
   clubStartHero();
@@ -2513,9 +2513,8 @@ function paintLeakCard(wr) {
   const lk = openLeakList(1)[0];
   if (isClub()) {
     const top = CP.topLeak();
-    const pre = lk ? `Preflop too (${lk.kind === 'balanced' ? 'Balanced' : 'vs this table'}): ${lowFirst(leakSentence(lk))}` : '';
     $('leakHead').textContent = top ? top.words : lk ? leakSentence(lk) : 'No leaks yet';
-    $('leakSub').textContent = top ? (top.n >= 10 ? `Costs you about ${top.bb} BB per 100 hands · vs this table` : `Early read: ${top.m} of ${top.n} spots · vs this table`) + (pre ? `. ${pre}` : '') : lk ? leakCost(lk) : 'Play a few hands. Your first leak shows up here.';
+    $('leakSub').textContent = top ? (top.n >= 10 ? `Costs you about ${Math.round(top.bb)} BB per 100 hands · vs this table` : `Early read: ${top.m} of ${top.n} spots · vs this table`) : lk ? leakCost(lk) : 'Play a few hands. Your first leak shows up here.'; // preflop: the panel's "Preflop, also seen"
     $('menuLeaks').querySelector('.mode-kicker').textContent = head;
     $('menuLeaks').classList.toggle('has', !!(top || lk));
     $('menuLeaks').dataset.losing = losing ? '1' : '0';
@@ -2553,6 +2552,7 @@ function showMenu() {
   const wr = paintPlayTile(scope);
   LS.evaluate(H.history.leaks);
   paintLeakCard(wr);
+  $('menuLeaks').hidden = STAGE.getStage().stage === 0; // stage 0: no leak can exist yet; the climb strip says how one shows up
   todayHome();
   paintClubHome();
   paintSixClimb();

@@ -52,13 +52,13 @@ const seedKeys = (obj) => `if(!sessionStorage.getItem('seeded')){sessionStorage.
 const open = (opts) => newPage(browser, srv.origin, { settings: club, ...opts });
 const READ = () => {
   const home = document.getElementById('clubHome'), vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().height > 0;
-  const top = home && home.querySelector('[data-club-top-leak]'), bn = home && home.querySelector('[data-before-now]'), cl = home && home.querySelector('[data-leak-closed]');
+  const top = home && home.querySelector('[data-club-top-leak]'), sk = home && home.querySelector('[data-skill]'), cl = home && home.querySelector('[data-leak-closed]');
   const kids = [...document.querySelectorAll('.menu-inner > *')].filter(vis);
   const ys = kids.map(e => ({ id: e.id || e.className, y: Math.round(e.getBoundingClientRect().top) })).sort((a, b) => a.y - b.y);
   const inner = document.querySelector('.menu-inner');
   return { homeVisible: vis(home), domIndex: [...inner.children].indexOf(home), domLast: inner.children.length - 1, firstByY: ys[0] && ys[0].id,
     top: top && { id: top.getAttribute('data-club-top-leak'), bb: top.getAttribute('data-bb'), text: top.textContent.trim() },
-    bn: bn && { before: bn.getAttribute('data-before'), now: bn.getAttribute('data-now') }, closed: cl && { id: cl.getAttribute('data-leak-closed'), b: cl.getAttribute('data-acc-before'), n: cl.getAttribute('data-acc-now') },
+    sk: sk && { you: sk.getAttribute('data-you'), base: sk.getAttribute('data-base'), of: sk.getAttribute('data-of') }, closed: cl && { id: cl.getAttribute('data-leak-closed'), b: cl.getAttribute('data-acc-before'), n: cl.getAttribute('data-acc-now') },
     empty: !!(home && home.querySelector('[data-club-empty]')), start: vis(document.getElementById('clubHomeStart')), text: home ? home.innerText : '',
     leakHead: document.getElementById('leakHead').textContent, overflowX: document.documentElement.scrollWidth > innerWidth + 1 };
 };
@@ -89,8 +89,9 @@ try {
   const mid = (() => { localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'H', inBand: true }, 'H'); seedN = 7; for (let i = 0; i < 40; i++) CP.recordDecision(rec(rnd() < (i < 20 ? .7 : .35))); return { s: localStorage.getItem(CP.KEY), st: localStorage.getItem(CP.STATE_KEY), top: CP.topLeak(), ch: CP.chances(ID) }; })();
   const mp = await open({ init: seedKeys({ [CP.KEY]: mid.s, [CP.STATE_KEY]: mid.st }) }); await sleep(500);
   h = await mp.evaluate(READ);
-  ok(h.top && h.top.id === ID && h.top.bb === String(mid.top.bb) && /river|call/i.test(h.top.text) && /BB/.test(h.top.text), `home top leak ${h.top && h.top.id} bb ${h.top && h.top.bb} equals store ${mid.top.bb}; words: "${h.top && h.top.text}"`);
-  ok(h.bn && h.bn.before === String(mid.ch.before.pct) && h.bn.now === String(mid.ch.now.pct), `before->now ${JSON.stringify(h.bn)} equals store ${mid.ch.before.pct}->${mid.ch.now.pct}`);
+  // HEAL W2-CLIMB: home shows the goal (short name), its bar and the skill line vs one button (B-230); before -> now lives on Progress
+  ok(h.top && h.top.id === ID && h.top.bb === String(mid.top.bb) && /river/i.test(h.top.text), `home goal ${h.top && h.top.id} bb ${h.top && h.top.bb} equals store ${mid.top.bb}; words: "${h.top && h.top.text}"`);
+  ok(h.sk && h.sk.you === String(mid.ch.gate.you.k) && h.sk.base === String(mid.ch.gate.base.k) && h.sk.of === String(mid.ch.gate.you.n), `skill line ${JSON.stringify(h.sk)} equals store gate ${JSON.stringify(mid.ch.gate)}`);
   ok(!h.closed && h.start && !/\bEV\b|equity|MDF/.test(h.text), 'open leak: no closed moment, start button visible, no jargon');
   await mp.screenshot({ path: path.join(SHOTS, 'before-now-home.png') });
   for (const look of ['classic', 'arcade', 'lounge', 'paper', 'tv']) {
@@ -105,7 +106,7 @@ try {
   const sp = await open({ init: seedKeys({ [CP.KEY]: stag.store, [CP.STATE_KEY]: stag.state }) }); await sleep(500);
   h = await sp.evaluate(READ);
   const rew = await sp.evaluate(() => !!document.querySelector('[data-leak-closed],[data-earned="leak-closed"],[data-reward]'));
-  ok(!h.closed && !rew && h.top && h.top.id === ID && h.bn, `stagnant home: top ${h.top && h.top.id}, before->now ${JSON.stringify(h.bn)}, no leak-closed or reward element`);
+  ok(!h.closed && !rew && h.top && h.top.id === ID && h.sk, `stagnant home: top ${h.top && h.top.id}, skill ${JSON.stringify(h.sk)}, no leak-closed or reward element`);
   await sp.screenshot({ path: path.join(SHOTS, 'stagnant-home.png') });
   // empty state
   const ep = await open({}); await sleep(500);
