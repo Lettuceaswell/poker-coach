@@ -8,7 +8,7 @@ export const KEY = 'pc-club-ladder-v1';
 // drill: {spot, hand, opts, table (index), balanced (index or null), balancedNote, why}
 export const LESSONS = {
   // 'iso-raise' (raise bigger against limpers) was dropped in run 8: re-priced at 2 x 180k hands, pooled +29.5 BB/100 spots, 95% range -4.4 to +63.4 (does not clear 0). See LOG.md / SPEC.md.
-  'value-3bet': {
+  'value-3bet': { rule: 'raise.value', // W2-CURRICULUM R4: each lesson quotes one registry rule (js/rulebook.js)
     name: 'Re-raise strong hands against fish',
     idea: 'Weak players call raises with too many hands and then pay off. With a strong hand (tens or better, or ace-king) re-raise instead of calling: three times the raise in position, four times out of position. They call anyway, and you win a bigger pot.',
     example: { spot: 'A loose player opens to 3 BB. You are on the button with Q♠Q♦.', answer: 'Re-raise to 9 BB.', why: 'They call a re-raise with weak hands, so your queens earn more in a bigger pot. Just calling lets them see the flop cheaply and keeps the pot small.' },
@@ -19,7 +19,7 @@ export const LESSONS = {
       { spot: 'A loose player opens to 4 BB. You are on the button with T♠T♦.', opts: ['Fold', 'Call 4 BB', 'Raise to 12 BB'], table: 2, balanced: 1, balancedNote: 'Balanced often just calls with tens', why: 'Against a loose opener tens are far ahead of the calling range, so re-raise.' },
     ],
   },
-  'multiway-cbet': {
+  'multiway-cbet': { rule: 'multiway.strong-only',
     name: 'Check more flops when several players are in',
     idea: 'When you raised before the flop and two or more players saw it, the chance that nobody has anything is small, and weak players call. Bet half pot only with a strong hand, and check the rest. A bet with nothing in a three-way pot mostly just loses chips.',
     example: { spot: 'You raised from the cutoff and two players called. The flop is 9♠5♦2♣ and you hold A♥Q♦.', answer: 'Check.', why: 'Two players call along, so one of them often has a nine or a pair. Your ace-high wins a showdown cheaply if you check, and loses a lot if you bet and get called.' },
@@ -30,9 +30,9 @@ export const LESSONS = {
       { spot: 'You raised and two players called. Flop Q♦Q♣4♥, you hold A♣A♥. Checked to you.', opts: ['Check', 'Bet half pot'], table: 1, balanced: null, balancedNote: 'Balanced mixes betting and checking with the strongest hands on dry boards', why: 'A strong hand wants money from callers. Bet.' },
     ],
   },
-  'thin-value': {
+  'thin-value': { rule: 'value.loose-callers',
     name: 'Bet thin for value on the river',
-    idea: 'Weak players call river bets with second pair and ace-high. A decent but not great made hand, heads-up on the river, should bet instead of checking and hoping to win at showdown; against players who call too much, size up.',
+    idea: 'Weak players call river bets with second pair and ace-high. A decent but not great made hand, heads-up on the river, should bet instead of checking and hoping to win at showdown. Size by the hand: a hand a little ahead bets small, a strong hand bets big.',
     example: { spot: 'River, heads-up. Board K♠8♦4♣2♥6♠. You hold K♦9♦. Checked to you.', answer: 'Bet about 40% of the pot.', why: 'Worse kings and eights call a bet from this kind of player. Checking wins the same pot but never gets the extra bet.' },
     drills: [
       { spot: 'River, heads-up. Board K♠8♦4♣2♥6♠. You hold K♦9♦. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 1, balancedNote: 'Balanced bets a small amount with part of this range', why: 'Weaker kings and eights call. Bet.' },
@@ -41,9 +41,9 @@ export const LESSONS = {
       { spot: 'River, heads-up. Board J♣7♦4♠2♥9♣. You hold J♥8♥. Checked to you.', opts: ['Check', 'Bet 40% pot'], table: 1, balanced: 1, balancedNote: 'Top pair is a small bet', why: 'Top pair with a weaker kicker still beats what weak players call with. Bet.' },
     ],
   },
-  'fold-river': {
+  'fold-river': { rule: 'fold.passive-big-bet',
     name: 'Fold medium hands to passive big river bets',
-    idea: 'A passive player who bets big on the river, or raises, almost always has a strong hand: they do not bluff. Your medium hand (one pair, even a good one) mostly loses here. Fold it. Calling "to keep them honest" costs you the whole bet again and again.',
+    idea: 'A passive player who bets big on the river, or raises, almost always has a strong hand: they do not bluff. Your one pair, up to top pair with a weak kicker, mostly loses here. Fold it. Top pair with a good kicker is the close one. Calling "to keep them honest" costs you the whole bet again and again.',
     example: { spot: 'River. Board K♠8♦4♣2♥6♠. You hold K♦9♦. A very passive player bets 80% pot.', answer: 'Fold (this player does not bluff).', why: 'Against a player who rarely bluffs, a big river bet is two pair, a set or a better king. Your hand beats only the bluffs they almost never make.' },
     drills: [
       { spot: 'River. Board A♠8♦4♣2♥6♠. You hold A♦9♦. A passive player bets 80% pot.', opts: ['Fold', 'Call'], table: 0, balanced: 1, balancedNote: 'Balanced calls often enough that bluffs cannot profit, but this player does not bluff', why: 'Passive and big: they have you beat much more often than not.' },
@@ -52,9 +52,9 @@ export const LESSONS = {
       { spot: 'River. Board K♠8♦4♣2♥6♠. You hold 8♥8♠. A very passive player raises you.', opts: ['Fold', 'Call'], table: 1, balanced: 1, balancedNote: 'A set is a call or a raise', why: 'A set of eights beats nearly everything but a few better hands. Call.' },
     ],
   },
-  'fewer-bluffs': {
+  'fewer-bluffs': { rule: 'bluff.no-station',
     name: 'Do not bluff stations',
-    idea: 'A calling station does not fold. A bluff needs the other player to fold; here it just throws chips away. With nothing, check and give up, and keep the bluffs for players who fold. Take your value from them with real hands instead.',
+    idea: 'A calling station does not fold. A bluff needs the other player to fold; here it just throws chips away. With nothing, check and give up: bluff only players who have shown they fold. Take your value from them with real hands instead.',
     example: { spot: 'River, heads-up against a player who calls everything. You hold 7♠6♠ on K♦T♥2♣3♠9♦, no pair. Checked to you.', answer: 'Check.', why: 'They call with any pair or ace-high, so a bet loses its chips most of the time. A check keeps the chips.' },
     drills: [
       { spot: 'River, heads-up against a calling station. You have missed your draw: 7♠6♠ on K♦T♥2♣3♠9♦. Checked to you.', opts: ['Check', 'Bet 60% pot'], table: 0, balanced: 1, balancedNote: 'Balanced bluffs with some missed draws', why: 'Stations do not fold, so the bluff has no chance to work.' },

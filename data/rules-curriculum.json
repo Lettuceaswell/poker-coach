@@ -303,7 +303,7 @@
   {
    "id": "rung.hand-class",
    "stage": 0,
-   "says": "Name your hand with the board: nothing, a draw, one pair, two pair, a set, or better.",
+   "says": "Name your hand with the board, in one of seven classes: nothing yet, a draw, a weak pair, one decent pair, a strong hand, a very strong hand, a monster.",
    "worksWhen": "Every hand on every street: read your two cards together with the board cards.",
    "stopsWhen": "The name is not the whole story: a pair that is good against one player can be behind when several players bet. A pair that only uses the board's pair is one pair, not two.",
    "nextLayer": "card:handaction",
@@ -346,8 +346,8 @@
    "id": "rung.whos-who",
    "stage": 1,
    "says": "Name each player by what he does: how many hands he plays, and whether he bets or just calls.",
-   "worksWhen": "After you have seen him play a few hands: limps and calls a lot = calling station or casual player; bets and raises a lot = maniac; plays few hands and folds when beaten = regular.",
-   "stopsWhen": "A read from a few hands is a guess. When the read is about 4 in 10 or weaker, play him as the table average: loose and passive.",
+   "worksWhen": "After you have seen him play a few hands: plays many hands and calls = calling station; almost every hand, calling even big bets = big fish; many hands, betting and raising = maniac; some hands, betting mostly good ones = casual player; few hands, raised = regular.",
+   "stopsWhen": "A read from a few hands is a guess. When you are under 5 in 10 sure, play him as the table average: loose and passive.",
    "nextLayer": "read.unsure",
    "proof": {
     "kind": "model",
@@ -359,7 +359,7 @@
   {
    "id": "rung.light-call",
    "stage": 1,
-   "says": "Facing a flop or turn bet: call a draw when outs x 2 beats the price; fold a weak pair or nothing to a big bet.",
+   "says": "Facing a flop or turn bet: call when your chance to be best after the next card (outs x 2 for a draw) beats the price, call / (pot + call); fold when it does not. A weak pair often does not, even against a small bet.",
    "worksWhen": "Against one or two passive players who bet with a pair or better, when you count only the next card.",
    "stopsWhen": "Against a calling station a big draw can call a little more: he pays you when you hit. A weak pair facing a big bet with more streets to come loses more later than the price shows.",
    "nextLayer": "price.later",
@@ -400,7 +400,7 @@
   },
   {
    "id": "card.ev",
-   "stage": 0,
+   "stage": 1,
    "says": "Judge a choice by what it wins on average, not by this one hand.",
    "worksWhen": "Every decision with a price and a chance to win.",
    "stopsWhen": "EV is only as good as the guesses inside it: if your read of their hands or your chance to win is wrong, the EV is wrong too.",

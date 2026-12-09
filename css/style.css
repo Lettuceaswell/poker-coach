@@ -1403,3 +1403,17 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 /* 2026-12-08: a drill whose text (action line + read) would push the hole cards under the pinned answer row gets smaller cards */
 .drill.tight .drill-cards .card { width: 62px; height: 86px; } .drill.tight .drill-cards .card .rk { font-size: 28px; } .drill.tight .drill-cards .card .st { font-size: 20px; }
 .drill.tight .drill-board .card { width: 48px; height: 66px; } .drill.tight .drill-board .card .rk { font-size: 22px; } .drill.tight .drill-board .card .st { font-size: 15px; }
+
+/* HEAL W2-CURRICULUM: Ladder tiers, rule boxes, contrast cues, misses, the stop-loss pledge */
+.rung-tier { margin: 14px 0 0; color: var(--text, #e8e8ec); font-weight: 600; }
+.rule-box { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 10px 0; }
+.rule-box .rule-says { margin: 0 0 4px; }
+.rule-box summary, .rung-more summary { cursor: pointer; color: var(--dim); font-size: 14px; }
+.rung-more { display: inline; }
+.pair-cue { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
+.rung-ex-half { padding: 6px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.misses { margin: 10px 0; } .miss-row { margin: 4px 0; }
+.pledge select { font: inherit; padding: 4px 8px; border-radius: 8px; }
+.pledge-sign { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.pledge-sign input { width: 22px; height: 22px; flex: none; }
+.rung-chart p { margin: 4px 0; }

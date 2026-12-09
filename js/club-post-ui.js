@@ -7,7 +7,7 @@ import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
 import { tierLabel } from './br-view.js';
-import { readsHTML } from './drill-reads.js';
+import { readsHTML, bettorOf } from './drill-reads.js';
 import { loadRules, ruleBoxHTML } from './rulebook.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -110,11 +110,11 @@ export function installPostLadder(ctx) {
       return `${cards}<p class="drill-line" data-q="1">${esc(it.q)}</p>`;
     }
     const potNote = it.toCall ? '<p class="small dim" data-pot-def="1">Pot = everything in the middle now, his bet included. A bet\'s size (like 60% of the pot) is measured against the pot before it.</p>' : '';
-    return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
+    return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true, bettor: bettorOf(it.line) })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
   }
   function answerHTML(it) {
     if (it.kind === 'choice') {
-      const rows = it.opts.map(o => `<div class="mixrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}"><span>${esc(o.label)}</span><i></i><em>${o.key === it.pick ? 'right' : ''}</em></div>`).join('');
+      const rows = it.opts.map(o => `<div class="mixrow optrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}"><span>${esc(o.label)}</span><em>${o.key === it.pick ? 'the answer' : ''}</em></div>`).join('');
       return `<div data-answer="table" data-br-state="ready" data-src="choice"><p class="small">${esc(KIND_WORDS[it.rung] || 'vs this table')}</p><div class="mixrows">${rows}</div>
         <p class="small dim" data-why="1">${esc(it.why || '')}</p></div>`;
     }

@@ -5,6 +5,10 @@
 // are used as each other's wrong choices (discrimination via interleaving, Rohrer & Taylor 2007).
 // Spaced across days with its own store (Cepeda et al. 2008). Every number is computed here.
 // Text rules: "percent" spelled out, no percent sign; green only on the right answer (.rec).
+// HEAL W2-CURRICULUM: never quiz an idea before teaching it (B-084): a new idea opens on a teach screen (what, the inputs, how to use it
+// at the table with a worked example, its rule, the next idea), then one recall question. New ideas come in stage order (B-233).
+// "Don't remember" shows the answer and is scheduled for tomorrow, but does not come back in the same run (no doubled queue).
+import { rule, ruleBoxHTML, loadRules } from './rulebook.js';
 
 const STORE = 'pc-concepts-v1';
 export const STEPS = [1, 3, 7, 16, 35, 80];
@@ -12,6 +16,7 @@ const DAY = 864e5;
 export const dayOf = (t = Date.now()) => { const d = new Date(t); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); };
 const rnd = (n) => Math.floor(Math.random() * n);
 const pick = (a) => a[rnd(a.length)];
+const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = rnd(i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f1 = (x) => String(Math.round(x * 10) / 10);
@@ -104,7 +109,7 @@ export const CONCEPTS = [
     id: 'potodds', near: ['implied', 'realize', 'ev', 'mdf'], name: 'Pot odds (equity needed)',
     what: 'The share of the time your hand must win for a call to break even, set by the price of the bet.',
     why: 'It is the bar your hand has to clear: call with more equity than this, fold with less.',
-    formula: 'Equity needed = call ÷ (pot + bet + call)',
+    formula: 'Equity needed = call ÷ (pot + call), where the pot is everything in the middle now, his bet included',
     lies: 'It ignores the money still to come. You may win more later (implied odds), and out of position or with a weak hand you will not collect all your equity (realization), so you need more than the number says.',
     fakes: ['Pot odds are the chance your hand improves on the next card.', 'If you have the pot odds, calling is always right, whatever comes on later streets.'],
     spots: ['Villain bets half the pot on the river and you hold one pair: is the price good enough?', 'You hold a flush draw facing a bet and wonder if your equity covers the call.'],
@@ -112,15 +117,15 @@ export const CONCEPTS = [
       what() {
         const s = spot(), t = M.potOdds(s.P, s.B);
         const c = pctChoices(t, [M.mdf(s.P, s.B), M.alpha(s.P, s.B), s.B / s.P]);
-        return { q: `${betText(s)} (${s.name}). How much equity do you need to call?`, ...c,
-          explain: `You pay ${f1(s.B)} BB into a final pot of ${f1(s.P)} + ${f1(s.B)} + ${f1(s.B)} = ${f1(s.P + 2 * s.B)} BB. ${f1(s.B)} ÷ ${f1(s.P + 2 * s.B)} = ${c.shown}.` };
+        return { q: `${betText(s)} (${s.name}): the pot is now ${f1(s.P + s.B)} BB, his bet included. How much equity do you need to call?`, ...c,
+          explain: `Call ÷ (pot + call) = ${f1(s.B)} ÷ (${f1(s.P + s.B)} + ${f1(s.B)}) = ${f1(s.B)} ÷ ${f1(s.P + 2 * s.B)} = ${c.shown}.` };
       },
       use(H) {
         const s = handSpot(H) || { ...spot(), label: 'Sample spot' };
         const need = M.potOdds(s.P, s.B), e = Math.max(0.03, Math.min(0.95, need + pick([-0.1, -0.06, 0.06, 0.1])));
         return { q: `${s.label}: villain bets ${f1(s.B)} BB into ${f1(s.P)} BB. Your hand wins ${pc(e)} percent against their range. Call or fold?`,
           choices: two('Call', 'Fold', e > need),
-          explain: `You need ${pc(need)} percent (${f1(s.B)} ÷ ${f1(s.P + 2 * s.B)}) and have ${pc(e)} percent, so ${e > need ? 'calling clears the bar' : 'calling falls short'}. ${e > need ? 'Call.' : 'Fold.'}` };
+          explain: `You need ${pc(need)} percent (${f1(s.B)} ÷ (pot now ${f1(s.P + s.B)} + ${f1(s.B)})) and have ${pc(e)} percent, so ${e > need ? 'calling clears the bar' : 'calling falls short'}. ${e > need ? 'Call.' : 'Fold.'}` };
       },
     },
   },
@@ -387,8 +392,166 @@ export const CONCEPTS = [
       },
     },
   },
+  // ---------------- HEAL W2-CURRICULUM: the floor ideas (B-233, B-251, B-239, B-084) ----------------
+  {
+    id: 'equity', near: ['potodds', 'realize', 'outs'], name: 'Equity: your chance to win',
+    what: 'Your chance to win the pot from here if the hand went to showdown, against the hands he could have.',
+    why: 'It is the number you hold up against the price: more chance than the price asks, the call pays.',
+    formula: 'Equity = hands you beat (ties count half) ÷ all the hands he could have, over the cards still to come',
+    lies: 'It assumes the hand is played to the end with no more bets: a weak hand out of position wins less than its equity.',
+    fakes: ['Equity is how good your hand looks by itself, whoever you play against.', 'Under 50 percent equity you should always fold.'],
+    spots: ['You hold a flush draw and want to know how often it wins by the river.', 'You hold top pair and wonder how often it is still best against what he bets.'],
+    gen: {
+      what() {
+        const n = pick([10, 20, 25, 40]), k = pick([2, 3, 4, 5, 6, 7, 8].filter(x => x < n)) * (n / 10);
+        const c = pctChoices(k / n, [1 - k / n, k / (n + k)]);
+        return { q: `On the river you beat ${f1(k)} of the ${n} hands he could have (no ties). What is your equity?`, ...c, explain: `${f1(k)} ÷ ${n} = ${c.shown}: your chance to win.` };
+      },
+    },
+  },
+  {
+    id: 'outs', near: ['equity', 'potodds', 'implied'], name: 'Outs: x 2 and x 4',
+    what: 'The cards that finish your hand. Outs x 2 is about your percent per card to come; outs x 4 when you see both cards with no more bets.',
+    why: 'Outs turn a draw into a number you can hold up against the price in seconds.',
+    formula: 'One card: outs x 2 percent. Two cards, all-in: outs x 4 percent. (Exact: outs ÷ unseen cards.)',
+    lies: 'Some outs are dirty: the card that makes your flush can give him a full house or a bigger flush. And facing a bet on the flop you only buy one card: use x 2.',
+    fakes: ['Outs x 4 is right whenever two cards are still to come, even if he bets again on the turn.', 'Every card that improves your hand is an out, even if it improves his more.'],
+    spots: ['You hold four hearts after the flop and face a bet.', 'You hold 9-8 on 10-7-2 and wonder how often the straight comes.'],
+    gen: {
+      what() {
+        const d = pick([['a flush draw', 9], ['an open-ended straight draw', 8], ['a gutshot straight draw', 4], ['a flush draw and an open-ended straight draw', 15], ['a flush draw and a gutshot', 12]]);
+        const c = numChoices(d[1], [9, 8, 4, 15, 12].filter(x => x !== d[1]), (v) => `${v} outs`);
+        return { q: `You hold ${d[0]}. How many outs?`, ...c, explain: `${cap1(d[0])}: ${d[1]} outs. One card to come: about ${2 * d[1]} percent.` };
+      },
+      use() {
+        const o = pick([4, 8, 9, 12]), allIn = Math.random() < 0.5, t = allIn ? 4 * o : 2 * o;
+        const c = numChoices(t, [allIn ? 2 * o : 4 * o, o], (v) => `${v} percent`);
+        return { q: `${o} outs. ${allIn ? 'You are all-in on the flop and see both the turn and the river.' : 'One card to come.'} About how often do you hit?`, ...c, explain: `${allIn ? 'Both cards, no more bets: outs x 4' : 'One card: outs x 2'} = ${t} percent.` };
+      },
+    },
+  },
+  {
+    id: 'position', near: ['playertypes', 'realize'], name: 'Position: who acts last',
+    what: 'Acting after the other players. After the flop the small blind acts first and the button last, every street.',
+    why: 'The last player sees what everyone did before choosing, so the same cards win more from late seats: play more hands there.',
+    formula: 'After the flop: SB, BB, UTG, UTG+1, MP, HJ, CO, BTN. The first player still in acts first.',
+    lies: 'Position does not make a weak hand strong. And the blinds act first after the flop, so they play fewer hands even though they already paid.',
+    fakes: ['The player who raised before the flop always acts last after it.', 'The big blind acts last on every street because it paid the most.'],
+    spots: ['Three players see the flop and you want to know who speaks last.', 'You choose how many hands to raise from the cutoff and from the first seat.'],
+    gen: {
+      what() {
+        const ORDER = ['SB', 'BB', 'UTG', 'UTG+1', 'MP', 'HJ', 'CO', 'BTN'], seats = shuffle(ORDER).slice(0, 3);
+        const last = seats.slice().sort((a, b) => ORDER.indexOf(b) - ORDER.indexOf(a))[0];
+        return { q: `Three players see the flop: ${seats.join(', ')}. Who acts last after the flop?`, choices: shuffle(seats.map(s => ({ label: s, ok: s === last }))), explain: `After the flop the order is SB, BB, then around to the button. Of these, ${last} is closest to the button: last.` };
+      },
+    },
+  },
+  {
+    id: 'playertypes', near: ['handaction', 'position'], name: 'Player types and how to adjust',
+    what: 'Five kinds of players: calling station, big fish, casual player, maniac, regular. Each needs a different answer.',
+    why: 'The best play depends on who you play: bet more for value against stations, call down maniacs, bluff only players who fold.',
+    formula: 'How many hands he plays + whether he bets or calls = his type. About 4 in 10 sure or less: play him as the table average.',
+    lies: 'A read from a few hands is a guess. A wrong read flips the answer: when unsure, play him as the table average (loose and passive).',
+    fakes: ['Every loose player is a maniac.', 'Once you name a type you never need to change it.'],
+    spots: ['He called three streets with second pair: what is he?', 'You must decide whether a bluff can work against this player.'],
+    gen: {
+      what() {
+        const T = [['He plays many hands and calls bets, but rarely bets or raises.', 'Calling station'], ['He plays almost every hand and calls even big bets with weak hands.', 'Big fish'],
+          ['He plays a lot of hands and bets and raises most of them.', 'Maniac'], ['He plays some hands, calls more than he bets, and bets mostly good hands.', 'Casual player'], ['He plays few hands, raises when he plays, and folds when beaten.', 'Regular']];
+        const t = pick(T);
+        return { q: `${t[0]} What is he?`, choices: shuffle(T.map(x => ({ label: x[1], ok: x[1] === t[1] }))), explain: `${t[1]}: ${t[0].toLowerCase()}` };
+      },
+    },
+  },
+  {
+    id: 'handaction', near: ['playertypes', 'multiway', 'combos'], name: 'Hand strength depends on the action',
+    what: 'The same hand is strong or weak depending on who bets, how big, and how many players are in.',
+    why: 'One pair is often best when checked to you heads-up, and often beaten when a passive player bets big or three players stay in.',
+    formula: 'Strength = your hand against the hands that act this way: a big bet from a passive player, or more players, means stronger hands.',
+    lies: 'Very strong hands (two pair of your own, a set, a straight) stay strong almost whatever the action; weak hands stay weak.',
+    fakes: ['Top pair is always the best hand on the river.', 'The more players in the pot, the better one pair does.'],
+    spots: ['You hold top pair, weak kicker, and a passive player bets big on the river.', 'You hold second pair and it is checked to you heads-up.'],
+    gen: {
+      what() {
+        const h = pick(['top pair with a weak kicker', 'second pair', 'an overpair']);
+        const opts = [['It is checked to you on the river, heads-up.', false], ['A passive player bets big on the river.', true], ['A maniac bets on the river.', false]];
+        return { q: `You hold ${h}. In which spot is it most likely beaten?`, choices: shuffle(opts.map(([l, ok]) => ({ label: l, ok }))), explain: 'A passive player bets big with strong hands only, so one pair is behind most of his range. Checked to you, or against a maniac, it is often best.' };
+      },
+    },
+  },
+  {
+    id: 'texture', near: ['rangeadv', 'shape'], name: 'Board texture: wet and dry',
+    what: 'A wet board (suited, connected cards) gives many hands a draw; a dry board (different suits, far apart) gives few.',
+    why: 'On wet boards strong hands bet bigger (draws pay) and bluffs work less; on dry boards a small bet does the job.',
+    formula: 'Wet: two or three of a suit, or cards close in rank (J-10-8). Dry: rainbow and far apart (K-7-2).',
+    lies: 'A draw that comes in changes everything: the river can turn a wet board into a dangerous one for your one pair.',
+    fakes: ['A board with a pair on it is always wet.', 'On wet boards you should always check.'],
+    spots: ['The flop is J♥ 10♥ 8♣ and you hold top pair.', 'The flop is K♠ 7♦ 2♣ and you raised before the flop.'],
+    gen: {
+      what() {
+        const B = [['K♠ 7♦ 2♣', false], ['A♣ 8♦ 3♠', false], ['Q♠ 6♥ 2♦', false], ['K♦ 9♣ 4♥', false], ['J♥ 10♥ 8♣', true], ['9♠ 8♠ 6♦', true], ['Q♦ J♦ 9♣', true], ['8♥ 7♥ 5♥', true]];
+        const [b, wet] = pick(B);
+        return { q: `Flop ${b}. Wet or dry?`, choices: two('Wet', 'Dry', wet), explain: wet ? 'Suited or connected cards: many straight and flush draws. Wet.' : 'Different suits, far apart: few draws. Dry.' };
+      },
+    },
+  },
+  {
+    id: 'multiway', near: ['alpha', 'foldeq'], name: 'Multiway: everyone must fold',
+    what: 'A bluff into several players works only when all of them fold: multiply each one\'s fold chance.',
+    why: 'Each extra player cuts your bluff\'s chance sharply, while value bets get paid more often. With more players, bluff less.',
+    formula: 'All fold = fold chance x fold chance x ... (one per player). A bluff needs bet ÷ (pot before the bet + bet).',
+    lies: 'Players do not fold independently: when one calls, the others often fold behind. A tiny bet can still take a pot nobody wants.',
+    fakes: ['If each player folds half the time, three players fold half the time together.', 'More players means you should bluff more, because the pot is bigger.'],
+    spots: ['You missed your draw on the river with three players left.', 'You hold nothing on the flop in a four-way pot.'],
+    gen: {
+      what() {
+        const f = pick([0.4, 0.5, 0.6, 0.7]), n = pick([2, 3]), all = Math.pow(f, n);
+        const c = pctChoices(all, [f, f * n > 1 ? 0.9 : f * n * 0.9, Math.pow(f, n - 1)]);
+        return { q: `${n} players each fold ${pc(f)} percent of the time to your bet. How often do all ${n} fold?`, ...c, explain: `${Array(n).fill(pc(f) + ' percent').join(' x ')} = ${c.shown}.` };
+      },
+    },
+  },
 ];
 export const byId = Object.fromEntries(CONCEPTS.map(c => [c.id, c]));
+// ---------- HEAL W2-CURRICULUM: how each idea is used at the table (B-253) ----------
+// inputs: what he must know to use it (taught first); use: the step at the table; example: worked with real numbers; next: the
+// next idea (a door, not a quiz). Stage and rule text come from the rules registry (data/rules-curriculum.json, card.<id>).
+export const GUIDE = {
+  equity: { inputs: 'Which hands he could have here (his range) and the cards still to come.', use: 'Before you call, ask: out of all the hands he could have, how often do I win?', example: 'You hold a flush draw on the flop. It wins about 35 percent by the river against one pair: that is your equity.', next: 'outs' },
+  outs: { inputs: 'Which cards finish your hand, and how many cards are still to come.', use: 'Count the cards that finish your hand, then x 2 for one card or x 4 when all-in on the flop.', example: 'Four hearts after the flop: 13 hearts minus your 4 = 9 outs. Facing a bet: 9 x 2 = about 18 percent for the turn.', next: 'potodds' },
+  potodds: { inputs: 'The pot now (everything in the middle, his bet included) and what you must call.', use: 'Price = call ÷ (pot now + call). Call when your chance to win is above it.', example: 'Pot before his bet 20 BB, he bets 10 BB: the pot is now 30 BB. Price = 10 ÷ (30 + 10) = 25 percent. Your flush draw has about 18 percent for one card: fold, unless he pays you a lot when you hit.', next: 'ev' },
+  ev: { inputs: 'Your chance to win, what you win when you win, and what you lose when you lose.', use: 'Compare your choices by what each earns on average, not by this one hand.', example: 'Pot now 30 BB, you call 10 BB and win 30 percent: 0.3 x 30 - 0.7 x 10 = 9 - 7 = +2 BB on average. Call, even though you lose this hand 7 times in 10.', next: 'position' },
+  position: { inputs: 'The seat order: after the flop the small blind acts first and the button last.', use: 'Raise more hands from the button and the cutoff, fewer from the first seats and the blinds.', example: 'Everyone folds to you on the button with ace-8 suited: raise. The same hand in the first seat at 8 handed: fold (the Balanced solve).', next: 'playertypes' },
+  playertypes: { inputs: 'How many hands he plays and whether he bets or calls.', use: 'Name the bettor\'s type before you choose; unsure (about 4 in 10 or less), play him as the table average.', example: 'He called flop, turn and river with second pair last orbit: a calling station. Do not bluff him; bet your good hands bigger.', next: 'handaction' },
+  handaction: { inputs: 'Your hand class, who is betting, how big, and how many players are in.', use: 'Ask what hands bet like this, not only what you hold.', example: 'Top pair, weak kicker. A passive player bets the pot on the river: he holds two pair or better most of the time. Fold.', next: 'texture' },
+  texture: { inputs: 'The suits and how close the board cards are.', use: 'Wet board: bet strong hands bigger, bluff less. Dry board: a small bet is enough.', example: 'J♥ 10♥ 8♣ with top pair: bet bigger, draws call. K♠ 7♦ 2♣ after you raised: a small bet takes it often.', next: 'multiway' },
+  multiway: { inputs: 'How often each player folds, and the price of the bluff.', use: 'Multiply the fold chances; bluff only if all-fold beats bet ÷ (pot before the bet + bet).', example: 'Three players each fold half the time: 0.5 x 0.5 x 0.5 = about 13 percent. A half-pot bluff needs 33 percent: check.', next: 'alpha' },
+  alpha: { inputs: 'The pot before the bet and the size of your bluff.', use: 'A bluff of B into pot P must work B ÷ (P + B) of the time.', example: 'Bluff 10 BB into 20 BB: 10 ÷ 30 = 33 percent. Against a station who folds 10 percent: do not.', next: 'foldeq' },
+  foldeq: { inputs: 'How often he folds, your draw\'s chance when called, the pot and your bet.', use: 'A semi-bluff wins when he folds now or when you hit later: add both.', example: 'Pot 20, bet 10, he folds 40 percent, your draw wins 30 percent when called: 0.4 x 20 + 0.6 x (0.3 x 40 - 10) = 8 + 1.2 = +9.2 BB.', next: 'implied' },
+  implied: { inputs: 'Your outs, the price, and how much more he pays when you hit.', use: 'Call a bit below the price when he pays you well after you hit (stations do).', example: 'You need 25 percent and have 18 percent. If a station pays 30 BB more when the flush comes, the call pays.', next: 'realize' },
+  realize: { inputs: 'Your equity, your seat, and how many bets are still to come.', use: 'Out of position or with a weak hand, ask for more than the price.', example: 'Out of position with a weak draw you win less than your 30 percent: call only clear prices.', next: 'spr' },
+  spr: { inputs: 'The smaller stack and the pot on the flop.', use: 'Low SPR: one strong pair can go all-in. High SPR: one pair keeps the pot small.', example: '100 BB stacks, 10 BB pot: SPR 10. Top pair keeps the pot small against a tight player.', next: 'mdf' },
+  mdf: { inputs: 'The pot before the bet and the bet.', use: 'Against a balanced bettor, keep pot ÷ (pot + bet) of your hands. Against passive players, fold more.', example: 'Half-pot bet: keep 20 ÷ 30 = 67 percent against a balanced player; against a passive one, fold your one pair to his big river bets anyway.', next: 'bluffshare' },
+  bluffshare: { inputs: 'The pot before the bet and the bet.', use: 'Know how many bluffs a balanced river bet holds; loose passive players hold far fewer.', example: 'Pot-sized bet: 1 ÷ 3 = 33 percent bluffs when balanced. A passive player\'s big bet holds almost none.', next: 'combos' },
+  combos: { inputs: 'Which cards are on the board and in your hand.', use: 'Count his hands: pairs 6 ways, suited 4, offsuit 12, minus the cards you can see.', example: 'Board K-7-2 and you hold a king: kings left are 2, so K-K has 1 combo and A-K has 8.', next: 'blockers' },
+  blockers: { inputs: 'The combos of his best hands and the cards you hold.', use: 'Prefer bluffs that hold a card his best hands need.', example: 'Holding the ace of hearts on a three-heart board, he cannot have the best flush.', next: 'rangeadv' },
+  rangeadv: { inputs: 'Which hands each player brings to this flop.', use: 'Against thinking players, bet more often on boards that hit your hands. Against loose players, bet your hand strength.', example: 'You raised from the first seat, the big blind called: on A-K-7 you have far more strong hands, so you can bet often.', next: 'shape' },
+  shape: { inputs: 'Which hands a range holds: only strong and weak (polarized), or many middling ones (merged).', use: 'Balanced: polarized ranges bet big, merged ones small. Against stations, size by your own hand.', example: 'On the river a range of nuts and bluffs bets big; a range of many one-pair hands bets small.', next: 'mixed' },
+  mixed: { inputs: 'Two choices that earn the same amount.', use: 'In Balanced answers either choice is fine; against a weak player, pick the one that earns more.', example: 'The solve calls 50 percent with this hand: either is fine in balance; against a passive player, fold.', next: 'ev' },
+};
+
+// first contact in stage order (B-233): equity, outs and pot odds first; MDF, mixing and the range ideas at stage 3 and up.
+// A card's stage is its rule's (card.<id>); ORDER breaks ties so "your chance to win" comes before the price.
+export const ORDER = ['equity', 'outs', 'potodds', 'ev', 'position', 'playertypes', 'handaction', 'texture', 'alpha', 'foldeq', 'implied', 'multiway', 'realize', 'spr', 'mdf', 'bluffshare', 'combos', 'blockers', 'rangeadv', 'shape', 'mixed'];
+export const stageOf = (cid) => { const r = rule('card.' + cid); return r && Number.isFinite(r.stage) ? r.stage : 2; };
+export const ruleOf = (cid) => 'card.' + cid;
+let STAGE = null; // W2-CLIMB js/stage.js (shim): unknown -> the floor cap (stage 2)
+export const setStage = (n) => { STAGE = Number.isFinite(n) ? n : null; };
+export const stageCap = () => Math.max(2, STAGE ?? 2);
+const rankOf = (cid) => stageOf(cid) * 100 + (ORDER.includes(cid) ? ORDER.indexOf(cid) : 99);
+// cards he can meet now: at or under his stage cap, plus any he has already met
+export const visible = (its = items()) => CONCEPTS.filter(c => stageOf(c.id) <= stageCap() || its[key(c.id, 'what')]).sort((a, b) => rankOf(a.id) - rankOf(b.id));
+export const later = (its = items()) => CONCEPTS.filter(c => !visible(its).includes(c)).sort((a, b) => rankOf(a.id) - rankOf(b.id));
 export const TYPES = ['what', 'why', 'lies', 'use'];
 export const typesOf = (c) => TYPES.filter(t => t !== 'use' || c.gen.use);
 
@@ -472,11 +635,11 @@ export function interleave(cards) {
   }
   return out;
 }
-export const owed = (its = items()) => CONCEPTS.filter(c => !its[key(c.id, 'what')]).map(c => c.id);
+export const owed = (its = items()) => visible(its).filter(c => !its[key(c.id, 'what')]).map(c => c.id); // stage order
 export function planSession({ size = 10, newCap = 4, today = dayOf(), practice = false } = {}) {
   const its = items(), ow = owed(its);
   // the quick check (or what is left of it after closing it early): one recall card per idea not yet checked
-  if (ow.length) return { kind: 'sweep', cards: shuffle(ow.map(cid => ({ cid, type: 'what' }))) };
+  if (ow.length) return { kind: 'learn', cards: ow.slice(0, newCap).map(cid => ({ cid, type: 'what', teach: true })) }; // B-084: taught, then asked
   let cards = dueCards(today, its).slice(0, size);
   if (cards.length < size) cards = cards.concat(shuffle(newCards(today, its)).slice(0, Math.min(newCap, size - cards.length)));
   if (!cards.length && practice) { // nothing due: practice the weakest ideas early
@@ -488,12 +651,12 @@ export function planSession({ size = 10, newCap = 4, today = dayOf(), practice =
 }
 export function menuLine(today = dayOf()) {
   const ow = owed().length;
-  if (ow === CONCEPTS.length) return 'Quick check: about 5 minutes';
-  if (ow) return `Finish the quick check: ${ow} left`;
+  if (ow && !Object.keys(items()).length) return `Start: ${Math.min(ow, 4)} first ideas, about 5 minutes`;
+  if (ow) return `${ow} new ideas to learn`;
   const d = dueCards(today).length, n = newCards(today).length;
   if (d) return `${d} to review${n ? ` · ${Math.min(n, 4)} new` : ''}`;
   if (n) return `${Math.min(n, 4)} new cards ready`;
-  const ms = CONCEPTS.map(c => meter(c.id, today)).filter(r => r != null), weak = ms.filter(r => r < 0.85).length;
+  const ms = visible().map(c => meter(c.id, today)).filter(r => r != null), weak = ms.filter(r => r < 0.85).length;
   return weak ? `${weak} ideas fading` : 'All strong';
 }
 function nextDueText() {
@@ -513,58 +676,80 @@ const backHTML = (c, card) => `<div class="cc-back">
     <p class="cb-explain">${esc(card.explain)}</p>
     <div class="cc-sec"><span class="cc-k">Why it matters</span><p>${esc(c.why)}</p></div>
     <div class="cc-sec"><span class="cc-k">Where it comes from</span><p class="cc-formula">${esc(c.formula)}</p></div>
+    ${GUIDE[c.id] ? `<div class="cc-sec" data-use="1"><span class="cc-k">Use it at the table</span><p>${esc(GUIDE[c.id].use)}</p></div>` : ''}
   </div>`;
 
 // ctx: { openPanel, panelView, H, closePanel }
-export function openConcepts(ctx) { home(ctx); }
+export async function openConcepts(ctx) {
+  await loadRules().catch(() => null);
+  try { const S = await import('./stage.js'); const g = S.getStage && S.getStage(); setStage(g && Number.isFinite(g.stage) ? g.stage : null); } catch { setStage(null); }
+  home(ctx);
+}
+const cardName = (id) => (byId[id] ? byId[id].name : null);
+// the teach block (B-253): what, what you need first, use it at the table with a worked example, its rule, the next idea
+function teachHTML(c, { door = true } = {}) {
+  const g = GUIDE[c.id] || {};
+  return `<div class="cc-teach" data-teach="${c.id}">
+    <div class="cc-sec"><span class="cc-k">What it is</span><p>${esc(c.what)}</p></div>
+    ${g.inputs ? `<div class="cc-sec" data-inputs="1"><span class="cc-k">What you need first</span><p>${esc(g.inputs)}</p></div>` : ''}
+    ${g.use ? `<div class="cc-sec" data-use="1"><span class="cc-k">Use it at the table</span><p>${esc(g.use)}</p><p class="small" data-example="1"><b>Example:</b> ${esc(g.example)}</p></div>` : ''}
+    ${ruleBoxHTML(ruleOf(c.id), { cardName })}
+    ${door && g.next && byId[g.next] ? `<button class="btn ghost wide cc-next-door" type="button" data-door="${g.next}">Next idea: ${esc(byId[g.next].name)}</button>` : ''}</div>`;
+}
 
 function home(ctx) {
-  const today = dayOf(), ow = owed().length;
+  const today = dayOf(), ow = owed().length, fresh0 = !Object.keys(items()).length;
   const due = dueCards(today).length, fresh = newCards(today).length;
   let top;
-  if (ow && ow < CONCEPTS.length) top = `<div class="cc-top"><p class="cc-lead">Finish the quick check: ${ow} ideas left.</p>
-      <button class="btn primary wide cc-start" type="button" data-start="sweep">Continue the quick check</button></div>`;
-  else if (ow) top = `<div class="cc-top"><p class="cc-lead">Quick check first: one question per idea, about 5 minutes.</p>
-      <p class="small dim">Ideas you still know jump a week ahead. Ones you have forgotten come back tomorrow. Tap “Don’t remember” instead of guessing.</p>
-      <button class="btn primary wide cc-start" type="button" data-start="sweep">Start the quick check</button></div>`;
+  if (ow && fresh0) top = `<div class="cc-top"><p class="cc-lead">Start with your chance to win and the price of a call.</p>
+      <p class="small dim">Each new idea is taught first: what it is, how to use it at the table, an example. Then one question to lock it in.</p>
+      <button class="btn primary wide cc-start" type="button" data-start="learn">Learn the first ideas</button></div>`;
+  else if (ow) top = `<div class="cc-top"><p class="cc-lead">${ow} new ideas to learn${due ? ` · ${due} to review` : ''}.</p>
+      <button class="btn primary wide cc-start" type="button" data-start="learn">Learn the next ideas</button>
+      ${due ? '<button class="btn wide cc-start" type="button" data-start="review">Review first</button>' : ''}</div>`;
   else if (due || fresh) top = `<div class="cc-top"><p class="cc-lead">${due ? `${due} to review` : 'Nothing due'}${fresh ? ` · ${Math.min(fresh, 4)} new` : ''}</p>
       <button class="btn primary wide cc-start" type="button" data-start="review">Start review</button></div>`;
   else top = `<div class="cc-top"><p class="cc-lead">Nothing due. ${esc(nextDueText())}</p>
       <button class="btn wide cc-start" type="button" data-start="practice">Practice the weakest ideas</button></div>`;
-  const rows = CONCEPTS.map(c => `<button class="cc-row" type="button" data-cid="${c.id}"><span class="cc-name">${esc(c.name)}</span>${meterHTML(meter(c.id, today))}</button>`).join('');
+  const rows = visible().map(c => `<button class="cc-row" type="button" data-cid="${c.id}" data-stage="${stageOf(c.id)}"><span class="cc-name">${esc(c.name)}</span>${meterHTML(meter(c.id, today))}</button>`).join('');
+  const lat = later();
   ctx.openPanel('Concepts', `<div class="concepts">${top}
     <button class="btn wide cc-anchor" type="button" data-anchor="1">One bet, four numbers</button>
-    <h4>Your ideas</h4><p class="small dim">Memory is estimated from your answers and fades with time.</p>
-    <div class="cc-list">${rows}</div></div>`);
+    <h4>Your ideas</h4><p class="small dim">In the order to learn them. Memory is estimated from your answers and fades with time.</p>
+    <div class="cc-list">${rows}</div>
+    ${lat.length ? `<h4>Later</h4><p class="small dim">These open as you climb: they matter against good players more than at a loose table.</p><div class="cc-list">${lat.map(c => `<div class="cc-row cc-row-static" data-later="${c.id}"><span class="cc-name">${esc(c.name)}</span></div>`).join('')}</div>` : ''}</div>`);
   const body = ctx.panelView();
   body.addEventListener('click', (e) => {
     const s = e.target.closest('[data-start]');
-    if (s) { const kind = s.dataset.start; run(ctx, kind === 'sweep' ? planSession() : planSession({ practice: kind === 'practice' })); return; }
+    if (s) { const kind = s.dataset.start; run(ctx, kind === 'learn' ? planSession() : kind === 'review' ? reviewPlan() : planSession({ practice: kind === 'practice' })); return; }
     const r = e.target.closest('[data-cid]'); if (r) { page(ctx, r.dataset.cid); return; }
     if (e.target.closest('[data-anchor]')) anchor(ctx);
   });
 }
+// review without the new-ideas step (due cards first)
+function reviewPlan(today = dayOf()) { const its = items(); return { kind: 'review', cards: interleave(shuffle(dueCards(today, its).slice(0, 10))) }; }
 
-// concept page: recall first, then reveal
+// concept page: a card he has met: recall first, then reveal; a new one: taught first (B-084)
 function page(ctx, cid) {
-  const c = byId[cid];
+  const c = byId[cid], met = !!items()[key(cid, 'what')];
   ctx.openPanel(c.name, `<div class="concepts cc-page">
-    <p class="cc-lead">Recall it first: what is it, and why does it matter?</p>
+    ${met ? `<p class="cc-lead">Recall it first: what is it, and why does it matter?</p>
     <p class="small dim">Say it to yourself, then reveal.</p>
-    <button class="btn primary wide reveal" type="button">Reveal</button>
-    <div class="cc-reveal" hidden>
-      <div class="cc-sec"><span class="cc-k">What it is</span><p>${esc(c.what)}</p></div>
+    <button class="btn primary wide reveal" type="button">Reveal</button>` : ''}
+    <div class="cc-reveal"${met ? ' hidden' : ''}>
+      ${teachHTML(c)}
       <div class="cc-sec"><span class="cc-k">Why it matters</span><p>${esc(c.why)}</p></div>
       <div class="cc-sec"><span class="cc-k">Where it comes from</span><p class="cc-formula">${esc(c.formula)}</p></div>
       <div class="cc-sec"><span class="cc-k">When it lies</span><p>${esc(c.lies)}</p></div>
-      <button class="btn wide cc-practice" type="button">Practice this idea</button>
+      <button class="btn wide cc-practice" type="button">${met ? 'Practice this idea' : 'Ask me one question'}</button>
     </div></div>`);
   const body = ctx.panelView();
-  body.querySelector('.reveal').addEventListener('click', (e) => { e.currentTarget.remove(); body.querySelector('.cc-reveal').hidden = false; });
+  body.querySelector('.reveal')?.addEventListener('click', (e) => { e.currentTarget.remove(); body.querySelector('.cc-reveal').hidden = false; });
+  body.querySelector('[data-door]')?.addEventListener('click', (e) => page(ctx, e.currentTarget.dataset.door));
   body.querySelector('.cc-practice').addEventListener('click', () => {
     const its = items();
     const ts = typesOf(c).filter(t => its[key(cid, t)] || t === 'what');
-    run(ctx, { kind: 'practice', cards: shuffle(ts).slice(0, 3).map(t => ({ cid, type: t })) });
+    run(ctx, { kind: met ? 'practice' : 'learn', cards: met ? shuffle(ts).slice(0, 3).map(t => ({ cid, type: t })) : [{ cid, type: 'what' }] });
   });
 }
 
@@ -594,12 +779,19 @@ function run(ctx, plan) {
   let n = 0, right = 0, total = 0;
   const before = (cid) => { if (!touched.has(cid)) touched.set(cid, meter(cid, today)); };
   const next = () => {
-    if (!queue.length) { if (plan.kind === 'sweep') markSwept(); return summary(ctx, plan, touched, right, total); }
-    const { cid, type } = queue.shift(), c = byId[cid], card = buildCard(cid, type, ctx.H);
+    if (!queue.length) { if (plan.kind === 'sweep' || plan.kind === 'learn') markSwept(); return summary(ctx, plan, touched, right, total); }
+    const nx = queue.shift(), { cid, type } = nx, c = byId[cid];
+    if (nx.teach) { // B-084: taught before it is asked
+      ctx.openPanel('New idea', `<div class="concepts cc-card cc-learn" data-cid="${cid}" data-learn="1"><p class="cc-meta"><span class="cc-tag">New idea</span><span>${esc(c.name)}</span><span class="cc-count">${queue.length + 1} left</span></p>
+        ${teachHTML(c, { door: false })}<div class="drill-next-bar"><button class="btn primary wide drill-next" type="button" data-ask-me="1">Now one question</button></div></div>`, { replace: true });
+      ctx.panelView().querySelector('[data-ask-me]').addEventListener('click', () => { queue.unshift({ cid, type }); next(); });
+      return;
+    }
+    const card = buildCard(cid, type, ctx.H);
     before(cid); n++;
     const left = queue.length;
     const tag = { what: 'Recall', why: 'Why', lies: 'When it lies', use: 'Use it' }[type];
-    ctx.openPanel(plan.kind === 'sweep' ? 'Quick check' : 'Concepts', `<div class="concepts cc-card" data-cid="${cid}" data-type="${type}">
+    ctx.openPanel(plan.kind === 'learn' ? 'New ideas' : 'Concepts', `<div class="concepts cc-card" data-cid="${cid}" data-type="${type}">
       <p class="cc-meta"><span class="cc-tag">${tag}</span><span>${esc(c.name)}</span><span class="cc-count">${left} left</span></p>
       <p class="quiz-spot">${esc(card.q)}</p>
       <div class="quiz-acts cc-acts${card.choices.some(ch => ch.label.length > 22) ? ' cc-long' : ''}">${card.choices.map((ch, i) => `<button class="btn" type="button" data-i="${i}">${esc(ch.label)}</button>`).join('')}<button class="btn ghost cc-dunno" type="button" data-i="-1">Don’t remember</button></div>
@@ -612,9 +804,11 @@ function run(ctx, plan) {
       acts.querySelectorAll('button').forEach((x) => { x.disabled = true; const k = +x.dataset.i; if (k === i) x.classList.add('chosen'); if (k >= 0 && card.choices[k].ok) x.classList.add('rec', 'coach-pick'); });
       total++; if (ok) right++;
       const isRetry = back.has(key(cid, type));
-      if (!isRetry && !(plan.kind === 'practice' && ok)) record(cid, type, ok, { sweep: plan.kind === 'sweep' }, today);
-      if (!ok && !isRetry) { back.add(key(cid, type)); queue.splice(Math.min(3, queue.length), 0, { cid, type }); }
-      body.querySelector('.cc-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : i < 0 ? 'Not remembered' : 'Not quite'}</span>${!ok && !isRetry ? ' <span class="small dim">It comes back in a few cards.</span>' : ''}</p>${backHTML(c, card)}`;
+      if (!isRetry && !(plan.kind === 'practice' && ok)) record(cid, type, ok, {}, today);
+      // a wrong pick comes back once, a few cards later; "Don't remember" is shown the answer now and comes back tomorrow (B-235: not both)
+      const requeue = !ok && i >= 0 && !isRetry;
+      if (requeue) { back.add(key(cid, type)); queue.splice(Math.min(3, queue.length), 0, { cid, type }); }
+      body.querySelector('.cc-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : i < 0 ? 'Not remembered' : 'Not quite'}</span>${requeue ? ' <span class="small dim">It comes back in a few cards.</span>' : !ok ? ' <span class="small dim">It comes back tomorrow.</span>' : ''}</p>${backHTML(c, card)}`;
       const nb = document.createElement('div'); nb.className = 'drill-next-bar';
       nb.innerHTML = `<button class="btn primary wide drill-next" type="button">${queue.length ? 'Next card' : 'Finish'}</button>`;
       body.appendChild(nb);
@@ -629,7 +823,7 @@ function summary(ctx, plan, touched, right, total) {
   const rows = [...touched.entries()].map(([cid, r0]) => ({ c: byId[cid], r0, r1: meter(cid, today) }));
   const back = rows.filter(x => level(x.r1) === 'Strong' && x.r0 != null && level(x.r0) !== 'Strong');
   const weak = rows.filter(x => level(x.r1) !== 'Strong');
-  ctx.openPanel(plan.kind === 'sweep' ? 'Quick check done' : 'Session done', `<div class="concepts cc-sum">
+  ctx.openPanel(plan.kind === 'learn' ? 'New ideas done' : 'Session done', `<div class="concepts cc-sum">
     <p class="cc-lead">${right} of ${total} right.</p>
     ${back.length ? `<p class="cc-earned">Back to strong: ${back.map(x => esc(x.c.name)).join(', ')}.</p>` : ''}
     ${weak.length ? `<p class="small dim">Coming back soon: ${weak.map(x => esc(x.c.name)).join(', ')}.</p>` : ''}
