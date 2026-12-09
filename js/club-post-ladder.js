@@ -8,6 +8,8 @@ import { load, save } from './club-lessons.js';
 import { gradeOptions } from './br-view.js';
 import { untrustedPick, keepSpot } from './trust-gate.js';
 export const CP_N = 8, CP_PASS = 6, DRILL_MIN = 4;
+// B-125 a (HEAL W1-LADDER): no constant answer may reach CP_PASS - 1; compose swaps until every constant scores under CONST_BAR
+export const CONST_BAR = CP_PASS - 1;
 export const POST_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control'];
 // the answer families the rung teaches (fold | check | call | bet | raise)
 export const RULE_FAMS = { 'club-post-fold-river': ['fold'], 'club-post-no-bluff-station': ['check'], 'club-post-thin-value': ['bet'], 'club-post-mw-cbet': ['check'], 'club-post-call-maniac': ['call', 'raise'], 'club-post-pot-control': ['call', 'fold'] };
@@ -105,7 +107,9 @@ export function pools(items, id, drills = null) {
   const from = (CONTRAST_FROM[id] || {}).from || [];
   const borrowed = [...from.flatMap(o => itemsOf(items, o)).filter(s => ladderKeep(s) && !isFlat(s) && s.src !== 'equity'), ...from.flatMap(o => libOf(drills, o))]
     .filter(s => !s.close && borrowOk(id, s));
-  const yes = sh(mine.filter(s => !s.close && isRule(id, s))), no = sh([...mine.filter(s => !s.close && !isRule(id, s)), ...borrowed]);
+  // B-125 a: a checkpoint item has ONE right family (an item where two families grade Right counts for two constant answers)
+  const one = (s) => s.opts.filter(o => judge(s, o.key).ok).length === 1;
+  const yes = sh(mine.filter(s => !s.close && one(s) && isRule(id, s))), no = sh([...mine.filter(s => !s.close && one(s) && !isRule(id, s)), ...borrowed.filter(one)]);
   const take = (a, have, cap) => a.slice(0, Math.max(0, Math.min(cap - have, Math.ceil(a.length / 2))));
   const cpYes = take(yes, eqCp.filter(s => isRule(id, s)).length, CP_RULE), cpNo = take(no, eqCp.filter(s => !isRule(id, s)).length, CP_NO);
   const cp = [...eqCp, ...cpYes, ...cpNo], inCp = new Set(cp.map(s => s.id));
@@ -118,7 +122,14 @@ export function pools(items, id, drills = null) {
 // the checkpoint rules, so it comes back (delete its line here) as soon as more spots are priced.
 // mw-cbet: the trust gate withholds every multiway flop bet, so its contrast answer ("bet your strong hands") is never graded and
 // "always check" would pass any checkpoint.
-export const OFF_PATH = { 'club-post-mw-cbet': 'Coming back after more spots are priced. Betting with several players in is not graded yet, so a checkpoint here would pass by always checking.' };
+// call-maniac (B-243 a, overseer 2026-12-09): its simulated value does not clear 0 (-524 +-586 BB per 100 spots after the W1 re-price).
+export const OFF_PATH = { 'club-post-mw-cbet': 'Coming back after more spots are priced. Betting with several players in is not graded yet, so a checkpoint here would pass by always checking.',
+  'club-post-call-maniac': 'Coming back after more spots are priced. Our simulation cannot yet show that calling down maniacs wins, so it is not taught or graded for now.' };
+// why each rung is off: 'items' = too few honest items (the test proves it still fails the checkpoint rules); 'value' = sim value does not clear 0
+export const OFF_WHY = { 'club-post-mw-cbet': 'items', 'club-post-call-maniac': 'value' };
+// an on-path rung whose 95% range still reaches 0 or below is shown as unproven (B-243: never sold as a proven win)
+export const unproven = (r) => r && r.bb != null && r.ci != null && r.bb - r.ci <= 0;
+export const UNPROVEN_WORDS = "Unproven: our simulation can't yet show it wins.";
 export const PATH_IDS = POST_IDS.filter(id => !OFF_PATH[id]);
 // items usable in a checkpoint: clear and held out of the drills
 export const checkpointPool = (items, id, drills = null) => pools(items, id, drills).cp.filter(s => !s.close);
@@ -134,17 +145,19 @@ export function constantScores(set) {
 // no constant policy (always Fold, always Call ...) may reach `bar`: a rule item that policy gets right is swapped for a contrast item
 function compose(pool, id, seed, n, nNo0, bar, actMin = 0) {
   const sh = (a) => a.map(x => [hash(seed + ':' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const yes = sh(pool.filter(s => isRule(id, s))), no0 = sh(pool.filter(s => !isRule(id, s))), no = [...no0.filter(isAct), ...no0.filter(s => !isAct(s))];
+  const nRight = (s) => s.opts.filter(o => judge(s, o.key).ok).length, oneFirst = (a) => [...a.filter(s => nRight(s) === 1), ...a.filter(s => nRight(s) !== 1)]; // B-125 a
+  const yes = oneFirst(sh(pool.filter(s => isRule(id, s)))), no0 = oneFirst(sh(pool.filter(s => !isRule(id, s)))), no = [...no0.filter(isAct), ...no0.filter(s => !isAct(s))];
   const nNo = Math.min(no.length, nNo0), nYes = Math.min(yes.length, n - nNo);
   const out = [...yes.slice(0, nYes), ...no.slice(0, n - nYes)];
   const spareNo = no.filter(s => !out.includes(s)), spareYes = yes.filter(s => !out.includes(s));
-  for (let guard = 0; guard < n; guard++) {
+  const capConst = () => { for (let guard = 0; guard < 2 * n; guard++) {
     const sc = constantScores(out), hi = Object.entries(sc).find(([, k]) => k >= bar); if (!hi) break;
-    const f = hi[0], i = out.findIndex(it => judge(it, f).ok && isRule(id, it)), j = out.findIndex(it => judge(it, f).ok);
-    const swapIn = spareNo.find(s => !judge(s, f).ok) || spareYes.find(s => !judge(s, f).ok);
+    const f = hi[0], i0 = out.findIndex(it => judge(it, f).ok && nRight(it) > 1), i = i0 >= 0 ? i0 : out.findIndex(it => judge(it, f).ok && isRule(id, it)), j = out.findIndex(it => judge(it, f).ok);
+    const swapIn = spareNo.find(s => !judge(s, f).ok && nRight(s) === 1) || spareYes.find(s => !judge(s, f).ok && nRight(s) === 1) || spareNo.find(s => !judge(s, f).ok) || spareYes.find(s => !judge(s, f).ok);
     const at = i >= 0 ? i : j; if (at < 0 || !swapIn) break;
     out[at] = swapIn; if (spareNo.includes(swapIn)) spareNo.splice(spareNo.indexOf(swapIn), 1); if (spareYes.includes(swapIn)) spareYes.splice(spareYes.indexOf(swapIn), 1);
-  }
+  } };
+  capConst();
   // B-036: at least actMin bet/call/raise answers where the pool has them (a passive item beyond the first 3 rule items gives way)
   const need = Math.ceil(actMin * Math.min(n, out.length));
   for (let guard = 0; guard < n && out.filter(isAct).length < need; guard++) {
@@ -153,16 +166,17 @@ function compose(pool, id, seed, n, nNo0, bar, actMin = 0) {
     const at = out.findIndex(s => !isAct(s) && (!isRule(id, s) || ruleN > 3)); if (at < 0) break;
     out[at] = inn; for (const a of [spareYes, spareNo]) if (a.includes(inn)) a.splice(a.indexOf(inn), 1);
   }
+  capConst(); // the act swaps may raise a constant again
   return sh(out).slice(0, n);
 }
 // 8 items, deterministic per (rung, attempt): at least 3 whose answer is the rung's, at least 2 contrast answers where available,
 // and no constant answer passes (B-030: tapping Fold every time no longer clears rung 1)
 export function checkpointItems(items, id, attempt = 0, drills = null) {
-  return compose(checkpointPool(items, id, drills), id, attempt, CP_N, Math.max(2, Math.round(CP_N * 0.4)), CP_PASS);
+  return compose(checkpointPool(items, id, drills), id, attempt, CP_N, Math.max(2, Math.round(CP_N * 0.4)), CONST_BAR); // B-125 a: best constant <= bar - 2
 }
 // one Ladder drill set of up to 8: rule items plus 3 contrast where the pool has them (B-036: >= 30% bet/call/raise on the passive rungs)
 export function drillItems(items, id, drills = null, tries = 0) {
-  return compose(drillPool(items, id, drills), id, 'd' + tries, 8, 3, CP_PASS, 0.3); // W1-LADDER: no constant answer at 6 of 8 in a drill set either
+  return compose(drillPool(items, id, drills), id, 'd' + tries, 8, 3, CONST_BAR, 0.3); // W1-LADDER: no constant answer at 6 of 8 in a drill set either
 }
 export function judgeCheckpoint(results) {
   const k = results.filter(Boolean).length, n = results.length, pass = n >= CP_N && k >= CP_PASS;

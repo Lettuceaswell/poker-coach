@@ -28,7 +28,7 @@ export function installPostLadder(ctx) {
       const price = r.bb == null ? 'not priced yet' : `Worth about ${bbText(r)} vs this table (${r.n} spots in ${Math.round(r.hands / 1000)}k simulated hands, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : r.bb < 0 ? ', and it LOST money in the simulation: unproven, not advice' : ''}`;
       return `<button class="rung" type="button" data-rung-id="${r.id}" data-bb="${r.bb ?? ''}" data-locked="${r.locked ? 1 : 0}" data-rung-state="${r.state}" data-rung-rank="${r.index}" ${r.locked ? 'disabled' : ''}>
         <span class="rung-n">${r.index}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
-        <span class="rung-sub small dim">${esc(price)}</span>
+        <span class="rung-sub small dim">${esc(price)}</span>${P.unproven(r) ? `<span class="rung-sub small" data-rung-unproven="1">${esc(P.UNPROVEN_WORDS)}</span>` : ''}
         <span class="rung-sub small dim" data-rung-checkpoint="1" data-passed="${r.state === 'done' ? 1 : 0}">${esc(d)}</span></span></button>`;
     }).join('') + P.offPathRows(LES).map((r) => `<div class="rung rung-off" data-rung-off="${r.id}" data-bb="${r.bb ?? ''}">
         <span class="rung-n">&ndash;</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
@@ -43,6 +43,7 @@ export function installPostLadder(ctx) {
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-list="1">All lessons</button></div>
       <h3 class="rung-title">${esc(R.name)}</h3><p class="rung-idea" data-rung-idea="1">${esc(R.idea)}</p>
       <p class="small dim">Worth about ${esc(bbText(row))} vs this table (our model of the pool; the simulation averages every spot where the rule applies, the example below is one hand).</p>
+      ${P.unproven(row) ? `<p class="small" data-rung-unproven="1">${esc(P.UNPROVEN_WORDS)}</p>` : ''}
       ${row.bb != null && row.bb + row.ci < 0 ? '<p class="small" data-rung-warn="1">Warning: in the simulation, following this rule earned less than the common mistake against the pool model. Treat it as unproven until a better version is priced.</p>' : ''}
       <h4>Worked example</h4>${ex ? exampleHTML(ex) : '<p class="small dim">Example not built yet.</p>'}
       <div class="rung-bar"><button class="btn primary wide" type="button" data-club-start="1">Start the drills</button>

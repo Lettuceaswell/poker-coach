@@ -39,3 +39,9 @@ Branch `heal/W1-LADDER` (base ac6ead3). Code + data commit e59f2fa; docs after i
 - Constant best is exactly 5 of 8 (bar - 1) on every rung: B-125 (tighten to bar - 2) is not addressed here.
 - Pot-control's contrast answer is mostly Check (library unbet spots) plus call/fold; multiway raises stay withheld.
 - `build-club-post-items.js --add` re-runs the equity items (exact counts, unchanged bytes) and only runs new ids; the full rebuild path is unchanged.
+
+## 5. Overseer follow-up (2026-12-09)
+- **call-maniac off the path** (B-243/B-116 a): `OFF_PATH` + `OFF_WHY: 'value'`; card "Off the path for now. Coming back after more spots are priced. Our simulation cannot yet show that calling down maniacs wins..." ladder-constant-test asserts its sim range does not clear 0 (the 'items' rungs must still fail the item rules).
+- **pot-control** stays on the path; list row and rung screen say "Unproven: our simulation can't yet show it wins." (`P.unproven`: bb - ci <= 0). Shot: shots/ladder-list-offpath.png.
+- **B-125 a**: `CONST_BAR = CP_PASS - 1`; compose swaps until every constant scores <= 4 of 8, re-checks after the bet/call/raise swaps; checkpoint pools take only items with one Right family; in drills two-Right items give way first. Every on-path rung: checkpoint best constant 4/8, drills <= 4/8, drills >= 50% non-dominant (pot-control 63%).
+- Tests: ladder-constant-test PASS 59/59 (4 rungs on the path: fold-river, no-bluff-station, thin-value, pot-control; off: mw-cbet, call-maniac); run8-ladder-test ALL PASS; data-invariant PASS 956; rules-test 109/0.
