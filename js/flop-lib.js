@@ -94,7 +94,8 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(Math.abs(b), 1e-9)
 /** Pure lookup inside one decoded library file. spot = { board, heroCards: [c1, c2], heroSide: 0 (OOP) | 1 (IP),
  *  pot, stack, acts: [{type: 'check'|'bet'|'call'|..., amount (BB, street total)}] }.
  *  Returns null or { actions: [{type, amount}], probs, node path, ... }. */
-export function answerFromFile(file, spot) {
+export const REACH_MIN = 0.02; // same bar as tools/solve9/accept.js: rarer nodes carry no equilibrium meaning
+export function answerFromFile(file, spot, reach = null) {
   if (!file) return null;
   const { key, perm } = canonicalFlop(spot.board);
   if (key !== file.flop) return null;
@@ -110,6 +111,7 @@ export function answerFromFile(file, spot) {
   }
   const node = file.nodes.find(n => same(n.path, path));
   if (!node || node.player !== spot.heroSide) return null;
+  if (path.length && !(reach && reach[path.join('.')] >= REACH_MIN)) return null; // a node the solution (almost) never reaches
   const hc = comboOf(permCard(perm, spot.heroCards[0]), permCard(perm, spot.heroCards[1]));
   const k = node.actions.length;
   let h = -1; for (let i = 0; i < node.combos.length; i++) if (node.combos[i] === hc) { h = i; break; }
@@ -146,6 +148,7 @@ export async function lookup({ game, heroSeat, tree, base = LIB_BASE }) {
     const stack = Math.min(...live.map(i => game.players[i].stack + game.players[i].bet)) / bb;
     const acts2 = game.history.filter(h => h.street === 'flop').map(h => ({ type: h.type === 'raise' ? 'bet' : h.type, amount: h.amount / bb }));
     const hero = game.players[heroSeat];
-    return answerFromFile(file, { board: game.board, heroCards: hero.cards, heroSide: heroSeat === oopSeat ? 0 : 1, pot: game.pot / bb, stack, acts: acts2 });
+    const reach = man.files && man.files[rel] ? man.files[rel].reach : null;
+    return answerFromFile(file, { board: game.board, heroCards: hero.cards, heroSide: heroSeat === oopSeat ? 0 : 1, pot: game.pot / bb, stack, acts: acts2 }, reach);
   } catch { return null; }
 }
