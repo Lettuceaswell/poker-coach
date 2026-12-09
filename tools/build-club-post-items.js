@@ -241,11 +241,13 @@ EQ_ITEMS.push(
   pvAuto('frt11', 'fr11', '7s7h', 'Kd7c3s2h9d', 'casual', 0.75), pvAuto('frt13', 'fr13', '3c3s', 'Kd9c3h2d7s', 'casual', 0.8), pvAuto('frt14', 'fr14', '8h8d', 'Ah9s8c4h2d', 'fish', 0.9),
   pvAuto('frt16', 'fr16', '4h4c', 'Ks9c4d6h2c', 'bigfish', 0.8));
 // river checked to you, heads-up: check or bet two thirds of the pot, counted against his river hands and the ones that call.
-// station (no-bluff-station): reached the river with ace-high or better (tighter: any pair; looser: any two); calls with any pair
-// (tighter: second pair or better; looser: ace-high or better). thin value: the same against a casual player.
+// station (no-bluff-station): reached the river with ace-high or better (tighter: any pair); calls with any pair (looser: ace-high
+// or better). thin value, a casual player: reached it with ace-high or better (tighter: any pair; looser: any two); calls with any
+// pair (tighter: second pair or better; looser: ace-high or better). The pick must be best under every one of the three (byRange).
 export function runCheckedItem(it) {
   const spot = buildSpot(it), boardC = spot.board, heroC = spot.hero, P = spot.pot / BB, b = +(P * 2 / 3).toFixed(1), t = topRanks(it.board.slice(0, 10));
-  const R = { tight: 'pair:' + t[4], mid: 'ace-high', loose: 'any' }, CALLS = { tight: 'pair:' + t[1], mid: 'pair:' + t[4], loose: 'ace-high' };
+  const R = { tight: 'pair:' + t[4], mid: 'ace-high', loose: it.rung === 'club-post-no-bluff-station' ? 'ace-high' : 'any' }, // a station who called twice holds ace-high or better
+    CALLS = { tight: it.rung === 'club-post-no-bluff-station' ? 'pair:' + t[4] : 'pair:' + t[1], mid: 'pair:' + t[4], loose: 'ace-high' }; // a station calls with any pair even on the tight side
   const ev = {};
   for (const v of ['tight', 'mid', 'loose']) {
     const rg = CL.rangeAtLeast(boardC, heroC, CL.refOfKind(boardC, heroC, R[v])), ref = CL.refOfKind(boardC, heroC, CALLS[v]);
@@ -256,27 +258,30 @@ export function runCheckedItem(it) {
   const mk = (key, label, f) => { const xs = ['tight', 'mid', 'loose'].map(v => f(ev[v])); return { key, label, bb: +xs[1].toFixed(2), lo: +Math.min(...xs).toFixed(2), hi: +Math.max(...xs).toFixed(2) }; };
   const o = [mk('check', 'Check', e => e.check), mk(`bet:${b}`, `Bet ${b} BB`, e => e.bet)];
   const sorted = o.slice().sort((x, y) => y.bb - x.bb), pick = sorted[0].key, gap = sorted[0].bb - sorted[1].bb;
-  const close = o.some(x => x.key !== pick && gradeOptions(sorted[0], x).tier === 'good');
+  // close unless the pick is the best option under the tighter, the middle AND the looser range (byRange keeps the three)
+  const byRange = Object.fromEntries(['tight', 'mid', 'loose'].map(v => [v, { check: +ev[v].check.toFixed(2), [`bet:${b}`]: +ev[v].bet.toFixed(2) }]));
+  const pickWins = ['tight', 'mid', 'loose'].every(v => o.every(x => x.key === pick || byRange[v][pick] > byRange[v][x.key]));
+  const close = !pickWins || o.some(x => x.key !== pick && gradeOptions(sorted[0], x).tier === 'good');
   const c = classify(heroC, boardC), who = it.v[0][1] === 'casual' ? 'a casual player' : 'a calling station', pct = (x) => Math.round(100 * x);
   const reason = `Counted, not modelled: ${who} reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about ${pct(ev.mid.c)}% of his hands). Your ${c.name} beats ${pct(ev.mid.eqC)}% of the hands that call. ${pick === 'check' ? 'Too few worse hands call: check.' : 'Enough worse hands call: bet.'}`;
   return { id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, 10)), hand: pretty(it.hero), pot: +P.toFixed(1), toCall: 0, line: LINE_WORDS(it),
     opts: o, pick, close, gap: +gap.toFixed(2), src: 'equity', pool: it.pool || 'drill', twinOf: it.twinOf, cue: it.cue,
-    eq: { mid: +ev.mid.eq.toFixed(3), calls: +ev.mid.c.toFixed(3), eqCallers: +ev.mid.eqC.toFixed(3) }, sizeNote: 'priced by counting hands, not by the table model', reason, want: it.want };
+    byRange, eq: { mid: +ev.mid.eq.toFixed(3), calls: +ev.mid.c.toFixed(3), eqCallers: +ev.mid.eqC.toFixed(3) }, sizeNote: 'priced by counting hands, not by the table model', reason, want: it.want };
 }
 // pick a holding of a class on a board, deterministically (first in a fixed scan that fits)
 function holdingOf(board, test, skip = 0) {
   const bc = cards(board); let k = 0;
-  for (let a = 51; a >= 0; a--) for (let b2 = a - 1; b2 >= 0; b2--) { if (bc.includes(a) || bc.includes(b2)) continue; const c = classify([a, b2], bc); if (!test(c)) continue; if (k++ < skip) continue;
+  for (let a = 51; a >= 0; a--) for (let b2 = a - 1; b2 >= 0; b2--) { if (bc.includes(a) || bc.includes(b2)) continue; const c = classify([a, b2], bc); if (!test(c, a, b2)) continue; if (k++ < skip) continue;
     const s = (x) => RNK[x >> 2] + 'shdc'[x & 3]; return s(a) + s(b2); }
   return null;
 }
 export const CHECKED_ITEMS = [];
 const chk = (rung, arch, board, i) => {
-  const kindA = rung === 'club-post-no-bluff-station' ? (c) => c.strength === 'nothing' && !c.plays : (c) => c.strength === 'weak' && c.pairRank !== 'top';
-  const kindB = rung === 'club-post-no-bluff-station' ? (c) => c.strength === 'strong' : (c) => c.strength === 'medium' && c.pairRank === 'top';
+  const kindA = rung === 'club-post-no-bluff-station' ? (c, x, y) => c.strength === 'nothing' && !c.plays && (x >> 2) < 11 && (y >> 2) < 11 : (c) => c.strength === 'weak' && c.pairRank !== 'top';
+  const kindB = rung === 'club-post-no-bluff-station' ? (c) => c.strength === 'strong' : (c) => c.strength === 'strong' && c.pairRank === 'top';
   const a = holdingOf(board, kindA, i % 5), b = holdingOf(board, kindB, i % 3); if (!a || !b) return;
   const tag = rung === 'club-post-no-bluff-station' ? 'nbc' : 'tvc', cue = rung === 'club-post-no-bluff-station' ? 'your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid'
-    : 'your hand: top pair beats most of the pairs that call; a weak pair beats too few of them';
+    : 'your hand: top pair with a good kicker beats most of the pairs that call; a weak pair beats too few of them';
   CHECKED_ITEMS.push({ ...huRiverChecked(rung, `${tag}${i}a`, a, board, arch, 'check'), twinOf: `${rung}:${tag}${i}b`, cue }, { ...huRiverChecked(rung, `${tag}${i}b`, b, board, arch, 'bet'), twinOf: `${rung}:${tag}${i}a`, cue });
 };
 ['Kd7h2c3s5d', 'Qd9c3s2h4c', 'KdTh2c3s9d', 'Ad9s7c2d8h', '9d6h3c2sJd', 'Ah8d4c2s3d', 'Kd8s3c2h7d', 'Qs8h4c2d9h', 'Js8s4d9d2c', 'Td7h4s2c9d'].forEach((b, i) => chk('club-post-no-bluff-station', i % 2 ? 'bigfish' : 'fish', b, i + 1));
