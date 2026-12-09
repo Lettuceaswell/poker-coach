@@ -40,11 +40,13 @@ if (part === 'all' || part === 'data') {
   ok(seen === 0 && !CL.IDS.includes('iso-raise') && CL.lessonOfLeak('BTN first in|less-raise') === null, 'Drills/Today plans never serve iso-raise (300 plans) and no leak maps to it');
   const log = fs.readFileSync('LOG.md', 'utf8'), spec = fs.readFileSync('SPEC.md', 'utf8');
   ok(/iso-raise/i.test(log) && /iso-raise/i.test(spec) && /180000|180k/i.test(log) && /dropped/i.test(spec), 'LOG.md and SPEC.md record the iso-raise decision with n');
-  for (const id of P.POST_IDS) {
-    const all = P.itemsOf(itm, id), pool = P.checkpointPool(itm, id), ex = P.exampleOf(itm, id, drl);
+  // HEAL W1-LADDER: off-path rungs (P.OFF_PATH, B-116/B-243 a) are not graded; tools/heal/ladder-constant-test.js proves they still fail
+  ok(P.PATH_IDS.length >= 4 && Object.keys(P.OFF_PATH).every(id => P.POST_IDS.includes(id) && /coming back after more spots are priced/i.test(P.OFF_PATH[id])), `on the path: ${P.PATH_IDS.length} rungs; off (coming back after more spots are priced): ${Object.keys(P.OFF_PATH).join(', ') || 'none'}`);
+  for (const id of P.PATH_IDS) {
+    const all = P.itemsOf(itm, id), pool = P.checkpointPool(itm, id, drl), ex = P.exampleOf(itm, id, drl);
     ok(all.length >= 8 && pool.length >= 8, `${id}: ${all.length} items, ${pool.length} clear (not close)`);
     ok(ex && ex.opts.length >= 2 && ex.opts.every(o => Number.isFinite(o.bb)) && ex.pick, `${id}: worked example with BR numbers per option (${ex && ex.id}${ex && ex.fromDrills ? ', from postflop-club-drills.json' : ''})`);
-    const cp = P.checkpointItems(itm, id, 0), cp1 = P.checkpointItems(itm, id, 1);
+    const cp = P.checkpointItems(itm, id, 0, drl), cp1 = P.checkpointItems(itm, id, 1, drl);
     ok(cp.length === 8 && new Set(cp.map(x => x.id)).size === 8 && cp.filter(x => P.RULE_FAMS[id].includes(x.pick.split(':')[0])).length >= 3, `${id}: checkpoint = 8 distinct items, >= 3 teach the rung`);
     ok(cp.some((x, i) => cp1[i] && x.id !== cp1[i].id), `${id}: retry draws a different checkpoint`);
   }
@@ -55,10 +57,10 @@ if (part === 'all' || part === 'data') {
     ok(['call', 'raise'].every(f => eq.some(s => s.rung === 'club-post-fold-river' && s.pick.startsWith(f))) && eq.some(s => s.rung === 'club-post-call-maniac' && s.pick === 'call'), 'contrast families: rung "fold to passive river bets" has calls (sets, two pair) and raises (the nuts); the maniac rung has calls');
     const idea = P.RUNGS['club-post-fold-river'].idea;
     ok(/even top pair with a weak kicker/.test(idea) && /only makes two pair with the board/.test(idea) && /paired board/.test(idea) && !/not top pair/.test(idea), 'rung 1 text: "one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board" + a paired-board line');
-    for (const id of P.POST_IDS) {
-      const cpP = P.checkpointPool(served, id), drP = P.drillPool(served, id, drl), both = cpP.filter(x => drP.some(y => y.id === x.id));
+    for (const id of P.PATH_IDS) {
+      const cpP = P.checkpointPool(served, id, drl), drP = P.drillPool(served, id, drl), both = cpP.filter(x => drP.some(y => y.id === x.id));
       let worst = 0, wf = '', dmin = 1;
-      for (let a = 0; a < 10; a++) { const set = P.checkpointItems(served, id, a); for (const [f, k] of Object.entries(P.constantScores(set))) if (k > worst) { worst = k; wf = f; }
+      for (let a = 0; a < 10; a++) { const set = P.checkpointItems(served, id, a, drl); for (const [f, k] of Object.entries(P.constantScores(set))) if (k > worst) { worst = k; wf = f; }
         const d = P.drillItems(served, id, drl, a); dmin = Math.min(dmin, d.filter(x => /^(bet|call|raise)/.test(x.pick)).length / d.length); }
       ok(cpP.length >= 8 && both.length === 0, `${id}: checkpoint pool ${cpP.length} items, held out of the ${drP.length}-item drill pool (shared: ${both.length})`);
       ok(worst < P.CP_PASS, `${id}: no constant answer passes the checkpoint over 10 attempts (best: always ${wf} ${worst} of 8, bar ${P.CP_PASS})`);
@@ -114,7 +116,7 @@ if (part === 'all' || part === 'browser') {
       const pg = await mk(vp), tag = `${vp.width}x${vp.height}`;
       await openLadder(pg);
       const rows = await list(pg);
-      ok(rows.length === 6 && rows.every((r, i, a) => i === 0 || a[i - 1].bb >= r.bb), `[${tag}] six rungs sorted by data-bb desc: ${rows.map(r => r.id.slice(10) + ':' + r.bb).join(' ')}`);
+      ok(rows.length === P.PATH_IDS.length && rows.every((r, i, a) => i === 0 || a[i - 1].bb >= r.bb), `[${tag}] ${P.PATH_IDS.length} on-path rungs sorted by data-bb desc: ${rows.map(r => r.id.slice(10) + ':' + r.bb).join(' ')}`);
       ok(rows.every(r => Math.abs(r.bb - les.lessons.find(l => l.id === r.id).bbPer100Spots) < 1e-6), `[${tag}] data-bb equals the pricing JSON`);
       ok(rows[0].locked === '0' && rows.slice(1).every(r => r.locked === '1') && rows.every(r => r.cp === '0'), `[${tag}] only the first rung is unlocked; checkpoints not passed`);
       const ov = await pg.evaluate(() => { const b = document.getElementById('panelBody'); const r = [...document.querySelectorAll('[data-rung-id^="club-post-"]')].every(e => e.getBoundingClientRect().right <= window.innerWidth + 1); return { x: b.scrollWidth <= b.clientWidth + 1, r }; });
@@ -169,12 +171,14 @@ if (part === 'all' || part === 'browser') {
     }
     { // a rung whose rule lost in the simulation carries a plain warning (seed the five rungs above it as passed)
       const neg = les.lessons.filter(l => P.POST_IDS.includes(l.id)).filter(l => l.bbPer100Spots + l.ci95 < 0);
-      const order = P.rank(les).map(r => r.id), last = order[order.length - 1];
+      const order = P.rank(les).map(r => r.id).filter(id => !P.OFF_PATH[id]), last = order[order.length - 1], nB = order.length - 1;
       const pg = await mk({ width: 390, height: 844 }, 'classic');
-      await pg.evaluate((ids) => localStorage.setItem('pc-club-ladder-v1', JSON.stringify({ v: 1, drills: {}, sessions: [], post: { done: ids.map(id => ({ id, at: 1, score: 8, n: 8 })), tries: {}, best: {}, drills: {} } })), order.slice(0, 5));
+      await pg.evaluate((ids) => localStorage.setItem('pc-club-ladder-v1', JSON.stringify({ v: 1, drills: {}, sessions: [], post: { done: ids.map(id => ({ id, at: 1, score: 8, n: 8 })), tries: {}, best: {}, drills: {} } })), order.slice(0, nB));
       await pg.reload(); await pg.waitForSelector('#modeLadder'); await openLadder(pg);
       const rows = await list(pg);
-      ok(rows.slice(0, 5).every(r => r.cp === '1') && rows[5].locked === '0', 'seeded: five rungs passed, the sixth is open');
+      ok(rows.slice(0, nB).every(r => r.cp === '1') && rows[nB].locked === '0', `seeded: ${nB} rungs passed, the last on-path rung is open`);
+      const off = await pg.$$eval('[data-rung-off]', es => es.map(e => ({ id: e.dataset.rungOff, t: e.innerText, btn: e.tagName === 'BUTTON' })));
+      ok(off.length === Object.keys(P.OFF_PATH).length && off.every(o => P.OFF_PATH[o.id] && /coming back after more spots are priced/i.test(o.t) && !o.btn), `off-path rungs shown as plain cards, not steps: ${off.map(o => o.id.slice(10)).join(', ') || 'none'}`);
       const rowTxt = await pg.$eval(`[data-rung-id="${last}"]`, e => e.innerText);
       const lost = neg.some(l => l.id === last);
       ok(lost ? /LOST money/.test(rowTxt) : !/LOST money/.test(rowTxt), `list row of ${last.slice(10)}: ${lost ? 'says it lost in the simulation' : 'no loss warning'} (${neg.length} negative rungs in the data)`);
@@ -183,7 +187,7 @@ if (part === 'all' || part === 'browser') {
       await pg.context().close();
     }
     { // every rung renders: idea, example labels (multiway = "not solved for N players"), checkpoint of 8 loads; fade reaches mid and min
-      const order = P.rank(les).map(r => r.id);
+      const order = P.rank(les).map(r => r.id).filter(id => !P.OFF_PATH[id]);
       const seed = (drills) => ({ v: 1, drills: { 'iso-raise': { n: 3, ok: 1 } }, sessions: [], post: { done: order.map(id => ({ id, at: 1, score: 8, n: 8 })), tries: {}, best: {}, drills } });
       const pg = await mk({ width: 390, height: 844 }, 'classic');
       await pg.evaluate((st) => localStorage.setItem('pc-club-ladder-v1', JSON.stringify(st)), seed({}));
@@ -212,7 +216,7 @@ if (part === 'all' || part === 'browser') {
       const pg = await mk({ width: 390, height: 844 }, look); await openLadder(pg);
       const rows = await list(pg); await pg.click(`[data-rung-id="${rows[0].id}"]`); await pg.waitForSelector('[data-rung-example]');
       const fit = await pg.evaluate(() => { const b = document.getElementById('panelBody'); return b.scrollWidth <= b.clientWidth + 1; });
-      ok(rows.length === 6 && fit && pg.errs.length === 0, `Look ${look}: ladder + rung render, no overflow, no errors`);
+      ok(rows.length === P.PATH_IDS.length && fit && pg.errs.length === 0, `Look ${look}: ladder + rung render, no overflow, no errors`);
       { const cb = await pg.evaluate(CONTRAST_FN, '#panelBody'); ok(cb.length === 0, `Look ${look}: rung idea/example/action-history text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
       await shot(pg, `look-${look}`); await pg.context().close();
     }

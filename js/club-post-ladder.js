@@ -61,15 +61,11 @@ export function fromDrill(sp) {
   return { id: 'drill:' + sp.id, rung: sp.leak, street: sp.street, nPlayers: sp.nPlayers, board: prettyCards(sp.board), hand: prettyCards(sp.hand), pot: sp.pot, toCall: sp.toCall, line: sp.line, reads: sp.reads,
     opts: opts.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi })), pick: sorted[0].key, close: gap <= 0.5, gap, fromDrills: true };
 }
-// worked example: a clear spot of the rung from data/postflop-club-drills.json when it has one that teaches the rung, else from the built items
+// worked example: a clear spot of the rung's DRILL side (never a checkpoint item): a heads-up library spot from
+// data/postflop-club-drills.json when it has one that teaches the rung, else a built drill-side item
 export function exampleOf(items, id, drills = null) {
-  if (drills && Array.isArray(drills.spots)) {
-    const d = drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2 && keepSpot(x)).map(fromDrill).filter(x => !x.close && isRule(id, x));
-    const pick = d.find(x => x.nPlayers === 2) || d[0];
-    if (pick) return pick;
-  }
-  const all = split(items, id).drill.length ? split(items, id).drill : itemsOf(items, id); // never a checkpoint item when the drills have one
-  return all.find(s => !s.close && isRule(id, s)) || all.find(s => isRule(id, s)) || all[0] || null;
+  const d = pools(items, id, drills).drill.filter(x => !x.close && isRule(id, x));
+  return d.find(x => x.fromDrills && x.nPlayers === 2) || d.find(x => x.fromDrills) || d[0] || pools(items, id, drills).drill[0] || null;
 }
 // grade a chosen family key against an item with the one shared rule (br-view.js gradeOptions, B-003): the CHOSEN option vs the pick.
 // -> {ok: right (green: the pick, or a 'good' option), tier: 'best'|'good'|'close'|'mistake', mistake, close: chosen overlaps the pick, lossBB}
@@ -87,38 +83,47 @@ export const isFlat = (it) => { const b = (it.opts || []).map(o => o.bb); return
 // src 'equity' items are priced by counting the bettor's hands (tools/build-club-post-items.js runEquityItem), so the gate's
 // reason (the model's call/raise claims failed the research check) does not apply to them.
 export const ladderKeep = (s) => s.src === 'equity' || keepSpot(s); // trust-gate.js keepSpot: also the baked withheld / bluffVsStation marks (W1-WIRE)
-// B-030 b: checkpoint items are held out of the drills. Per rung, the clear (not close, not flat) built items split into:
-//   checkpoint pool = every rule item, the contrast items needed to reach CP_N + 2 (at least 3 where available), and the
-//                     equity items marked pool 'cp';
-//   drill pool      = the other built items (contrast surplus, close ones), equity items marked pool 'drill', and the rung's
-//                     spots from data/postflop-club-drills.json (fromDrill). No item is in both.
-const CP_SPARE = 2;
+// B-030 b / HEAL W1-LADDER: checkpoint items are held out of the drills. Per rung, every served candidate (trust gate kept, not flat):
+//   the built items, the rung's harvested spots from data/postflop-club-drills.json (fromDrill) and the contrast answers borrowed
+//   from a neighbour rung of the same shape (CONTRAST_FROM). The clear ones split by a fixed hash: about half of the rule answers
+//   (at most CP_RULE) and half of the contrast answers (at most CP_NO) go to the checkpoint pool, the rest to the drill pool.
+//   Equity items keep their own pool ('cp' | 'drill'); close items only ever drill. No item is in both pools.
+const CP_RULE = 7, CP_NO = 6;
 // contrast answers a rung may borrow from a neighbour rung of the same spot shape (heads-up river checked to you: value bet vs give
 // up; multiway flop: check vs bet), where its own items have too few (thin value had one clear Check, so always-Bet passed)
 export const CONTRAST_FROM = { 'club-post-thin-value': { from: ['club-post-no-bluff-station'], fams: ['check'] }, 'club-post-no-bluff-station': { from: ['club-post-thin-value'], fams: ['bet'] }, 'club-post-mw-cbet': { from: ['club-post-pot-control'], fams: ['bet'] } };
 const borrowOk = (id, s) => !!CONTRAST_FROM[id] && CONTRAST_FROM[id].fams.includes(fam(s.pick));
 const ACT = new Set(['bet', 'call', 'raise']);
 const isAct = (it) => ACT.has(fam(it.pick));
-function split(items, id) {
-  const all = itemsOf(items, id).filter(s => ladderKeep(s) && !isFlat(s)), sh = (a) => a.map(x => [hash('split:' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const eqCp = all.filter(s => s.src === 'equity' && s.pool === 'cp'), eqDr = all.filter(s => s.src === 'equity' && s.pool !== 'cp');
-  const built = all.filter(s => s.src !== 'equity'), clear = built.filter(s => !s.close);
-  const yes = [...clear.filter(s => isRule(id, s)), ...eqCp.filter(s => isRule(id, s))];
-  const borrowed = ((CONTRAST_FROM[id] || {}).from || []).flatMap(o => itemsOf(items, o)).filter(s => ladderKeep(s) && !isFlat(s) && !s.close && s.src !== 'equity' && borrowOk(id, s));
-  const noEq = eqCp.filter(s => !isRule(id, s)), noBuilt = [...sh(clear.filter(s => !isRule(id, s))), ...sh(borrowed)];
-  const wantNo = Math.max(3, CP_N + CP_SPARE - yes.length) - noEq.length, cpNo = noBuilt.slice(0, Math.max(0, wantNo));
-  const cp = [...yes, ...noEq, ...cpNo], inCp = new Set(cp.map(s => s.id));
-  return { cp, drill: [...built.filter(s => !inCp.has(s.id)), ...eqDr] };
+const libOf = (drills, id) => drills && Array.isArray(drills.spots)
+  ? drills.spots.filter(x => x.leak === id && x.opts && x.opts.length >= 2 && keepSpot(x)).map(fromDrill).filter(x => !isFlat(x)) : [];
+export function pools(items, id, drills = null) {
+  const sh = (a) => a.map(x => [hash('split:' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const own = itemsOf(items, id).filter(s => ladderKeep(s) && !isFlat(s));
+  const eqCp = own.filter(s => s.src === 'equity' && s.pool === 'cp'), eqDr = own.filter(s => s.src === 'equity' && s.pool !== 'cp');
+  const mine = [...own.filter(s => s.src !== 'equity'), ...libOf(drills, id)];
+  const from = (CONTRAST_FROM[id] || {}).from || [];
+  const borrowed = [...from.flatMap(o => itemsOf(items, o)).filter(s => ladderKeep(s) && !isFlat(s) && s.src !== 'equity'), ...from.flatMap(o => libOf(drills, o))]
+    .filter(s => !s.close && borrowOk(id, s));
+  const yes = sh(mine.filter(s => !s.close && isRule(id, s))), no = sh([...mine.filter(s => !s.close && !isRule(id, s)), ...borrowed]);
+  const take = (a, have, cap) => a.slice(0, Math.max(0, Math.min(cap - have, Math.ceil(a.length / 2))));
+  const cpYes = take(yes, eqCp.filter(s => isRule(id, s)).length, CP_RULE), cpNo = take(no, eqCp.filter(s => !isRule(id, s)).length, CP_NO);
+  const cp = [...eqCp, ...cpYes, ...cpNo], inCp = new Set(cp.map(s => s.id));
+  const seen = new Set(), drill = [];
+  for (const s of [...mine, ...eqDr, ...borrowed]) if (!inCp.has(s.id) && !seen.has(s.id)) { seen.add(s.id); drill.push(s); }
+  return { cp, drill };
 }
+// HEAL W1-LADDER (B-116 / B-243 a): a rung that cannot get enough honest items from the current model leaves the path: it is not
+// listed as a step, not counted in "every rung", and never graded. tools/heal/ladder-constant-test.js proves each one still fails
+// the checkpoint rules, so it comes back (delete its line here) as soon as more spots are priced.
+// mw-cbet: the trust gate withholds every multiway flop bet, so its contrast answer ("bet your strong hands") is never graded and
+// "always check" would pass any checkpoint.
+export const OFF_PATH = { 'club-post-mw-cbet': 'Coming back after more spots are priced. Betting with several players in is not graded yet, so a checkpoint here would pass by always checking.' };
+export const PATH_IDS = POST_IDS.filter(id => !OFF_PATH[id]);
 // items usable in a checkpoint: clear and held out of the drills
-export const checkpointPool = (items, id) => split(items, id).cp.filter(s => !s.close);
-// Ladder drill items for a rung: never a checkpoint item; library spots of the rung's leak join (clear, not flat)
-export function drillPool(items, id, drills = null) {
-  const ok = (x) => x.opts && x.opts.length >= 2 && keepSpot(x);
-  const lib = drills && Array.isArray(drills.spots) ? drills.spots.filter(x => x.leak === id && ok(x)).map(fromDrill).filter(x => !isFlat(x)) : [];
-  const from = new Set((CONTRAST_FROM[id] || {}).from || []), borrowed = drills && Array.isArray(drills.spots) ? drills.spots.filter(x => from.has(x.leak) && ok(x)).map(fromDrill).filter(x => !isFlat(x) && !x.close && borrowOk(id, x)) : [];
-  return [...split(items, id).drill, ...lib, ...borrowed];
-}
+export const checkpointPool = (items, id, drills = null) => pools(items, id, drills).cp.filter(s => !s.close);
+// Ladder drill items for a rung: never a checkpoint item; the rung's library spots and borrowed contrast join (clear, not flat)
+export const drillPool = (items, id, drills = null) => pools(items, id, drills).drill;
 // what a constant policy (always the same family) scores on a set: {fam: k}. Families the items offer only.
 export function constantScores(set) {
   const fams = new Set(); for (const it of set) for (const o of it.opts) fams.add(fam(o.key));
@@ -152,12 +157,12 @@ function compose(pool, id, seed, n, nNo0, bar, actMin = 0) {
 }
 // 8 items, deterministic per (rung, attempt): at least 3 whose answer is the rung's, at least 2 contrast answers where available,
 // and no constant answer passes (B-030: tapping Fold every time no longer clears rung 1)
-export function checkpointItems(items, id, attempt = 0) {
-  return compose(checkpointPool(items, id), id, attempt, CP_N, Math.max(2, Math.round(CP_N * 0.4)), CP_PASS);
+export function checkpointItems(items, id, attempt = 0, drills = null) {
+  return compose(checkpointPool(items, id, drills), id, attempt, CP_N, Math.max(2, Math.round(CP_N * 0.4)), CP_PASS);
 }
 // one Ladder drill set of up to 8: rule items plus 3 contrast where the pool has them (B-036: >= 30% bet/call/raise on the passive rungs)
 export function drillItems(items, id, drills = null, tries = 0) {
-  return compose(drillPool(items, id, drills), id, 'd' + tries, 8, 3, 8, 0.3);
+  return compose(drillPool(items, id, drills), id, 'd' + tries, 8, 3, CP_PASS, 0.3); // W1-LADDER: no constant answer at 6 of 8 in a drill set either
 }
 export function judgeCheckpoint(results) {
   const k = results.filter(Boolean).length, n = results.length, pass = n >= CP_N && k >= CP_PASS;
@@ -175,12 +180,14 @@ export function recordCheckpoint(id, results, now = Date.now()) {
   save(d); return j;
 }
 // rows in BB order: state done | current | locked (a rung opens when the one above it is passed)
+// Off-path rungs (OFF_PATH) are not rows here: they gate nothing and do not count toward "every rung" (offPathRows lists them).
 export function state(lessons, d = loadPost()) {
-  const rk = rank(lessons), done = new Set(d.post.done.map(x => x.id));
+  const rk = rank(lessons).filter(r => !OFF_PATH[r.id]), done = new Set(d.post.done.map(x => x.id));
   let open = true;
   return rk.map((r, i) => { const dn = done.has(r.id); const st = dn ? 'done' : open ? 'current' : 'locked'; if (!dn) open = false;
     return { ...r, index: i + 1, state: st, locked: st === 'locked', tries: d.post.tries[r.id] || 0, best: d.post.best[r.id] || 0, drills: d.post.drills[r.id] || { n: 0, ok: 0 } }; });
 }
+export const offPathRows = (lessons) => rank(lessons).filter(r => OFF_PATH[r.id]).map(r => ({ ...r, off: OFF_PATH[r.id] }));
 // drill hint fade level from this ladder's own drill record (same thresholds as js/drill-coach.js fadeLevel)
 export function fadeOf(d = loadPost()) { let n = 0, ok = 0; for (const r of Object.values(d.post.drills)) { n += r.n; ok += r.ok; }
   const acc = n ? ok / n : null; if (acc == null) return 'full'; if (n >= 20 && acc >= 0.85) return 'min'; if (n >= 10 && acc >= 0.7) return 'mid'; return 'full'; }

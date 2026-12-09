@@ -183,6 +183,18 @@ ITEMS.push(
   pcf('pc7', 'JhTh', 'Js6d2c', [[3, 'casual'], [4, 'fish']], 'call'), pcf('pc8', 'Ac8c', '8h5d2s', [[3, 'fish'], [4, 'casual']], 'call', 0.75),
   pcf('pc9', '7s7d', 'Kd9c3h', [[3, 'casual'], [4, 'fish']], 'fold', 0.75), pcf('pc10', 'KdKh', 'Ks8d3c', [[3, 'fish'], [4, 'casual']], 'raise'),
   pcf('pc11', '6s5d', '6h Kc2s'.replace(' ', ''), [[3, 'casual'], [4, 'fish']], 'fold', 0.75), pcf('pc12', 'AhKs', 'Ad7c2s', [[3, 'casual'], [4, 'fish']], 'call'));
+// HEAL W1-LADDER: more pot-control spots on the merged engine. The trust gate withholds every multiway raise, so pc1-pc12 lost their
+// "raise" picks; these weak and medium pairs face a small or a big flop bet 3-4 ways (call small, fold big). All run, none hand-picked:
+// whatever comes out close, flat or withheld is skipped by the Ladder (ladderKeep / isFlat / close).
+const PC3 = [[3, 'casual'], [4, 'fish']], PC3b = [[3, 'fish'], [4, 'casual']], PC4 = [[3, 'casual'], [4, 'fish'], [6, 'bigfish']];
+ITEMS.push(...[
+  ['pc13', '9s8s', 'Kd9c3h', PC3, 0.33], ['pc14', '6c6d', 'Jh9s3c', PC3b, 0.33], ['pc15', 'Ah7h', 'Kc7d2s', PC3, 0.4], ['pc16', 'QdTd', 'KsTh4c', PC3b, 0.33],
+  ['pc17', '8c8d', 'Ts6h2c', PC3, 0.5], ['pc18', 'Jc9c', 'Qh9d5s', PC3b, 0.33], ['pc19', '5s5h', 'Td8c2h', PC3, 0.33], ['pc20', 'KcTc', 'AhTd6s', PC3b, 0.4],
+  ['pc21', 'Ad4d', '4c9hKs', PC3, 0.33], ['pc22', '7h6h', '8d6c2s', PC3b, 0.4], ['pc23', 'TsTc', 'Qd8h3s', PC3, 0.4], ['pc24', '9h9d', 'Jc7s4h', PC3b, 0.33],
+  ['pc25', 'KhTh', 'Td7c3s', PC4, 0.33], ['pc26', '8s8h', 'Kc6d2h', PC4, 0.33], ['pc27', 'Ac5c', '5d9hJs', PC4, 0.33], ['pc28', 'JsTs', 'Th8d4c', PC4, 0.4],
+  ['pc29', '9c9s', 'Ad7h3c', PC3, 0.8], ['pc30', 'Qh9h', '9d6s2c', PC3b, 0.9], ['pc31', '7c7s', 'Jd8h5c', PC4, 0.75], ['pc32', 'Kd8d', '8c5h3s', PC4, 0.9],
+  ['pc33', '4h4s', 'Qc9d7h', PC3, 0.33], ['pc34', 'AsTs', 'Kh Td 5c'.replace(/ /g, ''), PC3b, 0.5], ['pc35', 'Ts9c', '9s4h2d', PC3, 0.5], ['pc36', '3c3d', 'Kh8s6d', PC3b, 0.33],
+].map(([id, h, b, v, f]) => pcf(id, h, b, v, '', f)));
 // B-030 b: equity-checked contrast items (runEquityItem). pool 'cp' = checkpoint only, 'drill' = Ladder drills only (held apart).
 const eqLine = (frac) => [['flop', [[3, 'bet', 0.5], [0, 'call']]], ['turn', [[3, 'bet', 0.6], [0, 'call']]], ['river', [[3, 'bet', frac]]]];
 const PASSIVE_WORDS = 'top pair with a good kicker or better; tighter: two pair or better; looser: any top pair';
@@ -226,7 +238,11 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   // (re)build only the equity-checked items, which are exact counts and take a second
   const eqOnly = process.argv.includes('--equity-only');
   const spots = [], t0 = Date.now(), log = (s) => console.log(s.id.padEnd(34), (s.want || '').padEnd(6), s.pick.padEnd(10), s.close ? 'close' : 'clear', s.opts.map(o => `${o.key}:${o.bb}`).join(' '));
-  if (eqOnly) { const cur = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('--from', 'data/club-post-items.json')), 'utf8')); spots.push(...cur.spots.filter(x => x.src !== 'equity')); }
+  // --add (HEAL W1-LADDER): keep every spot of the current file byte for byte and run only the ITEMS whose id it does not hold yet
+  const addOnly = process.argv.includes('--add');
+  if (addOnly) { const cur = JSON.parse(fs.readFileSync(out, 'utf8')); const have = new Set(cur.spots.map(x => x.id)); spots.push(...cur.spots.filter(x => x.src !== 'equity'));
+    for (const it of ITEMS) { if (have.has(it.id) || (only && it.rung !== only)) continue; const s = runItem(it); spots.push(s); log(s); } }
+  else if (eqOnly) { const cur = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('--from', 'data/club-post-items.json')), 'utf8')); spots.push(...cur.spots.filter(x => x.src !== 'equity')); }
   else for (const it of ITEMS) { if (only && it.rung !== only) continue; const s = runItem(it); spots.push(s); log(s); }
   for (const it of EQ_ITEMS) { if (only && it.rung !== only) continue; const s = runEquityItem(it); spots.push(s); log(s); }
   fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');

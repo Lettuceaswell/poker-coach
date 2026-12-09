@@ -30,7 +30,9 @@ export function installPostLadder(ctx) {
         <span class="rung-n">${r.index}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
         <span class="rung-sub small dim">${esc(price)}</span>
         <span class="rung-sub small dim" data-rung-checkpoint="1" data-passed="${r.state === 'done' ? 1 : 0}">${esc(d)}</span></span></button>`;
-    }).join('');
+    }).join('') + P.offPathRows(LES).map((r) => `<div class="rung rung-off" data-rung-off="${r.id}" data-bb="${r.bb ?? ''}">
+        <span class="rung-n">&ndash;</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
+        <span class="rung-sub small dim">Off the path for now. ${esc(r.off)}</span></span></div>`).join(''); // HEAL W1-LADDER (B-116 / B-243 a)
   }
   const open = (title, html) => ctx.openPanel(title, html);
   // ---------- rung: idea + example ----------
@@ -117,8 +119,8 @@ export function installPostLadder(ctx) {
   }
   function startCheckpoint(id) {
     const tries = P.loadPost().post.tries[id] || 0;
-    S = { mode: 'cp', id, items: P.checkpointItems(ITM, id, tries), i: 0, res: [], loss: 0, t0: Date.now() };
-    if (S.items.length < P.CP_N) return showRung(id);
+    S = { mode: 'cp', id, items: P.checkpointItems(ITM, id, tries, DRL), i: 0, res: [], loss: 0, t0: Date.now() };
+    if (S.items.length < P.CP_N) { showRung(id); const n = view().querySelector('.rung-bar [data-rung-checkpoint]'); if (n) n.textContent = 'This checkpoint is not ready: too few priced spots. It comes back after more spots are priced.'; return; } // was a silent no-op (W1-LADDER)
     showItem();
   }
   function finishCheckpoint() {

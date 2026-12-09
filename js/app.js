@@ -2337,7 +2337,7 @@ function clubLadderTile() {
   if (!clubLes) {
     clubLesLoad ||= fetch(new URL('../data/club-post-lessons.json', import.meta.url)).then(r => r.json()).catch(() => ({})).then(j => { clubLes = j || {}; clubLadderTile(); });
     el.querySelector('.mode-title').textContent = 'ClubWPT postflop ladder';
-    el.querySelector('.mode-sub').textContent = 'Six rungs for loose games, priced vs this table';
+    el.querySelector('.mode-sub').textContent = 'Rungs for loose games, priced vs this table';
     return true;
   }
   const rows = CPL.state(clubLes), done = rows.filter(r => r.state === 'done').length, cur = rows.find(r => r.state === 'current');
