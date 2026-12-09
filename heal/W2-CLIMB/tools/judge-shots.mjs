@@ -22,7 +22,7 @@ for (const [name, prof, force] of runs) {
   }
   if (name === 'stage1-veteran') {
     await app.page.evaluate(() => document.getElementById('menu').scrollTo(0, 0));
-    await app.page.click('#clubHome .cl-skill .gl-term'); await snap(app, 'glossary-one-button'); await app.page.click('#glSheet [data-gl-close]');
+    await app.page.click('#clubHome .cl-bar .gl-term'); await snap(app, 'glossary-one-button'); await app.page.click('#glSheet [data-gl-close]');
     await app.page.evaluate(() => { const t = [...document.querySelectorAll('#menuLeaks .gl-term')].find(e => e.dataset.term === 'price'); t && t.click(); }); await snap(app, 'glossary-price');
     await app.page.click('#glSheet [data-gl-close]');
     await app.page.click('#menuLeaks'); await snap(app, 'leaks-panel');

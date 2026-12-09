@@ -95,7 +95,7 @@ const READ = async () => {
   return { club, stage: window.__poker.stage.get().stage, boxVisible: !!(box && box.offsetParent), dataStage: q('[data-climb]') && +at('[data-climb]', 'data-stage'),
     fixed: at('[data-climb] .cl-fixed', 'data-fixed'), of: at('[data-climb] .cl-fixed', 'data-of'), closedList: [...(box ? box.querySelectorAll('[data-closed-id]') : [])].map(e => e.dataset.closedId),
     goal: at('[data-club-top-leak]', 'data-club-top-leak'), topId: top && top.id, bar: q('[data-bar]') && { need: at('[data-bar]', 'data-need'), at: at('[data-bar]', 'data-at'), of: at('[data-bar]', 'data-of') }, wantBar: ch && ch.bar && { need: String(ch.bar.need ?? ''), at: String(ch.bar.at ?? ''), of: String(ch.bar.of ?? '') },
-    skill: q('[data-skill]') && { you: at('[data-skill]', 'data-you'), base: at('[data-skill]', 'data-base') }, wantSkill: ch && ch.gate && ch.gate.base ? { you: String(ch.gate.you.k), base: String(ch.gate.base.k) } : null,
+    skill: q('[data-bar]') && { win: at('[data-bar]', 'data-win'), one: at('[data-bar]', 'data-one'), line: q('[data-bar]').textContent, target: q('[data-target]') && q('[data-target]').textContent, meter: at('[data-meter]', 'data-meter'), skillLines: box ? box.querySelectorAll('[data-skill]').length : 0 }, wantSkill: ch && ch.bar && ch.bar.win ? { win: String(ch.bar.win.n), one: String(ch.bar.one ?? ''), at: ch.bar.at, need: ch.bar.need } : null,
     hero: club ? at('#clubHomeStart', 'data-hero') : 'six', heroText: club ? (q('#clubHomeStart') || {}).textContent : '', first: !!q('[data-first-run]'), next: at('[data-next-stage]', 'data-next-stage'),
     moment: q('[data-leak-closed]') && { id: at('[data-leak-closed]', 'data-leak-closed'), fixed: at('[data-leak-closed]', 'data-fixed'), next: !!q('[data-next-up]'), past: /You now/.test(q('[data-leak-closed]').textContent), bb: /BB per 100 hands/.test(q('[data-leak-closed]').textContent), tag: /vs this table/.test(q('[data-leak-closed]').textContent) },
     orbit: !!q('[data-orbit-card]'), concepts: document.querySelector('#modeConcepts .mode-sub').textContent, winrate: (document.querySelector('#modeCash [data-winrate]') || {}).textContent || '',
@@ -122,7 +122,8 @@ try {
     if (c.goal) {
       ok(r.goal && r.goal === r.topId, `${name}: goal ${r.goal} = club-post topLeak ${r.topId}`);
       ok(r.bar && JSON.stringify(r.bar) === JSON.stringify(r.wantBar), `${name}: bar ${JSON.stringify(r.bar)} = chances().bar ${JSON.stringify(r.wantBar)}`);
-      ok(!r.wantSkill || JSON.stringify(r.skill) === JSON.stringify(r.wantSkill), `${name}: skill line ${JSON.stringify(r.skill)} = gate ${JSON.stringify(r.wantSkill)}`);
+      ok(!r.wantSkill || (r.skill && r.skill.win === r.wantSkill.win && r.skill.one === r.wantSkill.one && r.skill.line.startsWith(`Right lately: ${r.wantSkill.at} of ${r.wantSkill.win}`) && (r.wantSkill.one === '' || r.skill.line.includes(`tapping one button: ${r.wantSkill.one}`)) && r.skill.skillLines === 0), `${name}: one window under the goal: ${JSON.stringify(r.skill)} = bar ${JSON.stringify(r.wantSkill)}`);
+      ok(!r.wantSkill || r.wantSkill.need == null || (r.skill.target && r.skill.target.startsWith(`Fixed at about ${r.wantSkill.need} of `) && r.skill.meter === String(Math.min(100, Math.round(100 * r.wantSkill.at / r.wantSkill.need)))), `${name}: target line + meter from the same bar ${JSON.stringify(r.skill)}`);
     }
     if (c.closed) ok(JSON.stringify(r.closedList) === JSON.stringify(c.closed), `${name}: closed list ${JSON.stringify(r.closedList)}`);
     if (c.moment) ok(r.moment && r.moment.id === c.moment && r.moment.fixed === '1' && r.moment.next && r.moment.past && r.moment.bb && r.moment.tag, `${name}: leak-fixed moment: past tense, BB, tag, tally, next up ${JSON.stringify(r.moment)}`);
@@ -162,7 +163,7 @@ try {
     r = await pg.evaluate(() => ({ hero: document.getElementById('clubHomeStart').dataset.hero, text: document.getElementById('clubHomeStart').textContent, link: document.querySelector('#clubHome [data-hero-link]')?.textContent, line: document.querySelector('#clubHome [data-today-status]')?.textContent }));
     ok(r.hero === 'play' && r.text === 'Play at the ClubWPT table' && r.link === 'Practice again' && /Today's practice done: 9 of 12 right/.test(r.line), `B-105: after today's practice the hero is the table ${JSON.stringify(r)}`);
     // glossary sheet: plain line at stage 1, the deeper line from stage 3; opponent types carry how to spot + the default
-    await pg.click('#clubHome .cl-skill .gl-term'); await sleep(200);
+    await pg.click('#clubHome .cl-bar .gl-term'); await sleep(200);
     r = await pg.evaluate(() => ({ on: document.getElementById('glSheet').classList.contains('on'), term: document.getElementById('glSheet').dataset.term, deep: !!document.querySelector('#glSheet [data-gl-deep]'), panel: document.getElementById('panel').classList.contains('on') }));
     ok(r.on && r.term === 'onebutton' && !r.deep && !r.panel, `a tap on a dotted word opens its sheet (not the card under it) ${JSON.stringify(r)}`);
     await pg.click('#glSheet [data-gl-close]');

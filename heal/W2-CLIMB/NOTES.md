@@ -68,3 +68,12 @@ Stage gates I own: Balanced-mix and Orbit math off at 0-1, orbit card and calibr
 
 ## table-shots result
 `node tools/table-shots.js --out w2climb`: TOTAL broken 4, all T11 in the `-8p-after` pass (classic, lounge, arcade, paper; tv 0): the status line "Balanced — no table answer here yet" runs under the size row. **Not from this lane.** Base ac6ead3 checked out in a temp worktree gives the identical break (classic + paper: 2 vs 2 on this branch, same frames, same text). No table code or CSS touched here. The text is `answers.js` NO_TABLE, which belongs to the table / DECIDER lane; W1-WIRE reported 0 before a later data change.
+
+## Send-back 1 (overseer): one window under the goal
+- `leakstate.judge()` now puts one button on the bar's own window (`now40.base`). `barText()` returns `win`, `one`, `line1` ("Right lately: 4 of 8 (tapping one button: 8)") and `line2` ("Fixed at about 31 of 35, and beating one button"). The long sentence uses the same window too. The close still judges the gate on its own window, which includes the family.
+- Home goal: line 1, then a meter (right count vs the target, `data-meter`), then line 2. The separate skill line is gone.
+- Tests updated to the bar's window:
+  - stage-test: 119 pass;
+  - run8-proof and run8-grade: pass;
+  - ledger, constant-policy, run6-leak, run6-leakclosed, run6-today and run6-reward: pass.
+- Re-shot `shots/after/stage1-veteran.png` and `after-close.png`.

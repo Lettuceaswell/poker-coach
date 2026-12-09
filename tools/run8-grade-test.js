@@ -190,7 +190,7 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   const h20 = HM.homeInnerHTML({ top: top(20, 8, 30), chances: ch(20), totalN: 20 });
   ok(!/data-before-now/.test(h20) && /data-bar/.test(h20), 'HEAL B-103: 20 spots = the first window only, no before -> now on home');
   const h30 = HM.homeInnerHTML({ top: top(30, 8, 30), chances: ch(30), totalN: 30 });
-  ok(/data-bar/.test(h30) && /right lately · need/.test(h30) && /data-before-now data-before="0" data-now="50"/.test(HM.beforeNowHTML(ch(30))), 'HEAL B-103 / B-209: 30 spots: the bar on home; before -> now (first 20 -> latest 10) on Progress');
+  ok(/data-bar/.test(h30) && /Right lately: \d+ of \d+/.test(h30) && /data-target>Fixed at about \d+ of \d+/.test(h30) && /data-before-now data-before="0" data-now="50"/.test(HM.beforeNowHTML(ch(30))), 'HEAL B-103 / B-209: 30 spots: the bar on home; before -> now (first 20 -> latest 10) on Progress');
   const e5 = HM.homeInnerHTML({ top: null, chances: null, totalN: 5 }), e25 = HM.homeInnerHTML({ top: null, chances: null, totalN: 25 });
   ok(/too few graded spots to call it clean/.test(e5) && !/Nothing is leaking/.test(e5) && /data-club-empty="early"/.test(e5), 'no mistake over 5 spots: "too few graded spots to call it clean"');
   ok(/Nothing is leaking over 25 graded spots/.test(e25), 'no mistake over 25 spots: clean');

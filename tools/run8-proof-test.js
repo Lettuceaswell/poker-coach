@@ -52,13 +52,13 @@ const seedKeys = (obj) => `if(!sessionStorage.getItem('seeded')){sessionStorage.
 const open = (opts) => newPage(browser, srv.origin, { settings: club, ...opts });
 const READ = () => {
   const home = document.getElementById('clubHome'), vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().height > 0;
-  const top = home && home.querySelector('[data-club-top-leak]'), sk = home && home.querySelector('[data-skill]'), cl = home && home.querySelector('[data-leak-closed]');
+  const top = home && home.querySelector('[data-club-top-leak]'), sk = home && home.querySelector('[data-bar]'), cl = home && home.querySelector('[data-leak-closed]');
   const kids = [...document.querySelectorAll('.menu-inner > *')].filter(vis);
   const ys = kids.map(e => ({ id: e.id || e.className, y: Math.round(e.getBoundingClientRect().top) })).sort((a, b) => a.y - b.y);
   const inner = document.querySelector('.menu-inner');
   return { homeVisible: vis(home), domIndex: [...inner.children].indexOf(home), domLast: inner.children.length - 1, firstByY: ys[0] && ys[0].id,
     top: top && { id: top.getAttribute('data-club-top-leak'), bb: top.getAttribute('data-bb'), text: top.textContent.trim() },
-    sk: sk && { you: sk.getAttribute('data-you'), base: sk.getAttribute('data-base'), of: sk.getAttribute('data-of') }, closed: cl && { id: cl.getAttribute('data-leak-closed'), b: cl.getAttribute('data-acc-before'), n: cl.getAttribute('data-acc-now') },
+    sk: sk && { at: sk.getAttribute('data-at'), one: sk.getAttribute('data-one'), win: sk.getAttribute('data-win'), text: sk.textContent }, closed: cl && { id: cl.getAttribute('data-leak-closed'), b: cl.getAttribute('data-acc-before'), n: cl.getAttribute('data-acc-now') },
     empty: !!(home && home.querySelector('[data-club-empty]')), start: vis(document.getElementById('clubHomeStart')), text: home ? home.innerText : '',
     leakHead: document.getElementById('leakHead').textContent, overflowX: document.documentElement.scrollWidth > innerWidth + 1 };
 };
@@ -91,7 +91,7 @@ try {
   h = await mp.evaluate(READ);
   // HEAL W2-CLIMB: home shows the goal (short name), its bar and the skill line vs one button (B-230); before -> now lives on Progress
   ok(h.top && h.top.id === ID && h.top.bb === String(mid.top.bb) && /river/i.test(h.top.text), `home goal ${h.top && h.top.id} bb ${h.top && h.top.bb} equals store ${mid.top.bb}; words: "${h.top && h.top.text}"`);
-  ok(h.sk && h.sk.you === String(mid.ch.gate.you.k) && h.sk.base === String(mid.ch.gate.base.k) && h.sk.of === String(mid.ch.gate.you.n), `skill line ${JSON.stringify(h.sk)} equals store gate ${JSON.stringify(mid.ch.gate)}`);
+  ok(h.sk && mid.ch.bar.win && h.sk.at === String(mid.ch.bar.at) && h.sk.win === String(mid.ch.bar.win.n) && h.sk.one === String(mid.ch.bar.one ?? '') && /^Right lately: \d+ of \d+/.test(h.sk.text), `the goal's one window ${JSON.stringify(h.sk)} equals the store's bar ${JSON.stringify(mid.ch.bar)}`);
   ok(!h.closed && h.start && !/\bEV\b|equity|MDF/.test(h.text), 'open leak: no closed moment, start button visible, no jargon');
   await mp.screenshot({ path: path.join(SHOTS, 'before-now-home.png') });
   for (const look of ['classic', 'arcade', 'lounge', 'paper', 'tv']) {

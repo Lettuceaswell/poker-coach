@@ -1465,3 +1465,8 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .gl-sheet .gl-d { font-size: 15px; color: #c8c8cc; border-top: 1px solid #2a2a2e; padding-top: 10px; }
 .gl-sheet .gl-ok { height: 52px; font-size: 17px; margin-top: 4px; }
 #menuLeaks[hidden] { display: none; }
+/* HEAL W2-CLIMB send-back: one window under the goal: line, meter (right count vs the target), target */
+.climb .cl-meter { height: 8px; border-radius: 4px; background: rgba(128,128,128,.28); overflow: hidden; margin: 6px 0 4px; }
+.climb .cl-meter i { display: block; height: 100%; background: #f5c84a; border-radius: 4px; }
+.climb .cl-target { font-size: 14px; color: var(--dim); margin: 0; }
+

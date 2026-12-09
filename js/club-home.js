@@ -81,14 +81,17 @@ export function goalName(id, words) {
   return (act && g[act[0]]) || g._;
 }
 const nOf = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
-// the bar (B-209) in one line, from the one bar object: "4 of 8 right lately · need 31 of 35"
+// the bar (B-209) as two lines from the one bar object (HEAL W2-CLIMB send-back: one window for every number):
+// "Right lately: 4 of 8 (tapping one button: 8)" / "Fixed at about 31 of 35, and beating one button"
 export function barShort(bar, c) {
   if (!bar) return '';
   if (bar.path === 'closed' || bar.path === 'fine') return '';
-  if (bar.at == null) { const seen = c && c.before ? c.before.n : 0; return `${seen} of your first ${20} spots played: the bar starts after them`; }
+  if (bar.line1) return bar.line1;
+  if (bar.at == null) { const seen = c && c.before ? c.before.n : 0; return `${seen} of your first ${20} spots played: the count starts after them`; }
   const winN = (bar.of || 0) - (bar.left || 0);
-  return bar.need == null ? `${bar.at} of ${winN} right lately · need 37 of your latest 40` : `${bar.at} of ${winN} right lately · need ${bar.need} of ${bar.of}`;
+  return `Right lately: ${bar.at} of ${winN}`;
 }
+export const barTarget = (bar) => (bar && bar.line2 && bar.path !== 'closed' && bar.path !== 'fine' ? bar.line2 : '');
 // the skill line (B-230): "You: 4 of 12 · one button: 8 of 12" (same spots on both sides)
 export const skillShort = (g) => (g && g.base && g.you && g.you.n ? `You: ${g.you.k} of ${g.you.n} · one button: ${g.base.k} of ${g.base.n}` : '');
 // the win rate (B-246 UI): plain words, buy-ins first, BB and dollars after. wr = ledger winRate(); stake = $ per big blind or null
@@ -131,11 +134,13 @@ export function climbHTML(k) {
   if (k.top) {
     const t = k.top, g = t.n >= PRICE_MIN ? ` data-bb="${t.bb}"` : ' data-early="1"';
     const bar = k.chances ? (k.chances.bar && k.chances.bar.text != null ? k.chances.bar : barText(k.chances)) : null, b = barShort(bar, k.chances);
-    const sk = skillShort(k.chances && k.chances.gate) && `${skillShort(k.chances.gate)}${k.chances.fam ? ' (all flop and turn bets)' : ''}`; // the gate spans the light-call / over-fold pair
+    const tg = barTarget(bar), need = bar && bar.need != null ? bar.need : null; // one window: line 1, the meter and line 2 all read the bar object
+    const fill = need && bar.at != null ? Math.max(0, Math.min(100, Math.round(100 * bar.at / need))) : null;
     const pr = k.practice && k.practice.n ? `<p class="cl-prac" data-practice data-k="${k.practice.ok}" data-n="${k.practice.n}">Practice: ${k.practice.ok} of ${k.practice.n} right${k.practice.base ? ` (one button ${k.practice.base.k})` : ''} · only table hands fix it</p>` : '';
     goal = `<div class="cl-goal" role="button" tabindex="0" data-go="leaks" data-club-top-leak="${esc(t.id)}"${g}><span class="cl-gk">Goal</span> ${esc(goalName(t.id, t.words))}</div>`
-      + (b ? `<p class="cl-bar" data-bar data-need="${bar.need ?? ''}" data-at="${bar.at ?? ''}" data-of="${bar.of ?? ''}">${esc(b)}</p>` : '')
-      + (sk ? `<p class="cl-skill" data-skill data-you="${k.chances.gate.you.k}" data-base="${k.chances.gate.base.k}" data-of="${k.chances.gate.you.n}">${esc(sk)}</p>` : '')
+      + (b ? `<p class="cl-bar" data-bar data-need="${bar.need ?? ''}" data-at="${bar.at ?? ''}" data-of="${bar.of ?? ''}" data-win="${bar.win ? bar.win.n : ''}" data-one="${bar.one ?? ''}">${esc(b)}</p>` : '')
+      + (fill != null ? `<div class="cl-meter" data-meter="${fill}" role="img" aria-label="${bar.at} right of the ${need} that fix it"><i style="width:${fill}%"></i></div>` : '')
+      + (tg ? `<p class="cl-target" data-target>${esc(tg)}</p>` : '')
       + pr;
   } else if (k.empty) goal = `<div class="cl-goal cl-none" data-club-empty="${k.empty}">${esc(k.emptyText || '')}</div>`;
   const fx = k.fixedToday ? `<p class="cl-fixit" data-fixed-it="${k.fixedToday}">&#10003; Fixed it: ${nOf(k.fixedToday, 'practice miss', )} right on the second try today</p>` : '';

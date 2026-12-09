@@ -89,7 +89,7 @@ export function barOf(before, n = 0) {
 // latest window of this spot plus their latest windows, so a constant player who is "right" on one half fails on the other.
 export function judge(seq, prev, total = String(seq || '').length, fam = []) {
   const st = prev && prev.state;
-  const w = windows(seq, total), now = w.now, nowR = winOf(w.xs.slice(-REOPEN_N)), now40 = winOf(w.xs.slice(w.before.n).slice(-ABS_MAX)) /* the absolute path's window: all chances after the first, up to 100 */;
+  const w = windows(seq, total), now = w.now, nowR = winOf(w.xs.slice(-REOPEN_N)), x40 = w.xs.slice(w.before.n).slice(-ABS_MAX), now40 = { ...winOf(x40), base: baseline(x40) } /* the absolute path's window: all chances after the first, up to 100; base = one button on the SAME spots (HEAL W2-CLIMB: the bar shows one window) */;
   const bar = barOf(w.before, now40.n);
   const gateXs = [...w.xs.slice(w.before.n).slice(-N), ...fam.flatMap(f => { const v = windows(f); return v.xs.slice(v.before.n).slice(-N); })];
   const base = baseline(gateXs), gk = winOf(gateXs);
@@ -183,9 +183,14 @@ export function barText(c) {
   const need = c.bar && c.bar.need !== undefined ? c.bar.need : null;
   const left = firstLeft ? null : Math.max(0, of - win.n);
   const at = firstLeft ? `you have ${c.before.n} of your first ${N} spots; the latest spots count after them` : `you are at ${win.k} of ${win.n}${left ? ` (${left} more spots to fill it)` : ''}`;
-  // the one-button gate (B-230), its numbers once: on the light-call / over-fold pair it covers every flop and turn bet he faced
-  const g = c.gate, base = g && g.base ? ` and beat pressing one button${c.fam ? ' on all flop and turn bets' : ''} (lately you ${g.you.k} of ${g.you.n}, always ${polWord(g.base.policy)} ${g.base.k} of ${g.base.n})` : '';
+  // the one-button gate (B-230), shown on the bar's own window (HEAL W2-CLIMB: one window, one set of numbers; the close itself
+  // still judges the gate on judge()'s gate window, which adds the other half of the family)
+  const wb = win.base, g = c.gate, gated = !!(g && g.base);
+  const oneLine = wb && !firstLeft ? ` (tapping one button: ${wb.k})` : '';
+  const line1 = firstLeft ? `${c.before.n} of your first ${N} spots played: the count starts after them` : `Right lately: ${win.k} of ${win.n}${oneLine}`;
+  const line2 = `Fixed at about ${need == null ? `${FAST_K} of ${FAST_N}` : `${need} of ${of}`}${gated ? ', and beating one button' : ''}`;
+  const base = gated ? ` and beat pressing one button${c.fam ? ' on all flop and turn bets' : ''}${wb && !firstLeft ? ` (always ${polWord(wb.policy)}: ${wb.k} of the same ${win.n})` : ''}` : '';
   const orFast = of > FAST_N ? ` (or ${FAST_K} of your latest ${FAST_N})` : '';
   const target = need == null ? `Closes at ${FAST_K} of your latest ${FAST_N} right` : `Closes at ${need} of your latest ${of} right${orFast}`;
-  return { path, need, of, at: firstLeft ? null : win.k, left, base: g && g.base, you: g && g.you, fam: !!c.fam, text: `${target}${base}; ${at}.` };
+  return { path, need, of, at: firstLeft ? null : win.k, win: firstLeft ? null : { k: win.k, n: win.n }, one: wb && !firstLeft ? wb.k : null, left, base: g && g.base, you: g && g.you, fam: !!c.fam, line1, line2, text: `${target}${base}; ${at}.` };
 }
