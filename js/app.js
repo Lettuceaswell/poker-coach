@@ -1563,10 +1563,10 @@ function brDetail(br, g) {
   // it was priced between two sizes (B-101). B-117: a choice worth more than a softened pick is never said to "risk more".
   const pk = BRV.shortLabel(br.options.find(o => o.key === g.pick).label);
   const tail = g.tier === 'best' ? (g.chosen === g.pick ? ' (your choice)' : ', yours is worth the same')
-    : g.chosenBB > g.bestBB ? ', yours is worth a little more on our main read; the pick holds up better if the table plays differently'
+    : g.chosenBB > g.bestBB ? ', yours pays a bit more on our read; the pick holds up if we read them wrong' // W1-WIRE: shorter (T11 on 8-max After I act)
     : g.tier === 'fine' || g.tier === 'good' ? `, yours is within ${G.r1(G.fineBar(g.pot))} BB of it`
     : '';
-  return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · your size priced between the two nearest sizes (estimate)' : ''}`;
+  return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · your size priced between two sizes (estimate)' : ''}`;
 }
 // rec.br for a graded table answer (live and late grades write the same shape)
 function brRecord(br, g) {
@@ -1603,7 +1603,7 @@ function lateGrade(job, r, spot) {
   H.lateGraded(rec, true);
   CP.noteLate();
   if (graded && graded.rec === rec) { // still on screen: swap the "Not graded" chip for the real one
-    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${g.label}</span> ${rec.pos} · ${rec.hand}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
+    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${g.label}</span> ${rec.pos} · ${lineHand(rec.hand)}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
     const st = $('status'); if (st && st.querySelector('[data-early]')) st.innerHTML = graded.html;
   }
 }
