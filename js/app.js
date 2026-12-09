@@ -1348,7 +1348,7 @@ function postflopSpot() {
   if (way === 2) pf.request(game, heroI, S && S.strat ? S.strat : null).catch(() => {});
   // exactly three on the river: the three-player solve (pf.request3), the estimate until it lands or if it times out
   const t3 = !isClub() && way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
-  const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need, potBB: game.totalPot / BB, // potBB: the Fine bar (grade.js)
+  const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need, potBB: game.totalPot / BB, provenance: e.provenance || 'rule', // potBB: the Fine bar (grade.js); provenance: B-223
     pos, hand: desc, mix, quality: 'estimate', estimate: true, way,
     why: `${way > 2 ? way + '-way ' : ''}estimate, rough · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
   };
@@ -1388,9 +1388,9 @@ function startBrJob() {
     onResult: (r) => {
       if (job.late) lateGrade(job, r, spot); // he already acted: write the grade back into his record (B-005)
       if (brJob !== job) return; job.ms = Date.now() - job.t0;
-      const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick });
+      const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick, answer: r }); // HEAL B-098/B-238: answer carries bluffVsStation
       const insane = why ? null : sanityGate(spot, r); // B-057: an option value that is impossible from here withholds the answer
-      if (why) { job.state = 'estimate'; job.withheld = why; } // trust gate (js/trust-gate.js)
+      if (why) { job.state = 'estimate'; job.withheld = why; job.price = r && r.price; } // trust gate (js/trust-gate.js); job.price feeds gradeWithheld (B-098)
       else if (insane) { job.state = 'estimate'; job.insane = insane; CP.noteGate(insane); }
       else { job.state = 'ready'; job.result = r; }
       onBrUpdate();
@@ -1407,7 +1407,7 @@ function releaseBr() {
 function attachBr(sp) {
   const job = startBrJob();
   sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brInsane = job.insane || null;
-  if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); withRoll(sp); }
+  if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); sp.provenance = job.result.provenance || 'model'; withRoll(sp); }
   return sp;
 }
 const balRows = (mix) => `<div class="mixrows">${mix.filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq).map((m, i) =>
@@ -1574,7 +1574,7 @@ function lateGrade(job, r, spot) {
   const L = job.late; job.late = null;
   if (!L || !r || L.rec.lateGraded) return;
   const rec = L.rec;
-  const why = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick }) || (spot && sanityGate(spot, r));
+  const why = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r }) || (spot && sanityGate(spot, r));
   if (why) { rec.lateWithheld = why; H.lateGraded(rec, false); return; }
   const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot });
   if (!g) return;

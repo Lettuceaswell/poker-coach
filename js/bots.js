@@ -13,14 +13,18 @@ export const PERSONA_KEYS = Object.keys(PERSONAS);
 // ClubWPT Gold pool archetypes (opt-in via makeBot opts.pool === 'clubwpt'). Same fields as PERSONAS.
 // Never shown on any screen before the read-the-table reveal.
 export const CLUB_PERSONAS = {
-  reg: { play: 4.8, raise: 5.5, threeBet: 11, aggr: 0.6, bluff: 0.1, stick: 0.8, noise: 0.05, fcut: 0.18, fcutL: 0.5, fcutR: 0.3, rraise: 0.85 },
-  casual: { play: 4.2, raise: 7, threeBet: 14, aggr: 0.15, bluff: 0.02, stick: 1.3, noise: 0.12, fcut: 0.32, fcutL: 0.95, fcutR: 0.5, rraise: 0.9 },
-  fish: { play: 4, raise: 4.8, threeBet: 13, aggr: 0.2, bluff: 0.03, stick: 2.3, noise: 0.16, fcut: 0.5, fcutL: 1.5, fcutR: 0.8, rraise: 0.9 },
-  bigfish: { play: 2.5, raise: 5, threeBet: 13, aggr: 0.2, bluff: 0.03, stick: 2.1, noise: 0.18, fcut: 0.33, fcutL: 1.4, fcutR: 0.75, rraise: 0.9 },
-  maniac: { play: 3, raise: 5, threeBet: 9, aggr: 0.75, bluff: 0.28, stick: 1.2, noise: 0.12, fcut: 0.17, fcutL: 0.55, fcutR: 0.3 },
+  // Preflop fields (play, raise, threeBet, stick, noise) are unchanged since run 7: the preflop pool tree (data/preflop-8-pool.*) is built from them.
+  // Postflop fields retuned by HEAL/W1-POOL (B-096) to tools/score/pool-targets.json (ASSUMPTION bands, sources there); check with
+  // node tools/heal/pool-target-test.js. fcut/fcutL/fcutR = fold bar flop/turn/river; mwk = multiway call softening (callEq);
+  // bluff = flop/turn stab rate, bluffR = river (bluffOf); rraise = river raise bar.
+  reg: { play: 4.8, raise: 5.5, threeBet: 11, aggr: 0.6, bluff: 0.45, bluffR: 0.15, stick: 0.8, noise: 0.05, fcut: 0.28, fcutL: 0.28, fcutR: 0.35, rraise: 0.85, mwk: 0.4 },
+  casual: { play: 4.2, raise: 7, threeBet: 14, aggr: 0.25, bluff: 0.3, bluffR: 0.02, stick: 1.3, noise: 0.12, fcut: 0.5, fcutL: 0.6, fcutR: 0.75, rraise: 0.9, mwk: 0.4 },
+  fish: { play: 4, raise: 4.8, threeBet: 13, aggr: 0.36, bluff: 0.3, bluffR: 0.03, stick: 2.3, noise: 0.16, fcut: 0.8, fcutL: 0.85, fcutR: 0.95, rraise: 0.9, mwk: 0.4 },
+  bigfish: { play: 2.5, raise: 5, threeBet: 13, aggr: 0.4, bluff: 0.3, bluffR: 0.03, stick: 2.1, noise: 0.18, fcut: 0.6, fcutL: 0.62, fcutR: 0.74, rraise: 0.9, mwk: 0.4 },
+  maniac: { play: 3, raise: 5, threeBet: 9, aggr: 0.75, bluff: 0.6, bluffR: 0.35, stick: 1.2, noise: 0.12, fcut: 0.34, fcutL: 0.36, fcutR: 0.38, mwk: 0.4 },
 };
 // Bump when a ClubWPT-only decide() formula changes without a CLUB_PERSONAS value change; folded into the pool hash so pool-check.json goes stale.
-export const CLUB_MODEL_VERSION = 4; // 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR
+export const CLUB_MODEL_VERSION = 6; // 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
 export const CLUB_WEIGHTS = { reg: 0.15, casual: 0.30, fish: 0.30, bigfish: 0.15, maniac: 0.10 };
 const CLUB_KEYS = Object.keys(CLUB_PERSONAS);
 function drawClub(rng) {
@@ -48,6 +52,19 @@ export function makeBot(taken = new Set(), rng = Math.random, opts = null) {
   };
 }
 
+// ClubWPT-only (B-096, HEAL/W1-POOL): the call test sees equity vs random hands per opponent, softened. Equity vs k random hands
+// is about (equity vs one)^k, so the raw number punished every multiway call (a station folded 50-75% to a flop bet 3-way while
+// folding 12% heads-up). callEq = e^(1/(1 + mwk*(opps-1))): mwk 1 = judge the hand as if heads-up, 0 = the raw multiway number.
+// The value and raise bars already scale with the number of opponents (valueT/raiseT below); only the call bar did not.
+// poolbr.modelDist applies the same transform to its call threshold (exact: x^w is monotone).
+export const callExp = (P, opps) => (P.mwk != null && opps > 1 ? 1 / (1 + P.mwk * (opps - 1)) : 1);
+export const callEq = (e, P, opps) => { const w = callExp(P, opps); return w === 1 ? e : Math.pow(Math.max(0, e), w); };
+// ClubWPT-only (B-096): bluffR = how often a checked-to player bets (or raises) without a hand on the RIVER; P.bluff covers flop
+// and turn. Passive players stab a flop or turn now and then but rarely bluff the river (CLUBWPT.md B6, ASSUMPTION).
+export const bluffOf = (P, street) => (street === 'river' && P.bluffR != null ? P.bluffR : P.bluff);
+// Bluff-raise rate when facing a bet: 0.4 x the stab rate, 0.25 x on the river (micro-stakes river raises are value-heavy;
+// ASSUMPTION, keeps a river raise a strong-hand signal now that river calls are tighter, run8-br-test posterior check).
+export const raiseBluffOf = (P, street) => bluffOf(P, street) * (street === 'river' && P.bluffR != null ? 0.25 : 0.4);
 const roundTo = (x, unit) => Math.max(unit, Math.round(x / unit) * unit);
 
 export function decide(game, seat, rng = Math.random) {
@@ -91,7 +108,7 @@ export function decide(game, seat, rng = Math.random) {
 
   if (L.canCheck) {
     if (e > valueT && r < 0.45 + P.aggr * 0.5 && L.canRaise) return raise(pot * (0.45 + rng() * 0.4));
-    if (r < P.bluff && L.canRaise) return raise(pot * 0.5);
+    if (r < bluffOf(P, game.street) && L.canRaise) return raise(pot * 0.5);
     return call();
   }
   const potOdds = L.toCall / (pot + L.toCall);
@@ -99,7 +116,7 @@ export function decide(game, seat, rng = Math.random) {
     return raise(game.currentBet * 2.5 + pot * 0.3);
   }
   const fc = game.street === 'river' && P.fcutR != null ? P.fcutR : (game.street !== 'flop' && P.fcutL != null) ? P.fcutL : (P.fcut || 0); // ClubWPT-only postflop fold bars (absent in PERSONAS): fcut flop, fcutL turn/river
-  if (e * P.stick > potOdds + fc) return call();
-  if (rng() < P.bluff * 0.4 && L.canRaise && game.raiseCount < 3) return raise(game.currentBet * 2.5);
+  if (callEq(e, P, opps) * P.stick > potOdds + fc) return call();
+  if (rng() < raiseBluffOf(P, game.street) && L.canRaise && game.raiseCount < 3) return raise(game.currentBet * 2.5);
   return fold();
 }

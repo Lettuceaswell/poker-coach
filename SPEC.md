@@ -329,3 +329,22 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - **B-246 (built, data):** win rate per 100 hands with a 95% range, also in buy-ins.
 - **B-162 (built):** ClubWPT decisions are booked into the records when the hand is saved, not when he acts.
 - **B-112 (partial):** Progress and Stats say "postflop answers without a mistake, Close counts". The warm-up end screen still counts Best only.
+### "vs this table" pool model and trust gate (HEAL/W1-POOL, 2026-12-09)
+
+- B-096 (decision a, built): The pool has written targets. `tools/score/pool-targets.json` holds fold-to-bet bands per archetype × street × heads-up/multiway, by bet size (a third / two thirds / a pot), plus VPIP/PFR/WTSD/AF. Each band carries a source (pokermda, GG NL10-50 research, the frozen v8 gauge) or an ASSUMPTION label. Rules:
+  - a station's turn fold ≤ its flop fold + 5 points;
+  - folds rise with bet size;
+  - only a big river bet makes stations fold notably more;
+  - model and bots within 6 points.
+
+  Bots (`js/bots.js` CLUB_PERSONAS postflop fields, `mwk` multiway call softening, river `bluffR`, river bluff-raise 0.25×) and the model (`poolbr.modelDist`) are retuned to land in band. CLUB_MODEL_VERSION 6. Gate: `node tools/heal/pool-target-test.js`. Preflop persona fields are unchanged; the preflop pool file is built from them.
+- B-098 (decision a, built): The trust gate is two-sided. These are withheld (not graded):
+  - "care" bet-bluffs into a station;
+  - river call/raise picks facing a bet;
+  - every multiway bet/raise pick, on any street.
+
+  `trustGate.gradeWithheld` grades a withheld turn/river facing-bet spot on equity vs the price (±10 points). A fold well above the price is a miss, the same as a call well below it. The answer carries `price {eq, need}`. The ledger (club-post-leaks.js) still has to read it.
+- B-238 (decision a, gate half): Bluff picks into a station read stay withheld after the retune (3 of 36 seeded answers still pick one).
+- B-256 (decision a, data half): Each table answer carries `readSensitive` and `sensitivity.flipsIf` ('foldMore' / 'foldLess' / both). Villain fold rates are re-priced ±10 points; a flip means another kind of play wins by more than 0.1 BB. The screen sentence is for the text lane.
+- B-223 / B-260 (data half): Every answer has `provenance`: 'solved' (pool preflop solve), 'model' (table model), or 'rule' (ranges.js price-vs-chance rule of thumb, used for multiway estimates).
+- B-259 (b, partial): The playout continuation is equity-based. Later villain bets narrow his range. A draw semi-bluffs when checked to; calls follow equity vs price. No check-raises yet.

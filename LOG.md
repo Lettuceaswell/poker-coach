@@ -684,3 +684,47 @@ Still failing:
 - app.js grade(): Balanced by grade.js, chip label with its BB, Not graded with why, mix words; brDetail/brRecord/lateGrade (pot, off-menu); B-255 re-grade when option values land; replay chips via recordGrade; hand list never "−0.0"; potBB on postflop spots; tag() early solve.
 - postflop-coach.js: `heroReply` + forced-hand best reply (B-199). history.js: priceOf/PRICE_EXPLOIT/riskOf delegate to grade.js.
 - Test: `node tools/heal/grade-test.js` (80 checks: the grade table, Fine bar, monotonic, every surface agrees, off-tree min-bet/25%/150%/all-in/min-raise, flush best reply, zero-cost mixes, B-093, provenance, mix words, no close/−0.0/old words, B-019 recheck). Updated to the new scale: r1-grading-test, run8-grade-test, tools/score/v8/ui-lib.js closeWord ("near tie").
+## HEAL / W1-POOL (2026-12-09): honest pool model, bots and trust gate
+
+B-096, B-098, B-238 (gate half), B-259 (partial), B-256, B-223, B-166, B-192, B-057 re-check, B-085 (flag). Detail and proof: `heal/W1-POOL/NOTES.md`.
+
+- **Targets** (`tools/score/pool-targets.json`): fold-to-bet bands per archetype × street × HU/MW, by size class, plus VPIP/PFR/WTSD/AF. Each band is sourced or labelled ASSUMPTION. Sim: `tools/score/pool-sim.js` (seeded natural + probe passes; the model is priced on a random share of the bots' own decisions). Checker: `tools/score/pool-check-targets.js`.
+- **Retune** (`js/bots.js`, CLUB_MODEL_VERSION 6; `js/postflop/poolbr.js modelDist` mirrors it):
+  - postflop fold bars fcut/fcutL/fcutR;
+  - stab rate `bluff` (flop/turn) and `bluffR` (river), via `bluffOf`;
+  - `mwk` multiway call softening, `callEq = e^(1/(1+mwk·(opps−1)))`;
+  - river bluff-raise 0.25×, via `raiseBluffOf`.
+
+  Preflop fields are unchanged (the pool preflop file is built from them). data/pool-check.json is regenerated with `--frozen` (inBand true, hash c11f0d06069ffe9c).
+- **Engine** (`poolbr.js`):
+  - Equity-based hero continuation (heroView): later bets narrow his range, a draw semi-bluffs when checked to, calls follow equity vs price. `opts.oldContinuation` keeps the old one for comparisons.
+  - Read sensitivity at ±10 fold points: `readSensitive`, `sensitivity.flipsIf`.
+  - `provenance`, `price {eq, need}`, `bluffVsStation`, `cut`.
+  - Big multiway river: always the cut tree at 5+ players, plus a work budget.
+- **Gate** (`js/trust-gate.js`): withholds care bluffs into stations, river call/raise, and every multiway bet/raise. `gradeWithheld` grades turn/river facing-bet spots two-sided on equity vs price.
+- `ranges.js` estimate gives provenance 'rule'; `pool-answer.js` gives 'solved' and flags JTo/KJo/A6o-type cold calls vs early opens (`outOfLine`, B-085). `js/app.js` passes `answer` to the gate, keeps `job.price` and passes provenance through.
+
+Fold to the first bet of a street, % (bots / model), 4 × 30k hands per archetype:
+
+| archetype | flop HU | turn HU | river HU | flop MW | turn MW | river MW | WTSD |
+|---|---|---|---|---|---|---|---|
+| reg before | 49 / 60 | 79 / 77 | 60 / 60 | 74 / 77 | 88 / 86 | 89 / 91 | 27.6 |
+| reg after | 53 / 47 | 50 / 49 | 52 / 53 | 59 / 59 | 57 / 54 | 57 / 57 | 27.2 |
+| casual before | 26 / 23 | 90 / 90 | 46 / 45 | 66 / 73 | 95 / 95 | 79 / 78 | 32.1 |
+| casual after | 47 / 51 | 44 / 44 | 49 / 49 | 56 / 54 | 53 / 52 | 52 / 53 | 28.9 |
+| fish before | 12 / 13 | 73 / 73 | 34 / 33 | 54 / 54 | 89 / 90 | 70 / 70 | 39.2 |
+| fish after | 30 / 30 | 31 / 31 | 33 / 33 | 42 / 42 | 41 / 41 | 40 / 40 | 40.6 |
+| bigfish before | 10 / 13 | 80 / 80 | 40 / 41 | 47 / 49 | 91 / 90 | 76 / 78 | 37.2 |
+| bigfish after | 25 / 25 | 26 / 27 | 35 / 33 | 35 / 36 | 37 / 37 | 40 / 39 | 43.9 |
+| maniac before | 13 / 13 | 65 / 63 | 33 / 36 | 54 / 58 | 79 / 78 | 70 / 74 | 30.3 |
+| maniac after | 32 / 31 | 37 / 37 | 35 / 36 | 44 / 45 | 46 / 45 | 38 / 38 | 34.7 |
+
+Target test: before 137 failures, after 138/138 rows in band. By size, a station's river fold now runs a third / two thirds / a pot: fish 26 / 37 / 44, bigfish 26 / 35 / 45.
+
+How to test:
+- `node tools/heal/pool-target-test.js [--table]` (about 3.5 min, 4 workers);
+- `node tools/heal/pool-gate-test.js` (gate, provenance, 36 seeded answers, B-166/B-192/B-085);
+- `node tools/heal/pool-continuation-examples.js` (B-259 before/after);
+- `node tools/pool-check-r8.js --frozen`.
+
+Drill data (data/postflop-club-drills.json) is stale until the drill lane re-prices it: run8-drills-test fails the hash check.

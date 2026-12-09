@@ -147,7 +147,8 @@ export function equityVsRanges(hero, board, villains, sims = 600, rng = Math.ran
   return done ? won / done : null;
 }
 
-// Quick advice from equity vs pot odds. Returns a mix like the solver's.
+// Quick advice from equity vs pot odds. Returns a mix like the solver's. provenance 'rule' (B-223/B-260): a rule of thumb
+// (call when your chance to win beats the price; bet when well ahead; never a bluff), never 'our model'.
 export function estimate(game, heroSeat, strat) {
   const hero = game.players[heroSeat];
   const { ranges, quality } = preflopRanges(game, strat);
@@ -175,7 +176,7 @@ export function estimate(game, heroSeat, strat) {
     if (eq >= raiseT && L.canRaise) mix.push({ t: 'r', to: Math.min(L.maxTo, Math.max(L.minTo, game.currentBet * 3)) / game.bb, freq: 1 });
     else if (eq >= need) mix.push({ t: 'c', freq: 1 });
     else mix.push({ t: 'f', freq: 1 });
-    return { mix, eq, need, villains: k, quality };
+    return { mix, eq, need, villains: k, quality, provenance: 'rule' };
   }
-  return { mix, eq, need: 0, villains: k, quality };
+  return { mix, eq, need: 0, villains: k, quality, provenance: 'rule' }; // B-223: price vs chance to win, a rule of thumb, not the table model
 }

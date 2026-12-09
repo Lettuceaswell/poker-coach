@@ -29,7 +29,7 @@
 //  * Intervals: 95% from the per-world sample variance (normal approx, batches of 64 worlds);
 //    exact enumeration reports a numerical half-width of one chip (1/bb BB: the engine floors rake to whole chips).
 import { evalHand, chen } from '../cards.js';
-import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION } from '../bots.js';
+import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION, callExp, bluffOf, raiseBluffOf } from '../bots.js';
 import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
 
@@ -40,13 +40,13 @@ const SIMS = 160; // decide()'s equity sample count
 // 'reg': every seat is the regular. 'shifted': CLUB_WEIGHTS mix with every archetype 20% tighter
 // (stick x0.8; preflop play threshold x1.2 = a higher chen bar = fewer hands) and 20% more
 // aggressive (aggr, bluff x1.2, aggr capped at 0.95).
-const SHIFT = { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2 };
+const SHIFT = { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2, bluffR: 1.2 };
 function shifted() {
   const out = {};
   for (const a of ARCH) {
     const P = { ...CLUB_PERSONAS[a] };
-    for (const k of Object.keys(SHIFT)) P[k] *= SHIFT[k];
-    P.aggr = Math.min(0.95, P.aggr); P.bluff = Math.min(0.95, P.bluff);
+    for (const k of Object.keys(SHIFT)) if (P[k] != null) P[k] *= SHIFT[k];
+    P.aggr = Math.min(0.95, P.aggr); P.bluff = Math.min(0.95, P.bluff); if (P.bluffR != null) P.bluffR = Math.min(0.95, P.bluffR);
     out[a] = P;
   }
   return out;
@@ -254,6 +254,10 @@ function flopTables(board, M) {
   flopTableLists.set(key, l);
   return l;
 }
+// B-166: 5+ player rivers price every posterior hand with Monte Carlo; 2000 deals each made a 6-way river take 10 s+ on a phone.
+// Since the 5+ player river uses the cut tree the deal count barely moves the time (6-way: 1.3 s at 4000 vs 1.2 s at 500), and 500
+// deals biased a 4-way river edge by 0.04 equity (BR-004 fidelity failed), so 4-way+ rivers get 4000 (deals that clash with the hand drop out).
+const RIVER_MC_BIG = 4000;
 export function equityVsRandom(board, nOpp, c1, c2) {
   nOpp = Math.max(1, nOpp);
   if (board.length === 5) {
@@ -263,7 +267,7 @@ export function equityVsRandom(board, nOpp, c1, c2) {
     if (!m) { m = new Map(); cacheSet(riverE, bk, m, 300); }
     const ck = (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1) * 8 + nOpp;
     let v = m.get(ck);
-    if (v === undefined) { v = nOpp === 2 ? eExact2(riverTable(board), c1, c2) : eMC(board, nOpp, c1, c2, 2000); m.set(ck, v); }
+    if (v === undefined) { v = nOpp === 2 ? eExact2(riverTable(board), c1, c2) : eMC(board, nOpp, c1, c2, nOpp >= 4 ? RIVER_MC_BIG : 2000); m.set(ck, v); }
     return v;
   }
   const key = boardKey(board) + '|' + nOpp + '|' + (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1);
@@ -280,7 +284,8 @@ export function equityVsRandom(board, nOpp, c1, c2) {
     }
     v = sum / n;
   } else {
-    const M = nOpp >= 2 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = 48, step = Math.max(1, Math.floor(M / MC_M));
+    const big = nOpp >= 4; // B-166: 5+ players price thousands of hands per seat; the lighter design keeps a 6-way answer near a second
+    const M = big ? FLOP_RUNOUTS : nOpp >= 2 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = big ? 24 : 48, step = Math.max(1, Math.floor(M / MC_M));
     const tl = flopTables(board, M);
     let sumI = 0, corr = 0, nI = 0, nC = 0;
     for (let m = 0; m < tl.length; m++) {
@@ -337,7 +342,8 @@ export function modelDist(P, E, v) {
     let pValue = 0, pBluff = 0;
     if (v.canRaise) {
       pValue = pV * c;
-      pBluff = pV * Math.max(0, P.bluff - c) + (1 - pV) * Math.min(1, P.bluff);
+      const bl = bluffOf(P, v.street);
+      pBluff = pV * Math.max(0, bl - c) + (1 - pV) * Math.min(1, bl);
     }
     for (const f of SIZE_BINS) out.push({ type: 'raise', to: raiseTo(v.pot * f), p: pValue / SIZE_BINS.length });
     if (pBluff > 0) out.push({ type: 'raise', to: raiseTo(v.pot * 0.5), p: pBluff });
@@ -349,10 +355,11 @@ export function modelDist(P, E, v) {
     const gR = pGreater(E, P.noise, raiseTr);
     const pRaise = raiseOK ? P.aggr * gR : 0;
     const cT = (po + (v.street === 'river' && P.fcutR != null ? P.fcutR : v.street !== 'flop' && P.fcutL != null ? P.fcutL : (P.fcut || 0))) / P.stick; // matches decide(): call iff e*stick > potOdds + fcut (flop) / fcutL (turn, river)
-    const gC = pGreater(E, P.noise, cT);
-    const pCall = Math.max(0, gC - (raiseOK ? P.aggr * pGreater(E, P.noise, Math.max(raiseTr, cT)) : 0));
+    const w = callExp(P, opps), cTe = w === 1 ? cT : cT > 0 ? Math.pow(cT, 1 / w) : cT; // bots.callEq: e^w > cT  <=>  e > cT^(1/w)
+    const gC = pGreater(E, P.noise, cTe);
+    const pCall = Math.max(0, gC - (raiseOK ? P.aggr * pGreater(E, P.noise, Math.max(raiseTr, cTe)) : 0));
     const q0 = Math.max(0, 1 - pRaise - pCall);
-    const pBR = v.canRaise && v.rc < 3 ? q0 * P.bluff * 0.4 : 0;
+    const pBR = v.canRaise && v.rc < 3 ? q0 * raiseBluffOf(P, v.street) : 0;
     if (pRaise > 0) out.push({ type: 'raise', to: raiseTo(v.cb * 2.5 + v.pot * 0.3), p: pRaise });
     if (pBR > 0) out.push({ type: 'raise', to: raiseTo(v.cb * 2.5), p: pBR });
     out.push({ type: 'call', to: 0, p: pCall });
@@ -693,6 +700,23 @@ function drawEntry(p, rng) {
 }
 
 // ---------------------------------------------------------------- worlds, villain distributions
+// B-256 read-sensitivity: move `d` (0..1, + = they fold more) between call and fold when a villain faces a bet. Forward play only;
+// the posterior (what they did before) is never shifted.
+function shiftFold(raw, d) {
+  if (!d) return raw;
+  const f = raw.find(e => e.type === 'fold'), c = raw.find(e => e.type === 'call');
+  if (!f || !c) return raw;
+  const out = raw.map(e => ({ ...e })), F = out[raw.indexOf(f)], C = out[raw.indexOf(c)];
+  const m = d > 0 ? Math.min(d, C.p) : -Math.min(-d, F.p);
+  F.p += m; C.p -= m;
+  return out;
+}
+// B-166: big multiway rivers (5+ players) cut the tree: a player facing a bet only calls or folds (his raise chance becomes a call).
+function noReraise(raw) {
+  let r = 0; for (const e of raw) if (e.type === 'raise') r += e.p;
+  if (!r) return raw;
+  return raw.filter(e => e.type !== 'raise').map(e => (e.type === 'call' ? { ...e, p: e.p + r } : e));
+}
 function normalizeEntries(L, entries, sbUnit) {
   // map raw policy entries to legal (type,to) keyed columns; returns Map key -> {type,to,p}
   const m = new Map();
@@ -732,7 +756,7 @@ function worldDist(ctx, st, pos, w, L) {
   const E = equityVsRandom(boardOf(ctx, w, st), opps, w.c1[pos], w.c2[pos]);
   const P = ctx.params[ARCH[w.arch[pos]]];
   const raw = modelDist(P, E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps, street: st.street });
-  return normalizeEntries(L, raw);
+  return normalizeEntries(L, ctx.foldShift ? shiftFold(raw, ctx.foldShift) : raw);
 }
 function sampleWorld(ctx, rng) {
   const { m, h } = ctx.st;
@@ -829,7 +853,9 @@ function nodeDists(ctx, wd, st, pos) {
       ent = memo.get(key);
       if (!ent) {
         const raw = modelDist(ctx.params[ARCH[a]], E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps, street: st.street });
-        ent = normalizeEntries(L, raw); memo.set(key, ent);
+        let r1 = ctx.foldShift ? shiftFold(raw, ctx.foldShift) : raw;
+        if (ctx.cut && !L.canCheck) r1 = noReraise(r1);
+        ent = normalizeEntries(L, r1); memo.set(key, ent);
       }
     }
     for (const [k, e] of ent) {
@@ -845,8 +871,10 @@ function heroLaterOptions(st) {
   return L.canCheck ? [{ type: 'check' }] : [{ type: 'fold' }, { type: 'call' }];
 }
 // returns Float64Array(N) of hero net chips per world, conditional on world
+const TREE_WORK_MAX = 1.5e6; // B-166: world x node visits before a river answer switches to the cut tree
 function evalTree(ctx, wd, sc, st, R) {
   const N = wd.N, m = st.m;
+  if (ctx.workMax && (ctx.work += N) > ctx.workMax) throw new Error('river-tree-budget');
   if (st.term) {
     const V = new Float64Array(N), plan = settlePlan(st, ctx.rake);
     if (plan.fixed !== undefined) { V.fill(plan.fixed); return V; }
@@ -880,7 +908,8 @@ function evalTree(ctx, wd, sc, st, R) {
 }
 
 // ---------------------------------------------------------------- flop/turn rollouts (hero later = fixed heuristic)
-const CONTINUATION_ROLL = 'After this choice I assume you play on like this: check and call or fold by how often your hand wins against the hands they could hold compared with the price of the call (a little less willing once your own bet is raised), and bet about two thirds of the pot again when you are well ahead. Their moves are drawn from our model of how this table plays.';
+const CONTINUATION_ROLL = 'After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.';
+const CONTINUATION_RIVER_CUT = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold. With this many players I shorten it: once someone bets, the others only call or fold.';
 const CONTINUATION_RIVER = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.';
 function heroQ(ctx, w, st) { // hero win share vs the posterior (pseudo hands), cached per board+live set
   const b = boardOf(ctx, w, st), { m, h } = st;
@@ -905,27 +934,99 @@ function heroQ(ctx, w, st) { // hero win share vs the posterior (pseudo hands), 
   ctx.qCache.set(key, q);
   return q;
 }
-function heroHeuristic(ctx, w, st) {
-  const L = legalAt(st, st.h), q = heroQ(ctx, w, st), pot = totalPot(st);
+// HEAL/W1-POOL (B-192, B-259): hero's later decisions in flop/turn rollouts.
+// heroView = hero's standing against the posterior's pseudo hands, updated for what the villains did AFTER this decision:
+//   each later bet/raise by a seat re-weights that seat's pseudo hands by how strong they are among that seat's pseudo hands on the
+//   board it was made on (weight = stab rate + (1 - stab rate) * rank^2; for a raise the stab rate is 0.4 x). Before this, a later bet
+//   changed nothing, so hero called it with the hands he held at the root and checks were priced far below a check-fold (B-192:
+//   check -9.8 BB in a 5-way pot). ASSUMPTION: a rough, rank-based stand-in for the model's own bet chances, stated in CONTINUATION_ROLL.
+//   q  = share of the pot hero wins with the board as it is now (made hands only)
+//   eq = share he wins once the board is complete (draws count): each pseudo hand gets its own completion from a fixed shuffled deck.
+const SEMI = { minEq: 0.3, minGain: 0.12, maxOpps: 2 }; // B-259 semi-bluff credit: checked to, a draw (eq - q >= 0.12, eq >= 0.3), 1-2 opponents
+function heroView(ctx, w, st, agg) {
+  const b = boardOf(ctx, w, st), { m, h } = st;
+  let mask = 0; for (let j = 0; j < m; j++) if (j !== h && !st.folded[j]) mask |= 1 << j;
+  const live = agg ? agg.filter(a => (mask >> a.pos) & 1) : [];
+  const key = boardKey(b) + '|' + mask + '|' + live.map(a => a.pos + a.kind + a.len).join(',');
+  let v = ctx.vCache.get(key);
+  if (v) return v;
+  const bs = new Set(b); bs.add(ctx.spot.hero[0]); bs.add(ctx.spot.hero[1]);
+  const P = ctx.pseudo, wt = new Float64Array(P.length).fill(1), ok = new Uint8Array(P.length);
+  for (let k = 0; k < P.length; k++) {
+    const pw = P[k]; let good = 1;
+    for (let j = 0; j < m && good; j++) if ((mask >> j) & 1) if (bs.has(pw.c1[j]) || bs.has(pw.c2[j])) good = 0;
+    ok[k] = good;
+  }
+  for (const a of live) { // re-weight by each later bet/raise: rank of the seat's pseudo hand on the board it was made on
+    const bb = b.slice(0, a.len), sc = new Float64Array(P.length), idx = [];
+    for (let k = 0; k < P.length; k++) if (ok[k]) { sc[k] = evalHand([P[k].c1[a.pos], P[k].c2[a.pos], ...bb]); idx.push(k); }
+    if (idx.length < 2) continue;
+    const sorted = idx.map(k => sc[k]).sort((x, y) => x - y);
+    for (const k of idx) {
+      const lo = lowerBound(sorted, sc[k]), hi = upperBound(sorted, sc[k]);
+      const r = ((lo + hi - 1) / 2) / (sorted.length - 1);
+      const P0 = ctx.params[ARCH[P[k].arch[a.pos]]] || {};
+      const st0 = bluffOf(P0, STREET_NAMES[a.len - 2] || 'river') || 0.05;
+      const stab = Math.min(0.9, a.kind === 'raise' ? 0.4 * st0 : st0);
+      wt[k] *= stab + (1 - stab) * r * r;
+    }
+  }
+  const mine = evalHand([ctx.spot.hero[0], ctx.spot.hero[1], ...b]);
+  const need = 5 - b.length, deck = ctx.fillDeck;
+  let sq = 0, se = 0, tw = 0;
+  for (let k = 0; k < P.length; k++) {
+    if (!ok[k] || !(wt[k] > 0)) continue;
+    const pw = P[k];
+    let best = true, ties = 1;
+    for (let j = 0; j < m; j++) if ((mask >> j) & 1) { const x = evalHand([pw.c1[j], pw.c2[j], ...b]); if (x > mine) { best = false; break; } if (x === mine) ties++; }
+    const qk = best ? 1 / ties : 0;
+    let ek = qk;
+    if (need > 0) {
+      const used = new Set(bs); for (let j = 0; j < m; j++) if ((mask >> j) & 1) { used.add(pw.c1[j]); used.add(pw.c2[j]); }
+      const full = b.slice(); let off = (k * 7) % deck.length;
+      for (let t = 0; t < deck.length && full.length < 5; t++) { const c = deck[(off + t) % deck.length]; if (!used.has(c)) { full.push(c); used.add(c); } }
+      const me = evalHand([ctx.spot.hero[0], ctx.spot.hero[1], ...full]);
+      let bst = true, tie = 1;
+      for (let j = 0; j < m; j++) if ((mask >> j) & 1) { const x = evalHand([pw.c1[j], pw.c2[j], ...full]); if (x > me) { bst = false; break; } if (x === me) tie++; }
+      ek = bst ? 1 / tie : 0;
+    }
+    sq += wt[k] * qk; se += wt[k] * ek; tw += wt[k];
+  }
+  v = tw > 0 ? { q: sq / tw, eq: se / tw } : { q: 0.5, eq: 0.5 };
+  ctx.vCache.set(key, v);
+  return v;
+}
+function heroHeuristic(ctx, w, st, agg) {
+  const L = legalAt(st, st.h), pot = totalPot(st);
   const n = liveCount(st) - 1, base = 1 / (n + 1), vT = base + 0.3 * (1 - base);
+  if (ctx.oldCont) { // pre-HEAL continuation (kept for before/after comparisons only: opts.oldContinuation)
+    const q = heroQ(ctx, w, st);
+    if (L.canCheck) return q >= vT && L.canRaise ? { type: 'raise', to: roundTo(Math.min(pot * 0.66, L.maxTo), st.sb) } : { type: 'check' };
+    const po = L.toCall / (pot + L.toCall);
+    return { type: q - (st.heroAgg ? 0.12 : 0) > po + 0.02 ? 'call' : 'fold' };
+  }
+  const { q, eq } = heroView(ctx, w, st, agg);
   if (L.canCheck) {
     if (q >= vT && L.canRaise) return { type: 'raise', to: roundTo(Math.min(pot * 0.66, L.maxTo), st.sb) };
+    if (st.street !== 'river' && L.canRaise && n <= SEMI.maxOpps && eq >= SEMI.minEq && eq - q >= SEMI.minGain) return { type: 'raise', to: roundTo(Math.min(pot * 0.66, L.maxTo), st.sb), semi: true };
     return { type: 'check' };
   }
   const po = L.toCall / (pot + L.toCall);
-  const adj = q - (st.heroAgg ? 0.12 : 0);
+  const adj = eq - (st.heroAgg ? 0.04 : 0); // later raises already move eq (heroView); a small extra margin after his own bet is raised
   return { type: adj > po + 0.02 ? 'call' : 'fold' };
 }
 function playOut(ctx, w, st0, first, rng) {
   let st = actAt(st0, st0.h, first.type, first.to);
   let guard = 0;
+  const agg = [];
   while (!st.term && guard++ < 60) {
     const pos = st.toAct;
-    if (pos === st.h) { const a = heroHeuristic(ctx, w, st); st = actAt(st, pos, a.type, a.to); continue; }
+    if (pos === st.h) { const a = heroHeuristic(ctx, w, st, agg); st = actAt(st, pos, a.type, a.to); continue; }
     const L = legalAt(st, pos);
     const ent = [...worldDist(ctx, st, pos, w, L).values()];
     let u = rng(), pick = ent[ent.length - 1];
     for (const e of ent) { u -= e.p; if (u < 0) { pick = e; break; } }
+    if (pick.type === 'raise') agg.push({ pos, kind: L.canCheck ? 'bet' : 'raise', len: STREET_IDX[st.street] + 2 });
     st = actAt(st, pos, pick.type, pick.to);
   }
   const b = ctx.board0.concat(w.runout);
@@ -975,7 +1076,7 @@ function prepare(spot, opts, pool) {
   const st = buildState(spot);
   const dead = new Set([...spot.hero, ...spot.board]);
   const { post, marg, trace } = makePosterior(spot, params, prior, pool === 'clubwpt', toy ? opts.villainRanges : null, dead);
-  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), pseudo: [], toy };
+  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation };
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
 }
@@ -990,6 +1091,7 @@ function seedCtx(ctx, spot, seed) {
   }
   // pseudo posterior hands for the later-decision heuristic
   for (let k = 0; k < 40; k++) { const w = sampleWorld(ctx, rng0); if (w) ctx.pseudo.push(w); }
+  { const r2 = mulberry(seed ^ 0x5eed1e), d = []; for (let c = 0; c < 52; c++) d.push(c); for (let i = 51; i > 0; i--) { const j = Math.floor(r2() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } ctx.fillDeck = d; } // heroView board completions
   return rng0;
 }
 function seedFor(spot, opts, pool) { return opts.seed != null ? (opts.seed >>> 0) : seedOf(JSON.stringify({ s: spot, p: pool })); }
@@ -998,7 +1100,8 @@ function* core(spot, opts, pool, budgetFrac) {
   const ctx = prepare(spot, opts, pool);
   const st = ctx.st, bb = st.bb;
   const seed = seedFor(spot, opts, pool);
-  const options = rootOptions(st, spot);
+  ctx.foldShift = opts.foldShift || 0;
+  const options = rootOptions(st, spot).filter(o => !opts.onlyKeys || opts.onlyKeys.includes(o.key));
   const out = options.map(o => ({ key: o.key, label: o.label, type: o.type, to: o.to, bb: 0, lo: 0, hi: 0, n: 0 }));
   const rng0 = seedCtx(ctx, spot, seed);
   yield 0.1;
@@ -1011,11 +1114,23 @@ function* core(spot, opts, pool, budgetFrac) {
       for (let k = 0; k < N; k++) { const w = sampleWorld(ctx, rng0); if (w) list.push(w); }
       wd = packWorlds(ctx, list);
     }
+    const sc0 = riverScores(ctx, wd);
+    const Vs = [];
+    ctx.work = 0; ctx.workMax = opts.forceCut || spot.live.length >= 5 ? 1 : opts.treeWorkMax || TREE_WORK_MAX; ctx.cut = false;
+    try {
+      for (const o of options) Vs.push(evalTree(ctx, wd, sc0, actAt(st, st.h, o.type, o.to), Float64Array.from(wd.W)));
+    } catch (e) {
+      if (String(e.message) !== 'river-tree-budget') throw e;
+      // too big to price in full: cut the tree (no re-raises) on at most 120 worlds, and say so on the answer
+      ctx.cut = true; ctx.workMax = 0; Vs.length = 0;
+      if (wd.N > 120) { const list = []; for (let k = 0; k < 120; k++) { const w = sampleWorld(ctx, rng0); if (w) list.push(w); } wd = packWorlds(ctx, list); }
+      const sc1 = riverScores(ctx, wd);
+      for (const o of options) Vs.push(evalTree(ctx, wd, sc1, actAt(st, st.h, o.type, o.to), Float64Array.from(wd.W)));
+    }
+    ctx.workMax = 0;
     wdN = wd.N;
-    const sc = riverScores(ctx, wd);
     for (let oi = 0; oi < out.length; oi++) {
-      const o = options[oi];
-      const V = evalTree(ctx, wd, sc, actAt(st, st.h, o.type, o.to), Float64Array.from(wd.W));
+      const V = Vs[oi];
       let mean = 0; for (let wi = 0; wi < wd.N; wi++) mean += wd.W[wi] * V[wi];
       let hw;
       if (wd.enumerated) hw = 1 / bb; // stated numerical half-width: one chip of rake rounding (engine floors rake to whole chips)
@@ -1212,21 +1327,43 @@ export function softenPick(out, alt, pi, potBB) {
   if (cand < 0) return { pi, softened: false, worst: w0, thr };
   return { pi: cand, softened: true, worst: w0, thr, top: out[pi].key, note: `Safer pick: if this table plays tighter or more aggressively than we assume, ${out[pi].label} could lose about ${f1(w0)} BB; ${out[cand].label} is worth about the same here (${f1(out[pi].bb - out[cand].bb)} BB less on our main read) and risks less, so it is shown instead. Choosing ${out[pi].label} is not a mistake.` };
 }
+// B-256: how far the read may be off before the answer changes (villains facing a bet fold this much more / less, in points)
+export const READ_SHIFT = 0.10;
+const SENS_EPS = 0.1; // BB: the rival must beat the pick by more than this under the shifted read to count as a flip
+const famOf = (k) => { const t = String(k).split(':')[0]; return t === 'check' || t === 'call' ? 'c' : t === 'fold' ? 'f' : 'r'; };
+// B-098 / B-238: hero's chance to win against the hands that act this way (the posterior), with the board run out; used to grade a
+// withheld facing-bet answer two-sided on price (trust-gate.js gradeWithheld). Seeded, 400 posterior worlds.
+function priceInfo(ctx, spot, seed) {
+  if (!(spot.toCall > 0)) return null;
+  const rng = mulberry(seed ^ 0x2c1b3c6d), m = ctx.st.m, h = ctx.st.h;
+  let won = 0, n = 0;
+  for (let k = 0; k < 400; k++) {
+    const w = sampleWorld(ctx, rng); if (!w) continue;
+    const b = ctx.board0.concat(w.runout), mine = evalHand([spot.hero[0], spot.hero[1], ...b]);
+    let best = true, ties = 1;
+    for (let j = 0; j < m; j++) if (j !== h) { const v = evalHand([w.c1[j], w.c2[j], ...b]); if (v > mine) { best = false; break; } if (v === mine) ties++; }
+    if (best) won += 1 / ties; n++;
+  }
+  if (!n) return null;
+  return { eq: +(won / n).toFixed(3), need: +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3), n };
+}
 function* answerGen(spot, opts) {
   const t0 = Date.now();
   const pool = opts.pool || 'clubwpt';
   const toy = !!opts.villainRanges;
   const doRobust = !toy && opts.robust !== false && !ALT_POOLS[pool];
+  const doSens = !toy && opts.sensitivity !== false && !ALT_POOLS[pool];
   const frac = doRobust ? 0.6 : 1;
   const main = yield* core(spot, opts, pool, frac);
   const { out, ctx } = main;
+  const cut = !!ctx.cut;
   let pi = pickOf(out);
   // robustness: value every option under the two alternative pools
   const robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false };
   const alt = {};
   if (doRobust) {
     for (const a of ['reg', 'shifted']) {
-      const o2 = { ...opts, pool: a, robust: false, samples: opts.samples ? Math.max(40, Math.ceil(opts.samples / 3)) : undefined, timeBudgetMs: (opts.timeBudgetMs || 450) / 0.6 };
+      const o2 = { ...opts, pool: a, robust: false, sensitivity: false, forceCut: cut || opts.forceCut, samples: opts.samples ? Math.max(40, Math.ceil(opts.samples / 3)) : undefined, timeBudgetMs: (opts.timeBudgetMs || 450) / 0.6 };
       const r = yield* core(spot, o2, a, 0.2);
       alt[a] = r.out;
       yield 0.97;
@@ -1244,9 +1381,35 @@ function* answerGen(spot, opts) {
   const clear = pk.lo > maxOtherHi;
   const runner = others.length ? out.indexOf(others.reduce((a, x) => (x.bb > a.bb ? x : a))) : pi;
   const q = ctx.pseudo.length ? heroQ(ctx, ctx.pseudo[0], ctx.st) : null;
+  // B-256 read-sensitivity: re-price the pick and the best option of another kind (fold / check-call / bet-raise) with every villain
+  // who faces a bet folding READ_SHIFT more, then less. Same worlds for both options (common random numbers).
+  let sensitivity = null;
+  const rivalPool = out.filter((x, i) => i !== pi && famOf(x.key) !== famOf(pk.key));
+  if (doSens && rivalPool.length) {
+    const rival = rivalPool.reduce((a, x) => (x.bb > a.bb ? x : a));
+    sensitivity = { shift: Math.round(READ_SHIFT * 100), rival: rival.key };
+    for (const [dir, d] of [['foldMore', READ_SHIFT], ['foldLess', -READ_SHIFT]]) {
+      const o3 = { ...opts, robust: false, sensitivity: false, forceCut: cut || opts.forceCut, foldShift: d, onlyKeys: [pk.key, rival.key],
+        samples: spot.street === 'river' || !opts.samples ? opts.samples : Math.max(64, Math.min(opts.samples, 256)), timeBudgetMs: (opts.timeBudgetMs || 450) };
+      const r = yield* core(spot, o3, pool, 0.2);
+      const a = r.out.find(x => x.key === pk.key), b = r.out.find(x => x.key === rival.key);
+      sensitivity[dir] = { pickBB: +a.bb.toFixed(2), rivalBB: +b.bb.toFixed(2), n: a.n, flips: b.bb > a.bb + SENS_EPS };
+      yield 0.98;
+    }
+  }
+  const readSensitive = !!(sensitivity && (sensitivity.foldMore.flips || sensitivity.foldLess.flips));
+  if (sensitivity) sensitivity.flipsIf = sensitivity.foldMore.flips && sensitivity.foldLess.flips ? 'either' : sensitivity.foldMore.flips ? 'foldMore' : sensitivity.foldLess.flips ? 'foldLess' : null;
+  // B-238: a bet or raise from a weak hand (wins under 40% now) into a seat read as a calling station (station share >= 0.45)
+  const station = Math.max(0, ...spot.live.filter(s => s !== spot.heroSeat).map(s => behaviour({ marg: ctx.marg[s] || {} }).station));
+  const bluffVsStation = famOf(pk.key) === 'r' && q != null && q < 0.4 && station >= 0.45;
   const res = { street: spot.street, nPlayers: spot.live.length, options: out.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi, n: o.n })),
-    pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? CONTINUATION_RIVER : CONTINUATION_ROLL,
-    posterior: ctx.marg, reads: toy ? [] : readsFor(spot, ctx), reason: null, robust, model: MODEL, ms: 0 };
+    pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? (cut ? CONTINUATION_RIVER_CUT : CONTINUATION_RIVER) : CONTINUATION_ROLL,
+    posterior: ctx.marg, reads: toy ? [] : readsFor(spot, ctx), reason: null, robust, model: MODEL, ms: 0,
+    provenance: 'model', // B-223/B-260: solved | early | model | rule
+    readSensitive, sensitivity, // B-256
+    bluffVsStation, heroWin: q, station: +station.toFixed(2), // B-238 (data for trust-gate.js)
+    price: toy ? null : priceInfo(ctx, spot, seedFor(spot, opts, pool)), // B-098: two-sided grading of withheld facing-bet answers
+    cut: cut ? 'big multiway river: priced on a cut tree (nobody re-raises after the first bet) and fewer sampled hands (120)' : null }; // B-166
   res.reason = buildReason(spot, ctx, res, pi, !clear, runner, q);
   if (!doRobust && !toy) res.robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false };
   res.ms = Date.now() - t0;
