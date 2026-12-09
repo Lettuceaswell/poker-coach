@@ -11,6 +11,8 @@ import { brAnswer, MODEL, reasonFromStored } from '../js/postflop/poolbr.js';
 import { gradeOptions } from '../js/br-view.js';
 import { untrustedPick } from '../js/trust-gate.js';
 import { evalCards } from '../js/postflop/eval7.js';
+import { classify } from '../js/handclass.js';
+import * as CL from './count-lib.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const C = (s) => '23456789TJQKA'.indexOf(s[0]) * 4 + 'shdc'.indexOf(s[1]);
@@ -99,7 +101,8 @@ function rangeVs(boardC, heroC, refScore) { // combos at least as strong as the 
     const s = evalCards([...boardC, a, b]); if (s >= refScore) out.push({ c1: a, c2: b, s }); } }
   return out;
 }
-const refOf = (boardC, ref) => (ref === 'any' ? -1 : evalCards([...boardC, ...cards(ref)]));
+// a reference is a holding ('KhTc') or a kind ('kind:twopair', 'kind:pair:K', 'kind:ace-high': tools/count-lib.js refOfKind)
+const refOf = (boardC, ref, dead = []) => (ref === 'any' ? -1 : String(ref).startsWith('kind:') ? CL.refOfKind(boardC, dead, ref.slice(5)) : evalCards([...boardC, ...cards(ref)]));
 function eqVs(heroScore, range) { if (!range.length) return 1; let w = 0; for (const r of range) w += heroScore > r.s ? 1 : heroScore === r.s ? 0.5 : 0; return w / range.length; }
 export function runEquityItem(it) {
   const spot = buildSpot(it), boardC = spot.board, heroC = spot.hero, hs = evalCards([...boardC, ...heroC]);
@@ -107,10 +110,10 @@ export function runEquityItem(it) {
   const R = Math.min(+(b * 2.5).toFixed(1), +(stack).toFixed(1)), allIn = R >= stack - 1e-9;
   const evs = {};
   for (const v of ['tight', 'mid', 'loose']) {
-    const range = rangeVs(boardC, heroC, refOf(boardC, it.range[v])), eq = eqVs(hs, range);
+    const range = rangeVs(boardC, heroC, refOf(boardC, it.range[v], heroC)), eq = eqVs(hs, range);
     const call = eq * (P + b - rakeOf(P + b)) - b;
     let raise = null;
-    if (it.calls) { const cr = range.filter(r => r.s >= refOf(boardC, it.calls[v])), c = range.length ? cr.length / range.length : 0, eqC = eqVs(hs, cr), fin = P + R + (R - b);
+    if (it.calls) { const cr = range.filter(r => r.s >= refOf(boardC, it.calls[v], heroC)), c = range.length ? cr.length / range.length : 0, eqC = eqVs(hs, cr), fin = P + R + (R - b);
       raise = (1 - c) * (P - rakeOf(P)) + c * (eqC * (fin - rakeOf(fin)) - R); }
     evs[v] = { eq, n: range.length, call, raise };
   }
@@ -222,6 +225,71 @@ export const EQ_ITEMS = [
   mn('cme5', 'cp', 'TcTd', 'Qd7h4s2c9h', 0.8, '2d3d'), mn('cme6', 'drill', 'QdTd', 'Qs9h5c3d2s', 0.75, '2c4c'),
   mn('cme7', 'cp', 'Kh8h', 'Kd7c4s3h2c', 0.7, '2d5d'), mn('cme8', 'drill', '7s7d', 'Th5c3s2d9c', 0.75, '2c4h'),
 ];
+
+// ---------------- HEAL W2-CURRICULUM: contrast twins (B-229 a) ----------------
+// A twin is a near-identical spot with the opposite answer that differs in ONE cue (the hand, or the price). Twins carry `twinOf`
+// (the other half's id) and `cue`; annotatePairs() below writes `pair` / `pairCue` on both halves when both are clear, kept and opposite.
+const RNK = '23456789TJQKA';
+const topRanks = (board) => board.match(/../g).map(x => x[0]).sort((x, y) => RNK.indexOf(y) - RNK.indexOf(x));
+// fold-river: the same board, bettor and size, but a set: counted (the passive bettor's big river bets: a top pair or better)
+const pvAuto = (id, twinOf, hero, board, arch, frac) => { const t = topRanks(board);
+  return { id, rung: 'club-post-fold-river', src: 'equity', twinOf, cue: 'your hand: a set beats the top pairs he bets big with; one pair (or less) does not', pool: 'drill', hero, board, v: [[3, arch]], pre: 'v',
+    line: eqLine(frac), range: { tight: 'kind:twopair', mid: 'kind:pair:' + t[0], loose: 'kind:pair:' + t[1] }, rangeWords: 'a pair of the top card or better; tighter: two pair or better; looser: second pair or better', want: 'call' }; };
+EQ_ITEMS.push(
+  pvAuto('frt1', 'fr1', '4h4d', 'Ks8d4c2h6s', 'casual', 0.8), pvAuto('frt2', 'fr2', '5h5c', 'KhJs5d3c2s', 'casual', 0.9), pvAuto('frt3', 'fr3', '9d9c', 'AhJs4d2h9s', 'fish', 1.0),
+  pvAuto('frt4', 'fr4', '8h8d', 'Js8c4d2h6s', 'casual', 0.75), pvAuto('frt5', 'fr5', '7h7c', 'Th7d3s2c8h', 'bigfish', 0.8), pvAuto('frt6', 'fr6', '6s6c', '9h6h2c3dKs', 'casual', 0.8),
+  pvAuto('frt11', 'fr11', '7s7h', 'Kd7c3s2h9d', 'casual', 0.75), pvAuto('frt13', 'fr13', '3c3s', 'Kd9c3h2d7s', 'casual', 0.8), pvAuto('frt14', 'fr14', '8h8d', 'Ah9s8c4h2d', 'fish', 0.9),
+  pvAuto('frt16', 'fr16', '4h4c', 'Ks9c4d6h2c', 'bigfish', 0.8));
+// river checked to you, heads-up: check or bet two thirds of the pot, counted against his river hands and the ones that call.
+// station (no-bluff-station): reached the river with ace-high or better (tighter: any pair; looser: any two); calls with any pair
+// (tighter: second pair or better; looser: ace-high or better). thin value: the same against a casual player.
+export function runCheckedItem(it) {
+  const spot = buildSpot(it), boardC = spot.board, heroC = spot.hero, P = spot.pot / BB, b = +(P * 2 / 3).toFixed(1), t = topRanks(it.board.slice(0, 10));
+  const R = { tight: 'pair:' + t[4], mid: 'ace-high', loose: 'any' }, CALLS = { tight: 'pair:' + t[1], mid: 'pair:' + t[4], loose: 'ace-high' };
+  const ev = {};
+  for (const v of ['tight', 'mid', 'loose']) {
+    const rg = CL.rangeAtLeast(boardC, heroC, CL.refOfKind(boardC, heroC, R[v])), ref = CL.refOfKind(boardC, heroC, CALLS[v]);
+    const cl = rg.filter(r => r[2] >= ref), c = rg.length ? cl.length / rg.length : 0, fin = P + 2 * b;
+    ev[v] = { eq: CL.eqNow(boardC, heroC, rg), c, eqC: CL.eqNow(boardC, heroC, cl) };
+    ev[v].check = ev[v].eq * (P - CL.rakeOf(P)); ev[v].bet = (1 - c) * (P - CL.rakeOf(P)) + c * (ev[v].eqC * (fin - CL.rakeOf(fin)) - b);
+  }
+  const mk = (key, label, f) => { const xs = ['tight', 'mid', 'loose'].map(v => f(ev[v])); return { key, label, bb: +xs[1].toFixed(2), lo: +Math.min(...xs).toFixed(2), hi: +Math.max(...xs).toFixed(2) }; };
+  const o = [mk('check', 'Check', e => e.check), mk(`bet:${b}`, `Bet ${b} BB`, e => e.bet)];
+  const sorted = o.slice().sort((x, y) => y.bb - x.bb), pick = sorted[0].key, gap = sorted[0].bb - sorted[1].bb;
+  const close = o.some(x => x.key !== pick && gradeOptions(sorted[0], x).tier === 'good');
+  const c = classify(heroC, boardC), who = it.v[0][1] === 'casual' ? 'a casual player' : 'a calling station', pct = (x) => Math.round(100 * x);
+  const reason = `Counted, not modelled: ${who} reaches the river here with ace-high or better and calls a two-thirds pot bet with any pair (about ${pct(ev.mid.c)}% of his hands). Your ${c.name} beats ${pct(ev.mid.eqC)}% of the hands that call. ${pick === 'check' ? 'Too few worse hands call: check.' : 'Enough worse hands call: bet.'}`;
+  return { id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, 10)), hand: pretty(it.hero), pot: +P.toFixed(1), toCall: 0, line: LINE_WORDS(it),
+    opts: o, pick, close, gap: +gap.toFixed(2), src: 'equity', pool: it.pool || 'drill', twinOf: it.twinOf, cue: it.cue,
+    eq: { mid: +ev.mid.eq.toFixed(3), calls: +ev.mid.c.toFixed(3), eqCallers: +ev.mid.eqC.toFixed(3) }, sizeNote: 'priced by counting hands, not by the table model', reason, want: it.want };
+}
+// pick a holding of a class on a board, deterministically (first in a fixed scan that fits)
+function holdingOf(board, test, skip = 0) {
+  const bc = cards(board); let k = 0;
+  for (let a = 51; a >= 0; a--) for (let b2 = a - 1; b2 >= 0; b2--) { if (bc.includes(a) || bc.includes(b2)) continue; const c = classify([a, b2], bc); if (!test(c)) continue; if (k++ < skip) continue;
+    const s = (x) => RNK[x >> 2] + 'shdc'[x & 3]; return s(a) + s(b2); }
+  return null;
+}
+export const CHECKED_ITEMS = [];
+const chk = (rung, arch, board, i) => {
+  const kindA = rung === 'club-post-no-bluff-station' ? (c) => c.strength === 'nothing' && !c.plays : (c) => c.strength === 'weak' && c.pairRank !== 'top';
+  const kindB = rung === 'club-post-no-bluff-station' ? (c) => c.strength === 'strong' : (c) => c.strength === 'medium' && c.pairRank === 'top';
+  const a = holdingOf(board, kindA, i % 5), b = holdingOf(board, kindB, i % 3); if (!a || !b) return;
+  const tag = rung === 'club-post-no-bluff-station' ? 'nbc' : 'tvc', cue = rung === 'club-post-no-bluff-station' ? 'your hand: a station calls with any pair, so a bet with nothing loses and a bet with a strong hand gets paid'
+    : 'your hand: top pair beats most of the pairs that call; a weak pair beats too few of them';
+  CHECKED_ITEMS.push({ ...huRiverChecked(rung, `${tag}${i}a`, a, board, arch, 'check'), twinOf: `${rung}:${tag}${i}b`, cue }, { ...huRiverChecked(rung, `${tag}${i}b`, b, board, arch, 'bet'), twinOf: `${rung}:${tag}${i}a`, cue });
+};
+['Kd7h2c3s5d', 'Qd9c3s2h4c', 'KdTh2c3s9d', 'Ad9s7c2d8h', '9d6h3c2sJd', 'Ah8d4c2s3d', 'Kd8s3c2h7d', 'Qs8h4c2d9h', 'Js8s4d9d2c', 'Td7h4s2c9d'].forEach((b, i) => chk('club-post-no-bluff-station', i % 2 ? 'bigfish' : 'fish', b, i + 1));
+['Ks8d4c2h6s', 'QhTs5d3c2s', 'As9d8c4h2d', 'Jc7d4s2h9c', 'Ah9s5c3h2d', 'Th7d3s2c8h', 'Kd8c3s2h5d', 'Ks9d8c3h2s', 'Kd7s4c2h9d', 'Qs8d3c2h6s'].forEach((b, i) => chk('club-post-thin-value', i % 2 ? 'fish' : 'casual', b, i + 1));
+for (const it of CHECKED_ITEMS) it.id = it.rung + ':' + it.id;
+// pot control: the same weak / decent pair facing a small bet (call) and a big bet (fold), table model, 3-4 ways
+const PC_TWINS = [['pc13', 0.85], ['pc14', 0.85], ['pc15', 0.9], ['pc16', 0.85], ['pc17', 0.9], ['pc22', 0.9], ['pc23', 0.85], ['pc28', 0.9], ['pc4', 0.33], ['pc8', 0.33], ['pc11', 0.33], ['pc29', 0.33], ['pc26', 0.9], ['pc19', 0.9]];
+for (const [oid, frac] of PC_TWINS) {
+  const o = ITEMS.find(x => x.id === oid); if (!o) throw new Error('no ' + oid);
+  const t = JSON.parse(JSON.stringify(o)); t.id = 'pct' + oid.slice(2); t.line[0][1][0][2] = frac; t.want = '';
+  t.twinOf = 'club-post-pot-control:' + oid; t.cue = 'the price: the same pair against the same players; a small bet is worth a call, a big bet is not';
+  ITEMS.push(t);
+}
 for (const it of EQ_ITEMS) it.id = it.rung + ':' + it.id;
 // pad shorter boards (mw/pc items define a 3-card flop; turn items need a 4th card)
 const TURN_CARD = { pc7: '2d', pc8: '5c' };
@@ -231,6 +299,22 @@ for (const it of ITEMS) {
 }
 
 const SIZE = (a) => a;
+// B-229 a: write `pair` / `pairCue` on both halves of every twin whose halves are both clear, served (trust gate) and opposite.
+// The model items keep their bytes otherwise; a pair id is the sorted pair of ids.
+export function annotatePairs(spots) {
+  const by = Object.fromEntries(spots.map(x => [x.id, x])), fam = (k) => String(k).split(':')[0];
+  const served = (x) => x.src === 'equity' || (!x.withheld && !untrustedPick({ street: x.street, toCall: x.toCall, nPlayers: x.nPlayers, pick: x.pick, answer: x.bluffVsStation ? { bluffVsStation: true } : null }));
+  for (const x of spots) { delete x.pair; delete x.pairCue; }
+  let n = 0;
+  for (const x of spots) {
+    if (!x.twinOf || x.pair) continue;
+    const tid = x.twinOf.includes(':') ? x.twinOf : x.rung + ':' + x.twinOf, y = by[tid];
+    if (!y || y.pair || x.close || y.close || !served(x) || !served(y) || fam(x.pick) === fam(y.pick)) continue;
+    const id = [x.id, y.id].sort().join('|'); x.pair = y.pair = id; x.pairCue = y.pairCue = x.cue || y.cue; n++;
+  }
+  console.log(`contrast pairs: ${n}`);
+  return n;
+}
 if (import.meta.url === 'file://' + process.argv[1]) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
   const out = path.resolve(ROOT, arg('--out', 'data/club-post-items.json')), only = arg('--only', null);
@@ -244,7 +328,12 @@ if (import.meta.url === 'file://' + process.argv[1]) {
     for (const it of ITEMS) { if (have.has(it.id) || (only && it.rung !== only)) continue; const s = runItem(it); spots.push(s); log(s); } }
   else if (eqOnly) { const cur = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('--from', 'data/club-post-items.json')), 'utf8')); spots.push(...cur.spots.filter(x => x.src !== 'equity')); }
   else for (const it of ITEMS) { if (only && it.rung !== only) continue; const s = runItem(it); spots.push(s); log(s); }
-  for (const it of EQ_ITEMS) { if (only && it.rung !== only) continue; const s = runEquityItem(it); spots.push(s); log(s); }
+  for (const it of EQ_ITEMS) { if (only && it.rung !== only) continue; const s = runEquityItem(it); if (it.twinOf) Object.assign(s, { twinOf: it.twinOf, cue: it.cue }); spots.push(s); log(s); }
+  for (const it of CHECKED_ITEMS) { if (only && it.rung !== only) continue; const s = runCheckedItem(it); spots.push(s); log(s); }
+  // table-model twins: runItem does not carry twinOf / cue, so copy them from ITEMS by id (also fixes spots kept by --add / --equity-only)
+  const itemBy = Object.fromEntries(ITEMS.map(x => [x.id, x]));
+  for (const s of spots) { const it = itemBy[s.id]; if (it && it.twinOf) Object.assign(s, { twinOf: it.twinOf, cue: it.cue }); }
+  annotatePairs(spots);
   fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');
   console.log(`wrote ${out} (${spots.length} items) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
