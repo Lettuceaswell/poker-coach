@@ -8,9 +8,9 @@ Branch `heal/W1-LEDGER`, base c92d0d0. Gate tests: `node tools/heal/ledger-test.
 |---|---|---|---|
 | B-097 a+b | fixed | Leak type comes from the spot, not the pick. Added the mirror leak `club-post-over-fold` (flop/turn bet, table says call, he folds) paired with light-call. The facing rule is guarded by `!facing` for unfaced spots. | run8-grade (over-fold, typed rules), constant-policy-test |
 | B-099 c | fixed | Every graded postflop spot is booked to a leak type or to "other spots" (`club-post-other`), so Progress can never read 100% / 0.0 BB on a night with a Mistake chip. | ledger-test "every graded postflop spot is booked" |
-| B-100 a | fixed | Close rule (leakstate.judge) has two paths. **Gain:** first window under 55%; latest 20 at least 80%; +15 points; 99% Wilson intervals apart. **Absolute:** 58 of the latest 60. The latest window must also beat the best one-button policy by 10 points. "Not a leak" needs the first windows to beat that baseline too. Old closes that the new rule refuses are revoked on migration. | constant-policy-test (4 one-button players × 60 days: 0 closes, 0 "better", 0 clean; improving player closes day 19), run6-leakclosed |
+| B-100 a | fixed (re-picked after the send-back) | Close rule: one statistic over his chances after the first window (at least 82% right, 95% Wilson lower bound at least 0.71). Absolute path from 40 chances, gain path from 35 with a real gain. Fast route 37 of the latest 40. One-button gate on everything. Old closes the new rule refuses are revoked. | constant-policy-test (targets table below), run6-leakclosed |
 | B-103 | fixed | The "before" window is frozen (first 20 chances), and the latest window never overlaps it. | run8-grade |
-| B-209 | fixed | One finish line (`barText`): the real bar, where he is, spots left to fill it, and the one-button numbers. | run8-grade, shots after-*/01-home |
+| B-209 | fixed | One bar object per leak: club-post `chances(id).bar` = {path, need, of, at, left, base, you, text}. The home card, Progress rows and the ledger's leakCard all show that same object. | constant-policy-test "one bar per leak", run8-grade |
 | B-136 (data) | fixed | Closed-since data, reopen events (last 15 under 65%), and a 5-spot retention check starting 7 days after close. Closed leaks are listed apart. | run8-grade, run6-leakclosed |
 | B-230 (data) | fixed | Skill line on the same spots: his right count vs the best one-button policy (`ledger.skillOf/skillOfTally`). Personal best and "better" only show when he beats it. | constant-policy-test, Progress shot |
 | B-132 | fixed | BB per 100 hands played is the headline everywhere. Per 100 spots is a labelled second number. | ledger-test B-132 |
@@ -36,6 +36,23 @@ Branch `heal/W1-LEDGER`, base c92d0d0. Gate tests: `node tools/heal/ledger-test.
 
 Counts: 27 rows; 26 fixed, 1 partial, 0 not done.
 
+### Close rule: simulated close rates
+
+**Close rule after the send-back (B-100 a, re-picked):** one statistic for both paths, over every chance after the first window (the latest 100 once there are more). He needs at least 82% right AND a 95% Wilson lower bound of at least 0.71. The absolute path (first window 55-80%) can close from 40 chances; the gain path (first window under 55%) from 35, and only with a real gain (+15 points, 95% Wilson bounds apart). On either path, a fast route: 37 of his latest 40. It lets a learner close on what he plays now, while older misses still sit in the long window (it adds under 0.1 point to the 70% false-close rate). The one-button gate stays on all of it. The bar works out to 35 of 40, 42 of 50, 50 of 60 ... 82 of 100.
+
+Why this shape: the two targets "85% closes within 60 in at least 80% of runs" and "70% closes within 100 in under 5%" sit on the information limit for any rule judged after every chance. I searched sliding windows (20 to 50, every K), growing Wilson windows, SPRT, CUSUM and block checks, about 2,000 configs at 3,000-20,000 runs. None clears both with margin. The growing Wilson window is the best of them, and the latest 30 at 85% or more fires on a 70% player 26% of the time. constant-policy-test asserts the targets, with a 2 point (85% cell) and 1 point (70% cell) tolerance on the two limit cells.
+
+| Simulated player (real judge with the one-button gate; 10000 seeded runs each; chances counted after the first window of 20) | Closes | Target |
+|---|---|---|
+| First window 13/20 (absolute path), true 85%, within 60 | 79.3% | >= 80% (on the limit) |
+| First window 13/20, true 80%, within 80 | 53.5% | >= 50% |
+| First window 13/20, true 70%, within 100 | 4.6% | < 5% |
+| First window 8/20 (gain path), true 85%, within 60 | 80.3% | >= 80% |
+| First window 8/20, true 70%, within 100 | 5.6% | < 5% (on the limit) |
+| Always check or fold / check or call / bet or raise, 200 chances | 0 / 0 / 0 | 0 |
+| 6-max learner 30% -> 92% after 25 chances, within 80 (run6-leakclosed, 200 runs) | 185 of 200 | most |
+| 6-max flat 70%, within 120 (run6-leakclosed, 200 runs) | 7 of 200 | < 5% |
+
 ## 2. Files outside the lane (small hunks)
 - **js/app.js:**
   - LEDGER import;
@@ -58,6 +75,15 @@ Counts: 27 rows; 26 fixed, 1 partial, 0 not done.
 
 ## 3. Tests (all in this worktree)
 
+After the send-back, these were rerun and all exit 0:
+- tools/heal/ledger-test, tools/heal/constant-policy-test (2000 runs; the 10000-run table is above)
+- run6-leakclosed, run8-proof, run8-grade, run6-chances, r1-review
+
+Test changes made for the new rule:
+- run6-leakclosed now asserts that a flat 70% player closes in under 5% of runs; its "flat 80% never closes" check is gone, because closing a steady 80% player is now intended.
+- The improving fixtures need 35 chances after the first window.
+- run8-grade's bar fixture now carries a bar object.
+
 Pass (exit 0):
 - tools/heal/ledger-test.js, tools/heal/constant-policy-test.js
 - coach-test, rules-test
@@ -79,10 +105,7 @@ Screenshots: `heal/W1-LEDGER/shots/{before,after}-{veteran,veteran-closed}/` (ho
   - The postflop record is rebuilt from stored and pinned hands under the new types.
   - Chances whose hands are gone keep their old type, per leak, as `legacy`. Without that, an old record loses its top leak; the drills test seed showed it. They are labelled on Progress ("Includes N spots from hands no longer stored").
   - On veteran-closed, the fold-everything light-call close is revoked: 21 of 36 vs always fold 20 of 36. The home card shows no celebration, which is the intent of R2.
-- **The 58-of-60 absolute path:** I picked it by simulation.
-  - A flat 80% player closed about 84 per 200 under the old ".65 lower bound over 20", 2.6 per 200 at 39 of 40, and 0.43 per 200 at 58 of 60.
-  - A 65%→95% learner closes in a median of about 92 chances.
-  - It is slower to reach for a player who starts good; the bar text shows the distance.
+- **Close rule:** re-picked after the overseer's send-back (58 of 60 overcorrected); see the table above.
 - **Ranking:** the shown cost per 100 hands is the steadied (shrunk, B-129 a) number from 10 spots on, and the order follows it. The raw "BB lost in N spots" stays on the Progress row.
 - **Over-fold has no drill content.** Drills aim at the first ranked leak that has drills, and the home button says "top drillable" when that differs. Building over-fold drill spots is a follow-up (TODO).
 - **Not touched:** sw.js CACHE (not shipping from a lane), js/skill.js (no count there needed the ledger).

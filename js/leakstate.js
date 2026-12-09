@@ -1,17 +1,23 @@
 // Leak closed / reopened. A leak spot ("where", the spot part of a leak key) is CLOSED when, over its last N live unassisted
 // chances (table play only; drills never count), it clears ONE of two paths (HEAL B-100 a) AND, where the record knows what a
 // one-button player would have scored (ClubWPT postflop), it beats the best one-button policy on the same spots (HEAL B-230 gate):
-//   path 'gain' (first window under 55% right): latest 20 >= 80%, a 15 point gain, and the 99% Wilson bounds of the two windows
-//                apart (VAL-PT-007 style; a flat learner does not close);
-//   path 'abs'  (first window 55% or more): 58 of the latest 60 right after the first window. Re-checked (HEAL): the decision's
-//                "latest 20 >= 80% with Wilson lo >= 0.65" let a player who is only AT the bar (flat 80%) close in ~28% of runs;
-//                58 of 60 closes 0.2% of flat-80% runs (30 seeds x 200, tools/run6-leakclosed-test.js budget 1%), while a
-//                learner who goes 65% -> 95% closes in a median ~90 chances. Before HEAL a first window over ~50% could never
-//                close (B-100);
+//   path 'gain' (first window under 55% right): from 35 chances after the first window, the close statistic below plus a
+//                15 point gain and the 95% Wilson bounds of the two windows apart (VAL-PT-007 style; a flat learner does not close);
+//   path 'abs'  (first window 55% or more): over his latest ABS_MIN..ABS_MAX chances after the first window (all of them until
+//                there are 100, then the latest 100), at least 82% right AND the 95% Wilson lower bound at least 0.71. Picked
+//                against the overseer's operating targets by seeded simulation (tools/heal/constant-policy-test.js, 10000 runs
+//                each, chances counted after the first window, checked after every chance): true 85% closes within 60 chances
+//                in ~79-81% of runs, true 80% within 80 in ~53%, true 70% within 100 in ~5%, one-button players never (the
+//                gate). "85% in >= 80%" and "70% in < 5%" together sit on the information limit for any rule checked after
+//                every chance (sliding windows, growing Wilson windows, SPRT, CUSUM and block checks were searched); a sliding
+//                20/30-chance window fires on a 70% player 25-40% of the time, a window that grows to 100 does not. Before HEAL a first window over ~50% could never close
+//                (B-100); the first HEAL pick, 58 of 60, overcorrected (a steady 85% player almost never closed);
+//   fast route  (either path): 37 of his latest 40 after the first window, so a learner's old misses in the long window do not
+//                hold him back;
 //   'fine'      (first window already >= 80%): not a leak, nothing to close.
 // B-103: "before" is the FIRST min(20, n) chances, anchored at the first chance (frozen once 20 exist); "now" is the latest 20
 // chances after it, never overlapping. B-209: judge() returns the one bar and the distance to it (need = right answers out of
-// 20 that close it, at = right now). A closed spot REOPENS when its last REOPEN_N live chances fall below REOPEN_BAR (B-136:
+// his latest `of` that close it, at = right now); barText() turns it into the one bar object every screen shows. A closed spot REOPENS when its last REOPEN_N live chances fall below REOPEN_BAR (B-136:
 // recorded as a reopen event); to close again it needs REOPEN_FRESH new chances and the full criterion anew.
 // Store pc-leakstate-v1 (picked up by "Back up my play"):
 //   {v:1, spots:{<where>:{state:'open'|'closed', before:{pct,n}, now:{pct,n}, at:<ms>, total:<live count at last change>, shown:bool}}}
@@ -28,7 +34,7 @@ export const REOPEN_BAR = 0.65;
 export const Z = 2.58;          // Wilson bound (99%) for the close claim
 export const REOPEN_FRESH = 10; // new live chances after a reopen before it may close again
 export const ABS_FIRST = 0.55;  // first window at or above this: the absolute path
-export const ABS_N = 60, ABS_K = 58; // absolute path: right answers over the latest 40 after the first window
+export const ABS_MIN = 40, ABS_MAX = 100, ABS_PCT = 0.82, ABS_Z = 1.96, ABS_LO = 0.71; // absolute path (see the header)
 export const FINE_FIRST = 0.8;  // first window at or above this: "not a leak"
 export const BASE_MARGIN = 0.1; // must beat the best one-button policy by 10 points on the same spots
 export const EARLY_MIN = 10;    // each window needs this many chances before before -> now is shown
@@ -52,29 +58,44 @@ export function baseline(xs) {
   const i = ks.indexOf(Math.max(...ks));
   return { policy: POL_NAMES[i], k: ks[i], n: xs.length, pct: Math.round(100 * ks[i] / xs.length) };
 }
-const passGain = (k, before) => k / N >= BAR && (k / N - before.k / before.n) >= MIN_GAIN && wilson(k, N, Z).lo > wilson(before.k, before.n, Z).hi;
-const passAbs = (k) => k >= ABS_K;
-// the bar for a first window: path + the right answers out of N that close it (null = none can)
-export function barOf(before) {
+export const GAIN_MIN = 35;
+// the fast route (either path): 37 of his latest 40 right. A learner whose old misses still sit in the long window closes on
+// what he plays now; a 70% player reaches 37 of 40 almost never (adds < 0.1 pt to the false-close rate in the simulation).
+export const FAST_N = 40, FAST_K = 37;     // gain path: chances after the first window before it can close
+// ONE close statistic for both paths, over all his chances after the first window (the latest ABS_MAX once there are more):
+// at least ABS_PCT right and the 95% Wilson lower bound at least ABS_LO. The gain path (weak first window) may close from
+// GAIN_MIN chances, and only when the gain is real (15 points, 95% Wilson bounds of the two windows apart); the absolute path
+// from ABS_MIN.
+const sure = (k, n) => n > 0 && k / n >= ABS_PCT && wilson(k, n, ABS_Z).lo >= ABS_LO;
+export const passAbs = (k, n) => n >= ABS_MIN && sure(k, n);
+export const passGain = (k, n, before) => n >= GAIN_MIN && sure(k, n) && (k / n - before.k / before.n) >= MIN_GAIN && wilson(k, n, ABS_Z).lo > wilson(before.k, before.n, ABS_Z).hi;
+// right answers out of his latest `of` that close it on this path (of = the window he is filling: at least the path minimum)
+export function needOf(path, n, before) {
+  const min = path === 'gain' ? GAIN_MIN : ABS_MIN, of = Math.min(ABS_MAX, Math.max(min, n));
+  for (let k = 0; k <= of; k++) if (path === 'gain' ? passGain(k, of, before) : passAbs(k, of)) return { need: k, of };
+  return { need: null, of };
+}
+export const absNeed = (n) => needOf('abs', n);
+// the path for a first window (null until it has N chances)
+export function barOf(before, n = 0) {
   if (!before || before.n < N) return { path: null, need: null };
   const b = before.k / before.n;
   if (b >= FINE_FIRST) return { path: 'fine', need: null };
   const path = b < ABS_FIRST ? 'gain' : 'abs';
-  if (path === 'abs') return { path, need: ABS_K, of: ABS_N };
-  for (let k = 0; k <= N; k++) if (passGain(k, before)) return { path, need: k, of: N };
-  return { path, need: null, of: N };
+  return { path, ...needOf(path, n, before) };
 }
 // pure. seq = this spot's sequence oldest->newest (live only). prev = stored spot record or undefined. total = all live chances.
 // fam = sequences of the other halves of the same decision type (light-call <-> over-fold): the one-button gate is judged on the
 // latest window of this spot plus their latest windows, so a constant player who is "right" on one half fails on the other.
 export function judge(seq, prev, total = String(seq || '').length, fam = []) {
   const st = prev && prev.state;
-  const w = windows(seq, total), now = w.now, nowR = winOf(w.xs.slice(-REOPEN_N)), now40 = winOf(w.xs.slice(w.before.n).slice(-ABS_N)) /* the absolute path's window (60) */;
-  const bar = barOf(w.before);
+  const w = windows(seq, total), now = w.now, nowR = winOf(w.xs.slice(-REOPEN_N)), now40 = winOf(w.xs.slice(w.before.n).slice(-ABS_MAX)) /* the absolute path's window: all chances after the first, up to 100 */;
+  const bar = barOf(w.before, now40.n);
   const gateXs = [...w.xs.slice(w.before.n).slice(-N), ...fam.flatMap(f => { const v = windows(f); return v.xs.slice(v.before.n).slice(-N); })];
   const base = baseline(gateXs), gk = winOf(gateXs);
   const gate = base ? { ok: gk.n > 0 && gk.k / gk.n - base.k / base.n >= BASE_MARGIN, you: gk, base } : { ok: true, you: gk, base: null };
-  const info = { before: w.before, now, now40, bar, gate, early: w.early };
+  const fast = winOf(w.xs.slice(w.before.n).slice(-FAST_N)); // the fast route's window (latest 40 after the first window)
+  const info = { before: w.before, now, now40, fast, bar, gate, early: w.early };
   if (st === 'closed') {
     if (nowR.n >= REOPEN_N && nowR.k / nowR.n < REOPEN_BAR) return { state: 'open', reopened: true, ...info };
     return { state: 'closed', ...info };
@@ -83,10 +104,11 @@ export function judge(seq, prev, total = String(seq || '').length, fam = []) {
   if (bar.path === 'fine') { // "not a leak" only when the first windows also beat pressing one button (a constant folder is not "fine" at light-call)
     const bx = [...w.xs.slice(0, w.before.n), ...fam.flatMap(f => { const v = windows(f); return v.xs.slice(0, v.before.n); })], bb = baseline(bx), bk = winOf(bx);
     if (!bb || bk.k / bk.n - bb.k / bb.n >= BASE_MARGIN) return { state: 'fine', ...info };
-    info.bar = { path: 'abs', need: ABS_K, of: ABS_N }; // high but no better than one button: it must prove itself on the absolute path
+    info.bar = { path: 'abs', ...absNeed(now40.n) }; // high but no better than one button: it must prove itself on the absolute path
   }
   if (prev && prev.reopenedAt != null && total - prev.reopenedAt < REOPEN_FRESH) return { state: 'open', ...info };
-  const pass = info.bar.path === 'gain' ? passGain(now.k, w.before) : now40.n >= ABS_N && passAbs(now40.k);
+  const fastOk = fast.n >= FAST_N && fast.k >= FAST_K;
+  const pass = fastOk || (info.bar.path === 'gain' ? passGain(now40.k, now40.n, w.before) : passAbs(now40.k, now40.n));
   if (pass && gate.ok) return { state: 'closed', closed: true, path: info.bar.path, ...info, before: { pct: w.before.pct, n: w.before.n, k: w.before.k }, now: { pct: now.pct, n: now.n, k: now.k } };
   return { state: 'open', blocked: pass && !gate.ok ? 'baseline' : null, ...info };
 }
@@ -148,14 +170,22 @@ export function momentHTML(c, leakLabel, leakKey) {
 // the three one-button players in his words: each checks when it can (B-230)
 export const POL_WORDS = { fold: 'check or fold', call: 'check or call', bet: 'bet or raise' };
 export const polWord = (p) => POL_WORDS[p] || p;
+// B-209: ONE bar object per leak, the same on every screen (home card, Progress rows, Leaks): club-post chances(id).bar is this.
+// {path, need, of, at, left, base, you, fam, text}: need right answers out of his latest `of`; at = where he is; left = spots
+// still to fill the window; base / you = the one-button gate's numbers. A bar that already has text is returned as is.
 export function barText(c) {
-  if (!c || !c.n) return { text: 'No spot graded vs this table yet.', need: null, at: null, of: N };
-  if (c.state === 'closed') return { text: 'Closed.', need: null, at: c.now.k, of: c.now.n };
-  if (c.state === 'fine') return { text: `Not a leak: you played ${c.before.pct}% of your first ${c.before.n} right.`, need: null, at: null, of: N };
-  const abs = c.bar && c.bar.path === 'abs', of = abs ? ABS_N : N, need = c.bar && c.bar.need != null ? c.bar.need : abs ? ABS_K : 16;
-  const firstLeft = Math.max(0, N - c.before.n), win = abs ? (c.now40 || c.now) : c.now;
-  const at = firstLeft ? `you have ${c.before.n} of your first ${N} spots; the latest ${of} count after them` : `you are at ${win.k} of ${win.n}${win.n < of ? ` (${of - win.n} more spots to fill it)` : ''}`;
+  if (c && c.bar && c.bar.text != null) return c.bar;
+  if (!c || !c.n) return { text: 'No spot graded vs this table yet.', need: null, at: null, of: N, path: null };
+  if (c.state === 'closed') return { text: 'Closed.', need: null, at: c.now.k, of: c.now.n, path: 'closed' };
+  if (c.state === 'fine') return { text: `Not a leak: you played ${c.before.pct}% of your first ${c.before.n} right.`, need: null, at: null, of: N, path: 'fine' };
+  const path = c.bar && c.bar.path, abs = path === 'abs', firstLeft = Math.max(0, N - c.before.n);
+  const win = c.now40 || c.now, of = c.bar && c.bar.of ? c.bar.of : Math.min(ABS_MAX, Math.max(abs ? ABS_MIN : GAIN_MIN, win.n));
+  const need = c.bar && c.bar.need !== undefined ? c.bar.need : null;
+  const left = firstLeft ? null : Math.max(0, of - win.n);
+  const at = firstLeft ? `you have ${c.before.n} of your first ${N} spots; the latest spots count after them` : `you are at ${win.k} of ${win.n}${left ? ` (${left} more spots to fill it)` : ''}`;
   // the one-button gate (B-230), its numbers once: on the light-call / over-fold pair it covers every flop and turn bet he faced
   const g = c.gate, base = g && g.base ? ` and beat pressing one button${c.fam ? ' on all flop and turn bets' : ''} (lately you ${g.you.k} of ${g.you.n}, always ${polWord(g.base.policy)} ${g.base.k} of ${g.base.n})` : '';
-  return { text: `Closes at ${need} of ${of} right over your latest ${of}${base}; ${at}.`, need, at: firstLeft ? null : win.k, of, base: c.gate && c.gate.base };
+  const orFast = of > FAST_N ? ` (or ${FAST_K} of your latest ${FAST_N})` : '';
+  const target = need == null ? `Closes at ${FAST_K} of your latest ${FAST_N} right` : `Closes at ${need} of your latest ${of} right${orFast}`;
+  return { path, need, of, at: firstLeft ? null : win.k, left, base: g && g.base, you: g && g.you, fam: !!c.fam, text: `${target}${base}; ${at}.` };
 }

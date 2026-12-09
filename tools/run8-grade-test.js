@@ -128,14 +128,14 @@ const pf = play('c', { posterior: REG }); ok(pf.postLeak === L.OTHER && CP.chanc
 // flat 50% never closes
 CP.reset(); localStorage.removeItem('pc-club-post-v1'); localStorage.removeItem('pc-club-post-state-v1'); CP.reset();
 for (let i = 0; i < 60; i++) play(i % 2 ? 'f' : 'c'); ok(CP.closed().length === 0, 'flat 50% over 60 chances never closes');
-// closing: 20 wrong then 20 right (total 45 chances so far counting 5 above)
+// closing: 20 wrong then 35 right (HEAL send-back: the gain path closes from 35 chances after the first window)
 CP.reset(); localStorage.removeItem('pc-club-post-v1'); localStorage.removeItem('pc-club-post-state-v1'); CP.reset();
 // HEAL R2: the type holds both answers (fold right / call right), so the one-button gate can be beaten by real skill
 const pk = (i) => (i % 2 ? 'call' : 'fold'), wrong = (i) => (pk(i) === 'fold' ? 'c' : 'f'), right = (i) => (pk(i) === 'fold' ? 'f' : 'c');
 for (let i = 0; i < 20; i++) play(wrong(i), { pick: pk(i) });
 ok(CP.closed().length === 0 && CP.chances(idF).before.pct === 0 && CP.chances(idF).now.n === 0, '20 mistakes: not closed (before 0%, nothing after it yet)');
-for (let i = 0; i < 19; i++) play(right(i), { pick: pk(i) }); ok(CP.closed().length === 0, '39 chances: not closed (needs 2x20)');
-play(right(19), { pick: pk(19) }); ok(CP.closed().includes(idF), 'closed after 20 wrong then 20 right (80% bar + gain + beats one button): ' + JSON.stringify(CP.chances(idF)));
+for (let i = 0; i < 34; i++) play(right(i), { pick: pk(i) }); ok(CP.closed().length === 0, '54 chances: not closed (the gain path needs 35 after the first 20)');
+play(right(34), { pick: pk(34) }); ok(CP.closed().includes(idF), 'closed after 20 wrong then 35 right (82% and sure + gain + beats one button): ' + JSON.stringify(CP.chances(idF)));
 ok(CP.topLeak() === null && CP.pendingClosed().length === 1, 'closed leak leaves topLeak; moment pending');
 // 6-max untouched
 const after = derived(), afterDump = dump();
@@ -210,7 +210,7 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(/Played right 20% &rarr; 95% \(40 spots\)/.test(up) && /data-dir="up"/.test(up) && /dir-up/.test(up), 'better: "Played right 20% -> 95% (40 spots)", class dir-up');
   ok(/data-dir="down"/.test(down) && /data-dir="flat"/.test(flat) && /data-dir="flat"/.test(noisy) && /no clear change yet/.test(noisy), 'worse = dir-down; HEAL B-142: 60% -> 75% over 20 and 10 spots is inside the noise guard: grey "no clear change yet"');
   ok(/data-dir="pending"/.test(early) && /Played right 4 of 6 spots · early read/.test(early) && !/100%/.test(early) && !/data-before-now/.test(early), 'under 10 per window: "Played right 4 of 6 spots · early read", grey, no bare 100% -> 100%');
-  ok(/Closes at 16 of 20 right over your latest 20/.test(HM.progressRowsHTML([row(45, 9, 60, 75)])) && /you have 15 of your first 20/.test(HM.progressRowsHTML([row(15, 3, 60, 75)])) && /Closed/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'HEAL B-209: one finish line with the distance to it, then closed');
+  ok(/Closes at 25 of your latest 30 right/.test(HM.progressRowsHTML([{ ...row(45, 9, 60, 75), chances: { ...row(45, 9, 60, 75).chances, now40: { k: 19, n: 25 }, bar: { path: 'gain', need: 25, of: 30 } } }])) && /you have 15 of your first 20/.test(HM.progressRowsHTML([row(15, 3, 60, 75)])) && /Closed/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'HEAL B-209: one finish line with the distance to it, then closed');
   ok(!/dir-up[^"]*"[^>]*style="[^"]*#3ee6a0/.test(up) && !/class="[^"]*\bgo\b/.test(up), 'no green on a Progress row');
 }
 // ---------- B-007: stores written before the fix get their acts rebuilt once from the stored ClubWPT hands ----------

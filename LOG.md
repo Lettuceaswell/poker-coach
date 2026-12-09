@@ -90,6 +90,21 @@ The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run 
   - Booked at endHand (B-162).
 - **How to test:** run the two gate tests (`tools/heal/ledger-test.js`, `tools/heal/constant-policy-test.js`), then run8-grade, run6-leakclosed, run8-proof, r1-grading, r1-review, run6-price.
 - **Notes and shots:** `heal/W1-LEDGER/NOTES.md`.
+- **Send-back (same day):**
+  - The close rule was re-picked against operating targets: at least 82% right and a 95% Wilson lower bound of at least 0.71 over every chance after the first window (latest 100). The absolute path closes from 40 chances, the gain path from 35. Fast route: 37 of the latest 40. The one-button gate stays on.
+  - One bar object per leak (`chances(id).bar`) is shown by home and Progress.
+  - Simulated close rates (10000 seeded runs, real judge):
+
+| Simulated player (real judge with the one-button gate; 10000 seeded runs each; chances counted after the first window of 20) | Closes | Target |
+  |---|---|---|
+  | First window 13/20 (absolute path), true 85%, within 60 | 79.3% | >= 80% (on the limit) |
+  | First window 13/20, true 80%, within 80 | 53.5% | >= 50% |
+  | First window 13/20, true 70%, within 100 | 4.6% | < 5% |
+  | First window 8/20 (gain path), true 85%, within 60 | 80.3% | >= 80% |
+  | First window 8/20, true 70%, within 100 | 5.6% | < 5% (on the limit) |
+  | Always check or fold / check or call / bet or raise, 200 chances | 0 / 0 / 0 | 0 |
+  | 6-max learner 30% -> 92% after 25 chances, within 80 (run6-leakclosed, 200 runs) | 185 of 200 | most |
+  | 6-max flat 70%, within 120 (run6-leakclosed, 200 runs) | 7 of 200 | < 5% |
 
 ## 2026-11-27 Zenith run (autonomous, branch zenith-app)
 

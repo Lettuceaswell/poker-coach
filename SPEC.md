@@ -287,9 +287,15 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - **B-210 (built):** ClubWPT Balanced postflop is "not measured", never 0.
 - **B-100 a, B-103, B-209, B-230 (built):** close rule in `leakstate.judge`. The before window is frozen at the first 20 chances. Two paths:
   - **Gain** (first window under 55%): latest 20 at least 80%, +15 points, 99% Wilson intervals apart.
-  - **Absolute:** 58 of the latest 60.
+  - **Absolute:** (first pick 58 of the latest 60; replaced below).
 
   Both need the latest window to beat the best one-button policy (always check or fold, check or call, bet or raise) by 10 points on the same spots. "Not a leak" needs the same.
+  - **Re-picked after the overseer send-back** (2026-12-09):
+    - Both paths use one statistic over every chance after the first window (the latest 100): at least 82% right and a 95% Wilson lower bound of at least 0.71.
+    - The absolute path closes from 40 chances, the gain path from 35 with a real gain (+15 points, 95% bounds apart). The 58-of-60 pick is replaced.
+    - Fast route: 37 of the latest 40.
+    - Measured, 10000 runs: true 85% closes within 60 in 79-80%, true 80% within 80 in 53%, true 70% within 100 in 5%, one-button players 0.
+    - One bar object per leak is shown on every screen (B-209).
   - One finish line text with the distance to it.
   - Old closes the new rule refuses are revoked.
   - Gate test: `tools/heal/constant-policy-test.js`. Constant players never close or read "better"; a learner does.

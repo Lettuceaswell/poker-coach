@@ -13,7 +13,7 @@
 // the hand leaves no orphan mistake. rec.cp = 1 marks a counted decision (written once; the ledger counts exactly these).
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
 import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS } from './club-post-leaks.js';
-import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N } from './leakstate.js';
+import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
 
@@ -163,7 +163,9 @@ export function chances(id) {
   if (!L || !L.n) return { before: { pct: null, n: 0, k: 0 }, now: { pct: null, n: 0, k: 0 }, n: 0, early: true, bar: { path: null, need: null }, gate: { ok: true, you: { k: 0, n: 0 }, base: null }, state: 'open' };
   const j = judge(seqOf(L), loadState().ids[id], L.n, famSeqs(id));
   const S = loadState().ids[id];
-  return { before: j.before, now: j.now, now40: j.now40, n: L.n, early: j.early, bar: j.bar, gate: j.gate, fam: familyOf(id).length > 1 ? 1 : 0, state: S && S.state === 'closed' ? 'closed' : j.state === 'fine' ? 'fine' : 'open', blocked: j.blocked || null };
+  const c = { before: j.before, now: j.now, now40: j.now40, n: L.n, early: j.early, bar: j.bar, gate: j.gate, fam: familyOf(id).length > 1 ? 1 : 0, state: S && S.state === 'closed' ? 'closed' : j.state === 'fine' ? 'fine' : 'open', blocked: j.blocked || null };
+  c.bar = barText(c); // B-209: the one bar object of this leak; every screen renders c.bar
+  return c;
 }
 
 // ---- leak-closed: js/leakstate.js judge() (two paths + the one-button gate, B-100 / B-230) on this store ----
