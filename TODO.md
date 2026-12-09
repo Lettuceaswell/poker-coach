@@ -126,7 +126,7 @@ Full detail (root cause with file:line, testers, effort): `tester-swarm/backlog.
 - B-090 (minor) Limped hands with money in show "No decisions logged"
 - B-091 (minor) Lab is a one-line answer (no per-hand mix, EV, size tree, rake label); node-lock board box not linked, river fixed
 - B-092 (minor) Back, reload or browser Back mid-hand throws the hand away silently
-- B-093 (minor) Preflop 100% squeeze with A8s graded Mistake, no BB price
+- B-093 (minor) Preflop 100% squeeze with A8s graded Mistake, no BB price · HEAL W1-GRADE: wording on the one scale ("Mistake · no BB price"); a real price needs preflop option values from an overnight solve (open)
 - B-094 (minor) Lab bet frequency doesn't fall with size
 - B-095 (idea) Typed answers for Quiz/Concepts math
 

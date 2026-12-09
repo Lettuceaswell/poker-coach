@@ -30,6 +30,7 @@ import { openReport } from './report.js';
 import * as RD from './reads.js';
 import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL } from './answers.js';
 import * as BRV from './br-view.js';
+import * as G from './grade.js';
 import { sizeLessonHTML, handWords } from './size-lesson.js';
 import { shortPhrase } from './handclass.js';
 import * as CP from './club-post.js';
@@ -1346,7 +1347,7 @@ function postflopSpot() {
   if (way === 2) pf.request(game, heroI, S && S.strat ? S.strat : null).catch(() => {});
   // exactly three on the river: the three-player solve (pf.request3), the estimate until it lands or if it times out
   const t3 = !isClub() && way === 3 && game.street === 'river' ? pf.request3(game, heroI, S && S.strat ? S.strat : null) : null;
-  const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need,
+  const base = { live: way === 2 ? { pending: true } : null, eqNum: e.eq, needNum: e.need, potBB: game.totalPot / BB, // potBB: the Fine bar (grade.js)
     pos, hand: desc, mix, quality: 'estimate', estimate: true, way,
     why: `${way > 2 ? way + '-way ' : ''}estimate, rough · equity ${Math.round(e.eq * 100)}%${e.need ? ` vs ${Math.round(e.need * 100)}% needed` : ''}${t3 && t3.state === 'pending' ? ' · 3-way solve running' : t3 && t3.state === 'timeout' ? ' · 3-way solve ran out of time' : ''}`,
   };
@@ -1437,7 +1438,7 @@ function meter(lv) {
 
 const ESTIMATE_NOTE = '<p class="dim" data-estimate>This answer is an estimate: few solved hands reach this spot, or it only maps approximately.</p>';
 function tag(sp) {
-  if (sp.solved) return '';
+  if (sp.solved) { const pv = G.balancedProvenance(sp); return pv.kind === 'early' ? ' <em data-early-solve>early solve</em>' : pv.kind === 'reply' ? ' <em data-reply>best reply for your hand</em>' : ''; } // B-211, B-199
   if (sp.estimateSpot) return ' <em data-estimate>estimate, rough</em>';
   if (sp.three) return ' <em>≈ 3-way solve</em>';
   if (sp.estimate) return ` <em>≈ ${sp.why}</em>`;
@@ -1496,28 +1497,28 @@ function grade(type, toChips) {
   for (const m of (sp.bal || sp.mix)) byT[m.t] = (byT[m.t] || 0) + m.freq;
   const brLive = isClub() && sp.brKey && game.street !== 'preflop'; // ClubWPT postflop: always logged (table answer or labelled estimate)
   if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined) && !brLive) return;
-  const f = byT[t] ?? 0;
-  const topT = pickDir({ mix: sp.bal || sp.mix }); // one shared pick: the grade chip and the calibration verdict read the same function
-  const mine = { freq: f };
-  const top = topT === t ? mine : null;
-  let [bword, bcls] = f >= 0.5 || mine === top ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
-  if (sp.unreached) [bword, bcls] = ['Not graded', 'n']; // B-021: Balanced never reaches this spot with this hand
+  const potBB = game.totalPot / BB;
+  // HEAL W1-GRADE: one scale (js/grade.js). Balanced by EV loss when the solve gives values, frequency as the tie-break (B-255)
+  const bG = G.balancedGrade({ mix: sp.bal || sp.mix, chosen: t, values: sp.values || null, exploit: sp.live && sp.live.exploit != null ? sp.live.exploit : null, pot: potBB, unreached: sp.unreached, street: game.street });
+  let bword = bG.word, bcls = bG.cls, chip = bG.label, gWhy = bG.tier === 'none' ? bG.why : null;
   let word = bword, cls = bcls, poolRec = null, brG = null;
   // no table answer was ready: nothing to grade against yet. Acted while it was still working (B-005): a visible "Not graded" chip,
   // counted, and the answer keeps working in the background so the grade is written back into the record when it lands (lateGrade).
   const early = brLive && sp.brState === 'working';
-  if (brLive && !(sp.brState === 'ready' && sp.br)) { [word, cls] = early ? ['Not graded', 'n'] : ['Estimate', 'n']; }
+  if (brLive && !(sp.brState === 'ready' && sp.br)) {
+    const ng = G.gradeLoss({ none: early ? 'early' : sp.brWithheld ? 'untrusted' : sp.brInsane ? 'insane' : 'estimate' });
+    [word, cls, chip, gWhy] = [ng.word, ng.cls, ng.label, ng.why];
+  }
   if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: the chosen option graded vs the shown pick
-    // one shared rule (br-view gradeBr/gradeWord, B-003): the chip, the leak record (club-post isMistake) and the review read the same tier.
-    // Levi (2026-12-06): a bet when the answer is a different-sized bet is a size miss, not a wrong move ("Wrong size" / "Size").
-    brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB);
-    if (brG) [word, cls] = BRV.gradeWord(brG);
+    // one shared rule (br-view gradeBr -> grade.js, B-003/B-252): the chip, the leak record (club-post isMistake) and the review read the same tier.
+    // An off-menu size is priced between the two nearest priced sizes and marked est (B-101).
+    brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB, { pot: potBB });
+    if (brG) { word = brG.word; cls = brG.cls; chip = brG.label; gWhy = null; }
   }
   if (isClub() && sp.tbl) {
-    // ClubWPT with a table answer: the chip grades the vs-this-table mix; the Balanced grade stays in the record's own fields
-    const tby = {}; for (const m of sp.tbl) tby[m.t] = (tby[m.t] || 0) + m.freq;
-    const tf = tby[t] ?? 0, ttop = pickDir({ mix: sp.tbl }) === t;
-    [word, cls] = tf >= 0.5 || ttop ? ['Best', 'g'] : tf >= 0.15 ? ['Good', 'g'] : tf >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
+    // ClubWPT with a table answer: the chip grades the vs-this-table mix (no option values: frequency, same scale); the Balanced grade stays in the record's own fields
+    const tg = G.balancedGrade({ mix: sp.tbl, chosen: t, values: null, pot: potBB, street: game.street });
+    [word, cls, chip] = [tg.word, tg.cls, tg.label];
     const tp = [...sp.tbl].sort((a, b) => b.freq - a.freq)[0];
     poolRec = { grade: word, gcls: cls, pick: tp ? tp.label : null, mix: sp.tbl.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })) };
   }
@@ -1525,25 +1526,35 @@ function grade(type, toChips) {
     session.pfN++;
     if (cls === 'g') session.pfGood++;
   }
-  const solver = sp.mix.filter(m => m.freq >= 0.01).sort((a, b) => b.freq - a.freq)
-    .map(m => `${m.label.replace(/ [\d.,]+$/, '')} ${Math.round(m.freq * 100)}%`).join(' · ');
+  // B-215: the Balanced mix in words, sizes named, "how often the solver does it"
+  const pv = G.balancedProvenance(sp);
+  const solver = G.mixWords(sp.mix, { pot: potBB, cur: game.legal().toCall > 0 ? game.currentBet / BB : 0 });
+  const balLab = pv.kind === 'solved' || pv.kind === 'none' ? 'Balanced' : pv.label;
   graded = {
     hand: game.handNo,
-    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${word}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : early ? 'answer not ready yet: graded when it lands' : sp.brKey ? (sp.brWithheld ? 'not graded: the table answer is not trusted here yet' : sp.brInsane ? 'not graded: the table numbers failed a sanity check' : 'estimate: no table answer was ready') : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && sp.tbl ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
+  graded.chip = chip;
   graded.rec = rec;
   if (early && rec && brJob && sp.brKey === brJob.key) watchLate(brJob, rec, sp, type, toChips);
 }
 // the chip's second line for a graded table answer: the pick and one BB number (his loss vs the pick)
 function brDetail(br, g) {
-  return `vs this table (our model): ${BRV.shortLabel(br.options.find(o => o.key === g.pick).label)}${BRV.softened(br) ? ' (safer pick)' : ''}${g.tier === 'best' ? ' (your choice)' : g.chosenBB > g.bestBB ? ', yours is worth more on our main read but risks more: not a mistake' : `, yours costs ${g.lossBB.toFixed(1)} BB${g.close ? ' · overlaps the pick' : ''}`}`;
+  // one BB number per step (B-118): the chip carries it ("Mistake −2.3 BB"); this line names the pick and, for an off-menu size, that
+  // it was priced between two sizes (B-101). B-117: a choice worth more than a softened pick is never said to "risk more".
+  const pk = BRV.shortLabel(br.options.find(o => o.key === g.pick).label);
+  const tail = g.tier === 'best' ? (g.chosen === g.pick ? ' (your choice)' : ', yours is worth the same')
+    : g.chosenBB > g.bestBB ? ', yours is worth a little more on our main read; the pick holds up better if the table plays differently'
+    : g.tier === 'fine' || g.tier === 'good' ? `, yours is within ${G.r1(G.fineBar(g.pot))} BB of it`
+    : '';
+  return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · your size priced between the two nearest sizes (estimate)' : ''}`;
 }
 // rec.br for a graded table answer (live and late grades write the same shape)
 function brRecord(br, g) {
-  const lab = (k) => BRV.shortLabel(br.options.find(o => o.key === k).label);
-  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
+  const lab = (k) => { const o = br.options.find(x => x.key === k); return o ? BRV.shortLabel(o.label) : BRV.shortLabel(g.chosenLabel || k); };
+  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pot: g.pot, ...(g.est ? { est: true, between: g.between } : {}), pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
 }
 // classifier inputs for club-post.js enrich, taken at decision time (the game moves on before a late answer lands)
 function enrichCtx() {
@@ -1556,7 +1567,7 @@ function enrichCtx() {
 // (trust gate and sanity gate included) and write the grade back into the hand record and the club-post chances, once.
 function watchLate(job, rec, sp, type, toChips) {
   rec.early = true; CP.noteEarly();
-  job.late = { rec, type, toBB: (toChips || 0) / BB, ctx: enrichCtx(), estimateSpot: !!sp.estimateSpot, tg: job.tg };
+  job.late = { rec, type, toBB: (toChips || 0) / BB, pot: game.totalPot / BB, ctx: enrichCtx(), estimateSpot: !!sp.estimateSpot, tg: job.tg };
 }
 function lateGrade(job, r, spot) {
   const L = job.late; job.late = null;
@@ -1564,9 +1575,9 @@ function lateGrade(job, r, spot) {
   const rec = L.rec;
   const why = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick }) || (spot && sanityGate(spot, r));
   if (why) { rec.lateWithheld = why; H.lateGraded(rec, false); return; }
-  const g = BRV.gradeBr(r, L.type, L.toBB);
+  const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot });
   if (!g) return;
-  const [word, cls] = BRV.gradeWord(g);
+  const word = g.word, cls = g.cls;
   rec.grade = word; rec.gcls = cls; rec.answerKind = 'table'; rec.quality = 'table'; rec.lateGraded = true;
   if (!L.estimateSpot) delete rec.estimate;
   rec.br = brRecord(r, g); rec.pick = rec.br.pickLabel;
@@ -1574,7 +1585,7 @@ function lateGrade(job, r, spot) {
   H.lateGraded(rec, true);
   CP.noteLate();
   if (graded && graded.rec === rec) { // still on screen: swap the "Not graded" chip for the real one
-    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${word}</span> ${rec.pos} · ${rec.hand}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
+    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${g.label}</span> ${rec.pos} · ${rec.hand}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
     const st = $('status'); if (st && st.querySelector('[data-early]')) st.innerHTML = graded.html;
   }
 }
@@ -1645,6 +1656,16 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
       if (d && d.values) {
         rec.values = Array.from(d.values);
         // align values to the coach mix (same action order as the solver)
+        // B-255: with real option values (and a measured exploit) the Balanced grade is re-read by EV loss on the one scale
+        const bg = G.balancedGrade(rec);
+        if (bg.tier !== 'none' && (bg.word !== rec.grade || bg.cls !== rec.gcls)) {
+          rec.grade = bg.word; rec.gcls = bg.cls;
+          if (graded && graded.rec === rec) {
+            const was = graded.html;
+            graded.html = graded.html.replace(/<span class="grade [a-z]">[^<]*<\/span>/, `<span class="grade ${bg.cls}">${bg.label}</span>`);
+            const st = $('status'); if (st && st.innerHTML === was) st.innerHTML = graded.html;
+          }
+        }
         rec.leak = H.leakOf(rec);
         H.addLeak(rec.leak);
       }
@@ -1663,7 +1684,8 @@ pf.setUpdateHandler((m, cur) => {
   if (m.error) { cs.live = { error: m.error }; return refreshCoach(); }
   const st = m.strategies && Object.values(m.strategies)[0];
   cs.live = { iter: m.iter, exploit: m.exploit, done: m.done, elapsed: m.elapsedMs, maxMs: { flop: 20000, turn: 30000, river: 8000 }[game.street],
-    depthLimited: m.depthLimited, approx: m.approx, source: cur.source };
+    depthLimited: m.depthLimited, approx: m.approx, source: cur.source, reply: !!m.reply || !!(cs.live && cs.live.reply) }; // B-199: best reply for his hand
+  if (m.reply && m.values) cs.values = m.values; // B-255: option values for his hand, so the chip grades by EV
   // only replace the estimate once the solver is clearly past its noisy start
   const ready = m.done || (m.exploit != null ? m.exploit < 15 : m.iter >= 40);
   if (ready && st && st.probs && m.player === cur.heroSide) {
@@ -1927,15 +1949,22 @@ function stepUnreached(d, grid) {
 // B-047: every replay chip says which answer it was graded against. With a table answer and a Balanced grade that differs,
 // two chips ("Mistake · vs this table", "Best · Balanced"); the two grades never merge into one unlabelled chip.
 function gradeChipsHTML(d) {
+  // HEAL W1-GRADE: words re-read from the record on the one scale (grade.js recordGrade), so old records never show the old words
+  // ("Close", "Good", "Rare", "Wrong size") and every Mistake row carries its BB (B-118). Stored words are a fallback only.
   const chip = (g, c, lab) => `<span class="gchip"><span class="grade ${c || 'n'}">${g}</span>${lab ? `<small class="glab">${lab}</small>` : ''}</span>`;
-  if (d.mode !== 'clubwpt') return chip(d.grade, d.gcls, ''); // 6-max: one answer (the solver), nothing to tell apart
-  if (d.br) return chip(d.grade, d.gcls, 'vs this table');
+  const R = G.recordGrade(d);
+  const tbl = d.br ? R.table : null, bal = R.balanced;
+  const fromWord = G.wordFromStored;
+  const balChip = (lab) => bal ? chip(bal.label, bal.cls, lab) : chip(...fromWord(d.grade, d.gcls), lab);
+  if (d.mode !== 'clubwpt') return balChip(''); // 6-max: one answer (the solver), nothing to tell apart
+  if (d.br) return tbl ? chip(tbl.label, tbl.cls, 'vs this table') : chip(...fromWord(d.grade, d.gcls), 'vs this table');
   if (d.pool) {
-    const same = d.pool.grade === d.grade;
-    return chip(d.pool.grade, d.pool.gcls || d.gcls, same ? 'vs this table · Balanced agrees' : 'vs this table') + (same ? '' : chip(d.grade, d.gcls, 'Balanced'));
+    const pw = fromWord(d.pool.grade, d.pool.gcls || d.gcls);
+    const same = bal && pw[0] === bal.word;
+    return chip(pw[0], pw[1], same ? 'vs this table · Balanced agrees' : 'vs this table') + (same ? '' : balChip('Balanced'));
   }
-  if (d.gcls === 'n' || d.grade === 'Estimate') return chip(d.grade, d.gcls, 'no table answer');
-  return chip(d.grade, d.gcls, 'Balanced');
+  if (d.gcls === 'n' || d.grade === 'Estimate') return chip(G.WORDS.none, 'n', 'no table answer');
+  return balChip('Balanced');
 }
 // B-023: with a table answer, both labelled blocks; without one, ONE Balanced block and one note (the old fallback repeated
 // the same bar twice plus "nothing to compare" on every step).
@@ -1960,7 +1989,7 @@ function replayHTML(h) {
     if (balGone && d.tmix && !isUnreached(d.tmix)) { // B-021: Balanced never gets here, the table answer does: grade vs the table only
       const top = d.pool && d.pool.pick ? d.pool.pick : [...d.tmix].sort((a, b) => b.freq - a.freq)[0].label;
       return `<div class="rstep" data-k="${k}">
-      <div class="rstep-head"><span class="gchip"><span class="grade ${d.pool ? d.pool.gcls || 'n' : 'n'}">${d.pool ? d.pool.grade : 'Not graded'}</span><small class="glab">vs this table</small></span><span class="gchip"><span class="grade n">Not graded</span><small class="glab">Balanced</small></span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+      <div class="rstep-head"><span class="gchip"><span class="grade ${d.pool ? G.wordFromStored(d.pool.grade, d.pool.gcls)[1] : 'n'}">${d.pool ? G.wordFromStored(d.pool.grade, d.pool.gcls)[0] : 'Not graded'}</span><small class="glab">vs this table</small></span><span class="gchip"><span class="grade n">Not graded</span><small class="glab">Balanced</small></span><b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span></div>
       <div class="rstep-body"><div data-answer="table" class="ans-block"><h5 class="ans-lab">vs this table</h5>${mixRows(d.tmix, top)}</div>${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
     }
@@ -2025,7 +2054,7 @@ function handTag(h) {
   if (dot === 'r') {
     const graded = ds.filter(d => { const g = AH.gradeOf(d); return g.balanced?.mistake || g.table?.mistake; });
     if (!graded.length) return '<span class="htag l" data-tag="likely" title="Not graded, but Balanced folds 90% or more and your equity was far under the price. No BB price.">likely mistake</span>';
-    const worst = graded.map(AH.costOf).filter(c => c.bb != null).sort((a, b) => b.bb - a.bb)[0];
+    const worst = graded.map(AH.costOf).filter(c => c.bb != null && c.bb >= G.ZERO_BB).sort((a, b) => b.bb - a.bb)[0]; // B-167: never "−0.0 BB"
     const cost = worst ? `−${worst.bb.toFixed(1)} BB ${worst.kind === 'table' ? 'vs this table' : 'Balanced'}` : 'no BB price';
     return `<span class="htag r" data-tag="mistake">mistake</span><span class="htag r htag-cost" data-cost="${worst ? worst.bb : ''}">${cost}</span>`;
   }

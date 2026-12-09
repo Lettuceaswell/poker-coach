@@ -648,3 +648,9 @@ Still failing:
 ## HEAL W1-HAND (2026-12-09): one hand classifier
 - New `js/handclass.js` (classify, handWords, shortPhrase, preflopName, startRank/rangeStrengthWords, STRENGTHS, legacyClass). `size-lesson.js` handWords now calls it; app.js `lineHand`/`boxHand` use `shortPhrase`.
 - Test: `node tools/heal/hand-test.js` (60+ hand-derived boards, 20k-deal fuzz vs evaluator and the old handClassOf). Also replay-explain-test, coach-test, rules-test, table-shots.
+## HEAL W1-GRADE (2026-12-09): one grade scale
+- New `js/grade.js` (pure): `gradeLoss` (Best/Fine/Mistake −N BB/Not graded + why), `fineBar` = clamp(10% pot, 1, 1.5) BB, `balancedGrade`/`balancedLoss`/`balancedIsMistake` (B-255), `balancedProvenance` (B-211), `mixWords`/`sizeWords` (B-215), `interpolateValue` (B-101), `recordGrade`/`wordFromStored` (stored records on the new scale). In sw.js FILES.
+- br-view.js: grading adapters over grade.js (legacy tier key 'good' = Fine kept for the Ladder judge, drills and lessons), `chosenValue` prices off-menu sizes, `gradeBr(br, type, toBB, {pot})`, closeNote without "close", pick row first, Balanced provenance label.
+- app.js grade(): Balanced by grade.js, chip label with its BB, Not graded with why, mix words; brDetail/brRecord/lateGrade (pot, off-menu); B-255 re-grade when option values land; replay chips via recordGrade; hand list never "−0.0"; potBB on postflop spots; tag() early solve.
+- postflop-coach.js: `heroReply` + forced-hand best reply (B-199). history.js: priceOf/PRICE_EXPLOIT/riskOf delegate to grade.js.
+- Test: `node tools/heal/grade-test.js` (80 checks: the grade table, Fine bar, monotonic, every surface agrees, off-tree min-bet/25%/150%/all-in/min-raise, flush best reply, zero-cost mixes, B-093, provenance, mix words, no close/−0.0/old words, B-019 recheck). Updated to the new scale: r1-grading-test, run8-grade-test, tools/score/v8/ui-lib.js closeWord ("near tie").

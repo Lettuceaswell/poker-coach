@@ -5,6 +5,25 @@ import { comboIndex, comboCards } from './postflop/solver.js';
 import { preflopRanges, toCombos, narrow, strengthTable, COMBOS } from './ranges.js';
 import { THREEWAY_LIVE_ITERS, THREEWAY_LIVE_MS } from './postflop/solver3.js';
 import { handClass } from './coach.js';
+import { fineBar, ZERO_BB } from './grade.js';
+
+// ---- B-199: his exact hand's answer when the average strategy can't be trusted for it.
+// When his hand is outside the range the solve plays here (forced in at a token weight) the solver's average strategy for that one
+// combo is not what Balanced would do with it: the answer becomes the best reply for his exact hand against the solver's strategy
+// (the option values, which are computed against the opponent's reach and strategy, not his own). Also used when the mix loses more
+// than a Mistake's worth against that best reply (an unreliable average for a thinly reached combo).
+// values: EV per action (BB, relative to folding now); probs: the average mix for his combo. -> { probs, replaced, lossBB }
+export function heroReply(probs, values, { forced = false, pot = 0 } = {}) {
+  if (!values || !values.length || values.some(v => !Number.isFinite(v))) return { probs, replaced: false, lossBB: null };
+  const best = Math.max(...values);
+  const p = probs && probs.length === values.length && probs.every(Number.isFinite) ? probs : null;
+  const mixEV = p ? p.reduce((a, x, i) => a + x * values[i], 0) : -Infinity;
+  const lossBB = p ? Math.max(0, best - mixEV) : null;
+  if (!forced && p && lossBB <= fineBar(pot)) return { probs: p, replaced: false, lossBB };
+  const top = values.map((v, i) => (best - v < ZERO_BB ? i : -1)).filter(i => i >= 0);
+  const out = values.map((_, i) => (top.includes(i) ? 1 / top.length : 0));
+  return { probs: out, replaced: true, lossBB };
+}
 
 let worker = null;
 let onUpdate = () => {};
@@ -12,6 +31,7 @@ const pendingRanges = new Map();
 let rid = 0;
 let current = null;   // { id, key, heroSide }
 const started = new Map(); // key (hand:street) -> id
+const forcedSet = new Set(); // keys whose solve had his hand forced in (outside the range the solve plays)
 
 function ensureWorker() {
   if (worker) return worker;
@@ -19,12 +39,36 @@ function ensureWorker() {
   worker.onmessage = (e) => {
     const m = e.data;
     if (m.rid !== undefined) { pendingRanges.get(m.rid)?.(m.ranges !== undefined ? m.ranges : m); pendingRanges.delete(m.rid); return; }
-    if (current && m.id === current.id) onUpdate(m, current);
+    if (current && m.id === current.id) onSolveUpdate(m, current);
   };
   return worker;
 }
 
 export function setUpdateHandler(fn) { onUpdate = fn; }
+
+// B-199: for a forced-in hand, the raw average mix is withheld (probs null: the app keeps its estimate) and replaced by the best
+// reply from the option values once the solve is past its noisy start; re-asked at most every 1.5 s and once more when it finishes.
+function onSolveUpdate(m, cur) {
+  if (!cur.forced || m.error || !m.strategies) return onUpdate(m, cur);
+  const h = cur.heroCombo, st = m.strategies[h];
+  const raw = { ...m, strategies: { [h]: { actions: st ? st.actions : m.actions, probs: null } } };
+  onUpdate(raw, cur);
+  const ready = m.done || (m.exploit != null ? m.exploit < 15 : m.iter >= 40);
+  const now = Date.now();
+  if (!ready || cur.replyBusy || (!m.done && now - (cur.replyAt || 0) < 1500)) return;
+  cur.replyBusy = true; cur.replyAt = now;
+  const r = ++rid;
+  pendingRanges.set(r, (d) => {
+    cur.replyBusy = false;
+    if (!d || d.error || !d.values || current !== cur || d.player !== cur.heroSide) return;
+    const k = d.actions.length, p = d.probs ? Array.from(d.probs.subarray(h * k, h * k + k)) : null;
+    const rep = heroReply(p, Array.from(d.values), { forced: true, pot: cur.pot });
+    cur.lastReply = { probs: rep.probs, values: Array.from(d.values), lossBB: rep.lossBB };
+    onUpdate({ ...m, reply: true, actions: d.actions, strategies: { [h]: { actions: d.actions, probs: rep.probs } }, values: Array.from(d.values) }, cur);
+  });
+  worker.postMessage({ cmd: 'detail', id: cur.id, rid: r, acts: cur.acts, hero: h });
+  setTimeout(() => { if (pendingRanges.has(r)) { pendingRanges.delete(r); cur.replyBusy = false; } }, 7000);
+}
 
 // ranges.js combo order -> solver combo order
 let comboMap = null;
@@ -65,14 +109,14 @@ export async function request(game, heroSeat, strat) {
   ensureWorker();
 
   if (started.has(key)) {
-    current = { id: started.get(key), key, heroSide };
+    current = { id: started.get(key), key, heroSide, heroCombo, acts, forced: forcedSet.has(key), pot: game.pot / game.bb };
     worker.postMessage({ cmd: 'watch', id: current.id, hands: [heroCombo], acts });
     return true;
   }
 
   const id = `${key}:${Date.now()}`;
   started.set(key, id);
-  current = { id, key, heroSide, starting: true };
+  current = { id, key, heroSide, starting: true, heroCombo, acts, pot: game.pot / game.bb };
 
   // ranges at the start of this street
   let ranges = null;
@@ -101,7 +145,7 @@ export async function request(game, heroSeat, strat) {
   for (const w of ranges) for (let i = 0; i < 1326; i++) if (w[i] < 0.02) w[i] = 0;
   // the hero's own hand must be in their range for the solver to report it
   const hr = ranges[heroSide];
-  if (!(hr[heroCombo] > 0.02)) hr[heroCombo] = 0.02;
+  if (!(hr[heroCombo] > 0.02)) { hr[heroCombo] = 0.02; forcedSet.add(key); if (current.id === id) current.forced = true; } // B-199: his hand is off the range
   // card removal of the new board card(s)
   const dead = new Set(game.board);
   for (const w of ranges) for (let i = 0; i < 1326; i++) { const [a, b] = comboCards(i); if (dead.has(a) || dead.has(b)) w[i] = 0; }
@@ -128,6 +172,7 @@ export function stopAll() {
 }
 
 export function forgetHand(handNo) {
+  for (const k of [...forcedSet]) if (!k.startsWith(handNo + ':')) forcedSet.delete(k);
   for (const k of [...started.keys()]) if (!k.startsWith(handNo + ':')) started.delete(k);
 }
 

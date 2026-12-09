@@ -67,10 +67,10 @@ ok(LEAK_WORDS['club-post-fold-river'] === 'You call big river bets from passive 
 const b = (o) => ({ br: { pick: 'fold', chosen: 'call', lossBB: 2, close: false, pickLo: 0, chosenHi: -1, ...o } });
 ok(isMistake(b({})), 'mistake: clear, different, loss 2 BB');
 ok(isMistake(b({ close: true })), 'B-003: a spot-level close flag no longer vetoes: the chosen option clear of the pick by 2 BB is a mistake');
-ok(!isMistake(b({ close: true, chosenHi: 0.1 })), 'B-003: a chosen option that overlaps the pick (close) and loses under 1 BB is not a mistake');
-ok(!isMistake(b({ lossBB: 0.5 })) && isMistake(b({ lossBB: 0.51 })), 'loss must exceed 0.5 BB');
+ok(!isMistake(b({ close: true, chosenHi: 0.1, lossBB: 0.9 })), 'B-003/HEAL: a chosen option that loses under 1 BB is not a mistake');
+ok(!isMistake(b({ lossBB: 1 })) && isMistake(b({ lossBB: 1.1 })), 'HEAL B-252: loss must exceed the Fine bar (1 BB without a pot)');
 ok(!isMistake(b({ chosen: 'fold' })), 'chosen == pick is never a mistake');
-ok(!isMistake(b({ chosenHi: 0.2 })), 'chosen.hi >= pick.lo is not a mistake');
+ok(isMistake(b({ chosenHi: 0.2 })), 'HEAL B-109: band overlap no longer excuses a 2 BB loss');
 
 // ---------- session: store / chances / backup ----------
 const dump = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.includes('club')) o[k] = localStorage.getItem(k); } return o; };

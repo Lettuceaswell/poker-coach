@@ -1,4 +1,5 @@
 // Hand log, leak tracking, orbit bookkeeping and calibration stats (localStorage).
+import * as G from './grade.js';
 import { className, handClass } from './coach.js';
 import { EQ_VS_RANDOM } from './strength.js';
 import * as CH from './chances.js';
@@ -133,25 +134,9 @@ export const handName = (cards) => className(handClass(cards));
 // worst miss is 0.2 pot, at 0.3% 0.06 pot. So a decision is priced only when the solve was measured at or below
 // PRICE_EXPLOIT percent of pot (rec.exploit, written at grading time), the price is lowered by the measured error
 // (about 0.2 x exploit x pot), and it can never exceed what the spot could have cost (pot + amount at risk).
-export const PRICE_EXPLOIT = 1.0;
-export const ERR_PER_EXPLOIT = 0.2; // pot fraction of value error per percent exploitability (fit to the 30 spots)
-// BB the hero could lose in this decision: the call, or the biggest bet/raise on offer
-export function riskOf(rec) {
-  if (rec.risk != null) return rec.risk;
-  if (rec.facing && rec.need != null && rec.need < 1) return rec.need * (rec.pot || 0) / (1 - rec.need);
-  const amt = (rec.mix || []).map(m => +(/[\d.]+/.exec(m.label || '') || [0])[0]).filter(Number.isFinite);
-  return amt.length ? Math.max(...amt) : 0;
-}
-export const priceBound = (rec) => (rec.pot || 0) + riskOf(rec);
-// BB cost of the chosen action against the solver's best, or null when it cannot be priced honestly
-export function priceOf(rec) {
-  if (!rec.values || !rec.values.length || typeof rec.exploit !== 'number' || rec.exploit < 0 || rec.exploit > PRICE_EXPLOIT) return null;
-  const best = Math.max(...rec.values);
-  const mine = rec.mix.map((m, i) => ({ m, v: rec.values[i] })).filter(x => x.m.t === rec.chosen && Number.isFinite(x.v)).map(x => x.v);
-  if (!mine.length || !Number.isFinite(best)) return null;
-  const raw = Math.max(0, best - Math.max(...mine));
-  return Math.min(Math.max(0, raw - ERR_PER_EXPLOIT * rec.exploit * (rec.pot || 0)), priceBound(rec));
-}
+// HEAL W1-GRADE: one source, js/grade.js (balancedLoss, riskOf, priceBound); re-exported here for old importers.
+export { PRICE_EXPLOIT, ERR_PER_EXPLOIT, riskOf, priceBound } from './grade.js';
+export const priceOf = (rec) => G.balancedLoss(rec);
 
 // Preflop price in BB: best option value minus the chosen option's value, when the decision carries solver option
 // values aligned to the mix (else 0, ranked by mistake rate). Capped at the stack so a bad value cannot dominate.
