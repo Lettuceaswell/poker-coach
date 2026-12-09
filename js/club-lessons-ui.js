@@ -11,6 +11,7 @@ import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
+import { reasonFor } from './reason.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
@@ -151,7 +152,7 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const ok = b.dataset.i === '0'; S.results.push({ lesson: 'refresher', ok, miss: !ok, tier: ok ? 'best' : 'mistake', focus: false, what: 'Read the table: limps, calls every raise, never raises', chose: b.textContent, pickLabel: 'Calling station', why: 'Loose, passive and never raising is a calling station.' });
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === 0) x.classList.add('coach-pick'); });
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this one'}</span> Loose, passive and never raising is a calling station: value-bet thinner, do not bluff him.</p>`;
+      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this one'}</span> Loose, passive and never raising is a calling station: bet your medium hands for value too (he calls with worse), and do not bluff him.</p>`;
       nextBar(v);
     });
   }
@@ -258,12 +259,16 @@ export function installClubLessons(ctx) {
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
       const [word, cls] = BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
-      const say = tier === 'best' ? 'That is the play against this table.'
-        : tier === 'mistake' ? `Against this table the green option is worth ${loss.toFixed(1)} BB more.`
-          : tier === 'close' ? `The ranges overlap, but the green option is worth about ${loss.toFixed(1)} BB more here.`
-            : `Within ${BRV.CLOSE_COST_BB} BB of the green option${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
+      // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason
+      // and the next-time rule, all from the Decider (reason.js); the old lines stay as the fallback
+      let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; }
+      if (rz) br.reason.text = rz.line; // the numbers block quotes the same line (no baked canned text)
+      const say = rz && rz.verdict ? rz.verdict : tier === 'best' ? 'That is the play against this table.'
+        : tier === 'mistake' ? `Against this table the pick is worth ${loss.toFixed(1)} BB more.`
+          : tier === 'close' ? `The ranges overlap, but the pick is worth about ${loss.toFixed(1)} BB more here.`
+            : `Within ${BRV.CLOSE_COST_BB} BB of the pick${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
       v.querySelector('.drill-out').innerHTML = `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>
-        <p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>
+        <p class="small rv-why" data-why>${esc(rz ? rz.line : firstSentence(reason))}</p>${rz ? `<p class="small why-next" data-next>${esc(rz.next)}</p>` : ''}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
@@ -327,7 +332,8 @@ export const LEAK_SHORT = {
 };
 // a stored "Close: X and Y ... either is fine." opener predates the per-option grade (B-003/B-004) and can contradict the verdict;
 // the reveal's own verdict and the numbers' close note say it now, so it is dropped at render time
-export const reasonOf = (sp) => String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, '');
+// HEAL W2-DECIDER: the reason line from the Decider (reason.js); the baked string is the fallback only
+export const reasonOf = (sp) => { try { if (sp && (sp.opts || sp.options) && sp.pick) return reasonFor({ ...sp, answer: 'table' }).line; } catch (e) { /* fall back */ } return String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, ''); };
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
 // B-010: the question under the spot line names the bet size, never the habit or the play
 export function neutralPrompt(sp) {

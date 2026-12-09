@@ -60,6 +60,8 @@ export function wireHint(root) {
   t.addEventListener('click', () => { h.hidden = !h.hidden; t.setAttribute('aria-expanded', String(!h.hidden)); });
 }
 
+import { reasonFor } from './reason.js';
+import { preflopGroup, SEAT_WORDS } from './decider.js';
 // ---------- preflop ----------
 // pr: { pot, toCall, raiseTo, pos, type, opener, three, hand, cur }
 export function preflopParts(pr) {
@@ -87,17 +89,25 @@ export function preflopParts(pr) {
 }
 
 // explain after reveal (labels: action names without sizes, p: probabilities, k: chosen index, top: best index)
+// HEAL W2-DECIDER (B-207, B-245): the verdict names his move first, then the hand group + seat; the Balanced mix stays as the number.
+const PRE_R = '23456789TJQKA';
+function labelCls(lbl) { // "K5o" / "76s" / "88" -> the 169-class index (decider.clsParts layout)
+  const m = /^([2-9TJQKA])([2-9TJQKA])([so]?)$/.exec(String(lbl || '')); if (!m) return null;
+  const a = PRE_R.indexOf(m[1]), b = PRE_R.indexOf(m[2]), hi = Math.max(a, b), lo = Math.min(a, b);
+  return a === b ? a * 13 + a : m[3] === 's' ? hi * 13 + lo : lo * 13 + hi;
+}
 export function preflopExplain({ names, p, top, k, cls, pr, cost, pos }) {
   const mix = names.map((n, i) => ({ n, f: Math.round(p[i] * 100) })).filter(x => x.f >= 1).map(x => `${x.n} ${x.f}%`).join('  ');
   const tf = Math.round(p[top] * 100);
   const edge = p[top] < 0.75;
   const price = pr.type === 'first' ? `a raise to ${f1(pr.raiseTo)} BB into ${f1(pr.pot)} BB` : `${f1(pr.toCall)} BB to win ${f1(pr.pot)} BB`;
+  const lc = (x) => String(x).toLowerCase();
+  const ci = labelCls(cls), grp = ci != null ? preflopGroup(ci) : null, seat = SEAT_WORDS[pos] || pos;
+  const verdict = k === top ? `Right: ${lc(names[top])} is the play with ${cls} here.` : `The play here is ${lc(names[top])}, not ${lc(names[k])}.`;
   const why = edge
-    ? `${cls} is an edge hand from ${pos}: the solver splits it because ${names[top]} and the other plays are close in value at ${price}, so mixing costs about 0 BB.`
-    : `${cls} is a clear ${names[top]} from ${pos} against ${price}: the other plays lose value.`;
-  const deep = `Stacks are 100 BB.`;
-  const own = k === top ? 'You matched the solver top action.' : `You chose ${names[k]}; the solver top action is ${names[top]} at ${tf} percent.`;
-  return `Solver mix: ${mix}. ${why} ${deep} ${own} ${cost}`;
+    ? `${cls}${grp ? ` is ${grp}, and` : ''} from ${seat} it sits at the edge: Balanced splits it because ${lc(names[top])} and the other plays are worth about the same at ${price}, so mixing costs about 0 BB.`
+    : `${cls}${grp ? ` is ${grp}:` : ' is'} from ${seat} against ${price}, ${lc(names[top])}; the other plays lose value.`;
+  return `${verdict} ${why} Balanced mix: ${mix} (Balanced plays ${names[top]} ${tf}% of the time). Stacks are 100 BB. ${cost}`.trim();
 }
 
 // ---------- postflop ----------
@@ -140,11 +150,21 @@ export function postflopParts(s) {
   };
 }
 
+// HEAL W2-DECIDER: the Balanced reveal reads like the table's Why: verdict (names his move, BB on average) -> reason -> next time.
+const keyOfOpt = (o, F) => { const t = String(o).toLowerCase(); if (t.startsWith('fold')) return 'fold'; if (t.startsWith('check')) return 'check'; if (t.startsWith('call')) return 'call';
+  const m = /([\d.]+)/.exec(t); return `${F ? 'raise' : 'bet'}:${m ? +m[1] : 'allin'}`; };
 export function postflopExplain({ s, best, k, cost, bb }) {
   const mix = s.opts.map((o, i) => ({ n: nameOf(o), f: Math.round(s.mix[i] * 100) })).filter(x => x.f >= 1).map(x => `${x.n} ${x.f}%`).join('  ');
   const F = s.facing;
-  const price = F ? `Price: ${f1(F)} BB to call, pot ${f1(s.pot)} BB, stack ${f1(s.stack)} BB` : `Pot ${f1(s.pot)} BB, stack ${f1(s.stack)} BB`;
+  try {
+    if (Array.isArray(s.ev) && s.ev.length === s.opts.length) {
+      const options = s.opts.map((o, i) => ({ key: keyOfOpt(o, F), label: o, bb: s.ev[i] }));
+      const r = reasonFor({ street: s.street, hero: s.hand, board: s.board, pot: s.pot, toCall: F || 0, nPlayers: 2, options, pick: options[best].key,
+        answer: 'balanced', provenance: 'solved' }, { chosen: options[k].key, tier: k === best || cost < 0.05 ? 'best' : undefined });
+      return `${r.verdict} ${r.line} ${r.next} Balanced mix: ${mix}.`;
+    }
+  } catch (e) { /* fall through to the plain line */ }
   const top = nameOf(s.opts[best]);
-  const own = k === best ? 'You matched the solver top action.' : `You chose ${nameOf(s.opts[k])}; the solver top action is ${top}, ${cost < 0.05 ? 'which costs about the same' : `a difference of ${bb(cost)}`}.`;
-  return `Solver mix: ${mix}. ${price}. The solver prefers ${top} here because it has the highest expected value against this range. ${own}`;
+  const own = k === best ? `Right: ${top} is the play here.` : `The play here is ${top}, not ${nameOf(s.opts[k])}: ${cost < 0.05 ? 'they are worth about the same, on average' : `a difference of ${bb(cost)}, on average`}.`;
+  return `${own} Balanced mix: ${mix}. ${F ? `${f1(F)} BB to call, pot ${f1(s.pot)} BB` : `Pot ${f1(s.pot)} BB`}, stack ${f1(s.stack)} BB.`;
 }

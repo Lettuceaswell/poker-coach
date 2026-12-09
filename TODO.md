@@ -4,6 +4,12 @@
 
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
+## HEAL W2-DECIDER follow-ups (2026-12-09)
+- W2-CURRICULUM: rebuild baked drills/items so they store `win`, `price`, `flips` and the reason/next/rules from `reasonFor` (brAnswer now returns them). Until then the reveals compute the line at reveal time without a win % (strength proxy) and the baked `reason` strings (some still "bet thinner") are no longer shown.
+- W2-CLIMB: replace the `getStage` stub in `js/reason.js` with `js/stage.js` (or call `setStageSource`).
+- Preflop BB price: verdicts say "No BB price for preflop yet" until preflop option values exist.
+- 6-max postflop Why (non-club) keeps its old layout; only the club sheet has the head + More.
+
 ## HEAL W1-LEDGER follow-ups (2026-12-09)
 - Over-fold (`club-post-over-fold`) has no drill spots. Drills aim at the first ranked leak that has drills, and the home button says "top drillable". Build over-fold drill spots: flop/turn bets where the table answer is call.
 - B-112 rest: the warm-up end screen (club-lessons-ui.js finish) should count "postflop without a mistake (K best)" like Progress and Stats, with preflop on its own line.

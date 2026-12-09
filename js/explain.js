@@ -7,6 +7,7 @@ import { EQ_VS_RANDOM } from './strength.js';
 import { preflopNameOfClass, rangeStrengthWords } from './handclass.js';
 import { rankOf, suitOf, evalHand, category } from './cards.js';
 import { diffDir, buckets } from './answers.js';
+import { diffLine } from './reason.js';
 
 const RN = ['Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Sevens', 'Eights', 'Nines', 'Tens', 'Jacks', 'Queens', 'Kings', 'Aces'];
 const COMBOS169 = Array.from({ length: 169 }, (_, c) => { const x = Math.floor(c / 13), y = c % 13; return x === y ? 6 : x > y ? 4 : 12; });
@@ -202,7 +203,7 @@ function foldShare(strat, node, reach) {
 const ACTW = { raise: 'raises', call: 'calls', fold: 'folds' };
 export function exploitReason({ n, path, nodeId, tbl, bal }, balStrat, poolStrat) {
   const d = diffDir(tbl, bal);
-  if (!d) return { dir: 'same', text: 'Both answers agree here.' };
+  if (!d) { const L = diffLine(tbl, bal); return { dir: 'same', text: L.text }; } // HEAL W2-DECIDER B-204: agree only when action AND size agree
   const head = `The table answer ${ACTW[d.act]} ${pct(buckets(tbl)[d.act])} of the time here (Balanced: ${pct(buckets(bal)[d.act])}).`;
   const tree = n ? treeFor(n) : null, node = tree && nodeId != null ? tree.nodes[nodeId] : null;
   if (!node || !path || !balStrat || !poolStrat) return { dir: d.dir, text: head };
@@ -350,7 +351,7 @@ export function postflopDetail(game, heroSeat, strat, solved = null, plain = fal
   const facts = [];
   const tags = boardTags(board);
   facts.push(`Board: ${tags.join(', ')}.`);
-  if (rankInRange !== null && plain) facts.push(`Your hand beats ${pct(rankInRange)} of the hands you would play this way here: ${rankInRange >= 0.8 ? 'a value hand' : rankInRange >= 0.5 ? 'medium strength' : rankInRange >= 0.25 ? 'a bluff-catcher or draw' : 'one of the weakest hands you play this way'}.`);
+  if (rankInRange !== null && plain) facts.push(`Among the hands you would play this way here, yours is ${rankInRange >= 0.8 ? 'one of the strong ones' : rankInRange >= 0.5 ? 'in the middle' : rankInRange >= 0.25 ? 'in the lower half' : 'one of the weakest'}.`); // HEAL W2-DECIDER B-201: one strength number (the win %), so this one is words
   else if (rankInRange !== null) facts.push(`Your hand beats ${pct(rankInRange)} of your own range here: ${rankInRange >= 0.8 ? 'a value hand' : rankInRange >= 0.5 ? 'medium strength' : rankInRange >= 0.25 ? 'a bluff-catcher or draw' : 'the bottom of your range'}.`);
   const dr = draws(hero.cards, board);
   if (dr.length) facts.push(`You have ${dr.join(' and ')}.`);
@@ -377,7 +378,7 @@ export function postflopDetail(game, heroSeat, strat, solved = null, plain = fal
       nutsThem: share(v.w, table, 0.9),
       them: game.positions()[v.seat],
     };
-    if (re !== null && plain) facts.push(`Across all the hands you would play this way, you win ${pct(re)} of the time against theirs; ${read.nutsYou > read.nutsThem * 1.3 ? 'you hold more of the strongest hands' : read.nutsThem > read.nutsYou * 1.3 ? 'they hold more of the strongest hands' : 'strong hands are split about evenly'}.`);
+    if (re !== null && plain) facts.push(`Across all the hands you would play this way: ${read.nutsYou > read.nutsThem * 1.3 ? 'you hold more of the strongest hands' : read.nutsThem > read.nutsYou * 1.3 ? 'they hold more of the strongest hands' : 'strong hands are split about evenly'}.`);
     else if (re !== null) facts.push(`Range vs range: your range has ${pct(re)} equity; ${read.nutsYou > read.nutsThem * 1.3 ? 'you hold more of the strongest hands' : read.nutsThem > read.nutsYou * 1.3 ? 'they hold more of the strongest hands' : 'strong hands are split about evenly'}.`);
   }
 

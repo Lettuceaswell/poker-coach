@@ -2,6 +2,7 @@
 //   "vs this table" = best answer against the table's regulars, callers and fish (green pick)
 //   "Balanced"      = the equilibrium answer (white pick)
 // A mix is an array of { t: 'f'|'c'|'r', label, freq }.
+import { diffLine } from './reason.js';
 
 export const NO_TABLE = 'Balanced — no table answer here yet';
 export const AGREE_PTS = 10; // the biggest gap between the two answers must reach this many points to count as a difference
@@ -20,22 +21,18 @@ export function diffDir(tbl, bal) {
   return best ? { dir: (best.pts > 0 ? 'more-' : 'less-') + best.act, act: best.act, pts: best.pts } : null;
 }
 
-const WHY = {
-  'more-raise': 'This table calls too much and gives up too rarely to pressure, so raise more often than Balanced does.',
-  'less-raise': 'This table fights back or calls wide here, so raise less often than Balanced does and do not bluff into it.',
-  'more-call': 'This table bets and raises with weak hands, so call more often than Balanced does.',
-  'less-call': 'Calling gains little against this table, so call less often than Balanced does and pick a side.',
-  'more-fold': 'This table raises with stronger hands than Balanced assumes here, so fold more often.',
-  'less-fold': 'This table plays too many weak hands and folds too much to a raise, so fold less often than Balanced does.',
-};
+// HEAL W2-DECIDER B-204: the line states the difference; it is not blamed on the pool by default (the preflop panel's exploitReason
+// adds the measured cause when it has one). "Both answers agree here." only when the action AND the size agree (reason.js diffLine).
+const VERB = { raise: 'raises or bets', call: 'calls or checks', fold: 'folds' };
 export function whyDiff(tbl, bal) {
   const d = diffDir(tbl, bal);
-  if (!d) return { dir: 'same', text: 'Both answers agree here.' };
-  return { dir: d.dir, text: WHY[d.dir] };
+  if (!d) { const L = diffLine(tbl, bal); return { dir: 'same', text: L.text, sub: L.dir }; }
+  const a = Math.round(buckets(tbl)[d.act] * 100), b = Math.round(buckets(bal)[d.act] * 100);
+  return { dir: d.dir, text: `The two answers differ: the table answer ${VERB[d.act]} ${d.pts > 0 ? 'more' : 'less'} often than Balanced (${a}% vs ${b}% of the time). The table answer is built for loose players; Balanced is built for anyone.` };
 }
 export const whyDiffHTML = (tbl, bal) => { const w = whyDiff(tbl, bal); return `<p class="why-diff" data-why-diff data-dir="${w.dir}">${w.text}</p>`; };
 
-const BAR = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' };
+const BAR = { r: '#b48cff', c: '#6aa8ff', f: '#8a8a92' }; // HEAL W2-DECIDER B-224: red only for Mistake
 const topOf = (mix) => mix.reduce((a, m) => (m.freq > a.freq ? m : a), mix[0]);
 const rowsHTML = (mix, pickLabel, isTable) => `<div class="mixrows">${mix.filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq).map(m => {
   const isPick = pickLabel && m.label === pickLabel;

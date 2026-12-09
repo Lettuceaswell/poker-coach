@@ -92,14 +92,21 @@ export function judge(d, eqPct, needPct) {
   const dirTxt = pick(d);
   let verdict, explain, rule;
   if (dir === 'f') {
-    if (gap >= 0) {
+    if (gap >= margin) { // B-139: past the cushion too, so the price is not the reason; say what is
+      verdict = `On price alone calling looks ${pt(gap)} better, even past the roughly ${pt(margin)} over the price a thin call needs (${reasons}), yet the coach folds: something besides the price decides this spot, such as ${behind > 0 ? 'the players behind who can raise' : 'how the hand plays out on later streets'}.`;
+      explain = `That is ${pt(gap)} over the price, more than the roughly ${pt(margin)} over the price a thin call needs, yet the coach folds: the price is not what decides this spot.`;
+    } else if (gap >= 0) {
       verdict = `On price alone calling ${gap === 0 ? 'only breaks even' : 'looks ' + pt(gap) + ' better'}, but the coach folds: ${reasons}. You need roughly ${pt(margin)} over the price here (about ${needPct + margin} percent, you had ${eqPct}).`;
       explain = `That is ${gap === 0 ? 'exactly the price' : pt(gap) + ' over it'}, but the coach folds, because ${reasons}. You need roughly ${pt(margin)} over the price here, about ${needPct + margin} percent.`;
     } else {
       verdict = `On price alone folding has the edge by ${pt(-gap)}, and the coach folds. For a call here you would need roughly ${pt(margin)} over the price, about ${needPct + margin} percent.`;
       explain = `That is ${pt(-gap)} under the price, so the coach folds; with ${reasons}, you would need roughly ${pt(margin)} over it, about ${needPct + margin} percent.`;
     }
-    rule = `fold unless your win share beats the price by roughly ${pt(margin)} (${needPct + margin} percent here; you had ${eqPct}).`;
+    // HEAL W2-DECIDER B-139: the cushion comes from the numbers that drive the pick. When his share already clears price + cushion,
+    // the price is not what folds it: say so and name the missing factor instead of a rule the numbers contradict.
+    rule = gap >= margin
+      ? `fold here even though your win share (${eqPct} percent) clears the price plus a cushion of roughly ${pt(margin)}: the price is not what decides this spot (${behind > 0 ? 'players behind can still raise' : 'how the hand plays out later'}), so trust the pick, not the raw number.`
+      : `fold unless your win share beats the price by roughly ${pt(margin)} (${needPct + margin} percent here; you had ${eqPct}).`;
   } else {
     const allow = Math.max(1, Math.round(needPct * 0.1));
     const cont = dir === 'r' ? 'raises' : 'continues';
@@ -113,6 +120,10 @@ export function judge(d, eqPct, needPct) {
       if (dir === 'r') rs.push('a raise also wins the pot with no showdown (fold equity)');
       verdict = `On price alone folding has the edge by ${pt(-gap)}, yet the coach ${cont} (${dirTxt}): ${rs.join('; ')}. The coach can give up roughly ${pt(allow)} of raw equity for those reasons${-gap > allow ? `, so ${pt(-gap - allow)} more has to come from the solver's full range, not from this number alone` : ''}.`;
       explain = `That is ${pt(-gap)} under the price, yet the coach ${cont}: ${rs.join('; ')}. It can give up roughly ${pt(allow)} of raw equity for that.`;
+    }
+    if (dir === 'r') { // B-139: a raise rule needs a raise reason (worse hands call, or it wins the pot now), never the call price alone
+      rule = `raise when worse hands will still call the raise or it often wins the pot right away; the price (${needPct} percent, you had ${eqPct}) only says whether calling is possible, not whether raising pays.`;
+      return { dir, word, gap, margin, verdict, explain, rule, type };
     }
     rule = gap >= 0 ? `${word} when your win share clears the price with a cushion of roughly ${pt(margin)} (${eqPct} percent vs ${needPct} percent here), or when position and hand type make up the difference.`
       : `${word} when you act last, close the action or hold a hand that makes big pots, even a few points under the price (roughly ${pt(allow)} here); ${word} when you clear the price by a margin otherwise.`;
@@ -148,9 +159,9 @@ export function coachBlocks(q, d, expert) {
 export function explainText(q, d, a) {
   const n = nums(d), pick = mix(d);
   const lead = pick ? `Coach pick: ${pick}. ` : '';
-  if (q.kind === 'need') return `${lead}How it was computed: ${n.call} / (${n.pot} + ${n.call}) = ${n.call} / ${n.total} = ${a.truth}%. You set ${a.lo}% to ${a.hi}%.`;
+  if (q.kind === 'need') return `${lead}How it was computed: ${n.call} / (${n.pot} + ${n.call}) = ${n.call} / ${n.total} = ${a.truth}%. Your guess: between ${a.lo}% and ${a.hi}%.`; // B-217
   const j = judge(d, a.truth, Math.round(d.need * 100));
-  return `${lead}How it was computed: a solver-grade enumeration of your hand against their range, ties as half, gave ${a.truth} percent. The pot was ${n.pot} BB and the call ${n.call} BB, so the price is ${n.call} / ${n.total} = ${f1(d.need * 100)} percent. ${j.explain} You set ${a.lo}% to ${a.hi}%.`;
+  return `${lead}How it was computed: a solver-grade enumeration of your hand against their range, ties as half, gave ${a.truth} percent. The pot was ${n.pot} BB and the call ${n.call} BB, so the price is ${n.call} / ${n.total} = ${f1(d.need * 100)} percent. ${j.explain} Your guess: between ${a.lo}% and ${a.hi}%.`;
 }
 
 // The verdict line under both answers. Direction comes from the coach's own pick (the same top-action rule the
@@ -158,5 +169,6 @@ export function explainText(q, d, a) {
 // feedback (Hattie & Timperley 2007; Hubbard 2014): say what the numbers say, why the pick differs, how big the margin is.
 export function renderVerdict(d, needPct, eqPct, gradeHTML) {
   const j = judge(d, eqPct, needPct);
-  return `<p class="verdict">You needed ${needPct} percent and had ${eqPct} percent. ${j.verdict} Rule: ${j.rule} ${gradeHTML}</p>`;
+  const noTable = d.mode === 'clubwpt' && !d.br && !d.tmix ? 'No table answer here: this is the Balanced pick, so judge it yourself. ' : ''; // B-139
+  return `<p class="verdict">${noTable}You needed ${needPct} percent and had ${eqPct} percent. ${j.verdict} Rule: ${j.rule} ${gradeHTML}</p>`;
 }

@@ -81,6 +81,13 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-09 HEAL W2-DECIDER: one Decider, one reason source (branch heal/W2-DECIDER)
+- **New:** `js/decider.js` (the Decider object per graded decision), `js/reason.js` (`reasonFor(spotData)`: reason line, next-time line, verdict, follow line, provenance words; also `diffLine`, `withheldNote`, `handRecap`, `worstStep`, `headHTML`/`moreHTML`), `js/rules.js` + `data/rules.json` (the rules registry and glossary).
+- **Engine:** poolbr `answerGen` re-asks the flip (read swapped, folds shifted) and returns `win`, `price`, `flips`, `reads`; `res.reason` comes from `reasonFor`. `deciderInput(spot, res, flips)` is the adapter.
+- **Screens:** the Why sheet (head first, numbers under More), the chip (preflop rule line, postflop "Next time" under a Mistake), the hand-end recap line, replay rows (verdict, reason, next time, hand recap), the orbit review (opens on the worst priced decision), the drill/item reveals (club-lessons-ui showPost, club-post-ui), the 6-max drill reveals (drill-coach), the calibration verdict (calib-coach), whyDiff/exploitReason.
+- **How to test:** `node tools/heal/reason-test.js` (baked spots + 320 seeded decisions, engine flips re-asked; ~5 min), `node tools/heal/rules-consistency-test.js`, `node tools/heal/why-shots.js` (10+ phone shots of Why sheets into heal/W2-DECIDER/shots). Then the tools/heal set, replay-explain, coach, rules, run7-answers, calib-verdict, r1-grading, r1-sessions, run8-grade, run8-table, table-shots.
+- **Notes and shots:** `heal/W2-DECIDER/NOTES.md`.
+
 ## 2026-12-09 HEAL W1-LEDGER: one ledger (branch heal/W1-LEDGER)
 - **New:**
   - `js/ledger.js`: the single read model for every count (scopes clubwpt/six; windows all/last/day/session/days). It feeds home, Progress, Analysis Stats/Leaks and Report.
