@@ -1,0 +1,84 @@
+# Poker Coach vs the top tools
+
+What we're measured against, row by row. Each row names a lever (what would move us) and a gauge (how we'd know). This is a living scoreboard, not a sales sheet.
+
+**How to keep it true**
+- When a ship moves a row, update that row's "Us" cell, its date and its gauge reading in the same commit.
+- Competitor cells are a snapshot (late 2026). Sourced facts carry their source in `CLUBWPT.md` §C. A cell marked *(unverified)* comes from general knowledge, so check it before planning around it, then drop the mark.
+- Rating per row: **Ahead**, **Even**, **Behind**, **Far behind**, **n/a** (we chose not to compete).
+- Priorities follow `CLAUDE.md`: ClubWPT Gold 8-max first, postflop in loose games first.
+
+Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers** (PioSolver, GTO+; one-time license) · **Other** (MonkerSolver, DeepSolver, trainer apps).
+
+## 1. Game coverage
+
+| Category | Us (2026-12-09) | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
+|---|---|---|---|---|---|---|---|
+| Heads-up (2 players) | preflop solve file exists (2-player tree) | library | Pio/GTO+ core use case | — | Behind | HU postflop library | library coverage % |
+| 6-max cash | preflop solved (5 h MCCFR, ~5 mbb HU check); live postflop | huge library | per-spot solves | Monker preflop *(unverified)* | Behind | flop library for 6-max lines | exploitability per spot |
+| 8-max cash (ClubWPT) | preflop Balanced + "vs this table" files; flop library started 2026-12-09 | 9-max library covers 8-handed only approximately *(unverified)* | not a preflop product (Pio 3 preflop is HU-oriented *(unverified)*) | Monker multiway preflop *(unverified)* | **Even → Ahead for his game** | limp-aware 8-max re-solve; full flop library | mapcheck exact share at the ClubWPT table |
+| 9-max / full ring | none | library *(unverified)* | — | Monker *(unverified)* | n/a for now | add only if he plays it | — |
+| 3–5 handed | preflop files 3, 4, 5 | partly *(unverified)* | — | — | Even | — | — |
+| Stack depths | 100 BB only | many depths | any | any | Far behind | 50 BB and 200 BB preflop solves (ClubWPT buy-ins 50–200 BB) | depths covered |
+| Rake structures | 5% cap 4 BB (6-max), 5% cap 8/6 BB (ClubWPT) | a few standard sites *(unverified)* | any (user sets) | — | **Ahead for ClubWPT** | stamp the rake in every file (SOLVE-SPEC.md) | stamp present |
+| Antes / straddles | none | some formats *(unverified)* | any | — | Unknown | confirm ClubWPT lobby rules | — |
+| Tournaments / ICM | none | yes | via add-ons | ICMIZER etc. | n/a | — | — |
+| PLO / other games | none | PLO | — | Monker PLO | n/a | — | — |
+
+## 2. Solver strength
+
+| Category | Us | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
+|---|---|---|---|---|---|---|---|
+| Preflop accuracy | MCCFR, flat postflop guess (realization factors) | full solves with postflop played out | HU only, user-supplied ranges | Monker abstracted multiway | Behind | calibrated realization from real flop solves (refused so far; needs a redesign) | NashConv per file |
+| Postflop accuracy (live) | phone, ~1–3 s, 8%+ of pot from GTO at 60 s | ~0.3% of pot pre-solved; AI solves in seconds | ~0.3–0.5% of pot after minutes | — | Far behind | pre-solved library (started), warm-started turn/river re-solves | % of pot per answer, shown in app |
+| Postflop accuracy (pre-solved) | ClubWPT flop library, quality set by the 2026-12-09 pilot (see tools/solve9/STATUS.md) | same as above | same | — | Behind (measure) | more seconds per flop, full-depth trees | accepted files under the bar |
+| Bet sizes per street | flop 33/75/all-in, turn 66, river limited | many | as many as set | — | Behind | SOLVE-SPEC §3: wide for opponents, narrow for coached | sizes in tree |
+| Off-tree bets | exact-size re-solve or pseudo-harmonic mapping, labelled | re-solve *(unverified)* | manual | — | Even | — | offtree-test |
+| Multiway postflop | 3-way river CFR+, solver-narrowed ranges, pool best response any width | up to 3-way | none (HU only) | DeepSolver multiway *(unverified)* | **Ahead vs a model**, Behind on equilibrium | 3-way flop solves of common loose spots | multiway-narrow-test, paired sim |
+| Speed (answer latency) | flop ~1.3 s on desktop; phone unmeasured | instant (library) / seconds (AI) | minutes per spot | — | Behind | library lookup = instant | bench/ T1/F1 on a real iPhone |
+| Node-locking | Lab per-street lock | yes (paid tier) | yes, full | — | Even (basic) | lock to pool profiles automatically | lock-test |
+| Accuracy shown to the user | trust gate + "not trusted here yet" + estimate labels | exploitability shown | exploitability shown | — | **Ahead** (honesty) | % of pot on every answer | — |
+
+## 3. Exploiting the real pool
+
+| Category | Us | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
+|---|---|---|---|---|---|---|---|
+| Pool model | 5 archetypes, sourced where possible (research/micro-pool-2026-12-09.md) | player profiles (Ultra) | manual node-locks | APT 112 hand-made personas, no solver | **Ahead for ClubWPT** | source the unsourced rec postflop bands | v8 pool bands, C1–C8 claims |
+| "vs this table" answer | preflop + postflop best response, labelled, trust-gated | profiles *(unverified depth)* | manual | — | Ahead | open the trust gate as claims pass | claims passing (3/8 on 2026-12-04) |
+| Proof the exploit wins | paired sim +22.6 BB/100 preflop (CI crosses 0), +49 postflop | none published | none | — | Ahead in method, unproven in size | longer sims, real-hand checks | paired-sim CI lower bound > 0 |
+| Reading opponents | "read the table" quiz with confidence | — | — | — | Ahead | — | calibration hit rate |
+
+## 4. Learning and coaching
+
+| Category | Us | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
+|---|---|---|---|---|---|---|---|
+| Play vs bots with feedback | yes, graded per decision, Balanced and vs-table kept apart | trainer vs GTO | none | trainer apps | Even | — | — |
+| Drills | preflop + 1,116 flop + turn/river + ClubWPT drills | big trainer | none | many | Behind on breadth | drills from the flop library | drills per line |
+| Spaced repetition on his own misses | yes (Leitner-lite, cross-day) | no *(unverified)* | no | no | **Ahead** | — | retention in v6 gauge |
+| Leaks priced in BB, top-leak focus | yes | GTO score per hand *(unverified detail)* | no | some | Ahead | — | leak closed count |
+| Proof a leak is closed | yes (Wilson bound) | no | no | no | **Ahead** | — | — |
+| Concepts recall (EV, MDF, blockers…) | yes | articles/courses | no | courses | Even | — | concepts-test |
+| Daily session ("Today"), Ladder | yes | ranked play *(different aim)* | no | — | Ahead | — | — |
+| Hand history import / review | none (ClubWPT has no export; manual entry ruled out) | yes | yes | trackers | Far behind (by constraint) | — | — |
+| Sizing lessons | per-decision sizing lesson in review | partial *(unverified)* | no | — | Ahead | — | — |
+
+## 5. Product
+
+| Category | Us | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
+|---|---|---|---|---|---|---|---|
+| Phone | PWA, offline | iOS app | desktop only | mixed | Even | real-iPhone checks | bench on iPhone |
+| Offline | yes | no *(unverified)* | yes (desktop) | — | Ahead | library cached on first use | offline test |
+| Cost | $0 | ~$40–$279 a month | $75–$1,100 one-time *(unverified ranges)* | varies | **Ahead** | keep $0 (PC solves overnight) | — |
+| Sync across devices | sign-in via his PC over Tailscale | cloud | no | — | Even | — | sync-test |
+| Library breadth | small, growing nightly | huge | n/a (solve yourself) | — | Far behind | nightly solves by frequency of use | spots covered |
+| Polish | 5 Looks, table layout rules | high | low | mixed | Behind | tester swarm backlog | v2 legibility |
+
+## Where we can be best (the levers that matter most)
+1. **ClubWPT 8-max as a first-class game**: rake, seats, pool, all stamped. Nobody sells this.
+2. **Multiway vs a modelled pool**: an exact best response against the model at any table width. Equilibrium tools stop at 3-way.
+3. **Closed learning loop**: spaced misses, BB-priced leaks, proof of closing. Others show answers and stop there.
+4. **Honest answers**: every answer says how solved it is and whether to trust it.
+5. **$0 with your own compute**: the library grows every night.
+
+## Change log
+- 2026-12-09: created from the backend comparison; expanded with table sizes, stacks, rake, pool, learning and product rows.
