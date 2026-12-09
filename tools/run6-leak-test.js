@@ -44,12 +44,12 @@ eq(sp({ street: 'preflop', pos: 'BB', sit: 'vs open' }), 'BB vs open', 'spot pre
 eq(sp({ street: 'preflop', pos: 'BB' }), 'BB', 'spot preflop no sit');
 
 // leakOf: IP check where solver bets
-const mix = [{ t: 'c', freq: 0.05 }, { t: 'r', freq: 0.95 }];
+const mix = [{ t: 'c', freq: 0.02 }, { t: 'r', freq: 0.98 }]; // HEAL B-255: under 3% = outside the mix (a 5% play is in the mix: Fine, no leak)
 const l1 = H.leakOf({ street: 'river', pos: 'BTN', chosen: 'c', quality: 'solved', facing: false, firstAct: false, mix, values: [0, 2] });
 eq(l1.key, 'river checked to|too passive', 'leakOf checked-to key'); eq(S(l1.key), 'On the river, when no one has bet, you check where the solver bets.', 'sentence');
 const l2 = H.leakOf({ street: 'river', pos: 'BB', chosen: 'c', quality: 'solved', facing: false, firstAct: true, mix, values: [0, 2] });
 eq(l2.key, 'river acting first|too passive', 'leakOf acting-first key');
-const l3 = H.leakOf({ street: 'turn', pos: 'BB', chosen: 'c', quality: 'solved', facing: true, firstAct: false, mix: [{ t: 'f', freq: 0.1 }, { t: 'c', freq: 0.05 }, { t: 'r', freq: 0.85 }] });
+const l3 = H.leakOf({ street: 'turn', pos: 'BB', chosen: 'c', quality: 'solved', facing: true, firstAct: false, mix: [{ t: 'f', freq: 0.1 }, { t: 'c', freq: 0.02 }, { t: 'r', freq: 0.88 }] });
 eq(l3.key, 'turn facing a bet|too passive', 'leakOf facing key'); eq(S(l3.key), 'On the turn, facing a bet, you call where the solver raises.', 'facing sentence');
 eq(H.leakOf({ street: 'river', chosen: 'c', quality: 'solved', facing: false, mix, values: [0, 2] }).key, 'river first to act|too passive', 'legacy-shaped decision keeps the legacy key');
 

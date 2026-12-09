@@ -14,8 +14,9 @@
 // mw-cbet, pot-control; else other.
 // B-058: light-call is also graded by equity vs price when the table answer is withheld: eqLightCall(rec) below. That grade is its
 // own record (pc-club-post-v1 ids[light-call].eq), never a vs-this-table grade.
-import { evalHand } from './cards.js';
 import { tierOf } from './br-view.js';
+import { legacyClassOf } from './handclass.js';
+import { gradeWithheld } from './trust-gate.js';
 
 // LEAK_IDS: the seven drill-backed types (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
 // BOOK_IDS adds the "other spots" bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
@@ -145,40 +146,15 @@ export const PASSIVE_MIN = 0.6;      // posterior weight (casual+fish+bigfish) t
 export const MANIAC_MIN = 0.5;
 export const STATION_MIN = 0.5;      // posterior weight (fish+bigfish) to call a seat a calling station
 
-// Hand class vs the board: 'air' | 'medium' | 'strong' | 'monster'.
-//   monster = two pair or better made with a hero card, set/trips, straight, flush (a board-only hand is air)
-//   strong  = overpair, or top pair with a kicker of ten or better, or pocket pair over a paired board
-//   medium  = one pair below top pair: underpair, second/third pair, or weak top pair (kicker below ten); also a pocket pair under a paired board
-//   air     = no pair with a hero card (draws included: no made hand)
-export function handClassOf(hero, board) {
-  if (!hero || hero.length < 2 || !board || board.length < 3) return null;
-  const all = [...hero, ...board], cnt = new Array(13).fill(0);
-  for (const c of all) cnt[c >> 2]++;
-  const hr = [hero[0] >> 2, hero[1] >> 2], bt = Math.max(...board.map(c => c >> 2));
-  if (all.length >= 5) {
-    const s = evalHand(all);
-    if (Math.floor(s / 16 ** 5) >= 4 && !(board.length === 5 && evalHand(board) === s)) return 'monster'; // straight, flush, boat, quads
-  }
-  if (hr.some(r => cnt[r] >= 3)) return 'monster';
-  const pocket = hr[0] === hr[1];
-  const paired = [...new Set(hr)].filter(r => cnt[r] >= 2);   // hero ranks that make a pair or better
-  if (!pocket && paired.length === 2) return 'monster';        // two pair, both hero cards
-  if (pocket) {
-    const bc = new Array(13).fill(0); for (const c of board) bc[c >> 2]++;
-    const bpr = bc.reduce((m, c, r) => (c >= 2 ? r : m), -1);   // highest paired rank on the board
-    if (bpr >= 0) return hr[0] > bpr ? 'strong' : 'medium';     // two pair with a board pair: only strong when ours is higher
-    return hr[0] > bt ? 'strong' : 'medium';                   // overpair / underpair
-  }
-  if (paired.length === 1) {
-    const pr = paired[0];
-    if (pr === bt) { const kick = hr[0] === pr ? hr[1] : hr[0]; return kick >= 8 ? 'strong' : 'medium'; }
-    return 'medium';
-  }
-  return 'air';
-}
+// Hand class vs the board: 'air' | 'medium' | 'strong' | 'monster' (the leak thresholds' 4-word list).
+// HEAL W1-WIRE: one source for what he holds. This is handclass.js classify() mapped back by legacyClass(), so the leak types keep
+// their thresholds and only the known classifier fixes move (B-110 board-made hands = air, B-145 board-paired two pair rated by his
+// own pair, weak-kicker trips = strong). rec.strength (club-post.js) carries the 7-word class for anything that names the hand.
+export const handClassOf = (hero, board) => (!hero || hero.length < 2 || !board || board.length < 3 ? null : legacyClassOf(hero, board));
 
 const sumArch = (p, ks) => (p ? ks.reduce((s, k) => s + (p[k] || 0), 0) : 0);
 const PASSIVE = ['casual', 'fish', 'bigfish'], STATION = ['fish', 'bigfish'];
+export const potOf = (rec) => { const p = rec && ((rec.br && rec.br.pot) ?? rec.pot); return typeof p === 'number' && p > 0 ? p : undefined; };
 const optKind = (k) => String(k || '').split(':')[0];
 
 // B-003: the CHOSEN option vs the pick only (br-view.js tierOf), the same rule as the table chip; the stored spot-level close flag is ignored.
@@ -186,7 +162,8 @@ export function isMistake(rec) {
   const b = rec && rec.br;
   if (!b || b.chosen == null || typeof b.lossBB !== 'number') return false;
   const overlap = typeof b.chosenHi === 'number' && typeof b.pickLo === 'number' && b.chosenHi >= b.pickLo;
-  return tierOf(b.chosen === b.pick, b.lossBB, overlap) === 'mistake';
+  // HEAL W1-WIRE (W1-GRADE hand-off): the Fine bar follows the pot, the same as the chip, so the record agrees with what he saw
+  return tierOf(b.chosen === b.pick, b.lossBB, overlap, potOf(rec)) === 'mistake';
 }
 
 export function leakOfPost(rec) {
@@ -233,7 +210,7 @@ export function policyRight(rec, pol) {
     return mine.some(o => {
       const same = o.k === b.pick, loss = Math.max(0, pk.bb - o.bb);
       const overlap = !same && typeof o.hi === 'number' && typeof pk.lo === 'number' && o.hi >= pk.lo;
-      return tierOf(same, loss, overlap) !== 'mistake';
+      return tierOf(same, loss, overlap, potOf(rec)) !== 'mistake';
     });
   }
   if (opts.length && !mine.length) return false;       // the button is not on offer here (e.g. no raise left): counts as wrong
@@ -255,4 +232,24 @@ export function eqLightCall(rec) {
   if (typeof rec.eq !== 'number' || typeof rec.need !== 'number' || !(rec.chosen === 'c' || rec.chosen === 'f')) return null;
   if (!(rec.eq < rec.need - EQ_MARGIN)) return null;
   return { mistake: rec.chosen === 'c', eq: rec.eq, need: rec.need };
+}
+
+// ---- B-098 (HEAL W1-WIRE, the W1-POOL hand-off): a WITHHELD table answer facing a turn or river bet, graded two-sided on price ----
+// The trust gate withholds some table answers (trust-gate.js untrustedPick); app.js stores the engine's price on the decision as
+// rec.wprice = {eq, need, n} (eq = his chance vs the hands that act this way, need = the price). trust-gate.gradeWithheld judges it:
+// more than 10 points over the price, folding is the miss (over-fold); more than 10 under, calling or raising is the miss
+// (over-call); inside the margin it is not graded either way. Booked as an equity-vs-price record (never a vs-this-table grade,
+// never priced in BB): turn spots on the light-call / over-fold pair by which answer the price says, river spots on "other spots".
+// -> null | {id, mistake, side, eq, need}
+export function withheldGrade(rec) {
+  if (!rec || rec.mode !== 'clubwpt' || !rec.facing || !rec.wprice || !(rec.street === 'turn' || rec.street === 'river')) return null;
+  if (rec.answerKind === 'table' || rec.assisted || rec.auto || rec.unreached) return null;
+  const chosen = rec.chosen === 'f' ? 'fold' : rec.chosen === 'c' ? 'call' : rec.chosen === 'r' ? 'raise' : null;
+  if (!chosen) return null;
+  const g = gradeWithheld({ street: rec.street, toCall: 1, price: rec.wprice, chosen });
+  if (!g) return null;
+  const callRight = g.eq >= g.need + g.margin, foldRight = g.eq <= g.need - g.margin;
+  if (!callRight && !foldRight) return null;
+  const id = rec.street === 'river' ? OTHER : foldRight ? 'club-post-light-call' : OVER_FOLD;
+  return { id, mistake: g.verdict === 'miss', side: g.side || (foldRight ? 'over-call' : 'over-fold'), eq: g.eq, need: g.need };
 }

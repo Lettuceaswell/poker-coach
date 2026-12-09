@@ -80,8 +80,9 @@ ok(boardTags(C('7c7d2s')).includes('paired'), 'paired tag');
 ok(boardTags(C('Ks7d2c')).includes('dry'), 'dry tag');
 
 // leak classification
-ok(H.leakOf({ street: 'preflop', pos: 'UTG', sit: 'first in', chosen: 'r', quality: 'exact', mix: [{ t: 'f', freq: 0.97 }, { t: 'r', freq: 0.03 }] })?.label === 'UTG first in: too loose', 'too loose');
-ok(H.leakOf({ street: 'preflop', pos: 'BB', sit: 'vs open', chosen: 'f', quality: 'exact', mix: [{ t: 'f', freq: 0.05 }, { t: 'c', freq: 0.95 }] })?.label === 'BB vs open: too tight', 'too tight');
+ok(H.leakOf({ street: 'preflop', pos: 'UTG', sit: 'first in', chosen: 'r', quality: 'exact', mix: [{ t: 'f', freq: 0.98 }, { t: 'r', freq: 0.02 }] })?.label === 'UTG first in: too loose', 'too loose');
+ok(H.leakOf({ street: 'preflop', pos: 'UTG', sit: 'first in', chosen: 'r', quality: 'exact', mix: [{ t: 'f', freq: 0.9 }, { t: 'r', freq: 0.1 }] }) === null, 'B-255: a 10% equilibrium raise is in the mix (Fine), not a leak');
+ok(H.leakOf({ street: 'preflop', pos: 'BB', sit: 'vs open', chosen: 'f', quality: 'exact', mix: [{ t: 'f', freq: 0.02 }, { t: 'c', freq: 0.98 }] })?.label === 'BB vs open: too tight', 'too tight');
 ok(H.leakOf({ street: 'preflop', pos: 'BB', chosen: 'c', quality: 'exact', mix: [{ t: 'f', freq: 0.5 }, { t: 'c', freq: 0.5 }] }) === null, 'in-strategy action is not a leak');
 ok(H.leakOf({ street: 'flop', chosen: 'c', quality: 'estimate', mix: [{ t: 'f', freq: 1 }] }) === null, 'estimates never count as leaks');
 

@@ -135,7 +135,10 @@ await withEnv(root, {}, async (env) => {
     function ok0(c, m) { if (!c) bad(m); }
     console.log('classes seen:', JSON.stringify(classes), 'withheld by the trust gate:', withheldN);
     ok(Object.keys(classes).some(k => k.startsWith('HU')) && classes['3-way'] > 0 && classes['4+-way'] > 0, 'HU, 3-way and 4+-way decisions all seen');
-    ok(decisionsCmp.size >= 30, `distinct postflop decisions compared DOM vs cs.br: ${decisionsCmp.size} (${compared} option rows, wrong ${wrongDom})`);
+    // HEAL W1-WIRE: the two-sided trust gate (B-098) withholds every multiway bet, so fewer table answers are on screen to compare in
+    // the same walk time. The intent stays: at least 30 postflop decisions reached a verdict (compared, or withheld and labelled),
+    // and at least 20 of them were compared row by row.
+    ok(decisionsCmp.size >= 20 && decisionsCmp.size + withheldN >= 30, `distinct postflop decisions compared DOM vs cs.br: ${decisionsCmp.size} + ${withheldN} withheld (${compared} option rows, wrong ${wrongDom})`);
     ok(wrongDom === 0, `no DOM row differs from cs.br (${wrongDom})`);
     // timeline
     const done = tlAll.filter(x => x.ready != null || x.est != null);

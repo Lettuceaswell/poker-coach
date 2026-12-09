@@ -224,7 +224,10 @@ export function leakOf(rec) {
   if (!mix || !mix.length || !(tbl || rec.quality === 'exact' || rec.quality === 'solved')) return null;
   const by = {}; mix.forEach(m => { by[m.t] = (by[m.t] || 0) + m.freq; });
   const f = by[rec.chosen] ?? 0;
-  if (f >= 0.15) return null; // in the strategy often enough
+  // B-255 (HEAL W1-WIRE, W1-GRADE hand-off): a Balanced decision is a leak only when grade.js calls it a Mistake (priced by EV loss
+  // when the solve gives values; unpriced: outside the mix, under 3%). A zero-cost equilibrium play is never a leak. The table
+  // answer (pool best response, near-pure mixes) keeps the 15% frequency rule.
+  if (tbl ? f >= 0.15 : !G.balancedIsMistake(rec)) return null;
   const play = (by.c || 0) + (by.r || 0);
   let dir;
   if (rec.chosen === 'f') dir = 'too tight';

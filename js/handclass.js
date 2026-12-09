@@ -205,6 +205,8 @@ export function shortPhrase(t, max = 20) {
   s = s.replace(/^pocket (\w+)( under the board)?/, (m, w) => `pocket ${rankWordShort(w)}`);
   const bp = /^a pair of (\w+), plus the \w+ on the board/.exec(s); // two pair that uses the board's pair: lead with HIS part (the shared pair is not his)
   if (bp) { const w = rankWordShort(bp[1]); s = `${w} + board pair`; if (s.length > max) s = `pair of ${w}`; return s; }
+  const pf = /^(\w+)-(\w+) (suited|offsuit)$/.exec(s); // preflop name too long for the box: "queen-jack offsuit" -> "Q-J offsuit" (W1-WIRE)
+  if (pf && s.length > max) { const L1 = (w) => (SW.includes(w) ? LET[SW.indexOf(w)] : w); return `${L1(pf[1])}-${L1(pf[2])} ${pf[3]}`; }
   const tp = /^two pair, (\w+) and (\w+)/.exec(s);
   if (tp && s.length > max) s = s.replace(tp[0], `two pair, ${LET[RW.indexOf(tp[1])]} & ${LET[RW.indexOf(tp[2])]}`);
   if (s.length > max && s.includes(' + ')) {

@@ -32,13 +32,14 @@ import { answerBlocksHTML, answerKindOf, whyDiffHTML, NO_TABLE as NO_TABLE_LABEL
 import * as BRV from './br-view.js';
 import * as G from './grade.js';
 import { sizeLessonHTML, handWords } from './size-lesson.js';
-import { shortPhrase } from './handclass.js';
+import { shortPhrase, preflopName } from './handclass.js';
 import * as CP from './club-post.js';
 import { homeInnerHTML, progressRowsHTML } from './club-home.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate } from './postflop/poolbr.js';
+import { outOfLine } from './pool-answer.js';
 import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as LEDGER from './ledger.js';
@@ -75,9 +76,12 @@ function save() {
 }
 
 // ---------- table ----------
-// ClubWPT table preset (opt-in): 8 seats, 5% rake capped at 8 BB from pots that see a flop. Absent = 6-max.
+// ClubWPT table preset (opt-in): 8 seats, 5% rake from pots that see a flop, capped by stake (CLUBWPT.md, 5+ players). Absent = 6-max.
+// HEAL W1-WIRE (the W1-POOL hand-off): the cap is a setting keyed by stake, default 6 BB (0.02/0.05 to 0.10/0.20).
 const isClub = () => settings.table === 'clubwpt';
-const newGame = () => new Game(isClub() ? { sb: SB, bb: BB, rake: { pct: 0.05, capBB: 8 } } : { sb: SB, bb: BB });
+const RAKE_CAP_BB = { micro: 8, low: 6, mid: 4 }; // 0.01/0.02 · 0.02/0.05-0.10/0.20 · 0.20/0.50 and up
+const rakeCapBB = () => RAKE_CAP_BB[settings.stake] ?? RAKE_CAP_BB.low;
+const newGame = () => new Game(isClub() ? { sb: SB, bb: BB, rake: { pct: 0.05, capBB: rakeCapBB() } } : { sb: SB, bb: BB });
 const botFor = (taken) => (isClub() ? makeBot(taken, Math.random, { pool: 'clubwpt' }) : makeBot(taken));
 let game = newGame();
 
@@ -174,7 +178,7 @@ function applySettings() {
   document.body.dataset.table = isClub() ? 'clubwpt' : '6max';
   document.querySelectorAll('[data-six]').forEach(b => { b.hidden = isClub(); });
   document.querySelectorAll('[data-club]').forEach(b => { b.hidden = !isClub(); });
-  $('tableNote').hidden = !isClub();
+  $('tableNote').hidden = !isClub(); $('tableNote').textContent = `5% rake, at most ${rakeCapBB()} BB; 100 BB stacks. 7 players: one seat sits out.`;
   document.body.classList.toggle('four', settings.fourColor);
   document.body.classList.toggle('no-ripple', settings.ripple === false);
   document.body.classList.remove('felt-green', 'felt-navy');
@@ -194,7 +198,7 @@ function applySettings() {
   $('unitBtn').setAttribute('aria-label', settings.unit === 'bb' ? 'Amounts in big blinds (tap for chips)' : 'Amounts in chips (tap for big blinds)');
   $('unitBtn').title = $('unitBtn').getAttribute('aria-label');
   document.querySelectorAll('.seg').forEach(seg => {
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(seg.dataset.key === 'table' ? (settings.table || '6max') : settings[seg.dataset.key]) === b.dataset.v));
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(seg.dataset.key === 'table' ? (settings.table || '6max') : seg.dataset.key === 'stake' ? (settings.stake || 'low') : settings[seg.dataset.key]) === b.dataset.v));
   });
   const net = session.net / BB;
   const acc = session.pfN ? ` · Preflop ${Math.round(100 * session.pfGood / session.pfN)}% (${session.pfN})` : '';
@@ -428,6 +432,9 @@ const RANK_W = { Aces: 'A', Kings: 'K', Queens: 'Q', Jacks: 'J', Tens: 'T', Nine
 // B-069: name HIS holding, never the board's pair ("ace high, board paired", "top pair, good kicker (K)"): size-lesson handWords
 // on the flop and later; preflop and made hands keep the card-name words. Used by the live coach line (so rec.hand) and the hero box.
 function ownHand(cards, board) {
+  // preflop: the hand in words from handclass.js ("pocket 4s", "king-8 offsuit"; boxHand capitalises), not "Pair of Fours" /
+  // "King High" (B-206, the W1-HAND hand-off)
+  if (cards.length === 2 && !(board && board.length >= 3)) return preflopName(cards);
   const all = [...cards, ...(board || [])], made = describe(all);
   const w = board && board.length >= 3 && cards.length === 2 ? handWords(cards, board) : null;
   return w && w !== made.toLowerCase() ? w : made;
@@ -926,6 +933,7 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
     return;
   }
   settings[k] = v;
+  if (k === 'stake' && game.rake) game.rake.capBB = rakeCapBB(); // the rake cap follows the stake from this pot on
   applySettings(); render(); save();
 }));
 let resetRequested = false, reseatRequested = false;
@@ -1303,6 +1311,14 @@ function readSpot(force) {
   }
   // ClubWPT: thin or approximate spots (and limped 7/8-seat spots with no table answer) are labelled estimates, never counted as exact
   const estimate = isClub() && spotClass({ quality: m.quality, vis: S.vis[m.node.id], limpers: m.limpers, big: n >= 7, hasPool: !!S.pool }) === 'estimate';
+  // B-085 (HEAL W1-WIRE, the W1-POOL hand-off): the pool preflop solve cold-calls offsuit hands (JTo, KJo, A6o) vs an early open where
+  // Balanced folds. pool-answer.js outOfLine() is the one guard: such a table row is not shown as the green pick; the spot falls back
+  // to Balanced, labelled, as an estimate (never graded as vs this table) until the overnight re-solve.
+  if (tbl) {
+    const foldOf = (xs) => xs.reduce((a, x) => a + (x.t === 'f' ? x.freq : 0), 0);
+    const odd = outOfLine(game, game.players.indexOf(h), { mix: { fold: foldOf(tbl) } }, { mix: { fold: foldOf(mix) } });
+    if (odd) return withRoll({ ...base, mix, quality: m.quality, why: 'vs this table is out of line with Balanced here (on the re-solve list), so this is the Balanced answer', rare, nodeId: m.node.id, n, suspect: odd, estimateSpot: true });
+  }
   if (tbl) return withRoll({ ...base, mix: tbl, tbl, bal: mix, quality: m.quality, why: m.why, rare: tblThin, nodeId: m.node.id, n, ...(tblThin ? { estimateSpot: true } : {}) });
   return withRoll({ ...base, mix, quality: m.quality, why: m.why, rare, nodeId: m.node.id, n, ...(estimate ? { estimateSpot: true } : {}) });
 }
@@ -1406,7 +1422,7 @@ function releaseBr() {
 }
 function attachBr(sp) {
   const job = startBrJob();
-  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brInsane = job.insane || null;
+  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brPrice = job.withheld ? job.price || null : null; sp.brInsane = job.insane || null;
   if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); sp.provenance = job.result.provenance || 'model'; withRoll(sp); }
   return sp;
 }
@@ -1574,8 +1590,9 @@ function lateGrade(job, r, spot) {
   const L = job.late; job.late = null;
   if (!L || !r || L.rec.lateGraded) return;
   const rec = L.rec;
-  const why = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r }) || (spot && sanityGate(spot, r));
-  if (why) { rec.lateWithheld = why; H.lateGraded(rec, false); return; }
+  const gated = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r });
+  const why = gated || (spot && sanityGate(spot, r));
+  if (why) { rec.lateWithheld = why; if (gated && r.price) rec.wprice = r.price; H.lateGraded(rec, false); return; } // B-098: trust-gate only (a sanity-gated answer's price is not trusted)
   const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot });
   if (!g) return;
   const word = g.word, cls = g.cls;
@@ -1625,7 +1642,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; } // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
+    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; if (sp.brWithheld && sp.brPrice) { rec.withheld = sp.brWithheld; rec.wprice = sp.brPrice; } } // B-098: a withheld answer's price, graded two-sided (club-post-leaks withheldGrade) // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
     if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;

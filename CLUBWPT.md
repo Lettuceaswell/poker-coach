@@ -47,7 +47,7 @@ Levi's ask: how the app feels now compared with the top products; where we can b
   - It has never been checked on his iPhone for speed.
 
 ## D. Decisions (made for Levi, 2026-12-02 23:50)
-1. **Build a ClubWPT table, opt-in, and keep 6-max as the default.** The table seats 8, with the UTG, UTG1, MP, HJ, CO, BTN, SB and BB positions, 5% rake capped at 8 BB, and 100 BB stacks. New 8- and 7-max preflop solves are running tonight. Opt-in keeps every existing answer and score unchanged.
+1. **Build a ClubWPT table, opt-in, and keep 6-max as the default.** The table seats 8, with the UTG, UTG1, MP, HJ, CO, BTN, SB and BB positions, 5% rake capped at 8 BB, and 100 BB stacks. (HEAL W1-WIRE, 2026-12-09: the cap is now a setting by stake, default 6 BB; see "Rake caps" below.) New 8- and 7-max preflop solves are running tonight. Opt-in keeps every existing answer and score unchanged.
 2. **Seat a pool, not five cartoons.** The persona mix is retuned to sourced targets with tolerances (tools/score/v7/POOL.md). The bots must hit those numbers, measured by simulation, before anything is graded against them. The targets are assumptions to re-tune from his real hands later.
 3. **Two answers, labelled.** "Balanced" (the solver's equilibrium) and "vs this table" (a best response to the locked pool model, softened toward balanced so a wrong read costs little, per the RNR idea). At the ClubWPT table the coach's pick, the green one, is the "vs this table" answer, and Balanced is shown beside it in white. Decisions, leaks and chances carry the table mode, so exploit grades never mix into his 6-max record.
 4. **Read the table.** No HUD is allowed, so reading seats is a trainable skill. Each bot has a hidden archetype; after a few orbits a quick question asks "which seat is the calling station?" with a confidence slider, scored like the calibration questions.
@@ -62,3 +62,15 @@ Levi's ask: how the app feels now compared with the top products; where we can b
    They go in as Ladder rungs and drills in ClubWPT mode.
 6. **Before or after a session only.** No in-session overlay of any kind, per A4. A short "warm-up before ClubWPT" version of Today is fine.
 7. **Later, not tonight:** log a real ClubWPT hand by hand in about 20 seconds after a session, then re-fit the pool targets from those hands. The site has no hand-history export and no tracker support: a PokerTracker moderator said it "does not save local hand histories" (pokertracker.com forum t=104895, 2025-10-20). The only record is the in-app replayer, so scraping it is out (banned).
+
+
+## Rake caps (HEAL W1-WIRE, 2026-12-09)
+The table's rake cap is a setting keyed by stake (Settings > Stakes, shown at the ClubWPT table). 5% of pots that see a flop, capped for 5+ players at:
+
+| Stakes | Cap | Setting |
+|---|---|---|
+| 0.01/0.02 | 8 BB | `micro` |
+| 0.02/0.05 to 0.10/0.20 | 6 BB | `low` (default) |
+| 0.20/0.50 and up | 4 BB | `mid` |
+
+`js/app.js` `RAKE_CAP_BB` / `rakeCapBB()`; the table engine and poolbr read the cap from the game (`spot.rake`), so every live "vs this table" answer follows it. The baked drills, items and lessons are priced at the default 6 BB (`tools/build-club-drills.js`, `build-club-post-items.js`, `club-post-lessons.js`, `club-lessons.js`). The preflop pool solves and the pool gauges (`tools/score/v7/pool-config.js`, `pool-sim.js`) still use 8 BB: the cap only touches pots past 120 BB, and those solves are not rebuilt in this lane.

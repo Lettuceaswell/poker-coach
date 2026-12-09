@@ -12,10 +12,11 @@
 // HEAL B-162: chances are written when the hand is SAVED (history.js endHand), not when he acts, so a mid-hand reload that drops
 // the hand leaves no orphan mistake. rec.cp = 1 marks a counted decision (written once; the ledger counts exactly these).
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
-import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS } from './club-post-leaks.js';
+import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS } from './club-post-leaks.js';
 import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
+import { strengthOf } from './handclass.js';
 
 export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1', RULES = 2;
 const KEEP = 100;
@@ -70,8 +71,8 @@ export function decorate(rec, ctx) {
   if (!pk || !ch) { rec.answerKind = 'estimate'; return rec; }
   rec.answerKind = 'table';
   const r1 = (x) => +x.toFixed(3);
-  const g = gradeOptions(pk, ch); // the shared rule (br-view.js): close = the CHOSEN option overlaps the pick, never the whole spot
-  rec.br = { pick: pk.key, chosen: ch.key, chosenBB: r1(ch.bb), bestBB: r1(Math.max(...o.map(x => x.bb))), lossBB: r1(pk.bb - ch.bb), close: g.close, tier: g.tier };
+  const g = gradeOptions(pk, ch, rec.pot); // the shared rule (br-view.js): the CHOSEN option vs the pick, Fine bar by the pot
+  rec.br = { pick: pk.key, chosen: ch.key, chosenBB: r1(ch.bb), bestBB: r1(Math.max(...o.map(x => x.bb))), lossBB: r1(pk.bb - ch.bb), close: g.close, tier: g.tier, ...(rec.pot > 0 ? { pot: +(+rec.pot).toFixed(1) } : {}) };
   return enrich(rec, ctx.br, ctx);
 }
 // Add the fields the classifier reads to a record that already has rec.br {pick, chosen, ...} (app.js builds the core; tests use decorate()).
@@ -87,6 +88,7 @@ export function enrich(rec, br, ctx) {
   }
   rec.br.posterior = (br && br.posterior) || {}; rec.br.bettor = ctx.bettor ?? null; rec.br.live = ctx.live || [];
   rec.hero = ctx.hero; rec.players = ctx.players; rec.hclass = handClassOf(ctx.hero, rec.board);
+  rec.strength = rec.hero && rec.board ? strengthOf(rec.hero, rec.board) : null; // HEAL W1-WIRE: the 7-word class (handclass.js) for names
   rec.postLeak = bookOf(rec);
   return rec;
 }
@@ -102,23 +104,26 @@ const blank = () => ({ n: 0, m: 0, loss: 0, maxLoss: 0, seq: { f: '', l: '' }, l
 // {n, m, seq}, apart from the vs-this-table n / m / loss / seq: never priced in BB, never in topLeak's price, never in leak-closed.
 // The record is tagged rec.eqGrade {kind:'equity-vs-price', mistake} so screens can name what it was graded against. Counted once.
 function recordEq(rec, t) {
-  const g = eqLightCall(rec);
-  if (!g || rec.eqGrade) return false;
-  rec.eqGrade = { kind: 'equity-vs-price', mistake: g.mistake };
-  const s = load(), L = s.ids[LIGHT] || (s.ids[LIGHT] = blank());
+  if (rec.eqGrade) return false;
+  // B-098 (W1-WIRE): a withheld turn/river table answer is graded two-sided on its price first; else the B-058 flop/turn light call
+  const w = withheldGrade(rec), g = w ? null : eqLightCall(rec);
+  if (!w && !g) return false;
+  const id = w ? w.id : LIGHT, mistake = w ? w.mistake : g.mistake;
+  rec.eqGrade = { kind: 'equity-vs-price', mistake, ...(w ? { id, side: w.side, withheld: true } : {}) };
+  const s = load(), L = s.ids[id] || (s.ids[id] = blank());
   const E = L.eq || (L.eq = { n: 0, m: 0, seq: { f: '', l: '' } });
-  E.n++; if (g.mistake) E.m++;
-  E.seq.f.length < N && (E.seq.f += g.mistake ? '0' : '1');
-  E.seq.l = (E.seq.l + (g.mistake ? '0' : '1')).slice(-KEEP);
+  E.n++; if (mistake) E.m++;
+  E.seq.f.length < N && (E.seq.f += mistake ? '0' : '1');
+  E.seq.l = (E.seq.l + (mistake ? '0' : '1')).slice(-KEEP);
   L.last = t; save();
   return true;
 }
 // B-122: the equity line keeps a window: latest 20 against the first 20, never a bare lifetime count
-export function eqSummary() {
-  const E = (load().ids[LIGHT] || {}).eq;
+export function eqSummary(id = LIGHT) {
+  const E = (load().ids[id] || {}).eq;
   if (!E) return { n: 0, m: 0 };
   const w = windows(E.n <= E.seq.l.length ? E.seq.l : E.seq.f + E.seq.l, E.n);
-  return { n: E.n, m: E.m, before: { n: w.before.n, m: w.before.n - w.before.k }, latest: { n: w.now.n, m: w.now.n - w.now.k } };
+  return { id, n: E.n, m: E.m, before: { n: w.before.n, m: w.before.n - w.before.k }, latest: { n: w.now.n, m: w.now.n - w.now.k } };
 }
 // add one counted decision to the store (no save, no judge): shared by the live path and the migration rebuild
 function book(s, rec, t) {
@@ -223,7 +228,7 @@ function migrate() {
       const b = byId[d.postLeak] || (byId[d.postLeak] = { n: 0, m: 0, loss: 0 });
       oldStored.n++; b.n++; if (isMistake(d)) { oldStored.m++; b.m++; const x = Math.max(0, d.br.lossBB || 0); oldStored.loss += x; b.loss += x; }
     }
-    if (!d.hclass && d.hero && d.board) d.hclass = handClassOf(d.hero, d.board);
+    if (d.hero && d.board) { d.hclass = handClassOf(d.hero, d.board); d.strength = strengthOf(d.hero, d.board); } // re-read with handclass.js (W1-WIRE)
     d.postLeak = bookOf(d); delete d.cp;
     book(ns, d, h.t || 0); touched = true;
   }
@@ -302,7 +307,7 @@ export function rankedLeaks() {
 export function progressRows() {
   const cl = new Set(closed());
   return BOOK_IDS.filter(id => { const L = load().ids[id]; return L && ((L.n && (L.m || cl.has(id))) || (L.eq && L.eq.m)); })
-    .map(id => { const L = load().ids[id]; return { id, words: cl.has(id) ? (CLOSED_WORDS[id] || wordsOf(id)) : wordsOf(id), spot: SPOT_WORDS[id], n: L.n, m: L.m, loss: r1(L.loss), chances: chances(id), closed: cl.has(id), closedInfo: closedInfo(id), price: priceOf(id), other: id === OTHER, eq: id === LIGHT && L.eq && !cl.has(id) ? eqSummary() : null }; });
+    .map(id => { const L = load().ids[id]; return { id, words: cl.has(id) ? (CLOSED_WORDS[id] || wordsOf(id)) : wordsOf(id), spot: SPOT_WORDS[id], n: L.n, m: L.m, loss: r1(L.loss), chances: chances(id), closed: cl.has(id), closedInfo: closedInfo(id), price: priceOf(id), other: id === OTHER, eq: L.eq && !cl.has(id) ? eqSummary(id) : null }; });
 }
 // B-005: decisions he made before the table answer was ready (shown "Not graded" at the table) and how many were graded later.
 // Stored beside the leak ids in pc-club-post-v1 as early:{n, late}; the review screen reads earlyCount().

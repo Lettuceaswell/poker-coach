@@ -16,7 +16,7 @@ import { leakOfPost, handClassOf, LEAK_IDS } from '../js/club-post-leaks.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE_BUDGET_MS = 450, FULL_MS = LIVE_BUDGET_MS * 4, QUICK_MS = 90;
-const SEATS = 8, RAKE = { pct: 0.05, capBB: 8 };
+const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 };
 const POS = ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'MP', 'HJ', 'CO'];
 const SUIT = ['s', 'h', 'd', 'c'], RANK = '23456789TJQKA';
 export const cardStr = (c) => RANK[c >> 2] + SUIT[c & 3];

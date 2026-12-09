@@ -16,7 +16,7 @@ import { chen, equity, evalHand, category, rankOf } from '../js/cards.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv0 = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const SEATS = 8, RAKE = { pct: 0.05, capBB: 8 }, SEED0 = 9200000 + (isMainThread ? +argv0('--seed-offset', 0) : workerData.off), CHUNK = 10000; // --seed-offset: independent replication block
+const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 }, SEED0 = 9200000 + (isMainThread ? +argv0('--seed-offset', 0) : workerData.off), CHUNK = 10000; // --seed-offset: independent replication block
 const PASSIVE = new Set(['casual', 'fish', 'bigfish']), STATION = new Set(['fish', 'bigfish']);
 
 export const RUNGS = [

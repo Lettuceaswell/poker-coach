@@ -48,7 +48,11 @@ export function closedMomentHTML(m) {
 export function eqLineHTML(eq, cls = 'small ch-eq') {
   if (!eq || !eq.n) return '';
   const w = eq.latest && eq.before && eq.n > eq.before.n ? ` Latest ${eq.latest.n}: ${eq.latest.m}; first ${eq.before.n}: ${eq.before.m}.` : '';
-  return `<p class="${cls}" data-eq-light data-k="${eq.m}" data-n="${eq.n}"><em class="alab">Equity vs price</em> When no table answer was ready, ${eq.m} of your ${eq.n} flop and turn calls were with hands too weak for the price.${w}</p>`;
+  // B-098 (W1-WIRE): withheld turn/river answers are graded two-sided on price, so the line names which side it counts
+  const what = eq.id === 'club-post-over-fold' ? `you folded ${eq.m} of ${eq.n} turn bets your hand could pay for`
+    : eq.id === 'club-post-other' ? `${eq.m} of your ${eq.n} river choices went against the price`
+    : `${eq.m} of your ${eq.n} flop and turn calls were with hands too weak for the price`;
+  return `<p class="${cls}" data-eq-light data-k="${eq.m}" data-n="${eq.n}"><em class="alab">Equity vs price</em> When no table answer was shown, ${what}.${w}</p>`;
 }
 // top = club-post topLeak() | null; chances = chances(top.id); bar = ledger.barText(chances); totalN = all graded spots so far;
 // pending = unshown closed moments; eq = eqSummary() (B-058); reopened = club-post pendingReopened() (B-136)

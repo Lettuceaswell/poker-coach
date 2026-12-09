@@ -32,6 +32,7 @@ import { evalHand, chen } from '../cards.js';
 import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION, callExp, bluffOf, raiseBluffOf } from '../bots.js';
 import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
+import { classify } from '../handclass.js';
 
 export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac'];
 const SIMS = 160; // decide()'s equity sample count
@@ -1238,6 +1239,12 @@ export function readsFor(spot, ctx) {
 }
 // B-014: the reason names the archetype that triggered its rule (not just the single most likely type), says "bets" or "raises"
 // from the actual action on this street, and prices the pick against the option it names.
+// HEAL W1-WIRE (B-145, the W1-HAND hand-off): the fold reason names what HE holds from handclass.js, not "medium hands" for everything
+const HELD_NOUN = { weak: 'a weak pair', medium: 'one decent pair', strong: 'even a strong hand', veryStrong: 'even a very strong hand', monster: 'even your hand' };
+function heldNoun(spot) {
+  let c = null; try { c = spot.hero && spot.board && spot.board.length >= 3 ? classify(spot.hero, spot.board) : null; } catch { c = null; }
+  return (c && HELD_NOUN[c.strength]) || 'your hand';
+}
 function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   const o = res.options, pk = o[pickIdx], st = ctx.st;
   const seats = spot.live.filter(s => s !== spot.heroSeat);
@@ -1291,7 +1298,7 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
     const passiveBettor = aggSeat != null && b.passive >= 0.5;
     if (passiveBettor) {
       const P = subj(b.topPassive, b.m[b.topPassive] || 0, b.passive, 'a passive player'), pw = P.n, Pw = cap(pw);
-      return R('fold-passive-aggression', `${Pw} ${P.h}rarely bluffs: when ${pw} ${aggVerb} ${spot.street === 'river' ? 'the river' : 'like this'}, medium hands are behind most of the time. Folding saves about ${gain} BB over ${vs}.`);
+      return R('fold-passive-aggression', `${Pw} ${P.h}rarely bluffs: when ${pw} ${aggVerb} ${spot.street === 'river' ? 'the river' : 'like this'}, ${heldNoun(spot)} is behind most of the time. Folding saves about ${gain} BB over ${vs}.`);
     }
     return R('fold-price', `Not enough of what they could hold is weaker than your hand to pay ${f1(toCallBB)} BB here. Folding is worth about ${gain} BB more than ${vs}.`);
   }

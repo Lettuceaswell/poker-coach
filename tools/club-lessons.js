@@ -16,7 +16,7 @@ import { decide, makeBot, CLUB_PERSONAS, CLUB_WEIGHTS } from '../js/bots.js';
 import { chen, equity } from '../js/cards.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SEATS = 8, RAKE = { pct: 0.05, capBB: 8 };
+const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 };
 const PASSIVE = new Set(['casual', 'fish', 'bigfish']), STATION = new Set(['fish', 'bigfish']);
 
 export const LESSONS = [

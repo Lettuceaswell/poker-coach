@@ -48,7 +48,7 @@ export function buildSpot(it) {
   const reads = {}; for (const [s, a] of it.v) reads[s] = { archetype: a, conf: 0.8 };
   const board = it.board.slice(0, nBoard[last] * 2);
   return { street: last, board: cards(board), heroSeat: hero, hero: cards(it.hero), pot, toCall, currentBet: cb, raiseCount: 1, bb: BB, sb: 5,
-    rake: { pct: 0.05, capBB: 8 }, stacks, live, history: hist, reads, button: BUTTON, nSeats: SEATS };
+    rake: { pct: 0.05, capBB: 6 }, stacks, live, history: hist, reads, button: BUTTON, nSeats: SEATS };
 }
 const LINE_WORDS = (it) => {
   const out = [], names = Object.fromEntries(it.v.map(([s, a]) => [s, NAMES[a]]));

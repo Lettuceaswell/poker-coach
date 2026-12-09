@@ -4,6 +4,7 @@ import { mapSpot, treeFor, strategyAt, handClass, className, reachAt } from './c
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { preflopRanges, toCombos, narrow, equityVsRanges, strengthTable, COMBOS } from './ranges.js';
 import { EQ_VS_RANDOM } from './strength.js';
+import { preflopNameOfClass, rangeStrengthWords } from './handclass.js';
 import { rankOf, suitOf, evalHand, category } from './cards.js';
 import { diffDir, buckets } from './answers.js';
 
@@ -79,16 +80,18 @@ export function preflopDetail(game, heroSeat, strat, chosen = null) {
   // where this hand sits among the hands that play
   const played = [...Array(169).keys()].filter(c => reach[c] >= 0.05 && mixes[c] && mixes[c].filter(x => x.t !== 'f').reduce((s, x) => s + x.freq, 0) >= 0.5)
     .sort((a, b) => EQ_VS_RANDOM[b] - EQ_VS_RANDOM[a]);
-  const name = className(cls);
+  // HEAL W1-WIRE (B-206, B-168; the W1-HAND hand-off): hands are named in words by handclass.js ("pocket kings", "ace-king suited"),
+  // and a hand near the top says where it ranks, not a share that reads as if kings were a top-18% hand
+  const name = preflopNameOfClass(cls), Name = name.charAt(0).toUpperCase() + name.slice(1);
   const k = played.indexOf(cls);
   if (k >= 0) {
     const top = (k + 1) / played.length;
-    facts.push(top <= 0.34 ? `${name} is near the top of that range (top ${pct(top)} by strength).`
-      : top >= 0.8 ? `${name} is near the bottom of that range: one of the weakest hands that still plays.`
-      : `${name} sits in the middle of that range.`);
+    facts.push(top <= 0.34 ? rangeStrengthWords(cls, top, name)
+      : top >= 0.8 ? `${Name} is near the bottom of that range: one of the weakest hands that still plays.`
+      : `${Name} sits in the middle of that range.`);
   } else if (played.length) {
     const weakest = played[played.length - 1];
-    facts.push(`${name} is outside the playing range; the weakest hand that plays here is ${className(weakest)}.`);
+    facts.push(`${Name} is outside the playing range; the weakest hand that plays here is ${preflopNameOfClass(weakest)}.`);
   }
   // mixed strategy
   const byT = {}; mine.forEach(x => { byT[x.t] = (byT[x.t] || 0) + x.freq; });
@@ -117,7 +120,7 @@ export function preflopDetail(game, heroSeat, strat, chosen = null) {
   if (m.limpers > 0 && !rz.length) facts.push('The solved tree has no limps, so this grid is the open range with the limper treated as dead money; raise a bit bigger (+1 BB per limper).');
   const bl = blockerFact(hero.cards);
   if (bl) facts.push(bl);
-  if (reach[cls] < 0.05) facts.push(`The solver would almost never have ${className(cls)} here after your earlier action, so this spot has little data; treat the mix as rough.`);
+  if (reach[cls] < 0.05) facts.push(`The solver would almost never have ${name} here after your earlier action, so this spot has little data; treat the mix as rough.`);
   return { node: m.node, n, mixes, cls, facts, quality: m.quality, why: m.why, pos, eq: eqOut, need: needOut, reach, path: m.path };
 }
 

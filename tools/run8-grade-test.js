@@ -19,7 +19,7 @@ const cds = (s) => s.split(' ').map(cd);
 const HC = [
   ['Ah Qc', 'Ks 7d 2c 9h 3c', 'air'], ['7h 7s', 'Ks 7d 2c 9h 3c', 'monster'], ['7h Ac', 'Ks 7d 2c 9h 3c', 'medium'], ['Kh Ac', 'Ks 7d 2c 9h 3c', 'strong'],
   ['Kh 4c', 'Ks 7d 2c 9h 3c', 'medium'], ['Ah Ac', 'Ks 7d 2c 9h 3c', 'strong'], ['5h 5c', 'Ks 7d 2c 9h 3c', 'medium'], ['Kh 7c', 'Ks 7d 2c 9h 3c', 'monster'],
-  ['Ah 5h', 'Kh 7h 2h 9s 3c', 'monster'], ['Ah Qc', 'Ks Kd 2c 9h 3c', 'air'], ['Qh Qc', 'Ks Kd 2c 9h 3c', 'medium'],
+  ['Ah 5h', 'Kh 7h 2h 9s 3c', 'monster'], ['Ah Qc', 'Ks Kd 2c 9h 3c', 'air'], ['Qh Qc', 'Ks Kd 2c 9h 3c', 'strong'], /* HEAL W1-WIRE B-145: handclass.js rates board-paired two pair by his pair among the unpaired board cards */
   ['Ah Ac', 'Ks Kd 2c 9h 3c', 'strong'], ['Ah Qc', 'Ks 7d 2c', 'air'], ['Ts 9c', 'Ks 9d 2c', 'medium'], ['As 9c', 'Ks 9d 2c', 'medium'], ['Ac Kd', 'Ks 9d 2c', 'strong'],
 ];
 for (const [h, b, e] of HC) ok(handClassOf(cds(h), cds(b)) === e, `hand class ${h} on ${b} = ${e}`);
