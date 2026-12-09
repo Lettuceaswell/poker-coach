@@ -62,6 +62,9 @@ const LINE_WORDS = (it) => {
   return out.join(' ');
 };
 
+// the reason names types in the engine's words; the item's line uses NAMES above, so the reason must use the same words (2026-12-08)
+const ENGINE_WORDS = { 'a calling station': NAMES.fish, 'a big fish': NAMES.bigfish };
+export const lineWords = (t) => String(t || '').replace(/\b([Aa]) (calling station|big fish)\b/g, (m, a, w) => { const r = ENGINE_WORDS['a ' + w]; return a === 'A' ? r[0].toUpperCase() + r.slice(1) : r; });
 export function runItem(it, opts = {}) {
   const spot = buildSpot(it);
   const r = brAnswer(spot, { seed: 7, ...opts });
@@ -74,7 +77,7 @@ export function runItem(it, opts = {}) {
   const close = o.some(x => x.key !== pickFam && gradeOptions(sorted[0], x).tier === 'good');
   return { id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, { flop: 6, turn: 8, river: 10 }[spot.street])), hand: pretty(it.hero),
     pot: +(spot.pot / BB).toFixed(1), toCall: +(spot.toCall / BB).toFixed(1), line: LINE_WORDS(it),
-    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: r.reason && r.reason.text, want: it.want };
+    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: r.reason && lineWords(r.reason.text), want: it.want };
 }
 
 // ---------------- equity-checked contrast items (B-030 b) ----------------

@@ -5,8 +5,10 @@
 Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed on Levi's own machines at no cost, and fast on his phone.
 
 ## Drill reads (2026-12-08, Levi playtest)
-- [x] ClubWPT drill reasons named a villain type ("a maniac") the spot never showed. Each spot now carries `reads` (table model's posterior from this hand's betting, js/drill-reads.js, tools/add-drill-reads.mjs) and shows "Our read from how they played this hand: SB is most likely a maniac (about 7 in 10)" before he answers, in Today/Drills and ladder drill items. Check: every type a reason names is in that spot's read (0 of 258 mismatch).
-- [ ] Reason fallback pairs a type with the wrong trait: "most likely a calling station, who mixes in some bluffs" (poolbr buildReason, trait fallback uses b.top with the generic verb). Use the type's own trait.
+- [x] v52: drills show the table model's read before he answers.
+- [x] v53: one read per opponent from the engine (poolbr readsFor: type, odds, a sure group, the action that moved it most), shown in drills (compact, one line, before the answer; "Why we read X that way" after) and in the live table's Why panel. Reasons name the seat with "probably" when the named type is under 6 in 10, a group ("a passive player") when only the group is sure, and each type's own trait. Drill reasons rebuilt from stored prices + stored close flag (tools/add-drill-reads.mjs). Ladder reasons use the line's words ("a loose player"). Cards shrink / panel nudges so hole cards never start under the answer row. Test: `node tools/reads-test.mjs`.
+- [ ] Read-the-table quiz vs shown reads: the Why panel now names a seat's likely type, which can give away a later quiz question about that seat and skew `pc-reads-v1` hit rate / Brier. Fix idea: the quiz skips seats whose read was shown in the current orbit window.
+- [ ] Some "mostly from" actions read odd to a player ("calling station ... mostly from raising preflop"): that is the model's real update (fish raise more than the prior expects); revisit when the pool model's preflop is re-tuned.
 - [ ] Pre-existing: run8-drills-test re-price fails on spot 125 (call vs raise ~26 BB off the stored value; fails on unchanged main too). Re-price or drop spot 125.
 
 ## Tester swarm Round 02 (2026-12-08): 99 new items from 24 runs

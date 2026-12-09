@@ -1399,3 +1399,7 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 /* B-055: Analysis tabs that need a hand in play are greyed when none is live (still tappable) */
 .an-tabs button.an-off:not(.on) { opacity: .45; border-style: dashed; }
 @media (min-width: 1000px) and (min-height: 600px) { .dk-hands .hrow .htag { font-size: 11px; } }
+
+/* 2026-12-08: a drill whose text (action line + read) would push the hole cards under the pinned answer row gets smaller cards */
+.drill.tight .drill-cards .card { width: 62px; height: 86px; } .drill.tight .drill-cards .card .rk { font-size: 28px; } .drill.tight .drill-cards .card .st { font-size: 20px; }
+.drill.tight .drill-board .card { width: 48px; height: 66px; } .drill.tight .drill-board .card .rk { font-size: 22px; } .drill.tight .drill-board .card .st { font-size: 15px; }

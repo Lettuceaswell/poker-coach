@@ -11,8 +11,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs'; import path from 'node:path';
 import { Game } from '../js/engine.js';
 import { makeBot, decide } from '../js/bots.js';
-import { spotFromGame, brAnswer, posteriorSummary, MODEL, PERSONA_HASH } from '../js/postflop/poolbr.js';
-import { readsOf } from '../js/drill-reads.js';
+import { spotFromGame, brAnswer, MODEL, PERSONA_HASH } from '../js/postflop/poolbr.js';
 import { leakOfPost, handClassOf, LEAK_IDS } from '../js/club-post-leaks.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -181,7 +180,7 @@ if (!isMainThread) {
     const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak,
       opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close,
-      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: readsOf(sp, posteriorSummary(sp)), _spot: sp });
+      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, _spot: sp });
   }
   let prev = null; if (mergeFrom) { prev = JSON.parse(fs.readFileSync(path.resolve(ROOT, mergeFrom))); spots = prev.spots.concat(spots); }
   spots.sort((a, b) => a.seed - b.seed || (a.street < b.street ? -1 : 1));

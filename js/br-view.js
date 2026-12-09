@@ -3,6 +3,7 @@
 // Text rules: plain poker words; table-answer text never says exact/solved/best/better/clearly; it is labelled as a model.
 
 import { whyDiffHTML } from './answers.js';
+import { readsHTML } from './drill-reads.js';
 export const MODEL_LABEL = 'vs this table (our model of the pool)';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const bbText = (x) => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(1)} BB`;
@@ -139,6 +140,7 @@ export function tablePanelHTML(sp) {
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
       + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${closeNote(br)}</p>`
+      + (br.reads && br.reads.length ? `<p class="small" data-read>${readsHTML(br.reads, esc)}</p>` : '')
       + `<p data-reason>${esc(br.reason.text)}</p>`
       + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
       + (br.robust && br.robust.softened ? `<p class="small" data-robust>${esc(br.robust.note || 'Shown with a safer option if the table plays differently than we model.')}</p>` : '')

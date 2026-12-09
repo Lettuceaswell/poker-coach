@@ -1,11 +1,20 @@
-// Adds reads (the table model's read on each opponent, js/drill-reads.js) to every spot of data/postflop-club-drills.json.
-// Usage: node tools/add-drill-reads.mjs [file]. Idempotent; the build (tools/build-club-drills.js) also writes the field.
+// Rewrites reason + reads of every stored ClubWPT spot from its STORED option values and close flag (no re-pricing), so each
+// reason names only what its read shows (Levi, 2026-12-08). Files: data/postflop-club-drills.json (spots), data/club-post-items.json.
+// Usage: node tools/add-drill-reads.mjs [file...]. Idempotent. Display reads go in `shown` field `reads`, never in _spot.reads.
 import fs from 'fs';
 import path from 'path';
-import { posteriorSummary } from '../js/postflop/poolbr.js';
-import { readsOf } from '../js/drill-reads.js';
-const f = path.resolve(process.argv[2] || new URL('../data/postflop-club-drills.json', import.meta.url).pathname);
-const d = JSON.parse(fs.readFileSync(f));
-for (const s of d.spots) s.reads = readsOf(s._spot, posteriorSummary(s._spot));
-fs.writeFileSync(f, JSON.stringify(d));
-console.log(`reads added to ${d.spots.length} spots`);
+import { reasonFromStored } from '../js/postflop/poolbr.js';
+const ROOT = new URL('..', import.meta.url).pathname;
+const files = process.argv.slice(2).length ? process.argv.slice(2) : ['data/postflop-club-drills.json'];
+for (const f0 of files) {
+  const f = path.resolve(ROOT, f0), d = JSON.parse(fs.readFileSync(f));
+  let n = 0, changed = 0;
+  for (const s of d.spots) {
+    if (!s._spot || !Array.isArray(s.opts) || !s.pick) continue;
+    const r = reasonFromStored(s._spot, s.opts, s.pick, s.close);
+    if (r.reason.text !== s.reason) changed++;
+    s.reason = r.reason.text; s.reads = r.reads; n++;
+  }
+  fs.writeFileSync(f, JSON.stringify(d));
+  console.log(`${f0}: ${n} spots, ${changed} reasons rewritten`);
+}

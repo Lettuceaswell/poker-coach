@@ -5,7 +5,7 @@ import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
 import { tierLabel } from './br-view.js';
-import { readsLine } from './drill-reads.js';
+import { readsHTML } from './drill-reads.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let LES = null, ITM = null, DRL = null, loading = null;
@@ -52,7 +52,7 @@ export function installPostLadder(ctx) {
     v.querySelector('[data-club-cp]').addEventListener('click', () => startCheckpoint(id));
   }
   function spotLine(it) {
-    return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${esc(readsLine(it.reads))}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>`;
+    return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>`;
   }
   function answerHTML(it, chosenKey) {
     const bal = it.nPlayers > 2 ? `Balanced: not solved for ${it.nPlayers} players` : `Balanced: ${P.RUNGS[it.rung].bal} (approximate, not computed for this line)`;

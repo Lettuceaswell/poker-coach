@@ -1,6 +1,6 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
-import { readsLine } from './drill-reads.js';
+import { readsHTML, readsWhyHTML } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
 // Learning design as the 6-max ladder: one idea, a worked example, then retrieval practice with immediate feedback
@@ -210,6 +210,13 @@ export function installClubLessons(ctx) {
     v.querySelector('[data-club-leaks]').addEventListener('click', () => { closeP(); document.getElementById('menuLeaks')?.click(); });
   }
 
+  // the hole cards must not start under the pinned answer row (2026-12-08: the read line made long spots overflow): smaller cards
+  // first, then scroll the panel just enough. Runs after the panel has laid out (it slides in).
+  function fitDrill(v) {
+    const over = () => { const c = v.querySelector('.drill-cards'), bs = [...v.querySelectorAll('.drill-acts button')]; return c && bs.length ? c.getBoundingClientRect().bottom - Math.min(...bs.map(b => b.getBoundingClientRect().top)) + 8 : 0; };
+    const run = () => { const d = v.querySelector('.drill'); if (!d) return; if (over() > 0) d.classList.add('tight'); const o = over(); if (o > 0) { const b = v.closest('.panel-body') || v.querySelector('.panel-body') || document.querySelector('.panel-body'); if (b) b.scrollTop += o; } };
+    requestAnimationFrame(run); setTimeout(run, 450);
+  }
   // ---------- postflop club spots (data/postflop-club-drills.json) ----------
   function postItemHTML(it) {
     const sp = it.spot, total = S.items.length, lvl = PD.fadeOf();
@@ -221,7 +228,7 @@ export function installClubLessons(ctx) {
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${lab} ${S.i + 1} of ${total}${it.review === 'missed' ? ' · like a spot you missed, not scored' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>${sp.reads && sp.reads.length ? `
-      <p class="drill-line" data-reads>${esc(readsLine(sp.reads))}</p>` : ''}
+      <p class="drill-line" data-reads>${readsHTML(sp.reads, esc, { compact: true })}</p>` : ''}
       <p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
       ${hintHTML(sp.leak, lvl)}
       <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
@@ -232,6 +239,7 @@ export function installClubLessons(ctx) {
     const sp = it.spot;
     ctx.openPanel(titleOf(S.kind), postItemHTML(it), '', { replace: true });
     const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
+    fitDrill(v);
     const ht = v.querySelector('[data-coach="hint-toggle"]'), hb = v.querySelector('[data-coach="hint"]');
     if (ht) ht.addEventListener('click', () => { hb.hidden = !hb.hidden; ht.setAttribute('aria-expanded', String(!hb.hidden)); });
     const acts = v.querySelector('.drill-acts');
@@ -246,7 +254,7 @@ export function installClubLessons(ctx) {
       PD.record(sp.id, sp.leak, !mistake, undefined, { scored: !unscored }); // a close call is not a miss: it does not come back as one (B-004)
       S.sess.answer(sp, !mistake, it.box || 0);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
-      const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, continuation: sp.continuation || '' };
+      const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, reads: sp.reads, continuation: sp.continuation || '' };
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
       const [word, cls] = BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
@@ -256,6 +264,7 @@ export function installClubLessons(ctx) {
             : `Within ${BRV.CLOSE_COST_BB} BB of the green option${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
       v.querySelector('.drill-out').innerHTML = `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>
         <p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>
+        ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
         <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${esc(LEAK_WORDS[sp.leak] || '')}${top ? ' (your top ClubWPT leak)' : ''}</p>
@@ -318,7 +327,7 @@ export const LEAK_SHORT = {
 };
 // a stored "Close: X and Y ... either is fine." opener predates the per-option grade (B-003/B-004) and can contradict the verdict;
 // the reveal's own verdict and the numbers' close note say it now, so it is dropped at render time
-export const reasonOf = (sp) => String(sp.reason || '').replace(/^Close:.*?either is fine\.\s*/, '');
+export const reasonOf = (sp) => String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, '');
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
 // B-010: the question under the spot line names the bet size, never the habit or the play
 export function neutralPrompt(sp) {

@@ -31,6 +31,7 @@
 import { evalHand, chen } from '../cards.js';
 import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION } from '../bots.js';
 import { scoreHands } from './eval7.js';
+import { POSITIONS } from '../preflop-tree.js';
 
 export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac'];
 const SIMS = 160; // decide()'s equity sample count
@@ -629,7 +630,7 @@ function actionLik(dist, obs, sb, pot) {
 // -> {pos: entries} for villain seats. entries {n, a, c1, c2, w, cum, total}; also marginals.
 function makePosterior(spot, params, prior, readsOn, toyRanges, dead) {
   const seats = spot.live.filter(s => s !== spot.heroSeat);
-  const out = {}, marg = {};
+  const out = {}, marg = {}, trace = {};
   const obs = toyRanges ? { pre: {}, post: {} } : observedActions(spot);
   const allCombos = combosFor(dead);
   for (const seat of seats) {
@@ -647,6 +648,9 @@ function makePosterior(spot, params, prior, readsOn, toyRanges, dead) {
       const archW = ARCH.map(a => (prior[a] || 0) * (rd ? (rd.archetype === a ? conf : (1 - conf) / 4) : 1));
       // equity per combo per observed postflop action (shared across archetypes)
       const Eact = post.map(o => allCombos.map(([x, y]) => equityVsRandom(spot.board.slice(0, STREET_IDX[o.street] + 2), o.opps, x, y)));
+      // acc[k][a]: type a's weight after the seat's first k observed actions (preflop, then postflop): which action moved the read
+      const acc = Array.from({ length: pre.length + post.length + 1 }, () => new Float64Array(ARCH.length));
+      trace[seat] = acc;
       for (let ai = 0; ai < ARCH.length; ai++) {
         if (archW[ai] <= 0) continue;
         const P = params[ARCH[ai]];
@@ -654,15 +658,18 @@ function makePosterior(spot, params, prior, readsOn, toyRanges, dead) {
           const [x, y] = allCombos[ci];
           let w = archW[ai];
           const ch = chen([x, y]);
-          for (const o of pre) {
-            const act = o.type;
-            w *= LIK_FLOOR(preflopProb(P, ch, o.bonus, o, act));
+          acc[0][ai] += w;
+          for (let k = 0; k < pre.length; k++) {
+            const o = pre[k];
+            w *= LIK_FLOOR(preflopProb(P, ch, o.bonus, o, o.type));
+            acc[1 + k][ai] += w;
           }
           if (w < 1e-9) continue;
           for (let k = 0; k < post.length; k++) {
             const o = post[k];
             const dist = modelDist(P, Eact[k][ci], { ...o.view, maxTo: 1e9 });
             w *= actionLik(dist, o, spot.sb || Math.round(spot.bb / 2), o.view.pot);
+            acc[1 + pre.length + k][ai] += w;
           }
           A.push(ai); C1.push(x); C2.push(y); W.push(w);
         }
@@ -676,7 +683,7 @@ function makePosterior(spot, params, prior, readsOn, toyRanges, dead) {
     else for (const a of ARCH) mg[a] = prior[a] || 0;
     marg[seat] = mg;
   }
-  return { post: out, marg };
+  return { post: out, marg, trace };
 }
 function drawEntry(p, rng) {
   const x = rng() * p.total;
@@ -961,15 +968,29 @@ function rootOptions(st, spot) {
 const Z95 = 1.96;
 export const BANNED_RE = /\b(exact|exactly|solved|solves|best|better|clearly|clear|ev|equity|range|ranges|node|mdf|gto)\b/i;
 const NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac' };
+const TRAIT = { reg: 'mixes in some bluffs', casual: 'plays passively and rarely bluffs', fish: 'calls too much and rarely bluffs', bigfish: 'calls too much and rarely bluffs', maniac: 'bets and raises a lot, bluffs included' };
 function prepare(spot, opts, pool) {
   const toy = !!opts.villainRanges;
   const params = paramsFor(pool), prior = priorFor(pool);
   const st = buildState(spot);
   const dead = new Set([...spot.hero, ...spot.board]);
-  const { post, marg } = makePosterior(spot, params, prior, pool === 'clubwpt', toy ? opts.villainRanges : null, dead);
-  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), pseudo: [], toy };
+  const { post, marg, trace } = makePosterior(spot, params, prior, pool === 'clubwpt', toy ? opts.villainRanges : null, dead);
+  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), pseudo: [], toy };
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
+}
+// the turn-card pool (flop spots) and the 40 pseudo posterior hands, drawn in this order from the spot's seed: shared by core()
+// and reasonFromStored() so a rebuilt reason sees the same hero-strength cue as the priced answer
+function seedCtx(ctx, spot, seed) {
+  const rng0 = mulberry(seed ^ 0x9e3779b9);
+  if (spot.board.length === 3) { // fixed pool of 10 turn cards
+    const rest = []; for (let c = 0; c < 52; c++) if (!ctx.dead.has(c)) rest.push(c);
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng0() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    ctx.turnPool = rest.slice(0, 10);
+  }
+  // pseudo posterior hands for the later-decision heuristic
+  for (let k = 0; k < 40; k++) { const w = sampleWorld(ctx, rng0); if (w) ctx.pseudo.push(w); }
+  return rng0;
 }
 function seedFor(spot, opts, pool) { return opts.seed != null ? (opts.seed >>> 0) : seedOf(JSON.stringify({ s: spot, p: pool })); }
 function* core(spot, opts, pool, budgetFrac) {
@@ -979,14 +1000,7 @@ function* core(spot, opts, pool, budgetFrac) {
   const seed = seedFor(spot, opts, pool);
   const options = rootOptions(st, spot);
   const out = options.map(o => ({ key: o.key, label: o.label, type: o.type, to: o.to, bb: 0, lo: 0, hi: 0, n: 0 }));
-  const rng0 = mulberry(seed ^ 0x9e3779b9);
-  if (spot.board.length === 3) { // fixed pool of 10 turn cards
-    const rest = []; for (let c = 0; c < 52; c++) if (!ctx.dead.has(c)) rest.push(c);
-    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng0() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    ctx.turnPool = rest.slice(0, 10);
-  }
-  // pseudo posterior hands for the later-decision heuristic
-  for (let k = 0; k < 40; k++) { const w = sampleWorld(ctx, rng0); if (w) ctx.pseudo.push(w); }
+  const rng0 = seedCtx(ctx, spot, seed);
   yield 0.1;
   let exact = false, wdN = 0;
   if (spot.street === 'river') {
@@ -1049,8 +1063,63 @@ function behaviour(c) {
   const mass = (ks) => ks.reduce((a, k) => a + (m[k] || 0), 0);
   const top = ARCH.reduce((a, k) => ((m[k] || 0) > (m[a] || 0) ? k : a), 'reg');
   const topOf = (ks) => ks.reduce((a, k) => ((m[k] || 0) > (m[a] || 0) ? k : a), ks[0]);
-  return { top, station: mass(['fish', 'bigfish']), passive: mass(['casual', 'fish', 'bigfish']), maniac: m.maniac || 0,
+  return { m, top, mTop: m[top] || 0, station: mass(['fish', 'bigfish']), passive: mass(['casual', 'fish', 'bigfish']), maniac: m.maniac || 0,
     topStation: topOf(['fish', 'bigfish']), topPassive: topOf(['casual', 'fish', 'bigfish']) };
+}
+// Levi 2026-12-08: a reason may only lean on a read he can see. readsFor() gives, per opponent still in, the seat's position, the
+// model's top type (and a second one when it is a real alternative) and the plain betting it rests on; screens show it before he
+// answers (drills) or beside the answer (table). buildReason names the seat, not a type, when the read behind its claim is weak.
+export const READ_SURE = 0.6, READ_SECOND = 0.25;
+export function seatPos(spot, s) {
+  const n = spot.nSeats || 0;
+  if (spot.button == null || !POSITIONS[n]) return 'Seat ' + (s + 1);
+  const k = (s - spot.button + n) % n;
+  const nm = n === 2 ? ['SB', 'BB'][k] : k === 0 ? 'BTN' : k === 1 ? 'SB' : k === 2 ? 'BB' : POSITIONS[n][k - 3];
+  return nm === 'UTG1' ? 'UTG+1' : nm;
+}
+// the seat's observed actions in the posterior's order (preflop, then postflop), each as a short "-ing" phrase in table words
+function actionPhrases(spot, s) {
+  const H = spot.history || [], out = [];
+  const havePre = spot.button != null && spot.nSeats;
+  const pre = H.filter(a => a.street === 'preflop');
+  let preRaiser = null; for (const a of pre) if (a.type === 'raise') preRaiser = a.seat;
+  if (havePre) for (const a of pre) if (a.seat === s) {
+    const rb = pre.slice(0, pre.indexOf(a)).filter(x => x.type === 'raise').length;
+    out.push(a.type === 'raise' ? (rb ? 're-raising preflop' : 'raising preflop') : a.type === 'call' ? (rb ? 'calling a raise preflop' : 'limping') : a.type === 'check' ? 'checking preflop' : 'folding');
+  }
+  for (const a of H) if (a.street !== 'preflop' && a.seat === s) {
+    const L = H.filter(x => x.street === a.street), before = L.slice(0, L.indexOf(a));
+    const lead = a.type === 'raise' && !before.some(x => x.type === 'raise');
+    const into = lead && a.street === 'flop' && preRaiser != null && preRaiser !== s ? ` into the preflop raiser (${preRaiser === spot.heroSeat ? 'you' : seatPos(spot, preRaiser)})` : '';
+    out.push(a.type === 'raise' ? (lead ? `betting the ${a.street}${into}` : `raising the ${a.street}`)
+      : a.type === 'call' ? `calling on the ${a.street}` : a.type === 'check' ? `checking the ${a.street}` : 'folding');
+  }
+  return out;
+}
+// the one action that raised the named type's share most (null when no action moved it by 5 points or more)
+function keyAction(spot, s, trace, ai) {
+  const acc = trace && trace[s]; if (!acc || acc.length < 2) return null;
+  const share = acc.map(r => { const t = r.reduce((a, x) => a + x, 0); return t > 0 ? r[ai] / t : 0; });
+  const ph = actionPhrases(spot, s); if (ph.length !== acc.length - 1) return null;
+  let bk = -1, bd = 0.05;
+  for (let k = 1; k < share.length; k++) if (share[k] - share[k - 1] > bd) { bd = share[k] - share[k - 1]; bk = k - 1; }
+  return bk < 0 ? null : ph[bk];
+}
+export function readsFor(spot, ctx) {
+  const marg = ctx.marg;
+  return spot.live.filter(s => s !== spot.heroSeat).map(s => {
+    const m = marg[s] || {}, ks = ARCH.slice().sort((a, b) => (m[b] || 0) - (m[a] || 0));
+    const r = { seat: s, pos: seatPos(spot, s), arch: ks[0], p: +(m[ks[0]] || 0).toFixed(2) };
+    const why = keyAction(spot, s, ctx.trace, ARCH.indexOf(ks[0])); if (why) r.why = why;
+    if ((m[ks[1]] || 0) >= READ_SECOND) { r.arch2 = ks[1]; r.p2 = +m[ks[1]].toFixed(2); }
+    // the group a reason may name instead of a single type (buildReason subj): shown when it is sure and the single type is not
+    if (r.p < READ_SURE) {
+      const loose = (m.fish || 0) + (m.bigfish || 0), passive = loose + (m.casual || 0);
+      if ((ks[0] === 'fish' || ks[0] === 'bigfish') && loose >= READ_SURE) r.group = { name: 'loose and passive', p: +loose.toFixed(2) };
+      else if (ks[0] !== 'maniac' && ks[0] !== 'reg' && passive >= READ_SURE) r.group = { name: 'passive', p: +passive.toFixed(2) };
+    }
+    return r;
+  });
 }
 // B-014: the reason names the archetype that triggered its rule (not just the single most likely type), says "bets" or "raises"
 // from the actual action on this street, and prices the pick against the option it names.
@@ -1066,14 +1135,22 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   }
   const b = behaviour({ marg: ctx.marg[focus] || {} });
   const field = seats.length > 1 && aggSeat == null;
-  const nameOf = (arch) => (field ? 'the field' : NAMES[arch]);
-  const cap = (w) => w[0].toUpperCase() + w.slice(1);
-  // the archetype behind each description, so the name and the claim always agree
-  const trait = b.station >= 0.45 ? { arch: b.topStation, verb: 'calls too much and rarely bluffs' }
-    : b.maniac >= 0.4 ? { arch: 'maniac', verb: 'bets and raises a lot, bluffs included' }
-    : b.passive >= 0.6 ? { arch: b.topPassive, verb: 'plays passively and rarely bluffs' }
-    : { arch: b.top, verb: 'mixes in some bluffs' };
-  const who = nameOf(trait.arch), Who = cap(who), verb = trait.verb;
+  const pos = seatPos(spot, focus);
+  // the subject of a claim: the type's name when the read behind the claim is sure (READ_SURE), else the seat with "probably"
+  // c = the named type's own share; g = the mass of the group the claim is about (stations, passive players) with its plain name
+  const subj = (arch, c, g = 0, gName = null) => {
+    if (field) return { n: 'the field', h: Math.max(c, g) >= READ_SURE ? '' : 'probably ' };
+    if (c >= READ_SURE) return { n: NAMES[arch], h: '' };
+    if (gName && g >= READ_SURE) return { n: gName, h: '' };
+    return { n: pos, h: 'probably ' };
+  };
+  const cap = (w) => (w.startsWith('UTG') || /^[A-Z]{2}/.test(w) ? w : w[0].toUpperCase() + w.slice(1));
+  // the archetype behind each description, its own trait words (never a regular's trait on a station), and the mass the claim rests on
+  const trait = b.station >= 0.45 ? { arch: b.topStation, verb: TRAIT.fish, c: b.m[b.topStation] || 0, g: b.station, gName: 'a loose, passive player' }
+    : b.maniac >= 0.4 ? { arch: 'maniac', verb: TRAIT.maniac, c: b.maniac }
+    : b.passive >= 0.6 ? { arch: b.topPassive, verb: TRAIT.casual, c: b.m[b.topPassive] || 0, g: b.passive, gName: 'a passive player' }
+    : { arch: b.top, verb: TRAIT[b.top], c: b.mTop };
+  const S = subj(trait.arch, trait.c, trait.g, trait.gName), who = S.n, Who = cap(who), verb = S.h + trait.verb;
   // what the aggressor actually did on this street: the first raise of a street is a bet
   let aggVerb = 'bets';
   if (aggSeat != null) { const last = street.lastIndexOf(hist[hist.length - 1]); aggVerb = street.slice(0, last).some(a => a.type === 'raise') ? 'raises' : 'bets'; }
@@ -1082,7 +1159,7 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   // close text names only the options whose band reaches the pick's and that cost under 1 BB: the rest are not "either is fine" (B-003, B-004)
   const near = close ? o.filter((x, i) => i !== pickIdx && x.hi >= pk.lo && pk.bb - x.bb < 1) : [];
   if (near.length) {
-    return { code: 'close', text: `Close: ${listWords([pk, ...near].map(x => x.label))} are within the margin of error here, so ${near.length > 1 ? 'any of them' : 'either'} is fine. The player to beat is most likely ${who}, who ${verb}.` };
+    return { code: 'close', text: `Close: ${listWords([pk, ...near].map(x => x.label))} are within the margin of error here, so ${near.length > 1 ? 'any of them' : 'either'} is fine. The player to beat is ${S.h || field ? who : 'most likely ' + who}, who ${verb}.` };
   }
   // the comparison is the best option of a different action (fold / check-call / bet-raise), so the gap is "raise vs call", not raise vs another raise size
   const famOf = (k) => { const t = k.split(':')[0]; return t === 'check' || t === 'call' ? 'c' : t === 'fold' ? 'f' : 'r'; };
@@ -1098,23 +1175,23 @@ function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
   if (type === 'fold') {
     const passiveBettor = aggSeat != null && b.passive >= 0.5;
     if (passiveBettor) {
-      const pw = nameOf(b.topPassive), Pw = cap(pw);
-      return R('fold-passive-aggression', `${Pw} rarely bluffs: when ${pw} ${aggVerb} ${spot.street === 'river' ? 'the river' : 'like this'}, medium hands are behind most of the time. Folding saves about ${gain} BB over ${vs}.`);
+      const P = subj(b.topPassive, b.m[b.topPassive] || 0, b.passive, 'a passive player'), pw = P.n, Pw = cap(pw);
+      return R('fold-passive-aggression', `${Pw} ${P.h}rarely bluffs: when ${pw} ${aggVerb} ${spot.street === 'river' ? 'the river' : 'like this'}, medium hands are behind most of the time. Folding saves about ${gain} BB over ${vs}.`);
     }
     return R('fold-price', `Not enough of what they could hold is weaker than your hand to pay ${f1(toCallBB)} BB here. Folding is worth about ${gain} BB more than ${vs}.`);
   }
   if (type === 'call') {
     const g = gainVs('fold');
-    if (b.maniac >= 0.4) return R('call-bluffy', `${cap(nameOf('maniac'))} bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`);
-    if (b.top === 'reg' && b.passive < 0.4) return R('call-bluffy', `${cap(nameOf('reg'))} bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`);
+    if (b.maniac >= 0.4) { const M = subj('maniac', b.maniac); return R('call-bluffy', `${cap(M.n)} ${M.h}bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`); }
+    if (b.top === 'reg' && b.passive < 0.4) { const G = subj('reg', b.mTop); return R('call-bluffy', `${cap(G.n)} ${G.h}bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`); }
     return R('call-ahead', `You are ahead of enough of what ${who} could hold to call. Folding would give up about ${g} BB.`);
   }
   if (type === 'raise') return R('raise-value', `${Who} ${verb}, so raising earns about ${gain} BB more than ${vs}.`);
   if (type === 'bet') {
     if (q != null && q < 0.4) return R('bet-bluff', b.station >= 0.45
       ? `Our model has ${who} folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about ${gain} BB more than ${vs}. Treat this one with care.`
-      : `${Who} gives up often enough that a bet from a weak hand pays here, about ${gain} BB more than ${vs}.`);
-    if (b.station >= 0.45) return R('bet-thin-value', `${Who} calls too much: bet thinner, no bluffs here. Betting is worth about ${gainVs('check')} BB more than checking.`);
+      : `${Who} ${S.h}gives up often enough that a bet from a weak hand pays here, about ${gain} BB more than ${vs}.`);
+    if (b.station >= 0.45) return R('bet-thin-value', `${Who} ${S.h}calls too much: bet thinner, no bluffs here. Betting is worth about ${gainVs('check')} BB more than checking.`);
     return R('bet-value', `Betting charges the weaker hands ${who} can have. It is worth about ${gain} BB more than ${vs}.`);
   }
   if (q != null && q < 0.45) return R('check-weak', `Your hand is not strong enough to bet against what ${who} could hold, so check and keep the pot small. That is worth about ${gain} BB more than ${vs}.`);
@@ -1169,7 +1246,7 @@ function* answerGen(spot, opts) {
   const q = ctx.pseudo.length ? heroQ(ctx, ctx.pseudo[0], ctx.st) : null;
   const res = { street: spot.street, nPlayers: spot.live.length, options: out.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi, n: o.n })),
     pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? CONTINUATION_RIVER : CONTINUATION_ROLL,
-    posterior: ctx.marg, reason: null, robust, model: MODEL, ms: 0 };
+    posterior: ctx.marg, reads: toy ? [] : readsFor(spot, ctx), reason: null, robust, model: MODEL, ms: 0 };
   res.reason = buildReason(spot, ctx, res, pi, !clear, runner, q);
   if (!doRobust && !toy) res.robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false };
   res.ms = Date.now() - t0;
@@ -1211,6 +1288,17 @@ export async function brAnswerAsync(spot, opts = {}) {
   }
 }
 
+// Rewrites the reason (and reads) of a stored spot from its stored option values, without re-pricing (tools/add-drill-reads.mjs).
+// options: [{key,label,bb,lo,hi}], pick: key. The hero-strength cue (q) is re-drawn from the posterior with the spot's own seed.
+export function reasonFromStored(spot, options, pick, close, { pool = 'clubwpt', seed = null } = {}) {
+  const ctx = prepare(spot, {}, pool);
+  seedCtx(ctx, spot, seedFor(spot, seed != null ? { seed } : {}, pool));
+  const pi = options.findIndex(o => o.key === pick);
+  const others = options.filter((_, i) => i !== pi);
+  const runner = others.length ? options.indexOf(others.reduce((a, x) => (x.bb > a.bb ? x : a))) : pi;
+  const q = ctx.pseudo.length ? heroQ(ctx, ctx.pseudo[0], ctx.st) : null;
+  return { reason: buildReason(spot, ctx, { options }, pi, !!close, runner, q), reads: readsFor(spot, ctx) };
+}
 // Test/diagnostic helper: posterior marginals per villain seat plus the posterior-weighted mean strength
 // (equity vs one random hand) of the hands they could hold.
 export function posteriorSummary(spot, { pool = 'clubwpt' } = {}) {
