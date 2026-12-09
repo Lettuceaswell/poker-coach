@@ -1,0 +1,118 @@
+{
+ "v": 1,
+ "model": "vs this table (tuned pool model, CLUB_MODEL_VERSION 6; assumptions, not measurements of his table)",
+ "method": "Seeded paired simulation. Engine js/engine.js, 8 seats, 100 BB, 5% rake capped at 6 BB (ClubWPT default stake). Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot; same seeded deck and bot rng. bbPer100Spots = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) of paired differences; n = spots; hands = hands simulated. Stop rule: >= 150000 hands, then stop when CI half-width < 30% of the estimate, else continue to 300000.",
+ "seeds": {
+  "start": 9200000
+ },
+ "lessons": [
+  {
+   "id": "club-post-fold-river",
+   "name": "Fold medium hands to passive big river bets",
+   "rule": "Fold a medium hand (25-60% against a random hand) to a big river bet or raise from a passive player",
+   "mistake": "Call with it",
+   "n": 632,
+   "hands": 300000,
+   "bbPer100Spots": 1960,
+   "ci95": 184.9,
+   "ruleBbPer100": -1442.4,
+   "mistakeBbPer100": -3402.4,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 1
+  },
+  {
+   "id": "club-post-no-bluff-station",
+   "name": "Do not bluff stations",
+   "rule": "Heads-up on the river against a calling station who called your earlier bets, with nothing, check and give up",
+   "mistake": "Bluff 60% pot",
+   "n": 553,
+   "hands": 300000,
+   "bbPer100Spots": 348.1,
+   "ci95": 234.9,
+   "ruleBbPer100": -1395.3,
+   "mistakeBbPer100": -1743.5,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 2
+  },
+  {
+   "id": "club-post-thin-value",
+   "name": "Bet thin for value on the river",
+   "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
+   "mistake": "Check it back",
+   "n": 2905,
+   "hands": 300000,
+   "bbPer100Spots": 228.7,
+   "ci95": 80.1,
+   "ruleBbPer100": 1141.5,
+   "mistakeBbPer100": 912.9,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 3
+  },
+  {
+   "id": "club-post-mw-cbet",
+   "name": "Check more flops when several players are in",
+   "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
+   "mistake": "C-bet half pot every time",
+   "n": 9010,
+   "hands": 300000,
+   "bbPer100Spots": 87.2,
+   "ci95": 57.3,
+   "ruleBbPer100": 554.3,
+   "mistakeBbPer100": 467.1,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 4
+  },
+  {
+   "id": "club-post-pot-control",
+   "name": "Weak one pair, several players: call or fold, do not raise",
+   "rule": "With one pair (40-62% against a random hand) facing a bet in a multiway flop or turn pot, call (do not raise)",
+   "mistake": "Raise to 3x the bet",
+   "n": 2169,
+   "hands": 300000,
+   "bbPer100Spots": 15.2,
+   "ci95": 249.1,
+   "ruleBbPer100": -215.7,
+   "mistakeBbPer100": -230.9,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 5
+  },
+  {
+   "id": "club-post-call-maniac",
+   "name": "Call down against maniacs",
+   "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
+   "mistake": "Fold it",
+   "n": 249,
+   "hands": 300000,
+   "bbPer100Spots": -524.1,
+   "ci95": 585.9,
+   "ruleBbPer100": -2069.3,
+   "mistakeBbPer100": -1545.2,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 6
+  }
+ ]
+}
