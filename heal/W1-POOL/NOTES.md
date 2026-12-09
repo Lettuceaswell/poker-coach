@@ -60,7 +60,7 @@ This is expected after the retune. The drill lane must re-price (`build-club-dri
 | coach-test | 941 passed, 0 failed |
 | pool-answer-browser-test | ALL OK |
 | run8-drills-test | FAILED 3: "model clubwpt-b9ec21fdd86bcad3 equals the current CLUB_PERSONAS hash" (stale drills, expected after a retune), plus the two strict re-price checks (failed at base too) |
-| run8-table-test (taskset 2-7,14-15) | FAILED 1: "distinct postflop decisions compared DOM vs cs.br: 25 (97 option rows, wrong 0)" (needs ≥ 30); --decisions 48: 23 (89 rows, wrong 0). TABLE_AB_PLACEHOLDER |
+| run8-table-test (taskset 2-7,14-15) | FAILED 1: "distinct postflop decisions compared DOM vs cs.br: 25 (97 option rows, wrong 0)" (needs ≥ 30); --decisions 48: 23 (89 rows, wrong 0). Without taskset (--part ab): 22 compared, 85 rows, wrong 0, withheld 9. Cause: each size walks at most 10 min (about 31 decisions on this loaded PC), and the wider B-098 gate now withholds multiway bets on every street (6-9 per run), so fewer than 30 are left to compare. Every compared row matches (wrong 0) and there were no page errors. Fix belongs in the test (not my file): count withheld decisions toward the 30, or raise maxMs. |
 
 ## 4. For the overseer
 - **Where the ledger should read the two-sided grade (not edited, per the brief):** in `js/club-post-leaks.js`, when a table answer was withheld (`job.withheld`), call `trustGate.gradeWithheld({street, toCall, price: job.price, chosen})`. It only grades turn/river facing-bet spots and returns `{verdict:'miss'|'fine', side:'over-fold'|'over-call', eq, need, margin, missBy}`. Book a `miss` as a mistake priced as missBy × pot-to-call share, or as an unpriced miss. Over-folds should go to the light-fold leak (pairs with B-097).
