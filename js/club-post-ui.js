@@ -34,6 +34,24 @@ const KIND_WORDS = { 'club-floor-hand-class': 'A fact: the same at every table',
   'club-floor-hands-to-play': 'Balanced (the 8-handed solve)', 'club-floor-whos-who': 'vs this table (reading the players)', 'club-upper-multiway': 'Arithmetic: the same Balanced or vs this table' };
 const cardName = (id) => ({ potodds: 'Pot odds', equity: 'Equity: your chance to win', outs: 'Outs', position: 'Position', playertypes: 'Player types', handaction: 'Hand strength depends on the action', texture: 'Board texture', multiway: 'Multiway numbers', realize: 'Realizing equity', implied: 'Implied odds', spr: 'Stack-to-pot ratio', shape: 'Range shape', rangeadv: 'Range advantage', combos: 'Combos', blockers: 'Blockers', mixed: 'Mixed strategies', mdf: 'Minimum defense', ev: 'Expected value' }[id] || null);
 
+// the spot before he answers: never the answer, never the cue (B-108). Pot is everything in the middle, his bet included (B-214).
+export function spotLine(it) {
+  if (it.kind === 'choice') {
+    const cards = it.board || it.hand ? `<p class="drill-spot">${it.board ? `Board ${esc(it.board)}` : ''}${it.board && it.hand ? ' · ' : ''}${it.hand ? `Your hand ${esc(it.hand)}` : ''}</p>` : '';
+    return `${cards}<p class="drill-line" data-q="1">${esc(it.q)}</p>`;
+  }
+  const potNote = it.toCall ? '<p class="small dim" data-pot-def="1">Pot = everything in the middle now, his bet included. A bet\'s size (like 60% of the pot) is measured against the pot before it.</p>' : '';
+  return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true, bettor: bettorOf(it.line) })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
+}
+// B-108: the item screen before he answers: the spot, the hint (drills only) and the buttons. Never the answer, the cue or the why.
+export function preAnswerHTML(it, mode, R, lvl) {
+  const graded = mode !== 'drill';
+  const parts = { definition: R.idea, inputs: it.kind === 'choice' ? 'The spot above.' : `Pot ${it.pot} BB (his bet included), ${it.toCall} BB to call, ${it.nPlayers} players.`, steps: R.steps, example: 'See the worked example on the rung screen.', brief: R.brief, hint: R.hint };
+  return `<div class="drill">${spotLine(it)}
+        ${graded ? '' : `<div data-hint="1" data-fade="${lvl}">${hintBoxHTML(parts, lvl, null)}</div>`}
+        <div class="drill-acts">${it.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div><div class="drill-out"></div></div>`;
+}
+
 export function installPostLadder(ctx) {
   const view = () => ctx.panelView();
   const rowOf = (id) => P.state(LES).find(r => r.id === id) || P.offPathRows(LES).find(r => r.id === id);
@@ -103,15 +121,6 @@ export function installPostLadder(ctx) {
       P.savePledge({ buyins: f.buyins.value, signs: [...f.querySelectorAll('input[name=sign]:checked')].map(x => P.PLEDGE_SIGNS[+x.value]) }); showPledge(id, rowOf(id)); });
     v.querySelectorAll('[data-kept]').forEach(b => b.addEventListener('click', () => { P.checkIn(b.dataset.kept === '1'); showPledge(id, rowOf(id)); }));
   }
-  // the spot before he answers: never the answer, never the cue (B-108). Pot is everything in the middle, his bet included (B-214).
-  function spotLine(it) {
-    if (it.kind === 'choice') {
-      const cards = it.board || it.hand ? `<p class="drill-spot">${it.board ? `Board ${esc(it.board)}` : ''}${it.board && it.hand ? ' · ' : ''}${it.hand ? `Your hand ${esc(it.hand)}` : ''}</p>` : '';
-      return `${cards}<p class="drill-line" data-q="1">${esc(it.q)}</p>`;
-    }
-    const potNote = it.toCall ? '<p class="small dim" data-pot-def="1">Pot = everything in the middle now, his bet included. A bet\'s size (like 60% of the pot) is measured against the pot before it.</p>' : '';
-    return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true, bettor: bettorOf(it.line) })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
-  }
   function answerHTML(it) {
     if (it.kind === 'choice') {
       const rows = it.opts.map(o => `<div class="mixrow optrow${o.key === it.pick ? ' pick' : ''}" data-opt="${esc(o.key)}"><span>${esc(o.label)}</span><em>${o.key === it.pick ? 'the answer' : ''}</em></div>`).join('');
@@ -143,14 +152,11 @@ export function installPostLadder(ctx) {
   function showItem() {
     if (S.i >= S.items.length) return S.mode === 'drill' ? finishDrills() : S.mode === 'cp' ? finishCheckpoint() : finishTestOut();
     const it = S.items[S.i], graded = S.mode !== 'drill', R = P.RUNGS[S.id], lvl = P.fadeOf();
-    const parts = { definition: R.idea, inputs: it.kind === 'choice' ? 'The spot above.' : `Pot ${it.pot} BB (his bet included), ${it.toCall} BB to call, ${it.nPlayers} players.`, steps: R.steps, example: 'See the worked example on the rung screen.', brief: R.brief, hint: R.hint };
     const count = S.mode === 'cp' ? `Checkpoint ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.CP_PASS} right.` : S.mode === 'to' ? `Test-out ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.TO_PASS} right.` : `Drill ${S.i + 1} of ${S.items.length} · ${esc(R.name)}`;
     open('Ladder', `<div class="rung-screen club-item" data-club-part="item" data-club-post="1" data-leak="${S.id}" data-mw="${it.nPlayers > 2 ? 1 : 0}" data-club-index="${S.i}" data-club-total="${S.items.length}" data-club-mode="${S.mode}" data-item-kind="${it.kind || 'bb'}" data-item-id="${esc(it.id)}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button>
         <p class="small dim rung-count">${count}</p></div>
-      <div class="drill">${spotLine(it)}
-        ${graded ? '' : `<div data-hint="1" data-fade="${lvl}">${hintBoxHTML(parts, lvl, null)}</div>`}
-        <div class="drill-acts">${it.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div><div class="drill-out"></div></div></div>`);
+      ${preAnswerHTML(it, S.mode, R, lvl)}</div>`);
     const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => showRung(S.id));
     wireHint(v);
     const acts = v.querySelector('.drill-acts');

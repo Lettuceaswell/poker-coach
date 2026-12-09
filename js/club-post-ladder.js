@@ -255,9 +255,10 @@ export const pairShare = (set) => { const ids = new Set(set.map(x => x.id)); ret
 // n items, deterministic per (rung, seed). Whole contrast pairs first (at least PAIR_SHARE of the set, about half where singles exist),
 // then singles; items in `avoid` (seen before) go last (B-138: a retry swaps in unseen siblings). Then: action rungs hold >= 3 rule
 // answers; no constant answer reaches constBar(n); drill sets on action rungs hold >= actMin bet/call/raise. Swaps keep pairs whole.
-function compose(pool, id, seed, n, { avoid = null, actMin = 0, bar = constBar(n) } = {}) {
+export function compose(pool, id, seed, n, { avoid = null, actMin = 0, bar = constBar(n) } = {}) {
   const av = avoid ? new Set(avoid) : new Set();
-  const order = (a, key) => a.map(x => [(av.has(key(x)) ? 2 ** 32 : 0) + hash(seed + ':' + key(x)), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const seenX = (x) => (x.items ? x.items.some(i => av.has(i.id)) : av.has(x.id));
+  const order = (a, key) => a.map(x => [(seenX(x) ? 2 ** 32 : 0) + hash(seed + ':' + key(x)), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const prs = order(pairsIn(pool), p => p.id), singles0 = order(pool.filter(s => !s.pair || !prs.some(p => p.id === s.pair)), s => s.id);
   const singles = [...singles0.filter(one), ...singles0.filter(s => !one(s))];
   const minPairItems = 2 * Math.ceil(Math.ceil(PAIR_SHARE * n) / 2), half = 2 * Math.ceil(n / 4);
@@ -281,7 +282,7 @@ function compose(pool, id, seed, n, { avoid = null, actMin = 0, bar = constBar(n
     const f = hi[0], okF = (s) => judge(s, f).ok;
     const ruleN = out.filter(s => isRule(id, s)).length;
     const at = [out.findIndex(s => isSingle(s) && okF(s) && nRight(s) > 1), out.findIndex(s => isSingle(s) && okF(s) && (!RULE_FAMS[id] || !isRule(id, s) || ruleN > 3)), out.findIndex(s => isSingle(s) && okF(s))].find(i => i >= 0);
-    const inn = spareS().find(s => !okF(s) && one(s)) || spareS().find(s => !okF(s));
+    const inn = spareS().find(s => !okF(s) && one(s) && !seenX(s)) || spareS().find(s => !okF(s) && one(s)) || spareS().find(s => !okF(s));
     if (at != null && at >= 0 && inn) { swapSingle(at, inn); continue; }
     const pOut = usedP.slice().sort((a, b) => b.items.filter(okF).length - a.items.filter(okF).length)[0], pIn = spareP().sort((a, b) => a.items.filter(okF).length - b.items.filter(okF).length)[0];
     if (pOut && pIn && pIn.items.filter(okF).length < pOut.items.filter(okF).length) { swapPair(pOut, pIn); continue; }
@@ -385,3 +386,10 @@ export const offPathRows = (lessons) => rank(lessons).filter(r => OFF_PATH[r.id]
 // drill hint fade level from this ladder's own drill record (same thresholds as js/drill-coach.js fadeLevel)
 export function fadeOf(d = loadPost()) { let n = 0, ok = 0; for (const r of Object.values(d.post.drills)) { n += r.n; ok += r.ok; }
   const acc = n ? ok / n : null; if (acc == null) return 'full'; if (n >= 20 && acc >= 0.85) return 'min'; if (n >= 10 && acc >= 0.7) return 'mid'; return 'full'; }
+// A leak set for the Drills/Today flow (W2-SESSIONS js/club-post-drills.js planSession composes those; hand-off): the same
+// composer over the leak's Ladder drill pool, so a leak set holds contrast pairs (>= 40%) and no constant answer reaches 5 of 8.
+// Off-path leaks (mw-cbet, call-maniac) have no honest set yet: [] (the caller falls back to its own plan).
+export function leakSet(items, drills, leakId, seed = 0, n = 8) {
+  if (!RUNGS[leakId] || OFF_PATH[leakId]) return [];
+  return compose(drillPool(items, leakId, drills), leakId, 'leak:' + seed, n, { actMin: 0.3, bar: CONST_BAR });
+}
