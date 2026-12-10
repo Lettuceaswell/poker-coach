@@ -6,3 +6,6 @@ data/calib/*.bin
 data/calib/*.vis
 tools/solve9/claims/
 *.tmp[0-9]*
+
+# side checkouts (HEAL lanes, vibe contest): own worktrees, not part of the app
+lanes/

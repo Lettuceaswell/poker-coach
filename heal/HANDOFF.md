@@ -15,7 +15,7 @@ Role: the session that resumes is the **overseer**. It briefs builder agents, ju
 | Wave 3: TABLE, SAFE, DEPTH | none | Not started (PLAN §4) |
 | Final verify pass + Round 04 setup | none | Not started (PLAN §5) |
 
-Worktrees: `~/Projects/poker-heal/<lane>` (each has node_modules symlinked, data/*.bin copied, data/eq169.bin symlinked to the main checkout's copy). Every lane's `heal/<lane>/NOTES.md` lists cross-lane hand-offs (exact file:line).
+Worktrees: `~/Projects/poker-coach/lanes/heal/<lane>` (each has node_modules symlinked, data/*.bin copied, data/eq169.bin symlinked to the main checkout's copy). Every lane's `heal/<lane>/NOTES.md` lists cross-lane hand-offs (exact file:line).
 
 ## Next steps, in order
 1. **Finish the W2-DECIDER sendback** (NOTES.md §7). Left to do:
@@ -24,7 +24,7 @@ Worktrees: `~/Projects/poker-heal/<lane>` (each has node_modules symlinked, data
    - NOTES §7 says coach "903→900". The real result was 900/0: correct the note.
    - Overseer call before accepting: the read-type filter may be too strict (it drops most "unless he is a maniac" lines when the read is an unsure passive type). Check a sample of the dropped lines. The ones that are true and useful should come back.
    - Judge with reason-test, rules-consistency, and the shots.
-2. **W2-WIRE Phase B** (resume the builder in `~/Projects/poker-heal/W2-WIRE`). Also fix:
+2. **W2-WIRE Phase B** (resume the builder in `~/Projects/poker-coach/lanes/heal/W2-WIRE`). Also fix:
    - the "Quick 2 minutes" button text, which looks greyed out / disabled on the stage-1 home;
    - the duplicate "No leak yet" on the stage-1 home (hero card and "What to fix first").
    - The worktree needs `tester-swarm/kit/profiles/*.json` (gitignored). Already copied there; copy them from W2-CLIMB for any new worktree.

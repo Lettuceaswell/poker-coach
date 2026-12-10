@@ -50,7 +50,7 @@ Overrides and unifications:
 - PARK items (B-075…B-095, B-189…B-194, B-260): built when they fall inside a lane's files and are small; otherwise left in the backlog with a reason. B-260 (provenance tag) is **un-parked** — it is the honesty mark in R5.
 
 ## 4. Lanes, waves and file ownership
-Each lane is one builder agent in its own worktree `~/Projects/poker-heal/<lane>` on branch `heal/<lane>`, cut from the wave's base. Lanes own files; edits outside the owned files must be small, localized, and listed in the lane's NOTES. `js/app.js` is shared: lanes touch only the functions named in their brief and keep hunks small. I merge lanes in the order listed and resolve conflicts by sending the lane back, never by writing code.
+Each lane is one builder agent in its own worktree `~/Projects/poker-coach/lanes/heal/<lane>` on branch `heal/<lane>`, cut from the wave's base. Lanes own files; edits outside the owned files must be small, localized, and listed in the lane's NOTES. `js/app.js` is shared: lanes touch only the functions named in their brief and keep hunks small. I merge lanes in the order listed and resolve conflicts by sending the lane back, never by writing code.
 
 ### Wave 1: Truth (4 lanes in parallel, base c92d0d0)
 | Lane | Owns | Items |
@@ -94,6 +94,6 @@ Every lane delivers `heal/<lane>/NOTES.md`: item-by-item status (fixed / partial
 
 ## 6. Ops rules
 - At most 4 builders at once (5-hour usage limit lesson). Builders use the default model for engine/teaching lanes, sonnet for pure UI lanes.
-- Worktrees under `~/Projects/poker-heal/`, branch `heal/<lane>`. Never commit to main from a lane. Don't touch the main checkout (another session may be editing it) or port 8765/8790.
+- Worktrees under `~/Projects/poker-coach/lanes/heal/`, branch `heal/<lane>`. Never commit to main from a lane. Don't touch the main checkout (another session may be editing it) or port 8765/8790.
 - Long jobs (pool sims, data rebuilds > 10 min) go in `systemd-run --user` units, not background shells.
 - Nothing pushes until the final acceptance. I push the exact validated sha.

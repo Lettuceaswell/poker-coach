@@ -1,5 +1,5 @@
-import { startServer, launch, sleep } from '/home/lettuceaswell/Projects/poker-vibes/ship/tools/score/v2/lib.js';
-const srv = await startServer('/home/lettuceaswell/Projects/poker-vibes/ship'), br = await launch();
+import { startServer, launch, sleep } from '/home/lettuceaswell/Projects/poker-coach/lanes/vibes/ship/tools/score/v2/lib.js';
+const srv = await startServer('/home/lettuceaswell/Projects/poker-coach/lanes/vibes/ship'), br = await launch();
 const out = '/tmp/look-check'; (await import('fs')).mkdirSync(out, { recursive: true });
 for (const lk of ['classic', 'lounge', 'arcade', 'paper', 'tv']) {
   const ctx = await br.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
