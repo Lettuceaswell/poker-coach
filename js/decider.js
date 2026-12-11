@@ -231,7 +231,10 @@ function flipCandidates(s, D, x) { // every boundary in order of preference; pic
     // facing a bet: the class where calling starts, by street and bet size (the pool rule: passive players' big river bets are strong;
     // rules fold.passive-big-bet / price.call), so "fold no pair unless you hold a pair" never teaches calling big river bets with any pair
     const sw = sizeWord(x.faceFrac), big = sw === 'big' || sw === 'huge' || sw === 'over-bet' || x.faceFrac > 0.75;
-    const callFloor = D.street === 'river' ? (big ? 'strong' : sw === 'half-pot' ? 'medium' : 'weak') : D.street === 'turn' ? (big ? 'medium' : 'weak') : 'weak';
+    // the weakest hand that calls this bet. Multiway, a big flop or turn bet asks one class more, a huge one two (capped at top pair: someone else may hold a hand too)
+    const floor0 = D.street === 'river' ? (big ? 'strong' : sw === 'half-pot' ? 'medium' : 'weak') : D.street === 'turn' ? (big ? 'medium' : 'weak') : 'weak';
+    const up1 = (k) => (k === 'strong' || k === 'veryStrong' ? 'strong' : nextStronger[k]), huge = sw === 'huge' || sw === 'over-bet';
+    const callFloor = D.street !== 'river' && big && D.players >= 3 ? (huge ? up1(up1(floor0)) : up1(floor0)) : floor0;
     const SI = (k) => STRENGTH_KEYS.indexOf(k);
     if (x.f === 'f' && facing && st !== 'draw') { const up = SI(st) < SI(callFloor) ? callFloor : nextStronger[st]; if (up) C.push({ cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }); }
     if (x.f === 'c' && facing && st !== 'draw' && SI(st) >= SI(callFloor)) { const dn = nextWeaker[callFloor]; if (dn && CLASS_CEIL_WORDS[dn]) C.push({ cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold ${CLASS_CEIL_WORDS[dn]}`, to: 'fold', toKey: 'fold', source: 'rule', cls: dn }); }
@@ -241,8 +244,10 @@ function flipCandidates(s, D, x) { // every boundary in order of preference; pic
     if (x.f === 'c' && !facing) { const SI = (k) => STRENGTH_KEYS.indexOf(k); const up = D.players >= 3 && SI(st) < SI('strong') ? 'strong' : nextStronger[st]; if (up) C.push({ cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'bet', toKey: 'bet', source: 'rule', cls: up }); }
     if (x.f === 'r' && !facing) {
       if (D.players < 3 && STRENGTH_KEYS.indexOf(st) >= 4) C.push({ cue: 'players', when: 'two or more other players are in', to: 'check', toKey: 'check', source: 'rule' });
-      const dn = nextWeaker[st]; if (dn) C.push({ cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold only ${CLASS_CEIL_WORDS[dn]}`, to: 'check', toKey: 'check', source: 'rule', cls: dn });
-      if (SI(st) > SI('medium')) C.push({ cue: 'hand', when: `you hold only ${CLASS_CEIL_WORDS.medium}`, to: 'check', toKey: 'check', source: 'rule', cls: 'medium' }); // the floor of a value bet, multiway too
+      // the floor of a value bet: heads-up a hand a little ahead still bets small (size.by-strength), so the check starts at a weak
+      // pair; multiway it starts at one decent pair (multiway.strong-only). Never "top pair or weaker (then check)" heads-up.
+      const vf = D.players >= 3 ? 'medium' : 'weak';
+      const dn = SI(st) > SI(vf) ? vf : nextWeaker[st]; if (dn) C.push({ cue: 'hand', when: dn === 'nothing' ? 'you hold nothing' : `you hold only ${CLASS_CEIL_WORDS[dn]}`, to: 'check', toKey: 'check', source: 'rule', cls: dn });
     }
     if (x.f === 'r' && facing) { const dn = nextWeaker[st]; if (dn) C.push({ cue: 'hand', when: `you hold only ${CLASS_CEIL_WORDS[dn] || 'nothing'}`, to: 'call', toKey: 'call', source: 'rule', cls: dn }); }
   }
@@ -255,23 +260,48 @@ function flipCandidates(s, D, x) { // every boundary in order of preference; pic
 //   2. a very strong hand (two pair, a set or better) that bets or raises, told to check or just call instead;
 //   3. a strong hand or better told to check because 3+ players are in (contradicts multiway.strong-only: multiway, bet strong hands);
 //   4. a player type the read did not seriously consider (not his top type, nor the second type at 25%+; for "the others are
-//      thinking regulars", no opponent's read has a regular as a real chance);
+//      thinking regulars", no opponent's read has a regular as a real chance), unless the change is what that type is known for (typeTrue);
 //   5. a draw boundary on the river (nothing is left to draw to).
 const SI_ = (k) => STRENGTH_KEYS.indexOf(k);
 export const realDraw = (h) => !!(h && (h.flushDraw || h.combo || /open-ended|double gutshot/.test(String(h.straightDraw || '') + ' ' + (h.draws || []).join(' '))));
-export function teachableFlip(f, D, s) {
-  if (!f) return false;
+export function flipFault(f, D, s) { // 0 = teachable, else the number of the case above that rejects it
+  if (!f) return -1;
   const toFam = famOf(f.toKey || f.to), aggressive = toFam === 'r' || /^(bet|raise)/.test(f.to);
   const cls = f.cls || D.hand.strength; // the hand the boundary talks about: its own class for a hand cue, else his hand
   const players = f.cue === 'players' ? 3 : D.players;
-  if (aggressive && players >= 3 && (cls === 'nothing' || (cls === 'draw' && !(f.cls ? false : realDraw(D.hand))))) return false; // 1
-  if (famOf(D.pick.key) === 'r' && (f.to === 'check' || f.to === 'call') && (cls === 'veryStrong' || cls === 'monster')) return false; // 2
-  if (f.to === 'check' && players >= 3 && SI_(cls) >= SI_('strong')) return false; // 3
+  if (aggressive && players >= 3 && (cls === 'nothing' || (cls === 'draw' && !(f.cls ? false : realDraw(D.hand))))) return 1;
+  if (famOf(D.pick.key) === 'r' && (f.to === 'check' || f.to === 'call') && (cls === 'veryStrong' || cls === 'monster')) return 2;
+  if (f.to === 'check' && players >= 3 && SI_(cls) >= SI_('strong')) return 3;
   const considered = (r, a) => !!r && (r.arch === a || (r.arch2 === a && (r.p2 || 0) >= 0.25));
-  if (f.cue === 'read' && !considered(D.read, f.arch)) return false; // 4
-  if (f.cue === 'reg' && !(s.reads || []).some(r => considered(r, 'reg'))) return false; // 4
-  if (D.street === 'river' && /draw/.test(f.when)) return false; // 5
-  return true;
+  if (f.cue === 'read' && !considered(D.read, f.arch) && !typeTrue(f, D)) return 4;
+  if (f.cue === 'reg' && !(s.reads || []).some(r => considered(r, 'reg'))) return 4;
+  if (D.street === 'river' && /draw/.test(f.when)) return 5;
+  return 0;
+}
+export const teachableFlip = (f, D, s) => flipFault(f, D, s) === 0;
+// case 4, loosened (overseer 2026-12-10, heal/W2-DECIDER/dropped-sample.md): a type the read did not consider is still taught when the
+// change is what that type is known for, so the boundary is true poker wherever the read lands:
+//   a maniac (bets and raises a lot, bluffs included): check instead of betting (let him bet), call instead of raising, call instead
+//     of folding with a pair or a real draw, raise his bet only with two pair or better (rule call.maniac);
+//   a calling station / big fish (calls a lot, rarely bluffs): fold instead of calling his bet, call instead of raising (his bet means
+//     a hand), stop a bluff raise, bet one decent pair or better for value, raise his bet with top pair or better.
+// Not taught: bluffing a maniac, betting into a maniac where a check was right, anything "vs regulars" (no one direction is true).
+export function typeTrue(f, D) {
+  const pf = famOf(D.pick.key), tf = famOf(f.toKey || f.to), cls = D.hand.strength, si = SI_(cls);
+  const pair = si >= SI_('weak') && cls !== 'draw';
+  if (f.arch === 'maniac') {
+    if (pf === 'r') return tf === 'c'; // bet -> check, raise -> call
+    if (pf === 'f') return tf === 'c' && (pair || realDraw(D.hand));
+    if (pf === 'c' && D.facing) return tf === 'r' && si >= SI_('veryStrong');
+    return false;
+  }
+  if (f.arch === 'fish' || f.arch === 'bigfish') {
+    if (pf === 'c' && D.facing) return tf === 'f' || (tf === 'r' && si >= SI_('strong'));
+    if (pf === 'r' && D.facing) return tf === 'c' || (tf === 'f' && !pair);
+    if (pf === 'c') return tf === 'r' && si >= SI_('medium');
+    return false;
+  }
+  return false;
 }
 // the quoted rule's own boundary (data/rules.json `unless`, keyed by the pick's family; 'rf' = raising a bet), when every candidate fails
 function ruleFlip(D, s) {
@@ -285,7 +315,8 @@ function ruleFlip(D, s) {
 }
 function pickFlip(s, D, x) {
   const C = flipCandidates(s, D, x);
-  const ok = C.find(c => teachableFlip(c, D, s));
+  const faults = C.map(c => flipFault(c, D, s)), ok = C[faults.indexOf(0)];
+  D.flipRejected = C.map((c, i) => ({ ...c, fault: faults[i] })).filter(c => c.fault); // for the audit (heal/W2-DECIDER/dropped-sample.md)
   D.flipFiltered = C.length ? C[0] !== ok : true; // the boundary differs from the old first-candidate one (or there was none)
   return ok || ruleFlip(D, s);
 }

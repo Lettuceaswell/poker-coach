@@ -142,5 +142,21 @@ Overseer sendback on a450d81: flip boundaries that are model quirks were taught 
    - 18: ace high + gutshot HU, check unless a pair.
 
    Not yet shot: a very strong hand's value bet, and a 3+-way no-pair spot that faces a bet. The why4 run was stopped at the pause.
-5. **Tests rerun on the final code:** reason-test, rules-consistency (264/264, now checks `unless`), replay-explain 1506/0, coach 903→900/0, r1-grading and calib-verdict: all PASS. **Not rerun:** table-shots (no layout change since 0 breaks), run7-answers, run8-*, the other tools/heal tests.
-- Left: the two missing re-shoots, and confirming the read-type filter isn't too strict. It drops most "unless he is a maniac" boundaries when the read is a low-confidence passive type.
+5. **Tests rerun on the final code:** reason-test, rules-consistency (264/264, now checks `unless`), replay-explain 1506/0, coach 900/0, r1-grading and calib-verdict: all PASS. **Not rerun:** table-shots (no layout change since 0 breaks), run7-answers, run8-*, the other tools/heal tests.
+- Left at the pause: the two re-shoots and the read-type filter. Both done in §8.
+
+## 8. Sendback finished (2026-12-10)
+1. **Deterministic shots.** `tools/heal/why-spot-shots.js` (seed 20261210) rigs his cards and the flop at his preflop turn (deck tail rewritten, clashing cards swapped out of other seats), calls, and shoots the flop Why when the action matches. Two runs gave the same two spots. Viewed with Read, both TRUE and readable:
+   - `shots/19-value-set.png`: MP 7♥7♦ on 7♠K♣2♦, checked to him HU, bet pot, Best. "a very strong hand … heads-up → bet big, unless you hold only a weak pair or weaker (then check)."
+   - `shots/20-mw-nopair-bet.png`: UTG1 Q♥8♣ on K♦6♠7♠ vs UTG's huge bet, 3 players, fold, Best. "no pair, queen high, facing a huge flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call)."
+   - The first takes showed two more false boundaries, fixed in decider.js `flipCandidates`:
+     - 19 first said "unless you hold only top pair or weaker (then check)". Heads-up, top pair still bets (size.by-strength). A value bet's check floor is now a weak pair HU and one decent pair multiway.
+     - 20 first said "unless you hold a pair or stronger (then call)" for a huge bet 3-way. A bottom pair doesn't call that. The flop/turn call floor now goes up one class for a big bet with 3+ players, and two for a huge one (capped at top pair with a good kicker).
+   - Shot 16's line ("floor at one decent pair", HU) is older than this change; HU it now reads "a weak pair or weaker".
+2. **Read-type filter (case 4) loosened.** `tools/heal/dropped-dump.js --n 900` found 134 read-type boundaries; case 4 dropped 120. `dropped-sample.md` holds 40 of them, proportional by kind and judged one by one: 28 true and useful, 12 false.
+   - **New rule (one sentence):** a boundary naming a type the read didn't seriously consider is still taught when the change is what that type is known for: vs a maniac, check instead of betting, call instead of raising, call instead of folding with a pair or real draw, raise only with two pair+; vs a calling station, fold to his bet, call instead of raising, never bluff-raise, value-bet one decent pair+. Bluffing or betting into a maniac, and every "vs regulars" boundary, stay out.
+   - Code: `typeTrue()` in js/decider.js; reason-test has its own copy (`typeTrueCopy`).
+   - On the 40: the rule keeps all 28 true ones and drops all 12 false ones (40/40 agree). False kinds: check→bet vs a maniac (contradicts "let him bet"), raising one pair into a maniac (call.maniac), bluff-raising a maniac, ace-high-gutshot calls.
+   - Read cues in reason-test's 300 seeded decisions: 30 (was 20 at 8fc7a1e).
+3. NOTES §7.5 fixed: coach-test was 900/0 at 8fc7a1e, not "903→900". Its check count varies from run to run (unseeded bot hands: 815, 920, 925, 946 today, 897 on 8fc7a1e); it always shows 0 failed.
+4. **Tests (final code, 2026-12-10).** The machine was shared with A-POOLSOLVE's 6 solver processes.

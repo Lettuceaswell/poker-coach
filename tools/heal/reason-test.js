@@ -11,6 +11,16 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url
 import { reasonFor, diffLine, classNoun, actPhrase } from '../../js/reason.js';
 import { famOf, actOf, NAMES } from '../../js/decider.js';
 const realDraw = (h) => !!(h && (h.flushDraw || h.combo || /open-ended|double gutshot/.test(String(h.straightDraw || '') + ' ' + (h.draws || []).join(' ')))); // own copy: the gate must not trust the filter
+// own copy of decider.js typeTrue (heal/W2-DECIDER/dropped-sample.md): a type the read did not consider, taught only in the direction
+// that type is known for. vs a maniac: bet->check, raise->call, fold->call with a pair or real draw, call->raise with two pair+.
+// vs a calling station / big fish: call->fold, call->raise with top pair+, raise->call, a bluff raise->fold, check->bet with one decent pair+.
+const SK = ['nothing', 'draw', 'weak', 'medium', 'strong', 'veryStrong', 'monster'];
+function typeTrueCopy(f, D) {
+  const pf = famOf(D.pick.key), tf = famOf(f.toKey || f.to), si = SK.indexOf(D.hand.strength), pair = si >= 2;
+  if (f.arch === 'maniac') return pf === 'r' ? tf === 'c' : pf === 'f' ? tf === 'c' && (pair || realDraw(D.hand)) : D.facing && tf === 'r' && si >= 5;
+  if (f.arch === 'fish' || f.arch === 'bigfish') return pf === 'c' && D.facing ? tf === 'f' || (tf === 'r' && si >= 4) : pf === 'r' && D.facing ? tf === 'c' || (tf === 'f' && !pair) : pf === 'c' && tf === 'r' && si >= 3;
+  return false;
+}
 import { loadRules } from '../../js/rules.js';
 await loadRules();
 import { whyDiff } from '../../js/answers.js';
@@ -75,7 +85,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
       ok(!(famOf(D.pick.key) === 'r' && /^(check|call)$/.test(D.flip.to) && (cls === 'veryStrong' || cls === 'monster')), 'boundary', `${label}: two pair / set or better told to check or call: ${r.next}`);
       ok(!(D.street === 'river' && /draw/.test(D.flip.when)), 'boundary', `${label}: draw boundary on the river: ${r.next}`);
       ok(!(D.flip.to === 'check' && pl >= 3 && ['strong', 'veryStrong', 'monster'].includes(cls)), 'boundary', `${label}: strong hand told to check multiway: ${r.next}`);
-      if (D.flip.cue === 'read') ok(D.read && (D.read.arch === D.flip.arch || (D.read.arch2 === D.flip.arch && D.read.p2 >= 0.25)), 'boundary', `${label}: flip to a type the read never considered (${D.read && D.read.arch} ${D.read && D.read.p}, 2nd ${D.read && D.read.arch2}): ${r.next}`);
+      if (D.flip.cue === 'read') ok(D.read && (D.read.arch === D.flip.arch || (D.read.arch2 === D.flip.arch && D.read.p2 >= 0.25) || typeTrueCopy(D.flip, D)), 'boundary', `${label}: flip to a type the read never considered (${D.read && D.read.arch} ${D.read && D.read.p}, 2nd ${D.read && D.read.arch2}): ${r.next}`);
       if (D.flip.cue === 'reg') ok((sd.reads || []).some(x => x.arch === 'reg' || (x.arch2 === 'reg' && x.p2 >= 0.25)), 'boundary', `${label}: "thinking regulars" with no regular in any read: ${r.next}`);
     }
     if (D.flipFiltered) filtered++;
