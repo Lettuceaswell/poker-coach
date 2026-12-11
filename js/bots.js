@@ -17,13 +17,14 @@ export const CLUB_PERSONAS = {
   // Postflop fields retuned by HEAL/W1-POOL (B-096) to tools/score/pool-targets.json (ASSUMPTION bands, sources there); check with
   // node tools/heal/pool-target-test.js. fcut/fcutL/fcutR = fold bar flop/turn/river; mwk = multiway call softening (callEq);
   // bluff = flop/turn stab rate, bluffR = river (bluffOf); rraise = river raise bar.
-  reg: { play: 4.8, raise: 5.5, threeBet: 11, aggr: 0.6, bluff: 0.45, bluffR: 0.25, stick: 0.8, noise: 0.05, fcut: 0.25, fcutL: 0.30, fcutR: 0.35, rraise: 0.85, mwk: 0.4 },
+  reg: { play: 4.8, raise: 5.5, threeBet: 11, aggr: 0.6, bluff: 0.45, bluffR: 0.25, bluffRR: 0.0375, stick: 0.8, noise: 0.05, fcut: 0.26, fcutL: 0.30, fcutR: 0.35, rraise: 0.85, mwk: 0.4 },
   casual: { play: 4.2, raise: 7, threeBet: 14, aggr: 0.25, bluff: 0.3, bluffR: 0.02, stick: 1.3, noise: 0.12, fcut: 0.5, fcutL: 0.6, fcutR: 0.75, rraise: 0.9, mwk: 0.4 },
   fish: { play: 4, raise: 4.8, threeBet: 13, aggr: 0.36, bluff: 0.3, bluffR: 0.03, stick: 2.3, noise: 0.16, fcut: 0.8, fcutL: 0.85, fcutR: 0.95, rraise: 0.9, mwk: 0.4 },
   bigfish: { play: 2.5, raise: 5, threeBet: 13, aggr: 0.4, bluff: 0.3, bluffR: 0.03, stick: 2.1, noise: 0.18, fcut: 0.6, fcutL: 0.62, fcutR: 0.74, rraise: 0.9, mwk: 0.4 },
-  // HEAL/A-RIVER: river bluffR reg .15 -> .25, maniac .35 -> .70, so the share of weak hands in their river bets sits in
-  // pool-targets.json river.bands.betWeak (reg 8-35 from R6; maniac >= 28, at least the equilibrium bluff share, R5/R6).
-  maniac: { play: 3, raise: 5, threeBet: 9, aggr: 0.75, bluff: 0.6, bluffR: 0.8, stick: 1.2, noise: 0.12, fcut: 0.34, fcutL: 0.36, fcutR: 0.38, mwk: 0.4 },
+  // HEAL/A-RIVER: river bluffR reg .15 -> .25, maniac .35 -> .80 (bluffRR keeps their river bluff-RAISE rate at the old .25 x bluffR), so the share of weak hands in their river bets sits in
+  // pool-targets.json river.bands.betWeak (reg 8-35 from R6; maniac >= 28, at least the equilibrium bluff share, R5/R6). reg fcut .28 -> .26, fcutL .28 -> .30: flop fold toward R1
+  // (41.9 overall, 46.0 vs half pot; was 55-60 vs a 2/3-pot bet) with WTSD and the v8 bands held.
+  maniac: { play: 3, raise: 5, threeBet: 9, aggr: 0.75, bluff: 0.6, bluffR: 0.8, bluffRR: 0.0875, stick: 1.2, noise: 0.12, fcut: 0.34, fcutL: 0.36, fcutR: 0.38, mwk: 0.4 },
 };
 // Bump when a ClubWPT-only decide() formula changes without a CLUB_PERSONAS value change; folded into the pool hash so pool-check.json goes stale.
 export const CLUB_MODEL_VERSION = 7; // 7 = river bluffs sized like value bets, no size tell (HEAL/A-RIVER); 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
@@ -66,7 +67,9 @@ export const callEq = (e, P, opps) => { const w = callExp(P, opps); return w ===
 export const bluffOf = (P, street) => (street === 'river' && P.bluffR != null ? P.bluffR : P.bluff);
 // Bluff-raise rate when facing a bet: 0.4 x the stab rate, 0.25 x on the river (micro-stakes river raises are value-heavy;
 // ASSUMPTION, keeps a river raise a strong-hand signal now that river calls are tighter, run8-br-test posterior check).
-export const raiseBluffOf = (P, street) => bluffOf(P, street) * (street === 'river' && P.bluffR != null ? 0.25 : 0.4);
+// A-RIVER: bluffRR (when set) is the river bluff-raise rate itself, so raising a maniac's river BET bluffs (bluffR) does not also make
+// his river raises bluffier: river raises stay a strong-hand signal (pool-targets.json river.raiseStrong; run8-br-test posterior check).
+export const raiseBluffOf = (P, street) => (street === 'river' && P.bluffRR != null ? P.bluffRR : bluffOf(P, street) * (street === 'river' && P.bluffR != null ? 0.25 : 0.4));
 // ClubWPT-only (HEAL/A-RIVER): which bets carry no size tell. The old bots bet every bluff at exactly half the pot, so the model read
 // any bigger river bet as pure value (a maniac's 2/3-pot barrel could never be a bluff). Recreational bluffs come at every size
 // (pool-targets.json source R7: fish overbet leads still hold 28-37% weak hands), so on the streets listed here a bluff is drawn

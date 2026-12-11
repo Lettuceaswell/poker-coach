@@ -41,7 +41,7 @@ const SIMS = 160; // decide()'s equity sample count
 // 'reg': every seat is the regular. 'shifted': CLUB_WEIGHTS mix with every archetype 20% tighter
 // (stick x0.8; preflop play threshold x1.2 = a higher chen bar = fewer hands) and 20% more
 // aggressive (aggr, bluff x1.2, aggr capped at 0.95).
-const SHIFT = { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2, bluffR: 1.2 };
+const SHIFT = { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2, bluffR: 1.2, bluffRR: 1.2 };
 function shifted() {
   const out = {};
   for (const a of ARCH) {
