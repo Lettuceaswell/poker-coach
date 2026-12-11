@@ -17,7 +17,7 @@ Use the plain mean over players. Weighting again by total hands would double-cou
 Shape of the 45 with 1000+ hands (VPIP bucket: players): 20 or less: 4, 21-30: 14, 31-40: 13, 41+ with PFR 10 or less: 4, 41+ raising: 10.
 The middle (31-40) filled in as the sample grew, so the table is less two-humped than at 33 players.
 
-Stake: P34-P40 are 5/10 (table E); every other row is `?`. Batch F (P41-P51) was sent without a stake.
+Stake: P34-P51 are 5/10 (tables E and F, 18 players); P01-P33 are `?`.
 Repeats updated by name (newest card wins): P28 (2580 -> 2735 hands), P33 (56601 -> 56634 hands).
 Table D and F rows are cropped cards: stacks and seat count unknown.
 
