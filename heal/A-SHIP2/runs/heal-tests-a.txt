@@ -1,0 +1,16 @@
+constant-policy-test.js exit 0 16s :: constant-policy-test: all passed (4 constant players x 60 days: 0 closes, 0 better, 0 clean; the improving player closes)
+curriculum-test.js exit 0 0s :: PASS curriculum-test: 319/319 checks, 12 graded rungs + the stop-loss pledge
+data-invariant-test.js exit 1 0s :: data-invariant-test: FAIL 2 of 1083
+grade-test.js exit 0 0s :: PASS grade-test: 80/80 checks
+hand-test.js exit 0 1s :: hand-test: 286/286 checks passed
+ladder-constant-test.js exit 0 0s :: PASS ladder-constant-test: 164/164 checks, 12 rungs on the path, off: mw-cbet, call-maniac
+ledger-test.js exit 0 4s :: ledger-test: all passed (520 ClubWPT + 520 6-max hands; 610 postflop graded spots, every screen agrees per window)
+pool-gate-test.js exit 0 39s :: pool-gate-test: PASS
+pool-target-test.js exit 0 188s :: pool-target-test: 152/152 rows in band, 0 failures (188 s)
+reason-test.js exit 0 246s :: PASS
+river-claims-test.js exit 0 80s :: river-claims-test: ALL OK (6/8 claims, 80 s)
+rules-consistency-test.js exit 0 0s :: (Use `node --trace-warnings ...` to show where the warning was created)
+sessions-test.js exit 0 0s :: sessions-test OK
+stage-test.js exit 0 19s :: stage-test: all 123 passed (stages 0-5 from synthetic histories, every gate flag, home at 6 profiles, glossary on home)
+teachback-test.js exit 0 0s :: PASS teachback-test: the first five rungs' rules hold on their checkpoints, their pools and the next rung
+DONE

@@ -1,0 +1,1 @@
+{"n":238,"flop":36.1,"turn":23.1,"river":40.8,"multiway":47.5,"close":45,"byLeak":{"club-post-fold-river":44,"club-post-no-bluff-station":35,"club-post-thin-value":64,"club-post-mw-cbet":29,"club-post-call-maniac":16,"club-post-pot-control":22,"club-post-light-call":28}} 91s hash cc53ccf25de4db17

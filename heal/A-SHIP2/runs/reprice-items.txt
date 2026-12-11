@@ -1,0 +1,184 @@
+club-post-fold-river:fr1                  fold       clear fold:0 call:-22.53 raise:83.5:-39.62
+club-post-fold-river:fr2                  fold       clear fold:0 call:-12.4 raise:83.5:-30.09
+club-post-fold-river:fr3                  fold       clear fold:0 call:-32.63 raise:83.5:-78.79
+club-post-fold-river:fr4                  fold       clear fold:0 call:-25.59 raise:65:-50.37
+club-post-fold-river:fr5                  fold       clear fold:0 call:-6.05 raise:68.8:-28.96
+club-post-fold-river:fr6                  fold       clear fold:0 call:-23.64 raise:83.5:-17.54
+club-post-fold-river:fr7                  call       clear fold:0 call:16.07 raise:83.5:14.8
+club-post-fold-river:fr8                  raise:83.5 clear fold:0 call:53.95 raise:83.5:88.04
+club-post-fold-river:fr9                  raise:83.5 clear fold:0 call:34.83 raise:83.5:49.08
+club-post-fold-river:fr10                 call       clear fold:0 call:15.26 raise:77.5:12.2
+club-post-fold-river:fr11                 fold       clear fold:0 call:-23.97 raise:65:-46.36
+club-post-fold-river:fr12                 fold       clear fold:0 call:-10.91 raise:73.8:-39.19
+club-post-fold-river:fr13                 fold       clear fold:0 call:-26.55 raise:68.8:-49.84
+club-post-fold-river:fr14                 fold       clear fold:0 call:-30.64 raise:77.5:-75.58
+club-post-fold-river:fr15                 call       clear fold:0 call:13.49 raise:73.8:2.41
+club-post-fold-river:fr16                 fold       clear fold:0 call:-14.61 raise:68.8:-43.35
+club-post-no-bluff-station:nb1     check  bet:11.4   clear check:0.1 bet:11.4:14.71
+club-post-no-bluff-station:nb2     check  bet:11.4   clear check:0.22 bet:11.4:16.25
+club-post-no-bluff-station:nb3     check  bet:11.4   clear check:0.1 bet:11.4:13.34
+club-post-no-bluff-station:nb4     check  bet:11.4   clear check:0.1 bet:11.4:13.26
+club-post-no-bluff-station:nb5     bet    bet:34.5   clear check:31.2 bet:34.5:44.63
+club-post-no-bluff-station:nb6     check  bet:11.4   clear check:0.12 bet:11.4:10.6
+club-post-no-bluff-station:nb7     bet    bet:34.5   clear check:31.14 bet:34.5:37.63
+club-post-no-bluff-station:nb8     check  bet:11.4   clear check:0.1 bet:11.4:10.5
+club-post-no-bluff-station:nb9     bet    bet:34.5   clear check:31.75 bet:34.5:40.45
+club-post-no-bluff-station:nb10    check  bet:11.4   clear check:2.66 bet:11.4:10.16
+club-post-no-bluff-station:nb11    check  check      clear check:14.16 bet:11.4:12.85
+club-post-no-bluff-station:nb12    bet    bet:34.5   clear check:30.41 bet:34.5:38.64
+club-post-thin-value:tv1           bet    bet:5.1    close check:12.89 bet:5.1:13.02
+club-post-thin-value:tv2           bet    bet:15.5   clear check:14.13 bet:15.5:15.88
+club-post-thin-value:tv3           check  check      close check:8.24 bet:5.1:7.99
+club-post-thin-value:tv4           bet    bet:15.5   clear check:14.26 bet:15.5:16.52
+club-post-thin-value:tv5           bet    bet:15.5   clear check:12.37 bet:15.5:14.33
+club-post-thin-value:tv6           bet    bet:15.5   clear check:14 bet:15.5:15.08
+club-post-thin-value:tv7           check  bet:15.5   close check:11.22 bet:15.5:11.3
+club-post-thin-value:tv8           check  bet:5.1    clear check:5.96 bet:5.1:9.18
+club-post-thin-value:tv9           bet    bet:15.5   clear check:14.38 bet:15.5:16.24
+club-post-thin-value:tv10          bet    bet:15.5   clear check:14.51 bet:15.5:16.44
+club-post-thin-value:tv11          check  bet:15.5   clear check:6.29 bet:15.5:12.62
+club-post-thin-value:tv12          bet    bet:15.5   close check:13.74 bet:15.5:14.78
+club-post-mw-cbet:mc1              check  check      clear check:1.38 bet:3.5:-3.55
+club-post-mw-cbet:mc2              bet    bet:10.5   clear check:10.77 bet:10.5:26.27
+club-post-mw-cbet:mc3              check  check      clear check:0.87 bet:4.5:-3.58
+club-post-mw-cbet:mc4              bet    bet:10.5   clear check:12.58 bet:10.5:19.02
+club-post-mw-cbet:mc5              bet    bet:10.5   clear check:16.95 bet:10.5:20.83
+club-post-mw-cbet:mc6              check  check      clear check:2.14 bet:4.5:-5.58
+club-post-mw-cbet:mc7              check  check      clear check:2.12 bet:3.5:0.45
+club-post-mw-cbet:mc8              bet    bet:10.5   clear check:8.68 bet:10.5:16.74
+club-post-mw-cbet:mc9              check  check      clear check:2.13 bet:4.5:-0.42
+club-post-mw-cbet:mc10             bet    bet:10.5   clear check:2.02 bet:10.5:3.83
+club-post-mw-cbet:mc11             check  check      clear check:1.94 bet:3.5:-0.02
+club-post-mw-cbet:mc12             bet    check      clear check:5.75 bet:3.5:3.16
+club-post-call-maniac:cm1          call   raise:82.5 clear fold:0 call:26.64 raise:82.5:30.54
+club-post-call-maniac:cm2          call   fold       clear fold:0 call:-24.92 raise:68.8:-63.26
+club-post-call-maniac:cm3          call   raise:82.5 clear fold:0 call:33.24 raise:82.5:47.32
+club-post-call-maniac:cm4          call   fold       close fold:0 call:-0.25 raise:63.8:-25.04
+club-post-call-maniac:cm5          call   call       clear fold:0 call:12.29 raise:25:5.97
+club-post-call-maniac:cm6          call   fold       clear fold:0 call:-13.89 raise:63.8:-45.84
+club-post-call-maniac:cm7          fold   fold       clear fold:0 call:-23.48 raise:68.8:-53.68
+club-post-call-maniac:cm8          fold   fold       clear fold:0 call:-28.29 raise:72.5:-65.62
+club-post-call-maniac:cm9          fold   fold       clear fold:0 call:-20.15 raise:68.8:-56.36
+club-post-call-maniac:cm10         call   raise:82.5 clear fold:0 call:35.83 raise:82.5:55.36
+club-post-call-maniac:cm11         fold   fold       clear fold:0 call:-23.92 raise:63.8:-58.19
+club-post-call-maniac:cm12         call   raise:82.5 clear fold:0 call:27.66 raise:82.5:35.57
+club-post-pot-control:pc1          call   raise:22.8 clear fold:0 call:30.4 raise:22.8:46.62
+club-post-pot-control:pc2          call   raise:22.8 clear fold:0 call:22.11 raise:22.8:33.34
+club-post-pot-control:pc3          call   raise:22.8 clear fold:0 call:58.67 raise:22.8:82.66
+club-post-pot-control:pc4          call   fold       close fold:0 call:-0.36 raise:16.3:-4.64
+club-post-pot-control:pc5          call   raise:22.8 clear fold:0 call:17.6 raise:22.8:50.65
+club-post-pot-control:pc6          call   raise:35   clear fold:0 call:101.71 raise:35:143.77
+club-post-pot-control:pc7          call   fold       close fold:0 call:-5.96 raise:22.8:-0.54
+club-post-pot-control:pc8          call   raise:28   clear fold:0 call:-1.94 raise:28:4.56
+club-post-pot-control:pc9          fold   call       clear fold:0 call:3.4 raise:20:-7.15
+club-post-pot-control:pc10         raise  raise:22.8 clear fold:0 call:127.68 raise:22.8:151.13
+club-post-pot-control:pc11         fold   fold       clear fold:0 call:-6.14 raise:20:-17.08
+club-post-pot-control:pc12         call   raise:22.8 clear fold:0 call:40.62 raise:22.8:59.15
+club-post-pot-control:pc13                call       clear fold:0 call:9.56 raise:8.8:5.83
+club-post-pot-control:pc14                call       clear fold:0 call:3.49 raise:8.8:-0.28
+club-post-pot-control:pc15                fold       clear fold:0 call:-1.31 raise:10:-5.95
+club-post-pot-control:pc16                call       close fold:0 call:0.2 raise:12.3:-0.7
+club-post-pot-control:pc17                call       close fold:0 call:0.92 raise:13.8:0.05
+club-post-pot-control:pc18                fold       clear fold:0 call:-5.73 raise:8.8:-10.82
+club-post-pot-control:pc19                fold       clear fold:0 call:-2.88 raise:8.8:-2.38
+club-post-pot-control:pc20                fold       clear fold:0 call:-2.1 raise:10:-8.58
+club-post-pot-control:pc21                fold       clear fold:0 call:-1.35 raise:8.8:-5.06
+club-post-pot-control:pc22                call       close fold:0 call:9.26 raise:14:8.33
+club-post-pot-control:pc23                call       clear fold:0 call:3.54 raise:14:2.11
+club-post-pot-control:pc24                fold       close fold:0 call:-0.34 raise:8.8:-6.17
+club-post-pot-control:pc25                raise:15.8 close fold:0 call:21.85 raise:15.8:22.88
+club-post-pot-control:pc26                fold       clear fold:0 call:-2.98 raise:11.3:-29.09
+club-post-pot-control:pc27                fold       clear fold:0 call:-3.74 raise:11.3:-5.92
+club-post-pot-control:pc28                call       clear fold:0 call:5.01 raise:13.8:1.07
+club-post-pot-control:pc29                fold       clear fold:0 call:-7.97 raise:21.3:-20.38
+club-post-pot-control:pc30                call       clear fold:0 call:11.94 raise:23.8:8.16
+club-post-pot-control:pc31                call       clear fold:0 call:8.09 raise:25:-16.15
+club-post-pot-control:pc32                raise:97   clear fold:0 call:31.36 raise:97:44.94
+club-post-pot-control:pc33                fold       clear fold:0 call:-2.37 raise:8.8:-7.39
+club-post-pot-control:pc34                fold       clear fold:0 call:-2.59 raise:19.3:-7.67
+club-post-pot-control:pc35                raise:19.3 clear fold:0 call:12.03 raise:19.3:17.63
+club-post-pot-control:pc36                fold       clear fold:0 call:-3.47 raise:8.8:-7.93
+club-post-pot-control:pct13               call       clear fold:0 call:12.06 raise:22.5:-3.22
+club-post-pot-control:pct14               call       clear fold:0 call:10.07 raise:22.5:-6.66
+club-post-pot-control:pct15               call       clear fold:0 call:3.26 raise:23.8:-10.49
+club-post-pot-control:pct16               fold       clear fold:0 call:-10.11 raise:22.5:-21.63
+club-post-pot-control:pct17               fold       clear fold:0 call:-6.28 raise:23.8:-14.41
+club-post-pot-control:pct22               call       clear fold:0 call:9.01 raise:23.8:-0.74
+club-post-pot-control:pct23               call       clear fold:0 call:3.72 raise:22.5:-10.16
+club-post-pot-control:pct28               raise:97   clear fold:0 call:2.3 raise:97:16.44
+club-post-pot-control:pct4                raise:12.3 clear fold:0 call:2.84 raise:12.3:4.26
+club-post-pot-control:pct8                raise:12.3 close fold:0 call:-2.04 raise:12.3:0.49
+club-post-pot-control:pct11               fold       clear fold:0 call:-2.35 raise:8.8:-9.13
+club-post-pot-control:pct29               fold       clear fold:0 call:-2.11 raise:8.8:-10.04
+club-post-pot-control:pct26               fold       clear fold:0 call:-8.45 raise:30:-21.45
+club-post-pot-control:pct19               fold       clear fold:0 call:-6.63 raise:23.8:-15.81
+club-post-fold-river:fre1          call   call       clear fold:0 call:55.59
+club-post-fold-river:fre2          call   call       clear fold:0 call:46.47
+club-post-fold-river:fre3          call   call       clear fold:0 call:40.37
+club-post-fold-river:fre4          call   call       clear fold:0 call:44.54
+club-post-fold-river:fre5          call   call       clear fold:0 call:46.69
+club-post-fold-river:fre6          call   call       clear fold:0 call:53.66
+club-post-fold-river:frn1          raise  raise:65   clear fold:0 call:56.17 raise:65:67.88
+club-post-fold-river:frn2          raise  raise:68.8 clear fold:0 call:55.79 raise:68.8:66.15
+club-post-fold-river:frn3          raise  raise:68.8 clear fold:0 call:57.53 raise:68.8:82.67
+club-post-fold-river:frn4          raise  raise:65   clear fold:0 call:56.17 raise:65:62.77
+club-post-call-maniac:cme1         call   call       clear fold:0 call:41.39
+club-post-call-maniac:cme2         call   call       clear fold:0 call:43.39
+club-post-call-maniac:cme3         call   call       clear fold:0 call:34.46
+club-post-call-maniac:cme4         call   call       clear fold:0 call:44.13
+club-post-call-maniac:cme5         call   call       clear fold:0 call:39.19
+club-post-call-maniac:cme6         call   call       clear fold:0 call:42.73
+club-post-call-maniac:cme7         call   call       clear fold:0 call:40.76
+club-post-call-maniac:cme8         call   call       clear fold:0 call:27.33
+club-post-fold-river:frt1          call   call       clear fold:0 call:41.08
+club-post-fold-river:frt2          call   call       clear fold:0 call:44.24
+club-post-fold-river:frt3          call   call       clear fold:0 call:52.44
+club-post-fold-river:frt4          call   call       clear fold:0 call:43.34
+club-post-fold-river:frt5          call   call       clear fold:0 call:43.48
+club-post-fold-river:frt6          call   call       clear fold:0 call:47.98
+club-post-fold-river:frt11         call   call       clear fold:0 call:53.44
+club-post-fold-river:frt13         call   call       clear fold:0 call:53.27
+club-post-fold-river:frt14         call   call       clear fold:0 call:50.06
+club-post-fold-river:frt16         call   call       clear fold:0 call:46.68
+club-post-no-bluff-station:nbc1a   check  check      clear check:0 bet:23:-16.15
+club-post-no-bluff-station:nbc1b   bet    bet:23     clear check:26.44 bet:23:37.21
+club-post-no-bluff-station:nbc2a   check  check      clear check:0 bet:23:-16.15
+club-post-no-bluff-station:nbc2b   bet    bet:23     clear check:26.44 bet:23:37.21
+club-post-no-bluff-station:nbc3a   check  check      clear check:0 bet:23:-14.86
+club-post-no-bluff-station:nbc3b   bet    bet:23     clear check:26.83 bet:23:37.88
+club-post-no-bluff-station:nbc4a   check  check      clear check:0 bet:23:-15.17
+club-post-no-bluff-station:nbc4b   bet    bet:23     clear check:26.15 bet:23:35.53
+club-post-no-bluff-station:nbc5a   check  check      clear check:0 bet:23:-14.91
+club-post-no-bluff-station:nbc5b   bet    bet:23     clear check:26.83 bet:23:37.88
+club-post-no-bluff-station:nbc6a   check  check      clear check:0 bet:23:-16.78
+club-post-no-bluff-station:nbc6b   bet    bet:23     clear check:21.24 bet:23:24.57
+club-post-no-bluff-station:nbc7a   check  check      clear check:0 bet:23:-14.73
+club-post-no-bluff-station:nbc7b   bet    bet:23     clear check:27.49 bet:23:39.37
+club-post-no-bluff-station:nbc8a   check  check      clear check:0 bet:23:-14.86
+club-post-no-bluff-station:nbc8b   bet    bet:23     clear check:26.83 bet:23:37.88
+club-post-no-bluff-station:nbc9a   check  check      clear check:0 bet:23:-15.04
+club-post-no-bluff-station:nbc9b   bet    bet:23     clear check:26.21 bet:23:36.46
+club-post-no-bluff-station:nbc10a  check  check      clear check:0 bet:23:-15.04
+club-post-no-bluff-station:nbc10b  bet    bet:23     clear check:26.21 bet:23:36.46
+club-post-thin-value:tvc1a         check  check      clear check:7.32 bet:10.3:5.61
+club-post-thin-value:tvc1b         bet    bet:10.3   clear check:11.96 bet:10.3:16.41
+club-post-thin-value:tvc2a         check  check      clear check:7.1 bet:10.3:5.24
+club-post-thin-value:tvc2b         bet    bet:10.3   clear check:11.85 bet:10.3:16.29
+club-post-thin-value:tvc3a         check  check      clear check:5.32 bet:10.3:0.92
+club-post-thin-value:tvc3b         bet    bet:10.3   clear check:12.31 bet:10.3:17.2
+club-post-thin-value:tvc4a         check  check      clear check:5.32 bet:10.3:0.92
+club-post-thin-value:tvc4b         bet    bet:10.3   clear check:11.98 bet:10.3:16.43
+club-post-thin-value:tvc5a         check  check      clear check:5.6 bet:10.3:1.84
+club-post-thin-value:tvc5b         bet    bet:10.3   close check:9.54 bet:10.3:11.03
+club-post-thin-value:tvc6a         check  check      clear check:7.45 bet:10.3:5.91
+club-post-thin-value:tvc6b         bet    bet:10.3   close check:11.57 bet:10.3:15.51
+club-post-thin-value:tvc7a         check  check      clear check:7.1 bet:10.3:5.24
+club-post-thin-value:tvc7b         bet    bet:10.3   clear check:11.98 bet:10.3:16.6
+club-post-thin-value:tvc8a         check  check      clear check:5.31 bet:10.3:0.88
+club-post-thin-value:tvc8b         bet    bet:10.3   clear check:12.54 bet:10.3:17.72
+club-post-thin-value:tvc9a         check  check      clear check:5.45 bet:10.3:1.2
+club-post-thin-value:tvc9b         bet    bet:10.3   clear check:12.54 bet:10.3:17.72
+club-post-thin-value:tvc10a        check  check      clear check:7.49 bet:10.3:5.99
+club-post-thin-value:tvc10b        bet    bet:10.3   clear check:12.11 bet:10.3:16.74
+contrast pairs: 29
+wrote /home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2/data/club-post-items.json (182 items) in 99 s
