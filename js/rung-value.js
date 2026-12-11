@@ -2,33 +2,33 @@
 // BB per 100 spots (vs this table, the pool model) and its 95% range per priced ClubWPT rung; unproven = the range reaches 0.
 export const RUNG_VALUE = {
  "club-post-fold-river": {
-  "bb": 1960,
-  "ci": 184.9,
+  "bb": 2020.5,
+  "ci": 195.4,
   "unproven": false
  },
  "club-post-no-bluff-station": {
-  "bb": 348.1,
-  "ci": 234.9,
+  "bb": 365.2,
+  "ci": 233.9,
   "unproven": false
  },
  "club-post-thin-value": {
-  "bb": 228.7,
-  "ci": 80.1,
+  "bb": 261.4,
+  "ci": 82.8,
   "unproven": false
  },
  "club-post-mw-cbet": {
-  "bb": 87.2,
-  "ci": 57.3,
+  "bb": 96.2,
+  "ci": 58.9,
   "unproven": false
  },
  "club-post-pot-control": {
-  "bb": 15.2,
-  "ci": 249.1,
+  "bb": -3.1,
+  "ci": 256.5,
   "unproven": true
  },
  "club-post-call-maniac": {
-  "bb": -524.1,
-  "ci": 585.9,
+  "bb": -194.8,
+  "ci": 640,
   "unproven": true
  }
 };

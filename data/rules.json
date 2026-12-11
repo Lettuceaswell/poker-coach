@@ -67,7 +67,7 @@
       "stopsWhen": "Top pair with a good kicker or stronger can call; against a maniac or a player who has shown river bluffs, call more.",
       "unless": {"f": {"when": "you hold top pair with a good kicker or stronger", "to": "call", "cls": "strong"}},
       "nextLayer": "call.maniac",
-      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: folding a medium hand to a big passive river bet vs calling it.", "value": 1960, "ci95": 184.9, "n": 632, "proven": true},
+      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: folding a medium hand to a big passive river bet vs calling it.", "value": 2020.5, "ci95": 195.4, "n": 582, "proven": true},
       "stage": 1
     },
     {
@@ -77,7 +77,7 @@
       "stopsWhen": "Against a passive player the same bet means a strong hand: fold one pair. Against the maniac, raise only with two pair or stronger; call with the rest.",
       "unless": {"c": {"when": "he is a passive player, not a maniac", "to": "fold"}, "rf": {"when": "you hold less than two pair", "to": "call", "cls": "strong"}},
       "nextLayer": "fold.passive-big-bet",
-      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: calling a medium hand vs folding it against a maniac on the turn or river. Not proven yet (below zero, wide band).", "value": -524.1, "ci95": 585.9, "n": 249, "proven": false},
+      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: calling a medium hand vs folding it against a maniac on the turn or river. Not proven yet (below zero, wide band).", "value": -194.8, "ci95": 640, "n": 279, "proven": false},
       "stage": 3
     },
     {
@@ -87,7 +87,7 @@
       "stopsWhen": "On a scary card (flush or straight completes) or against a player who folds a lot, check a hand that is only a little ahead.",
       "unless": {"r": {"when": "a scary card lands (a flush or straight completes) and you are only a little ahead", "to": "check"}},
       "nextLayer": "size.by-strength",
-      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: betting 40% pot with a good made hand on the river vs checking it back.", "value": 228.7, "ci95": 80.1, "n": 2905, "proven": true},
+      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: betting 40% pot with a good made hand on the river vs checking it back.", "value": 261.4, "ci95": 82.8, "n": 2881, "proven": true},
       "stage": 2
     },
     {
@@ -107,7 +107,7 @@
       "stopsWhen": "If he has shown he folds to bets this size, a bluff can work: only bet then, and only small.",
       "unless": {"r": {"when": "he has not shown he folds to bets this size", "to": "check"}, "c": {"when": "he has shown he folds to bets this size", "to": "bet small"}},
       "nextLayer": "bluff.folders",
-      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: checking nothing on the river against a station vs bluffing 60% pot.", "value": 348.1, "ci95": 234.9, "n": 553, "proven": true},
+      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: checking nothing on the river against a station vs bluffing 60% pot.", "value": 365.2, "ci95": 233.9, "n": 557, "proven": true},
       "stage": 1
     },
     {
@@ -137,7 +137,7 @@
       "stopsWhen": "Heads-up, bet more often: one player misses more often than three.",
       "unless": {"c": {"when": "you hold top pair with a good kicker or stronger", "to": "bet", "cls": "strong"}, "r": {"when": "you hold only one decent pair or weaker", "to": "check", "cls": "medium"}},
       "nextLayer": "value.loose-callers",
-      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: with 2+ opponents, betting half pot only with a strong hand vs betting every time.", "value": 87.2, "ci95": 57.3, "n": 9010, "proven": true},
+      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: with 2+ opponents, betting half pot only with a strong hand vs betting every time.", "value": 96.2, "ci95": 58.9, "n": 9010, "proven": true},
       "stage": 2
     },
     {
@@ -147,7 +147,7 @@
       "stopsWhen": "Two pair or stronger can raise; heads-up, top pair plays faster. Not proven yet in the simulation.",
       "unless": {"c": {"when": "you hold two pair or stronger", "to": "raise", "cls": "veryStrong"}},
       "nextLayer": "multiway.strong-only",
-      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: calling one pair vs raising 3x in multiway flop/turn pots. Not proven (wide band).", "value": 15.2, "ci95": 249.1, "n": 2169, "proven": false},
+      "proof": {"kind": "sim", "basis": "Paired simulation, 300,000 hands: calling one pair vs raising 3x in multiway flop/turn pots. Not proven (wide band).", "value": -3.1, "ci95": 256.5, "n": 2174, "proven": false},
       "stage": 3
     },
     {
