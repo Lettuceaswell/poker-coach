@@ -37,3 +37,8 @@ Gauge bands are frozen and do not move on this batch. The persona references in 
 - Repeat player: overwrite that row with the newer card (the one with more total hands), keep the id. Never add a second row.
 - Each row gets the date seen and a table letter. Ask Levi only if a table is not 6 seats or the stake changes.
 - Milestones: 40 = first bot retune, 100 = solid, 200 = done. Recompute totals and update this file on every batch.
+
+## Stakes (Levi, 2026-12-11)
+He plays 0.01/0.02 and 0.05/0.10. Target pool = **0.05/0.10**; future profiles should mostly come from there.
+The CSV has a `stake` column (`1/2` or `5/10`, `?` = not recorded). All rows through P33 are `?` until Levi says which batches were which.
+Once there are enough rows per stake (about 40 each), compare them. If 5/10 differs from 1/2 the bots are tuned on 5/10 only; if not, pool them.
