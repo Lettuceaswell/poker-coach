@@ -6,8 +6,9 @@
 //   2. premiums raise >= 90%;
 //   3. the table opens (raises) at least half as many combos as Balanced and at most 3x (a sane opening range, not a jam-all);
 //   4. open-limping overall <= 10% of combos.
-// SB first in (fold / complete / raise in both files) is reported, not gated: pool-spots.js sb-complete is its direction check.
-// Exit 0 = every first-in node UTG..BTN passes (the first-in guard may be lifted for those seats); 1 = any fails.
+// SB first in: premiums complete <= 5% (no class > 10%), premiums raise >= 90%, completes overall <= 10% of combos (no open-share
+// bound: Balanced SB completes ~54% and raises ~7%, the table raises instead). pool-spots.js sb-complete is its direction check.
+// Exit 0 = every first-in node UTG..SB passes (the first-in guard may be lifted); 1 = any fails (verdict per seat in the table).
 import fs from 'fs';
 import { buildPoolTree } from '../../js/preflop-pool.js';
 import { buildTree } from '../../js/preflop-tree.js';
@@ -41,16 +42,21 @@ while (!P.tree.nodes[id].term) {
   const t = shares(pool, PO, nd, ALL), b = shares(bal, BO, bn, ALL), pr = shares(pool, PO, nd, premIdx);
   let worst = { cls: '-', limp: 0 };
   for (const c of premIdx) { const r = row(pool, PO[nd.id], nd, c), li = nd.acts.findIndex(a => a.t === 'c'); if (li >= 0 && r[li] > worst.limp) worst = { cls: className(c), limp: r[li] }; }
-  const gated = seat !== 'SB';
+  const gated = true, sb = seat === 'SB';
   const why = [];
-  if (gated) {
+  if (sb) {
+    if (pr.c > 0.05) why.push(`premiums complete ${pct(pr.c)} > 5%`);
+    if (worst.limp > 0.10) why.push(`${worst.cls} completes ${pct(worst.limp)} > 10%`);
+    if (pr.r < 0.90) why.push(`premiums raise ${pct(pr.r)} < 90%`);
+    if (t.c > 0.10) why.push(`completes ${pct(t.c)} > 10%`);
+  } else {
     if (pr.c > 0.05) why.push(`premiums limp ${pct(pr.c)} > 5%`);
     if (worst.limp > 0.10) why.push(`${worst.cls} limps ${pct(worst.limp)} > 10%`);
     if (pr.r < 0.90) why.push(`premiums raise ${pct(pr.r)} < 90%`);
     if (t.r < 0.5 * b.r || t.r > 3 * b.r) why.push(`opens ${pct(t.r)} vs Balanced ${pct(b.r)} (outside 0.5x..3x)`);
     if (t.c > 0.10) why.push(`open-limps ${pct(t.c)} > 10%`);
   }
-  const verdict = !gated ? 'reported only' : why.length ? 'FAIL ' + why.join('; ') : 'PASS';
+  const verdict = why.length ? 'FAIL ' + why.join('; ') : 'PASS';
   if (gated && why.length) bad++;
   console.log(`${seat} | ${pct(t.r)}/${pct(t.c)}/${pct(t.f)} | ${pct(b.r)}${bn.acts.some(a => a.t === 'c') ? '/' + pct(b.c) + ' complete' : ''}/${pct(b.f)} | ${pct(pr.r)}/${pct(pr.c)} | ${worst.cls} ${pct(worst.limp)} | ${verdict}`);
   out.push({ seat, table: t, balanced: b, premiums: pr, worstPremiumLimp: worst, gated, pass: gated ? !why.length : null, why });
@@ -59,5 +65,5 @@ while (!P.tree.nodes[id].term) {
   id = f.next;
 }
 if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(out, null, 1));
-console.log(bad ? `FAILED: ${bad} of ${out.filter(x => x.gated).length} first-in seats (UTG..BTN) fail; keep the first-in guard` : `ALL OK: first-in table answers UTG..BTN pass (${POOL})`);
+console.log(bad ? `FAILED: ${bad} of ${out.filter(x => x.gated).length} first-in seats (UTG..SB) fail; keep the first-in guard for those seats` : `ALL OK: first-in table answers UTG..SB pass (${POOL})`);
 process.exit(bad ? 1 : 0);

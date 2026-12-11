@@ -11,13 +11,14 @@
 // so a node nobody visits keeps the base row. Terminals as tools/solve.js: flat realization, 5% rake capped POOL_RAKE_CAP BB
 // (default 6 BB = SOLVE-SPEC 0.05/0.10; run 7/8 used 8) at showdown.
 // HEAL A-POOLSOLVE limp lock (POOL_LIMPLOCK, default 1): an open-limp act (a non-blind seat entering the limp extension;
-// the SB complete is a base act and stays free) is played by EVERY seat at the bots' closed-form limp rate (pool-lock.js,
+// and the SB first-in complete) is played by EVERY seat at the bots' closed-form limp rate (pool-lock.js,
 // weights-mixed pool) and is never a free choice. Locked seats already did; now the traverser and free seats do too: at its
 // own open-limp node the traverser, with that class's limp probability, plays the pool limper (traverses the limp branch
 // only, no regret update here; that teaches the limper's later nodes on the bots' limp range) and otherwise chooses among
-// fold/raise only. Run 7/8 let the traverser limp freely; the 1-limper tree turns every over-limp behind it into a fold and
+// fold/raise only (the SB complete behind a limper stays free). Run 7/8 let the traverser limp freely; the 1-limper tree turns every over-limp behind it into a fold and
 // the pool iso-raises over a limp with its whole open range ("limps do not count"), so limp-reraising premiums printed in
-// the model and UTG..BTN first-in raised ~0% (B-085, R7-D14). Hero first-in rows now hold fold/raise only (limp 0), as Balanced.
+// the model and UTG..BTN first-in raised ~0% (B-085, R7-D14); the SB completed QQ+ the same way (BB pool iso-raises a
+// completion with its open range). Hero first-in rows UTG..SB now hold fold/raise only (limp/complete column 0).
 // Output: POOL_OUT (default data) gets preflop-8-pool.{bin,vis,log} and preflop-8-pool.stamp.json (SOLVE-SPEC §4 style).
 import fs from 'fs';
 import crypto from 'crypto';
@@ -54,7 +55,8 @@ const LIMPA = new Int8Array(nodes.length).fill(-1); // index of the open-limp ac
     AS[nd.id] = k;
     if (nd.term) continue;
     NP[nd.id] = nd.p; NK[nd.id] = nd.acts.length;
-    nd.acts.forEach((a, i) => { if (a.limp && a.t === 'c') LIMPA[nd.id] = i; });
+    // open limp (enters the limp extension), or the SB first-in complete (a base node: no limper ahead, unopened)
+    nd.acts.forEach((a, i) => { if (a.t === 'c' && (a.limp || (nd.id < L.baseCount && names[nd.p] === 'SB' && a.lk))) LIMPA[nd.id] = i; });
     for (const a of nd.acts) { AN[k] = a.next; AT[k] = TCODE[a.t]; k++; }
   }
   AS[nodes.length] = k; }
@@ -231,7 +233,11 @@ function runMain() {
     const pr = new Float64Array(NK[0]); let pt = 0;
     for (const c of prem) { avgRow(0, c, out); for (let a = 0; a < pr.length; a++) pr[a] += COMBOS[c] * out[a]; pt += COMBOS[c]; }
     const premTxt = 'UTG AA-JJ,AK ' + Array.from(pr, (x, i) => 'fcr'[AT[AS[0] + i]] + ' ' + (100 * x / pt).toFixed(1) + '%').join(' ');
-    return [line('UTG first in', 0), premTxt, line('UTG1 vs UTG limp', UTG_LIMP)].join(' | ');
+    let sbId = 0; while (NP[sbId] >= 0 && names[NP[sbId]] !== 'SB') sbId = AN[AS[sbId]]; // fold-through to the SB first-in node
+    const ps = new Float64Array(NK[sbId]);
+    for (const c of prem) { avgRow(sbId, c, out); for (let a = 0; a < ps.length; a++) ps[a] += COMBOS[c] * out[a]; }
+    const sbTxt = 'SB AA-JJ,AK ' + Array.from(ps, (x, i) => 'fcr'[AT[AS[sbId] + i]] + ' ' + (100 * x / pt).toFixed(1) + '%').join(' ');
+    return [line('UTG first in', 0), premTxt, line('SB first in', sbId), sbTxt, line('UTG1 vs UTG limp', UTG_LIMP)].join(' | ');
   }
   function save(it) {
     const bytes = EX.slice(), row = new Float64Array(8);
@@ -322,7 +328,7 @@ function mergeMain() {
     `vs-this-table preflop file: ${nodes.length} nodes (${L.baseCount} base, ${nodes.length - L.baseCount} limp-extension), ${size} entries, buildPoolTree(8) = buildLimpTree(8, 1)`,
     `method: ES-MCCFR restricted-Nash-style best response, every seat traverser; opponents play the locked pool policy w.p. p per seat per deal else their free strategy; hidden archetype per seat per deal by CLUB_WEIGHTS`,
     `p ${process.env.POOL_P || P_DEFAULT} (chosen on tuning seeds 1-99, see the tune lines in the log), prior ${PRIOR}, rake 0.05 cap ${RAKE_CAP} at showdown, persona-hash ${PERSONA_HASH}`,
-    `limp lock ${LIMPLOCK}: ${LIMPLOCK ? 'open limps (non-blind, entering the limp extension) played by every seat at the bots\' mixed-pool limp rate, never a free choice; hero first-in rows are fold/raise only (SB complete stays free)' : 'off (run 7/8 behaviour: the traverser may open-limp freely)'}`,
+    `limp lock ${LIMPLOCK}: ${LIMPLOCK ? 'open limps (non-blind, entering the limp extension) played by every seat at the bots\' mixed-pool limp rate, never a free choice; hero first-in rows UTG..SB are fold/raise only (the SB first-in complete is locked too; SB complete behind a limper stays free)' : 'off (run 7/8 behaviour: the traverser may open-limp freely)'}`,
     `seeds ${seeds.join(',')} per-seed it ${runs.map(r => r.it).join(',')} total it ${totalIt}`,
     `nodes reached by at least one seed: ${touched} of ${nodes.filter(n => !n.term).length} decision nodes; the rest keep the Balanced prior row (vis 0)`,
     `rows with no Balanced row and no visits (limp-extension nodes nobody reached) filled with the pool-average policy: ${filled} node-class rows`,
