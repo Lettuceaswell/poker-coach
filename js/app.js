@@ -23,7 +23,7 @@ import { installPostflopDrills, startDrills } from './postflop-drills.js';
 import { focusOf } from './drill-plan.js';
 import * as CPL from './club-post-ladder.js';
 import { openQuiz } from './quiz.js';
-import { openConcepts, menuLine as conceptLine } from './concepts.js';
+import { openConcepts, openConceptCard, menuLine as conceptLine } from './concepts.js';
 import { dueLine, dayOf } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
@@ -1942,7 +1942,7 @@ async function openCoachPanel() {
       more += `<section><h4>The spot</h4>${factList(d.facts)}</section>`;
       const why = isClub() && cs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: cs.tbl, bal: cs.bal || cs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
       if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${why ? answerBlocksHTML(cs, { why: false }) + why : answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
-      html = (pr ? R.headHTML(pr, { acted: false, follow: isClub() }) : '') + html + (pr ? R.moreHTML(more) : more);
+      html = (pr ? R.headHTML(pr, { acted: false, follow: isClub() }) : '') + html + (pr ? R.moreHTML(more, undefined, PRE_CARDS) : more);
     }
   } else {
     const token = {};
@@ -1962,6 +1962,8 @@ async function openCoachPanel() {
 }
 
 let coachToken = null;
+// HEAL W2-WIRE: the Concepts cards the Why's details lean on (W2-CURRICULUM card ids), linked at the bottom of More
+const PRE_CARDS = ['combos'], POST_CARDS = ['rangeadv', 'shape', 'combos'];
 // Desktop coach pane: the same content as the Why? panel, returned as HTML (no panel, no assist flag: the pane only shows it when the coach is 'always', or after he acted).
 function deskCoachDetail() {
   if (!cs || cs.loading || cs.off || !cs.mix) return null;
@@ -1981,7 +1983,7 @@ function deskCoachDetail() {
       const gh = gradedHere(); // HEAL W2-DECIDER B-234/B-245: verdict + reason on top once he acted, the grid and facts under More
       const pr = spotCs.unreached ? null : gh && gh.rs ? gh.rs : preReason(spotCs, d, S, null);
       const more = `<section><h4>The spot</h4>${factList(d.facts)}</section><section><h4>Your ${isClub() ? 'hands' : 'range'} here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
-      return { html: (pr ? R.headHTML(pr, { g: gh && gh.rs ? { label: gh.chip || '', cls: gh.cls || 'n' } : null, acted: !!gh, follow: isClub() }) : '') + mh + (pr ? R.moreHTML(more) : more) };
+      return { html: (pr ? R.headHTML(pr, { g: gh && gh.rs ? { label: gh.chip || '', cls: gh.cls || 'n' } : null, acted: !!gh, follow: isClub() }) : '') + mh + (pr ? R.moreHTML(more, undefined, PRE_CARDS) : more) };
     }
     const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved, isClub()), solved, !solved && spotCs.live);
     const html = build(null);
@@ -2042,7 +2044,7 @@ function postflopPanelHTML(d, solved, waiting) {
     if (waiting) html += `<p class="dim small solver-wait">${isClub() ? 'Reading Balanced play for your hand…' : 'Reading the solver for option values and your range…'}</p>`;
   }
   if (!brAns) return html;
-  return `<div data-why-slot>${head}</div>` + R.moreHTML(html, head ? undefined : 9); // nothing on top yet: the details stay open
+  return `<div data-why-slot>${head}</div>` + R.moreHTML(html, head ? undefined : 9, POST_CARDS); // nothing on top yet: the details stay open
 }
 
 async function openVillain(seat) {
@@ -2536,6 +2538,8 @@ TD.install(todayCtx); TD.wireBar();
 $('modeToday').addEventListener('click', () => { if (isClub()) { closePanel(); CLUBL.openToday(); } else TD.openToday(todayCtx); });
 $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
 $('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }); });
+// HEAL W2-WIRE: Why -> Concepts. A [data-concept] link (the rule tap's next layer, the More links) opens that card on top of the sheet; back returns
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-concept]'); if (!b) return; e.preventDefault(); e.stopPropagation(); openConceptCard({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }, b.dataset.concept); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
@@ -2643,7 +2647,7 @@ function paintLeakCard(wr) {
     $('menuLeaks').querySelector('.mode-kicker').textContent = head;
     $('menuLeaks').classList.toggle('has', !!(top || lk));
     $('menuLeaks').dataset.losing = losing ? '1' : '0';
-    return;
+    return !!(top || lk);
   }
   $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
   $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
@@ -2676,8 +2680,10 @@ function showMenu() {
   const scope = isClub() ? 'clubwpt' : 'six';
   const wr = paintPlayTile(scope);
   LS.evaluate(H.history.leaks);
-  paintLeakCard(wr);
-  $('menuLeaks').hidden = STAGE.getStage().stage === 0; // stage 0: no leak can exist yet; the climb strip says how one shows up
+  const hasLeak = paintLeakCard(wr);
+  // stage 0: no leak can exist yet; the climb strip says how one shows up. HEAL W2-WIRE: at ClubWPT the climb card also owns the
+  // "no leak yet" line, so the tile hides until there is a leak (open or fixed) to show; it was the same sentence twice
+  $('menuLeaks').hidden = STAGE.getStage().stage === 0 || (isClub() && hasLeak === false && !(climbModel().fixed > 0));
   todayHome();
   paintClubHome();
   paintSixClimb();

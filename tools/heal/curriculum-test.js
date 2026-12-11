@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 process.chdir(ROOT);
 const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
 const P = await import('../../js/club-post-ladder.js');
-const RB = await import('../../js/rulebook.js');
+const RB = await import('../../js/rules.js');
 const C = await import('../../js/concepts.js');
 const CL = await import('../../js/club-lessons.js');
 const UI = await import('../../js/club-post-ui.js');

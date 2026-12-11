@@ -13,12 +13,14 @@
 //   spotData: see decider.js (postflop: options/pick/hero/board/pot/toCall/reads/win/flips...; preflop: cls/pos/sit/mix/mixes).
 //
 // Also: diffLine (Balanced vs table, B-204), withheldNote (B-205), handRecap (B-257), worstStep (B-161), provWords (B-260),
-// followLine (B-237), between (B-217), getStage (stage stub until W2-CLIMB's js/stage.js lands).
+// followLine (B-237), between (B-217), getStage (the stage number from W2-CLIMB's js/stage.js).
 import { decide, actOf, famOf, sizeWord, sizeOfKey, fracWords, NAMES, PASSIVE } from './decider.js';
 import { strengthLabel } from './handclass.js';
-import { ruleBodyHTML } from './rules.js';
+import { ruleBodyHTML, cardLinkHTML } from './rules.js';
 
-// ---- stage (W2-CLIMB): TODO(W2-CLIMB) replace with `import { getStage } from './stage.js'` once it lands; app.js may call setStageSource.
+// ---- stage: W2-CLIMB's js/stage.js registers itself here when it loads (HEAL W2-WIRE). A static import of stage.js from this
+// file would close an import cycle (stage -> club-post-leaks -> ... -> br-view -> reason) and break club-post-leaks/ledger/
+// club-post when one of them is the entry module. Node tools that load only reason.js keep the fallback 1.
 let stageSource = () => 1;
 export const getStage = () => { try { const v = +stageSource(); return Number.isFinite(v) ? v : 1; } catch { return 1; } };
 export const setStageSource = (fn) => { if (typeof fn === 'function') stageSource = fn; };
@@ -283,8 +285,10 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true }
     + (follow ? `<p class="dim small" data-follow>${escH(FOLLOW)}</p>` : '')
     + `</section>`;
 }
-export function moreHTML(inner, stage = getStage()) {
-  return `<details class="why-more" data-more${stage > 2 ? ' open' : ''}><summary>More: every option in BB, and the details</summary>${inner}</details>`;
+// cards: Concepts card ids for the ideas the details use (HEAL W2-WIRE: rangeadv, shape, combos), one tap away at the bottom
+export function moreHTML(inner, stage = getStage(), cards = []) {
+  const links = cards.map(cardLinkHTML).filter(Boolean);
+  return `<details class="why-more" data-more${stage > 2 ? ' open' : ''}><summary>More: every option in BB, and the details</summary>${inner}${links.length ? `<p class="small why-learn" data-learn>Learn the ideas: ${links.join(' ')}</p>` : ''}</details>`;
 }
 // one short line for the table chip (B-244 on the chip, B-245 preflop): the next-time rule without its "unless" part
 // action first ("Next time fold: no pair, king high, facing a big turn bet, heads-up"), so a narrow screen's ellipsis cuts the spot, never the act

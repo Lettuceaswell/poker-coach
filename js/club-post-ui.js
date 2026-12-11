@@ -1,5 +1,5 @@
 // ClubWPT Ladder screens (run 8, rebuilt HEAL W2-CURRICULUM): rung rows in dependency order (the floor, loose-game rungs, upper
-// rungs), one rung = idea + its rule (rulebook.js, works / stops / next layer) + a worked contrast pair, fading drills, checkpoint;
+// rungs), one rung = idea + its rule (rules.js, works / stops / next layer) + a worked contrast pair, fading drills, checkpoint;
 // a short test-out for rungs he already knows (B-241); the stop-loss rung is a commitment and a check-in, never graded.
 // Logic in js/club-post-ladder.js. Every answer says its kind: Balanced, vs this table, or a fact that is the same at every table.
 // Before or after a session only. Rewards stay plain: grade chip, the cue that flips the answer, a pass/fail line, misses with BB.
@@ -9,7 +9,7 @@ import { hintBoxHTML, wireHint } from './drill-coach.js';
 import { reasonFor } from './reason.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, bettorOf } from './drill-reads.js';
-import { loadRules, ruleBoxHTML } from './rulebook.js';
+import { loadRules, ruleBoxHTML } from './rules.js';
 import { getStage } from './stage.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

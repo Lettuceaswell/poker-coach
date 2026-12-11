@@ -20,6 +20,7 @@ import * as LEDGER from './ledger.js';
 import * as CP from './club-post.js';
 import * as LS from './leakstate.js';
 import { RECORD_IDS, familyOf } from './club-post-leaks.js';
+import { setStageSource } from './reason.js';
 
 export const T = {
   HANDS_STEADY: 300,   // stage 2 needs this many hands
@@ -86,6 +87,7 @@ export function getStage() {
   const inp = inputs(), stage = computeStage(inp), auto = computeStage({ ...inp, override: null });
   return { stage, name: NAMES[stage], inp, next: nextStep(stage, inp), forced: stage !== auto };
 }
+setStageSource(() => getStage().stage); // HEAL W2-WIRE: reason.js (the Why's More fold, B-234) reads this stage, not its stub
 // what the next stage needs, in his words (one short line), and what it opens
 export function nextStep(stage, inp) {
   const wr = inp.wr, n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;

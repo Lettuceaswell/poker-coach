@@ -8,7 +8,7 @@
 // HEAL W2-CURRICULUM: never quiz an idea before teaching it (B-084): a new idea opens on a teach screen (what, the inputs, how to use it
 // at the table with a worked example, its rule, the next idea), then one recall question. New ideas come in stage order (B-233).
 // "Don't remember" shows the answer and is scheduled for tomorrow, but does not come back in the same run (no doubled queue).
-import { rule, ruleBoxHTML, loadRules } from './rulebook.js';
+import { rule, ruleBoxHTML, loadRules, setCardNames } from './rules.js';
 import { getStage } from './stage.js';
 
 const STORE = 'pc-concepts-v1';
@@ -514,9 +514,10 @@ export const CONCEPTS = [
   },
 ];
 export const byId = Object.fromEntries(CONCEPTS.map(c => [c.id, c]));
+setCardNames(Object.fromEntries(CONCEPTS.map(c => [c.id, c.name]))); // HEAL W2-WIRE: the Why's Concepts links read these names
 // ---------- HEAL W2-CURRICULUM: how each idea is used at the table (B-253) ----------
 // inputs: what he must know to use it (taught first); use: the step at the table; example: worked with real numbers; next: the
-// next idea (a door, not a quiz). Stage and rule text come from the rules registry (data/rules-curriculum.json, card.<id>).
+// next idea (a door, not a quiz). Stage and rule text come from the rules registry (data/rules.json, card.<id>).
 export const GUIDE = {
   equity: { inputs: 'Which hands he could have here (his range) and the cards still to come.', use: 'Before you call, ask: out of all the hands he could have, how often do I win?', example: 'You hold a flush draw on the flop. It wins about 35 percent by the river against one pair: that is your equity.', next: 'outs' },
   outs: { inputs: 'Which cards finish your hand, and how many cards are still to come.', use: 'Count the cards that finish your hand, then x 2 for one card or x 4 when all-in on the flop.', example: 'Four hearts after the flop: 13 hearts minus your 4 = 9 outs. Facing a bet: 9 x 2 = about 18 percent for the turn.', next: 'potodds' },
@@ -685,6 +686,13 @@ export async function openConcepts(ctx) {
   await loadRules().catch(() => null);
   try { setStage(getStage().stage); } catch { setStage(null); } // HEAL W2-WIRE: W2-CLIMB's stage.js (was a dynamic-import shim)
   home(ctx);
+}
+// HEAL W2-WIRE: one card straight from a link (the Why sheet), the same page the Concepts list opens
+export async function openConceptCard(ctx, cid) {
+  if (!byId[cid]) return;
+  await loadRules().catch(() => null);
+  try { setStage(getStage().stage); } catch { setStage(null); }
+  page(ctx, cid);
 }
 const cardName = (id) => (byId[id] ? byId[id].name : null);
 // the teach block (B-253): what, what you need first, use it at the table with a worked example, its rule, the next idea

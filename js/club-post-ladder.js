@@ -5,8 +5,8 @@
 // (contrasting cases, Schwartz & Bransford 1998; discrimination learning, Kang & Pashler 2012). No set can be passed with one
 // button: the best constant answer scores at most half of any set (B-229 a+b, B-125 a).
 // Items: data/club-post-items.json (table model + counted) and data/floor-items.json (tools/build-floor-items.js: handclass, the
-// 8-handed Balanced solve, counted equity); mergeItems() joins them. Rules: data/rules-curriculum.json + data/rules.json
-// (js/rulebook.js); every rung quotes rule ids that carry worksWhen / stopsWhen / nextLayer (R4).
+// 8-handed Balanced solve, counted equity); mergeItems() joins them. Rules: data/rules.json
+// (js/rules.js); every rung quotes rule ids that carry worksWhen / stopsWhen / nextLayer (R4).
 // Pure module (no DOM). Progress lives in the store pc-club-ladder-v1 under the additive key `post`
 // ({done:[{id,at,score,n,testOut?}], tries, best, drills:{id:{n,ok}}, sets:{id:n}, failSet:{id:n}, seen:{id:[itemId]}, pledge, checkins}).
 import { load, save } from './club-lessons.js';
@@ -283,7 +283,7 @@ export function valueWords(r) {
   return `Wins about ${(r.bb / 100).toFixed(1)} BB each time it comes up, in our simulation.`;
 }
 export const valueMore = (r) => r && r.bb != null ? `${r.bb >= 0 ? '+' : ''}${r.bb} BB per 100 spots (95% range ±${r.ci}), ${r.n} spots in ${Math.round(r.hands / 1000)}k simulated hands against our model of the pool (vs this table).` : '';
-// stage gating (W2-CLIMB js/stage.js, shimmed): the floor is for stages 0-2; from stage 3 on a floor rung no longer blocks the path.
+// stage gating (W2-CLIMB js/stage.js, set by the screens): the floor is for stages 0-2; from stage 3 on a floor rung no longer blocks the path.
 // Unknown stage (stage.js not loaded): no gating.
 let STAGE = null;
 export const setStage = (n) => { STAGE = Number.isFinite(n) ? n : null; };

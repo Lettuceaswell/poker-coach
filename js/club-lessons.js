@@ -8,7 +8,7 @@ export const KEY = 'pc-club-ladder-v1';
 // drill: {spot, hand, opts, table (index), balanced (index or null), balancedNote, why}
 export const LESSONS = {
   // 'iso-raise' (raise bigger against limpers) was dropped in run 8: re-priced at 2 x 180k hands, pooled +29.5 BB/100 spots, 95% range -4.4 to +63.4 (does not clear 0). See LOG.md / SPEC.md.
-  'value-3bet': { rule: 'raise.value', // W2-CURRICULUM R4: each lesson quotes one registry rule (js/rulebook.js)
+  'value-3bet': { rule: 'raise.value', // W2-CURRICULUM R4: each lesson quotes one registry rule (js/rules.js)
     name: 'Re-raise strong hands against fish',
     idea: 'Weak players call raises with too many hands and then pay off. With a strong hand (tens or better, or ace-king) re-raise instead of calling: three times the raise in position, four times out of position. They call anyway, and you win a bigger pot.',
     example: { spot: 'A loose player opens to 3 BB. You are on the button with Q♠Q♦.', answer: 'Re-raise to 9 BB.', why: 'They call a re-raise with weak hands, so your queens earn more in a bigger pot. Just calling lets them see the flop cheaply and keeps the pot small.' },

@@ -7,7 +7,7 @@ import { readsHTML, readsWhyHTML, bettorOf } from './drill-reads.js';
 // (Roediger & Karpicke 2006); items interleave the focus leak's lesson with the others (Rohrer & Taylor 2007).
 import * as CL from './club-lessons.js';
 import { installPostLadder } from './club-post-ui.js';
-import { ruleBoxHTML } from './rulebook.js'; // W2-CURRICULUM R4: a lesson quotes its registry rule
+import { ruleBoxHTML } from './rules.js'; // W2-CURRICULUM R4: a lesson quotes its registry rule
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';

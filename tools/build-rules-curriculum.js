@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // HEAL W2-CURRICULUM (R4): writes data/rules-curriculum.json, this lane's part of the rules registry (schema: W2-DECIDER,
 // data/rules.json: id, says, worksWhen, stopsWhen, nextLayer, proof {kind, basis, proven}, stage). Rungs, lessons and Concepts
-// cards quote these ids (js/rulebook.js). The rules marked owner W2-DECIDER are copies of its registry, kept as they are in the
-// current file; on merge tools/heal/rebuild-all-data.js folds this file into data/rules.json and the DECIDER copy wins.
+// cards quote these ids (js/rules.js). This file is a build step only: tools/heal/rebuild-all-data.js folds it into
+// data/rules.json, the one registry every screen reads. The W2-DECIDER rules the curriculum quotes live only in data/rules.json
+// (HEAL W2-WIRE: the pre-merge copies are gone).
 // Usage: node tools/build-rules-curriculum.js
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'data/rules-curriculum.json');
-const copies = JSON.parse(fs.readFileSync(FILE, 'utf8')).rules.filter(r => r.owner === 'W2-DECIDER');
 const M = (basis, proven = true) => ({ kind: 'math', basis, proven });
 const mine = [
   // ---- floor rungs ----
@@ -90,6 +90,6 @@ const mine = [
     stopsWhen: 'Against calling stations there is little fold equity: check or call your draws and bet when you hit.', nextLayer: 'draw.semi-bluff', proof: M('EV = fold chance x pot + call chance x (equity x final pot - bet).') },
 ];
 for (const r of mine) { r.owner = 'W2-CURRICULUM'; if (!r.nextLayer) throw r.id; }
-const out = { v: 1, owner: 'HEAL W2-CURRICULUM part of the rules registry. Schema: W2-DECIDER (data/rules.json). Rules marked owner W2-DECIDER are copies of its WIP file (2026-12-09) so the curriculum can quote them before the merge; on merge, tools/heal/rebuild-all-data.js folds this file into data/rules.json and the DECIDER copy of a shared id wins.', rules: [...copies, ...mine] };
+const out = { v: 1, owner: 'HEAL W2-CURRICULUM part of the rules registry (build step). Schema: W2-DECIDER. tools/heal/rebuild-all-data.js folds these rules into data/rules.json, which is the only file the app reads.', rules: mine };
 fs.writeFileSync(FILE, JSON.stringify(out, null, 1) + '\n');
-console.log(`wrote ${FILE}: ${out.rules.length} rules (${copies.length} W2-DECIDER copies, ${mine.length} curriculum)`);
+console.log(`wrote ${FILE}: ${out.rules.length} curriculum rules`);
