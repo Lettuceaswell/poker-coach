@@ -32,7 +32,7 @@ ROADMAP phase A step 2; it moves the number "claims passing" (done-when ≥ 6 of
 | C8 multiway turn: check one pair | fail (3/12) | fail (4/12) |
 | total | **4/8** (the brief's "3 of 8" is the run-8 number; W1-POOL had already moved C3 to pass) | **6/8** |
 
-Gauge `--sub directions` (wall-clock budget) gave 6/8 on 4 of 4 runs here. Earlier, on an interim tree, C5 slipped to 8/12 once under load, so C5 is the flaky one (flop multiway, not this lane's change; 9/12 at base too).
+Gauge `--sub directions` (wall-clock budget) gave 6/8 on 4 of 4 runs, the last 2 on the final code. Earlier, on an interim tree, C5 slipped to 8/12 once under load, so C5 is the flaky one (flop multiway, not this lane's change; 9/12 at base too).
 
 **Why C6 and C8 stay failing (not forced):**
 - C6: the river menu stops at a pot-size bet (no stack-allowed overbet when the stack is over 1.5 pots). Against both the station and the reg the pot bet is the best size in 12/12, so there's no spread to measure. The only sourced fold-by-size data (R1, regs) says regs still pay a 175% overbet 27% of the time, which argues for big sizes against regs too. Passing would need a new overbet option on the river menu (an answer-menu change for every screen), and then the claim depends on how regs answer overbets, which only R1 measures. Left for the overseer to decide.
@@ -86,7 +86,11 @@ The brief named bots.js, poolbr.js, trust-gate.js, pool-targets.json and the tes
 | run7-pool-test | FAIL "no render code touches persona/archetype names (39 mentions…)". Same failure on 0994191: it was already failing |
 | run8-drills-test, run8-table-test --part ab | see the LONG block below |
 
-LONG (systemd unit heal-A-RIVER-longtests): filled in below.
+LONG (systemd unit heal-A-RIVER-longtests, final code):
+- run8-br-test: all passed (485 s). BR-004 fidelity held; the posterior check "a river raise shifts toward strong hands" reads 0.756 → 0.825. It failed (0.756 → 0.776) on an interim tree before `bluffRR` existed.
+- run8-small-test: OK (526 s).
+- run8-drills-test: FAILED 3. "model clubwpt-c11f0d06… equals the current CLUB_PERSONAS hash" (stale drills, expected) plus the 2 strict re-price checks. Those 2 fail the same way on 0994191 (checked: FAILED 2 there).
+- run8-table-test --part ab (taskset 2-7,14-15): ALL OK (1282 s). 28 decisions compared plus 10 withheld, 110 option rows, wrong 0, classes HU river 10 / HU flop 6 / HU turn 7 / 3-way 12 / 4+-way 3.
 
 ## 4. For the overseer
 - **Baked data is stale, and `rebuild-all-data.js` does not fix it.** `node tools/heal/rebuild-all-data.js --check` changed only `data/club-post-items.json`, and only its `"model"` stamp (c11f0d06… → cc53ccf2…). The `--equity-only` step re-stamps the file but does NOT re-price the table-model items, so after the integration rebuild the stamp would claim the new model for answers priced on the old one. `data/postflop-club-drills.json` is not rebuilt at all, so data-invariant-test keeps failing on the drills hash. A real re-price needs `node tools/build-club-post-items.js` (full, hours, systemd-run) and `node tools/build-club-drills.js --reprice`. I restored the file; nothing rebuilt is committed.
