@@ -28,8 +28,8 @@ What the cards show that the model gets wrong:
 3. **Loose-aggressive players exist.** 45/21 and 46/26 fit the maniac line (50/30), a bit tighter.
 4. **Passive nits exist.** 11/3 (62k hands) and 11/9 (15k), plus 18/13. That's about 1 seat in 6, and the model has no nit at all.
    Its tightest type is the 22/17 reg. A nit who limps or calls is holding a strong hand, and one who raises has a monster.
-5. **Stacks run deep.** Seen stacks: 88 to 750 BB, median about 200 BB. The solves assume 100 BB.
-6. **These were 6-seat tables** (five opponents plus Levi), not 8. CLUBWPT A1 says 8-max is the standard.
+5. **Stacks run 200 BB.** Seen: 88 to 750 BB, median about 200. That is the max buy-in here, so it's normal, not deep. The solves still assume 100 BB.
+6. ~~6-seat tables~~ Wrong: Levi plays 8-max and sits when 7 are seated; cropped cards hid seats (levi-reads-2026-12-11.md).
 
 Gauge bands are frozen and do not move on this batch. The persona references in POOL.md are knobs and can be re-tuned once there are about 40+ players.
 
