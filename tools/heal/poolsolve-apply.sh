@@ -25,7 +25,8 @@ const bad=[]; if(s.rake.pct!==0.05) bad.push('rake pct '+s.rake.pct); if(s.rake.
 if(s.limpLock!==1) bad.push('limp lock '+s.limpLock); if(s.dirty) bad.push('solve files were dirty at merge');
 console.log('stamp: commit '+(s.commit||'').slice(0,10)+' seeds '+s.seeds+' minutes '+s.minutes+' total it '+s.totalIterations+' rake '+s.rake.pct+'/'+s.rake.capBB+' BB limpLock '+s.limpLock);
 if(bad.length){console.log('stamp problems: '+bad.join(', ')); process.exit(1);}" || die "stamp check failed"
-for s in 201 202 203 204 205 206; do grep -q '^done' out/run/seed$s.log 2>/dev/null || echo "warning: seed $s has no 'done' line (last checkpoint used)"; done
+RUN=$(dirname $FINAL)/run
+for s in $(node -e "console.log(JSON.parse(require('fs').readFileSync('$FINAL/preflop-8-pool.stamp.json','utf8')).seeds.join(' '))"); do grep -q '^done' $RUN/seed$s.log 2>/dev/null || echo "warning: seed $s has no 'done' line in $RUN (last checkpoint used)"; done
 
 cp $FINAL/preflop-8-pool.bin $FINAL/preflop-8-pool.vis data/
 gzip -9 -n -c data/preflop-8-pool.bin > data/preflop-8-pool.bin.gz
@@ -56,8 +57,8 @@ echo "after:"; cat $A/firstin.txt
 echo; echo "== browser answer (BTN, KJo-ish spot) =="; head -1 $A/pool-answer-browser-test.txt | cut -c1-300
 
 echo
-if [ $hard -ne 0 ]; then echo "HARD CHECK FAILED: data/ now holds the new file but do not ship it; restore with: git checkout data/preflop-8-pool.bin.gz data/preflop-8-pool.vis.gz data/preflop-8-pool.log"; exit 1; fi
-echo "hard checks: all pass. first-in gate: $([ $firstin -eq 0 ] && echo 'PASS (first-in guard may be lifted for UTG..BTN; SB follows pool-spots sb-complete)' || echo 'FAIL (keep the first-in guard)')"
+if [ $hard -ne 0 ]; then echo "HARD CHECK FAILED: data/ now holds the new file but do not ship it; restore with: git checkout data/preflop-8-pool.bin.gz data/preflop-8-pool.vis.gz data/preflop-8-pool.log; rm -f data/preflop-8-pool.stamp.json; gunzip -kfc data/preflop-8-pool.bin.gz > data/preflop-8-pool.bin; gunzip -kfc data/preflop-8-pool.vis.gz > data/preflop-8-pool.vis"; exit 1; fi
+echo "hard checks: all pass. first-in gate: $([ $firstin -eq 0 ] && echo 'PASS (first-in guard may be lifted for UTG..SB; the verdict per seat is in after/firstin.txt)' || echo 'FAIL (keep the guard for the failing seats, see after/firstin.txt)')"
 if [ $COMMIT -eq 1 ]; then
   git add data/preflop-8-pool.bin.gz data/preflop-8-pool.vis.gz data/preflop-8-pool.log data/preflop-8-pool.stamp.json $A
   git commit -q -m "HEAL A-POOLSOLVE: vs-this-table preflop re-solve (rake 5% cap 6 BB, limp lock) applied to data/ (B-085)

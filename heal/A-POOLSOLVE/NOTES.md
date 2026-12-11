@@ -23,7 +23,8 @@ Branch heal/A-POOLSOLVE from main c72af12. Output goes to `out/` in this worktre
    this keeps teaching the limper's later nodes on the bots' limp range); otherwise it chooses among fold/raise only. Free
    (unlocked) seats do the same. So hero first-in rows are fold/raise (limp column 0), like Balanced; the limp subtrees are
    reached only through pool limpers on the bots' measured limp range, which is what the iso/BB-vs-limp answers need.
-   The SB complete is a base act and stays a free choice.
+   The SB **first-in** complete is locked the same way (the dev solve showed SB completing QQ+ 92-100%: the same trap, the BB pool
+   iso-raises a completion with its open range); the SB complete behind a limper stays free.
 3. **Run length.** 6 seeds on cores 8-13 (taskset, one core each), MemoryMax 2.5 GB each, minutes sized to finish + merge before 06:30.
 
 ## Before numbers (current data/preflop-8-pool.bin, run 8, sha a472350d...)
@@ -53,10 +54,35 @@ First-in before (table open/limp/fold vs Balanced open; premiums = AA KK QQ JJ T
 (js/app.js clubFirstIn, R7-D14) is not edited by this lane tonight; the apply script reports whether it can be lifted.
 
 ## Dev solve evidence
-(filled below after the 14-min dev solve)
+14-min dev solves, same rake (cap 6), p 0.9, cores 8-10: `out/dev` (limp lock on, seeds 1+2, 4.9M it each) vs `out/dev-control`
+(limp lock off = run 7/8 behaviour, seed 3, 4.1M it). Outputs in `heal/A-POOLSOLVE/dev/`.
+| first-in | lock ON: table open/limp, premiums raise/limp | lock OFF (control): open/limp, premiums raise/limp |
+|---|---|---|
+| UTG | 7.5/0.0, prem 100/0 | 0.0/12.2, prem 0/100 |
+| UTG1 | 9.3/0.0, prem 100/0 | 0.0/13.6, prem 0/100 |
+| MP | 11.6/0.0, prem 100/0 | 0.1/15.7, prem 0/100 |
+| HJ | 17.1/0.0, prem 100/0 | 1.6/17.8, prem 0/100 |
+| CO | 32.1/0.0, prem 100/0 | 11.8/22.3, prem 0/100 |
+| BTN | 88.6/0.0, prem 99.9/0 | 69.8/23.1, prem 0.1/99.9 |
+| SB | raise 88.8 / complete 7.9, prem complete 91.8 (lock then did not cover SB) | prem complete 79.2 |
+poolsolve-firstin-test: lock ON passes UTG..BTN 6/6 (SB failed -> SB complete added to the lock, commit 5b7a529); control fails 7/7.
+SB with the SB lock (production checkpoint at 5 min, seeds 201/202): SB first in raise 80-82% / complete 0.3%; SB premiums complete 0.4%
+(raise 88-97%, fold 2-12% at 5 min: early noise, watch it in the morning firstin table).
+pool-spots on the dev file: 3bet MATCH; iso same; btn-open same (the 4 hands are ~96% raised in Balanced already); bb-vs-limp table
+96/4/0 vs Balanced 3/97/0 reads "less-call" (dirOf tie: raise +93 vs call -93, call wins by rounding; it IS "raise instead of call");
+sb-complete "more-raise" (the same tie kind: raise instead of complete). The spot file's rule was fixed before reading, so I left it.
 
 ## Overnight run
-(filled below at launch)
+Launched 2026-12-10 23:10 by `tools/heal/poolsolve-launch.sh 410` (commit 5b7a529, solve files clean):
+- units `heal-poolsolve-s201` .. `heal-poolsolve-s206` (taskset cores 8..13, one each, MemoryMax 2.5 GB, POOL_P 0.9, POOL_RAKE_CAP 6,
+  POOL_LIMPLOCK 1, 410 min each -> done ~06:00); `heal-poolsolve-finish` waits for them, then merges (POOL_OUT=out/final) -> ~06:10.
+- logs: `out/run/seed20N.log` (checkpoint every 5 min with UTG/SB first-in + premium mixes), `out/final/merge.txt`, output
+  `out/final/preflop-8-pool.{bin,vis,log,stamp.json}`.
+- speed: ~210k it/min/seed with the other lanes' sweeps on 0-7 (dev alone: ~350k), so ~85M it/seed, ~0.5G total (run 8: 0.77G in 480 min).
+- An earlier launch at 22:58 (no SB lock) was stopped after 9 min; its checkpoints sit in `out/run-aborted-v1/` (unused).
+- Morning: `tools/heal/poolsolve-apply.sh` (add `--commit` to commit data/ + after/ when the hard checks pass). Dry-run on the dev
+  output in a temp worktree: copy/gz/stamp check/run7 tests/spots/firstin all ran; the browser test there failed only because the
+  temp worktree had no node_modules (it passes in this worktree, see before/).
 
 ## Notes for the overseer
 - No 7-max pool file exists (data/ has only preflop-8-pool.*; the app's loadPoolBig(7) resolves null), so there is no 7-max sibling to re-solve.
