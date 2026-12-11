@@ -35,10 +35,11 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 - Measure progress: accuracy, leaks priced in BB, calibration hit rate, drill results. Make each gain visible.
 
 ## Working rules
-- Read `LOG.md` (what exists, how to test), `TODO.md` (ranked next steps) and `SPEC.md` (feature decisions, including the rejected list) before changing anything.
+- Read `ROADMAP.md` first (the high score, the phases, how work is picked), then `TODO.md` (Now / Next / Later), `LOG.md` (what exists, how to test) and `SPEC.md` (feature decisions, including the rejected list) before changing anything.
+- Every piece of work names its `ROADMAP.md` phase and the number it moves. Work that moves nothing doesn't get built. `TODO.md` holds no backlog: old items live in `research/archive/` and come back only by being pitched again.
 - Pitch new features with the Feature Swipe skill and record the verdicts in `SPEC.md`.
 - Run the test tools listed in `LOG.md` before you call something done. Commit and push to `main` to ship, and bump `CACHE` in `sw.js`.
 - Green means the coach's pick, plus grade chips and +BB results in review panels (Levi, 2026-11-27). Swipe-to-fold stays. No runtime AI or paid APIs; the phone does the live solving, the PC does the overnight solves.
-- Update `LOG.md` and `TODO.md` as you go.
+- Update `LOG.md` and `TODO.md` as you go. When a phase's "done when" is met, update `ROADMAP.md`.
 - `COMPARISON.md` is the scoreboard against GTO Wizard, the desktop solvers and the rest. When a ship moves a row, update that row (and its date) in the same commit; pick new work from its levers.
 - Table layout has written rules (`tools/table-rules.js`: seats never on the board or each other, each bet chip in front of its own player, Min/All-in always offered, the raise sheet above the keyboard). Any table or sizing change runs `node tools/table-shots.js` in every look and ships only with 0 breaks; add a rule when Levi finds a new kind of mess.

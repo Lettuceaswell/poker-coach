@@ -49,7 +49,7 @@ Worktrees: `~/Projects/poker-coach/lanes/heal/<lane>` (each has node_modules sym
 4. **Wave 3** (PLAN §4): W3-TABLE, W3-SAFE, W3-DEPTH. W3-DEPTH must not change what `tools/solve9/accept.js` protects (solver.js, eval7, wasm, preflop-tree, preflop-8, SOLVE-SPEC.md, flop sizes in postflop-coach.js) or preflopRanges in ranges.js, or the flop library is rejected. B-258 (same size menu for Balanced) therefore needs a library re-solve plan with the solve9 owner first.
 5. **Final verify pass** (PLAN §5): read-only checker agents re-run every R3 item's repro plus the R1/R2 regression list on the new build, logging only. Then rebuild swarm profiles (`tester-swarm/kit/build-profile.mjs --minutes 120`, `extend-closed.mjs`, plus an over-fold profile), regenerate `kit/known-issues.mjs`, and write the Round 04 launch line.
 
-## Known open points (also in TODO.md "HEAL")
+## Known open points (also in TODO.md "Now"; HEAL is phase A of ROADMAP.md)
 - Partial items with owners are listed in each lane's NOTES and in `tester-swarm/backlog.md` (Status "partial HEAL/<lane>: …").
 - Wave 1 accepted with: B-199 guard (couldn't reproduce the flush fold; off-range hero now gets a best reply), B-093 preflop "no BB price" until an overnight preflop-values solve, close-rule targets on the statistical limit (85% → 79.5% close within 60; 70% → ~5%).
 - Off the Ladder path: mw-cbet (trust gate withholds every 3+-way bet) and call-maniac (sim −524 ±586). Pot-control on the path, marked "Unproven".
