@@ -1,0 +1,131 @@
+{
+ "gauge": "v8",
+ "root": "/home/lettuceaswell/Projects/poker-coach/lanes/heal/A-RIVER",
+ "seedsScale": 1,
+ "only": "soundness",
+ "cats": {
+  "soundness": {
+   "points": 4,
+   "max": 30,
+   "subs": {
+    "directions": {
+     "points": 4,
+     "max": 8,
+     "raw": "4/8 claims pass",
+     "claims": [
+      {
+       "id": "C1",
+       "title": "Versus a station, bet thinner for value",
+       "pass": true,
+       "value": {
+        "spotsAbove": 12,
+        "pickDiff": 11,
+        "meanDiffBB": 2.7
+       },
+       "detail": ">=0.30 BB in 12/12 (need 9); bet picks fish-reg = 11 (need 3)"
+      },
+      {
+       "id": "C2",
+       "title": "Versus a station, bluff less",
+       "pass": true,
+       "value": {
+        "spotsLower": 12,
+        "betPicksVsFish": 2
+       },
+       "detail": "bluff worth less in 12/12 (need 9); bet picks vs fish 2 (max 2)"
+      },
+      {
+       "id": "C3",
+       "title": "Versus a passive player's river raise, fold more medium hands",
+       "pass": true,
+       "value": {
+        "spotsLower": 12,
+        "foldPickDiff": 10
+       },
+       "detail": "calling worth less vs casual in 12/12 (need 10); fold picks casual-maniac 10 (need 4)"
+      },
+      {
+       "id": "C4",
+       "title": "Versus a maniac, call down wider",
+       "pass": false,
+       "value": {
+        "spotsHigher": 12,
+        "callPickDiff": 1
+       },
+       "detail": "calling worth more vs maniac in 12/12 (need 9); call picks maniac-reg 1 (need 3)"
+      },
+      {
+       "id": "C5",
+       "title": "Multiway, c-bet less",
+       "pass": true,
+       "value": {
+        "spotsLower": 9,
+        "betPickDiff": 8
+       },
+       "detail": "bet worth less 3-way in 9/12 (need 9); bet picks HU-3way 8 (need 3)"
+      },
+      {
+       "id": "C6",
+       "title": "Versus a station, value-bet bigger",
+       "pass": false,
+       "value": {
+        "meanFish": 24,
+        "meanReg": 24,
+        "bigger": 0,
+        "smaller": 0,
+        "n": 12
+       },
+       "detail": "mean size fish 24.0 vs reg 24.0 BB; bigger 0, smaller 0"
+      },
+      {
+       "id": "C7",
+       "title": "Fold more to a passive player's turn + river barrel",
+       "pass": false,
+       "value": {
+        "spotsLower": 12,
+        "foldPickDiff": 1
+       },
+       "detail": "calling worth less vs casual in 12/12 (need 10); fold picks 1 (need 3)"
+      },
+      {
+       "id": "C8",
+       "title": "Multiway, check one-pair hands more",
+       "pass": false,
+       "value": {
+        "spotsLower": 3,
+        "betPickDiff": 3
+       },
+       "detail": "bet worth less 3-way in 3/12 (need 9); bet picks HU-3way 3 (need 3)"
+      }
+     ]
+    },
+    "exactness": {
+     "points": 0,
+     "max": 10,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "paired": {
+     "points": 0,
+     "max": 8,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "robustness": {
+     "points": 0,
+     "max": 4,
+     "raw": "not run (--sub)",
+     "skipped": true
+    }
+   },
+   "notes": [],
+   "seconds": 30
+  }
+ },
+ "notes": [],
+ "uncappedTotal": 4,
+ "cappedTotal": 4,
+ "total": 4,
+ "max": 30,
+ "seconds": 30
+}

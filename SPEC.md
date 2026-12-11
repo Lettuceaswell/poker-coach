@@ -397,3 +397,6 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Decision (B-233, B-084, B-253, B-251): Concepts teach in stage order (2 new per session), a new idea opens taught before its question, "Don't remember" does not double the queue; every card has inputs, a use-it step, an example and a next-idea door.
 - Rejected here: B-095 typed answers (optional; not built).
 
+
+### HEAL A-RIVER (2026-12-10)
+- Decision (ROADMAP A2, AUDIT 5/6/13/14): the river pool model follows sources. Bluffs carry no size tell on the river (R7), maniacs bluff their river bets at least as often as equilibrium (R5/R6), passive river raises stay value-heavy (R8, ASSUMPTION), and stations call medium hands. Built in `js/bots.js` + `js/postflop/poolbr.js` (one predicate), with bands in `tools/score/pool-targets.json` `river`. The trust gate shows heads-up river calls (claims C3/C4/C7 pass) and keeps river raises, multiway river calls and multiway bets withheld. Claims went from 4 to 6 of 8; C6 (it would need a river overbet option) and C8 (multiway one pair) are left to decide.

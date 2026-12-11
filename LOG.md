@@ -767,3 +767,14 @@ Test: `node tools/heal/sessions-test.js` (21-day sim: full, burst, improving, th
 - Concepts (js/concepts.js): stage order, taught before asked, 7 new cards (equity, outs, position, playertypes, handaction, texture, multiway), use-it/example/inputs/next door on all 21.
 - Teach-back fixes: full seat lists in the chart (no "and more"), flush draw + gutshot = 12, light-call adds 3 outs per card above the board, player types by hand counts.
 - Test: `node tools/heal/curriculum-test.js`, `node tools/heal/teachback-test.js`, `node tools/run8-ladder-test.js`, `node tools/concepts-test.js`, `node tools/rules-test.js`. See heal/W2-CURRICULUM/NOTES.md.
+
+## HEAL A-RIVER (2026-12-10): the river model from sources, direction claims 4 → 6 of 8, trust gate opened for heads-up river calls
+ROADMAP phase A step 2. Detail, before/after tables and caveats: `heal/A-RIVER/NOTES.md`.
+- Root cause: the ClubWPT bots bet every bluff at exactly half the pot, so `poolbr` read any bigger river bet as pure value (a maniac's 2/3-pot barrel could not be a bluff). River bluffs now come from the value-bet sizes in `bots.decide` and `poolbr.modelDist`, through one predicate `bots.bluffSizedLikeValue` (source R7).
+- Personas (CLUB_MODEL_VERSION 7, hash cc53ccf25de4db17): maniac river bluffR .35 → .80 and reg .15 → .25 (their river bets now hold 30% / 11% weak hands, bands from R5/R6). New `bluffRR` keeps each type's river bluff-raise rate where it was, so river raises stay value-heavy. reg fcut .28 → .26 and fcutL .28 → .30 (flop fold toward R1).
+- `tools/score/pool-targets.json` `river` section (betWeak, largeWeakRatio, raiseStrong, bluffRaise, medCall per type; sources R5-R8 or ASSUMPTION), measured by `pool-sim.js` for bots and model and checked by `pool-check-targets.js checkRiver` inside pool-target-test.
+- Claims (gauge v8 rules): C4 (maniac call-down) and C7 (passive double barrel) now pass: 6/8 (C1 C2 C3 C4 C5 C7). C6 (no menu size above pot) and C8 (multiway one pair vs stations) still fail, with reasons in NOTES.
+- Trust gate (`js/trust-gate.js`): heads-up river call picks are shown, so call and fold are both trusted. River raises, river calls with 3+ players, multiway bets and bluffs into a station stay withheld.
+- Paired sim (gauge v8): +26.06 BB/100 [12.07, 40.04]. Ladder rungs in the sim: thin value +261 ± 83 per 100 spots (clears 0); call-down vs maniac +53 ± 321 (does not clear 0; still off the path).
+- Baked drills and items still carry the old model hash (data-invariant-test fails until a full re-price; `rebuild-all-data.js` is equity-only).
+- Test: `node tools/heal/river-claims-test.js` (fails on 0994191, passes here; deterministic), `node tools/heal/pool-target-test.js`, `node tools/score/v8/app-score-v8.js --root . --only soundness --sub directions|paired --json f`, `node tools/pool-check-r8.js --frozen`.

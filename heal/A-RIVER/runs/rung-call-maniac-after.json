@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "model": "vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurements of his table)",
+ "method": "Seeded paired simulation. Engine js/engine.js, 8 seats, 100 BB, 5% rake capped at 6 BB (ClubWPT default stake). Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot; same seeded deck and bot rng. bbPer100Spots = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) of paired differences; n = spots; hands = hands simulated. Stop rule: >= 150000 hands, then stop when CI half-width < 30% of the estimate, else continue to 300000.",
+ "seeds": {
+  "start": 9200000
+ },
+ "lessons": [
+  {
+   "id": "club-post-call-maniac",
+   "name": "Call down against maniacs",
+   "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
+   "mistake": "Fold it",
+   "n": 294,
+   "hands": 300000,
+   "bbPer100Spots": -201.9,
+   "ci95": 616.7,
+   "ruleBbPer100": -1721.1,
+   "mistakeBbPer100": -1519.2,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 1
+  }
+ ]
+}

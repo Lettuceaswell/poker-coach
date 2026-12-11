@@ -1,0 +1,56 @@
+{
+ "gauge": "v8",
+ "root": "/tmp/ariver/base",
+ "seedsScale": 1,
+ "only": "soundness",
+ "cats": {
+  "soundness": {
+   "points": 8,
+   "max": 30,
+   "subs": {
+    "paired": {
+     "points": 8,
+     "max": 8,
+     "raw": "A-B 27.37 BB/100, 95% CI [13.12, 41.62] over 16000 paired hands",
+     "pool": "clubwpt",
+     "hands": 16000,
+     "diffBB100": 27.37,
+     "ciLo": 13.12,
+     "ciHi": 41.62,
+     "armA_BB100": 75.44,
+     "armB_BB100": 48.08,
+     "answers": 11659,
+     "engineErrors": 0,
+     "msPerAnswer": 3375,
+     "wallS": 1134.4
+    },
+    "exactness": {
+     "points": 0,
+     "max": 10,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "directions": {
+     "points": 0,
+     "max": 8,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "robustness": {
+     "points": 0,
+     "max": 4,
+     "raw": "not run (--sub)",
+     "skipped": true
+    }
+   },
+   "notes": [],
+   "seconds": 1134
+  }
+ },
+ "notes": [],
+ "uncappedTotal": 8,
+ "cappedTotal": 8,
+ "total": 8,
+ "max": 30,
+ "seconds": 1134
+}
