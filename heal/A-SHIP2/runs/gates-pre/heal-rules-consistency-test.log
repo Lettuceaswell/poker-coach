@@ -1,0 +1,5 @@
+note: 31 W2-CURRICULUM rule texts over the Why's limits (listed, not failed): rung.hand-class: says 30 words; rung.outs: says 22 words; rung.outs: better; rung.whos-who: says 19 words; rung.light-call: says 58 words; rung.light-call: best, better; rung.pot-control: range, better; rung.stop-loss: says 16 words; rung.multiway-numbers: says 16 words; card.ev: EV; card.equity: says 17 words; card.equity: equity; card.outs: says 20 words; card.outs: best; card.potodds: says 18 words; card.potodds: equity; card.position: says 19 words; card.playertypes: better; card.handaction: best; card.multiway: says 16 words; card.mdf: says 18 words; card.alpha: says 18 words; card.bluffshare: range; card.implied: says 18 words; card.realize: says 18 words; card.realize: equity; card.combos: range; card.blockers: best; card.rangeadv: range; card.mixed: solver; card.foldeq: equity
+rules-consistency-test: 50 rules, 517/517 checks passed
+PASS
+(node:415426) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

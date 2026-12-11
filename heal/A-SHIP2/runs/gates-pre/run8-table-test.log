@@ -1,0 +1,311 @@
+ok   430x932: ClubWPT 8-max selected
+ok   430x932: 28 table records carry br{pick,chosen,chosenBB,bestBB,lossBB,close} (all postflop records: 36)
+ok   430x932: every club postflop record is table or estimate
+430x932: 12 hands, 36 postflop decisions, page errors 0
+ok   430x932: no page errors 
+ok   390x844: ClubWPT 8-max selected
+FAIL 390x844 HU flop row check: {"key":"check","bb":"0.32","lo":"0.16","hi":"0.47","pick":true,"text":""} vs {"key":"check","label":"Check","bb":0.31781249999999983,"lo":0.1607227819359147,"hi":0.47490221806408495,"n":320}
+FAIL 390x844 HU flop row bet:2.5: {"key":"bet:2.5","bb":"-0.39","lo":"-0.91","hi":"0.14","pick":false,"text":""} vs {"key":"bet:2.5","label":"Bet 2.5 BB (33% pot)","bb":-0.38624999999999976,"lo":-0.9076160279514585,"hi":0.13511602795145894,"n":320}
+FAIL 390x844 HU flop row bet:5: {"key":"bet:5","bb":"-1.46","lo":"-2.17","hi":"-0.75","pick":false,"text":""} vs {"key":"bet:5","label":"Bet 5 BB (67% pot)","bb":-1.463125000000002,"lo":-2.1736306906457896,"hi":-0.7526193093542145,"n":320}
+FAIL 390x844 HU flop row bet:7.5: {"key":"bet:7.5","bb":"-2.93","lo":"-3.82","hi":"-2.05","pick":false,"text":""} vs {"key":"bet:7.5","label":"Bet 7.5 BB (100% pot)","bb":-2.934687499999994,"lo":-3.82202628954375,"hi":-2.0473487104562382,"n":320}
+FAIL panel labels it our model
+ok   390x844: 11 table records carry br{pick,chosen,chosenBB,bestBB,lossBB,close} (all postflop records: 12)
+ok   390x844: every club postflop record is table or estimate
+390x844: 10 hands, 12 postflop decisions, page errors 0
+ok   390x844: no page errors 
+classes seen: {"4+-way":2,"3-way":15,"HU flop":11,"HU turn":10,"HU river":10} withheld by the trust gate: 9
+ok   HU, 3-way and 4+-way decisions all seen
+ok   distinct postflop decisions compared DOM vs cs.br: 39 + 9 withheld (154 option rows, wrong 4)
+FAIL no DOM row differs from cs.br (4)
+ok   timeline decisions with an answer: 52
+ok   buttons enabled at/before ready on 52/52
+ok   buttons never disabled while working
+ok   progress text seen before ready on 48/52
+4x answer latency (buttons -> ready) n=43 p50 651 ms p95 1550 ms; first progress at 0 ms (median)
+reasons seen:
+  No pair (jack high) vs SB's big flop bet, 4 players: you win about 9%, you need 31%: fold. Folding is worth about 10.4 BB more than calling, on average. table model
+  No pair (jack high) vs a passive player's small flop bet, 3 players: you win about 13%, you need 17%, but your hand wins more from his later bets: call. Calling is worth about 2.2 BB more than folding, on average. table model
+  No pair of your own (jack high; the pair is the board's) vs SB's small turn bet, 3 players: you win about 1%, you need 22%: fold. Folding is worth about 53.0 BB more than calling, on average. table model
+  Bottom pair (a weak pair) with no bet to you on the flop (UTG is most likely a passive player, about 7 in 10): you win about 40%, and worse hands rarely call a bet: check. Checking is worth about 0.7 BB more than betting a third of the pot, on average. table model
+  Bottom pair (a weak pair) vs a passive player's half-pot flop bet: you win about 48%, you need 28%: call. Calling is worth about 1.1 BB more than folding, on average. table model
+  Your nines plus the board's kings (one decent pair) with no bet to you on the turn (UTG is most likely a passive player, about 7 in 10): you win about 42%, and worse hands rarely call a bet: check. Checking is worth about 0.7 BB more than betting a third of the pot, on average. table model
+  Your nines plus the board's kings (one decent pair) with no bet to you on the river (UTG is most likely a loose, passive player, about 6 in 10): you win about 58%, so bet small and worse hands still call: bet a third of the pot. Betting a third of the pot is worth about 0.3 BB more than checking, on average. table model
+  Your nines plus the board's kings (one decent pair) vs a half-pot river bet: you win about 37%, you need 25%: call. Calling is worth about 2.3 BB more than folding, on average. table model
+  No pair of your own (jack high; the pair is the board's) vs SB's half-pot river bet, 3 players: you win about 1%, you need 25%: fold. Folding is worth about 1.0 BB more than calling, on average. table model
+  Top pair, weak kicker (one decent pair) with no bet to you on the flop: you win about 74%, and worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.6 BB more than checking, on average. table model
+  Top pair, weak kicker (one decent pair) vs a big flop bet: you win about 63%, you need 31%, and worse hands still pay a raise: raise to 21 BB. Raising to 21 BB is worth about 4.4 BB more than calling, on average. table model
+  Top pair, weak kicker (one decent pair) with no bet to you on the turn: you win about 52%, and worse hands rarely call a bet: check. Checking is worth about 2.6 BB more than betting a third of the pot, on average. table model
+  Top pair, weak kicker (one decent pair) vs a passive player's half-pot turn bet: you win about 48%, you need 27%: call. Calling is worth about 0.5 BB more than raising to 28.8 BB, on average. table model
+  Top pair, weak kicker (one decent pair) with no bet to you on the river: you win about 47%, so bet small and worse hands still call: bet a third of the pot. Betting a third of the pot is worth about 0.3 BB more than checking, on average. table model
+  Top pair, weak kicker (one decent pair) vs a half-pot river bet: you win about 44%, you need 25%: call. Calling is worth about 5.2 BB more than raising to 53.8 BB, on average. table model
+  No pair (ace high) with no bet to you on the turn: you win about 34%, but the model has this player folding to a bet more than a calling station usually does: bet only if you have seen him fold: bet a third of the pot. Betting a third of the pot is worth about 1.1 BB more than checking, on average. table model
+  No pair (jack high) with no bet to you on the flop: you win about 44%, so the bet must make them fold 29% of the time, and this passive player fold that often: bet a third of the pot. Betting a third of the pot is worth about 0.5 BB more than checking, on average. table model
+  No pair (jack high) vs a half-pot flop bet: you win about 29%, you need 27%, which is about the price, and calling still loses a little: fold. Folding is worth about 0.6 BB more than calling, on average. table model
+  A flush draw with no bet to you on the turn (BTN is most likely a passive player, about 8 in 10): you win about 39%, and the bet can win the pot now or when you hit: bet a third of the pot. Betting a third of the pot is worth about 0.9 BB more than checking, on average. table model
+  No pair (jack high) with no bet to you on the river: you win about 26%, so the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 1.5 BB more than checking, on average. table model
+  Your eights plus the board's jacks (one decent pair) with no bet to you on the flop (CO is most likely a passive player, about 7 in 10): you win about 63%, so bet small and worse hands still call: bet a third of the pot. Betting a third of the pot is worth about the same as checking on our read, and loses less if we read them wrong. table model
+  Your eights plus the board's jacks (one decent pair) vs a half-pot flop bet: you win about 36%, you need 29%, but more bets are coming and this hand rarely wins them: fold. Folding is worth about 1.7 BB more than calling, on average. table model
+  Your eights plus the board's jacks (one decent pair) with no bet to you on the turn (CO is most likely a passive player, about 7 in 10): you win about 32%, and worse hands rarely call a bet: check. Checking is worth about 1.1 BB more than betting a third of the pot, on average. table model
+  Your eights plus the board's jacks (one decent pair) vs a half-pot turn bet: you win about 16%, you need 29%: fold. Folding is worth about 9.7 BB more than calling, on average. table model
+  Your eights plus the board's jacks (one decent pair) with no bet to you on the river: you win about 17%, and worse hands rarely call a bet: check. Checking is worth about 4.7 BB more than betting a third of the pot, on average. table model
+  Your eights plus the board's jacks (one decent pair) vs a half-pot river bet: you win about 14%, you need 28%: fold. Folding is worth about 12.1 BB more than calling, on average. table model
+  No pair of your own (ace high; the pair is the board's) with no bet to you on the flop (MP is most likely a passive player, about 7 in 10): you win about 51%, so bet small and worse hands still call: bet a third of the pot. Betting a third of the pot is worth about 0.5 BB more than checking, on average. table model
+  No pair of your own (ace high; the pair is the board's) with no bet to you on the turn (MP is most likely a loose, passive player, about 7 in 10): you win about 45%, and worse hands rarely call a bet: check. Checking is worth about 0.1 BB more than betting a third of the pot, on average. table model
+  No pair (ten high) with no bet to you on the flop, 3 players: you win about 9%, and with several players someone usually has you beat: check. Checking is worth about 4.1 BB more than betting a third of the pot, on average. table model
+  No pair of your own (ten high; the pair is the board's) with no bet to you on the turn, 3 players: you win about 8%, and with several players someone usually has you beat: check. Checking is worth about 3.1 BB more than betting a third of the pot, on average. table model
+  No pair (queen high) with no bet to you on the flop, 4 players: you win about 8%, and with several players someone usually has you beat: check. Checking is worth about the same as betting a third of the pot on our read, and loses less if we read them wrong. table model
+  No pair (queen high) vs MP's small flop bet, 3 players: you win about 11%, you need 20%: fold. Folding is worth about 4.9 BB more than calling, on average. table model
+  Bottom pair + flush draw (a weak pair) with no bet to you on the turn, 3 players (CO is most likely a loose, passive player, about 8 in 10): you win about 28%, and with several players someone usually has you beat: check. Checking is worth about 1.1 BB more than betting a third of the pot, on average. table model
+  Bottom pair + flush draw (a weak pair) vs CO's huge turn bet, 3 players: you win about 13%, you need 36%: fold. Folding is worth about 39.4 BB more than calling, on average. table model
+  No pair (six high) with no bet to you on the flop (UTG+1 is most likely a passive player, about 7 in 10): you win about 11%, and worse hands rarely call a bet: check. Checking is worth about 0.7 BB more than betting a third of the pot, on average. table model
+  No pair (six high) with no bet to you on the turn (UTG+1 is most likely a loose, passive player, about 7 in 10): you win about 5%, and worse hands rarely call a bet: check. Checking is worth about 0.5 BB more than betting a third of the pot, on average. table model
+  No pair (six high) vs a half-pot turn bet: you almost never win, you need 29%: fold. Folding is worth about 4.8 BB more than calling, on average. table model
+  No pair (six high) with no bet to you on the river: you almost never win, and worse hands rarely call a bet: check. Checking is worth about 4.2 BB more than betting a third of the pot, on average. table model
+  No pair (six high) vs a half-pot river bet: you almost never win, you need 30%: fold. Folding is worth about 12.8 BB more than calling, on average. table model
+ok   430x932-classic-MW status: layout ok | why pill ok | clip ok
+ok   430x932-classic-MW status text >= 13 px 
+ok   430x932-classic-MW status contrast >= 4.5:1 
+ok   430x932-classic-MW Why panel opens
+ok   430x932-classic-MW taps >= 44 px 
+ok   430x932-classic-MW panel layout 
+ok   430x932-classic-MW panel text >= 13 px 
+ok   430x932-classic-MW panel plain words 
+ok   430x932-classic-MW Why panel contrast >= 4.5:1 
+ok   430x932-lounge-MW status: layout ok | why pill ok | clip ok
+ok   430x932-lounge-MW status text >= 13 px 
+ok   430x932-lounge-MW status contrast >= 4.5:1 
+ok   430x932-lounge-MW Why panel opens
+ok   430x932-lounge-MW taps >= 44 px 
+ok   430x932-lounge-MW panel layout 
+ok   430x932-lounge-MW panel text >= 13 px 
+ok   430x932-lounge-MW panel plain words 
+ok   430x932-lounge-MW Why panel contrast >= 4.5:1 
+ok   430x932-arcade-MW status: layout ok | why pill ok | clip ok
+ok   430x932-arcade-MW status text >= 13 px 
+ok   430x932-arcade-MW status contrast >= 4.5:1 
+ok   430x932-arcade-MW Why panel opens
+ok   430x932-arcade-MW taps >= 44 px 
+ok   430x932-arcade-MW panel layout 
+ok   430x932-arcade-MW panel text >= 13 px 
+ok   430x932-arcade-MW panel plain words 
+ok   430x932-arcade-MW Why panel contrast >= 4.5:1 
+ok   430x932-paper-MW status: layout ok | why pill ok | clip ok
+ok   430x932-paper-MW status text >= 13 px 
+ok   430x932-paper-MW status contrast >= 4.5:1 
+ok   430x932-paper-MW Why panel opens
+ok   430x932-paper-MW taps >= 44 px 
+ok   430x932-paper-MW panel layout 
+ok   430x932-paper-MW panel text >= 13 px 
+ok   430x932-paper-MW panel plain words 
+ok   430x932-paper-MW Why panel contrast >= 4.5:1 
+ok   430x932-tv-MW status: layout ok | why pill ok | clip ok
+ok   430x932-tv-MW status text >= 13 px 
+ok   430x932-tv-MW status contrast >= 4.5:1 
+ok   430x932-tv-MW Why panel opens
+ok   430x932-tv-MW taps >= 44 px 
+ok   430x932-tv-MW panel layout 
+ok   430x932-tv-MW panel text >= 13 px 
+ok   430x932-tv-MW panel plain words 
+ok   430x932-tv-MW Why panel contrast >= 4.5:1 
+ok   430x932-classic-HU status: layout ok | why pill ok | clip ok
+ok   430x932-classic-HU status text >= 13 px 
+ok   430x932-classic-HU status contrast >= 4.5:1 
+ok   430x932-classic-HU Why panel opens
+ok   430x932-classic-HU taps >= 44 px 
+ok   430x932-classic-HU panel layout 
+ok   430x932-classic-HU panel text >= 13 px 
+ok   430x932-classic-HU panel plain words 
+ok   430x932-classic-HU Why panel contrast >= 4.5:1 
+ok   430x932-lounge-HU status: layout ok | why pill ok | clip ok
+ok   430x932-lounge-HU status text >= 13 px 
+ok   430x932-lounge-HU status contrast >= 4.5:1 
+ok   430x932-lounge-HU Why panel opens
+ok   430x932-lounge-HU taps >= 44 px 
+ok   430x932-lounge-HU panel layout 
+ok   430x932-lounge-HU panel text >= 13 px 
+ok   430x932-lounge-HU panel plain words 
+ok   430x932-lounge-HU Why panel contrast >= 4.5:1 
+ok   430x932-arcade-HU status: layout ok | why pill ok | clip ok
+ok   430x932-arcade-HU status text >= 13 px 
+ok   430x932-arcade-HU status contrast >= 4.5:1 
+ok   430x932-arcade-HU Why panel opens
+ok   430x932-arcade-HU taps >= 44 px 
+ok   430x932-arcade-HU panel layout 
+ok   430x932-arcade-HU panel text >= 13 px 
+ok   430x932-arcade-HU panel plain words 
+ok   430x932-arcade-HU Why panel contrast >= 4.5:1 
+ok   430x932-paper-HU status: layout ok | why pill ok | clip ok
+ok   430x932-paper-HU status text >= 13 px 
+ok   430x932-paper-HU status contrast >= 4.5:1 
+ok   430x932-paper-HU Why panel opens
+ok   430x932-paper-HU taps >= 44 px 
+ok   430x932-paper-HU panel layout 
+ok   430x932-paper-HU panel text >= 13 px 
+ok   430x932-paper-HU panel plain words 
+ok   430x932-paper-HU Why panel contrast >= 4.5:1 
+ok   430x932-tv-HU status: layout ok | why pill ok | clip ok
+ok   430x932-tv-HU status text >= 13 px 
+ok   430x932-tv-HU status contrast >= 4.5:1 
+ok   430x932-tv-HU Why panel opens
+ok   430x932-tv-HU taps >= 44 px 
+ok   430x932-tv-HU panel layout 
+ok   430x932-tv-HU panel text >= 13 px 
+ok   430x932-tv-HU panel plain words 
+ok   430x932-tv-HU Why panel contrast >= 4.5:1 
+ok   430x932: HU and multiway decisions both reached ({"HU":true,"MW":true})
+ok   430x932: no page errors 
+ok   390x844-classic-MW status: layout ok | why pill ok | clip ok
+ok   390x844-classic-MW status text >= 13 px 
+ok   390x844-classic-MW status contrast >= 4.5:1 
+ok   390x844-classic-MW Why panel opens
+ok   390x844-classic-MW taps >= 44 px 
+ok   390x844-classic-MW panel layout 
+ok   390x844-classic-MW panel text >= 13 px 
+ok   390x844-classic-MW panel plain words 
+ok   390x844-classic-MW Why panel contrast >= 4.5:1 
+ok   390x844-lounge-MW status: layout ok | why pill ok | clip ok
+ok   390x844-lounge-MW status text >= 13 px 
+ok   390x844-lounge-MW status contrast >= 4.5:1 
+ok   390x844-lounge-MW Why panel opens
+ok   390x844-lounge-MW taps >= 44 px 
+ok   390x844-lounge-MW panel layout 
+ok   390x844-lounge-MW panel text >= 13 px 
+ok   390x844-lounge-MW panel plain words 
+ok   390x844-lounge-MW Why panel contrast >= 4.5:1 
+ok   390x844-arcade-MW status: layout ok | why pill ok | clip ok
+ok   390x844-arcade-MW status text >= 13 px 
+ok   390x844-arcade-MW status contrast >= 4.5:1 
+ok   390x844-arcade-MW Why panel opens
+ok   390x844-arcade-MW taps >= 44 px 
+ok   390x844-arcade-MW panel layout 
+ok   390x844-arcade-MW panel text >= 13 px 
+ok   390x844-arcade-MW panel plain words 
+ok   390x844-arcade-MW Why panel contrast >= 4.5:1 
+ok   390x844-paper-MW status: layout ok | why pill ok | clip ok
+ok   390x844-paper-MW status text >= 13 px 
+ok   390x844-paper-MW status contrast >= 4.5:1 
+ok   390x844-paper-MW Why panel opens
+ok   390x844-paper-MW taps >= 44 px 
+ok   390x844-paper-MW panel layout 
+ok   390x844-paper-MW panel text >= 13 px 
+ok   390x844-paper-MW panel plain words 
+ok   390x844-paper-MW Why panel contrast >= 4.5:1 
+ok   390x844-tv-MW status: layout ok | why pill ok | clip ok
+ok   390x844-tv-MW status text >= 13 px 
+ok   390x844-tv-MW status contrast >= 4.5:1 
+ok   390x844-tv-MW Why panel opens
+ok   390x844-tv-MW taps >= 44 px 
+ok   390x844-tv-MW panel layout 
+ok   390x844-tv-MW panel text >= 13 px 
+ok   390x844-tv-MW panel plain words 
+ok   390x844-tv-MW Why panel contrast >= 4.5:1 
+ok   390x844-classic-HU status: layout ok | why pill ok | clip ok
+ok   390x844-classic-HU status text >= 13 px 
+ok   390x844-classic-HU status contrast >= 4.5:1 
+ok   390x844-classic-HU Why panel opens
+ok   390x844-classic-HU taps >= 44 px 
+ok   390x844-classic-HU panel layout 
+ok   390x844-classic-HU panel text >= 13 px 
+ok   390x844-classic-HU panel plain words 
+ok   390x844-classic-HU Why panel contrast >= 4.5:1 
+ok   390x844-lounge-HU status: layout ok | why pill ok | clip ok
+ok   390x844-lounge-HU status text >= 13 px 
+ok   390x844-lounge-HU status contrast >= 4.5:1 
+ok   390x844-lounge-HU Why panel opens
+ok   390x844-lounge-HU taps >= 44 px 
+ok   390x844-lounge-HU panel layout 
+ok   390x844-lounge-HU panel text >= 13 px 
+ok   390x844-lounge-HU panel plain words 
+ok   390x844-lounge-HU Why panel contrast >= 4.5:1 
+ok   390x844-arcade-HU status: layout ok | why pill ok | clip ok
+ok   390x844-arcade-HU status text >= 13 px 
+ok   390x844-arcade-HU status contrast >= 4.5:1 
+ok   390x844-arcade-HU Why panel opens
+ok   390x844-arcade-HU taps >= 44 px 
+ok   390x844-arcade-HU panel layout 
+ok   390x844-arcade-HU panel text >= 13 px 
+ok   390x844-arcade-HU panel plain words 
+ok   390x844-arcade-HU Why panel contrast >= 4.5:1 
+ok   390x844-paper-HU status: layout ok | why pill ok | clip ok
+ok   390x844-paper-HU status text >= 13 px 
+ok   390x844-paper-HU status contrast >= 4.5:1 
+ok   390x844-paper-HU Why panel opens
+ok   390x844-paper-HU taps >= 44 px 
+ok   390x844-paper-HU panel layout 
+ok   390x844-paper-HU panel text >= 13 px 
+ok   390x844-paper-HU panel plain words 
+ok   390x844-paper-HU Why panel contrast >= 4.5:1 
+ok   390x844-tv-HU status: layout ok | why pill ok | clip ok
+ok   390x844-tv-HU status text >= 13 px 
+ok   390x844-tv-HU status contrast >= 4.5:1 
+ok   390x844-tv-HU Why panel opens
+ok   390x844-tv-HU taps >= 44 px 
+ok   390x844-tv-HU panel layout 
+ok   390x844-tv-HU panel text >= 13 px 
+ok   390x844-tv-HU panel plain words 
+ok   390x844-tv-HU Why panel contrast >= 4.5:1 
+ok   390x844: HU and multiway decisions both reached ({"HU":true,"MW":true})
+ok   390x844: no page errors 
+looks: 40 screenshots in /home/lettuceaswell/.cache/r8/w-s1-fix/looks
+ok   acted while the answer was still working on 8 decisions
+records: postflop 8, estimate 6, table 2
+early 8: still estimate 6, graded late 2
+ok   acting before ready marked the record early (8 early, 0 graded on time, 0 unmarked estimates, for 8 early actions)
+ok   early records are an estimate or a late table grade with br{}
+ok   estimate records are estimate/quality estimate
+ok   table records carry br{}
+ok   no postflop chance recorded (estimate decisions never count): []
+ok   timeout: decision ends in estimate (got estimate)
+ok   timeout: cs.brState estimate, no cs.br
+ok   timeout: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   timeout: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   timeout: no option rows
+ok   timeout: buttons enabled
+ok   timeout: decision ends in estimate (got estimate)
+ok   timeout: cs.brState estimate, no cs.br
+ok   timeout: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   timeout: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   timeout: no option rows
+ok   timeout: buttons enabled
+ok   timeout: decision ends in estimate (got estimate)
+ok   timeout: cs.brState estimate, no cs.br
+ok   timeout: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   timeout: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   timeout: no option rows
+ok   timeout: buttons enabled
+ok   timeout: decision ends in estimate (got estimate)
+ok   timeout: cs.brState estimate, no cs.br
+ok   timeout: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   timeout: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   timeout: no option rows
+ok   timeout: buttons enabled
+ok   timeout: records answerKind estimate (4)
+ok   error: decision ends in estimate (got estimate)
+ok   error: cs.brState estimate, no cs.br
+ok   error: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   error: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   error: no option rows
+ok   error: buttons enabled
+ok   error: decision ends in estimate (got estimate)
+ok   error: cs.brState estimate, no cs.br
+ok   error: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   error: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   error: no option rows
+ok   error: buttons enabled
+ok   error: decision ends in estimate (got estimate)
+ok   error: cs.brState estimate, no cs.br
+ok   error: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   error: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   error: no option rows
+ok   error: buttons enabled
+ok   error: decision ends in estimate (got estimate)
+ok   error: cs.brState estimate, no cs.br
+ok   error: block estimate, data-estimate=1, word estimate: vs this table (our model): estimate Fold estimate, rough
+ok   error: B-037 the coach's estimate keeps its green with the note "estimate, rough"
+ok   error: no option rows
+ok   error: buttons enabled
+ok   error: records answerKind estimate (4)
+ok   6-max selected
+ok   6-max postflop decisions seen: 6
+ok   6-max shows no table blocks (0)
+FAILED (6)

@@ -1,0 +1,29 @@
+ok   check: chip Fine/g, leak record false, ladder ok good agree
+ok   fold: chip Mistake −5.0 BB/r, leak record true, ladder miss mistake agree
+ok   bet:6: chip Best/g, leak record false, ladder ok best agree
+ok   spot-level close no longer vetoes: fold 5 BB below the pick, clear of it, is a mistake
+ok   close flag is per chosen option (check overlaps, fold does not)
+ok   the pick is Best
+ok   HEAL B-109: no pot -> Fine up to 1 BB, Mistake above, whatever the bands
+ok   HEAL B-109/B-252: overlap ignored; Fine bar clamp(10% pot, 1, 1.5) BB
+ok   Ladder AJ: call 23 BB under the raise is a mistake although the bands overlap
+ok   HEAL: overlap, 1.5 BB (no pot): chip "Mistake −1.5 BB" red with its BB, leak record and Ladder agree
+ok   under 1 BB: Fine
+ok   size alone costs over the bar: Mistake: size -N BB
+ok   size alone under the bar: Fine (B-004 R3)
+ok   gap 0.4 BB in an 8 BB pot: softened
+ok   gap 6.4 BB (bands overlap): never softened (B-006 a)
+ok   gap cap = max(1 BB, 5% of pot)
+ok   softened pick: choosing the max-value option is Best/Fine, never a mistake (B-006 b)
+ok   status line labels a softened pick "safer pick"
+ok   estimate at log time: no chance counted
+ok   HEAL B-162: a late grade inside the live hand waits for the hand to be saved (n=0)
+ok   late grade counted exactly once (n=1) even when written back twice
+ok   the stored decision carries the late grade (history write-back)
+ok   early count stored: {"n":1,"late":1,"ungraded":0}
+ok   assisted late grade never counts
+ok   B-014 reasons on 24 seeded spots: names, verbs and gaps agree
+ok   status line: numbers failed a check, no green pick
+ok   Why panel explains the withheld answer
+
+PASS

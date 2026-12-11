@@ -1,0 +1,6 @@
+module: js/calib-coach.js (renderVerdict)
+spots 241  contradictions 0  "1 points" 0  rule-direction mismatches 0
+near-price fold spots 60, with margin number + named reason 60; reverse spots 60, explained 60
+hand-type classes in sweep: {"suited-connector":28,"flop":18,"turn":23,"suited-other":24,"offsuit-other":21,"river":19,"pair":45,"dominated-ace":15,"suited-ace":16,"broadway":32}  distinct rule texts: 11 of 11
+hand93 verdict: You needed 38 percent and had 39 percent. On price alone calling looks 1 point better, but the coach folds: 2 players are still to act behind you and can raise (squeeze); you will realize only about 92 percent of your raw equity against a range this tight; any rake makes the bar higher still. You need roughly 8 points over the price here (about 46 percent, you had 39). Rule: fold unless your win share beats the price by roughly 8 points (46 percent here; you had 39). Best.
+PASS

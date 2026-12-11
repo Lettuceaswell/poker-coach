@@ -1,0 +1,9 @@
+phase A: 63 candidates from 9600 hands in 89s
+selected 23: fold-river=3/3 no-bluff-station=0/0 thin-value=0/0 mw-cbet=0/0 call-maniac=10/28 pot-control=10/32 light-call=0/0
+{"n":251,"flop":34.7,"turn":23.1,"river":42.2,"multiway":48.2,"close":43.8,"byLeak":{"club-post-fold-river":47,"club-post-no-bluff-station":35,"club-post-thin-value":64,"club-post-mw-cbet":29,"club-post-call-maniac":24,"club-post-pot-control":24,"club-post-light-call":28}} 99s hash cc53ccf25de4db17
+harvest exit 0
+data/postflop-club-drills.json: 251 spots, 245 reasons rewritten
+reads exit 0
+ok baked reasons from the Decider: 251 of 365 rewritten, 0 station-bluff flags kept, 0 gate changes
+bake exit 0
+DONE

@@ -1,0 +1,84 @@
+ok   loss 2.5 BB > max(1, 25% of 8 BB = 2)? worst 2.50 thr 2: softened to check
+ok   same losses in a 20 BB pot (threshold 5 BB): not softened
+ok   small pot: the 1 BB floor applies (threshold 1 BB), softened
+ok   no overlapping safer option (check clearly worth less): the pick stays
+ok   tie in loss: no softening
+ok   ALT_POOLS has reg and shifted
+ok   seed 50000 robust fields
+ok   seed 50004 robust fields
+ok   seed 50004 softened has a plain note: Safer pick: if this table plays tighter or more aggressively than we assume, Cal
+ok   softened pick may differ from the argmax
+ok   seed 50005 robust fields
+ok   seed 50006 robust fields
+ok   seed 50008 robust fields
+ok   seed 50010 robust fields
+ok   seed 50011 robust fields
+ok   seed 50013 robust fields
+ok   seed 50014 robust fields
+ok   seed 50016 robust fields
+ok   seed 50017 robust fields
+ok   seed 50018 robust fields
+ok   seed 50020 robust fields
+ok   seed 50021 robust fields
+ok   seed 50024 robust fields
+ok   seed 50025 robust fields
+ok   seed 50027 robust fields
+ok   seed 50028 robust fields
+ok   seed 50029 robust fields
+ok   seed 50030 robust fields
+ok   seed 50032 robust fields
+ok   seed 50032 softened has a plain note: Safer pick: if this table plays tighter or more aggressively than we assume, Cal
+ok   softened pick may differ from the argmax
+ok   seed 50033 robust fields
+ok   seed 50035 robust fields
+ok   seed 50036 robust fields
+ok   seed 50039 robust fields
+ok   seed 50040 robust fields
+ok   seed 50041 robust fields
+ok   seed 50043 robust fields
+ok   seed 50044 robust fields
+ok   seed 50048 robust fields
+ok   seed 50050 robust fields
+ok   seed 50051 robust fields
+ok   seed 50052 robust fields
+ok   seed 50053 robust fields
+ok   seed 50056 robust fields
+ok   seed 50057 robust fields
+ok   seed 50060 robust fields
+ok   seed 50061 robust fields
+ok   seed 50061 softened has a plain note: Safer pick: if this table plays tighter or more aggressively than we assume, Cal
+ok   softened pick may differ from the argmax
+ok   seed 50062 robust fields
+ok   seed 50063 robust fields
+ok   seed 50064 robust fields
+ok   seed 50065 robust fields
+ok   seed 50066 robust fields
+ok   seed 50068 robust fields
+ok   seed 50069 robust fields
+ok   seed 50070 robust fields
+ok   seed 50071 robust fields
+ok   seed 50072 robust fields
+ok   seed 50074 robust fields
+ok   seed 50074 softened has a plain note: Safer pick: if this table plays tighter or more aggressively than we assume, Cal
+ok   softened pick may differ from the argmax
+ok   seed 50076 robust fields
+ok   seed 50076 softened has a plain note: Safer pick: if this table plays tighter or more aggressively than we assume, Cal
+ok   softened pick may differ from the argmax
+ok   seed 50077 robust fields
+ok   seed 50078 robust fields
+ok   seed 50080 robust fields
+ok   seed 50082 robust fields
+ok   seed 50083 robust fields
+ok   seed 50086 robust fields
+ok   seed 50087 robust fields
+ok   seed 50088 robust fields
+ok   seed 50089 robust fields
+ok   seed 50090 robust fields
+
+aggregate over 60 seeded decisions (35 s): softened 5 (8.3%)
+| pool | mean loss of the shown pick vs that pool's best (BB) | softened answers only | unsoftened only |
+|---|---|---|---|
+| reg | 1.09 | 0.78 (n 5) | 1.11 (n 55) |
+| shifted | 0.59 | 0.52 (n 5) | 0.60 (n 55) |
+ok   decisions evaluated: 60
+ALL OK

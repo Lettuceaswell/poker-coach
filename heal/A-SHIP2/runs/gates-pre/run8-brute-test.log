@@ -1,0 +1,9 @@
+ok   CF1 bet 10 23.5 expected 23.5
+ok   CF1 check 19 expected 19
+ok   CF2 call 9 expected 9
+ok   CF2 fold 0 expected 0
+ok   CF3 bet 10 then fold to raise 4.5 expected 4.5
+ok   CF4 3-way bet 10 28.125 expected 28.125
+ok   CF5 short-stack call vs overbet 8.5 expected 8.5
+ok   CF5 fold 0 expected 0
+ok   toy9 raise:42 (engine.js side pots) 46.947 expected 46.947

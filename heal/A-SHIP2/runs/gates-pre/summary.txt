@@ -1,0 +1,41 @@
+heal-constant-policy-test exit 0 15s :: constant-policy-test: all passed (4 constant players x 60 days: 0 closes, 0 better, 0 clean; the improving player closes)
+heal-curriculum-test exit 0 1s :: PASS curriculum-test: 319/319 checks, 12 graded rungs + the stop-loss pledge
+heal-data-invariant-test exit 0 0s :: data-invariant-test: PASS 1038 checks
+heal-grade-test exit 0 0s :: PASS grade-test: 80/80 checks
+heal-hand-test exit 0 1s :: hand-test: 286/286 checks passed
+heal-ladder-constant-test exit 0 0s :: PASS ladder-constant-test: 164/164 checks, 12 rungs on the path, off: mw-cbet, call-maniac
+heal-ledger-test exit 0 4s :: ledger-test: all passed (520 ClubWPT + 520 6-max hands; 610 postflop graded spots, every screen agrees per window)
+heal-pool-gate-test exit 0 37s :: pool-gate-test: PASS
+heal-pool-target-test exit 0 192s :: pool-target-test: 152/152 rows in band, 0 failures (192 s)
+heal-reason-test exit 0 247s :: PASS
+heal-river-claims-test exit 0 83s :: river-claims-test: ALL OK (6/8 claims, 83 s)
+heal-rules-consistency-test exit 0 0s :: (Use `node --trace-warnings ...` to show where the warning was created)
+heal-sessions-test exit 0 0s :: sessions-test OK
+heal-stage-test exit 0 12s :: stage-test: all 123 passed (stages 0-5 from synthetic histories, every gate flag, home at 6 profiles, glossary on home)
+heal-teachback-test exit 0 0s :: PASS teachback-test: the first five rungs' rules hold on their checkpoints, their pools and the next rung
+coach-test exit 0 2s :: 833 passed, 0 failed
+coach-test-limp exit 1 0s :: Node.js v26.13.1
+replay-explain-test exit 0 4s :: 1455 passed, 0 failed
+r1-grading-test exit 0 15s :: PASS
+calib-verdict-test exit 0 0s :: PASS
+run7-answers-test exit 0 53s :: ALL OK
+run7-pool-test exit 1 1s :: PASS index.html has no archetype text
+pool-answer-browser-test exit 0 2s :: ALL OK
+run6-today-test exit 0 76s :: ALL PASS
+concepts-test exit 0 4s :: concepts-test: 88127 checks, 0 fails
+run7-poolsolve-test exit 0 9s :: ALL OK
+run8-br-test exit 0 455s :: all passed
+run8-robust-test exit 0 35s :: ALL OK
+run8-grade-test exit 0 0s :: PASS
+run8-small-test exit 0 512s :: OK
+run8-ladder-test exit 0 27s :: ALL PASS
+run8-proof-test exit 0 11s :: all passed
+run8-brute-test exit 0 0s :: ok   toy9 raise:42 (engine.js side pots) 46.947 expected 46.947
+run8-gauge-sim-test exit 0 1s :: ok   claims commit is an ancestor of the first poolbr.js commit 
+run8-gaugeui-test exit 0 2s :: all passed
+run8-drills-test exit 1 62s :: FAILED 2
+run8-table-test exit 1 1435s :: FAILED (6)
+solve9-accept exit 0 2s :: }
+solve9-lib-test exit 0 2s :: lib-test: 8482 passed, 0 failed
+table-shots exit 0 1131s :: TOTAL broken rules 0 -> /home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2/shots/table/after
+DONE

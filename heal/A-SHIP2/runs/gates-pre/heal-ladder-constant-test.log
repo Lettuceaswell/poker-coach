@@ -1,0 +1,25 @@
+  served-hand-class: cp pool 16, shared 0, cp best constant nothing 4/8, drill best constant strong 4/8, drills non-dominant >= 50%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  raw   -hand-class: cp pool 16, shared 0, cp best constant nothing 4/8, drill best constant strong 4/8, drills non-dominant >= 50%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  served-position: cp pool 12, shared 0, cp best constant last 4/8, drill best constant last 4/8, drills non-dominant >= 50%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  raw   -position: cp pool 12, shared 0, cp best constant last 4/8, drill best constant last 4/8, drills non-dominant >= 50%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  served-hands-to-play: cp pool 26, shared 0, cp best constant fold 4/8, drill best constant fold 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  raw   -hands-to-play: cp pool 26, shared 0, cp best constant fold 4/8, drill best constant fold 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  served-outs: cp pool 16, shared 0, cp best constant p16 3/8, drill best constant o8 3/8, drills non-dominant >= 63%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  raw   -outs: cp pool 16, shared 0, cp best constant p16 3/8, drill best constant o8 3/8, drills non-dominant >= 63%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  served-whos-who: cp pool 14, shared 0, cp best constant average 3/8, drill best constant maniac 3/8, drills non-dominant >= 63%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  raw   -whos-who: cp pool 14, shared 0, cp best constant average 3/8, drill best constant maniac 3/8, drills non-dominant >= 63%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  servedlight-call: cp pool 21, shared 0, cp best constant fold 4/8, drill best constant fold 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  raw   light-call: cp pool 21, shared 0, cp best constant fold 4/8, drill best constant fold 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  servedfold-river: cp pool 22, shared 0, cp best constant fold 4/8, drill best constant fold 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  raw   fold-river: cp pool 22, shared 0, cp best constant fold 4/8, drill best constant fold 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  servedno-bluff-station: cp pool 19, shared 0, cp best constant check 4/8, drill best constant check 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  raw   no-bluff-station: cp pool 19, shared 0, cp best constant check 4/8, drill best constant check 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  servedthin-value: cp pool 18, shared 0, cp best constant check 4/8, drill best constant check 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  raw   thin-value: cp pool 18, shared 0, cp best constant check 4/8, drill best constant check 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  servedpot-control: cp pool 21, shared 0, cp best constant fold 4/8, drill best constant call 4/8, drills non-dominant >= 50%, bet/call/raise >= 38%, bad cp 0, bad drills 0, withheld served 0
+  raw   pot-control: cp pool 21, shared 0, cp best constant fold 4/8, drill best constant call 4/8, drills non-dominant >= 50%, bet/call/raise >= 38%, bad cp 0, bad drills 0, withheld served 0
+  served-sizing: cp pool 14, shared 0, cp best constant small 4/8, drill best constant small 4/8, drills non-dominant >= 50%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  raw   -sizing: cp pool 14, shared 0, cp best constant small 4/8, drill best constant small 4/8, drills non-dominant >= 50%, bet/call/raise >= 0%, bad cp 0, bad drills 0, withheld served 0
+  served-multiway: cp pool 12, shared 0, cp best constant check 4/8, drill best constant check 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+  raw   -multiway: cp pool 12, shared 0, cp best constant check 4/8, drill best constant check 4/8, drills non-dominant >= 50%, bet/call/raise >= 50%, bad cp 0, bad drills 0, withheld served 0
+PASS ladder-constant-test: 164/164 checks, 12 rungs on the path, off: mw-cbet, call-maniac

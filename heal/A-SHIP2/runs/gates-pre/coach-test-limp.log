@@ -1,0 +1,15 @@
+node:fs:782
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'data/preflop-6-limp.bin'
+    at Object.openSync (node:fs:782:18)
+    at Object.readFileSync (node:fs:628:35)
+    at file:///home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2/tools/coach-test-limp.js:24:88 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'data/preflop-6-limp.bin'
+}
+
+Node.js v26.13.1

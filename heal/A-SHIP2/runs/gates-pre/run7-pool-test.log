@@ -1,0 +1,14 @@
+PASS default makeBot/decide transcript identical to main (1cbc366f59136160)
+PASS PERSONA_KEYS unchanged
+PASS opts=null consumes rng like no opts
+PASS CLUB_WEIGHTS sum to 1, same keys as CLUB_PERSONAS
+PASS reg: 1399/9600 = 14.6% vs weight 15% (within 3 points, 1200 tables)
+PASS casual: 2927/9600 = 30.5% vs weight 30% (within 3 points, 1200 tables)
+PASS fish: 2914/9600 = 30.4% vs weight 30% (within 3 points, 1200 tables)
+PASS bigfish: 1391/9600 = 14.5% vs weight 15% (within 3 points, 1200 tables)
+PASS maniac: 969/9600 = 10.1% vs weight 10% (within 3 points, 1200 tables)
+PASS tables >= 1000 (1200)
+PASS club decide returns an action at 8 seats
+FAIL no render code touches persona/archetype names (47 mentions outside bots.js, 11 allowed: snapshot save / read-the-table module)
+  club-post-ladder.js:62: 'club-post-no-bluff-station': { name: 'Do not bluff calling stations', kind: 'bb', needs: ['club-floor-hand-class', 'clu
+PASS index.html has no archetype text
