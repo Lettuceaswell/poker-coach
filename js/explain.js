@@ -187,7 +187,9 @@ function fullShare(strat, node, c, ai) {
   const off = strat.offsets[node.id]; if (!(off >= 0)) return null;
   const K = strat.kx ? strat.kx[node.id] : node.acts.length;
   let sum = 0; for (let i = 0; i < K; i++) sum += strat.data[off + c * K + i];
-  return sum ? strat.data[off + c * K + ai] / sum : 1 / K;
+  const j = strat.colOf ? strat.colOf(node.id, node.acts[ai]) : ai; // HEAL A-SHIP2: pool rows are in pool-tree column order
+  if (j < 0) return 0;
+  return sum ? strat.data[off + c * K + j] / sum : 1 / K;
 }
 function reachFull(strat, tree, path, p) {
   const r = new Float32Array(169).fill(1);

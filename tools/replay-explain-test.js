@@ -122,7 +122,7 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
 
 // ---- B-061: the table's reason comes from the model's numbers on the line, and never argues against them
 {
-  const { treeFor, strategyAt } = await import('../js/coach.js');
+  const { treeFor, strategyAt, withPoolCols } = await import('../js/coach.js');
   const { buildPoolTree } = await import('../js/preflop-pool.js');
   const { POSITIONS } = await import('../js/preflop-tree.js');
   const { diffDir } = await import('../js/answers.js');
@@ -131,7 +131,7 @@ ok(!isUnreached([0.4, 0.3, 0.3]) && !isUnreached([1, 0, 0]), 'real mixes are not
   const bytes = zlib.gunzipSync(fs.readFileSync('data/preflop-8-pool.bin.gz'));
   const offsets = new Int32Array(pt.nodes.length).fill(-1), kx = new Int32Array(pt.nodes.length); let off = 0;
   for (const nd of pt.nodes) { if (nd.term) continue; kx[nd.id] = nd.acts.length; offsets[nd.id] = off; off += 169 * nd.acts.length; }
-  const pool = { n: 8, offsets, data: bytes, kx };
+  const pool = withPoolCols({ n: 8, offsets, data: bytes, kx }, (id) => pt.nodes[id] && pt.nodes[id].acts); // A-SHIP2: as the app loads it (pool-tree column order)
   const tree = treeFor(8), P = POSITIONS[8];
   const JARGON = /\b(GTO|EV|MDF|SPR|NashConv|regret|equilibrium|solver|node|combo|polarized|range advantage|frequencies|exploit|indifferent)\b/i;
   let n = 0, causal = 0;

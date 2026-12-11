@@ -100,21 +100,12 @@ async function run(vp, name, settings, hands, desk) {
     try { await p.waitForFunction(() => document.querySelector('#actions button[data-a="fold"],#actions button[data-a="check"],#actions button[data-a="call"]'), null, { timeout: 30000 }); } catch (e) { console.log('no hero turn after hand', h, '(stopping this run)'); break; }
     if (!waited && settings.table === 'clubwpt') { await p.waitForFunction(() => { const c = window.__poker.coach(); return c && !c.loading && !!document.querySelector('#status [data-answer]'); }, null, { timeout: 120000 }).catch(() => {}); waited = true; }
     if (settings.table === 'clubwpt' && !aaDone) { // R7-D14: AA at UTG first-in must show the labelled fallback, never a green limp
-      let r = await p.evaluate(() => { const g = window.__poker.game(); if (g.positions()[g.toAct] !== 'UTG') return null; const me = g.players[g.toAct]; me.cards = [48, 49]; const c = window.__poker.reread(); return c ? { hand: c.hand, pos: c.pos, hasTbl: !!c.tbl, tblRaise: c.tbl ? c.tbl.filter(x => x.t === 'r').reduce((a, x) => a + x.freq, 0) : null, tblLimp: c.tbl ? c.tbl.filter(x => x.t === 'c').reduce((a, x) => a + x.freq, 0) : null, tbl: c.tbl ? c.tbl.map(x => [x.t, x.to, +x.freq.toFixed(3)]) : null, mix: c.mix ? c.mix.map(x => [x.t, x.to, +x.freq.toFixed(3)]) : null, loading: !!c.loading, off: !!c.off } : null; });
-      // HEAL A-SHIP2: the 8-max solve files load lazily; until they do, both blocks read a flat placeholder (fold 50 / raise 50 for AA).
-      // Re-read until the Balanced row is real (AA raises) before judging the table block (up to 60 s).
-      for (let t = 0; r && !r.off && t < 40 && (r.loading || (r.mix && r.mix.some(x => x[0] === 'f' && x[2] > 0.3))); t++) {
-        await sleep(1500);
-        r = await p.evaluate(() => { const c = window.__poker.reread(); return c ? { hand: c.hand, pos: c.pos, hasTbl: !!c.tbl, tblRaise: c.tbl ? c.tbl.filter(x => x.t === 'r').reduce((a, x) => a + x.freq, 0) : null, tblLimp: c.tbl ? c.tbl.filter(x => x.t === 'c').reduce((a, x) => a + x.freq, 0) : null, tbl: c.tbl ? c.tbl.map(x => [x.t, x.to, +x.freq.toFixed(3)]) : null, mix: c.mix ? c.mix.map(x => [x.t, x.to, +x.freq.toFixed(3)]) : null, loading: !!c.loading, off: !!c.off } : null; });
-      }
+      const r = await p.evaluate(() => { const g = window.__poker.game(); if (g.positions()[g.toAct] !== 'UTG') return null; const me = g.players[g.toAct]; me.cards = [48, 49]; const c = window.__poker.reread(); return c ? { hand: c.hand, pos: c.pos, hasTbl: !!c.tbl, tblRaise: c.tbl ? c.tbl.filter(x => x.t === 'r').reduce((a, x) => a + x.freq, 0) : null, tblLimp: c.tbl ? c.tbl.filter(x => x.t === 'c').reduce((a, x) => a + x.freq, 0) : null, tbl: c.tbl ? c.tbl.map(x => [x.t, x.to, +x.freq.toFixed(3)]) : null, mix: c.mix ? c.mix.map(x => [x.t, x.to, +x.freq.toFixed(3)]) : null, loading: !!c.loading, off: !!c.off } : null; });
       if (r && !r.loading && !r.off) {
         aaDone = true; await sleep(200);
         const sa = await p.evaluate(probe, '#status');
         if (FIRSTIN_OK.has('UTG')) { // HEAL A-SHIP2: the re-solved pool file passes the first-in gate at UTG: the table answer is back, and it raises AA
-          // the page's rows can still be the staged (flat) ones here; the file itself is judged by tools/heal/poolsolve-firstin-test.js
-          // (AA raises 100% at UTG..SB). This checks what the page shows: no limp, and at least as much raising as the Balanced block.
-          const balRaise = (r.mix || []).filter(x => x[0] === 'r').reduce((a, x) => a + x[2], 0);
-          ok(r.hand === 'AA' && r.pos === 'UTG' && r.hasTbl && r.tblLimp <= 0.05 && r.tblRaise >= balRaise - 0.01, `AA at UTG first-in: table answer never limps, raises at least as often as Balanced (${JSON.stringify(r)})`);
+          ok(r.hand === 'AA' && r.pos === 'UTG' && r.hasTbl && r.tblRaise >= 0.9 && r.tblLimp <= 0.05, `AA at UTG first-in: table answer raises, never limps (${JSON.stringify(r)})`);
           ok(/Balanced/i.test(sa.bText || ''), 'AA at UTG first-in: Balanced block labelled');
           ok(!/none yet/i.test(sa.tText || ''), 'AA at UTG first-in: table block shows the table answer');
         } else {

@@ -105,9 +105,27 @@ export function mapSpot(game) {
 }
 
 // Strategy table: { n, offsets: Int32Array per node into data, data: Uint8Array (0..255) }
+// HEAL A-SHIP2 (B-085): the vs-this-table file keeps each row in the POOL tree's column order (f, c, r at a first-in node: the
+// open-limp column sits between fold and raise). A base node's acts (f, r) are not the first columns there, so reading the row by
+// base position read the limp column as the raise (hidden until 2026-12-11 by the first-in guard). withPoolCols() gives a pool
+// strategy a column map (poolActs(id) = that node's acts in file order); strategyAt and explain.js read through it. Shares are
+// of the FULL row, so a pool limp the base node can't show is not folded into another act.
+export function withPoolCols(strat, poolActs) {
+  const cache = new Map();
+  strat.colOf = (id, a) => {
+    let acts = cache.get(id); if (!acts) { acts = poolActs(id) || []; cache.set(id, acts); }
+    return acts.findIndex(x => x.t === a.t && (a.t !== 'r' || x.to === a.to));
+  };
+  return strat;
+}
 export function strategyAt(strat, node, cls) {
   const off = strat.offsets[node.id];
   if (!(off >= 0)) return null;
+  if (strat.colOf) {
+    const K = strat.kx ? strat.kx[node.id] : node.acts.length;
+    let sum = 0; for (let i = 0; i < K; i++) sum += strat.data[off + cls * K + i];
+    return node.acts.map(a => { const j = strat.colOf(node.id, a); return j < 0 ? 0 : sum ? strat.data[off + cls * K + j] / sum : 1 / K; });
+  }
   // kx: act count per node in the extension layout. A node object from before the extension arrived has fewer acts: its
   // acts are the first columns of the extension row (base-first order), so read just those.
   const K = strat.kx ? strat.kx[node.id] : node.acts.length;
@@ -287,7 +305,7 @@ export async function loadPoolBig(n, base = 'data') {
     if (!r.ok) return null;
     const [pk, bin, vis] = await Promise.all([buildInWorker(n, true), gunzip(`${base}/preflop-${n}-pool.bin.gz`), gunzip(`${base}/preflop-${n}-pool.vis.gz`)]);
     if (bin.length !== pk.size) return null;
-    const ps = { strat: { n, offsets: pk.offs, data: bin, kx: pk.kx }, vis, pk };
+    const ps = { strat: withPoolCols({ n, offsets: pk.offs, data: bin, kx: pk.kx }, (id) => unpackNode(pk, id).acts), vis, pk };
     registerPool(n, ps.strat, vis);
     return ps;
   } catch (e) { return null; }
