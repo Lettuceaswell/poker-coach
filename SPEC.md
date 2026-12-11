@@ -421,3 +421,10 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 
 ### HEAL A-RIVER (2026-12-10)
 - Decision (ROADMAP A2, AUDIT 5/6/13/14): the river pool model follows sources. Bluffs carry no size tell on the river (R7), maniacs bluff their river bets at least as often as equilibrium (R5/R6), passive river raises stay value-heavy (R8, ASSUMPTION), and stations call medium hands. Built in `js/bots.js` + `js/postflop/poolbr.js` (one predicate), with bands in `tools/score/pool-targets.json` `river`. The trust gate shows heads-up river calls (claims C3/C4/C7 pass) and keeps river raises, multiway river calls and multiway bets withheld. Claims went from 4 to 6 of 8; C6 (it would need a river overbet option) and C8 (multiway one pair) are left to decide.
+
+
+### HEAL A-SHIP2 (2026-12-11)
+- Decision (ROADMAP A2/A3, B-085): the river model (A-RIVER) and the limp-locked pool preflop re-solve (A-POOLSOLVE) ship together; every baked table-model price is re-derived on the new model before shipping (items full build, drills --reprice + a top-up harvest), so no stamp claims a model its prices weren't made on.
+- Decision (R7-D14 lifted per seat): the ClubWPT first-in table answer is shown again at the seats where `tools/heal/poolsolve-firstin-test.js` passes on the shipped pool file (`js/app.js POOL_FIRSTIN_OK`; 2026-12-11: UTG..SB, all 7). A seat taken out of the set falls back to the labelled Balanced answer.
+- Decision (B-243): thin value stays on the Ladder path (+261.4 ±82.8 BB/100 spots on the river model); call-down vs maniacs stays off (-194.8 ±640).
+- Decision: a drill reveal names the habit the spot tests from its own answer (`spotHabit`): the contrast half of a leak type (a right river call, a right thin-value check, a right fold to a maniac) names the opposite fault, never the right answer.

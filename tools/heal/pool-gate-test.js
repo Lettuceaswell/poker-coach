@@ -93,7 +93,11 @@ ok(slow.length === 0 && times[times.length >> 1] <= 1500, `median answer ${times
     return PA.poolMixAt(g);
   };
   const a = at('UTG', 'CO', 'Jh Tc'), b = at('UTG1', 'HJ', 'Kh Jc'), c = at('MP', 'HJ', 'Ah 6c'), keep = at('UTG', 'CO', '9h 9c');
-  ok([a, b, c].every(x => x && x.suspect === 'cold-call-vs-early-open' && x.estimate && x.provenance === 'solved'), 'JTo / KJo / A6o vs an early open are marked out of line (estimate, re-solve list)');
+  // HEAL A-SHIP2: the 2026-12-11 re-solve (limp lock) folds these hands itself, so the guard has nothing to catch; either way the
+  // table never shows a cold call of JTo / KJo / A6o vs an early open as its pick
+  const playOf = (x) => x && x.mix ? 1 - (x.mix.fold || 0) : null;
+  console.log('  JTo/KJo/A6o vs early open, table play share:', [a, b, c].map(x => x && (x.suspect || (playOf(x) != null ? playOf(x).toFixed(2) : 'null'))).join(' '));
+  ok([a, b, c].every(x => x && ((x.suspect === 'cold-call-vs-early-open' && x.estimate && x.provenance === 'solved') || (!x.suspect && playOf(x) < 0.5))), 'JTo / KJo / A6o vs an early open: marked out of line (estimate, re-solve list), or the table folds them (re-solved file)');
   ok(keep && !keep.suspect, 'a pair vs the same open is untouched');
 }
 if (bad) { console.log(`\n${bad} FAILED`); process.exit(1); }

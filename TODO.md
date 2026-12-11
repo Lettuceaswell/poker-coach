@@ -5,16 +5,16 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 ## Now: Phase A, Truth (HEAL)
 Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 1. ~~W2-DECIDER sendback, W2-WIRE Phase B, ship Wave 2~~: shipped 2026-12-11 as CACHE v56 (see LOG).
-2. A-RIVER (branch heal/A-RIVER, accepted overnight 12-11: claims 6/8, heads-up river calls un-withheld, paired sim +26 BB/100 CI 12..40): merge into main, then re-price the baked data (`build-club-post-items.js` full + `build-club-drills.js --reprice`; hours), then ship.
-3. A-POOLSOLVE (branch heal/A-POOLSOLVE): overnight 8-max pool preflop re-solve at 5% cap 6 BB with limp lock; morning: `tools/heal/poolsolve-apply.sh`, then lift the first-in guard per seat where the gate passes.
+2. ~~A-RIVER: merge, re-price the baked data, ship~~: integrated in heal/A-SHIP2 2026-12-11 (claims 6/8, heads-up river calls shown, items + drills re-priced on cc53ccf2, CACHE v57; see LOG). Left: C6 (no river overbet in the menu) and C8 (extra station caller).
+3. ~~A-POOLSOLVE: apply the overnight re-solve, lift the first-in guard per seat~~: applied in heal/A-SHIP2 2026-12-11 (first-in gate 7/7, guard lifted UTG..SB). Left: pool-spots directions still 2/5 (iso, btn-open read "same", sb-complete reads raise-not-complete); BTN opens 99.9% and SB raises 100% first in: check against real hands.
 4. **The river model from sources** (done in A-RIVER; C6 and C8 still fail: no river overbet in the menu; extra station caller).
 5. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
 - `app.js` ClubWPT rake still says cap 8 BB; the spec says 6 BB at 0.05/0.10.
-- run8-drills spots 125/202: re-price or drop. Widen flop intervals to cover range variation (about 1 spot in 4 moves outside its range).
+- run8-drills strict re-price lines still fail after the 2026-12-11 re-price (now spots 301 and 311, flop bets): widen flop intervals to cover range variation (about 1 spot in 4 moves outside its range).
 - Over-fold leak has no drill spots (flop/turn bets where the table answer is call).
-- Thin value clears 0 on the A-RIVER model (+261 ± 83): put it back on the path after the re-price. Call-down vs maniac still doesn't (+53 ± 321).
+- Thin value clears 0 on the river model (+261 ± 83, A-SHIP2 re-run): on the path. Call-down vs maniac still doesn't (−195 ± 640): off.
 - Curriculum rule texts (Ladder methods, Concept cards) sit outside the Why's 15-word/jargon limits (W2-WIRE NOTES §4): a plain-words pass on rung.light-call, rung.hand-class, rung.outs.
 - B-135: baked spots show "you need Y%" without the win %; needs a model run per spot.
 
