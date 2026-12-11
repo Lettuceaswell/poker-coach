@@ -17,6 +17,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 export const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const SIZE_CLASSES = { small: [0, 0.45], medium: [0.45, 0.85], large: [0.85, 99] };
 const PROBE_FRACS = [0.33, 0.66, 1.0];
+export const RIVER_WEAK = 0.5, RIVER_MED = 0.55, RIVER_STRONG = 0.8, RIVER_LARGE = 0.65; // A-RIVER river behaviour classes (pool-targets.json river)
 const sizeClass = (f) => (f < 0.45 ? 'small' : f < 0.85 ? 'medium' : 'large');
 
 export async function poolSim({ root, seed = 5300001, hands = 30000, probe = false, modelRate = { flop: 0.025, turn: 0.15, river: 0.5 }, personas = null }) {
@@ -37,6 +38,10 @@ export async function poolSim({ root, seed = 5300001, hands = 30000, probe = fal
   const seatArch = g.players.map(p => p.persona);
   const A = {};
   const arch = (k) => (A[k] ||= { obs: 0, vpip: 0, pfr: 0, flops: 0, sd: 0, betsRaises: 0, calls: 0, cell: {} });
+  // A-RIVER: heads-up river behaviour (natural pass only), bots and model on the same decisions. Hand strength = exact equity vs one
+  // random hand on the river (PB.equityVsRandom): weak < RIVER_WEAK, medium RIVER_MED..RIVER_STRONG, strong >= RIVER_STRONG.
+  const riv = (k) => (arch(k).river ||= { chk: 0, bets: 0, betsWeak: 0, betsLarge: 0, betsLargeWeak: 0, mBets: 0, mBetsWeak: 0, mLarge: 0, mLargeWeak: 0,
+    face: 0, raises: 0, raisesStrong: 0, weakFace: 0, weakRaises: 0, medFace: 0, medCalls: 0, mRaises: 0, mRaisesStrong: 0, mWeakRaises: 0, mMedCalls: 0 });
   const cell = (k, st, way, sz) => { const c = arch(k).cell; const key = `${st}.${way}.${sz}`; return (c[key] ||= { n: 0, fold: 0, mN: 0, mFold: 0 }); };
   for (let h = 0; h < hands; h++) {
     if (h > 0 && h % 250 === 0) { const t2 = new Set(); g.players.forEach((p, i) => { const b = B.makeBot(t2, rng, { pool }); p.persona = b.persona; p.pool = 'clubwpt'; p.name = b.name; seatArch[i] = b.persona; }); }
@@ -49,6 +54,24 @@ export async function poolSim({ root, seed = 5300001, hands = 30000, probe = fal
       const s = g.toAct, st = g.street, k = seatArch[s], a = arch(k);
       const L = g.legal();
       let d = B.decide(g, s, rng);
+      if (!probe && st === 'river' && g.players.filter((q, i) => i !== s && g.inHand(q)).length === 1 && (L.canCheck ? streetRaises === 0 : streetRaises === 1 && !faced.has(s))) {
+        const p = g.players[s], R = riv(k), E = PB.equityVsRandom(g.board, 1, p.cards[0], p.cards[1]);
+        const weak = E < RIVER_WEAK, strong = E >= RIVER_STRONG, pot = g.totalPot;
+        const dist = PB.modelDist(params[k], E, { canCheck: L.canCheck, toCall: L.toCall, pot, cb: g.currentBet, rc: g.raiseCount, canRaise: L.canRaise, maxTo: L.maxTo, sb: g.sb, opps: 1, street: 'river' });
+        const pR = dist.filter(x => x.type === 'raise').reduce((t, x) => t + x.p, 0);
+        if (L.canCheck) { // checked to: does he bet, with what, at what size
+          const pL = dist.filter(x => x.type === 'raise' && x.to >= RIVER_LARGE * pot).reduce((t, x) => t + x.p, 0);
+          R.chk++; R.mBets += pR; R.mLarge += pL; if (weak) { R.mBetsWeak += pR; R.mLargeWeak += pL; }
+          if (d.type === 'raise') { const lg = d.to >= RIVER_LARGE * pot; R.bets++; if (lg) R.betsLarge++; if (weak) { R.betsWeak++; if (lg) R.betsLargeWeak++; } }
+        } else { // facing the first river bet: raises (value or bluff), and medium hands calling
+          const med = E >= RIVER_MED && E < RIVER_STRONG, medSize = L.toCall >= 0.45 * (pot - L.toCall) && L.toCall < 0.85 * (pot - L.toCall);
+          const pC = dist.filter(x => x.type === 'call').reduce((t, x) => t + x.p, 0);
+          R.face++; R.mRaises += pR; if (strong) R.mRaisesStrong += pR;
+          if (d.type === 'raise') { R.raises++; if (strong) R.raisesStrong++; }
+          if (weak) { R.weakFace++; R.mWeakRaises += pR; if (d.type === 'raise') R.weakRaises++; }
+          if (med && medSize) { R.medFace++; R.mMedCalls += pC + pR; if (d.type !== 'fold') R.medCalls++; }
+        }
+      }
       if (st === 'preflop') {
         if (d.type === 'raise') { pr.add(s); vp.add(s); } else if (d.type === 'call') vp.add(s);
       } else {
@@ -85,7 +108,7 @@ export async function poolSim({ root, seed = 5300001, hands = 30000, probe = fal
   for (const [k, a] of Object.entries(A)) {
     const fold = {};
     for (const [key, c] of Object.entries(a.cell)) fold[key] = { n: c.n, bot: c.n ? 100 * c.fold / c.n : null, mN: c.mN, model: c.mN ? 100 * c.mFold / c.mN : null };
-    out[k] = { obs: a.obs, vpip: 100 * a.vpip / a.obs, pfr: 100 * a.pfr / a.obs, wtsd: a.flops ? 100 * a.sd / a.flops : null, af: a.calls ? a.betsRaises / a.calls : null, flops: a.flops, fold };
+    out[k] = { obs: a.obs, vpip: 100 * a.vpip / a.obs, pfr: 100 * a.pfr / a.obs, wtsd: a.flops ? 100 * a.sd / a.flops : null, af: a.calls ? a.betsRaises / a.calls : null, flops: a.flops, fold, river: a.river || null };
   }
   return { seed, hands, probe, arch: out };
 }

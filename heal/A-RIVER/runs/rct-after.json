@@ -1,0 +1,81 @@
+{
+ "root": "/home/lettuceaswell/Projects/poker-coach/lanes/heal/A-RIVER",
+ "claims": [
+  {
+   "id": "C1",
+   "pass": true,
+   "value": {
+    "spotsAbove": 12,
+    "pickDiff": 12,
+    "meanDiffBB": 3.76
+   },
+   "detail": ">=0.30 BB in 12/12 (need 9); bet picks fish-reg = 12 (need 3)"
+  },
+  {
+   "id": "C2",
+   "pass": true,
+   "value": {
+    "spotsLower": 12,
+    "betPicksVsFish": 2
+   },
+   "detail": "bluff worth less in 12/12 (need 9); bet picks vs fish 2 (max 2)"
+  },
+  {
+   "id": "C3",
+   "pass": true,
+   "value": {
+    "spotsLower": 12,
+    "foldPickDiff": 10
+   },
+   "detail": "calling worth less vs casual in 12/12 (need 10); fold picks casual-maniac 10 (need 4)"
+  },
+  {
+   "id": "C4",
+   "pass": true,
+   "value": {
+    "spotsHigher": 12,
+    "callPickDiff": 4
+   },
+   "detail": "calling worth more vs maniac in 12/12 (need 9); call picks maniac-reg 4 (need 3)"
+  },
+  {
+   "id": "C5",
+   "pass": true,
+   "value": {
+    "spotsLower": 9,
+    "betPickDiff": 8
+   },
+   "detail": "bet worth less 3-way in 9/12 (need 9); bet picks HU-3way 8 (need 3)"
+  },
+  {
+   "id": "C6",
+   "pass": false,
+   "value": {
+    "meanFish": 24,
+    "meanReg": 24,
+    "bigger": 0,
+    "smaller": 0,
+    "n": 12
+   },
+   "detail": "mean size fish 24.0 vs reg 24.0 BB; bigger 0, smaller 0"
+  },
+  {
+   "id": "C7",
+   "pass": true,
+   "value": {
+    "spotsLower": 12,
+    "foldPickDiff": 6
+   },
+   "detail": "calling worth less vs casual in 12/12 (need 10); fold picks 6 (need 3)"
+  },
+  {
+   "id": "C8",
+   "pass": false,
+   "value": {
+    "spotsLower": 3,
+    "betPickDiff": 3
+   },
+   "detail": "bet worth less 3-way in 3/12 (need 9); bet picks HU-3way 3 (need 3)"
+  }
+ ]
+}

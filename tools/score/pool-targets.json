@@ -19,7 +19,11 @@
   "R1": "research/micro-pool-2026-12-09.md (overseer's solve9 session, main checkout, not committed here), citing gtokiller.com/population-report/gg-nl10-50 (GG NL10-50 regs, vendor DB, MED-HIGH): reg fold to flop c-bet 41.9% (n=3.18M; 39.3 vs 1/3 pot, 46.0 vs 1/2), to a turn barrel 47.5% (n=588k; 40.1 vs 1/2, 49.9 vs 80%, 68.3 vs 175%), to a river third barrel 56.5% (n=90.8k; 49.7 vs 1/2, 57.9 vs 80%, 73.3 vs 175%), river raise 3.7%.",
   "R2": "research/micro-pool-2026-12-09.md citing pokermda.com/mass-data-analysis-nlh (360M hands, 6-max, HIGH): fish 35.9/19.7, big fish 55.5/19.1, reg 25.5/20.2, 'casual' 24.3/16.6 (VPIP<30, not passive: our casual 30/7 has no source; preflop is NOT retuned here because data/preflop-8-pool.* is built from it). River AFQ fish 52.1 >= reg 49.7 (so passive types are not clearly less river-aggressive than regs).",
   "R3": "research/micro-pool-2026-12-09.md citing pokrshark.com/research/c-bet-frequency-by-stake ($0.10/$0.25, 21M hands, HIGH): c-bet 71.7% heads-up vs 59.6% multiway; poker-smartev.com hand2note4-fishdonkbet (MED): fish donk-lead flops about 14% (regs 2.5%).",
-  "R4": "research/micro-pool-2026-12-09.md section 5: no published per-archetype rec postflop numbers (fold to c-bet, fold by size, WTSD) exist, so every rec band here stays ASSUMPTION."
+  "R4": "research/micro-pool-2026-12-09.md section 5: no published per-archetype rec postflop numbers (fold to c-bet, fold by size, WTSD) exist, so every rec band here stays ASSUMPTION.",
+  "R5": "research/micro-pool-2026-12-09.md citing https://blog.gtowizard.com/calling-down-the-over-bluffed-lines-in-lower-limits/ (MED): low-stakes turn probe ranges hold ~56% unmade hands, i.e. wide aggressive lines are over-bluffed at low stakes. Indirect: it is a line, not an archetype; we map it to the maniac.",
+  "R6": "research/micro-pool-2026-12-09.md citing https://upswingpoker.com/3-cash-game-exploits-regs-backed-by-data/ (MED, NL500+ regs, not micro): heads-up river bets hold 12-25% weak hands against 18-37% at GTO (under-bluffed); multiway half-pot river bets 9% weak against 25%.",
+  "R7": "research/micro-pool-2026-12-09.md citing https://poker-smartev.com/en/hand2note4-fishdonkbet/ (MED): fish donk leads hold 47% weak hands, overbet donks 28-37% weak, a river lead after check-call, check-call ~30% weak. So recreational bluffs come at every size (weak share of big bets ~0.6-0.8 of the overall share), not only at half pot.",
+  "R8": "research/micro-pool-2026-12-09.md citing gtokiller.com/population-report/gg-nl10-50 (MED-HIGH, regs): facing a river third barrel regs raise 3.7% (n=90,806); river raises are rare. The value/bluff split of micro river raises is NOT published (section 5); railbird.gg/public-hand/10238868 (LOW, one NL10 hand) and CLUBWPT.md B6 (folk wisdom) say river raises are value."
  },
  "rules": {
   "stationTurnOverFlopMax": 5,
@@ -295,6 +299,99 @@
     }
    },
    "source": "S1 flop (25-45 blended c-bet), S3, S5; maniacs float and raise, so they fold less than average, R4 (unsourced rec postflop)"
+  }
+ },
+ "river": {
+  "about": "HEAL/A-RIVER: heads-up river behaviour per archetype, the part of the model the direction claims C3/C4/C7 test (tools/score/v8/claims.md). Measured by tools/score/pool-sim.js (natural pass, river decisions with exactly one opponent left) for the bots and for poolbr.modelDist on the same decisions; checked by tools/heal/pool-target-test.js. Hand strength = exact equity vs one random hand on the final board: weak < 0.50, medium 0.55-0.80, strong >= 0.80 (pool-sim.js RIVER_*). Every band is ASSUMPTION unless its source says otherwise; the numbers in the sources are about lines or regs, never measured for these exact archetypes.",
+  "definitions": {
+   "betWeak": "checked to on the river: share of his bets made with a weak hand (percent of bets)",
+   "largeWeakRatio": "weak share among his bets of 65% pot or more, divided by the weak share among all his bets (1 = no size tell; 0 = he never bluffs big)",
+   "raiseStrong": "facing the first river bet: share of his raises made with a strong hand (percent of raises)",
+   "bluffRaise": "facing the first river bet with a weak hand: how often he raises (percent of those decisions)",
+   "medCall": "facing a 45-85% pot river bet with a medium hand: how often he calls or raises (percent)"
+  },
+  "minSample": {
+   "default": 150,
+   "raiseStrong": 40,
+   "largeWeakRatio": 40
+  },
+  "modelVsBotMaxGap": 8,
+  "bands": {
+   "reg": {
+    "betWeak": [
+     8,
+     35
+    ],
+    "largeWeakRatio": [
+     0.5,
+     1.6
+    ],
+    "source": "betWeak: R6 (regs under-bluff: 12-25% weak at NL500+, widened for our cruder 'weak' and for micro); largeWeakRatio: R7 (no size tell; fish data is the only size evidence, ASSUMPTION for regs)"
+   },
+   "casual": {
+    "betWeak": [
+     0,
+     15
+    ],
+    "raiseStrong": [
+     70,
+     100
+    ],
+    "bluffRaise": [
+     0,
+     3
+    ],
+    "source": "ASSUMPTION. betWeak: passive players bluff the river less than regs (R6 measures regs only; CLUBWPT.md B6 folk wisdom); raiseStrong + bluffRaise: river raises are value-heavy (R8: rare and value, LOW/folk; no split published)"
+   },
+   "fish": {
+    "betWeak": [
+     0,
+     35
+    ],
+    "raiseStrong": [
+     70,
+     100
+    ],
+    "bluffRaise": [
+     0,
+     3
+    ],
+    "medCall": [
+     65,
+     100
+    ],
+    "source": "ASSUMPTION. betWeak upper end = R7's ~30% weak river lead (one line, MED); raiseStrong + bluffRaise: stations rarely bluff-raise (R8, folk); medCall: a calling station calls value bets with medium hands (station definition S1/S4; 2+2 station heuristic, LOW)"
+   },
+   "bigfish": {
+    "betWeak": [
+     0,
+     35
+    ],
+    "raiseStrong": [
+     70,
+     100
+    ],
+    "bluffRaise": [
+     0,
+     3
+    ],
+    "medCall": [
+     65,
+     100
+    ],
+    "source": "ASSUMPTION, as fish (R7, R8, S1/S4)"
+   },
+   "maniac": {
+    "betWeak": [
+     28,
+     75
+    ],
+    "largeWeakRatio": [
+     0.5,
+     1.6
+    ],
+    "source": "betWeak: a maniac bluffs at least as often as equilibrium: R6's GTO column puts 25-37% weak hands in half-pot to pot river bets (the 2/3-pot bluff share is 0.67/2.33 = 29%), and R5 says wide aggressive lines at low stakes are over-bluffed (~56% unmade; indirect, a line not an archetype). Mapping both to our maniac is ASSUMPTION. largeWeakRatio: R7 (bluffs come at every size)"
+   }
   }
  }
 }

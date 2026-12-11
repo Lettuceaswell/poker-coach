@@ -418,3 +418,6 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Decision: every baked table-model reason is the Decider's line (`tools/heal/bake-reasons.js`, gated by `--check`); counted items keep their counted sentence (they are priced by counting, not the model).
 - Decision: the Why links to Concepts in two places: the rule tap's next-layer card, and the bottom of More (rangeadv, shape, combos postflop; combos preflop). Links stack the card on the sheet.
 - Decision: at ClubWPT the leak tile hides while there is no leak (open or fixed); the climb card owns the "No leak yet" line.
+
+### HEAL A-RIVER (2026-12-10)
+- Decision (ROADMAP A2, AUDIT 5/6/13/14): the river pool model follows sources. Bluffs carry no size tell on the river (R7), maniacs bluff their river bets at least as often as equilibrium (R5/R6), passive river raises stay value-heavy (R8, ASSUMPTION), and stations call medium hands. Built in `js/bots.js` + `js/postflop/poolbr.js` (one predicate), with bands in `tools/score/pool-targets.json` `river`. The trust gate shows heads-up river calls (claims C3/C4/C7 pass) and keeps river raises, multiway river calls and multiway bets withheld. Claims went from 4 to 6 of 8; C6 (it would need a river overbet option) and C8 (multiway one pair) are left to decide.
