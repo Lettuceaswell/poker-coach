@@ -7,20 +7,20 @@ Ranked by leverage. The goal: answers you can trust like GTO Wizard's, computed 
 ## HEAL (paused 2026-12-09): resume from heal/HANDOFF.md
 Wave 1 is live (v55). Steps 1-5 below are in order; detail in heal/HANDOFF.md, plan and decisions in heal/PLAN.md, builder rules in heal/BUILDER.md.
 1. Finish W2-DECIDER (branch heal/W2-DECIDER; its NOTES.md lists where it stopped).
-2. W2-WIRE: merge W2-SESSIONS 9679e78, W2-CLIMB 5505447, W2-CURRICULUM 340fa79 and W2-DECIDER; swap the stubs; run tools/heal/rebuild-all-data.js.
+2. [x] W2-WIRE: merge W2-SESSIONS 9679e78, W2-CLIMB 5505447, W2-CURRICULUM 340fa79 and W2-DECIDER; swap the stubs; run tools/heal/rebuild-all-data.js (Phase B done 2026-12-11, heal/W2-WIRE/NOTES.md; A-RIVER still to merge).
 3. Ship Wave 2 after the tools/heal gates, the solve9 accept/lib-test, LOG tests and table-shots at 0 breaks. Message the solve9 session before pushing.
 4. Wave 3: W3-TABLE, W3-SAFE, W3-DEPTH (PLAN section 4). DEPTH must respect tools/solve9/accept.js protections.
 5. Final verify pass, then rebuild swarm profiles and known-issues and write the Round 04 launch line.
 Open partials: see tester-swarm/backlog.md rows "partial HEAL/..." and heal/HANDOFF.md "Known open points".
 ## HEAL W2-CURRICULUM follow-ups (2026-12-09)
 - [ ] W3-DEPTH: the vs-this-table preflop answer for "folded to you" spots is implausible; hands-to-play teaches the Balanced chart until it is fixed.
-- [ ] After W2-DECIDER merges: run `node tools/heal/rebuild-all-data.js --check` (folds the curriculum rules into data/rules.json; DECIDER wins on shared ids) and confirm curriculum-test still passes.
+- [x] After W2-DECIDER merges: run `node tools/heal/rebuild-all-data.js --check` (W2-WIRE 2026-12-11: 50 rules in data/rules.json, curriculum-test 319/319, bake-reasons 367/367).
 - [ ] B-108 rest: orbit calibration (calib-coach.js) and drill-coach "Worked here" show the answer's numbers before he answers (W2-DECIDER files).
-- [ ] sw.js at ship: bump CACHE (the four new files are in FILES).
+- [x] sw.js at ship: bump CACHE (W2-WIRE: v56).
 - [ ] Light-call "+3 per overcard" can mislead on paired or flush-complete boards; add a boundary item if one turns up.
 ## HEAL W2-DECIDER follow-ups (2026-12-09)
-- W2-CURRICULUM: rebuild baked drills/items so they store `win`, `price`, `flips` and the reason/next/rules from `reasonFor` (brAnswer now returns them). Until then the reveals compute the line at reveal time without a win % (strength proxy) and the baked `reason` strings (some still "bet thinner") are no longer shown.
-- W2-CLIMB: replace the `getStage` stub in `js/reason.js` with `js/stage.js` (or call `setStageSource`).
+- W2-CURRICULUM: rebuild baked drills/items so they store `win`, `price`, `flips` (W2-WIRE baked the reason/next/rules from `reasonFor`: tools/heal/bake-reasons.js; `win`/`price`/`flips` still need a model run). Until then the reveals compute the line at reveal time without a win % (strength proxy) and the baked `reason` strings (some still "bet thinner") are no longer shown.
+- [x] W2-CLIMB: replace the `getStage` stub in `js/reason.js` with `js/stage.js` (W2-WIRE: stage.js registers itself via setStageSource).
 - Preflop BB price: verdicts say "No BB price for preflop yet" until preflop option values exist.
 - 6-max postflop Why (non-club) keeps its old layout; only the club sheet has the head + More.
 
@@ -36,7 +36,7 @@ Open partials: see tester-swarm/backlog.md rows "partial HEAL/..." and heal/HAND
 - Glossary: a phone check of how many dotted words a stage-1 reader tolerates on one card (speculative: underline every occurrence vs the first per card).
 
 ## ClubWPT flop library (solve9, 2026-12-09)
-- [ ] sw.js at ship: add `js/flop-lib.js` to FILES (app.js imports it at boot); the library files themselves are runtime-cached by the existing network-first handler, no precache needed (manifest optional).
+- [x] sw.js at ship: add `js/flop-lib.js` to FILES (in FILES; CACHE v56 at W2-WIRE) (app.js imports it at boot); the library files themselves are runtime-cached by the existing network-first handler, no precache needed (manifest optional).
 - [ ] Rake-aware postflop solver (5% cap 6 BB at terminals; JS + WASM kernels + parity tests); then re-solve the library under a new spec hash.
 - [ ] More flops per line: one night covers ~5-8% of each line's flops; exact hits are a few % of hero heads-up flops. Keep running nights on the same plan (runners skip finished files), or solve the top lines to 100% first.
 - [ ] Re-solve rejected files (mostly SB-BB limped pots: wide ranges, 100 s is not enough) with a longer budget under a new runner flag; write-once means a new spec or a side directory.

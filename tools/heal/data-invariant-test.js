@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { MODEL } from '../../js/postflop/poolbr.js';
 import { untrustedPick, keepSpot } from '../../js/trust-gate.js';
 import { ladderKeep } from '../../js/club-post-ladder.js';
+import { decide } from '../../js/decider.js';
+import { gerund } from '../../js/reason.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const verbose = process.argv.includes('--verbose');
@@ -38,10 +40,13 @@ function checkReason(s, where) {
     const n = name.trim().toLowerCase();
     if (n === 'checking') return s.opts.find(o => o.key === 'check');
     if (n === 'folding') return s.opts.find(o => o.key === 'fold');
-    return s.opts.find(o => lc(o.label).toLowerCase() === n);
+    const byLabel = s.opts.find(o => lc(o.label).toLowerCase() === n); if (byLabel) return byLabel;
+    // HEAL W2-WIRE: baked reasons are the Decider's lines, which name an option by reason.js gerund ("betting a third of the pot")
+    let D = null; try { D = decide({ ...s, answer: 'table' }); D.potBB = +(s.pot ?? 0); } catch { D = null; } // potBB as reasonFor sets it
+    return D ? s.opts.find(o => gerund(D, o).toLowerCase() === n) : undefined;
   };
   let claims = 0;
-  for (const m of t.matchAll(/about (\d+(?:\.\d+)?) BB (?:more than|over) (.+?)\.(?=\s|$)/g)) {
+  for (const m of t.matchAll(/about (\d+(?:\.\d+)?) BB (?:more than|over) (.+?)(?:, on average)?\.(?=\s|$)/g)) {
     claims++; const row = rowBy(m[2]);
     ok(!!row && near(+m[1], pk.bb - row.bb), `${where}: "${m[0]}" = ${row ? f1(pk.bb - row.bb) : '(no row ' + m[2] + ')'} from the rows`);
   }

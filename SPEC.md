@@ -413,3 +413,8 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Decision (B-237): one line on every club Why: which answer to follow ('vs this table' at ClubWPT games; Balanced vs unknown or tough players).
 - Decision: `data/rules.json` is the rules registry. Each rule: id, says (<= 15 words), worksWhen, stopsWhen, nextLayer, proof {kind, basis, value?, ci95?, proven}, stage; plus a glossary. DECIDER owns the schema; CURRICULUM adds rung rules.
 
+### HEAL W2-WIRE: Wave 2 wired (2026-12-11)
+- Decision: one rules registry file at runtime (`data/rules.json`, read by `js/rules.js`); `data/rules-curriculum.json` is a build input folded in by `tools/heal/rebuild-all-data.js`. W2-CURRICULUM's `js/rulebook.js` was removed.
+- Decision: every baked table-model reason is the Decider's line (`tools/heal/bake-reasons.js`, gated by `--check`); counted items keep their counted sentence (they are priced by counting, not the model).
+- Decision: the Why links to Concepts in two places: the rule tap's next-layer card, and the bottom of More (rangeadv, shape, combos postflop; combos preflop). Links stack the card on the sheet.
+- Decision: at ClubWPT the leak tile hides while there is no leak (open or fixed); the climb card owns the "No leak yet" line.
