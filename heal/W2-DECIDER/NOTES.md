@@ -160,3 +160,16 @@ Overseer sendback on a450d81: flip boundaries that are model quirks were taught 
    - Read cues in reason-test's 300 seeded decisions: 30 (was 20 at 8fc7a1e).
 3. NOTES §7.5 fixed: coach-test was 900/0 at 8fc7a1e, not "903→900". Its check count varies from run to run (unseeded bot hands: 815, 920, 925, 946 today, 897 on 8fc7a1e); it always shows 0 failed.
 4. **Tests (final code, 2026-12-10).** The machine was shared with A-POOLSOLVE's 6 solver processes.
+   - `reason-test`: **PASS 62017/62017**. 300 seeded decisions. Engine flips 47, all 47 re-asked and changed. Cues: hand 171, rule 62, read 30, price 19, foldMore 10, foldLess 7, reg 1, none 0.
+   - The same reason-test on a450d81's code: **FAIL boundary: 579** (60358/60937). That is the 608 minus 29, and the only gate change is the `typeTrueCopy` disjunct. So the 29 are exactly the read-type boundaries now judged true; every other original failure is still caught.
+   - rules-consistency 264/264 · replay-explain 1498/0 · coach 815/0 (count varies, see 3) · r1-grading PASS · calib-verdict PASS · run7-answers ALL OK.
+   - tools/heal: constant-policy, data-invariant 907, grade 80/80, hand 286/286, ledger, pool-gate, pool-target 138/138: all PASS.
+   - run8 tests that PASS: br, brute, gauge-sim, gaugeui, grade, proof, robust, small.
+   - `run8-drills`: FAILED 2, the known strict re-price lines. Spot 152 this run: "38/40 options overlap … 152:bet:3.5 152:bet:6.9, max deviation 17.56 BB", plus the 24-spot fresh-seed line. Not chased.
+   - `run8-ladder`: FAIL 13 here, and **the same 13 lines on a450d81** (checked side by side). Pre-existing: ladder drill pools (mw-cbet, pot-control, no-bluff-station checkpoints) plus one browser waitForSelector timeout. Not this lane's code.
+   - `run8-table`: three runs, under load 20-28 on 16 cores (A-POOLSOLVE's solvers). Every failure is a time-box or timing item, and a different one each run:
+     - Run 1 died at page.goto (6 s timeout).
+     - Run 2 (log /tmp/w2d-out-run8-table-test.run1.log) FAILED 9: 3× "no ready answer within 6 s", 5 from one HU-turn Why whose More rows read empty text (numbers equal cs.br), and the resulting "wrong 4".
+     - Run 3 (pinned to cores 0-7) FAILED 2. The DOM vs cs.br check was clean: 32 + 8 withheld, 125 rows, **wrong 0**. The 2 failures: "430x932 HU and multiway both reached (MW false)" and "acting before ready marked the record early (7 early, 0 graded on time)" (late grades under load).
+     - No check that reads reason or flip text failed. Rerun on a quiet machine to confirm.
+   - `node tools/table-shots.js`: **0 broken in all 15 look×mode runs**.
