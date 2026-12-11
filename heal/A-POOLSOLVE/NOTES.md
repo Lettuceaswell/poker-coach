@@ -1,0 +1,68 @@
+# HEAL A-POOLSOLVE: vs-this-table 8-max preflop re-solve (ROADMAP phase A step 3, B-085)
+
+Branch heal/A-POOLSOLVE from main c72af12. Output goes to `out/` in this worktree (gitignored lanes/), never over data/ until the morning step.
+
+## The three faults and what changed (tools/solve-pool.js only)
+1. **Rake.** Was a hard-coded 5% cap 8 BB. Now `POOL_RAKE_CAP` (default **6**, SOLVE-SPEC §1 at 0.05/0.10), printed in every seed log
+   (`rake 0.05 cap 6 limplock 1`) and stamped. `merge` now writes `preflop-8-pool.stamp.json` next to the bin (SOLVE-SPEC §4 fields:
+   spec sha256, git commit + dirty flag, eq169/base/persona/solve-file shas, rake {pct, capBB, stake}, limp lock, p, prior, seeds,
+   minutes, iterations, reach, host). `POOL_OUT` (default data) picks the output directory.
+2. **Limp-trap.** Cause: in run 7/8 the traverser could open-limp freely, and the pool tree (`buildLimpTree(8, 1)`, one limper) plus the
+   locked pool policy make limping a premium far too good *inside the model*:
+   - behind one limper no non-blind seat may limp, so every pool over-limp maps to a fold (pool-lock: "no call act -> fold"); the limper
+     is artificially isolated;
+   - the pool iso-raises a limp with its whole open range (bots: "limps do not count"), all 7 seats get that chance, then calls the
+     limp-reraise on `play + log2(1+toCall)*1.6/stick`; so limp-reraising AA..TT farms loose iso-raises;
+   - an open raise, by contrast, gets at most 1 cold caller (MAX_COLD_CALLS 1), so the multiway value of raising premiums vs loose
+     callers is cut off.
+   Result: UTG..BTN premiums limped 100%, UTG..HJ opened 0.0% (before table below).
+   Fix (solve setup, no tree change, no new solver): **limp lock** (`POOL_LIMPLOCK`, default 1), the 6-max limp solve's rule
+   (tools/solve-limp.js) carried into the pool solve. An open-limp act (non-blind seat entering the limp extension) is played by
+   *every* seat at the bots' closed-form mixed-pool limp rate (pool-lock.js), never a free choice. At its own open-limp node the
+   traverser, with that class's limp probability, plays the pool limper (traverses the limp branch only, no regret update there:
+   this keeps teaching the limper's later nodes on the bots' limp range); otherwise it chooses among fold/raise only. Free
+   (unlocked) seats do the same. So hero first-in rows are fold/raise (limp column 0), like Balanced; the limp subtrees are
+   reached only through pool limpers on the bots' measured limp range, which is what the iso/BB-vs-limp answers need.
+   The SB complete is a base act and stays a free choice.
+3. **Run length.** 6 seeds on cores 8-13 (taskset, one core each), MemoryMax 2.5 GB each, minutes sized to finish + merge before 06:30.
+
+## Before numbers (current data/preflop-8-pool.bin, run 8, sha a472350d...)
+Raw outputs in `heal/A-POOLSOLVE/before/`.
+| Check | Result |
+|---|---|
+| run7-poolsolve-test --data | ALL OK (exit 0) |
+| run7-pool-test | PASS (exit 0) |
+| pool-answer-browser-test | ALL OK; BTN spot table pick `call` (an open-limp), Balanced `raise:2.5` |
+| pool-spots (5 sourced directions) | **2/5 MATCH**: iso MISMATCH (same), btn-open MISMATCH (more-call: limps), 3bet MATCH, bb-vs-limp MATCH, sb-complete MISMATCH (more-raise, expected less-call) |
+| poolsolve-firstin-test (new gate) | **FAIL 6/6** first-in seats UTG..BTN |
+
+First-in before (table open/limp/fold vs Balanced open; premiums = AA KK QQ JJ TT AKs AKo AQs):
+| seat | table open/limp/fold | Balanced open | premiums raise/limp |
+|---|---|---|---|
+| UTG | 0.0/16.6/83.4 | 10.2 | 0.0/100.0 |
+| UTG1 | 0.0/18.3/81.7 | 11.8 | 0.0/100.0 |
+| MP | 0.0/21.0/79.0 | 14.5 | 0.0/100.0 |
+| HJ | 0.0/25.4/74.6 | 19.0 | 0.0/100.0 |
+| CO | 7.7/31.4/60.9 | 26.3 | 0.0/100.0 |
+| BTN | 68.4/31.6/0.1 | 45.9 | 0.0/100.0 |
+| SB (reported) | raise 94.7 / complete 5.3 | 7.1 raise / 54.3 complete | 0.6/99.4 complete |
+
+## What decides un-withholding first-in answers
+`tools/heal/poolsolve-firstin-test.js` (exit 0/1): per first-in node UTG..BTN, premiums limp <= 5% (no class > 10%), premiums raise
+>= 90%, open share within 0.5x..3x Balanced, open-limps <= 10%. Plus pool-spots btn-open (BTN) and sb-complete (SB). The guard
+(js/app.js clubFirstIn, R7-D14) is not edited by this lane tonight; the apply script reports whether it can be lifted.
+
+## Dev solve evidence
+(filled below after the 14-min dev solve)
+
+## Overnight run
+(filled below at launch)
+
+## Notes for the overseer
+- No 7-max pool file exists (data/ has only preflop-8-pool.*; the app's loadPoolBig(7) resolves null), so there is no 7-max sibling to re-solve.
+- Persona hash printed by the solve is now b5c99d099d0324af (was 56d2a2e0a1e0d8a6 in run 8): HEAL W1-POOL retuned the *postflop* CLUB_PERSONAS
+  fields; the preflop fields the lock reads (play, raise, threeBet, stick, noise) are unchanged.
+- Known model limits kept (not this lane): one limper max in the tree (over-limps fold), 1 cold caller per raise level, flat realization.
+  SOLVE-SPEC v1 proposes 2 limpers / 2 cold callers; that is a tree (and app decode) change.
+- pool-spots sb-complete's rule picks the largest change; a table SB that raises instead of completing reads "more-raise", not "less-call",
+  even though both mean "complete less".

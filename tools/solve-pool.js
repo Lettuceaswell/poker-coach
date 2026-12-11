@@ -8,10 +8,21 @@
 // every opponent seat draws a hidden archetype from CLUB_WEIGHTS and, with probability p (per seat per deal), plays the closed-
 // form pool policy (tools/pool-lock.js, from js/bots.js) all hand; otherwise it plays its own current strategy. Solved rows
 // start from the Balanced base (POOL_BASE, default data/preflop-8.bin else the poker-solve8 interim) as pseudo-regrets PRIOR,
-// so a node nobody visits keeps the base row. Terminals as tools/solve.js: flat realization, 5% rake capped 8 BB at showdown.
+// so a node nobody visits keeps the base row. Terminals as tools/solve.js: flat realization, 5% rake capped POOL_RAKE_CAP BB
+// (default 6 BB = SOLVE-SPEC 0.05/0.10; run 7/8 used 8) at showdown.
+// HEAL A-POOLSOLVE limp lock (POOL_LIMPLOCK, default 1): an open-limp act (a non-blind seat entering the limp extension;
+// the SB complete is a base act and stays free) is played by EVERY seat at the bots' closed-form limp rate (pool-lock.js,
+// weights-mixed pool) and is never a free choice. Locked seats already did; now the traverser and free seats do too: at its
+// own open-limp node the traverser, with that class's limp probability, plays the pool limper (traverses the limp branch
+// only, no regret update here; that teaches the limper's later nodes on the bots' limp range) and otherwise chooses among
+// fold/raise only. Run 7/8 let the traverser limp freely; the 1-limper tree turns every over-limp behind it into a fold and
+// the pool iso-raises over a limp with its whole open range ("limps do not count"), so limp-reraising premiums printed in
+// the model and UTG..BTN first-in raised ~0% (B-085, R7-D14). Hero first-in rows now hold fold/raise only (limp 0), as Balanced.
+// Output: POOL_OUT (default data) gets preflop-8-pool.{bin,vis,log} and preflop-8-pool.stamp.json (SOLVE-SPEC §4 style).
 import fs from 'fs';
 import crypto from 'crypto';
-import { spawn } from 'child_process';
+import { spawn, execFileSync } from 'child_process';
+import os from 'os';
 import { postflopRank, STACK } from '../js/preflop-tree.js';
 import { expandBase } from '../js/preflop-limp.js';
 import { buildPoolTree } from '../js/preflop-pool.js';
@@ -21,6 +32,8 @@ import { ARCH, ARCH_W, PERSONA_HASH, nodeSituations, lockTables } from './pool-l
 
 const N = 8, PRIOR = +(process.env.POOL_PRIOR || 10);
 const P_DEFAULT = +(process.env.POOL_P || 0.7);
+const LIMPLOCK = process.env.POOL_LIMPLOCK === undefined ? 1 : +process.env.POOL_LIMPLOCK;
+const POOL_OUT = process.env.POOL_OUT || 'data';
 const mode = process.argv[2];
 const t0 = Date.now();
 const L = buildPoolTree(N);
@@ -35,11 +48,13 @@ const NP = new Int8Array(nodes.length).fill(-1), NK = new Uint8Array(nodes.lengt
 let nact = 0;
 for (const nd of nodes) if (!nd.term) nact += nd.acts.length;
 const AN = new Int32Array(nact), AT = new Uint8Array(nact);
+const LIMPA = new Int8Array(nodes.length).fill(-1); // index of the open-limp act (enters the limp extension), -1 if none
 { let k = 0;
   for (const nd of nodes) {
     AS[nd.id] = k;
     if (nd.term) continue;
     NP[nd.id] = nd.p; NK[nd.id] = nd.acts.length;
+    nd.acts.forEach((a, i) => { if (a.limp && a.t === 'c') LIMPA[nd.id] = i; });
     for (const a of nd.acts) { AN[k] = a.next; AT[k] = TCODE[a.t]; k++; }
   }
   AS[nodes.length] = k; }
@@ -68,7 +83,7 @@ const setSeed = s => { seed = s >>> 0 || 1; };
 const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
 
 // ---- terminal model (tools/solve.js; rake 5% cap 8 BB, showdown only) ----
-const RAKE = 0.05, RAKE_CAP = 8;
+const RAKE = 0.05, RAKE_CAP = +(process.env.POOL_RAKE_CAP || 6);
 const util = new Float64Array(8);
 function realization(live, cls) {
   const order = live.slice().sort((a, b) => postflopRank(N, a) - postflopRank(N, b));
@@ -139,7 +154,7 @@ function runMain() {
   const log = (...a) => { const s = a.join(' '); console.log(s); fs.appendFileSync(`${OUTD}/seed${SEED}.log`, s + '\n'); };
   const bb = baseBytes();
   log(`pool solve: ${nodes.length} nodes (${L.baseCount} base), ${size} entries, ${MINUTES} min, seed ${SEED}, p ${P}, prior ${PRIOR}, build ${Date.now() - t0} ms`);
-  log(`base ${BASE_FILE} sha256 ${sha(bb)} persona-hash ${PERSONA_HASH} rake 0.05 cap ${RAKE_CAP}`);
+  log(`base ${BASE_FILE} sha256 ${sha(bb)} persona-hash ${PERSONA_HASH} rake 0.05 cap ${RAKE_CAP} limplock ${LIMPLOCK}`);
   // Lazy per-node arrays: [regret (169*k) | average-strategy sum (169*k)], created at the first visit with the Balanced row as
   // the prior (PRIOR pseudo-regrets). A node never reached keeps its prior row, so memory follows what the run actually touches.
   const EX = expandBase(L, bb, OFF, size);
@@ -169,12 +184,21 @@ function runMain() {
     let s = 0;
     for (let a = 0; a < k; a++) { const r = A[off + a]; free[a] = r > 0 ? r : 0; s += free[a]; }
     if (s > 0) for (let a = 0; a < k; a++) free[a] /= s; else for (let a = 0; a < k; a++) free[a] = 1 / k;
+    const li = LIMPLOCK ? LIMPA[id] : -1;
+    let lp = 0;
+    if (li >= 0) { // the open limp is never a free choice: the free strategy is over the other acts
+      lp = LOCK[ARCH.length][SIT.key[id]][c * 3 + 1];
+      s = 0; free[li] = 0;
+      for (let a = 0; a < k; a++) s += free[a];
+      if (s > 0) for (let a = 0; a < k; a++) free[a] /= s; else for (let a = 0; a < k; a++) free[a] = a === li ? 0 : 1 / (k - 1);
+    }
     if (p === tr) {
+      if (li >= 0 && rnd() < lp) return traverse(AN[a0 + li], tr, hands, cls, depth + 1); // plays the pool limper this deal
       const V = VISN[id] || (VISN[id] = new Uint16Array(169));
       if (V[c] < 65535) V[c]++;
       const v = S.v; let ev = 0;
-      for (let a = 0; a < k; a++) { v[a] = traverse(AN[a0 + a], tr, hands, cls, depth + 1); ev += free[a] * v[a]; }
-      for (let a = 0; a < k; a++) A[off + a] += v[a] - ev;
+      for (let a = 0; a < k; a++) { if (a === li) { v[a] = 0; continue; } v[a] = traverse(AN[a0 + a], tr, hands, cls, depth + 1); ev += free[a] * v[a]; }
+      for (let a = 0; a < k; a++) if (a !== li) A[off + a] += v[a] - ev;
       return ev;
     }
     if (locked[p]) {
@@ -183,6 +207,7 @@ function runMain() {
       return traverse(AN[a0 + sampleIdx(sg, k)], tr, hands, cls, depth + 1);
     }
     for (let a = 0; a < k; a++) A[m + off + a] += free[a];
+    if (li >= 0 && rnd() < lp) return traverse(AN[a0 + li], tr, hands, cls, depth + 1);
     return traverse(AN[a0 + sampleIdx(free, k)], tr, hands, cls, depth + 1);
   }
   const avgRow = (id, c, out) => {
@@ -202,7 +227,11 @@ function runMain() {
       for (let c = 0; c < 169; c++) { avgRow(id, c, out); for (let a = 0; a < w.length; a++) w[a] += COMBOS[c] * out[a]; tot += COMBOS[c]; }
       return `${lbl} ${Array.from(w, (x, i) => 'fcr'[AT[AS[id] + i]] + ' ' + (100 * x / tot).toFixed(1) + '%').join(' ')}`;
     };
-    return [line('UTG first in', 0), line('UTG1 vs UTG limp', UTG_LIMP)].join(' | ');
+    const prem = [12 * 13 + 12, 11 * 13 + 11, 10 * 13 + 10, 9 * 13 + 9, 12 * 13 + 11, 11 * 13 + 12]; // AA KK QQ JJ AKs AKo
+    const pr = new Float64Array(NK[0]); let pt = 0;
+    for (const c of prem) { avgRow(0, c, out); for (let a = 0; a < pr.length; a++) pr[a] += COMBOS[c] * out[a]; pt += COMBOS[c]; }
+    const premTxt = 'UTG AA-JJ,AK ' + Array.from(pr, (x, i) => 'fcr'[AT[AS[0] + i]] + ' ' + (100 * x / pt).toFixed(1) + '%').join(' ');
+    return [line('UTG first in', 0), premTxt, line('UTG1 vs UTG limp', UTG_LIMP)].join(' | ');
   }
   function save(it) {
     const bytes = EX.slice(), row = new Float64Array(8);
@@ -284,24 +313,45 @@ function mergeMain() {
     }
     vis[nd.id] = Math.min(255, Math.round(Math.log2(nodeVis + 1) * 4));
   }
-  fs.writeFileSync('data/preflop-8-pool.bin', out);
-  fs.writeFileSync('data/preflop-8-pool.vis', vis);
+  fs.mkdirSync(POOL_OUT, { recursive: true });
+  fs.writeFileSync(`${POOL_OUT}/preflop-8-pool.bin`, out);
+  fs.writeFileSync(`${POOL_OUT}/preflop-8-pool.vis`, vis);
   const totalIt = runs.reduce((s, r) => s + r.it, 0);
   const seedLogs = seeds.map(s => { try { return fs.readFileSync(`${OUTD}/seed${s}.log`, 'utf8').split('\n').slice(0, 2).join(' / '); } catch { return ''; } });
   const lines = [
     `vs-this-table preflop file: ${nodes.length} nodes (${L.baseCount} base, ${nodes.length - L.baseCount} limp-extension), ${size} entries, buildPoolTree(8) = buildLimpTree(8, 1)`,
     `method: ES-MCCFR restricted-Nash-style best response, every seat traverser; opponents play the locked pool policy w.p. p per seat per deal else their free strategy; hidden archetype per seat per deal by CLUB_WEIGHTS`,
     `p ${process.env.POOL_P || P_DEFAULT} (chosen on tuning seeds 1-99, see the tune lines in the log), prior ${PRIOR}, rake 0.05 cap ${RAKE_CAP} at showdown, persona-hash ${PERSONA_HASH}`,
+    `limp lock ${LIMPLOCK}: ${LIMPLOCK ? 'open limps (non-blind, entering the limp extension) played by every seat at the bots\' mixed-pool limp rate, never a free choice; hero first-in rows are fold/raise only (SB complete stays free)' : 'off (run 7/8 behaviour: the traverser may open-limp freely)'}`,
     `seeds ${seeds.join(',')} per-seed it ${runs.map(r => r.it).join(',')} total it ${totalIt}`,
     `nodes reached by at least one seed: ${touched} of ${nodes.filter(n => !n.term).length} decision nodes; the rest keep the Balanced prior row (vis 0)`,
     `rows with no Balanced row and no visits (limp-extension nodes nobody reached) filled with the pool-average policy: ${filled} node-class rows`,
     `base ${BASE_FILE} sha256 ${sha(baseBytes())}`,
     `merge: visit-weighted per node+class (traverser visits, Uint16 saturating at 65535 per seed); vis byte = round(log2(visits+1)*4)`,
-    `sha256 ${sha(out)} data/preflop-8-pool.bin`,
-    `sha256 ${sha(vis)} data/preflop-8-pool.vis`,
+    `sha256 ${sha(out)} preflop-8-pool.bin`,
+    `sha256 ${sha(vis)} preflop-8-pool.vis`,
     ...seedLogs.map((l, i) => `seed ${seeds[i]} head: ${l}`),
   ];
-  fs.writeFileSync('data/preflop-8-pool.log', lines.join('\n') + '\n');
+  fs.writeFileSync(`${POOL_OUT}/preflop-8-pool.log`, lines.join('\n') + '\n');
+  // stamp (SOLVE-SPEC §4): spec sha, commit, input shas, seeds/minutes/iterations, rake, quality (visit share), host
+  const git = (...a) => { try { return execFileSync('git', a, { encoding: 'utf8' }).trim(); } catch { return null; } };
+  const seedHead = s => { try { return fs.readFileSync(`${OUTD}/seed${s}.log`, 'utf8').split('\n')[0]; } catch { return ''; } };
+  const minutes = seeds.map(s => +((seedHead(s).match(/, ([\d.]+) min,/) || [])[1] || 0));
+  const solveFiles = ['tools/solve-pool.js', 'tools/pool-lock.js', 'tools/limp-lock.js', 'js/preflop-pool.js', 'js/preflop-limp.js', 'js/preflop-tree.js', 'js/bots.js'];
+  const stamp = {
+    v: 1, kind: 'preflop-8-pool',
+    specSha: sha(fs.readFileSync('SOLVE-SPEC.md')), commit: git('rev-parse', 'HEAD'),
+    dirty: (git('status', '--porcelain', '--', ...solveFiles) || '') !== '',
+    inputs: { 'data/eq169.bin': sha(fs.readFileSync('data/eq169.bin')), base: { file: BASE_FILE, sha256: sha(baseBytes()) }, personaHash: PERSONA_HASH,
+      solveFiles: Object.fromEntries(solveFiles.map(f => [f, sha(fs.readFileSync(f))])) },
+    rake: { pct: RAKE, capBB: RAKE_CAP, stake: '0.05/0.10', where: 'showdown terminals only (no flop, no drop)' },
+    limpLock: LIMPLOCK, p: +(process.env.POOL_P || P_DEFAULT), prior: PRIOR,
+    seeds, minutes, iterations: runs.map(r => r.it), totalIterations: totalIt,
+    quality: { decisionNodesReached: touched, decisionNodes: nodes.filter(n => !n.term).length, filledRows: filled },
+    outputs: { 'preflop-8-pool.bin': sha(out), 'preflop-8-pool.vis': sha(vis) },
+    host: os.hostname(), built: new Date().toISOString(),
+  };
+  fs.writeFileSync(`${POOL_OUT}/preflop-8-pool.stamp.json`, JSON.stringify(stamp, null, 1) + '\n');
   console.log(lines.join('\n'));
 }
 

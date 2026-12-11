@@ -1,0 +1,212 @@
+[
+ {
+  "seat": "UTG",
+  "table": {
+   "f": 0.8342048084316682,
+   "c": 0.16579519156833172,
+   "r": 0
+  },
+  "balanced": {
+   "f": 0.8979031733356994,
+   "c": 0,
+   "r": 0.10209682666430071
+  },
+  "premiums": {
+   "f": 0,
+   "c": 1,
+   "r": 0
+  },
+  "worstPremiumLimp": {
+   "cls": "TT",
+   "limp": 1
+  },
+  "gated": true,
+  "pass": false,
+  "why": [
+   "premiums limp 100.0% > 5%",
+   "TT limps 100.0% > 10%",
+   "premiums raise 0.0% < 90%",
+   "opens 0.0% vs Balanced 10.2% (outside 0.5x..3x)",
+   "open-limps 16.6% > 10%"
+  ]
+ },
+ {
+  "seat": "UTG1",
+  "table": {
+   "f": 0.8167803895691006,
+   "c": 0.18321961043089935,
+   "r": 0
+  },
+  "balanced": {
+   "f": 0.8818146866589771,
+   "c": 0,
+   "r": 0.11818531334102268
+  },
+  "premiums": {
+   "f": 0,
+   "c": 1,
+   "r": 0
+  },
+  "worstPremiumLimp": {
+   "cls": "TT",
+   "limp": 1
+  },
+  "gated": true,
+  "pass": false,
+  "why": [
+   "premiums limp 100.0% > 5%",
+   "TT limps 100.0% > 10%",
+   "premiums raise 0.0% < 90%",
+   "opens 0.0% vs Balanced 11.8% (outside 0.5x..3x)",
+   "open-limps 18.3% > 10%"
+  ]
+ },
+ {
+  "seat": "MP",
+  "table": {
+   "f": 0.790411925516813,
+   "c": 0.2095880744831869,
+   "r": 0
+  },
+  "balanced": {
+   "f": 0.8549019607843137,
+   "c": 0,
+   "r": 0.14509803921568626
+  },
+  "premiums": {
+   "f": 0,
+   "c": 1,
+   "r": 0
+  },
+  "worstPremiumLimp": {
+   "cls": "TT",
+   "limp": 1
+  },
+  "gated": true,
+  "pass": false,
+  "why": [
+   "premiums limp 100.0% > 5%",
+   "TT limps 100.0% > 10%",
+   "premiums raise 0.0% < 90%",
+   "opens 0.0% vs Balanced 14.5% (outside 0.5x..3x)",
+   "open-limps 21.0% > 10%"
+  ]
+ },
+ {
+  "seat": "HJ",
+  "table": {
+   "f": 0.745588976110153,
+   "c": 0.2543637510214238,
+   "r": 0.00004727286842338745
+  },
+  "balanced": {
+   "f": 0.8095525389643037,
+   "c": 0,
+   "r": 0.19044746103569632
+  },
+  "premiums": {
+   "f": 0,
+   "c": 1,
+   "r": 0
+  },
+  "worstPremiumLimp": {
+   "cls": "TT",
+   "limp": 1
+  },
+  "gated": true,
+  "pass": false,
+  "why": [
+   "premiums limp 100.0% > 5%",
+   "TT limps 100.0% > 10%",
+   "premiums raise 0.0% < 90%",
+   "opens 0.0% vs Balanced 19.0% (outside 0.5x..3x)",
+   "open-limps 25.4% > 10%"
+  ]
+ },
+ {
+  "seat": "CO",
+  "table": {
+   "f": 0.6089921287350227,
+   "c": 0.3135925479204639,
+   "r": 0.07741532334451341
+  },
+  "balanced": {
+   "f": 0.7374086889657823,
+   "c": 0,
+   "r": 0.2625913110342176
+  },
+  "premiums": {
+   "f": 0,
+   "c": 1,
+   "r": 0
+  },
+  "worstPremiumLimp": {
+   "cls": "TT",
+   "limp": 1
+  },
+  "gated": true,
+  "pass": false,
+  "why": [
+   "premiums limp 100.0% > 5%",
+   "TT limps 100.0% > 10%",
+   "premiums raise 0.0% < 90%",
+   "opens 7.7% vs Balanced 26.3% (outside 0.5x..3x)",
+   "open-limps 31.4% > 10%"
+  ]
+ },
+ {
+  "seat": "BTN",
+  "table": {
+   "f": 0.0007097861769142045,
+   "c": 0.3155709342560554,
+   "r": 0.6837192795670306
+  },
+  "balanced": {
+   "f": 0.5409990240440068,
+   "c": 0,
+   "r": 0.45900097595599315
+  },
+  "premiums": {
+   "f": 0,
+   "c": 1,
+   "r": 0
+  },
+  "worstPremiumLimp": {
+   "cls": "TT",
+   "limp": 1
+  },
+  "gated": true,
+  "pass": false,
+  "why": [
+   "premiums limp 100.0% > 5%",
+   "TT limps 100.0% > 10%",
+   "premiums raise 0.0% < 90%",
+   "open-limps 31.6% > 10%"
+  ]
+ },
+ {
+  "seat": "SB",
+  "table": {
+   "f": 0,
+   "c": 0.05279626179280158,
+   "r": 0.947203738207199
+  },
+  "balanced": {
+   "f": 0.38654955194747587,
+   "c": 0.5427439150622542,
+   "r": 0.07070653299027
+  },
+  "premiums": {
+   "f": 0,
+   "c": 0.9935686274509804,
+   "r": 0.006431372549019607
+  },
+  "worstPremiumLimp": {
+   "cls": "JJ",
+   "limp": 1
+  },
+  "gated": false,
+  "pass": null,
+  "why": []
+ }
+]
