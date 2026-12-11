@@ -1,0 +1,82 @@
+[
+ {
+  "id": "iso",
+  "expect": "more-raise",
+  "got": "same",
+  "match": false,
+  "table": {
+   "raise": 0.9990196078431373,
+   "call": 0,
+   "fold": 0.000980392156862745
+  },
+  "balanced": {
+   "raise": 1,
+   "call": 0,
+   "fold": 0
+  }
+ },
+ {
+  "id": "btn-open",
+  "expect": "more-raise",
+  "got": "same",
+  "match": false,
+  "table": {
+   "raise": 0.9705882352941176,
+   "call": 0,
+   "fold": 0.029411764705882353
+  },
+  "balanced": {
+   "raise": 0.9637254901960784,
+   "call": 0,
+   "fold": 0.03627450980392157
+  }
+ },
+ {
+  "id": "3bet-fish-open",
+  "expect": "more-raise",
+  "got": "more-raise",
+  "match": true,
+  "table": {
+   "raise": 1,
+   "call": 0,
+   "fold": 0
+  },
+  "balanced": {
+   "raise": 0.8771241830065359,
+   "call": 0.12287581699346406,
+   "fold": 0
+  }
+ },
+ {
+  "id": "bb-vs-limp",
+  "expect": "more-raise",
+  "got": "less-call",
+  "match": false,
+  "table": {
+   "raise": 0.9558823529411764,
+   "call": 0.04411764705882353,
+   "fold": 0
+  },
+  "balanced": {
+   "raise": 0.03431372549019608,
+   "call": 0.9656862745098039,
+   "fold": 0
+  }
+ },
+ {
+  "id": "sb-complete",
+  "expect": "less-call",
+  "got": "more-raise",
+  "match": false,
+  "table": {
+   "raise": 0.8382352941176471,
+   "call": 0.03725490196078431,
+   "fold": 0.12450980392156863
+  },
+  "balanced": {
+   "raise": 0,
+   "call": 0.5,
+   "fold": 0.5
+  }
+ }
+]

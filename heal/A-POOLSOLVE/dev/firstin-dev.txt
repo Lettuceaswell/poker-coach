@@ -1,0 +1,9 @@
+seat | table open/limp/fold | Balanced open/fold | premiums raise/limp | worst premium limp | verdict
+UTG | 7.5%/0.0%/92.5% | 10.2%/89.8% | 100.0%/0.0% | - 0.0% | PASS
+UTG1 | 9.3%/0.0%/90.7% | 11.8%/88.2% | 100.0%/0.0% | - 0.0% | PASS
+MP | 11.6%/0.0%/88.4% | 14.5%/85.5% | 100.0%/0.0% | - 0.0% | PASS
+HJ | 17.1%/0.0%/82.9% | 19.0%/81.0% | 100.0%/0.0% | - 0.0% | PASS
+CO | 32.1%/0.0%/67.9% | 26.3%/73.7% | 100.0%/0.0% | - 0.0% | PASS
+BTN | 88.6%/0.0%/11.4% | 45.9%/54.1% | 99.9%/0.0% | - 0.0% | PASS
+SB | 88.8%/7.9%/3.3% | 7.1%/54.3% complete/38.7% | 8.0%/91.8% | QQ 100.0% | reported only
+ALL OK: first-in table answers UTG..BTN pass (out/dev/final/preflop-8-pool.bin)

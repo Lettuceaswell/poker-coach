@@ -1,0 +1,25 @@
+spot | hero hand | vs-this-table (fold/call/raise %) | Balanced | est
+iso | KJo | 0/0/100 | 0/0/100 | exact
+iso | A9o | 0/0/100 | 0/0/100 | exact
+iso | 98s | 4/0/96 | 0/0/100 | exact
+iso | 77 | 0/0/100 | 0/0/100 | exact
+  ==> Isolate one limper (BTN; UTG limps, others fold): expected more-raise; got same; MISMATCH; avg table r/c/f 99/0/1 Balanced 100/0/0; why: pool limpers are weak and fold to a raise or call badly; Balanced treats the limp as dead money
+btn-open | K9o | 0/24/76 | 0/0/100 | exact
+btn-open | Q8o | 0/2/98 | 0/0/100 | exact
+btn-open | A5o | 0/18/82 | 0/0/100 | exact
+btn-open | 96s | 0/2/98 | 15/0/85 | exact
+  ==> BTN open, folded to hero: expected more-raise; got more-call; MISMATCH; avg table r/c/f 89/11/0 Balanced 96/0/4; why: blinds are loose-passive callers and rarely 3-bet, so marginal hands that win on the flop gain
+3bet-fish-open | AQo | 0/0/100 | 0/3/97 | exact
+3bet-fish-open | JJ | 0/0/100 | 0/0/100 | exact
+3bet-fish-open | KQs | 0/0/100 | 0/34/66 | exact
+  ==> 3-bet over a UTG1 open (BTN; UTG1 raises 2.5x): expected more-raise; got more-raise; MATCH; avg table r/c/f 100/0/0 Balanced 88/12/0; why: the pool calls and under-4-bets, so strong value hands should put more money in
+bb-vs-limp | T9s | 0/89/11 | 0/95/5 | estimate (few hands seen here)
+bb-vs-limp | K8o | 0/67/33 | 0/100/0 | estimate (few hands seen here)
+bb-vs-limp | Q7s | 0/14/86 | 0/99/1 | estimate (few hands seen here)
+bb-vs-limp | J5o | 0/18/82 | 0/92/8 | estimate (few hands seen here)
+  ==> BB after UTG limp and SB complete: expected more-raise; got less-call; MISMATCH; avg table r/c/f 53/47/0 Balanced 3/97/0; why: weak limpers fold to a raise; BB closes the action with position-less but initiative-rich raises
+sb-complete | 85o | 13/2/86 | 100/0/0 | estimate (few hands seen here)
+sb-complete | K4s | 31/11/58 | 0/100/0 | estimate (few hands seen here)
+sb-complete | Q9o | 0/1/99 | 0/100/0 | estimate (few hands seen here)
+sb-complete | 64s | 4/0/96 | 100/0/0 | estimate (few hands seen here)
+  ==> SB, folded to hero: expected less-call; got more-raise; MISMATCH; avg table r/c/f 85/4/12 Balanced 0/50/50; why: pool BBs raise much of their range over a completion, so completing loses its cheap-flop advantage

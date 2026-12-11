@@ -1,0 +1,9 @@
+seat | table open/limp/fold | Balanced open/fold | premiums raise/limp | worst premium limp | verdict
+UTG | 0.0%/12.2%/87.8% | 10.2%/89.8% | 0.0%/100.0% | TT 100.0% | FAIL premiums limp 100.0% > 5%; TT limps 100.0% > 10%; premiums raise 0.0% < 90%; opens 0.0% vs Balanced 10.2% (outside 0.5x..3x); open-limps 12.2% > 10%
+UTG1 | 0.0%/13.6%/86.3% | 11.8%/88.2% | 0.0%/100.0% | TT 100.0% | FAIL premiums limp 100.0% > 5%; TT limps 100.0% > 10%; premiums raise 0.0% < 90%; opens 0.0% vs Balanced 11.8% (outside 0.5x..3x); open-limps 13.6% > 10%
+MP | 0.1%/15.7%/84.2% | 14.5%/85.5% | 0.0%/100.0% | TT 100.0% | FAIL premiums limp 100.0% > 5%; TT limps 100.0% > 10%; premiums raise 0.0% < 90%; opens 0.1% vs Balanced 14.5% (outside 0.5x..3x); open-limps 15.7% > 10%
+HJ | 1.6%/17.8%/80.6% | 19.0%/81.0% | 0.0%/100.0% | TT 100.0% | FAIL premiums limp 100.0% > 5%; TT limps 100.0% > 10%; premiums raise 0.0% < 90%; opens 1.6% vs Balanced 19.0% (outside 0.5x..3x); open-limps 17.8% > 10%
+CO | 11.8%/22.3%/66.0% | 26.3%/73.7% | 0.0%/100.0% | TT 100.0% | FAIL premiums limp 100.0% > 5%; TT limps 100.0% > 10%; premiums raise 0.0% < 90%; opens 11.8% vs Balanced 26.3% (outside 0.5x..3x); open-limps 22.3% > 10%
+BTN | 69.8%/23.1%/7.1% | 45.9%/54.1% | 0.1%/99.9% | TT 100.0% | FAIL premiums limp 99.9% > 5%; TT limps 100.0% > 10%; premiums raise 0.1% < 90%; open-limps 23.1% > 10%
+SB | 87.5%/8.9%/3.6% | 7.1%/54.3% complete/38.7% | 20.7%/79.2% | QQ 100.0% | reported only
+FAILED: 6 of 6 first-in seats (UTG..BTN) fail; keep the first-in guard
