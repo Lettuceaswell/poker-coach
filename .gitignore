@@ -9,3 +9,4 @@ tools/solve9/claims/
 
 # side checkouts (HEAL lanes, vibe contest): own worktrees, not part of the app
 lanes/
+research/private/
