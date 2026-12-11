@@ -8,15 +8,16 @@ Stacks are the seat's stack in BB when the screenshot was taken (blank = not on 
 A player shows up at your table in proportion to how much they play, so each profile is already a draw weighted by playing time.
 Use the plain mean over players. Weighting again by total hands would double-count the grinders (P09 alone has 287k hands).
 
-## Running totals (2026-12-11, 19 players, 3 tables, $4-ish NLH)
-| | mean VPIP | mean PFR | median VPIP |
-|---|---|---|---|
-| all 19 | 33.9 | 13.8 | 29 |
-| 16 with 1000+ hands | 36.1 | 13.6 | 37 |
+## Running totals (2026-12-11, 33 players, tables A-C 6 seats, D unknown seats, ~$4 NLH)
+| | mean VPIP | mean PFR | median VPIP | VPIP spread | VPIP/PFR correlation |
+|---|---|---|---|---|---|
+| all 33 | 35.3 | 13.8 | 31 | 15.1 | 0.04 |
+| 29 with 1000+ hands | 36.8 | 13.8 | 35 | 15.4 | 0.03 |
 
-Batch 1 (first 16) alone: 36.4 / 14.3, 1000+ hands 39.6 / 14.2.
+Shape of the 29 with 1000+ hands (VPIP bucket: players): 20 or less: 3, 21-30: 10, 31-40: 5, 41+ with PFR 10 or less: 4, 41+ raising: 7.
+So about a third are 21-30 regs, a quarter are loose raisers, and one in seven is a loose limper.
 
-Against the frozen gauge (tools/score/v7/POOL.md): table VPIP band 32-40 and PFR band 12-18 both hold.
+Table D rows (P20-P33) came from cropped profile cards with no table view, so stacks and seat count are unknown.
 
 What the cards show that the model gets wrong:
 1. **Big fish are passive.** 67/5, 58/5, 54/15, 39/1: loose players hardly raise. The model's big fish is 55/19 (pokermda).
