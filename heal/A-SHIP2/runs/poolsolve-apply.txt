@@ -1,0 +1,48 @@
+stamp: commit 2f1494f238 seeds 201,202,203,204,205,206 minutes 410,410,410,410,410,410 total it 798400000 rake 0.05/6 BB limpLock 1
+-rw-r--r-- 1 lettuceaswell lettuceaswell 88484513 Dec 11 06:01 data/preflop-8-pool.bin
+-rw-r--r-- 1 lettuceaswell lettuceaswell 13409562 Dec 11 06:01 data/preflop-8-pool.bin.gz
+-rw-r--r-- 1 lettuceaswell lettuceaswell     3437 Dec 11 06:01 data/preflop-8-pool.log
+-rw-r--r-- 1 lettuceaswell lettuceaswell     1900 Dec 11 06:01 data/preflop-8-pool.stamp.json
+-rw-r--r-- 1 lettuceaswell lettuceaswell   523578 Dec 11 06:01 data/preflop-8-pool.vis
+-rw-r--r-- 1 lettuceaswell lettuceaswell   186921 Dec 11 06:01 data/preflop-8-pool.vis.gz
+run7-poolsolve-test exit 0
+run7-pool-test exit 0
+pool-answer-browser-test exit 0
+pool-spots exit 0
+firstin exit 1
+
+== pool-spots: before -> after ==
+iso             expect more-raise  before same        MISMATCH after same        MISMATCH
+btn-open        expect more-raise  before more-call   MISMATCH after same        MISMATCH
+3bet-fish-open  expect more-raise  before more-raise  MATCH    after more-raise  MATCH
+bb-vs-limp      expect more-raise  before more-raise  MATCH    after more-raise  MATCH
+sb-complete     expect less-call   before more-raise  MISMATCH after more-raise  MISMATCH
+sourced directions passing: before 2/5, after 2/5
+
+== first-in (premiums no longer limp-trapped?) ==
+before:
+FAILED: 6 of 6 first-in seats (UTG..BTN) fail; keep the first-in guard
+after:
+node:fs:782
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'data/preflop-8.bin'
+    at Object.openSync (node:fs:782:18)
+    at Object.readFileSync (node:fs:628:35)
+    at file:///home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2/tools/heal/poolsolve-firstin-test.js:22:77
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'data/preflop-8.bin'
+}
+
+Node.js v26.13.1
+
+== browser answer (BTN, KJo-ish spot) ==
+{"info":{"poolNodes":523578,"poolBytes":88484513},"ms":1062,"t":{"fold":0,"call":0,"raise:2.5":1},"b":{"fold":0,"raise:2.5":1},"pick":"raise:2.5","pickB":"raise:2.5"}
+
+hard checks: all pass. first-in gate: FAIL (keep the guard for the failing seats, see after/firstin.txt)

@@ -1,0 +1,14 @@
+pool tree: 523578 nodes, base 152432, build 1202 ms
+ok   baseCount equals buildTree(8) node count
+ok   every base node id keeps its player, act types, raise sizes and next ids in the pool tree
+ok   buildPoolTree(8) = buildLimpTree(8, 1)
+ok   buildLimpTree defaults unchanged (6 seats, 2 limps)
+ok   lock rows sum to 1 (worst error 4.1e-8, negatives 0) over 230 situations x 6 types x 169 classes
+ok   archetypes and weights come from js/bots.js
+persona-hash 225601635b91e866
+ok   closed form matches the real bot within 3 points in 70 cases (CO first in / facing a 2.5 BB open; max dev 1.25)
+ok   pool .bin.gz decodes to 88484513 bytes = tree size 88484513
+ok   pool .vis.gz decodes to one byte per node (523578)
+ok   gz equals the raw bin
+ok   sampled rows (426387) sum to 255 within the act count
+ALL OK

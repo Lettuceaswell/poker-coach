@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../.."
 FINAL=out/final; COMMIT=0
 for a in "$@"; do case $a in --commit) COMMIT=1;; *) FINAL=$a;; esac; done
 A=heal/A-POOLSOLVE/after; B=heal/A-POOLSOLVE/before
-CPU="taskset -c 8-13"
+CPU="${CPU:-taskset -c 8-13}"
 die() { echo "STOP: $*"; exit 2; }
 systemctl --user is-active --quiet 'heal-poolsolve-s2*' && die "seed units still running (systemctl --user list-units 'heal-poolsolve-*')"
 systemctl --user is-active --quiet heal-poolsolve-finish && die "merge still running (heal-poolsolve-finish)"

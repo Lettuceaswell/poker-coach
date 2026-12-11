@@ -31,22 +31,31 @@ if (what === 'drill' || what === 'all') {
 }
 if (what === 'firstin' || what === 'all') {
   const want = (process.env.SEATS || 'UTG,UTG1,MP,HJ,CO,BTN').split(',');
-  const app = await openApp({ profile: 'fresh-club', shotDir: `${out}/firstin` });
+  // coach Always (a new install starts on "After I act", which hides the answer until he acts)
+  const prof = '/tmp/ship2-firstin-profile.json'; fs.writeFileSync(prof, JSON.stringify({ 'poker-coach-v1': JSON.stringify({ settings: { table: 'clubwpt', seats: 8, coach: 'always' } }) }));
+  const app = await openApp({ profile: prof, shotDir: `${out}/firstin${process.env.RAISE ? '-raise' : ''}` });
   await sleep(600); await app.page.evaluate(() => window.__poker.stage.set(1)); await sleep(400);
   await app.page.click('#modeCash'); await sleep(1500);
   let got = null;
-  for (let k = 0; k < 400 && !got; k++) {
+  for (let k = 0; k < (process.env.RAISE ? 2400 : 400) && !got; k++) {
     const st = await app.page.evaluate(() => { const P = window.__poker, g = P.game(), cs = P.coach(); if (!g) return null;
       const h = g.players.find(p => p.isHero || p.hero) || g.players[g.heroSeat || 0];
-      return { street: g.street, heroTurn: g.toAct === g.players.indexOf(h) || g.toAct === g.heroSeat, firstIn: g.players.every(p => p.bet <= g.bb), pos: cs && cs.pos, tbl: !!(cs && cs.tbl), why: cs && cs.why, hand: cs && cs.hand }; });
+      return { street: g.street, heroTurn: g.toAct === g.players.indexOf(h) || g.toAct === g.heroSeat, firstIn: g.players.every(p => p.bet <= g.bb), pos: cs && cs.pos, tbl: !!(cs && cs.tbl), tblRaise: cs && cs.tbl ? cs.tbl.filter(x => x.t === 'r').reduce((a, x) => a + x.freq, 0) : 0, why: cs && cs.why, hand: cs && cs.hand }; });
     if (st && st.street === 'preflop' && st.heroTurn && st.pos) {
-      if (st.firstIn && want.includes(st.pos) && st.tbl) { got = st; break; }
+      if (st.firstIn && want.includes(st.pos) && st.tbl && (!process.env.RAISE || st.tblRaise > 0.5)) { got = st; break; }
       await app.fold().catch(() => {}); await sleep(250);
     } else await sleep(250);
   }
   await sleep(600); await app.shot('firstin-table-answer');
+  const coach = await app.page.evaluate(() => { const c = window.__poker.coach(); return c ? { hand: c.hand, pos: c.pos, tbl: c.tbl && c.tbl.map(x => [x.label, +x.freq.toFixed(3)]), bal: (c.bal || c.mix || []).map(x => [x.label, +x.freq.toFixed(3)]), why: c.why } : null; });
+  log.push({ shot: 'firstin-coach', coach, errors: [] });
+  // open the answer (tap the coach card) to show both blocks
+  await app.page.evaluate(() => { const el = document.querySelector('#status [data-answer], #status .coach, #status'); if (el) el.click(); });
+  await sleep(900); await app.shot('firstin-table-answer-open');
+  await app.page.evaluate(() => { const b = document.getElementById('panelBody'); if (b) b.scrollTop = 0; });
+  await app.shot('firstin-table-answer-open-full', true);
   log.push({ shot: 'firstin', got, status: await app.page.evaluate(() => (document.getElementById('status') || {}).innerText), errors: app.errors });
   await app.close();
 }
-fs.writeFileSync(`${out}/shots-${what}.json`, JSON.stringify(log, null, 1));
+fs.writeFileSync(`${out}/shots-${what}${process.env.RAISE ? "-raise" : ""}.json`, JSON.stringify(log, null, 1));
 for (const l of log) console.log(l.shot, 'errors:', l.errors.length, JSON.stringify(l.got || l.labels || ''));
