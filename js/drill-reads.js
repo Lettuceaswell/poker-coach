@@ -2,7 +2,7 @@
 // Levi, 2026-12-08: a reason that says "a maniac" must not rest on a read the screen never showed. The reads come from
 // poolbr readsFor(): [{seat, pos, arch, p, arch2?, p2?, group?, why?}], why = the one action that moved the read most.
 // Display only: never written into spot.reads (that field is his own read-the-table answer, which the posterior uses).
-export const READ_NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac' };
+export const READ_NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac', nit: 'a nit' };
 const tenths = (p) => Math.max(1, Math.min(9, Math.round(p * 10)));
 // one opponent: the full sentence; several: one short line each (no second type), so a 4-way spot still fits above the buttons
 export function readOne(r, short = false) {

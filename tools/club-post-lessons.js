@@ -17,7 +17,7 @@ import { chen, equity, evalHand, category, rankOf } from '../js/cards.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv0 = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 }, SEED0 = 9200000 + (isMainThread ? +argv0('--seed-offset', 0) : workerData.off), CHUNK = 10000; // --seed-offset: independent replication block
-const PASSIVE = new Set(['casual', 'fish', 'bigfish']), STATION = new Set(['fish', 'bigfish']);
+const PASSIVE = new Set(['casual', 'fish', 'bigfish', 'nit']), STATION = new Set(['fish', 'bigfish']);
 
 export const RUNGS = [
   { id: 'club-post-fold-river', name: 'Fold medium hands to passive big river bets', rule: 'Fold a medium hand (25-60% against a random hand) to a big river bet or raise from a passive player', mistake: 'Call with it' },

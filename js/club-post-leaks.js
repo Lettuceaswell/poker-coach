@@ -170,7 +170,7 @@ export const STATION_MIN = 0.5;      // posterior weight (fish+bigfish) to call 
 export const handClassOf = (hero, board) => (!hero || hero.length < 2 || !board || board.length < 3 ? null : legacyClassOf(hero, board));
 
 const sumArch = (p, ks) => (p ? ks.reduce((s, k) => s + (p[k] || 0), 0) : 0);
-const PASSIVE = ['casual', 'fish', 'bigfish'], STATION = ['fish', 'bigfish'];
+const PASSIVE = ['casual', 'fish', 'bigfish', 'nit'], STATION = ['fish', 'bigfish'];
 export const potOf = (rec) => { const p = rec && ((rec.br && rec.br.pot) ?? rec.pot); return typeof p === 'number' && p > 0 ? p : undefined; };
 const optKind = (k) => String(k || '').split(':')[0];
 

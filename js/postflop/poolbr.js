@@ -35,14 +35,14 @@ import { POSITIONS } from '../preflop-tree.js';
 import { reasonFor } from '../reason.js';
 import { focusRead, ALT_READ } from '../decider.js';
 
-export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac'];
+export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac', 'nit']; // same order as bots.js CLUB_PERSONAS (nit: real-pool retune 2026-12-11)
 const SIMS = 160; // decide()'s equity sample count
 
 // ---------------------------------------------------------------- alt pools / model hash
 // 'reg': every seat is the regular. 'shifted': CLUB_WEIGHTS mix with every archetype 20% tighter
 // (stick x0.8; preflop play threshold x1.2 = a higher chen bar = fewer hands) and 20% more
 // aggressive (aggr, bluff x1.2, aggr capped at 0.95).
-const SHIFT = { stick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2, bluffR: 1.2, bluffRR: 1.2 };
+const SHIFT = { stick: 0.8, pstick: 0.8, play: 1.2, aggr: 1.2, bluff: 1.2, bluffR: 1.2, bluffRR: 1.2 };
 function shifted() {
   const out = {};
   for (const a of ARCH) {
@@ -55,7 +55,7 @@ function shifted() {
 }
 // ALT_POOLS[name] = {personas:{archetype:{play,raise,threeBet,aggr,bluff,stick,noise}}, weights:{archetype:w}} (gauge v8 reads this shape)
 export const ALT_POOLS = {
-  reg: { personas: Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }])), weights: { reg: 1, casual: 0, fish: 0, bigfish: 0, maniac: 0 } },
+  reg: { personas: Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }])), weights: { reg: 1, casual: 0, fish: 0, bigfish: 0, maniac: 0, nit: 0 } },
   shifted: { personas: shifted(), weights: { ...CLUB_WEIGHTS }, shift: SHIFT },
 };
 export function paramsFor(pool) {
@@ -377,13 +377,13 @@ function preflopProb(P, chenS, bonus, sit, action) {
   const W = P.noise * 20, mid = chenS + bonus;
   const ge = (T) => (W <= 0 ? (mid >= T ? 1 : 0) : Math.min(1, Math.max(0, (mid + W / 2 - T) / W)));
   if (sit.unopened) {
-    const pR = ge(P.raise), pP = ge(P.play);
+    const pR = ge(sit.limped && P.iso ? P.raise - P.iso : P.raise), pP = ge(P.play); // iso mirrors bots.js decide
     if (action === 'raise') return pR;
     if (action === 'fold') return 1 - pP;
     return pP - pR + (sit.canCheck ? 1 - pP : 0); // call (or BB check: either path)
   }
   const p3 = sit.rc < 4 ? ge(P.threeBet) : 0;
-  const need = P.play + Math.log2(1 + sit.toCallBB) * 1.6 / P.stick;
+  const need = P.play + Math.log2(1 + sit.toCallBB) * 1.6 / (P.pstick ?? P.stick); // mirrors bots.js decide (pstick)
   let pCall = Math.max(0, ge(need) - ge(Math.max(need, P.threeBet))) * (sit.rc < 4 ? 1 : 0) + (sit.rc < 4 ? 0 : ge(need));
   const pNon3 = 1 - p3;
   const callish = sit.toCallBB <= 0.5 ? pNon3 : pCall;
@@ -585,13 +585,15 @@ function observedActions(spot) {
     // heads-up the button is the small blind (engine.js); otherwise SB = button+1, BB = button+2
     const sbI = n === 2 ? spot.button : (spot.button + 1) % n, bbI = n === 2 ? (spot.button + 1) % n : (spot.button + 2) % n;
     bets[sbI] = sb; bets[bbI] = bb;
-    let cb = bb, rc = 0;
+    let cb = bb, rc = 0, limps = 0;
     for (const a of hist) {
       if (a.street !== 'preflop') continue;
       const toCall = Math.max(0, cb - bets[a.seat]);
       const fromBtn = (a.seat - spot.button + n) % n;
       const bonus = (fromBtn === 0 || fromBtn === n - 1) ? 1 : 0;
-      (pre[a.seat] ||= []).push({ type: a.type, bonus, unopened: cb <= bb, canCheck: toCall === 0, toCallBB: toCall / bb, rc });
+      const limped = cb <= bb && limps - (bets[a.seat] === bb && a.seat !== bbI ? 1 : 0) > 0; // iso: someone else limped (bots.js decide)
+      (pre[a.seat] ||= []).push({ type: a.type, bonus, unopened: cb <= bb, canCheck: toCall === 0, toCallBB: toCall / bb, rc, limped });
+      if (cb <= bb && a.type === 'call' && a.seat !== bbI) limps++;
       bets[a.seat] = a.amount;
       if (a.type === 'raise') { cb = Math.max(cb, a.amount); rc++; }
     }
@@ -1180,8 +1182,8 @@ function behaviour(c) {
   const mass = (ks) => ks.reduce((a, k) => a + (m[k] || 0), 0);
   const top = ARCH.reduce((a, k) => ((m[k] || 0) > (m[a] || 0) ? k : a), 'reg');
   const topOf = (ks) => ks.reduce((a, k) => ((m[k] || 0) > (m[a] || 0) ? k : a), ks[0]);
-  return { m, top, mTop: m[top] || 0, station: mass(['fish', 'bigfish']), passive: mass(['casual', 'fish', 'bigfish']), maniac: m.maniac || 0,
-    topStation: topOf(['fish', 'bigfish']), topPassive: topOf(['casual', 'fish', 'bigfish']) };
+  return { m, top, mTop: m[top] || 0, station: mass(['fish', 'bigfish']), passive: mass(['casual', 'fish', 'bigfish', 'nit']), maniac: m.maniac || 0,
+    topStation: topOf(['fish', 'bigfish']), topPassive: topOf(['casual', 'fish', 'bigfish', 'nit']) };
 }
 // Levi 2026-12-08: a reason may only lean on a read he can see. readsFor() gives, per opponent still in, the seat's position, the
 // model's top type (and a second one when it is a real alternative) and the plain betting it rests on; screens show it before he
@@ -1231,7 +1233,7 @@ export function readsFor(spot, ctx) {
     if ((m[ks[1]] || 0) >= READ_SECOND) { r.arch2 = ks[1]; r.p2 = +m[ks[1]].toFixed(2); }
     // the group a reason may name instead of a single type (buildReason subj): shown when it is sure and the single type is not
     if (r.p < READ_SURE) {
-      const loose = (m.fish || 0) + (m.bigfish || 0), passive = loose + (m.casual || 0);
+      const loose = (m.fish || 0) + (m.bigfish || 0), passive = loose + (m.casual || 0) + (m.nit || 0);
       if ((ks[0] === 'fish' || ks[0] === 'bigfish') && loose >= READ_SURE) r.group = { name: 'loose and passive', p: +loose.toFixed(2) };
       else if (ks[0] !== 'maniac' && ks[0] !== 'reg' && passive >= READ_SURE) r.group = { name: 'passive', p: +passive.toFixed(2) };
     }

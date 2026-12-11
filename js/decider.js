@@ -29,9 +29,9 @@
 import { classify, strengthLabel, preflopName, preflopNameOfClass, STRENGTH_KEYS } from './handclass.js';
 import { rule } from './rules.js';
 
-export const NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac' };
-export const TYPE_WORD = { reg: 'regular', casual: 'casual player', fish: 'calling station', bigfish: 'big fish', maniac: 'maniac' };
-export const PASSIVE = new Set(['casual', 'fish', 'bigfish']);
+export const NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac', nit: 'a nit' };
+export const TYPE_WORD = { reg: 'regular', casual: 'casual player', fish: 'calling station', bigfish: 'big fish', maniac: 'maniac', nit: 'nit' };
+export const PASSIVE = new Set(['casual', 'fish', 'bigfish', 'nit']); // nit (2026-12-11): bets and raises only strong hands
 export const READ_SURE = 0.6;
 
 // ---- cards: ints (rank*4 + suit, suits s h d c) or strings "Qh" / "Q♥" / "10h"
@@ -107,7 +107,7 @@ function pickRead(s) {
 }
 
 // the opposite read the engine is re-asked with (poolbr flips.read uses the same map)
-export const ALT_READ = { fish: 'maniac', bigfish: 'maniac', casual: 'maniac', maniac: 'fish', reg: 'fish' };
+export const ALT_READ = { fish: 'maniac', bigfish: 'maniac', casual: 'maniac', maniac: 'fish', reg: 'fish', nit: 'maniac' };
 
 // ---- bet size words (B-226: "medium" is for hands only)
 export function sizeWord(frac) {

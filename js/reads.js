@@ -2,7 +2,7 @@
 // Store pc-reads-v1 = array of {t, seat, truth:[seats], hit, conf, archetype}; the pc- prefix puts it in "Back up my play".
 // Scored like calibration (hit rate vs stated confidence, bucketed) plus a Brier score. Never used on 6-max.
 export const KEY = 'pc-reads-v1';
-export const NAMES = { reg: 'Regular', casual: 'Casual', fish: 'Calling station', bigfish: 'Big fish', maniac: 'Maniac' };
+export const NAMES = { reg: 'Regular', casual: 'Casual', fish: 'Calling station', bigfish: 'Big fish', maniac: 'Maniac', nit: 'Nit' };
 export const DEFAULT_ORBITS = 3;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

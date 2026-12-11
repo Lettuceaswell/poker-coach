@@ -123,7 +123,7 @@ async function hidden() {
     const free = []; for (let c = 0; c < 52; c++) if (!used.has(c)) free.push(c);
     for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
     let fi = 0;
-    g2.players.forEach((p, i) => { if (i === d.hero) return; p.persona = ['reg', 'casual', 'fish', 'bigfish', 'maniac'][Math.floor(rng() * 5)]; if (p.cards.length) p.cards = [free[fi++], free[fi++]]; });
+    g2.players.forEach((p, i) => { if (i === d.hero) return; p.persona = ['reg', 'casual', 'fish', 'bigfish', 'maniac', 'nit'][Math.floor(rng() * 6)]; if (p.cards.length) p.cards = [free[fi++], free[fi++]]; });
     g2.deck = free.slice(fi);
     const spot2 = spotFromGame(g2, d.hero);
     const o = { seed: 11, samples: 48, robust: n <= 8 };

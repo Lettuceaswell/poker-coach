@@ -13,22 +13,35 @@ export const PERSONA_KEYS = Object.keys(PERSONAS);
 // ClubWPT Gold pool archetypes (opt-in via makeBot opts.pool === 'clubwpt'). Same fields as PERSONAS.
 // Never shown on any screen before the read-the-table reveal.
 export const CLUB_PERSONAS = {
-  // Preflop fields (play, raise, threeBet, stick, noise) are unchanged since run 7: the preflop pool tree (data/preflop-8-pool.*) is built from them.
+  // Preflop fields (play, raise, threeBet, pstick, iso, noise) feed the preflop pool tree (data/preflop-8-pool.*, tools/pool-lock.js) and poolbr.preflopProb.
+  // Real-pool retune 2026-12-11: preflop fields refit so each archetype's VPIP/PFR lands in its profile-card bucket (MEASURED, real-pool-check);
+  // pstick (preflop call stickiness, apart from postflop stick) and iso (lower raise bar behind a limp) chase Levi's read (NOT measured):
+  // more limping first in, more players to the flop. Postflop: reg fcut/fcutL/fcutR, casual fcut/fcutL/fcutR, maniac aggr/bluff/fcut/fcutL
+  // re-fit to pool-targets.json bands after the preflop change (node tools/heal/pool-target-test.js).
   // Postflop fields retuned by HEAL/W1-POOL (B-096) to tools/score/pool-targets.json (ASSUMPTION bands, sources there); check with
   // node tools/heal/pool-target-test.js. fcut/fcutL/fcutR = fold bar flop/turn/river; mwk = multiway call softening (callEq);
   // bluff = flop/turn stab rate, bluffR = river (bluffOf); rraise = river raise bar.
-  reg: { play: 4.8, raise: 5.5, threeBet: 11, aggr: 0.6, bluff: 0.45, bluffR: 0.25, bluffRR: 0.0375, stick: 0.8, noise: 0.05, fcut: 0.26, fcutL: 0.30, fcutR: 0.35, rraise: 0.85, mwk: 0.4 },
-  casual: { play: 4.2, raise: 7, threeBet: 14, aggr: 0.25, bluff: 0.3, bluffR: 0.02, stick: 1.3, noise: 0.12, fcut: 0.5, fcutL: 0.6, fcutR: 0.75, rraise: 0.9, mwk: 0.4 },
-  fish: { play: 4, raise: 4.8, threeBet: 13, aggr: 0.36, bluff: 0.3, bluffR: 0.03, stick: 2.3, noise: 0.16, fcut: 0.8, fcutL: 0.85, fcutR: 0.95, rraise: 0.9, mwk: 0.4 },
-  bigfish: { play: 2.5, raise: 5, threeBet: 13, aggr: 0.4, bluff: 0.3, bluffR: 0.03, stick: 2.1, noise: 0.18, fcut: 0.6, fcutL: 0.62, fcutR: 0.74, rraise: 0.9, mwk: 0.4 },
+  reg: { play: 5.5, raise: 5.8, threeBet: 12.5, aggr: 0.6, bluff: 0.45, bluffR: 0.25, bluffRR: 0.0375, pstick: 2.5, stick: 0.8, noise: 0.05, fcut: 0.2, fcutL: 0.26, fcutR: 0.38, rraise: 0.85, mwk: 0.4 , iso: 2.8},
+  casual: { play: 5.2, raise: 7.6, threeBet: 16, aggr: 0.25, bluff: 0.3, bluffR: 0.02, pstick: 10, stick: 1.3, noise: 0.12, fcut: 0.42, fcutL: 0.55, fcutR: 0.65, rraise: 0.75, mwk: 0.4 , iso: 2},
+  fish: { play: 4.6, raise: 6.3, threeBet: 15, aggr: 0.36, bluff: 0.3, bluffR: 0.03, pstick: 3, stick: 2.3, noise: 0.16, fcut: 0.8, fcutL: 0.85, fcutR: 0.95, rraise: 0.85, mwk: 0.4 , iso: 2.6},
+  bigfish: { play: 2.8, raise: 9, threeBet: 15, aggr: 0.4, bluff: 0.3, bluffR: 0.03, pstick: 4, stick: 2.1, noise: 0.18, fcut: 0.6, fcutL: 0.62, fcutR: 0.74, rraise: 0.85, mwk: 0.4 , iso: 1.5},
   // HEAL/A-RIVER: river bluffR reg .15 -> .25, maniac .35 -> .80 (bluffRR keeps their river bluff-RAISE rate at the old .25 x bluffR), so the share of weak hands in their river bets sits in
   // pool-targets.json river.bands.betWeak (reg 8-35 from R6; maniac >= 28, at least the equilibrium bluff share, R5/R6). reg fcut .28 -> .26, fcutL .28 -> .30: flop fold toward R1
   // (41.9 overall, 46.0 vs half pot; was 55-60 vs a 2/3-pot bet) with WTSD and the v8 bands held.
-  maniac: { play: 3, raise: 5, threeBet: 9, aggr: 0.75, bluff: 0.6, bluffR: 0.8, bluffRR: 0.0875, stick: 1.2, noise: 0.12, fcut: 0.34, fcutL: 0.36, fcutR: 0.38, mwk: 0.4 },
+  maniac: { play: 3.9, raise: 5.4, threeBet: 10, aggr: 0.9, bluff: 0.75, bluffR: 0.8, bluffRR: 0.0875, pstick: 5, stick: 1.2, noise: 0.12, fcut: 0.32, fcutL: 0.3, fcutR: 0.38, mwk: 0.4 , iso: 3.1},
+  // Real-pool retune (2026-12-11): passive nit, MEASURED from profile cards 11/3 (62k hands), 11/9 (15k), 18/13
+  // (research/clubwpt-profiles.md "What the cards show" #4). Limps or calls strong hands, raises only monsters.
+  nit: { play: 7, raise: 8.5, threeBet: 11, aggr: 0.35, bluff: 0.1, bluffR: 0.02, pstick: 3, stick: 0.9, noise: 0.05, fcut: 0.3, fcutL: 0.35, fcutR: 0.45, rraise: 0.9, mwk: 0.4 , iso: 1.5},
 };
 // Bump when a ClubWPT-only decide() formula changes without a CLUB_PERSONAS value change; folded into the pool hash so pool-check.json goes stale.
-export const CLUB_MODEL_VERSION = 7; // 7 = river bluffs sized like value bets, no size tell (HEAL/A-RIVER); 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
-export const CLUB_WEIGHTS = { reg: 0.15, casual: 0.30, fish: 0.30, bigfish: 0.15, maniac: 0.10 };
+export const CLUB_MODEL_VERSION = 8; // 8 = real-pool retune: nit archetype, new seat mix, open sizes 2/3/5/8-10 BB (CLUB_OPEN_SIZES); 7 = river bluffs sized like value bets, no size tell (HEAL/A-RIVER); 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
+// Real-pool retune (2026-12-11): seat mix fitted to the profile-card buckets (research/clubwpt-profiles.csv, MEASURED, 51 players):
+// nit 8 | 21-30 VPIP 23 (reg) | 31-40 39 (casual + fish) | 41+ passive 8 (bigfish) | 41+ raiser 22 (maniac). Check: node tools/real-pool-check.js
+export const CLUB_WEIGHTS = { reg: 0.23, casual: 0.20, fish: 0.19, bigfish: 0.08, maniac: 0.22, nit: 0.08 };
+// ClubWPT open sizes (Levi's read 2026-12-11, NOT measured: research/levi-reads-2026-12-11.md): 2, 3 and 5 BB about equally often,
+// 8-10 BB fairly common. No hand-strength tell in the size, so poolbr/pool-lock need no size model (only toCall moves the call bar).
+export const CLUB_OPEN_SIZES = [[2, 0.29], [3, 0.29], [5, 0.29], [8, 0.065], [10, 0.065]];
+const clubOpenBB = (rng) => { let r = rng(); for (const [x, w] of CLUB_OPEN_SIZES) { r -= w; if (r < 0) return x; } return 3; };
 const CLUB_KEYS = Object.keys(CLUB_PERSONAS);
 function drawClub(rng) {
   let r = rng();
@@ -100,12 +113,15 @@ export function decide(game, seat, rng = Math.random) {
     const unopened = game.currentBet <= bb;
     if (unopened) {
       const limpers = game.players.filter(q => !q.folded && q.bet === bb).length - 1;
-      if (s >= P.raise && L.canRaise) return raise((2.5 + rng() + Math.max(0, limpers)) * bb);
+      // iso (ClubWPT only): after a limp the raise bar drops by P.iso, so players limp first in and raise behind limpers
+      // (Levi's read 2026-12-11, NOT measured: "most players limp until someone opens"). Mirrored in pool-lock.js poolRow and poolbr.preflopProb.
+      const rT = club && P.iso && limpers > 0 ? P.raise - P.iso : P.raise;
+      if (s >= rT && L.canRaise) return raise(club ? clubOpenBB(rng) * bb : (2.5 + rng() + Math.max(0, limpers)) * bb);
       if (s >= P.play) return call();
       return fold();
     }
     if (s >= P.threeBet && L.canRaise && game.raiseCount < 4) return raise(game.currentBet * (2.8 + rng() * 0.7));
-    const need = P.play + Math.log2(1 + toCallBB) * 1.6 / P.stick;
+    const need = P.play + Math.log2(1 + toCallBB) * 1.6 / (P.pstick ?? P.stick); // pstick (ClubWPT only): preflop call stickiness, apart from the postflop stick
     if (s >= need) return call();
     if (L.toCall <= bb * 0.5) return call();
     return fold();

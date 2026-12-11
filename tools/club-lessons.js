@@ -17,7 +17,7 @@ import { chen, equity } from '../js/cards.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 };
-const PASSIVE = new Set(['casual', 'fish', 'bigfish']), STATION = new Set(['fish', 'bigfish']);
+const PASSIVE = new Set(['casual', 'fish', 'bigfish', 'nit']), STATION = new Set(['fish', 'bigfish']);
 
 export const LESSONS = [
   { id: 'iso-raise', name: 'Raise bigger against limpers', rule: 'Raise to 3 BB plus 1 BB per limper (4 BB plus 1 per limper from the blinds)', mistake: 'Raise a flat 2.5 BB no matter how many limped' },

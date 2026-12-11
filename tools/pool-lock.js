@@ -22,16 +22,16 @@ const CHEN = Array.from({ length: 169 }, (_, c) => chen(classCards(c)));
 const clamp01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 // P(row) over [fold, call, raise] for one archetype, class, situation. has = [hasFold, hasCall, hasRaise].
-export function poolRow(P, c, bonus, unopened, toCall, has) {
+export function poolRow(P, c, bonus, unopened, toCall, has, limped = false) {
   const w = P.noise * 20, base = CHEN[c] + bonus;
   const G = T => clamp01((base + w / 2 - T) / w); // P(s >= T)
   let pR, pC;
   if (unopened) {
-    pR = G(P.raise);
+    pR = G(limped && P.iso ? P.raise - P.iso : P.raise); // iso: lower raise bar behind a limp (bots.js decide)
     pC = Math.max(0, G(P.play) - pR);
   } else {
     pR = G(P.threeBet);
-    const need = P.play + Math.log2(1 + toCall) * 1.6 / P.stick;
+    const need = P.play + Math.log2(1 + toCall) * 1.6 / (P.pstick ?? P.stick); // mirrors bots.js decide (pstick)
     pC = Math.max(0, G(need) - pR);
   }
   let pF = Math.max(0, 1 - pR - pC);
@@ -57,9 +57,11 @@ export function nodeSituations(L) {
     const cur = Math.max(...bets), toCall = cur - bets[nd.p];
     const has = [nd.acts.some(a => a.t === 'f'), nd.acts.some(a => a.t === 'c'), nd.acts.some(a => a.t === 'r')];
     const unopened = raises === 0;
-    const k = `${unopened ? 'U' : 'F'}|${unopened ? 0 : toCall}|${bonusOf(nd.p)}|${has.map(Number).join('')}`;
+    // limped: someone other than this seat and the BB has 1 BB in (a limp or the SB complete), as bots.js counts limpers
+    const limped = unopened && bets.some((b, i) => i !== nd.p && i !== bb && b === 1);
+    const k = `${unopened ? 'U' : 'F'}|${unopened ? 0 : toCall}|${bonusOf(nd.p)}|${has.map(Number).join('')}${limped ? '|L' : ''}`;
     let ki = idx.get(k);
-    if (ki === undefined) { ki = keys.length; idx.set(k, ki); keys.push({ unopened, toCall: unopened ? 0 : toCall, bonus: bonusOf(nd.p), has }); }
+    if (ki === undefined) { ki = keys.length; idx.set(k, ki); keys.push({ unopened, toCall: unopened ? 0 : toCall, bonus: bonusOf(nd.p), has, limped }); }
     key[id] = ki;
     for (const a of nd.acts) {
       const b = bets.slice();
@@ -78,9 +80,9 @@ export function lockTables(keys) {
       const t = new Float32Array(169 * 3);
       for (let c = 0; c < 169; c++) {
         let r = [0, 0, 0];
-        if (a < ARCH.length) r = poolRow(CLUB_PERSONAS[ARCH[a]], c, k.bonus, k.unopened, k.toCall, k.has);
+        if (a < ARCH.length) r = poolRow(CLUB_PERSONAS[ARCH[a]], c, k.bonus, k.unopened, k.toCall, k.has, k.limped);
         else for (let j = 0; j < ARCH.length; j++) {
-          const q = poolRow(CLUB_PERSONAS[ARCH[j]], c, k.bonus, k.unopened, k.toCall, k.has);
+          const q = poolRow(CLUB_PERSONAS[ARCH[j]], c, k.bonus, k.unopened, k.toCall, k.has, k.limped);
           for (let i = 0; i < 3; i++) r[i] += ARCH_W[j] * q[i];
         }
         t.set(r, c * 3);
