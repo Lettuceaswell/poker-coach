@@ -29,7 +29,7 @@
 //  * Intervals: 95% from the per-world sample variance (normal approx, batches of 64 worlds);
 //    exact enumeration reports a numerical half-width of one chip (1/bb BB: the engine floors rake to whole chips).
 import { evalHand, chen } from '../cards.js';
-import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION, callExp, bluffOf, raiseBluffOf } from '../bots.js';
+import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION, callExp, bluffOf, raiseBluffOf, bluffSizedLikeValue } from '../bots.js';
 import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
 import { classify } from '../handclass.js';
@@ -347,7 +347,10 @@ export function modelDist(P, E, v) {
       pBluff = pV * Math.max(0, bl - c) + (1 - pV) * Math.min(1, bl);
     }
     for (const f of SIZE_BINS) out.push({ type: 'raise', to: raiseTo(v.pot * f), p: pValue / SIZE_BINS.length });
-    if (pBluff > 0) out.push({ type: 'raise', to: raiseTo(v.pot * 0.5), p: pBluff });
+    if (pBluff > 0) { // A-RIVER: bluffs sized like value bets where bots.decide does (bluffSizedLikeValue), else half pot
+      if (bluffSizedLikeValue(P, v.street)) for (const f of SIZE_BINS) out.push({ type: 'raise', to: raiseTo(v.pot * f), p: pBluff / SIZE_BINS.length });
+      else out.push({ type: 'raise', to: raiseTo(v.pot * 0.5), p: pBluff });
+    }
     out.push({ type: 'check', to: 0, p: 1 - pValue - pBluff });
   } else {
     const po = v.toCall / (v.pot + v.toCall);

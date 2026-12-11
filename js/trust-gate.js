@@ -4,11 +4,15 @@
 // (labelled fallback, never graded as a table answer).
 //
 // HEAL/W1-POOL (B-098 a, B-238 a): the gate is now two-sided.
-//   1. River facing a bet (C3 passive raise, C4 maniac call-down, C7 passive double barrel): a call or raise pick is withheld.
+//   1. River facing a bet (C3 passive raise, C4 maniac call-down, C7 passive double barrel): a call or raise pick is withheld
+//      (A-RIVER narrowed it: heads-up calls are shown, see below).
 //   2. Three or more players, ANY street (C8 and the multiway model bias; was the turn only): a bet or raise pick is withheld.
 //   3. A bet or raise from a weak hand into a player read as a calling station ("care" answers; B-238): withheld until the B-096
 //      retune is verified on real play. answer.bluffVsStation (poolbr) marks them; baked drills without the field are matched on the
 //      old care sentence ("Our model has ... folding to a bet").
+// HEAL/A-RIVER: the river claims C3, C4 and C7 (all heads-up, call vs fold) now pass (tools/heal/river-claims-test.js), so a heads-up
+// river CALL pick is shown again: call and fold are both trusted there (two-sided). Still withheld: a river raise (no claim tests it)
+// and a river call with three or more players (no claim covers multiway rivers).
 // A withheld answer facing a bet on the turn or river is still graded, two-sided, on price: gradeWithheld() compares hero's chance to
 // win against the hands that act this way (answer.price.eq) with the price (answer.price.need). A fold far above the price is a miss,
 // exactly like a call far below it (a gate that can only say "right" for folding trains folding).
@@ -21,7 +25,10 @@ export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, r
   const aggressive = a === 'bet' || a === 'raise';
   const reasonText = typeof reason === 'string' ? reason : reason && reason.text;
   if (aggressive && ((answer && answer.bluffVsStation) || (reasonText && CARE_RE.test(reasonText)))) return 'betting or raising a weak hand into a player who calls too much';
-  if (street === 'river' && toCall > 0 && a !== 'fold') return 'calling or raising a river bet';
+  if (street === 'river' && toCall > 0 && a !== 'fold') {
+    if (a === 'raise') return 'raising a river bet';
+    if (nPlayers !== 2) return 'calling a river bet with three or more players'; // unknown player count stays withheld
+  }
   if (nPlayers >= 3 && aggressive) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
   return null;
 }

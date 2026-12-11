@@ -11,6 +11,7 @@ export function mergeSims(list) {
     const m = (out.arch[k] ||= { obs: 0, _v: 0, _p: 0, flops: 0, _sd: 0, _br: 0, _c: 0, fold: {} });
     m.obs += a.obs; m._v += a.vpip * a.obs; m._p += a.pfr * a.obs; m.flops += a.flops; m._sd += (a.wtsd || 0) * a.flops;
     m._br += (a.af || 0) * 1000 * a.flops; m._c += a.flops; // af averaged by flops seen
+    if (a.river) { const rv = (m.river ||= {}); for (const [f, v] of Object.entries(a.river)) rv[f] = (rv[f] || 0) + v; } // A-RIVER counts
     for (const [key, f] of Object.entries(a.fold)) {
       const x = (m.fold[key] ||= { n: 0, _b: 0, mN: 0, _m: 0 });
       x.n += f.n; x._b += (f.bot || 0) * f.n; x.mN += f.mN; x._m += (f.model || 0) * f.mN;
@@ -21,6 +22,46 @@ export function mergeSims(list) {
     for (const x of Object.values(m.fold)) { x.bot = x.n ? x._b / x.n : null; x.model = x.mN ? x._m / x.mN : null; }
   }
   return out;
+}
+
+// A-RIVER: heads-up river behaviour from the summed counts (pool-sim.js riv()). Each stat: {bot, model, n} in percent (ratio for largeWeakRatio).
+export function riverStats(r) {
+  if (!r) return null;
+  const pc = (a, b) => (b > 0 ? 100 * a / b : null);
+  const ratio = (a, b, c, d) => (b > 0 && d > 0 && c > 0 ? (a / b) / (c / d) : null);
+  return {
+    betWeak: { bot: pc(r.betsWeak, r.bets), model: pc(r.mBetsWeak, r.mBets), n: r.bets, mN: r.mBets },
+    largeWeakRatio: { bot: ratio(r.betsLargeWeak, r.betsLarge, r.betsWeak, r.bets), model: ratio(r.mLargeWeak, r.mLarge, r.mBetsWeak, r.mBets), n: r.betsLargeWeak, mN: r.mLargeWeak },
+    raiseStrong: { bot: pc(r.raisesStrong, r.raises), model: pc(r.mRaisesStrong, r.mRaises), n: r.raises, mN: r.mRaises },
+    bluffRaise: { bot: pc(r.weakRaises, r.weakFace), model: pc(r.mWeakRaises, r.weakFace), n: r.weakFace, mN: r.weakFace },
+    medCall: { bot: pc(r.medCalls, r.medFace), model: pc(r.mMedCalls, r.medFace), n: r.medFace, mN: r.medFace },
+  };
+}
+export function checkRiver(nat, T = TARGETS) {
+  const rows = [], fails = [], RV = T.river; if (!RV) return { rows, fails };
+  const inB = (v, b) => v != null && v >= b[0] && v <= b[1];
+  for (const [k, bands] of Object.entries(RV.bands)) {
+    const st = riverStats(nat.arch[k] && nat.arch[k].river);
+    if (!st) { fails.push(`${k}: no heads-up river decisions`); continue; }
+    for (const [stat, b] of Object.entries(bands)) {
+      if (!Array.isArray(b)) continue;
+      const x = st[stat], isRatio = stat === 'largeWeakRatio';
+      const min = RV.minSample[stat] || RV.minSample.default;
+      if (x.n < min) { rows.push({ k, stat: 'river ' + stat, bot: x.bot, model: x.model, n: x.n, band: b, ok: true, thin: true }); continue; } // reported, not judged
+      // sampling slack: binomial se on the bot share (percent stats); ratios get a fixed 0.15
+      const se = (v, n) => (isRatio ? 0.15 : n > 0 && v != null ? 100 * Math.sqrt(Math.max(0.0025, v / 100 * (1 - v / 100)) / n) : 99);
+      const sB = se(x.bot, x.n), wB = [b[0] - 1.5 * sB, b[1] + 1.5 * sB];
+      const okB = inB(x.bot, wB), okM = inB(x.model, [b[0] - 1.5 * sB, b[1] + 1.5 * sB]);
+      const gapMax = isRatio ? 0.3 : RV.modelVsBotMaxGap, gap = x.bot != null && x.model != null ? Math.abs(x.bot - x.model) - 2 * sB : 0;
+      const ok = okB && okM && gap <= gapMax;
+      rows.push({ k, stat: 'river ' + stat, bot: x.bot, model: x.model, n: x.n, band: b, ok });
+      const f = (v) => (v == null ? 'n/a' : v.toFixed(isRatio ? 2 : 1));
+      if (!okB) fails.push(`${k} river ${stat}: bots ${f(x.bot)} (n ${x.n}) not in ${b.join('-')}`);
+      if (!okM) fails.push(`${k} river ${stat}: model ${f(x.model)} not in ${b.join('-')}`);
+      if (gap > gapMax) fails.push(`${k} river ${stat}: model ${f(x.model)} vs bots ${f(x.bot)} differ by more than ${gapMax} beyond sampling error`);
+    }
+  }
+  return { rows, fails };
 }
 
 export function checkTargets(nat, prb, T = TARGETS) {
@@ -79,9 +120,11 @@ export function checkTargets(nat, prb, T = TARGETS) {
         if (fs.large[src] - fs.small[src] + sl < R.largeVsSmallMinDelta) fails.push(`${k} ${src} ${st} ${w}: fold does not rise with size (pot ${fs.large[src].toFixed(1)} vs third ${fs.small[src].toFixed(1)}, need +${R.largeVsSmallMinDelta})`);
         if (fs.medium[src] < fs.small[src] - R.sizeMonotoneSlack - sl || fs.large[src] < fs.medium[src] - R.sizeMonotoneSlack - sl) fails.push(`${k} ${src} ${st} ${w}: fold not rising with size (${fs.small[src].toFixed(1)} / ${fs.medium[src].toFixed(1)} / ${fs.large[src].toFixed(1)})`);
       }
-      if (st === 'river' && R.stationArchetypes.includes(k) && fs.large.n >= R.minSample.foldProbe && fs.large.bot > R.riverLargeStationMax) fails.push(`${k} river ${w} pot-size bet: station folds ${fs.large.bot.toFixed(1)} > ${R.riverLargeStationMax}`);
+      // judged at its sampling-error-adjusted value like every other rule (A-RIVER: was raw, so n ~250 multiway cells flipped on noise)
+      if (st === 'river' && R.stationArchetypes.includes(k) && fs.large.n >= R.minSample.foldProbe && fs.large.bot - 1.5 * seOf(fs.large, 'bot') > R.riverLargeStationMax) fails.push(`${k} river ${w} pot-size bet: station folds ${fs.large.bot.toFixed(1)} > ${R.riverLargeStationMax} beyond sampling error`);
     }
   }
+  const rv = checkRiver(nat, T); rows.push(...rv.rows); fails.push(...rv.fails);
   return { rows, fails };
 }
 
