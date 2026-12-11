@@ -119,9 +119,9 @@ input[type=range] { accent-color: var(--cream); }
 .grade { border: 2px solid var(--ink); font-weight: 900; }
 .grade.g { background: var(--go); color: #05301b; }
 .grade.y { background: var(--win); color: var(--ink); }
-.grade.r { background: var(--red); color: #fff; text-shadow: 0 1px 0 #6d0f1c; }
+.grade.r { background: var(--red); color: #2a0006; } /* A-SHIP2: dark text on the red chip (white was 3.2:1, run8-drills contrast) */
 .grade.qok { background: var(--cream); color: var(--ink); }
-.grade.qno { background: var(--red); color: #fff; }
+.grade.qno { background: var(--red); color: #2a0006; }
 .why-btn { background: var(--plum2); border: 3px solid var(--ink); box-shadow: var(--slab); color: var(--text); }
 .why-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 

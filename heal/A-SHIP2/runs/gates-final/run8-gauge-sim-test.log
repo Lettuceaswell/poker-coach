@@ -1,0 +1,6 @@
+ok   claims: 8 with sources + rule 
+ok   claims: boards duplicate-free 
+ok   pool targets: bands for all archetypes 
+ok   brute closed forms 
+ok   brute.js imports nothing from poolbr 
+ok   claims commit is an ancestor of the first poolbr.js commit 

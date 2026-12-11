@@ -1,0 +1,33 @@
+improving per day [{"day":1,"n":14,"before":36,"now":null,"closed":false},{"day":2,"n":28,"before":45,"now":38,"closed":false},{"day":3,"n":42,"before":45,"now":50,"closed":false},{"day":4,"n":56,"before":45,"now":70,"closed":false},{"day":5,"n":70,"before":45,"now":80,"closed":false},{"day":6,"n":84,"before":45,"now":100,"closed":false},{"day":7,"n":98,"before":45,"now":100,"closed":true},{"day":8,"n":112,"before":45,"now":100,"closed":true}]
+stagnant per day [{"day":1,"n":14,"before":36,"now":null,"closed":false},{"day":2,"n":28,"before":40,"now":38,"closed":false},{"day":3,"n":42,"before":40,"now":25,"closed":false},{"day":4,"n":56,"before":40,"now":25,"closed":false},{"day":5,"n":70,"before":40,"now":25,"closed":false},{"day":6,"n":84,"before":40,"now":45,"closed":false},{"day":7,"n":98,"before":40,"now":30,"closed":false},{"day":8,"n":112,"before":40,"now":30,"closed":false}]
+  ok   improving learner: club-post-fold-river closed on day 7 (by day 8)
+  ok   stagnant learner: never closed
+  ok   stagnant top leak club-post-fold-river, 112 chances
+  ok   #clubHome visible and last in DOM (index 13 of 13)
+  ok   #clubHome is first on screen (first by y: clubHome)
+  ok   leak-closed moment on home {"id":"club-post-fold-river","b":"45","n":"100"} equals store before 45 now 100
+  ok   a closed leak is not shown as the top leak
+  ok   start button opens the warm-up/Today panel
+  ok   closed moment shown once: gone after a session
+  ok   Progress row {"state":"closed","bn":["45","100"]} equals store 45->100
+  ok   clubPost.closed() has the id: {"closed":["club-post-fold-river"],"grading":true}
+  ok   home goal club-post-fold-river bb 15200 equals store 15200; words: "Goal Fold more to big river bets"
+  ok   the goal's one window {"at":"13","one":"14","win":"20","text":"Right lately: 13 of 20 (tapping one button: 14)"} equals the store's bar {"path":"gain","need":31,"of":35,"at":13,"win":{"k":13,"n":20},"one":14,"left":15,"base":{"policy":"fold","k":14,"n":20,"pct":70},"you":{"k":13,"n":20,"pct":65},"fam":false,"line1":"Right lately: 13 of 20 (tapping one button: 14)","line2":"Fixed at about 31 of 35, and beating one button","text":"Closes at 31 of your latest 35 right and beat pressing one button (always check or fold: 14 of the same 20); you are at 13 of 20 (15 more spots to fill it)."}
+  ok   open leak: no closed moment, start button visible, no jargon
+  ok   Look classic: card visible, first, no horizontal overflow
+  ok   Look classic: #clubHome text contrast >= 4.5:1 
+  ok   Look arcade: card visible, first, no horizontal overflow
+  ok   Look arcade: #clubHome text contrast >= 4.5:1 
+  ok   Look lounge: card visible, first, no horizontal overflow
+  ok   Look lounge: #clubHome text contrast >= 4.5:1 
+  ok   Look paper: card visible, first, no horizontal overflow
+  ok   Look paper: #clubHome text contrast >= 4.5:1 
+  ok   Look tv: card visible, first, no horizontal overflow
+  ok   Look tv: #clubHome text contrast >= 4.5:1 
+  ok   stagnant home: top club-post-fold-river, skill {"at":"30","one":"67","win":"100","text":"Right lately: 30 of 100 (tapping one button: 67)"}, no leak-closed or reward element
+  ok   empty state: plain sentence + start button
+  ok   ClubWPT home ignores 6-max leaks (leak head "No leaks yet")
+  ok   6-max home: #clubHome hidden and empty {"hidden":true,"empty":true,"cs":"6max"}
+  ok   no page errors 
+
+all passed

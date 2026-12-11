@@ -1,0 +1,16 @@
+ok   v2 equal to main: no veto
+ok   v2 REACH 14 -> v2-reach
+ok   v2 accuracy -10 -> v2-drop
+ok   v7 total -2 -> drop
+ok   v6 within bands: no drop
+ok   incomplete pair is a veto
+ok   exact always banned
+ok   better + close = overclaim
+ok   close wording is fine
+ok   overlapping intervals count as close even without the attribute
+ok   separated intervals may say better
+ok   pool-targets only while grading is on
+ok   all veto kinds present
+ok   LOG.md test table parsed (61 tests)
+ok   ClubWPT selector works (body[data-table]=clubwpt)
+all passed

@@ -1,0 +1,17 @@
+[paired] sim vs clubwpt pool
+[sim clubwpt] 8/64 chunks, 55s
+[sim clubwpt] 16/64 chunks, 88s
+[sim clubwpt] 24/64 chunks, 125s
+[sim clubwpt] 32/64 chunks, 151s
+[sim clubwpt] 40/64 chunks, 189s
+[sim clubwpt] 48/64 chunks, 242s
+[sim clubwpt] 56/64 chunks, 274s
+[sim clubwpt] 64/64 chunks, 298s
+[v8] soundness: 8/30 (298s)
+v8 soundness: 8/30 in 298s
+  soundness  8/30
+    paired       8/8  A-B 25.29 BB/100, 95% CI [11.09, 39.49] over 16000 paired hands
+    exactness    0/10  not run (--sub)
+    directions   0/8  not run (--sub)
+    robustness   0/4  not run (--sub)
+paired exit 0 299s

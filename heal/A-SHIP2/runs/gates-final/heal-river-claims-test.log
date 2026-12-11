@@ -1,0 +1,24 @@
+ok   heads-up river call is shown (C3, C4, C7 pass)
+ok   heads-up river fold is shown
+ok   heads-up river raise stays withheld (no claim tests it)
+ok   river call with 3 players stays withheld (no multiway river claim)
+ok   river call with an unknown player count stays withheld
+ok   multiway turn bet stays withheld (C8 fails)
+ok   bluff into a station stays withheld (B-238)
+ok   model: a maniac's river bluffs come at 65%+ of the pot too (40.0% of 80.0% bets)
+ok   bots: a maniac's river bluffs come at 65%+ of the pot too (155 of 324 bluffs)
+     C1 PASS Versus a station, bet thinner for value: >=0.30 BB in 12/12 (need 9); bet picks fish-reg = 12 (need 3)
+     C2 PASS Versus a station, bluff less: bluff worth less in 12/12 (need 9); bet picks vs fish 2 (max 2)
+     C3 PASS Versus a passive player's river raise, fold more medium hands: calling worth less vs casual in 12/12 (need 10); fold picks casual-maniac 10 (need 4)
+     C4 PASS Versus a maniac, call down wider: calling worth more vs maniac in 12/12 (need 9); call picks maniac-reg 4 (need 3)
+     C5 PASS Multiway, c-bet less: bet worth less 3-way in 9/12 (need 9); bet picks HU-3way 8 (need 3)
+     C6 fail Versus a station, value-bet bigger: mean size fish 24.0 vs reg 24.0 BB; bigger 0, smaller 0
+     C7 PASS Fold more to a passive player's turn + river barrel: calling worth less vs casual in 12/12 (need 10); fold picks 6 (need 3)
+     C8 fail Multiway, check one-pair hands more: bet worth less 3-way in 3/12 (need 9); bet picks HU-3way 3 (need 3)
+ok   river claim C1 passes
+ok   river claim C2 passes
+ok   river claim C3 passes
+ok   river claim C4 passes
+ok   river claim C7 passes
+ok   claims passing: 6 of 8 (need 6): C1 C2 C3 C4 C5 C7
+river-claims-test: ALL OK (6/8 claims, 29 s)

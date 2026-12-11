@@ -1,0 +1,37 @@
+PASS DOM order: #modeToday (13) comes after the existing tool buttons (menuAnalysis 12)
+PASS home entry visible with a one-line preview and [data-due-count]: "DAILY\nToday's practice\nPlacement round, about 4 min\n0 due reviews"
+PASS one tap opens Today (step "plan") with #panelBack visible
+PASS first decision on screen 526 ms after tapping Today (start tap included, limit 3000)
+PASS fresh install runs the placement round
+PASS placement has 10 items (8-15), spread over 10 spot types: UTG, Flop facing, BB, Flop, BTN, Turn facing, CO, River facing, SB, HJ
+PASS placement result names the seeded-wrong type: {"key":"BB vs open|too tight","vis":true,"text":"Your weakest spot: in the big blind against a raise"}
+PASS placement ends at the summary
+PASS first leak stored in pc-today-v1: {"where":"BB vs open","key":"BB vs open|too tight","text":"in the big blind against a raise","day":"2026-12-01"}
+PASS home leak card reflects it: "First leak found: in the big blind against a raise"
+PASS day-2 plan names the placement leak
+PASS plan 3 hands + 16 drills + 0 reviews = 8.2 min (8-12) from default seconds
+PASS plan screen shows the estimate and the focus leak
+PASS steps seen: plan > hands > drill > summary
+PASS 12/16 drill items on the top leak "UTG first in|too loose" (75%)
+PASS every drill item names its leak or says why
+PASS trace: 3 hands, 16 items with measured seconds (median 11 s)
+  trace (first 8): drill:UTG first in|too loose:ok:11s | drill:why=New spot to find your level:ok:12s | drill:UTG first in|too loose:ok:13s | drill:UTG first in|too loose:miss:7s | drill:UTG first in|too loose:ok:12s | drill:UTG first in|too loose:ok:8s | drill:UTG first in|too loose:miss:13s | drill:BB vs open|too tight:ok:7s
+PASS summary row UTG first in|too loose: 35 -> 50 equals chances.beforeNow 35 -> 50
+PASS BB saved shown: "No BB saved in your play yet: it counts only when a real gain shows up." (store 0)
+PASS 1 due-tomorrow items, each with data-why: Missed today
+PASS no [data-earned] reward on the summary of a non-earned day
+PASS 3 missed items scheduled for tomorrow (due 20789)
+PASS home after a finished session: "Done for today. Tap to see the summary."
+PASS day 2 home due count 3 (sched 3) · "3 due today"
+PASS a new day starts a new session
+PASS day-2 plan includes 3 reviews
+PASS day 2: 5 of the first 8 drill items repeat a day-1 missed spot
+PASS resume after reload: step drill, index 11 -> 11, items kept 8 -> 8, a drill is on screen
+PASS resume after Back and reopen at the same position
+PASS day 4 home due count 14 = schedule 14
+PASS day 8 home due count 22 = schedule 22
+PASS tracked item steps (step, days): [[0,1],[1,3],[2,7],[3,16],[3,16]] = miss 1, then 3, 7, 16, 16
+PASS no page errors in the improving profile run
+PASS stagnant: BB saved 0 ("No BB saved in your play yet: it counts only when a real gain shows up.")
+PASS stagnant: no [data-earned] on the summary
+ALL PASS

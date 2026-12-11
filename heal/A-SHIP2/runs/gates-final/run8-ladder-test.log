@@ -1,0 +1,188 @@
+PASS six postflop rungs priced
+PASS each: bbPer100Spots, ci95, n, hands, seeds >= 9200000, method, rule, mistake
+PASS stop rule: >= 150k hands or CI < 30% of the estimate (300k 300k 300k 300k 300k 300k)
+PASS lessons sorted by BB desc
+PASS method and model stated
+PASS iso-raise re-priced: two independent blocks of >= 180000 hands (run 7: 60000), n=4958,4987, 54.9 +-50.7,9.1 +-45.5
+PASS blocks use different seeds (9200000,10200000), pooled 29.5 +-33.9 over 360000 hands
+PASS iso-raise: pooled range does not clear 0 -> dropped from the ClubWPT ladder and drills
+PASS data/club-lessons.json records the iso-raise drop
+PASS Drills/Today plans never serve iso-raise (300 plans) and no leak maps to it
+PASS LOG.md and SPEC.md record the iso-raise decision with n
+PASS on the path: 13 rungs; off (coming back after more spots are priced): club-post-mw-cbet, club-post-call-maniac
+PASS club-floor-hand-class: 34 items, 16 clear (not close)
+PASS club-floor-hand-class: worked example with an answer (BR numbers per option on BB items) (club-floor-hand-class:p16a)
+PASS club-floor-hand-class: checkpoint = 8 distinct items
+PASS club-floor-hand-class: retry draws a different checkpoint
+PASS club-floor-position: 24 items, 12 clear (not close)
+PASS club-floor-position: worked example with an answer (BR numbers per option on BB items) (club-floor-position:p7a)
+PASS club-floor-position: checkpoint = 8 distinct items
+PASS club-floor-position: retry draws a different checkpoint
+PASS club-floor-hands-to-play: 52 items, 26 clear (not close)
+PASS club-floor-hands-to-play: worked example with an answer (BR numbers per option on BB items) (club-floor-hands-to-play:s13a)
+PASS club-floor-hands-to-play: checkpoint = 8 distinct items
+PASS club-floor-hands-to-play: retry draws a different checkpoint
+PASS club-floor-outs: 32 items, 16 clear (not close)
+PASS club-floor-outs: worked example with an answer (BR numbers per option on BB items) (club-floor-outs:x5a)
+PASS club-floor-outs: checkpoint = 8 distinct items
+PASS club-floor-outs: retry draws a different checkpoint
+PASS club-floor-whos-who: 28 items, 14 clear (not close)
+PASS club-floor-whos-who: worked example with an answer (BR numbers per option on BB items) (club-floor-whos-who:b4a)
+PASS club-floor-whos-who: checkpoint = 8 distinct items
+PASS club-floor-whos-who: retry draws a different checkpoint
+PASS club-post-light-call: 28 items, 21 clear (not close)
+PASS club-post-light-call: worked example with an answer (BR numbers per option on BB items) (club-post-light-call:q9a)
+PASS club-post-light-call: checkpoint = 8 distinct items, >= 3 teach the rung
+PASS club-post-light-call: retry draws a different checkpoint
+PASS club-post-fold-river: 36 items, 22 clear (not close)
+PASS club-post-fold-river: worked example with an answer (BR numbers per option on BB items) (club-post-fold-river:fr1)
+PASS club-post-fold-river: checkpoint = 8 distinct items, >= 3 teach the rung
+PASS club-post-fold-river: retry draws a different checkpoint
+PASS club-post-no-bluff-station: 32 items, 19 clear (not close)
+PASS club-post-no-bluff-station: worked example with an answer (BR numbers per option on BB items) (club-post-no-bluff-station:nbc8a)
+PASS club-post-no-bluff-station: checkpoint = 8 distinct items, >= 3 teach the rung
+PASS club-post-no-bluff-station: retry draws a different checkpoint
+PASS club-post-thin-value: 32 items, 18 clear (not close)
+PASS club-post-thin-value: worked example with an answer (BR numbers per option on BB items) (club-post-thin-value:tvc7b)
+PASS club-post-thin-value: checkpoint = 8 distinct items, >= 3 teach the rung
+PASS club-post-thin-value: retry draws a different checkpoint
+PASS club-post-pot-control: 66 items, 21 clear (not close)
+PASS club-post-pot-control: worked example with an answer (BR numbers per option on BB items) (club-post-pot-control:pcc1a)
+PASS club-post-pot-control: checkpoint = 8 distinct items, >= 3 teach the rung
+PASS club-post-pot-control: retry draws a different checkpoint
+PASS club-upper-sizing: 28 items, 14 clear (not close)
+PASS club-upper-sizing: worked example with an answer (BR numbers per option on BB items) (club-upper-sizing:g55-0a)
+PASS club-upper-sizing: checkpoint = 8 distinct items
+PASS club-upper-sizing: retry draws a different checkpoint
+PASS club-upper-multiway: 24 items, 12 clear (not close)
+PASS club-upper-multiway: worked example with an answer (BR numbers per option on BB items) (club-upper-multiway:n3a)
+PASS club-upper-multiway: checkpoint = 8 distinct items
+PASS club-upper-multiway: retry draws a different checkpoint
+PASS 110 clear equity-counted items (2 close ones drill only), each clear under the tighter and the looser range
+PASS no close equity item is half of a contrast pair
+PASS contrast families: rung "fold to passive river bets" has calls (sets, two pair) and raises (the nuts); the maniac rung has calls
+PASS rung 1 text: "one pair, even top pair with a weak kicker, or a pair that only makes two pair with the board" + a paired-board line
+PASS club-floor-hand-class: checkpoint pool 16 items, held out of the 16-item drill pool (shared: 0)
+PASS club-floor-hand-class: no constant answer passes the checkpoint over 10 attempts (best: always draw 3 of 8, bar 6)
+PASS club-floor-position: checkpoint pool 12 items, held out of the 9-item drill pool (shared: 0)
+PASS club-floor-position: no constant answer passes the checkpoint over 10 attempts (best: always last 4 of 8, bar 6)
+PASS club-floor-hands-to-play: checkpoint pool 26 items, held out of the 23-item drill pool (shared: 0)
+PASS club-floor-hands-to-play: no constant answer passes the checkpoint over 10 attempts (best: always fold 4 of 8, bar 6)
+PASS club-floor-outs: checkpoint pool 16 items, held out of the 10-item drill pool (shared: 0)
+PASS club-floor-outs: no constant answer passes the checkpoint over 10 attempts (best: always o4 2 of 8, bar 6)
+PASS club-floor-whos-who: checkpoint pool 14 items, held out of the 12-item drill pool (shared: 0)
+PASS club-floor-whos-who: no constant answer passes the checkpoint over 10 attempts (best: always average 3 of 8, bar 6)
+PASS club-post-light-call: checkpoint pool 21 items, held out of the 31-item drill pool (shared: 0)
+PASS club-post-light-call: no constant answer passes the checkpoint over 10 attempts (best: always fold 4 of 8, bar 6)
+PASS club-post-light-call: Ladder drill sets hold >= 30% bet/call/raise answers (min 50%)
+PASS club-post-fold-river: checkpoint pool 22 items, held out of the 53-item drill pool (shared: 0)
+PASS club-post-fold-river: no constant answer passes the checkpoint over 10 attempts (best: always fold 4 of 8, bar 6)
+PASS club-post-fold-river: Ladder drill sets hold >= 30% bet/call/raise answers (min 50%)
+PASS club-post-no-bluff-station: checkpoint pool 19 items, held out of the 30-item drill pool (shared: 0)
+PASS club-post-no-bluff-station: no constant answer passes the checkpoint over 10 attempts (best: always check 4 of 8, bar 6)
+PASS club-post-no-bluff-station: Ladder drill sets hold >= 30% bet/call/raise answers (min 50%)
+PASS club-post-thin-value: checkpoint pool 18 items, held out of the 43-item drill pool (shared: 0)
+PASS club-post-thin-value: no constant answer passes the checkpoint over 10 attempts (best: always check 4 of 8, bar 6)
+PASS club-post-thin-value: Ladder drill sets hold >= 30% bet/call/raise answers (min 50%)
+PASS club-post-pot-control: checkpoint pool 21 items, held out of the 28-item drill pool (shared: 0)
+PASS club-post-pot-control: no constant answer passes the checkpoint over 10 attempts (best: always fold 4 of 8, bar 6)
+PASS club-post-pot-control: Ladder drill sets hold >= 30% bet/call/raise answers (min 38%)
+PASS club-upper-sizing: checkpoint pool 14 items, held out of the 12-item drill pool (shared: 0)
+PASS club-upper-sizing: no constant answer passes the checkpoint over 10 attempts (best: always small 4 of 8, bar 6)
+PASS club-upper-multiway: checkpoint pool 12 items, held out of the 9-item drill pool (shared: 0)
+PASS club-upper-multiway: no constant answer passes the checkpoint over 10 attempts (best: always check 4 of 8, bar 6)
+PASS items carry the pool model hash clubwpt-cc53ccf25de4db17
+PASS fresh: first rung open, rest locked
+PASS checkpoint 5/8: fail, next rung stays locked
+PASS checkpoint 6/8: pass, next rung opens
+PASS stored additively in pc-club-ladder-v1
+PASS Back up my play includes the ladder store with the passed rung
+PASS older store (no post key) loads; existing keys untouched
+PASS [430x932] 13 on-path rungs in dependency order (W2-CURRICULUM): floor-hand-class floor-position floor-hands-to-play floor-outs floor-whos-who post-light-call floor-stop-loss post-fold-river post-no-bluff-station post-thin-value post-pot-control upper-sizing upper-multiway
+PASS [430x932] data-bb equals the pricing JSON where a rung is priced
+PASS [430x932] only the first rung is unlocked; checkpoints not passed
+PASS [430x932] no "raise bigger vs limpers" rung in the ClubWPT ladder
+PASS [430x932] no horizontal overflow on the list
+PASS [430x932] a locked rung opens as a preview: no drills, no checkpoint
+PASS [430x932] one idea in plain words
+PASS [430x932] example: a contrast pair with its cue, each answer says its kind
+PASS [430x932] pick row is the green .mixrow.pick
+PASS [430x932] hint level fades from full (full,full,full,full)
+PASS [430x932] checkpoint opens after 4 drills
+PASS [430x932] worst answers: checkpoint data-passed=0
+PASS [430x932] B-113: the checkpoint end screen lists all 8 misses
+PASS [430x932] fail: the next rung stays locked
+PASS [430x932] B-138: after a fail the checkpoint waits for a new drill set
+PASS [430x932] B-113: the drill end screen lists the misses
+PASS [430x932] after a new drill set the checkpoint opens again
+PASS [430x932] BR answers: checkpoint data-passed=1
+PASS [430x932] pass: rung 1 passed, rung 2 open, rung 3 locked
+PASS [430x932] reload: ladder state equal
+PASS [430x932] backup holds pc-club-ladder-v1 with the passed rung
+PASS [430x932] no page errors 
+PASS [390x844] 13 on-path rungs in dependency order (W2-CURRICULUM): floor-hand-class floor-position floor-hands-to-play floor-outs floor-whos-who post-light-call floor-stop-loss post-fold-river post-no-bluff-station post-thin-value post-pot-control upper-sizing upper-multiway
+PASS [390x844] data-bb equals the pricing JSON where a rung is priced
+PASS [390x844] only the first rung is unlocked; checkpoints not passed
+PASS [390x844] no "raise bigger vs limpers" rung in the ClubWPT ladder
+PASS [390x844] no horizontal overflow on the list
+PASS [390x844] a locked rung opens as a preview: no drills, no checkpoint
+PASS [390x844] one idea in plain words
+PASS [390x844] example: a contrast pair with its cue, each answer says its kind
+PASS [390x844] pick row is the green .mixrow.pick
+PASS seeded: 12 rungs passed, the last on-path rung is open
+PASS off-path rungs shown as plain cards, not steps: call-maniac, mw-cbet
+PASS list row of -multiway: no loss warning (0 negative rungs in the data)
+PASS rung screen warning matches the data (false)
+PASS floor-hand-class: quotes ONE rule (works / stops / next layer)
+PASS floor-hand-class: example says its kind, answer marked
+PASS -hand-class: checkpoint of 8 loads
+PASS floor-position: quotes ONE rule (works / stops / next layer)
+PASS floor-position: example says its kind, answer marked
+PASS -position: checkpoint of 8 loads
+PASS floor-hands-to-play: quotes ONE rule (works / stops / next layer)
+PASS floor-hands-to-play: example says its kind, answer marked
+PASS -hands-to-play: checkpoint of 8 loads
+PASS floor-outs: quotes ONE rule (works / stops / next layer)
+PASS floor-outs: example says its kind, answer marked
+PASS -outs: checkpoint of 8 loads
+PASS floor-whos-who: quotes ONE rule (works / stops / next layer)
+PASS floor-whos-who: example says its kind, answer marked
+PASS -whos-who: checkpoint of 8 loads
+PASS post-light-call: quotes ONE rule (works / stops / next layer)
+PASS light-call: example labelled (2 players: Balanced: approximate), BB per option
+PASS light-call: checkpoint of 8 loads
+PASS floor-stop-loss: a commitment form with its rule, not graded
+PASS post-fold-river: quotes ONE rule (works / stops / next layer)
+PASS fold-river: example labelled (2 players: Balanced: approximate), BB per option
+PASS fold-river: checkpoint of 8 loads
+PASS post-no-bluff-station: quotes ONE rule (works / stops / next layer)
+PASS no-bluff-station: example labelled (2 players: Balanced: approximate), BB per option
+PASS no-bluff-station: checkpoint of 8 loads
+PASS post-thin-value: quotes ONE rule (works / stops / next layer)
+PASS thin-value: example labelled (2 players: Balanced: approximate), BB per option
+PASS thin-value: checkpoint of 8 loads
+PASS post-pot-control: quotes ONE rule (works / stops / next layer)
+PASS pot-control: example labelled (2 players: Balanced: approximate), BB per option
+PASS pot-control: checkpoint of 8 loads
+PASS upper-sizing: quotes ONE rule (works / stops / next layer)
+PASS -sizing: example labelled (2 players: Balanced: approximate), BB per option
+PASS -sizing: checkpoint of 8 loads
+PASS upper-multiway: quotes ONE rule (works / stops / next layer)
+PASS upper-multiway: example says its kind, answer marked
+PASS -multiway: checkpoint of 8 loads
+PASS multiway items present (3,4 players), labelled "not solved for N players" above
+PASS hint fades to mid after 12 drills at 83%
+PASS hint fades to min after 25 drills at 92%
+PASS old store with drills.iso-raise: Ladder opens, no page errors 
+PASS Look classic: ladder + rung render, no overflow, no errors
+PASS Look classic: rung idea/example/action-history text contrast >= 4.5:1 
+PASS Look lounge: ladder + rung render, no overflow, no errors
+PASS Look lounge: rung idea/example/action-history text contrast >= 4.5:1 
+PASS Look arcade: ladder + rung render, no overflow, no errors
+PASS Look arcade: rung idea/example/action-history text contrast >= 4.5:1 
+PASS Look paper: ladder + rung render, no overflow, no errors
+PASS Look paper: rung idea/example/action-history text contrast >= 4.5:1 
+PASS Look tv: ladder + rung render, no overflow, no errors
+PASS Look tv: rung idea/example/action-history text contrast >= 4.5:1 
+PASS 6-max ladder shows no club rungs
+ALL PASS

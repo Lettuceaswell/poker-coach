@@ -1,0 +1,16 @@
+PASS club-floor-hand-class checkpoint (attempts 1 and 2): the literal rule gets 16/16
+PASS club-floor-position checkpoint (attempts 1 and 2): the literal rule gets 16/16
+PASS club-floor-hands-to-play checkpoint (attempts 1 and 2): the literal rule gets 16/16
+PASS club-floor-outs checkpoint (attempts 1 and 2): the literal rule gets 16/16
+PASS club-floor-whos-who checkpoint (attempts 1 and 2): the literal rule gets 16/16
+PASS club-floor-hand-class next rung (club-floor-position (no hand: n/a); first use club-floor-outs): the literal rule gets 16/16
+PASS club-floor-position next rung (club-floor-hands-to-play): the literal rule gets 52/52
+PASS club-floor-hands-to-play next rung (club-floor-outs (no preflop spot: n/a); whole hands-to-play pool): the literal rule gets 52/52
+PASS club-floor-outs next rung (club-floor-whos-who (no draw: n/a); first use club-post-light-call draws): the literal rule gets 21/21
+PASS club-floor-whos-who next rung (club-post-light-call): the literal rule gets 28/28
+PASS club-floor-hand-class whole pool: the literal rule gets 34/34
+PASS club-floor-position whole pool: the literal rule gets 24/24
+PASS club-floor-hands-to-play whole pool: the literal rule gets 52/52
+PASS club-floor-outs whole pool: the literal rule gets 32/32
+PASS club-floor-whos-who whole pool: the literal rule gets 28/28
+PASS teachback-test: the first five rungs' rules hold on their checkpoints, their pools and the next rung

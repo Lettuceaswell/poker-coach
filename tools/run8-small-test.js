@@ -23,7 +23,7 @@ if (PART === 'a' || PART === 'all') {
   const p = await mk({ speed: 'fast', coach: 'always', look: 'classic', orbitReview: false }, 20261203);
   ok((await selectTable(p, 'clubwpt', 8)).ok, 'ClubWPT 8-max selected'); await startPlay(p);
   let found = 0;
-  for (let i = 0; i < 40 && found < 3; i++) {
+  for (let i = 0; i < 160 && found < 3; i++) { // A-SHIP2: first-in spots (the commonest fallback) now have a table answer, so a fallback (limped pots, out-of-line cold calls) takes longer to reach
     if (!(await waitHero(p, 12000))) { if (await handOver(p)) { await p.click('#actions button[data-a="next"]').catch(() => {}); continue; } break; }
     const r = await p.evaluate(() => { const T = document.querySelector('#status [data-answer="table"]'), B = document.querySelector('#status [data-answer="balanced"]'); const txt = (document.getElementById('status') || {}).innerText || '';
       return { has: !!T, fb: !!(T && T.hasAttribute('data-fallback')), txt, t: T ? T.innerText : '', b: B ? B.innerText : '', bvis: !!(B && B.offsetHeight) }; });

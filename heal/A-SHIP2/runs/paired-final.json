@@ -1,0 +1,56 @@
+{
+ "gauge": "v8",
+ "root": "/home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2",
+ "seedsScale": 1,
+ "only": "soundness",
+ "cats": {
+  "soundness": {
+   "points": 8,
+   "max": 30,
+   "subs": {
+    "paired": {
+     "points": 8,
+     "max": 8,
+     "raw": "A-B 25.29 BB/100, 95% CI [11.09, 39.49] over 16000 paired hands",
+     "pool": "clubwpt",
+     "hands": 16000,
+     "diffBB100": 25.29,
+     "ciLo": 11.09,
+     "ciHi": 39.49,
+     "armA_BB100": 76.82,
+     "armB_BB100": 51.53,
+     "answers": 8162,
+     "engineErrors": 0,
+     "msPerAnswer": 1250.7,
+     "wallS": 298.4
+    },
+    "exactness": {
+     "points": 0,
+     "max": 10,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "directions": {
+     "points": 0,
+     "max": 8,
+     "raw": "not run (--sub)",
+     "skipped": true
+    },
+    "robustness": {
+     "points": 0,
+     "max": 4,
+     "raw": "not run (--sub)",
+     "skipped": true
+    }
+   },
+   "notes": [],
+   "seconds": 298
+  }
+ },
+ "notes": [],
+ "uncappedTotal": 8,
+ "cappedTotal": 8,
+ "total": 8,
+ "max": 30,
+ "seconds": 298
+}

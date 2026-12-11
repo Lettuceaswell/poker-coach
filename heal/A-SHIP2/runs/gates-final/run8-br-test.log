@@ -1,0 +1,71 @@
+
+== BR-001 hidden information ==
+PASS  spotFromGame source never reads persona, deck or villain cards
+PASS  identical spot and result under permuted persona/cards/deck on 54 spots  54/54
+PASS  spot JSON carries no persona/deck/cards  54/54
+PASS  brAnswerAsync gives the same identical result (12 spots)  12/12
+
+== BR-005 coverage + legality, BR-006 intervals ==
+decisions 306 per (players,street): {"HUturn":34,"3wayturn":34,"HUriver":34,"HUflop":34,"3wayflop":34,"4+turn":34,"3wayriver":34,"4+river":34,"4+flop":34}
+(175 s)  clear spots 99/306
+PASS  BR-005 >= 300 decisions, every (players class x street) cell filled  {"HUturn":34,"3wayturn":34,"HUriver":34,"HUflop":34,"3wayflop":34,"4+turn":34,"3wayriver":34,"4+river":34,"4+flop":34}
+PASS  BR-005 every option legal, no fold when check is free, options present  illegal 0
+PASS  BR-005 continuation sentence present
+PASS  BR-006 lo <= bb <= hi on every option
+PASS  BR-006 clear iff pick.lo > every other hi; close = !clear
+PASS  BR-006 no better/best/clearly wording when close; no banned words in any shown string  close-words 0, banned 0
+PASS  BR-006 seed stability: different seed gives same pick on >= 95% of clear spots  97/99
+sharpness (samples=48, NOT the live budget; informational): class | median pick half-width BB | clear share
+   3way flop      1.85   18%  (n=34)
+   3way river     0.00   53%  (n=34)
+   3way turn      4.30   15%  (n=34)
+   4+ flop        1.89   35%  (n=34)
+   4+ river       0.00   53%  (n=34)
+   4+ turn        1.03   47%  (n=34)
+   HU flop        1.71   6%  (n=34)
+   HU river       0.10   56%  (n=34)
+   HU turn        2.33   9%  (n=34)
+
+== BR-002/003 toy exactness (closed forms + gauge toy spots vs gauge oracle as cross-check) ==
+PASS  closed form A: check = 9.5 BB  9.500
+PASS  closed form A: bet 3.3 BB called = 12.5 BB  12.500
+PASS  closed form B: air check = 0 BB (villain QQ wins nothing extra)  0.000
+PASS  closed form B: bluff 3.3 BB that folds = 9.5 BB  9.500
+PASS  closed form C: check then call a 50-chip bet = 14.0 BB  14.000
+   12 HU + 8 3-player toy spots, 81 options: |diff|<=0.15 BB 81/81, oracle inside [lo,hi] 81/81, mean signed error 0.0227 BB
+PASS  toy: >= 95% of options within 0.15 BB of the gauge oracle  81/81
+PASS  toy: mean signed error within +-0.05 BB  0.0227
+
+== BR-002/003 own exact enumerator vs engine (HU + 3-player toy river spots) ==
+   20 spots (12 HU, 8 3-player), 80 options: max |diff| 0.083 BB, mean signed 0.0101 BB, enumerator value inside [lo,hi] 80/80, spots with a villain raise possible 16
+PASS  own enumerator: |engine - enumerator| <= 0.15 BB on every option  0.083
+PASS  own enumerator: mean signed error within +-0.05 BB  0.0101
+PASS  own enumerator: enumerator value inside the reported interval on >= 95% of options  80/80
+
+== BR-009 Bayes posterior ==
+PASS  posterior sums to 1 (no actions)  {"reg":0.15000000000000152,"casual":0.30000000000000304,"fish":0.30000000000000304,"bigfish":0.15000000000000152,"maniac":0.10000000000000087}
+   called two big bets: station weight 0.450 -> 0.638; marginals {"reg":0.054,"casual":0.212,"fish":0.392,"bigfish":0.246,"maniac":0.096}
+PASS  a seat that called two big bets gains station (fish+bigfish) weight  0.450 -> 0.638
+   river raise: mean hand strength 0.756 (called) -> 0.825 (raised); maniac 0.091 -> 0.310
+PASS  a seat that raised the river shifts toward strong hands  0.756 -> 0.825
+PASS  with a read the posterior moves toward the read archetype  maniac 0.100 -> 0.640
+   preflop: limp strength 0.503 vs raise 0.566
+PASS  a preflop raise narrows the hand distribution upward
+   heads-up blinds: button limp strength 0.503 vs big blind check 0.472
+PASS  heads-up blinds: the button is the small blind (a limp is a real call, a BB check is free)
+
+== robust fields (first version; BR-008 is owned by w-br-table) ==
+PASS  result.robust has reg, shifted, softened  {"reg":{"pick":"call","lossBB":1.729322530066817},"shifted":{"pick":"raise:38.5","lossBB":0},"softened":false}
+PASS  ALT_POOLS exports reg and shifted; MODEL label has a 16-hex hash  clubwpt-cc53ccf25de4db17
+
+== BR-004 villain model vs real decide() ==
+situations 220, draws 400 each; max deviation 0.077, mean 0.0183; outside band: 5
+    {"k":18,"arch":"bigfish","street":"flop","opps":3,"label":"raise bet~0.45","p":0.3,"f":0.36,"band":0.06,"E":0.191}
+    {"k":133,"arch":"bigfish","street":"turn","opps":2,"label":"fold","p":0.746,"f":0.813,"band":0.06,"E":0.212}
+    {"k":133,"arch":"bigfish","street":"turn","opps":2,"label":"call","p":0.254,"f":0.188,"band":0.06,"E":0.212}
+    {"k":203,"arch":"bigfish","street":"river","opps":4,"label":"fold","p":0.471,"f":0.547,"band":0.064,"E":0.115}
+    {"k":203,"arch":"bigfish","street":"river","opps":4,"label":"call","p":0.526,"f":0.45,"band":0.064,"E":0.115}
+comparisons 1428, inside band 99.65%
+PASS  BR-004 >=200 situations; >=98% of comparisons within max(0.06, binomial 99% band); mean dev <= 0.02; max dev <= 0.10
+
+all passed

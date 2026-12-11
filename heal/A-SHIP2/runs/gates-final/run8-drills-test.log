@@ -1,0 +1,84 @@
+{"n":251,"flop":34.7,"turn":23.1,"river":42.2,"multiway":48.2,"close":43.8,"byLeak":{"club-post-fold-river":47,"club-post-no-bluff-station":35,"club-post-thin-value":64,"club-post-mw-cbet":29,"club-post-call-maniac":24,"club-post-pot-control":24,"club-post-light-call":28}}
+PASS 251 spots (>= 240)
+PASS streets flop 35% turn 23% river 42% (each >= 20%)
+PASS multiway 48% (>= 40%)
+PASS every leak id represented {"club-post-fold-river":47,"club-post-no-bluff-station":35,"club-post-thin-value":64,"club-post-mw-cbet":29,"club-post-call-maniac":24,"club-post-pot-control":24,"club-post-light-call":28}
+PASS every spot: leak id, line, options with BB and interval, pick, reason
+PASS model clubwpt-cc53ccf25de4db17 equals the current CLUB_PERSONAS hash
+PASS priced at 1800 ms = 4.0x the live 450 ms budget
+PASS non-gauge seeds from 9100000; command node tools/build-club-drills.js --hands 1200 --workers 8 --target 300 --seed 9100000 && node tools/build-club-drills.js --hands 900 --workers 8 --target 56 --seed 9200000 --only club-post-fold-river --force-river --merge <previous output> && node tools/build-club-drills.js --reprice && node tools/build-club-drills.js --hands 1600 --workers 8 --target 80 --seed 9300000 --only club-post-call-maniac,club-post-pot-control,club-post-no-bluff-station,club-post-light-call --merge <previous output> && node tools/build-club-drills.js --hands 800 --workers 8 --target 32 --seed 9400000 --only club-post-fold-river,club-post-thin-value,club-post-mw-cbet,club-post-call-maniac --merge <previous output> && node tools/add-drill-reads.mjs (+ 1 spot dropped: safer pick > 1 BB under best, B-197) && node tools/build-club-drills.js --hands 5000 --workers 8 --target 60 --seed 9500000 --only club-post-call-maniac --merge <previous output> && node tools/add-drill-reads.mjs && node tools/build-club-drills.js --reprice && node tools/build-club-drills.js --hands 1200 --workers 8 --target 24 --seed 9600000 --only club-post-call-maniac,club-post-pot-control,club-post-fold-river --merge <previous output>
+FAIL 10 random spots re-priced with another seed, strict: every option inside the stored interval or overlapping it (34/38 options overlap, 32 inside, 1 spots with a non-overlap 301:check 301:bet:2.5 301:bet:5 301:bet:7.5, max deviation 7.18 BB)
+INFO fresh seed, 24 spots strict: 90/94 options overlap (95.7%), 79 inside, 3/24 spots with a non-overlap 197:bet:9.5 324:call 324:raise:90.5 142:call
+FAIL 24 random spots (fresh seed), strict: no non-overlapping option
+PASS 400 plans: top leak >= 50% (>= 50), multiway >= 42% (>= 40), longest same-leak run 4 (<= 4), lessons <= 8% (<= 20), wrong length 0
+PASS 420 gated plans (8/12/15/30 items, with due reviews): bet/call/raise answers >= 30% (>= 30), multiway >= 40%, top leak at its (capped) quota, wrong length 0
+INFO always check/fold baseline on those plans: mean 57%, max 86%
+PASS alwaysPassiveScore takes slots or spots, skips lessons: {"k":0,"n":2}
+PASS 12 flat spots in the library (every option within 0.5 BB); served in 200 plans (as due too) or in the sibling pool: 0
+PASS 300 plans with 1-2 due reviews: every due review served (26 heads-up other-leak ones deferred only when the top leak has no multiway spots), shares kept (0 violations, 0 lost)
+PASS only one leak in the pool: still plans (run limit waived)
+PASS missed item comes back 3 items later (gap 2-3) as a sibling: same leak, another spot (235 -> 211)
+PASS a missed return is not requeued: one return per spot per session (0 extra)
+PASS 200 all-miss sessions: 600 sibling returns (at most a third of each session), no spot served twice in a session (0), no identical re-ask (0)
+PASS unscored right return: nothing recorded, the miss stays due tomorrow, stats count only the scored miss
+PASS unscored missed return: due tomorrow, still no stats
+PASS due reviews open the session, tagged review 'due' (210/due 211/due 85/due 271)
+PASS returns are extra, unscored items: the scored items are exactly the plan (its quotas hold)
+PASS miss: due tomorrow, not today
+PASS right after a miss: due +3 days (step 1 = 3)
+PASS second right on another day retires the spot (step 2, retired 1)
+PASS pc-sched-v1 never written
+PASS new store pc-club-post-sched-v1 written
+PASS pc-club-post-sched-v1 is in Back up my play
+PASS fade levels full -> mid -> min with accuracy (and back): full mid min full
+PASS hint text shrinks with each fade level for every leak
+PASS drill results kept per leak as drill chances: {"n":3,"ok":2,"un":{"n":3,"ok":2}}
+PASS drills never write the live leak/closed stores
+PASS 430x932: item has .drill-line and [data-hint][data-fade], no sideways scroll
+PASS 430x932: 12 items, 6 top leak (50%), 7 multiway (58%), longest same-leak run 2, 1 preflop lessons
+PASS 430x932: every item shows the action line, no leak sentence before the answer, the leak in words after the reveal
+PASS 430x932: reveal has "vs this table" options with BB, one green pick, Balanced (multiway) beside it and not green
+PASS 430x932: multiway Balanced says "not solved for N players"; close spots say "near tie" (W1-GRADE B-216 word)
+PASS 430x932: no page errors 
+PASS 390x844: item has .drill-line and [data-hint][data-fade], no sideways scroll
+PASS 390x844: 12 items, 6 top leak (50%), 9 multiway (75%), longest same-leak run 2, 1 preflop lessons
+PASS 390x844: every item shows the action line, no leak sentence before the answer, the leak in words after the reveal
+PASS 390x844: reveal has "vs this table" options with BB, one green pick, Balanced (multiway) beside it and not green
+PASS 390x844: multiway Balanced says "not solved for N players"; close spots say "near tie" (W1-GRADE B-216 word)
+PASS 390x844: no page errors 
+  day-0 sequence: 247 235 220 324r 305r 330r 243 156 331 L 85 295 317 286 328 | missed: 247 235 220 85 295 317 286 328
+PASS missed 8 early items; 3 sibling return(s) later in the same session; no spot served twice
+PASS schedule store: every missed item (returns included) is due next day (step 0); a right sibling return does not move it; pc-sched-v1 not written {"missed":[247,235,220,85,295,317,286,328],"steps":{"85":0,"220":0,"235":0,"247":0,"286":0,"295":0,"317":0,"328":0}}
+PASS summary scores only first tries: data-club-done 12 = 12 (15 items shown, 3 unscored returns)
+  tiles day 0: {"due":"Nothing due today; next review Sat","today":"0 due reviews"}
+  schedule dump (day 0): [[85,0,1],[156,1,3],[220,0,1],[235,0,1],[243,1,3],[247,0,1],[286,0,1],[295,0,1],[317,0,1],[328,0,1],[331,1,3]]
+PASS ClubWPT: the home due line counts the ClubWPT drill misses (8 due today; 8 due in pc-club-post-sched-v1)
+  due on day 1: {"due":[85,235,247,328,317,220,295,286],"day":20799,"line":"8 due today","count":8}
+  day-1 served ids: 211r 237r 215r 217r 318r 212r 297r 47r 210 122 241 | missed: 247 235 220 85 295 317 286 328
+PASS next day: 8 of 8 due items (missed yesterday) served again, first in the session (need >= 2)
+  schedule dump (day 1): [[85,1,3],[220,1,3],[235,1,3],[247,1,3],[286,1,3],[295,1,3],[317,1,3],[328,1,3]]
+PASS hint fade in the browser follows accuracy: full mid min
+PASS Today card: 13 spots, about 6 min
+PASS run 1: served 13 items in 3.8 fake min vs card 6 min (the card counts the returns; within 30% of the items alone)
+PASS Today: 7 of 13 from the top leak
+PASS summary offers [data-today-play]
+PASS after one measured session the card uses the measured pace: 19 s/item, 16 items, 6 min
+PASS run 2: 16 items in 4.8 min vs card 6 min
+PASS [data-today-play] starts a ClubWPT hand in one tap (8 seats)
+PASS look classic: reveal text ends 682 above Next 714, pick colour rgb(62, 230, 160)
+PASS look classic: drill reveal text contrast >= 4.5:1 
+PASS look classic: Today warm-up contrast >= 4.5:1 
+PASS look lounge: reveal text ends 682 above Next 714, pick colour rgb(88, 214, 156)
+PASS look lounge: drill reveal text contrast >= 4.5:1 
+PASS look lounge: Today warm-up contrast >= 4.5:1 
+PASS look arcade: reveal text ends 682 above Next 714, pick colour rgb(52, 224, 138)
+FAIL look arcade: drill reveal text contrast >= 4.5:1 SPAN.grade r 3.21:1 "MISTAKE −2.6 BB"
+PASS look arcade: Today warm-up contrast >= 4.5:1 
+PASS look paper: reveal text ends 682 above Next 714, pick colour rgb(27, 110, 68)
+PASS look paper: drill reveal text contrast >= 4.5:1 
+PASS look paper: Today warm-up contrast >= 4.5:1 
+PASS look tv: reveal text ends 683 above Next 714, pick colour rgb(46, 229, 143)
+PASS look tv: drill reveal text contrast >= 4.5:1 
+PASS look tv: Today warm-up contrast >= 4.5:1 
+PASS no page errors across looks 
+FAILED 3

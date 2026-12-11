@@ -1,0 +1,102 @@
+  ok   hand class Ah Qc on Ks 7d 2c 9h 3c = air
+  ok   hand class 7h 7s on Ks 7d 2c 9h 3c = monster
+  ok   hand class 7h Ac on Ks 7d 2c 9h 3c = medium
+  ok   hand class Kh Ac on Ks 7d 2c 9h 3c = strong
+  ok   hand class Kh 4c on Ks 7d 2c 9h 3c = medium
+  ok   hand class Ah Ac on Ks 7d 2c 9h 3c = strong
+  ok   hand class 5h 5c on Ks 7d 2c 9h 3c = medium
+  ok   hand class Kh 7c on Ks 7d 2c 9h 3c = monster
+  ok   hand class Ah 5h on Kh 7h 2h 9s 3c = monster
+  ok   hand class Ah Qc on Ks Kd 2c 9h 3c = air
+  ok   hand class Qh Qc on Ks Kd 2c 9h 3c = strong
+  ok   hand class Ah Ac on Ks Kd 2c 9h 3c = strong
+  ok   hand class Ah Qc on Ks 7d 2c = air
+  ok   hand class Ts 9c on Ks 9d 2c = medium
+  ok   hand class As 9c on Ks 9d 2c = medium
+  ok   hand class Ac Kd on Ks 9d 2c = strong
+  ok   HEAL B-097: a flop/turn bet where the answer is call or raise is an over-fold chance
+  ok   HEAL B-099 c: a graded spot no type claims books to "other spots"
+  ok   club-post-fold-river: 7 positives all classified
+  ok   club-post-fold-river: 7 negatives never get it
+  ok   club-post-no-bluff-station: 6 positives all classified
+  ok   club-post-no-bluff-station: 5 negatives never get it
+  ok   club-post-thin-value: 7 positives all classified
+  ok   club-post-thin-value: 5 negatives never get it
+  ok   club-post-mw-cbet: 6 positives all classified
+  ok   club-post-mw-cbet: 5 negatives never get it
+  ok   club-post-call-maniac: 6 positives all classified
+  ok   club-post-call-maniac: 5 negatives never get it
+  ok   club-post-pot-control: 6 positives all classified
+  ok   club-post-pot-control: 5 negatives never get it
+  ok   club-post-light-call: 5 positives all classified
+  ok   club-post-light-call: 6 negatives never get it
+  ok   null / no br / preflop -> null
+  ok   LEAK_WORDS: seven plain sentences (B-058 adds light-call), no jargon
+  ok   fold-river sentence as specified
+  ok   mistake: clear, different, loss 2 BB
+  ok   B-003: a spot-level close flag no longer vetoes: the chosen option clear of the pick by 2 BB is a mistake
+  ok   B-003/HEAL: a chosen option that loses under 1 BB is not a mistake
+  ok   HEAL B-252: loss must exceed the Fine bar (1 BB without a pot)
+  ok   chosen == pick is never a mistake
+  ok   HEAL B-109: band overlap no longer excuses a 2 BB loss
+  ok   gradingOn false before any pool check
+  ok   ready record: mode clubwpt, answerKind table, br{pick,chosen,chosenBB,bestBB,lossBB,close}, postLeak club-post-fold-river
+  ok   gradingOn false: record written but no chance counted, no store
+  ok   hash mismatch -> gradingOn false
+  ok   inBand false -> gradingOn false
+  ok   inBand true + matching hash -> gradingOn true
+  ok   counted 4 chances, 2 mistakes (3 BB loss each; fold = right; a call that overlaps the pick and loses 0.2 BB = not a mistake): n=4 m=2
+  ok   HEAL B-132: topLeak priced per 100 hands played (5 hands), per 100 spots second: {"id":"club-post-fold-river","words":"You call big river bets from passive players with medium hands. They are value most of the time.","bb":120,"expected":120,"perSpot":150,"n":4,"m":2,"loss":6,"early":true,"maxShare":0.5,"hands":5,"unproven":false}
+  ok   estimate / not-ready record: answerKind estimate, no br, no postLeak
+  ok   working / estimate / assisted / estimate:true records never count (still 4)
+  ok   HEAL B-099 c: a spot no type claims (bettor not passive) books to "other spots", not to the leak
+  ok   flat 50% over 60 chances never closes
+  ok   20 mistakes: not closed (before 0%, nothing after it yet)
+  ok   54 chances: not closed (the gain path needs 35 after the first 20)
+  ok   closed after 20 wrong then 35 right (82% and sure + gain + beats one button): {"before":{"k":0,"n":20,"pct":0},"now":{"k":20,"n":20,"pct":100},"now40":{"k":35,"n":35,"pct":100,"base":{"policy":"fold","k":18,"n":35,"pct":51}},"n":55,"early":false,"bar":{"text":"Closed.","need":null,"at":20,"of":20,"path":"closed"},"gate":{"ok":true,"you":{"k":35,"n":35,"pct":100},"base":{"policy":"fold","k":18,"n":35,"pct":51}},"fam":0,"state":"closed","blocked":null}
+  ok   closed leak leaves topLeak; moment pending
+  ok   6-max derived values (Progress, leaks, chances, leak-closed, Today, ladder, schedule) byte-identical after the club session
+  ok   every non-club localStorage key byte-identical
+  ok   6-max leakstate unchanged
+  ok   no club record or club-post id in 6-max stores
+  ok   backup contains pc-club-post-v1 and pc-club-post-state-v1
+  ok   restore string-equal on every key
+  ok   restored chances / closed / topLeak read equal
+  ok   multiway one-pair river call where the pick is fold is a pot-control spot
+  ok   B-243: unproven pot-control is ranked but never the top leak
+  ok   pot-control after calls reads "You call one pair multiway when folding is better. Against several players one pair is often beaten." (no bet/raise/bluff)
+  ok   store keeps the chosen kind of each mistake: {"call":3}
+  ok   HEAL B-195: air facing a river bet is no longer a no-bluff-station spot; his calls read "Other spots: you call where a fold or a raise is better."
+  ok   HEAL B-007: leakWords from the act; a tie goes to the costlier act, then a fixed order, never to the default; no record = default
+  ok   action sentences: plain, no jargon
+  ok   Progress rows only for leaks he committed, same sentence as the home card: club-post-pot-control,club-post-other
+  ok   a leak id with chances but no mistake (club-post-mw-cbet) gets no Progress row
+  ok   3 spots: early read, no BB/100 price, no before -> now
+  ok   one spot: never "1 spots"
+  ok   12 spots: priced (data-bb), before -> now held, the bar waits for the first 20
+  ok   HEAL B-103: 20 spots = the first window only, no before -> now on home
+  ok   HEAL B-103 / B-209: 30 spots: the bar on home; before -> now (first 20 -> latest 10) on Progress
+  ok   no mistake over 5 spots: "too few graded spots to call it clean"
+  ok   no mistake over 25 spots: clean
+  ok   topLeak: the priced leak (12 spots, 75 BB/100) beats a 2-spot early read at 2000 BB/100: {"id":"club-post-fold-river","words":"You call big river bets from passive players with medium hands. They are value most of the time.","bb":19,"expected":19,"perSpot":75,"n":12,"m":3,"loss":9,"early":false,"maxShare":0.33,"hands":126,"unproven":false}
+  ok   better: "Played right 20% -> 95% (40 spots)", class dir-up
+  ok   worse = dir-down; HEAL B-142: 60% -> 75% over 20 and 10 spots is inside the noise guard: grey "no clear change yet"
+  ok   under 10 per window: "Played right 4 of 6 spots · early read", grey, no bare 100% -> 100%
+  ok   HEAL B-209: one finish line with the distance to it, then closed
+  ok   no green on a Progress row
+  ok   HEAL rules v2: an old store is rebuilt once from the stored hands (air facing a bet -> other spots, 2 calls), the 3 spots no longer stored kept as legacy so lifetime totals never fall
+  ok   BTN loose 3 + tight 1 (n 4) hidden; UTG1 pair at n 5 and a one-way leak kept: UTG1 vs open|too tight, UTG1 vs open|too loose, CO first in|too loose
+  ok   rank label: Most frequent until priced in BB, then Costliest
+  ok   ClubWPT home card: the climb strip with the postflop goal (HEAL W2-CLIMB)
+  ok   gradingOn false: no equity grade either
+  ok   chances: flop call under the price, a fold, a late-withheld call count; within 5 points of the price, still waiting for the late answer, assisted, a raise, the river, unbet do not: [true,true,false,false,true,false,false,false,false]
+  ok   record tagged eqGrade {kind: equity-vs-price, mistake}
+  ok   counted once; eqSummary {"id":"club-post-light-call","n":3,"m":2,"before":{"n":3,"m":2},"latest":{"n":0,"m":0}}
+  ok   kept apart from the vs-this-table record: table n/m/loss 0, no chance, no top leak, no BB price
+  ok   Progress lists light-call from its equity grades alone
+  ok   Progress row: equity line labelled, no vs-this-table numbers
+  ok   HEAL B-122 (W2-CLIMB: on the leak panel, cut from home): the equity-vs-price line shows only under light-call as the top leak, never priced
+  ok   table-graded light call: table record +1, equity record unchanged
+  ok   early estimate: not graded at log time
+  ok   late answer withheld: graded by equity vs price once (n 4)
+PASS

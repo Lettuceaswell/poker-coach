@@ -37,10 +37,23 @@ First-in, table open/limp/fold (Balanced open): UTG 9.8/0/90.2 (10.2) · UTG1 11
 - `tools/heal/pool-gate-test.js`: the B-085 check also accepts a table that folds the hand itself (the re-solve plays A6o 35% vs an MP open, so the guard no longer fires there; JTo and KJo are still flagged and fall back).
 - `tools/heal/poolsolve-apply.sh`: `CPU` overridable (it was pinned to the solver cores 8-13).
 - `data/rules.json`: six sim proof numbers.
+- `tools/run8-small-test.js`: searches 160 decisions for a no-table-answer spot (was 40).
+- `css/look-arcade.css`: dark text on the red Mistake chip (contrast).
 
 ## 3. Gates (final tree)
 See `runs/gates-final/summary.txt`; the pre-pool run is `runs/gates-pre/`.
-GATES_TABLE
+| gate | result |
+|---|---|
+| tools/heal/*-test.js (17, incl. river-claims 6/8, pool-target 152/152, pool-gate, data-invariant 1077, poolsolve-firstin 7/7) | all PASS |
+| coach, coach-limp, replay-explain (1357/0), r1-grading, calib-verdict, run7-answers, run7-pool, run7-poolsolve --data, pool-answer-browser, run6-today, concepts | all PASS |
+| run8-br, robust, grade, ladder, proof, brute, gauge-sim, gaugeui | all PASS |
+| run8-table (full, under load) | ALL OK (the pre-pool run had failed 6 on one HU flop Why whose More rows read empty text: the DECIDER-noted timing item) |
+| run8-small | FAILED 1 in the unit ("reached 0 no-table-answer spots": the first-in fallback it relied on is gone by design); the loop now searches 160 decisions; rerun OK (3 reached) |
+| run8-drills | FAILED 2: the two strict re-price lines (known; spots 301/311). They did not start passing after the re-price. The arcade "MISTAKE" chip contrast (3.21:1, white on #ff4f5e) failed once when a sample drew a miss: arcade `.grade.r` text is now #2a0006 (5.9:1); rerun: every look passes contrast. ">= 240 spots" PASS (251) |
+| solve9 accept.js + lib-test.js (8482/0), then `git checkout -- data/club-flop-lib/manifest.json tools/solve9/rejects.json` | PASS |
+| table-shots | 0 broken rules (every look) |
+| rebuild-all-data --check, bake-reasons --check | ok, 365/365, no file changed |
+| gauge v8 paired | +25.29 BB/100 [11.09, 39.49] |
 
 ## 4. For the overseer
 - **Pool model is now raise-everything late.** BTN opens 99.9%, SB raises 100% first in, and BB vs a limp + complete raises 100% (J5o included). That is the model's best response to loose-passive pool blinds at p 0.9 with no mixing, and it passes the frozen first-in gate (open share ≤ 3x Balanced). No sourced check backs "raise any two": btn-open and sb-complete in pool-spots still read MISMATCH. I lifted every seat that passes, as the brief rule says. If you want it more cautious, drop BTN and SB from `POOL_FIRSTIN_OK` (one line).
