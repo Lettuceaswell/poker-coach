@@ -8,16 +8,18 @@ Stacks are the seat's stack in BB when the screenshot was taken (blank = not on 
 A player shows up at your table in proportion to how much they play, so each profile is already a draw weighted by playing time.
 Use the plain mean over players. Weighting again by total hands would double-count the grinders (P09 alone has 287k hands).
 
-## Running totals (2026-12-11, 40 players)
+## Running totals (2026-12-11, 51 players)
 | | mean VPIP | mean PFR | median VPIP | VPIP spread | VPIP/PFR correlation |
 |---|---|---|---|---|---|
-| all 40 | 35.6 | 14.6 | 31 | 15.7 | 0.17 |
-| 36 with 1000+ hands | 36.9 | 14.8 | 35 | 15.9 | 0.16 |
+| all 51 | 36.3 | 15.0 | 33 | 15.1 | 0.24 |
+| 45 with 1000+ hands | 37.0 | 15.0 | 33 | 15.4 | 0.21 |
 
-Shape of the 36 with 1000+ hands (VPIP bucket: players): 20 or less: 4, 21-30: 12, 31-40: 8, 41+ with PFR 10 or less: 4, 41+ raising: 8.
+Shape of the 45 with 1000+ hands (VPIP bucket: players): 20 or less: 4, 21-30: 14, 31-40: 13, 41+ with PFR 10 or less: 4, 41+ raising: 10.
+The middle (31-40) filled in as the sample grew, so the table is less two-humped than at 33 players.
 
-Stake split: 7 players are tagged 5/10 (table E); the other 33 are not recorded yet. The 5/10 seven average 37 / 19, but 7 is too few to compare stakes.
-Table D rows (P20-P33) were cropped cards: stacks and seat count unknown.
+Stake: P34-P40 are 5/10 (table E); every other row is `?`. Batch F (P41-P51) was sent without a stake.
+Repeats updated by name (newest card wins): P28 (2580 -> 2735 hands), P33 (56601 -> 56634 hands).
+Table D and F rows are cropped cards: stacks and seat count unknown.
 
 What the cards show that the model gets wrong:
 1. **Big fish are passive.** 67/5, 58/5, 54/15, 39/1: loose players hardly raise. The model's big fish is 55/19 (pokermda).
