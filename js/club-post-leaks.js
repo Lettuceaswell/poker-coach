@@ -128,6 +128,23 @@ export function leakWords(id, acts, actLoss) {
   ks.sort((a, b) => (acts[b] - acts[a]) || (((actLoss || {})[b] || 0) - ((actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)));
   return own[ks[0]] || LEAK_WORDS[id] || id;
 }
+// HEAL A-SHIP2: the habit a drill spot tests, read from its own answer. Each type's default sentence names its classic fault (FAULT_ACT:
+// fold-river = calling, thin-value = checking, ...). When the spot's answer IS that action (its contrast half, e.g. a heads-up river
+// call the A-RIVER gate now shows), the habit it tests is the opposite fault (HABIT_FLIP), so the card never calls the right answer
+// a leak. own: false hides the type's idea line under it (that line argues for the default fault's fix).
+const FAULT_ACT = { 'club-post-fold-river': 'call', 'club-post-no-bluff-station': 'bet', 'club-post-thin-value': 'check', 'club-post-mw-cbet': 'bet', 'club-post-call-maniac': 'fold' };
+const HABIT_FLIP = {
+  'club-post-fold-river': LEAK_ACT_WORDS['club-post-fold-river'].fold,
+  'club-post-no-bluff-station': LEAK_ACT_WORDS['club-post-no-bluff-station'].check,
+  'club-post-thin-value': LEAK_ACT_WORDS['club-post-thin-value'].bet,
+  'club-post-mw-cbet': LEAK_ACT_WORDS['club-post-mw-cbet'].check,
+  'club-post-call-maniac': 'You call a maniac with hands too weak for the price. Even a maniac has a real hand some of the time.',
+};
+export function spotHabit(id, pickKey) {
+  const fam = String(pickKey || '').split(':')[0];
+  if (fam && FAULT_ACT[id] === fam && HABIT_FLIP[id]) return { words: HABIT_FLIP[id], own: false };
+  return { words: LEAK_WORDS[id] || '', own: true };
+}
 // B-121: the closed phrasing (past habit, now fixed), per id
 export const CLOSED_WORDS = {
   'club-post-fold-river': 'You now play big river bets from passive players right with medium hands.',

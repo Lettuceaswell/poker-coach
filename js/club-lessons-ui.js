@@ -10,7 +10,7 @@ import { installPostLadder } from './club-post-ui.js';
 import { ruleBoxHTML } from './rules.js'; // W2-CURRICULUM R4: a lesson quotes its registry rule
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
-import { LEAK_WORDS } from './club-post-leaks.js';
+import { spotHabit } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
 import { reasonFor } from './reason.js';
 import * as BRV from './br-view.js';
@@ -316,6 +316,7 @@ export function installClubLessons(ctx) {
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, reads: sp.reads, continuation: sp.continuation || '' };
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
+      const hab = spotHabit(sp.leak, sp.pick); // HEAL A-SHIP2: the habit named from this spot's answer (a right call is never called the leak)
       const [word, cls] = BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
       // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason
       // and the next-time rule, all from the Decider (reason.js); the old lines stay as the fallback (rz is computed above, with the row)
@@ -332,8 +333,8 @@ export function installClubLessons(ctx) {
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
-        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${esc(LEAK_WORDS[sp.leak] || '')}${top ? ' (your top ClubWPT leak)' : ''}</p>
-        <p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p></div>`;
+        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${esc(hab.words)}${top ? ' (your top ClubWPT leak)' : ''}</p>
+        ${hab.own ? `<p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p>` : ''}</div>`;
       wireNumbers(v);
       nextBar(v);
       persist();
