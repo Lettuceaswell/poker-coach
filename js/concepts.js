@@ -514,7 +514,13 @@ export const CONCEPTS = [
   },
 ];
 export const byId = Object.fromEntries(CONCEPTS.map(c => [c.id, c]));
-setCardNames(Object.fromEntries(CONCEPTS.map(c => [c.id, c.name]))); // HEAL W2-WIRE: the Why's Concepts links read these names
+// HEAL W2-WIRE: the Why's Concepts links. The Why stays free of solver words (run8-table PLAIN scan), so a card whose name carries
+// one is linked by a plain question; the card page itself keeps its name.
+const LINK_WORDS = { ev: 'Judging a play by its average result', potodds: 'The price of a call', mdf: 'How often to keep calling',
+  spr: 'Stack size against the pot', combos: 'Counting the hands he can hold', rangeadv: 'Who has more strong hands on this board',
+  shape: "How a bettor's hands are built", mixed: 'When two plays earn the same', foldeq: 'Winning when he folds',
+  equity: 'Your chance to win', realize: 'Why you win less than your chance' };
+setCardNames(Object.fromEntries(CONCEPTS.map(c => [c.id, LINK_WORDS[c.id] || c.name])));
 // ---------- HEAL W2-CURRICULUM: how each idea is used at the table (B-253) ----------
 // inputs: what he must know to use it (taught first); use: the step at the table; example: worked with real numbers; next: the
 // next idea (a door, not a quiz). Stage and rule text come from the rules registry (data/rules.json, card.<id>).
