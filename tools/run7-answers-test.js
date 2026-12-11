@@ -176,6 +176,8 @@ if (HANDS >= 10) ok(A.out.some(o => o.pre && o.pre.pos === 'UTG'), 'R7-D14: samp
 const FIRSTIN = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB'];
 const okSpots = A.out.filter(o => o.pre && !o.pre.loading && !o.pre.off);
 ok(okSpots.filter(o => FIRSTIN.includes(o.pre.pos) && !FIRSTIN_OK.has(o.pre.pos) && o.pre.fi).every(o => !o.pre.hasTbl), `R7-D14: no table answer at unopened first-in spots outside the passing seats (${[...FIRSTIN_OK].join(' ') || 'none pass'})`);
+{ const bbU = okSpots.filter(o => o.pre.pos === 'BB' && o.pre.fi); // HEAL A-SHIP2: BB in an unraised pot (limps / SB complete): no table answer
+  ok(bbU.every(o => !o.pre.hasTbl), `A-SHIP2: no table answer for the BB in an unraised pot (${bbU.length} seen)`); }
 { const fiOk = okSpots.filter(o => FIRSTIN_OK.has(o.pre.pos) && o.pre.fi); // HEAL A-SHIP2: first-in seats that pass the gate show the table answer again
   if (fiOk.length) ok(fiOk.some(o => o.pre.hasTbl), `A-SHIP2: a first-in spot at a passing seat shows the table answer (${fiOk.filter(o => o.pre.hasTbl).length} of ${fiOk.length})`); }
 ok(okSpots.some(o => !o.pre.fi && o.pre.hasTbl), 'R7-D14: a facing-raise spot still shows a table answer');

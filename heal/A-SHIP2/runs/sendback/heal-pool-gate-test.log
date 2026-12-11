@@ -1,0 +1,25 @@
+ok   multiway flop bet withheld
+ok   multiway river bet withheld
+ok   multiway turn raise withheld
+ok   heads-up flop bet kept
+ok   bet from a weak hand into a station withheld (answer flag)
+ok   baked "Treat this one with care" drill withheld
+ok   keepSpot follows the gate
+ok   fold at 72% vs a 31% price is a miss (two-sided; B-098 repro): {"eq":0.72,"need":0.31,"margin":0.1,"verdict":"miss","side":"over-fold","missBy":0.41}
+ok   call at 12% vs a 30% price is a miss
+ok   inside +-10 points of the price is fine either way
+ok   flop is not graded on price here
+ok   ranges.estimate() answers carry provenance "rule" (rule)
+
+36 seeded answers in 19 s: read-sensitive 6 (flips if they fold 10 points more: 5, less: 3); bet/raise picks 19; bluff-into-a-station picks 4 (shown 0); withheld {"betting or raising a weak hand into a player who calls too much":4,"betting the river with three or more players":1}; facing-bet answers with a price 15; sanity-gate failures 0
+ok   answers evaluated: 36
+ok   no bluff-into-a-station pick is shown (B-238)
+ok   no answer fails the B-057 sanity gate after the retune (0)
+ok   median answer 530 ms (<= 1500), none over 6 s cold ()
+ok   6-way river: 569 ms (was 11.9 s on a phone, 9 s here), labelled cut: "big multiway river: priced on a cut tree (nobody re-raises after the first bet) and fewer sampled hands (120)"
+ok   B-192 spot: Check 1.86 BB (a check-fold floor is 0 from here)
+  JTo/KJo/A6o vs early open, table play share: cold-call-vs-early-open cold-call-vs-early-open 0.35
+ok   JTo / KJo / A6o vs an early open: marked out of line (estimate, re-solve list), or the table folds them (re-solved file)
+ok   a pair vs the same open is untouched
+
+pool-gate-test: PASS

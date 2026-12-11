@@ -1,0 +1,16 @@
+classic-8p: frames 36 hands 5 broken 0 {}
+classic-6p: frames 32 hands 5 broken 0 {}
+classic-8p-after: frames 34 hands 5 broken 0 {}
+lounge-8p: frames 36 hands 5 broken 0 {}
+lounge-6p: frames 32 hands 5 broken 0 {}
+lounge-8p-after: frames 34 hands 5 broken 0 {}
+arcade-8p: frames 40 hands 5 broken 0 {}
+arcade-6p: frames 32 hands 5 broken 0 {}
+arcade-8p-after: frames 34 hands 5 broken 0 {}
+paper-8p: frames 40 hands 5 broken 0 {}
+paper-6p: frames 32 hands 5 broken 0 {}
+paper-8p-after: frames 34 hands 5 broken 0 {}
+tv-8p: frames 40 hands 5 broken 0 {}
+tv-6p: frames 32 hands 5 broken 0 {}
+tv-8p-after: frames 34 hands 5 broken 0 {}
+TOTAL broken rules 0 -> /home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2/shots/table/after

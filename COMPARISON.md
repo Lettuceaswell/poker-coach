@@ -44,7 +44,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | Category | Us | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
 |---|---|---|---|---|---|---|---|
 | Pool model | 5 archetypes, sourced where possible (research/micro-pool-2026-12-09.md) | player profiles (Ultra) | manual node-locks | APT 112 hand-made personas, no solver | **Ahead for ClubWPT** | source the unsourced rec postflop bands | v8 pool bands, C1–C8 claims |
-| "vs this table" answer | preflop + postflop best response, labelled, trust-gated; heads-up river calls and ClubWPT first-in answers shown again (2026-12-11) | profiles *(unverified depth)* | manual | — | Ahead | open the trust gate as claims pass (C6 needs a river overbet; C8 multiway one pair) | claims passing (6/8 on 2026-12-11) |
+| "vs this table" answer | preflop + postflop best response, labelled, trust-gated; heads-up river calls and ClubWPT first-in answers UTG..CO shown again (2026-12-11) | profiles *(unverified depth)* | manual | — | Ahead | open the trust gate as claims pass (C6 needs a river overbet; C8 multiway one pair) | claims passing (6/8 on 2026-12-11) |
 | Proof the exploit wins | gauge v8 paired sim +25.3 BB/100, 95% CI [11.1, 39.5] (16,000 paired hands, river model + re-solved pool file, 2026-12-11); Ladder rungs priced by paired sim | none published | none | — | Ahead in method; proven in the model, not on real hands | longer sims, real-hand checks | paired-sim CI lower bound > 0 (met in the model 2026-12-11) |
 | Reading opponents | "read the table" quiz with confidence | — | — | — | Ahead | — | calibration hit rate |
 

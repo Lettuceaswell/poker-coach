@@ -1,0 +1,15 @@
+  always fold: closes 0, better 0, clean 0, beats baseline 0
+  always call: closes 0, better 0, clean 0, beats baseline 0
+  always check: closes 0, better 0, clean 0, beats baseline 0
+  always bet: closes 0, better 0, clean 0, beats baseline 0
+  improving: first close day 25: club-post-light-call,club-post-over-fold
+  close-rule targets (2000 seeded runs each, real judge with the one-button gate):
+    abs path (first 13/20), true 85%, within 60     79.5%  target >= 80% (asserted >= 78%: the limit, see NOTES)
+    abs path (first 13/20), true 80%, within 80     53.1%  target >= 50%
+    abs path (first 13/20), true 70%, within 100     4.7%  target < 5% (asserted < 6%)
+    gain path (first 8/20), true 85%, within 60     80.0%  target >= 80% (asserted >= 78%)
+    gain path (first 8/20), true 70%, within 100     5.1%  target < 5% (asserted < 6%)
+    one button: always check or fold, 200            0.0%  target 0
+    one button: always check or call, 200            0.0%  target 0
+    one button: always bet or raise, 200             0.0%  target 0
+constant-policy-test: all passed (4 constant players x 60 days: 0 closes, 0 better, 0 clean; the improving player closes)

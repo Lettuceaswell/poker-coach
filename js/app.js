@@ -1318,8 +1318,10 @@ const markAssisted = () => {
 };
 
 // HEAL A-SHIP2 (B-085): first-in seats whose vs-this-table answer passes tools/heal/poolsolve-firstin-test.js on the shipped
-// data/preflop-8-pool.bin (stamp data/preflop-8-pool.stamp.json): premiums raise, no limp trap, a sane open share. All 7 passed on 2026-12-11.
-export const POOL_FIRSTIN_OK = new Set(['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB']);
+// data/preflop-8-pool.bin (stamp data/preflop-8-pool.stamp.json): premiums raise, no limp trap, a sane open share. All 7 passed on 2026-12-11,
+// but BTN (opens 99.9%) and SB (raises 100%) stay withheld (overseer 2026-12-11): no sourced check backs raising any two there, and it reads
+// like the pool's blinds over-folding, a model artifact until a sourced blind-defend check passes.
+export const POOL_FIRSTIN_OK = new Set(['UTG', 'UTG1', 'MP', 'HJ', 'CO']);
 function readSpot(force) {
   if (settings.coach === 'off' && !force) return null;
   if (game.street !== 'preflop') return postflopSpot();
@@ -1356,7 +1358,11 @@ function readSpot(force) {
   // HEAL A-SHIP2 (B-085): the 2026-12-11 re-solve (limp lock, rake cap 6 BB) passes tools/heal/poolsolve-firstin-test.js at the seats in
   // POOL_FIRSTIN_OK, so those show the table answer first-in again; a seat left out keeps the fallback. Facing-raise spots keep it.
   const clubFirstIn = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB'].includes(base.pos) && !POOL_FIRSTIN_OK.has(base.pos) && game.players.every(p => p.bet <= BB);
-  if (isClub() && S.pool && !m.limpers && m.quality === 'exact' && !clubFirstIn) {
+  // HEAL A-SHIP2: the BB in an unraised pot (vs limps or an SB complete) gets no table answer either: the re-solve raises 100% there
+  // (J5o included), the same unsourced blinds-over-fold read as BTN/SB first in. Limped pots already fall back (m.limpers); this also
+  // covers the BB vs a lone SB complete, the one unraised BB spot that mapped exact. Balanced is still shown.
+  const clubBBUnraised = base.pos === 'BB' && game.players.every(p => p.bet <= BB);
+  if (isClub() && S.pool && !m.limpers && m.quality === 'exact' && !clubFirstIn && !clubBBUnraised) {
     const tp = strategyAt(S.pool.strat, m.node, cls);
     if (tp && !isUnreached(tp)) { tbl = mkMix(tp); tblThin = (S.pool.vis ? S.pool.vis[m.node.id] : 255) < RARE_VIS; }
   }

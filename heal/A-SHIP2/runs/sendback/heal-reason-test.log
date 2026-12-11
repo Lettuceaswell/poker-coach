@@ -1,0 +1,5 @@
+baked: 1549 spots (251 drills, 182 items, 1116 6-max)
+seeded: 300 decisions in 121 s; flips: engine 53 (53 re-asked and changed), rule 247, none 0; by cue {"foldLess":4,"hand":168,"read":40,"rule":59,"price":20,"foldMore":9}
+boundaries changed by the teachable filter (or added where there was none): 517 of 1849 postflop lines
+reason-test: 64774/64774 checks passed
+PASS

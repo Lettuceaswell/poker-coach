@@ -1,0 +1,132 @@
+ok   whyDiff direction follows the sign of (table - Balanced)
+ok   agreeing answers say so
+ok   sentence for more-raise has no jargon: "The two answers differ: the table answer raises or bets more often than Balanced (80% vs 30% of the time). The table answer is built for loose players; Balanced is built for anyone."
+ok   sentence for less-raise has no jargon: "The two answers differ: the table answer raises or bets less often than Balanced (30% vs 80% of the time). The table answer is built for loose players; Balanced is built for anyone."
+ok   sentence for more-call has no jargon: "The two answers differ: the table answer calls or checks more often than Balanced (80% vs 30% of the time). The table answer is built for loose players; Balanced is built for anyone."
+ok   sentence for less-call has no jargon: "The two answers differ: the table answer calls or checks less often than Balanced (30% vs 80% of the time). The table answer is built for loose players; Balanced is built for anyone."
+ok   sentence for more-fold has no jargon: "The two answers differ: the table answer folds more often than Balanced (80% vs 30% of the time). The table answer is built for loose players; Balanced is built for anyone."
+ok   sentence for less-fold has no jargon: "The two answers differ: the table answer folds less often than Balanced (30% vs 80% of the time). The table answer is built for loose players; Balanced is built for anyone."
+sweep 0 BTN T8s: table {"raise":100,"call":0,"fold":0} Balanced {"raise":100,"call":0,"fold":0} -> same (want same) ok: Both answers agree here.
+sweep 1 CO Q8s: table {"raise":100,"call":0,"fold":0} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 2 HJ Q4s: table {"raise":0,"call":0,"fold":100} Balanced {"raise":0,"call":0,"fold":100} -> same (want same) ok: Both answers agree here.
+sweep 3 SB 54s: table {"raise":100,"call":0,"fold":0} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 4 BTN A7s: table {"raise":100,"call":0,"fold":0} Balanced {"raise":8,"call":71,"fold":21} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 8% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 5 BB 85o: table {"raise":100,"call":0,"fold":0} Balanced {"raise":45,"call":55,"fold":0} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 45% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 6 BTN AJs: table {"raise":100,"call":0,"fold":0} Balanced {"raise":100,"call":0,"fold":0} -> same (want same) ok: Both answers agree here.
+sweep 7 CO K2s: table {"raise":98,"call":0,"fold":2} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (98% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 8 HJ 62o: table {"raise":0,"call":0,"fold":100} Balanced {"raise":0,"call":0,"fold":100} -> same (want same) ok: Both answers agree here.
+sweep 9 SB 83o: table {"raise":100,"call":0,"fold":0} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 10 BTN T8o: table {"raise":0,"call":0,"fold":100} Balanced {"raise":0,"call":0,"fold":100} -> same (want same) ok: Both answers agree here.
+sweep 11 BB AKs: table {"raise":100,"call":0,"fold":0} Balanced {"raise":100,"call":0,"fold":0} -> same (want same) ok: The answers agree on the action but not the size: both bet, and the table answer goes bigger (raise:5.5) than Balanced (raise:4.5).
+sweep 12 BTN T3o: table {"raise":100,"call":0,"fold":0} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 13 CO J9o: table {"raise":100,"call":0,"fold":0} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 14 HJ Q6o: table {"raise":0,"call":0,"fold":100} Balanced {"raise":0,"call":0,"fold":100} -> same (want same) ok: Both answers agree here.
+sweep 15 SB 74o: table {"raise":100,"call":0,"fold":0} Balanced {"raise":0,"call":0,"fold":100} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 0% of the time). The table answer is built for loose players; Balanced is built for anyone.
+sweep 16 BTN 96o: table {"raise":0,"call":0,"fold":100} Balanced {"raise":0,"call":0,"fold":100} -> same (want same) ok: Both answers agree here.
+sweep 17 BB 87s: table {"raise":100,"call":0,"fold":0} Balanced {"raise":16,"call":84,"fold":0} -> more-raise (want more-raise) ok: The two answers differ: the table answer raises or bets more often than Balanced (100% vs 16% of the time). The table answer is built for loose players; Balanced is built for anyone.
+ok   real-data sweep: 18 spots (10 differing, 8 agreeing), every sentence direction matches the sign of (table - Balanced)
+ok   sweep includes differing and agreeing spots
+ok   AA at UTG first-in: table answer raises, never limps ({"hand":"AA","pos":"UTG","hasTbl":true,"tblRaise":1,"tblLimp":0,"tbl":[["f",null,0],["r",2.5,1]],"mix":[["f",null,0],["r",2.5,1]],"loading":false,"off":false})
+ok   AA at UTG first-in: Balanced block labelled
+ok   AA at UTG first-in: table block shows the table answer
+ok   spot 0 MP 64o: status line shows both labelled answers
+ok   spot 0: fallback label: "BalancedFold 100%"
+ok   spot 0: panel shows both answer blocks
+ok   spot 0: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 1 UTG1 42o: status line shows both labelled answers
+ok   spot 1: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 1: panel shows both answer blocks
+ok   spot 1: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 2 UTG AA: status line shows both labelled answers
+ok   spot 2: table pick green (computed colour)
+ok   spot 2: no green inside Balanced
+ok   spot 2: Balanced pick near-white
+ok   spot 2: panel shows both answer blocks
+ok   spot 2: Why sentence has no jargon: "Both answers agree here."
+ok   spot 2: agreeing spot says so
+ok   spot 2: Why direction same matches the mixes (same); table ["Raise 2.5 100"] Balanced ["Raise 2.5 100"]
+ok   spot 3 BB Q7o: status line shows both labelled answers
+ok   spot 3: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 3: panel shows both answer blocks
+ok   spot 3: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 4 SB 53o: status line shows both labelled answers
+ok   spot 4: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 4: panel shows both answer blocks
+ok   spot 4: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 5 BTN K3o: status line shows both labelled answers
+ok   spot 5: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 5: panel shows both answer blocks
+ok   spot 5: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 6 CO 63o: status line shows both labelled answers
+ok   spot 6: table pick green (computed colour)
+ok   spot 6: no green inside Balanced
+ok   spot 6: Balanced pick near-white
+ok   spot 6: panel shows both answer blocks
+ok   spot 6: Why sentence has no jargon: "Both answers agree here."
+ok   spot 6: agreeing spot says so
+ok   spot 6: Why direction same matches the mixes (same); table ["Fold 100"] Balanced ["Fold 100"]
+ok   spot 7 HJ J2o: status line shows both labelled answers
+ok   spot 7: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 7: panel shows both answer blocks
+ok   spot 7: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 8 MP 84s: status line shows both labelled answers
+ok   spot 8: table pick green (computed colour)
+ok   spot 8: no green inside Balanced
+ok   spot 8: Balanced pick near-white
+ok   spot 8: panel shows both answer blocks
+ok   spot 8: Why sentence has no jargon: "Both answers agree here."
+ok   spot 8: agreeing spot says so
+ok   spot 8: Why direction same matches the mixes (same); table ["Fold 100"] Balanced ["Fold 100"]
+ok   spot 9 UTG1 QJo: status line shows both labelled answers
+ok   spot 9: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 9: panel shows both answer blocks
+ok   spot 9: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 10 UTG KJo: status line shows both labelled answers
+ok   spot 10: table pick green (computed colour)
+ok   spot 10: no green inside Balanced
+ok   spot 10: Balanced pick near-white
+ok   spot 10: panel shows both answer blocks
+ok   spot 10: Why sentence has no jargon: "The table answer raises 0% of the time here (Balanced: 14%)."
+ok   spot 10: Why direction less-raise matches the mixes (less-raise); table ["Fold 100"] Balanced ["Fold 86","Raise 2.5 14"]
+ok   spot 11 BB Q2o: status line shows both labelled answers
+ok   spot 11: table pick green (computed colour)
+ok   spot 11: no green inside Balanced
+ok   spot 11: Balanced pick near-white
+ok   spot 11: panel shows both answer blocks
+ok   spot 11: Why sentence has no jargon: "Both answers agree here."
+ok   spot 11: agreeing spot says so
+ok   spot 11: Why direction same matches the mixes (same); table ["Fold 100"] Balanced ["Fold 100"]
+ok   spot 12 SB J3o: status line shows both labelled answers
+ok   spot 12: fallback label: "Balanced estimate, roughFold 100%"
+ok   spot 12: panel shows both answer blocks
+ok   spot 12: Why sentence has no jargon: "No table answer here yet, so there is nothing to compare."
+ok   spot 13 BTN 52o: status line shows both labelled answers
+ok   spot 13: table pick green (computed colour)
+ok   spot 13: no green inside Balanced
+ok   spot 13: Balanced pick near-white
+ok   spot 13: panel shows both answer blocks
+ok   spot 13: Why sentence has no jargon: "Both answers agree here."
+ok   spot 13: agreeing spot says so
+ok   spot 13: Why direction same matches the mixes (same); table ["Fold 100"] Balanced ["Fold 100"]
+ok   >= 10 ClubWPT spots with both answers (14); table answers 6, fallback 8, panels 14, agreeing 5
+direction check: 6 table spots matched, 1 of them differing
+ok   at least one spot has a real vs-this-table answer
+ok   R7-D14: sample reached UTG (AA check ran)
+ok   R7-D14: no table answer at unopened first-in spots outside the passing seats (UTG UTG1 MP HJ CO)
+ok   A-SHIP2: no table answer for the BB in an unraised pot (0 seen)
+ok   A-SHIP2: a first-in spot at a passing seat shows the table answer (2 of 4)
+ok   R7-D14: a facing-raise spot still shows a table answer
+record answerKinds: ["balanced-fallback","estimate","table","estimate","estimate","estimate","table","estimate","table","estimate","table","table","estimate","table"]
+club store present: true club store decisions with mode clubwpt: 14
+ok   every ClubWPT record stores an answerKind
+ok   club store holds the graded decisions (14)
+ok   table-graded records carry pool.grade
+ok   AA at UTG first-in: table answer raises, never limps ({"hand":"AA","pos":"UTG","hasTbl":true,"tblRaise":1,"tblLimp":0,"tbl":[["f",null,0],["r",2.5,1]],"mix":[["f",null,0],["r",2.5,1]],"loading":false,"off":false})
+ok   AA at UTG first-in: Balanced block labelled
+ok   AA at UTG first-in: table block shows the table answer
+ok   desktop run reached a hero decision
+desk 1366 first spot: {"street":null,"fi":false,"hand":"64o","pos":"MP","off":false,"loading":false,"estimate":false,"hasTbl":false}
+ok   6-max: no answer blocks
+ok   6-max: no club panel
+ok   6-max records carry no club fields
+ALL OK

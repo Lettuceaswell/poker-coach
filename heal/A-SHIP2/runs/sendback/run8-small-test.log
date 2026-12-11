@@ -1,0 +1,41 @@
+ok   ClubWPT 8-max selected
+ok   fallback line says "none yet" once (count 1): "44SB · A5o Why? vs this table: none yet, showing Balanced Call 100% Balanced estimate, rough Call 100%"
+ok   data-answer table + balanced both present, labelled, visible
+ok   fallback line says "none yet" once (count 1): "5BTN · AJo Why? vs this table: none yet, showing Balanced Fold 100% Balanced estimate, rough Fold 100%"
+ok   data-answer table + balanced both present, labelled, visible
+ok   fallback line says "none yet" once (count 1): "10BB · K2o Why? vs this table: none yet, showing Balanced Fold 99% Call 1% Balanced estimate, rough Fold 99% Call 1%"
+ok   data-answer table + balanced both present, labelled, visible
+ok   reached 3 no-table-answer spots
+  classic/progress: 0 gold elements: none
+ok   classic/progress: no gold on neutral stats (0)
+ok   classic/progress: screen rendered
+  classic/leaks: 0 gold elements: none
+ok   classic/leaks: no gold on neutral stats (0)
+ok   classic/leaks: screen rendered
+  lounge/progress: 0 gold elements: none
+ok   lounge/progress: no gold on neutral stats (0)
+ok   lounge/progress: screen rendered
+  lounge/leaks: 0 gold elements: none
+ok   lounge/leaks: no gold on neutral stats (0)
+ok   lounge/leaks: screen rendered
+  arcade/progress: 0 gold elements: none
+ok   arcade/progress: no gold on neutral stats (0)
+ok   arcade/progress: screen rendered
+  arcade/leaks: 0 gold elements: none
+ok   arcade/leaks: no gold on neutral stats (0)
+ok   arcade/leaks: screen rendered
+  paper/progress: 0 gold elements: none
+ok   paper/progress: no gold on neutral stats (0)
+ok   paper/progress: screen rendered
+  paper/leaks: 0 gold elements: none
+ok   paper/leaks: no gold on neutral stats (0)
+ok   paper/leaks: screen rendered
+  tv/progress: 0 gold elements: none
+ok   tv/progress: no gold on neutral stats (0)
+ok   tv/progress: screen rendered
+  tv/leaks: 0 gold elements: none
+ok   tv/leaks: no gold on neutral stats (0)
+ok   tv/leaks: screen rendered
+ok   36 hands reached a winner (>= 30)
+ok   0 hands with a chip overlapping the winner's cards
+OK

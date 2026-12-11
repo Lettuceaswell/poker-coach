@@ -6,9 +6,10 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 1. ~~W2-DECIDER sendback, W2-WIRE Phase B, ship Wave 2~~: shipped 2026-12-11 as CACHE v56 (see LOG).
 2. ~~A-RIVER: merge, re-price the baked data, ship~~: integrated in heal/A-SHIP2 2026-12-11 (claims 6/8, heads-up river calls shown, items + drills re-priced on cc53ccf2, CACHE v57; see LOG). Left: C6 (no river overbet in the menu) and C8 (extra station caller).
-3. ~~A-POOLSOLVE: apply the overnight re-solve, lift the first-in guard per seat~~: applied in heal/A-SHIP2 2026-12-11 (first-in gate 7/7, guard lifted UTG..SB). Left: pool-spots directions still 2/5 (iso, btn-open read "same", sb-complete reads raise-not-complete); BTN opens 99.9% and SB raises 100% first in: check against real hands.
+3. ~~A-POOLSOLVE: apply the overnight re-solve, lift the first-in guard per seat~~: applied in heal/A-SHIP2 2026-12-11 (first-in gate 7/7, guard lifted UTG..CO). Left: pool-spots directions still 2/5 (iso, btn-open read "same", sb-complete reads raise-not-complete); BTN opens 99.9% and SB raises 100% first in: check against real hands.
 4. **The river model from sources** (done in A-RIVER; C6 and C8 still fail: no river overbet in the menu; extra station caller).
-5. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
+5. BTN/SB first-in and BB vs limps: un-withhold only with a sourced check (blind defend vs steal at loose micro tables). The re-solve raises any two there.
+6. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
 - `app.js` ClubWPT rake still says cap 8 BB; the spec says 6 BB at 0.05/0.10.
