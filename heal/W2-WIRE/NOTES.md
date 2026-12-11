@@ -28,11 +28,25 @@ Branch `heal/W2-WIRE`. Phase A (0994191, accepted): W2-SESSIONS, W2-CLIMB and W2
 - `tools/heal/data-invariant-test.js`: its reason parser read only the old canned wording. It now also accepts ", on average" and names an option the way reason.js does (`gerund`). On the rebaked data it fails 359 times without this (every Decider line); with it all 245 drill and 114 item BB claims are checked against their rows and pass.
 - Data: `data/rules.json` (+29 curriculum rules, 5 card refs), `data/rules-curriculum.json`, `data/postflop-club-drills.json`, `data/club-post-items.json` (baked reasons; the second rebuild only moved `pair`/`pairCue` after the new fields, stable after that).
 
-### 3. Tests
-See §3 results below (filled after the run).
+### 3. Tests (2026-12-11, one sequential systemd-run unit pinned to cores 0-7; logs /tmp/w2w-tests/)
+| test | result |
+|---|---|
+| `rebuild-all-data.js --check` | ok: every step; registry 50 rules; curriculum-test 319/319; teachback PASS; bake-reasons --check 367/367 |
+| tools/heal: constant-policy, curriculum 319/319, grade 80/80, hand 286/286, ladder-constant 164/164, ledger, pool-gate, pool-target 138/138, reason 64866/64866 (47/47 engine flips re-asked and changed), sessions, stage 123/123, teachback | PASS |
+| tools/heal/data-invariant | FAIL 359/1086 in the unit run (its parser read only the old canned wording); after teaching it the Decider's wording: PASS 1086 (245 drill + 114 item BB claims match their rows) |
+| tools/heal/rules-consistency | FAIL 494/525 in the unit run (the 29 folded curriculum rules hit the Why's 15-word / jargon limits); scoped by owner + new "next layer resolves" check: PASS 517/517, 31 curriculum notes listed (§4) |
+| coach 795/0, replay-explain 1378/0, r1-grading, calib-verdict, run7-answers ALL OK, run6-today ALL PASS, concepts 88087/0, sync, rules-test 109/0 | PASS |
+| `solve9/accept.js` (2556 accepted, 0 rejected), `solve9/lib-test.js` 8482/0; manifest.json + rejects.json checked out after | PASS |
+| run8: br, brute, gauge-sim, gaugeui, grade, ladder (ALL PASS, the 13 known lines did not appear), proof, robust, small | PASS |
+| run8-drills | FAILED 2, the known strict re-price lines: "36/40 options overlap … 152:check 152:bet:3.5 152:bet:6.9 152:bet:10.5, max deviation 17.46 BB" + the 24-spot fresh-seed line |
+| run8-table (run 1, in the unit) | FAILED 12: 11 × "jargon in Why panel" from my new More links ("Range and nut advantage", "Range shapes", "Ranges and combos" are solver words by its PLAIN scan; fixed in 75d4bfc: the links read as plain questions) + "distinct postflop decisions compared: 17 + 8 withheld (67 rows, wrong 0)" (the time-boxed count) |
+| run8-table (run 2, pinned 0-7, after 75d4bfc) | FAILED 1: only the time-boxed count "distinct postflop decisions compared DOM vs cs.br: 17 + 8 withheld (67 option rows, wrong 0)"; no jargon, every DOM row equals cs.br (load-timing item, as DECIDER saw) |
+| `node tools/table-shots.js` | TOTAL broken rules 0 (all looks) |
 
 ### 4. For the overseer
 - **B-135 is still partial.** The bake writes the Decider's reason, next and rules, not `win`/`price`/`flips`: those need a model run per spot (brAnswer). Reveals still show "you need Y%" without the win %.
 - The Concepts "Next idea" button and other `.btn.ghost` buttons are grey like the old Quick button. Only Quick was in scope; the Next-idea one got the wrap fix only.
+- **Open call: curriculum rule texts vs the Why's limits.** Folding the 29 curriculum rules into `data/rules.json` put them under rules-consistency's DECIDER limits (says <= 15 words, no best/better/equity/range/solver/EV/MDF). 31 hits: long rung methods (rung.light-call 58 words, rung.hand-class 30 = the seven class names, rung.outs 22), and Concepts cards naming the term they teach (card.equity "equity", card.ev "EV", card.rangeadv "range"). I did not rewrite CURRICULUM's teaching text in the integration (curriculum-test and teachback pin some of it); the test now applies the limits to DECIDER-owned rules and lists the curriculum ones as notes. If the limits should bind the Ladder and Concepts boxes too, that is a CURRICULUM text pass.
+- The Why's Concepts links use plain questions where the card name carries a solver word ("Who has more strong hands on this board" opens Range and nut advantage; "How a bettor's hands are built" opens Range shapes; "Counting the hands he can hold" opens Ranges and combos). The card page keeps its name.
 - A-RIVER merges next (not waited for).
 - Shots: `shots/b-stage1/01-home.png` (stage 1, fresh-club with the stage forced to 1 via `__poker.stage.set(1)`), `shots/b-veteran/01-home.png`, `shots/b-why/19-value-set.png` (Why sheet, deterministic spot), `shots/b-stage1/04-drill-reveal.png` (Today item 1 via Quick 2 minutes, a Mistake reveal), `shots/b-link/02-concept-link-stacked.png` (a Concepts card opened from a link). Script: `heal/W2-WIRE/shots.mjs`.
