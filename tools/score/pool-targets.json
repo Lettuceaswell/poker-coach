@@ -204,8 +204,8 @@
     62
    ],
    "pfr": [
-    10,
-    22
+    2,
+    14
    ],
    "wtsd": [
     33,
@@ -247,7 +247,7 @@
      ]
     }
    },
-   "source": "S1 flop (15-35 blended), S2 (looser than fish), S3, S4, S5, R4 (unsourced rec postflop), R2 confirms 55.5/19.1 preflop"
+   "source": "S1 flop (15-35 blended), S2 (looser than fish), S3, S4, S5, R4 (unsourced rec postflop), R2 confirms 55.5/19.1 preflop PROPOSED 2026-12-11 (real-pool retune): pfr 10-22 -> 2-14 from MEASURED profile cards (research/clubwpt-profiles.csv: 67/5, 58/5, 66/5, 55/6, 39/1; loose players hardly raise)."
   },
   "maniac": {
    "vpip": [
@@ -392,6 +392,61 @@
     ],
     "source": "betWeak: a maniac bluffs at least as often as equilibrium: R6's GTO column puts 25-37% weak hands in half-pot to pot river bets (the 2/3-pot bluff share is 0.67/2.33 = 29%), and R5 says wide aggressive lines at low stakes are over-bluffed (~56% unmade; indirect, a line not an archetype). Mapping both to our maniac is ASSUMPTION. largeWeakRatio: R7 (bluffs come at every size)"
    }
+  }
+ },
+ "proposedArchetypes": {
+  "about": "PROPOSED 2026-12-11 (real-pool retune), not gated: the nit seat (8%) gives too few model-priced postflop decisions for pool-target-test's model rows (flop hu n 20, river mw n 116 < 150 at the test's sample). Move into archetypes once the sample is raised or the nit share grows.",
+  "nit": {
+   "vpip": [
+    8,
+    20
+   ],
+   "pfr": [
+    2,
+    14
+   ],
+   "wtsd": [
+    22,
+    36
+   ],
+   "af": [
+    0.6,
+    2.2
+   ],
+   "fold": {
+    "flop": {
+     "hu": [
+      25,
+      60
+     ],
+     "mw": [
+      30,
+      70
+     ]
+    },
+    "turn": {
+     "hu": [
+      20,
+      60
+     ],
+     "mw": [
+      20,
+      72
+     ]
+    },
+    "river": {
+     "hu": [
+      20,
+      70
+     ],
+     "mw": [
+      20,
+      85
+     ]
+    }
+   },
+   "measuredNow": "bots 12.2/5.6, WTSD 29.7, AF 1.04; fold bots/model flop hu 49/41, turn hu 35/37, river hu 41/44, flop mw 54/58, turn mw 44/42, river mw 41/43",
+   "source": "vpip/pfr MEASURED: profile cards 11/3 (62k hands), 11/9 (15k), 18/13, 15/14 (research/clubwpt-profiles.csv, 'What the cards show' #4). wtsd/af/fold: ASSUMPTION, wide bands for a tight-passive player, no source."
   }
  }
 }
