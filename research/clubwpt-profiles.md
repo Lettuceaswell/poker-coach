@@ -29,3 +29,10 @@ What the cards show that the model gets wrong:
 6. **These were 6-seat tables** (five opponents plus Levi), not 8. CLUBWPT A1 says 8-max is the standard.
 
 Gauge bands are frozen and do not move on this batch. The persona references in POOL.md are knobs and can be re-tuned once there are about 40+ players.
+
+## Intake rules (Levi's plan, 2026-12-11; goal 200 different players)
+- Levi sends profile screenshots; Claude does everything else.
+- One row per player. Names live only in `research/private/names.csv` (gitignored, this PC); the public CSV holds ids.
+- Repeat player: overwrite that row with the newer card (the one with more total hands), keep the id. Never add a second row.
+- Each row gets the date seen and a table letter. Ask Levi only if a table is not 6 seats or the stake changes.
+- Milestones: 40 = first bot retune, 100 = solid, 200 = done. Recompute totals and update this file on every batch.
