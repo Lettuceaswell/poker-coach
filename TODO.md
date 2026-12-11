@@ -7,7 +7,7 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 1. ~~W2-DECIDER sendback, W2-WIRE Phase B, ship Wave 2~~: shipped 2026-12-11 as CACHE v56 (see LOG).
 2. A-RIVER (branch heal/A-RIVER, accepted overnight 12-11: claims 6/8, heads-up river calls un-withheld, paired sim +26 BB/100 CI 12..40): merge into main, then re-price the baked data (`build-club-post-items.js` full + `build-club-drills.js --reprice`; hours), then ship.
 3. A-POOLSOLVE (branch heal/A-POOLSOLVE): overnight 8-max pool preflop re-solve at 5% cap 6 BB with limp lock; morning: `tools/heal/poolsolve-apply.sh`, then lift the first-in guard per seat where the gate passes.
-4. **The river model from sources** (done in A-RIVER; C6 and C8 still fail: no river overbet in the menu; extra station caller). Passive players' river raises are mostly value, maniacs barrel bluffs, stations call value bets. Re-check claims C1–C8 (3 of 8 pass) and open the trust gate where they pass.
+4. **The river model from sources** (done in A-RIVER; C6 and C8 still fail: no river overbet in the menu; extra station caller).
 5. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
