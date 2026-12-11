@@ -42,7 +42,10 @@ import * as PD from './club-post-drills.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
-import { spotFromGame, sanityGate } from './postflop/poolbr.js';
+import { spotFromGame, sanityGate, deciderInput } from './postflop/poolbr.js';
+import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time / verdict line
+import { loadRules } from './rules.js';
+loadRules(); // HEAL W2-DECIDER: the rules registry (data/rules.json) for the Why sheet's tap-open rule body
 import { outOfLine } from './pool-answer.js';
 import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
@@ -411,7 +414,9 @@ function render() {
     const dn = heroStart != null && !hero().out ? hero().stack - heroStart : null;
     const u = settings.unit === 'bb' ? ' BB' : '';
     const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}`;
+    const rc = dn == null ? null : R.handRecap(handSteps.filter(x => !x.rec || !x.rec.assisted), dn / BB); // B-257: which choices cost it
+    const recap = rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : '';
+    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}`;
   } else if (coachHTML()) {
     const html = coachHTML();
     // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
@@ -462,15 +467,22 @@ function ownHand(cards, board) {
 // hero box: one line (B-048 / rule T12). Card-name words go through shortHand; handWords phrases drop the bracket and, if still
 // long, keep the part before the comma (the full phrase is the title)
 function boxHand(cards, board, full) {
-  if (!full || full === describe([...cards, ...(board || [])])) return shortHand(full || '');
+  if (!full || full === describe([...cards, ...(board || [])])) return cardWordsFit(full || '', 17);
   const t = shortPhrase(full, 15); // js/handclass.js: one source for the short forms (B-196, B-227)
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // the coach line's top row is one line beside Why? and the pot: handWords phrases lose the bracket and, when long, keep the
 // part before the comma ("jack high"); the full phrase stays in rec.hand, the grade line and the Why panel
 function lineHand(t) {
-  return t ? shortPhrase(t, 20) : t; // B-227: "pocket 4s", "two pair, K & 6"; the bracket and long form stay in rec.hand
+  if (!t) return t;
+  const s = shortPhrase(t, 20); // B-227: "pocket 4s", "two pair, K & 6"; the bracket and long form stay in rec.hand
+  if (s === s.toLowerCase()) return s;
+  // card-name words ("Full House, Queens over Fives"): rank letters like the hero box, and only the head when still long
+  // ("Full House"), so the top row never runs under the pot (rule T10); the full name stays in the Why title
+  return cardWordsFit(s, 16);
 }
+// card-name words on one line: rank letters ("Full House, Q over 5"), then only the head ("Full House") when still longer than max
+function cardWordsFit(t, max) { const h = shortHand(t); return h.length > max ? h.split(', ')[0] : h; }
 function shortHand(t) {
   if (t.length <= 15) return t;
   const [head, ...rest] = t.split(', ');
@@ -986,11 +998,21 @@ function whySnapshot() {
   const g = graded; g.why = w.html; g.whyTitle = `${cs.pos} · ${cs.hand}`;
   w.refine?.then(h => { if (h && g.why === w.html) g.why = h; });
 }
+// B-140: the header says what happened to this decision's grade, from the record (graded / estimate / not graded yet)
+function whyState(g) {
+  const rec = g && g.rec;
+  if (!rec) return 'This decision is not in your record.';
+  if (rec.assisted) return 'You opened the coach before acting, so this decision is marked Assisted.';
+  if (rec.early && !rec.lateGraded) return rec.lateWithheld || rec.lateFailed ? 'Not graded: the table answer was not trusted here, so this decision does not count.' : 'Not graded yet: you acted before the table answer finished; it will be graded when it lands.';
+  if (rec.unreached || rec.gcls === 'n') return 'Not graded: there was no trusted answer here, so this decision does not count toward your record.';
+  if (rec.estimate) return 'Graded against a rough estimate (few solved hands reach this spot), so it does not count toward your record.';
+  return 'Graded and counted in your record.';
+}
 $('status').addEventListener('click', (e) => {
   const chip = e.target.closest('.grade');
   if (!chip || !graded || !graded.why || !$('status').classList.contains('why-tap')) return;
   e.stopPropagation();
-  openPanel(graded.whyTitle || 'Why', `<p class="dim why-after">Your decision is graded and counted; this is the coach's view of it.</p>${graded.why}`);
+  openPanel(graded.whyTitle || 'Why', `<p class="dim why-after" data-why-state>${whyState(graded)}</p>${graded.why}`);
 });
 
 // ---------- swipe to fold: the cards follow your finger ----------
@@ -1107,7 +1129,7 @@ async function loop() {
     heroStart = startStack;
     save();
     await gate();
-    game.startHand();
+    game.startHand(); handSteps = [];
     handLive = true;
     graded = null; // R1 B-015: the last hand's grade never sits over the new cards
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
@@ -1286,6 +1308,7 @@ onLoadStage(() => { if (stageT) return; stageT = setTimeout(() => { stageT = 0; 
 
 let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
+let handSteps = [];  // HEAL W2-DECIDER B-257: this hand's graded steps, for the hand-end recap
 let autoPlayed = false; // R1 B-008: this decision played itself (armed pre-action, auto-fold): logged with auto:true and assisted
 let assisted = false; // the solver's pick was visible before he acted on this decision (coach 'always', Why?/Coach, Analysis reveal)
 let pendingAssist = false; // solver view opened mid-hand before his turn: counts for his next decision
@@ -1346,7 +1369,7 @@ function readSpot(force) {
   return withRoll({ ...base, mix, quality: m.quality, why: m.why, rare, nodeId: m.node.id, n, ...(estimate ? { estimateSpot: true } : {}) });
 }
 
-const COLOR = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' }; // green is reserved for the coach's pick
+const COLOR = { r: '#b48cff', c: '#6aa8ff', f: '#8a8a92' }; // green is reserved for the coach's pick; red only for Mistake (B-224: bets/raises violet)
 
 // The die: a fresh 1-100 roll per decision picks one action from the mix, so mixed
 // strategies get played at the right frequencies. Ranges follow the displayed order.
@@ -1422,6 +1445,7 @@ function startBrJob() {
   const heroI = game.players.findIndex(p => p.isHero);
   let spot;
   try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
+  job.spot = spot; // HEAL W2-DECIDER: the Decider reads the same spot the engine priced
   const tg = job.tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length };
   brClient.start(spot, { pool: 'clubwpt' }, {
     onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
@@ -1446,10 +1470,40 @@ function releaseBr() {
 }
 function attachBr(sp) {
   const job = startBrJob();
-  sp.brKey = job.key; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brPrice = job.withheld ? job.price || null : null; sp.brInsane = job.insane || null;
+  sp.toCallBB = game.legal().toCall / BB; // B-205: a withheld note says what the price asks
+  sp.brKey = job.key; sp.brSpot = job.spot || null; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brPrice = job.withheld ? job.price || null : null; sp.brInsane = job.insane || null;
   if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); sp.provenance = job.result.provenance || 'model'; withRoll(sp); }
   return sp;
 }
+// HEAL W2-DECIDER: the reason / next-time / verdict for the live spot, from the Decider (js/decider.js, js/reason.js).
+// g = the graded choice (br-view gradeBr) once he acted; an off-menu size passes its priced row (chosenRow).
+function brReason(sp, g) {
+  if (!sp || sp.brState !== 'ready' || !sp.br || !sp.brSpot) return null;
+  try {
+    const sd = deciderInput(sp.brSpot, sp.br, sp.br.flips);
+    let opts = {};
+    if (g) {
+      opts = { chosen: g.chosen, tier: g.tier === 'good' ? 'fine' : g.tier }; sd.lossBB = g.lossBB; // the verdict quotes the chip's BB
+      if (!sp.br.options.some(o => o.key === g.chosen)) sd.chosenRow = { key: g.chosen, label: g.chosenLabel || g.chosen, bb: g.chosenBB };
+    }
+    return R.reasonFor(sd, opts);
+  } catch (e) { return null; }
+}
+// preflop (B-245): hand group + seat + table, from the graded mix; the engine flip reads the same node's 169 mixes
+function preReason(sp, d, S, chosenT, tier) {
+  if (!sp || !d || !sp.mix) return null;
+  try {
+    const tbl = isClub() && sp.tbl;
+    let mixes = null;
+    try { mixes = tbl ? (S && S.pool && S.pool.strat ? nodeMixes(S.pool.strat, d.node) : null) : d.mixes; } catch (e) { mixes = null; }
+    const L = game.legal();
+    return R.reasonFor({ street: 'preflop', cls: d.cls, hero: hero().cards.slice(), pos: sp.pos, sit: preflopSit(), nSeats: game.players.filter(p => !p.out).length,
+      answer: tbl ? 'table' : 'balanced', mix: tbl ? sp.tbl : (sp.bal || sp.mix), mixes, toCall: L.toCall / BB, pot: game.totalPot / BB,
+      eq: d.eq != null ? d.eq : undefined, need: d.need != null ? d.need : undefined, provenance: tbl ? 'model' : sp.estimateSpot || sp.estimate ? 'estimate' : (G.balancedProvenance(sp).kind === 'early' ? 'early' : 'solved'), ...(chosenT ? { chosen: chosenT } : {}) }, chosenT ? { chosen: chosenT, tier } : {});
+  } catch (e) { return null; }
+}
+// the graded choice on screen for this spot (null before he acts)
+const gradedHere = () => (graded && graded.hand === game.handNo && graded.street === game.street ? graded : null);
 const balRows = (mix) => `<div class="mixrows">${mix.filter(m => m.freq >= 0.005).sort((a, b) => b.freq - a.freq).map((m, i) =>
   `<div class="mixrow"><span${i === 0 ? ' data-pick' : ''}>${m.label}</span><i><b style="width:${Math.round(m.freq * 100)}%;background:${COLOR[m.t]}"></b></i><em>${Math.round(m.freq * 100)}%</em></div>`).join('')}</div>`;
 function brPanelHost() { return isClub() && cs && cs.brKey ? BRV.answersPanelHTML(cs, balRows) : ''; }
@@ -1457,6 +1511,8 @@ function onBrUpdate() {
   if (!heroTurn || !cs || !brJob || cs.brKey !== brJob.key) return;
   attachBr(cs);
   refreshCoach();
+  const slot = document.querySelector('#panelBody [data-why-slot]');
+  if (slot && $('panel').classList.contains('on')) slot.innerHTML = whyHeadHTML(); // B-234: the head fills in when the answer lands
   const host = document.querySelector('#panelBody [data-br-host]');
   if (host && $('panel').classList.contains('on')) host.outerHTML = brPanelHost();
 }
@@ -1571,14 +1627,28 @@ function grade(type, toChips) {
   const pv = G.balancedProvenance(sp);
   const solver = G.mixWords(sp.mix, { pot: potBB, cur: game.legal().toCall > 0 ? game.currentBet / BB : 0 });
   const balLab = pv.kind === 'solved' || pv.kind === 'none' ? 'Balanced' : pv.label;
+  // HEAL W2-DECIDER: the Decider's lines for this choice. Preflop (B-245): the hand group + seat + table rule on every chip;
+  // postflop (B-244): a graded Mistake carries its next-time rule under the chip.
+  let rs = null, chipLine = '';
+  if (game.street === 'preflop' && !sp.unreached) {
+    const heroI = game.players.findIndex(p => p.isHero), S = strategies[game.players.filter(p => !p.out).length];
+    const d = S && S.strat ? (() => { try { return preflopDetail(game, heroI, S.strat); } catch (e) { return null; } })() : null;
+    rs = preReason(sp, d, S, t, cls === 'g' ? (word === 'Best' ? 'best' : 'fine') : cls === 'r' ? 'mistake' : null);
+    if (rs) chipLine = `<span class="chip-next" data-chip-next>${R.chipPre(rs)}${assisted ? " · Assisted" : ""}</span>`;
+  } else if (brG) {
+    rs = brReason(sp, brG);
+    if (rs && brG.tier === 'mistake') chipLine = `<span class="chip-next" data-chip-next>${R.chipNext(rs)}${assisted ? " · Assisted" : ""}</span>`;
+  }
   graded = {
-    hand: game.handNo,
-    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br><span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && (sp.tbl || balLab === 'Balanced') ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span></span>`,
+    hand: game.handNo, street: game.street, brG, rs, tier: brG ? brG.tier : bG.tier, chip, cls,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br>${chipLine || `<span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && (sp.tbl || balLab === 'Balanced') ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span>`}</span>`,
   };
   desk.decided(deskCoachDetail(), graded.html);
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
-  graded.chip = chip;
+  graded.chip = chip; graded.cls = cls;
   graded.rec = rec;
+  if (rec && rs) rec.rs = { line: rs.line, next: rs.next, verdict: rs.verdict, rules: rs.rules, prov: rs.prov }; // replay + orbit review read these (B-244)
+  if (rec) handSteps.push({ street: game.street, act: type === 'raise' ? (game.legal().toCall > 0 || game.street === 'preflop' ? 'raise' : 'bet') : type === 'call' && game.legal().toCall === 0 ? 'check' : type, tier: brG ? (brG.tier === 'good' ? 'fine' : brG.tier) : null, lossBB: brG ? brG.lossBB : null, rec });
   if (early && rec && brJob && sp.brKey === brJob.key) watchLate(brJob, rec, sp, type, toChips);
 }
 // the chip's second line for a graded table answer: the pick and one BB number (his loss vs the pick)
@@ -1623,6 +1693,9 @@ function lateGrade(job, r, spot) {
   rec.grade = word; rec.gcls = cls; rec.answerKind = 'table'; rec.quality = 'table'; rec.lateGraded = true;
   if (!L.estimateSpot) delete rec.estimate;
   rec.br = brRecord(r, g); rec.pick = rec.br.pickLabel;
+  if (spot) { try { const sd = deciderInput(spot, r, r.flips); if (!r.options.some(o => o.key === g.chosen)) sd.chosenRow = { key: g.chosen, label: g.chosenLabel || g.chosen, bb: g.chosenBB };
+    sd.lossBB = g.lossBB; const x = R.reasonFor(sd, { chosen: g.chosen, tier: g.tier === 'good' ? 'fine' : g.tier }); rec.rs = { line: x.line, next: x.next, verdict: x.verdict, rules: x.rules, prov: x.prov }; } catch (e) { /* best-effort */ } }
+  { const st = handSteps.find(x => x.rec === rec); if (st) { st.tier = g.tier === 'good' ? 'fine' : g.tier; st.lossBB = g.lossBB; } }
   CP.enrich(rec, r, L.ctx);
   H.lateGraded(rec, true);
   CP.noteLate();
@@ -1864,10 +1937,12 @@ async function openCoachPanel() {
     if (!d) { html = '<p class="dim">No solution for this spot yet.</p>'; }
     else {
       if (cs.unreached) html += `<section><p class="unreached" data-unreached>${UNREACHED_WORDS.replace('this hand', cs.hand)} The flat mix below is a placeholder.</p></section>`; // B-021
-      html += `<section><h4>Your range here${isClub() ? ' (Balanced)' : ''}</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
-      html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
+      const pr = cs.unreached ? null : preReason(cs, d, S, null); // HEAL W2-DECIDER B-245/B-234: the preflop reason on top
+      let more = `<section><h4>Your ${isClub() ? 'hands' : 'range'} here${isClub() ? ' (Balanced)' : ''}</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
+      more += `<section><h4>The spot</h4>${factList(d.facts)}</section>`;
       const why = isClub() && cs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: cs.tbl, bal: cs.bal || cs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
       if (cs.mix) html += isClub() ? `<section><h4>Answers for ${cs.hand}</h4>${why ? answerBlocksHTML(cs, { why: false }) + why : answerBlocksHTML(cs)}</section>` : `<section><h4>Solver mix for ${cs.hand}</h4>${cs.estimateSpot ? ESTIMATE_NOTE : ''}${mixRows(cs.mix, cs.pick?.label)}</section>`;
+      html = (pr ? R.headHTML(pr, { acted: false, follow: isClub() }) : '') + html + (pr ? R.moreHTML(more) : more);
     }
   } else {
     const token = {};
@@ -1903,7 +1978,10 @@ function deskCoachDetail() {
       if (!d) return { html: mixHtml };
       const why = isClub() && spotCs.tbl ? exploitReasonHTML(exploitReason({ n, path: d.path, nodeId: d.node.id, tbl: spotCs.tbl, bal: spotCs.bal || spotCs.mix }, strat, S.pool && S.pool.strat)) : ''; // B-061
       const mh = why ? `<section><h4>Answers for ${spotCs.hand}</h4>${answerBlocksHTML(spotCs, { why: false })}${why}</section>` : mixHtml;
-      return { html: mh + `<section><h4>Why</h4>${factList(d.facts)}</section><section><h4>Your range here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>` };
+      const gh = gradedHere(); // HEAL W2-DECIDER B-234/B-245: verdict + reason on top once he acted, the grid and facts under More
+      const pr = spotCs.unreached ? null : gh && gh.rs ? gh.rs : preReason(spotCs, d, S, null);
+      const more = `<section><h4>The spot</h4>${factList(d.facts)}</section><section><h4>Your ${isClub() ? 'hands' : 'range'} here</h4>${gridHTML({ mixes: d.mixes, mark: d.cls, reach: d.reach })}</section>`;
+      return { html: (pr ? R.headHTML(pr, { g: gh && gh.rs ? { label: gh.chip || '', cls: gh.cls || 'n' } : null, acted: !!gh, follow: isClub() }) : '') + mh + (pr ? R.moreHTML(more) : more) };
     }
     const build = (solved) => postflopPanelHTML(postflopDetail(game, heroI, strat, solved, isClub()), solved, !solved && spotCs.live);
     const html = build(null);
@@ -1916,23 +1994,40 @@ function oppsHTML() {
   return opps.length ? `<section><h4>Opponents</h4><div class="peeks">${opps.map(({ p, i }) => `<button data-peek="${i}">${game.positions()[i]}</button>`).join('')}</div></section>` : '';
 }
 
+// HEAL W2-DECIDER B-234: the Why sheet's top, from the Decider: verdict + BB -> reason line -> next-time line -> which answer to follow.
+// A withheld answer says what to do instead (B-205). Refilled by onBrUpdate when the table answer lands.
+function whyHeadHTML() {
+  if (!isClub() || !cs || !cs.brKey) return '';
+  const gh = gradedHere();
+  const r = brReason(cs, gh && gh.brG);
+  cs.headReason = !!r;
+  if (r) return R.headHTML(r, { g: gh && gh.brG ? { label: gh.chip, cls: gh.cls } : null, acted: !!gh });
+  if (cs.brState === 'estimate' && cs.brWithheld) {
+    const w = R.withheldNote({ toCall: cs.toCallBB || 0, price: cs.brPrice, nPlayers: cs.way || 2 });
+    return `<section class="why-head" data-why-head><p class="why-reason" data-withheld-head>${w.text}</p><p class="dim small" data-follow>${R.FOLLOW}</p></section>`;
+  }
+  return '';
+}
 function postflopPanelHTML(d, solved, waiting) {
   let html = '';
   const brAns = isClub() && cs && cs.brKey && cs.mix;
+  const head = brAns ? whyHeadHTML() : '';
+  const one = head && cs.headReason; // B-201: the head carries the one win number, so the facts drop theirs
+  const facts = one ? d.facts.filter(f => !/^(Price:|How often you win|Across all)/.test(f)) : d.facts;
   {
     if (brAns) html += `<section><h4>Answers</h4>${brPanelHost()}</section>`; // ClubWPT: the table answer first
-    html += `<section><h4>Why</h4>${factList(d.facts)}</section>`;
+    html += `<section><h4>${brAns ? 'The spot' : 'Why'}</h4>${factList(facts)}</section>`;
     if (d.rankInRange != null) {
       html += `<section><h4>Where your hand sits</h4><div class="sitbar"><i style="left:${Math.round(d.rankInRange * 100)}%"></i></div><div class="sitlabels"><span>${isClub() ? 'weakest hands you play this way' : 'bottom of your range'}</span><span>top</span></div>`;
       if (d.tiers && solved) {
         const acts = solved.actions;
         html += `<div class="tiers">${d.tiers.map((t, k) => `<div class="tier"><span>${['Top fifth', '2nd', '3rd', '4th', 'Bottom'][k]}</span><i>${t.mix.map((f, a) => {
           const ty = acts[a].type; const col = ty === 'fold' ? '#3a3a40' : (ty === 'check' || ty === 'call') ? COLOR.c : COLOR.r;
-          return `<b style="flex:${f};background:${col}" title="${ty}"></b>`; }).join('')}</i></div>`).join('')}</div><p class="dim small">${isClub() ? 'What Balanced play does with each fifth of your hands' : 'What the solver does with each fifth of your range'}, strongest first: red bets or raises, blue checks or calls, grey folds.</p>`;
+          return `<b style="flex:${f};background:${col}" title="${ty}"></b>`; }).join('')}</i></div>`).join('')}</div><p class="dim small">${isClub() ? 'What Balanced play does with each fifth of your hands' : 'What the solver does with each fifth of your range'}, strongest first: violet bets or raises, blue checks or calls, grey folds.</p>`;
       }
       html += '</section>';
     }
-    if (d.read && d.read.equity != null) {
+    if (d.read && d.read.equity != null && !brAns) { // B-201: ClubWPT shows one strength number (the head's win %), so no second bar
       html += `<section><h4>Board read</h4><div class="tags">${d.tags.map(x => `<span>${x}</span>`).join('')}</div>
         <div class="vs"><span>You ${pctTxt(d.read.equity)}</span><i><b style="width:${Math.round(d.read.equity * 100)}%"></b></i><span>${d.read.them} ${pctTxt(1 - d.read.equity)}</span></div>
         <p class="dim small">Strongest 10% of hands on this board: ${pctTxt(d.read.nutsYou)} of your hands vs ${pctTxt(d.read.nutsThem)} of theirs.</p></section>`;
@@ -1946,7 +2041,8 @@ function postflopPanelHTML(d, solved, waiting) {
     if (cs.mix && !brAns) html += `<section><h4>Coach mix</h4>${isClub() ? answerBlocksHTML(cs) : mixRows(cs.mix, cs.pick?.label)}${cs.three ? `<p class="dim small">Three-player solve, ${cs.three.iters} passes over narrowed ranges. No guarantee: with three players no mix is provably unexploitable, so read this as the best available advice, not a proof.</p>` : ''}</section>`;
     if (waiting) html += `<p class="dim small solver-wait">${isClub() ? 'Reading Balanced play for your hand…' : 'Reading the solver for option values and your range…'}</p>`;
   }
-  return html;
+  if (!brAns) return html;
+  return `<div data-why-slot>${head}</div>` + R.moreHTML(html, head ? undefined : 9); // nothing on top yet: the details stay open
 }
 
 async function openVillain(seat) {
@@ -2048,6 +2144,19 @@ function replayAnswersHTML(d) {
   return `<div data-answer="balanced" class="ans-block" data-fallback><h5 class="ans-lab">Balanced${est}</h5>${mixRows(d.mix, top ? top.label : d.pick)}</div>`
     + `<p class="why-diff" data-why-diff data-dir="same" data-no-table>No table answer here, so this step is graded against ${how}.</p>`;
 }
+// HEAL W2-DECIDER B-244: every replay step says what to do next time (verdict -> reason -> next-time), from the record
+const stepAct = (d) => (d.chosen === 'f' ? 'fold' : d.chosen === 'r' ? (d.facing || d.street === 'preflop' ? 'raise' : 'bet') : d.facing ? 'call' : 'check');
+function stepReasonHTML(d, h) {
+  const rs = d.rs || (d.br ? R.recordReason(d, h.cards) : null);
+  if (!rs || !rs.line) return '';
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<div class="why-head replay-why" data-step-reason>${rs.verdict ? `<p class="why-verdict small" data-verdict>${esc(rs.verdict)}</p>` : ''}<p class="why-reason small" data-step-line>${esc(rs.line)}</p><p class="why-next" data-next>${esc(rs.next)}</p></div>`;
+}
+function handRecapHTML(h) { // B-257: which choices cost this hand
+  const steps = (h.decisions || []).filter(d => !d.assisted && !d.auto).map(d => ({ street: d.street, act: stepAct(d), tier: d.br ? (d.br.tier === 'good' ? 'fine' : d.br.tier === 'close' ? 'fine' : d.br.tier) : null, lossBB: d.br ? d.br.lossBB : null }));
+  const rc = R.handRecap(steps, h.net / h.bb);
+  return rc.long ? `<p class="small recap-line" data-recap>${rc.long}</p>` : '';
+}
 const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNREACHED_WORDS.replace('this hand', d.hand) : UNREACHED_WORDS}</p>`;
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
@@ -2071,8 +2180,8 @@ function replayHTML(h) {
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span>
         ${d.board && d.board.length ? `<span class="rboard">${cardsTxt(d.board)}</span>` : ''}</div>
         ${AH.likelyHTML(d)}
-      <div class="rstep-body">${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
-        ${priceApplies(d) && !d.br ? `<p class="dim small">Price ${pctTxt(d.need)}${d.eq != null ? ` · your equity ${pctTxt(d.eq)}` : ''}</p>` : ''}
+      <div class="rstep-body">${stepReasonHTML(d, h)}${d.br ? sizeLessonHTML(d, cardsTxt) : ''}${d.br ? '' : d.mode === 'clubwpt' ? replayAnswersHTML(d) : mixRows(d.mix, d.pick)}
+        ${priceApplies(d) && !d.br ? `<p class="dim small">${d.eq != null ? `You win about ${pctTxt(d.eq)}, you need ${pctTxt(d.need)}` : `You need to win ${pctTxt(d.need)} to call`}</p>` : ''}
         ${AH.costLineHTML(d)}
         ${d.facts ? factList(factsFor(d)) : ''}
         ${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}
@@ -2081,7 +2190,7 @@ function replayHTML(h) {
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
   const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)} BB</span></div>
-    ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}`;
+    ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}${handRecapHTML(h)}`;
   return head + `<div class="rsteps">${steps}</div>`;
 }
 function openReplay(h) {
@@ -2145,7 +2254,15 @@ function handRows(hands) {
 // Orbit review: the orbit's hands (strongest first), then one pivotal spot with two calibration questions and the verdict
 // Pick the orbit's most instructive call decision: big pot and a close price-vs-equity gap.
 const spotScore = (d) => (d.pot || 1) * (0.3 + (d.eq != null ? 1 - Math.min(1, Math.abs(d.eq - d.need) / 0.25) : 0.4));
+// HEAL W2-DECIDER B-161: the orbit's worst priced decision (the biggest BB loss on the one scale, his own choices only)
+function worstOfOrbit(hands) {
+  const items = [];
+  for (const h of hands) h.decisions.forEach((d, i) => { if (!d.assisted && !d.auto) items.push({ h, d, i }); });
+  return R.worstStep(items, (d) => (d.br && d.br.tier !== 'best' ? d.br.lossBB : null));
+}
 function pivotalSpot(hands) {
+  const w = worstOfOrbit(hands); // B-161: calibration runs on the spot where the BB went, when it has a price to ask about
+  if (w && w.d.need != null) return { h: w.h, d: w.d, i: w.i, score: 1e9, reason: `Your costliest decision this orbit (about ${G.r1(w.loss)} BB on average)` };
   let best = null;
   for (const h of hands) h.decisions.forEach((d, i) => {
     if (d.need == null) return;
@@ -2193,14 +2310,14 @@ async function openOrbitReview(hands, opts = {}) {
     const d = sp.d, n = spotNums(d), out = [];
     const numsTxt = `Pot ${n.pot} BB, call ${n.call} BB.`;
     out.push({ kind: 'need', truth: d.need, ask: `${numsTxt} How often did you need to win to make calling break even?` });
-    if (d.eq != null) out.push({ kind: 'eq', truth: d.eq, ask: `${numsTxt} How often does your hand win against their range${d.street === 'preflop' ? ' (all-in equity, before position effects)' : ''}?` });
+    if (d.eq != null) out.push({ kind: 'eq', truth: d.eq, ask: `${numsTxt} How often does your hand win against the hands they play like this${d.street === 'preflop' ? ' (all-in equity, before position effects)' : ''}?` });
     return out;
   };
   const c0 = () => H.history.calib;
-  const calibLine = () => { const c = c0(); return c.n ? `Your 90% ranges have caught the truth ${c.hits} of ${c.n} times (${Math.round(100 * c.hits / c.n)}%), average width ${Math.round(c.width / c.n)} points. Aim for 9 in 10 with ranges as narrow as you can.`
-    : 'For each question, set a low and high number you are 90% sure the truth falls between. Over time, aim to be right 9 in 10 times with ranges as narrow as you can.'; };
+  const calibLine = () => { const c = c0(); return c.n ? `Your low-high guesses have caught the truth ${c.hits} of ${c.n} times (${Math.round(100 * c.hits / c.n)}%), on average ${Math.round(c.width / c.n)} points wide. Aim for 9 in 10 with guesses as narrow as you can.`
+    : 'For each question, set a low and a high number you are 90% sure the truth falls between. Over time, aim to be right 9 in 10 times with guesses as narrow as you can.'; }; // B-217: "range" only for hands
   const chosen = (d) => d.chosen === 'f' ? 'fold' : d.chosen === 'r' ? 'raise' : d.facing ? 'call' : 'check';
-  const resultText = (a) => `${a.hit ? '<b class="up">Inside your range.</b>' : '<b class="down">Outside your range.</b>'} The answer was ${a.truth}%.`;
+  const resultText = (a) => `${a.hit ? '<b class="up">Inside your guess.</b>' : '<b class="down">Outside your guess.</b>'} The answer was ${a.truth}%.`;
   function verdictHTML(sp) {
     const qs = qsFor(sp), n = sp.answers.need, e = sp.answers.eq, d = sp.d;
     if (!n || (qs.length > 1 && !e)) return '';
@@ -2230,12 +2347,19 @@ async function openOrbitReview(hands, opts = {}) {
       <div class="calrow"><span class="calval">${lo}% – ${hi}%</span><button class="btn small-btn reveal"${a ? ' disabled' : ''}>Reveal</button></div>
       <p class="calres small">${a ? resultText(a) : ''}</p><p class="small" data-coach="explain">${a ? explainText(q, d, a) : ''}</p></div>`;
     }).join('');
-    return `<h4>Calibration · 90% ranges</h4><p class="small dim calib-line">${calibLine()}</p>${spotHTML}${qHTML}<div class="verdict-box">${verdictHTML(sp)}</div>
+    return `<h4>Calibration · low-high guesses</h4><p class="small dim calib-line">${calibLine()}</p>${spotHTML}${qHTML}<div class="verdict-box">${verdictHTML(sp)}</div>
       <button class="btn wide spot-replay" data-hand="${H.handKey(sp.h)}">Replay this hand</button>
       ${spots.length > 1 ? `<button class="btn wide next-spot">Next spot · ${(cur + 1) % spots.length + 1} of ${spots.length}</button>` : ''}`;
   }
-  // the orbit's hands first (strongest on top), the calibration questions below (scroll)
-  const html = `<section><h4>${oLabel}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
+  // B-161: the orbit opens on its worst priced decision (its BB and one next-time rule); the hands list and calibration below
+  const W = worstOfOrbit(hands);
+  const wRs = W ? W.d.rs || R.recordReason(W.d, W.h.cards) : null;
+  const worstHTML = W ? `<section class="orbit-worst" data-orbit-worst><h4>Where the BB went</h4>
+      <p class="spot-line"><span class="grade r">Mistake −${G.r1(W.loss)} BB</span> <b>${W.d.street[0].toUpperCase() + W.d.street.slice(1)}</b> · ${W.h.pos} · ${cardsTxt(W.h.cards)}${W.d.board && W.d.board.length ? ' · board ' + cardsTxt(W.d.board) : ''}</p>
+      ${wRs && wRs.verdict ? `<p class="small" data-verdict>${wRs.verdict}</p>` : ''}${wRs && wRs.next ? `<p class="why-next" data-next>${wRs.next}</p>` : ''}
+      <button class="btn wide spot-replay" data-hand="${H.handKey(W.h)}">Replay this hand</button></section>`
+    : `<section class="orbit-worst" data-orbit-worst><p class="small dim">No priced mistakes this orbit: every graded postflop choice was Best or Fine.</p></section>`;
+  const html = `${worstHTML}<section><h4>${oLabel}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
     ${d0 ? `<section class="cal-sec">${calInner()}</section>` : ''}`;
   const done = openPanel(oLabel, html, `<span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span>`);
   const view = panelView();

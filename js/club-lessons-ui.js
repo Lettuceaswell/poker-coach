@@ -12,6 +12,7 @@ import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { LEAK_WORDS } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
+import { reasonFor } from './reason.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
@@ -174,7 +175,7 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const ok = b.dataset.i === '0'; S.results.push({ lesson: 'refresher', ok, miss: !ok, tier: ok ? 'best' : 'mistake', focus: false, what: 'Read the table: limps, calls every raise, never raises', chose: b.textContent, pickLabel: 'Calling station', why: 'Loose, passive and never raising is a calling station.' });
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === 0) x.classList.add('coach-pick'); });
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this one'}</span> Loose, passive and never raising is a calling station: value-bet thinner, do not bluff him.</p>`;
+      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this one'}</span> Loose, passive and never raising is a calling station: bet your medium hands for value too (he calls with worse), and do not bluff him.</p>`;
       nextBar(v);
     });
   }
@@ -213,7 +214,7 @@ export function installClubLessons(ctx) {
     const seen = new Set(), misses = R.filter(r => r.miss || r.tier === 'close').filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
     const cardsRow = (r) => (r.board && r.board.length ? `<div class="rv-cards" data-miss-cards><div class="drill-board">${r.board.map(cardH).join('')}</div><div class="drill-cards">${(r.hand || []).map(cardH).join('')}</div></div>` : '');
     const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? 'Close' : 'Miss'}</span> ${esc(r.head || r.what)}${r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
-      ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p></details>`).join('');
+      ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p>${r.next ? `<p class="small why-next" data-next>${esc(r.next)}</p>` : ''}</details>`).join('');
     const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
     const head0 = { warmup: "Today's practice: done", today: "Today's practice: done", drills: 'Drills done', rung: 'Session done' }[S.kind] || 'Done';
@@ -303,27 +304,31 @@ export function installClubLessons(ctx) {
       acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
       const g = BRV.gradeOptions(pk, ch), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
+      let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const unscored = it.review === 'missed'; // B-018 (drills lane): an in-session return is practice, kept apart from the score
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
       const out = PD.answerSlot(S.sess, it, { key: ch.key, mistake, loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
       if (sure) PD.noteSure(sure, !mistake);
       const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
-        board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: firstSentence(reason) };
+        board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
       (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, reads: sp.reads, continuation: sp.continuation || '' };
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
       const [word, cls] = BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
-      const say = tier === 'best' ? 'That is the play against this table.'
-        : tier === 'mistake' ? `Against this table the green option is worth ${loss.toFixed(1)} BB more.`
-          : tier === 'close' ? `The ranges overlap, but the green option is worth about ${loss.toFixed(1)} BB more here.`
-            : `Within ${BRV.CLOSE_COST_BB} BB of the green option${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
+      // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason
+      // and the next-time rule, all from the Decider (reason.js); the old lines stay as the fallback (rz is computed above, with the row)
+      if (rz) br.reason.text = rz.line; // the numbers block quotes the same line (no baked canned text)
+      const say = rz && rz.verdict ? rz.verdict : tier === 'best' ? 'That is the play against this table.'
+        : tier === 'mistake' ? `Against this table the pick is worth ${loss.toFixed(1)} BB more.`
+          : tier === 'close' ? `The ranges overlap, but the pick is worth about ${loss.toFixed(1)} BB more here.`
+            : `Within ${BRV.CLOSE_COST_BB} BB of the pick${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
       // B-190: a returned miss answered right with a different answer is a moment of its own, with the BB it was costing
       const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. You missed a spot like this${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
       v.querySelector('.drill-out').innerHTML = `${fixedHTML}<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>${sureHTML}
-        <p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>
+        <p class="small rv-why" data-why>${esc(rz ? rz.line : firstSentence(reason))}</p>${rz ? `<p class="small why-next" data-next>${esc(rz.next)}</p>` : ''}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
@@ -411,7 +416,8 @@ export const LEAK_SHORT = {
 };
 // a stored "Close: X and Y ... either is fine." opener predates the per-option grade (B-003/B-004) and can contradict the verdict;
 // the reveal's own verdict and the numbers' close note say it now, so it is dropped at render time
-export const reasonOf = (sp) => String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, '');
+// HEAL W2-DECIDER: the reason line from the Decider (reason.js); the baked string is the fallback only
+export const reasonOf = (sp) => { try { if (sp && (sp.opts || sp.options) && sp.pick) return reasonFor({ ...sp, answer: 'table' }).line; } catch (e) { /* fall back */ } return String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, ''); };
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
 // B-010: the question under the spot line names the bet size, never the habit or the play
 // B-133 / B-214 (W2-CURRICULUM): a faced bet is sized against the pot BEFORE the bet and before any later callers. The action line

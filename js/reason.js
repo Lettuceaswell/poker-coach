@@ -1,0 +1,301 @@
+// reason.js: every reason, next-time and verdict line in the app, generated from the Decider (HEAL W2-DECIDER, PLAN R3/R4).
+// Pure: no DOM, no network, node-importable. The curriculum builders call reasonFor() to bake drill and item reasons.
+//
+//   reasonFor(spotData, { chosen, tier, stage }) -> {
+//     line      the reason line: his hand + the deciding factor (+ the read only when the read flips the answer) + the action,
+//               then the edge in BB on average ("Folding is worth about 4.8 BB more than calling, on average.")  (B-228, B-208, B-203)
+//     next      the next-time line, from the flip factor: "Next time: one decent pair facing a big river bet -> fold, unless ... (then call)." (B-244)
+//     verdict   when chosen is given: names his move and the right one, with BB on average (B-207, B-208)
+//     follow    which answer to follow (B-237)   prov: provenance in words (B-260)   rules: rule ids quoted (data/rules.json)
+//     code, vs, gaps   kept for old readers (poolbr res.reason shape: vs = the option the BB is quoted against, gaps = pick minus each row)
+//     decider   the Decider object (decider.js)
+//   }
+//   spotData: see decider.js (postflop: options/pick/hero/board/pot/toCall/reads/win/flips...; preflop: cls/pos/sit/mix/mixes).
+//
+// Also: diffLine (Balanced vs table, B-204), withheldNote (B-205), handRecap (B-257), worstStep (B-161), provWords (B-260),
+// followLine (B-237), between (B-217), getStage (stage stub until W2-CLIMB's js/stage.js lands).
+import { decide, actOf, famOf, sizeWord, sizeOfKey, fracWords, NAMES, PASSIVE } from './decider.js';
+import { strengthLabel } from './handclass.js';
+import { ruleBodyHTML } from './rules.js';
+
+// ---- stage (W2-CLIMB): TODO(W2-CLIMB) replace with `import { getStage } from './stage.js'` once it lands; app.js may call setStageSource.
+let stageSource = () => 1;
+export const getStage = () => { try { const v = +stageSource(); return Number.isFinite(v) ? v : 1; } catch { return 1; } };
+export const setStageSource = (fn) => { if (typeof fn === 'function') stageSource = fn; };
+
+const pc = (x) => Math.round(x * 100);
+const b1 = (x) => (Math.round(Math.abs(x) * 10) / 10).toFixed(1);
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const STREET_W = { flop: 'flop', turn: 'turn', river: 'river' };
+export const PROV_WORDS = { solved: 'solved', early: 'early solve', model: 'table model', rule: 'rule of thumb', reply: 'solved', estimate: 'rough estimate' };
+export const provWords = (p) => PROV_WORDS[p] || PROV_WORDS.model;
+// B-217: an error band is "between X and Y", never a "range"
+export const between = (lo, hi, unit = 'BB') => `between ${lo >= 0 ? '+' : '−'}${b1(lo)} and ${hi >= 0 ? '+' : '−'}${b1(hi)} ${unit}`;
+export const ON_AVG = 'on average';
+export const winWords = (w) => (w < 0.01 ? 'you almost never win' : w > 0.99 ? 'you almost always win' : `you win about ${pc(w)}%`);
+
+// ---- hand words (B-196 / B-239: the one class list from handclass.js)
+const CLASS_NOUN = { nothing: 'no pair', draw: 'a draw', weak: 'a weak pair', medium: 'one decent pair', strong: 'a strong hand', veryStrong: 'a very strong hand', monster: 'a monster' };
+export const classNoun = (k) => CLASS_NOUN[k] || strengthLabel(k) || 'your hand';
+export function handPhrase(h) {
+  if (!h || !h.strength) return 'Your hand';
+  const n = String(h.name || '');
+  // a board pair he only kickers: his high card still counts, so never "the board plays" (that means none of his cards do)
+  if (h.strength === 'nothing') { const hi = (/^(\w+ high)/i.exec(n) || [])[1]; return h.plays ? `No pair of your own (${hi ? hi.toLowerCase() + '; ' : ''}the pair is the board's)` : `No pair (${n.split(',')[0]})`; }
+  if (h.strength === 'draw') { const d = (h.draws && h.draws.length ? h.draws.join(' + ') : 'a draw'); const w = /^(flush|nut|open|double|gutshot|combo)/.test(d) ? (/^[aeiou]/i.test(d) ? 'An ' : 'A ') + d : cap(d); return /draw|gutshot|ender/.test(w) ? w : `${w} (a draw)`; }
+  const bp = /^a pair of (\w+), plus the (\w+) on the board/.exec(n);
+  const base = bp ? `Your ${bp[1]} plus the board's ${bp[2]}` : cap(n.replace(/\s*\((?:two pair|a set|trips[^)]*)\)/, '').replace(/\s*\([^)]*\)$/, ''));
+  return `${base} (${classNoun(h.strength)})`;
+}
+
+// ---- action words
+export function actPhrase(D, o) {
+  if (!o) return '';
+  const a = o.act || actOf(o.key, D.facing);
+  if (a === 'bet') { const f = D.potBB ? sizeOfKey(o.key, D.potBB) : null; return /all-in/i.test(o.label || '') ? 'go all-in' : f ? `bet ${fracWords(f)}` : 'bet'; }
+  if (a === 'raise') { const m = /([\d.]+)/.exec(o.key || ''); return /all-in/i.test(o.label || '') ? 'go all-in' : m ? `raise to ${+m[1]} BB` : 'raise'; }
+  return a;
+}
+const GER = { fold: 'folding', check: 'checking', call: 'calling', bet: 'betting', raise: 'raising', limp: 'limping', 're-raise': 're-raising' };
+export function gerund(D, o) {
+  if (!o) return '';
+  const a = o.act || actOf(o.key, D.facing);
+  if (a === 'bet' || a === 'raise') { const p = actPhrase(D, o); return p === 'go all-in' ? 'going all-in' : p.replace(/^bet/, 'betting').replace(/^raise/, 'raising'); }
+  return GER[a] || a;
+}
+const shortAct = (D, o) => { const a = o.act || actOf(o.key, D.facing); if (a === 'bet') { const f = D.potBB ? sizeOfKey(o.key, D.potBB) : null; return f ? `bet ${f >= 0.6 ? 'big' : 'small'}` : 'bet'; } return a; };
+
+// ---- the reason line (postflop)
+function betDesc(D) {
+  const sz = sizeWord(D.faceFrac), st = STREET_W[D.street] || D.street, r = D.read;
+  const who = (D.readDecides || D.readShown) && r ? (r.noun ? `${r.noun}'s` : `${r.pos}'s`) : D.players >= 3 && r && r.isBettor ? `${r.pos}'s` : 'a';
+  return `${who} ${sz} ${st} bet`.replace(/^a ([aeiou])/, 'an $1').replace(/\s+/g, ' ');
+}
+function readTail(D) { // the read in words, only when it flips the answer and the noun did not already carry it
+  const r = D.read; if (!(D.readDecides || D.readShown) || !r) return '';
+  if (r.noun && (D.facing || D.decidedBy === 'bluff')) return '';
+  return ` (${r.pos} is ${r.words})`;
+}
+function clauseOf(D) {
+  const w = D.win, n = D.need, st = D.street, r = D.read;
+  switch (D.decidedBy) {
+    case 'later': return D.facing && famOf(D.pick.key) === 'f'
+      ? (Math.abs(w - n) < 0.05 ? 'which is about the price, and calling still loses a little' : st !== 'river' ? 'but more bets are coming and this hand rarely wins them' : 'but a raise behind or the rake takes the edge')
+      : st !== 'river' ? 'but your hand wins more from his later bets' : 'and he pays you often enough';
+    case 'draw': return famOf(D.pick.key) === 'r' ? 'and the bet can win the pot now or when you hit' : 'and your draw wins more when you hit';
+    case 'value': return D.facing ? 'and worse hands still pay a raise'
+      : D.betFrac != null && D.betFrac >= 0.6 ? 'and worse hands still call a big bet' : 'so bet small and worse hands still call';
+    case 'bluff': {
+      const st8n = r && (r.arch === 'fish' || r.arch === 'bigfish');
+      if (st8n) return `but the model has this player folding to a bet more than ${NAMES[r.arch]} usually does: bet only if you have seen him fold`; // B-238: the condition, and the read's own name (B-014)
+      return `so the bet must make them fold ${pc(D.mustWork || 0.33)}% of the time, and ${r && r.noun && D.readDecides ? r.noun.replace(/^a /, 'this ') : 'they'} fold that often`;
+    }
+    case 'weak': return D.players >= 3 ? 'and with several players someone usually has you beat' : 'and worse hands rarely call a bet';
+    case 'trap': return st === 'river' ? 'but worse hands rarely call a bet here' : 'and a bet folds out the worse hands that could pay you later'; // the river has no later street
+    case 'players': return `but with ${D.players} players a bet gets called by stronger hands too`;
+    default: return '';
+  }
+}
+function postLine(D) {
+  const H = handPhrase(D.hand), st = STREET_W[D.street] || D.street;
+  const ctx = D.facing ? `vs ${betDesc(D)}` : `with no bet to you on the ${st}`;
+  const mw = D.players >= 3 ? `, ${D.players} players` : '';
+  const nums = [];
+  if (D.win != null) nums.push(winWords(D.win));
+  if (D.facing && D.need != null) nums.push(`you need ${pc(D.need)}%`);
+  let cl = clauseOf(D);
+  if (cl && !nums.length) cl = cl.replace(/^(and|so|but) /, '');
+  const act = actPhrase(D, D.pick);
+  const mid = nums.length ? nums.join(', ') + (cl ? ', ' + cl : '') : cl;
+  return `${H} ${ctx}${mw}${readTail(D)}: ${mid ? mid + ': ' : ''}${act}.`;
+}
+function edgeSentence(D) {
+  if (D.edgeBB == null || !D.rival) return '';
+  const P = cap(gerund(D, D.pick)), Rv = gerund(D, D.rival);
+  if (D.edgeBB < 0.05) return D.edgeBB > -0.05 ? `${P} is worth about the same as ${Rv}, ${ON_AVG}.` : `${P} is worth about the same as ${Rv} on our read, and loses less if we read them wrong.`;
+  return `${P} is worth about ${b1(D.edgeBB)} BB more than ${Rv}, ${ON_AVG}.`;
+}
+
+// ---- the next-time line (B-244)
+function postNext(D) {
+  const st = STREET_W[D.street] || D.street, r = D.read;
+  const rn = r && (r.noun || (D.readShown ? `${r.pos} (${r.words})` : null));
+  const who = (D.readDecides || D.readShown) && rn ? (D.facing ? ` from ${rn}` : ` against ${rn}`) : '';
+  const sit = D.facing ? `facing a ${sizeWord(D.faceFrac)} ${st} bet${who}` : `with no bet to you on the ${st}${who}`;
+  const mw = D.players >= 3 ? `, ${D.players} players` : ', heads-up'; // the player count is part of the rule (multiway plays tighter)
+  const f = D.flip;
+  // no pair: name the high card ("no pair, ace high"), so "bet ace high heads-up" is never read as "bet any nothing"
+  // (also when the board is paired: "no pair of your own, ace high," never reads as "raise any no-pair hand")
+  const hi = D.hand.strength === 'nothing' ? (/^(\w+ high)/i.exec(String(D.hand.name || '')) || [])[1] : null;
+  const noun = hi ? `no pair${D.hand.plays ? ' of your own' : ''}, ${hi.toLowerCase()},` : classNoun(D.hand.strength);
+  if (D.decidedBy === 'bluff' && r && (r.arch === 'fish' || r.arch === 'bigfish')) // B-238: a bluff into a station carries its condition
+    return `Next time: ${noun} ${sit}${mw} → ${shortAct(D, D.pick)} only if you have seen him fold, else check.`;
+  return `Next time: ${noun} ${sit}${mw} → ${shortAct(D, D.pick)}${f ? `, unless ${f.when} (then ${f.to})` : ''}.`;
+}
+
+// ---- preflop (B-245): hand group + seat + table
+const SIT_W = { 'first in': '', 'vs open': ' against a raise', 'vs limpers': ' behind limpers', 'vs 3-bet': ' against a re-raise', 'vs 4-bet+': ' against a 4-bet' };
+function preLine(D) {
+  const name = cap(D.hand.name), grp = D.hand.group, sit = SIT_W[D.sit] ?? '';
+  const tbl = D.answer === 'table' ? ` at a loose ${D.players}-handed table` : ' in Balanced play';
+  const mixed = D.freq != null && D.freq < 0.85 ? ` (mostly; it is close, so the other play is about as good)` : '';
+  // B-035: the price, and when it points the other way, why the pick still stands (never "you win 36%, you need 23%" over a bare fold)
+  let price = '';
+  if (D.win != null && D.need != null && D.sit !== 'first in') {
+    const a = D.pick.act, over = D.win >= D.need;
+    const tail = a === 'fold' && over ? ': more than the price, but this hand wins less than that after the flop (it is often beaten by a better hand of the same kind, and players behind can still raise), so fold'
+      : (a === 'call' || a === 're-raise') && !over ? `: less than the price, but you see the flop and win bigger pots when you hit, so ${a}` : '';
+    price = ` You win about ${pc(D.win)}% against the raiser's hands, you need ${pc(D.need)}%${tail}.`;
+  }
+  return `${name} is ${grp}: from ${D.seat}${sit}${tbl}, ${D.pick.act || 'fold'}${mixed}.${price}`;
+}
+function preNext(D) {
+  const f = D.flip, sit = SIT_W[D.sit] ?? '';
+  const px = D.need != null && D.sit !== 'first in' ? ` (you need ${pc(D.need)}%)` : ''; // the price narrows the rule: a bigger raise asks for more
+  return `Next time: ${D.hand.group} from ${D.seat}${sit}${px} → ${D.pick.act || 'fold'}${f ? `, unless ${f.when} (then ${f.to})` : ''}.`;
+}
+
+// ---- the verdict on his own choice (B-207 names the move, B-208 right answers carry their edge, B-203 "on average")
+export function verdictLine(D, tier) {
+  if (!D || !D.chosen) return '';
+  if (D.kind === 'pre') {
+    const same = D.chosen.t === D.pick.t;
+    if (same) return `Right: ${D.pick.act} is the play with ${D.hand.name} here.`;
+    if (tier === 'fine' || tier === 'best') return `Fine: the main play is ${D.pick.act}, but ${D.chosen.act} is close enough with ${D.hand.name} here.`;
+    return `The play here is ${D.pick.act}, not ${D.chosen.act}, with ${D.hand.name}.`;
+  }
+  const P = D.pick, C = D.chosen, same = C.key === P.key;
+  const t = tier || (same ? 'best' : D.lossBB != null && D.lossBB < 1 ? 'fine' : 'mistake');
+  if (t === 'best') {
+    if (!same) return `Right: ${gerund(D, C)} is worth the same as ${gerund(D, P)} here, ${ON_AVG}.`;
+    return D.edgeBB != null && D.rival && D.edgeBB >= 0.05 ? `Right: ${gerund(D, P)} was worth about ${b1(D.edgeBB)} BB more than ${gerund(D, D.rival)}, ${ON_AVG}.` : `Right: ${gerund(D, P)} was the play.`;
+  }
+  const sizeOnly = famOf(P.key) === 'r' && famOf(C.key) === 'r';
+  const loss = D.lossBB != null ? b1(D.lossBB) : null;
+  if (D.lossBB != null && D.lossBB < -0.05) return `Fine: ${gerund(D, C)} is worth about ${b1(-D.lossBB)} BB more than ${gerund(D, P)} on our read; ${gerund(D, P)} is the safer pick if we read them wrong.`;
+  if (D.lossBB != null && D.lossBB < 0.05) return `Fine: ${gerund(D, C)} is worth about the same as ${gerund(D, P)} here, ${ON_AVG}.`;
+  if (t === 'fine') return `Fine: ${gerund(D, C)} was within about ${loss} BB of ${gerund(D, P)}, ${ON_AVG}.`;
+  if (sizeOnly) return `${cap(gerund(D, P))} was worth about ${loss} BB more than your size (${gerund(D, C)}), ${ON_AVG}.`;
+  return loss != null ? `${cap(gerund(D, P))} was worth about ${loss} BB more than ${gerund(D, C)}, ${ON_AVG}.` : `The play here was ${actPhrase(D, P)}, not ${C.act}.`;
+}
+
+// ---- B-237: which answer to follow, in one line
+export const FOLLOW = "Which answer to follow: 'vs this table' at your ClubWPT games (it is a model of loose players, not your exact table); Balanced against unknown or tough players.";
+export const followLine = () => FOLLOW;
+
+// ---- the whole thing
+export function reasonFor(spotData, opts = {}) {
+  const sd = { ...spotData };
+  if (opts.chosen != null) sd.chosen = opts.chosen;
+  const D = decide(sd);
+  D.potBB = +(sd.pot ?? sd.potBB ?? 0);
+  if (D.kind === 'pre') {
+    const line = preLine(D), next = preNext(D);
+    return { decider: D, line, next, verdict: opts.chosen != null || D.chosen ? verdictLine(D, opts.tier) : '', follow: FOLLOW, prov: provWords(D.provenance), rules: D.rules.slice(), code: `pre-${D.pick.act}`, text: line };
+  }
+  const line1 = postLine(D), edge = edgeSentence(D);
+  const line = edge ? `${line1} ${edge}` : line1;
+  const next = postNext(D);
+  const gaps = {}; for (const o of (spotData.options || spotData.opts || [])) gaps[o.key || o.k] = +(D.pick.bb - (+o.bb || 0)).toFixed(2);
+  return { decider: D, line, text: line, next, verdict: D.chosen ? verdictLine(D, opts.tier) : '', follow: FOLLOW, prov: provWords(D.provenance), rules: D.rules.slice(),
+    code: `${D.pick.act}-${D.decidedBy}`, vs: D.rival ? D.rival.key : null, gaps };
+}
+
+// ---- B-204: the line under the two answers. "Both answers agree" only when the action AND the size agree; a difference is stated,
+// not blamed on the pool by default. tbl / bal: mixes [{t, label, freq, to?}] (one-hot table picks are fine).
+const verbOf = (t, facing) => (t === 'f' ? 'folds' : t === 'c' ? (facing ? 'calls' : 'checks') : facing ? 'raises' : 'bets');
+const topOf = (mix) => (mix || []).filter(m => m.freq > 0).reduce((a, m) => (!a || m.freq > a.freq ? m : a), null);
+const sizeKey = (m) => { if (!m || m.t !== 'r') return null; if (m.to != null) return +(+m.to).toFixed(1); const x = /([\d.]+)/.exec(m.label || ''); return x ? +x[1] : String(m.label || '').toLowerCase(); };
+export function diffLine(tbl, bal, { facing = null } = {}) {
+  const T = topOf(tbl), B = topOf(bal);
+  if (!T || !B) return { same: true, text: 'No second answer here, so there is nothing to compare.' };
+  const fc = facing != null ? facing : (tbl || []).concat(bal || []).some(m => m.t === 'f');
+  const bShare = (bal || []).filter(m => m.t === B.t).reduce((a, m) => a + m.freq, 0);
+  if (T.t !== B.t) return { same: false, dir: 'action', text: `The two answers differ: the table answer ${verbOf(T.t, fc)} (${T.label}), Balanced mostly ${verbOf(B.t, fc).replace(/s$/, '')}s (${B.label}). The table answer is built for loose players; Balanced is built for anyone.` };
+  const ts = sizeKey(T), bs = sizeKey(B);
+  if (T.t === 'r' && ts != null && bs != null && ts !== bs) {
+    const bigger = typeof ts === 'number' && typeof bs === 'number' ? (ts > bs ? 'bigger' : 'smaller') : 'a different size';
+    return { same: false, dir: 'size', text: `The answers agree on the action but not the size: both ${verbOf('r', fc).replace(/s$/, '')}, and the table answer goes ${bigger} (${T.label}) than Balanced (${B.label}).` };
+  }
+  if (bShare < 0.85) {
+    const other = (bal || []).filter(m => m.t !== B.t && m.freq >= 0.05).sort((a, b) => b.freq - a.freq)[0];
+    return { same: false, dir: 'mix', text: `The answers agree on the main play (both mostly ${verbOf(T.t, fc).replace(/s$/, '')}); Balanced also mixes in ${other ? `${other.label} ${pc(other.freq)}% of the time` : 'other plays'}.` };
+  }
+  return { same: true, dir: 'same', text: 'Both answers agree here.' };
+}
+
+// ---- B-205: a withheld table answer says what to do instead, and never shows a bet when he faces a bet
+export const PRICE_MARGIN = 0.10;
+export function withheldNote({ toCall = 0, price = null, nPlayers = 2, why = '' } = {}) {
+  const w = why ? ` (the model's answer, ${why}, is not trusted yet)` : '';
+  if (toCall > 0) {
+    if (price && Number.isFinite(price.eq) && Number.isFinite(price.need)) {
+      const e = price.eq, n = price.need;
+      const act = e < n - PRICE_MARGIN ? 'fold' : e > n + PRICE_MARGIN ? 'call' : 'close';
+      return { act, text: `No table answer here${w}. By the price: you win about ${pc(e)}%, you need ${pc(n)}%: ${act === 'close' ? 'that is close to the price, so calling and folding are both fine' : act}.` };
+    }
+    return { act: 'price', text: `No table answer here${w}. Use the price: call only if you win more often than the price asks.` };
+  }
+  return { act: 'check', text: `No table answer here${w}. With no bet to you${nPlayers >= 3 ? ' and several players in' : ''}, check unless you hold a strong hand.` };
+}
+
+// ---- B-257: "You lost 100 BB" says which choices cost it. steps: [{street, act, tier, lossBB}] (his graded steps this hand)
+export function handRecap(steps, netBB) {
+  const miss = (steps || []).filter(s => s && s.tier === 'mistake' && s.lossBB > 0.05);
+  const name = (s) => `${s.street} ${s.act}`;
+  if (!miss.length) return { short: netBB < 0 && (steps || []).length ? 'No graded mistakes: the cards' : '', long: netBB < 0 && (steps || []).length ? `Every graded choice this hand was fine: the loss was the cards, not your play.` : '' };
+  const first = miss[0], tot = miss.reduce((a, s) => a + s.lossBB, 0);
+  return {
+    short: `Mistake: ${name(first)} −${b1(first.lossBB)} BB avg${miss.length > 1 ? ` +${miss.length - 1}` : ''}`,
+    long: `The choices that cost you: ${miss.map(s => `${name(s)} (about ${b1(s.lossBB)} BB ${ON_AVG})`).join(', ')}. The first mistake was the ${name(first)}. Together about ${b1(tot)} BB ${ON_AVG}; the rest was the cards.`,
+  };
+}
+// ---- B-161: the orbit's worst priced decision. records: [{h, d, i}] -> the one with the biggest BB loss on the one scale
+export function worstStep(items, lossOf) {
+  let best = null;
+  for (const it of items || []) { const l = lossOf(it.d); if (l != null && l > 0.05 && (!best || l > best.loss)) best = { ...it, loss: l }; }
+  return best;
+}
+// one line for a stored record (replay, orbit review): the reason and next-time from what the record kept (rec.rs, see app.js brRecord)
+export function recordReason(rec, hero) {
+  if (!rec) return null;
+  if (rec.rs && rec.rs.line) return rec.rs;
+  if (!rec.br || !rec.br.opts) return null;
+  const sd = { street: rec.street, hero, board: rec.board, pot: rec.pot, toCall: rec.toCallBB || 0, nPlayers: (rec.vs ? rec.vs.length : 1) + 1,
+    options: rec.br.opts.map(o => ({ key: o.k, label: o.l, bb: o.bb })), pick: rec.br.pick, chosen: rec.br.chosen, eq: rec.weq };
+  const r = reasonFor(sd, { tier: rec.br.tier === 'good' ? 'fine' : rec.br.tier });
+  return { line: r.line, next: r.next, verdict: r.verdict, rules: r.rules };
+}
+export { NAMES, PASSIVE };
+
+// ---- the Why sheet's top (B-234): verdict and BB -> reason line -> next-time line (tap: the rule's boundary) -> which answer to follow.
+// r = reasonFor(...); g = { label, cls } grade chip for his choice (null before he acts); state = the record state line (B-140).
+// Everything below it (rows, bands, facts) goes under moreHTML(), collapsed at stage <= 2.
+const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export function headHTML(r, { g = null, state = '', acted = !!g, follow = true } = {}) {
+  if (!r) return '';
+  const next = acted ? r.next : r.next.replace(/^Next time:/, 'The rule here:');
+  return `<section class="why-head" data-why-head>`
+    + (g && r.verdict ? `<p class="why-verdict" data-verdict><span class="grade ${g.cls}">${escH(g.label)}</span> ${escH(r.verdict)}</p>` : '')
+    + (state ? `<p class="dim small" data-why-state>${escH(state)}</p>` : '')
+    + `<p class="why-reason" data-reason>${escH(r.line)} <em class="prov-tag" data-prov>${escH(r.prov)}</em></p>`
+    + `<details class="rule-tap" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${escH(next)}</summary>${ruleBodyHTML(r.rules)}</details>`
+    + (follow ? `<p class="dim small" data-follow>${escH(FOLLOW)}</p>` : '')
+    + `</section>`;
+}
+export function moreHTML(inner, stage = getStage()) {
+  return `<details class="why-more" data-more${stage > 2 ? ' open' : ''}><summary>More: every option in BB, and the details</summary>${inner}</details>`;
+}
+// one short line for the table chip (B-244 on the chip, B-245 preflop): the next-time rule without its "unless" part
+// action first ("Next time fold: no pair, king high, facing a big turn bet, heads-up"), so a narrow screen's ellipsis cuts the spot, never the act
+export const chipNext = (r) => {
+  if (!r || !r.next) return '';
+  const t = r.next.replace(/^Next time: /, '').replace(/^no pair of your own,/, 'no pair,').replace(/, unless .*$/, '').replace(/\.$/, '');
+  const m = /^(.*) → (.+)$/.exec(t);
+  return m ? `Next time ${m[2]}: ${m[1]}` : t;
+};
+// the preflop chip line (B-245), one short line under the grade chip, action first: "Fold: a weak offsuit ace, button, vs a raise"
+const SIT_SHORT = { 'first in': 'first in', 'vs open': 'vs a raise', 'vs limpers': 'vs limpers', 'vs 3-bet': 'vs a re-raise', 'vs 4-bet+': 'vs a 4-bet' };
+export const chipPre = (r) => { const D = r && r.decider; if (!D || D.kind !== 'pre') return chipNext(r);
+  return `${cap(D.pick.act || 'fold')}: ${D.hand.group}, ${String(D.seat).replace(/^the /, '')}, ${SIT_SHORT[D.sit] || D.sit}`; };
+

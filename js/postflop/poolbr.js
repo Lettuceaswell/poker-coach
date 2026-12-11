@@ -32,7 +32,8 @@ import { evalHand, chen } from '../cards.js';
 import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION, callExp, bluffOf, raiseBluffOf } from '../bots.js';
 import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
-import { classify } from '../handclass.js';
+import { reasonFor } from '../reason.js';
+import { focusRead, ALT_READ } from '../decider.js';
 
 export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac'];
 const SIMS = 160; // decide()'s equity sample count
@@ -1069,8 +1070,6 @@ function rootOptions(st, spot) {
 // ---------------------------------------------------------------- the answer
 const Z95 = 1.96;
 export const BANNED_RE = /\b(exact|exactly|solved|solves|best|better|clearly|clear|ev|equity|range|ranges|node|mdf|gto)\b/i;
-const NAMES = { reg: 'a regular', casual: 'a casual player', fish: 'a calling station', bigfish: 'a big fish', maniac: 'a maniac' };
-const TRAIT = { reg: 'mixes in some bluffs', casual: 'plays passively and rarely bluffs', fish: 'calls too much and rarely bluffs', bigfish: 'calls too much and rarely bluffs', maniac: 'bets and raises a lot, bluffs included' };
 function prepare(spot, opts, pool) {
   const toy = !!opts.villainRanges;
   const params = paramsFor(pool), prior = priorFor(pool);
@@ -1173,7 +1172,6 @@ function* core(spot, opts, pool, budgetFrac) {
 function pickOf(out) { let bi = 0; for (let i = 1; i < out.length; i++) if (out[i].bb > out[bi].bb) bi = i; return bi; }
 const f1 = (x) => (Math.round(Math.abs(x) * 10) / 10).toString();
 
-const listWords = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 function behaviour(c) {
   const m = c.marg;
   const mass = (ks) => ks.reduce((a, k) => a + (m[k] || 0), 0);
@@ -1237,87 +1235,18 @@ export function readsFor(spot, ctx) {
     return r;
   });
 }
-// B-014: the reason names the archetype that triggered its rule (not just the single most likely type), says "bets" or "raises"
-// from the actual action on this street, and prices the pick against the option it names.
-// HEAL W1-WIRE (B-145, the W1-HAND hand-off): the fold reason names what HE holds from handclass.js, not "medium hands" for everything
-const HELD_NOUN = { weak: 'a weak pair', medium: 'one decent pair', strong: 'even a strong hand', veryStrong: 'even a very strong hand', monster: 'even your hand' };
-function heldNoun(spot) {
-  let c = null; try { c = spot.hero && spot.board && spot.board.length >= 3 ? classify(spot.hero, spot.board) : null; } catch { c = null; }
-  return (c && HELD_NOUN[c.strength]) || 'your hand';
+// HEAL W2-DECIDER (B-228, PLAN R3): the reason is no longer picked from the answer and the opponent label. answerGen() hands the
+// Decider (js/decider.js) the hand, the win chance vs the hands that act this way, the price, the read and the engine's flip
+// re-asks; js/reason.js writes the line. The canned per-pick templates ("calls too much and rarely bluffs", "bet thinner") are gone.
+export function deciderInput(spot, res, flips) {
+  const bb = spot.bb, H = (spot.history || []).filter(a => a.street === spot.street && a.type === 'raise' && a.seat !== spot.heroSeat);
+  return { street: spot.street, hero: spot.hero, board: spot.board, pot: spot.pot / bb, toCall: spot.toCall / bb, nPlayers: spot.live.length,
+    options: res.options, pick: res.pick, reads: res.reads || [], bettor: H.length ? H[H.length - 1].seat : null, win: res.win || null, price: res.price || null,
+    flips: flips || null, readSensitive: !!res.readSensitive, provenance: res.provenance || 'model', answer: 'table' };
 }
-function buildReason(spot, ctx, res, pickIdx, close, runnerIdx, q) {
-  const o = res.options, pk = o[pickIdx], st = ctx.st;
-  const seats = spot.live.filter(s => s !== spot.heroSeat);
-  const street = (spot.history || []).filter(a => a.street === spot.street);
-  const hist = street.filter(a => a.type === 'raise' && a.seat !== spot.heroSeat);
-  const aggSeat = hist.length ? hist[hist.length - 1].seat : null;
-  let focus = aggSeat != null ? aggSeat : seats[0];
-  if (aggSeat == null && seats.length > 1) {
-    let bestS = -1; for (const s of seats) { const b = behaviour({ marg: ctx.marg[s] }); if (b.station > bestS) { bestS = b.station; focus = s; } }
-  }
-  const b = behaviour({ marg: ctx.marg[focus] || {} });
-  const field = seats.length > 1 && aggSeat == null;
-  const pos = seatPos(spot, focus);
-  // the subject of a claim: the type's name when the read behind the claim is sure (READ_SURE), else the seat with "probably"
-  // c = the named type's own share; g = the mass of the group the claim is about (stations, passive players) with its plain name
-  const subj = (arch, c, g = 0, gName = null) => {
-    if (field) return { n: 'the field', h: Math.max(c, g) >= READ_SURE ? '' : 'probably ' };
-    if (c >= READ_SURE) return { n: NAMES[arch], h: '' };
-    if (gName && g >= READ_SURE) return { n: gName, h: '' };
-    return { n: pos, h: 'probably ' };
-  };
-  const cap = (w) => (w.startsWith('UTG') || /^[A-Z]{2}/.test(w) ? w : w[0].toUpperCase() + w.slice(1));
-  // the archetype behind each description, its own trait words (never a regular's trait on a station), and the mass the claim rests on
-  const trait = b.station >= 0.45 ? { arch: b.topStation, verb: TRAIT.fish, c: b.m[b.topStation] || 0, g: b.station, gName: 'a loose, passive player' }
-    : b.maniac >= 0.4 ? { arch: 'maniac', verb: TRAIT.maniac, c: b.maniac }
-    : b.passive >= 0.6 ? { arch: b.topPassive, verb: TRAIT.casual, c: b.m[b.topPassive] || 0, g: b.passive, gName: 'a passive player' }
-    : { arch: b.top, verb: TRAIT[b.top], c: b.mTop };
-  const S = subj(trait.arch, trait.c, trait.g, trait.gName), who = S.n, Who = cap(who), verb = S.h + trait.verb;
-  // what the aggressor actually did on this street: the first raise of a street is a bet
-  let aggVerb = 'bets';
-  if (aggSeat != null) { const last = street.lastIndexOf(hist[hist.length - 1]); aggVerb = street.slice(0, last).some(a => a.type === 'raise') ? 'raises' : 'bets'; }
-  const toCallBB = spot.toCall / spot.bb;
-  const type = pk.key.split(':')[0];
-  // close text names only the options whose band reaches the pick's and that cost under 1 BB: the rest are not "either is fine" (B-003, B-004)
-  const near = close ? o.filter((x, i) => i !== pickIdx && x.hi >= pk.lo && pk.bb - x.bb < 1) : [];
-  if (near.length) {
-    return { code: 'close', text: `Close: ${listWords([pk, ...near].map(x => x.label))} are within the margin of error here, so ${near.length > 1 ? 'any of them' : 'either'} is fine. The player to beat is ${S.h || field ? who : 'most likely ' + who}, who ${verb}.` };
-  }
-  // the comparison is the best option of a different action (fold / check-call / bet-raise), so the gap is "raise vs call", not raise vs another raise size
-  const famOf = (k) => { const t = k.split(':')[0]; return t === 'check' || t === 'call' ? 'c' : t === 'fold' ? 'f' : 'r'; };
-  const diff = o.filter((x, i) => i !== pickIdx && famOf(x.key) !== famOf(pk.key));
-  const pool = diff.length ? diff : o.filter((x, i) => i !== pickIdx);
-  const other = pool.reduce((a, x) => (x.bb > a.bb ? x : a), pool[0]);
-  const lc = (l) => { const t = String(l).replace(/ \(\d+% pot\)$/, ''); return t[0].toLowerCase() + t.slice(1); };
-  const gain = f1(pk.bb - other.bb), vs = lc(other.label);
-  const vsKey = (k) => o.find(x => x.key === k);
-  const gainVs = (k) => { const x = vsKey(k); return x ? f1(pk.bb - x.bb) : gain; };
-  const base = { vs: other.key, gaps: Object.fromEntries(o.map(x => [x.key, +(pk.bb - x.bb).toFixed(2)])) }; // screens price the pick against HIS option from gaps
-  const R = (code, text) => ({ code, text, ...base });
-  if (type === 'fold') {
-    const passiveBettor = aggSeat != null && b.passive >= 0.5;
-    if (passiveBettor) {
-      const P = subj(b.topPassive, b.m[b.topPassive] || 0, b.passive, 'a passive player'), pw = P.n, Pw = cap(pw);
-      return R('fold-passive-aggression', `${Pw} ${P.h}rarely bluffs: when ${pw} ${aggVerb} ${spot.street === 'river' ? 'the river' : 'like this'}, ${heldNoun(spot)} is behind most of the time. Folding saves about ${gain} BB over ${vs}.`);
-    }
-    return R('fold-price', `Not enough of what they could hold is weaker than your hand to pay ${f1(toCallBB)} BB here. Folding is worth about ${gain} BB more than ${vs}.`);
-  }
-  if (type === 'call') {
-    const g = gainVs('fold');
-    if (b.maniac >= 0.4) { const M = subj('maniac', b.maniac); return R('call-bluffy', `${cap(M.n)} ${M.h}bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`); }
-    if (b.top === 'reg' && b.passive < 0.4) { const G = subj('reg', b.mTop); return R('call-bluffy', `${cap(G.n)} ${G.h}bluffs often enough that your hand is worth a call. Folding would give up about ${g} BB.`); }
-    return R('call-ahead', `You are ahead of enough of what ${who} could hold to call. Folding would give up about ${g} BB.`);
-  }
-  if (type === 'raise') return R('raise-value', `${Who} ${verb}, so raising earns about ${gain} BB more than ${vs}.`);
-  if (type === 'bet') {
-    if (q != null && q < 0.4) return R('bet-bluff', b.station >= 0.45
-      ? `Our model has ${who} folding to a bet here more than a player who calls too much usually does, so a bet from a weak hand shows about ${gain} BB more than ${vs}. Treat this one with care.`
-      : `${Who} ${S.h}gives up often enough that a bet from a weak hand pays here, about ${gain} BB more than ${vs}.`);
-    if (b.station >= 0.45) return R('bet-thin-value', `${Who} ${S.h}calls too much: bet thinner, no bluffs here. Betting is worth about ${gainVs('check')} BB more than checking.`);
-    return R('bet-value', `Betting charges the weaker hands ${who} can have. It is worth about ${gain} BB more than ${vs}.`);
-  }
-  if (q != null && q < 0.45) return R('check-weak', `Your hand is not strong enough to bet against what ${who} could hold, so check and keep the pot small. That is worth about ${gain} BB more than ${vs}.`);
-  return R('check-control', `${Who} ${verb}, so checking is worth about ${gain} BB more than ${vs}.`);
+function reasonOf(spot, res, flips) {
+  const r = reasonFor(deciderInput(spot, res, flips));
+  return { code: r.code, text: r.line, next: r.next, rules: r.rules, vs: r.vs, gaps: r.gaps, flip: r.decider.flip || null, decidedBy: r.decider.decidedBy };
 }
 // Robustness (VAL-BR-008). out = options with bb/lo/hi under the main pool, alt = {reg, shifted} option lists (same order) under the alternative pools.
 // worst(i) = most option i loses to that pool's best option over both alternative pools. When the pick's worst loss exceeds max(1 BB, 25% of pot)
@@ -1338,10 +1267,9 @@ export function softenPick(out, alt, pi, potBB) {
 export const READ_SHIFT = 0.10;
 const SENS_EPS = 0.1; // BB: the rival must beat the pick by more than this under the shifted read to count as a flip
 const famOf = (k) => { const t = String(k).split(':')[0]; return t === 'check' || t === 'call' ? 'c' : t === 'fold' ? 'f' : 'r'; };
-// B-098 / B-238: hero's chance to win against the hands that act this way (the posterior), with the board run out; used to grade a
-// withheld facing-bet answer two-sided on price (trust-gate.js gradeWithheld). Seeded, 400 posterior worlds.
-function priceInfo(ctx, spot, seed) {
-  if (!(spot.toCall > 0)) return null;
+// B-098 / B-238 / B-228: hero's chance to win against the hands that act this way (the posterior), with the board run out. Seeded,
+// 400 posterior worlds. Grades a withheld facing-bet answer two-sided on price (trust-gate.js gradeWithheld) and is the Decider's win %.
+function winInfo(ctx, spot, seed) {
   const rng = mulberry(seed ^ 0x2c1b3c6d), m = ctx.st.m, h = ctx.st.h;
   let won = 0, n = 0;
   for (let k = 0; k < 400; k++) {
@@ -1351,15 +1279,27 @@ function priceInfo(ctx, spot, seed) {
     for (let j = 0; j < m; j++) if (j !== h) { const v = evalHand([w.c1[j], w.c2[j], ...b]); if (v > mine) { best = false; break; } if (v === mine) ties++; }
     if (best) won += 1 / ties; n++;
   }
-  if (!n) return null;
-  return { eq: +(won / n).toFixed(3), need: +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3), n };
+  return n ? { eq: +(won / n).toFixed(3), n } : null;
 }
+function priceInfo(win, spot) {
+  if (!(spot.toCall > 0) || !win) return null;
+  return { eq: win.eq, need: +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3), n: win.n };
+}
+// node/browser helper for screens that hold a stored spot but no win chance (drill reveals of older baked data, tests)
+export function winChance(spot, { pool = 'clubwpt', seed = null } = {}) {
+  const ctx = prepare(spot, {}, pool);
+  return winInfo(ctx, spot, seedFor(spot, seed != null ? { seed } : {}, pool));
+}
+// a flip counts when, under the changed read, the new best kind of play beats the pick by at least this much (BB): half a BB or 3% of
+// the pot, so Monte Carlo noise on a near tie never becomes a "Next time ... unless" rule
+export const flipBar = (potBB) => Math.max(0.5, 0.03 * potBB);
 function* answerGen(spot, opts) {
   const t0 = Date.now();
   const pool = opts.pool || 'clubwpt';
   const toy = !!opts.villainRanges;
   const doRobust = !toy && opts.robust !== false && !ALT_POOLS[pool];
   const doSens = !toy && opts.sensitivity !== false && !ALT_POOLS[pool];
+  const doFlips = !toy && opts.flips !== false && !ALT_POOLS[pool] && pool === 'clubwpt';
   const frac = doRobust ? 0.6 : 1;
   const main = yield* core(spot, opts, pool, frac);
   const { out, ctx } = main;
@@ -1386,7 +1326,6 @@ function* answerGen(spot, opts) {
   let others = out.filter((_, i) => i !== pi);
   const maxOtherHi = others.length ? Math.max(...others.map(x => x.hi)) : -Infinity;
   const clear = pk.lo > maxOtherHi;
-  const runner = others.length ? out.indexOf(others.reduce((a, x) => (x.bb > a.bb ? x : a))) : pi;
   const q = ctx.pseudo.length ? heroQ(ctx, ctx.pseudo[0], ctx.st) : null;
   // B-256 read-sensitivity: re-price the pick and the best option of another kind (fold / check-call / bet-raise) with every villain
   // who faces a bet folding READ_SHIFT more, then less. Same worlds for both options (common random numbers).
@@ -1409,15 +1348,44 @@ function* answerGen(spot, opts) {
   // B-238: a bet or raise from a weak hand (wins under 40% now) into a seat read as a calling station (station share >= 0.45)
   const station = Math.max(0, ...spot.live.filter(s => s !== spot.heroSeat).map(s => behaviour({ marg: ctx.marg[s] || {} }).station));
   const bluffVsStation = famOf(pk.key) === 'r' && q != null && q < 0.4 && station >= 0.45;
+  // HEAL W2-DECIDER: the flip factor, re-asked by the engine. (1) the read: the player the claim is about (the bettor) re-read as the
+  // opposite type (station <-> maniac, regular -> station) with the whole option menu; (2) when the read-sensitivity pass flagged a flip,
+  // the full menu re-asked with folds shifted that way, so "they fold more -> bet" names the play that actually wins then.
+  const reads = toy ? [] : readsFor(spot, ctx);
+  let flips = null;
+  if (doFlips) {
+    flips = {};
+    const seed = seedFor(spot, opts, pool), H = (spot.history || []).filter(a => a.street === spot.street && a.type === 'raise' && a.seat !== spot.heroSeat);
+    const fr = focusRead({ reads, bettor: H.length ? H[H.length - 1].seat : null, toCall: spot.toCall });
+    const flipSamples = spot.street === 'river' || !opts.samples ? opts.samples : Math.max(64, Math.min(opts.samples, 256));
+    const reask = function* (sp2, extra) {
+      const r = yield* core(sp2, { ...opts, robust: false, sensitivity: false, flips: false, seed, samples: flipSamples, timeBudgetMs: (opts.timeBudgetMs || 450), forceCut: cut || opts.forceCut, ...extra }, pool, 0.2);
+      const k = pickOf(r.out), at = r.out.find(x => x.key === pk.key);
+      return { pick: r.out[k].key, gain: +(r.out[k].bb - (at ? at.bb : r.out[k].bb)).toFixed(2), flips: famOf(r.out[k].key) !== famOf(pk.key) && r.out[k].bb > (at ? at.bb : -Infinity) + flipBar(spot.pot / spot.bb) };
+    };
+    if (fr && ALT_READ[fr.arch]) {
+      const to = ALT_READ[fr.arch];
+      const sp2 = { ...spot, reads: { ...(spot.reads || {}), [fr.seat]: { archetype: to, conf: 1 } } };
+      flips.read = { seat: fr.seat, pos: fr.pos, from: fr.arch, to, ...(yield* reask(sp2, {})) };
+      yield 0.985;
+    }
+    if (sensitivity && sensitivity.flipsIf && !(flips.read && flips.read.flips)) {
+      const dir = sensitivity.flipsIf === 'foldLess' ? 'foldLess' : 'foldMore';
+      flips.fold = { dir, ...(yield* reask(spot, { foldShift: dir === 'foldMore' ? READ_SHIFT : -READ_SHIFT })) };
+      yield 0.99;
+    }
+    if (robust.reg && robust.reg.pick) flips.reg = { pick: robust.reg.pick };
+  }
+  const win = toy ? null : winInfo(ctx, spot, seedFor(spot, opts, pool));
   const res = { street: spot.street, nPlayers: spot.live.length, options: out.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi, n: o.n })),
     pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? (cut ? CONTINUATION_RIVER_CUT : CONTINUATION_RIVER) : CONTINUATION_ROLL,
-    posterior: ctx.marg, reads: toy ? [] : readsFor(spot, ctx), reason: null, robust, model: MODEL, ms: 0,
+    posterior: ctx.marg, reads, reason: null, robust, model: MODEL, ms: 0,
     provenance: 'model', // B-223/B-260: solved | early | model | rule
     readSensitive, sensitivity, // B-256
     bluffVsStation, heroWin: q, station: +station.toFixed(2), // B-238 (data for trust-gate.js)
-    price: toy ? null : priceInfo(ctx, spot, seedFor(spot, opts, pool)), // B-098: two-sided grading of withheld facing-bet answers
+    win, price: priceInfo(win, spot), flips, // B-098: two-sided grading of withheld facing-bet answers; B-228: the Decider's win chance and flip re-asks
     cut: cut ? 'big multiway river: priced on a cut tree (nobody re-raises after the first bet) and fewer sampled hands (120)' : null }; // B-166
-  res.reason = buildReason(spot, ctx, res, pi, !clear, runner, q);
+  res.reason = reasonOf(spot, res, flips);
   if (!doRobust && !toy) res.robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false };
   res.ms = Date.now() - t0;
   return res;
@@ -1458,16 +1426,15 @@ export async function brAnswerAsync(spot, opts = {}) {
   }
 }
 
-// Rewrites the reason (and reads) of a stored spot from its stored option values, without re-pricing (tools/add-drill-reads.mjs).
-// options: [{key,label,bb,lo,hi}], pick: key. The hero-strength cue (q) is re-drawn from the posterior with the spot's own seed.
+// Rewrites the reason (and reads, win chance) of a stored spot from its stored option values, without re-pricing (tools/add-drill-reads.mjs).
+// options: [{key,label,bb,lo,hi}], pick: key. No engine flips here (no re-ask): the flip factor falls back to rule thresholds.
 export function reasonFromStored(spot, options, pick, close, { pool = 'clubwpt', seed = null } = {}) {
   const ctx = prepare(spot, {}, pool);
-  seedCtx(ctx, spot, seedFor(spot, seed != null ? { seed } : {}, pool));
-  const pi = options.findIndex(o => o.key === pick);
-  const others = options.filter((_, i) => i !== pi);
-  const runner = others.length ? options.indexOf(others.reduce((a, x) => (x.bb > a.bb ? x : a))) : pi;
-  const q = ctx.pseudo.length ? heroQ(ctx, ctx.pseudo[0], ctx.st) : null;
-  return { reason: buildReason(spot, ctx, { options }, pi, !!close, runner, q), reads: readsFor(spot, ctx) };
+  const sd = seedFor(spot, seed != null ? { seed } : {}, pool);
+  seedCtx(ctx, spot, sd);
+  const reads = readsFor(spot, ctx), win = winInfo(ctx, spot, sd);
+  const res = { options, pick, reads, win, price: priceInfo(win, spot), provenance: 'model' };
+  return { reason: reasonOf(spot, res, null), reads, win, price: res.price };
 }
 // Test/diagnostic helper: posterior marginals per villain seat plus the posterior-weighted mean strength
 // (equity vs one random hand) of the hands they could hold.

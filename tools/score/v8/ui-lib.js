@@ -107,7 +107,8 @@ export const nextHand = async (p) => { await p.click('#actions button[data-a="ne
 export const panelOpen = (p) => p.evaluate(() => document.getElementById('panel')?.classList.contains('on'));
 export const closePanel = async (p) => { for (let i = 0; i < 3 && await panelOpen(p); i++) { await p.click('#panelClose').catch(() => {}); await sleep(150); } };
 export async function toMenu(p) { for (let i = 0; i < 4 && !(await isVis(p, '#modeCash')); i++) { await closePanel(p); await p.click('#panelBack', { timeout: 300 }).catch(() => {}); const clicked = await p.click('#backBtn', { timeout: 800 }).then(() => true, () => false); if (!clicked) await p.evaluate(() => document.getElementById('backBtn')?.click()); await sleep(300); } return isVis(p, '#modeCash'); }
-export const openWhy = async (p) => { const ok = await p.evaluate(() => { const b = document.querySelector('#status .why-btn'); if (!b) return false; b.click(); return true; }); await sleep(500); return ok && await panelOpen(p); };
+// HEAL W2-DECIDER B-234: the Why's numbers sit under a collapsed More at stage <= 2; the gauges read them, so openWhy opens it
+export const openWhy = async (p) => { const ok = await p.evaluate(() => { const b = document.querySelector('#status .why-btn'); if (!b) return false; b.click(); return true; }); await sleep(500); await p.evaluate(() => document.querySelectorAll('#panelBody details[data-more]').forEach(d => { d.open = true; })).catch(() => {}); return ok && await panelOpen(p); };
 // read every visible table-answer block on the screen: label words, options, reason, close, balanced, forbidden words
 export const SCAN_ANSWER = () => {
   const vis = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false; } const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };

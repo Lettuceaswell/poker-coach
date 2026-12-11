@@ -5,6 +5,7 @@
 import { whyDiffHTML } from './answers.js';
 import { readsHTML } from './drill-reads.js';
 import * as G from './grade.js';
+import { withheldNote } from './reason.js'; // HEAL W2-DECIDER: B-205 a withheld answer says what to do instead
 export const MODEL_LABEL = 'vs this table (our model of the pool)';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const bbText = (x) => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(1)} BB`;
@@ -124,6 +125,12 @@ export function tableStatusHTML(sp) {
     // B-037: a plain estimate keeps the coach's green (green = the coach's pick) with the note "estimate, rough"; B-068: a withheld or
     // failed answer is no pick at all, so it stays white
     const off = !!(sp.brWithheld || sp.brInsane);
+    // HEAL W2-DECIDER B-205: a withheld answer facing a bet never shows a bet; it shows what the price says instead
+    if (sp.brWithheld && (sp.toCallBB || 0) > 0) {
+      const w = withheldNote({ toCall: sp.toCallBB, price: sp.brPrice, nPlayers: sp.way || 2 });
+      const say = { fold: 'Fold (by the price)', call: 'Call (by the price)', close: 'Call or fold: close to the price', price: 'Use the price' }[w.act];
+      return `<span data-answer="table" data-br-state="estimate" data-estimate="1" data-withheld="1" data-price-act="${w.act}" class="ans-line"><em class="alab">vs this table (our model): not trusted here yet</em><span class="mixline"><span class="mx"><b>${esc(say)}</b></span></span></span>`;
+    }
     return `<span data-answer="table" data-br-state="estimate" data-estimate="1"${sp.brWithheld ? ' data-withheld="1"' : ''}${sp.brInsane ? ' data-insane="1"' : ''} class="ans-line"><em class="alab">vs this table (our model): ${sp.brWithheld ? 'not trusted here yet' : sp.brInsane ? 'numbers failed a check, not shown' : 'estimate'}</em>${top ? `<span class="mixline"><span class="mx">${off ? `<b>${esc(top.label)}</b>` : `<b class="picked" style="color:var(--go)">${esc(top.label)}</b>`}</span>${off ? '' : '<span class="mx dim" data-rough>estimate, rough</span>'}</span>` : ''}</span>`;
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
@@ -143,7 +150,7 @@ export function balancedStatusHTML(sp, pctFn) {
 // ---- Why panel
 function optRow(o, pick) {
   const act = keyAction(o.key);
-  return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em><small>${Math.abs(o.hi - o.lo) < 0.05 ? '' : `${sgn(o.lo)} to ${sgn(o.hi)}`}</small></div>`; // HEAL B-075: no zero-width "-24.5 to -24.5" range
+  return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em><small>${Math.abs(o.hi - o.lo) < 0.05 ? '' : `between ${sgn(o.lo)} and ${sgn(o.hi)}`}</small></div>`; // HEAL B-075: no zero-width "-24.5 to -24.5" range
 }
 // B-216: no "close" / "either is fine" wording. Names the other options that are Fine on the one scale (grade.js), nothing else.
 function closeNote(br, pot) {
@@ -157,7 +164,8 @@ function closeNote(br, pot) {
 const r1s = (x) => String(G.r1(x));
 // B-117: the pick's row first, then by value, so a "safer pick" never sits below a row it is shown over
 const rowOrder = (br) => [...br.options].sort((a, b) => (b.key === br.pick) - (a.key === br.pick) || b.bb - a.bb);
-export function tablePanelHTML(sp) {
+// show.reason=false: the Why sheet's head already shows the reason line (HEAL W2-DECIDER B-234), so the block does not repeat it
+export function tablePanelHTML(sp, show = {}) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
     const br = sp.br;
@@ -165,9 +173,9 @@ export function tablePanelHTML(sp) {
     return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag">near tie</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
-      + `<p class="dim small">What each option is worth to you from here, in big blinds, with the lowest and highest it is likely to be worth (95% sure).${closeNote(br, sp.potBB ?? br.pot)}</p>`
+      + `<p class="dim small">What each option is worth to you from here, in big blinds, on average; the small numbers are the lowest and highest it is likely to be worth.${closeNote(br, sp.potBB ?? br.pot)}</p>`
       + (br.reads && br.reads.length ? `<p class="small" data-read>${readsHTML(br.reads, esc)}</p>` : '')
-      + `<p data-reason>${esc(br.reason.text)}</p>`
+      + (show.reason === false || !br.reason ? '' : `<p data-reason>${esc(br.reason.text)}</p>`)
       + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
       + (br.robust && br.robust.softened ? `<p class="small" data-robust>${esc(br.robust.note || 'Shown with a safer option if the table plays differently than we model.')}</p>` : '')
       + '</div>';
@@ -175,7 +183,7 @@ export function tablePanelHTML(sp) {
   if (st === 'estimate') {
     return `<div data-answer="table" data-br-state="estimate" data-estimate="1" class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}: estimate</h5>`
       + (sp.brInsane ? `<p class="dim small" data-insane>Not shown here: one of the table model's values is impossible from this spot (${esc(sp.brInsane)}), so this answer is withheld and the spot falls back to ${sp.way > 2 ? 'a rough estimate' : 'the Balanced answer'}. It does not count toward your record.</p></div>` : '')
-      + (sp.brInsane ? '' : sp.brWithheld ? `<p class="dim small" data-withheld>Not shown here yet. Our table model suggests ${esc(sp.brWithheld)}, which goes against what is known about loose players, so until the model agrees with the research this spot falls back to ${sp.way > 2 ? 'a rough estimate' : 'the Balanced answer'}. It does not count toward your record.</p></div>` : '<p class="dim small">The table answer did not finish on this phone, so what you see is a rough estimate. It does not count toward your record.</p></div>');
+      + (sp.brInsane ? '' : sp.brWithheld ? `<p class="dim small" data-withheld>${esc(withheldNote({ toCall: sp.toCallBB || 0, price: sp.brPrice, nPlayers: sp.way || 2, why: sp.brWithheld }).text)} It does not count toward your record.</p></div>` : '<p class="dim small">The table answer did not finish on this phone, so what you see is a rough estimate. It does not count toward your record.</p></div>');
   }
   const pc = Math.round(Math.max(0, Math.min(1, sp.brProgress || 0)) * 100);
   const pv = provisional(sp);
@@ -187,11 +195,11 @@ export function balancedPanelHTML(sp, rowsFn) {
   const pv = G.balancedProvenance(sp);
   return `<div data-answer="balanced" class="ans-block" data-prov="${pv.kind}"><h5 class="ans-lab">${pv.label}</h5>${rowsFn(bal)}${pv.kind === 'early' && pv.iter ? `<p class="dim small" data-early-solve>Early solve: ${pv.iter} rounds${pv.exploit != null ? `, still off by about ${G.r1(pv.exploit)}% of the pot` : ''}${pv.depthLimited ? ', later streets guessed' : ''}. The mix can still move.</p>` : ''}${pv.kind === 'reply' ? '<p class="dim small" data-reply>The balanced player never holds your hand here, so this is the best play for your exact hand against how it plays.</p>' : ''}</div>`;
 }
-const BARC = { r: '#ff7a5c', c: '#6aa8ff', f: '#8a8a92' };
+const BARC = { r: '#b48cff', c: '#6aa8ff', f: '#8a8a92' }; // HEAL W2-DECIDER B-224: red only for Mistake, bets/raises violet
 // Why the two answers differ, heads-up only (3+ players has no Balanced number to compare with)
 function diffHTML(sp) {
   if (sp.way > 2) return `<p class="why-diff" data-why-diff data-dir="same">Balanced is not solved for ${sp.way} players, so there is nothing to compare this table answer with.</p>`;
   if ((sp.brState || 'working') !== 'ready' || !sp.br) return '';
   return whyDiffHTML(brMix(sp.br), sp.bal || sp.mix);
 }
-export const answersPanelHTML = (sp, rowsFn) => `<div data-br-host>${tablePanelHTML(sp)}${balancedPanelHTML(sp, rowsFn)}${diffHTML(sp)}</div>`;
+export const answersPanelHTML = (sp, rowsFn) => `<div data-br-host>${tablePanelHTML(sp, { reason: !sp.headReason })}${balancedPanelHTML(sp, rowsFn)}${diffHTML(sp)}</div>`;

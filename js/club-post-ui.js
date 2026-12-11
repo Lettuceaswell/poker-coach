@@ -6,6 +6,7 @@
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
+import { reasonFor } from './reason.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, bettorOf } from './drill-reads.js';
 import { loadRules, ruleBoxHTML } from './rulebook.js';
@@ -172,9 +173,10 @@ export function installPostLadder(ctx) {
       S.res.push(j.ok); if (!j.ok) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) x.classList.add('chosen'); if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
       const [word, gc] = it.kind === 'choice' ? (j.ok ? ['Right', 'g-best'] : ['Not this one', 'g-mistake']) : tierLabel(j.tier || 'mistake', j.lossBB);
+      let rz = null; try { rz = it.kind === 'choice' || it.src === 'equity' ? null : reasonFor({ ...it, answer: 'table' }, { chosen: o.key, tier: j.tier === 'good' || j.tier === 'close' ? 'fine' : j.tier || 'mistake' }); } catch (e) { rz = null; } // HEAL W2-DECIDER B-207/B-208/B-244
       const line = it.kind === 'choice' ? (j.ok ? '' : `The answer: ${esc(it.opts.find(x => x.key === it.pick).label)}.`)
-        : j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the green play.` : j.tier === 'close' ? `Close, but the green play pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${cueHTML(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}`;
+        : rz && rz.verdict ? rz.verdict : j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the pick.` : j.tier === 'close' ? `Close, but the pick pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
+      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${rz ? `<p class="small rv-why" data-why>${esc(rz.line)}</p><p class="small why-next" data-next>${esc(rz.next)}</p>` : ''}${cueHTML(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
