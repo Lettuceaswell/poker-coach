@@ -1,23 +1,23 @@
 vs-this-table preflop file: 523578 nodes (152432 base, 371146 limp-extension), 88484513 entries, buildPoolTree(8) = buildLimpTree(8, 1)
 method: ES-MCCFR restricted-Nash-style best response, every seat traverser; opponents play the locked pool policy w.p. p per seat per deal else their free strategy; hidden archetype per seat per deal by CLUB_WEIGHTS
-p 0.9 (chosen on tuning seeds 1-99, see the tune lines in the log), prior 10, rake 0.05 cap 6 at showdown, persona-hash b5c99d099d0324af
+p 0.9 (chosen on tuning seeds 1-99, see the tune lines in the log), prior 10, rake 0.05 cap 6 at showdown, persona-hash 9ab35ce7e5cf3b1b
 limp lock 1: open limps (non-blind, entering the limp extension) played by every seat at the bots' mixed-pool limp rate, never a free choice; hero first-in rows UTG..SB are fold/raise only (the SB first-in complete is locked too; SB complete behind a limper stays free)
-seeds 201,202,203,204,205,206 per-seed it 130240000,129200000,144060000,132020000,132360000,130520000 total it 798400000
-nodes reached by at least one seed: 186088 of 247096 decision nodes; the rest keep the Balanced prior row (vis 0)
-rows with no Balanced row and no visits (limp-extension nodes nobody reached) filled with the pool-average policy: 22982741 node-class rows
+seeds 201,202,203,204,205,206 per-seed it 135880000,135320000,134500000,135660000,135940000,134820000 total it 812120000
+nodes reached by at least one seed: 193892 of 247096 decision nodes; the rest keep the Balanced prior row (vis 0)
+rows with no Balanced row and no visits (limp-extension nodes nobody reached) filled with the pool-average policy: 21594378 node-class rows
 base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb
 merge: visit-weighted per node+class (traverser visits, Uint16 saturating at 65535 per seed); vis byte = round(log2(visits+1)*4)
-sha256 b648187847f2729e0d565cfffdc9c0ddc27890fa576db3874ade4da79c55cf45 preflop-8-pool.bin
-sha256 3aeab91674afbfe452a8460267fe1dcdc2c1c4d16e56b7f95e5b4038d4f88778 preflop-8-pool.vis
-seed 201 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 201, p 0.9, prior 10, build 3791 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash b5c99d099d0324af rake 0.05 cap 6 limplock 1
-seed 202 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 202, p 0.9, prior 10, build 3982 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash b5c99d099d0324af rake 0.05 cap 6 limplock 1
-seed 203 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 203, p 0.9, prior 10, build 3794 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash b5c99d099d0324af rake 0.05 cap 6 limplock 1
-seed 204 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 204, p 0.9, prior 10, build 3941 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash b5c99d099d0324af rake 0.05 cap 6 limplock 1
-seed 205 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 205, p 0.9, prior 10, build 3880 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash b5c99d099d0324af rake 0.05 cap 6 limplock 1
-seed 206 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 206, p 0.9, prior 10, build 3734 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash b5c99d099d0324af rake 0.05 cap 6 limplock 1
+sha256 15612e0670b853cad8961ad358d145f82838a477c9691a82b22efb8d15f55871 preflop-8-pool.bin
+sha256 3c45e07216e0f51ed557b1e5e6e80d66b3e3e7a18bc32d6fa6db56a5093329c5 preflop-8-pool.vis
+seed 201 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 201, p 0.9, prior 10, build 3562 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash 9ab35ce7e5cf3b1b rake 0.05 cap 6 limplock 1
+seed 202 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 202, p 0.9, prior 10, build 3418 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash 9ab35ce7e5cf3b1b rake 0.05 cap 6 limplock 1
+seed 203 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 203, p 0.9, prior 10, build 3505 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash 9ab35ce7e5cf3b1b rake 0.05 cap 6 limplock 1
+seed 204 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 204, p 0.9, prior 10, build 3577 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash 9ab35ce7e5cf3b1b rake 0.05 cap 6 limplock 1
+seed 205 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 205, p 0.9, prior 10, build 3572 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash 9ab35ce7e5cf3b1b rake 0.05 cap 6 limplock 1
+seed 206 head: pool solve: 523578 nodes (152432 base), 88484513 entries, 410 min, seed 206, p 0.9, prior 10, build 3614 ms / base data/preflop-8.bin sha256 e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb persona-hash 9ab35ce7e5cf3b1b rake 0.05 cap 6 limplock 1
 
-applied 2026-12-11T06:01:43-06:00 by tools/heal/poolsolve-apply.sh from /home/lettuceaswell/Projects/poker-coach/lanes/heal/A-POOLSOLVE/out/final
-gz sizes: data/preflop-8-pool.bin.gz 13409562;data/preflop-8-pool.vis.gz 186921;
+applied 2026-12-12T02:21:13-06:00 by tools/heal/poolsolve-apply.sh from lanes/real-pool-resolve/out/final
+gz sizes: data/preflop-8-pool.bin.gz 14416950;data/preflop-8-pool.vis.gz 196811;
 spot table:
 spot | hero hand | vs-this-table (fold/call/raise %) | Balanced | est
 iso | KJo | 0/0/100 | 0/0/100 | exact
@@ -34,32 +34,23 @@ btn-open | 96s | 0/0/100 | 15/0/85 | exact
 3bet-fish-open | JJ | 0/0/100 | 0/0/100 | exact
 3bet-fish-open | KQs | 0/0/100 | 0/34/66 | exact
   ==> 3-bet over a UTG1 open (BTN; UTG1 raises 2.5x): expected more-raise; got more-raise; MATCH; avg table r/c/f 100/0/0 Balanced 88/12/0; why: the pool calls and under-4-bets, so strong value hands should put more money in
-bb-vs-limp | T9s | 0/0/100 | 0/95/5 | exact
-bb-vs-limp | K8o | 0/0/100 | 0/100/0 | exact
-bb-vs-limp | Q7s | 0/0/100 | 0/99/1 | exact
-bb-vs-limp | J5o | 0/0/100 | 0/92/8 | exact
-  ==> BB after UTG limp and SB complete: expected more-raise; got more-raise; MATCH; avg table r/c/f 100/0/0 Balanced 3/97/0; why: weak limpers fold to a raise; BB closes the action with position-less but initiative-rich raises
+bb-vs-limp | T9s | 0/76/24 | 0/95/5 | exact
+bb-vs-limp | K8o | 0/98/2 | 0/100/0 | exact
+bb-vs-limp | Q7s | 0/80/20 | 0/99/1 | exact
+bb-vs-limp | J5o | 0/100/0 | 0/92/8 | exact
+  ==> BB after UTG limp and SB complete: expected more-raise; got same; MISMATCH; avg table r/c/f 11/89/0 Balanced 3/97/0; why: weak limpers fold to a raise; BB closes the action with position-less but initiative-rich raises
 sb-complete | 85o | 0/0/100 | 100/0/0 | exact
 sb-complete | K4s | 0/0/100 | 0/100/0 | exact
 sb-complete | Q9o | 0/0/100 | 0/100/0 | exact
 sb-complete | 64s | 0/0/100 | 100/0/0 | exact
   ==> SB, folded to hero: expected less-call; got more-raise; MISMATCH; avg table r/c/f 100/0/0 Balanced 0/50/50; why: pool BBs raise much of their range over a completion, so completing loses its cheap-flop advantage
 first-in:
-node:fs:782
-  return binding.open(
-                 ^
-
-Error: ENOENT: no such file or directory, open 'data/preflop-8.bin'
-    at Object.openSync (node:fs:782:18)
-    at Object.readFileSync (node:fs:628:35)
-    at file:///home/lettuceaswell/Projects/poker-coach/lanes/heal/A-SHIP2/tools/heal/poolsolve-firstin-test.js:22:77
-    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
-    at async node:internal/modules/esm/loader:650:26
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: 'data/preflop-8.bin'
-}
-
-Node.js v26.13.1
+seat | table open/limp/fold | Balanced open/fold | premiums raise/limp | worst premium limp | verdict
+UTG | 11.1%/0.0%/88.9% | 10.2%/89.8% | 100.0%/0.0% | - 0.0% | PASS
+UTG1 | 13.6%/0.0%/86.4% | 11.8%/88.2% | 100.0%/0.0% | - 0.0% | PASS
+MP | 18.8%/0.0%/81.2% | 14.5%/85.5% | 100.0%/0.0% | - 0.0% | PASS
+HJ | 27.9%/0.0%/72.1% | 19.0%/81.0% | 100.0%/0.0% | - 0.0% | PASS
+CO | 46.8%/0.0%/53.2% | 26.3%/73.7% | 100.0%/0.0% | - 0.0% | PASS
+BTN | 100.0%/0.0%/0.0% | 45.9%/54.1% | 100.0%/0.0% | - 0.0% | PASS
+SB | 100.0%/0.0%/0.0% | 7.1%/54.3% complete/38.7% | 100.0%/0.0% | - 0.0% | PASS
+ALL OK: first-in table answers UTG..SB pass (data/preflop-8-pool.bin)

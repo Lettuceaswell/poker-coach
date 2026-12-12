@@ -822,3 +822,9 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 
 ## Gauge v9-pool (frozen 2026-12-11, Levi's go)
 `tools/score/v9-pool/` replaces v8's pool constants for `tools/pool-check-r8.js` (so `data/pool-check.json`, which gates ClubWPT postflop grading). Changes vs v8: seat mix judged in VPIP/PFR buckets against the 51 real cards (±6 pts; v8 checked the bots against guessed weights), 3+-player flops 55-75% (Levi's read; v8 40-60), nit archetype bands (ASSUMPTION). Everything else is v8. v7/v8 stay frozen and untouched; their seat-mix/multiway checks now fail by design (they encode the old guesses). First frozen run on the retune: all 20 stats IN, inBand true.
+
+## Real-pool retune shipped (2026-12-12, CACHE v58, ROADMAP A)
+- Bots retuned to the real ClubWPT cards (branch real-pool-retune, CLUB_MODEL_VERSION 8, hash 277b9be9) and judged by the new frozen gauge v9-pool: all 20 pool stats IN, so ClubWPT postflop grading stays on.
+- Pool preflop re-solve for the new bots applied (`poolsolve-apply.sh lanes/real-pool-resolve/out/final`; 6 seeds x 410 min). Hard checks pass; first-in 7/7. Sourced direction checks 1/5 (was 2/5: iso, bb-vs-limp now "same"); not gated, watch it.
+- Re-price: club-post-items 182; drills --reprice 205, then two `--merge <file>` top-ups (seeds 9700000, 9800000) -> 252 spots; add-drill-reads, bake-reasons 366/366, rebuild-all-data --check PASS. Note: `--merge` needs a file argument; without it the build is a fresh overwrite.
+- Tests: data-invariant PASS 1083, run8-proof, run7-poolsolve --data, river-claims (6/8 claims), poolsolve-firstin, run7-pool, run7-answers, coach-test 940/0, pool-target-test 155/155 all OK. run8-drills FAILED 2 = the known pre-existing re-pricing noise.

@@ -2,7 +2,7 @@
  "v": 1,
  "kind": "preflop-8-pool",
  "specSha": "3053ff4183f7baac4445ee235c8e4215b8d76da68bea32b005c8d68faab87d00",
- "commit": "2f1494f2383db91997f353941851796a7d888ed3",
+ "commit": "ad0f8f1e46348ead9569eeae7be84ac20499e5a6",
  "dirty": false,
  "inputs": {
   "data/eq169.bin": "ab31fab437f06c2965e6c9283c7d2530c5835297bad55cfcd0a6f3d056e748c2",
@@ -10,15 +10,15 @@
    "file": "data/preflop-8.bin",
    "sha256": "e85f38d2664c5062726e3e0b522a2843aef28c7b35ef2d6e7771fce2ea7ea4bb"
   },
-  "personaHash": "b5c99d099d0324af",
+  "personaHash": "9ab35ce7e5cf3b1b",
   "solveFiles": {
    "tools/solve-pool.js": "705739efd0500c8b7ab8acfd6abd5eca7e9755d06c78431074105e306c99649e",
-   "tools/pool-lock.js": "9c08dff972b7ed4e752517f0572e59e247dab6d525be4d658a669c3717b975da",
+   "tools/pool-lock.js": "53fc1a257725751a0988d12eb66cdd84f12f280fea87465a01c99064121a477d",
    "tools/limp-lock.js": "4a03ed18761dde9bd0a6225dc28d5c3f71c440a3b3514fcbb5a2b6ceaac214a1",
    "js/preflop-pool.js": "7e979ba10b65ed812a853f6948d8c8804bd4ead6b1aab267df2e5351cab4e794",
    "js/preflop-limp.js": "aa3ab16633040380f64211cc902de4cbb3069439c63b5b73c3c40f05cda89b01",
    "js/preflop-tree.js": "d96c31f0c1fbc44a3db7f46115d223ec10e631439f939cd85ccfcddb834a2eca",
-   "js/bots.js": "3de81dfafd7fc5fe8c80537f7c6e779187f5c0b2bb9c102732fa34fec25b6fad"
+   "js/bots.js": "34db21c2f57267258d60750e455b99206ddcef548586a4db6c730bfee657a113"
   }
  },
  "rake": {
@@ -47,23 +47,23 @@
   410
  ],
  "iterations": [
-  130240000,
-  129200000,
-  144060000,
-  132020000,
-  132360000,
-  130520000
+  135880000,
+  135320000,
+  134500000,
+  135660000,
+  135940000,
+  134820000
  ],
- "totalIterations": 798400000,
+ "totalIterations": 812120000,
  "quality": {
-  "decisionNodesReached": 186088,
+  "decisionNodesReached": 193892,
   "decisionNodes": 247096,
-  "filledRows": 22982741
+  "filledRows": 21594378
  },
  "outputs": {
-  "preflop-8-pool.bin": "b648187847f2729e0d565cfffdc9c0ddc27890fa576db3874ade4da79c55cf45",
-  "preflop-8-pool.vis": "3aeab91674afbfe452a8460267fe1dcdc2c1c4d16e56b7f95e5b4038d4f88778"
+  "preflop-8-pool.bin": "15612e0670b853cad8961ad358d145f82838a477c9691a82b22efb8d15f55871",
+  "preflop-8-pool.vis": "3c45e07216e0f51ed557b1e5e6e80d66b3e3e7a18bc32d6fa6db56a5093329c5"
  },
  "host": "BigOma",
- "built": "2026-12-11T12:01:21.328Z"
+ "built": "2026-12-12T07:50:17.071Z"
 }
