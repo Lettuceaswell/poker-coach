@@ -21,10 +21,10 @@ export const CLUB_PERSONAS = {
   // Postflop fields retuned by HEAL/W1-POOL (B-096) to tools/score/pool-targets.json (ASSUMPTION bands, sources there); check with
   // node tools/heal/pool-target-test.js. fcut/fcutL/fcutR = fold bar flop/turn/river; mwk = multiway call softening (callEq);
   // bluff = flop/turn stab rate, bluffR = river (bluffOf); rraise = river raise bar.
-  reg: { play: 5.5, raise: 5.8, threeBet: 12.5, aggr: 0.6, bluff: 0.45, bluffR: 0.25, bluffRR: 0.0375, pstick: 2.5, stick: 0.8, noise: 0.05, fcut: 0.2, fcutL: 0.26, fcutR: 0.38, rraise: 0.85, mwk: 0.4 , iso: 2.8},
-  casual: { play: 5.2, raise: 7.6, threeBet: 16, aggr: 0.25, bluff: 0.3, bluffR: 0.02, pstick: 10, stick: 1.3, noise: 0.12, fcut: 0.42, fcutL: 0.55, fcutR: 0.65, rraise: 0.75, mwk: 0.4 , iso: 2},
-  fish: { play: 4.6, raise: 6.3, threeBet: 15, aggr: 0.36, bluff: 0.3, bluffR: 0.03, pstick: 3, stick: 2.3, noise: 0.16, fcut: 0.8, fcutL: 0.85, fcutR: 0.95, rraise: 0.85, mwk: 0.4 , iso: 2.6},
-  bigfish: { play: 2.8, raise: 9, threeBet: 15, aggr: 0.4, bluff: 0.3, bluffR: 0.03, pstick: 4, stick: 2.1, noise: 0.18, fcut: 0.6, fcutL: 0.62, fcutR: 0.74, rraise: 0.85, mwk: 0.4 , iso: 1.5},
+  reg: { play: 5.5, raise: 5.8, threeBet: 12.5, aggr: 0.6, bluff: 0.45, bluffR: 0.25, bluffRR: 0.0375, pstick: 2.5, stick: 0.8, noise: 0.05, fcut: 0.22, fcutL: 0.26, fcutR: 0.38, rraise: 0.85, mwk: 0.4 , iso: 2.8},
+  casual: { play: 5.2, raise: 7.6, threeBet: 16, aggr: 0.25, bluff: 0.3, bluffR: 0.02, pstick: 10, stick: 1.3, noise: 0.12, fcut: 0.42, fcutL: 0.55, fcutR: 0.65, rraise: 0.9, mwk: 0.4 , iso: 2},
+  fish: { play: 4.6, raise: 6.3, threeBet: 15, aggr: 0.36, bluff: 0.3, bluffR: 0.03, pstick: 3, stick: 2.3, noise: 0.16, fcut: 0.8, fcutL: 0.85, fcutR: 0.95, rraise: 0.8, mwk: 0.4 , iso: 2.6},
+  bigfish: { play: 2.8, raise: 9, threeBet: 15, aggr: 0.4, bluff: 0.3, bluffR: 0.03, pstick: 4, stick: 2.1, noise: 0.18, fcut: 0.6, fcutL: 0.62, fcutR: 0.74, rraise: 0.8, mwk: 0.4 , iso: 1.5},
   // HEAL/A-RIVER: river bluffR reg .15 -> .25, maniac .35 -> .80 (bluffRR keeps their river bluff-RAISE rate at the old .25 x bluffR), so the share of weak hands in their river bets sits in
   // pool-targets.json river.bands.betWeak (reg 8-35 from R6; maniac >= 28, at least the equilibrium bluff share, R5/R6). reg fcut .28 -> .26, fcutL .28 -> .30: flop fold toward R1
   // (41.9 overall, 46.0 vs half pot; was 55-60 vs a 2/3-pot bet) with WTSD and the v8 bands held.
@@ -36,8 +36,9 @@ export const CLUB_PERSONAS = {
 // Bump when a ClubWPT-only decide() formula changes without a CLUB_PERSONAS value change; folded into the pool hash so pool-check.json goes stale.
 export const CLUB_MODEL_VERSION = 8; // 8 = real-pool retune: nit archetype, new seat mix, open sizes 2/3/5/8-10 BB (CLUB_OPEN_SIZES); 7 = river bluffs sized like value bets, no size tell (HEAL/A-RIVER); 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
 // Real-pool retune (2026-12-11): seat mix fitted to the profile-card buckets (research/clubwpt-profiles.csv, MEASURED, 51 players):
-// nit 8 | 21-30 VPIP 23 (reg) | 31-40 39 (casual + fish) | 41+ passive 8 (bigfish) | 41+ raiser 22 (maniac). Check: node tools/real-pool-check.js
-export const CLUB_WEIGHTS = { reg: 0.23, casual: 0.20, fish: 0.19, bigfish: 0.08, maniac: 0.22, nit: 0.08 };
+// nit 8 | 21-30 VPIP 23 (reg) | 31-40 39 (casual + fish) | 41+ passive 8 (bigfish) | 41+ raiser 22 (maniac). Maniac set to .18 / fish .23
+// (LR -4, middle +4, inside +-5): at .22 maniacs the prior broke direction claim C5 (multiway c-bet less, river-claims-test). Check: node tools/real-pool-check.js
+export const CLUB_WEIGHTS = { reg: 0.23, casual: 0.20, fish: 0.23, bigfish: 0.08, maniac: 0.18, nit: 0.08 };
 // ClubWPT open sizes (Levi's read 2026-12-11, NOT measured: research/levi-reads-2026-12-11.md): 2, 3 and 5 BB about equally often,
 // 8-10 BB fairly common. No hand-strength tell in the size, so poolbr/pool-lock need no size model (only toCall moves the call bar).
 export const CLUB_OPEN_SIZES = [[2, 0.29], [3, 0.29], [5, 0.29], [8, 0.065], [10, 0.065]];
