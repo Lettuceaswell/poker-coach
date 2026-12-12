@@ -17,6 +17,8 @@ Use the plain mean over players. Weighting again by total hands would double-cou
 Shape of the 45 with 1000+ hands (VPIP bucket: players): 20 or less: 4, 21-30: 14, 31-40: 13, 41+ with PFR 10 or less: 4, 41+ raising: 10.
 The middle (31-40) filled in as the sample grew, so the table is less two-humped than at 33 players.
 
+Batch 2026-12-11 late (table G, 16 new, all 5/10): P52-P67. 67 players: mean 36.1/14.9; buckets (shrunk) nit 7.5, 21-30 20.9, 31-40 46.3, 41+ passive 7.5, 41+ raiser 17.9. The middle bucket is now 7.1 pts above gauge v9-pool's frozen 39.2 (over its 6-pt drift trigger), but the retuned bots (branch real-pool-retune: 7.8/23.6/42.2/9.4/17.0) sit within 5 of the 67-card numbers in every bucket, so no retune. 5/10 (34 players) 36.9/16.0 vs unknown stake (33) 35.3/13.7.
+
 Stake: P34-P51 are 5/10 (tables E and F, 18 players); P01-P33 are `?`.
 Repeats updated by name (newest card wins): P28 (2580 -> 2735 hands), P33 (56601 -> 56634 hands).
 Table D and F rows are cropped cards: stacks and seat count unknown.
