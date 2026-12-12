@@ -819,3 +819,6 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - Trade-off: the archetype VPIP bands (casual <= 36, maniac <= 50, fish <= 40 for its bucket) cap how many players reach the flop; HU flops stop near 37-40%, first-in limp near 46%.
 - `data/pool-check.json` (v8 frozen seeds): inBand false (multiway 60.5 > 60, seatMix vs the frozen old weights), so ClubWPT postflop grading is off on this tree until the overseer decides.
 - Pool preflop file: re-solve running (unit pool-resolve-1797037199, started 19:00, about 01:55 with the merge, lanes/real-pool-resolve/out, 6 seeds x 410 min); apply with `tools/heal/poolsolve-apply.sh lanes/real-pool-resolve/out/final`. Until then data/preflop-8-pool.* is stale (persona hash).
+
+## Gauge v9-pool (frozen 2026-12-11, Levi's go)
+`tools/score/v9-pool/` replaces v8's pool constants for `tools/pool-check-r8.js` (so `data/pool-check.json`, which gates ClubWPT postflop grading). Changes vs v8: seat mix judged in VPIP/PFR buckets against the 51 real cards (±6 pts; v8 checked the bots against guessed weights), 3+-player flops 55-75% (Levi's read; v8 40-60), nit archetype bands (ASSUMPTION). Everything else is v8. v7/v8 stay frozen and untouched; their seat-mix/multiway checks now fail by design (they encode the old guesses). First frozen run on the retune: all 20 stats IN, inBand true.
