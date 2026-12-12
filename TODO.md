@@ -9,7 +9,8 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 3. ~~A-POOLSOLVE: apply the overnight re-solve, lift the first-in guard per seat~~: applied in heal/A-SHIP2 2026-12-11 (first-in gate 7/7, guard lifted UTG..CO). Left: pool-spots directions still 2/5 (iso, btn-open read "same", sb-complete reads raise-not-complete); BTN opens 99.9% and SB raises 100% first in: check against real hands.
 4. **The river model from sources** (done in A-RIVER; C6 and C8 still fail: no river overbet in the menu; extra station caller).
 5. BTN/SB first-in and BB vs limps: un-withhold only with a sourced check (blind defend vs steal at loose micro tables). The re-solve raises any two there.
-6. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
+6. ~~Real-pool retune~~: shipped 2026-12-12 as CACHE v58 (bots from 51+ real cards, nit type, open sizes 2/3/5/10, gauge v9-pool). Left: heads-up flops 41% vs Levi's "rare", first-in limp 47% vs "most"; pool-spots directions 1/5. Next pool gauge at 100 cards (now 72).
+7. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
 - `app.js` ClubWPT rake still says cap 8 BB; the spec says 6 BB at 0.05/0.10.
