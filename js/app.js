@@ -2696,6 +2696,7 @@ function showMenu() {
   // "no leak yet" line, so the tile hides until there is a leak (open or fixed) to show; it was the same sentence twice
   $('menuLeaks').hidden = STAGE.getStage().stage === 0 || (isClub() && hasLeak === false && !(climbModel().fixed > 0));
   todayHome();
+  paintCountNote(scope);
   paintClubHome();
   paintSixClimb();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); $('conceptSub').textContent = conceptLine();
@@ -2707,6 +2708,25 @@ function showMenu() {
   $('menu').classList.add('on');
   desk.sync();
 }
+// ROADMAP B.1 (AUDIT #1): "Am I getting better?" only has an answer from counted decisions. A decision made with the coach's pick on
+// screen is assisted and never counts (auto-folds are excluded on purpose and not mentioned). Home says how many of his recent
+// decisions went uncounted that way, and while the coach is on, one tap switches it to "After I act" so the next ones count.
+// Old phones keep a saved coach: 'always' (fresh installs default to 'after'), so this is how the default reaches him.
+function countNoteModel(hands, coach, last = 60) {
+  const ds = []; for (const h of hands) for (const d of h.decisions || []) if (!d.auto) ds.push(d);
+  const rec = ds.slice(-last), helped = rec.filter(d => d.assisted).length;
+  const show = coach === 'always' || (rec.length >= 10 && helped >= 5 && helped / rec.length >= 0.25);
+  if (!show) return null;
+  const txt = rec.length === 0 ? 'Coach is on: your decisions won\'t count toward your progress.'
+    : `${helped} of your last ${rec.length} decisions didn't count: the coach's pick was on screen.`;
+  return { txt, btn: coach === 'always', helped, of: rec.length };
+}
+function paintCountNote(scope) {
+  const m = countNoteModel(AH.hands({ mode: scope === 'clubwpt' ? 'clubwpt' : 'six' }), settings.coach);
+  $('countNote').hidden = !m; if (!m) return;
+  $('countNoteTxt').textContent = m.txt; $('countNoteBtn').hidden = !m.btn;
+}
+$('countNoteBtn').addEventListener('click', () => { setCoachMode('after'); if (settings.coach !== 'after') { settings.coach = 'after'; save(); } showMenu(); });
 function play() {
   markClubMoments();
   $('menu').classList.remove('on');
@@ -2736,7 +2756,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // test hook
 installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: tap a dotted word anywhere
-window.__poker = { stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { countNoteModel, stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

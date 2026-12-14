@@ -22,7 +22,7 @@ Carried into phase A because they're truth bugs:
 - B-135: baked spots show "you need Y%" without the win %; needs a model run per spot.
 
 ## Next: Phase B, Measure (the high score exists)
-1. Counting defaults: "N decisions not counted: coach was on" notice + default fix (AUDIT #1).
+1. ~~Counting defaults~~: shipped 2026-12-14 (CACHE v63): Home notice "N of your last M decisions didn't count" + one tap to "After I act" (old phones keep a saved coach 'always'; fresh installs were already "after").
 2. Feature Swipe: weekly held-out check-up, Table/Balanced Rating (Glicko-2, rated spots), stage exams.
 3. Climb gauge `tools/score/v9`: simulated learners (improving / stagnant / one-button / memoriser), stage thresholds frozen before building.
 4. Build the check-up + ratings on the ledger; one number on home.

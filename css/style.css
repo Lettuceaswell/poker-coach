@@ -502,6 +502,10 @@ body.four .ct.s-2 { color: var(--blue); } body.four .ct.s-3 { color: var(--green
 .pg-best { margin-top: 6px; color: #d4af37; font-weight: 700; font-size: 13px; }
 .pg-mini { margin-top: 14px; font-size: 13px; color: #aaa; }
 .pg-mini:empty { display: none; }
+/* ROADMAP B.1 (AUDIT #1): decisions made with the coach's pick on screen don't count; Home says how many */
+.count-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,200,80,.55); background: rgba(255,200,80,.10); color: inherit; font-size: 14px; line-height: 1.35; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.count-note[hidden] { display: none; }
+.count-note-btn { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: #ffc850; color: #111; font-weight: 700; font-size: 14px; }
 
 /* ===== legibility audit (x-legib-audit): 13 px floor, AA contrast, 44 px taps ===== */
 .hgrid i { letter-spacing: -.06em; padding: 0; overflow: visible; }
