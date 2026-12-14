@@ -6,6 +6,7 @@
 // Phase A: harvest decisions + cheap pass -> leak per candidate. Phase B: stratified pick (street, multiway, leak), full-budget brAnswer,
 // leak re-assigned from the full answer (js/club-post-leaks.js leakOfPost), spots whose leak changed to null are dropped.
 // Reproduce one spot: `node tools/build-club-drills.js --check <id>` re-prices it and prints the interval overlap.
+import { brAnswerMulti } from './multiseed-price.js';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs'; import path from 'node:path';
@@ -116,7 +117,7 @@ function harvest(seed0, hands, caps, forceRiver) {
 }
 
 function price(c) {
-  const res = brAnswer(c.spot, { seed: c.seed, timeBudgetMs: FULL_MS });
+  const res = brAnswerMulti(c.spot, { seed: c.seed, timeBudgetMs: FULL_MS }); // K seeds: the seed's pseudo hands move every world (multiseed-price.js)
   const g = { history: c.spot.history, street: c.spot.street };
   const opp = c.spot.live.filter(s => s !== c.spot.heroSeat);
   const ag = [...g.history].reverse().find(h => h.street === g.street && h.type === 'raise' && h.seat !== c.spot.heroSeat);
@@ -135,7 +136,7 @@ if (!isMainThread) {
   const checkId = arg('--check', null);
   if (checkId != null) {
     const d = JSON.parse(fs.readFileSync(out)); const s = d.spots.find(x => String(x.id) === checkId);
-    const res = brAnswer(s._spot, { seed: s.seed + 7, timeBudgetMs: FULL_MS });
+    const res = brAnswerMulti(s._spot, { seed: s.seed + 7, timeBudgetMs: FULL_MS });
     const bad = s.opts.filter(o => { const n = res.options.find(x => x.key === o.key); return !n || n.hi < o.lo || n.lo > o.hi; });
     console.log(JSON.stringify({ id: s.id, pickStored: s.pick, pickNow: res.pick, nonOverlapping: bad.map(o => o.key) })); process.exit(bad.length ? 1 : 0);
   }

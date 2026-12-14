@@ -19,7 +19,8 @@ const D = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
 const { LEAK_IDS } = await import('../js/club-post-leaks.js');
 
 if (part === 'all' || part === 'data') {
-  const { MODEL, PERSONA_HASH, brAnswer } = await import('../js/postflop/poolbr.js');
+  const { MODEL, PERSONA_HASH } = await import('../js/postflop/poolbr.js');
+  const { brAnswerMulti } = await import('./multiseed-price.js');
   const S = D.spots, n = S.length, pct = (f) => 100 * S.filter(f).length / n;
   console.log(JSON.stringify(D.stats));
   ok(n >= 240, `${n} spots (>= 240)`);
@@ -36,12 +37,12 @@ if (part === 'all' || part === 'data') {
   // STRICT contract rule (VAL-DRILL-001): a re-priced option must land inside the stored [lo,hi] or its interval must overlap it. No tolerance multiplier.
   const strict = (list, off) => { let opts = 0, inside = 0, overlap = 0, spotsBad = 0, maxDev = 0; const bads = [];
     for (const s of list) {
-      const r = brAnswer(s._spot, { seed: s.seed + off, timeBudgetMs: D.budgetMs }); let b = 0;
+      const r = brAnswerMulti(s._spot, { seed: s.seed + off, timeBudgetMs: D.budgetMs }); let b = 0;
       for (const o of s.opts) { const x = r.options.find(y => y.key === o.key); opts++;
         if (!x) { b++; continue; }
         maxDev = Math.max(maxDev, Math.abs(x.bb - o.bb));
         if (x.bb >= o.lo && x.bb <= o.hi) inside++;
-        if (!(x.hi < o.lo || x.lo > o.hi)) overlap++; else { b++; bads.push(s.id + ':' + o.key); } }
+        if (!(x.hi < o.lo - 0.005 || x.lo > o.hi + 0.005)) overlap++; else { b++; bads.push(s.id + ':' + o.key); } } // 0.005: stored values are rounded to 0.01
       if (b) spotsBad++;
     }
     return { opts, inside, overlap, spotsBad, maxDev, bads }; };

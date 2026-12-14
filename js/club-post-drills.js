@@ -55,7 +55,7 @@ export const REVIEW_CAP = 20, SEEN_DAYS = 7, NEW_HEAVY = 0.25, RETIRED = 1e9;
 // opts: scored, of (the scheduled spot this answer is a review of: a sibling was served instead of it), chose (option key), loss (BB the
 // miss cost), hint (the hint was opened), review (a cross-day review: counts toward the day's review cap).
 // -> the stored item (legacy shape); `record.last` holds {item, fixed, retired} of the latest call.
-export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, chose = null, loss = 0, hint = false, review = false } = {}) {
+export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, chose = null, loss = 0, hint = false, review = false, offered = null } = {}) {
   const o = load(), key = of != null ? of : id, e = o.items[key];
   o.shown[id] = day; if (of != null) o.shown[of] = day;
   const out = { item: null, fixed: null, retired: false };
@@ -67,7 +67,10 @@ export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, 
   const step = !ok ? 0 : !e ? 1 : Math.min(e.step + 1, STEPS.length - 1);
   const sameDay = !!(e && e.rd === day);
   const streak = !ok ? 0 : sameDay ? (e.streak || 0) : ((e && e.streak) || 0) + 1;
-  if (ok && e && e.miss && (!e.miss.ck || !sameClass(e.miss.ck, chose))) out.fixed = { bb: e.miss.loss || 0 };
+  // "fixed it" (B-190): a different answer than the one that missed, and he could have repeated it (2026-12-14: a sibling spot
+  // that doesn't offer the missed action, or whose sizes are another spot's, proves nothing; compare the action only there)
+  const mAct = e && e.miss && e.miss.ck ? String(e.miss.ck).split(':')[0] : null;
+  if (ok && e && e.miss && (!mAct || (!(offered && !offered.includes(mAct)) && !sameClass(of != null ? mAct : e.miss.ck, chose)))) out.fixed = { bb: e.miss.loss || 0 };
   const it = { id: key, leak: e ? e.leak : leak, step, due: day + STEPS[step], last: day, seen: (e ? e.seen : 0) + 1, streak, cost: Math.max(!ok ? loss || 0 : 0, (e && e.cost) || 0) };
   if (ok) it.rd = day;
   if (!ok) it.miss = { ck: chose, loss: +(loss || 0).toFixed(2), day }; // what he chose, what it cost: "fixed it" is judged against this
@@ -343,11 +346,11 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   a = { ...a, key: classOf(slot.spot, a.key) };
   const sp = slot.spot, ok = !a.mistake, unscored = slot.review === 'missed', o0 = load();
   const first = !unscored && !(sp.id in o0.shown) && !(sp.id in o0.items);
-  record(sp.id, sp.leak, ok, day, { scored: !unscored, of: slot.review === 'due' && slot.of != null && slot.of !== sp.id ? slot.of : null, chose: a.key, loss: a.loss || 0, hint: !!a.hint, review: slot.review === 'due' });
+  record(sp.id, sp.leak, ok, day, { scored: !unscored, of: slot.review === 'due' && slot.of != null && slot.of !== sp.id ? slot.of : null, chose: a.key, loss: a.loss || 0, hint: !!a.hint, review: slot.review === 'due', offered: (sp.opts || []).map(o => String(o.key).split(':')[0]) });
   const out = record.last || {};
   S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
   let fixed = out.fixed || null;
-  if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && !sameClass(mi.ck, a.key)) fixed = { bb: mi.loss || 0, inSession: true }; }
+  if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
   return { ok, first, fixed, retired: !!out.retired };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the

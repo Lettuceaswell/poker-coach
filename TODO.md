@@ -14,7 +14,8 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 
 Carried into phase A because they're truth bugs:
 - ~~`app.js` ClubWPT rake still says cap 8 BB~~: stale. The default stake's cap has been 6 BB since W1-WIRE (`RAKE_CAP_BB.low`); rake-night (2026-12-14) checked it. Still open: the `micro` (0.01/0.02) cap is 8 BB in app.js and CLUBWPT.md's table, but CLUBWPT.md A3 says 0.40 = 20 BB there. Settle with one source.
-- run8-drills strict re-price lines still fail after the 2026-12-11 re-price (now spots 301 and 311, flop bets): widen flop intervals to cover range variation (about 1 spot in 4 moves outside its range).
+- ~~run8-drills strict re-price lines~~: fixed 2026-12-14 (multi-seed baked prices, `tools/multiseed-price.js`; see LOG).
+- Over-fold: the multi-seed re-price turned drills 14 and 99 into over-fold spots, which have no drill content yet, so they were dropped. They are ready seeds for the over-fold drill set below.
 - Over-fold leak has no drill spots (flop/turn bets where the table answer is call).
 - Thin value clears 0 on the river model (+261 ± 83, A-SHIP2 re-run): on the path. Call-down vs maniac still doesn't (−195 ± 640): off.
 - Curriculum rule texts (Ladder methods, Concept cards) sit outside the Why's 15-word/jargon limits (W2-WIRE NOTES §4): a plain-words pass on rung.light-call, rung.hand-class, rung.outs.
