@@ -13,7 +13,7 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 7. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
-- `tools/heal/sessions-test.js` fails 1 check since at least f8a410b: the simulated improving player never gets "better than last time" (0 sets). Suspect the 2026-12-12 retune/re-price; find out and fix (the progress message he sees).
+- `tools/heal/sessions-test.js` fails 1 check since at least f8a410b: the simulated improving player never gets "better than last time" (0 sets). Diagnosis 2026-12-14: the rule needs >= 6 first-sight spots in both of two back-to-back sets, +15 points, and beating the one-button play; in the 21-day sim most sets have only 0-7 first-sight spots (reviews fill the rest), and the improving player starts at 11/12, so the message almost never fires. Likely the same for Levi in the real app: a reward that never arrives. Fix the rule (e.g. compare against the last set with >= 6 first-sight spots, or a rolling window), not the test; check with a Feature Swipe if it changes what he sees.
 - ~~`app.js` ClubWPT rake still says cap 8 BB~~: stale. The default stake's cap has been 6 BB since W1-WIRE (`RAKE_CAP_BB.low`); rake-night (2026-12-14) checked it. Still open: the `micro` (0.01/0.02) cap is 8 BB in app.js and CLUBWPT.md's table, but CLUBWPT.md A3 says 0.40 = 20 BB there. Settle with one source.
 - run8-drills strict re-price lines still fail after the 2026-12-11 re-price (now spots 301 and 311, flop bets): widen flop intervals to cover range variation (about 1 spot in 4 moves outside its range).
 - Over-fold leak has no drill spots (flop/turn bets where the table answer is call).
