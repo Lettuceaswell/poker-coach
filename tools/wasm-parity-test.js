@@ -41,6 +41,9 @@ const cases = [
   ['large ranges turn', { board: C('Tc7d3h2s'), pot: 10, stack: 40, ranges: [topRange(0.7), topRange(0.7)] }, QUICK ? 4 : 8],
   ['lock (river, oop bets 50%)', { board: C('Qh8d5c4s2h'), pot: 10, stack: 40, ranges: [topRange(0.3), topRange(0.3)], locks: [{ player: 0, street: 'river', bet: 0.5 }] }, 40],
   ['lock (turn, ip)', { board: C('Qh8d5c4s'), pot: 10, stack: 40, ranges: [topRange(0.15), topRange(0.15)], locks: [{ player: 1, street: 'turn', bet: 0.3 }] }, 12],
+  ['rake river (5% cap 6)', { board: C('Qh8d5c4s2h'), pot: 10, stack: 40, ranges: [topRange(0.3), topRange(0.3)], rake: { pct: 0.05, capBB: 6 } }, 60],
+  ['rake flop depth-limited (5% cap 6)', { board: C('Ks9h6d'), pot: 10, stack: 40, ranges: [topRange(0.1), topRange(0.09)], rake: { pct: 0.05, capBB: 6 } }, QUICK ? 6 : 12],
+  ['rake all-in heavy turn (cap binds)', { board: C('AsJh7s4h'), pot: 60, stack: 40, ranges: [topRange(0.3), topRange(0.25)], rake: { pct: 0.05, capBB: 6 } }, 40],
   ['subgame start (facing bet)', { board: C('Qh8d5c4s2h'), pot: 10, stack: 50, ranges: [topRange(0.3), topRange(0.3)], start: { bets: [4, 0], toAct: 1 } }, 40],
 ];
 

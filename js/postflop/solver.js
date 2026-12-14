@@ -263,7 +263,18 @@ function setup(input, countOnly) {
     sdCache: new Map(), matCache: new Map(), permCache: new Map(),
     stats: null, root: null, maxDepth: 0, maxA: 2,
     leafWalk: false, // evaluation passes walk sampled-leaf plans exactly (actionValues)
+    rake: null,
   };
+  // Rake (opt-in): input.rake = { pct, capBB, chipBB? }. The winner of every
+  // terminal pays floor(min(pot * pct, capBB)) (floored to chipBB, default
+  // 0.1 BB = one chip at bb 10, as js/engine.js), on the pot without the
+  // uncalled part of a bet. Absent = chip-EV zero-sum, exactly as before.
+  if (input.rake && +input.rake.pct > 0) {
+    const pct = +input.rake.pct, cap = input.rake.capBB == null ? Infinity : +input.rake.capBB;
+    const chip = input.rake.chipBB == null ? 0.1 : +input.rake.chipBB;
+    if (!(pct < 1) || !(cap >= 0) || !(chip >= 0)) throw new Error('bad rake');
+    ctx.rake = { pct, cap, chip };
+  }
   // Node-lock: input.locks = [{ player, street: 'flop'|'turn'|'river', bet: 0..1 }].
   // At that player's first decision of the street that offers check/bet, every
   // combo plays Bet with total probability `bet` (split evenly over the bet
@@ -360,7 +371,9 @@ function buildStreet(ctx, board, P, stack, puts, toAct, nBets, checks, depth) {
   node.kids = node.actions.map(a => {
     switch (a.type) {
       case 'fold': {
-        const f = new Node(FOLD); f.folder = me; f.amt = P / 2 + puts[me]; return f;
+        const f = new Node(FOLD); f.folder = me; f.amt = P / 2 + puts[me];
+        if (ctx.rake) f.rk = rakeOf(ctx, P + 2 * puts[me]);
+        return f;
       }
       case 'check':
         return checks >= 1
@@ -382,11 +395,13 @@ function closeStreet(ctx, board, P, stack, matched, depth) {
   ctx.maxDepth = Math.max(ctx.maxDepth, depth + 1);
   if (board.length === 5) {
     const t = new Node(SHOW); t.amt = P2 / 2; t.board = board;
+    if (ctx.rake) setTermRake(ctx, t, P2);
     if (!ctx.countOnly) t.sd = getShowdown(ctx, board);
     return t;
   }
   if (s2 <= EPS || (ctx.depthLimited && board.length === 4)) {
     const t = new Node(EQ); t.amt = P2 / 2; t.board = board;
+    if (ctx.rake) setTermRake(ctx, t, P2);
     t.flopRunout = board.length === 3; // evaluated through the turn matrices
     // Turn matrices are built lazily on first use (see evalMatrix). With
     // sampled leaves, CFR passes walk a rotating set of runouts instead.
@@ -394,6 +409,22 @@ function closeStreet(ctx, board, P, stack, matched, depth) {
     return t;
   }
   return buildChance(ctx, board, P2, s2, depth);
+}
+
+// Rake on a final pot of T BB (see setup).
+function rakeOf(ctx, T) {
+  const R = ctx.rake;
+  let r = Math.min(T * R.pct, R.cap);
+  if (R.chip > 0) r = Math.floor(r / R.chip + 1e-9) * R.chip;
+  return Math.max(0, r);
+}
+// Showdown / equity terminal with rake r: the winner nets T/2 - r, the loser
+// -T/2, a tie -r/2 each. Value = (T/2 - r/2) * (win - lose) - r/2 * (all
+// compatible reach), so the sign-based kernels run with amt - r/2 and the
+// constant part is a fold-style pass (rkHalf, added in traverse).
+function setTermRake(ctx, t, T) {
+  const r = rakeOf(ctx, T);
+  if (r > 0) { t.amt = T / 2 - r / 2; t.rkHalf = r / 2; }
 }
 
 // Chance cards after `board`, grouped into suit-isomorphism orbits:
@@ -705,8 +736,14 @@ const CFR = 0, BEST = 1, AVG = 2;
 function traverse(ctx, node, p, reach, out, depth, mode) {
   switch (node.t) {
     case FOLD: return evalFold(ctx, node, p, reach, out);
-    case SHOW: return evalShowdown(ctx, node, p, reach, out);
-    case EQ: return evalMatrix(ctx, node, p, reach, out, mode);
+    case SHOW:
+      evalShowdown(ctx, node, p, reach, out);
+      if (node.rkHalf) foldPass(ctx, p, reach, out, -node.rkHalf);
+      return;
+    case EQ:
+      evalMatrix(ctx, node, p, reach, out, mode);
+      if (node.rkHalf) foldPass(ctx, p, reach, out, -node.rkHalf);
+      return;
     case CHANCE: return evalChance(ctx, node, p, reach, out, depth, mode);
     default: return evalAct(ctx, node, p, reach, out, depth, mode);
   }
@@ -925,10 +962,16 @@ function evalChance(ctx, node, p, reach, out, depth, mode) {
 // sums come from the per-card combo lists (register accumulation, no
 // read-modify-write chains), plus the same-combo add-back.
 function evalFold(ctx, node, p, reach, out) {
+  // With rake the winner nets amt - rk; the folder still loses amt.
+  foldPass(ctx, p, reach, out, node.folder === p ? -node.amt : (node.rk ? node.amt - node.rk : node.amt));
+}
+
+// out[h] += v * (compatible opponent reach of p's combo h).
+function foldPass(ctx, p, reach, out, v) {
   const o = 1 - p, Lo = ctx.lists[o], Lp = ctx.lists[p];
   const W = ctx.W;
   if (W && Lo.desc && Lp.desc && W.has(reach) && W.has(out)) {
-    W.k.fold(Lo.desc.byteOffset, Lp.desc.byteOffset, reach.byteOffset, out.byteOffset, ctx.CS.byteOffset, node.folder === p ? -node.amt : node.amt);
+    W.k.fold(Lo.desc.byteOffset, Lp.desc.byteOffset, reach.byteOffset, out.byteOffset, ctx.CS.byteOffset, v);
     return;
   }
   const nO = Lo.n, nP = Lp.n, CS = ctx.CS;
@@ -940,7 +983,6 @@ function evalFold(ctx, node, p, reach, out) {
     for (let k = off[c], k1 = off[c + 1]; k < k1; k++) t += reach[flat[k]];
     CS[c] = t;
   }
-  const v = node.folder === p ? -node.amt : node.amt;
   const pc1 = Lp.c1, pc2 = Lp.c2, same = Lp.same;
   for (let h = 0; h < nP; h++) {
     const s = same[h];
@@ -1217,9 +1259,19 @@ function makeApi(ctx) {
   }
 
   /** Nash distance in % of the root pot: mean of both best-response gains. */
+  // With rake the game is not zero-sum: the mean best-response gain is
+  // NashConv / 2 = ((BR0 - v0) + (BR1 - v1)) / 2, which equals the zero-sum
+  // formula when rake is off (v0 + v1 = 0).
   function exploitability() {
     const br0 = value(0, BEST), br1 = value(1, BEST);
-    return ((br0 + br1) / 2) / ctx.rootPot * 100;
+    if (!ctx.rake) return ((br0 + br1) / 2) / ctx.rootPot * 100;
+    const v0 = value(0, AVG), v1 = value(1, AVG);
+    return ((br0 - v0 + br1 - v1) / 2) / ctx.rootPot * 100;
+  }
+  /** NashConv (sum of both best-response gains) in % of the root pot. */
+  function nashConv() {
+    const br0 = value(0, BEST), br1 = value(1, BEST), v0 = value(0, AVG), v1 = value(1, AVG);
+    return (br0 - v0 + br1 - v1) / ctx.rootPot * 100;
   }
 
   /** Expected values (BB) of both players under the average strategies. */
@@ -1472,7 +1524,7 @@ function makeApi(ctx) {
   }
 
   return {
-    step, exploitability, evs, bestResponseValues, actionsAt, strategyAt, strategyTable, rangeAt,
+    step, exploitability, nashConv, evs, bestResponseValues, actionsAt, strategyAt, strategyTable, rangeAt,
     actionValues, actionValueTable, nodeInfo,
     // For tests: per-combo EV (BB, 'root' base, Float64Array 1326, NaN out of
     // range or with no compatible opponent reach) of `player` at any node,
