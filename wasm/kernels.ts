@@ -186,3 +186,34 @@ export function showdown(d: usize, reach: usize, out: usize, amt: f64, TP: usize
     stF(out, o, ldF(out, o) + amt * (win - lose));
   }
 }
+
+// Showdown with rake (descriptor slot 15 = same: opponent local index of the same two cards, or -1):
+// out += amt * (win - lose) - rk * (compatible opponent reach). Same operation order as the JS rake branch.
+export function showdownRake(d: usize, reach: usize, out: usize, amt: f64, rk: f64, TP: usize, PC: usize, CT: usize): void {
+  const m = ldI(d, 0), mo = ldI(d, 1);
+  const oIdx = <usize>ldI(d, 2), flat = <usize>ldI(d, 3), fOff = <usize>ldI(d, 4), pcOff = <usize>ldI(d, 5);
+  let s: f64 = 0;
+  stF(TP, 0, 0.0);
+  for (let j = 0; j < mo; j++) { s += ldF(reach, ldI(oIdx, j)); stF(TP, j + 1, s); }
+  for (let c = 0; c < 52; c++) {
+    const k1 = ldI(fOff, c + 1);
+    let base = ldI(pcOff, c);
+    let t: f64 = 0;
+    stF(PC, base++, 0.0);
+    for (let k = ldI(fOff, c); k < k1; k++) { t += ldF(reach, ldI(flat, k)); stF(PC, base++, t); }
+    stF(CT, c, t);
+  }
+  const pIdx = <usize>ldI(d, 6), x = <usize>ldI(d, 7), y = <usize>ldI(d, 8);
+  const lt = <usize>ldI(d, 9), le = <usize>ldI(d, 10), ltX = <usize>ldI(d, 11), leX = <usize>ldI(d, 12);
+  const ltY = <usize>ldI(d, 13), leY = <usize>ldI(d, 14), same = <usize>ldI(d, 15);
+  const all = ldF(TP, mo);
+  for (let i = 0; i < m; i++) {
+    const cx = ldF(CT, <i32>load<u8>(x + i)), cy = ldF(CT, <i32>load<u8>(y + i));
+    const win = ldF(TP, ldI(lt, i)) - ldF(PC, ldI(ltX, i)) - ldF(PC, ldI(ltY, i));
+    const lose = all - ldF(TP, ldI(le, i)) - cx + ldF(PC, ldI(leX, i)) - cy + ldF(PC, ldI(leY, i));
+    const sm = ldI(same, i);
+    const compat = all - cx - cy + (sm >= 0 ? ldF(reach, sm) : 0.0);
+    const o = ldI(pIdx, i);
+    stF(out, o, ldF(out, o) + (amt * (win - lose) - rk * compat));
+  }
+}

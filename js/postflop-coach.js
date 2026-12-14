@@ -160,6 +160,8 @@ export async function request(game, heroSeat, strat) {
     board: game.board.slice(), pot, stack, ranges, sizes,
     maxMs: MAX_MS[game.street], targetExploit: 0.3,
   };
+  // ClubWPT table only (game.rake set): the winner pays 5% capped by stake, floored to whole chips, as the table engine does. 6-max stays unraked.
+  if (game.rake && game.rake.pct > 0) input.rake = { pct: game.rake.pct, capBB: game.rake.capBB, chipBB: 1 / bb };
   if (current.id !== id) return true; // superseded while waiting
   current.source = source;
   worker.postMessage({ cmd: 'solve', id, input, hands: [heroCombo], acts });

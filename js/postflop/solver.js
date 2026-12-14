@@ -492,6 +492,11 @@ function getShowdown(ctx, board) {
     return o;
   });
   sd.query = [buildQuery(sd[0], sd[1]), buildQuery(sd[1], sd[0])];
+  if (ctx.rake) for (let p = 0; p < 2; p++) { // opponent's local index of the same two cards (-1 if absent), for the rake's tie/compat count
+    const q = sd.query[p], L = ctx.lists[p];
+    q.same = new Int32Array(q.m);
+    for (let i = 0; i < q.m; i++) q.same[i] = L.same[q.pIdx[i]];
+  }
   if (ctx.W) { relocQuery(ctx.W, sd.query[0], sd[0]); relocQuery(ctx.W, sd.query[1], sd[1]); }
   ctx.sdCache.set(key, sd);
   return sd;
@@ -638,7 +643,8 @@ function arenaBytes(ctx) {
   const sdCount = Math.round(ctx.stats.sdBytes / ((n0 + n1) * 42));
   const lists = (n0 + n1) * 48 + 4096;
   const scratch = maxN * 8 * 4 + 8192 + 54 * 8 + (2 * maxN + 53) * 8;
-  return regsum + pools + lists + scratch + ctx.stats.sdBytes + sdCount * 2048 + 65536;
+  const sdB = ctx.rake ? Math.ceil(ctx.stats.sdBytes * 46 / 42) : ctx.stats.sdBytes; // rake: one more i32 per showdown entry (q.same)
+  return regsum + pools + lists + scratch + sdB + sdCount * 2048 + 65536;
 }
 
 function relocList(W, L) {
@@ -654,6 +660,7 @@ function relocList(W, L) {
 // Copy one showdown query (and the sorted-list arrays it reads) into the arena.
 function relocQuery(W, q, P) {
   const names = ['oIdx', 'flat', 'fOff', 'pcOff', 'pIdx', 'x', 'y', 'lt', 'le', 'ltX', 'leX', 'ltY', 'leY'];
+  if (q.same) names.push('same'); // rake only: descriptor slot 15
   const src = { ...q, x: P.c1, y: P.c2 };
   const moved = {};
   for (const nm of names) {
@@ -736,14 +743,8 @@ const CFR = 0, BEST = 1, AVG = 2;
 function traverse(ctx, node, p, reach, out, depth, mode) {
   switch (node.t) {
     case FOLD: return evalFold(ctx, node, p, reach, out);
-    case SHOW:
-      evalShowdown(ctx, node, p, reach, out);
-      if (node.rkHalf) foldPass(ctx, p, reach, out, -node.rkHalf);
-      return;
-    case EQ:
-      evalMatrix(ctx, node, p, reach, out, mode);
-      if (node.rkHalf) foldPass(ctx, p, reach, out, -node.rkHalf);
-      return;
+    case SHOW: return evalShowdown(ctx, node, p, reach, out);
+    case EQ: return evalMatrix(ctx, node, p, reach, out, mode);
     case CHANCE: return evalChance(ctx, node, p, reach, out, depth, mode);
     default: return evalAct(ctx, node, p, reach, out, depth, mode);
   }
@@ -1000,13 +1001,15 @@ function foldPass(ctx, p, reach, out, v) {
 // losses = (TP[mo] - TP[le]) - (CT[x] - PC[leX]) - (CT[y] - PC[leY])
 // Only the hand itself can hold both x and y and it ties, so no add-back.
 function evalShowdown(ctx, node, p, reach, out) {
-  showdownWalk(ctx, node.sd, p, reach, out, node.amt);
+  showdownWalk(ctx, node.sd, p, reach, out, node.amt, node.rkHalf || 0);
 }
 
-function showdownWalk(ctx, sd, p, reach, out, amt) {
+// rk > 0 (rake): out += amt * (win - lose) - rk * (compatible opponent reach); see setTermRake.
+function showdownWalk(ctx, sd, p, reach, out, amt, rk = 0) {
   const q = sd.query[p], W = ctx.W;
   if (W && q.desc && W.has(reach) && W.has(out)) {
-    W.k.showdown(q.desc.byteOffset, reach.byteOffset, out.byteOffset, amt, ctx.TP.byteOffset, ctx.PC.byteOffset, ctx.CS.byteOffset);
+    if (rk) W.k.showdownRake(q.desc.byteOffset, reach.byteOffset, out.byteOffset, amt, rk, ctx.TP.byteOffset, ctx.PC.byteOffset, ctx.CS.byteOffset);
+    else W.k.showdown(q.desc.byteOffset, reach.byteOffset, out.byteOffset, amt, ctx.TP.byteOffset, ctx.PC.byteOffset, ctx.CS.byteOffset);
     return;
   }
   const TP = ctx.TP, PC = ctx.PC, CT = ctx.CS;
@@ -1024,6 +1027,17 @@ function showdownWalk(ctx, sd, p, reach, out, amt) {
   }
   const pIdx = q.pIdx, x = q.x, y = q.y, lt = q.lt, le = q.le;
   const ltX = q.ltX, leX = q.leX, ltY = q.ltY, leY = q.leY, all = TP[mo];
+  if (rk) {
+    const same = q.same;
+    for (let i = 0, m = q.m; i < m; i++) {
+      const win = TP[lt[i]] - PC[ltX[i]] - PC[ltY[i]];
+      const lose = all - TP[le[i]] - CT[x[i]] + PC[leX[i]] - CT[y[i]] + PC[leY[i]];
+      const s = same[i];
+      const compat = all - CT[x[i]] - CT[y[i]] + (s >= 0 ? reach[s] : 0);
+      out[pIdx[i]] += amt * (win - lose) - rk * compat;
+    }
+    return;
+  }
   for (let i = 0, m = q.m; i < m; i++) {
     const win = TP[lt[i]] - PC[ltX[i]] - PC[ltY[i]];
     const lose = all - TP[le[i]] - CT[x[i]] + PC[leX[i]] - CT[y[i]] + PC[leY[i]];
@@ -1083,6 +1097,8 @@ function evalMatrix(ctx, node, p, reach, out, mode) {
   if (mode === CFR && ctx.leafK > 0) return evalSampledRunout(ctx, node, p, reach, out);
   // actionValues(): walk the runouts unless this leaf's matrix already exists.
   if (ctx.leafWalk && node.plan && !node.mat) return evalRunoutWalk(ctx, node, p, reach, out);
+  // Matrix paths: the rake's constant part (-r/2 per compatible pair) is one fold-style pass.
+  if (node.rkHalf) foldPass(ctx, p, reach, out, -node.rkHalf);
   const n0 = ctx.n[0], n1 = ctx.n[1], nP = ctx.n[p], o = 1 - p, nO = ctx.n[o];
   if (!node.flopRunout) {
     const mat = node.mat || (node.mat = getMatrix(ctx, node.board));
@@ -1166,7 +1182,7 @@ function evalSampledRunout(ctx, node, p, reach, out) {
   const K = Math.min(two ? ctx.allinK : ctx.leafK, R);
   const n = 52 - node.board.length;
   const V = two ? ((n - 4) * (n - 5)) / 2 : n - 4;
-  const v = node.amt * R / (K * V);
+  const v = node.amt * R / (K * V), rk = (node.rkHalf || 0) * R / (K * V);
   for (let i = 0; i < K; i++) {
     const gi = (t * K + i) % R;
     // Showdown tables of this group's runouts, resolved once per leaf (same objects getShowdown returns from sdCache).
@@ -1178,7 +1194,7 @@ function evalSampledRunout(ctx, node, p, reach, out) {
       for (let q = 0; q < grp.length; q++) { const item = grp[q]; sds[q] = getShowdown(ctx, two ? [...node.board, (item / 52) | 0, item % 52] : [...node.board, item]); }
       sdg[gi] = sds;
     }
-    for (let q = 0; q < sds.length; q++) showdownWalk(ctx, sds[q], p, reach, out, v);
+    for (let q = 0; q < sds.length; q++) showdownWalk(ctx, sds[q], p, reach, out, v, rk);
   }
 }
 
@@ -1197,9 +1213,10 @@ function evalRunoutWalk(ctx, node, p, reach, out) {
     }
   }
   const n = 52 - node.board.length;
-  const v = node.amt / (two ? ((n - 4) * (n - 5)) / 2 : n - 4);
+  const V = two ? ((n - 4) * (n - 5)) / 2 : n - 4;
+  const v = node.amt / V, rk = (node.rkHalf || 0) / V;
   const sds = plan.sds;
-  for (let i = 0; i < sds.length; i++) showdownWalk(ctx, sds[i], p, reach, out, v);
+  for (let i = 0; i < sds.length; i++) showdownWalk(ctx, sds[i], p, reach, out, v, rk);
 }
 
 function chooseSamples(ctx, t) {
