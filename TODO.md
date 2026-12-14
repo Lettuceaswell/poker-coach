@@ -13,7 +13,7 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 7. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
-- `app.js` ClubWPT rake still says cap 8 BB; the spec says 6 BB at 0.05/0.10.
+- ~~`app.js` ClubWPT rake still says cap 8 BB~~: stale. The default stake's cap has been 6 BB since W1-WIRE (`RAKE_CAP_BB.low`); rake-night (2026-12-14) checked it. Still open: the `micro` (0.01/0.02) cap is 8 BB in app.js and CLUBWPT.md's table, but CLUBWPT.md A3 says 0.40 = 20 BB there. Settle with one source.
 - run8-drills strict re-price lines still fail after the 2026-12-11 re-price (now spots 301 and 311, flop bets): widen flop intervals to cover range variation (about 1 spot in 4 moves outside its range).
 - Over-fold leak has no drill spots (flop/turn bets where the table answer is call).
 - Thin value clears 0 on the river model (+261 ± 83, A-SHIP2 re-run): on the path. Call-down vs maniac still doesn't (−195 ± 640): off.

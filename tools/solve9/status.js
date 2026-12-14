@@ -3,15 +3,18 @@
 //   node tools/solve9/status.js
 import fs from 'node:fs';
 const ROOT = new URL('../../', import.meta.url).pathname;
-const log = fs.existsSync(ROOT + 'tools/solve9/run.log') ? fs.readFileSync(ROOT + 'tools/solve9/run.log', 'utf8').trim().split('\n') : [];
 const man = fs.existsSync(ROOT + 'data/club-flop-lib/manifest.json') ? JSON.parse(fs.readFileSync(ROOT + 'data/club-flop-lib/manifest.json', 'utf8')) : { lines: {}, files: {} };
+// run.log keeps every night; count only this manifest's spec (from its first runner start on).
+let log = fs.existsSync(ROOT + 'tools/solve9/run.log') ? fs.readFileSync(ROOT + 'tools/solve9/run.log', 'utf8').trim().split('\n') : [];
+{ const i = log.findIndex(l => man.spec8 && l.includes(' start commit ') && l.includes(' spec ' + man.spec8)); if (i >= 0) log = log.slice(i); }
+const [EH, EM] = (process.argv[process.argv.indexOf('--deadline') + 1] || '06:00').split(':').map(Number); // rake-night: 06:00 (solve9: 04:40)
 const rej = fs.existsSync(ROOT + 'tools/solve9/rejects.json') ? JSON.parse(fs.readFileSync(ROOT + 'tools/solve9/rejects.json', 'utf8')) : {};
 const plan = JSON.parse(fs.readFileSync(ROOT + 'tools/solve9/plan.json', 'utf8'));
 const solved = log.filter(l => / exploit [\d.]+% \(/.test(l));
 const fails = log.filter(l => / fail /.test(l));
 const t = solved.map(l => Date.parse(l.slice(0, 24)));
 const first = Date.parse((log.find(l => / start commit/.test(l)) || '').slice(0, 24));
-const now = Date.now(), end = new Date(); end.setHours(4, 40, 0, 0); if (end < now - 6 * 3600e3) end.setDate(end.getDate() + 1);
+const now = Date.now(), end = new Date(); end.setHours(EH, EM, 0, 0); if (end < now - 6 * 3600e3) end.setDate(end.getDate() + 1);
 const recent = t.filter(x => x > now - 30 * 60e3).length, perMin = recent / Math.min(30, Math.max(1, (now - first) / 60e3));
 const ex = solved.map(l => +l.match(/exploit ([\d.]+)%/)[1]), secs = solved.map(l => +l.match(/ (\d+)s it/)[1]);
 const avg = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
@@ -26,7 +29,7 @@ const block = `<!-- PROGRESS -->
 Updated ${new Date().toString().slice(0, 24)} (auto, tools/solve9/status.js)
 - Solved files: ${solved.length} (${fails.length} solver failures), accepted ${man.accepted ?? 0}, rejected ${man.rejected ?? 0}
 - Mean seconds/flop ${avg(secs).toFixed(0)}, mean exploitability ${avg(ex).toFixed(3)}% of pot, max ${ex.length ? Math.max(...ex).toFixed(3) : '-'}%
-- Rate last 30 min: ${perMin.toFixed(1)} flops/min; at that rate ~${Math.round(perMin * Math.max(0, end - now) / 60e3)} more by 04:40 (total ~${solved.length + Math.round(perMin * Math.max(0, end - now) / 60e3)})
+- Rate last 30 min: ${perMin.toFixed(1)} flops/min; at that rate ~${Math.round(perMin * Math.max(0, end - now) / 60e3)} more by ${EH}:${String(EM).padStart(2, '0')} (total ~${solved.length + Math.round(perMin * Math.max(0, end - now) / 60e3)})
 - Expected exact-hit share of hero heads-up ClubWPT flops covered so far: ${(100 * hit).toFixed(2)}% (line share x raw-flop weight; misses fall back to the live solve)
 
 | Line | Share of hero HU flops | Accepted | Rejected |
