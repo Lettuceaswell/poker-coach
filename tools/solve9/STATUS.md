@@ -1,10 +1,16 @@
 # solve9: ClubWPT 8-max flop library
 
+## Adding a solve night to the library (any night under spec c314e0b2)
+1. Point `tools/solve9/plan.json` at the lines/flops you want (`tools/solve9/plan.js`); runners skip files already on disk (write-once).
+2. `tools/solve9/launch.sh <core>...` (deadline 06:00).
+3. Morning: `node tools/solve9/accept.js` (rescans all of `data/club-flop-lib/c314e0b2/`, rewrites `manifest.json` with old + new accepted files), `node tools/solve9/lib-test.js`, `node tools/solve9/status.js`, bump `CACHE` in sw.js, commit, push.
+If SOLVE-SPEC.md or any `FROZEN` file in accept.js changes, the spec sha changes and every file must be re-solved into a new `<spec8>/` directory; keep the old manifest until the new one is worth shipping.
+
 ## rake-night v2 (2026-12-14, spec c314e0b2, raked 5% cap 6 BB)
 - 4,245 (line, flop) files solved 23:52-06:00 on cores 2-15 (14 units `poker-rake-r<core>`, Nice 19, MemoryMax 800M), 36 solver failures (all BTN-SB-ISO-BTNl.SBr.BTNc: BTN's limp-call range is empty on those boards). Accepted 3,915, rejected 330 (264 over the 1.0% bar: SB-BB-LMP 196, BTN-BB-LMP 43, CO-BB-LMP 18 — 2-2.5 BB pots with wide ranges; ~60 nut-fold sanity rejects at low-reach nodes).
 - Quality of accepted files: NashConv/2 p50 0.28%, p90 0.43%, max 0.99% of the flop pot; mean 72 s per flop.
 - 60 lines (30 v1 + 30 by frequency from line-freq-v2.json, 23 of them limp lines). Expected exact-hit share of hero heads-up ClubWPT flops (current bots, limp-aware lines): v2 3.54% (limp lines 0.44%) vs v1 2.40% on the same frequencies.
-- **Not shipped as the app's library**: on the 30 v1 lines v2 has 2,549 accepted files vs v1's 2,556 (14 lines thinner, the night was spread over 60 lines), so by the mission rule `manifest.json` stays on v1 (3053ff41, unraked) and v2 sits in `data/club-flop-lib/manifest-c314e0b2.json`. Test it with `node tools/solve9/lib-test.js --manifest data/club-flop-lib/manifest-c314e0b2.json`. Note: plain `lib-test.js` / `accept.js` at HEAD now reject v1 (spec sha changed); that is expected while v1 is the fallback.
+- **Shipped as the app's library 2026-12-14 (CACHE v60, Levi's call):** `manifest.json` now points at v2 and v2 is the baseline for `accept.js` / `lib-test.js`. The old count rule (v2 must match v1 on v1's lines) is retired. Note: v2 solved a different flop sample per line, so 2,129 of v1's 2,556 (line, flop) pairs are not in v2 (net only 7 fewer files on v1's lines). A miss falls back to the live phone solve, which is raked the same way (lib-test 5b checks an unsolved flop returns no library answer). v1's files stay on disk in `3053ff41/`, out of the manifest.
 - Rake changed the answers only a little (tools/solve9/rake-compare.js, 432 same line + flop pairs): facing a 66% bet, folds +1.7-2.0 points; stabs after a check -1.5; leads -0.6.
 
 ## v1, night of 2026-12-09

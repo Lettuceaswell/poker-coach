@@ -13,6 +13,7 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 7. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 
 Carried into phase A because they're truth bugs:
+- `tools/heal/sessions-test.js` fails 1 check since at least f8a410b: the simulated improving player never gets "better than last time" (0 sets). Suspect the 2026-12-12 retune/re-price; find out and fix (the progress message he sees).
 - ~~`app.js` ClubWPT rake still says cap 8 BB~~: stale. The default stake's cap has been 6 BB since W1-WIRE (`RAKE_CAP_BB.low`); rake-night (2026-12-14) checked it. Still open: the `micro` (0.01/0.02) cap is 8 BB in app.js and CLUBWPT.md's table, but CLUBWPT.md A3 says 0.40 = 20 BB there. Settle with one source.
 - run8-drills strict re-price lines still fail after the 2026-12-11 re-price (now spots 301 and 311, flop bets): widen flop intervals to cover range variation (about 1 spot in 4 moves outside its range).
 - Over-fold leak has no drill spots (flop/turn bets where the table answer is call).
@@ -29,6 +30,6 @@ Carried into phase A because they're truth bugs:
 
 ## Later (one line each; detail in the archive or COMPARISON.md)
 - **C Climb:** serve spots at his rating's edge (70–85% right) · Ladder = the stage path with test-outs; Concepts/drills/lessons hang off rungs · cut screens no stage uses · transfer check (drill → table leak cost).
-- **D Depth:** ~~rake-aware postflop solver~~ (2026-12-14) · flop library v2 (raked, 60 lines, 3,915 files) waits beside v1: one more night on the 14 thin v1 lines puts it over v1's count, then point `manifest.json` at it · limp-line live ranges (pool file after a limp, so the turn re-solve matches) · Balanced size menu at ≤2.0 s (B-258) · 3-way flop solves · 50/200 BB depths · more preflop sizes · calibrated preflop (parked: needs a new realization table, don't rerun as-is).
+- **D Depth:** ~~rake-aware postflop solver~~ (2026-12-14) · ~~flop library v2 live~~ (2026-12-14, CACHE v60) · more flops per line by solve nights (merge steps in tools/solve9/STATUS.md) · limp-line live ranges (pool file after a limp, so the turn re-solve matches) · Balanced size menu at ≤2.0 s (B-258) · 3-way flop solves · 50/200 BB depths · more preflop sizes · calibrated preflop (parked: needs a new realization table, don't rerun as-is).
 - **E Ceiling:** Balanced check-up + rating · thinking players (Lab node lock from rungs, adaptive villains) · GTO bot table mode.
 - **Product, only when a phase needs it:** sync merge/older copies · desktop polish · Look follow-ups · multi-core desktop solving.

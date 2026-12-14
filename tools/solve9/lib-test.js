@@ -41,7 +41,7 @@ for (let t = 0; t < 500; t++) {
 }
 
 // 3. accept check on real files + tampered copies
-// --manifest <file>: test another manifest (rake-night keeps the raked v2 library in manifest-<spec8>.json beside the shipped one)
+// --manifest <file>: test another manifest file instead of data/club-flop-lib/manifest.json
 const MAN_ARG = process.argv.indexOf('--manifest');
 const man = JSON.parse(fs.readFileSync(MAN_ARG > 0 ? path.resolve(process.argv[MAN_ARG + 1]) : path.join(LIB, 'manifest.json'), 'utf8'));
 const rels = Object.keys(man.files);
@@ -179,6 +179,19 @@ for (const [acts, L] of [...manLines.filter(([a]) => !a.includes('l')).slice(0, 
   ok(await FL.lookup({ game: g, heroSeat, tree }) === null, 'non-8-seat table -> null');
 }
 ok(gameHits > 0, 'live-game lookups hit');
+// 5b. a flop the library lacks on a covered line (e.g. a v1 flop v2 never solved) -> null, so the live phone solve answers
+{
+  let misses = 0;
+  for (const [acts, L] of manLines.filter(([a]) => !a.includes('l')).slice(0, 5)) {
+    const have = Object.keys(L.files), miss = [...classes].find(k => !have.includes(k));
+    const file = JSON.parse(fs.readFileSync(path.join(LIB, L.files[have[0]]))), root = FL.decodeNode(file.nodes[0]);
+    const { g, heroSeat } = await gameFor(acts, miss, PERMS[3], 0, root.combos[0] === undefined ? 0 : root.combos[0]);
+    if (g.board.some(c => g.players[heroSeat].cards.includes(c))) continue;
+    ok(FL.lineActs(g, tree) === acts && await FL.lookup({ game: g, heroSeat, tree }) === null, `unsolved flop ${miss} on ${L.line} -> null (live solve answers)`);
+    misses++;
+  }
+  ok(misses > 0, 'unsolved-flop fallback tested');
+}
 
 // 6. library ranges == the ranges the live phone solve builds (js/postflop-coach.js request(): preflopRanges ->
 //    toCombos(board) -> solver order -> weights < 0.02 dropped), on real engine games for every plan line

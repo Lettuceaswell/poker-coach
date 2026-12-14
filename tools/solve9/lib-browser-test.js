@@ -11,8 +11,9 @@ import * as FL from '../../js/flop-lib.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+// Limp lines (v2 on) are skipped here: this page walks the Balanced tree; tools/solve9/lib-test.js covers limp lookups on the pool tree.
 const man = JSON.parse(fs.readFileSync(path.join(root, 'data/club-flop-lib/manifest.json'), 'utf8'));
-const cases = Object.entries(man.lines).slice(0, 4).map(([acts, L]) => {
+const cases = Object.entries(man.lines).filter(([a]) => !a.split(',').includes('l')).slice(0, 4).map(([acts, L]) => {
   const flop = Object.keys(L.files)[0];
   const f = JSON.parse(fs.readFileSync(path.join(root, 'data/club-flop-lib', L.files[flop])));
   const r = FL.decodeNode(f.nodes[0]), k = r.actions.length, h = Math.floor(r.combos.length / 2);
