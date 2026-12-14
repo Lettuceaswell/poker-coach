@@ -62,7 +62,7 @@ function sim(name, { n = 13, take = 13, player, days = 21, backlog = 38, seedOff
   if (backlog) for (const sp of SPOTS.filter(s => s.nPlayers < 3).slice(0, backlog)) PD.record(sp.id, sp.leak, false, D0 - 1, { chose: PD.classOf(sp, player(sp, D0, rng).key), loss: 2 }); // the miss was his own answer
   const out = { name, days: [], due0: PD.dueCounts(D0).now, fixedN: 0, betterN: 0, maxRev: 0, newRepeats: 0, exactBad: 0, sibBad: 0, retiredSeen: 0 };
   const everNew = new Map(); // spot id -> last day it was dealt as new
-  let prevSet = null;
+  const hist = []; // first-sight {fk, fn} per set, the app's betterRecent input
   for (let d = 0; d < days; d++) {
     const day = D0 + d;
     const rec = playDay(day, { n, take, player, rng });
@@ -94,8 +94,8 @@ function sim(name, { n = 13, take = 13, player, days = 21, backlog = 38, seedOff
     // "better than last time" through the real rule (first-sight spots only, beats the one-button play)
     const post = rec.results, fs = post.filter(r => r.first), cur = { fk: fs.filter(r => r.right).length, fn: fs.length };
     const sk = LEDGER.skillOf(post.map(r => ({ right: r.right, pol: LEDGER.itemPolicies(r.spot), key: r.id })));
-    if (prevSet && PD.betterThanLast(cur, prevSet, LEDGER.beatsBaseline(sk))) out.betterN++;
-    if (cur.fn) prevSet = cur;
+    hist.push(cur);
+    if (PD.betterRecent(hist, LEDGER.beatsBaseline(sk)).better) out.betterN++;
   }
   out.dueEnd = PD.dueCounts(D0 + days).now;
   return out;
@@ -122,7 +122,17 @@ ok(R.full.days[0].plan.slots.filter(s => s.review == null).length <= Math.ceil(1
 ok(R.full.dueEnd < R.full.due0 / 2, `the full player's backlog drains (${R.full.due0} -> ${R.full.dueEnd})`);
 ok(R.burst.dueEnd < R.burst.due0, `the burst player's backlog drains too (${R.burst.due0} -> ${R.burst.dueEnd})`);
 ok(R.full.fixedN > 0 && R.burst.fixedN > 0, `an improving player earns "fixed it" moments (full ${R.full.fixedN}, burst ${R.burst.fixedN})`);
-ok(R.full.betterN >= 1, `an improving player gets "better than last time" on new spots (${R.full.betterN} sets)`);
+ok(R.full.betterN >= 1, `an improving player gets "better than before" on new spots (${R.full.betterN} sets)`);
+// betterRecent pooling (2026-12-14): small sets pool back to minN; one big set stands alone; no prev -> not ready
+{ const r = PD.betterRecent([{ fk: 3, fn: 6 }, { fk: 3, fn: 6 }, { fk: 3, fn: 3 }, { fk: 3, fn: 3 }, { fk: 4, fn: 4 }], true, { gap: 0, minN: 10, z: 0 });
+  ok(r.ready && r.better && r.cur.fn === 10 && r.prev.fn === 12, `betterRecent pools small sets (cur ${r.cur.fk}/${r.cur.fn}, prev ${r.prev && r.prev.fk}/${r.prev && r.prev.fn})`);
+  ok(!PD.betterRecent([{ fk: 3, fn: 6 }, { fk: 3, fn: 6 }, { fk: 10, fn: 10 }], false).better, 'betterRecent: no "better" while one button beats him');
+  ok(!PD.betterRecent([{ fk: 12, fn: 12 }], true).ready, 'betterRecent: one set alone is not ready'); }
+// betterRecent honesty band (seeded synthetic runs, 0-7 new spots a set, 21 sets): improvers mostly hear it, flat players rarely
+{ let s = 7; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const share = (pf) => { let any = 0; for (let t = 0; t < 400; t++) { const h = []; let got = 0; for (let d = 0; d < 21; d++) { const fn = Math.floor(r() * 8), p = pf(d); let fk = 0; for (let i = 0; i < fn; i++) fk += r() < p ? 1 : 0; h.push({ fk, fn }); if (PD.betterRecent(h, true).better) got++; } any += got > 0; } return any / 400; };
+  const up = share(d => 0.65 + 0.28 * d / 20), flat = share(() => 0.75);
+  ok(up >= 0.5 && flat <= 0.2, `betterRecent: improver hears it in ${(100 * up).toFixed(0)}% of runs (>= 50), flat player falsely in ${(100 * flat).toFixed(0)}% (<= 20)`); }
 for (const k of ['passive', 'aggressive', 'first']) {
   ok(R[k].betterN === 0, `${k} (a constant answer): no "better than last time" in 21 days (${R[k].betterN})`);
   ok(R[k].fixedN === 0, `${k} (a constant answer): no "fixed it" in 21 days (${R[k].fixedN})`);

@@ -204,7 +204,8 @@ export function installClubLessons(ctx) {
     // "better than last time" is counted on spots he had never seen only (a repeat answers from memory), and only with a real step up
     const fs = post.filter(r => r.first), fk = fs.filter(r => !r.miss).length, fn = fs.length;
     const prev = CL.load().sessions.filter(x => x.runId !== S.runId && (x.kind === 'today' || x.kind === 'warmup') === (S.kind === 'today' || S.kind === 'warmup') && x.items && x.items.fn > 0).slice(-1)[0];
-    const better = !!prev && PD.betterThanLast({ fk, fn }, { fk: prev.items.fk, fn: prev.items.fn }, beats);
+    const hist = CL.load().sessions.filter(x => x.runId !== S.runId && (x.kind === 'today' || x.kind === 'warmup') === (S.kind === 'today' || S.kind === 'warmup') && x.items).map(x => ({ fk: x.items.fk || 0, fn: x.items.fn || 0 }));
+    const BR = PD.betterRecent([...hist, { fk, fn }], beats), better = BR.better;
     const dc = PD.dueCounts(day);
     noteRun({ n: done, answered: done + (S.returns ? S.returns.length : 0), focus: focusN, ok, right, close, miss, secs, med, post: post.length, pre: pre.length, bb, complete, partial: !complete, day, passive, back: dc.tomorrow, fk, fn, beats, fixed: fixedRows.length, total });
     if (complete) PD.clearRun(S.kind); else persist();
@@ -230,7 +231,7 @@ export function installClubLessons(ctx) {
       ${missHTML ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missHTML}</div>` : ''}
       <p class="small" data-come-back="${dc.tomorrow}" data-due-now="${dc.now}">${PD.leftLine(dc)}${dc.now > dc.cap ? ` ${esc(PD.backlogLine(dc))}` : ''}</p>
       <details class="rv-more-row" data-more><summary>More</summary>
-        ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than last time.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} right${prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
+        ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than before.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} right${BR.ready ? ` · last ${BR.cur.fn} new spots: ${BR.cur.fk} right (${Math.round(100 * BR.cur.fk / BR.cur.fn)}%), ${BR.prev.fn} earlier ones: ${BR.prev.fk} (${Math.round(100 * BR.prev.fk / BR.prev.fn)}%)` : prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
         ${pre.length ? `<p class="small dim" data-pre-line>Preflop: ${pre.filter(r => !r.miss).length} of ${pre.length} right.</p>` : ''}
         ${post.length ? `<p class="small dim">${per != null ? `${per.toFixed(1)} BB per postflop spot. ` : ''}${close ? `${close} of the right answers were a close call. ` : ''}</p>` : ''}
         <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.${retiredN ? ` ${retiredN} spot${retiredN > 1 ? 's' : ''} done for good (right on two different days).` : ''}</p>
