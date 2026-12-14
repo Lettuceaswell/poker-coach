@@ -41,7 +41,9 @@ for (let t = 0; t < 500; t++) {
 }
 
 // 3. accept check on real files + tampered copies
-const man = JSON.parse(fs.readFileSync(path.join(LIB, 'manifest.json'), 'utf8'));
+// --manifest <file>: test another manifest (rake-night keeps the raked v2 library in manifest-<spec8>.json beside the shipped one)
+const MAN_ARG = process.argv.indexOf('--manifest');
+const man = JSON.parse(fs.readFileSync(MAN_ARG > 0 ? path.resolve(process.argv[MAN_ARG + 1]) : path.join(LIB, 'manifest.json'), 'utf8'));
 const rels = Object.keys(man.files);
 ok(rels.length > 0, 'manifest has accepted files');
 ok(man.specSha === crypto.createHash('sha256').update(execFileSync('git', ['show', 'HEAD:SOLVE-SPEC.md'], { cwd: ROOT })).digest('hex'), 'manifest spec sha == SOLVE-SPEC.md at HEAD');
@@ -119,7 +121,7 @@ for (const rel of rels.slice(0, 40)) {
 ok(tested > 20, `answers tested (${tested})`);
 
 // 5. live-game lookup through a real engine game (BTN-BB-SRP or the first accepted line)
-FL.setFetcher(async (url) => JSON.parse(fs.readFileSync(path.join(ROOT, url), 'utf8')));
+FL.setFetcher(async (url) => JSON.parse(fs.readFileSync(MAN_ARG > 0 && url.endsWith('/manifest.json') ? path.resolve(process.argv[MAN_ARG + 1]) : path.join(ROOT, url), 'utf8')));
 const tree = treeFor(8);
 // Limp lines: the app names them on the packed vs-table tree (coach.poolTree(8)); build the same lazy view here.
 let PT = null;
