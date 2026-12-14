@@ -47,8 +47,14 @@ export function canonicalFlop(board) {
 // --- preflop line from the game (same mapping as js/ranges.js preflopRanges: raise->r, fold->f, else c) ---
 const POS8 = ['UTG', 'UTG1', 'MP', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
 /** The preflop action string ('f,f,r,...') of an 8-seat hand, or null when it is not a plain tree walk.
- *  `tree` is treeFor(8) (js/coach.js); passed in so this module has no imports. */
-export function lineActs(game, tree) {
+ *  `tree` is treeFor(8) (js/coach.js); passed in so this module has no imports. When the walk leaves that tree (a pool
+ *  open-limp) and `poolTree` (the limp-aware vs-table tree, coach.poolTree(8)) is given, the hand is walked there
+ *  instead and an open-limp is written 'l' (tools/solve9/lines8.js limp lines). */
+export function lineActs(game, tree, poolTree = null) {
+  const a = walkActs(game, tree, false);
+  return a || !poolTree ? a : walkActs(game, poolTree, true);
+}
+function walkActs(game, tree, limps) {
   if (!tree || game.players.filter(p => !p.out).length !== 8) return null;
   const labels = game.positions();
   let node = tree.nodes[0]; const out = [];
@@ -56,8 +62,9 @@ export function lineActs(game, tree) {
     if (h.street !== 'preflop') break;
     if (!node || node.term) return null;
     if (POS8.indexOf(labels[h.seat]) !== node.p) return null;
-    const t = h.type === 'fold' ? 'f' : h.type === 'raise' ? 'r' : 'c';
-    const ai = node.acts.findIndex(x => x.t === t && !x.limp);
+    let t = h.type === 'fold' ? 'f' : h.type === 'raise' ? 'r' : 'c';
+    let ai = node.acts.findIndex(x => x.t === t && !x.limp);
+    if (ai < 0 && limps && t === 'c') { ai = node.acts.findIndex(x => x.t === 'c' && x.limp); t = 'l'; }
     if (ai < 0) return null;
     out.push(t); node = tree.nodes[node.acts[ai].next];
   }
@@ -132,12 +139,12 @@ function matchAction(actions, a) {
 }
 
 /** Async lookup for a live game. ctx = { game, heroSeat, tree (treeFor(8)), base? }. Resolves null on any miss. */
-export async function lookup({ game, heroSeat, tree, base = LIB_BASE }) {
+export async function lookup({ game, heroSeat, tree, poolTree = null, base = LIB_BASE }) {
   try {
     if (game.street !== 'flop' || game.board.length !== 3) return null;
     const live = game.players.map((p, i) => i).filter(i => !game.players[i].folded && !game.players[i].out);
     if (live.length !== 2 || !live.includes(heroSeat)) return null;
-    const acts = lineActs(game, tree); if (!acts) return null;
+    const acts = lineActs(game, tree, poolTree); if (!acts) return null;
     const man = await loadManifest(base); if (!man || !man.lines) return null;
     const L = man.lines[acts]; if (!L) return null;
     const { key } = canonicalFlop(game.board);

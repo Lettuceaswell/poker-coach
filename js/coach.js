@@ -242,7 +242,7 @@ export const nodeVis = (n, id) => (visBy[n] ? visBy[n][id] : undefined);
 export const registerVis = (n, vis) => { visBy[n] = vis; };
 export const hasTableAnswer = (n) => !!poolBy[n];
 export const poolStrategy = (n) => poolBy[n] || null;
-export const registerPool = (n, strat, vis) => { poolBy[n] = { strat, vis }; };
+export const registerPool = (n, strat, vis, pk = null) => { poolBy[n] = { strat, vis, pk }; };
 const packedTree = (n, pk) => {
   const nodes = new Proxy(new Array(pk.offs.length), { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k) ? (t[k] || (t[k] = unpackNode(pk, +k))) : t[k]) });
   return { n, names: POSITIONS[n], nodes };
@@ -298,6 +298,13 @@ export async function loadBig(n, base = 'data') {
   const strat = { n, offsets: pk.offs, data: bin, kx: pk.kx };
   return { strat, vis };
 }
+// The limp-aware vs-table tree (lazy view over the packed tree) once the pool file is in; null before. Used by the flop
+// library to name limp lines (js/flop-lib.js lineActs).
+export function poolTree(n) {
+  const P = poolBy[n];
+  if (!P || !P.pk) return null;
+  return P.tree || (P.tree = packedTree(n, P.pk));
+}
 // Optional vs-table file: resolves null when it is not there (no file, no module). Never throws.
 export async function loadPoolBig(n, base = 'data') {
   try {
@@ -306,7 +313,7 @@ export async function loadPoolBig(n, base = 'data') {
     const [pk, bin, vis] = await Promise.all([buildInWorker(n, true), gunzip(`${base}/preflop-${n}-pool.bin.gz`), gunzip(`${base}/preflop-${n}-pool.vis.gz`)]);
     if (bin.length !== pk.size) return null;
     const ps = { strat: withPoolCols({ n, offsets: pk.offs, data: bin, kx: pk.kx }, (id) => unpackNode(pk, id).acts), vis, pk };
-    registerPool(n, ps.strat, vis);
+    registerPool(n, ps.strat, vis, pk);
     return ps;
   } catch (e) { return null; }
 }

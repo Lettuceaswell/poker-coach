@@ -3,7 +3,7 @@ import { Game } from './engine.js';
 import { makeBot, decide } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
-import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt } from './coach.js';
+import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt, poolTree } from './coach.js';
 import { isUnreached, UNREACHED_WORDS } from './mix-util.js';
 import { RARE_VIS, spotClass } from './coverage.js';
 import { STACK, POSITIONS } from './preflop-tree.js';
@@ -1808,7 +1808,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
 const libKey = () => `${game.handNo}:${game.history.length}`;
 function libAsk(heroI) {
   const key = libKey();
-  FL.lookup({ game, heroSeat: heroI, tree: treeFor(8) }).then(a => {
+  FL.lookup({ game, heroSeat: heroI, tree: treeFor(8), poolTree: poolTree(8) }).then(a => {
     if (!a || !heroTurn || !cs || game.street !== 'flop' || libKey() !== key) return;
     const L = game.legal();
     const nm = a.actions.map((x, i) => ({

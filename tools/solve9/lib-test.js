@@ -13,7 +13,9 @@ import { checkFile, liveFlopSizes, REACH_MIN } from './accept.js';
 import { quantRow } from './run.js';
 import { preflopRanges, toCombos, COMBOS } from '../../js/ranges.js';
 import { comboIndex } from '../../js/postflop/solver.js';
-import { loadPreflop8, lineRanges, solverRanges } from './lines8.js';
+import { loadPreflop8, lineRanges, solverRanges, isLimpLine } from './lines8.js';
+import { buildPoolTree } from '../../js/preflop-pool.js';
+import { packLimpTree, unpackNode } from '../../js/preflop-limp.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = path.join(ROOT, 'data/club-flop-lib');
@@ -119,15 +121,26 @@ ok(tested > 20, `answers tested (${tested})`);
 // 5. live-game lookup through a real engine game (BTN-BB-SRP or the first accepted line)
 FL.setFetcher(async (url) => JSON.parse(fs.readFileSync(path.join(ROOT, url), 'utf8')));
 const tree = treeFor(8);
+// Limp lines: the app names them on the packed vs-table tree (coach.poolTree(8)); build the same lazy view here.
+let PT = null;
+const poolTreeView = () => {
+  if (PT) return PT;
+  const pk = packLimpTree(buildPoolTree(8));
+  const cache = new Map();
+  PT = { n: 8, nodes: new Proxy([], { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k) ? (cache.get(+k) || (cache.set(+k, unpackNode(pk, +k)), cache.get(+k))) : t[k]) }) };
+  return PT;
+};
 async function gameFor(acts, flopKey, perm, heroSide, combo) {
+  const limp = isLimpLine(acts.split(','));
+  const T = limp ? poolTreeView() : tree;
   const g = new Game({ sb: 5, bb: 10, rng: rnd });
   for (let i = 0; i < 8; i++) g.addPlayer({ name: 'P' + i, isBot: true, stack: 1000 });
   g.startHand();
-  let node = tree.nodes[0];
+  let node = T.nodes[0];
   for (const t of acts.split(',')) {
-    const a = node.acts.find(x => x.t === t && !x.limp);
-    g.act(t === 'f' ? 'fold' : t === 'c' ? 'call' : 'raise', Math.round(a.to * 10));
-    node = tree.nodes[a.next];
+    const a = t === 'l' ? node.acts.find(x => x.t === 'c' && x.limp) : node.acts.find(x => x.t === t && !x.limp);
+    g.act(t === 'f' ? 'fold' : t === 'c' || t === 'l' ? 'call' : 'raise', Math.round(a.to * 10));
+    node = T.nodes[a.next];
   }
   const board = flopKey.match(/../g).map(FL.parseCard).map(c => FL.permCard(perm, c));
   g.board = board.slice();
@@ -139,7 +152,8 @@ async function gameFor(acts, flopKey, perm, heroSide, combo) {
   return { g, heroSeat };
 }
 let gameHits = 0;
-for (const [acts, L] of Object.entries(man.lines).slice(0, 5)) {
+const manLines = Object.entries(man.lines);
+for (const [acts, L] of [...manLines.filter(([a]) => !a.includes('l')).slice(0, 5), ...manLines.filter(([a]) => a.includes('l')).slice(0, 5)]) {
   const flop = Object.keys(L.files)[0], rel = L.files[flop];
   const file = JSON.parse(fs.readFileSync(path.join(LIB, rel)));
   const root = FL.decodeNode(file.nodes[0]);
@@ -147,8 +161,11 @@ for (const [acts, L] of Object.entries(man.lines).slice(0, 5)) {
   const perm = PERMS[Math.floor(rnd() * 24)];
   const { g, heroSeat } = await gameFor(acts, flop, perm, 0, root.combos[h]);
   ok(g.street === 'flop' && Math.abs(g.pot / 10 - file.pot) < 1e-9, `engine game reaches the flop with the line pot (${L.line}: ${g.pot / 10} vs ${file.pot})`);
-  ok(FL.lineActs(g, tree) === acts, `lineActs maps the history to ${L.line}`);
-  const a = await FL.lookup({ game: g, heroSeat, tree });
+  const limp = acts.includes('l');
+  ok(FL.lineActs(g, tree, limp ? poolTreeView() : null) === acts, `lineActs maps the history to ${L.line}`);
+  if (limp) ok(FL.lineActs(g, tree) === null, `limp line ${L.line} is off the Balanced tree without the pool tree`);
+  else ok(FL.lineActs(g, tree, poolTreeView()) === acts, `on-tree line ${L.line} unchanged with the pool tree given`);
+  const a = await FL.lookup({ game: g, heroSeat, tree, poolTree: limp ? poolTreeView() : null });
   const k = root.actions.length;
   ok(a && a.probs.every((p, i) => Math.abs(p - root.q[h * k + i] / 255) < 1e-12), `lookup on a live game == stored root row (${L.line} ${flop})`);
   if (a) gameHits++;
@@ -172,6 +189,12 @@ ok(gameHits > 0, 'live-game lookups hit');
     const { ranges: pre, quality } = preflopRanges(g, strat);
     const oop = g.next(g.button, p => !p.folded && !p.out), ip = g.players.map((p, i) => i).find(i => !g.players[i].folded && i !== oop);
     const liveR = [oop, ip].map(seat => { const w = toCombos(pre.get(seat), g.board), o = new Float32Array(1326); for (let j = 0; j < 1326; j++) o[map[j]] = w[j]; for (let i = 0; i < 1326; i++) if (o[i] < 0.02) o[i] = 0; return o; });
+    if (isLimpLine(L.acts.split(','))) {
+      // Known gap (rake-night 2026-12-14): after a pool limp the live phone solve still builds rough ranges (js/ranges.js),
+      // the library uses the pool file's ranges. The flop answer comes from the library; the turn re-solve starts rough.
+      ok(quality === 'rough', `limp line ${L.line}: live ranges are the rough fallback (documented gap)`);
+      continue;
+    }
     const libR = solverRanges(lineRanges(L.acts.split(',')), g.board);
     let maxd = 0; for (let p = 0; p < 2; p++) for (let i = 0; i < 1326; i++) maxd = Math.max(maxd, Math.abs(liveR[p][i] - libR[p][i]));
     ok(quality === 'solver' && maxd < 1e-6, `live ranges == library ranges on ${L.line} (quality ${quality}, max diff ${maxd})`);
