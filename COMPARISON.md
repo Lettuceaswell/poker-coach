@@ -12,7 +12,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 
 ## 1. Game coverage
 
-| Category | Us (2026-12-09) | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
+| Category | Us (2026-12-14) | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
 |---|---|---|---|---|---|---|---|
 | Heads-up (2 players) | preflop solve file exists (2-player tree) | library | Pio/GTO+ core use case | — | Behind | HU postflop library | library coverage % |
 | 6-max cash | preflop solved (5 h MCCFR, ~5 mbb HU check); live postflop | huge library | per-spot solves | Monker preflop *(unverified)* | Behind | flop library for 6-max lines | exploitability per spot |
@@ -20,7 +20,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | 9-max / full ring | none | library *(unverified)* | — | Monker *(unverified)* | n/a for now | add only if he plays it | — |
 | 3–5 handed | preflop files 3, 4, 5 | partly *(unverified)* | — | — | Even | — | — |
 | Stack depths | 100 BB only | many depths | any | any | Far behind | 50 BB and 200 BB preflop solves (ClubWPT buy-ins 50–200 BB) | depths covered |
-| Rake structures | 5% cap 4 BB (6-max), 5% cap 8/6 BB (ClubWPT) | a few standard sites *(unverified)* | any (user sets) | — | **Ahead for ClubWPT** | stamp the rake in every file (SOLVE-SPEC.md) | stamp present |
+| Rake structures | 5% cap 4 BB (6-max), 5% cap 8/6 BB (ClubWPT); postflop solver rake-aware (live ClubWPT solves + library v2, 2026-12-14) | a few standard sites *(unverified)* | any (user sets) | — | **Ahead for ClubWPT** | stamp the rake in every file (SOLVE-SPEC.md) | stamp present |
 | Antes / straddles | none | some formats *(unverified)* | any | — | Unknown | confirm ClubWPT lobby rules | — |
 | Tournaments / ICM | none | yes | via add-ons | ICMIZER etc. | n/a | — | — |
 | PLO / other games | none | PLO | — | Monker PLO | n/a | — | — |
@@ -30,8 +30,8 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | Category | Us | GTO Wizard | Desktop solvers | Other | Rating | Lever | Gauge |
 |---|---|---|---|---|---|---|---|
 | Preflop accuracy | MCCFR, flat postflop guess (realization factors) | full solves with postflop played out | HU only, user-supplied ranges | Monker abstracted multiway | Behind | calibrated realization from real flop solves (refused so far; needs a redesign) | NashConv per file |
-| Postflop accuracy (live) | phone, ~1–3 s, 8%+ of pot from GTO at 60 s | ~0.3% of pot pre-solved; AI solves in seconds | ~0.3–0.5% of pot after minutes | — | Far behind | pre-solved library (started), warm-started turn/river re-solves | % of pot per answer, shown in app |
-| Postflop accuracy (pre-solved) | ClubWPT flop library v1 (2026-12-09): 2,556 flops over 30 lines, median 0.29% of pot, but in a depth-limited game (river not played out); exact hits ≈3% of his heads-up ClubWPT flops | full-tree solves, huge library | full tree | — | Behind | full-depth or deeper trees (2.4–6.6 GB/flop, ~100x slower); more flops per line; limp lines | accepted files; hit rate in play |
+| Postflop accuracy (live) | phone, ~1–3 s, 8%+ of pot from GTO at 60 s; at ClubWPT solves the real 5% rake (2026-12-14) | ~0.3% of pot pre-solved; AI solves in seconds | ~0.3–0.5% of pot after minutes | — | Far behind | pre-solved library (started), warm-started turn/river re-solves | % of pot per answer, shown in app |
+| Postflop accuracy (pre-solved) | ClubWPT flop library v1 (2026-12-09, shipped): 2,556 flops over 30 lines, unraked. v2 (2026-12-14, raked 5% cap 6 BB, built, not yet the shipped manifest): 3,915 flops over 60 lines incl. 23 limp lines, median 0.28% of pot; exact hits 3.5% of his heads-up ClubWPT flops vs v1 2.4% (same frequencies). Both depth-limited (river not played out) | full-tree solves, huge library | full tree | — | Behind | full-depth or deeper trees (2.4–6.6 GB/flop, ~100x slower); more flops per line; limp lines | accepted files; hit rate in play |
 | Bet sizes per street | flop 33/75/all-in, turn 66, river limited | many | as many as set | — | Behind | SOLVE-SPEC §3: wide for opponents, narrow for coached | sizes in tree |
 | Off-tree bets | exact-size re-solve or pseudo-harmonic mapping, labelled | re-solve *(unverified)* | manual | — | Even | — | offtree-test |
 | Multiway postflop | 3-way river CFR+, solver-narrowed ranges, pool best response any width | up to 3-way | none (HU only) | DeepSolver multiway *(unverified)* | **Ahead vs a model**, Behind on equilibrium | 3-way flop solves of common loose spots | multiway-narrow-test, paired sim |

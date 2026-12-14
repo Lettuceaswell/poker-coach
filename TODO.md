@@ -29,6 +29,6 @@ Carried into phase A because they're truth bugs:
 
 ## Later (one line each; detail in the archive or COMPARISON.md)
 - **C Climb:** serve spots at his rating's edge (70–85% right) · Ladder = the stage path with test-outs; Concepts/drills/lessons hang off rungs · cut screens no stage uses · transfer check (drill → table leak cost).
-- **D Depth:** rake-aware postflop solver + library re-solve · more ClubWPT flops per line + limp lines · Balanced size menu at ≤2.0 s (B-258) · 3-way flop solves · 50/200 BB depths · more preflop sizes · calibrated preflop (parked: needs a new realization table, don't rerun as-is).
+- **D Depth:** ~~rake-aware postflop solver~~ (2026-12-14) · flop library v2 (raked, 60 lines, 3,915 files) waits beside v1: one more night on the 14 thin v1 lines puts it over v1's count, then point `manifest.json` at it · limp-line live ranges (pool file after a limp, so the turn re-solve matches) · Balanced size menu at ≤2.0 s (B-258) · 3-way flop solves · 50/200 BB depths · more preflop sizes · calibrated preflop (parked: needs a new realization table, don't rerun as-is).
 - **E Ceiling:** Balanced check-up + rating · thinking players (Lab node lock from rungs, adaptive villains) · GTO bot table mode.
 - **Product, only when a phase needs it:** sync merge/older copies · desktop polish · Look follow-ups · multi-core desktop solving.

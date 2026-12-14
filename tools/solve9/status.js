@@ -7,7 +7,7 @@ const man = fs.existsSync(ROOT + 'data/club-flop-lib/manifest.json') ? JSON.pars
 // run.log keeps every night; count only this manifest's spec (from its first runner start on).
 let log = fs.existsSync(ROOT + 'tools/solve9/run.log') ? fs.readFileSync(ROOT + 'tools/solve9/run.log', 'utf8').trim().split('\n') : [];
 { const i = log.findIndex(l => man.spec8 && l.includes(' start commit ') && l.includes(' spec ' + man.spec8)); if (i >= 0) log = log.slice(i); }
-const [EH, EM] = (process.argv[process.argv.indexOf('--deadline') + 1] || '06:00').split(':').map(Number); // rake-night: 06:00 (solve9: 04:40)
+const [EH, EM] = (process.argv.includes('--deadline') ? process.argv[process.argv.indexOf('--deadline') + 1] : '06:00').split(':').map(Number); // rake-night: 06:00 (solve9: 04:40)
 const rej = fs.existsSync(ROOT + 'tools/solve9/rejects.json') ? JSON.parse(fs.readFileSync(ROOT + 'tools/solve9/rejects.json', 'utf8')) : {};
 const plan = JSON.parse(fs.readFileSync(ROOT + 'tools/solve9/plan.json', 'utf8'));
 const solved = log.filter(l => / exploit [\d.]+% \(/.test(l));

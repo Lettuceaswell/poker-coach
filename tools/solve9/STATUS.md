@@ -1,4 +1,13 @@
-# solve9: ClubWPT 8-max flop library, night of 2026-12-09
+# solve9: ClubWPT 8-max flop library
+
+## rake-night v2 (2026-12-14, spec c314e0b2, raked 5% cap 6 BB)
+- 4,245 (line, flop) files solved 23:52-06:00 on cores 2-15 (14 units `poker-rake-r<core>`, Nice 19, MemoryMax 800M), 36 solver failures (all BTN-SB-ISO-BTNl.SBr.BTNc: BTN's limp-call range is empty on those boards). Accepted 3,915, rejected 330 (264 over the 1.0% bar: SB-BB-LMP 196, BTN-BB-LMP 43, CO-BB-LMP 18 — 2-2.5 BB pots with wide ranges; ~60 nut-fold sanity rejects at low-reach nodes).
+- Quality of accepted files: NashConv/2 p50 0.28%, p90 0.43%, max 0.99% of the flop pot; mean 72 s per flop.
+- 60 lines (30 v1 + 30 by frequency from line-freq-v2.json, 23 of them limp lines). Expected exact-hit share of hero heads-up ClubWPT flops (current bots, limp-aware lines): v2 3.54% (limp lines 0.44%) vs v1 2.40% on the same frequencies.
+- **Not shipped as the app's library**: on the 30 v1 lines v2 has 2,549 accepted files vs v1's 2,556 (14 lines thinner, the night was spread over 60 lines), so by the mission rule `manifest.json` stays on v1 (3053ff41, unraked) and v2 sits in `data/club-flop-lib/manifest-c314e0b2.json`. Test it with `node tools/solve9/lib-test.js --manifest data/club-flop-lib/manifest-c314e0b2.json`. Note: plain `lib-test.js` / `accept.js` at HEAD now reject v1 (spec sha changed); that is expected while v1 is the fallback.
+- Rake changed the answers only a little (tools/solve9/rake-compare.js, 432 same line + flop pairs): facing a 66% bet, folds +1.7-2.0 points; stabs after a check -1.5; leads -0.6.
+
+## v1, night of 2026-12-09
 
 ## Final summary (05:10 CST)
 - **Solved 2,690 (line, flop) files, accepted 2,556, rejected 134, 0 solver failures.** 14 runners, 00:42-04:40, all exited at the deadline on their own (9 files were cut short by the deadline; they passed or failed the bar like any other). Peak memory well under the cap (system "used" never above 19 GB with other agents; each runner ~350 MB).
@@ -66,42 +75,72 @@ Plan: 30 lines x 1755 canonical flops, weighted-random order (weight = line shar
 
 ## Progress
 <!-- PROGRESS -->
-Updated Wed Dec 09 2026 05:02:41 (auto, tools/solve9/status.js)
-- Solved files: 2690 (0 solver failures), accepted 2556, rejected 134
-- Mean seconds/flop 74, mean exploitability 0.402% of pot, max 13.295%
-- Rate last 30 min: 3.2 flops/min; at that rate ~0 more by 04:40 (total ~2690)
-- Expected exact-hit share of hero heads-up ClubWPT flops covered so far: 3.12% (line share x raw-flop weight; misses fall back to the live solve)
+Updated Mon Dec 14 2026 06:01:13 (auto, tools/solve9/status.js)
+- Solved files: 4245 (36 solver failures), accepted 3915, rejected 330
+- Mean seconds/flop 72, mean exploitability 0.384% of pot, max 3.456%
+- Rate last 30 min: 11.2 flops/min; at that rate ~0 more by 6:00 (total ~4245)
+- Expected exact-hit share of hero heads-up ClubWPT flops covered so far: 3.54% (line share x raw-flop weight; misses fall back to the live solve)
 
 | Line | Share of hero HU flops | Accepted | Rejected |
 |---|---|---|---|
-| UTG-BB-SRP | 3.2% | 182 | 4 |
-| CO-BB-SRP | 2.7% | 155 | 5 |
-| UTG1-BB-SRP | 2.6% | 129 | 2 |
-| UTG-CO-SRP | 2.5% | 141 | 1 |
-| BTN-BB-SRP | 2.5% | 157 | 11 |
-| UTG-BTN-SRP | 2.5% | 148 | 5 |
-| UTG1-BTN-SRP | 2.1% | 133 | 6 |
-| HJ-BB-SRP | 1.9% | 139 | 4 |
-| MP-BTN-SRP | 1.6% | 88 | 5 |
-| MP-BB-SRP | 1.5% | 100 | 2 |
-| MP-CO-SRP | 1.4% | 74 | 0 |
-| UTG-SB-SRP | 1.4% | 80 | 3 |
-| SB-BB-LMP | 1.3% | 31 | 46 |
-| HJ-BTN-SRP | 1.2% | 56 | 8 |
-| UTG1-CO-SRP | 1.2% | 64 | 6 |
-| CO-SB-SRP | 1.2% | 69 | 3 |
-| BTN-SB-SRP | 1.2% | 69 | 0 |
-| MP-SB-SRP | 1.2% | 69 | 2 |
-| UTG1-HJ-SRP | 1.1% | 71 | 3 |
-| UTG-HJ-SRP | 1.0% | 65 | 3 |
-| CO-BTN-SRP | 1.0% | 62 | 5 |
-| UTG-MP-SRP | 1.0% | 57 | 2 |
-| UTG1-MP-SRP | 0.9% | 46 | 1 |
-| UTG-HJ-3BP | 0.9% | 62 | 0 |
-| UTG-UTG1-SRP | 0.9% | 59 | 1 |
-| HJ-SB-SRP | 0.9% | 49 | 5 |
-| UTG-BTN-3BP | 0.9% | 51 | 0 |
-| UTG-UTG1-3BP | 0.9% | 57 | 0 |
-| UTG1-SB-SRP | 0.9% | 33 | 1 |
-| UTG-MP-3BP | 0.8% | 60 | 0 |
+| BTN-BB-SRP | 3.5% | 235 | 1 |
+| SB-BB-LMP | 3.4% | 54 | 196 |
+| CO-BB-SRP | 3.0% | 184 | 0 |
+| BTN-SB-SRP | 2.3% | 159 | 0 |
+| CO-BTN-SRP | 1.9% | 154 | 2 |
+| HJ-BB-SRP | 1.6% | 114 | 0 |
+| UTG1-BTN-SRP | 1.5% | 120 | 1 |
+| MP-BTN-SRP | 1.5% | 128 | 5 |
+| HJ-BTN-SRP | 1.4% | 94 | 12 |
+| CO-BTN-ISO-COl.BTNr.COc | 1.4% | 115 | 0 |
+| MP-BB-SRP | 1.4% | 120 | 0 |
+| SB-BB-SRP | 1.4% | 117 | 1 |
+| UTG1-BB-SRP | 1.3% | 90 | 0 |
+| BTN-BB-LMP | 1.2% | 69 | 43 |
+| UTG-BB-SRP | 1.2% | 91 | 0 |
+| HJ-CO-SRP | 1.2% | 91 | 8 |
+| UTG-BTN-SRP | 1.2% | 89 | 2 |
+| HJ-SB-SRP | 1.1% | 76 | 1 |
+| CO-SB-SRP | 1.1% | 76 | 3 |
+| UTG-CO-SRP | 1.1% | 86 | 1 |
+| MP-CO-SRP | 1.0% | 80 | 1 |
+| MP-SB-SRP | 0.9% | 71 | 0 |
+| UTG1-CO-SRP | 0.9% | 73 | 1 |
+| CO-BTN-BB-ISO-COl.BTNr.BBc | 0.9% | 75 | 0 |
+| CO-BTN-3BP | 0.9% | 69 | 0 |
+| MP-HJ-SRP | 0.9% | 51 | 6 |
+| UTG-UTG1-SRP | 0.8% | 68 | 1 |
+| UTG-MP-SRP | 0.8% | 65 | 0 |
+| UTG-SB-SRP | 0.8% | 56 | 2 |
+| HJ-CO-ISO-HJl.COr.HJc | 0.7% | 60 | 0 |
+| MP-CO-ISO-MPl.COr.MPc | 0.7% | 45 | 0 |
+| HJ-BTN-ISO-HJl.BTNr.HJc | 0.7% | 35 | 0 |
+| MP-CO-BB-ISO-MPl.COr.BBc | 0.6% | 40 | 0 |
+| SB-BB-SRP-SBc.BBr.SBc | 0.6% | 55 | 1 |
+| UTG-HJ-SRP | 0.6% | 35 | 0 |
+| MP-BTN-ISO-MPl.BTNr.MPc | 0.6% | 44 | 1 |
+| CO-BB-LMP | 0.6% | 27 | 19 |
+| UTG1-MP-SRP | 0.5% | 45 | 1 |
+| UTG1-SB-SRP | 0.5% | 46 | 2 |
+| UTG1-HJ-SRP | 0.5% | 41 | 0 |
+| UTG1-HJ-ISO-UTG1l.HJr.UTG1c | 0.5% | 26 | 3 |
+| CO-BTN-SB-ISO-COl.BTNr.SBc | 0.5% | 26 | 0 |
+| BTN-SB-ISO-BTNl.SBr.BTNc | 0.4% | 0 | 0 |
+| UTG1-MP-ISO-UTG1l.MPr.UTG1c | 0.4% | 27 | 6 |
+| HJ-BTN-3BP | 0.4% | 33 | 0 |
+| UTG1-BTN-ISO-UTG1l.BTNr.UTG1c | 0.4% | 40 | 0 |
+| MP-HJ-ISO-MPl.HJr.MPc | 0.4% | 38 | 4 |
+| UTG1-MP-BTN-ISO3B-UTG1l.MPr.BTNr.UTG1c | 0.4% | 23 | 3 |
+| HJ-BTN-BB-ISO-HJl.BTNr.BBc | 0.4% | 33 | 0 |
+| HJ-CO-BB-ISO-HJl.COr.BBc | 0.4% | 35 | 0 |
+| UTG-UTG1-BTN-ISO3B-UTGl.UTG1r.BTNr.UTG1c | 0.4% | 23 | 0 |
+| UTG-HJ-3BP | 0.4% | 30 | 0 |
+| HJ-CO-3BP | 0.4% | 40 | 0 |
+| MP-CO-BTN-ISO3B-MPl.COr.BTNr.COc | 0.4% | 31 | 0 |
+| HJ-CO-BTN-ISO3B-HJl.COr.BTNr.COc | 0.4% | 31 | 0 |
+| HJ-CO-BTN-ISO3B-HJl.COr.BTNr.HJc | 0.4% | 29 | 3 |
+| UTG-UTG1-CO-ISO3B-UTGl.UTG1r.COr.UTG1c | 0.4% | 38 | 0 |
+| UTG-BTN-3BP | 0.4% | 29 | 0 |
+| UTG-MP-3BP | 0.3% | 12 | 0 |
+| UTG-UTG1-3BP | 0.2% | 28 | 0 |
 <!-- /PROGRESS -->
