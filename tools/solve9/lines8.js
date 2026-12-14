@@ -69,7 +69,25 @@ function actShare(strat, node, c, ai) {
 
 /** Walk `acts` (array of 'f'|'c'|'r') down the 8-max tree. Returns
  *  { w169: {POS: Float32Array}, pot, stack, oop, ip, players, desc } or throws if off-tree / not heads-up. */
+// Limp lines need the 523k-node pool tree, which overflows a runner's heap under MemoryMax 800M. Their ranges are
+// precomputed once into tools/solve9/limp-ranges.json (node tools/solve9/lines8.js --cache-limp), keyed by the pool
+// file's sha256; a stale or missing entry falls back to the tree walk. Float32 values round-trip exactly.
+const LIMP_CACHE = new URL('./limp-ranges.json', import.meta.url);
+let limpCache;
+function cachedLimp(acts) {
+  if (limpCache === undefined) {
+    try { const j = JSON.parse(fs.readFileSync(LIMP_CACHE, 'utf8')); limpCache = j.poolSha === preflopPoolSha() ? j.lines : null; } catch { limpCache = null; }
+  }
+  const e = limpCache && limpCache[acts.join(',')];
+  if (!e) return null;
+  const w169 = {}; for (const p of Object.keys(e.w169)) w169[p] = Float32Array.from(e.w169[p]);
+  return { ...e, w169, seq: e.seq.slice(), players: e.players.slice() };
+}
 export function lineRanges(acts) {
+  if (isLimpLine(acts)) { const c = cachedLimp(acts); if (c) return c; }
+  return lineRangesWalk(acts);
+}
+function lineRangesWalk(acts) {
   const { strat, tree } = walkTree(acts);
   const w = {}; for (const p of NAMES) w[p] = new Float32Array(169).fill(1);
   const bets = NAMES.map(n => (n === 'SB' ? 0.5 : n === 'BB' ? 1 : 0));
@@ -130,3 +148,19 @@ export function solverRanges(lr, board) {
 // The live phone flop/turn tree (js/postflop-coach.js request(), flop branch). Kept as a literal so a change there
 // shows up as a spec mismatch in tools/solve9/accept.js (it re-reads postflop-coach.js and compares).
 export const LIVE_FLOP_SIZES = Object.freeze({ bet: [0.66], raise: [3], allin: true, maxBets: 3, allinThreshold: 0.67 });
+
+// node tools/solve9/lines8.js --cache-limp [plan.json]: write limp-ranges.json for every limp line of the plan.
+if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1] && process.argv.includes('--cache-limp')) {
+  const planFile = process.argv.find(a => a.endsWith('.json')) || new URL('./plan.json', import.meta.url).pathname;
+  const plan = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+  const lines = {};
+  for (const L of plan.lines) {
+    const acts = L.acts.split(',');
+    if (!isLimpLine(acts)) continue;
+    const r = lineRangesWalk(acts), w169 = {};
+    for (const p of Object.keys(r.w169)) w169[p] = Array.from(r.w169[p]);
+    lines[L.acts] = { ...r, w169 };
+  }
+  fs.writeFileSync(LIMP_CACHE, JSON.stringify({ poolSha: preflopPoolSha(), made: new Date().toISOString(), lines }));
+  console.log(`limp-ranges.json: ${Object.keys(lines).length} limp lines`);
+}
