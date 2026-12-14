@@ -7,6 +7,8 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { treeFor, decodeStrategy } from '../../js/coach.js';
 import { POSITIONS } from '../../js/preflop-tree.js';
+import { buildPoolTree } from '../../js/preflop-pool.js';
+import { ARCH, nodeSituations, lockTables } from '../pool-lock.js';
 
 export const N = 8;
 export const NAMES = POSITIONS[N];
@@ -18,8 +20,48 @@ export function loadPreflop8() {
   return STRAT;
 }
 
+// Limp lines ('l' = an open-limp into the limp extension, js/preflop-limp.js) walk the limp-aware pool tree
+// (js/preflop-pool.js buildPoolTree(8)) with the pool ("vs this table") strategy data/preflop-8-pool.bin.gz for BOTH
+// players. Rows are read as shares of the FULL row in file order (as coach.withPoolCols/strategyAt).
+export const POOL_FILE = new URL('../../data/preflop-8-pool.bin.gz', import.meta.url);
+let POOL = null, POOL_SHA = null;
+export function preflopPoolSha() { if (!POOL_SHA) POOL_SHA = crypto.createHash('sha256').update(fs.readFileSync(POOL_FILE)).digest('hex'); return POOL_SHA; }
+export function loadPool8() {
+  if (POOL) return POOL;
+  const L = buildPoolTree(8), tree = L.tree, data = new Uint8Array(zlib.gunzipSync(fs.readFileSync(POOL_FILE)));
+  const offsets = new Int32Array(tree.nodes.length).fill(-1);
+  let off = 0;
+  for (const nd of tree.nodes) { if (nd.term) continue; offsets[nd.id] = off; off += 169 * nd.acts.length; }
+  if (off !== data.length) throw new Error(`pool strategy size ${data.length} != ${off}`);
+  // Open limps are locked in the pool solve (tools/solve-pool.js LIMPLOCK): every seat open-limps at the bots'
+  // weights-mixed closed-form rate lp (pool-lock.js), never by choice; the file row holds the other acts (limp col 0).
+  // So the line share of the limp act is lp and of any other act (1 - lp) x its file share. Same LIMPA rule as the solve.
+  const names = tree.names, limpA = new Int32Array(tree.nodes.length).fill(-1);
+  for (const nd of tree.nodes) if (!nd.term) nd.acts.forEach((a, i) => { if (a.t === 'c' && (a.limp || (nd.id < L.baseCount && names[nd.p] === 'SB' && a.lk))) limpA[nd.id] = i; });
+  const SIT = nodeSituations(L), LOCK = lockTables(SIT.keys)[ARCH.length];
+  POOL = { tree, strat: { offsets, data, limpA, limpRate: (id, c) => LOCK[SIT.key[id]][c * 3 + 1] } };
+  return POOL;
+}
+export const isLimpLine = (acts) => acts.includes('l');
+// Act index at `node` for code t: 'l' = the limp-entering call, 'c' = a plain call (never the limp), 'f'/'r' as named.
+function findAct(node, t) {
+  if (t === 'l') return node.acts.findIndex(x => x.t === 'c' && x.limp);
+  return node.acts.findIndex(x => x.t === t && !x.limp);
+}
+function walkTree(acts) {
+  if (isLimpLine(acts)) { const P = loadPool8(); return { tree: P.tree, strat: P.strat }; }
+  return { tree: treeFor(N), strat: loadPreflop8() };
+}
+
 // Same arithmetic as js/ranges.js preflopRanges (row normalised over node.acts.length).
 function actShare(strat, node, c, ai) {
+  if (strat.limpA && strat.limpA[node.id] >= 0) {
+    const li = strat.limpA[node.id], lp = strat.limpRate(node.id, c);
+    if (ai === li) return lp;
+    const off = strat.offsets[node.id], k = node.acts.length;
+    let sum = 0; for (let x = 0; x < k; x++) if (x !== li) sum += strat.data[off + c * k + x];
+    return (1 - lp) * (sum ? strat.data[off + c * k + ai] / sum : 1 / (k - 1));
+  }
   const off = strat.offsets[node.id], k = node.acts.length;
   let sum = 0; for (let x = 0; x < k; x++) sum += strat.data[off + c * k + x];
   return sum ? strat.data[off + c * k + ai] / sum : 1 / k;
@@ -28,7 +70,7 @@ function actShare(strat, node, c, ai) {
 /** Walk `acts` (array of 'f'|'c'|'r') down the 8-max tree. Returns
  *  { w169: {POS: Float32Array}, pot, stack, oop, ip, players, desc } or throws if off-tree / not heads-up. */
 export function lineRanges(acts) {
-  const strat = loadPreflop8(), tree = treeFor(N);
+  const { strat, tree } = walkTree(acts);
   const w = {}; for (const p of NAMES) w[p] = new Float32Array(169).fill(1);
   const bets = NAMES.map(n => (n === 'SB' ? 0.5 : n === 'BB' ? 1 : 0));
   const folded = NAMES.map(() => false);
@@ -36,11 +78,11 @@ export function lineRanges(acts) {
   const seq = [];
   for (const t of acts) {
     if (node.term) throw new Error('past the tree');
-    const ai = node.acts.findIndex(x => x.t === t && !x.limp);
+    const ai = findAct(node, t);
     if (ai < 0) throw new Error(`no action ${t} for ${NAMES[node.p]}`);
     const pos = NAMES[node.p];
     for (let c = 0; c < 169; c++) w[pos][c] *= actShare(strat, node, c, ai);
-    if (t === 'f') folded[node.p] = true; else if (t === 'c') bets[node.p] = Math.max(...bets); else bets[node.p] = node.acts[ai].to;
+    if (t === 'f') folded[node.p] = true; else if (t === 'c' || t === 'l') bets[node.p] = Math.max(...bets); else bets[node.p] = node.acts[ai].to;
     seq.push(pos + ':' + t);
     node = tree.nodes[node.acts[ai].next];
   }
@@ -57,10 +99,13 @@ export function lineRanges(acts) {
 
 /** Short readable name: e.g. BTN-BB-SRP, CO-BTN-3BP (opener first). */
 export function lineName(acts) {
-  const tree = treeFor(N); let node = tree.nodes[0]; const nf = [];
-  for (const t of acts) { const ai = node.acts.findIndex(x => x.t === t && !x.limp); if (t !== 'f') nf.push(NAMES[node.p] + t); node = tree.nodes[node.acts[ai].next]; }
+  const { tree } = walkTree(acts); let node = tree.nodes[0]; const nf = [];
+  for (const t of acts) { const ai = findAct(node, t); if (t !== 'f') nf.push(NAMES[node.p] + t); node = tree.nodes[node.acts[ai].next]; }
   const raises = nf.filter(x => x.endsWith('r')).length;
-  const kind = raises === 0 ? 'LMP' : raises === 1 ? 'SRP' : raises === 2 ? '3BP' : raises === 3 ? '4BP' : '5BP';
+  const limp = isLimpLine(acts);
+  // limp lines: LMP (limped, nobody raised), ISO (one raise over a limp), ISO3B (re-raised), ...
+  const kind = limp ? (raises === 0 ? 'LMP' : raises === 1 ? 'ISO' : raises === 2 ? 'ISO3B' : 'ISO4B')
+    : raises === 0 ? 'LMP' : raises === 1 ? 'SRP' : raises === 2 ? '3BP' : raises === 3 ? '4BP' : '5BP';
   const who = [...new Set(nf.map(x => x.slice(0, -1)))];
   return who.join('-') + '-' + kind + (nf.length > 2 + (raises > 1 ? raises - 1 : 0) ? '-' + nf.join('.') : '');
 }

@@ -1,7 +1,7 @@
 // Accept check for the flop library (separate code path from the solve). Scans data/club-flop-lib/<spec8>/,
 // checks every finished file, and rewrites data/club-flop-lib/manifest.json with the accepted ones only.
 // Rejected files stay on disk, out of the manifest; reasons go to tools/solve9/rejects.json.
-//   node tools/solve9/accept.js [--bar 1.0] [--dry]
+//   node tools/solve9/accept.js [--bar 1.0] [--dry] [--out <manifest file>]
 // Checks: (1) stamp consistent: spec sha == SOLVE-SPEC.md at HEAD and == the directory; stamp commit is an
 // ancestor of HEAD; every stamped input sha == that file at the stamped commit; the solve-deciding files are
 // unchanged from the stamped commit to HEAD; tree sizes == the live flop tree parsed from js/postflop-coach.js at
@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { canonicalFlop, parseCard, decodeNode, comboCardsOf } from '../../js/flop-lib.js';
 import { scoreHands } from '../../js/postflop/eval7.js';
 import { lineRanges, solverRanges } from './lines8.js';
+import { RAKE } from './run.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = path.join(ROOT, 'data/club-flop-lib');
@@ -27,7 +28,8 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 // Files that decide a solve's numbers: must be byte-identical from the stamped commit to HEAD.
 export const FROZEN = ['SOLVE-SPEC.md', 'js/postflop/solver.js', 'js/postflop/eval7.js', 'js/postflop/wasm-loader.js', 'wasm/kernels.wasm',
-  'js/preflop-tree.js', 'data/preflop-8.bin.gz', 'tools/solve9/lines8.js', 'tools/solve9/run.js'];
+  'js/preflop-tree.js', 'data/preflop-8.bin.gz', 'tools/solve9/lines8.js', 'tools/solve9/run.js',
+  'data/preflop-8-pool.bin.gz', 'js/preflop-pool.js', 'js/preflop-limp.js', 'tools/pool-lock.js', 'js/bots.js'];
 
 /** The live flop sizes object literal in js/postflop-coach.js (text at HEAD). */
 export function liveFlopSizes(src) {
@@ -61,6 +63,7 @@ export function checkFile(rel, body, { bar, head, headSpecSha }) {
   const live = once('live:' + head, () => liveFlopSizes(git('show', `${head}:js/postflop-coach.js`)));
   if (!live || JSON.stringify(live) !== JSON.stringify(S.sizes)) why.push('tree sizes != live flop tree in js/postflop-coach.js');
   if (S.depthLimited !== true) why.push('not the live depth-limited flop tree');
+  if (!S.rake || S.rake.pct !== RAKE.pct || S.rake.capBB !== RAKE.capBB || S.rake.chipBB !== RAKE.chipBB) why.push('rake != the spec rake (5% cap 6 BB, 0.1 BB chips)');
   if (line !== body.line || S.line !== body.line || fname !== body.flop + '.json' || S.flop !== body.flop || S.acts !== body.acts) why.push('line/flop disagree with path or stamp');
   const board = [0, 2, 4].map(i => parseCard(body.flop.slice(i, i + 2)));
   if (canonicalFlop(board).key !== body.flop) why.push('flop not canonical');
@@ -166,7 +169,7 @@ function main() {
   man.accepted = ok; man.rejected = bad;
   if (!process.argv.includes('--dry')) {
     fs.mkdirSync(LIB, { recursive: true });
-    fs.writeFileSync(path.join(LIB, 'manifest.json'), JSON.stringify(man));
+    fs.writeFileSync(arg('out', null) ? path.resolve(ROOT, arg('out')) : path.join(LIB, 'manifest.json'), JSON.stringify(man));
     fs.writeFileSync(path.join(ROOT, 'tools/solve9/rejects.json'), JSON.stringify(rejects, null, 1));
   }
   const per = {}; for (const L of Object.values(man.lines)) per[L.line] = Object.keys(L.files).length;

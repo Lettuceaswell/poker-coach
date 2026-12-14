@@ -1,5 +1,8 @@
 // Build tools/solve9/plan.json: the job order for the night.
 //   node tools/solve9/plan.js --freq tools/solve9/line-freq.json --lines 30 [--seed 9]
+//   rake-night (2026-12-14): --freq tools/solve9/line-freq-v2.json --base <old plan.json> --lines 60 --keep 14000
+//   keeps every line of the old plan, then adds the most frequent other lines (limp lines included) up to 60;
+//   every line's share comes from the --freq file.
 // Lines: the most frequent on-tree heads-up flop lines for the hero at a ClubWPT table (tools/solve9/line-freq.js).
 // Flops: all 1755 canonical flops (js/flop-lib.js canonicalFlop), weight = raw flops each stands for.
 // Order: a weighted random order over (line, flop) with weight = line share x flop weight (Efraimidis-Spirakis
@@ -21,7 +24,11 @@ export function canonicalFlops() {
   return m;
 }
 const flops = canonicalFlops();
-const lines = freq.rows.filter(r => r.acts !== 'off-tree').slice(0, NL).map(r => {
+const rowsOn = freq.rows.filter(r => r.acts !== 'off-tree');
+const baseActs = arg('base', null) ? JSON.parse(fs.readFileSync(arg('base'), 'utf8')).lines.map(l => l.acts) : [];
+for (const a of baseActs) if (!rowsOn.some(r => r.acts === a)) throw new Error('base line missing from --freq: ' + a);
+const picked = [...rowsOn.filter(r => baseActs.includes(r.acts)), ...rowsOn.filter(r => !baseActs.includes(r.acts))].slice(0, Math.max(NL, baseActs.length));
+const lines = picked.map(r => {
   const lr = lineRanges(r.acts.split(','));
   return { line: lineName(r.acts.split(',')), acts: r.acts, share: r.share, n: r.n, pot: lr.pot, stack: lr.stack, oop: lr.oop, ip: lr.ip };
 });

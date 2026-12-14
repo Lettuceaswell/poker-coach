@@ -8,11 +8,23 @@ import { makeBot, decide } from '../../js/bots.js';
 import { treeFor, handClass, strategyAt } from '../../js/coach.js';
 import * as C from '../score/v7/pool-config.js';
 import { mulberry32 } from '../pool-stats.js';
-import { NAMES, loadPreflop8, lineName } from './lines8.js';
+import { NAMES, loadPreflop8, lineName, loadPool8 } from './lines8.js';
+// --pool-tree: walk the limp-aware pool tree (js/preflop-pool.js, one limper) instead of the Balanced tree, so open-limp
+// lines are tracked ('l' = the limp-entering call). The hero plays Balanced preflop-8 at base nodes (ids preserved) and
+// the pool strategy at limp-extension nodes. Rake is pool-config's (C.RAKE), which only changes bot stacks, not lines.
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const HANDS = +arg('hands', 40000), SEED = +arg('seed', 7);
-const rng = mulberry32(SEED), strat = loadPreflop8(), tree = treeFor(8), BB = 10;
+const POOLTREE = process.argv.includes('--pool-tree');
+const rng = mulberry32(SEED), strat = loadPreflop8(), BB = 10;
+const baseTree = treeFor(8), POOL = POOLTREE ? loadPool8() : null, tree = POOLTREE ? POOL.tree : baseTree;
+const baseCount = baseTree.nodes.length;
+// pool row share (full row, file order)
+function poolMix(node, cls) {
+  const off = POOL.strat.offsets[node.id], k = node.acts.length, d = POOL.strat.data;
+  let sum = 0; for (let i = 0; i < k; i++) sum += d[off + cls * k + i];
+  return node.acts.map((_, i) => (sum ? d[off + cls * k + i] / sum : 1 / k));
+}
 const g = new Game({ sb: 5, bb: 10, rng, rake: { pct: C.RAKE.pct, capBB: C.RAKE.capBB } });
 let taken = new Set();
 for (let i = 0; i < 8; i++) g.addPlayer({ ...(i === 0 ? { name: 'Hero', isHero: true } : makeBot(taken, rng, { pool: 'clubwpt' })), stack: 1000 });
@@ -31,17 +43,27 @@ for (let h = 0; h < HANDS; h++) {
       const pos = NAMES.indexOf(labels[s]);
       let d;
       if (on && !node.term && node.p === pos && s === H) {
-        const mix = strategyAt(strat, node, handClass(g.players[H].cards));
-        let r = rng(), ai = 0; for (; ai < mix.length - 1; ai++) { r -= mix[ai]; if (r <= 0) break; }
-        const a = node.acts[ai];
+        const cls = handClass(g.players[H].cards);
+        let a;
+        if (POOLTREE && node.id >= baseCount) {
+          const mix = poolMix(node, cls);
+          let r = rng(), ai = 0; for (; ai < mix.length - 1; ai++) { r -= mix[ai]; if (r <= 0) break; }
+          a = node.acts[ai];
+        } else {
+          const bn = baseTree.nodes[node.id];
+          const mix = strategyAt(strat, bn, cls);
+          let r = rng(), ai = 0; for (; ai < mix.length - 1; ai++) { r -= mix[ai]; if (r <= 0) break; }
+          a = bn.acts[ai];
+        }
         d = a.t === 'f' ? { type: 'fold' } : a.t === 'c' ? { type: 'call' } : { type: 'raise', to: Math.round(a.to * BB) };
       } else d = s === H ? decide(g, s, rng) : decide(g, s, rng);
       const before = g.history.length;
       g.act(d.type, d.to);
       const e = g.history[before];
       if (on) {
-        const t = e.type === 'fold' ? 'f' : e.type === 'raise' ? 'r' : 'c';
-        const ai = node.term || node.p !== pos ? -1 : node.acts.findIndex(x => x.t === t && !x.limp);
+        let t = e.type === 'fold' ? 'f' : e.type === 'raise' ? 'r' : 'c';
+        let ai = node.term || node.p !== pos ? -1 : node.acts.findIndex(x => x.t === t && !x.limp);
+        if (POOLTREE && ai < 0 && t === 'c' && !node.term && node.p === pos) { ai = node.acts.findIndex(x => x.t === 'c' && x.limp); if (ai >= 0) t = 'l'; }
         // a raise off the tree size still maps to 'r' (live preflopRanges does the same); limps / extra callers leave the tree
         if (ai < 0) { on = false; offWhy.set(`${labels[s]}:${t}`, (offWhy.get(`${labels[s]}:${t}`) || 0) + 1); }
         else { acts.push(t); node = tree.nodes[node.acts[ai].next]; }
@@ -67,4 +89,4 @@ console.log(`hands ${HANDS}, heads-up flops ${huFlops}, hero heads-up flops ${he
 let cum = 0; for (const r of rows.slice(0, 40)) { cum += r.share; console.log(`${(100 * r.share).toFixed(2).padStart(6)}%  cum ${(100 * cum).toFixed(1).padStart(5)}%  ${r.name.padEnd(22)} ${r.acts}`); }
 console.log('top off-tree causes:', [...offWhy.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', '));
 const out = arg('json', null);
-if (out) fs.writeFileSync(out, JSON.stringify({ hands: HANDS, seed: SEED, rake: C.RAKE, huFlops, heroFlops, offTree, rows }, null, 1));
+if (out) fs.writeFileSync(out, JSON.stringify({ hands: HANDS, seed: SEED, rake: C.RAKE, poolTree: POOLTREE, huFlops, heroFlops, offTree, rows }, null, 1));

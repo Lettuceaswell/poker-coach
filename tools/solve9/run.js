@@ -19,8 +19,13 @@ export const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(pat
 // Files whose content decides a solve. Must be clean vs HEAD before a run; their sha256 goes in every stamp.
 export const PINNED = ['SOLVE-SPEC.md', 'js/postflop/solver.js', 'js/postflop/eval7.js', 'js/postflop/wasm-loader.js', 'wasm/kernels.wasm',
   'js/postflop-coach.js', 'js/coach.js', 'js/preflop-tree.js', 'js/flop-lib.js', 'data/preflop-8.bin.gz', 'data/eq169.bin',
-  'tools/solve9/run.js', 'tools/solve9/lines8.js'];
+  'tools/solve9/run.js', 'tools/solve9/lines8.js',
+  // limp lines (acts with 'l'): ranges from the pool preflop file on the limp-aware tree, limp rate from the pool lock
+  'data/preflop-8-pool.bin.gz', 'js/preflop-pool.js', 'js/preflop-limp.js', 'tools/pool-lock.js', 'js/bots.js'];
 
+// ClubWPT rake (SOLVE-SPEC.md section 1/3): 5% of the pot, cap 6 BB at 0.05/0.10, floored to whole chips (0.1 BB),
+// paid by the winner; the uncalled part of a bet is not raked. Same object the live phone solve passes at the ClubWPT table.
+export const RAKE = Object.freeze({ pct: 0.05, capBB: 6, chipBB: 0.1 });
 export function inputShas() { const o = {}; for (const f of PINNED) o[f] = sha(f); return o; }
 
 function git(...a) { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim(); }
@@ -61,7 +66,7 @@ export function solveOne({ acts, flop, secs, target, deadlineMs, checkEvery = 10
   const lr = lineRanges(acts.split(','));
   const board = [0, 2, 4].map(i => parseCard(flop.slice(i, i + 2)));
   const ranges = solverRanges(lr, board);
-  const s = createSolver({ board, pot: lr.pot, stack: lr.stack, ranges, sizes: LIVE_FLOP_SIZES, maxMemoryBytes: 650e6 });
+  const s = createSolver({ board, pot: lr.pot, stack: lr.stack, ranges, sizes: LIVE_FLOP_SIZES, rake: RAKE, maxMemoryBytes: 650e6 });
   const t0 = Date.now(); let it = 0, ex = Infinity, lastCheck = t0, checks = [];
   const stopAt = Math.min(t0 + secs * 1000, deadlineMs);
   while (Date.now() < stopAt) {
@@ -72,8 +77,9 @@ export function solveOne({ acts, flop, secs, target, deadlineMs, checkEvery = 10
     }
   }
   ex = s.exploitability();
+  const nashConv = s.nashConv();
   const took = (Date.now() - t0) / 1000;
-  return { lr, nodes: storeNodes(s), iterations: s.step(0), exploit: ex, secs: took, checks };
+  return { lr, nodes: storeNodes(s), iterations: s.step(0), exploit: ex, nashConv, secs: took, checks };
 }
 
 async function main() {
@@ -105,9 +111,9 @@ async function main() {
     catch (e) { log(`fail ${job.line} ${job.flop}: ${e.message}`); continue; }
     const stamp = {
       specSha, commit, inputs: shas, line: job.line, acts: job.acts, flop: job.flop, pot: r.lr.pot, stack: r.lr.stack,
-      rake: 'not modelled postflop (solver is chip-EV zero-sum; same as the live phone solve)', sizes: LIVE_FLOP_SIZES,
+      rake: { ...RAKE, note: 'winner pays floor(min(5% pot, 6 BB)) to 0.1 BB; uncalled bet not raked; same as the live ClubWPT phone solve' }, sizes: LIVE_FLOP_SIZES,
       depthLimited: true, seed: 'deterministic (no RNG; fixed leaf-sample rotation)', seconds: +r.secs.toFixed(1),
-      iterations: r.iterations, exploitPct: +r.exploit.toFixed(4), checks: r.checks, backend: solverBackend(),
+      iterations: r.iterations, exploitPct: +r.exploit.toFixed(4), nashConvPct: +r.nashConv.toFixed(4), checks: r.checks, backend: solverBackend(),
       host: os.hostname(), runner, finished: new Date().toISOString(), deadlineHit: Date.now() >= deadlineMs,
     };
     const body = { v: 1, stamp, line: job.line, acts: job.acts, flop: job.flop, pot: r.lr.pot, stack: r.lr.stack, oop: r.lr.oop, ip: r.lr.ip, nodes: r.nodes };
