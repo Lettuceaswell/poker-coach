@@ -2426,7 +2426,7 @@ const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const lowFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 function drillAim() {
   if (isClub()) {
-    const top = CP.drillTop(), first = CP.topLeak(); // HEAL W1-LEDGER: drills exist for the 7 original leak types, not yet for over-folding
+    const top = CP.drillTop(), first = CP.topLeak(); // drills exist for all 8 leak types (over-fold since 2026-12-14)
     return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your ${first && first.id === top.id ? 'top' : 'top drillable'} postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
       : { club: true, id: null, name: '', button: 'Postflop drills (no postflop leak recorded yet)' };
   }

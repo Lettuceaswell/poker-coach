@@ -18,11 +18,11 @@ import { tierOf } from './br-view.js';
 import { legacyClassOf } from './handclass.js';
 import { gradeWithheld } from './trust-gate.js';
 
-// LEAK_IDS: the seven drill-backed types (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
+// LEAK_IDS: the eight drill-backed types (over-fold since 2026-12-14; it shares light-call's family, so "fixed N of 7" is unchanged) (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
 // BOOK_IDS adds the "other spots" bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
-export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call'];
+export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call', 'club-post-over-fold'];
 export const OVER_FOLD = 'club-post-over-fold', OTHER = 'club-post-other';
-export const RECORD_IDS = [...LEAK_IDS, OVER_FOLD];
+export const RECORD_IDS = [...LEAK_IDS]; // over-fold joined LEAK_IDS 2026-12-14 (its own drill spots)
 export const BOOK_IDS = [...RECORD_IDS, OTHER];
 // the two halves of one decision type: a close needs skill on both (B-097 + the one-button gate)
 export const FAMILY = { 'club-post-light-call': ['club-post-light-call', OVER_FOLD], [OVER_FOLD]: ['club-post-light-call', OVER_FOLD] };
