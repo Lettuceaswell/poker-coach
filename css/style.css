@@ -1537,3 +1537,21 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .wu-start { margin-top: 22px; min-height: 56px; font-size: 18px; }
 .wu-rem { list-style: none; padding: 0; margin: 8px 0 20px; }
 .wu-rem li { padding: 12px 0; border-bottom: 1px solid var(--line, #3a3a3c); font-size: 17px; line-height: 1.35; }
+/* PHASE-B W2: Table Rating card, weekly check-up tile, the rating moment and the spot line (13 px floor, 44 px taps) */
+.rate-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; margin: 0 0 12px; border: 1.5px solid var(--line); border-radius: 16px; color: var(--text); cursor: pointer; }
+.rate-card .rc-k { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.rate-card .rc-k .alab { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 6px; color: var(--dim); }
+.rate-card .rc-num { font-size: 18px; color: var(--text); }
+.rate-card .rc-num b { font-size: 40px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.rate-card .rc-band { font-size: 18px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.rate-card .rc-none { font-size: 22px; font-weight: 700; }
+.rate-card .rc-spark { display: block; color: var(--text); opacity: .85; margin: 2px 0; }
+.rate-card .rc-sub, .rate-card .rc-bal { font-size: 14px; color: var(--dim); margin: 0; }
+.rate-card .rc-go { margin-top: 8px; height: 48px; font-size: 17px; }
+.ck-tile { display: flex; flex-direction: column; gap: 2px; text-align: left; min-height: 56px; padding: 10px 14px; margin: 0 0 12px; border: 1.5px solid var(--line); border-radius: 14px; color: var(--text); }
+.ck-tile .ck-k { font-size: 17px; font-weight: 700; }
+.ck-tile .ck-s { font-size: 14px; color: var(--dim); }
+.rate-moment { margin: 8px 0; }
+.rate-moment .rm-line { margin: 0; font-size: 17px; }
+.rate-moment .rm-big { margin: 2px 0 0; }
+.rv-spot-rating { margin: 4px 0; font-variant-numeric: tabular-nums; }
