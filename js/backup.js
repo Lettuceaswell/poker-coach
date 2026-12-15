@@ -37,6 +37,7 @@ export const PLAY_STORES = {
   'pc-concepts-v1': (o) => k0(o.items) || Object.keys(o).some(k => k !== 'items' && k !== 'v'),
   'poker-coach-progress-v1': (o) => n0(o.sessions),
   'pc-rating-v1': (o) => n0(o.log),
+  'pc-checkup-v1': (o) => !!o.weeks && Object.values(o.weeks).some(w => w && Array.isArray(w.answers) && w.answers.length > 0),
   'pf-drill-q': (o) => (isObj(o) ? num(o.n) || n0(o.q) : !!o),
 };
 const appKey = (k) => /^(pc-|poker-coach-|pf-)/.test(k);

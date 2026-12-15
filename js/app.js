@@ -55,6 +55,8 @@ import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
+import * as RT from './rating.js';
+import * as RU from './rating-ui.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -2586,18 +2588,71 @@ async function startWarm(st) {
   const leaks = CP.rankedLeaks().filter(l => CLUB_LEAK_IDS.includes(l.id) && !l.unproven).map(l => l.id);
   const day = dayOf(), plan = WU.planWarmup(st, { spots, leaks, due: PD.dueIds(day), shown: PD.load().shown, today: day, checkup, pace: measuredPace() });
   if (!plan.length) { openPanel('Warm up', '<p>No warm-up spots could be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
-  CLUBL.runWarm(plan, { topLeak: leaks[0] || null, onEnd: (R) => warmEnd(R, leaks) });
+  CLUBL.runWarm(plan, { topLeak: leaks[0] || null, onEnd: (R, o = {}) => warmEnd(R, leaks, o.moment || '') });
 }
-function warmEnd(R, leaks) {
+function warmEnd(R, leaks, moment = '') {
   const n = R.length, right = R.filter(r => !r.miss).length, rem = WU.reminders(R, leaks);
   openPanel('Warm up', `<div class="rung-screen wu-end" data-wu-end data-wu-right="${right}" data-wu-n="${n}">
-    <h3 class="rung-title" data-wu-score>Warmed up: ${right} of ${n}.</h3>
+    <h3 class="rung-title" data-wu-score>Warmed up: ${right} of ${n}.</h3>${moment}
     <p class="wu-q">3 reminders for tonight</p>
     <ul class="wu-rem">${rem.map(r => `<li data-wu-reminder="${r.id}"${r.missed ? ` data-wu-missed="${r.missed}"` : ''}>${esc(r.text)}</li>`).join('')}</ul>
     <button class="btn primary wide wu-start" type="button" data-wu-go>Go play</button></div>`, '', { replace: true });
   panelView().querySelector('[data-wu-go]').addEventListener('click', () => { closePanel(); showMenu(); });
 }
 $('modeWarm').addEventListener('click', openWarm);
+// ---------- PHASE-B W2: Table Rating on Home, the placement test, the weekly check-up (SPEC "The high score" #1-#4, #7, #8) ----------
+// Every number is read from pc-rating-v1 (js/rating.js) or pc-checkup-v1 (js/rating-ui.js). ClubWPT Home only.
+const nowMs = () => (window.__pcNow ? window.__pcNow() : Date.now()); // tests fake the date (next ISO week)
+function rateHomeHTML() {
+  const card = RU.rateCardHTML(RT.get('table'), RT.get('balanced'), RT.load().log, nowMs());
+  const wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup(), w = ck.weeks[wk];
+  const tile = RU.weekDone(ck, wk) ? '' : `<button class="ck-tile" type="button" data-checkup-go data-week="${wk}"><span class="ck-k">Weekly check-up</span><span class="ck-s">${w && w.answers.length ? `${w.answers.length} of ${w.ids.length} done · finish it` : '20 spots, no hints · the same test idea every week'}</span></button>`;
+  return card + tile;
+}
+async function startPlacement() {
+  closePanel();
+  const spots = await CLUBL.warmSpots(), o = PD.load(), seen = new Set([...Object.keys(o.shown), ...Object.keys(o.items)].map(String));
+  const ratings = PD.spotRatingSets ? (PD.spotRatingSets() || {}).drills : null;
+  const plan = RU.pickPlacement(spots, ratings, { seen: { has: (id) => seen.has(String(id)) } });
+  if (!plan.length) { openPanel('Placement test', '<p>The placement spots could not be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
+  CLUBL.runSet(plan, { kind: 'placement', noHint: true, onEnd: placementEnd });
+}
+function placementEnd(R, o = {}) {
+  const p = RT.get('table');
+  openPanel('Placement test', `<div class="rung-screen pl-end" data-placement-end data-n="${R.length}">
+    ${p ? `<h3 class="rung-title" data-start-rating="${Math.round(p.r)}" data-band="${RT.band(p)}">Your starting Table Rating: ${Math.round(p.r)} ±${RT.band(p)}</h3>
+    <p>It firms up as you play drills and the check-up.</p>` : '<h3 class="rung-title">No rating yet</h3><p>These spots are not rated yet, so no number could be set.</p>'}
+    <p class="small dim">${R.filter(r => !r.miss).length} of ${R.length} right${o.stopped ? ' (stopped early)' : ''}.</p>${o.moment || ''}
+    <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
+  panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
+}
+async function startCheckup() {
+  closePanel();
+  const spots = await CLUBL.checkupSpots(), wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup();
+  if (!spots.length) { openPanel('Weekly check-up', '<p>The check-up spots could not be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
+  let w = ck.weeks[wk];
+  if (!w) { w = ck.weeks[wk] = { ids: RU.pickCheckup(spots, wk, ck).map(s => s.id), answers: [] }; RU.saveCheckup(ck); }
+  const byId = new Map(spots.map(s => [s.id, s])), done = new Set(w.answers.map(a => a.id));
+  const plan = w.ids.filter(id => !done.has(id)).map(id => byId.get(id)).filter(Boolean);
+  if (!plan.length) return checkupEnd([], {});
+  const seenBefore = new Set(); for (const [k, x] of Object.entries(ck.weeks)) if (k !== wk) x.answers.forEach(a => seenBefore.add(a.id));
+  CLUBL.runSet(plan, { kind: 'checkup', noHint: true, onEnd: checkupEnd, onAnswer: (sp, a) => {
+    const c = RU.loadCheckup(), cw = c.weeks[wk];
+    if (!cw.answers.some(x => x.id === sp.id)) cw.answers.push({ id: sp.id, key: a.key, ok: a.ok, lossBB: Math.round(100 * (a.lossBB || 0)) / 100 });
+    RU.saveCheckup(c);
+    const rating = RT.rateDecision({ track: 'table', id: 'ck' + sp.id, spot: PD.spotRating(sp), ok: a.ok, kind: 'checkup', first: !seenBefore.has(sp.id), day: dayOf() });
+    return { ok: a.ok, first: !seenBefore.has(sp.id), fixed: null, retired: false, rating };
+  } });
+}
+function checkupEnd(R, o = {}) {
+  const wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup(), w = ck.weeks[wk], cur = RU.checkupScore(w), lw = RU.lastWeek(ck, wk), prev = lw ? RU.checkupScore(ck.weeks[lw]) : null;
+  const left = w ? w.ids.length - w.answers.length : 0;
+  openPanel('Weekly check-up', `<div class="rung-screen ck-end" data-checkup-end data-left="${left}">
+    ${left ? `<h3 class="rung-title">Check-up saved: ${w.answers.length} of ${w.ids.length} done</h3><p class="small">${left} left. The Home tile picks up where you stopped.</p>` : RU.checkupResultHTML(cur, prev)}
+    ${o.moment || ''}
+    <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
+  panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
+}
 // Today (js/today.js): the daily session
 const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
@@ -2675,7 +2730,7 @@ function paintClubHome() {
   const st = STAGE.getStage(), k = climbModel(st), top = CP.topLeak(), next = (CP.rankedLeaks()[0] || null);
   const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: k.fixed, of: k.of, next: next ? goalName(next.id, next.words) : null }));
   const totalN = STAGE.inputs().graded; // HEAL: the ledger's all-time graded spots (the same count as Progress; the club-post record when the hand store is empty)
-  el.innerHTML = homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
+  el.innerHTML = rateHomeHTML() + homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
   el.dataset.stage = st.stage;
   clubStartHero();
   defineIn(el);
@@ -2704,6 +2759,8 @@ $('menu').addEventListener('click', (e) => {
   if (fr) { const v = fr.dataset.frNext; STAGE.patchClimb(v === 'done' ? { firstRunDone: Date.now() } : { firstRunAt: +v }); paintClubHome(); paintSixClimb(); return; }
   if (e.target.closest('[data-orbit-x]')) { STAGE.patchClimb({ orbit: null }); paintClubHome(); paintSixClimb(); return; }
   if (e.target.closest('[data-orbit-go]')) { const o = STAGE.loadClimb().orbit; STAGE.patchClimb({ orbit: null }); const hs = o ? orbitHands(H, o.key) : []; paintClubHome(); paintSixClimb(); if (hs.length) openOrbitReview(hs); return; }
+  if (e.target.closest('#clubHome [data-placement]')) { markClubMoments(); startPlacement(); return; }
+  if (e.target.closest('#clubHome [data-checkup-go]')) { markClubMoments(); startCheckup(); return; }
   const go = e.target.closest('#clubHome [data-go], #sixClimb [data-go]');
   if (go) { if (go.dataset.go === 'leaks') openLeaks(); else if (go.dataset.go === 'lab') openLab(featCtx()); else openPanel('Progress', progressPanelHTML() + clubProgressHTML()); }
 });

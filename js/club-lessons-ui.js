@@ -18,6 +18,8 @@ import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
 import * as LEDGER from './ledger.js';
 import { getStage } from './stage.js';
+import * as RT from './rating.js';
+import * as RU from './rating-ui.js'; // PHASE-B W2: the rating moment, the spot line, placement and check-up
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let DATA = null, loading = null;
@@ -101,12 +103,14 @@ export function installClubLessons(ctx) {
   const hydrate = (r) => ({ ...r, spot: POST ? POST.spots.find(x => x.id === r.id) || null : null });
   // B-137: the set is saved after every answer; a reload or a later visit picks it up
   function persist() {
-    if (!S || !S.sess || S.kind === 'rung' || S.kind === 'warm') return;
-    PD.saveRun({ day: dayOf(), kind: S.kind, runId: S.runId, topLeak: S.topLeak, focusLesson: S.focusLesson, focusLabel: S.focusLabel, snap: S.sess.snapshot(), total0: total0(),
+    if (!S || !S.sess || S.kind === 'rung' || SET_KINDS.has(S.kind)) return;
+    PD.saveRun({ day: dayOf(), kind: S.kind, runId: S.runId, topLeak: S.topLeak, focusLesson: S.focusLesson, focusLabel: S.focusLabel, i0: S.i0, snap: S.sess.snapshot(), total0: total0(),
       scoredDone: S.results.length, results: S.results.map(lean), returns: (S.returns || []).map(lean), acc: Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), itemSecs: S.itemSecs || [], limit: S.limit || 0 });
   }
   const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
-  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', warm: 'Warm-up', today: 'Today' }[kind] || 'Today');
+  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', warm: 'Warm-up', today: 'Today', placement: 'Placement test', checkup: 'Weekly check-up' }[kind] || 'Today');
+  // PHASE-B W2: the rating moment of a set (RT.since from the log index at its start) and the one-line head of its biggest move
+  const momentOf = (rows) => (!['today', 'placement', 'checkup'].includes(S.kind) ? '' : RU.momentHTML(S.i0 != null ? RT.since(S.i0) : null, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }));
   function itemHTML(it) {
     const d = CL.LESSONS[it.lesson].drills[it.drill], total = total0();
     const lab = { rung: 'Drill', drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
@@ -187,7 +191,7 @@ export function installClubLessons(ctx) {
   function finish(stopped = false, paused = false) {
     if (!S || S.finished) return;
     const R = S.results, done = R.length;
-    if (S.kind === 'warm') { S.finished = true; if (stopped && !done) { closeP(); return; } return S.onEnd(R, { stopped, total: total0() }); } // W1-WARM: its own end card (app.js)
+    if (SET_KINDS.has(S.kind)) { S.finished = true; if (stopped && !done) { closeP(); return; } return S.onEnd(R, { stopped, total: total0(), moment: momentOf(R) }); } // W1-WARM / PHASE-B W2: their own end cards (app.js)
     // B-051: Stop before any answer just closes; nothing is saved
     if (stopped && !done) { S.finished = true; PD.clearRun(S.kind); closeP(); return; }
     S.finished = true;
@@ -228,6 +232,7 @@ export function installClubLessons(ctx) {
       <h3 class="rung-title">${head}</h3>
       ${resumable ? `<p class="small" data-saved>Saved. ${total - done} left in this set; Start picks up at item ${done + 1}.</p>` : ''}
       <p data-club-score>${right} of ${done} right${miss ? `, ${miss} missed` : ''}.</p>
+      ${momentOf(R)}
       ${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
       ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}
       ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}
@@ -278,17 +283,17 @@ export function installClubLessons(ctx) {
   const SURE = [['guess', 'Guess'], ['think', 'Think so'], ['sure', 'Sure']];
   function postItemHTML(it) {
     const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
-    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up' }[S.kind];
+    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up', placement: 'Placement test', checkup: 'Check-up' }[S.kind];
     const nm = STREET[sp.street];
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
     // B-010: a neutral prompt before he answers; the leak sentence and its lesson only after the reveal; the hint asks, never tells
-    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
+    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-set="${sp.set || 'drills'}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${it.review === 'missed' ? ' · like a spot you missed' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>${sp.reads && sp.reads.length ? `
       <p class="drill-line" data-reads>${readsHTML(sp.reads, esc, { compact: true, bettor: bettorOf(sp.line) })}</p>` : ''}
       <p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
-      ${hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
+      ${S.noHint ? '' : hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
       <div class="${actsClass(sp.opts.map(o => o.label))}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
@@ -311,7 +316,9 @@ export function installClubLessons(ctx) {
       let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const unscored = it.review === 'missed'; // B-018 (drills lane): an in-session return is practice, kept apart from the score
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
-      const out = PD.answerSlot(S.sess, it, { key: ch.key, mistake, loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
+      // the check-up never touches the drill schedule (its spots are not drills, and their ids are their own): the rating and pc-checkup-v1 only
+      const out = S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
+        : PD.answerSlot(S.sess, it, { key: ch.key, mistake, loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
       if (sure) PD.noteSure(sure, !mistake);
       const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
@@ -332,7 +339,7 @@ export function installClubLessons(ctx) {
       // B-190: a returned miss answered right with a different answer is a moment of its own, with the BB it was costing
       const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. You missed a spot like this${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
-      v.querySelector('.drill-out').innerHTML = `${fixedHTML}<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>${sureHTML}
+      v.querySelector('.drill-out').innerHTML = `${fixedHTML}<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}${sureHTML}
         <p class="small rv-why" data-why>${esc(rz ? rz.line : firstSentence(reason))}</p>${rz ? `<p class="small why-next" data-next>${esc(rz.next)}</p>` : ''}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
@@ -373,15 +380,15 @@ export function installClubLessons(ctx) {
       const sess = PD.restoreSession(run.snap, POST.spots, run.topLeak);
       if (sess) {
         S = { kind: sk, items: sess.slots, sess, i: sess.pos, results: run.results.map(hydrate), returns: (run.returns || []).map(hydrate), t0: Date.now(), acc: run.acc || 0, post: true, topLeak: run.topLeak, focusLesson: run.focusLesson, focusLabel: run.focusLabel, runId: run.runId, itemSecs: run.itemSecs || [] };
-        S.visit0 = S.results.length + S.returns.length; S.limit = kind === 'quick' ? QUICK_N : 0;
+        S.visit0 = S.results.length + S.returns.length; S.limit = kind === 'quick' ? QUICK_N : 0; S.i0 = run.i0 != null ? run.i0 : RT.logLength(); sess.rkind = RKIND[sk];
         return showItem();
       }
     }
     PD.clearRun(sk);
     const c = planCounts(sk), lessonId = SUPERSEDED.has(foc.id) ? (CL.rank(DATA).find(r => !SUPERSEDED.has(r.id)) || { id: foc.id }).id : foc.id;
     const plan = PD.planDay(POST.spots, { topLeak, n: c.n, day, lessons: sk !== 'warmup' && !lessonEasy(lessonId) });
-    const sess = PD.makeSession(plan, topLeak);
-    S = { kind: sk, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, focusLesson: foc.id, runId: 'r' + Date.now().toString(36), itemSecs: [], visit0: 0, limit: kind === 'quick' ? QUICK_N : 0,
+    const sess = PD.makeSession(plan, topLeak); sess.rkind = RKIND[sk];
+    S = { kind: sk, i0: RT.logLength(), items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, focusLesson: foc.id, runId: 'r' + Date.now().toString(36), itemSecs: [], visit0: 0, limit: kind === 'quick' ? QUICK_N : 0,
       focusLabel: topLeak ? PD.leakName(topLeak) : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
     if (sk === 'today' && !opts.direct && kind !== 'quick') return todayCard();
     showItem();
@@ -409,18 +416,27 @@ export function installClubLessons(ctx) {
   // the Quick button lives in the home status line, which app.js repaints; one delegated listener serves every copy
   document.addEventListener('click', (e) => { const q = e.target.closest && e.target.closest('[data-club-quick]'); if (q) { e.stopPropagation(); closeP(); startQuick(); } }, true);
   // W1-WARM: a warm-up set chosen by js/warmup.js, played on the same item screen and reveal as Drills (no in-session returns: it stays short)
-  async function runWarm(spots, { topLeak = null, onEnd } = {}) {
-    const sess = PD.makeSession({ slots: spots.map(sp => ({ kind: 'post', spot: sp })), pool: POST ? POST.spots : spots }, topLeak);
-    sess.maxRet = 0;
-    S = { kind: 'warm', items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, runId: 'w' + Date.now().toString(36), itemSecs: [], visit0: 0, limit: 0, onEnd };
+  // PHASE-B W2: the placement test and the weekly check-up use the same item screen. kind: warm | placement | checkup;
+  // noHint: a test (no hint before answering); onAnswer (check-up): books the answer instead of the drill schedule
+  async function runSet(spots, { kind = 'warm', topLeak = null, onEnd, noHint = false, onAnswer = null } = {}) {
+    await loadPost();
+    const sess = PD.makeSession({ slots: spots.map(sp => ({ kind: 'post', spot: sp })), pool: kind === 'warm' && POST ? POST.spots : spots }, topLeak);
+    sess.maxRet = 0; sess.rkind = { warm: 'warmup', placement: 'placement', checkup: 'checkup' }[kind];
+    S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, runId: kind[0] + Date.now().toString(36), itemSecs: [], visit0: 0, limit: 0, onEnd, noHint, onAnswer, i0: RT.logLength() };
     showItem();
   }
+  const runWarm = (spots, o = {}) => runSet(spots, { ...o, kind: 'warm' });
+  // the check-up spots (data/checkup-spots.json), tagged set 'checkup' so spotRating reads sets.checkup. Never loaded by a drill path.
+  let CHECK = null;
+  const checkupSpots = async () => { if (CHECK) return CHECK; await loadPost(); try { const d = await (await fetch(new URL('../data/checkup-spots.json', import.meta.url))).json(); CHECK = (d.spots || []).filter(keepSpot).map(s => ({ ...s, set: 'checkup' })); } catch { CHECK = []; } return CHECK; };
   const warmSpots = async () => { await loadPost(); return POST ? POST.spots : []; };
-  return { runWarm, warmSpots, openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
+  return { runWarm, runSet, checkupSpots, warmSpots, openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
 }
 
 // ---------- pure helpers (node-importable) ----------
 const r1 = (x) => Math.round(x * 10) / 10;
+const SET_KINDS = new Set(['warm', 'placement', 'checkup']);
+const RKIND = { drills: 'drill', today: 'today', warmup: 'warmup' }; // the rating log's kind per ClubWPT set
 const STREET = { flop: 'Flop', turn: 'Turn', river: 'River' };
 export const LEAK_SHORT = {
   'club-post-fold-river': 'Big river bets from passive players', 'club-post-no-bluff-station': 'Bluffing a calling station',
