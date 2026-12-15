@@ -294,10 +294,14 @@ export function showQuiz(ctx, opts) {
     if (!ok) q.push({ spec, box: 0, due: sN + 1 + 2 + rnd(2) });
     else if (review && box < 1) q.push({ spec, box: 1, due: sN + 1 + 9 + rnd(3) });
     SCH.record('quiz', spec.sig, ok, spec);
-    body.querySelector('.quiz-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : 'Not quite'}</span> You chose ${esc(c.label)}.</p>
-      <p class="cb-explain" data-coach="explain">${esc(it.explain)}</p>
-      ${revealMethodHTML(it.parts, lvl)}
-      ${it.bb ? `<p class="dim small">${esc(it.bb)}</p>` : ''}`;
+    // READING.md: verdict bar -> your answer beside the right one -> the worked numbers as rows -> the method folded
+    const right = letters.find(x => x.ok), ex = String(it.explain || '');
+    const m = /^The answer is [^:]*:\s*(.*?\.)(?:\s+(.*))?$/.exec(ex), work = m ? m[1] : ex, rest = m ? (m[2] || '') : '';
+    const row = (k, v, cl = '') => `<div class="sc-row${cl ? ' ' + cl : ''}"><span class="sc-k">${k}</span><span class="sc-v">${v}</span></div>`;
+    body.querySelector('.quiz-out').innerHTML = `<section class="why-head sc" data-why-head><div class="sc-verdict ${ok ? 't-right' : 't-mistake'} grade ${ok ? 'qok' : 'qno'}" data-no-gl data-verdict><span class="sc-icon" aria-hidden="true">${ok ? '✓' : '✗'}</span><span class="sc-tier">${ok ? 'Correct' : 'Not quite'}</span></div>
+      ${ok ? '' : `<div class="sc-vs" data-no-gl data-vs><span>You <strong>${esc(c.label)}</strong></span><span><span class="sc-arrow" aria-hidden="true">→</span> Answer <strong class="kw-pick">${esc(right ? right.label : '')}</strong></span></div>`}
+      <div class="sc-why cb-explain" data-coach="explain">${row('Worked', esc(work))}${rest ? row('So', esc(rest)) : ''}${it.bb && !((String(it.bb).match(/[\d.]+ BB/) || [])[0] && rest.includes((String(it.bb).match(/[\d.]+ BB/) || [])[0])) ? row('Cost', esc(it.bb)) : ''}</div></section>
+      <details class="sc-extra" data-method${ok ? '' : ' open'}><summary>The method</summary>${revealMethodHTML(it.parts, lvl)}</details>`;
     const dl = body.querySelector('.quiz-due'); if (dl) dl.textContent = SCH.dueLine('quiz'); // B-045: one schedule line, updated in place
     const nb = document.createElement('div'); nb.className = 'drill-next-bar quiz-next-bar';
     nb.innerHTML = '<button class="btn primary wide drill-next" data-pf="1" type="button">Next question</button>';
