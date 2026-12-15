@@ -1,6 +1,6 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
-import { landReveal } from './drill-coach.js';
+import { landReveal, sessionTilesHTML } from './drill-coach.js';
 import { readsHTML, readsWhyHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
@@ -232,7 +232,7 @@ export function installClubLessons(ctx) {
     ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${dc.tomorrow}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
       <h3 class="rung-title">${head}</h3>
       ${resumable ? `<p class="small" data-saved>Saved. ${total - done} left in this set; Start picks up at item ${done + 1}.</p>` : ''}
-      <p data-club-score>${right} of ${done} right${miss ? `, ${miss} missed` : ''}.</p>
+      ${done ? sessionTilesHTML({ right, n: done, rating: ['today', 'placement', 'checkup'].includes(S.kind) && S.i0 != null ? RT.since(S.i0) : null, scoreAttrs: 'data-club-score', scoreText: `${right} of ${done} right${miss ? `, ${miss} missed` : ''}.` }) : `<p data-club-score>${right} of ${done} right.</p>`}
       ${momentOf(R)}
       ${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
       ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}

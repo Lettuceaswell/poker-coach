@@ -420,3 +420,9 @@ body.desk.desk-drill .panel { background: var(--paper); }
 .sc .sc-verdict.t-none, .sc .sc-verdict.t-pick { background: rgba(22, 19, 14, .05); }
 .sc-bar { background: rgba(22, 19, 14, .14); }
 .sc-rule-h { color: var(--winink); }
+.mixrow.optrow .ev-bar { background: rgba(0,0,0,.08); }
+.mixrow.optrow .ev-bar u { background: rgba(0,0,0,.12); }
+.mixrow.optrow .ev-bar b { background: #6b6b72; }
+.ss-bar { background: rgba(0,0,0,.1); }
+.ss-bar u { background: #222; }
+.misses .miss-row .rv-cost, .rv-sc .rv-verd .f-cost { color: #8e1d16; }

@@ -1678,3 +1678,21 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rv-sc .rv-verd .f-cost { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .rv-sc .rv-verd .alab { margin-left: auto; }
 .rv-sc .rv-vs { margin: 2px 0 8px; padding: 0; font-size: 15px; }
+/* READING gap 3: an EV bar per option (value fill on one scale, likely range as a faint band); the pick's fill is the coach's green */
+.mixrow.optrow .ev-bar { grid-column: 1 / -1; position: relative; display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; margin: 2px 0 1px; }
+.mixrow.optrow .ev-bar u { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,.10); text-decoration: none; }
+.mixrow.optrow .ev-bar b { position: absolute; left: 0; top: 2px; bottom: 2px; height: auto; border-radius: 3px; background: #8a8a94; }
+.mixrow.optrow.pick .ev-bar b { background: var(--go); }
+/* READING gap 4: session-end tiles (accuracy with a bar, rating move, streak), the first thing a set's end shows */
+.ss-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.ss-tile { border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ss-tile b { font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ss-tile span { font-size: 12.5px; color: var(--dim); line-height: 1.3; }
+.ss-tile em { font-style: normal; font-weight: 700; color: var(--text, #e8e8ec); }
+.ss-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 5px; }
+.ss-bar u { display: block; height: 100%; background: var(--text, #e8e8ec); }
+.ss-tiles + .rate-moment .rm-line { display: none; }
+.misses .miss-row { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; }
+.misses .miss-row .mr-what { margin: 0 0 2px; font-weight: 600; }
+.misses .miss-row .rv-vs { margin: 0; }
+.misses .miss-row .rv-cost { margin-left: auto; font-weight: 800; color: #ff9b8a; font-variant-numeric: tabular-nums; }

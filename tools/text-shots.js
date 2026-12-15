@@ -83,6 +83,11 @@ while (cur < todo.length && Date.now() - t0 < MAX_MS) {
     const inPanel = await p.evaluate(async () => { const g = document.querySelector('#status.why-tap .grade'); if (!g) return false; g.click(); await new Promise(r => setTimeout(r, 350)); return document.getElementById('panel').classList.contains('on'); });
   if (!inPanel) { await closePanel(p); continue; }
   await p.screenshot({ path: path.join(OUT, `${look}-${S.name}.png`) });
+  if (process.argv.includes('--answers')) { // also shoot the answer list (every option in BB, the EV bars): all folds opened, scrolled to it
+    const has = await p.evaluate(() => { document.querySelectorAll('#panelBody details').forEach(d => { d.open = true; }); const e = document.querySelector('#panelBody .optrows'); if (e) e.scrollIntoView({ block: 'center' }); return !!e; });
+    if (has) { await sleep(150); await p.screenshot({ path: path.join(OUT, `${look}-${S.name}-answers.png`) }); }
+    await p.evaluate(() => { document.querySelectorAll('#panelBody details').forEach(d => { d.open = false; }); document.getElementById('panelBody').scrollTop = 0; });
+  }
   const chk = await p.evaluate(CHECK_CARD, { wrong: S.act !== 'pick' });
   const txt = 0 && await p.evaluate(() => { const b = document.getElementById('panelBody'); const t = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
     return { title: (document.getElementById('panelTitle') || {}).textContent || '', state: t(b.querySelector('[data-why-state]')), verdict: t(b.querySelector('[data-verdict]')), reason: t(b.querySelector('[data-reason]')), next: t(b.querySelector('[data-next]')) }; });

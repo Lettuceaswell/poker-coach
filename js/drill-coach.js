@@ -212,9 +212,39 @@ export function postflopExplain({ s, best, k, cost, bb }) {
 // READING gap 1 (Duolingo's answer sheet): when an answer lands, its verdict goes to the top of the screen, so the first view after
 // a tap is verdict -> you vs best -> why rows -> rule, with Next pinned below, not the question again. out = the reveal container.
 export function landReveal(out) {
+  notePractice();
   const el = out && (out.querySelector('[data-verdict]') || out.firstElementChild);
   if (!el || !el.scrollIntoView) return;
   const card = el.closest('.rv-card, .sc, .why-head') || el;
   const smooth = !(typeof navigator !== 'undefined' && navigator.webdriver) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   card.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+}
+
+// READING gap 4 (Duolingo's lesson end): practice days for a streak, and the summary tiles every session end leads with.
+// Days come from every answered item (landReveal) plus, once, the rating log's days, so table play and old practice count too.
+const DAYS_KEY = 'pc-days-v1';
+const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function loadDays() {
+  try { const o = JSON.parse(localStorage.getItem(DAYS_KEY)); if (o && Array.isArray(o.days)) return o; } catch { /* fresh */ }
+  const days = new Set();
+  try { const r = JSON.parse(localStorage.getItem('pc-rating-v1')); (r && r.log || []).forEach(x => x.t && days.add(dayKey(x.t))); } catch { /* none */ }
+  return { days: [...days].sort() };
+}
+export function notePractice(t = Date.now()) {
+  try { const o = loadDays(), k = dayKey(t); if (!o.days.includes(k)) { o.days.push(k); o.days.sort(); if (o.days.length > 400) o.days.splice(0, o.days.length - 400); } localStorage.setItem(DAYS_KEY, JSON.stringify(o)); } catch { /* memory only */ }
+}
+// days in a row ending today (or yesterday, so a morning check before practice still shows the run)
+export function streakDays(now = Date.now()) {
+  const set = new Set(loadDays().days); let n = 0, t = now;
+  if (!set.has(dayKey(t))) t -= 864e5;
+  while (set.has(dayKey(t))) { n++; t -= 864e5; }
+  return n;
+}
+// tiles: accuracy (with a bar), the rating move, the streak. scoreAttrs/scoreText keep the old score line's hooks and words.
+export function sessionTilesHTML({ right, n, rating = null, scoreText = '', scoreAttrs = '' }) {
+  if (!n) return '';
+  const pct = Math.round((100 * right) / n), st = streakDays();
+  const rt = rating && Number.isFinite(rating.to) ? `<div class="ss-tile" data-ss-rating><b>${Math.round(rating.to)}</b><span>Table Rating <em class="${rating.delta >= 0.5 ? 'up' : rating.delta <= -0.5 ? 'down' : ''}">${rating.delta >= 0.5 ? '▲ ' + Math.round(rating.delta) : rating.delta <= -0.5 ? '▼ ' + Math.round(-rating.delta) : 'no change'}</em></span></div>` : '';
+  return `<div class="ss-tiles" data-session-tiles><div class="ss-tile ss-acc" data-ss-acc="${pct}"><b>${pct}%</b><span ${scoreAttrs}>${scoreText || `${right} of ${n} right`}</span><i class="ss-bar" aria-hidden="true"><u style="width:${pct}%"></u></i></div>`
+    + `${rt}<div class="ss-tile" data-ss-streak="${st}"><b>${st}</b><span>${st === 1 ? 'day' : 'days'} in a row</span></div></div>`;
 }

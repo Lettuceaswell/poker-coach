@@ -81,9 +81,9 @@ async function show() {
     <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
     ${postflopLine(s) ? `<p class="drill-line">${esc(postflopLine(s))}</p>` : ''}
     <p class="drill-leak small">${esc(ln.text)}</p>
-    ${hintBoxHTML(postflopParts(s), lvl, H)}
     <div class="drill-board">${s.board.map(card).join('')}</div>
     <div class="drill-cards">${s.hand.map(card).join('')}</div>
+    ${hintBoxHTML(postflopParts(s), lvl, H)}
     <div class="drill-acts">${s.opts.map((o, i) => `<button class="btn" data-i="${i}">${o}</button>`).join('')}</div>
     <div class="drill-out"></div>
     <p class="small dim drill-stats">${s.line ? `${LINE_NAMES[s.line] || s.line}, ${s.street} spot. ` : ''}Pick your play; the solver grades it in BB.</p></div>`);

@@ -8,6 +8,7 @@
 // HEAL W2-CURRICULUM: never quiz an idea before teaching it (B-084): a new idea opens on a teach screen (what, the inputs, how to use it
 // at the table with a worked example, its rule, the next idea), then one recall question. New ideas come in stage order (B-233).
 // "Don't remember" shows the answer and is scheduled for tomorrow, but does not come back in the same run (no doubled queue).
+import { sessionTilesHTML, notePractice } from './drill-coach.js';
 import { rule, ruleBoxHTML, loadRules, setCardNames } from './rules.js';
 import { getStage } from './stage.js';
 
@@ -834,12 +835,13 @@ function run(ctx, plan) {
 }
 
 function summary(ctx, plan, touched, right, total) {
+  notePractice();
   const today = dayOf();
   const rows = [...touched.entries()].map(([cid, r0]) => ({ c: byId[cid], r0, r1: meter(cid, today) }));
   const back = rows.filter(x => level(x.r1) === 'Strong' && x.r0 != null && level(x.r0) !== 'Strong');
   const weak = rows.filter(x => level(x.r1) !== 'Strong');
   ctx.openPanel(plan.kind === 'learn' ? 'New ideas done' : 'Session done', `<div class="concepts cc-sum">
-    <p class="cc-lead">${right} of ${total} right.</p>
+    ${total ? sessionTilesHTML({ right, n: total, scoreAttrs: 'class="cc-lead-n"' }) : `<p class="cc-lead">${right} of ${total} right.</p>`}
     ${back.length ? `<p class="cc-earned">Back to strong: ${back.map(x => esc(x.c.name)).join(', ')}.</p>` : ''}
     ${weak.length ? `<p class="small dim">Coming back soon: ${weak.map(x => esc(x.c.name)).join(', ')}.</p>` : ''}
     <div class="cc-list">${rows.map(x => `<div class="cc-row cc-row-static"><span class="cc-name">${esc(x.c.name)}</span>${meterHTML(x.r1)}</div>`).join('')}</div>

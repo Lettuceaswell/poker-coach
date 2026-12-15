@@ -5,7 +5,7 @@
 // Before or after a session only. Rewards stay plain: grade chip, the cue that flips the answer, a pass/fail line, misses with BB.
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
-import { hintBoxHTML, wireHint, landReveal } from './drill-coach.js';
+import { hintBoxHTML, wireHint, landReveal, sessionTilesHTML } from './drill-coach.js';
 import { reasonFor, headHTML, timelineHTML } from './reason.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
@@ -200,14 +200,15 @@ export function installPostLadder(ctx) {
   function missesHTML() {
     if (!S.miss.length) return '<p class="small dim" data-misses="0">No misses.</p>';
     return `<div class="misses" data-misses="${S.miss.length}"><p class="small"><b>Your misses</b></p>${S.miss.map(({ it, chosen, j }) => {
-      const right = it.opts.find(o => o.key === it.pick), what = it.kind === 'choice' ? (it.q.length > 80 ? it.q.slice(0, 77) + '...' : it.q) : `${it.hand} on ${it.board}${it.toCall ? `, ${it.toCall} BB to call` : ''}`;
-      return `<p class="small miss-row" data-miss="${esc(it.id)}">${esc(what)}: you chose ${esc(chosen.label)}, the answer is ${esc(right.label)}${it.kind === 'choice' ? '' : ` (cost about ${j.lossBB.toFixed(1)} BB)`}.${it.pairCue ? ` <span class="dim">Twin-spot cue: ${esc(it.pairCue)}</span>` : ''}</p>`; }).join('')}</div>`;
+      const right = it.opts.find(o => o.key === it.pick), what = it.hand && it.board ? `${it.hand} on ${it.board}${it.toCall ? `, ${it.toCall} BB to call` : ''}` : (it.q.length > 80 ? it.q.slice(0, 77) + '...' : it.q);
+      // READING R5: the spot, then his answer beside the right one, then the cost; the twin cue last, dim
+      return `<div class="miss-row rv-sc" data-miss="${esc(it.id)}"><p class="small mr-what">${esc(what)}</p><div class="sc-vs rv-vs"><span>You <strong>${esc(chosen.label)}</strong></span><span><span class="sc-arrow" aria-hidden="true">→</span> Answer <strong class="kw-pick">${esc(right.label)}</strong></span>${it.kind === 'choice' ? '' : `<span class="rv-cost">−${j.lossBB.toFixed(1)} BB</span>`}</div>${it.pairCue ? `<p class="small dim">Twin-spot cue: ${esc(it.pairCue)}</p>` : ''}</div>`; }).join('')}</div>`;
   }
   function finishDrills() {
     const k = S.res.filter(Boolean).length; P.noteDrillSet(S.id);
     const bb = S.miss.some(m => m.it.kind !== 'choice');
     open('Ladder', `<div class="rung-screen" data-club-part="done" data-club-done="${S.res.length}"><h3 class="rung-title">Drills done</h3>
-      <p>${k} of ${S.res.length} right.</p>${bb ? `<p class="small dim" data-gave-up="${S.loss.toFixed(1)}">Your misses gave up about ${S.loss.toFixed(1)} BB vs the best play.</p>` : ''}
+      ${sessionTilesHTML({ right: k, n: S.res.length })}${bb ? `<p class="small dim" data-gave-up="${S.loss.toFixed(1)}">Your misses gave up about ${S.loss.toFixed(1)} BB vs the best play.</p>` : ''}
       ${missesHTML()}
       <div class="rung-bar"><button class="btn primary wide" type="button" data-club-back="1">Back to the rung</button></div></div>`);
     view().querySelector('[data-club-back]').addEventListener('click', () => showRung(S.id));
