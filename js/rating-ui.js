@@ -1,6 +1,7 @@
 // PHASE-B wave 2 (SPEC "The high score" #1 #2 #3 #4 #7 #8): what the Table Rating looks like, the placement test pick and the
 // weekly check-up pick + store. Pure of DOM (node-importable: tools/rating-ui-test.js). Every number comes from js/rating.js
 // (the store pc-rating-v1) or from the check-up store below; nothing here rates anything.
+import { sessionTilesHTML } from './drill-coach.js';
 import * as RT from './rating.js';
 import { itemPolicies } from './ledger.js';
 
@@ -162,7 +163,7 @@ export function lastWeek(o, wk) { const ws = Object.keys(o.weeks).filter(w => w 
 export function checkupResultHTML(cur, prev) {
   if (!cur) return '';
   const cmp = prev ? (cur.per100 < prev.per100 ? 'better' : cur.per100 > prev.per100 ? 'worse' : 'the same') : null;
-  return `<h3 class="rung-title" data-checkup-score data-k="${cur.k}" data-n="${cur.n}" data-per100="${cur.per100}">Check-up: ${cur.k} of ${cur.n}</h3>
+  return `<h3 class="rung-title" data-checkup-score data-k="${cur.k}" data-n="${cur.n}" data-per100="${cur.per100}">Check-up: ${cur.k} of ${cur.n}</h3>${sessionTilesHTML({ right: cur.k, n: cur.n })}
     <p data-checkup-cost>You lost ${(cur.per100 / 100).toFixed(1)} BB per decision on average <em class="alab">vs this table</em></p>
     ${prev ? `<p class="small" data-checkup-last="${prev.per100}" data-checkup-dir="${cmp}">${cmp === 'the same' ? `Same as last week (${(prev.per100 / 100).toFixed(1)} BB).` : `Last week ${(prev.per100 / 100).toFixed(1)} BB. ${cmp === 'better' ? 'Better: you lose less now.' : 'Worse: you lose more now.'}`}</p>` : '<p class="small dim">Lower is better. Next week you can compare.</p>'}`;
 }

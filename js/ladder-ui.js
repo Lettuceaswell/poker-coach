@@ -144,7 +144,7 @@ export function installLadder(ctx) {
     return { html: `<p class="drill-spot">${{ flop: 'Flop', turn: 'Turn', river: 'River' }[s.street]} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
       <div class="drill-board">${s.board.map(pcard).join('')}</div><div class="drill-cards">${s.hand.map(pcard).join('')}</div>
       <table class="pf-ev"><thead><tr><th>Play</th><th>Mix</th><th>Value</th><th>vs best</th></tr></thead>${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>
-      <p class="small dim">The solver's mix and each play's value in BB, measured from folding now. ${esc(s.prov || '')}</p>`, key: String(s.id) };
+      <p class="small dim">The solver's mix and each play's value in BB, measured from folding now. ${esc(String(s.prov || '').replace(/\s*\(data\/[^)]*\)/g, ''))}</p>`, key: String(s.id) };
   }
   function showExample() {
     const r = S.rung, ex = exampleHTML();

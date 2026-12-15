@@ -21,7 +21,7 @@ function thin(r, bd, keep) {
 
 export function provenance(lineName, street, keep) {
   const L = LINES[lineName];
-  return `${L.desc}: ranges from the solved 6-max preflop strategy (data/preflop-6.bin), ` +
+  return `${L.desc}: ranges from the solved 6-max preflop strategy, ` +
     (street === 'flop' ? 'used as is on the flop.' : `thinned to the strongest ${Math.round(keep * 100)}% by hand strength for the ${street}; pot and stacks assume earlier-street betting (not a solved narrowing).`);
 }
 
