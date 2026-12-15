@@ -44,6 +44,8 @@ export function paceSec() {
   return xs.length ? Math.min(PACE_CEIL, Math.max(PACE_FLOOR, median(xs))) : DEF_SEC_DRILL;
 }
 export const TODAY_SEC = 300;
+// W1-WARM: the measured pace only (null until he has timed sets), so the warm-up can use its own default
+export function measuredPace() { const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5); return xs.length ? paceSec() : null; }
 const SUPERSEDED = new Set(['fold-river', 'fewer-bluffs', 'thin-value', 'multiway-cbet']); // now the club-post-* rungs (real postflop spots)
 const bbText = (r) => r.bb == null ? 'not priced yet' : `${r.bb >= 0 ? '+' : ''}${(r.bb / 100).toFixed(2)} BB per spot`;
 const SEC_PER_ITEM = 24;
@@ -99,12 +101,12 @@ export function installClubLessons(ctx) {
   const hydrate = (r) => ({ ...r, spot: POST ? POST.spots.find(x => x.id === r.id) || null : null });
   // B-137: the set is saved after every answer; a reload or a later visit picks it up
   function persist() {
-    if (!S || !S.sess || S.kind === 'rung') return;
+    if (!S || !S.sess || S.kind === 'rung' || S.kind === 'warm') return;
     PD.saveRun({ day: dayOf(), kind: S.kind, runId: S.runId, topLeak: S.topLeak, focusLesson: S.focusLesson, focusLabel: S.focusLabel, snap: S.sess.snapshot(), total0: total0(),
       scoredDone: S.results.length, results: S.results.map(lean), returns: (S.returns || []).map(lean), acc: Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), itemSecs: S.itemSecs || [], limit: S.limit || 0 });
   }
   const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
-  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', today: 'Today' }[kind] || 'Today');
+  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', warm: 'Warm-up', today: 'Today' }[kind] || 'Today');
   function itemHTML(it) {
     const d = CL.LESSONS[it.lesson].drills[it.drill], total = total0();
     const lab = { rung: 'Drill', drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
@@ -185,6 +187,7 @@ export function installClubLessons(ctx) {
   function finish(stopped = false, paused = false) {
     if (!S || S.finished) return;
     const R = S.results, done = R.length;
+    if (S.kind === 'warm') { S.finished = true; if (stopped && !done) { closeP(); return; } return S.onEnd(R, { stopped, total: total0() }); } // W1-WARM: its own end card (app.js)
     // B-051: Stop before any answer just closes; nothing is saved
     if (stopped && !done) { S.finished = true; PD.clearRun(S.kind); closeP(); return; }
     S.finished = true;
@@ -275,7 +278,7 @@ export function installClubLessons(ctx) {
   const SURE = [['guess', 'Guess'], ['think', 'Think so'], ['sure', 'Sure']];
   function postItemHTML(it) {
     const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
-    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
+    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up' }[S.kind];
     const nm = STREET[sp.street];
     const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
     // B-010: a neutral prompt before he answers; the leak sentence and its lesson only after the reveal; the hint asks, never tells
@@ -405,7 +408,15 @@ export function installClubLessons(ctx) {
   const startQuick = () => runSession('quick', { direct: true }); // B-191: 4 items of today's set, then the table
   // the Quick button lives in the home status line, which app.js repaints; one delegated listener serves every copy
   document.addEventListener('click', (e) => { const q = e.target.closest && e.target.closest('[data-club-quick]'); if (q) { e.stopPropagation(); closeP(); startQuick(); } }, true);
-  return { openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
+  // W1-WARM: a warm-up set chosen by js/warmup.js, played on the same item screen and reveal as Drills (no in-session returns: it stays short)
+  async function runWarm(spots, { topLeak = null, onEnd } = {}) {
+    const sess = PD.makeSession({ slots: spots.map(sp => ({ kind: 'post', spot: sp })), pool: POST ? POST.spots : spots }, topLeak);
+    sess.maxRet = 0;
+    S = { kind: 'warm', items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, runId: 'w' + Date.now().toString(36), itemSecs: [], visit0: 0, limit: 0, onEnd };
+    showItem();
+  }
+  const warmSpots = async () => { await loadPost(); return POST ? POST.spots : []; };
+  return { runWarm, warmSpots, openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
 }
 
 // ---------- pure helpers (node-importable) ----------
