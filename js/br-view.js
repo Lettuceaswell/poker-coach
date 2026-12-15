@@ -118,7 +118,7 @@ export function tableStatusHTML(sp) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
     const o = pickOption(sp.br);
-    return `<span data-answer="table" data-br-state="ready"${sp.br.close ? ' data-close="1"' : ''} class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx"><b class="picked" style="color:var(--go)">${esc(shortLabel(o.label))}</b></span>${softened(sp.br) ? '<span class="mx"><em class="safetag" data-safer>safer pick</em></span>' : ''}${sp.br.close ? '<span class="mx"><em class="closetag">near tie</em></span>' : ''}</span></span>`;
+    return `<span data-answer="table" data-br-state="ready"${sp.br.close ? ' data-close="1"' : ''} class="ans-line"><em class="alab">vs this table (our model)</em><span class="mixline"><span class="mx"><b class="picked" style="color:var(--go)">${esc(shortLabel(o.label))}</b></span>${softened(sp.br) ? '<span class="mx"><em class="safetag" data-safer>safer pick</em></span>' : ''}${sp.br.close ? '<span class="mx"><em class="closetag" title="the likely ranges of the top options overlap, so the model is not certain which is best">ranges overlap</em></span>' : ''}</span></span>`;
   }
   if (st === 'estimate') {
     const top = sp.bal && sp.bal.length ? [...sp.bal].sort((a, b) => b.freq - a.freq)[0] : null;
@@ -178,7 +178,7 @@ export function tablePanelHTML(sp, show = {}) {
     const br = sp.br;
     const ro = rowOrder(br), sc = { lo: Math.min(...ro.map(o => Math.min(o.lo, o.bb))), hi: Math.max(...ro.map(o => Math.max(o.hi, o.bb))) };
     const opts = ro.map(o => optRow(o, br.pick, sc)).join('');
-    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag">near tie</em>' : ''}</h5>`
+    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag" title="the likely ranges of the top options overlap, so the model is not certain which is best">ranges overlap</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
       + `<p class="dim small">What each option is worth to you from here, in big blinds, on average; the small numbers are the lowest and highest it is likely to be worth.${closeNote(br, sp.potBB ?? br.pot)}</p>`

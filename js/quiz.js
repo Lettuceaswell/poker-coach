@@ -289,7 +289,7 @@ export function showQuiz(ctx, opts) {
     const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
     acts.dataset.done = '1';
     const c = letters[+b.dataset.i], ok = !!c.ok;
-    acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) x.classList.add('chosen'); if (letters[k].ok) x.classList.add('coach-pick'); });
+    acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) { x.classList.add('chosen'); if (!ok) x.classList.add('chosen-wrong'); } if (letters[k].ok) x.classList.add('coach-pick'); });
     // within-session return: a miss comes back in 2-3 items, a correct review in 9-11 (Leitner)
     if (!ok) q.push({ spec, box: 0, due: sN + 1 + 2 + rnd(2) });
     else if (review && box < 1) q.push({ spec, box: 1, due: sN + 1 + 9 + rnd(3) });

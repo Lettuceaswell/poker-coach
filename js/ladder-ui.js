@@ -205,7 +205,7 @@ export function installLadder(ctx) {
         const [word, gc] = f >= 0.5 || t === topT ? ['Best', 'g'] : f >= 0.15 ? ['Good', 'g'] : f >= 0.03 ? ['Rare', 'y'] : ['Mistake', 'r'];
         const ok = gc === 'g';
         H.recordDrill(ok, { n: N6, label: sc.label, cls, box: 0, review: false, type: 'preflop ' + sc.key, dif: +(1 - Math.max(...p)).toFixed(3) });
-        acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); });
+        acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (gc === 'r') x.classList.add('chosen-wrong'); } });
         const names = labels.map(l => l.replace(/\s+[\d.]+$/, ''));
         const mix = names.map((nm, k) => `${nm} ${Math.round(p[k] * 100)}%`).filter((_, k) => p[k] >= 0.01).join(' · ');
         const out = v.querySelector('.drill-out');
@@ -244,7 +244,7 @@ export function installLadder(ctx) {
       const typeKey = 'postflop ' + s.street;
       H.recordDrill(ok, { n: 0, label: 'postflop', type: typeKey, where: s.facing > 0 ? `${s.street} facing a bet` : `${s.street} ${s.hero === 'OOP' ? 'acting first' : 'checked to'}` });
       H.history.drills.queue = (H.history.drills.queue || []).filter(x => x.label !== 'postflop'); H.save();
-      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });
+      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (gc === 'r') x.classList.add('chosen-wrong'); } if (k === best) x.classList.add('coach-pick'); });
       const mixLine = s.opts.map((o, k) => `${optName(o)} ${Math.round(s.mix[k] * 100)}%`).filter((_, k) => s.mix[k] >= 0.01).join('  ');
       const evTable = `<table class="pf-ev"><thead><tr><th>Play</th><th>Mix</th><th>Value</th><th>vs best</th></tr></thead>${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>`;
       const card = isCp ? null : postflopCardHTML({ s, best, k: i, cost, word, gc }); // READING.md Wave 2

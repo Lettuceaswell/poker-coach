@@ -154,7 +154,7 @@ export function installClubLessons(ctx) {
       S.results.push({ lesson: it2.lesson, ok, miss: !ok, tier: ok ? 'best' : 'mistake', lossBB: null, focus: it2.focus,
         what: d.spot, chose: d.opts[i], pickLabel: d.opts[d.table], why: d.why, name: CL.LESSONS[it2.lesson].name });
       CL.noteDrill(it2.lesson, ok);
-      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === d.table) x.classList.add('coach-pick'); });
+      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (!ok) x.classList.add('chosen-wrong'); } if (k === d.table) x.classList.add('coach-pick'); });
       const bal = d.balanced == null
         ? `<p class="small dim" data-answer="balanced-none">Balanced: no single answer, it mixes. ${esc(d.balancedNote)}</p>`
         : `<div class="small" data-answer="balanced"><span>Balanced</span>: <span data-pick="${d.balanced}">${esc(d.opts[d.balanced])}</span> <span class="dim">(${esc(d.balancedNote)}; approximate, not a computed 8-seat solve)</span></div>`;
@@ -324,7 +324,7 @@ export function installClubLessons(ctx) {
       const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
       (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
-      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
+      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (mistake) x.classList.add('chosen-wrong'); } if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, reads: sp.reads, continuation: sp.continuation || '' };
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';

@@ -426,3 +426,4 @@ body.desk.desk-drill .panel { background: var(--paper); }
 .ss-bar { background: rgba(0,0,0,.1); }
 .ss-bar u { background: #222; }
 .misses .miss-row .rv-cost, .rv-sc .rv-verd .f-cost { color: #8e1d16; }
+.btn.chosen.chosen-wrong { border-color: #8e1d16 !important; color: #8e1d16; box-shadow: 0 0 0 1px #8e1d16; } .btn.chosen.chosen-wrong::before { color: #8e1d16; }

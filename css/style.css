@@ -263,7 +263,7 @@ input[type=range] { width: 100%; margin: 0 0 22px; accent-color: #f2f2f2; height
 @keyframes turnGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(62, 230, 160, 0); } 50% { box-shadow: 0 0 22px rgba(255, 255, 255, .14); } }
 
 /* chips and pot in flight */
-.fly-chip { position: fixed; z-index: 40; pointer-events: none; min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px;
+.fly-chip { position: fixed; z-index: 34; pointer-events: none; min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px;
   display: grid; place-items: center; background: #1c1c1e; color: var(--chip); font: 600 15px var(--font); font-variant-numeric: tabular-nums;
   transition: transform .45s cubic-bezier(.4, 0, .2, 1), opacity .45s ease-in; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
 .fly-chip.big { background: var(--chip); color: #000; font-size: 17px; height: 38px; transition-duration: .5s; }
@@ -1696,3 +1696,6 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .misses .miss-row .mr-what { margin: 0 0 2px; font-weight: 600; }
 .misses .miss-row .rv-vs { margin: 0; }
 .misses .miss-row .rv-cost { margin-left: auto; font-weight: 800; color: #ff9b8a; font-variant-numeric: tabular-nums; }
+/* READING (Duolingo): his wrong pick is marked red with a cross, beside the coach's green check */
+.btn.chosen.chosen-wrong { border-color: #ff7a6e !important; color: #ffb3aa; box-shadow: 0 0 0 1px #ff7a6e; }
+.btn.chosen.chosen-wrong::before { content: "\2717"; color: #ff7a6e; font-weight: 800; margin-right: 6px; }

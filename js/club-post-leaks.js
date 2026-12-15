@@ -48,7 +48,7 @@ export const LEAK_WORDS = {
   'club-post-mw-cbet': 'You bet the flop too often when several players see it. Someone usually has a piece, so check more.',
   'club-post-call-maniac': 'You fold too much against a maniac. They bet with a lot of weak hands, so your medium hands can call.',
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
-  'club-post-light-call': 'You call flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
+  'club-post-light-call': 'You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
   [OVER_FOLD]: 'You fold to flop and turn bets too often. When the price is small for your hand, call.',
   [OTHER]: 'Mistakes in other spots: none of the leak types above.',
 };
@@ -93,7 +93,7 @@ export const LEAK_ACT_WORDS = {
   },
   'club-post-light-call': {
     call: LEAK_WORDS['club-post-light-call'],
-    raise: 'You raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
+    raise: LEAK_WORDS['club-post-light-call'], // one name everywhere (READING-SCORE-2): Home and Today must not disagree
   },
   [OVER_FOLD]: {
     fold: LEAK_WORDS[OVER_FOLD],
