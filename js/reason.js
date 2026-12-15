@@ -250,6 +250,8 @@ export function withheldNote({ toCall = 0, price = null, nPlayers = 2, why = '' 
 export function handRecap(steps, netBB) {
   const miss = (steps || []).filter(s => s && s.tier === 'mistake' && s.lossBB > 0.05);
   const name = (s) => `${s.street} ${s.act}`;
+  const unpriced = (steps || []).filter(s => s && s.tier === 'mistake' && !(s.lossBB > 0.05));
+  if (!miss.length && unpriced.length) return { short: netBB < 0 ? 'Mistake, no BB price' : '', long: `${unpriced.length > 1 ? `${unpriced.length} choices were` : 'One choice was'} a mistake with no BB price (marked below); the money lost is not priced.` };
   if (!miss.length) return { short: netBB < 0 && (steps || []).length ? 'No graded mistakes: the cards' : '', long: netBB < 0 && (steps || []).length ? `Every graded choice this hand was fine: the loss was the cards, not your play.` : '' };
   const first = miss[0], tot = miss.reduce((a, s) => a + s.lossBB, 0);
   return {
@@ -266,12 +268,11 @@ export function worstStep(items, lossOf) {
 // one line for a stored record (replay, orbit review): the reason and next-time from what the record kept (rec.rs, see app.js brRecord)
 export function recordReason(rec, hero) {
   if (!rec) return null;
-  if (rec.rs && rec.rs.line) return rec.rs;
-  if (!rec.br || !rec.br.opts) return null;
+  if (!rec.br || !rec.br.opts) return rec.rs && rec.rs.line ? rec.rs : null; // READING: rebuild when the options were kept, so replays get the full card
   const sd = { street: rec.street, hero, board: rec.board, pot: rec.pot, toCall: rec.toCallBB || 0, nPlayers: (rec.vs ? rec.vs.length : 1) + 1,
     options: rec.br.opts.map(o => ({ key: o.k, label: o.l, bb: o.bb })), pick: rec.br.pick, chosen: rec.br.chosen, eq: rec.weq };
   const r = reasonFor(sd, { tier: rec.br.tier === 'good' ? 'fine' : rec.br.tier });
-  return { line: r.line, next: r.next, verdict: r.verdict, rules: r.rules };
+  return { line: r.line, next: r.next, verdict: r.verdict, rules: r.rules, decider: r.decider, prov: r.prov };
 }
 export { NAMES, PASSIVE };
 

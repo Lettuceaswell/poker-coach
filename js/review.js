@@ -66,7 +66,13 @@ export async function openReview(ctx) {
   if (!own.length) return openPanel('Hand review', `<div class="feat" data-feature="review"><p class="f-lead">All ${all.length} of your stored decisions were assisted (the coach's pick was on screen before you acted), so there is nothing of your own to review yet. Turn the coach to "after I act" and play a few hands.</p></div>`);
   const items = own.slice(-30).reverse().map(x => ({ ...x, g: AH.gradeOf(x.d) }));
   // B-046 c: the price only where a real BB value exists (table answer lossBB, solver option values), "no BB price" otherwise
-  const card = ({ hand, d }) => { const c = AH.costOf(d);
+  const card = ({ hand, d }) => { const c = AH.costOf(d), g = AH.gradeOf(d);
+    // READING R2/R5: a table-graded miss reads like the spot card: verdict + cost first, then his move beside the right one
+    if (d.br && g.table && c.bb != null) {
+      const big = c.bb >= 3, low = (x) => String(x || '').toLowerCase();
+      return `<div class="f-card rv-miss rv-sc">${head(hand, d)}<div class="rv-verd"><span class="grade ${g.table.cls}">${big ? '✗✗' : '✗'} ${g.table.word}</span><span class="f-cost">Cost ${AH.bbText(c.bb)}</span><em class="alab">vs this table</em></div>`
+        + `<div class="sc-vs rv-vs" data-vs><span>You <strong>${low(d.br.chosenLabel || AH.actionText(d))}</strong></span><span><span class="sc-arrow" aria-hidden="true">→</span> Best <strong class="kw-pick">${low(d.br.pickLabel || d.br.pick)}</strong></span></div></div>`;
+    }
     return `<div class="f-card rv-miss">${head(hand, d)}<div>You chose ${AH.actionText(d)}.</div>${gradeLines(d)}
       <div class="f-cost">${c.bb != null ? `Cost ${AH.bbText(c.bb)} (${c.kind === 'table' ? 'vs this table' : 'Balanced'})` : d && AH.likelyMistake(d) ? 'No BB price: not graded' : 'No BB price for this spot'}</div></div>`; };
   const line = ({ hand, d, g }) => `<div class="f-line rv-ok"><b>Hand ${hand.no}</b> ${tag(hand)} · ${hand.pos || ''} ${d.street} · ${AH.actionText(d)} · ${g.ungraded ? 'not graded' : 'fine'}</div>`;

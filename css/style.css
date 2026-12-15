@@ -1671,3 +1671,9 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
   padding: 10px 12px; background: #15120f; border: 1px solid #d9b86a; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.6); font-size: 15px; }
 #backupNudge span { flex: 1; }
 #backupNudge .btn { min-height: 44px; padding: 0 14px; }
+/* READING: review list miss = mini spot card (verdict + cost, then you -> best) */
+.rv-sc .rv-verd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; }
+.rv-sc .rv-verd .grade { font-size: 15px; }
+.rv-sc .rv-verd .f-cost { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rv-sc .rv-verd .alab { margin-left: auto; }
+.rv-sc .rv-vs { margin: 2px 0 8px; padding: 0; font-size: 15px; }
