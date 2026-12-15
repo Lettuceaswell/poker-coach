@@ -12,7 +12,7 @@ Rule from ROADMAP: freeze the gauge first, then climb it. Nothing below may tune
 - W1-POOL (CPU): held-out check-up pool `data/checkup-spots.json` from fresh seeds (20000000+); never served by drills/Today.
 - W1-WARM (builder agent, worktree): #11 the pre-session warm-up. Brief: lanes/warmup/BRIEF.md.
 
-**Wave 2: the number exists**
+**Wave 2: the number exists** (shipped 2026-12-14, v67; check-up pool rebuilt with a value harvest so one button is right on <=45%)
 - Home rating card (#1, #2): "Table Rating 1240 ±80", trend, Balanced under it (hidden until it has decisions).
 - Placement test (#7): 15 spots from the spread of spot ratings; seeds the player's rating and RD.
 - Rating moments (#8): end of every set: delta and the decision that moved it most.

@@ -58,6 +58,7 @@ function recOf(spot, game, heroI, res) {
 const mwOf = (spot) => spot.live.length >= 3;
 
 // cheap, persona-aware pre-filter (the harvester may look at personas; the answer engine never does): can this spot be of leak `id`?
+const VALUE = process.argv.includes('--value') || !!(workerData && workerData.value); // check-up pool only (2026-12-14): clear value bets, booked as 'club-post-other'
 function maybeLeaks(g, spot, heroI) {
   const hc = handClassOf(spot.hero, spot.board), opp = spot.live.filter(s => s !== heroI), n = opp.length + 1, facing = spot.toCall > 0;
   const ag = [...g.history].reverse().find(h => h.street === g.street && h.type === 'raise' && h.seat !== heroI);
@@ -71,13 +72,14 @@ function maybeLeaks(g, spot, heroI) {
   if (hc === 'air' && opp.some(s => per(s) === 'fish' || per(s) === 'bigfish')) out.push('club-post-no-bluff-station');
   if (spot.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') out.push('club-post-mw-cbet');
   if (n >= 3 && one) out.push('club-post-pot-control');
+  if (VALUE) return !facing && (hc === 'strong' || hc === 'monster') ? ['club-post-other'] : [];
   if ((spot.street === 'flop' || spot.street === 'turn') && facing) out.push('club-post-light-call', 'club-post-over-fold'); // leakOfPost: fold right -> light-call, else over-fold
   return out;
 }
 
 function harvest(seed0, hands, caps, forceRiver) {
   const found = [], cnt = {};
-  const full = () => LEAK_IDS.every(id => (cnt[id] || 0) >= caps[id]);
+  const full = () => (VALUE ? (cnt['club-post-other'] || 0) >= caps['club-post-other'] : LEAK_IDS.every(id => (cnt[id] || 0) >= caps[id]));
   for (let h = 0; h < hands && !full(); h++) {
     const seed = seed0 + h, rng = mulberry32(seed);
     const g = new Game({ sb: 5, bb: 10, rng, rake: RAKE });
@@ -95,7 +97,7 @@ function harvest(seed0, hands, caps, forceRiver) {
           const want = maybeLeaks(g, spot, heroI).filter(id => (cnt[id] || 0) < caps[id] && (cnt[id + g.street + mw] || 0) < Math.ceil(caps[id] * (mw ? 0.6 : 0.5)));
           if (want.length) {
             const q = brAnswer(spot, { seed: seed, timeBudgetMs: QUICK_MS, robust: false });
-            const leak = leakOfPost(recOf(spot, g, heroI, q));
+            const leak = VALUE ? (/^bet/.test(q.pick) && !q.close ? 'club-post-other' : null) : leakOfPost(recOf(spot, g, heroI, q));
             if (leak && want.includes(leak)) { cnt[leak] = (cnt[leak] || 0) + 1; cnt[leak + g.street + mw] = (cnt[leak + g.street + mw] || 0) + 1; found.push({ seed, street: g.street, mw, leak, hclass: handClassOf(spot.hero, spot.board), spot, line: lineOf(g, heroI) }); }
           }
         }
@@ -145,6 +147,7 @@ if (!isMainThread) {
   const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12 };
   const reprice = process.argv.includes('--reprice'), only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
   const caps = Object.fromEntries(LEAK_IDS.map(id => [id, only && !only.split(',').includes(id) ? 0 : Math.max(4, Math.ceil(target * 1.5 * (only ? 1 / only.split(',').length : SHARE0[id]) / W))]));
+  if (VALUE) caps['club-post-other'] = Math.ceil(target * 1.5 / W);
   const picked = [];
   if (reprice) {
     // --reprice: same harvested spots (same hands, lines, seeds), every price and leak re-derived by the current engine at the full budget
@@ -153,7 +156,7 @@ if (!isMainThread) {
     // withholds (a bluff into a station, a multiway bet, a river call), are dropped and listed in data.dropped.
     const old = JSON.parse(fs.readFileSync(out)); old.spots.forEach((s, i) => { const sp = { ...s._spot, rake: s._spot.rake ? { ...s._spot.rake, capBB: RAKE.capBB } : s._spot.rake }; picked.push({ key: i, id: s.id, seed: s.seed, street: s.street, mw: s.nPlayers >= 3, hclass: handClassOf(sp.hero, sp.board), spot: sp, line: s.line }); });
   } else {
-  const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver })));
+  const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver, value: VALUE })));
   let cands = partsA.flat().map((c, i) => ({ ...c, key: i }));
   console.error(`phase A: ${cands.length} candidates from ${W * hands} hands in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   // ---- stratified selection (over-select 1.25x because the full pass can change a leak) ----
@@ -175,10 +178,11 @@ if (!isMainThread) {
       local[best.street + best.mw] = (local[best.street + best.mw] || 0) + 1; local['h' + best.hclass] = (local['h' + best.hclass] || 0) + 1; take(best);
     }
   }
+  if (VALUE) { picked.length = 0; for (const c of cands.slice(0, Math.round(target * 1.25))) picked.push(c); }
   console.error(`selected ${picked.length}: ` + LEAK_IDS.map(i => `${i.slice(10)}=${picked.filter(c => c.leak === i).length}/${(byLeak[i] || []).length}`).join(' '));
   }
   const per = Array.from({ length: W }, () => []); picked.forEach((c, i) => per[i % W].push(c));
-  const priced = (await Promise.all(per.map(items => run({ phase: 'B', items })))).flat();
+  const priced = (await Promise.all(per.map(items => run({ phase: 'B', items, value: VALUE })))).flat();
   const byKey = Object.fromEntries(picked.map(c => [c.key, c]));
   let spots = []; const dropped = [];
   for (const p of priced) {
@@ -186,10 +190,10 @@ if (!isMainThread) {
     const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
     { // W1-WIRE: every build (re-price, fresh or merge) drops spots that fit no drill leak or whose pick the trust gate withholds
       const bestBB = Math.max(...r.options.map(o => o.bb)), pkO = r.options.find(o => o.key === r.pick);
-      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason });
+      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason });
       if (why) { dropped.push({ id: c.id, seed: c.seed, pick: r.pick, why }); continue; }
     }
-    spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak,
+    spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak || (VALUE ? 'club-post-other' : p.leak),
       opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close,
       reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, ...(r.robust && r.robust.softened ? { safer: { top: r.robust.top, note: r.robust.note } } : {}), ...(reprice ? { id: c.id } : {}), _spot: sp }); // safer: the labelled softened pick (B-197)
   }

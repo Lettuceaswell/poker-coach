@@ -2542,12 +2542,9 @@ $('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWa
 // ---------- W1-WARM: warm up before you play (SPEC #11) ----------
 // one sheet (table, stake, what the table looks like, minutes), a set picked by js/warmup.js, played on the Drills item screen,
 // then "Warmed up: X of N", three reminders for tonight and one button back home. Nothing here is reachable from a live hand.
-let checkupIds = null;
-async function loadCheckup() {
-  if (checkupIds) return checkupIds;
-  try { const r = await fetch('data/checkup-spots.json'); if (!r.ok) throw 0; const d = await r.json(); const a = Array.isArray(d) ? d : d.ids || d.spots || []; checkupIds = a.map(x => (x && typeof x === 'object' ? x.id : x)); } catch { checkupIds = []; }
-  return checkupIds;
-}
+// the warm-up reads only the drill pool, and check-up spots live in their own file (their ids overlap drill ids), so there is
+// nothing to exclude; excluding by id dropped drill spots that happen to share an id (wave-2 report)
+async function loadCheckup() { return []; }
 const WU_STAKES = [['micro', '0.01/0.02'], ['low', '0.02/0.05 to 0.10/0.20'], ['mid', '0.20/0.50 up']];
 function openWarm() {
   closePanel();

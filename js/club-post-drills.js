@@ -17,6 +17,7 @@ import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
 import { gradeOptions } from './br-view.js';
 import * as RT from './rating.js';
 import { STRATA, stratumOf, strataTargets } from './strata.js';
+import { itemPolicies } from './ledger.js';
 
 export const KEY = 'pc-club-post-sched-v1';
 export const STEPS = [1, 3, 7, 16];
@@ -72,10 +73,12 @@ export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, 
   // "fixed it" (B-190): a different answer than the one that missed, and he could have repeated it (2026-12-14: a sibling spot
   // that doesn't offer the missed action, or whose sizes are another spot's, proves nothing; compare the action only there)
   const mAct = e && e.miss && e.miss.ck ? String(e.miss.ck).split(':')[0] : null;
-  if (ok && e && e.miss && (!mAct || (!(offered && !offered.includes(mAct)) && !sameClass(of != null ? mAct : e.miss.ck, chose)))) out.fixed = { bb: e.miss.loss || 0 };
+  // and the answer he gives now was on offer when he missed (else a one-button player 'fixes' spots his button wasn't on)
+  const nowOk = !(e && e.miss && e.miss.offered && chose && !e.miss.offered.includes(String(chose).split(':')[0]));
+  if (ok && e && e.miss && nowOk && (!mAct || (!(offered && !offered.includes(mAct)) && !sameClass(of != null ? mAct : e.miss.ck, chose)))) out.fixed = { bb: e.miss.loss || 0 };
   const it = { id: key, leak: e ? e.leak : leak, step, due: day + STEPS[step], last: day, seen: (e ? e.seen : 0) + 1, streak, cost: Math.max(!ok ? loss || 0 : 0, (e && e.cost) || 0) };
   if (ok) it.rd = day;
-  if (!ok) it.miss = { ck: chose, loss: +(loss || 0).toFixed(2), day }; // what he chose, what it cost: "fixed it" is judged against this
+  if (!ok) it.miss = { ck: chose, loss: +(loss || 0).toFixed(2), day, ...(offered ? { offered } : {}) }; // what he chose, what it cost: "fixed it" is judged against this
   if (ok && streak >= 2) { it.retired = 1; it.due = RETIRED; out.retired = true; } // right on two different days since the last miss
   o.items[key] = it;
   o.stats.n++; if (ok) o.stats.ok++;
@@ -277,7 +280,7 @@ export function makeSession(plan, topLeak, { rng = Math.random } = {}) {
   S.answer = (spot, ok, info = null) => {
     const cur = S.served[S.served.length - 1], isReturn = !!(cur && cur.spot && cur.spot.id === spot.id && cur.review === 'missed');
     if (ok || isReturn || S.returned.has(spot.id)) return;
-    S.returned.add(spot.id); if (info) S.missInfo[spot.id] = info;
+    S.returned.add(spot.id); if (info) S.missInfo[spot.id] = { ...info, offered: (spot.opts || []).map(o => String(o.key).split(':')[0]) };
     S.queue.push({ spot, due: S.pos - 1 + GAPS[0][0] + Math.floor(rng() * (GAPS[0][1] - GAPS[0][0] + 1)) });
   };
   // B-137: what a reload needs (spots by id; the plan's pool comes back from the library)
@@ -334,7 +337,7 @@ export function planDay(spots0, { topLeak = null, n = 12, rng = Math.random, day
   const fresh = spots.filter(s => !used.has(s.id) && !o.items[s.id] && !(o.shown[s.id] > day - SEEN_DAYS));
   const np = newN > 0 && fresh.length ? planSession(fresh, { topLeak, n: newN, rng, due: [], seen: new Set(), lessons: false, shareN: newN + nLess }) : { slots: [], top: 0, mw: 0 };
   const slots = [...revSlots, ...np.slots];
-  if (strata) balanceStrata(slots, fresh);
+  if (strata) { balanceStrata(slots, fresh, topLeak); unrateOverStrata(slots); }
   for (let i = 0; i < nLess; i++) slots.splice(Math.min(slots.length, 2 + Math.floor((i + 1) * slots.length / (nLess + 1)) - 1), 0, { kind: 'lesson' });
   return { slots, top: slots.filter(s => s.kind === 'post' && s.spot.leak === topLeak).length, mw: slots.filter(s => s.kind === 'post' && s.spot.nPlayers >= 3).length, lessons: nLess,
     due: revSlots.length, reviews: revSlots.length, backlog: dueIt.length, heavy, short: np.slots.length < newN, pool: spots };
@@ -346,22 +349,41 @@ export function classOf(sp, key) {
   const o = (sp.opts || []).find(x => x.key === key), m = o && /(\d+)% pot/.exec(o.label || '');
   return String(key).split(':')[0] + (m ? ':' + Math.round(+m[1] / 10) * 10 : '');
 }
+// spots over their answer stratum's share (when the top leak keeps one answer common) stay in the set as practice, unrated, so the
+// rated part never lets one button win. -> slots, changed in place (slot.rkind = 'drill')
+export function unrateOverStrata(slots) {
+  const live = () => slots.filter(x => x.kind === 'post' && !x.spot.close && !x.review && x.rkind !== 'drill');
+  for (let guard = 0; guard < 40; guard++) { // drop the latest spot of the stratum furthest over its share of the rated spots
+    const L = live(), c = {}; L.forEach(x => c[stratumOf(x.spot)] = (c[stratumOf(x.spot)] || 0) + 1);
+    const over = Object.keys(c).map(k => [k, c[k] - Math.max(1, Math.ceil(STRATA[k] * L.length))]).filter(z => z[1] > 0).sort((p, q) => q[1] - p[1])[0];
+    if (!over) break;
+    L.filter(x => stratumOf(x.spot) === over[0]).pop().rkind = 'drill';
+  }
+  for (let guard = 0; guard < 40; guard++) { // then no one button right on more than 45% of them (near-ties count for both)
+    const L = live(); if (!L.length) break;
+    const P = L.map(x => itemPolicies(x.spot)), worst = Object.keys(P[0] || {}).map(b => [b, P.filter(q => q[b]).length]).sort((p, q) => q[1] - p[1])[0];
+    if (!worst || worst[1] <= Math.max(1, 0.45 * L.length)) break;
+    const i = P.map((q, j) => [q, j]).filter(([q]) => q[worst[0]]).sort(([p], [q]) => Object.values(q).reduce((a, v) => a + v, 0) - Object.values(p).reduce((a, v) => a + v, 0))[0][1];
+    L[i].rkind = 'drill';
+  }
+  return slots;
+}
 // PHASE-B W2 (overseer): the Today set is rated, so it is served in answer strata (js/strata.js: fold / call / agg .3, check .1)
 // when the fresh pool has the spots. New spots are swapped (never reviews), same leak first so the top-leak share holds, then the
 // same heads-up / multiway class so the multiway share holds, then any. -> the slots, changed in place
-export function balanceStrata(slots, cand) {
+export function balanceStrata(slots, cand, topLeak = null) { // a top-leak spot is only swapped for another top-leak spot
   const post = slots.filter(x => x.kind === 'post'), have = {};
   const ids = new Set(post.map(x => x.spot.id)), spare = cand.filter(s => !ids.has(s.id));
-  for (const s of [...post.map(x => x.spot), ...spare]) have[stratumOf(s)] = (have[stratumOf(s)] || 0) + 1;
+  for (const s of [...post.map(x => x.spot), ...spare.filter(z => !z.close)]) have[stratumOf(s)] = (have[stratumOf(s)] || 0) + 1; // only clear spots can be swapped in
   const tgt = strataTargets(post.length, have), cnt = () => { const c = {}; for (const x of post) c[stratumOf(x.spot)] = (c[stratumOf(x.spot)] || 0) + 1; return c; };
   for (let guard = 0; guard < 40; guard++) {
     const c = cnt(), over = Object.keys(STRATA).filter(k => (c[k] || 0) > tgt[k]), under = Object.keys(STRATA).filter(k => (c[k] || 0) < tgt[k]);
     if (!over.length || !under.length) break;
     let done = false;
-    for (const pass of [0, 1, 2]) {
+    for (const pass of [0, 1, 2, 3]) { // same leak (same mw, any mw), then other leaks (top leak kept at >= half; same mw, any mw)
       for (const x of post) {
         if (x.review || !over.includes(stratumOf(x.spot))) continue;
-        const i = spare.findIndex(s => under.includes(stratumOf(s)) && (pass > 0 || s.leak === x.spot.leak) && (pass > 1 || (s.nPlayers >= 3) === (x.spot.nPlayers >= 3)));
+        const i = spare.findIndex(s => !s.close && under.includes(stratumOf(s)) && (pass > 1 ? !(topLeak && x.spot.leak === topLeak && s.leak !== topLeak && post.filter(y => y.spot.leak === topLeak).length - 1 <= Math.floor(post.length / 2)) : s.leak === x.spot.leak) && (pass % 2 === 1 || (s.nPlayers >= 3) === (x.spot.nPlayers >= 3)));
         if (i < 0) continue;
         const nw = spare.splice(i, 1)[0]; spare.push(x.spot); x.spot = nw; done = true; break;
       }
@@ -386,12 +408,13 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   const out = record.last || {};
   S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
   let fixed = out.fixed || null;
-  if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
+  if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && (!mi.offered || mi.offered.includes(String(a.key).split(':')[0])) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
   // the rating moves only on a first-sight answer to a rated spot (drill spots are trust-gated at build; a hint shows the method,
   // never the answer, so it still counts, as on Lichess)
   // v9 gauge (2026-12-14): only policy-balanced sets move it; focused drills and the warm-up are practice
   const rkind = slot.rkind || S.rkind || 'drill';
-  const rating = RATED_KINDS.includes(rkind) ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: 'practice set' };
+  // a close spot (any answer within the noise) says nothing about skill: graded and scheduled, never rated (v9 gauge, 2026-12-14)
+  const rating = RATED_KINDS.includes(rkind) && !sp.close ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: sp.close ? 'close spot' : 'practice set' };
   return { ok, first, fixed, retired: !!out.retired, rating };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the

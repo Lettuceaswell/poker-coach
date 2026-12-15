@@ -54,7 +54,7 @@ function run(L) {
     for (let i = 0; i < 13; i++) { // drills: L.memo re-meets seen spots (that is what memorising exploits); others get fresh spots
       const sp = draw(DR, DRF), first = !seen.has(sp.id) || !L.memo;
       const a = answer(sp, L, day, seen); seen.add(sp.id);
-      RT.rateDecision({ track: 'table', id: sp.id, spot: SR.drills[sp.id], ok: a.ok, first, day, kind: 'drill' });
+      if (!sp.close) RT.rateDecision({ track: 'table', id: sp.id, spot: SR.drills[sp.id], ok: a.ok, first, day, kind: 'drill' }); // the app: close spots never rate
     }
     if (day % 7 === 6) {
       let loss = 0, k = 0; const btnRight = { pass: 0, call: 0, bet: 0 }; for (let i = 0; i < 20; i++) { const sp = draw(CU, CUF), a = answer(sp, L, day, null); loss += a.loss; k += a.ok ? 1 : 0;

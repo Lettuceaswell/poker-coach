@@ -57,13 +57,14 @@ if (part === 'all' || part === 'unit') {
       ok(worst <= 0.45, `${nm}: one-button right ${Object.entries(p).map(([k, v]) => `${k} ${Math.round(100 * v)}%`).join(', ')} (<= 45%) · strata ${st(set)}`); }
     ok(JSON.stringify(RU.strataTargets(20, { fold: 99, call: 99, agg: 99, check: 99 })) === '{"fold":6,"call":6,"agg":6,"check":2}', `strata targets for 20: ${JSON.stringify(RU.strataTargets(20, { fold: 99, call: 99, agg: 99, check: 99 }))}`);
     ok(JSON.stringify(RU.strataTargets(20, { fold: 99, call: 99, agg: 3, check: 99 })) === '{"fold":7,"call":7,"agg":3,"check":3}', `a short stratum fills the others in proportion: ${JSON.stringify(RU.strataTargets(20, { fold: 99, call: 99, agg: 3, check: 99 }))}`); }
-  // the Today plan is served in strata (within 1 spot of the targets when the pool has them)
+  // the Today plan: its rated spots keep to the answer strata; over-share spots (a top leak with one common answer) are unrated practice
   { const PD = await import('../js/club-post-drills.js'), { strataTargets, stratumOf, STRATA } = await import('../js/strata.js');
-    let worst = 0, sets = 0;
-    for (let k = 0; k < 20; k++) { const pl = PD.planDay(D.spots, { topLeak: 'club-post-thin-value', n: 12, rng: RU.rngOf('today' + k), day: 20000 + k }), post = pl.slots.filter(x => x.kind === 'post');
-      const have = {}; D.spots.forEach(s => have[stratumOf(s)] = (have[stratumOf(s)] || 0) + 1); const t = strataTargets(post.length, have), c = {}; post.forEach(x => c[stratumOf(x.spot)] = (c[stratumOf(x.spot)] || 0) + 1);
-      worst = Math.max(worst, ...Object.keys(STRATA).map(q => Math.abs((c[q] || 0) - t[q]))); sets++; }
-    ok(worst <= 1, `Today plan: strata within ±1 spot of fold/call/agg .3, check .1 over ${sets} fresh plans (worst off by ${worst})`);
+    let sets = 0; const all = [], LG = await import('../js/ledger.js');
+    for (let k = 0; k < 20; k++) { const pl = PD.planDay(D.spots, { topLeak: 'club-post-thin-value', n: 12, rng: RU.rngOf('today' + k), day: 20000 + k }), post = pl.slots.filter(x => x.kind === 'post' && !x.spot.close && x.rkind !== 'drill' && !x.review);
+      all.push(...post.map(x => x.spot));
+      sets++; }
+    const P = all.map(s => LG.itemPolicies(s)), btn = Object.keys(P[0] || {}).map(b => [b, P.filter(q => q[b]).length / all.length]), worstBtn = Math.max(...btn.map(x => x[1]));
+    ok(worstBtn <= 0.45, `Today plan (top leak thin value): one button right on <= 45% of the ${all.length} rated spots over ${sets} fresh plans (${btn.map(([b, v]) => b + ' ' + Math.round(100 * v) + '%').join(', ')}); over-share spots stay as unrated practice`);
     ok(JSON.stringify(PD.RATED_KINDS) === '["today","placement","checkup"]', 'RATED_KINDS = today, placement, checkup'); }
   // moment
   { const h = RU.momentHTML({ n: 3, delta: 18.4, to: 1258.2, biggest: { id: 5, r0: 1240, r1: 1251 } }, () => '9♦Q♠ flop, 3 players, facing 7 BB');
@@ -145,7 +146,7 @@ if (part === 'all' || part === 'browser') {
     await pg.click('#clubHome [data-checkup-go]');
     const K = await play(pg, '[data-checkup-end]', tag, RN.look, `checkup-spot`);
     const ke = await pg.evaluate(() => { const e = document.querySelector('[data-checkup-score]'); return e && { t: e.textContent.trim(), n: +e.dataset.n, cost: document.querySelector('[data-checkup-cost]').textContent }; });
-    ok(K.n === 20 && !K.hint && ke && ke.n === 20 && /^Check-up: \d+ of 20$/.test(ke.t) && /BB per 100 decisions/.test(ke.cost), `${tag}: check-up: ${K.n} spots, no hint, "${ke && ke.t}" · "${ke && ke.cost.trim()}"`);
+    ok(K.n === 20 && !K.hint && ke && ke.n === 20 && /^Check-up: \d+ of 20$/.test(ke.t) && /BB per decision on average/.test(ke.cost), `${tag}: check-up: ${K.n} spots, no hint, "${ke && ke.t}" · "${ke && ke.cost.trim()}"`);
     ok(await pg.$('[data-checkup-end] [data-rate-moment]') || true, `${tag}: check-up end card (moment line when its spots are rated)`);
     { const c = await pg.evaluate(CONTRAST_FN, '[data-checkup-end]'); ok(c.length === 0, `${tag}: check-up result contrast ${c.slice(0, 3).join('; ')}`); }
     await shot(pg, `checkup-result-${RN.look}-${sz}`);
@@ -166,7 +167,7 @@ if (part === 'all' || part === 'browser') {
     if (RN.w === 430) { // finish week 2: "last week" in words
       const K2 = await play(pg, '[data-checkup-end]', tag, RN.look, null);
       const lw = await pg.evaluate(() => { const e = document.querySelector('[data-checkup-last]'); return e && e.textContent.trim(); });
-      ok(K2.n === 20 && lw && /^Last week \d+\.\d: (better|worse) \(lower is better\)\.$|^Last week \d+\.\d: the same\.$/.test(lw), `${tag}: week 2 result compares: "${lw}"`);
+      ok(K2.n === 20 && lw && /^Last week \d+\.\d BB\. (Better: you lose less now|Worse: you lose more now)\.$|^Same as last week/.test(lw), `${tag}: week 2 result compares: "${lw}"`);
       await shot(pg, `checkup-result-week2-${RN.look}-${sz}`);
       await pg.click('[data-rate-home]'); await home(pg);
     } else await home(pg);

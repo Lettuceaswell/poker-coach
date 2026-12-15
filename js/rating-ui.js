@@ -84,19 +84,23 @@ export function pickPlacement(spots, ratings, { seen = new Set(), rng = Math.ran
   const pool = spots.filter(sp => usable(sp) && ratings[sp.id] && Number.isFinite(ratings[sp.id].r) && !seen.has(sp.id))
     .sort((a, b) => ratings[a.id].r - ratings[b.id].r);
   if (!pool.length) return [];
-  // strata first (overseer: the rating is fair only when no one button is right on most spots), then inside each stratum spots at
-  // evenly spaced rating ranks, so the set still spans the drill ratings (about 3 per quintile); one-button-only spots first,
-  // heads-up and multiway alternating
-  const tgt = strataTargets(n, countBy(pool, stratumOf)), out = [];
-  for (const st of Object.keys(STRATA)) {
-    const c = pool.filter(s => stratumOf(s) === st), m = tgt[st]; if (!m) continue;
-    const used = new Set();
-    for (let k = 0; k < m; k++) {
-      const lo = Math.floor(k * c.length / m), hi = Math.max(lo + 1, Math.floor((k + 1) * c.length / m));
-      const band = shuffle(c.slice(lo, hi).filter(s => !used.has(s.id)), rng), mw = (k + out.length) % 2 === 1;
-      const x = band.find(s => onlyOne(s) && (s.nPlayers >= 3) === mw) || band.find(onlyOne) || band[0];
-      if (x) { used.add(x.id); out.push(x); }
+  // strata first (overseer: the rating is fair only when no one button is right on most spots), spread over the drill ratings:
+  // slot k draws from rating-rank band k of n (about 3 per quintile), taking the stratum with the most still owed that the band
+  // holds; one-button-only spots first, heads-up and multiway alternating
+  const tgt = { ...strataTargets(n, countBy(pool, stratumOf)) }, out = [], used = new Set(), N = pool.length;
+  const left = () => Object.keys(tgt).filter(st => tgt[st] > 0).sort((x, y) => tgt[y] - tgt[x]);
+  for (let k = 0; k < n; k++) {
+    const mw = k % 2 === 1;
+    let x = null; // one-button-only first, widening the band up to a quintile before settling for less
+    for (const pass of [s => onlyOne(s) && (s.nPlayers >= 3) === mw, onlyOne, () => true]) {
+      for (let wid = 0; !x && wid <= (pass === onlyOne || pass.length ? N / 5 : N); wid += Math.ceil(N / n)) {
+        const lo = Math.max(0, Math.floor(k * N / n) - wid), hi = Math.min(N, Math.floor((k + 1) * N / n) + wid);
+        const band = shuffle(pool.slice(lo, hi).filter(s => !used.has(s.id)), rng);
+        for (const st of left()) { x = band.find(s => stratumOf(s) === st && pass(s)) || null; if (x) { tgt[st]--; break; } }
+      }
+      if (x) break;
     }
+    if (x) { used.add(x.id); out.push(x); }
   }
   return shuffle(out, rng);
 }
@@ -159,6 +163,6 @@ export function checkupResultHTML(cur, prev) {
   if (!cur) return '';
   const cmp = prev ? (cur.per100 < prev.per100 ? 'better' : cur.per100 > prev.per100 ? 'worse' : 'the same') : null;
   return `<h3 class="rung-title" data-checkup-score data-k="${cur.k}" data-n="${cur.n}" data-per100="${cur.per100}">Check-up: ${cur.k} of ${cur.n}</h3>
-    <p data-checkup-cost>Cost: ${cur.per100.toFixed(1)} BB per 100 decisions <em class="alab">vs this table</em></p>
-    ${prev ? `<p class="small" data-checkup-last="${prev.per100}" data-checkup-dir="${cmp}">Last week ${prev.per100.toFixed(1)}: ${cmp === 'the same' ? 'the same' : `${cmp} (lower is better)`}.</p>` : '<p class="small dim">Lower is better. Next week you can compare.</p>'}`;
+    <p data-checkup-cost>You lost ${(cur.per100 / 100).toFixed(1)} BB per decision on average <em class="alab">vs this table</em></p>
+    ${prev ? `<p class="small" data-checkup-last="${prev.per100}" data-checkup-dir="${cmp}">${cmp === 'the same' ? `Same as last week (${(prev.per100 / 100).toFixed(1)} BB).` : `Last week ${(prev.per100 / 100).toFixed(1)} BB. ${cmp === 'better' ? 'Better: you lose less now.' : 'Worse: you lose more now.'}`}</p>` : '<p class="small dim">Lower is better. Next week you can compare.</p>'}`;
 }

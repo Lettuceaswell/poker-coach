@@ -873,3 +873,11 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - **Climb gauge v9 proposal** (`tools/score/v9/climb.js`, NOT frozen): unbalanced serving lets always-Check/Fold rate 1608 > a stuck learner 1332 (68% of drill answers are check/fold). Served in policy strata (fold/call/bet-raise .3 each, check .1) the improver reaches 1711 (min 1609) and no button, the memoriser or the stuck learner passes ~1380 (max run 1524). Rule: only balanced sets move the rating (RATED_KINDS today/placement/checkup); drills and warm-up are practice. tools/score/v9/proposal.json.
 
 - 2026-12-14 (Levi): the warm-up sheet asks only the game (ClubWPT Gold / normal cash game), players (6/8/9; cash 6/9) and stakes (ClubWPT), never the opponents: the pool model covers who they are. Players tilt the mix (weight 0.12): 8 players -> ~68% multiway spots (real 3+ player flops 55-75%, v9-pool), 6 -> ~45%.
+
+## Table Rating ships (2026-12-14, CACHE v67, ROADMAP B: the high score exists)
+- Check-up pool rebuilt: `node tools/build-club-drills.js --value` harvests clear bet answers on fresh seeds (check-up only). Pool 382 spots, 194 rateable (fold 75, bet 63, check 29, call 27), 0 seed overlap with drills. `tools/rate-spots.js` re-run.
+- Close spots are never rated and never swapped in by strata balancing (they made random answers look skilled).
+- Placement pick: slot k draws from rating-rank band k of 15, owed stratum first, one-button-only spots first (widening up to a quintile). One button right on <=45% of placement and check-up.
+- Check-up result reads "You lost X BB per decision on average" + vs last week. Drill pool top-up installed (381 spots, multi-seed priced, reasons baked).
+- Today: over half the drill pool is close (multi-seed honesty), and close spots are never rated. Spots past their answer share stay in the set as unrated practice, so the top leak keeps more than half the set and no one button is right on more than 45% of rated Today spots. "Fixed it" now also requires the new answer to have been on offer at the miss (a one-button player got a fake fix).
+- Test: `node tools/rating-ui-test.js` (unit + 3 screens), `node tools/rating-test.js`, `node tools/score/v9/climb.js --runs 30 --balanced`.
