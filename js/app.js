@@ -2890,6 +2890,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // test hook
 installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: tap a dotted word anywhere
+// READING.md Wave 4 (R12, Slay the Spire keywords): every panel, including text a screen adds later (reveals), gets the glossary
+// words dotted and tappable. Answer buttons are left alone so a tap on "Calling station" answers instead of opening the word.
+{
+  let busy = false, t = 0;
+  const run = () => { t = 0; const b = $('panelBody'); if (!b) return; busy = true;
+    try { b.querySelectorAll('button:not([data-no-gl]), [role="tab"]:not([data-no-gl]), summary:not([data-no-gl]), .sc-k:not([data-no-gl])').forEach(x => x.setAttribute('data-no-gl', '')); defineIn(b); } finally { busy = false; } };
+  new MutationObserver(() => { if (!busy && !t) t = setTimeout(run, 30); }).observe($('panelBody'), { childList: true, subtree: true });
+}
 window.__poker = { countNoteModel, stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------

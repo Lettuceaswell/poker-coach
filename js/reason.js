@@ -373,13 +373,13 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
-  const bar = `<div class="sc-verdict t-${tier}${gradeCls}" data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
+  const bar = `<div class="sc-verdict t-${tier}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
     + `<span class="sc-tier">${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}</span>${cost ? `<span class="sc-cost">${escH(cost)}</span>` : ''}</div>`;
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
   if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →
     const eq = tier === 'right' || tier === 'fine' || tier === 'close';
-    vs = `<div class="sc-vs" data-vs><span>You <strong>${escH(actOfRow(D, D.chosen))}</strong></span><span><span class="sc-arrow" aria-hidden="true">${eq ? '≈' : '→'}</span> ${eq ? 'Coach' : 'Best'} <strong class="kw-pick">${escH(actOfRow(D, D.pick))}</strong></span></div>`;
+    vs = `<div class="sc-vs" data-no-gl data-vs><span>You <strong>${escH(actOfRow(D, D.chosen))}</strong></span><span><span class="sc-arrow" aria-hidden="true">${eq ? '≈' : '→'}</span> ${eq ? 'Coach' : 'Best'} <strong class="kw-pick">${escH(actOfRow(D, D.pick))}</strong></span></div>`;
   }
   // a verdict with nuance the bar can't carry (his row pays more on our read) keeps its sentence; a stored record keeps it too
   const nuance = acted && r.verdict && (!D || (D.lossBB != null && D.lossBB < -0.05)) ? `<p class="sc-note" data-verdict-line>${escH(r.verdict)}</p>` : '';

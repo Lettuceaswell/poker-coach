@@ -1,7 +1,7 @@
 // text-rules.js: READING.md's machine-checkable rules for the spot card (the Why sheet's top), judged in the page.
 // CHECK_CARD is passed to page.evaluate(CHECK_CARD, { wrong }) with the Why panel open; it returns { breaks: [{rule, why}], facts }.
 //   C1 slot order: verdict bar, (you vs best), why rows, rule card; the verdict bar is the first thing in the panel body (R1, R2)
-//   C2 the verdict carries an icon and a word, not colour alone (R3)
+//   C2 the verdict carries an icon and a word (>= 16 px), not colour alone (R3)
 //   C3 you-vs-best shows iff he was wrong with a different move (R5)
 //   C4 why rows: each row's value is at most 3 lines on a phone (R6)
 //   C5 the rule card's IF and DO lines are on screen without scrolling (R8, R9)
@@ -25,6 +25,8 @@ export const CHECK_CARD = ({ wrong = false } = {}) => {
   if (bar && firstVisible && !bar.contains(firstVisible)) push('C1', `first thing on the panel is "${(firstVisible.textContent || '').trim().slice(0, 40)}", not the verdict`);
   // C2
   if (bar && (!(bar.querySelector('.sc-icon') || {}).textContent || !(bar.querySelector('.sc-tier') || {}).textContent)) push('C2', 'verdict without icon or word');
+  { const tw = bar && bar.querySelector('.sc-tier'); if (tw && parseFloat(getComputedStyle(tw).fontSize) < 16) { const why = []; for (let n = tw; n && n !== document.body; n = n.parentElement) for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch { continue; } for (const r of rs) if (r.selectorText && r.style && (r.style.fontSize || r.style.font) && n.matches(r.selectorText)) why.push(`${n.className}: ${r.selectorText.slice(0, 60)} ${r.style.fontSize}`); }
+      push('C2', `verdict word ${getComputedStyle(tw).fontSize} (needs >= 16px) ${why.slice(0, 6).join(' | ')}`); } }
   // C3
   const tier = bar ? bar.dataset.tier : '';
   if (wrong && (tier === 'mistake' || tier === 'big') && !vs) push('C3', 'wrong answer without you-vs-best');
