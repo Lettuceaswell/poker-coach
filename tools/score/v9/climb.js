@@ -57,22 +57,35 @@ function run(L) {
       RT.rateDecision({ track: 'table', id: sp.id, spot: SR.drills[sp.id], ok: a.ok, first, day, kind: 'drill' });
     }
     if (day % 7 === 6) {
-      let loss = 0, k = 0; for (let i = 0; i < 20; i++) { const sp = draw(CU, CUF), a = answer(sp, L, day, null); loss += a.loss; k += a.ok ? 1 : 0;
+      let loss = 0, k = 0; const btnRight = { pass: 0, call: 0, bet: 0 }; for (let i = 0; i < 20; i++) { const sp = draw(CU, CUF), a = answer(sp, L, day, null); loss += a.loss; k += a.ok ? 1 : 0;
+        for (const b of ['pass', 'call', 'bet']) btnRight[b] += answer(sp, { button: b }, day, null).ok ? 1 : 0;
         if (SR.checkup && SR.checkup[sp.id]) RT.rateDecision({ track: 'table', id: 'c' + sp.id, spot: SR.checkup[sp.id], ok: a.ok, day, kind: 'checkup' }); }
-      weeks.push({ day, right: k, per100: 100 * loss / 20, rating: RT.get('table').r });
+      // one-button scores on the same 20 spots (Stage 1: he must beat every button)
+      weeks.push({ day, right: k, per100: 100 * loss / 20, rating: RT.get('table').r, rd: RT.get('table').rd, beatButtons: k > Math.max(...['pass', 'call', 'bet'].map(b => btnRight[b])) });
     }
   }
   return { rating: RT.get('table').r, rd: RT.get('table').rd, weeks };
 }
+// PROPOSED exams (frozen only with Levi's go): S1 a check-up beating every button; S2 rating >= S2_R and two check-ups in a row <= S2_COST;
+// S3 rating >= S3_R with band (2 RD) <= 160 and two check-ups in a row <= S3_COST
+const S2_COST = +(process.env.S2 || 650), S2_R = +(process.env.S2R || 1450), S3_COST = +(process.env.S3C || 500), S3_R = +(process.env.S3R || 1575);
+function stages(r) { const W = r.weeks, at = {};
+  for (let i = 0; i < W.length; i++) { const w = W[i], p = W[i - 1];
+    if (at[1] == null && w.beatButtons) at[1] = w.day;
+    if (at[1] != null && at[2] == null && p && w.per100 <= S2_COST && p.per100 <= S2_COST && w.rating >= S2_R) at[2] = w.day;
+    if (at[2] != null && at[3] == null && p && w.per100 <= S3_COST && p.per100 <= S3_COST && w.rating >= S3_R && 2 * w.rd <= 160) at[3] = w.day; }
+  return at; }
 const out = {};
 for (const [name, L] of Object.entries(LEARNERS)) {
   const rs = []; for (let r = 0; r < RUNS; r++) { seed = 1000 + r * 7919; rs.push(run(L)); }
   const last2 = (r) => r.weeks.slice(-2), avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   out[name] = { rating: avg(rs.map(r => r.rating)), ratingLo: Math.min(...rs.map(r => r.rating)), ratingHi: Math.max(...rs.map(r => r.rating)),
     cost: avg(rs.map(r => avg(last2(r).map(w => w.per100)))), costHi: Math.max(...rs.map(r => avg(last2(r).map(w => w.per100)))), costLo: Math.min(...rs.map(r => avg(last2(r).map(w => w.per100)))),
-    right: avg(rs.map(r => avg(last2(r).map(w => w.right)))), firstWeekCost: avg(rs.map(r => r.weeks[0].per100)) };
+    right: avg(rs.map(r => avg(last2(r).map(w => w.right)))), firstWeekCost: avg(rs.map(r => r.weeks[0].per100)),
+    stage: [1, 2, 3].map(k => { const d = rs.map(r => stages(r)[k]).filter(x => x != null); return { pass: d.length / rs.length, day: d.length ? Math.round(avg(d)) : null }; }) };
 }
 console.log(`climb gauge v9 (PROPOSAL, not frozen)${BAL ? ' BALANCED serving' : ''}: ${DAYS} days x ${RUNS} runs; drills ${DR.length} rated, check-up pool ${CU.length} (non-close)`);
-console.log('learner'.padEnd(22), 'rating (lo..hi)'.padEnd(22), 'check-up BB/100 last 2 wk (lo..hi)'.padEnd(36), 'right of 20', 'week-1 cost');
-for (const [k, v] of Object.entries(out)) console.log(k.padEnd(22), `${v.rating.toFixed(0)} (${v.ratingLo.toFixed(0)}..${v.ratingHi.toFixed(0)})`.padEnd(22), `${v.cost.toFixed(1)} (${v.costLo.toFixed(1)}..${v.costHi.toFixed(1)})`.padEnd(36), v.right.toFixed(1).padEnd(11), v.firstWeekCost.toFixed(1));
+console.log(`exams: S1 beat every button on a check-up; S2 rating >= ${S2_R} and two check-ups <= ${S2_COST}; S3 rating >= ${S3_R}, band <= 160, two check-ups <= ${S3_COST}`);
+console.log('learner'.padEnd(22), 'S1 / S2 / S3 passed (mean day)'.padEnd(40), 'rating (lo..hi)'.padEnd(22), 'check-up BB/100 last 2 wk (lo..hi)'.padEnd(36), 'right of 20', 'week-1 cost');
+for (const [k, v] of Object.entries(out)) console.log(k.padEnd(22), v.stage.map(x => `${Math.round(100 * x.pass)}%${x.day != null ? ' d' + x.day : ''}`).join(' / ').padEnd(40), `${v.rating.toFixed(0)} (${v.ratingLo.toFixed(0)}..${v.ratingHi.toFixed(0)})`.padEnd(22), `${v.cost.toFixed(1)} (${v.costLo.toFixed(1)}..${v.costHi.toFixed(1)})`.padEnd(36), v.right.toFixed(1).padEnd(11), v.firstWeekCost.toFixed(1));
 fs.writeFileSync('tools/score/v9/proposal.json', JSON.stringify({ made: new Date().toISOString(), days: DAYS, runs: RUNS, learners: out }, null, 1));

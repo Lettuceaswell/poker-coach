@@ -32,3 +32,13 @@ Rule from ROADMAP: freeze the gauge first, then climb it. Nothing below may tune
 ## Done when
 Home shows "Table Rating N ±RD · Stage k · next: <exam>", every number from the ledger/rating log; the v9 gauge passes
 (improver reaches Stage 3, stagnant and one-button don't); tests below are green.
+
+## Climb gauge v9: proposed stage exams (2026-12-14, NOT frozen: needs Levi's go)
+`node tools/score/v9/climb.js --runs 30 --balanced` (simulated learners, real rating code, real spots, policy-balanced serving):
+- **Stage 1 Floor:** one weekly check-up where he beats every one-button play on the same 20 spots.
+- **Stage 2 Not losing:** Table Rating >= 1450 and two check-ups in a row costing <= 650 BB per 100 decisions.
+- **Stage 3 Crushing the loose table:** Table Rating >= 1575 with its band (±) <= 160, and two check-ups in a row <= 500.
+Result (30 runs x 60 days): improver S1 100% (day ~24), S2 90% (~43), S3 67% (~50). Stuck learner, habits-only, every one-button
+play: S2 0%, S3 0%. Memoriser: S2 3% (1 of 30), S3 0%. Stuck/habits/memoriser pass S1 ~75% (S1 is the floor, as ROADMAP sets it).
+Rule found by the gauge: only policy-balanced sets move the rating (fold/call/bet-raise .3 each, check .1); unbalanced, an
+always-Check/Fold player out-rated a stuck learner.

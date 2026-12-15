@@ -1,77 +1,175 @@
 {
- "made": "2026-12-15T02:01:47.747Z",
+ "made": "2026-12-15T02:17:04.917Z",
  "days": 60,
- "runs": 10,
+ "runs": 30,
  "learners": {
   "improver": {
-   "rating": 1711.0115471751828,
-   "ratingLo": 1608.7776297566672,
-   "ratingHi": 1812.7525330491076,
-   "cost": 323.975,
-   "costHi": 488.75000000000006,
-   "costLo": 129.75,
-   "right": 16.65,
-   "firstWeekCost": 945
+   "rating": 1715.6549973280953,
+   "ratingLo": 1550.7699123861096,
+   "ratingHi": 1911.227766656797,
+   "cost": 331.3833333333333,
+   "costHi": 769.5000000000001,
+   "costLo": 82.25,
+   "right": 16.45,
+   "firstWeekCost": 951.4,
+   "stage": [
+    {
+     "pass": 1,
+     "day": 24
+    },
+    {
+     "pass": 0.9,
+     "day": 43
+    },
+    {
+     "pass": 0.6666666666666666,
+     "day": 50
+    }
+   ]
   },
   "stagnant": {
-   "rating": 1367.361492336698,
-   "ratingLo": 1306.5642318945418,
+   "rating": 1356.8550984782728,
+   "ratingLo": 1262.355499183226,
    "ratingHi": 1470.466707717811,
-   "cost": 900.9,
+   "cost": 887.6666666666666,
    "costHi": 1274.5,
    "costLo": 372.50000000000006,
-   "right": 10.25,
-   "firstWeekCost": 889.9
+   "right": 10.416666666666666,
+   "firstWeekCost": 891.5166666666667,
+   "stage": [
+    {
+     "pass": 0.7666666666666667,
+     "day": 23
+    },
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    }
+   ]
   },
   "one-button passive": {
-   "rating": 1368.5524774743262,
-   "ratingLo": 1288.7620684553417,
-   "ratingHi": 1467.7332538946714,
-   "cost": 883.625,
-   "costHi": 1214.5,
-   "costLo": 510.75,
-   "right": 11.75,
-   "firstWeekCost": 935.85
+   "rating": 1355.4419647408624,
+   "ratingLo": 1263.6693548554574,
+   "ratingHi": 1476.6186866174255,
+   "cost": 871.7583333333333,
+   "costHi": 1591.75,
+   "costLo": 267.75,
+   "right": 11.316666666666666,
+   "firstWeekCost": 918.7666666666667,
+   "stage": [
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    }
+   ]
   },
   "one-button call": {
-   "rating": 1378.7842448815632,
-   "ratingLo": 1289.508698687004,
+   "rating": 1388.7889984207568,
+   "ratingLo": 1282.7110515860843,
    "ratingHi": 1524.10942577212,
-   "cost": 752.375,
-   "costHi": 1048.25,
-   "costLo": 463.24999999999994,
-   "right": 10.1,
-   "firstWeekCost": 770.25
+   "cost": 789.7333333333333,
+   "costHi": 1123.25,
+   "costLo": 351.50000000000006,
+   "right": 10.033333333333333,
+   "firstWeekCost": 801.6333333333333,
+   "stage": [
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    }
+   ]
   },
   "one-button bet": {
-   "rating": 1141.1378124833668,
-   "ratingLo": 1039.748998199972,
-   "ratingHi": 1218.5546524142428,
-   "cost": 1481.475,
+   "rating": 1140.2987406073403,
+   "ratingLo": 953.8050479760359,
+   "ratingHi": 1259.7551313091196,
+   "cost": 1429.1333333333334,
    "costHi": 1976.2500000000002,
-   "costLo": 988,
-   "right": 6.05,
-   "firstWeekCost": 1605.75
+   "costLo": 702.5,
+   "right": 5.716666666666667,
+   "firstWeekCost": 1522.9,
+   "stage": [
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    }
+   ]
   },
   "memoriser": {
-   "rating": 1333.1160361871466,
+   "rating": 1355.4562107019553,
    "ratingLo": 1231.4413461220247,
    "ratingHi": 1455.5160050276018,
-   "cost": 941.025,
+   "cost": 863,
    "costHi": 1613.25,
-   "costLo": 576.7500000000001,
-   "right": 10.15,
-   "firstWeekCost": 1074.2
+   "costLo": 519.25,
+   "right": 10.316666666666666,
+   "firstWeekCost": 1040.5333333333333,
+   "stage": [
+    {
+     "pass": 0.7,
+     "day": 29
+    },
+    {
+     "pass": 0.03333333333333333,
+     "day": 27
+    },
+    {
+     "pass": 0,
+     "day": null
+    }
+   ]
   },
   "habits only": {
-   "rating": 1329.8590341170468,
-   "ratingLo": 1246.762365996066,
-   "ratingHi": 1399.2778253333222,
-   "cost": 990.225,
-   "costHi": 1503.25,
-   "costLo": 600.0000000000002,
-   "right": 9.15,
-   "firstWeekCost": 937.8
+   "rating": 1329.9054435630155,
+   "ratingLo": 1222.1324202294688,
+   "ratingHi": 1420.651269346318,
+   "cost": 941.1333333333333,
+   "costHi": 1625,
+   "costLo": 495.5000000000001,
+   "right": 9.5,
+   "firstWeekCost": 930.35,
+   "stage": [
+    {
+     "pass": 0.7333333333333333,
+     "day": 25
+    },
+    {
+     "pass": 0,
+     "day": null
+    },
+    {
+     "pass": 0,
+     "day": null
+    }
+   ]
   }
  }
 }
