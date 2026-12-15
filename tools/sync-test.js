@@ -56,12 +56,12 @@ const web = await startServer(path.join(here, '..')), br = await launch();
 const mk = async (name, ua, vp) => {
   const ctx = await br.newContext({ viewport: vp, userAgent: ua });
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.name = name;
-  await p.goto(web.origin + '/'); await p.waitForSelector('#menuSettings');
+  await p.goto(web.origin + '/?sync'); await p.waitForSelector('#menuSettings');
   return p;
 };
 const phone = await mk('phone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', { width: 430, height: 932 });
 const comp = await mk('computer', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36', { width: 1366, height: 800 });
-const play = (p) => p.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage)) if (k !== 'pc-sync-v1' && k !== 'pc-backup-v1') o[k] = localStorage.getItem(k); return o; });
+const play = (p) => p.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage)) if (k !== 'pc-sync-v1' && k !== 'pc-backup-v1' && k !== 'pc-sync-show' && k !== 'pc-backup-nudge-v1') o[k] = localStorage.getItem(k); return o; });
 const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('pc-sync-v1') || '{}'));
 const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 const openData = async (p) => { await p.click('#menuSettings'); await sleep(400); await p.click('#menuData'); await p.waitForSelector('#syncBox .sync-box'); await sleep(400); };

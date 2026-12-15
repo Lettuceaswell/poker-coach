@@ -6,7 +6,7 @@ export const VERSION = 1;
 export const META_KEY = 'pc-backup-v1'; // {last: ISO time of the last backup}
 export const SYNC_KEY = 'pc-sync-v1'; // sign-in + sync state (js/sync.js)
 // keys that belong to this device, not to his play: never in a backup or a synced copy, never wiped by a restore or pull
-export const DEVICE_KEYS = [META_KEY, SYNC_KEY];
+export const DEVICE_KEYS = [META_KEY, SYNC_KEY, 'pc-sync-show'];
 const isDeviceKey = (k) => DEVICE_KEYS.includes(k);
 
 const keysOf = (st) => { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); return ks; };
@@ -174,13 +174,64 @@ export function takeRestoredNote() {
 }
 export function lastBackup(storage) { try { return JSON.parse(storage.getItem(META_KEY) || '{}').last || ''; } catch (e) { return ''; } }
 
+// Save a backup: the share sheet where the device has one (Save to Files, AirDrop, Messages, Drive), else a download.
+// Must run inside a tap. -> {name, summary, at, shared} | null when he closed the share sheet
+export async function saveBackup(ls = localStorage) {
+  const now = new Date(), bk = makeBackup(ls, now), name = fileName(now, bk.summary);
+  const text = JSON.stringify(bk), done = () => { try { ls.setItem(META_KEY, JSON.stringify({ last: now.toISOString() })); } catch (e) { /* still saved */ } return { name, summary: bk.summary, at: now.toISOString() }; };
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ files: [file], title: 'Poker Coach backup' });
+      return { ...done(), shared: true };
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return null; /* share failed: download instead */ }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return { ...done(), shared: false };
+}
+
+// ---- nudge: after a milestone shows up on screen, offer a backup (at most once per 12 h, not if one was made in 12 h) ----
+export const NUDGE_KEY = 'pc-backup-nudge-v1'; // device key: {t: last time the bar showed}
+DEVICE_KEYS.push(NUDGE_KEY);
+const MILESTONE = '[data-earned="leak-closed"],[data-earned="personal-best"],[data-earned="reward-tier"],[data-checkpoint="pass"],[data-rung-pass]';
+const H12 = 12 * 3600e3;
+export function nudgeDue(ls, now = Date.now()) {
+  const last = Date.parse(lastBackup(ls) || '') || 0;
+  let t = 0; try { t = JSON.parse(ls.getItem(NUDGE_KEY) || '{}').t || 0; } catch (e) { /* none */ }
+  return now - last > H12 && now - t > H12 && hasPlayData(ls);
+}
+function showNudge(ls) {
+  if (document.getElementById('backupNudge') || !nudgeDue(ls)) return;
+  try { ls.setItem(NUDGE_KEY, JSON.stringify({ t: Date.now() })); } catch (e) { return; }
+  const bar = document.createElement('div'); bar.id = 'backupNudge'; bar.setAttribute('role', 'status');
+  bar.innerHTML = '<span>Nice progress. Save a backup so it is never lost?</span><button class="btn primary" type="button" data-nudge="save">Back up</button><button class="btn ghost" type="button" data-nudge="later">Later</button>';
+  bar.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-nudge]'); if (!b) return;
+    if (b.dataset.nudge === 'save') { const r = await saveBackup(ls); if (!r) return; bar.querySelector('span').textContent = 'Backup saved.'; bar.querySelectorAll('button').forEach(x => x.remove()); setTimeout(() => bar.remove(), 2500); }
+    else bar.remove();
+  });
+  document.body.appendChild(bar);
+}
+export function watchMilestones(ls = localStorage) {
+  let timer = 0;
+  new MutationObserver((ms) => {
+    if (timer) return;
+    for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(MILESTONE) || n.querySelector(MILESTONE))) {
+      timer = setTimeout(() => { timer = 0; showNudge(ls); }, 2500); return; // let the moment land first
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
 // ---- panel ----
 export function openData(ctx) {
   const { openPanel, panelView } = ctx, ls = localStorage;
   const last = lastBackup(ls);
+  // Profile sync needs the owner's own server, so it only shows on a device that already has a sign-in, or after
+  // opening the app once with ?sync (a shared copy never sees a sign-in it cannot use)
+  let showSync = false; try { if (/[?&]sync\b/.test(location.search)) ls.setItem('pc-sync-show', '1'); showSync = !!ls.getItem(SYNC_KEY) || !!ls.getItem('pc-sync-show'); } catch (e) { /* hide */ }
   openPanel('Your data', `<div class="feat" data-feature="data">
-    <h4 class="f-h">Profile</h4>
-    <div id="syncBox"></div>
+    ${showSync ? '<h4 class="f-h">Profile</h4><div id="syncBox"></div>' : ''}
     <h4 class="f-h">Backup file</h4>
     <p class="f-lead">Back your play up to a file now and then, and restore it if you change phones or clear the browser.</p>
     <div class="f-line dim" id="backupLast">${last ? `Last backup: ${whenText(last)}` : 'You have not backed up yet.'}</div>
@@ -189,17 +240,13 @@ export function openData(ctx) {
     <div id="dataMsg" class="f-line dim" role="status"></div>
     <div id="restoreAsk" hidden></div></div>`);
   const root = panelView(), $ = (s) => root.querySelector(s);
-  import('./sync.js').then(m => m.renderProfile($('#syncBox'))).catch(() => { $('#syncBox').textContent = 'Sign-in could not load.'; });
+  if (showSync) import('./sync.js').then(m => m.renderProfile($('#syncBox'))).catch(() => { $('#syncBox').textContent = 'Sign-in could not load.'; });
   const msg = (t, bad) => { $('#dataMsg').textContent = t; $('#dataMsg').classList.toggle('bad', !!bad); };
-  $('#backupBtn').addEventListener('click', () => {
-    const now = new Date();
-    try { ls.setItem(META_KEY, JSON.stringify({ last: now.toISOString() })); } catch (e) { /* still back up */ }
-    const bk = makeBackup(ls, now);
-    const blob = new Blob([JSON.stringify(bk)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(now, bk.summary);
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    $('#backupLast').textContent = `Last backup: ${whenText(now.toISOString())}`;
-    msg(`Saved ${a.download} (${summaryText(bk.summary)}). Keep it somewhere safe.`);
+  $('#backupBtn').addEventListener('click', async () => {
+    const r = await saveBackup();
+    if (!r) return;
+    $('#backupLast').textContent = `Last backup: ${whenText(r.at)}`;
+    msg(r.shared ? `Backup sent (${summaryText(r.summary)}).` : `Saved ${r.name} (${summaryText(r.summary)}). Keep it somewhere safe, or send it to your other phone.`);
   });
   $('#restoreBtn').addEventListener('click', () => $('#restoreFile').click());
   $('#restoreFile').addEventListener('change', async (e) => {

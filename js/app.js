@@ -2956,3 +2956,4 @@ desk.sync();
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());
 // sign-in + sync (Gear → Your data); never waits on the network, does nothing until he signs in
 import('./sync.js').then(m => m.start()).catch(() => {});
+import('./backup.js').then(m => m.watchMilestones()).catch(() => {});

@@ -1628,3 +1628,8 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rh-week summary { padding: 8px 0; cursor: pointer; }
 .rh-pass { white-space: nowrap; background: #0f7a3d; color: #fff; padding: 1px 6px; border-radius: 6px; }
 .rh-miss { margin: 0 0 8px 18px; padding: 0; font-size: 14px; }
+
+#backupNudge { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; background: #15120f; border: 1px solid #d9b86a; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.6); font-size: 15px; }
+#backupNudge span { flex: 1; }
+#backupNudge .btn { min-height: 44px; padding: 0 14px; }
