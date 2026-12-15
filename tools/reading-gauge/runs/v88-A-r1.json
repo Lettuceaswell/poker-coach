@@ -1,0 +1,19 @@
+{
+  "family": "A — spot-card reveals (Why sheet; placement, ClubWPT drills, Today, warm-ups, weekly check-up)",
+  "ours": {"glance": 8, "hierarchy": 7, "scan": 7, "visual": 6, "craft": 7, "feedback": 7, "reward": 5},
+  "standard": {"glance": 9, "hierarchy": 9, "scan": 8, "visual": 9, "craft": 10, "feedback": 8, "reward": 10},
+  "gaps": [
+    "Show the player's own odds next to the price on every compact reveal (56/57-club-drills, 61/62-today-club, 65/66-club-warmup, 69/70-warmup): they print only 'you need to win 24%', so a wrong call never shows how far short his hand was. The Why sheet's Need-vs-Win bar (14-why-wrong) already does this; reuse it so the 'why' is a picture, not a lone number.",
+    "Keep one row set for every reveal: PRICE/ODDS cards drop the BECAUSE line, and BECAUSE cards (03-placement-reveal-wrong, 66-club-warmup-reveal-wrong, 73/74-checkup) drop the odds. Same slot, same order (HAND, SPOT, ODDS, BECAUSE, SO) on every screen, so his eye learns one path.",
+    "Add a progress or reward strip to drills, Today and warm-up reveals (56, 57, 61, 62, 65, 66, 69, 70): only placement and check-up show a rating delta. Chess.com/Duolingo show streak, XP or 'n of N' after every answer; a right answer here ends on a plain Next button.",
+    "Cut the Why sheet's lower half (09-why-right-2..4, 14-why-wrong-2..4): two expanded rule cards, a gray paragraph on 'what each option is worth', an 'after this choice I assume' paragraph and a 'Balanced: not solved' paragraph are walls of small gray text. Collapse them behind taps and keep the ANSWERS bars plus 'Our read' as two short lines.",
+    "Make the header BB number agree with the answers list on the Why sheet (09-why-right): the green '+5.1 BB' chip sits above 'Check -2.1 BB' in ANSWERS. Show 'Best: -2.1 BB, 5.1 BB better than a third-pot bet' or label the chip 'better than next', so a beginner doesn't read +5.1 as money won."
+  ],
+  "bugs": [
+    {"file": "14-why-wrong.png", "what": "The rule contradicts itself: SPOT is 'HJ's small flop bet' and ODDS show Need 20% (a one-third-pot price), yet DO says FOLD while UNLESS says 'the bet is a third of the pot or smaller → call'. The exception fires on this exact spot."},
+    {"file": "03-placement-reveal-wrong.png", "what": "Rating drop '▼ 566 Table Rating 934' for a -1.3 BB Mistake, while 73-checkup-reveal-wrong drops only 29 for -1.8 BB and 04-placement-reveal-right gains 159. The size looks wrong, or at least unexplained for a placement step."},
+    {"file": "66-club-warmup-reveal-wrong.png", "what": "Answer buttons read 'Bet 8.6 BB (66% pot)' / 'Bet 13 BB (100% pot)' but the reveal says 'You bet a third of the pot'. The sizing words and the button labels use different units, so he can't match his tap to the verdict."},
+    {"file": "09-why-right.png", "what": "Green '+5.1 BB' chip on a spot where the picked line's value is -2.1 BB (ANSWERS on 09-why-right-2). The chip's meaning (gap to next best) clashes with the list's absolute EVs."},
+    {"file": "14-why-wrong.png", "what": "'Need 20%' is printed in green on the odds bar. Green is reserved for the coach's pick, grade chips and +BB results."}
+  ]
+}

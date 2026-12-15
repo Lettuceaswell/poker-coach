@@ -50,3 +50,4 @@ family is re-baselined under the new ruler.
 | 2026-12-15 | v79 | all | 1 reviewer | 4.3 overall | 8.8 | READING-SCORE.md, before this gauge |
 | 2026-12-15 | v85 | all | 1 reviewer | 5.0 overall (A 6.0) | 8.7 (A 9.0) | READING-SCORE-2.md, before this gauge |
 | 2026-12-15 | v87 | A | 5.1, 5.57, 5.71 | **5.57** | **9.0** (8.9, 9.14, 9.0) | baseline under this gauge; runs/v87-A-r*.json |
+| 2026-12-15 | v88 | A | 6.71, 5.86, 6.86 | **6.71** | 9.0 | swing 1: you-vs-best bars, one More fold, rating move, combo |

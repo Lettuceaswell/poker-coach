@@ -2029,7 +2029,11 @@ function whyHeadHTML() {
   const gh = gradedHere();
   const r = brReason(cs, gh && gh.brG);
   cs.headReason = !!r;
-  if (r) return R.headHTML(r, { g: gh && gh.brG ? { label: gh.chip, cls: gh.cls } : null, acted: !!gh });
+  // READING-GAUGE A: his cards and the board on the card
+  const toS = (c) => `${rankLabel(rankOf(c)) === '10' ? 'T' : rankLabel(rankOf(c))}${'shdc'[suitOf(c)]}`;
+  const hero = game && game.players ? game.players.find(p => p.isHero) : null;
+  const cards = hero && hero.cards ? { hand: hero.cards.map(toS), board: (game.board || []).map(toS) } : null;
+  if (r) return R.headHTML(r, { g: gh && gh.brG ? { label: gh.chip, cls: gh.cls } : null, acted: !!gh, cards });
   if (cs.brState === 'estimate' && cs.brWithheld) {
     const w = R.withheldNote({ toCall: cs.toCallBB || 0, price: cs.brPrice, nPlayers: cs.way || 2 });
     return `<section class="why-head" data-why-head><p class="why-reason" data-withheld-head>${w.text}</p><p class="dim small" data-follow>${R.FOLLOW}</p></section>`;

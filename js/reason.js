@@ -311,11 +311,11 @@ function costText(D, tier) {
   if (D.lossBB < 0.05) return 'same value';
   return `${sgn(-D.lossBB)} BB`;
 }
-// READING-GAUGE A: you vs best as two bars on one scale (the pot), no numbers (the verdict bar holds the BB, R10). loss > 0: his
+// READING-GAUGE A: you vs best as two bars on one BB scale, no numbers (the verdict bar holds the BB, R10). loss > 0: his
 // move gave up that much; loss < 0: the other move gives up -loss (his move is the better one).
+const VS_SCALE_BB = 20; // a bar empties at 20 BB given up, the same everywhere
 function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick }) {
-  const pot = D.potBB > 0 ? D.potBB : Math.max(1, Math.abs(loss || 0) * 2);
-  const keep = (l) => Math.max(4, Math.round(100 * (1 - Math.min(1, Math.max(0, l) / pot))));
+  const keep = (l) => Math.max(4, Math.round(100 * (1 - Math.min(1, Math.max(0, l) / VS_SCALE_BB)))); // one BB axis on every screen
   const lo = loss || 0, wy = lo > 0 ? keep(lo) : 100, wo = lo < 0 ? keep(-lo) : 100;
   const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
   const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
@@ -339,17 +339,25 @@ function meterHTML(win, need, needWord = 'Need') {
     + `<div class="sc-meter-t"><span>Win <strong>${w}%</strong></span></div></div>`;
 }
 const row = (k, v, cls = '') => `<div class="sc-row${cls ? ' ' + cls : ''}"><span class="sc-k">${k}</span><span class="sc-v">${v}</span></div>`;
-function whyRows(D, r) {
+// READING-GAUGE A: his cards on the card (Chess.com keeps the board beside the verdict). cards = { hand: ['Ks','8h'], board: [...] }
+const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
+function cardsInline(cards) {
+  if (!cards || !cards.hand || !cards.hand.length) return '';
+  const one = (c) => { const k = String(c); const su = k[1]; return `<span class="mc${su === 'h' || su === 'd' ? ' mc-red' : ''}">${k[0] === 'T' ? '10' : escH(k[0])}${SUIT[su] || escH(su || '')}</span>`; };
+  return `<span class="sc-cards" data-no-gl>${cards.hand.map(one).join('')}${cards.board && cards.board.length ? `<span class="mc-on dim">on</span>${cards.board.map(one).join('')}` : ''}</span>`;
+}
+function whyRows(D, r, cards = null) {
   const out = [];
+  const cc = cardsInline(cards);
   if (D.kind === 'pre') {
-    out.push(row('Hand', `<span class="kw-hand">${escH(cap(D.hand.name))}</span> <span class="dim">(${escH(D.hand.group)})</span>`));
+    out.push(row('Hand', `${cc}<span class="kw-hand">${escH(cap(D.hand.name))}</span> <span class="dim">(${escH(D.hand.group)})</span>`));
     const tbl = D.answer === 'table' ? `loose ${D.players}-handed table` : 'Balanced play';
     out.push(row('Spot', `${escH(cap(D.seat))}${escH(SIT_W[D.sit] ?? '')} · ${escH(tbl)}`));
     if (D.win != null && D.need != null && D.sit !== 'first in') out.push(row('Odds', meterHTML(D.win, D.need)));
     const tail = preTail(D); if (tail) out.push(row('Because', escH(cap(tail.replace(/, so \w[\w-]*$/, '')))));
     if (D.freq != null && D.freq < 0.85) out.push(row('Close', 'the other play is about as good'));
   } else {
-    out.push(row('Hand', `<span class="kw-hand">${escH(handPhrase(D.hand))}</span>`));
+    out.push(row('Hand', `${cc}<span class="kw-hand">${escH(handPhrase(D.hand))}</span>`));
     const st = STREET_W[D.street] || D.street;
     const spot = D.facing ? cap(betDesc(D)) : `No bet to you on the ${st}`;
     out.push(row('Spot', `${escH(spot)} · ${D.players >= 3 ? `${D.players} players` : 'heads-up'}`));
@@ -376,7 +384,7 @@ function ruleCardHTML(r, acted) {
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
 const costHTML = (cost) => { const m = /^(\S+ BB|within \S+ BB)\s*(.*)$/.exec(cost); return m && m[2] ? `<span class="sc-cost">${escH(m[1])}<small>${escH(m[2])}</small></span>` : `<span class="sc-cost">${escH(cost)}</span>`; };
 const NORMAL_STATE = /^Graded and counted/;
-export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '' } = {}) {
+export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '', cards = null } = {}) {
   if (!r) return '';
   const D = r.decider || null;
   const tier = acted ? tierOf(g, D) : 'pick';
@@ -400,7 +408,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // a verdict with nuance the bar can't carry (his row pays more on our read) keeps its sentence; a stored record keeps it too
   const nuance = acted && r.verdict && (!D || (D.lossBB != null && D.lossBB < -0.05)) ? `<p class="sc-note" data-verdict-line>${escH(r.verdict)}</p>` : '';
   // slot 3: the why rows (R6, R7)
-  const why = D ? `<div class="sc-why why-reason" data-reason ${whyAttrs}>${whyRows(D, r)}</div>`
+  const why = D ? `<div class="sc-why why-reason" data-reason ${whyAttrs}>${whyRows(D, r, cards)}</div>`
     : `<p class="why-reason" data-reason>${escH(r.line)} <em class="prov-tag" data-prov>${escH(r.prov)}</em></p>`;
   // slot 5: the rest, one tap away (R11). A state that isn't the normal one is news, so it stays visible.
   const odd = state && !NORMAL_STATE.test(state);

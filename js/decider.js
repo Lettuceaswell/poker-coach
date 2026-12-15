@@ -218,11 +218,11 @@ function flipCandidates(s, D, x) { // every boundary in order of preference; pic
   if (facing && x.win != null) {
     if (x.f === 'f' && x.win > 0.04 && x.win < 0.5) {
       const fStar = x.win / (1 - 2 * x.win); // bet / pot-before at which the call breaks even
-      if (fStar >= 0.15 && fStar < x.faceFrac) C.push({ cue: 'price', when: `the bet is ${fracWords(fStar)} or smaller`, to: 'call', toKey: 'call', source: 'rule', frac: +fStar.toFixed(2) });
+      if (fStar >= 0.15 && fStar < x.faceFrac) C.push({ cue: 'price', when: fracWords(fStar) === fracWords(x.faceFrac) ? 'the bet is any smaller than this one' : `the bet is ${fracWords(fStar)} or smaller`, to: 'call', toKey: 'call', source: 'rule', frac: +fStar.toFixed(2) });
     }
     if (x.f === 'c' && x.win < 0.5) {
       const fStar = x.win / (1 - 2 * x.win);
-      if (fStar > x.faceFrac && fStar <= 2.5) C.push({ cue: 'price', when: `the bet is bigger than ${fracWords(fStar)}`, to: 'fold', toKey: 'fold', source: 'rule', frac: +fStar.toFixed(2) });
+      if (fStar > x.faceFrac && fStar <= 2.5) C.push({ cue: 'price', when: fracWords(fStar) === fracWords(x.faceFrac) ? 'the bet is any bigger than this one' : `the bet is bigger than ${fracWords(fStar)}`, to: 'fold', toKey: 'fold', source: 'rule', frac: +fStar.toFixed(2) });
     }
   }
   // 5. his hand one class stronger or weaker (rule threshold on the one class list)

@@ -1,0 +1,21 @@
+{"family": "A, spot-card reveals (Why sheet; placement, ClubWPT drills, Today, warm-ups, weekly check-up reveals)",
+ "standard_name": "Chess.com Game Review + Duolingo answer sheet + GTO Wizard trainer feedback",
+ "ours": {"glance": 7, "hierarchy": 6, "scan": 5, "visual": 5, "craft": 6, "feedback": 8, "reward": 4},
+ "standard": {"glance": 9, "hierarchy": 9, "scan": 9, "visual": 8, "craft": 10, "feedback": 8, "reward": 10},
+ "means": {"ours": 5.86, "standard": 9.0},
+ "gaps": [
+  "Make the You/Best bars mean something: they are on no shared scale. A -1.3 BB miss (03-placement-reveal-wrong) draws the red bar almost full, a -29.5 BB miss (62-today-club-reveal-wrong) about 70%, a -16.4 BB miss (14-why-wrong) about 50%, and a -2.5 BB miss (66-club-warmup-reveal-wrong) about 80%. Draw them on one BB axis, as GTO Wizard's EV-loss bar does, or drop them.",
+  "Reward and progress on every reveal: only placement, Today and check-up show a Table Rating delta, and as small grey text. Drills and warm-ups (56/57, 65/66, 69/70) and the Why sheet show none. Add one consistent progress line (rating, streak or session tally) with a stronger 'Right' moment, like Duolingo's sheet or Chess.com's move-class icon.",
+  "Keep the hand in view on the reveal: every reveal is scrolled so the answer buttons are cut off at the top and the cards and board are gone (03, 56, 62, 66, 69, 73, 74). The player reads 'Third pair' without seeing it. Pin a small cards and board strip above the verdict, as Chess.com keeps the board.",
+  "Cut the Why sheet's text walls: on 09-why-right-2/3 and 14-why-wrong-2/3, the Our read, the 'after this choice I assume...' paragraph, the 'Which answer to follow' note and the Balanced-not-solved note are long grey prose. Fold them behind one 'Details' tap so the Answers list sits right under Next time. On 09-why-right the full rule also shows already expanded under 'Tap: the rule in full'.",
+  "Use one row set for the why: the third row is ODDS on the Why sheet, PRICE on most reveals and BECAUSE on others (03, 66, 73, 74). Always show the number (price vs win) plus one 'because' line in the same place, so the eye learns where the reason lives."
+ ],
+ "bugs": [
+  {"file": "14-why-wrong.png", "what": "ODDS shows 'Need 20%' and 'Win 20%', equal, yet the verdict is Fold, citing the rule 'fold when you win less often than the price asks'. As shown, it contradicts itself (a rounding issue, or the wrong number is displayed). 'Need 20%' is also drawn in green, which breaks the green-only-for-coach's-pick rule."},
+  {"file": "14-why-wrong.png", "what": "UNLESS 'the bet is a third of the pot or smaller -> call' in a spot labelled 'HJ's small flop bet', with no bet fraction shown. The player can't tell whether the exception applies here."},
+  {"file": "03-placement-reveal-wrong.png", "what": "A -1.3 BB Mistake shows '▼ 566 Table Rating 934'. A 566-point drop for one small mistake looks like a scale or first-answer bug (the right answer in 04 is +159)."},
+  {"file": "62-today-club-reveal-wrong.png", "what": "The Big mistake cost of -29.5 BB exactly equals the call size (Call 29.5 BB). That implies 0% equity with a 24% price, so the cost may be the call amount rather than the EV difference. Worth verifying."},
+  {"file": "03-placement-reveal-wrong.png", "what": "The red 'You check' bar for a -1.3 BB miss is nearly as long as the green best bar. The bar lengths aren't proportional to the BB loss across the reveals (see gap 1)."},
+  {"file": "14-why-wrong-2.png", "what": "The Answers row shows 'Fold +0.0 BB' with 'BB' in green and a dotted underline. Odd styling on the unit."}
+ ]
+}

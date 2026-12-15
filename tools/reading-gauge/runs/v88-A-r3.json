@@ -1,0 +1,18 @@
+{"family": "A, spot-card reveals (Why sheet + placement, ClubWPT drills, Today, club warm-up, warm-up, weekly check-up reveals)",
+ "ours": {"glance": 8, "hierarchy": 7, "scan": 7, "visual": 6, "craft": 7, "feedback": 8, "reward": 5},
+ "standard": {"glance": 9, "hierarchy": 9, "scan": 9, "visual": 9, "craft": 10, "feedback": 9, "reward": 10},
+ "gaps": [
+  "Show the decision math on every facing-a-bet reveal, not just the Why sheet: 'Need 28% / Win ~X%' on one bar (as 14-why-wrong does). 57-club-drills-reveal-wrong, 62-today-club-reveal-wrong, 70-warmup-reveal-wrong and 56/61/65/69/04 show only 'you need to win N%', so the beginner never sees why he is short; those cards also have no BECAUSE row while the no-bet cards (03, 66, 73, 74) do.",
+  "Make reward and progress consistent and felt on every reveal: the Table Rating delta appears on 03/04 placement, 61 Today-right and 73/74 check-up, but not on 62 Today-wrong, 56/57 drills, 65/66 club warm-up or 69/70 warm-up; add a streak/progress strip and a short success beat on Right cards (Duolingo/Chess.com celebrate; ours is a static box).",
+  "Show the spot itself on the reveal: none of the reveals keep the board, the hole cards or the coach's action marked on the table (Chess.com draws the best-move arrow on the board); 'HAND: third pair' is words only. Keep a mini board+cards strip above the verdict on 03-placement-reveal-wrong and the rest.",
+  "Cut and fold the Why sheet: 09-why-right-2/-3 and 14-why-wrong-2/-3 are walls of grey text (the 'After this choice I assume...' paragraph, 'What each option is worth...', 'Our read', 'Balanced: not solved'), and the same Spot/Hand-sits/Learn block repeats; collapse the model notes behind one tap and lead with the ANSWERS bars.",
+  "Fix the clipped answer buttons under the header and the dead space below Next: 03-placement-reveal-wrong ('All-in 51.5 BB' cut), 66-club-warmup-reveal-wrong and 74-checkup-reveal-right ('Bet 8.6 BB (66% pot)' cut in half); either show the full chosen/best buttons or none, and use the empty lower third for the progress strip."
+ ],
+ "bugs": [
+  {"file": "03-placement-reveal-wrong.png", "what": "Table Rating shows ▼566 for one -1.3 BB mistake (to 934), while a +1.1 BB right answer on 04 is ▲159; the swing size reads as broken and punishing for a small mistake."},
+  {"file": "14-why-wrong.png", "what": "SPOT says 'HJ's small flop bet' yet the UNLESS line says 'the bet is a third of the pot or smaller → call', implying this 'small' bet is bigger than a third; the two labels contradict for a beginner."},
+  {"file": "14-why-wrong.png", "what": "ODDS shows Need 20% and Win 20% (equal) yet calling is -3.2 BB and the verdict is Fold; with equal numbers the bar explains nothing and looks like a break-even call."},
+  {"file": "62-today-club-reveal-wrong.png", "what": "No Table Rating change line on a -29.5 BB big mistake, while 61 (right) shows ▲35; the loss is hidden."},
+  {"file": "03-placement-reveal-wrong.png", "what": "SO says 'Bet a third of the pot' but NEXT TIME DO says 'BET SMALL': same action, two names on one card."},
+  {"file": "09-why-right.png", "what": "Header says '+5.1 BB' in green while the ANSWERS list shows the chosen Check at -2.1 BB; relative vs absolute values with no label bridging them."}
+ ]}

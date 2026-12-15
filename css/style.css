@@ -1739,3 +1739,12 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
   .drill-out .sc-verdict, .quiz-out .sc-verdict { animation: sc-pop .28s cubic-bezier(.2, 1.4, .4, 1) both; }
   @keyframes sc-pop { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
 }
+/* his cards on the card: hole cards, then the board, as small chips */
+.sc-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 0 0 4px; }
+.sc-cards .mc { display: inline-block; min-width: 28px; padding: 1px 4px; border-radius: 5px; background: #f4f4f6; color: #111; font-weight: 800; font-size: 15px; text-align: center; line-height: 1.35; }
+.sc-cards .mc-red { color: #d0261b; }
+.sc-cards .mc-on { font-size: 12px; color: var(--dim); margin: 0 4px; }
+.rv-prog { display: flex; align-items: center; gap: 10px; margin: -4px 0 10px; font-size: 13.5px; color: var(--dim); }
+.rv-prog i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.rv-prog u { display: block; height: 100%; background: var(--text, #e8e8ec); text-decoration: none; }
+.rv-prog b { color: var(--text, #e8e8ec); }
