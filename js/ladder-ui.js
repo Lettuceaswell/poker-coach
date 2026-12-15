@@ -143,7 +143,7 @@ export function installLadder(ctx) {
     const where = s.hero === 'OOP' ? 'You act first' : s.facing ? `IP, facing a ${s.facing} BB bet` : 'IP, checked to you';
     return { html: `<p class="drill-spot">${{ flop: 'Flop', turn: 'Turn', river: 'River' }[s.street]} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
       <div class="drill-board">${s.board.map(pcard).join('')}</div><div class="drill-cards">${s.hand.map(pcard).join('')}</div>
-      <table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>
+      <table class="pf-ev"><thead><tr><th>Play</th><th>Mix</th><th>Value</th><th>vs best</th></tr></thead>${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>
       <p class="small dim">The solver's mix and each play's value in BB, measured from folding now. ${esc(s.prov || '')}</p>`, key: String(s.id) };
   }
   function showExample() {
@@ -246,7 +246,7 @@ export function installLadder(ctx) {
       H.history.drills.queue = (H.history.drills.queue || []).filter(x => x.label !== 'postflop'); H.save();
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });
       const mixLine = s.opts.map((o, k) => `${optName(o)} ${Math.round(s.mix[k] * 100)}%`).filter((_, k) => s.mix[k] >= 0.01).join('  ');
-      const evTable = `<table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>`;
+      const evTable = `<table class="pf-ev"><thead><tr><th>Play</th><th>Mix</th><th>Value</th><th>vs best</th></tr></thead>${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>`;
       const card = isCp ? null : postflopCardHTML({ s, best, k: i, cost, word, gc }); // READING.md Wave 2
       v.querySelector('.drill-out').innerHTML = card ? `${card}<details class="sc-extra" data-mix><summary>Solver mix and every option in BB</summary><p class="small">${nm} mix: ${esc(mixLine)}</p>${evTable}</details><details class="sc-extra" data-method><summary>The method</summary>${revealMethodHTML(parts, lvl)}</details>`
         : `<p><span class="grade ${gc}">${word}</span> ${nm} mix: ${esc(mixLine)}</p><p>${cost < 0.05 ? 'Matches the best play.' : `Costs ${bb(cost)} against the best play.`}</p>` + (isCp ? '' : `${revealMethodHTML(parts, lvl)}

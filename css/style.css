@@ -438,6 +438,12 @@ body.desk .rp-net.up:not(#panel *) { color: #f2f2f5; }
 .mx-r-t { color: #ff7a5c; } .mx-c-t { color: #6aa8ff; } .mx-f-t { color: var(--dim); }
 .mx-t { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
 .mx-t strong { font-weight: 800; }
+/* the solver table: every option, its share and its value (READING R7: tabular numbers, the best row marked) */
+.pf-ev { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; margin: 6px 0; }
+.pf-ev th { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); text-align: right; padding: 4px 6px; }
+.pf-ev th:first-child, .pf-ev td:first-child { text-align: left; padding-left: 0; }
+.pf-ev td { text-align: right; padding: 6px; border-top: 1px solid var(--line); }
+.pf-ev tr.g td { color: var(--go); font-weight: 800; }
 /* the read, one chip per opponent */
 .rd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 6px; }
 .rd-chip { border: 1.5px solid var(--line); border-radius: 10px; padding: 3px 9px; font-size: 14px; line-height: 1.3; }
