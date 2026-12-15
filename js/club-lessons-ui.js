@@ -1,5 +1,6 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
+import { landReveal } from './drill-coach.js';
 import { readsHTML, readsWhyHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
@@ -351,7 +352,7 @@ export function installClubLessons(ctx) {
       wireNumbers(v);
       nextBar(v);
       persist();
-      if (out.fixed) { const fx = v.querySelector('[data-fixed]'); if (fx && fx.scrollIntoView) setTimeout(() => fx.scrollIntoView({ block: 'center' }), 60); } // the moment must be on screen, not under the pinned Next
+      landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
       if (S.limit && tier === 'best' && !out.fixed) {
         const nb = v.querySelector('.drill-next'), note = document.createElement('p'); note.className = 'small dim'; note.dataset.auto = '1'; note.textContent = 'Next in 2 seconds. Tap anywhere to stay.';

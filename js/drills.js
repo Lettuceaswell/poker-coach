@@ -3,7 +3,7 @@
 import { treeFor, strategyAt, className, reachAt } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { EQ_VS_RANDOM } from './strength.js';
-import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, preflopCardHTML } from './drill-coach.js';
+import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, preflopCardHTML, landReveal } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import { leakLine } from './drill-plan.js';
@@ -219,6 +219,7 @@ export async function openDrills(ctx) {
       nb.innerHTML = '<button class="btn primary wide drill-next" data-drills="1">Next drill</button>';
       body.appendChild(nb);
       nb.querySelector('.drill-next').addEventListener('click', next);
+      landReveal(body.querySelector('.drill-out'));
     });
   };
   next();

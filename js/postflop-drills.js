@@ -10,7 +10,7 @@ const R = '23456789TJQKA', SG = { s: '♠', h: '♥', d: '♦', c: '♣' }, SI =
 const LINE_NAMES = { 'BTN-BB-SRP': 'BTN opens, BB calls', 'CO-BB-SRP': 'CO opens, BB calls', 'SB-BB-SRP': 'SB opens, BB calls', 'BTN-BB-3BP': 'BTN opens, BB 3-bets, BTN calls' };
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 import { postflopLine } from './prior-action.js';
-import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, postflopCardHTML, optName } from './drill-coach.js';
+import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, postflopCardHTML, optName, landReveal } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import * as QZ from './quiz.js';
@@ -124,6 +124,7 @@ async function show() {
     nb.innerHTML = '<button class="btn primary wide drill-next" data-pf="1">Next drill</button>';
     body.appendChild(nb);
     nb.querySelector('.drill-next').addEventListener('click', (ev) => { ev.stopPropagation(); advance(); });
+    landReveal(body.querySelector('.drill-out'));
   });
 }
 

@@ -65,7 +65,7 @@ export function gerund(D, o) {
   if (a === 'bet' || a === 'raise') { const p = actPhrase(D, o); return p === 'go all-in' ? 'going all-in' : p.replace(/^bet/, 'betting').replace(/^raise/, 'raising'); }
   return GER[a] || a;
 }
-const shortAct = (D, o) => { const a = o.act || actOf(o.key, D.facing); if (a === 'bet') { const f = D.potBB ? sizeOfKey(o.key, D.potBB) : null; return f ? `bet ${f >= 0.6 ? 'big' : 'small'}` : 'bet'; } return a; };
+const shortAct = (D, o) => { const a = o.act || actOf(o.key, D.facing); if (/all-in/i.test(o.label || '') && (a === 'bet' || a === 'raise')) return 'go all-in'; if (a === 'bet') { const f = D.potBB ? sizeOfKey(o.key, D.potBB) : null; return f ? `bet ${f >= 0.6 ? 'big' : 'small'}` : 'bet'; } return a; };
 
 // ---- the reason line (postflop)
 function betDesc(D) {
@@ -360,7 +360,7 @@ function ruleCardHTML(r, acted) {
   return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}`
     + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
     + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
-    + (P.unless ? `<span class="sc-unless"><b>UNLESS</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
+    + (P.unless ? `<span class="sc-unless"><b>${/^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
     + `</summary>${ruleBodyHTML(r.rules)}</details>`;
 }
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
@@ -441,7 +441,7 @@ export function ruleMiniHTML(next, head = 'Next time') {
   return `<div class="sc-rule sc-rule-mini why-next" data-next><span class="sc-rule-h">${escH(head)}</span>`
     + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
     + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
-    + (P.unless ? `<span class="sc-unless"><b>UNLESS</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '') + `</div>`;
+    + (P.unless ? `<span class="sc-unless"><b>${/^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '') + `</div>`;
 }
 // READING.md Wave 3b: the action so far as a street timeline (one row per street, his own actions bold, the last action marked),
 // not a paragraph. line: "Preflop: UTG raised to 2.5 BB, you (BTN) called, 5 folded. Flop: SB bet 6.5 BB, UTG called."

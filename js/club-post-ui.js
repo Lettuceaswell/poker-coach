@@ -5,7 +5,7 @@
 // Before or after a session only. Rewards stay plain: grade chip, the cue that flips the answer, a pass/fail line, misses with BB.
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
-import { hintBoxHTML, wireHint } from './drill-coach.js';
+import { hintBoxHTML, wireHint, landReveal } from './drill-coach.js';
 import { reasonFor, headHTML, timelineHTML } from './reason.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
@@ -144,7 +144,7 @@ export function installPostLadder(ctx) {
       ${it.close ? '<p class="small dim" data-close="1">Close: the top options are within half a BB.</p>' : ''}</div>
       <div data-answer="balanced" class="small">${esc(bal)}</div>`;
   }
-  const cueHTML = (it) => it.pairCue ? `<p class="pair-cue" data-pair-cue="1"><b>The cue:</b> ${esc(it.pairCue)}</p>` : '';
+  const cueHTML = (it) => it.pairCue ? `<p class="pair-cue" data-pair-cue="1"><b>Tell it from its twin</b> (same board, the other hand): ${esc(it.pairCue)}</p>` : '';
   function exampleHTML(pair) {
     const one = (it, k) => `<div class="rung-ex-half" data-example-item="${esc(it.id)}">${pair.length === 2 ? `<p class="small"><b>Spot ${k + 1}</b></p>` : ''}${spotLine(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}</div>`;
     return `<div data-rung-example="1">${pair.map(one).join('')}${pair.length === 2 ? cueHTML(pair[0]) : ''}</div>`;
@@ -186,6 +186,7 @@ export function installPostLadder(ctx) {
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
       bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
+      landReveal(v.querySelector('.drill-out'));
     });
   }
   const newS = (mode, id, items) => ({ mode, id, items, i: 0, res: [], miss: [], loss: 0, t0: Date.now() });
@@ -200,7 +201,7 @@ export function installPostLadder(ctx) {
     if (!S.miss.length) return '<p class="small dim" data-misses="0">No misses.</p>';
     return `<div class="misses" data-misses="${S.miss.length}"><p class="small"><b>Your misses</b></p>${S.miss.map(({ it, chosen, j }) => {
       const right = it.opts.find(o => o.key === it.pick), what = it.kind === 'choice' ? (it.q.length > 80 ? it.q.slice(0, 77) + '...' : it.q) : `${it.hand} on ${it.board}${it.toCall ? `, ${it.toCall} BB to call` : ''}`;
-      return `<p class="small miss-row" data-miss="${esc(it.id)}">${esc(what)}: you chose ${esc(chosen.label)}, the answer is ${esc(right.label)}${it.kind === 'choice' ? '' : ` (cost about ${j.lossBB.toFixed(1)} BB)`}.${it.pairCue ? ` <span class="dim">Cue: ${esc(it.pairCue)}</span>` : ''}</p>`; }).join('')}</div>`;
+      return `<p class="small miss-row" data-miss="${esc(it.id)}">${esc(what)}: you chose ${esc(chosen.label)}, the answer is ${esc(right.label)}${it.kind === 'choice' ? '' : ` (cost about ${j.lossBB.toFixed(1)} BB)`}.${it.pairCue ? ` <span class="dim">Twin-spot cue: ${esc(it.pairCue)}</span>` : ''}</p>`; }).join('')}</div>`;
   }
   function finishDrills() {
     const k = S.res.filter(Boolean).length; P.noteDrillSet(S.id);

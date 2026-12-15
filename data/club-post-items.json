@@ -363,7 +363,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Three eights (a very strong hand) vs a big river bet: you need 31%, and worse hands still pay a raise: go all-in. Going all-in is worth about 39.6 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a very strong hand facing a big river bet, heads-up → raise, unless you hold only top pair or weaker (then call).",
+   "next": "Next time: a very strong hand facing a big river bet, heads-up → go all-in, unless you hold only top pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -408,7 +408,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 25%, and worse hands still pay a raise: go all-in. Going all-in is worth about 25.1 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -2125,7 +2125,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, medium kicker (one decent pair) vs a half-pot river bet: you need 29%, so the bet must make them fold 33% of the time, and they fold that often: go all-in. Going all-in is worth about 3.8 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: one decent pair facing a half-pot river bet, heads-up → raise, unless you hold only a weak pair or weaker (then call).",
+   "next": "Next time: one decent pair facing a half-pot river bet, heads-up → go all-in, unless you hold only a weak pair or weaker (then call).",
    "rules": [
     "bluff.folders"
    ]
@@ -2214,7 +2214,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 29%, and worse hands still pay a raise: go all-in. Going all-in is worth about 12.7 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -2523,7 +2523,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 27%, and worse hands still pay a raise: go all-in. Going all-in is worth about 21.0 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -2612,7 +2612,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 29%, and worse hands still pay a raise: go all-in. Going all-in is worth about 7.9 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -4033,7 +4033,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 4 players: you need 20%, and worse hands still pay a raise: go all-in. Going all-in is worth about 10.0 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a small flop bet, 4 players → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -4581,7 +4581,7 @@
    "want": "",
    "twinOf": "club-post-pot-control:pc28",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a small flop bet, 4 players → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]

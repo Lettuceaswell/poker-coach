@@ -208,3 +208,13 @@ export function postflopExplain({ s, best, k, cost, bb }) {
   const own = k === best ? `Right: ${top} is the play here.` : `The play here is ${top}, not ${nameOf(s.opts[k])}: ${cost < 0.05 ? 'they are worth about the same, on average' : `a difference of ${bb(cost)}, on average`}.`;
   return `${own} Balanced mix: ${mix}. ${F ? `${f1(F)} BB to call, pot ${f1(s.pot)} BB` : `Pot ${f1(s.pot)} BB`}, stack ${f1(s.stack)} BB.`;
 }
+
+// READING gap 1 (Duolingo's answer sheet): when an answer lands, its verdict goes to the top of the screen, so the first view after
+// a tap is verdict -> you vs best -> why rows -> rule, with Next pinned below, not the question again. out = the reveal container.
+export function landReveal(out) {
+  const el = out && (out.querySelector('[data-verdict]') || out.firstElementChild);
+  if (!el || !el.scrollIntoView) return;
+  const card = el.closest('.rv-card, .sc, .why-head') || el;
+  const smooth = !(typeof navigator !== 'undefined' && navigator.webdriver) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  card.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+}

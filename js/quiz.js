@@ -4,7 +4,7 @@
 // back in the session when missed and across days (js/schedule.js; Cepeda et al. 2006, 2008); the worked
 // example and method fade as the hit rate rises (Renkl & Atkinson 2003; Kalyuga et al. 2003).
 // Text rules: say "percent" (never a percent sign: the solver-mix format is reserved), no "blocked" words.
-import { fadeLevel, revealMethodHTML, wireHint } from './drill-coach.js';
+import { fadeLevel, revealMethodHTML, wireHint, landReveal } from './drill-coach.js';
 import * as SCH from './schedule.js';
 
 const f1 = (x) => String(Math.round(x * 10) / 10);
@@ -307,6 +307,7 @@ export function showQuiz(ctx, opts) {
     nb.innerHTML = '<button class="btn primary wide drill-next" data-pf="1" type="button">Next question</button>';
     body.appendChild(nb);
     nb.querySelector('.drill-next').addEventListener('click', (ev) => { ev.stopPropagation(); opts.onNext(); });
+    landReveal(body.querySelector('.quiz-out'));
   });
 }
 

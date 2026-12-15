@@ -33,7 +33,7 @@ const ORD = ['top', 'second', 'third', 'fourth', 'fifth'];
 
 export const STRENGTHS = [
   { key: 'nothing', label: 'nothing yet', blurb: 'High card only, or the board makes the hand and your cards add nothing.' },
-  { key: 'draw', label: 'a draw', blurb: 'No pair, but a flush or straight is one card away.' },
+  { key: 'draw', label: 'a draw', blurb: 'No pair yet, but one more card can complete the draw.' },
   { key: 'weak', label: 'a weak pair', blurb: 'Third pair or lower, or a pocket pair under the board.' },
   { key: 'medium', label: 'one decent pair', blurb: 'Second pair, or top pair with a so-so kicker.' },
   { key: 'strong', label: 'a strong hand', blurb: 'Top pair with a good kicker, an overpair, or trips with a weak kicker.' },

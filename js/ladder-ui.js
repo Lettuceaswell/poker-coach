@@ -10,7 +10,7 @@ import * as LS from './leakstate.js';
 import { strategyAt, reachAt, className } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { scenarios, walk } from './drills.js';
-import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, preflopCardHTML, optName } from './drill-coach.js';
+import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, preflopCardHTML, optName, landReveal } from './drill-coach.js';
 import { leakPlan, leakLabel, diffWeight, pickWeighted } from './skill.js';
 import { treeFor } from './coach.js';
 
@@ -264,6 +264,7 @@ export function installLadder(ctx) {
   }
   // after an item is answered: next-drill bar, the checkpoint gate, or the checkpoint verdict
   function answered(part, ok, v) {
+    landReveal(v.querySelector('.drill-out')); // READING gap 1: the verdict lands at the top
     const bar = document.createElement('div'); bar.className = 'drill-next-bar';
     if (part === 'drill') {
       S.i++; L.noteDrill(S.rung.id);
