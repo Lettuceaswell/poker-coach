@@ -1525,3 +1525,15 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rung-how { margin: 8px 0; }
 .rung-how summary { font-weight: 600; cursor: pointer; }
 .rung-how ol { margin: 6px 0 0 1.2em; padding: 0; display: grid; gap: 3px; }
+
+/* W1-WARM: the pre-session warm-up (entry under Play, the table sheet, the end card) */
+.mode-warm { order: 2; min-height: 84px; }
+.wu-sheet h3, .wu-end h3 { margin: 4px 0 10px; }
+.wu-q { margin: 16px 0 8px; font-weight: 600; }
+.wu-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.wu-row button { flex: 1 1 auto; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line, #3a3a3c); background: transparent; color: inherit; font-size: 15px; }
+.wu-row button[aria-pressed="true"] { background: #f2f2f2; color: #000; border-color: #f2f2f2; font-weight: 600; }
+.wu-chips button { flex: 1 1 100%; text-align: left; }
+.wu-start { margin-top: 22px; min-height: 56px; font-size: 18px; }
+.wu-rem { list-style: none; padding: 0; margin: 8px 0 20px; }
+.wu-rem li { padding: 12px 0; border-bottom: 1px solid var(--line, #3a3a3c); font-size: 17px; line-height: 1.35; }

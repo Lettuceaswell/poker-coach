@@ -39,6 +39,7 @@ import { homeInnerHTML, progressRowsHTML, resultsText, recapText, leakPanelHTML,
 import * as STAGE from './stage.js';
 import { installGlossary, defineIn } from './glossary.js';
 import * as PD from './club-post-drills.js';
+import * as WU from './warmup.js';
 import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
@@ -47,7 +48,7 @@ import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time /
 import { loadRules } from './rules.js';
 loadRules(); // HEAL W2-DECIDER: the rules registry (data/rules.json) for the Why sheet's tap-open rule body
 import { outOfLine } from './pool-answer.js';
-import { installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
+import { measuredPace, installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
 import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
 import * as LEDGER from './ledger.js';
 import * as AH from './all-hands.js';
@@ -2536,6 +2537,67 @@ const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { re
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
 $('modeLadder').addEventListener('click', () => { closePanel(); if (isClub()) CLUBL.openLadder(); else LAD.open(); });
 $('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWarmup(); });
+// ---------- W1-WARM: warm up before you play (SPEC #11) ----------
+// one sheet (table, stake, what the table looks like, minutes), a set picked by js/warmup.js, played on the Drills item screen,
+// then "Warmed up: X of N", three reminders for tonight and one button back home. Nothing here is reachable from a live hand.
+let checkupIds = null;
+async function loadCheckup() {
+  if (checkupIds) return checkupIds;
+  try { const r = await fetch('data/checkup-spots.json'); if (!r.ok) throw 0; const d = await r.json(); const a = Array.isArray(d) ? d : d.ids || d.spots || []; checkupIds = a.map(x => (x && typeof x === 'object' ? x.id : x)); } catch { checkupIds = []; }
+  return checkupIds;
+}
+const WU_STAKES = [['micro', '0.01/0.02'], ['low', '0.02/0.05 to 0.10/0.20'], ['mid', '0.20/0.50 up']];
+function openWarm() {
+  closePanel();
+  const p = WU.loadPrefs(), st = { table: p.table || (isClub() ? 'clubwpt' : '6max'), types: p.types, minutes: p.minutes, stake: p.stake || settings.stake || 'low' };
+  const btn = (k, v, label, on) => `<button type="button" data-wu-${k}="${v}" aria-pressed="${on}">${esc(label)}</button>`;
+  const paint = () => {
+    const club = st.table === 'clubwpt';
+    openPanel('Warm up', `<div class="rung-screen wu-sheet" data-wu-sheet data-wu-table-now="${st.table}">
+      <h3 class="rung-title">What table are you sitting at?</h3>
+      <div class="wu-row" role="group" aria-label="Table">${btn('table', 'clubwpt', 'ClubWPT Gold (8 seats)', club)}${btn('table', '6max', 'Normal 6-max', !club)}</div>
+      ${club ? `<p class="wu-q">Stakes</p><div class="wu-row" role="group" aria-label="Stakes">${WU_STAKES.map(([v, l]) => btn('stake', v, l, st.stake === v)).join('')}</div>
+      <p class="wu-q">What does the table look like?</p>
+      <div class="wu-row wu-chips" role="group" aria-label="What the table looks like">${WU.TYPES.map(([v, l]) => btn('type', v, l, st.types.includes(v))).join('')}</div>
+      <p class="small dim" data-wu-default>${st.types.length ? 'Spots against those players come first.' : 'Nothing picked: a normal loose ClubWPT table.'}</p>` : ''}
+      <p class="wu-q">How long?</p>
+      <div class="wu-row" role="group" aria-label="Minutes">${WU.MINUTES.map(m => btn('min', m, `${m} min`, st.minutes === m)).join('')}</div>
+      <button class="btn primary wide wu-start" type="button" data-wu-start>Start</button></div>`, '', { replace: true });
+    const v = panelView();
+    v.querySelectorAll('[data-wu-table]').forEach(b => b.addEventListener('click', () => { st.table = b.dataset.wuTable; paint(); }));
+    v.querySelectorAll('[data-wu-stake]').forEach(b => b.addEventListener('click', () => { st.stake = b.dataset.wuStake; paint(); }));
+    v.querySelectorAll('[data-wu-min]').forEach(b => b.addEventListener('click', () => { st.minutes = +b.dataset.wuMin; paint(); }));
+    v.querySelectorAll('[data-wu-type]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.wuType; st.types = st.types.includes(t) ? st.types.filter(x => x !== t) : [...st.types, t]; paint(); }));
+    v.querySelector('[data-wu-start]').addEventListener('click', () => startWarm(st));
+  };
+  paint();
+}
+function setSeg(key, v) { const b = document.querySelector(`#settingsSheet .seg[data-key="${key}"] button[data-v="${v}"]`); if (b) b.click(); }
+async function startWarm(st) {
+  WU.savePrefs(st);
+  if ((settings.table || '6max') !== st.table) setSeg('table', st.table); // the warm-up is for the table he is about to play
+  if (st.table === 'clubwpt' && (settings.stake || 'low') !== st.stake) setSeg('stake', st.stake);
+  closeSheets();
+  if (st.table !== 'clubwpt') { // 6-max: the existing drill source aimed at his top 6-max leak
+    const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB };
+    installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); return;
+  }
+  const [spots, checkup] = await Promise.all([CLUBL.warmSpots(), loadCheckup()]);
+  const leaks = CP.rankedLeaks().filter(l => CLUB_LEAK_IDS.includes(l.id) && !l.unproven).map(l => l.id);
+  const day = dayOf(), plan = WU.planWarmup(st, { spots, leaks, due: PD.dueIds(day), shown: PD.load().shown, today: day, checkup, pace: measuredPace() });
+  if (!plan.length) { openPanel('Warm up', '<p>No warm-up spots could be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
+  CLUBL.runWarm(plan, { topLeak: leaks[0] || null, onEnd: (R) => warmEnd(R, leaks) });
+}
+function warmEnd(R, leaks) {
+  const n = R.length, right = R.filter(r => !r.miss).length, rem = WU.reminders(R, leaks);
+  openPanel('Warm up', `<div class="rung-screen wu-end" data-wu-end data-wu-right="${right}" data-wu-n="${n}">
+    <h3 class="rung-title" data-wu-score>Warmed up: ${right} of ${n}.</h3>
+    <p class="wu-q">3 reminders for tonight</p>
+    <ul class="wu-rem">${rem.map(r => `<li data-wu-reminder="${r.id}"${r.missed ? ` data-wu-missed="${r.missed}"` : ''}>${esc(r.text)}</li>`).join('')}</ul>
+    <button class="btn primary wide wu-start" type="button" data-wu-go>Go play</button></div>`, '', { replace: true });
+  panelView().querySelector('[data-wu-go]').addEventListener('click', () => { closePanel(); showMenu(); });
+}
+$('modeWarm').addEventListener('click', openWarm);
 // Today (js/today.js): the daily session
 const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
