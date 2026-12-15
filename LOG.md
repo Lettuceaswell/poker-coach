@@ -88,6 +88,15 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-15 READING round 2: scored, then climbed (CACHE v80-v86)
+- Independent scoring of all 101 coaching screens (tools/reading-atlas.js, a reviewer that never saw the reasoning): 4.3 / 10 vs the standards' 8.8 (READING-SCORE.md). Re-score after this round: READING-SCORE-2.md.
+- Gap 1, verdict on screen: every reveal (ClubWPT drills/Today/warm-up/check-up/placement/ladder, 6-max drills, ladder, quiz) calls `landReveal` (drill-coach.js) and scrolls its verdict bar to the top; Next stays pinned below.
+- Gap 2, contradictions: the rule's hand boundary reads "OR IF you hold ..." (was "UNLESS", which clashed with "IF a very strong hand"); all-in picks say "go all-in" (17 baked lines rebaked); twin-spot cues framed as twins; draws no longer promise a flush; hand recap never calls an unpriced mistake fine; Report drops its per-100-decisions unit; Review counts "mistakes in these 30"; no "?" on grade chips, Brier math folded, no data paths.
+- Gap 3, pictures: an EV bar per option in every table answer list (one scale, likely range as a band, the pick in the coach's green). Replay steps, orbit worst spot and the review list use the spot card.
+- Gap 4, progress: every set end (ClubWPT sets, ladder drills, check-up, Concepts) leads with tiles: accuracy with a bar, the rating move, a day streak (pc-days-v1, fed by every reveal + the rating log's days).
+- Bugs: Drills' Next hijacked Concepts/ClubWPT Next buttons (scoped to data-drills); 6-max method steps broke one word per line; 6-max cards sat under the pinned buttons (cards now come before the method).
+- Known: run7-read-test's third question times out (also at v82, before this round); its regex now knows the Nit type.
+
 ## 2026-12-15 READING: the spot card (waves 1-3 of READING.md), CACHE v72
 Levi: the teachable moments work, reading them is a chore; keep every fact, make it land at a glance, steal from everyone. `READING.md` holds the 12 rules, the steal ledger (Chess.com Game Review, Duolingo, GTO Wizard, Lichess, Mayer, BLUF, Hattie & Timperley, implementation intentions, FAA alert colours, WCAG, Slay the Spire keywords...) and six waves.
 - **Wave 1, the Why sheet** (`reason.js headHTML`, every caller): verdict bar with icon + word + BB (✓ Right / ≈ Fine / ✗ Mistake / ✗✗ Big mistake at ≥ 3 BB, display only) → "You call → Best fold" (≈ Coach when an equal move) → labelled rows (Hand, Spot, Read, Odds with a win bar and a need tick, Because, So) → the next-time rule as IF / DO / UNLESS (shown when right too) → "How this is graded" folded; an unusual grade state stays on top. The BB figure prints once.
