@@ -330,7 +330,10 @@ export function ruleParts(next) {
 }
 function meterHTML(win, need, needWord = 'Need') {
   if (win == null) return '';
-  const w = Math.max(0, Math.min(100, pc(win))), n = need != null ? Math.max(0, Math.min(100, pc(need))) : null;
+  // when the rounded numbers tie, one decimal shows which side wins (a 19.6 vs 20.4 must not read 20 = 20)
+  const tie = need != null && pc(win) === pc(need) && Math.abs(win - need) >= 0.0005;
+  const fx = (x) => tie ? Math.max(0, Math.min(100, Math.round(x * 1000) / 10)) : Math.max(0, Math.min(100, pc(x)));
+  const w = fx(win), n = need != null ? fx(need) : null;
   const lbl = n != null ? `you win about ${w}%, you need ${n}%` : `you win about ${w}%`;
   return `<div class="sc-meter" role="img" aria-label="${lbl}" data-meter data-win="${w}"${n != null ? ` data-need="${n}"` : ''}>`
     // the need label sits on its tick (Mayer spatial contiguity); anchored inward near the edges
@@ -367,34 +370,38 @@ function whyRows(D, r, cards = null) {
     else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
     const cl = clauseOf(D).replace(/^(and|so|but) /, ''); if (cl) out.push(row('Because', escH(cap(cl))));
   }
-  // the BB edge lives in the verdict bar only (R10: say it once)
-  out.push(row('So', `<strong class="kw-pick">${escH(D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick)))}</strong> <em class="prov-tag" data-prov>${escH(r.prov)}</em>`, 'sc-so'));
+  // the BB edge lives in the verdict bar only (R10: say it once). Swing 3: the DO line of the rule card already says the
+  // play, so the So row stays only when the rule has no DO slot (Best / So / DO said it three times)
+  if (!ruleParts(r.next)) out.push(row('So', `<strong class="kw-pick">${escH(D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick)))}</strong> <em class="prov-tag" data-prov>${escH(r.prov)}</em>`, 'sc-so'));
   return out.join('');
 }
-function ruleCardHTML(r, acted) {
+function ruleCardHTML(r, acted, prov = '') {
   const P = ruleParts(r.next), head = acted ? 'Next time' : 'The rule';
   const label = `<span class="sc-rule-h">${head}</span>`;
   if (!P) return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}<span class="sc-rule-txt">${escH(r.next.replace(/^(Next time|The rule here):\s*/, ''))}</span></summary>${ruleBodyHTML(r.rules)}</details>`;
   return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}`
     + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
-    + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
+    + `<span class="sc-do"><b>DO</b><span><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong>${prov ? ` <em class="prov-tag" data-prov>${escH(prov)}</em>` : ''}</span></span>`
     + (P.unless ? `<span class="sc-unless"><b>${/^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
     + `</summary>${ruleBodyHTML(r.rules)}</details>`;
 }
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
 const costHTML = (cost) => { const m = /^(\S+ BB|within \S+ BB)\s*(.*)$/.exec(cost); return m && m[2] ? `<span class="sc-cost">${escH(m[1])}<small>${escH(m[2])}</small></span>` : `<span class="sc-cost">${escH(cost)}</span>`; };
 const NORMAL_STATE = /^Graded and counted/;
-export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '', cards = null } = {}) {
+export const streakChip = (n) => `<p class="sc-streak" data-streak="${n}"><span aria-hidden="true">🔥</span> <b>${n} right in a row</b></p>`;
+export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '', cards = null, streak = null } = {}) {
   if (!r) return '';
   const D = r.decider || null;
   const tier = acted ? tierOf(g, D) : 'pick';
-  const T = TIER[tier];
   const cost = costText(D, tier);
   // slot 1: the verdict bar (R2, R3, R4). Before he acts it names the coach's pick instead.
   const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
+  // swing 3 (Chess.com's "Great move"): the right play that beats the next best by a big-mistake margin gets its own word
+  const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB;
+  const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : TIER[tier];
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
-  const bar = `<div class="sc-verdict t-${tier}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
+  const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
     + `<span class="sc-tier">${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}</span>${cost ? costHTML(cost) : ''}</div>`;
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
@@ -415,9 +422,11 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const extra = (state && !odd ? `<p class="dim small" data-why-state>${escH(state)}</p>` : '') + (follow ? `<p class="dim small" data-follow>${escH(FOLLOW)}</p>` : '');
   // the coach shown before he acts: say here that it won't count (the table's toast would sit on top of this panel)
   const assisted = tier === 'pick' && D ? `<p class="sc-note" data-assisted-note>Coach on: this decision won't count toward your record.</p>` : '';
-  return `<section class="why-head sc" data-why-head data-tier="${tier}">` + bar + assisted + vs + nuance
+  // swing 3 (Duolingo's "N in a row"): a run of right answers is named beside the verdict. streak = null: drill-coach landReveal counts
+  const run = acted && streak != null && streak >= 2 && (tier === 'right' || tier === 'fine') ? streakChip(streak) : '';
+  return `<section class="why-head sc" data-why-head data-tier="${tier}"${streak != null ? ' data-streak-own' : ''}>` + bar + run + assisted + vs + nuance
     + (odd ? `<p class="sc-state" data-why-state>${escH(state)}</p>` : '')
-    + why + ruleCardHTML(r, acted)
+    + why + ruleCardHTML(r, acted, D ? r.prov : '')
     + (extra ? `<details class="sc-extra" data-sc-extra><summary>How this is graded</summary>${extra}</details>` : '')
     + `</section>`;
 }

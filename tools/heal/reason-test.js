@@ -70,7 +70,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   // 4 next-time line: pick, then the flip with a different action
   const nx = /→ ([^,.]+)(?:, unless (.+) \(then (\w[\w -]*)\)|, else (\w+))?\.$/.exec(r.next);
   const cond = /only if you have seen him fold, else check\.$/.test(r.next); // B-238: a bluff into a station carries its condition instead of a flip
-  ok(nx && nx[1].split(' ')[0] === actOf(D.pick.key, D.facing), 'next', `${label}: next "${r.next}" vs pick ${D.pick.key}`);
+  ok(nx && (nx[1].split(' ')[0] === actOf(D.pick.key, D.facing) || (nx[1] === 'go all-in' && /all-in/i.test(D.pick.label || '') && /^(bet|raise)$/.test(actOf(D.pick.key, D.facing)))), 'next', `${label}: next "${r.next}" vs pick ${D.pick.key}`);
   // a no-pair rule names the high card, board pair or not, so it never reads as "any no-pair hand"
   if (D.kind !== 'pre' && D.hand && D.hand.strength === 'nothing' && /^\w+ high/i.test(D.hand.name || '')) ok(/ high,/.test(r.next), 'next', `${label}: no-pair rule without the high card: ${r.next}`);
   // the river has no later street; a multiway check's "then bet" boundary is a strong hand (rule multiway.strong-only)

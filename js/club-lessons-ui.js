@@ -340,16 +340,16 @@ export function installClubLessons(ctx) {
       // B-190: a returned miss answered right with a different answer is a moment of its own, with the BB it was costing
       const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. You missed a spot like this${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
+      if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
-      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board } })}</div>`
+      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
       // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
       const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;
       const rateHTML = rd && RT.provisional(rd.before) ? `<p class="rv-rate" data-rate-placing="${Math.round(rd.after.r)}"><b>Placing your rating</b> ${Math.round(rd.after.r)} so far; it settles as you answer</p>` : rd ? `<p class="rv-rate" data-rate-delta="${rd.delta.toFixed(1)}"><b>${Math.abs(rd.delta) < 0.5 ? '= ' : rd.delta > 0 ? '▲ ' : '▼ '}${Math.abs(rd.delta) < 0.5 ? 'no change' : Math.round(Math.abs(rd.delta))}</b> Table Rating ${Math.round(rd.after.r)}</p>` : '';
-      if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // the set's progress on every reveal (Duolingo's lesson bar), with a run of right answers named
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
-      const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${!unscored && S.combo >= 3 ? ` · <b>${S.combo} right in a row</b>` : ''}</span></div>`;
+      const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}</span></div>`;
       v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${rateHTML}${comboHTML}${sureHTML}
         <details class="sc-extra rv-more-all" data-rv-more><summary>More: every option in BB, the reads, the habit</summary>
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}

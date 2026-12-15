@@ -43,8 +43,8 @@ export const CHECK_CARD = ({ wrong = false } = {}) => {
   for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.textContent.trim() || !vis(n.parentElement)) continue; const fs = parseFloat(getComputedStyle(n.parentElement).fontSize); if (fs < 11) push('C6', `${fs}px "${n.textContent.trim().slice(0, 30)}"`);
     if ((n.parentElement.closest('.sc-v') || n.parentElement.closest('.sc-if,.sc-do,.sc-unless')) && !n.parentElement.closest('.sc-k,b,.prov-tag,.sc-meter,.dim') && fs < 15) push('C6', `body text ${fs}px "${n.textContent.trim().slice(0, 30)}"`); }
   // C7
-  const pickW = (q('.sc-so .kw-pick') || {}).textContent || '';
-  if (!pickW || !why || !why.textContent.toLowerCase().includes(pickW.toLowerCase().split(' ')[0])) push('C7', 'reason does not name the pick');
+  const pickW = (q('.sc-so .kw-pick') || q('.sc-do strong') || {}).textContent || '';
+  if (!pickW || !why || !(why.textContent + ' ' + (q('.sc-do') ? q('.sc-do').textContent : '')).toLowerCase().includes(pickW.toLowerCase().split(' ')[0])) push('C7', 'reason does not name the pick'); // swing 3: the DO line names the play once
   // C8
   const shown = [bar, vs, why, rule].filter(vis).map(e => e.innerText).join(' ');
   const bbs = (shown.match(/[+−-]?\d+\.\d BB/g) || []).map(x => x.replace(/^[+−-]/, ''));

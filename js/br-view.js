@@ -181,10 +181,12 @@ export function tablePanelHTML(sp, show = {}) {
     return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag" title="the likely ranges of the top options overlap, so the model is not certain which is best">ranges overlap</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
-      + `<p class="dim small">What each option is worth to you from here, in big blinds, on average; the small numbers are the lowest and highest it is likely to be worth.${closeNote(br, sp.potBB ?? br.pot)}</p>`
       + (br.reads && br.reads.length ? `<p class="small" data-read>${readsHTML(br.reads, esc)}</p>` : '')
       + (show.reason === false || !br.reason ? '' : `<p data-reason>${esc(br.reason.text)}</p>`)
-      + `<p class="dim small" data-continuation>${esc(br.continuation)}</p>`
+      // READING-GAUGE A swing 3: the method paragraphs fold behind one line (Chess.com keeps its engine notes one tap away)
+      + `<details class="sc-extra br-how" data-br-how><summary>How these numbers are worked out</summary>`
+      + `<p class="dim small">What each option is worth to you from here, in big blinds, on average; the small numbers are the lowest and highest it is likely to be worth.${closeNote(br, sp.potBB ?? br.pot)}</p>`
+      + `<p class="dim small" data-continuation>${esc(br.continuation)}</p></details>`
       + (br.robust && br.robust.softened ? `<p class="small" data-robust>${esc(br.robust.note || 'Shown with a safer option if the table plays differently than we model.')}</p>` : '')
       + '</div>';
   }

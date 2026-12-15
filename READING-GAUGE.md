@@ -51,3 +51,4 @@ family is re-baselined under the new ruler.
 | 2026-12-15 | v85 | all | 1 reviewer | 5.0 overall (A 6.0) | 8.7 (A 9.0) | READING-SCORE-2.md, before this gauge |
 | 2026-12-15 | v87 | A | 5.1, 5.57, 5.71 | **5.57** | **9.0** (8.9, 9.14, 9.0) | baseline under this gauge; runs/v87-A-r*.json |
 | 2026-12-15 | v88 | A | 6.71, 5.86, 6.86 | **6.71** | 9.0 | swing 1: you-vs-best bars, one More fold, rating move, combo |
+| 2026-12-15 | v89 | A | 6.29, 5.71, 6.14 | **6.14** | 9.0 | swing 2 (cards on card, 20 BB axis, set progress, size wording): DOWN 0.57. All three: drill reveals show only "need X%", Best/So/DO says the play 3x, a right card looks like a tinted mistake, old buttons above the verdict, grey method paragraphs; bug: Win 20% = Need 20% with Need in green. Ratchet: no swing-2 piece reverted (none was named as a loss); swing 3 targets the five |

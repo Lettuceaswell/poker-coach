@@ -1748,3 +1748,18 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .rv-prog i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
 .rv-prog u { display: block; height: 100%; background: var(--text, #e8e8ec); text-decoration: none; }
 .rv-prog b { color: var(--text, #e8e8ec); }
+/* READING-GAUGE A swing 3: a right answer is a solid banner (Duolingo's green sheet), not a tinted twin of a mistake; a big
+   right find gets "Great" and a pop; a run of right answers is named under the bar; the price label is never green */
+.sc .sc-verdict.t-right { color: #04220f; background: var(--sc-right); border-color: var(--sc-right); }
+.sc .sc-verdict.t-great { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc-right) 35%, transparent), 0 6px 22px color-mix(in srgb, var(--sc-right) 30%, transparent); }
+.sc .sc-verdict.t-great .sc-tier { font-size: 20px; }
+.sc .sc-verdict.t-great .sc-icon { font-size: 22px; letter-spacing: -2px; }
+.sc-streak { margin: -4px 0 10px; font-size: 15px; color: var(--text, #e8e8ec); }
+.sc-streak b { font-weight: 800; }
+.sc-need-t .ok strong { color: inherit; }
+.reveal-room { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .drill-out .sc-verdict.t-great, .quiz-out .sc-verdict.t-great { animation: sc-great .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes sc-great { 0% { transform: scale(.85); opacity: .3; } 60% { transform: scale(1.04); } 100% { transform: none; opacity: 1; } }
+  .sc-streak { animation: sc-pop .3s .15s cubic-bezier(.2, 1.4, .4, 1) both; }
+}

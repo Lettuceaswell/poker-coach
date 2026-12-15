@@ -62,7 +62,7 @@ export function wireHint(root) {
   t.addEventListener('click', () => { h.hidden = !h.hidden; t.setAttribute('aria-expanded', String(!h.hidden)); });
 }
 
-import { reasonFor, headHTML } from './reason.js';
+import { reasonFor, headHTML, streakChip } from './reason.js';
 import { preflopGroup, SEAT_WORDS } from './decider.js';
 // ---------- preflop ----------
 // pr: { pot, toCall, raiseTo, pos, type, opener, three, hand, cur }
@@ -211,11 +211,33 @@ export function postflopExplain({ s, best, k, cost, bb }) {
 
 // READING gap 1 (Duolingo's answer sheet): when an answer lands, its verdict goes to the top of the screen, so the first view after
 // a tap is verdict -> you vs best -> why rows -> rule, with Next pinned below, not the question again. out = the reveal container.
+const RUN_KEY = 'pc-inrow-v1';
+function scrollerOf(e) {
+  for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n; }
+  return document.scrollingElement;
+}
 export function landReveal(out) {
   notePractice();
   const el = out && (out.querySelector('[data-verdict]') || out.firstElementChild);
   if (!el || !el.scrollIntoView) return;
   const card = el.closest('.rv-card, .sc, .why-head') || el;
+  // swing 3: a run of right answers named beside the verdict on every drill screen (the lessons screen counts its own)
+  const sec = el.closest('[data-why-head]');
+  if (!(sec && sec.hasAttribute('data-streak-own')) && !card.querySelector('.sc-streak')) {
+    const t = el.dataset.tier || '', right = t === 'right' || t === 'fine' || (!t && el.classList.contains('g'));
+    let n = 0; try { n = right ? (+sessionStorage.getItem(RUN_KEY) || 0) + 1 : 0; sessionStorage.setItem(RUN_KEY, String(n)); } catch { /* none */ }
+    if (n >= 2) el.insertAdjacentHTML('afterend', streakChip(n));
+  }
+  // room under the card so it can reach the top of the screen: the old buttons scroll away and nothing hides under Next
+  const sc = scrollerOf(card);
+  if (sc) {
+    let sp = out.querySelector(':scope > .reveal-room'); if (!sp) { sp = document.createElement('div'); sp.className = 'reveal-room'; sp.setAttribute('aria-hidden', 'true'); out.appendChild(sp); }
+    sp.style.height = '0px';
+    const view = sc === document.scrollingElement ? window.innerHeight : sc.clientHeight;
+    const top = card.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop;
+    const need = Math.ceil(top + view - sc.scrollHeight);
+    sp.style.height = need > 0 ? `${need}px` : '0px';
+  }
   const smooth = !(typeof navigator !== 'undefined' && navigator.webdriver) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   card.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
 }

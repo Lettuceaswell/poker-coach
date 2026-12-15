@@ -431,3 +431,5 @@ body.desk.desk-drill .panel { background: var(--paper); }
 .sc-vsbars .vb-bar b { background: #6b6b72; }
 .sc-vsbars .vb-bad .vb-bar b { background: #8e1d16; }
 .rv-prog i { background: rgba(0,0,0,.1); } .rv-prog u { background: #222; }
+/* swing 3: the solid right banner on paper */
+.sc .sc-verdict.t-right { color: #fff; background: var(--sc-right); border-color: var(--sc-right); }
