@@ -1763,3 +1763,8 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
   @keyframes sc-great { 0% { transform: scale(.85); opacity: .3; } 60% { transform: scale(1.04); } 100% { transform: none; opacity: 1; } }
   .sc-streak { animation: sc-pop .3s .15s cubic-bezier(.2, 1.4, .4, 1) both; }
 }
+/* swing 4: the need label is a number, not a verdict (red on a right fold read as a loss) */
+.sc-need-t .short strong { color: inherit; }
+/* swing 4: after an answer the buttons sit clear of the card, so the landed card has no button edges peeking over it */
+.drill-acts[data-done] { margin-bottom: 30px; }
+.ans-lab .ans-sub { font-weight: 500; opacity: .8; }

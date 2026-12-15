@@ -349,6 +349,14 @@ function cardsInline(cards) {
   const one = (c) => { const k = String(c); const su = k[1]; return `<span class="mc${su === 'h' || su === 'd' ? ' mc-red' : ''}">${k[0] === 'T' ? '10' : escH(k[0])}${SUIT[su] || escH(su || '')}</span>`; };
   return `<span class="sc-cards" data-no-gl>${cards.hand.map(one).join('')}${cards.board && cards.board.length ? `<span class="mc-on dim">on</span>${cards.board.map(one).join('')}` : ''}</span>`;
 }
+// swing 4: a price-decided spot gets its Because in words too (the meter shows the numbers; every reveal keeps the same rows)
+function priceBecause(D) {
+  if (D.decidedBy !== 'price' || !D.facing || D.win == null || D.need == null) return '';
+  const f = famOf(D.pick.key);
+  if (f === 'f') return 'you win less often than the price asks, so every call loses chips over time';
+  if (f === 'c') return 'you win more often than the price asks, so the call earns chips over time';
+  return '';
+}
 function whyRows(D, r, cards = null) {
   const out = [];
   const cc = cardsInline(cards);
@@ -368,7 +376,7 @@ function whyRows(D, r, cards = null) {
     if (D.facing && D.need != null && D.win == null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
     else if (D.facing && D.need != null) out.push(row('Odds', meterHTML(D.win, D.need)));
     else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
-    const cl = clauseOf(D).replace(/^(and|so|but) /, ''); if (cl) out.push(row('Because', escH(cap(cl))));
+    const cl = clauseOf(D).replace(/^(and|so|but) /, '') || priceBecause(D); if (cl) out.push(row('Because', escH(cap(cl))));
   }
   // the BB edge lives in the verdict bar only (R10: say it once). Swing 3: the DO line of the rule card already says the
   // play, so the So row stays only when the rule has no DO slot (Best / So / DO said it three times)
@@ -397,7 +405,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // slot 1: the verdict bar (R2, R3, R4). Before he acts it names the coach's pick instead.
   const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
   // swing 3 (Chess.com's "Great move"): the right play that beats the next best by a big-mistake margin gets its own word
-  const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB;
+  const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB && D.kind === 'post' && famOf(D.pick.key) !== 'f';
   const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : TIER[tier];
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';

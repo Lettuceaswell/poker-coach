@@ -178,7 +178,7 @@ export function tablePanelHTML(sp, show = {}) {
     const br = sp.br;
     const ro = rowOrder(br), sc = { lo: Math.min(...ro.map(o => Math.min(o.lo, o.bb))), hi: Math.max(...ro.map(o => Math.max(o.hi, o.bb))) };
     const opts = ro.map(o => optRow(o, br.pick, sc)).join('');
-    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag" title="the likely ranges of the top options overlap, so the model is not certain which is best">ranges overlap</em>' : ''}</h5>`
+    return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}<span class="ans-sub"> · what each play is worth from here</span>${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag" title="the likely ranges of the top options overlap, so the model is not certain which is best">ranges overlap</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)
       + (br.reads && br.reads.length ? `<p class="small" data-read>${readsHTML(br.reads, esc)}</p>` : '')
