@@ -2168,7 +2168,7 @@ function replayAnswersHTML(d) {
 // HEAL W2-DECIDER B-244: every replay step says what to do next time (verdict -> reason -> next-time), from the record
 const stepAct = (d) => (d.chosen === 'f' ? 'fold' : d.chosen === 'r' ? (d.facing || d.street === 'preflop' ? 'raise' : 'bet') : d.facing ? 'call' : 'check');
 function stepReasonHTML(d, h) {
-  const rs = d.rs || (d.br ? R.recordReason(d, h.cards) : null);
+  const rs = d.br ? R.recordReason(d, h.cards) : d.rs; // READING: rebuilt from the kept options so the step gets the full card
   if (!rs || !rs.line) return '';
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // READING: a step with a table answer gets the same spot card as the Why sheet (verdict bar, you vs best, rows, rule)

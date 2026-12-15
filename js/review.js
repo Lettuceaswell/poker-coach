@@ -70,7 +70,7 @@ export async function openReview(ctx) {
     // READING R2/R5: a table-graded miss reads like the spot card: verdict + cost first, then his move beside the right one
     if (d.br && g.table && c.bb != null) {
       const big = c.bb >= 3, low = (x) => String(x || '').toLowerCase();
-      return `<div class="f-card rv-miss rv-sc">${head(hand, d)}<div class="rv-verd"><span class="grade ${g.table.cls}">${big ? '✗✗' : '✗'} ${g.table.word}</span><span class="f-cost">Cost ${AH.bbText(c.bb)}</span><em class="alab">vs this table</em></div>`
+      return `<div class="f-card rv-miss rv-sc">${head(hand, d)}<div class="rv-verd"><span class="grade ${g.table.cls}">${big ? '✗✗ Big mistake' : `✗ ${g.table.word}`}</span><span class="f-cost">Cost ${AH.bbText(c.bb)}</span><em class="alab">vs this table</em></div>`
         + `<div class="sc-vs rv-vs" data-vs><span>You <strong>${low(d.br.chosenLabel || AH.actionText(d))}</strong></span><span><span class="sc-arrow" aria-hidden="true">→</span> Best <strong class="kw-pick">${low(d.br.pickLabel || d.br.pick)}</strong></span></div></div>`;
     }
     return `<div class="f-card rv-miss">${head(hand, d)}<div>You chose ${AH.actionText(d)}.</div>${gradeLines(d)}

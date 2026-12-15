@@ -169,7 +169,7 @@ export function installPostflopDrills(ctx, openDrills) {
   spots(); // warm the cache
   document.addEventListener('click', (e) => {
     const b = e.target.closest?.('.drill-next');
-    if (!b || b.dataset.pf) return;
+    if (!b || b.dataset.pf || !b.dataset.drills) return; // only the 6-max Drills' own Next: Concepts and ClubWPT lessons keep theirs
     if (!SPOTS) return;
     if (quizTurn()) { e.stopImmediatePropagation(); e.preventDefault(); showQuizItem(); return; }
     if (wantPost()) { e.stopImmediatePropagation(); e.preventDefault(); show(); }

@@ -216,7 +216,7 @@ export async function openDrills(ctx) {
         <details class="sc-extra" data-mix><summary>The full mix and the cost note</summary><p class="small">${className(cls)}: ${mix}</p><p class="small">${expl}</p>${bbLine}</details>
         <details class="sc-extra" data-method><summary>The method</summary>${revealMethodHTML(preflopParts(pr), lvl)}</details>`;
       const nb = document.createElement('div'); nb.className = 'drill-next-bar';
-      nb.innerHTML = '<button class="btn primary wide drill-next">Next drill</button>';
+      nb.innerHTML = '<button class="btn primary wide drill-next" data-drills="1">Next drill</button>';
       body.appendChild(nb);
       nb.querySelector('.drill-next').addEventListener('click', next);
     });
