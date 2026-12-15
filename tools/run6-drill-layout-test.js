@@ -16,7 +16,7 @@ const SIZES = [
 // fade logic (pure): reveal contents at full / mid / min
 {
   const pre = preflopParts({ pot: 1.5, toCall: 0, raiseTo: 2.5, pos: 'BTN', type: 'first', hand: 'AKs' });
-  const cnt = (l) => { const h = revealMethodHTML(pre, l); return { steps: (h.match(/<div class="cb-m"[^>]*>([\s\S]*?)<\/div>/)[1].match(/<p>/g) || []).length, ex: /data-coach="example"/.test(h) }; };
+  const cnt = (l) => { const h = revealMethodHTML(pre, l); return { steps: (h.match(/<div class="cb-m"[^>]*>([\s\S]*?)<\/div>/)[1].match(/<p[ >]/g) || []).length, ex: /data-coach="example"/.test(h) }; };
   const f = cnt('full'), m = cnt('mid'), n = cnt('min');
   if (!(f.steps === 3 && f.ex && m.steps === 1 && m.ex && n.steps === 1 && !n.ex)) bad('reveal fade full/mid/min ' + JSON.stringify({ f, m, n }));
   const H = (n, acc) => ({ history: { drills: { n } }, drillAccuracy: () => acc });

@@ -18,13 +18,15 @@ export function fadeLevel(H) {
 }
 
 // parts: { definition, inputs, steps[], example, brief, hint }
+// READING.md R6: a method step leads with its name in bold ("1. Price: ..." -> **1. Price** ...), so the eye can run down the names
+const stepHTML = (t) => { const m = /^(\d+\.\s*[^:]{2,30}):\s*(.*)$/.exec(String(t)); return m ? `<p class="cb-step"><b>${m[1]}</b> ${m[2]}</p>` : `<p>${t}</p>`; };
 export function scaffoldHTML(parts, lvl) {
   const steps = lvl === 'full' ? parts.steps : [parts.brief];
   const ex = lvl === 'min' ? '' : `<p class="cb-ex" data-coach="example">${parts.example}</p>`;
   return `<div class="coach-box" data-level="${lvl}">
     <p class="cb-def" data-coach="definition">${parts.definition}</p>
     <p class="cb-in" data-coach="inputs">${parts.inputs}</p>
-    <div class="cb-m" data-coach="method">${steps.map(s => `<p>${s}</p>`).join('')}</div>
+    <div class="cb-m" data-coach="method">${steps.map(stepHTML).join('')}</div>
     ${ex}
     <button class="btn ghost hint-tog" type="button" data-coach="hint-toggle" aria-expanded="false">Hint</button>
     <p class="cb-hint" data-coach="hint" hidden>${parts.hint}</p></div>`;
@@ -37,7 +39,7 @@ function methodInner(parts, lvl) {
   const ex = lvl === 'min' ? '' : `<p class="cb-ex" data-coach="example">${parts.example}</p>`;
   return `<p class="cb-def" data-coach="definition">${parts.definition}</p>
     <p class="cb-in" data-coach="inputs">${parts.inputs}</p>
-    <div class="cb-m" data-coach="method">${steps.map(s => `<p>${s}</p>`).join('')}</div>${ex}`;
+    <div class="cb-m" data-coach="method">${steps.map(stepHTML).join('')}</div>${ex}`;
 }
 // First-time player (no hands in history and fewer than 10 drills answered): the full scaffold shows before the answer.
 export function isFirstTimer(H) {

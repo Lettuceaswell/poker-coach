@@ -627,6 +627,9 @@ body.four .ct.s-2 { color: var(--blue); } body.four .ct.s-3 { color: var(--green
 .coach-box .cb-def { color: #f2f2f2; }
 .coach-box .cb-in { color: #d6d6da; }
 .coach-box .cb-m p { margin-bottom: 4px; }
+.coach-box .cb-step { display: grid; grid-template-columns: auto; padding: 5px 0 5px 10px; border-left: 2px solid var(--line); font-size: 15px; }
+.coach-box .cb-step b { color: var(--text); font-weight: 800; }
+.coach-box .cb-def { font-weight: 600; }
 .coach-box .cb-ex { color: #d6d6da; font-style: italic; }
 .hint-tog { height: 44px; min-width: 120px; margin: 2px 0 0; font-size: 15px; color: #d6d6da; }
 .coach-box .cb-hint { margin: 8px 0 0; color: #f2f2f2; }
