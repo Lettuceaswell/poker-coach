@@ -2549,17 +2549,17 @@ async function loadCheckup() {
 const WU_STAKES = [['micro', '0.01/0.02'], ['low', '0.02/0.05 to 0.10/0.20'], ['mid', '0.20/0.50 up']];
 function openWarm() {
   closePanel();
-  const p = WU.loadPrefs(), st = { table: p.table || (isClub() ? 'clubwpt' : '6max'), types: p.types, minutes: p.minutes, stake: p.stake || settings.stake || 'low' };
+  const p = WU.loadPrefs(), st = { table: p.table || (isClub() ? 'clubwpt' : '6max'), types: [], seats: p.seats || null, minutes: p.minutes, stake: p.stake || settings.stake || 'low' }; // Levi 2026-12-14: he picks the game, players and stakes, never the opponents (the pool model covers who they are)
   const btn = (k, v, label, on) => `<button type="button" data-wu-${k}="${v}" aria-pressed="${on}">${esc(label)}</button>`;
   const paint = () => {
-    const club = st.table === 'clubwpt';
+    const club = st.table === 'clubwpt', SEATS = club ? [6, 8, 9] : [6, 9];
+    if (!SEATS.includes(st.seats)) st.seats = club ? 8 : 6;
     openPanel('Warm up', `<div class="rung-screen wu-sheet" data-wu-sheet data-wu-table-now="${st.table}">
       <h3 class="rung-title">What table are you sitting at?</h3>
-      <div class="wu-row" role="group" aria-label="Table">${btn('table', 'clubwpt', 'ClubWPT Gold (8 seats)', club)}${btn('table', '6max', 'Normal 6-max', !club)}</div>
+      <div class="wu-row" role="group" aria-label="Table">${btn('table', 'clubwpt', 'ClubWPT Gold', club)}${btn('table', '6max', 'Normal cash game', !club)}</div>
+      <p class="wu-q">Players at the table</p><div class="wu-row" role="group" aria-label="Players">${SEATS.map(n => btn('seats', n, `${n} players`, st.seats === n)).join('')}</div>
       ${club ? `<p class="wu-q">Stakes</p><div class="wu-row" role="group" aria-label="Stakes">${WU_STAKES.map(([v, l]) => btn('stake', v, l, st.stake === v)).join('')}</div>
-      <p class="wu-q">What does the table look like?</p>
-      <div class="wu-row wu-chips" role="group" aria-label="What the table looks like">${WU.TYPES.map(([v, l]) => btn('type', v, l, st.types.includes(v))).join('')}</div>
-      <p class="small dim" data-wu-default>${st.types.length ? 'Spots against those players come first.' : 'Nothing picked: a normal loose ClubWPT table.'}</p>` : ''}
+` : ''}
       <p class="wu-q">How long?</p>
       <div class="wu-row" role="group" aria-label="Minutes">${WU.MINUTES.map(m => btn('min', m, `${m} min`, st.minutes === m)).join('')}</div>
       <button class="btn primary wide wu-start" type="button" data-wu-start>Start</button></div>`, '', { replace: true });
@@ -2567,7 +2567,7 @@ function openWarm() {
     v.querySelectorAll('[data-wu-table]').forEach(b => b.addEventListener('click', () => { st.table = b.dataset.wuTable; paint(); }));
     v.querySelectorAll('[data-wu-stake]').forEach(b => b.addEventListener('click', () => { st.stake = b.dataset.wuStake; paint(); }));
     v.querySelectorAll('[data-wu-min]').forEach(b => b.addEventListener('click', () => { st.minutes = +b.dataset.wuMin; paint(); }));
-    v.querySelectorAll('[data-wu-type]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.wuType; st.types = st.types.includes(t) ? st.types.filter(x => x !== t) : [...st.types, t]; paint(); }));
+    v.querySelectorAll('[data-wu-seats]').forEach(b => b.addEventListener('click', () => { st.seats = +b.dataset.wuSeats; paint(); }));
     v.querySelector('[data-wu-start]').addEventListener('click', () => startWarm(st));
   };
   paint();

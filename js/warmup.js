@@ -35,7 +35,7 @@ export function typeMatch(sp, type) {
 export const countFor = (minutes, pace) => Math.max(3, Math.round((minutes || DEF_MIN) * 60 / (pace > 0 ? pace : DEF_PACE)));
 
 // opts: {table, types, minutes, stake}; ctx: {spots, leaks (top first, ids), due (ids), shown ({id: day}), today, checkup (ids), pace, rng}
-export function planWarmup({ table = 'clubwpt', types = [], minutes = DEF_MIN } = {}, ctx = {}) {
+export function planWarmup({ table = 'clubwpt', types = [], minutes = DEF_MIN, seats = null } = {}, ctx = {}) {
   const rng = ctx.rng || Math.random, n = countFor(minutes, ctx.pace);
   const top = (ctx.leaks || []).slice(0, 2), due = new Set(ctx.due || []), check = new Set(ctx.checkup || []), shown = ctx.shown || {};
   const today = ctx.today ?? 0;
@@ -43,7 +43,9 @@ export function planWarmup({ table = 'clubwpt', types = [], minutes = DEF_MIN } 
   const fresh = pool.filter(sp => !(sp.id in shown) || today - shown[sp.id] >= RECENT_DAYS || due.has(sp.id));
   if (fresh.length >= n) pool = fresh;
   const tmatch = (sp) => types.some(t => typeMatch(sp, t));
-  const score = (sp) => Math.min(matters(sp), 10) / 5 + (sp.leak === top[0] ? 4 : sp.leak === top[1] ? 3 : 0) + (due.has(sp.id) ? 2.5 : 0) + (types.length && tmatch(sp) ? 3 : 0) + rng() * 0.5;
+  // the table size he picked: full tables (8-9) see more multiway pots, short ones (6) more heads-up
+  const seatFit = (sp) => (seats == null ? 0 : seats >= 8 ? ((sp.nPlayers || 2) >= 3 ? 0.12 : 0) : ((sp.nPlayers || 2) === 2 ? 0.12 : 0));
+  const score = (sp) => Math.min(matters(sp), 10) / 5 + (sp.leak === top[0] ? 4 : sp.leak === top[1] ? 3 : 0) + (due.has(sp.id) ? 2.5 : 0) + (types.length && tmatch(sp) ? 3 : 0) + seatFit(sp) + rng() * 0.5;
   const scored = pool.map(sp => ({ sp, s: score(sp) })).sort((a, b) => b.s - a.s);
   const pick = [], used = new Set();
   const take = (x) => { pick.push(x); used.add(x.sp.id); };
@@ -93,7 +95,7 @@ export function reminders(results = [], leaks = []) {
 }
 // last choices
 export function loadPrefs(store = globalThis.localStorage) {
-  try { const o = JSON.parse(store.getItem(KEY)); if (o && typeof o === 'object') return { table: o.table === '6max' ? '6max' : 'clubwpt', types: Array.isArray(o.types) ? o.types.filter(t => TYPES.some(x => x[0] === t)) : [], minutes: MINUTES.includes(o.minutes) ? o.minutes : DEF_MIN, stake: o.stake || null }; } catch { /* fresh */ }
+  try { const o = JSON.parse(store.getItem(KEY)); if (o && typeof o === 'object') return { table: o.table === '6max' ? '6max' : 'clubwpt', seats: [6, 8, 9].includes(o.seats) ? o.seats : null, types: Array.isArray(o.types) ? o.types.filter(t => TYPES.some(x => x[0] === t)) : [], minutes: MINUTES.includes(o.minutes) ? o.minutes : DEF_MIN, stake: o.stake || null }; } catch { /* fresh */ }
   return { table: null, types: [], minutes: DEF_MIN, stake: null };
 }
 export function savePrefs(p, store = globalThis.localStorage) { try { store.setItem(KEY, JSON.stringify(p)); } catch { /* memory only */ } }

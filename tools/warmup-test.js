@@ -31,13 +31,9 @@ if (part === 'all' || part === 'unit') {
   // due spots come in
   { const due = spots.filter(s => !s.close && WU.matters(s) > 0.5 && s.leak === 'club-post-thin-value').slice(0, 3).map(s => s.id); const p = WU.planWarmup({ minutes: 5 }, { ...base, due });
     ok(due.filter(id => p.some(s => s.id === id)).length >= 2, `due misses weigh up (${due.filter(id => p.some(s => s.id === id)).length} of 3 due in the set)`); }
-  // type chips change the mix
-  { const pool = spots.filter(s => !s.close && WU.matters(s) > 0.5), hasM = pool.filter(s => WU.typeMatch(s, 'maniac')).length;
-    const p = WU.planWarmup({ minutes: 5, types: ['maniac'] }, { ...base, leaks: ['club-post-thin-value', 'club-post-mw-cbet'] }), q = WU.planWarmup({ minutes: 5 }, { ...base, leaks: ['club-post-thin-value', 'club-post-mw-cbet'] });
-    const sh = (x) => x.filter(s => WU.typeMatch(s, 'maniac')).length / x.length;
-    ok(hasM > 0 && sh(p) >= 0.4, `maniac chip: ${(100 * sh(p)).toFixed(0)}% maniac spots (pool has ${hasM}); without the chip ${(100 * sh(q)).toFixed(0)}%`);
-    const t = WU.planWarmup({ minutes: 5, types: ['tight'] }, base), st = WU.planWarmup({ minutes: 5, types: ['stations'] }, base);
-    ok(t.map(s => s.id).join() !== st.map(s => s.id).join() && sh(t) !== null, `tight vs stations chips give different sets (tight ${t.filter(s => WU.typeMatch(s, 'tight')).length}, stations ${st.filter(s => WU.typeMatch(s, 'stations')).length} matching)`); }
+  // the table size he picks (Levi 2026-12-14: game, players, stakes; never the opponents): full tables lean multiway
+  { const mw = (x) => x.filter(s => s.nPlayers >= 3).length / x.length, p9 = WU.planWarmup({ minutes: 8, seats: 9 }, base), p6 = WU.planWarmup({ minutes: 8, seats: 6 }, base);
+    ok(mw(p9) > mw(p6), `9 players: ${(100 * mw(p9)).toFixed(0)}% multiway spots vs 6 players ${(100 * mw(p6)).toFixed(0)}%`); }
   // check-up pool never
   { const ck = spots.map(s => s.id).filter((_, i) => i % 2 === 0), p = WU.planWarmup({ minutes: 8 }, { ...base, checkup: ck }); ok(p.length && p.every(s => !ck.includes(s.id)), `no check-up ids (${ck.length} held out, ${p.length} served)`); }
   // shown as new in the last 2 days: avoided when alternatives exist
@@ -71,9 +67,9 @@ if (part === 'all' || part === 'browser') {
       const tag = `${S.n} ${look}`;
       ok(await pg.isVisible('#modeWarm'), `${tag}: Home shows "Warm up before you play"`);
       await pg.click('#modeWarm'); await pg.waitForSelector('[data-wu-sheet]');
-      ok(await pg.isVisible('[data-wu-table=clubwpt][aria-pressed=true]') && await pg.isVisible('[data-wu-min="5"][aria-pressed=true]') && (await pg.$$('[data-wu-type]')).length === 4, `${tag}: sheet (ClubWPT, 5 min default, 4 table chips)`);
-      await pg.click('[data-wu-type=maniac]'); await pg.click('[data-wu-min="3"]');
-      ok(await pg.isVisible('[data-wu-type=maniac][aria-pressed=true]'), `${tag}: chip toggles on`);
+      ok(await pg.isVisible('[data-wu-table=clubwpt][aria-pressed=true]') && await pg.isVisible('[data-wu-min="5"][aria-pressed=true]') && await pg.isVisible('[data-wu-seats="8"][aria-pressed=true]') && (await pg.$$('[data-wu-type]')).length === 0, `${tag}: sheet (ClubWPT, 5 min default, 8 players default, no opponent chips)`);
+      await pg.click('[data-wu-seats="9"]'); await pg.click('[data-wu-min="3"]');
+      ok(await pg.isVisible('[data-wu-seats="9"][aria-pressed=true]'), `${tag}: players choice toggles`);
       { const c = await pg.evaluate(CONTRAST_FN, '[data-wu-sheet]'); ok(c.length === 0, `${tag}: sheet contrast >= 4.5:1 ${c.slice(0, 4).join('; ')}`); }
       if (look === 'classic' || look === 'paper') await shot(pg, `sheet-${look}-${S.n}`);
       await pg.click('[data-wu-start]');
@@ -97,7 +93,7 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForTimeout(300);
       ok(await pg.isVisible('#modeWarm') && await pg.evaluate(() => document.getElementById('menu').classList.contains('on')), `${tag}: Go play returns Home`);
       const prefs = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-warmup-v1')));
-      ok(prefs.minutes === 3 && prefs.types.includes('maniac'), `${tag}: last choices remembered`);
+      ok(prefs.minutes === 3 && prefs.seats === 9, `${tag}: last choices remembered`);
       await pg.evaluate(() => localStorage.removeItem('pc-warmup-v1'));
     }
     // 6-max: sheet without chips, start opens the 6-max drills
