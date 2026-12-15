@@ -2970,3 +2970,17 @@ $('keysBtn').addEventListener('click', () => keysApi.openKeys());
 // sign-in + sync (Gear → Your data); never waits on the network, does nothing until he signs in
 import('./sync.js').then(m => m.start()).catch(() => {});
 import('./backup.js').then(m => m.watchMilestones()).catch(() => {});
+// Keep his play: ask the browser not to clear storage, and on an iPhone browser tab (where Safari can wipe a site's data after
+// about 7 days without a visit) suggest Add to Home Screen once, until he dismisses it or opens the installed app.
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { /* nothing */ }
+try {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (ios && !installed && !localStorage.getItem('pc-a2hs-v1')) {
+    const bar = document.createElement('div'); bar.id = 'a2hsHint'; bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:61;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#15120f;border:1px solid #d9b86a;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.6);font-size:15px;line-height:1.35';
+    bar.innerHTML = '<span style="flex:1">Add Poker Coach to your Home Screen so your progress is kept: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span><button class="btn" type="button" style="min-height:44px;padding:0 14px;flex:none;width:auto">Got it</button>';
+    bar.querySelector('button').addEventListener('click', () => { try { localStorage.setItem('pc-a2hs-v1', '1'); } catch (e) { /* hide anyway */ } bar.remove(); });
+    document.body.appendChild(bar);
+  }
+} catch (e) { /* no hint */ }

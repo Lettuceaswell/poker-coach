@@ -6,7 +6,7 @@ export const VERSION = 1;
 export const META_KEY = 'pc-backup-v1'; // {last: ISO time of the last backup}
 export const SYNC_KEY = 'pc-sync-v1'; // sign-in + sync state (js/sync.js)
 // keys that belong to this device, not to his play: never in a backup or a synced copy, never wiped by a restore or pull
-export const DEVICE_KEYS = [META_KEY, SYNC_KEY, 'pc-sync-show'];
+export const DEVICE_KEYS = [META_KEY, SYNC_KEY, 'pc-sync-show', 'pc-a2hs-v1'];
 const isDeviceKey = (k) => DEVICE_KEYS.includes(k);
 
 const keysOf = (st) => { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); return ks; };
