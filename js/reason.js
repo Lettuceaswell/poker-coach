@@ -319,7 +319,9 @@ function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick 
   const lo = loss || 0, wy = lo > 0 ? keep(lo) : 100, wo = lo < 0 ? keep(-lo) : 100;
   const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
   const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
-  return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}</div>`;
+  // swing 5: the bars' scale in words, so a short bar reads as "lost a lot" on every screen
+  const axis = `<div class="vb-axis" aria-hidden="true"><span>bar: full = best play</span><span>empty = ${VS_SCALE_BB}+ BB lost</span></div>`;
+  return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}${axis}</div>`;
 }
 // the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.
 export function ruleParts(next) {
@@ -353,7 +355,7 @@ function cardsInline(cards) {
 function priceBecause(D) {
   if (D.decidedBy !== 'price' || !D.facing || D.win == null || D.need == null) return '';
   const f = famOf(D.pick.key);
-  if (f === 'f') return 'you win less often than the price asks, so every call loses chips over time';
+  if (f === 'f') return 'you win less often than the price asks, so putting more chips in loses over time';
   if (f === 'c') return 'you win more often than the price asks, so the call earns chips over time';
   return '';
 }
@@ -376,7 +378,7 @@ function whyRows(D, r, cards = null) {
     if (D.facing && D.need != null && D.win == null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
     else if (D.facing && D.need != null) out.push(row('Odds', meterHTML(D.win, D.need)));
     else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
-    const cl = clauseOf(D).replace(/^(and|so|but) /, '') || priceBecause(D); if (cl) out.push(row('Because', escH(cap(cl))));
+    const cl = clauseOf(D).replace(/^(and|so|but) /, '').replace(/^which is about the price/, 'your win chance is about the price') || priceBecause(D); if (cl) out.push(row('Because', escH(cap(cl))));
   }
   // the BB edge lives in the verdict bar only (R10: say it once). Swing 3: the DO line of the rule card already says the
   // play, so the So row stays only when the rule has no DO slot (Best / So / DO said it three times)

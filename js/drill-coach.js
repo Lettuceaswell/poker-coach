@@ -211,7 +211,14 @@ export function postflopExplain({ s, best, k, cost, bb }) {
 
 // READING gap 1 (Duolingo's answer sheet): when an answer lands, its verdict goes to the top of the screen, so the first view after
 // a tap is verdict -> you vs best -> why rows -> rule, with Next pinned below, not the question again. out = the reveal container.
-const RUN_KEY = 'pc-inrow-v1';
+const RUN_KEY = 'pc-inrow-v1', TALLY_KEY = 'pc-tally-v1';
+function noteTally(right) {
+  const k = dayKey(); let o = { k, n: 0, r: 0 };
+  try { const x = JSON.parse(localStorage.getItem(TALLY_KEY)); if (x && x.k === k) o = x; } catch { /* fresh */ }
+  o.n++; if (right) o.r++;
+  try { localStorage.setItem(TALLY_KEY, JSON.stringify(o)); } catch { /* memory only */ }
+  return o;
+}
 function scrollerOf(e) {
   for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n; }
   return document.scrollingElement;
@@ -222,11 +229,19 @@ export function landReveal(out) {
   if (!el || !el.scrollIntoView) return;
   const card = el.closest('.rv-card, .sc, .why-head') || el;
   // swing 3: a run of right answers named beside the verdict on every drill screen (the lessons screen counts its own)
-  const sec = el.closest('[data-why-head]');
-  if (!(sec && sec.hasAttribute('data-streak-own')) && !card.querySelector('.sc-streak')) {
-    const t = el.dataset.tier || '', right = t === 'right' || t === 'fine' || (!t && el.classList.contains('g'));
+  const sec = el.closest('[data-why-head]'), own = !!(sec && sec.hasAttribute('data-streak-own'));
+  const t = el.dataset.tier || '', right = t === 'right' || t === 'fine' || (!t && el.classList.contains('g'));
+  // swing 5: today's tally (Duolingo's lesson count) on every right answer, beside the run
+  const tally = noteTally(right);
+  if (!card.querySelector('.sc-streak') && !own) {
     let n = 0; try { n = right ? (+sessionStorage.getItem(RUN_KEY) || 0) + 1 : 0; sessionStorage.setItem(RUN_KEY, String(n)); } catch { /* none */ }
     if (n >= 2) el.insertAdjacentHTML('afterend', streakChip(n));
+  }
+  if (right && tally.n >= 2) {
+    const chip = card.querySelector('.sc-streak');
+    const txt = `${tally.r} of ${tally.n} right today`;
+    if (chip) chip.insertAdjacentHTML('beforeend', ` <span class="sc-tally" data-tally="${tally.r}/${tally.n}">· ${txt}</span>`);
+    else el.insertAdjacentHTML('afterend', `<p class="sc-streak sc-tally-only"><span class="sc-tally" data-tally="${tally.r}/${tally.n}">${txt}</span></p>`);
   }
   // room under the card so it can reach the top of the screen: the old buttons scroll away and nothing hides under Next
   const sc = scrollerOf(card);
