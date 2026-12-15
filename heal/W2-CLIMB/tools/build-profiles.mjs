@@ -9,9 +9,9 @@ import fs from 'fs'; import path from 'path';
 import { openApp, sleep } from '../../../tester-swarm/kit/kit.mjs';
 const here = path.dirname(new URL(import.meta.url).pathname), out = path.join(here, '../profiles');
 const src = path.join(here, '../../../tester-swarm/kit/profiles/veteran-closed.json');
-export async function build(name, { flip = false, close = false, seen = false, station = false }) {
+export async function build(name, { flip = false, close = false, seen = false, station = false, exams = 0 }) {
   const app = await openApp({ profile: src }); await sleep(900);
-  await app.page.evaluate(async ({ flip, close, seen, station }) => {
+  await app.page.evaluate(async ({ flip, close, seen, station, exams }) => {
     const CP = await import('./js/club-post.js'); CP.evaluate();
     const s = JSON.parse(localStorage.getItem(CP.KEY));
     const add = (id, chars) => { const L = s.ids[id]; L.n += chars.length; L.seq.l = (L.seq.l + chars).slice(-100); L.last = Date.now(); };
@@ -25,7 +25,12 @@ export async function build(name, { flip = false, close = false, seen = false, s
     }
     CP.reset(); CP.evaluate();
     if (seen) for (const id of CP.closed()) CP.markShown(id);
-  }, { flip, close, seen, station });
+    if (exams) { // stamped weekly check-ups passing the first `exams` exams (js/exams.js), 2026-12-15: stage exits need them
+      const st = (beat, per100, r, rd, t) => ({ ids: [], answers: [], stamp: { t, beat, per100, r, rd } }), w = {}, d = 864e5, now = Date.now();
+      w['2026-W40'] = st(true, 900, 1300, 150, now - 40 * d); if (exams >= 2) { w['2026-W41'] = st(false, 600, 1460, 100, now - 33 * d); w['2026-W42'] = st(false, 600, 1460, 100, now - 26 * d); }
+      localStorage.setItem('pc-checkup-v1', JSON.stringify({ v: 1, weeks: w }));
+    }
+  }, { flip, close, seen, station, exams });
   const dump = await app.page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== '__swarm_seeded') o[k] = localStorage.getItem(k); } return o; });
   fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, name + '.json'), JSON.stringify(dump));
   const st = await (async () => { const a2 = await openApp({ profile: path.join(out, name + '.json') }); await sleep(900); const r = await a2.page.evaluate(() => { const g = window.__poker.stage.get(); return { stage: g.stage, inp: { hands: g.inp.hands, closed: g.inp.closed, skillFams: g.inp.skillFams, wr: g.inp.wr && [g.inp.wr.per100, g.inp.wr.lo, g.inp.wr.hi] } }; }); await a2.close(); return r; })();
@@ -33,6 +38,6 @@ export async function build(name, { flip = false, close = false, seen = false, s
   await app.close();
   return st;
 }
-export const RECIPES = { 'synth-close': { close: true }, 'synth-stage2': { flip: true }, 'synth-stage3': { flip: true, close: true, seen: true, station: true } };
+export const RECIPES = { 'synth-close': { close: true }, 'synth-stage2': { flip: true, exams: 1 }, 'synth-stage3': { flip: true, close: true, seen: true, station: true, exams: 2 } };
 export const profilePath = (name) => path.join(out, name + '.json');
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) for (const [n, r] of Object.entries(RECIPES)) await build(n, r);

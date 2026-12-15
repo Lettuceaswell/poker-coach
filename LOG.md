@@ -890,3 +890,8 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 ## Edge serving + rating history (2026-12-15, CACHE v69, ROADMAP B #5 #10)
 - Edge serving: with a Table Rating, Today's new spots are drawn first from those he'd get right 70-85% of the time (Glicko expected score vs the spot rating; close spots count as in band; quotas and top-leak share unchanged). At 1400: 42% of rated new spots in band vs 6% without; a 1800 player gets spots ~260 points harder. Test: `node tools/edge-test.js`.
 - Rating history on Progress (top): rating line with a shaded "how sure" band, check-up dots, exam flags; one row per check-up week (score, BB lost a decision, exam pass) that opens to that week's misses. Check-up stamps now carry their time. Test: `node tools/history-test.js` (2 looks x 2 sizes, contrast, no sideways scroll).
+
+## One ladder: stages exit through the exams (2026-12-15, CACHE v70, ROADMAP C.2 first step)
+- Home showed two ladders ("Stage 0 · New" from hands, "Exam 2 of 3" from check-ups). Now each stage exit also needs its exam (`js/stage.js` reads `EX.passed` from pc-checkup-v1): 1->2 exam 1, 2->3 exam 2, 3->4 exam 3, on top of the old hands / leaks-fixed / win-rate conditions. "What unlocks next" names the exam.
+- Feature gates (Balanced lines at 2, both answers at 3, thinking players at 4) now open only after a held-out check-up proves the level, not by time served.
+- Test: `node tools/heal/stage-test.js` (127: new cases for exams 0/1/2; fixtures `examWeeks()`, synth profiles built with stamped check-ups).

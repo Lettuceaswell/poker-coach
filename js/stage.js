@@ -3,6 +3,7 @@
 //
 // Stages (0-5) and their thresholds (T below; one place, tested by tools/heal/stage-test.js):
 //   0 New            no hands played at either table (and no graded spot on record).
+//   (2026-12-15) every exit also needs its exam: 1->2 exam 1, 2->3 exam 2, 3->4 exam 3 (js/exams.js, weekly check-ups).
 //   1 Learning       under 300 hands, or clearly losing: the 95% range of his win rate is wholly below 0 (over at least
 //                    30 hands with a known result). A bad night inside the noise is not "losing".
 //   2 Steadying      300+ hands and not clearly losing.
@@ -21,6 +22,7 @@ import * as CP from './club-post.js';
 import * as LS from './leakstate.js';
 import { RECORD_IDS, familyOf } from './club-post-leaks.js';
 import { setStageSource } from './reason.js';
+import * as EX from './exams.js';
 
 export const T = {
   HANDS_STEADY: 300,   // stage 2 needs this many hands
@@ -52,9 +54,10 @@ export function computeStage(inp) {
   if (!hands && !inp.graded) return 0; // a graded spot means he has played, even when the hand store was cleared
   const wr = inp.wr, sure = wr && wr.n >= T.WR_MIN_HANDS;
   const clearlyLosing = !!(sure && wr.hi < 0);
-  if (hands < T.HANDS_STEADY || clearlyLosing) return 1;
-  if (!((inp.closed || 0) >= T.CLOSED_3 && (inp.skillFams || 0) >= T.SKILL_FAMS)) return 2;
-  if (!((inp.closed || 0) >= T.CLOSED_4 && sure && wr.lo > 0)) return 3;
+  const ex = inp.exams || 0; // PHASE-B (2026-12-15): each stage's exit also needs its exam (js/exams.js, from the weekly check-up)
+  if (hands < T.HANDS_STEADY || clearlyLosing || ex < 1) return 1;
+  if (!((inp.closed || 0) >= T.CLOSED_3 && (inp.skillFams || 0) >= T.SKILL_FAMS) || ex < 2) return 2;
+  if (!((inp.closed || 0) >= T.CLOSED_4 && sure && wr.lo > 0) || ex < 3) return 3;
   return inp.aimHigher ? 5 : 4;
 }
 
@@ -80,7 +83,8 @@ export function inputs() {
   if (scope === 'clubwpt') { CP.evaluate(); const f = families(); closed = f.filter(x => x.closed).length; skillFams = f.filter(x => x.positive).length; }
   else { closed = LS.closedList().length; skillFams = 0; }
   const cpN = Object.values(CP.data().ids || {}).reduce((a, L) => a + (L.n || 0), 0);
-  return { scope, hands, graded: Math.max(sum.n, scope === 'clubwpt' ? cpN : 0), wr, closed, skillFams, aimHigher: s.aimHigher === true, override: s.stageOverride };
+  let exams = 0; try { const o = JSON.parse(globalThis.localStorage.getItem('pc-checkup-v1')); exams = Object.keys(EX.passed((o && o.weeks) || {})).length; } catch { /* none */ }
+  return { scope, hands, exams, graded: Math.max(sum.n, scope === 'clubwpt' ? cpN : 0), wr, closed, skillFams, aimHigher: s.aimHigher === true, override: s.stageOverride };
 }
 // -> {stage, name, inp, next:{stage, need, opens}|null, forced}
 export function getStage() {
@@ -95,19 +99,23 @@ export function nextStep(stage, inp) {
     case 0: return { stage: 1, need: 'play your first hand', opens: OPENS[0] };
     case 1: {
       const left = Math.max(0, T.HANDS_STEADY - (inp.hands || 0));
-      const need = left ? `${n(left, 'more hand')}, not losing big` : 'stop losing big';
+      const parts = [left ? `${n(left, 'more hand')}, not losing big` : !(wr && wr.n >= T.WR_MIN_HANDS && wr.hi < 0) ? '' : 'stop losing big'];
+      if ((inp.exams || 0) < 1) parts.push('pass exam 1 on a weekly check-up');
+      const need = parts.filter(Boolean).join(' and ') || 'keep it up';
       return { stage: 2, need, opens: OPENS[1] };
     }
     case 2: {
       const parts = [];
       if ((inp.closed || 0) < T.CLOSED_3) parts.push('fix 1 leak');
       if ((inp.skillFams || 0) < T.SKILL_FAMS) parts.push(`beat one button on ${T.SKILL_FAMS} leaks (now ${inp.skillFams || 0})`);
+      if ((inp.exams || 0) < 2) parts.push('pass exam 2');
       return { stage: 3, need: parts.join(' and ') || 'keep it up', opens: OPENS[2] };
     }
     case 3: {
       const parts = [];
       if ((inp.closed || 0) < T.CLOSED_4) parts.push(`fix ${T.CLOSED_4 - (inp.closed || 0)} more ${T.CLOSED_4 - (inp.closed || 0) === 1 ? 'leak' : 'leaks'}`);
       if (!(wr && wr.n >= T.WR_MIN_HANDS && wr.lo > 0)) parts.push('a win rate sure above 0');
+      if ((inp.exams || 0) < 3) parts.push('pass exam 3');
       return { stage: 4, need: parts.join(' and '), opens: OPENS[3] };
     }
     case 4: return { stage: 5, need: 'turn on Aim higher in settings', opens: OPENS[4] };

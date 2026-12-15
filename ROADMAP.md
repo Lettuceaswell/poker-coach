@@ -44,7 +44,7 @@ A. TRUTH ──► B. MEASURE ──► C. CLIMB ──► (Stage 3 reachable)
 4. HEAL Wave 3, **W3-SAFE and W3-TABLE only**. W3-DEPTH moves to phase D.
 - **Done when:** claims passing ≥ 6 of 8, no answer shown that the engine doesn't believe (AUDIT #7–9), the HEAL verify pass is clean.
 
-### Phase B: Measure (the high score exists). *Not started.*
+### Phase B: Measure (the high score exists). *Done 2026-12-15 except step 5 (the real-phone check, Levi's 10 minutes).* B.1 v63, B.2-B.4 v66-v68 (Table Rating, placement, weekly held-out check-up, exams frozen in `js/exams.js` from gauge v9). The Balanced track exists in `js/rating.js` but has no rated Balanced set yet (phase E).
 1. **Counting defaults** (AUDIT #1): if his phone has the coach on, nothing counts. Show "N decisions not counted: coach was on" and fix the default.
 2. **The weekly check-up** (held-out, about 20 loose-game postflop spots, trusted spots only). A new feature, so it goes through a Feature Swipe first.
 3. **The Table Rating + Balanced Rating** (Glicko-2, spot ratings seeded from simulated learners) replace the scattered progress numbers. One number on home, plus its trend.
@@ -53,10 +53,10 @@ A. TRUTH ──► B. MEASURE ──► C. CLIMB ──► (Stage 3 reachable)
 - **Done when:** home shows "Table Rating 1240 ±80 · Stage 1 · next: the floor exam", and every number on every screen comes from the ledger.
 
 ### Phase C: Climb (the app steers him up the stages)
-1. **Serve at the edge:** Today picks spots whose rating sits just above his, aiming for 70–85% right (desirable difficulty, the same matching Lichess uses for puzzles). Spaced misses and interleaving stay.
-2. **One path, like Duolingo's 2022 redesign:** the Ladder becomes the stage path (floor rungs first, with test-out), and Concepts, drills and lessons hang off its rungs instead of sitting as separate rooms. Screens that serve no stage get cut or folded in (AUDIT #24: 63 modules, Analysis has 8 tabs).
+1. *(Shipped 2026-12-15, v69: tools/edge-test.js.)* **Serve at the edge:** Today picks spots whose rating sits just above his, aiming for 70–85% right (desirable difficulty, the same matching Lichess uses for puzzles). Spaced misses and interleaving stay.
+2. *(First step shipped 2026-12-15, v70: the stage exits run through the exams, one ladder on Home.)* **One path, like Duolingo's 2022 redesign:** the Ladder becomes the stage path (floor rungs first, with test-out), and Concepts, drills and lessons hang off its rungs instead of sitting as separate rooms. Screens that serve no stage get cut or folded in (AUDIT #24: 63 modules, Analysis has 8 tabs).
 3. **Prove transfer:** does a leak get cheaper at the table after its drill set turns strong? (AUDIT #4)
-- **Done when:** a simulated improving learner reaches Stage 3 on the frozen climb gauge, a stagnant one doesn't, and none of it can be farmed with one button.
+- **Done when:** a simulated improving learner reaches Stage 3 on the frozen climb gauge, a stagnant one doesn't, and none of it can be farmed with one button. *(Gauge v9, 2026-12-15: improver passes exam 3 in 60% of 60-day runs, stagnant / one-button / memoriser / habits 0%. Holds for the rating exams; the stage path (C.2) still to build.)*
 
 ### Phase D: Depth (the solver, as the engine under the ratings)
 `COMPARISON.md` stays the scoreboard against the commercial tools, but its levers are now ranked by how much they move the rating's truth at his table:

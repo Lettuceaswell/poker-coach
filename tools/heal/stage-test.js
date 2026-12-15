@@ -34,8 +34,13 @@ function rec(kind) {
         : Array.from({ length: 20 }, (_, i) => enc(i % 2 === 0, i % 3)).join('');
   const s = f + tail; return { n: s.length, m: [...s].filter(c => !(LS.decode(c)[0].r)).length, loss: 30, maxLoss: 3, seq: { f, l: s.slice(-100) }, last: Date.now(), acts: { call: 3 } };
 }
-function load({ club = [], six = [], ids = {}, settings = {} } = {}) {
+// exams passed (0-3) as stamped check-up weeks (js/exams.js); default 3 so the older cases test the rest of each exit
+function examWeeks(k) { const st = (beat, per100, r, rd) => ({ ids: [], answers: [], stamp: { beat, per100, r, rd } }), w = {};
+  if (k >= 1) w['2027-W01'] = st(true, 900, 1300, 150); if (k >= 2) { w['2027-W02'] = st(false, 600, 1460, 100); w['2027-W03'] = st(false, 600, 1460, 100); }
+  if (k >= 3) { w['2027-W04'] = st(false, 450, 1600, 70); w['2027-W05'] = st(false, 450, 1600, 70); } return w; }
+function load({ club = [], six = [], ids = {}, settings = {}, exams = 3 } = {}) {
   globalThis.localStorage = new Mem();
+  localStorage.setItem('pc-checkup-v1', JSON.stringify({ v: 1, weeks: examWeeks(exams) }));
   localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: club, leaks: {}, live: null }));
   localStorage.setItem('poker-coach-history-v1', JSON.stringify({ v: 1, hands: six, leaks: {}, orbit: 1 }));
   localStorage.setItem(CP.KEY, JSON.stringify({ v: 1, rules: 2, ids }));
@@ -60,11 +65,15 @@ const C = { table: 'clubwpt', seats: 8 };
   g = load({ club: hands(1500, 15, 25), ids: three, settings: { ...C, aimHigher: true } }); ok(g.stage === 5, `stage 4 + Aim higher -> stage 5 (${g.stage})`);
   g = load({ club: hands(400, 2, 15), ids: { 'club-post-thin-value': rec('close'), 'club-post-no-bluff-station': rec('beat') }, settings: { ...C, aimHigher: true } }); ok(g.stage === 3, `Aim higher below stage 4 waits (${g.stage})`);
   g = load({ club: hands(1500, 15, 25), ids: { 'club-post-thin-value': rec('close'), 'club-post-no-bluff-station': rec('beat') }, settings: C }); ok(g.stage === 3 && /fix 2 more leaks/.test(g.next.need), `winning for sure but 1 fixed -> stage 3, next names the leaks (${g.next.need})`);
+  { const EXm = await import('../../js/exams.js'); ok(Object.keys(EXm.passed(examWeeks(3).weeks || examWeeks(3))).length === 3 && Object.keys(EXm.passed(examWeeks(1))).length === 1, 'exam fixtures pass 1 and 3 exams'); }
+  g = load({ club: hands(400, 2, 15), ids: { 'club-post-thin-value': rec('close'), 'club-post-no-bluff-station': rec('beat') }, settings: C, exams: 0 }); ok(g.stage === 1 && /exam 1/.test(g.next.need), `stage-3 play but no exam passed -> stage 1, next names exam 1 (${g.stage}: ${g.next.need})`);
+  g = load({ club: hands(400, 2, 15), ids: { 'club-post-thin-value': rec('close'), 'club-post-no-bluff-station': rec('beat') }, settings: C, exams: 1 }); ok(g.stage === 2 && /exam 2/.test(g.next.need), `exam 1 only -> stage 2, next names exam 2 (${g.stage}: ${g.next.need})`);
+  g = load({ club: hands(1500, 15, 25), ids: three, settings: C, exams: 2 }); ok(g.stage === 3 && /exam 3/.test(g.next.need), `stage-4 play, exams 1-2 -> stage 3 (${g.stage}: ${g.next.need})`);
   g = load({ club: hands(60, 0, 30), settings: { ...C, stageOverride: 4 } }); ok(g.stage === 4 && g.forced, 'debug override forces the stage');
   g = load({ club: hands(60, 0, 30), settings: { ...C, stageOverride: 'auto' } }); ok(g.stage === 1 && !g.forced, "override 'auto' = computed");
   g = load({ six: hands(500, 3, 30, 'six'), settings: {} }); ok(g.stage === 2 && g.inp.scope === 'six', `6-max only, 500 hands not losing -> stage 2 at most (${g.stage})`);
   g = load({ club: hands(150, 0, 30), six: hands(200, 0, 30, 'six'), settings: C }); ok(g.inp.hands === 350, `hands count from both tables (${g.inp.hands})`);
-  ok(ST.computeStage({ hands: 0, override: null }) === 0 && ST.computeStage({ hands: 299, wr: { n: 299, lo: 1, hi: 9 } }) === 1 && ST.computeStage({ hands: 300, wr: { n: 300, lo: -5, hi: 9 } }) === 2 && ST.computeStage({ hands: 300, wr: { n: 300, lo: -9, hi: -1 } }) === 1, 'thresholds: 300 hands; clearly losing = range hi below 0');
+  ok(ST.computeStage({ hands: 0, override: null }) === 0 && ST.computeStage({ hands: 299, wr: { n: 299, lo: 1, hi: 9 } }) === 1 && ST.computeStage({ hands: 300, wr: { n: 300, lo: -5, hi: 9 }, exams: 1 }) === 2 && ST.computeStage({ hands: 300, wr: { n: 300, lo: -5, hi: 9 } }) === 1 && ST.computeStage({ hands: 300, wr: { n: 300, lo: -9, hi: -1 } }) === 1, 'thresholds: 300 hands; clearly losing = range hi below 0');
 }
 // ---------- 2. gate flags ----------
 {
