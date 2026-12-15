@@ -66,7 +66,7 @@ if (part === 'all' || part === 'browser') {
       await pg.click('[data-club-start]'); await pg.waitForSelector('[data-club-item]');
       const lesson = await pg.getAttribute('[data-club-item]', 'data-club-item');
       ok(lesson === r.id.slice(5), `${r.id}: drills of that lesson`);
-      await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]');
+      await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
       const t = await pg.textContent('.drill-out [data-answer=table]');
       const gcol = await pg.$eval('.drill-out [data-answer=table] .mixrow.pick span', e => getComputedStyle(e).color);
       const hasBal = await pg.$('.drill-out [data-answer=balanced]');

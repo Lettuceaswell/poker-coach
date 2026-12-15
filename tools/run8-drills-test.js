@@ -188,7 +188,7 @@ if (part === 'all' || part === 'browser') {
       const m = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); return { id: +e.dataset.spotId, leak: e.dataset.leak, mw: e.dataset.mw, top: e.dataset.topLeak, rev: e.dataset.review, line: (e.querySelector('.drill-line') || {}).textContent || '', fade: (e.querySelector('[data-hint]') || {}).dataset?.fade, words: (e.querySelector('[data-leak-words]') || {}).textContent || '' }; });
       const sp = byId[m.id], i = policy(sp, rows);
       await pg.click(`.drill-acts button[data-i="${i}"]`);
-      await pg.waitForSelector('.drill-out [data-answer=table]');
+      await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
       const rv = await pg.evaluate(() => { const o = document.querySelector('.drill-out'); const t = o.querySelector('[data-answer=table]'), b = o.querySelector('[data-answer=balanced]');
         const bar = document.querySelector('.drill-next-bar'), body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight;
         return { bad: !!o.querySelector('.grade.r'), wordsAfter: (o.querySelector('[data-leak-words]') || {}).textContent || '', table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
@@ -300,7 +300,7 @@ if (part === 'all' || part === 'browser') {
         await pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`).click(), look);
         await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); });
         await pg.waitForSelector('[data-club-post]');
-        await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]');
+        await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
         const m = await pg.evaluate(() => { const body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight; return new Promise(res => setTimeout(() => { const nb = document.querySelector('.drill-next-bar .btn').getBoundingClientRect(); let last = 0; const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
           for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.textContent.trim() || e.closest('.drill-next-bar') || !e.offsetParent) continue; { const d = e.closest('details:not([open])'); if (d && !e.closest('summary')) continue; } const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) last = Math.max(last, q.bottom); }
           const pk = document.querySelector('.drill-out .mixrow.pick'); res({ last, nextTop: nb.top, pickColor: pk ? getComputedStyle(pk.querySelector('span')).color : '', sw: document.documentElement.scrollWidth, vw: innerWidth }); }, 150)); });

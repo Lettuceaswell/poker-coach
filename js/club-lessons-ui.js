@@ -343,12 +343,18 @@ export function installClubLessons(ctx) {
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
       const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls }, follow: false, whyAttrs: 'data-why' })}</div>`
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
-      v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}${sureHTML}
+      // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
+      const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;
+      const rateHTML = rd ? `<p class="rv-rate" data-rate-delta="${rd.delta.toFixed(1)}"><b>${Math.abs(rd.delta) < 0.5 ? '= ' : rd.delta > 0 ? '▲ ' : '▼ '}${Math.abs(rd.delta) < 0.5 ? 'no change' : Math.round(Math.abs(rd.delta))}</b> Table Rating ${Math.round(rd.after.r)}</p>` : '';
+      if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
+      const comboHTML = !unscored && S.combo >= 3 ? `<p class="rv-combo" data-combo="${S.combo}"><b>${S.combo} in a row</b> right this set</p>` : '';
+      v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${rateHTML}${comboHTML}${sureHTML}
+        <details class="sc-extra rv-more-all" data-rv-more><summary>More: every option in BB, the reads, the habit</summary>
+        ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
-        <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
-        <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
+        <div class="rv-numbers" data-numbers>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${sp.leak === LEAK_OTHER ? 'none of your named leaks (a general spot)' : esc(hab.words)}${top ? ' (your top ClubWPT leak)' : ''}</p>
-        ${hab.own ? `<p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p>` : ''}</div>`;
+        ${hab.own ? `<p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p>` : ''}</div></details>`;
       wireNumbers(v);
       nextBar(v);
       persist();

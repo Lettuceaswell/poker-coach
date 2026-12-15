@@ -1721,3 +1721,21 @@ html.ios-pwa body { min-height: 100lvh; }
 html:has(#menu.on) { background: var(--bg); }
 html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 #settingsSheet .grab { margin-bottom: 34px; }
+/* READING-GAUGE A: you vs best as two bars on the pot's scale (Chess.com's best-move line); the number stays in the verdict bar */
+.sc-vsbars { display: grid; gap: 6px; margin: 0 0 12px; padding: 0 4px; }
+.sc-vsbars .vb-row { display: grid; grid-template-columns: minmax(0, 46%) 1fr; align-items: center; gap: 10px; }
+.sc-vsbars .vb-k { font-size: 15px; line-height: 1.25; }
+.sc-vsbars .vb-bar { display: block; height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; }
+.sc-vsbars .vb-bar b { display: block; height: 100%; border-radius: 5px; background: #8a8a94; }
+.sc-vsbars .vb-pick .vb-bar b { background: var(--go); }
+.sc-vsbars .vb-bad .vb-bar b { background: #ff7a6e; }
+.sc-vsbars .vb-alt .vb-k { color: var(--dim); }
+.rv-rate { margin: -4px 0 10px; font-size: 14px; color: var(--dim); }
+.rv-rate b { color: var(--text, #e8e8ec); font-size: 16px; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rv-combo { margin: -6px 0 10px; font-size: 14px; color: var(--dim); }
+.rv-combo b { color: var(--text, #e8e8ec); }
+/* the verdict lands with a small pop (Duolingo's answer sheet), never for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .drill-out .sc-verdict, .quiz-out .sc-verdict { animation: sc-pop .28s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes sc-pop { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
+}

@@ -1,0 +1,24 @@
+{
+  "family": "A - spot-card reveals (table Why sheet; placement, ClubWPT drills, Today, warm-ups, weekly check-up reveals)",
+  "ours": {"glance": 7, "hierarchy": 5, "scan": 5, "visual": 5, "craft": 6, "feedback": 7, "reward": 4},
+  "standard": {"glance": 9, "hierarchy": 9, "scan": 9, "visual": 9, "craft": 10, "feedback": 8, "reward": 10},
+  "gaps": [
+    "Pin the 'why' on the first screen of every reveal (57, 62, 66, 70 wrong reveals): the habit card that explains the mistake sits under the sticky Next button and is cut off, so a wrong answer shows right answer + cost but not why without scrolling. Put a one-line BECAUSE row in the card (as 03, 09, 73, 74 already do) and stop Next from covering content.",
+    "One number, one meaning (03, 04, 56, 61, 65, 69, 73, 74): the verdict card says '+1.1 BB vs calling' or '-1.3 BB', then the green row below says 'Fold +0.0 BB', 'Bet 36.8 +96.5 BB', 'All-in 2 +183.5 BB'. Show the answer row as the same relative-to-best figure (or a two-bar 'you vs best' gap) so the cost the player just read is what the bar shows.",
+    "Make the odds visual everywhere (56, 57, 61, 62, 65, 66, 69, 70, 04): reveals print 'PRICE you need to win 31%' as text only, while the Why sheet (09, 14) has a Need/Win bar. Use the Need-vs-Win bar on every reveal; it is the whole reason for most fold answers in this family.",
+    "Collapse the Why sheet's wall below the fold (09-2..4, 14-2..4): 'How this is graded', the long 'After this choice I assume...' paragraph, 'Our read' prose and the doubled Balanced notice are all grey body text. Keep answers bars + one-line read, put the rest behind a single 'details' tap, and drop the repeated rule cards.",
+    "Add reward and progress to the reveal (all right reveals: 04, 56, 61, 65, 69, 74): a right answer gets a green card and nothing else; the 'Spot rating 1145 · Your rating 1216' line is grey small print with no change shown. Show the rating move (+12), a streak or session tally, and a brief success animation, the way Duolingo and Chess.com do."
+  ],
+  "bugs": [
+    {"file": "73-checkup-reveal-wrong.png", "what": "BECAUSE row says 'Bet small and worse hands still call' while the best answer is 'Go all-in'; the reason contradicts the pick."},
+    {"file": "73-checkup-reveal-wrong.png", "what": "Answer row label reads 'All-in 2' (stray number), and shows +183.5 BB next to a -1.8 BB mistake."},
+    {"file": "03-placement-reveal-wrong.png", "what": "Best 'Bet 36.8' row shows +96.5 BB while the miss cost is -1.3 BB; absolute value vs relative cost is unexplained and reads as a contradiction."},
+    {"file": "09-why-right-3.png", "what": "Balanced notice repeated twice in a row: grey 'Balanced: not solved for 3 players ... no Balanced number here' followed by white 'Balanced is not solved for 3 players, so there is nothing to compare...' (same in 14-why-wrong-3/-4)."},
+    {"file": "14-why-wrong.png", "what": "Odds bar shows Need 20% and Win 20% (dead even) yet the spot is a fold and the raise is a -16.4 BB 'Big mistake'; also the UNLESS rule says 'bet is a third of the pot or smaller -> call' while SPOT is 'HJ's small flop bet', leaving the player unsure why this small bet is not a call."},
+    {"file": "66-club-warmup-reveal-wrong.png", "what": "Hand reads 'Your jacks plus the board's queens (one decent pair)'; pocket jacks plus a board pair of queens is two pair, so the label (and the decent-pair rule applied) looks wrong."},
+    {"file": "57-club-drills-reveal-wrong.png", "what": "Sticky Next button covers the 'Show numbers' button and the habit card text (same in 56, 61, 62, 65, 66, 69, 70, 74); text bleeds visibly behind the button."},
+    {"file": "56-club-drills-reveal-right.png", "what": "The best-answer bar for Fold is only ~65% full while the same +0.0 BB Fold bar is full in 57, 61, 62 and others; bar scale is inconsistent."},
+    {"file": "70-warmup-reveal-wrong.png", "what": "Green/table artifact strip visible above the verdict card just under the header (also 73, 74-2)."},
+    {"file": "09-why-right.png", "what": "Right answers on the Why sheet carry a BECAUSE row and an Odds Win bar; reveals use PRICE text without the player's win %; wrong reveals in drills/today/warm-up have no BECAUSE row at all. Same information is in different places by mode."}
+  ]
+}

@@ -86,7 +86,7 @@ function clauseOf(D) {
       : st !== 'river' ? 'but your hand wins more from his later bets' : 'and he pays you often enough';
     case 'draw': return famOf(D.pick.key) === 'r' ? 'and the bet can win the pot now or when you hit' : 'and your draw wins more when you hit';
     case 'value': return D.facing ? 'and worse hands still pay a raise'
-      : D.betFrac != null && D.betFrac >= 0.6 ? 'and worse hands still call a big bet' : 'so bet small and worse hands still call';
+      : /all-in/i.test(D.pick.label || '') ? 'and worse hands still call your last chips' : D.betFrac != null && D.betFrac >= 0.6 ? 'and worse hands still call a big bet' : 'so bet small and worse hands still call';
     case 'bluff': {
       const st8n = r && (r.arch === 'fish' || r.arch === 'bigfish');
       if (st8n) return `but the model has this player folding to a bet more than ${NAMES[r.arch]} usually does: bet only if you have seen him fold`; // B-238: the condition, and the read's own name (B-014)
@@ -311,6 +311,16 @@ function costText(D, tier) {
   if (D.lossBB < 0.05) return 'same value';
   return `${sgn(-D.lossBB)} BB`;
 }
+// READING-GAUGE A: you vs best as two bars on one scale (the pot), no numbers (the verdict bar holds the BB, R10). loss > 0: his
+// move gave up that much; loss < 0: the other move gives up -loss (his move is the better one).
+function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick }) {
+  const pot = D.potBB > 0 ? D.potBB : Math.max(1, Math.abs(loss || 0) * 2);
+  const keep = (l) => Math.max(4, Math.round(100 * (1 - Math.min(1, Math.max(0, l) / pot))));
+  const lo = loss || 0, wy = lo > 0 ? keep(lo) : 100, wo = lo < 0 ? keep(-lo) : 100;
+  const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
+  const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
+  return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}</div>`;
+}
 // the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.
 export function ruleParts(next) {
   const t = String(next || '').replace(/^(Next time|The rule here):\s*/, '').replace(/\.$/, '');
@@ -382,7 +392,10 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   let vs = '';
   if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →
     const eq = tier === 'right' || tier === 'fine' || tier === 'close';
-    vs = `<div class="sc-vs" data-no-gl data-vs><span>You <strong>${escH(actOfRow(D, D.chosen))}</strong></span><span><span class="sc-arrow" aria-hidden="true">${eq ? '≈' : '→'}</span> ${eq ? 'Coach' : 'Best'} <strong class="kw-pick">${escH(actOfRow(D, D.pick))}</strong></span></div>`;
+    vs = vsBarsHTML(D, { you: actOfRow(D, D.chosen), other: actOfRow(D, D.pick), loss: D.lossBB, eq, tier, attr: 'data-vs', otherWord: eq ? 'Coach' : 'Best', otherPick: true });
+  } else if (acted && D && (tier === 'right' || tier === 'fine') && D.rival && D.edgeBB != null && D.edgeBB >= 0.05) {
+    // right: his move beside the next best one, so "right" has a picture (Chess.com's best-move line)
+    vs = vsBarsHTML(D, { you: actOfRow(D, D.pick), other: actOfRow(D, D.rival), loss: -D.edgeBB, eq: false, tier, attr: 'data-vs-rival', otherWord: 'Next best', otherPick: false });
   }
   // a verdict with nuance the bar can't carry (his row pays more on our read) keeps its sentence; a stored record keeps it too
   const nuance = acted && r.verdict && (!D || (D.lossBB != null && D.lossBB < -0.05)) ? `<p class="sc-note" data-verdict-line>${escH(r.verdict)}</p>` : '';

@@ -1,0 +1,52 @@
+# READING gauge (frozen 2026-12-15)
+
+The ruler for READING's climb to the standard apps. It is frozen: the rubric, the screen families, the reviewer prompt and the
+standards' scores don't change while we climb. If the ruler has to change, the change is logged here with the reason, and every
+family is re-baselined under the new ruler.
+
+## Strategy (Levi, 2026-12-15: "one big swing at a time")
+- Climb **one family at a time** until it scores at or above its standard on this gauge. Then move to the next.
+- **Ratchet:** a ship may not drop any other family's median by more than 0.5. If it does, fix that before shipping.
+- **Order:** A, B, J, G, C, E, F, H, I. A is the core learning loop (the feedback after every decision); B should inherit A's
+  template; J and G answer "Am I getting better?" and "What did I do wrong?".
+- Mechanical gates run on every ship as well: `tools/text-shots.js` 0 breaks, plus the LOG.md tests for the screens touched.
+
+## How a family is scored
+1. Capture: `node tools/reading-atlas.js --out shots/atlas-<version>` (classic look, 390x844, seed 20261215).
+2. Three independent reviewer agents get the family's screenshots, the rubric and the standard. None see earlier scores or each
+   other. Each scores the 7 dimensions, 1-10, for ours.
+3. The family's score is the **median of the three reviewers' means**. Dimensions marked n/a are left out of the mean.
+4. The standard's score per family is fixed below (the median of the reviewers' scores for the standard in the baseline run).
+   It isn't re-scored on each run, so it can't drift.
+5. A reviewer's bug claims are leads, not facts: each is checked in a screenshot before anyone acts on it. The atlas swaps hole
+   cards after a hand starts, so a hand's header cards may disagree with its decisions; that is a capture artifact.
+
+## Rubric (1-10, 10 = as good as the standard)
+1. Glance: the one thing that matters is readable in about 2 seconds.
+2. Hierarchy and consistency: the same kind of information sits in the same place on every screen.
+3. Scannability: how much reading it takes; walls of text score low.
+4. Numbers made visual: bars, meters and charts instead of numbers in prose.
+5. Craft: spacing, alignment, type, icons, polish.
+6. Feedback completeness: the right answer, the cost, the why, what to do next.
+7. Reward: it feels good to use and shows progress.
+
+## Families (atlas slugs)
+| Family | Screens (slug patterns) | Standard |
+|---|---|---|
+| A Spot-card reveals | why-right, why-wrong, placement-reveal-*, club-drills-reveal-*, today-club-reveal-*, club-warmup-reveal-*, warmup-reveal-*, checkup-reveal-* | Chess.com Game Review, Duolingo answer sheet, GTO Wizard trainer |
+| B Ladder, lesson, quiz, concepts reveals | ladder-*-reveal-*, ladder-club-checkpoint-reveal-*, lesson-reveal-*, quiz-reveal-*, concepts-q-reveal-*, drills-6max-*-reveal-* | same as A |
+| C Replay and orbit review | hand-replay*, orbit-review* | Chess.com Game Review |
+| D ClubWPT prompts | placement-item, club-drills-item, today-club-item, club-warmup-item, warmup-item, checkup-item, ladder-club-*-item, lesson-item | Lichess / Chess.com puzzles, GTO Wizard trainer |
+| E 6-max prompts | drills-6max-*-item, ladder-6max-drill-item, quiz-item, concepts-q-item | same as D |
+| F Table coach and reads | table-*, coach-panel-*, read-table-* | GTO Wizard trainer, Lichess |
+| G Analysis and stats | leaks*, hands-list, review, report, analysis-* | GTO Wizard analyzer, Chess.com Insights, Strava |
+| H Lab, library, seats | lab*, library*, seat-* | GTO Wizard analyzer |
+| I Learning content | ladder-*-rung, ladder-*-idea, ladder-*-example, lesson-idea, concepts-anchor, concepts-card, concepts-new-idea | Brilliant, Anki |
+| J Home and progress | home-*, progress*, today-*-card, today-*-done, ladder-*-list, *-done, *-result, *-end, *-stopped | Duolingo, Lichess |
+
+## Ledger
+| Date | Version | Family | Reviewers (means) | Median | Standard | Note |
+|---|---|---|---|---|---|---|
+| 2026-12-15 | v79 | all | 1 reviewer | 4.3 overall | 8.8 | READING-SCORE.md, before this gauge |
+| 2026-12-15 | v85 | all | 1 reviewer | 5.0 overall (A 6.0) | 8.7 (A 9.0) | READING-SCORE-2.md, before this gauge |
+| 2026-12-15 | v87 | A | 5.1, 5.57, 5.71 | **5.57** | **9.0** (8.9, 9.14, 9.0) | baseline under this gauge; runs/v87-A-r*.json |

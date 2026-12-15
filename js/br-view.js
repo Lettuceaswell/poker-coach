@@ -206,7 +206,7 @@ export function balancedPanelHTML(sp, rowsFn) {
 const BARC = { r: '#b48cff', c: '#6aa8ff', f: '#8a8a92' }; // HEAL W2-DECIDER B-224: red only for Mistake, bets/raises violet
 // Why the two answers differ, heads-up only (3+ players has no Balanced number to compare with)
 function diffHTML(sp) {
-  if (sp.way > 2) return `<p class="why-diff" data-why-diff data-dir="same">Balanced is not solved for ${sp.way} players, so there is nothing to compare this table answer with.</p>`;
+  if (sp.way > 2) return ""; // the Balanced block above already says "not solved for N players" (READING R10: say it once)
   if ((sp.brState || 'working') !== 'ready' || !sp.br) return '';
   return whyDiffHTML(brMix(sp.br), sp.bal || sp.mix);
 }
