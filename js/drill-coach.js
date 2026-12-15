@@ -60,7 +60,7 @@ export function wireHint(root) {
   t.addEventListener('click', () => { h.hidden = !h.hidden; t.setAttribute('aria-expanded', String(!h.hidden)); });
 }
 
-import { reasonFor } from './reason.js';
+import { reasonFor, headHTML } from './reason.js';
 import { preflopGroup, SEAT_WORDS } from './decider.js';
 // ---------- preflop ----------
 // pr: { pot, toCall, raiseTo, pos, type, opener, three, hand, cur }
@@ -153,6 +153,16 @@ export function postflopParts(s) {
 // HEAL W2-DECIDER: the Balanced reveal reads like the table's Why: verdict (names his move, BB on average) -> reason -> next time.
 const keyOfOpt = (o, F) => { const t = String(o).toLowerCase(); if (t.startsWith('fold')) return 'fold'; if (t.startsWith('check')) return 'check'; if (t.startsWith('call')) return 'call';
   const m = /([\d.]+)/.exec(t); return `${F ? 'raise' : 'bet'}:${m ? +m[1] : 'allin'}`; };
+// READING.md Wave 2: the Balanced reveal as the spot card (same slots as the table's Why). null when the spot has no option values.
+export function postflopCardHTML({ s, best, k, cost, word, gc }) {
+  try {
+    if (!Array.isArray(s.ev) || s.ev.length !== s.opts.length) return null;
+    const F = s.facing, options = s.opts.map((o, i) => ({ key: keyOfOpt(o, F), label: o, bb: s.ev[i] }));
+    const r = reasonFor({ street: s.street, hero: s.hand, board: s.board, pot: s.pot, toCall: F || 0, nPlayers: 2, options, pick: options[best].key,
+      answer: 'balanced', provenance: 'solved' }, { chosen: options[k].key, tier: k === best || cost < 0.05 ? 'best' : undefined });
+    return headHTML(r, { g: { label: word, cls: gc }, follow: false, whyAttrs: 'data-coach="explain"' });
+  } catch (e) { return null; }
+}
 export function postflopExplain({ s, best, k, cost, bb }) {
   const mix = s.opts.map((o, i) => ({ n: nameOf(o), f: Math.round(s.mix[i] * 100) })).filter(x => x.f >= 1).map(x => `${x.n} ${x.f}%`).join('  ');
   const F = s.facing;

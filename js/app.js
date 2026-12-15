@@ -1016,7 +1016,9 @@ $('status').addEventListener('click', (e) => {
   const chip = e.target.closest('.grade');
   if (!chip || !graded || !graded.why || !$('status').classList.contains('why-tap')) return;
   e.stopPropagation();
-  openPanel(graded.whyTitle || 'Why', `<p class="dim why-after" data-why-state>${whyState(graded)}</p>${graded.why}`);
+  // READING.md R11: the normal "graded and counted" line goes to the bottom; anything else is news and stays on top
+  const st = whyState(graded), normal = /^Graded and counted/.test(st);
+  openPanel(graded.whyTitle || 'Why', normal ? `${graded.why}<p class="dim small why-after" data-why-state>${st}</p>` : `<p class="sc-state why-after" data-why-state>${st}</p>${graded.why}`);
 });
 
 // ---------- swipe to fold: the cards follow your finger ----------
@@ -2167,7 +2169,7 @@ function stepReasonHTML(d, h) {
   const rs = d.rs || (d.br ? R.recordReason(d, h.cards) : null);
   if (!rs || !rs.line) return '';
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return `<div class="why-head replay-why" data-step-reason>${rs.verdict ? `<p class="why-verdict small" data-verdict>${esc(rs.verdict)}</p>` : ''}<p class="why-reason small" data-step-line>${esc(rs.line)}</p><p class="why-next" data-next>${esc(rs.next)}</p></div>`;
+  return `<div class="why-head replay-why" data-step-reason>${rs.verdict ? `<p class="why-verdict small" data-verdict>${esc(rs.verdict)}</p>` : ''}<p class="why-reason small" data-step-line>${esc(rs.line)}</p>${R.ruleMiniHTML(rs.next)}</div>`;
 }
 function handRecapHTML(h) { // B-257: which choices cost this hand
   const steps = (h.decisions || []).filter(d => !d.assisted && !d.auto).map(d => ({ street: d.street, act: stepAct(d), tier: d.br ? (d.br.tier === 'good' ? 'fine' : d.br.tier === 'close' ? 'fine' : d.br.tier) : null, lossBB: d.br ? d.br.lossBB : null }));
@@ -2373,7 +2375,7 @@ async function openOrbitReview(hands, opts = {}) {
   const wRs = W ? W.d.rs || R.recordReason(W.d, W.h.cards) : null;
   const worstHTML = W ? `<section class="orbit-worst" data-orbit-worst><h4>Where the BB went</h4>
       <p class="spot-line"><span class="grade r">Mistake −${G.r1(W.loss)} BB</span> <b>${W.d.street[0].toUpperCase() + W.d.street.slice(1)}</b> · ${W.h.pos} · ${cardsTxt(W.h.cards)}${W.d.board && W.d.board.length ? ' · board ' + cardsTxt(W.d.board) : ''}</p>
-      ${wRs && wRs.verdict ? `<p class="small" data-verdict>${wRs.verdict}</p>` : ''}${wRs && wRs.next ? `<p class="why-next" data-next>${wRs.next}</p>` : ''}
+      ${wRs && wRs.verdict ? `<p class="small" data-verdict>${wRs.verdict}</p>` : ''}${wRs && wRs.next ? R.ruleMiniHTML(wRs.next) : ''}
       <button class="btn wide spot-replay" data-hand="${H.handKey(W.h)}">Replay this hand</button></section>`
     : `<section class="orbit-worst" data-orbit-worst><p class="small dim">No priced mistakes this orbit: every graded postflop choice was Best or Fine.</p></section>`;
   const html = `${worstHTML}<section><h4>${oLabel}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>

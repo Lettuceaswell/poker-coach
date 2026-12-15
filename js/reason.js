@@ -144,12 +144,17 @@ function preLine(D) {
   // B-035: the price, and when it points the other way, why the pick still stands (never "you win 36%, you need 23%" over a bare fold)
   let price = '';
   if (D.win != null && D.need != null && D.sit !== 'first in') {
-    const a = D.pick.act, over = D.win >= D.need;
-    const tail = a === 'fold' && over ? ': more than the price, but this hand wins less than that after the flop (it is often beaten by a better hand of the same kind, and players behind can still raise), so fold'
-      : (a === 'call' || a === 're-raise') && !over ? `: less than the price, but you see the flop and win bigger pots when you hit, so ${a}` : '';
-    price = ` You win about ${pc(D.win)}% against the raiser's hands, you need ${pc(D.need)}%${tail}.`;
+    const tail = preTail(D);
+    price = ` You win about ${pc(D.win)}% against the raiser's hands, you need ${pc(D.need)}%${tail ? ': ' + tail : ''}.`;
   }
   return `${name} is ${grp}: from ${D.seat}${sit}${tbl}, ${D.pick.act || 'fold'}${mixed}.${price}`;
+}
+// B-035: when the price points the other way, why the pick still stands
+function preTail(D) {
+  if (D.win == null || D.need == null || D.sit === 'first in') return '';
+  const a = D.pick.act, over = D.win >= D.need;
+  return a === 'fold' && over ? 'more than the price, but this hand wins less than that after the flop (it is often beaten by a better hand of the same kind, and players behind can still raise), so fold'
+    : (a === 'call' || a === 're-raise') && !over ? `less than the price, but you see the flop and win bigger pots when you hit, so ${a}` : '';
 }
 function preNext(D) {
   const f = D.flip, sit = SIT_W[D.sit] ?? '';
@@ -274,15 +279,120 @@ export { NAMES, PASSIVE };
 // r = reasonFor(...); g = { label, cls } grade chip for his choice (null before he acts); state = the record state line (B-140).
 // Everything below it (rows, bands, facts) goes under moreHTML(), collapsed at stage <= 2.
 const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export function headHTML(r, { g = null, state = '', acted = !!g, follow = true } = {}) {
+// READING.md Wave 1: the spot card. Same slots in the same place every time (R1): verdict bar -> you vs best -> why rows (+ the
+// win/need meter) -> the IF / DO / UNLESS rule -> the grade state and "which answer to follow", folded. Built from the Decider when
+// r.decider is there; a stored record (recordReason, no decider) falls back to its sentences in the same slots.
+// Hooks kept for the gauges: [data-why-head] [data-verdict] [data-reason] (its text names the pick's action) [data-prov]
+// [data-rule-tap] [data-next] [data-why-state] [data-follow].
+const BIG_MISTAKE_BB = 3; // display only (R4): the record's tiers don't change
+const TIER = {
+  right: { icon: '✓', word: 'Right' }, fine: { icon: '≈', word: 'Fine' }, close: { icon: '≈', word: 'Close enough' },
+  mistake: { icon: '✗', word: 'Mistake' }, big: { icon: '✗✗', word: 'Big mistake' },
+  none: { icon: '–', word: 'Not graded' }, pick: { icon: '➜', word: "Coach's pick" },
+};
+export function tierOf(g, D) {
+  if (!g) return 'pick';
+  const c = g.cls;
+  if (c === 'g') return /^fine/i.test(String(g.label || '')) ? 'fine' : 'right'; // grade.js: Best and Fine are both green chips
+  if (c === 'y') return 'close';
+  if (c === 'r') return D && D.lossBB != null && D.lossBB >= BIG_MISTAKE_BB ? 'big' : 'mistake';
+  return 'none';
+}
+const sgn = (x) => `${x >= 0 ? '+' : '−'}${b1(x)}`;
+const actOfRow = (D, o) => (!o ? '' : D.kind === 'pre' ? (o.act || '') : actPhrase(D, o));
+const movedOther = (D) => !!(D && D.chosen && (D.kind === 'pre' ? D.chosen.t !== D.pick.t : D.chosen.key !== D.pick.key));
+function costText(D, tier) {
+  if (!D) return '';
+  if ((tier === 'right' || tier === 'fine') && movedOther(D)) return D.lossBB != null && D.lossBB >= 0.05 ? `within ${b1(D.lossBB)} BB` : 'same value';
+  if (tier === 'right' || tier === 'pick') return D.edgeBB != null && D.rival && D.edgeBB >= 0.05 ? `${sgn(D.edgeBB)} BB vs ${gerund(D, D.rival)}` : '';
+  if (D.lossBB == null) return '';
+  if (D.lossBB < -0.05) return `${sgn(-D.lossBB)} BB on our read`;
+  if (D.lossBB < 0.05) return 'same value';
+  return `${sgn(-D.lossBB)} BB`;
+}
+// the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.
+export function ruleParts(next) {
+  const t = String(next || '').replace(/^(Next time|The rule here):\s*/, '').replace(/\.$/, '');
+  const m = /^(.*?) → (.*?)(?:, unless (.*) \(then (.*)\))?$/.exec(t);
+  if (!m) return null;
+  return { cond: m[1].replace(/,$/, ''), act: m[2], unless: m[3] || '', then: m[4] || '' };
+}
+function meterHTML(win, need, needWord = 'Need') {
+  if (win == null) return '';
+  const w = Math.max(0, Math.min(100, pc(win))), n = need != null ? Math.max(0, Math.min(100, pc(need))) : null;
+  const lbl = n != null ? `you win about ${w}%, you need ${n}%` : `you win about ${w}%`;
+  return `<div class="sc-meter" role="img" aria-label="${lbl}" data-meter data-win="${w}"${n != null ? ` data-need="${n}"` : ''}>`
+    // the need label sits on its tick (Mayer spatial contiguity); anchored inward near the edges
+    + (n != null ? `<div class="sc-need-t"><span class="${w >= n ? 'ok' : 'short'}${n < 18 ? ' a-l' : n > 82 ? ' a-r' : ''}" style="left:${n}%">${escH(needWord)} <strong>${n}%</strong></span></div>` : '')
+    + `<div class="sc-bar"><i style="width:${w}%"></i>${n != null ? `<b style="left:${n}%"></b>` : ''}</div>`
+    + `<div class="sc-meter-t"><span>Win <strong>${w}%</strong></span></div></div>`;
+}
+const row = (k, v, cls = '') => `<div class="sc-row${cls ? ' ' + cls : ''}"><span class="sc-k">${k}</span><span class="sc-v">${v}</span></div>`;
+function whyRows(D, r) {
+  const out = [];
+  if (D.kind === 'pre') {
+    out.push(row('Hand', `<span class="kw-hand">${escH(cap(D.hand.name))}</span> <span class="dim">(${escH(D.hand.group)})</span>`));
+    const tbl = D.answer === 'table' ? `loose ${D.players}-handed table` : 'Balanced play';
+    out.push(row('Spot', `${escH(cap(D.seat))}${escH(SIT_W[D.sit] ?? '')} · ${escH(tbl)}`));
+    if (D.win != null && D.need != null && D.sit !== 'first in') out.push(row('Odds', meterHTML(D.win, D.need)));
+    const tail = preTail(D); if (tail) out.push(row('Because', escH(cap(tail.replace(/, so \w[\w-]*$/, '')))));
+    if (D.freq != null && D.freq < 0.85) out.push(row('Close', 'the other play is about as good'));
+  } else {
+    out.push(row('Hand', `<span class="kw-hand">${escH(handPhrase(D.hand))}</span>`));
+    const st = STREET_W[D.street] || D.street;
+    const spot = D.facing ? cap(betDesc(D)) : `No bet to you on the ${st}`;
+    out.push(row('Spot', `${escH(spot)} · ${D.players >= 3 ? `${D.players} players` : 'heads-up'}`));
+    const rt = readTail(D).replace(/^ \(|\)$/g, ''); if (rt) out.push(row('Read', `<span class="kw-read">${escH(cap(rt))}</span>`));
+    if (D.facing && D.need != null && D.win == null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
+    else if (D.facing && D.need != null) out.push(row('Odds', meterHTML(D.win, D.need)));
+    else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
+    const cl = clauseOf(D).replace(/^(and|so|but) /, ''); if (cl) out.push(row('Because', escH(cap(cl))));
+  }
+  // the BB edge lives in the verdict bar only (R10: say it once)
+  out.push(row('So', `<strong class="kw-pick">${escH(D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick)))}</strong> <em class="prov-tag" data-prov>${escH(r.prov)}</em>`, 'sc-so'));
+  return out.join('');
+}
+function ruleCardHTML(r, acted) {
+  const P = ruleParts(r.next), head = acted ? 'Next time' : 'The rule';
+  const label = `<span class="sc-rule-h">${head}</span>`;
+  if (!P) return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}<span class="sc-rule-txt">${escH(r.next.replace(/^(Next time|The rule here):\s*/, ''))}</span></summary>${ruleBodyHTML(r.rules)}</details>`;
+  return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}`
+    + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
+    + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
+    + (P.unless ? `<span class="sc-unless"><b>UNLESS</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
+    + `</summary>${ruleBodyHTML(r.rules)}</details>`;
+}
+const NORMAL_STATE = /^Graded and counted/;
+export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '' } = {}) {
   if (!r) return '';
-  const next = acted ? r.next : r.next.replace(/^Next time:/, 'The rule here:');
-  return `<section class="why-head" data-why-head>`
-    + (g && r.verdict ? `<p class="why-verdict" data-verdict><span class="grade ${g.cls}">${escH(g.label)}</span> ${escH(r.verdict)}</p>` : '')
-    + (state ? `<p class="dim small" data-why-state>${escH(state)}</p>` : '')
-    + `<p class="why-reason" data-reason>${escH(r.line)} <em class="prov-tag" data-prov>${escH(r.prov)}</em></p>`
-    + `<details class="rule-tap" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${escH(next)}</summary>${ruleBodyHTML(r.rules)}</details>`
-    + (follow ? `<p class="dim small" data-follow>${escH(FOLLOW)}</p>` : '')
+  const D = r.decider || null;
+  const tier = acted ? tierOf(g, D) : 'pick';
+  const T = TIER[tier];
+  const cost = costText(D, tier);
+  // slot 1: the verdict bar (R2, R3, R4). Before he acts it names the coach's pick instead.
+  const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
+  // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
+  const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
+  const bar = `<div class="sc-verdict t-${tier}${gradeCls}" data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
+    + `<span class="sc-tier">${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}</span>${cost ? `<span class="sc-cost">${escH(cost)}</span>` : ''}</div>`;
+  // slot 2: his answer beside the right one (R5), only when they differ
+  let vs = '';
+  if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →
+    const eq = tier === 'right' || tier === 'fine' || tier === 'close';
+    vs = `<div class="sc-vs" data-vs><span>You <strong>${escH(actOfRow(D, D.chosen))}</strong></span><span><span class="sc-arrow" aria-hidden="true">${eq ? '≈' : '→'}</span> ${eq ? 'Coach' : 'Best'} <strong class="kw-pick">${escH(actOfRow(D, D.pick))}</strong></span></div>`;
+  }
+  // a verdict with nuance the bar can't carry (his row pays more on our read) keeps its sentence; a stored record keeps it too
+  const nuance = acted && r.verdict && (!D || (D.lossBB != null && D.lossBB < -0.05)) ? `<p class="sc-note" data-verdict-line>${escH(r.verdict)}</p>` : '';
+  // slot 3: the why rows (R6, R7)
+  const why = D ? `<div class="sc-why why-reason" data-reason ${whyAttrs}>${whyRows(D, r)}</div>`
+    : `<p class="why-reason" data-reason>${escH(r.line)} <em class="prov-tag" data-prov>${escH(r.prov)}</em></p>`;
+  // slot 5: the rest, one tap away (R11). A state that isn't the normal one is news, so it stays visible.
+  const odd = state && !NORMAL_STATE.test(state);
+  const extra = (state && !odd ? `<p class="dim small" data-why-state>${escH(state)}</p>` : '') + (follow ? `<p class="dim small" data-follow>${escH(FOLLOW)}</p>` : '');
+  return `<section class="why-head sc" data-why-head data-tier="${tier}">` + bar + vs + nuance
+    + (odd ? `<p class="sc-state" data-why-state>${escH(state)}</p>` : '')
+    + why + ruleCardHTML(r, acted)
+    + (extra ? `<details class="sc-extra" data-sc-extra><summary>How this is graded</summary>${extra}</details>` : '')
     + `</section>`;
 }
 // cards: Concepts card ids for the ideas the details use (HEAL W2-WIRE: rangeadv, shape, combos), one tap away at the bottom
@@ -303,3 +413,28 @@ const SIT_SHORT = { 'first in': 'first in', 'vs open': 'vs a raise', 'vs limpers
 export const chipPre = (r) => { const D = r && r.decider; if (!D || D.kind !== 'pre') return chipNext(r);
   return `${cap(D.pick.act || 'fold')}: ${D.hand.group}, ${String(D.seat).replace(/^the /, '')}, ${SIT_SHORT[D.sit] || D.sit}`; };
 
+
+// READING.md Wave 3: before he acts, the coach picks what to look at (Levi 2026-12-15: "I don't know what to look at"). Two facts he
+// has to work out himself as a beginner: what his hand is, and (facing a bet) the price. Never the answer or the deciding factor.
+// Shown on hint-allowed screens only; placement and check-ups stay bare (they measure him).
+export function lookAtHTML(sp) {
+  let D = null;
+  try { D = reasonFor({ ...sp, answer: 'table' }).decider; } catch (e) { return ''; }
+  if (!D || D.kind !== 'post') return '';
+  const chips = [];
+  const hi = D.hand.strength === 'nothing' ? (/^(\w+ high)/i.exec(String(D.hand.name || '')) || [])[1] : null;
+  const hw = hi ? `no pair (${hi.toLowerCase()})` : D.hand.strength === 'draw' ? handPhrase(D.hand).toLowerCase() : classNoun(D.hand.strength);
+  chips.push(`<span class="la-chip" data-la="hand"><small>You have</small> <b class="kw-hand">${escH(hw)}</b></span>`);
+  if (D.facing && D.need != null) chips.push(`<span class="la-chip" data-la="price"><small>To call you need</small> <b>${pc(D.need)}%</b></span>`);
+  if (D.players >= 3) chips.push(`<span class="la-chip" data-la="players"><b>${D.players}</b> <small>players: someone often has it</small></span>`);
+  return `<div class="look-at" data-look-at><span class="la-h">Look at</span>${chips.join('')}</div>`;
+}
+// the rule card without its tap (replay steps, orbit review): stored records keep only the next-time string, so it is parsed
+export function ruleMiniHTML(next, head = 'Next time') {
+  const P = ruleParts(next);
+  if (!P) return `<p class="why-next" data-next>${escH(next || '')}</p>`;
+  return `<div class="sc-rule sc-rule-mini why-next" data-next><span class="sc-rule-h">${escH(head)}</span>`
+    + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
+    + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
+    + (P.unless ? `<span class="sc-unless"><b>UNLESS</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '') + `</div>`;
+}

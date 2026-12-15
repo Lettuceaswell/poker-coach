@@ -10,7 +10,7 @@ import * as LS from './leakstate.js';
 import { strategyAt, reachAt, className } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { scenarios, walk } from './drills.js';
-import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, optName } from './drill-coach.js';
+import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, optName } from './drill-coach.js';
 import { leakPlan, leakLabel, diffWeight, pickWeighted } from './skill.js';
 import { treeFor } from './coach.js';
 
@@ -244,9 +244,11 @@ export function installLadder(ctx) {
       H.history.drills.queue = (H.history.drills.queue || []).filter(x => x.label !== 'postflop'); H.save();
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });
       const mixLine = s.opts.map((o, k) => `${optName(o)} ${Math.round(s.mix[k] * 100)}%`).filter((_, k) => s.mix[k] >= 0.01).join('  ');
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}">${word}</span> ${nm} mix: ${esc(mixLine)}</p><p>${cost < 0.05 ? 'Matches the best play.' : `Costs ${bb(cost)} against the best play.`}</p>` + (isCp ? '' : `${revealMethodHTML(parts, lvl)}
-        <p class="cb-explain" data-coach="explain">${postflopExplain({ s, best, k: i, cost, bb })}</p>
-        <table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>`);
+      const evTable = `<table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${esc(o)}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>`;
+      const card = isCp ? null : postflopCardHTML({ s, best, k: i, cost, word, gc }); // READING.md Wave 2
+      v.querySelector('.drill-out').innerHTML = card ? `${card}<details class="sc-extra" data-mix><summary>Solver mix and every option in BB</summary><p class="small">${nm} mix: ${esc(mixLine)}</p>${evTable}</details><details class="sc-extra" data-method><summary>The method</summary>${revealMethodHTML(parts, lvl)}</details>`
+        : `<p><span class="grade ${gc}">${word}</span> ${nm} mix: ${esc(mixLine)}</p><p>${cost < 0.05 ? 'Matches the best play.' : `Costs ${bb(cost)} against the best play.`}</p>` + (isCp ? '' : `${revealMethodHTML(parts, lvl)}
+        <p class="cb-explain" data-coach="explain">${postflopExplain({ s, best, k: i, cost, bb })}</p>${evTable}`);
       answered(part, ok, v);
     });
   }

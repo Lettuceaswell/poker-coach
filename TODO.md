@@ -29,6 +29,7 @@ Carried into phase A because they're truth bugs:
 5. Real-phone check: bench.html + 3 screenshots on the iPhone 17e (about 10 min of Levi's time; the only Levi step).
 
 ## Later (one line each; detail in the archive or COMPARISON.md)
+- **C Climb, READING.md (waves 1-3 shipped v72):** wave 3b action history as a street timeline, not a paragraph · wave 4 keyword styling + tap-to-explain (glossary.js) · wave 5 Retry on a mistake before the reveal (Chess.com) + verdict sound/haptic · wave 6 the reading gate on every coaching screen + a reading-grade check.
 - **C Climb:** serve spots at his rating's edge (70–85% right) · Ladder = the stage path with test-outs; Concepts/drills/lessons hang off rungs · cut screens no stage uses · transfer check (drill → table leak cost).
 - **D Depth:** ~~rake-aware postflop solver~~ (2026-12-14) · ~~flop library v2 live~~ (2026-12-14, CACHE v60) · more flops per line by solve nights (merge steps in tools/solve9/STATUS.md) · limp-line live ranges (pool file after a limp, so the turn re-solve matches) · Balanced size menu at ≤2.0 s (B-258) · 3-way flop solves · 50/200 BB depths · more preflop sizes · calibrated preflop (parked: needs a new realization table, don't rerun as-is).
 - **E Ceiling:** Balanced check-up + rating · thinking players (Lab node lock from rungs, adaptive villains) · GTO bot table mode.

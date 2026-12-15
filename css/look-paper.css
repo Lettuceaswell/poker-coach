@@ -412,3 +412,11 @@ body.desk.desk-drill .panel { background: var(--paper); }
   body.desk #seats::before { border-color: var(--ink2); box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--rule); inset: 6% 3% 4% 3%; }
   body.desk .status.dk-win, body.desk .status.dk-win b { color: var(--winink); }
 }
+
+/* READING.md Wave 1: the spot card on paper (ink colours, a dark track) */
+.sc { --sc-right: #0f4f2c; --sc-bad: #8e1d16; --sc-info: #1f55b8; --sc-close: #6e4700; }
+.sc .sc-verdict.t-right, .sc .sc-verdict.t-close, .sc .sc-verdict.t-big { background: color-mix(in srgb, currentColor 8%, transparent); }
+.sc .sc-verdict.t-mistake { color: #833c00; background: rgba(131, 60, 0, .08); }
+.sc .sc-verdict.t-none, .sc .sc-verdict.t-pick { background: rgba(22, 19, 14, .05); }
+.sc-bar { background: rgba(22, 19, 14, .14); }
+.sc-rule-h { color: var(--winink); }

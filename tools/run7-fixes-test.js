@@ -125,6 +125,7 @@ for (const S of SIZES) for (const SF of SURF) {
         const bars = [...document.querySelectorAll('.drill-next-bar')], bar = bars[bars.length - 1], nb = bar.querySelector('.btn').getBoundingClientRect();
         let last = 0; const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
         for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.textContent.trim() || e.closest('.drill-next-bar') || !e.offsetParent) continue;
+          { const d = e.closest('details:not([open])'); if (d && !e.closest('summary')) continue; } // folded content is not on screen (Chromium still gives it boxes)
           const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.height) last = Math.max(last, q.bottom); }
         res({ last, nextTop: nb.top, barTop: bar.getBoundingClientRect().top, bars: bars.length });
       }, 120));

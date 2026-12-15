@@ -12,7 +12,7 @@ import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { spotHabit } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
-import { reasonFor } from './reason.js';
+import { reasonFor, headHTML, lookAtHTML } from './reason.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
@@ -292,7 +292,7 @@ export function installClubLessons(ctx) {
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <p class="drill-line">${esc(sp.line)}</p>${sp.reads && sp.reads.length ? `
       <p class="drill-line" data-reads>${readsHTML(sp.reads, esc, { compact: true, bettor: bettorOf(sp.line) })}</p>` : ''}
-      <p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
+      ${S.noHint ? '' : lookAtHTML(sp)}<p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
       ${S.noHint ? '' : hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
       <div class="${actsClass(sp.opts.map(o => o.label))}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
@@ -339,8 +339,10 @@ export function installClubLessons(ctx) {
       // B-190: a returned miss answered right with a different answer is a moment of its own, with the BB it was costing
       const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. You missed a spot like this${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
-      v.querySelector('.drill-out').innerHTML = `${fixedHTML}<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p>${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}${sureHTML}
-        <p class="small rv-why" data-why>${esc(rz ? rz.line : firstSentence(reason))}</p>${rz ? `<p class="small why-next" data-next>${esc(rz.next)}</p>` : ''}
+      // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
+      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls }, follow: false, whyAttrs: 'data-why' })}</div>`
+        : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
+      v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}${sureHTML}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>

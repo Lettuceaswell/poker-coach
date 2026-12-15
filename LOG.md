@@ -45,6 +45,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/coach-test.js` | ~900–1,100 checks (varies per run): explanations on live bot hands, grid mapping, drills, leaks, calibration, orbits, reach |
 | `node tools/postflop-test.js --quick` | Postflop solver: toy-game theory, conservation, card removal, isomorphism, action values, worker (~30 s) |
 | `node tools/mapcheck.js <players> [hands]` | Share of hero preflop spots that land exactly on the solved tree |
+| `node tools/text-shots.js [--looks classic,lounge,arcade,paper,tv] [--only value-set] [--out shots/text]` | READING.md gate (Wave 1): the Why sheet's spot card on rigged ClubWPT 8-max flops at 390x844, each spot answered right and wrong (+ folding a strong hand: Big mistake), judged by `tools/text-rules.js` C1-C9 (slot order with the verdict first, icon + word, you-vs-best iff a different move, rows <= 3 lines, IF/DO above the fold, text sizes, reason names the pick, no BB figure twice, WCAG contrast). Shots + cards.json in shots/text/. Exit 1 on any break. ~4 min per look |
 | `node tools/shoot.js` | Phone-sized Chromium playthrough, screenshots in `shots/` |
 | `node tools/coach-shots.js` | Drives every coaching screen |
 | `node tools/orbit-nav.js` | Orbit review: pivotal spot and verdict, Back navigation, reopening from Hands, blind-hand results |
@@ -85,6 +86,14 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
+
+## 2026-12-15 READING: the spot card (waves 1-3 of READING.md), CACHE v72
+Levi: the teachable moments work, reading them is a chore; keep every fact, make it land at a glance, steal from everyone. `READING.md` holds the 12 rules, the steal ledger (Chess.com Game Review, Duolingo, GTO Wizard, Lichess, Mayer, BLUF, Hattie & Timperley, implementation intentions, FAA alert colours, WCAG, Slay the Spire keywords...) and six waves.
+- **Wave 1, the Why sheet** (`reason.js headHTML`, every caller): verdict bar with icon + word + BB (✓ Right / ≈ Fine / ✗ Mistake / ✗✗ Big mistake at ≥ 3 BB, display only) → "You call → Best fold" (≈ Coach when an equal move) → labelled rows (Hand, Spot, Read, Odds with a win bar and a need tick, Because, So) → the next-time rule as IF / DO / UNLESS (shown when right too) → "How this is graded" folded; an unusual grade state stays on top. The BB figure prints once.
+- **Wave 2, reveals:** ladder drills (`club-post-ui.js`, method folded under "The method") and lessons / Today / warm-up postflop items (`club-lessons-ui.js`) use the same card; replay steps and the orbit's worst decision show the IF/DO/UNLESS card (`ruleMiniHTML`).
+- **Wave 3, before he acts:** a "Look at" strip on postflop items (`lookAtHTML`): what he has, what calling needs, and the player count when 3+. Never the answer. Not on placement or check-ups (`S.noHint`).
+- Hooks kept: `[data-why-head] [data-verdict] [data-reason] [data-prov] [data-rule-tap] [data-next] [data-why-state] [data-follow] [data-why]`.
+- Test: `node tools/text-shots.js` (25 cards in five looks, 0 breaks), plus the list in the commit.
 
 ## 2026-12-11 HEAL W2-WIRE Phase B: DECIDER merged, stubs replaced, baked reasons from the Decider (branch heal/W2-WIRE, CACHE v56)
 - Merged heal/W2-DECIDER (0139bae) onto Phase A (SESSIONS + CLIMB + CURRICULUM). Notes: heal/W2-WIRE/NOTES.md.

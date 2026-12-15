@@ -6,7 +6,7 @@
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
-import { reasonFor } from './reason.js';
+import { reasonFor, headHTML } from './reason.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, bettorOf } from './drill-reads.js';
 import { loadRules, ruleBoxHTML } from './rules.js';
@@ -176,7 +176,12 @@ export function installPostLadder(ctx) {
       let rz = null; try { rz = it.kind === 'choice' || it.src === 'equity' ? null : reasonFor({ ...it, answer: 'table' }, { chosen: o.key, tier: j.tier === 'good' || j.tier === 'close' ? 'fine' : j.tier || 'mistake' }); } catch (e) { rz = null; } // HEAL W2-DECIDER B-207/B-208/B-244
       const line = it.kind === 'choice' ? (j.ok ? '' : `The answer: ${esc(it.opts.find(x => x.key === it.pick).label)}.`)
         : rz && rz.verdict ? rz.verdict : j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the pick.` : j.tier === 'close' ? `Close, but the pick pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>${rz ? `<p class="small rv-why" data-why>${esc(rz.line)}</p><p class="small why-next" data-next>${esc(rz.next)}</p>` : ''}${cueHTML(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}`;
+      // READING.md Wave 2: the spot card (verdict bar, you vs best, why rows, IF/DO/UNLESS); the method sits one tap away (R11)
+      const gcls = /best|good|fine|^g$/.test(gc) ? 'g' : /mistake|^r$/.test(gc) ? 'r' : gc;
+      const head = rz ? `<div class="rv-card" data-tier="${j.tier || ''}">${headHTML(rz, { g: { label: word, cls: gcls }, follow: false, whyAttrs: 'data-why' })}</div>`
+        : `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>`;
+      const method = it.kind === 'choice' ? '' : rz ? `<details class="sc-extra" data-method><summary>The method</summary><p class="small">${esc(exWhy(it))}</p></details>` : `<p class="small">${esc(exWhy(it))}</p>`;
+      v.querySelector('.drill-out').innerHTML = `${head}${cueHTML(it)}${answerHTML(it)}${method}`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);

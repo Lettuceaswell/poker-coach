@@ -10,7 +10,7 @@ const R = '23456789TJQKA', SG = { s: '♠', h: '♥', d: '♦', c: '♣' }, SI =
 const LINE_NAMES = { 'BTN-BB-SRP': 'BTN opens, BB calls', 'CO-BB-SRP': 'CO opens, BB calls', 'SB-BB-SRP': 'SB opens, BB calls', 'BTN-BB-3BP': 'BTN opens, BB 3-bets, BTN calls' };
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 import { postflopLine } from './prior-action.js';
-import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, optName } from './drill-coach.js';
+import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, postflopParts, postflopExplain, postflopCardHTML, optName } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import * as QZ from './quiz.js';
@@ -107,14 +107,19 @@ async function show() {
     acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) x.classList.add('chosen'); if (k === best) x.classList.add('coach-pick'); });
     const sizes = s.opts.map((o, k) => (/[\d.]/.test(o) && !/all-in/i.test(o) && s.mix[k] >= 0.01) ? `${optName(o).toLowerCase()} ${o.match(/[\d.]+/)[0]} BB` : null).filter(Boolean);
     const mixLine = s.opts.map((o, k) => `${optName(o)} ${Math.round(s.mix[k] * 100)}%`).filter((_, k) => s.mix[k] >= 0.01).join('  ') + (sizes.length ? ` (${sizes.join(', ')})` : '');
-    body.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}">${word}</span> ${nm} mix: ${mixLine}</p>
+    const evTable = `<table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${o}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>
+      <p class="small dim">Solver mix and expected value in BB, measured from folding now. ${esc(s.prov || 'Ranges are approximate single raised pot ranges (Chen-score cutoffs).')}</p>`;
+    const card = postflopCardHTML({ s, best, k: i, cost, word, gc }); // READING.md Wave 2: verdict -> you vs best -> why rows -> rule; the rest folded
+    body.querySelector('.drill-out').innerHTML = card ? `${card}${rwd ? rewardHTML(rwd) : ''}${ok && !ret ? progressLine(H, typeKey, 'Postflop ' + s.street, lvl0) : ''}
+      <details class="sc-extra" data-mix><summary>Solver mix and every option in BB</summary><p class="small">${nm} mix: ${mixLine}</p>${evTable}</details>
+      <details class="sc-extra" data-method><summary>The method</summary>${revealMethodHTML(postflopParts(s), lvl)}</details>`
+      : `<p><span class="grade ${gc}">${word}</span> ${nm} mix: ${mixLine}</p>
       <p>${cost < 0.05 ? 'Matches the best play.' : `Costs ${bb(cost)} against the best play.`}</p>
       ${revealMethodHTML(postflopParts(s), lvl)}
       <p class="cb-explain" data-coach="explain">${postflopExplain({ s, best, k: i, cost, bb })}</p>
       ${rwd ? rewardHTML(rwd) : ''}
       ${ok && !ret ? progressLine(H, typeKey, 'Postflop ' + s.street, lvl0) : ''}
-      <table class="pf-ev">${s.opts.map((o, k) => `<tr class="${k === best ? 'g' : ''}"><td>${o}</td><td>${Math.round(s.mix[k] * 100)}%</td><td>${bb(s.ev[k])}</td><td>${k === best ? 'best' : bb(s.ev[k] - evBest)}</td></tr>`).join('')}</table>
-      <p class="small dim">Solver mix and expected value in BB, measured from folding now. ${esc(s.prov || 'Ranges are approximate single raised pot ranges (Chen-score cutoffs).')}</p>`;
+      ${evTable}`;
     const nb = document.createElement('div'); nb.className = 'drill-next-bar';
     nb.innerHTML = '<button class="btn primary wide drill-next" data-pf="1">Next drill</button>';
     body.appendChild(nb);
