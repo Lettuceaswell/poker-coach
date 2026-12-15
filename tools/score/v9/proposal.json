@@ -1,0 +1,77 @@
+{
+ "made": "2026-12-15T02:01:47.747Z",
+ "days": 60,
+ "runs": 10,
+ "learners": {
+  "improver": {
+   "rating": 1711.0115471751828,
+   "ratingLo": 1608.7776297566672,
+   "ratingHi": 1812.7525330491076,
+   "cost": 323.975,
+   "costHi": 488.75000000000006,
+   "costLo": 129.75,
+   "right": 16.65,
+   "firstWeekCost": 945
+  },
+  "stagnant": {
+   "rating": 1367.361492336698,
+   "ratingLo": 1306.5642318945418,
+   "ratingHi": 1470.466707717811,
+   "cost": 900.9,
+   "costHi": 1274.5,
+   "costLo": 372.50000000000006,
+   "right": 10.25,
+   "firstWeekCost": 889.9
+  },
+  "one-button passive": {
+   "rating": 1368.5524774743262,
+   "ratingLo": 1288.7620684553417,
+   "ratingHi": 1467.7332538946714,
+   "cost": 883.625,
+   "costHi": 1214.5,
+   "costLo": 510.75,
+   "right": 11.75,
+   "firstWeekCost": 935.85
+  },
+  "one-button call": {
+   "rating": 1378.7842448815632,
+   "ratingLo": 1289.508698687004,
+   "ratingHi": 1524.10942577212,
+   "cost": 752.375,
+   "costHi": 1048.25,
+   "costLo": 463.24999999999994,
+   "right": 10.1,
+   "firstWeekCost": 770.25
+  },
+  "one-button bet": {
+   "rating": 1141.1378124833668,
+   "ratingLo": 1039.748998199972,
+   "ratingHi": 1218.5546524142428,
+   "cost": 1481.475,
+   "costHi": 1976.2500000000002,
+   "costLo": 988,
+   "right": 6.05,
+   "firstWeekCost": 1605.75
+  },
+  "memoriser": {
+   "rating": 1333.1160361871466,
+   "ratingLo": 1231.4413461220247,
+   "ratingHi": 1455.5160050276018,
+   "cost": 941.025,
+   "costHi": 1613.25,
+   "costLo": 576.7500000000001,
+   "right": 10.15,
+   "firstWeekCost": 1074.2
+  },
+  "habits only": {
+   "rating": 1329.8590341170468,
+   "ratingLo": 1246.762365996066,
+   "ratingHi": 1399.2778253333222,
+   "cost": 990.225,
+   "costHi": 1503.25,
+   "costLo": 600.0000000000002,
+   "right": 9.15,
+   "firstWeekCost": 937.8
+  }
+ }
+}

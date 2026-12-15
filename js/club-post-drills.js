@@ -346,6 +346,7 @@ export function classOf(sp, key) {
 }
 // Table Rating (PHASE-B W1-RATE): spot ratings by set ('drills', 'checkup') from data/spot-ratings.json; the UI loads them
 let SPOT_R = null;
+export const RATED_KINDS = ['today', 'placement', 'checkup'];
 export function setSpotRatings(sets) { SPOT_R = sets || null; }
 export const spotRating = (sp) => (SPOT_R && SPOT_R[sp.set || 'drills'] && SPOT_R[sp.set || 'drills'][sp.id]) || null;
 export function answerSlot(S, slot, a, day = dayOf()) {
@@ -359,7 +360,8 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
   // the rating moves only on a first-sight answer to a rated spot (drill spots are trust-gated at build; a hint shows the method,
   // never the answer, so it still counts, as on Lichess)
-  const rating = RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: slot.kind || 'drill', first: first && !unscored, day });
+  // v9 gauge (2026-12-14): only policy-balanced sets move it; focused drills and the warm-up are practice
+  const rating = RATED_KINDS.includes(slot.kind) ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: slot.kind, first: first && !unscored, day }) : null;
   return { ok, first, fixed, retired: !!out.retired, rating };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the
