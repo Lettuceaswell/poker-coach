@@ -142,7 +142,7 @@ if (!isMainThread) {
     console.log(JSON.stringify({ id: s.id, pickStored: s.pick, pickNow: res.pick, nonOverlapping: bad.map(o => o.key) })); process.exit(bad.length ? 1 : 0);
   }
   const t0 = Date.now();
-  const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-over-fold': 0.12 };
+  const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12 };
   const reprice = process.argv.includes('--reprice'), only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
   const caps = Object.fromEntries(LEAK_IDS.map(id => [id, only && !only.split(',').includes(id) ? 0 : Math.max(4, Math.ceil(target * 1.5 * (only ? 1 / only.split(',').length : SHARE0[id]) / W))]));
   const picked = [];
@@ -158,7 +158,7 @@ if (!isMainThread) {
   console.error(`phase A: ${cands.length} candidates from ${W * hands} hands in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   // ---- stratified selection (over-select 1.25x because the full pass can change a leak) ----
   const want = Math.round(target * 1.25);
-  const SHARE = only ? Object.fromEntries(LEAK_IDS.map(i => [i, only.split(',').includes(i) ? 1 / only.split(',').length : 0])) : { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-over-fold': 0.12 };
+  const SHARE = only ? Object.fromEntries(LEAK_IDS.map(i => [i, only.split(',').includes(i) ? 1 / only.split(',').length : 0])) : { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12 };
   const byLeak = {}; for (const c of cands) (byLeak[c.leak] ||= []).push(c);
   const used = new Set(), cell = {};
   const take = (c) => { picked.push(c); used.add(c.key); const k = c.street + c.mw; cell[k] = (cell[k] || 0) + 1; };
