@@ -900,8 +900,15 @@ $('sheetBg').addEventListener('click', closeSheets);
 // swipe a sheet down to close
 document.querySelectorAll('.sheet').forEach(sh => {
   let y0 = null;
-  sh.addEventListener('touchstart', (e) => { if (e.target.type !== 'range') y0 = e.touches[0].clientY; }, { passive: true });
-  sh.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) closeSheets(); y0 = null; });
+  // only a pull from the handle, or a pull while the sheet is already at its top, closes it: scrolling never does
+  sh.addEventListener('touchstart', (e) => { y0 = e.target.type !== 'range' && (sh.scrollTop <= 0 || e.target.closest('.grab')) ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener('scroll', () => { if (sh.scrollTop > 2) y0 = null; }, { passive: true });
+  sh.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90 && sh.scrollTop <= 0) closeSheets(); y0 = null; });
+  if (sh.id !== 'raiseSheet') { // an always-visible close button
+    const row = document.createElement('div'); row.className = 'sheet-xrow';
+    row.innerHTML = '<button type="button" class="sheet-x" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
+    row.querySelector('button').addEventListener('click', closeSheets); sh.prepend(row);
+  }
 });
 
 
@@ -2979,6 +2986,8 @@ import('./sync.js').then(m => m.start()).catch(() => {});
 import('./backup.js').then(m => m.watchMilestones()).catch(() => {});
 // Keep his play: ask the browser not to clear storage, and on an iPhone browser tab (where Safari can wipe a site's data after
 // about 7 days without a visit) suggest Add to Home Screen once, until he dismisses it or opens the installed app.
+// iPhone home-screen app: the layout viewport can stop short of the home-indicator strip; css extends full-screen layers under it
+try { if ((/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) document.documentElement.classList.add('ios-pwa'); } catch (e) { /* none */ }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { /* nothing */ }
 try {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

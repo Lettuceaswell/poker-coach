@@ -1699,3 +1699,25 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 /* READING (Duolingo): his wrong pick is marked red with a cross, beside the coach's green check */
 .btn.chosen.chosen-wrong { border-color: #ff7a6e !important; color: #ffb3aa; box-shadow: 0 0 0 1px #ff7a6e; }
 .btn.chosen.chosen-wrong::before { content: "\2717"; color: #ff7a6e; font-weight: 800; margin-right: 6px; }
+
+/* ---- full-screen polish (iPhone home-screen app) ---- */
+/* the always-visible X on sheets; a zero-height sticky row so it rides the top while the sheet scrolls */
+.sheet-xrow { position: sticky; top: 0; height: 0; z-index: 4; }
+.sheet-x { position: absolute; right: -10px; top: -4px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(60, 60, 66, .85); color: #f2f2f5; }
+body[data-look="paper"] .sheet-x { background: rgba(0, 0, 0, .12); color: #1a120e; }
+/* the home screen scrolls under the status bar: a solid cap there, so iOS's top-edge fade has nothing to fade */
+.menu::before { content: ""; display: block; position: sticky; top: 0; z-index: 6; height: env(safe-area-inset-top, 0px);
+  margin-bottom: calc(-1 * env(safe-area-inset-top, 0px)); background: var(--bg); }
+body[data-look="lounge"] .menu::before { background: #160c08; }
+/* full-screen layers reach under the home indicator even when the viewport stops above it */
+html.ios-pwa .menu, html.ios-pwa .panel, html.ios-pwa .sheet-bg { bottom: -80px; }
+html.ios-pwa .menu-inner { padding-bottom: calc(max(env(safe-area-inset-bottom), 24px) + 80px); }
+html.ios-pwa .panel-body { padding-bottom: 80px; }
+html.ios-pwa .sheet { bottom: -80px; padding-bottom: calc(max(env(safe-area-inset-bottom), 20px) + 80px); }
+html.ios-pwa #settingsSheet { max-height: calc(100% - 24px + 80px); }
+html.ios-pwa #app { height: calc(100dvh + 0px); }
+html.ios-pwa body { min-height: 100lvh; }
+html:has(#menu.on) { background: var(--bg); }
+html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
+#settingsSheet .grab { margin-bottom: 34px; }
