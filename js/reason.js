@@ -362,6 +362,8 @@ function ruleCardHTML(r, acted) {
     + (P.unless ? `<span class="sc-unless"><b>UNLESS</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
     + `</summary>${ruleBodyHTML(r.rules)}</details>`;
 }
+// the number big, its "vs ..." small under it, so a long comparison never overflows the bar
+const costHTML = (cost) => { const m = /^(\S+ BB|within \S+ BB)\s*(.*)$/.exec(cost); return m && m[2] ? `<span class="sc-cost">${escH(m[1])}<small>${escH(m[2])}</small></span>` : `<span class="sc-cost">${escH(cost)}</span>`; };
 const NORMAL_STATE = /^Graded and counted/;
 export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '' } = {}) {
   if (!r) return '';
@@ -374,7 +376,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
   const bar = `<div class="sc-verdict t-${tier}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
-    + `<span class="sc-tier">${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}</span>${cost ? `<span class="sc-cost">${escH(cost)}</span>` : ''}</div>`;
+    + `<span class="sc-tier">${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}</span>${cost ? costHTML(cost) : ''}</div>`;
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
   if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →
@@ -389,7 +391,9 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // slot 5: the rest, one tap away (R11). A state that isn't the normal one is news, so it stays visible.
   const odd = state && !NORMAL_STATE.test(state);
   const extra = (state && !odd ? `<p class="dim small" data-why-state>${escH(state)}</p>` : '') + (follow ? `<p class="dim small" data-follow>${escH(FOLLOW)}</p>` : '');
-  return `<section class="why-head sc" data-why-head data-tier="${tier}">` + bar + vs + nuance
+  // the coach shown before he acts: say here that it won't count (the table's toast would sit on top of this panel)
+  const assisted = tier === 'pick' && D ? `<p class="sc-note" data-assisted-note>Coach on: this decision won't count toward your record.</p>` : '';
+  return `<section class="why-head sc" data-why-head data-tier="${tier}">` + bar + assisted + vs + nuance
     + (odd ? `<p class="sc-state" data-why-state>${escH(state)}</p>` : '')
     + why + ruleCardHTML(r, acted)
     + (extra ? `<details class="sc-extra" data-sc-extra><summary>How this is graded</summary>${extra}</details>` : '')

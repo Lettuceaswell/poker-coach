@@ -240,6 +240,7 @@ function coachOnNote() {
   if (!el) { el = document.createElement('div'); el.id = 'coachNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.textContent = 'Coach on: not counted';
   const hb = $('heroBox').getBoundingClientRect(); // over the top of his seat box (the switch he just used), clear of the board and the buttons
+  if ($('panel').classList.contains('on')) { el.classList.remove('on'); return; } // the panel says it itself (READING: no toast over the panel)
   if (hb.width && !$('menu').classList.contains('on')) { el.style.left = Math.round(hb.left + hb.width / 2) + 'px'; el.style.top = Math.round(hb.top + 8) + 'px'; el.style.bottom = 'auto'; }
   else { el.style.left = ''; el.style.top = ''; el.style.bottom = ''; }
   el.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => el.classList.remove('on'), 2600);
@@ -1898,6 +1899,7 @@ function showTop() {
   $('panelBody').scrollTop = top.scroll || 0;
 }
 function openPanel(title, html, aside = '', { replace = false } = {}) {
+  document.getElementById('coachNote')?.classList.remove('on'); // no toast over a panel
   const open = $('panel').classList.contains('on') && panelStack.length;
   if (!open) { while (panelStack.length) panelStack.pop().resolve(); $('panelBody').innerHTML = ''; }
   if (open && replace) { const top = panelStack.pop(); top.el.remove(); top.resolve(); }

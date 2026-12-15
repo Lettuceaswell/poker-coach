@@ -367,7 +367,9 @@ body.desk .rp-net.up:not(#panel *) { color: #f2f2f5; }
 .sc-verdict { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; margin: 0 0 10px; font-size: 18px; line-height: 1.25; border: 1.5px solid currentColor; }
 .sc-verdict .sc-icon { font-weight: 900; font-size: 20px; min-width: 1.2em; text-align: center; }
 .sc-verdict .sc-tier { font-weight: 800; flex: 1 1 auto; font-size: 18px; }
-.sc-verdict .sc-cost { font-weight: 800; font-size: 17px; white-space: nowrap; }
+.sc-verdict .sc-cost { font-weight: 800; font-size: 17px; white-space: nowrap; text-align: right; }
+.sc-verdict .sc-cost small { display: block; font-size: 12px; font-weight: 600; white-space: normal; max-width: 150px; margin-left: auto; opacity: .85; }
+.sc-verdict .sc-tier strong { white-space: nowrap; }
 .sc .sc-verdict.grade { display: flex; box-shadow: none; font-size: 18px; font-weight: 400; text-transform: none; letter-spacing: 0; padding: 10px 14px; border-radius: 12px; margin: 0 0 10px; }
 .sc .sc-verdict.t-right { color: var(--sc-right); background: color-mix(in srgb, var(--sc-right) 14%, transparent); }
 .sc .sc-verdict.t-fine { color: var(--sc-right); background: color-mix(in srgb, var(--sc-right) 9%, transparent); }
