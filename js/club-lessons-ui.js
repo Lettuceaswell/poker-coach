@@ -29,7 +29,7 @@ function loadData() {
 let POST = null, postLoading = null;
 function loadPost() {
   if (postLoading) return postLoading;
-  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); if (d && Array.isArray(d.spots)) d.spots = d.spots.filter(keepSpot); POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
+  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); if (d && Array.isArray(d.spots)) d.spots = d.spots.filter(keepSpot); try { PD.setSpotRatings((await (await fetch(new URL('../data/spot-ratings.json', import.meta.url))).json()).sets); } catch { /* unrated: the rating waits */ } POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
   return postLoading;
 }
 const SG = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' }, SI = { s: 0, h: 1, d: 2, c: 3 };

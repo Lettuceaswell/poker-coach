@@ -15,6 +15,7 @@ import { fadeLevel } from './drill-coach.js';
 import { dayOf } from './schedule.js';
 import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
 import { gradeOptions } from './br-view.js';
+import * as RT from './rating.js';
 
 export const KEY = 'pc-club-post-sched-v1';
 export const STEPS = [1, 3, 7, 16];
@@ -343,6 +344,10 @@ export function classOf(sp, key) {
   const o = (sp.opts || []).find(x => x.key === key), m = o && /(\d+)% pot/.exec(o.label || '');
   return String(key).split(':')[0] + (m ? ':' + Math.round(+m[1] / 10) * 10 : '');
 }
+// Table Rating (PHASE-B W1-RATE): spot ratings by set ('drills', 'checkup') from data/spot-ratings.json; the UI loads them
+let SPOT_R = null;
+export function setSpotRatings(sets) { SPOT_R = sets || null; }
+export const spotRating = (sp) => (SPOT_R && SPOT_R[sp.set || 'drills'] && SPOT_R[sp.set || 'drills'][sp.id]) || null;
 export function answerSlot(S, slot, a, day = dayOf()) {
   a = { ...a, key: classOf(slot.spot, a.key) };
   const sp = slot.spot, ok = !a.mistake, unscored = slot.review === 'missed', o0 = load();
@@ -352,7 +357,10 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
   let fixed = out.fixed || null;
   if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
-  return { ok, first, fixed, retired: !!out.retired };
+  // the rating moves only on a first-sight answer to a rated spot (drill spots are trust-gated at build; a hint shows the method,
+  // never the answer, so it still counts, as on Lichess)
+  const rating = RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: slot.kind || 'drill', first: first && !unscored, day });
+  return { ok, first, fixed, retired: !!out.retired, rating };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the
 // best one-button play on the same spots (a player who taps one button gets no "better"). cur/prev: {fk, fn}; beats: bool
