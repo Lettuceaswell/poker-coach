@@ -428,3 +428,17 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Decision (R7-D14 lifted per seat): the ClubWPT first-in table answer is shown again at the seats where `tools/heal/poolsolve-firstin-test.js` passes on the shipped pool file (`js/app.js POOL_FIRSTIN_OK`; 2026-12-11: all 7 pass, shown at UTG..CO). BTN and SB stay withheld, and so does the BB in an unraised pot (limps / SB complete): the re-solve raises any two there, which reads like the pool's blinds over-folding; un-withhold only with a sourced blind-defend check. A withheld seat falls back to the labelled Balanced answer.
 - Decision (B-243): thin value stays on the Ladder path (+261.4 ±82.8 BB/100 spots on the river model); call-down vs maniacs stays off (-194.8 ±640).
 - Decision: a drill reveal names the habit the spot tests from its own answer (`spotHabit`): the contrast half of a leak type (a right river call, a right thin-value check, a right fold to a maniac) names the opposite fault, never the right answer.
+## The high score: Table Rating (Feature Swipe, 2026-12-14, ROADMAP phase B) (Y, all 10 + 1)
+Levi: "I love it. Implement it all." Claude orders the work (PHASE-B.md).
+1. Table Rating on Home: one Glicko-2 number with its ± band and a trend line; graded first-sight decisions on trusted spots, coach off.
+2. Balanced Rating: a second number vs the solver's equilibrium, shown under Table Rating, never mixed with it.
+3. Weekly check-up: ~20 fixed loose-game postflop spots a week, never served in drills (held out), ~6 min; result in BB per 100 decisions vs last week.
+4. Every spot has its own rating (difficulty from how often players miss it); shown after answering: "this spot 1350, you 1240".
+5. Spots served at his edge: Today aims for 70-85% right from spot ratings just above his.
+6. Stage exams: each stage ends with a short exam; pass marks frozen from simulated players (climb gauge v9) before he takes one.
+7. Placement test: a first ~15-spot test seeds the starting rating.
+8. Rating moments after a set: "+18 -> 1258" and the decision that moved it most.
+9. "Am I winning?": estimated BB/100 vs the pool from decision costs (with a range), labelled as a model estimate.
+10. Rating history: Progress chart over time, exam flags, check-up dots; tap a dot for that week's misses.
+11. (Levi's own) **Pre-session warm-up:** a short mental warm-up before sitting at ClubWPT Gold (and a normal-table version): he fills in the table he's about to play (stake, players, what they look like), and it serves a few minutes of only the hands and spots that matter, chosen intelligently by the app. Levi: "don't ask me how to implement it or what it should be based on".
+Maybe later: none. Rejected: none.
