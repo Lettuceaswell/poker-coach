@@ -66,9 +66,10 @@ function run(L) {
   }
   return { rating: RT.get('table').r, rd: RT.get('table').rd, weeks };
 }
-// PROPOSED exams (frozen only with Levi's go): S1 a check-up beating every button; S2 rating >= S2_R and two check-ups in a row <= S2_COST;
+// exams (frozen 2026-12-15 in js/exams.js): S1 a check-up beating every button; S2 rating >= S2_R and two check-ups in a row <= S2_COST;
 // S3 rating >= S3_R with band (2 RD) <= 160 and two check-ups in a row <= S3_COST
-const S2_COST = +(process.env.S2 || 650), S2_R = +(process.env.S2R || 1450), S3_COST = +(process.env.S3C || 500), S3_R = +(process.env.S3R || 1575);
+const { EXAMS } = await import('../../../js/exams.js'); // FROZEN 2026-12-15; env overrides only for what-if runs
+const S2_COST = +(process.env.S2 || EXAMS[1].per100), S2_R = +(process.env.S2R || EXAMS[1].r), S3_COST = +(process.env.S3C || EXAMS[2].per100), S3_R = +(process.env.S3R || EXAMS[2].r);
 function stages(r) { const W = r.weeks, at = {};
   for (let i = 0; i < W.length; i++) { const w = W[i], p = W[i - 1];
     if (at[1] == null && w.beatButtons) at[1] = w.day;

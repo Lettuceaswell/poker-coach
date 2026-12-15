@@ -22,7 +22,7 @@ Rule from ROADMAP: freeze the gauge first, then climb it. Nothing below may tune
 **Wave 3: the climb**
 - Climb gauge v9 (`tools/score/v9`): simulated learners (improving / stagnant / one-button / memoriser) on the real rating code;
   stage pass marks proposed from them. **Freezing needs Levi's go** (like v9-pool).
-- Stage exams (#6) on the frozen marks.
+- Stage exams (#6) on the frozen marks. (shipped 2026-12-15, v68)
 - Edge serving (#5): Today picks spots rated just above him (70-85% right), spaced misses and interleaving kept.
 - "Am I winning?" BB/100 estimate (#9), labelled a model estimate, with its range.
 - Rating history chart (#10): Progress, exam flags, check-up dots.

@@ -1555,3 +1555,5 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rate-moment .rm-line { margin: 0; font-size: 17px; }
 .rate-moment .rm-big { margin: 2px 0 0; }
 .rv-spot-rating { margin: 4px 0; font-variant-numeric: tabular-nums; }
+.ex-line p { margin: 6px 0 0; }
+.ex-pass b { display: inline-block; background: #0f7a3d; color: #fff; padding: 4px 10px; border-radius: 8px; }

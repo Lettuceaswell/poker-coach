@@ -56,6 +56,7 @@ import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './le
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
 import * as RT from './rating.js';
+import * as EX from './exams.js';
 import * as RU from './rating-ui.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 
@@ -2601,8 +2602,9 @@ $('modeWarm').addEventListener('click', openWarm);
 // Every number is read from pc-rating-v1 (js/rating.js) or pc-checkup-v1 (js/rating-ui.js). ClubWPT Home only.
 const nowMs = () => (window.__pcNow ? window.__pcNow() : Date.now()); // tests fake the date (next ISO week)
 function rateHomeHTML() {
-  const card = RU.rateCardHTML(RT.get('table'), RT.get('balanced'), RT.load().log, nowMs());
-  const wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup(), w = ck.weeks[wk];
+  const ck = RU.loadCheckup(), p0 = RT.get('table');
+  const card = RU.rateCardHTML(p0, RT.get('balanced'), RT.load().log, nowMs()).replace(/<\/div>\s*$/, (p0 && !RT.provisional(p0) ? EX.examLineHTML(EX.passed(ck.weeks)) : '') + '</div>');
+  const wk = RU.isoWeek(nowMs()), w = ck.weeks[wk];
   const tile = RU.weekDone(ck, wk) ? '' : `<button class="ck-tile" type="button" data-checkup-go data-week="${wk}"><span class="ck-k">Weekly check-up</span><span class="ck-s">${w && w.answers.length ? `${w.answers.length} of ${w.ids.length} done · finish it` : '20 spots, no hints · the same test idea every week'}</span></button>`;
   return card + tile;
 }
@@ -2641,11 +2643,19 @@ async function startCheckup() {
     return { ok: a.ok, first: !seenBefore.has(sp.id), fixed: null, retired: false, rating };
   } });
 }
-function checkupEnd(R, o = {}) {
-  const wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup(), w = ck.weeks[wk], cur = RU.checkupScore(w), lw = RU.lastWeek(ck, wk), prev = lw ? RU.checkupScore(ck.weeks[lw]) : null;
+async function checkupEnd(R, o = {}) {
+  const wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup(), w = ck.weeks[wk];
+  let exam = '';
+  if (w && w.answers.length >= w.ids.length) { // exams (js/exams.js): stamp the finished week once, then read the passes
+    const before = EX.passed(ck.weeks);
+    if (!w.stamp) { w.stamp = EX.stampWeek(w, await CLUBL.checkupSpots(), RT.get('table')); RU.saveCheckup(ck); }
+    const at = EX.passed(ck.weeks), now = EX.EXAMS.find(e => at[e.n] === wk && before[e.n] == null) || null;
+    exam = EX.examLineHTML(at, now);
+  }
+  const cur = RU.checkupScore(w), lw = RU.lastWeek(ck, wk), prev = lw ? RU.checkupScore(ck.weeks[lw]) : null;
   const left = w ? w.ids.length - w.answers.length : 0;
   openPanel('Weekly check-up', `<div class="rung-screen ck-end" data-checkup-end data-left="${left}">
-    ${left ? `<h3 class="rung-title">Check-up saved: ${w.answers.length} of ${w.ids.length} done</h3><p class="small">${left} left. The Home tile picks up where you stopped.</p>` : RU.checkupResultHTML(cur, prev)}
+    ${left ? `<h3 class="rung-title">Check-up saved: ${w.answers.length} of ${w.ids.length} done</h3><p class="small">${left} left. The Home tile picks up where you stopped.</p>` : RU.checkupResultHTML(cur, prev)}${exam}
     ${o.moment || ''}
     <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
   panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });

@@ -881,3 +881,8 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - Check-up result reads "You lost X BB per decision on average" + vs last week. Drill pool top-up installed (381 spots, multi-seed priced, reasons baked).
 - Today: over half the drill pool is close (multi-seed honesty), and close spots are never rated. Spots past their answer share stay in the set as unrated practice, so the top leak keeps more than half the set and no one button is right on more than 45% of rated Today spots. "Fixed it" now also requires the new answer to have been on offer at the miss (a one-button player got a fake fix).
 - Test: `node tools/rating-ui-test.js` (unit + 3 screens), `node tools/rating-test.js`, `node tools/score/v9/climb.js --runs 30 --balanced`.
+
+## Stage exams (2026-12-15, CACHE v68, ROADMAP B #6)
+- Marks frozen (Levi: "your call") in `js/exams.js`: 1 beat every button on a check-up; 2 rating >= 1450 + two check-ups in a row <= 6.5 BB/decision; 3 rating >= 1575, band <= ±160, two in a row <= 5 BB. The gauge now reads them from there.
+- A finished check-up week is stamped once (score, rating, best one-button score on the same spots). The check-up end shows a green "Exam N passed" badge and the next exam in plain words; the Home rating card shows the next exam once the rating is no longer provisional.
+- Test: `node tools/exams-test.js`, `node tools/rating-ui-test.js`.
