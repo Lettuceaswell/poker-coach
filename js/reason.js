@@ -438,3 +438,19 @@ export function ruleMiniHTML(next, head = 'Next time') {
     + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
     + (P.unless ? `<span class="sc-unless"><b>UNLESS</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '') + `</div>`;
 }
+// READING.md Wave 3b: the action so far as a street timeline (one row per street, his own actions bold, the last action marked),
+// not a paragraph. line: "Preflop: UTG raised to 2.5 BB, you (BTN) called, 5 folded. Flop: SB bet 6.5 BB, UTG called."
+// Anything that doesn't parse stays the plain line. The container keeps .drill-line so old readers still find the text.
+export function timelineHTML(line, cls = 'drill-line') {
+  const t = String(line || '');
+  const parts = t.split(/(?:^|\s)(Preflop|Flop|Turn|River):\s*/).filter((x, i) => i > 0);
+  if (parts.length < 2 || parts.length % 2) return `<p class="${cls}">${escH(t)}</p>`;
+  const rows = [];
+  for (let i = 0; i < parts.length; i += 2) rows.push({ st: parts[i], acts: parts[i + 1].replace(/\.\s*$/, '').split(/,\s*/) });
+  // mark the action he answers: the last bet or raise on the last street (else its last action)
+  const last = rows[rows.length - 1], AGG = /\b(bet|raised|went all-in|all-in)\b/i;
+  let mark = -1; last.acts.forEach((a, k) => { if (AGG.test(a) && !/\byou\b/i.test(a)) mark = k; }); if (mark < 0) mark = last.acts.length - 1;
+  const act = (a, isLast) => { const you = /\byou\b/i.test(a), big = /\b(bet|raised|went all-in|all-in)\b/i.test(a);
+    return `<span class="tl-a${you ? ' tl-you' : ''}${isLast ? ' tl-last' : ''}${big && !you ? ' tl-agg' : ''}">${escH(a)}</span>`; };
+  return `<div class="${cls} tl" data-timeline>${rows.map(r => `<div class="tl-row"><span class="tl-st">${escH(r.st)}</span><span class="tl-v">${r.acts.map((a, k) => act(a, r === last && k === mark)).join('<span class="tl-sep">, </span>')}</span></div>`).join('')}</div>`;
+}

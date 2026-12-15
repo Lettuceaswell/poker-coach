@@ -2895,7 +2895,10 @@ installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: t
 {
   let busy = false, t = 0;
   const run = () => { t = 0; const b = $('panelBody'); if (!b) return; busy = true;
-    try { b.querySelectorAll('button:not([data-no-gl]), [role="tab"]:not([data-no-gl]), summary:not([data-no-gl]), .sc-k:not([data-no-gl])').forEach(x => x.setAttribute('data-no-gl', '')); defineIn(b); } finally { busy = false; } };
+    try { b.querySelectorAll('button:not([data-no-gl]), [role="tab"]:not([data-no-gl]), summary:not([data-no-gl]), .sc-k:not([data-no-gl])').forEach(x => x.setAttribute('data-no-gl', '')); defineIn(b);
+      // Wikipedia's rule: link a term on its first mention only; later mentions go back to plain text
+      for (const v of b.querySelectorAll('.pview')) { const seen = new Set(); v.querySelectorAll('.gl-term').forEach(t => { const k = t.dataset.term; if (!seen.has(k)) { seen.add(k); return; } const x = document.createElement('span'); x.setAttribute('data-no-gl', ''); x.textContent = t.textContent; t.replaceWith(x); }); } // marked, so the next pass doesn't wrap it again
+    } finally { busy = false; } };
   new MutationObserver(() => { if (!busy && !t) t = setTimeout(run, 30); }).observe($('panelBody'), { childList: true, subtree: true });
 }
 window.__poker = { countNoteModel, stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };

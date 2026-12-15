@@ -32,3 +32,13 @@ export const readsLine = (reads, o) => readsLines(reads, o).join(' ');
 export const readsHTML = (reads, esc, o) => readsLines(reads, o).map(esc).join('<br>');
 // after he answers (drills): what each read rests on, the action that moved it most
 export const readsWhyHTML = (reads, esc) => (Array.isArray(reads) ? reads.filter(r => r.why) : []).map(r => esc(`Why we read ${r.pos} that way: mostly from ${r.why}.`)).join('<br>');
+// READING.md Wave 3b: the compact read as one chip per opponent (seat, type, odds), the bettor first and marked; the unsure
+// default as its own line. Same words as the compact line, so readers of the text keep working.
+export function readsChipsHTML(reads, esc, { bettor = null } = {}) {
+  if (!Array.isArray(reads) || !reads.length) return '';
+  const isB = (r) => !!r.bettor || (bettor && r.pos === bettor) || (reads.length === 1 && /bettor/i.test(r.pos));
+  const list = reads.slice().sort((a, b) => isB(b) - isB(a));
+  const b = list.find(isB), unsure = b && b.p < UNSURE_AT;
+  return `<div class="rd-chips" data-reads><span class="la-h">Our read</span>${list.map(r => `<span class="rd-chip${isB(r) ? ' rd-bettor' : ''}"><b>${esc(r.pos.replace(/\s*\(?the bettor\)?/i, ''))}</b>${isB(r) ? ' <small>(the bettor)</small>' : ''} <span class="kw-read">${esc(READ_NAMES[r.arch].replace(/^an? /, ''))}</span> <small>${tenths(r.p)} in 10${r.group ? ` · ${esc(r.group.name)} ${tenths(r.group.p)} in 10` : ''}</small></span>`).join('')}`
+    + (unsure ? `<p class="small dim rd-unsure">${esc(UNSURE_WORDS)}</p>` : '') + `</div>`;
+}

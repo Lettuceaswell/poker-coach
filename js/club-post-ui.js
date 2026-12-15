@@ -6,9 +6,9 @@
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint } from './drill-coach.js';
-import { reasonFor, headHTML } from './reason.js';
+import { reasonFor, headHTML, timelineHTML } from './reason.js';
 import { tierLabel } from './br-view.js';
-import { readsHTML, bettorOf } from './drill-reads.js';
+import { readsHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
 import { loadRules, ruleBoxHTML } from './rules.js';
 import { getStage } from './stage.js';
 
@@ -43,7 +43,7 @@ export function spotLine(it) {
     return `${cards}<p class="drill-line" data-q="1">${esc(it.q)}</p>`;
   }
   const potNote = it.toCall ? '<p class="small dim" data-pot-def="1">Pot = everything in the middle now, his bet included. A bet\'s size (like 60% of the pot) is measured against the pot before it.</p>' : '';
-  return `<p class="drill-line">${esc(it.line)}</p>${it.reads && it.reads.length ? `<p class="drill-line" data-reads>${readsHTML(it.reads, esc, { compact: true, bettor: bettorOf(it.line) })}</p>` : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
+  return `${timelineHTML(it.line)}${it.reads && it.reads.length ? readsChipsHTML(it.reads, esc, { bettor: bettorOf(it.line) }) : ''}<p class="drill-spot">${esc(it.street[0].toUpperCase() + it.street.slice(1))} · Board ${esc(it.board)} · Your hand ${esc(it.hand)} · Pot ${it.pot} BB${it.toCall ? ` (his bet included) · ${it.toCall} BB to call` : ''} · ${it.nPlayers} players</p>${potNote}`;
 }
 // B-108: the item screen before he answers: the spot, the hint (drills only) and the buttons. Never the answer, the cue or the why.
 export function preAnswerHTML(it, mode, R, lvl) {
