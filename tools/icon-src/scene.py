@@ -52,6 +52,17 @@ elif V == 'stack':
     bpy.ops.mesh.primitive_plane_add(size=40); f=bpy.context.object; f.data.materials.append(mat('felt',(0.006,0.03,0.016,1),0,0.9))
     light((-4,-3,7),1500,4); light((4,4,3),900,2,(0.9,0.95,1)); light((0,-6,2),500,6); light((0,5,4),900,3)
     cam((0,-7.2,3.9),(0,0.8,1.35),62)
+elif V == 'stack2':
+    m = chipmat(BLACK, GOLD)
+    for i in range(5): chip((1.0+0.03*math.sin(i*1.7),-0.35+0.03*math.cos(i*2.3),i*0.235), m)
+    card('ace.png',(-0.95,0.75,1.72),(math.radians(82),0,math.radians(14)))
+    card('king.png',(0.35,0.35,1.70),(math.radians(82),0,math.radians(-6)))
+    bpy.ops.mesh.primitive_plane_add(size=40); f=bpy.context.object; f.data.materials.append(mat('felt',(0.006,0.03,0.016,1),0,0.9))
+    light((-3,-5,6),1100,4); light((4,4,3),500,2,(0.9,0.95,1)); light((0,-7,2),450,5); light((0,5,4),900,3)
+    cam((0,-7.9,2.7),(-0.05,0.4,1.45),55)
+    sc.view_settings.view_transform='Standard'; sc.view_settings.look='Medium High Contrast'; sc.view_settings.exposure=-0.9
+    for mm in bpy.data.materials:
+        if mm.name.startswith('chip'): mm.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value=0.15
 elif V == 'chip':
     m = chipmat(GREEN, GOLD); chip((0,0,0), m)
     bpy.ops.object.text_add(location=(0,-0.02,0.12)); t=bpy.context.object; t.data.body='♠'; t.data.font=bpy.data.fonts.load('/usr/share/fonts/noto/NotoSansSymbols2-Regular.ttf'); t.data.size=1.0; t.data.align_x='CENTER'; t.data.align_y='CENTER'; t.data.extrude=0.02; t.data.bevel_depth=0.008

@@ -8,16 +8,16 @@ def font(sz,w=800):
     try: f.set_variation_by_axes([w])
     except Exception: pass
     return f
-GOLD=(214,178,98,255); INK=(18,16,16,255); IVORY=(248,244,234,255)
+GOLD=(214,178,98,255); INK=(18,16,16,255); IVORY=(252,250,244,255)
 def card(rank, center, fn):
     im=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(im)
     d.rounded_rectangle((0,0,W-1,H-1),radius=70,fill=GOLD)
     d.rounded_rectangle((12,12,W-13,H-13),radius=60,fill=IVORY)
     d.rounded_rectangle((70,70,W-71,H-71),radius=30,outline=GOLD,width=5)
-    rf=font(200); sf=ImageFont.truetype(S,150)
+    rf=font(300); sf=ImageFont.truetype(S,190)
     for flip in (0,1):
         layer=Image.new('RGBA',(W,H),(0,0,0,0)); l=ImageDraw.Draw(layer)
-        l.text((105,90),rank,font=rf,fill=INK); l.text((112,320),'♠',font=sf,fill=INK)
+        l.text((105,90),rank,font=rf,fill=INK); l.text((118,420),'♠',font=sf,fill=INK)
         if flip: layer=layer.rotate(180)
         im.alpha_composite(layer)
     center(d,im); im.save(fn)
