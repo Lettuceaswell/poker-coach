@@ -62,7 +62,7 @@ export function momentHTML(s, headOf = () => '') {
   return `<div class="rate-moment" data-rate-moment data-delta="${r0(s.delta)}" data-to="${r0(s.to)}"><p class="rm-line"><b>Table Rating ${signed(s.delta)} → ${r0(s.to)}</b></p>${b && h && Math.abs(bd) >= 0.5 ? `<p class="small rm-big" data-biggest="${esc(b.id)}">Biggest move: ${esc(h)} (${signed(bd)})</p>` : ''}</div>`;
 }
 // #4: the line on the reveal
-export const spotLineHTML = (sr, p) => (sr && Number.isFinite(sr.r) && p ? `<p class="small dim rv-spot-rating" data-spot-rating="${r0(sr.r)}" data-you="${r0(p.r)}">This spot: ${r0(sr.r)} · You: ${r0(p.r)}</p>` : '');
+export const spotLineHTML = (sr, p) => (sr && Number.isFinite(sr.r) && p ? `<p class="small dim rv-spot-rating" data-spot-rating="${r0(sr.r)}" data-you="${r0(p.r)}">Spot rating ${r0(sr.r)} · Your rating ${r0(p.r)}</p>` : '');
 
 // ---- seeded pieces ----
 export function rngOf(seed) { let s = 0; for (const ch of String(seed)) s = (Math.imul(s, 31) + ch.charCodeAt(0)) >>> 0; s = s || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }

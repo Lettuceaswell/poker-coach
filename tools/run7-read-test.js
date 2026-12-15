@@ -37,7 +37,7 @@ try {
   ok(!(await p.locator('[data-read-table]').first().isVisible().catch(() => false)), 'no question mid-hand (right after dealing)');
   ok(await playUntil(p, '[data-read-table]', 120000), 'question appears after the orbit');
   const txt = await p.locator('[data-read-table]').innerText();
-  ok(/Which seat is the (Calling station|Regular|Casual|Big fish|Maniac)\?/.test(txt), 'question text: ' + txt.split('\n')[1]);
+  ok(/Which seat is the (Calling station|Regular|Casual|Big fish|Maniac|Nit)\?/.test(txt), 'question text: ' + txt.split('\n')[1]);
   ok(await p.locator('[data-read-seat]').count() === 7, '7 tappable opponent seats');
   // B-039: the floor is the blind-guess rate (answer seats / 7, rounded down to 5), no preset value, Lock in waits for a seat AND a slider touch
   ok(await p.locator('input[type=range][data-read-conf]').evaluate(e => +e.min >= 5 && +e.min < 50 && e.max === '100' && e.classList.contains('untouched')), 'confidence slider runs from the blind-guess rate to 100, untouched');

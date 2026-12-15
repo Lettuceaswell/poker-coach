@@ -11,7 +11,7 @@ import { installPostLadder } from './club-post-ui.js';
 import { ruleBoxHTML } from './rules.js'; // W2-CURRICULUM R4: a lesson quotes its registry rule
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
-import { spotHabit } from './club-post-leaks.js';
+import { spotHabit, OTHER as LEAK_OTHER } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
 import { reasonFor, headHTML, lookAtHTML, timelineHTML } from './reason.js';
 import * as BRV from './br-view.js';
@@ -347,7 +347,7 @@ export function installClubLessons(ctx) {
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers data-collapsed>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
-        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${esc(hab.words)}${top ? ' (your top ClubWPT leak)' : ''}</p>
+        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${sp.leak === LEAK_OTHER ? 'none of your named leaks (a general spot)' : esc(hab.words)}${top ? ' (your top ClubWPT leak)' : ''}</p>
         ${hab.own ? `<p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p>` : ''}</div>`;
       wireNumbers(v);
       nextBar(v);

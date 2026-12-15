@@ -78,7 +78,7 @@ export async function openReview(ctx) {
   const line = ({ hand, d, g }) => `<div class="f-line rv-ok"><b>Hand ${hand.no}</b> ${tag(hand)} · ${hand.pos || ''} ${d.street} · ${AH.actionText(d)} · ${g.ungraded ? 'not graded' : 'fine'}</div>`;
   // B-019: an ungraded estimate flagged "likely mistake vs price" counts with the mistakes (no BB price, so it sorts after the priced ones)
   const miss = items.filter(x => x.g.table?.mistake || x.g.balanced?.mistake || x.g.likely).sort(AH.byCost), ok = items.filter(x => !miss.includes(x));
-  const rows = (miss.length ? `<div class="sec-h">Mistakes, costliest first · ${miss.length}</div>${miss.map(card).join('')}` : '')
+  const rows = (miss.length ? `<div class="sec-h">Mistakes in these ${items.length}, costliest first · ${miss.length}</div>${miss.map(card).join('')}` : '')
     + (ok.length ? `<details class="rv-oks"${miss.length ? '' : ' open'}><summary>No mistake: ${ok.length}</summary>${ok.map(line).join('')}</details>` : '');
   const asst = all.length - own.length;
   openPanel('Hand review', `<div class="feat" data-feature="review">

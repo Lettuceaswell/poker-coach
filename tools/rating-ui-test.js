@@ -116,7 +116,7 @@ if (part === 'all' || part === 'browser') {
     await pg.click('#clubHome [data-placement]');
     const P = await play(pg, '[data-placement-end]', tag, RN.look, null);
     ok(P.n === 15 && !P.hint, `${tag}: placement: ${P.n} spots, no hint button`);
-    ok(P.spotLine && /^This spot: \d+ · You: \d+$/.test(P.spotLine.trim()), `${tag}: reveal shows the spot line ("${P.spotLine}")`);
+    ok(P.spotLine && /^Spot rating \d+ · Your rating \d+$/.test(P.spotLine.trim()), `${tag}: reveal shows the spot line ("${P.spotLine}")`);
     const pe = await pg.evaluate(() => { const h = document.querySelector('[data-start-rating]'); return h && { t: h.textContent, r: h.dataset.startRating, m: document.querySelector('[data-placement-end]').textContent }; });
     ok(pe && /^Your starting Table Rating: \d+ ±\d+$/.test(pe.t.trim()) && /It firms up as you play drills and the check-up\./.test(pe.m), `${tag}: placement end: "${pe && pe.t.trim()}"`);
     { const c = await pg.evaluate(CONTRAST_FN, '[data-placement-end]'); ok(c.length === 0, `${tag}: placement end contrast ${c.slice(0, 3).join('; ')}`); }
