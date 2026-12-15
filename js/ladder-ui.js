@@ -10,7 +10,7 @@ import * as LS from './leakstate.js';
 import { strategyAt, reachAt, className } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { scenarios, walk } from './drills.js';
-import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, optName } from './drill-coach.js';
+import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, preflopCardHTML, optName } from './drill-coach.js';
 import { leakPlan, leakLabel, diffWeight, pickWeighted } from './skill.js';
 import { treeFor } from './coach.js';
 
@@ -209,8 +209,10 @@ export function installLadder(ctx) {
         const names = labels.map(l => l.replace(/\s+[\d.]+$/, ''));
         const mix = names.map((nm, k) => `${nm} ${Math.round(p[k] * 100)}%`).filter((_, k) => p[k] >= 0.01).join(' · ');
         const out = v.querySelector('.drill-out');
-        out.innerHTML = `<p><span class="grade ${gc}">${word}</span> ${className(cls)}: ${esc(mix)}</p>` + (isCp ? '' : `${revealMethodHTML(parts, lvl)}
-          <p class="cb-explain" data-coach="explain">${preflopExplain({ names, p, top: topK, k: i, cls: className(cls), pr, cost: '', pos: pr.pos })}</p>${ctx.gridHTML({ mixes: ctx.nodeMixes(st, node), mark: cls, reach })}`);
+        out.innerHTML = isCp ? `<p><span class="grade ${gc}">${word}</span> ${className(cls)}: ${esc(mix)}</p>`
+          : `${preflopCardHTML({ names, p, top: topK, k: i, cls: className(cls), pr, pos: pr.pos, word, gc })}${ctx.gridHTML({ mixes: ctx.nodeMixes(st, node), mark: cls, reach })}
+          <details class="sc-extra" data-mix><summary>The full mix</summary><p class="small">${className(cls)}: ${esc(mix)}</p><p class="small">${preflopExplain({ names, p, top: topK, k: i, cls: className(cls), pr, cost: '', pos: pr.pos })}</p></details>
+          <details class="sc-extra" data-method><summary>The method</summary>${revealMethodHTML(parts, lvl)}</details>`;
         answered(part, ok, v);
       });
       return;

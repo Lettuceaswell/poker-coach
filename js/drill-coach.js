@@ -110,6 +110,34 @@ export function preflopExplain({ names, p, top, k, cls, pr, cost, pos }) {
   return `${verdict} ${why} Balanced mix: ${mix} (Balanced plays ${names[top]} ${tf}% of the time). Stacks are 100 BB. ${cost}`.trim();
 }
 
+// READING.md: the 6-max preflop reveal as the spot card. The mix becomes one strategy bar (GTO Wizard's colour per action,
+// the same colours as the range grid), the method and the full mix sentence stay one tap away (the caller folds them).
+const escP = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ACT_CLS = (n) => (/^fold/i.test(n) ? 'mx-f' : /^(call|check|limp)/i.test(n) ? 'mx-c' : 'mx-r');
+export function preflopCardHTML({ names, p, top, k, cls, pr, pos, word, gc, costBB = 0 }) {
+  const lc = (x) => String(x).toLowerCase();
+  const tier = gc === 'r' ? (costBB >= 3 ? 'big' : 'mistake') : gc === 'y' ? 'close' : k === top ? 'right' : 'fine';
+  const T = { right: ['✓', 'Right'], fine: ['≈', 'Fine'], close: ['≈', 'Rare play'], mistake: ['✗', 'Mistake'], big: ['✗✗', 'Big mistake'] }[tier];
+  const cost = gc === 'r' && costBB > 0.05 ? `<span class="sc-cost">−${costBB.toFixed(1)} BB<small>per time, estimate</small></span>` : '';
+  const ci = labelCls(cls), grp = ci != null ? preflopGroup(ci) : null, seat = SEAT_WORDS[pos] || pos;
+  const price = pr.type === 'first' ? `raise to ${f1(pr.raiseTo)} BB into ${f1(pr.pot)} BB` : `${f1(pr.toCall)} BB to win ${f1(pr.pot)} BB`;
+  const row = (kk, v, c = '') => `<div class="sc-row${c ? ' ' + c : ''}"><span class="sc-k">${kk}</span><span class="sc-v">${v}</span></div>`;
+  const segs = names.map((n, i) => ({ n, f: p[i] })).filter(x => x.f >= 0.01);
+  const bar = `<div class="mx-bar" role="img" aria-label="${escP(segs.map(x => `${x.n} ${Math.round(x.f * 100)}%`).join(', '))}">${segs.map(x => `<i class="${ACT_CLS(x.n)}" style="flex:${x.f.toFixed(3)}"></i>`).join('')}</div>`
+    + `<div class="mx-t">${segs.map(x => `<span><b class="${ACT_CLS(x.n)}-t">■</b> ${escP(x.n)} <strong>${Math.round(x.f * 100)}%</strong></span>`).join('')}</div>`;
+  const edge = p[top] < 0.75;
+  const because = edge ? 'It sits at the edge: the plays are worth about the same, so Balanced mixes them' : 'The other plays lose value here';
+  return `<section class="why-head sc" data-why-head data-tier="${tier}"><div class="sc-verdict t-${tier} grade ${gc}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T[0]}</span><span class="sc-tier">${T[1]}</span>${cost}</div>`
+    + (k !== top ? `<div class="sc-vs" data-no-gl data-vs><span>You <strong>${escP(lc(names[k]))}</strong></span><span><span class="sc-arrow" aria-hidden="true">${gc === 'r' ? '→' : '≈'}</span> ${gc === 'r' ? 'Best' : 'Coach'} <strong class="kw-pick">${escP(lc(names[top]))}</strong></span></div>` : '')
+    + `<div class="sc-why why-reason" data-reason data-coach="explain">`
+    + row('Hand', `<span class="kw-hand">${escP(cls)}</span>${grp ? ` <span class="dim">(${escP(grp)})</span>` : ''}`)
+    + row('Spot', `${escP(seat.charAt(0).toUpperCase() + seat.slice(1))} · ${escP(price)}`)
+    + row('Mix', `<div class="mx">${bar}</div>`)
+    + row('Because', escP(because))
+    + row('So', `<strong class="kw-pick">${escP(names[top])}</strong> <em class="prov-tag" data-prov>solved</em>`, 'sc-so')
+    + `</div></section>`;
+}
+
 // ---------- postflop ----------
 const nameOf = (o) => o.replace(/\s+(to\s+)?[\d.]+$/, '');
 export const optName = nameOf;

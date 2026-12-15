@@ -430,6 +430,14 @@ body.desk .rp-net.up:not(#panel *) { color: #f2f2f5; }
 .tl-you { font-weight: 800; }
 .tl-agg { color: var(--info, #7fb0ff); }
 .tl-last { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* the strategy bar (GTO Wizard style): one colour per action, the same as the range grid */
+.mx { display: grid; gap: 5px; }
+.mx-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.mx-bar i { display: block; min-width: 3px; }
+.mx-r { background: #ff7a5c; } .mx-c { background: #6aa8ff; } .mx-f { background: rgba(255, 255, 255, .22); }
+.mx-r-t { color: #ff7a5c; } .mx-c-t { color: #6aa8ff; } .mx-f-t { color: var(--dim); }
+.mx-t { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+.mx-t strong { font-weight: 800; }
 /* the read, one chip per opponent */
 .rd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 6px; }
 .rd-chip { border: 1.5px solid var(--line); border-radius: 10px; padding: 3px 9px; font-size: 14px; line-height: 1.3; }

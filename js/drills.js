@@ -3,7 +3,7 @@
 import { treeFor, strategyAt, className, reachAt } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { EQ_VS_RANDOM } from './strength.js';
-import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain } from './drill-coach.js';
+import { fadeLevel, hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, preflopCardHTML } from './drill-coach.js';
 import { rewardFor, rewardHTML } from './reward.js';
 import * as SCH from './schedule.js';
 import { leakLine } from './drill-plan.js';
@@ -207,13 +207,14 @@ export async function openDrills(ctx) {
       const costTxt = f >= 0.15 ? 'Cost of your play versus the solver pick: 0 BB.' : `Cost of your play versus the solver pick: about ${cost.toFixed(2)} BB per time.`;
       const expl = preflopExplain({ names, p, top: topK, k: i, cls: className(cls), pr, cost: costTxt, pos: pr.pos });
       const rwd = rewardFor({ correct: i === topK, topFreq: p[topK], prior, now: H.typeAccuracy(typeKey), split: H.typeSplit(typeKey), review: !!item, label: sc.key });
-      body.querySelector('.drill-out').innerHTML = `<p><span class="grade ${gc}">${word}</span> ${className(cls)}: ${mix}</p>
-        ${revealMethodHTML(preflopParts(pr), lvl)}
-        <p class="cb-explain" data-coach="explain">${expl}</p>
+      // READING.md: verdict bar -> you vs best -> rows with the strategy bar; the full sentence, the method and the BB note fold away
+      const card = preflopCardHTML({ names, p, top: topK, k: i, cls: className(cls), pr, pos: pr.pos, word, gc, costBB: cost });
+      body.querySelector('.drill-out').innerHTML = `${card}
         ${rewardHTML(rwd)}
         ${gc === 'g' ? progressLine(H, typeKey, sc.key, lvl0) : ''}
-        ${bbLine}
-        ${gridHTML({ mixes: nodeMixes(S.strat, node), mark: cls, reach })}`;
+        ${gridHTML({ mixes: nodeMixes(S.strat, node), mark: cls, reach })}
+        <details class="sc-extra" data-mix><summary>The full mix and the cost note</summary><p class="small">${className(cls)}: ${mix}</p><p class="small">${expl}</p>${bbLine}</details>
+        <details class="sc-extra" data-method><summary>The method</summary>${revealMethodHTML(preflopParts(pr), lvl)}</details>`;
       const nb = document.createElement('div'); nb.className = 'drill-next-bar';
       nb.innerHTML = '<button class="btn primary wide drill-next">Next drill</button>';
       body.appendChild(nb);
