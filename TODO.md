@@ -25,7 +25,7 @@ Carried into phase A because they're truth bugs:
 1. ~~Counting defaults~~: shipped 2026-12-14 (CACHE v63): Home notice "N of your last M decisions didn't count" + one tap to "After I act" (old phones keep a saved coach 'always'; fresh installs were already "after").
 2. ~~Feature Swipe + Wave 1-2~~: shipped 2026-12-14 (CACHE v67): Table Rating on Home, placement test, weekly check-up (held-out pool, 63 clear bet answers so no button wins), rating moments, spot rating on reveal, warm-up.
 3. ~~Stage exams~~: shipped 2026-12-15 (CACHE v68), marks frozen in js/exams.js.
-4. Wave 3: edge serving (#5), BB/100 estimate (#9), rating history chart (#10).
+4. ~~Edge serving (#5), rating history (#10)~~: shipped 2026-12-15 (CACHE v69). Left: "Am I winning?" BB/100 estimate (#9): needs an honest model from decision cost to BB/100 hands, with a range.
 5. Real-phone check: bench.html + 3 screenshots on the iPhone 17e (about 10 min of Levi's time; the only Levi step).
 
 ## Later (one line each; detail in the archive or COMPARISON.md)

@@ -2510,7 +2510,7 @@ $('panelBody').addEventListener('click', (e) => {
 });
 $('menuLeaks').addEventListener('click', openLeaks);
 $('menuHands').addEventListener('click', openHands);
-$('menuProgress').addEventListener('click', () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()));
+$('menuProgress').addEventListener('click', () => openProgress());
 $('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); }); // B-011: aim at the leak the screen names
 // B-029: at the ClubWPT table the home Ladder tile shows the ClubWPT postflop ladder (club-post-ladder state(), the rungs the
 // tile opens), never the 6-max ladder. Returns true when it painted the tile (ladder-ui's refreshHome then leaves it alone).
@@ -2660,6 +2660,12 @@ async function checkupEnd(R, o = {}) {
     <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
   panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
 }
+// Progress: the rating history (#10) first, then the leak progress
+async function openProgress() {
+  const ck = RU.loadCheckup(); let byId = new Map();
+  if (Object.values(ck.weeks).some(w => w.stamp)) { try { byId = new Map((await CLUBL.checkupSpots()).map(s => [s.id, s])); } catch { /* heads fall back to ids */ } }
+  openPanel('Progress', RU.historyHTML(RT.load().log, ck.weeks, EX.passed(ck.weeks), (id) => byId.get(id)) + progressPanelHTML() + clubProgressHTML());
+}
 // Today (js/today.js): the daily session
 const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
@@ -2769,7 +2775,7 @@ $('menu').addEventListener('click', (e) => {
   if (e.target.closest('#clubHome [data-placement]')) { markClubMoments(); startPlacement(); return; }
   if (e.target.closest('#clubHome [data-checkup-go]')) { markClubMoments(); startCheckup(); return; }
   const go = e.target.closest('#clubHome [data-go], #sixClimb [data-go]');
-  if (go) { if (go.dataset.go === 'leaks') openLeaks(); else if (go.dataset.go === 'lab') openLab(featCtx()); else openPanel('Progress', progressPanelHTML() + clubProgressHTML()); }
+  if (go) { if (go.dataset.go === 'leaks') openLeaks(); else if (go.dataset.go === 'lab') openLab(featCtx()); else openProgress(); }
 });
 // B-225 / B-115 a: the leak card. ClubWPT: the postflop top leak leads (the priority), preflop is one small line under it.
 // Its header says "Why you're losing" only while he is losing; otherwise "What to fix first".
@@ -2899,7 +2905,7 @@ const analysisCtx = () => ({
   heroTurn: () => heroTurn, cs: () => cs, markAssisted, sitOf: preflopSit, handRows,
   tools: {
     coach: () => { if (heroTurn && cs) openCoachPanel(); }, hands: openHands, leaks: openLeaks,
-    progress: () => openPanel('Progress', progressPanelHTML() + clubProgressHTML()),
+    progress: () => openProgress(),
     library: () => openLibrary(featCtx()), lab: () => openLab(featCtx()), review: () => openReview(featCtx()),
     report: () => openReport(featCtx()), export: () => openExport(featCtx()),
   },

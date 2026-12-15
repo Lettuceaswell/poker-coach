@@ -1557,3 +1557,13 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rv-spot-rating { margin: 4px 0; font-variant-numeric: tabular-nums; }
 .ex-line p { margin: 6px 0 0; }
 .ex-pass b { display: inline-block; background: #0f7a3d; color: #fff; padding: 4px 10px; border-radius: 8px; }
+.rh { margin-bottom: 18px; }
+.rh-chart { display: block; margin: 6px 0; color: inherit; }
+.rh-line { stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.rh-band { fill: currentColor; opacity: .12; }
+.rh-dot { fill: currentColor; }
+.rh-dot.rh-exam { fill: #0f7a3d; stroke: currentColor; stroke-width: 1.5; }
+.rh-flag, .rh-ax { font-size: 10px; fill: currentColor; }
+.rh-week summary { padding: 8px 0; cursor: pointer; }
+.rh-pass { white-space: nowrap; background: #0f7a3d; color: #fff; padding: 1px 6px; border-radius: 6px; }
+.rh-miss { margin: 0 0 8px 18px; padding: 0; font-size: 14px; }

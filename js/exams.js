@@ -14,7 +14,7 @@ export function stampWeek(w, spots, p) {
   const btn = { fold: 0, call: 0, bet: 0 };
   for (const a of w.answers) { const sp = byId.get(a.id); if (!sp) continue; const P = itemPolicies(sp); for (const b in btn) btn[b] += P[b] ? 1 : 0; }
   const per100 = Math.round(1000 * w.answers.reduce((x, a) => x + (a.lossBB || 0), 0) / Math.max(1, n)) / 10;
-  return { k, n, per100, best: Math.max(...Object.values(btn)), beat: k > Math.max(...Object.values(btn)), r: p ? Math.round(p.r) : null, rd: p ? Math.round(p.rd) : null };
+  return { t: Date.now(), k, n, per100, best: Math.max(...Object.values(btn)), beat: k > Math.max(...Object.values(btn)), r: p ? Math.round(p.r) : null, rd: p ? Math.round(p.rd) : null };
 }
 // -> { 1: week, 2: week, 3: week } for the exams passed, in order
 export function passed(weeks) {

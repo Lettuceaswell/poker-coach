@@ -154,7 +154,11 @@ export function isFlat(sp) {
 const pickRand = (arr, rng) => arr.splice(Math.floor(rng() * arr.length), 1)[0];
 // spots: [{id, leak, nPlayers}]; topLeak: leak id or null; n: items in the session (incl. lessons).
 // -> {slots:[{kind:'post', spot}|{kind:'lesson'}], top, mw, lessons}
-export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true, shareN = 0 } = {}) {
+// edge serving (PHASE-B #5, desirable difficulty / zone of proximal development): with a rating, new spots he'd get right
+// EDGE_LO-EDGE_HI of the time (Glicko expected score vs the spot's rating) are drawn first; unrated (close) spots count as in band
+export const EDGE_LO = 0.70, EDGE_HI = 0.85;
+export const edgeOf = (p, sp) => { const r = p && spotRating(sp); return r ? RT.expect(p, r) : null; };
+export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random, due = [], seen = new Set(), lessons = true, shareN = 0, edge = null } = {}) {
   const spots = spots0.filter(s => !isFlat(s)), nq = shareN || n; // nq: the size the top-leak / multiway / active shares are taken of (planDay counts its lesson slot)
   // one old preflop lesson in sessions of 12+ (at most 20%; the top-leak and multiway shares leave room for no more when the top leak is heads-up only)
   const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
@@ -175,6 +179,8 @@ export function planSession(spots0, { topLeak = null, n = 12, rng = Math.random,
     const p = pools.get(key); if (!p || !p.length) return null;
     const unseen = p.filter(s => !seen.has(s.id)); let pool = unseen.length ? unseen : p;
     const pm = pool.filter(passMiss); if (pm.length) pool = pm;
+    if (edge) { const inB = pool.filter(z => { const e = edgeOf(edge, z); return e == null || (e >= EDGE_LO && e <= EDGE_HI); });
+      if (inB.length) pool = inB; else { const d = (z) => Math.abs(edgeOf(edge, z) - (EDGE_LO + EDGE_HI) / 2); pool = pool.slice().sort((a, b) => d(a) - d(b)).slice(0, Math.max(1, Math.ceil(pool.length / 3))); } }
     const s = pool[Math.floor(rng() * pool.length)]; p.splice(p.indexOf(s), 1); return s;
   };
   const chosen = [];
@@ -319,7 +325,7 @@ export function twinOf(spot, pool, { used = new Set(), items = {}, shown = {}, d
 // The day's set. n items in all (a lesson slot counts); reviews first, up to the daily cap, as siblings; new spots take the rest, and
 // fewer of them while the backlog is over the cap; a new spot is never one that is scheduled or was shown in the last SEEN_DAYS days
 // (the set is shorter rather than a repeat). -> planSession's plan + {reviews, backlog, heavy, short}
-export function planDay(spots0, { topLeak = null, n = 12, rng = Math.random, day = dayOf(), lessons = true, shortOnly = false, strata = true } = {}) {
+export function planDay(spots0, { topLeak = null, n = 12, rng = Math.random, day = dayOf(), lessons = true, shortOnly = false, strata = true, edge = RT.get('table') } = {}) {
   const spots = spots0.filter(s => !isFlat(s)), o = load();
   const nLess = lessons && n >= 12 ? 1 : 0, nPost = n - nLess;
   const dueIt = dueItems(day, spots), capLeft = Math.max(0, REVIEW_CAP - reviewsToday(day)), heavy = dueIt.length > REVIEW_CAP;
@@ -335,7 +341,7 @@ export function planDay(spots0, { topLeak = null, n = 12, rng = Math.random, day
   }
   const newN = nPost - revSlots.length;
   const fresh = spots.filter(s => !used.has(s.id) && !o.items[s.id] && !(o.shown[s.id] > day - SEEN_DAYS));
-  const np = newN > 0 && fresh.length ? planSession(fresh, { topLeak, n: newN, rng, due: [], seen: new Set(), lessons: false, shareN: newN + nLess }) : { slots: [], top: 0, mw: 0 };
+  const np = newN > 0 && fresh.length ? planSession(fresh, { topLeak, n: newN, rng, due: [], seen: new Set(), lessons: false, shareN: newN + nLess, edge }) : { slots: [], top: 0, mw: 0 };
   const slots = [...revSlots, ...np.slots];
   if (strata) { balanceStrata(slots, fresh, topLeak); unrateOverStrata(slots); }
   for (let i = 0; i < nLess; i++) slots.splice(Math.min(slots.length, 2 + Math.floor((i + 1) * slots.length / (nLess + 1)) - 1), 0, { kind: 'lesson' });

@@ -886,3 +886,7 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - Marks frozen (Levi: "your call") in `js/exams.js`: 1 beat every button on a check-up; 2 rating >= 1450 + two check-ups in a row <= 6.5 BB/decision; 3 rating >= 1575, band <= ±160, two in a row <= 5 BB. The gauge now reads them from there.
 - A finished check-up week is stamped once (score, rating, best one-button score on the same spots). The check-up end shows a green "Exam N passed" badge and the next exam in plain words; the Home rating card shows the next exam once the rating is no longer provisional.
 - Test: `node tools/exams-test.js`, `node tools/rating-ui-test.js`.
+
+## Edge serving + rating history (2026-12-15, CACHE v69, ROADMAP B #5 #10)
+- Edge serving: with a Table Rating, Today's new spots are drawn first from those he'd get right 70-85% of the time (Glicko expected score vs the spot rating; close spots count as in band; quotas and top-leak share unchanged). At 1400: 42% of rated new spots in band vs 6% without; a 1800 player gets spots ~260 points harder. Test: `node tools/edge-test.js`.
+- Rating history on Progress (top): rating line with a shaded "how sure" band, check-up dots, exam flags; one row per check-up week (score, BB lost a decision, exam pass) that opens to that week's misses. Check-up stamps now carry their time. Test: `node tools/history-test.js` (2 looks x 2 sizes, contrast, no sideways scroll).

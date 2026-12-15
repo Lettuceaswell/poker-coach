@@ -166,3 +166,34 @@ export function checkupResultHTML(cur, prev) {
     <p data-checkup-cost>You lost ${(cur.per100 / 100).toFixed(1)} BB per decision on average <em class="alab">vs this table</em></p>
     ${prev ? `<p class="small" data-checkup-last="${prev.per100}" data-checkup-dir="${cmp}">${cmp === 'the same' ? `Same as last week (${(prev.per100 / 100).toFixed(1)} BB).` : `Last week ${(prev.per100 / 100).toFixed(1)} BB. ${cmp === 'better' ? 'Better: you lose less now.' : 'Worse: you lose more now.'}`}</p>` : '<p class="small dim">Lower is better. Next week you can compare.</p>'}`;
 }
+
+// ---- the rating history (#10): Progress chart over time, band shading, check-up dots, exam flags; one row per check-up week,
+// open it for that week's misses. log = RT.load().log, weeks = loadCheckup().weeks, at = exams passed ({n: week}),
+// spotOf(id) -> the check-up spot (for the misses' one-line heads)
+export function historySeries(log, track = 'table') {
+  const L = (log || []).filter(x => x.track === track && Number.isFinite(x.t)), by = new Map();
+  for (const x of L) by.set(Math.floor(x.t / DAY), { day: Math.floor(x.t / DAY), r: x.r1, u: 2 * x.rd }); // u: the band half-width
+  return [...by.values()].sort((a, b) => a.day - b.day);
+}
+export function historyHTML(log, weeks = {}, at = {}, spotOf = () => null) {
+  const pts = historySeries(log), W = Object.keys(weeks).sort().filter(wk => weeks[wk].stamp);
+  if (pts.length < 2 && !W.length) return '<section class="rh" data-rating-history="0"><h3>Table Rating over time</h3><p class="small dim">Your chart starts after a few days of rated play.</p></section>';
+  const w = 320, h = 150, pad = 30;
+  const dots = W.map(wk => { const s = weeks[wk].stamp; return { wk, s, day: s.t ? Math.floor(s.t / DAY) : null, r: s.r }; }).filter(d => d.day != null && Number.isFinite(d.r));
+  const days = [...pts.map(p => p.day), ...dots.map(d => d.day)], d0 = Math.min(...days), dn = Math.max(1, Math.max(...days) - d0);
+  const vals = [...pts.map(p => p.r), ...dots.map(d => d.r)]; // the axis follows the line and dots; the early wide band is clipped
+  const lo = Math.floor((Math.min(...vals) - 60) / 50) * 50, hi = Math.ceil((Math.max(...vals) + 60) / 50) * 50;
+  const X = (d) => pad + (w - pad - 6) * (d - d0) / dn, Y = (r) => h - 16 - (h - 26) * (Math.min(hi, Math.max(lo, r)) - lo) / (hi - lo);
+  const line = pts.map(p => `${X(p.day).toFixed(1)},${Y(p.r).toFixed(1)}`).join(' ');
+  const band = pts.length >= 2 ? [...pts.map(p => `${X(p.day).toFixed(1)},${Y(p.r + p.u).toFixed(1)}`), ...pts.slice().reverse().map(p => `${X(p.day).toFixed(1)},${Y(p.r - p.u).toFixed(1)}`)].join(' ') : '';
+  const exWeek = Object.fromEntries(Object.entries(at).map(([n, wk]) => [wk, +n]));
+  const svg = `<svg class="rh-chart" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Table Rating from ${r0(pts[0] ? pts[0].r : dots[0].r)} to ${r0(pts.length ? pts[pts.length - 1].r : dots[dots.length - 1].r)}, shaded band = how sure the number is">
+    <text x="2" y="${Y(hi) + 4}" class="rh-ax">${hi}</text><text x="2" y="${Y(lo)}" class="rh-ax">${lo}</text>
+    ${band ? `<polygon points="${band}" class="rh-band"/>` : ''}${pts.length >= 2 ? `<polyline points="${line}" class="rh-line" fill="none"/>` : ''}
+    ${dots.map(d => `<circle cx="${X(d.day).toFixed(1)}" cy="${Y(d.r).toFixed(1)}" r="5" class="rh-dot${exWeek[d.wk] ? ' rh-exam' : ''}" data-rh-dot="${d.wk}"/>${exWeek[d.wk] ? `<text x="${X(d.day).toFixed(1)}" y="${(Y(d.r) - 9).toFixed(1)}" text-anchor="middle" class="rh-flag">Exam ${exWeek[d.wk]}</text>` : ''}`).join('')}</svg>`;
+  const rows = W.slice().reverse().map(wk => { const x = weeks[wk], s = x.stamp, miss = x.answers.filter(a => !a.ok);
+    return `<details class="rh-week" data-rh-week="${wk}"><summary><b>${s.k} of ${s.n}</b> · ${(s.per100 / 100).toFixed(1)} BB lost a decision${exWeek[wk] ? ` · <span class="rh-pass">Exam ${exWeek[wk]} passed</span>` : ''}<span class="small dim"> · week ${esc(wk.split('-W')[1])}</span></summary>
+      ${miss.length ? `<ul class="rh-miss">${miss.map(a => { const sp = spotOf(a.id); return `<li>${esc(sp ? spotHead(sp) : 'spot ' + a.id)}: cost ${(a.lossBB || 0).toFixed(1)} BB</li>`; }).join('')}</ul>` : '<p class="small">No misses.</p>'}</details>`; }).join('');
+  return `<section class="rh" data-rating-history="${pts.length}" data-rh-weeks="${W.length}"><h3>Table Rating over time <em class="alab">vs this table</em></h3>${svg}
+    <p class="small dim">Line: your rating. Shade: how sure the number is (it narrows as you play). Dots: weekly check-ups.</p>${rows ? `<h4>Check-ups</h4>${rows}` : ''}</section>`;
+}
