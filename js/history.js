@@ -32,6 +32,13 @@ export const handMistake = (h) => (h.decisions || []).some(d => (d.pool ? d.pool
 export function findHand(key) { const k = String(key); const [m, n] = k.includes(':') ? k.split(':') : ['s', k]; return (m === 'c' ? CLUB.hands() : db.hands).find(h => h.no === +n) || null; }
 export const clubLeaks = () => CLUB.leaks();
 let cur = null;
+// v12-why (gauge tools/score/v12-why): two facts the why tag reads, ClubWPT only and going forward. turnStart() is called when his turn shows;
+// logDecision then stamps rec.ms (how long he took, capped). beginHand stamps hand.sit, the time its sitting began: a hand dealt less than
+// SIT_GAP after the previous stored one takes that hand's sit, a later one starts a new sitting. A hand after a stored hand with no sit gets
+// none (the sitting began before the field existed), so nothing about an old hand is ever guessed.
+export const SIT_GAP = 30 * 60e3, MS_CAP = 120000;
+let turnT0 = 0;
+export function turnStart() { turnT0 = Date.now(); }
 
 // mode 'clubwpt': the hand, its decisions, leaks and chances go to the ClubWPT stores (club-store.js, chances.js); default = 6-max
 export function beginHand(game, mode) {
@@ -44,7 +51,11 @@ export function beginHand(game, mode) {
     // stack before the blinds went in, so blind hands show their real result
     start: game.players[heroI].stack + game.players[heroI].totalIn, bb: game.bb, decisions: [],
   };
-  if (club) cur.mode = 'clubwpt';
+  if (club) {
+    cur.mode = 'clubwpt';
+    const prev = CLUB.hands().at(-1);
+    if (!prev || cur.t - prev.t >= SIT_GAP) cur.sit = cur.t; else if (prev.sit != null) cur.sit = prev.sit;
+  }
 }
 
 // rec: { street, mix, pick, chosen: 't', label, grade, cls, quality, nodeId, facts, need, eq, values, sit }
@@ -54,6 +65,8 @@ export function logDecision(rec) {
     // HEAL B-162: ClubWPT chances, leaks and the vs-this-table record are written when the hand is SAVED (endHand), so a
     // mid-hand reload that drops the hand leaves no orphan mistake behind
     rec.mode = 'clubwpt';
+    if (turnT0 && !rec.auto) rec.ms = Math.min(Date.now() - turnT0, MS_CAP); // v12-why
+    turnT0 = 0;
     cur.decisions.push(rec);
     CLUB.load().live = cur;
     CLUB.persist();

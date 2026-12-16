@@ -1193,7 +1193,7 @@ async function loop() {
         } else {
           userSized = false;
           pickDefault(L);
-          heroTurn = true;
+          heroTurn = true; H.turnStart(); /* v12-why: decision time starts when his turn shows */
           render();
           const d = await new Promise(r => { heroResolve = r; });
           heroTurn = false;
