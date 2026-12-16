@@ -87,6 +87,7 @@ Steps:
 5. Mark the tilt reads as speculative in SPEC.md where the evidence is thin (CLAUDE.md rule).
 
 ### D. Diagnostic questions (phase C; new feature; moves: fixing one cause behind several leaks)
+**DONE 2026-12-16 (branch leaks3/diag; gauge v12-diag, `tools/score/v12-diag/`; LOG "Diagnostic questions behind the leaks"; SPEC "Diagnostic questions behind the leaks"; CONCEPTS.md "The hinge card"). Six gaps built; three left out for lack of an honest engine number (reasons in SPEC). Not shipped: add `js/diag.js` and `data/diag-bank.json` to `sw.js` FILES with the CACHE bump. Steps below kept for the record.**
 Research section 3b lists ten underlying gaps (can't work out the price, miscounts outs, hand strength doesn't shrink
 multiway, misreads what a big bet means, ...), each with a question that isolates it.
 1. Write 3-5 questions per gap where every wrong option maps to one named misunderstanding (hinge questions: Wiliam, R20).
