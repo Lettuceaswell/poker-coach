@@ -151,3 +151,28 @@ Seeds 1 to 5 each. Every gap's 5 questions are served by `questionsFor(gap, seed
   25 strings, 0 breaks. (e) `GAPS[g].name` is written lower case so it reads inside a sentence; the block, the intro and the results quote it.
   (f) After a set ends, the leaks screen under the result no longer shows the block (`js/diag.js` removes the `[data-diag]` element), so Back
   does not offer a set just answered.
+- **Ruling 3 (2026-12-16, content fixes after an independent poker review that confirmed every right answer; nothing loosened).** The builder
+  (`tools/build-diag-bank.js`) was changed and the bank rebuilt; the checker gained five assertions. **New assertions, per gap unless noted:**
+  (A) every sum, product and quotient an explanation shows is true as shown: the plan terms add up exactly to the total shown (a flop + turn + river
+  line, to the hundredth) and that total rounds to the right option; the price "pot with his bet" and "your call makes it" lines are P + B and P + 2B; the
+  bluff win / lose / divide line is P, B and P + B; the outs line is flush + straight - both = the count; each quotient rounds to the right option; a
+  plan, price, bluff or outs explanation with no such line fails. (E) no wrong option equals a number its question prints; the one exemption is
+  `mw-same`, whose rule is defined as repeating the printed heads-up chance. (V, bank) no right answer and no set of four numbers repeats in a gap's 10
+  more than ceil(10 / V) times, where V is the number of different right answers (or number sets) the frozen pools can give that gap (price 5, bluff 5,
+  range 5 answers and 6 sets, outs 3 answers and 4 sets, multiway and plan at least 10: so 2, 2, 2, 4/3, 1, 1). (V, served) a served set of 5 repeats no
+  right answer and no number set more than ceil(5 / what the bank holds), checked over 400 seeds per gap: a gap whose bank holds 5 different answers
+  always serves 5 different ones. `questionsFor` now picks that way (the seeded order, skipping a question that would break the cap).
+  **Why V is not "never repeats":** a price answer depends on the bet fraction alone and a bluff answer likewise, the pool has five fractions (1/4 to 3/4),
+  so five answers is all the pool can give; a draw sharing cards with a straight draw leaves K = 15 (open-ended) or 12 (gutshot) of 47 or 46 cards, so
+  three answers; a range count with 2 to 4 cards of each rank left leaves 4, 6, 8, 9 and 12. Ten questions cannot all differ there; each pool value is
+  now used at most twice (outs at most 4, over three answers), on different pots, suits and ranks, and a served set of five never repeats one where the bank
+  can avoid it. Widening the pools would be a claim change and is left to the overseer (the other `SIZES` entries 1, 1.5 and 2 would add at most three answers).
+  **Bank changes:** (1) every plan explanation now shows each term to the hundredth and the total as their exact sum ("9 + 13.5 + 20.25 = 42.75, or 42.8 BB to the
+  nearest tenth"), and a spot is used only when that sum rounds to the right option (the review's 43.6, 70.2 and 54.4 cases). (2) The plan pool is now a quarter,
+  two thirds and three quarters of the pot: at a third, three flop bets equal the printed flop pot, at a half they equal the flop and turn bets together, so
+  both made a wrong option equal a printed number or another option; the old pool line "1/3, 2/3, 3/4" in the checker became "1/4, 1/3, 2/3, 3/4" (1/4 is a
+  `SIZES` entry already used by price and bluff; this widens the allowed inputs and adds a stricter test, no check was weakened). (3) The price and bluff
+  questions say "Ignore the rake."; the Concept cards they link to (potodds, alpha) never mention rake, so nothing contradicts it. (4) All ten bluff questions are
+  on the river ("If he calls, you lose B" is only true there). (5) Each price and bluff fraction is used exactly twice, range uses each of its five answers
+  twice, outs spreads its four shapes 3, 3, 2, 2, multiway takes distinct right answers; "an 18 BB pot" reads right. Also: the checker's plan `facts` now carry
+  the three recomputed bets (used by A).

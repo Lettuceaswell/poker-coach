@@ -8,44 +8,77 @@
     "id": "price-1",
     "gap": "price",
     "given": {
-     "P": 18,
-     "B": 13.5,
-     "f": 0.75
+     "P": 6,
+     "B": 4,
+     "f": 0.6666666666666666
     },
-    "q": "Villain bets 13.5 BB into a 18 BB pot. How often must your hand win for a call to break even?",
+    "q": "Villain bets 4 BB into a 6 BB pot. Ignore the rake. How often must your hand win for a call to break even?",
     "choices": [
      {
-      "label": "30 percent",
-      "n": 30,
+      "label": "29 percent",
+      "n": 29,
       "ok": true
      },
      {
-      "label": "75 percent",
-      "n": 75,
+      "label": "67 percent",
+      "n": 67,
       "m": "price-ratio"
      },
      {
-      "label": "43 percent",
-      "n": 43,
+      "label": "40 percent",
+      "n": 40,
       "m": "price-left-out"
      },
      {
-      "label": "57 percent",
-      "n": 57,
+      "label": "60 percent",
+      "n": 60,
       "m": "price-defend"
      }
     ],
-    "explain": "The pot with his bet is 31.5 BB. Your call makes it 45 BB. 13.5 ÷ 45 = 30 percent."
+    "explain": "The pot with his bet is 10 BB. Your call makes it 14 BB. 4 ÷ 14 = 29 percent."
    },
    {
     "id": "price-2",
+    "gap": "price",
+    "given": {
+     "P": 24,
+     "B": 12,
+     "f": 0.5
+    },
+    "q": "The pot is 24 BB. Villain bets half the pot. Ignore the rake. What chance to win does a call need?",
+    "choices": [
+     {
+      "label": "25 percent",
+      "n": 25,
+      "ok": true
+     },
+     {
+      "label": "50 percent",
+      "n": 50,
+      "m": "price-ratio"
+     },
+     {
+      "label": "33 percent",
+      "n": 33,
+      "m": "price-left-out"
+     },
+     {
+      "label": "67 percent",
+      "n": 67,
+      "m": "price-defend"
+     }
+    ],
+    "explain": "The pot with his bet is 36 BB. Your call makes it 48 BB. 12 ÷ 48 = 25 percent."
+   },
+   {
+    "id": "price-3",
     "gap": "price",
     "given": {
      "P": 36,
      "B": 24,
      "f": 0.6666666666666666
     },
-    "q": "The pot is 36 BB. Villain bets two thirds of the pot. What chance to win does a call need?",
+    "q": "It is the turn. The pot is 36 BB and he bets 24 BB. Ignore the rake. What chance to win makes a call break even?",
     "choices": [
      {
       "label": "29 percent",
@@ -71,113 +104,14 @@
     "explain": "The pot with his bet is 60 BB. Your call makes it 84 BB. 24 ÷ 84 = 29 percent."
    },
    {
-    "id": "price-3",
-    "gap": "price",
-    "given": {
-     "P": 18,
-     "B": 6,
-     "f": 0.3333333333333333
-    },
-    "q": "It is the turn. The pot is 18 BB and he bets 6 BB. What chance to win makes a call break even?",
-    "choices": [
-     {
-      "label": "20 percent",
-      "n": 20,
-      "ok": true
-     },
-     {
-      "label": "33 percent",
-      "n": 33,
-      "m": "price-ratio"
-     },
-     {
-      "label": "25 percent",
-      "n": 25,
-      "m": "price-left-out"
-     },
-     {
-      "label": "75 percent",
-      "n": 75,
-      "m": "price-defend"
-     }
-    ],
-    "explain": "The pot with his bet is 24 BB. Your call makes it 30 BB. 6 ÷ 30 = 20 percent."
-   },
-   {
     "id": "price-4",
     "gap": "price",
     "given": {
-     "P": 24,
-     "B": 6,
-     "f": 0.25
-    },
-    "q": "Villain bets 6 BB into a 24 BB pot. How often must your hand win for a call to break even?",
-    "choices": [
-     {
-      "label": "17 percent",
-      "n": 17,
-      "ok": true
-     },
-     {
-      "label": "25 percent",
-      "n": 25,
-      "m": "price-ratio"
-     },
-     {
-      "label": "20 percent",
-      "n": 20,
-      "m": "price-left-out"
-     },
-     {
-      "label": "80 percent",
-      "n": 80,
-      "m": "price-defend"
-     }
-    ],
-    "explain": "The pot with his bet is 30 BB. Your call makes it 36 BB. 6 ÷ 36 = 17 percent."
-   },
-   {
-    "id": "price-5",
-    "gap": "price",
-    "given": {
      "P": 30,
-     "B": 20,
-     "f": 0.6666666666666666
-    },
-    "q": "The pot is 30 BB. Villain bets two thirds of the pot. What chance to win does a call need?",
-    "choices": [
-     {
-      "label": "29 percent",
-      "n": 29,
-      "ok": true
-     },
-     {
-      "label": "67 percent",
-      "n": 67,
-      "m": "price-ratio"
-     },
-     {
-      "label": "40 percent",
-      "n": 40,
-      "m": "price-left-out"
-     },
-     {
-      "label": "60 percent",
-      "n": 60,
-      "m": "price-defend"
-     }
-    ],
-    "explain": "The pot with his bet is 50 BB. Your call makes it 70 BB. 20 ÷ 70 = 29 percent."
-   },
-   {
-    "id": "price-6",
-    "gap": "price",
-    "given": {
-     "P": 12,
-     "B": 6,
+     "B": 15,
      "f": 0.5
     },
-    "q": "It is the turn. The pot is 12 BB and he bets 6 BB. What chance to win makes a call break even?",
+    "q": "Villain bets 15 BB into a 30 BB pot. Ignore the rake. How often must your hand win for a call to break even?",
     "choices": [
      {
       "label": "25 percent",
@@ -200,50 +134,50 @@
       "m": "price-defend"
      }
     ],
-    "explain": "The pot with his bet is 18 BB. Your call makes it 24 BB. 6 ÷ 24 = 25 percent."
+    "explain": "The pot with his bet is 45 BB. Your call makes it 60 BB. 15 ÷ 60 = 25 percent."
    },
    {
-    "id": "price-7",
-    "gap": "price",
-    "given": {
-     "P": 18,
-     "B": 12,
-     "f": 0.6666666666666666
-    },
-    "q": "Villain bets 12 BB into a 18 BB pot. How often must your hand win for a call to break even?",
-    "choices": [
-     {
-      "label": "29 percent",
-      "n": 29,
-      "ok": true
-     },
-     {
-      "label": "67 percent",
-      "n": 67,
-      "m": "price-ratio"
-     },
-     {
-      "label": "40 percent",
-      "n": 40,
-      "m": "price-left-out"
-     },
-     {
-      "label": "60 percent",
-      "n": 60,
-      "m": "price-defend"
-     }
-    ],
-    "explain": "The pot with his bet is 30 BB. Your call makes it 42 BB. 12 ÷ 42 = 29 percent."
-   },
-   {
-    "id": "price-8",
+    "id": "price-5",
     "gap": "price",
     "given": {
      "P": 24,
-     "B": 18,
+     "B": 8,
+     "f": 0.3333333333333333
+    },
+    "q": "The pot is 24 BB. Villain bets a third of the pot. Ignore the rake. What chance to win does a call need?",
+    "choices": [
+     {
+      "label": "20 percent",
+      "n": 20,
+      "ok": true
+     },
+     {
+      "label": "33 percent",
+      "n": 33,
+      "m": "price-ratio"
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "price-left-out"
+     },
+     {
+      "label": "75 percent",
+      "n": 75,
+      "m": "price-defend"
+     }
+    ],
+    "explain": "The pot with his bet is 32 BB. Your call makes it 40 BB. 8 ÷ 40 = 20 percent."
+   },
+   {
+    "id": "price-6",
+    "gap": "price",
+    "given": {
+     "P": 18,
+     "B": 13.5,
      "f": 0.75
     },
-    "q": "The pot is 24 BB. Villain bets three quarters of the pot. What chance to win does a call need?",
+    "q": "It is the turn. The pot is 18 BB and he bets 13.5 BB. Ignore the rake. What chance to win makes a call break even?",
     "choices": [
      {
       "label": "30 percent",
@@ -266,17 +200,50 @@
       "m": "price-defend"
      }
     ],
-    "explain": "The pot with his bet is 42 BB. Your call makes it 60 BB. 18 ÷ 60 = 30 percent."
+    "explain": "The pot with his bet is 31.5 BB. Your call makes it 45 BB. 13.5 ÷ 45 = 30 percent."
    },
    {
-    "id": "price-9",
+    "id": "price-7",
+    "gap": "price",
+    "given": {
+     "P": 12,
+     "B": 3,
+     "f": 0.25
+    },
+    "q": "Villain bets 3 BB into a 12 BB pot. Ignore the rake. How often must your hand win for a call to break even?",
+    "choices": [
+     {
+      "label": "17 percent",
+      "n": 17,
+      "ok": true
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "price-ratio"
+     },
+     {
+      "label": "20 percent",
+      "n": 20,
+      "m": "price-left-out"
+     },
+     {
+      "label": "80 percent",
+      "n": 80,
+      "m": "price-defend"
+     }
+    ],
+    "explain": "The pot with his bet is 15 BB. Your call makes it 18 BB. 3 ÷ 18 = 17 percent."
+   },
+   {
+    "id": "price-8",
     "gap": "price",
     "given": {
      "P": 30,
      "B": 22.5,
      "f": 0.75
     },
-    "q": "It is the turn. The pot is 30 BB and he bets 22.5 BB. What chance to win makes a call break even?",
+    "q": "The pot is 30 BB. Villain bets three quarters of the pot. Ignore the rake. What chance to win does a call need?",
     "choices": [
      {
       "label": "30 percent",
@@ -302,37 +269,70 @@
     "explain": "The pot with his bet is 52.5 BB. Your call makes it 75 BB. 22.5 ÷ 75 = 30 percent."
    },
    {
-    "id": "price-10",
+    "id": "price-9",
     "gap": "price",
     "given": {
-     "P": 24,
-     "B": 16,
-     "f": 0.6666666666666666
+     "P": 30,
+     "B": 10,
+     "f": 0.3333333333333333
     },
-    "q": "Villain bets 16 BB into a 24 BB pot. How often must your hand win for a call to break even?",
+    "q": "It is the turn. The pot is 30 BB and he bets 10 BB. Ignore the rake. What chance to win makes a call break even?",
     "choices": [
      {
-      "label": "29 percent",
-      "n": 29,
+      "label": "20 percent",
+      "n": 20,
       "ok": true
      },
      {
-      "label": "67 percent",
-      "n": 67,
+      "label": "33 percent",
+      "n": 33,
       "m": "price-ratio"
      },
      {
-      "label": "40 percent",
-      "n": 40,
+      "label": "25 percent",
+      "n": 25,
       "m": "price-left-out"
      },
      {
-      "label": "60 percent",
-      "n": 60,
+      "label": "75 percent",
+      "n": 75,
       "m": "price-defend"
      }
     ],
-    "explain": "The pot with his bet is 40 BB. Your call makes it 56 BB. 16 ÷ 56 = 29 percent."
+    "explain": "The pot with his bet is 40 BB. Your call makes it 50 BB. 10 ÷ 50 = 20 percent."
+   },
+   {
+    "id": "price-10",
+    "gap": "price",
+    "given": {
+     "P": 36,
+     "B": 9,
+     "f": 0.25
+    },
+    "q": "Villain bets 9 BB into a 36 BB pot. Ignore the rake. How often must your hand win for a call to break even?",
+    "choices": [
+     {
+      "label": "17 percent",
+      "n": 17,
+      "ok": true
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "price-ratio"
+     },
+     {
+      "label": "20 percent",
+      "n": 20,
+      "m": "price-left-out"
+     },
+     {
+      "label": "80 percent",
+      "n": 80,
+      "m": "price-defend"
+     }
+    ],
+    "explain": "The pot with his bet is 45 BB. Your call makes it 54 BB. 9 ÷ 54 = 17 percent."
    }
   ],
   "outs": [
@@ -346,25 +346,26 @@
      ],
      "board": [
       15,
-      8,
-      31
+      9,
+      43,
+      30
      ]
     },
-    "q": "You hold 7♣ 6♣. The board is 5♣ 4♠ 9♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 7♣ 6♣. The board is 5♣ 4♥ Q♣ 9♦. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
-      "label": "32 percent",
-      "n": 32,
+      "label": "33 percent",
+      "n": 33,
       "ok": true
      },
      {
-      "label": "40 percent",
-      "n": 40,
+      "label": "41 percent",
+      "n": 41,
       "m": "outs-suit"
      },
      {
-      "label": "36 percent",
-      "n": 36,
+      "label": "37 percent",
+      "n": 37,
       "m": "outs-twice"
      },
      {
@@ -373,23 +374,23 @@
       "m": "outs-times4"
      }
     ],
-    "explain": "9 cards make your flush. 8 make your straight. 2 do both, so count them once. 15 of the 47 cards you cannot see finish a hand: 32 percent."
+    "explain": "9 cards make your flush. 8 make your straight. 2 do both, so count them once. 15 of the 46 cards you cannot see finish a hand: 33 percent."
    },
    {
     "id": "outs-2",
     "gap": "outs",
     "given": {
      "hero": [
-      28,
-      20
+      16,
+      12
      ],
      "board": [
-      16,
-      13,
-      4
+      8,
+      5,
+      40
      ]
     },
-    "q": "You hold 9♠ 7♠. The board is 6♠ 5♥ 3♠. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 6♠ 5♠. The board is 4♠ 3♥ Q♠. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
       "label": "32 percent",
@@ -419,17 +420,17 @@
     "gap": "outs",
     "given": {
      "hero": [
-      37,
-      33
+      41,
+      37
      ],
      "board": [
-      29,
-      24,
+      33,
+      30,
       5,
-      18
+      8
      ]
     },
-    "q": "You hold J♥ 10♥. The board is 9♥ 8♠ 3♥ 6♦. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold Q♥ J♥. The board is 10♥ 9♦ 3♥ 4♠. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
       "label": "33 percent",
@@ -459,56 +460,56 @@
     "gap": "outs",
     "given": {
      "hero": [
-      23,
-      15
+      26,
+      22
      ],
      "board": [
-      11,
-      4,
-      31,
-      40
+      18,
+      15,
+      50,
+      32
      ]
     },
-    "q": "You hold 7♣ 5♣. The board is 4♣ 3♠ 9♣ Q♠. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 8♦ 7♦. The board is 6♦ 5♣ A♦ 10♠. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
-      "label": "26 percent",
-      "n": 26,
+      "label": "33 percent",
+      "n": 33,
       "ok": true
      },
      {
-      "label": "35 percent",
-      "n": 35,
+      "label": "41 percent",
+      "n": 41,
       "m": "outs-suit"
      },
      {
-      "label": "28 percent",
-      "n": 28,
+      "label": "37 percent",
+      "n": 37,
       "m": "outs-twice"
      },
      {
-      "label": "48 percent",
-      "n": 48,
+      "label": "60 percent",
+      "n": 60,
       "m": "outs-times4"
      }
     ],
-    "explain": "9 cards make your flush. 4 make your straight. 1 do both, so count them once. 12 of the 46 cards you cannot see finish a hand: 26 percent."
+    "explain": "9 cards make your flush. 8 make your straight. 2 do both, so count them once. 15 of the 46 cards you cannot see finish a hand: 33 percent."
    },
    {
     "id": "outs-5",
     "gap": "outs",
     "given": {
      "hero": [
-      21,
-      17
+      39,
+      35
      ],
      "board": [
-      13,
-      8,
-      33
+      31,
+      24,
+      3
      ]
     },
-    "q": "You hold 7♥ 6♥. The board is 5♥ 4♠ 10♥. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold J♣ 10♣. The board is 9♣ 8♠ 2♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
       "label": "32 percent",
@@ -543,91 +544,90 @@
      ],
      "board": [
       19,
-      13,
-      7
+      12,
+      51
      ]
     },
-    "q": "You hold 9♣ 7♣. The board is 6♣ 5♥ 3♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 9♣ 7♣. The board is 6♣ 5♠ A♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
-      "label": "32 percent",
-      "n": 32,
+      "label": "26 percent",
+      "n": 26,
       "ok": true
      },
      {
-      "label": "40 percent",
-      "n": 40,
+      "label": "34 percent",
+      "n": 34,
       "m": "outs-suit"
      },
      {
-      "label": "36 percent",
-      "n": 36,
+      "label": "28 percent",
+      "n": 28,
       "m": "outs-twice"
      },
      {
-      "label": "60 percent",
-      "n": 60,
+      "label": "48 percent",
+      "n": 48,
       "m": "outs-times4"
      }
     ],
-    "explain": "9 cards make your flush. 8 make your straight. 2 do both, so count them once. 15 of the 47 cards you cannot see finish a hand: 32 percent."
+    "explain": "9 cards make your flush. 4 make your straight. 1 do both, so count them once. 12 of the 47 cards you cannot see finish a hand: 26 percent."
    },
    {
     "id": "outs-7",
     "gap": "outs",
     "given": {
      "hero": [
-      31,
-      27
+      21,
+      13
      ],
      "board": [
-      23,
-      16,
-      51,
-      5
+      9,
+      4,
+      29
      ]
     },
-    "q": "You hold 9♣ 8♣. The board is 7♣ 6♠ A♣ 3♥. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 7♥ 5♥. The board is 4♥ 3♠ 9♥. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
-      "label": "33 percent",
-      "n": 33,
+      "label": "26 percent",
+      "n": 26,
       "ok": true
      },
      {
-      "label": "41 percent",
-      "n": 41,
+      "label": "34 percent",
+      "n": 34,
       "m": "outs-suit"
      },
      {
-      "label": "37 percent",
-      "n": 37,
+      "label": "28 percent",
+      "n": 28,
       "m": "outs-twice"
      },
      {
-      "label": "60 percent",
-      "n": 60,
+      "label": "48 percent",
+      "n": 48,
       "m": "outs-times4"
      }
     ],
-    "explain": "9 cards make your flush. 8 make your straight. 2 do both, so count them once. 15 of the 46 cards you cannot see finish a hand: 33 percent."
+    "explain": "9 cards make your flush. 4 make your straight. 1 do both, so count them once. 12 of the 47 cards you cannot see finish a hand: 26 percent."
    },
    {
     "id": "outs-8",
     "gap": "outs",
     "given": {
      "hero": [
-      24,
-      16
+      28,
+      20
      ],
      "board": [
-      12,
-      11,
-      32,
-      50
+      16,
+      15,
+      40,
+      2
      ]
     },
-    "q": "You hold 8♠ 6♠. The board is 5♠ 4♣ 10♠ A♦. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 9♠ 7♠. The board is 6♠ 5♣ Q♠ 2♦. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
       "label": "26 percent",
@@ -657,16 +657,16 @@
     "gap": "outs",
     "given": {
      "hero": [
-      19,
-      15
+      47,
+      43
      ],
      "board": [
-      11,
-      4,
-      43
+      39,
+      33,
+      3
      ]
     },
-    "q": "You hold 6♣ 5♣. The board is 4♣ 3♠ Q♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold K♣ Q♣. The board is J♣ 10♥ 2♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
       "label": "32 percent",
@@ -696,16 +696,17 @@
     "gap": "outs",
     "given": {
      "hero": [
-      36,
-      28
+      20,
+      12
      ],
      "board": [
-      24,
-      21,
-      4
+      8,
+      5,
+      32,
+      35
      ]
     },
-    "q": "You hold J♠ 9♠. The board is 8♠ 7♥ 3♠. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
+    "q": "You hold 7♠ 5♠. The board is 4♠ 3♥ 10♠ 10♣. You have a flush draw and a straight draw. How often does the next card finish a straight or a flush?",
     "choices": [
      {
       "label": "26 percent",
@@ -713,8 +714,8 @@
       "ok": true
      },
      {
-      "label": "34 percent",
-      "n": 34,
+      "label": "35 percent",
+      "n": 35,
       "m": "outs-suit"
      },
      {
@@ -728,7 +729,7 @@
       "m": "outs-times4"
      }
     ],
-    "explain": "9 cards make your flush. 4 make your straight. 1 do both, so count them once. 12 of the 47 cards you cannot see finish a hand: 26 percent."
+    "explain": "9 cards make your flush. 4 make your straight. 1 do both, so count them once. 12 of the 46 cards you cannot see finish a hand: 26 percent."
    }
   ],
   "multiway": [
@@ -863,132 +864,6 @@
     "gap": "multiway",
     "given": {
      "hero": [
-      26,
-      35
-     ],
-     "board": [
-      25,
-      11,
-      33
-     ],
-     "n": 2,
-     "sims": 20000,
-     "seed": 1061
-    },
-    "q": "You hold 8♦ 10♣ on a flop of 8♥ 4♣ 10♥. Against one random hand you win about 86 percent. 2 other players each hold a random hand. How often do you win now?",
-    "choices": [
-     {
-      "label": "76 percent",
-      "n": 76,
-      "ok": true
-     },
-     {
-      "label": "86 percent",
-      "n": 86,
-      "m": "mw-same"
-     },
-     {
-      "label": "72 percent",
-      "n": 72,
-      "m": "mw-add"
-     },
-     {
-      "label": "33 percent",
-      "n": 33,
-      "m": "mw-share"
-     }
-    ],
-    "explain": "Each extra player is one more hand that can beat you. Against 2 random hands you win about 76 percent, down from 86 percent."
-   },
-   {
-    "id": "multiway-5",
-    "gap": "multiway",
-    "given": {
-     "hero": [
-      49,
-      51
-     ],
-     "board": [
-      31,
-      9,
-      14
-     ],
-     "n": 3,
-     "sims": 20000,
-     "seed": 1083
-    },
-    "q": "You hold A♥ A♣ on a flop of 9♣ 4♥ 5♦. Against one random hand you win about 85 percent. 3 other players each hold a random hand. How often do you win now?",
-    "choices": [
-     {
-      "label": "63 percent",
-      "n": 63,
-      "ok": true
-     },
-     {
-      "label": "85 percent",
-      "n": 85,
-      "m": "mw-same"
-     },
-     {
-      "label": "56 percent",
-      "n": 56,
-      "m": "mw-add"
-     },
-     {
-      "label": "25 percent",
-      "n": 25,
-      "m": "mw-share"
-     }
-    ],
-    "explain": "Each extra player is one more hand that can beat you. Against 3 random hands you win about 63 percent, down from 85 percent."
-   },
-   {
-    "id": "multiway-6",
-    "gap": "multiway",
-    "given": {
-     "hero": [
-      36,
-      22
-     ],
-     "board": [
-      20,
-      12,
-      23
-     ],
-     "n": 4,
-     "sims": 20000,
-     "seed": 1106
-    },
-    "q": "You hold J♠ 7♦ on a flop of 7♠ 5♠ 7♣. Against one random hand you win about 92 percent. 4 other players each hold a random hand. How often do you win now?",
-    "choices": [
-     {
-      "label": "74 percent",
-      "n": 74,
-      "ok": true
-     },
-     {
-      "label": "92 percent",
-      "n": 92,
-      "m": "mw-same"
-     },
-     {
-      "label": "68 percent",
-      "n": 68,
-      "m": "mw-add"
-     },
-     {
-      "label": "20 percent",
-      "n": 20,
-      "m": "mw-share"
-     }
-    ],
-    "explain": "Each extra player is one more hand that can beat you. Against 4 random hands you win about 74 percent, down from 92 percent."
-   },
-   {
-    "id": "multiway-7",
-    "gap": "multiway",
-    "given": {
-     "hero": [
       44,
       3
      ],
@@ -999,9 +874,9 @@
      ],
      "n": 2,
      "sims": 20000,
-     "seed": 1126
+     "seed": 1075
     },
-    "q": "You hold K♠ 2♣ on a flop of 6♥ K♦ 7♣. Against one random hand you win about 79 percent. 2 other players each hold a random hand. How often do you win now?",
+    "q": "You hold K♠ 2♣ on a flop of 6♥ K♦ 7♣. Against one random hand you win about 80 percent. 2 other players each hold a random hand. How often do you win now?",
     "choices": [
      {
       "label": "64 percent",
@@ -1009,8 +884,8 @@
       "ok": true
      },
      {
-      "label": "79 percent",
-      "n": 79,
+      "label": "80 percent",
+      "n": 80,
       "m": "mw-same"
      },
      {
@@ -1024,10 +899,10 @@
       "m": "mw-share"
      }
     ],
-    "explain": "Each extra player is one more hand that can beat you. Against 2 random hands you win about 64 percent, down from 79 percent."
+    "explain": "Each extra player is one more hand that can beat you. Against 2 random hands you win about 64 percent, down from 80 percent."
    },
    {
-    "id": "multiway-8",
+    "id": "multiway-5",
     "gap": "multiway",
     "given": {
      "hero": [
@@ -1041,7 +916,7 @@
      ],
      "n": 3,
      "sims": 20000,
-     "seed": 1147
+     "seed": 1096
     },
     "q": "You hold A♦ 10♥ on a flop of 7♥ 4♠ A♥. Against one random hand you win about 85 percent. 3 other players each hold a random hand. How often do you win now?",
     "choices": [
@@ -1056,8 +931,8 @@
       "m": "mw-same"
      },
      {
-      "label": "55 percent",
-      "n": 55,
+      "label": "54 percent",
+      "n": 54,
       "m": "mw-add"
      },
      {
@@ -1069,7 +944,7 @@
     "explain": "Each extra player is one more hand that can beat you. Against 3 random hands you win about 61 percent, down from 85 percent."
    },
    {
-    "id": "multiway-9",
+    "id": "multiway-6",
     "gap": "multiway",
     "given": {
      "hero": [
@@ -1083,7 +958,7 @@
      ],
      "n": 4,
      "sims": 20000,
-     "seed": 1168
+     "seed": 1117
     },
     "q": "You hold J♣ A♣ on a flop of 8♥ J♦ J♥. Against one random hand you win about 93 percent. 4 other players each hold a random hand. How often do you win now?",
     "choices": [
@@ -1098,8 +973,8 @@
       "m": "mw-same"
      },
      {
-      "label": "71 percent",
-      "n": 71,
+      "label": "72 percent",
+      "n": 72,
       "m": "mw-add"
      },
      {
@@ -1111,7 +986,7 @@
     "explain": "Each extra player is one more hand that can beat you. Against 4 random hands you win about 77 percent, down from 93 percent."
    },
    {
-    "id": "multiway-10",
+    "id": "multiway-7",
     "gap": "multiway",
     "given": {
      "hero": [
@@ -1125,9 +1000,9 @@
      ],
      "n": 2,
      "sims": 20000,
-     "seed": 1198
+     "seed": 1147
     },
-    "q": "You hold 10♠ 10♦ on a flop of 9♠ 2♥ A♣. Against one random hand you win about 75 percent. 2 other players each hold a random hand. How often do you win now?",
+    "q": "You hold 10♠ 10♦ on a flop of 9♠ 2♥ A♣. Against one random hand you win about 74 percent. 2 other players each hold a random hand. How often do you win now?",
     "choices": [
      {
       "label": "55 percent",
@@ -1135,13 +1010,13 @@
       "ok": true
      },
      {
-      "label": "75 percent",
-      "n": 75,
+      "label": "74 percent",
+      "n": 74,
       "m": "mw-same"
      },
      {
-      "label": "49 percent",
-      "n": 49,
+      "label": "48 percent",
+      "n": 48,
       "m": "mw-add"
      },
      {
@@ -1150,7 +1025,133 @@
       "m": "mw-share"
      }
     ],
-    "explain": "Each extra player is one more hand that can beat you. Against 2 random hands you win about 55 percent, down from 75 percent."
+    "explain": "Each extra player is one more hand that can beat you. Against 2 random hands you win about 55 percent, down from 74 percent."
+   },
+   {
+    "id": "multiway-8",
+    "gap": "multiway",
+    "given": {
+     "hero": [
+      48,
+      31
+     ],
+     "board": [
+      37,
+      49,
+      20
+     ],
+     "n": 3,
+     "sims": 20000,
+     "seed": 1171
+    },
+    "q": "You hold A♠ 9♣ on a flop of J♥ A♥ 7♠. Against one random hand you win about 84 percent. 3 other players each hold a random hand. How often do you win now?",
+    "choices": [
+     {
+      "label": "59 percent",
+      "n": 59,
+      "ok": true
+     },
+     {
+      "label": "84 percent",
+      "n": 84,
+      "m": "mw-same"
+     },
+     {
+      "label": "51 percent",
+      "n": 51,
+      "m": "mw-add"
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "mw-share"
+     }
+    ],
+    "explain": "Each extra player is one more hand that can beat you. Against 3 random hands you win about 59 percent, down from 84 percent."
+   },
+   {
+    "id": "multiway-9",
+    "gap": "multiway",
+    "given": {
+     "hero": [
+      41,
+      43
+     ],
+     "board": [
+      15,
+      1,
+      39
+     ],
+     "n": 4,
+     "sims": 20000,
+     "seed": 1200
+    },
+    "q": "You hold Q♥ Q♣ on a flop of 5♣ 2♥ J♣. Against one random hand you win about 83 percent. 4 other players each hold a random hand. How often do you win now?",
+    "choices": [
+     {
+      "label": "48 percent",
+      "n": 48,
+      "ok": true
+     },
+     {
+      "label": "83 percent",
+      "n": 83,
+      "m": "mw-same"
+     },
+     {
+      "label": "31 percent",
+      "n": 31,
+      "m": "mw-add"
+     },
+     {
+      "label": "20 percent",
+      "n": 20,
+      "m": "mw-share"
+     }
+    ],
+    "explain": "Each extra player is one more hand that can beat you. Against 4 random hands you win about 48 percent, down from 83 percent."
+   },
+   {
+    "id": "multiway-10",
+    "gap": "multiway",
+    "given": {
+     "hero": [
+      31,
+      44
+     ],
+     "board": [
+      8,
+      21,
+      29
+     ],
+     "n": 2,
+     "sims": 20000,
+     "seed": 1243
+    },
+    "q": "You hold 9♣ K♠ on a flop of 4♠ 7♥ 9♥. Against one random hand you win about 75 percent. 2 other players each hold a random hand. How often do you win now?",
+    "choices": [
+     {
+      "label": "58 percent",
+      "n": 58,
+      "ok": true
+     },
+     {
+      "label": "75 percent",
+      "n": 75,
+      "m": "mw-same"
+     },
+     {
+      "label": "50 percent",
+      "n": 50,
+      "m": "mw-add"
+     },
+     {
+      "label": "33 percent",
+      "n": 33,
+      "m": "mw-share"
+     }
+    ],
+    "explain": "Each extra player is one more hand that can beat you. Against 2 random hands you win about 58 percent, down from 75 percent."
    }
   ],
   "bluff": [
@@ -1158,110 +1159,11 @@
     "id": "bluff-1",
     "gap": "bluff",
     "given": {
-     "P": 30,
-     "B": 10,
-     "f": 0.3333333333333333
-    },
-    "q": "You bet 10 BB into a 30 BB pot with nothing. How often must he fold for your bet to break even?",
-    "choices": [
-     {
-      "label": "25 percent",
-      "n": 25,
-      "ok": true
-     },
-     {
-      "label": "75 percent",
-      "n": 75,
-      "m": "bluff-flip"
-     },
-     {
-      "label": "20 percent",
-      "n": 20,
-      "m": "bluff-price"
-     },
-     {
-      "label": "33 percent",
-      "n": 33,
-      "m": "bluff-ratio"
-     }
-    ],
-    "explain": "If he folds, you win 30 BB. If he calls, you lose 10 BB. It breaks even when he folds 10 ÷ 40 = 25 percent."
-   },
-   {
-    "id": "bluff-2",
-    "gap": "bluff",
-    "given": {
-     "P": 12,
-     "B": 6,
-     "f": 0.5
-    },
-    "q": "The pot is 12 BB. You bluff half the pot. How often must he fold for the bluff to break even?",
-    "choices": [
-     {
-      "label": "33 percent",
-      "n": 33,
-      "ok": true
-     },
-     {
-      "label": "67 percent",
-      "n": 67,
-      "m": "bluff-flip"
-     },
-     {
-      "label": "25 percent",
-      "n": 25,
-      "m": "bluff-price"
-     },
-     {
-      "label": "50 percent",
-      "n": 50,
-      "m": "bluff-ratio"
-     }
-    ],
-    "explain": "If he folds, you win 12 BB. If he calls, you lose 6 BB. It breaks even when he folds 6 ÷ 18 = 33 percent."
-   },
-   {
-    "id": "bluff-3",
-    "gap": "bluff",
-    "given": {
-     "P": 30,
-     "B": 7.5,
-     "f": 0.25
-    },
-    "q": "On the river you bluff 7.5 BB into 30 BB. What fold rate makes the bluff break even?",
-    "choices": [
-     {
-      "label": "20 percent",
-      "n": 20,
-      "ok": true
-     },
-     {
-      "label": "80 percent",
-      "n": 80,
-      "m": "bluff-flip"
-     },
-     {
-      "label": "17 percent",
-      "n": 17,
-      "m": "bluff-price"
-     },
-     {
-      "label": "25 percent",
-      "n": 25,
-      "m": "bluff-ratio"
-     }
-    ],
-    "explain": "If he folds, you win 30 BB. If he calls, you lose 7.5 BB. It breaks even when he folds 7.5 ÷ 37.5 = 20 percent."
-   },
-   {
-    "id": "bluff-4",
-    "gap": "bluff",
-    "given": {
      "P": 18,
      "B": 6,
      "f": 0.3333333333333333
     },
-    "q": "You bet 6 BB into a 18 BB pot with nothing. How often must he fold for your bet to break even?",
+    "q": "On the river you bet 6 BB into an 18 BB pot with nothing. Ignore the rake. How often must he fold for your bet to break even?",
     "choices": [
      {
       "label": "25 percent",
@@ -1287,47 +1189,14 @@
     "explain": "If he folds, you win 18 BB. If he calls, you lose 6 BB. It breaks even when he folds 6 ÷ 24 = 25 percent."
    },
    {
-    "id": "bluff-5",
+    "id": "bluff-2",
     "gap": "bluff",
     "given": {
-     "P": 12,
-     "B": 8,
-     "f": 0.6666666666666666
-    },
-    "q": "The pot is 12 BB. You bluff two thirds of the pot. How often must he fold for the bluff to break even?",
-    "choices": [
-     {
-      "label": "40 percent",
-      "n": 40,
-      "ok": true
-     },
-     {
-      "label": "60 percent",
-      "n": 60,
-      "m": "bluff-flip"
-     },
-     {
-      "label": "29 percent",
-      "n": 29,
-      "m": "bluff-price"
-     },
-     {
-      "label": "67 percent",
-      "n": 67,
-      "m": "bluff-ratio"
-     }
-    ],
-    "explain": "If he folds, you win 12 BB. If he calls, you lose 8 BB. It breaks even when he folds 8 ÷ 20 = 40 percent."
-   },
-   {
-    "id": "bluff-6",
-    "gap": "bluff",
-    "given": {
-     "P": 6,
-     "B": 1.5,
+     "P": 30,
+     "B": 7.5,
      "f": 0.25
     },
-    "q": "On the river you bluff 1.5 BB into 6 BB. What fold rate makes the bluff break even?",
+    "q": "It is the river and the pot is 30 BB. You bluff a quarter of the pot. Ignore the rake. How often must he fold for the bluff to break even?",
     "choices": [
      {
       "label": "20 percent",
@@ -1350,83 +1219,50 @@
       "m": "bluff-ratio"
      }
     ],
-    "explain": "If he folds, you win 6 BB. If he calls, you lose 1.5 BB. It breaks even when he folds 1.5 ÷ 7.5 = 20 percent."
+    "explain": "If he folds, you win 30 BB. If he calls, you lose 7.5 BB. It breaks even when he folds 7.5 ÷ 37.5 = 20 percent."
    },
    {
-    "id": "bluff-7",
-    "gap": "bluff",
-    "given": {
-     "P": 36,
-     "B": 9,
-     "f": 0.25
-    },
-    "q": "You bet 9 BB into a 36 BB pot with nothing. How often must he fold for your bet to break even?",
-    "choices": [
-     {
-      "label": "20 percent",
-      "n": 20,
-      "ok": true
-     },
-     {
-      "label": "80 percent",
-      "n": 80,
-      "m": "bluff-flip"
-     },
-     {
-      "label": "17 percent",
-      "n": 17,
-      "m": "bluff-price"
-     },
-     {
-      "label": "25 percent",
-      "n": 25,
-      "m": "bluff-ratio"
-     }
-    ],
-    "explain": "If he folds, you win 36 BB. If he calls, you lose 9 BB. It breaks even when he folds 9 ÷ 45 = 20 percent."
-   },
-   {
-    "id": "bluff-8",
+    "id": "bluff-3",
     "gap": "bluff",
     "given": {
      "P": 18,
-     "B": 9,
-     "f": 0.5
+     "B": 13.5,
+     "f": 0.75
     },
-    "q": "The pot is 18 BB. You bluff half the pot. How often must he fold for the bluff to break even?",
+    "q": "On the river you bluff 13.5 BB into 18 BB. Ignore the rake. What fold rate makes the bluff break even?",
     "choices": [
      {
-      "label": "33 percent",
-      "n": 33,
+      "label": "43 percent",
+      "n": 43,
       "ok": true
      },
      {
-      "label": "67 percent",
-      "n": 67,
+      "label": "57 percent",
+      "n": 57,
       "m": "bluff-flip"
      },
      {
-      "label": "25 percent",
-      "n": 25,
+      "label": "30 percent",
+      "n": 30,
       "m": "bluff-price"
      },
      {
-      "label": "50 percent",
-      "n": 50,
+      "label": "75 percent",
+      "n": 75,
       "m": "bluff-ratio"
      }
     ],
-    "explain": "If he folds, you win 18 BB. If he calls, you lose 9 BB. It breaks even when he folds 9 ÷ 27 = 33 percent."
+    "explain": "If he folds, you win 18 BB. If he calls, you lose 13.5 BB. It breaks even when he folds 13.5 ÷ 31.5 = 43 percent."
    },
    {
-    "id": "bluff-9",
+    "id": "bluff-4",
     "gap": "bluff",
     "given": {
-     "P": 36,
-     "B": 12,
+     "P": 24,
+     "B": 8,
      "f": 0.3333333333333333
     },
-    "q": "On the river you bluff 12 BB into 36 BB. What fold rate makes the bluff break even?",
+    "q": "On the river you bet 8 BB into a 24 BB pot with nothing. Ignore the rake. How often must he fold for your bet to break even?",
     "choices": [
      {
       "label": "25 percent",
@@ -1449,17 +1285,83 @@
       "m": "bluff-ratio"
      }
     ],
-    "explain": "If he folds, you win 36 BB. If he calls, you lose 12 BB. It breaks even when he folds 12 ÷ 48 = 25 percent."
+    "explain": "If he folds, you win 24 BB. If he calls, you lose 8 BB. It breaks even when he folds 8 ÷ 32 = 25 percent."
    },
    {
-    "id": "bluff-10",
+    "id": "bluff-5",
+    "gap": "bluff",
+    "given": {
+     "P": 12,
+     "B": 6,
+     "f": 0.5
+    },
+    "q": "It is the river and the pot is 12 BB. You bluff half the pot. Ignore the rake. How often must he fold for the bluff to break even?",
+    "choices": [
+     {
+      "label": "33 percent",
+      "n": 33,
+      "ok": true
+     },
+     {
+      "label": "67 percent",
+      "n": 67,
+      "m": "bluff-flip"
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "bluff-price"
+     },
+     {
+      "label": "50 percent",
+      "n": 50,
+      "m": "bluff-ratio"
+     }
+    ],
+    "explain": "If he folds, you win 12 BB. If he calls, you lose 6 BB. It breaks even when he folds 6 ÷ 18 = 33 percent."
+   },
+   {
+    "id": "bluff-6",
+    "gap": "bluff",
+    "given": {
+     "P": 24,
+     "B": 16,
+     "f": 0.6666666666666666
+    },
+    "q": "On the river you bluff 16 BB into 24 BB. Ignore the rake. What fold rate makes the bluff break even?",
+    "choices": [
+     {
+      "label": "40 percent",
+      "n": 40,
+      "ok": true
+     },
+     {
+      "label": "60 percent",
+      "n": 60,
+      "m": "bluff-flip"
+     },
+     {
+      "label": "29 percent",
+      "n": 29,
+      "m": "bluff-price"
+     },
+     {
+      "label": "67 percent",
+      "n": 67,
+      "m": "bluff-ratio"
+     }
+    ],
+    "explain": "If he folds, you win 24 BB. If he calls, you lose 16 BB. It breaks even when he folds 16 ÷ 40 = 40 percent."
+   },
+   {
+    "id": "bluff-7",
     "gap": "bluff",
     "given": {
      "P": 30,
      "B": 20,
      "f": 0.6666666666666666
     },
-    "q": "You bet 20 BB into a 30 BB pot with nothing. How often must he fold for your bet to break even?",
+    "q": "On the river you bet 20 BB into a 30 BB pot with nothing. Ignore the rake. How often must he fold for your bet to break even?",
     "choices": [
      {
       "label": "40 percent",
@@ -1483,6 +1385,105 @@
      }
     ],
     "explain": "If he folds, you win 30 BB. If he calls, you lose 20 BB. It breaks even when he folds 20 ÷ 50 = 40 percent."
+   },
+   {
+    "id": "bluff-8",
+    "gap": "bluff",
+    "given": {
+     "P": 24,
+     "B": 6,
+     "f": 0.25
+    },
+    "q": "It is the river and the pot is 24 BB. You bluff a quarter of the pot. Ignore the rake. How often must he fold for the bluff to break even?",
+    "choices": [
+     {
+      "label": "20 percent",
+      "n": 20,
+      "ok": true
+     },
+     {
+      "label": "80 percent",
+      "n": 80,
+      "m": "bluff-flip"
+     },
+     {
+      "label": "17 percent",
+      "n": 17,
+      "m": "bluff-price"
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "bluff-ratio"
+     }
+    ],
+    "explain": "If he folds, you win 24 BB. If he calls, you lose 6 BB. It breaks even when he folds 6 ÷ 30 = 20 percent."
+   },
+   {
+    "id": "bluff-9",
+    "gap": "bluff",
+    "given": {
+     "P": 24,
+     "B": 18,
+     "f": 0.75
+    },
+    "q": "On the river you bluff 18 BB into 24 BB. Ignore the rake. What fold rate makes the bluff break even?",
+    "choices": [
+     {
+      "label": "43 percent",
+      "n": 43,
+      "ok": true
+     },
+     {
+      "label": "57 percent",
+      "n": 57,
+      "m": "bluff-flip"
+     },
+     {
+      "label": "30 percent",
+      "n": 30,
+      "m": "bluff-price"
+     },
+     {
+      "label": "75 percent",
+      "n": 75,
+      "m": "bluff-ratio"
+     }
+    ],
+    "explain": "If he folds, you win 24 BB. If he calls, you lose 18 BB. It breaks even when he folds 18 ÷ 42 = 43 percent."
+   },
+   {
+    "id": "bluff-10",
+    "gap": "bluff",
+    "given": {
+     "P": 18,
+     "B": 9,
+     "f": 0.5
+    },
+    "q": "On the river you bet 9 BB into an 18 BB pot with nothing. Ignore the rake. How often must he fold for your bet to break even?",
+    "choices": [
+     {
+      "label": "33 percent",
+      "n": 33,
+      "ok": true
+     },
+     {
+      "label": "67 percent",
+      "n": 67,
+      "m": "bluff-flip"
+     },
+     {
+      "label": "25 percent",
+      "n": 25,
+      "m": "bluff-price"
+     },
+     {
+      "label": "50 percent",
+      "n": 50,
+      "m": "bluff-ratio"
+     }
+    ],
+    "explain": "If he folds, you win 18 BB. If he calls, you lose 9 BB. It breaks even when he folds 9 ÷ 27 = 33 percent."
    }
   ],
   "range": [
@@ -1491,152 +1492,20 @@
     "gap": "range",
     "given": {
      "hero": [
-      37,
-      13
+      2,
+      6
      ],
      "board": [
-      20,
-      42,
-      31
+      31,
+      41,
+      51
      ],
      "ranks": [
       10,
       9
      ]
     },
-    "q": "The board is 7♠ Q♦ 9♣. You hold J♥ 5♥. How many ways can he hold Q-J, in any suits?",
-    "choices": [
-     {
-      "label": "9 ways",
-      "n": 9,
-      "ok": true
-     },
-     {
-      "label": "1 way",
-      "n": 1,
-      "m": "range-one-hand"
-     },
-     {
-      "label": "16 ways",
-      "n": 16,
-      "m": "range-dead"
-     },
-     {
-      "label": "3 ways",
-      "n": 3,
-      "m": "range-one-rank"
-     }
-    ],
-    "explain": "3 queens and 3 jacks are left. Each one pairs with each other one: 3 × 3 = 9 ways."
-   },
-   {
-    "id": "range-2",
-    "gap": "range",
-    "given": {
-     "hero": [
-      48,
-      22
-     ],
-     "board": [
-      8,
-      25,
-      29,
-      49
-     ],
-     "ranks": [
-      12,
-      9
-     ]
-    },
-    "q": "The board is 4♠ 8♥ 9♥ A♥. You hold A♠ 7♦. How many ways can he hold A-J, in any suits?",
-    "choices": [
-     {
-      "label": "8 ways",
-      "n": 8,
-      "ok": true
-     },
-     {
-      "label": "1 way",
-      "n": 1,
-      "m": "range-one-hand"
-     },
-     {
-      "label": "16 ways",
-      "n": 16,
-      "m": "range-dead"
-     },
-     {
-      "label": "2 ways",
-      "n": 2,
-      "m": "range-one-rank"
-     }
-    ],
-    "explain": "2 aces and 4 jacks are left. Each one pairs with each other one: 2 × 4 = 8 ways."
-   },
-   {
-    "id": "range-3",
-    "gap": "range",
-    "given": {
-     "hero": [
-      9,
-      13
-     ],
-     "board": [
-      27,
-      38,
-      35,
-      12
-     ],
-     "ranks": [
-      10,
-      9
-     ]
-    },
-    "q": "The board is 8♣ J♦ 10♣ 5♠. You hold 4♥ 5♥. How many ways can he hold Q-J, in any suits?",
-    "choices": [
-     {
-      "label": "12 ways",
-      "n": 12,
-      "ok": true
-     },
-     {
-      "label": "1 way",
-      "n": 1,
-      "m": "range-one-hand"
-     },
-     {
-      "label": "16 ways",
-      "n": 16,
-      "m": "range-dead"
-     },
-     {
-      "label": "4 ways",
-      "n": 4,
-      "m": "range-one-rank"
-     }
-    ],
-    "explain": "4 queens and 3 jacks are left. Each one pairs with each other one: 4 × 3 = 12 ways."
-   },
-   {
-    "id": "range-4",
-    "gap": "range",
-    "given": {
-     "hero": [
-      27,
-      42
-     ],
-     "board": [
-      16,
-      51,
-      17,
-      35
-     ],
-     "ranks": [
-      10,
-      9
-     ]
-    },
-    "q": "The board is 6♠ A♣ 6♥ 10♣. You hold 8♣ Q♦. How many ways can he hold Q-J, in any suits?",
+    "q": "The board is 9♣ Q♥ A♣. You hold 2♦ 3♦. How many ways can he hold Q-J, in any suits?",
     "choices": [
      {
       "label": "12 ways",
@@ -1662,28 +1531,28 @@
     "explain": "3 queens and 4 jacks are left. Each one pairs with each other one: 3 × 4 = 12 ways."
    },
    {
-    "id": "range-5",
+    "id": "range-2",
     "gap": "range",
     "given": {
      "hero": [
-      43,
-      34
+      51,
+      49
      ],
      "board": [
-      39,
-      36,
-      45
+      6,
+      47,
+      43
      ],
      "ranks": [
       11,
-      10
+      12
      ]
     },
-    "q": "The board is J♣ J♠ K♥. You hold Q♣ 10♦. How many ways can he hold K-Q, in any suits?",
+    "q": "The board is 3♦ K♣ Q♣. You hold A♣ A♥. How many ways can he hold K-A, in any suits?",
     "choices": [
      {
-      "label": "9 ways",
-      "n": 9,
+      "label": "6 ways",
+      "n": 6,
       "ok": true
      },
      {
@@ -1702,115 +1571,27 @@
       "m": "range-one-rank"
      }
     ],
-    "explain": "3 kings and 3 queens are left. Each one pairs with each other one: 3 × 3 = 9 ways."
+    "explain": "3 kings and 2 aces are left. Each one pairs with each other one: 3 × 2 = 6 ways."
    },
    {
-    "id": "range-6",
+    "id": "range-3",
     "gap": "range",
     "given": {
      "hero": [
-      39,
-      1
-     ],
-     "board": [
-      8,
-      22,
-      41
-     ],
-     "ranks": [
-      11,
-      9
-     ]
-    },
-    "q": "The board is 4♠ 7♦ Q♥. You hold J♣ 2♥. How many ways can he hold K-J, in any suits?",
-    "choices": [
-     {
-      "label": "12 ways",
-      "n": 12,
-      "ok": true
-     },
-     {
-      "label": "1 way",
-      "n": 1,
-      "m": "range-one-hand"
-     },
-     {
-      "label": "16 ways",
-      "n": 16,
-      "m": "range-dead"
-     },
-     {
-      "label": "4 ways",
-      "n": 4,
-      "m": "range-one-rank"
-     }
-    ],
-    "explain": "4 kings and 3 jacks are left. Each one pairs with each other one: 4 × 3 = 12 ways."
-   },
-   {
-    "id": "range-7",
-    "gap": "range",
-    "given": {
-     "hero": [
-      17,
-      44
-     ],
-     "board": [
-      24,
-      13,
       16,
-      0
-     ],
-     "ranks": [
-      12,
-      11
-     ]
-    },
-    "q": "The board is 8♠ 5♥ 6♠ 2♠. You hold 6♥ K♠. How many ways can he hold A-K, in any suits?",
-    "choices": [
-     {
-      "label": "12 ways",
-      "n": 12,
-      "ok": true
-     },
-     {
-      "label": "1 way",
-      "n": 1,
-      "m": "range-one-hand"
-     },
-     {
-      "label": "16 ways",
-      "n": 16,
-      "m": "range-dead"
-     },
-     {
-      "label": "4 ways",
-      "n": 4,
-      "m": "range-one-rank"
-     }
-    ],
-    "explain": "4 aces and 3 kings are left. Each one pairs with each other one: 4 × 3 = 12 ways."
-   },
-   {
-    "id": "range-8",
-    "gap": "range",
-    "given": {
-     "hero": [
-      25,
-      29
-     ],
-     "board": [
-      50,
-      44,
-      40,
       19
      ],
+     "board": [
+      35,
+      44,
+      49
+     ],
      "ranks": [
       11,
       9
      ]
     },
-    "q": "The board is A♦ K♠ Q♠ 6♣. You hold 8♥ 9♥. How many ways can he hold K-J, in any suits?",
+    "q": "The board is 10♣ K♠ A♥. You hold 6♠ 6♣. How many ways can he hold K-J, in any suits?",
     "choices": [
      {
       "label": "12 ways",
@@ -1836,68 +1617,25 @@
     "explain": "3 kings and 4 jacks are left. Each one pairs with each other one: 3 × 4 = 12 ways."
    },
    {
-    "id": "range-9",
+    "id": "range-4",
     "gap": "range",
     "given": {
      "hero": [
-      37,
-      13
+      34,
+      24
      ],
      "board": [
-      44,
-      47,
-      38
+      25,
+      43,
+      27,
+      51
      ],
      "ranks": [
-      12,
-      9
+      10,
+      12
      ]
     },
-    "q": "The board is K♠ K♣ J♦. You hold J♥ 5♥. How many ways can he hold A-J, in any suits?",
-    "choices": [
-     {
-      "label": "8 ways",
-      "n": 8,
-      "ok": true
-     },
-     {
-      "label": "1 way",
-      "n": 1,
-      "m": "range-one-hand"
-     },
-     {
-      "label": "16 ways",
-      "n": 16,
-      "m": "range-dead"
-     },
-     {
-      "label": "4 ways",
-      "n": 4,
-      "m": "range-one-rank"
-     }
-    ],
-    "explain": "4 aces and 2 jacks are left. Each one pairs with each other one: 4 × 2 = 8 ways."
-   },
-   {
-    "id": "range-10",
-    "gap": "range",
-    "given": {
-     "hero": [
-      49,
-      1
-     ],
-     "board": [
-      42,
-      28,
-      2,
-      36
-     ],
-     "ranks": [
-      12,
-      9
-     ]
-    },
-    "q": "The board is Q♦ 9♠ 2♦ J♠. You hold A♥ 2♥. How many ways can he hold A-J, in any suits?",
+    "q": "The board is 8♥ Q♣ 8♣ A♣. You hold 10♦ 8♠. How many ways can he hold Q-A, in any suits?",
     "choices": [
      {
       "label": "9 ways",
@@ -1920,7 +1658,268 @@
       "m": "range-one-rank"
      }
     ],
-    "explain": "3 aces and 3 jacks are left. Each one pairs with each other one: 3 × 3 = 9 ways."
+    "explain": "3 queens and 3 aces are left. Each one pairs with each other one: 3 × 3 = 9 ways."
+   },
+   {
+    "id": "range-5",
+    "gap": "range",
+    "given": {
+     "hero": [
+      6,
+      40
+     ],
+     "board": [
+      32,
+      36,
+      38
+     ],
+     "ranks": [
+      9,
+      12
+     ]
+    },
+    "q": "The board is 10♠ J♠ J♦. You hold 3♦ Q♠. How many ways can he hold J-A, in any suits?",
+    "choices": [
+     {
+      "label": "8 ways",
+      "n": 8,
+      "ok": true
+     },
+     {
+      "label": "1 way",
+      "n": 1,
+      "m": "range-one-hand"
+     },
+     {
+      "label": "16 ways",
+      "n": 16,
+      "m": "range-dead"
+     },
+     {
+      "label": "2 ways",
+      "n": 2,
+      "m": "range-one-rank"
+     }
+    ],
+    "explain": "2 jacks and 4 aces are left. Each one pairs with each other one: 2 × 4 = 8 ways."
+   },
+   {
+    "id": "range-6",
+    "gap": "range",
+    "given": {
+     "hero": [
+      26,
+      36
+     ],
+     "board": [
+      47,
+      51,
+      48
+     ],
+     "ranks": [
+      11,
+      12
+     ]
+    },
+    "q": "The board is K♣ A♣ A♠. You hold 8♦ J♠. How many ways can he hold K-A, in any suits?",
+    "choices": [
+     {
+      "label": "6 ways",
+      "n": 6,
+      "ok": true
+     },
+     {
+      "label": "1 way",
+      "n": 1,
+      "m": "range-one-hand"
+     },
+     {
+      "label": "16 ways",
+      "n": 16,
+      "m": "range-dead"
+     },
+     {
+      "label": "3 ways",
+      "n": 3,
+      "m": "range-one-rank"
+     }
+    ],
+    "explain": "3 kings and 2 aces are left. Each one pairs with each other one: 3 × 2 = 6 ways."
+   },
+   {
+    "id": "range-7",
+    "gap": "range",
+    "given": {
+     "hero": [
+      50,
+      42
+     ],
+     "board": [
+      48,
+      40,
+      38
+     ],
+     "ranks": [
+      10,
+      12
+     ]
+    },
+    "q": "The board is A♠ Q♠ J♦. You hold A♦ Q♦. How many ways can he hold Q-A, in any suits?",
+    "choices": [
+     {
+      "label": "4 ways",
+      "n": 4,
+      "ok": true
+     },
+     {
+      "label": "1 way",
+      "n": 1,
+      "m": "range-one-hand"
+     },
+     {
+      "label": "16 ways",
+      "n": 16,
+      "m": "range-dead"
+     },
+     {
+      "label": "2 ways",
+      "n": 2,
+      "m": "range-one-rank"
+     }
+    ],
+    "explain": "2 queens and 2 aces are left. Each one pairs with each other one: 2 × 2 = 4 ways."
+   },
+   {
+    "id": "range-8",
+    "gap": "range",
+    "given": {
+     "hero": [
+      46,
+      37
+     ],
+     "board": [
+      47,
+      12,
+      27,
+      36
+     ],
+     "ranks": [
+      11,
+      9
+     ]
+    },
+    "q": "The board is K♣ 5♠ 8♣ J♠. You hold K♦ J♥. How many ways can he hold K-J, in any suits?",
+    "choices": [
+     {
+      "label": "4 ways",
+      "n": 4,
+      "ok": true
+     },
+     {
+      "label": "1 way",
+      "n": 1,
+      "m": "range-one-hand"
+     },
+     {
+      "label": "16 ways",
+      "n": 16,
+      "m": "range-dead"
+     },
+     {
+      "label": "2 ways",
+      "n": 2,
+      "m": "range-one-rank"
+     }
+    ],
+    "explain": "2 kings and 2 jacks are left. Each one pairs with each other one: 2 × 2 = 4 ways."
+   },
+   {
+    "id": "range-9",
+    "gap": "range",
+    "given": {
+     "hero": [
+      50,
+      2
+     ],
+     "board": [
+      14,
+      10,
+      36,
+      38
+     ],
+     "ranks": [
+      11,
+      9
+     ]
+    },
+    "q": "The board is 5♦ 4♦ J♠ J♦. You hold A♦ 2♦. How many ways can he hold K-J, in any suits?",
+    "choices": [
+     {
+      "label": "8 ways",
+      "n": 8,
+      "ok": true
+     },
+     {
+      "label": "1 way",
+      "n": 1,
+      "m": "range-one-hand"
+     },
+     {
+      "label": "16 ways",
+      "n": 16,
+      "m": "range-dead"
+     },
+     {
+      "label": "4 ways",
+      "n": 4,
+      "m": "range-one-rank"
+     }
+    ],
+    "explain": "4 kings and 2 jacks are left. Each one pairs with each other one: 4 × 2 = 8 ways."
+   },
+   {
+    "id": "range-10",
+    "gap": "range",
+    "given": {
+     "hero": [
+      37,
+      48
+     ],
+     "board": [
+      26,
+      40,
+      35,
+      44
+     ],
+     "ranks": [
+      10,
+      11
+     ]
+    },
+    "q": "The board is 8♦ Q♠ 10♣ K♠. You hold J♥ A♠. How many ways can he hold Q-K, in any suits?",
+    "choices": [
+     {
+      "label": "9 ways",
+      "n": 9,
+      "ok": true
+     },
+     {
+      "label": "1 way",
+      "n": 1,
+      "m": "range-one-hand"
+     },
+     {
+      "label": "16 ways",
+      "n": 16,
+      "m": "range-dead"
+     },
+     {
+      "label": "3 ways",
+      "n": 3,
+      "m": "range-one-rank"
+     }
+    ],
+    "explain": "3 queens and 3 kings are left. Each one pairs with each other one: 3 × 3 = 9 ways."
    }
   ],
   "plan": [
@@ -1930,32 +1929,32 @@
     "given": {
      "P": 36,
      "S": 100,
-     "f": 0.3333333333333333
+     "f": 0.25
     },
-    "q": "The flop pot is 36 BB and you each have 100 BB. You bet a third of the pot on every street and he calls each time. How many BB have you put in by the river?",
+    "q": "The flop pot is 36 BB and you each have 100 BB. You bet a quarter of the pot on every street and he calls each time. How many BB have you put in by the river?",
     "choices": [
      {
-      "label": "65.3 BB",
-      "n": 65.3,
+      "label": "42.8 BB",
+      "n": 42.8,
       "ok": true
      },
      {
-      "label": "36 BB",
-      "n": 36,
+      "label": "27 BB",
+      "n": 27,
       "m": "plan-flat"
      },
      {
-      "label": "12 BB",
-      "n": 12,
+      "label": "9 BB",
+      "n": 9,
       "m": "plan-one"
      },
      {
-      "label": "32 BB",
-      "n": 32,
+      "label": "22.5 BB",
+      "n": 22.5,
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 12, so the pot is now 60 BB. Turn bet 20, so the pot is 100 BB. River bet 33.3. Your total is 65.3 BB."
+    "explain": "Flop bet 9, so the pot is now 54 BB. Turn bet 13.5, so the pot is now 81 BB. River bet 20.25. Together: 9 + 13.5 + 20.25 = 42.75, or 42.8 BB to the nearest tenth."
    },
    {
     "id": "plan-2",
@@ -1963,32 +1962,32 @@
     "given": {
      "P": 12,
      "S": 100,
-     "f": 0.3333333333333333
+     "f": 0.25
     },
-    "q": "The flop pot is 12 BB and you each have 100 BB. You bet a third of the pot on every street and he calls each time. How many BB have you put in by the river?",
+    "q": "The flop pot is 12 BB and you each have 100 BB. You bet a quarter of the pot on every street and he calls each time. How many BB have you put in by the river?",
     "choices": [
      {
-      "label": "21.8 BB",
-      "n": 21.8,
+      "label": "14.3 BB",
+      "n": 14.3,
       "ok": true
      },
      {
-      "label": "12 BB",
-      "n": 12,
+      "label": "9 BB",
+      "n": 9,
       "m": "plan-flat"
      },
      {
-      "label": "4 BB",
-      "n": 4,
+      "label": "3 BB",
+      "n": 3,
       "m": "plan-one"
      },
      {
-      "label": "10.7 BB",
-      "n": 10.7,
+      "label": "7.5 BB",
+      "n": 7.5,
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 4, so the pot is now 20 BB. Turn bet 6.7, so the pot is 33.3 BB. River bet 11.1. Your total is 21.8 BB."
+    "explain": "Flop bet 3, so the pot is now 18 BB. Turn bet 4.5, so the pot is now 27 BB. River bet 6.75. Together: 3 + 4.5 + 6.75 = 14.25, or 14.3 BB to the nearest tenth."
    },
    {
     "id": "plan-3",
@@ -1996,13 +1995,46 @@
     "given": {
      "P": 18,
      "S": 100,
-     "f": 0.3333333333333333
+     "f": 0.25
     },
-    "q": "The flop pot is 18 BB and you each have 100 BB. You bet a third of the pot on every street and he calls each time. How many BB have you put in by the river?",
+    "q": "The flop pot is 18 BB and you each have 100 BB. You bet a quarter of the pot on every street and he calls each time. How many BB have you put in by the river?",
     "choices": [
      {
-      "label": "32.7 BB",
-      "n": 32.7,
+      "label": "21.4 BB",
+      "n": 21.4,
+      "ok": true
+     },
+     {
+      "label": "13.5 BB",
+      "n": 13.5,
+      "m": "plan-flat"
+     },
+     {
+      "label": "4.5 BB",
+      "n": 4.5,
+      "m": "plan-one"
+     },
+     {
+      "label": "11.3 BB",
+      "n": 11.3,
+      "m": "plan-skip"
+     }
+    ],
+    "explain": "Flop bet 4.5, so the pot is now 27 BB. Turn bet 6.75, so the pot is now 40.5 BB. River bet 10.13. Together: 4.5 + 6.75 + 10.13 = 21.38, or 21.4 BB to the nearest tenth."
+   },
+   {
+    "id": "plan-4",
+    "gap": "plan",
+    "given": {
+     "P": 24,
+     "S": 100,
+     "f": 0.25
+    },
+    "q": "The flop pot is 24 BB and you each have 100 BB. You bet a quarter of the pot on every street and he calls each time. How many BB have you put in by the river?",
+    "choices": [
+     {
+      "label": "28.5 BB",
+      "n": 28.5,
       "ok": true
      },
      {
@@ -2016,45 +2048,12 @@
       "m": "plan-one"
      },
      {
-      "label": "16 BB",
-      "n": 16,
+      "label": "15 BB",
+      "n": 15,
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 6, so the pot is now 30 BB. Turn bet 10, so the pot is 50 BB. River bet 16.7. Your total is 32.7 BB."
-   },
-   {
-    "id": "plan-4",
-    "gap": "plan",
-    "given": {
-     "P": 24,
-     "S": 100,
-     "f": 0.3333333333333333
-    },
-    "q": "The flop pot is 24 BB and you each have 100 BB. You bet a third of the pot on every street and he calls each time. How many BB have you put in by the river?",
-    "choices": [
-     {
-      "label": "43.6 BB",
-      "n": 43.6,
-      "ok": true
-     },
-     {
-      "label": "24 BB",
-      "n": 24,
-      "m": "plan-flat"
-     },
-     {
-      "label": "8 BB",
-      "n": 8,
-      "m": "plan-one"
-     },
-     {
-      "label": "21.3 BB",
-      "n": 21.3,
-      "m": "plan-skip"
-     }
-    ],
-    "explain": "Flop bet 8, so the pot is now 40 BB. Turn bet 13.3, so the pot is 66.7 BB. River bet 22.2. Your total is 43.6 BB."
+    "explain": "Flop bet 6, so the pot is now 36 BB. Turn bet 9, so the pot is now 54 BB. River bet 13.5. Together: 6 + 9 + 13.5 = 28.5 BB."
    },
    {
     "id": "plan-5",
@@ -2062,32 +2061,32 @@
     "given": {
      "P": 6,
      "S": 100,
-     "f": 0.3333333333333333
+     "f": 0.25
     },
-    "q": "The flop pot is 6 BB and you each have 100 BB. You bet a third of the pot on every street and he calls each time. How many BB have you put in by the river?",
+    "q": "The flop pot is 6 BB and you each have 100 BB. You bet a quarter of the pot on every street and he calls each time. How many BB have you put in by the river?",
     "choices": [
      {
-      "label": "10.9 BB",
-      "n": 10.9,
+      "label": "7.1 BB",
+      "n": 7.1,
       "ok": true
      },
      {
-      "label": "6 BB",
-      "n": 6,
+      "label": "4.5 BB",
+      "n": 4.5,
       "m": "plan-flat"
      },
      {
-      "label": "2 BB",
-      "n": 2,
+      "label": "1.5 BB",
+      "n": 1.5,
       "m": "plan-one"
      },
      {
-      "label": "5.3 BB",
-      "n": 5.3,
+      "label": "3.8 BB",
+      "n": 3.8,
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 2, so the pot is now 10 BB. Turn bet 3.3, so the pot is 16.7 BB. River bet 5.6. Your total is 10.9 BB."
+    "explain": "Flop bet 1.5, so the pot is now 9 BB. Turn bet 2.25, so the pot is now 13.5 BB. River bet 3.38. Together: 1.5 + 2.25 + 3.38 = 7.13, or 7.1 BB to the nearest tenth."
    },
    {
     "id": "plan-6",
@@ -2120,7 +2119,7 @@
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 4, so the pot is now 14 BB. Turn bet 9.3, so the pot is 32.7 BB. River bet 21.8. Your total is 35.1 BB."
+    "explain": "Flop bet 4, so the pot is now 14 BB. Turn bet 9.33, so the pot is now 32.67 BB. River bet 21.78. Together: 4 + 9.33 + 21.78 = 35.11, or 35.1 BB to the nearest tenth."
    },
    {
     "id": "plan-7",
@@ -2153,7 +2152,7 @@
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 8, so the pot is now 28 BB. Turn bet 18.7, so the pot is 65.3 BB. River bet 43.6. Your total is 70.2 BB."
+    "explain": "Flop bet 8, so the pot is now 28 BB. Turn bet 18.67, so the pot is now 65.33 BB. River bet 43.56. Together: 8 + 18.67 + 43.56 = 70.23, or 70.2 BB to the nearest tenth."
    },
    {
     "id": "plan-8",
@@ -2161,32 +2160,32 @@
     "given": {
      "P": 30,
      "S": 100,
-     "f": 0.3333333333333333
+     "f": 0.25
     },
-    "q": "The flop pot is 30 BB and you each have 100 BB. You bet a third of the pot on every street and he calls each time. How many BB have you put in by the river?",
+    "q": "The flop pot is 30 BB and you each have 100 BB. You bet a quarter of the pot on every street and he calls each time. How many BB have you put in by the river?",
     "choices": [
      {
-      "label": "54.4 BB",
-      "n": 54.4,
+      "label": "35.6 BB",
+      "n": 35.6,
       "ok": true
      },
      {
-      "label": "30 BB",
-      "n": 30,
+      "label": "22.5 BB",
+      "n": 22.5,
       "m": "plan-flat"
      },
      {
-      "label": "10 BB",
-      "n": 10,
+      "label": "7.5 BB",
+      "n": 7.5,
       "m": "plan-one"
      },
      {
-      "label": "26.7 BB",
-      "n": 26.7,
+      "label": "18.8 BB",
+      "n": 18.8,
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 10, so the pot is now 50 BB. Turn bet 16.7, so the pot is 83.3 BB. River bet 27.8. Your total is 54.4 BB."
+    "explain": "Flop bet 7.5, so the pot is now 45 BB. Turn bet 11.25, so the pot is now 67.5 BB. River bet 16.88. Together: 7.5 + 11.25 + 16.88 = 35.63, or 35.6 BB to the nearest tenth."
    },
    {
     "id": "plan-9",
@@ -2219,7 +2218,7 @@
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 9, so the pot is now 30 BB. Turn bet 22.5, so the pot is 75 BB. River bet 56.3. Your total is 87.8 BB."
+    "explain": "Flop bet 9, so the pot is now 30 BB. Turn bet 22.5, so the pot is now 75 BB. River bet 56.25. Together: 9 + 22.5 + 56.25 = 87.75, or 87.8 BB to the nearest tenth."
    },
    {
     "id": "plan-10",
@@ -2252,7 +2251,7 @@
       "m": "plan-skip"
      }
     ],
-    "explain": "Flop bet 4.5, so the pot is now 15 BB. Turn bet 11.3, so the pot is 37.5 BB. River bet 28.1. Your total is 43.9 BB."
+    "explain": "Flop bet 4.5, so the pot is now 15 BB. Turn bet 11.25, so the pot is now 37.5 BB. River bet 28.13. Together: 4.5 + 11.25 + 28.13 = 43.88, or 43.9 BB to the nearest tenth."
    }
   ]
  }

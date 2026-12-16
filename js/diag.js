@@ -107,11 +107,17 @@ export const bank = () => BANK;
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const shuffled = (a, rnd) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-/* the same seed gives the same five questions in the same option order; `avoid` (ids of the last set) goes to the back of the line */
+const rightOf = (q) => q.choices.find(c => c.ok).n, setOf = (q) => q.choices.map(c => c.n).sort((a, b) => a - b).join('/');
+/* the same seed gives the same five questions in the same option order. `avoid` (ids of the last set) goes to the back of the line. A set never repeats a right
+   answer or a set of four numbers more often than the bank forces (a gap whose bank holds 5 different answers serves 5 different ones): the first questions in
+   the seeded order that fit are taken, the rest fill the set only if too few fit. */
 export function questionsFor(gap, seed, avoid = []) {
   const pool = ((BANK && BANK.gaps && BANK.gaps[gap]) || []).slice(), av = new Set(avoid);
   const order = shuffled(pool, mulberry(hash(gap) ^ Math.imul(seed | 0, 2654435761)));
-  const qs = [...order.filter(q => !av.has(q.id)), ...order.filter(q => av.has(q.id))].slice(0, Q_PER_GAP);
+  const line = [...order.filter(q => !av.has(q.id)), ...order.filter(q => av.has(q.id))];
+  const capR = Math.ceil(Q_PER_GAP / Math.max(1, new Set(pool.map(rightOf)).size)), capS = Math.ceil(Q_PER_GAP / Math.max(1, new Set(pool.map(setOf)).size)), nR = {}, nS = {}, qs = [];
+  for (const q of line) { const r = rightOf(q), t = setOf(q); if (qs.length < Q_PER_GAP && (nR[r] || 0) < capR && (nS[t] || 0) < capS) { qs.push(q); nR[r] = (nR[r] || 0) + 1; nS[t] = (nS[t] || 0) + 1; } }
+  for (const q of line) if (qs.length < Q_PER_GAP && !qs.includes(q)) qs.push(q);
   return qs.map(q => ({ ...q, choices: shuffled(q.choices, mulberry(hash(q.id) ^ Math.imul(seed | 0, 40503))) }));
 }
 

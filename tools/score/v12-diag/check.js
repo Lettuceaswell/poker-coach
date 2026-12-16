@@ -15,7 +15,7 @@ const CONCEPT = { price: 'potodds', outs: 'outs', multiway: 'multiway', bluff: '
 const LEAKS = { price: [LC, OF], outs: [LC, OF], multiway: ['club-post-mw-cbet', 'club-post-pot-control'], bluff: ['club-post-no-bluff-station', 'club-post-mw-cbet'], range: ['club-post-fold-river', 'club-post-call-maniac', 'club-post-river-call'], plan: ['club-post-thin-value', 'club-post-big-hand-check', 'club-post-pot-control'] };
 const HABITS = { price: ['ft-draw', 'ft-weak-pair'], outs: ['ft-draw'], multiway: ['ft-behind'], bluff: ['ft-nothing', 'station-flop', 'station-later'], range: ['ft-raised', 'ft-top-big'], plan: ['ft-top-big', 'ft-big-hand'] };
 const Q_PER_GAP = 5, HITS = 4, OPEN_MIN = 2, COOLDOWN_DAYS = 14, SLIP = 0.1, MC_SIMS = 20000;
-const POTS = [6, 12, 18, 24, 30, 36], FR = { price: [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4], bluff: [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4], plan: [1 / 3, 2 / 3, 3 / 4] };
+const POTS = [6, 12, 18, 24, 30, 36], FR = { price: [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4], bluff: [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4], plan: [1 / 4, 1 / 3, 2 / 3, 3 / 4] }; /* ruling 3: plan gains 1/4 (the bank uses 1/4, 2/3 and 3/4; 1/3 and 1/2 make a wrong option equal a printed number or another option) */
 const BANKP = path.join(ROOT, 'data/diag-bank.json');
 const bank = fs.existsSync(BANKP) ? JSON.parse(fs.readFileSync(BANKP, 'utf8')) : null;
 if (D && bank && D.setBank) D.setBank(bank);
@@ -52,11 +52,43 @@ function recompute(kind, g) {
   }
   const { P, S, f } = g, b1 = P * f, pot1 = P + 2 * b1, b2 = f * pot1, pot2 = pot1 + 2 * b2, b3 = f * pot2, T = b1 + b2 + b3;
   const right = r1(T), wrong = { 'plan-flat': r1(3 * b1), 'plan-one': r1(b1), 'plan-skip': r1(b1 + b2) };
-  return { right, wrong, allowed: [P, S, b1, pot1, b2, pot2, b3, right, ...Object.values(wrong)], facts: { T, S } };
+  return { right, wrong, allowed: [P, S, b1, pot1, b2, pot2, b3, right, ...Object.values(wrong)], facts: { T, S, b1, b2, b3 } };
 }
 const stripCards = (t) => t.replace(/(?:10|[2-9TJQKA])[♠♥♦♣]/g, '');
 const numsIn = (t) => (stripCards(t).match(/\d+(?:\.\d+)?/g) || []).map(Number);
 const near = (a, t) => Math.abs(a - t) <= 0.051;
+
+// ---------- ruling 3 helpers: arithmetic as shown (A), no echo of a printed number (E), variety (V) ----------
+const num = '(\\d+(?:\\.\\d+)?)', R = (re, fl = '') => new RegExp(re.replace(/NUM/g, num), fl);
+const c2 = (x) => Math.round(x * 100), tenthOf = (cents) => Math.floor(cents / 10 + 0.5) / 10;
+const mult = (a) => Math.max(...Object.values(a.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {})));
+const rightOf = (q) => q.choices.find(c => c.ok).n, setOf = (q) => q.choices.map(c => c.n).sort((a, b) => a - b).join('/');
+/* every sum, product and quotient an explanation shows must be true as shown; -> {n: statements found, bad: first failure or ''} */
+function arith(g, q, r) {
+  const t = q.explain, right = rightOf(q); let n = 0, bad = '';
+  const fail = (m) => { if (!bad) bad = m; };
+  for (const m of t.matchAll(R('NUM ÷ NUM = NUM percent', 'g'))) { n++; if (Math.abs(100 * +m[1] / +m[2] - +m[3]) > 0.5 + 1e-9 || +m[3] !== right) fail(`${m[0]} is not true as shown (or is not the right option ${right})`); }
+  for (const m of t.matchAll(R('NUM × NUM = NUM', 'g'))) { n++; if (+m[1] * +m[2] !== +m[3] || +m[3] !== right) fail(`${m[0]} is not true as shown`); }
+  for (const m of t.matchAll(R('NUM \\+ NUM \\+ NUM = NUM(?:, or NUM BB to the nearest tenth)?', 'g'))) {
+    n++; const sum = c2(+m[1]) + c2(+m[2]) + c2(+m[3]), shown = c2(+m[4]);
+    if (sum !== shown) fail(`${m[0]}: the terms sum to ${sum / 100}, the text shows ${m[4]}`);
+    if (tenthOf(shown) !== right) fail(`${m[0]}: ${m[4]} does not round to the right option ${right}`);
+    if (m[5] !== undefined && +m[5] !== right) fail(`${m[0]}: the tenth shown is not the right option`);
+    if (c2(+m[1]) !== c2(r.facts.b1) || c2(+m[2]) !== c2(r.facts.b2) || c2(+m[3]) !== c2(r.facts.b3)) fail(`${m[0]}: a term differs from the recomputed bet`);
+  }
+  if (g === 'price') { const m = t.match(R('The pot with his bet is NUM BB\\. Your call makes it NUM BB')); if (m) { n++; if (c2(+m[1]) !== c2(q.given.P + q.given.B) || c2(+m[2]) !== c2(q.given.P + 2 * q.given.B)) fail(`${m[0]}: not P + B and P + 2B`); } }
+  if (g === 'bluff') { const m = t.match(R('you win NUM BB\\. If he calls, you lose NUM BB\\. It breaks even when he folds NUM ÷ NUM')); if (m) { n++; if (+m[1] !== q.given.P || c2(+m[2]) !== c2(q.given.B) || c2(+m[3]) !== c2(q.given.B) || c2(+m[4]) !== c2(q.given.P + q.given.B)) fail(`${m[0]}: not P, B and P + B`); } }
+  if (g === 'outs') { const m = t.match(R('NUM cards make your flush\\. NUM make your straight\\. NUM do both, so count them once\\. NUM of the NUM cards')); if (m) { n++; if (+m[1] + +m[2] - +m[3] !== +m[4] || +m[1] !== r.facts.F || +m[2] !== r.facts.S || +m[3] !== r.facts.both || +m[5] !== r.facts.U) fail(`${m[0]}: flush + straight - both is not the count`); } }
+  return { n, bad };
+}
+/* how many different right answers and number sets the frozen pools can give a gap, so the most any one may repeat in the 10 is ceil(10 / that) */
+const pool = {
+  price: { v: new Set(FR.price.map(f => pc(M.potOdds(1, f)))).size, s: new Set(FR.price.map(f => pc(M.potOdds(1, f)))).size },
+  bluff: { v: new Set(FR.bluff.map(f => pc(M.alpha(1, f)))).size, s: new Set(FR.bluff.map(f => pc(M.alpha(1, f)))).size },
+  outs: { v: new Set([12, 15].flatMap(K => [46, 47].map(U => pc(K / U)))).size, s: 4 }, /* a flush draw sharing cards with a straight draw: K is 15 (open-ended) or 12 (gutshot), U is 47 or 46 */
+  range: { v: new Set([2, 3, 4].flatMap(a => [2, 3, 4].filter(b => !(a === 4 && b === 4)).map(b => a * b))).size, s: [2, 3, 4].flatMap(a => [2, 3, 4].filter(b => !(a === 4 && b === 4)).map(b => a * b + ':' + a)).filter((x, i, arr) => arr.indexOf(x) === i).length }, /* 2 to 4 cards of each rank left; 16 is the range-dead answer, fewer than 2 makes a wrong option equal another */
+  multiway: { v: Infinity, s: Infinity }, plan: { v: Infinity, s: Infinity },
+};
 
 // ---------- B + N: the bank ----------
 if (on('bank')) {
@@ -94,6 +126,20 @@ if (on('bank')) {
         }
         for (const [what, t] of [['question', q.q], ...q.choices.map(c => ['option', c.label]), ['explanation', q.explain]]) for (const x of numsIn(t)) if (!r.allowed.some(a => near(a, x))) { okN = false; whyN = `${q.id}: the ${what} writes ${x}, which is no given input or recomputed value ("${t.slice(0, 60)}")`; }
         if (g === 'multiway' && !r.allowed.every(a => a >= 1 && a <= 99 || a <= 4)) { okN = false; whyN = `${q.id}: a number off the 1..99 percent range`; }
+      }
+      {
+        let okA = true, whyA = '', nA = 0, okE = true, whyE = '';
+        for (const q of qs) {
+          const r = recompute(g, q.given), a = arith(g, q, r); nA += a.n;
+          if (a.bad) { okA = false; whyA = `${q.id}: ${a.bad}`; }
+          if (g !== 'multiway' && g !== 'range' && a.n === 0) { okA = false; whyA = `${q.id}: no arithmetic statement found to check`; }
+          const printed = numsIn(q.q);
+          for (const c of q.choices) if (!c.ok && c.m !== 'mw-same' && printed.some(x => Math.abs(x - c.n) < 1e-9)) { okE = false; whyE = `${q.id}: the wrong option ${c.label} (${c.m}) equals a number the question prints (${printed.join(', ')})`; }
+        }
+        out(okA, `A ${g}: every sum, product and quotient the ${qs.length} explanations show is true as shown (${nA} statements; terms add up to the total shown, the total rounds to the right option) ${okA ? '' : '- ' + whyA}`);
+        out(okE, `E ${g}: no wrong option equals a number its question prints (only mw-same, the printed heads-up chance repeated by definition, is exempt) ${okE ? '' : '- ' + whyE}`);
+        const capV = Math.ceil(qs.length / Math.min(pool[g].v, qs.length)), capS = Math.ceil(qs.length / Math.min(pool[g].s, qs.length)), mv = mult(qs.map(rightOf)), ms = mult(qs.map(setOf));
+        out(mv <= capV && ms <= capS, `V ${g}: no right answer repeats more than ${capV} times (the pools give ${pool[g].v === Infinity ? 'many' : pool[g].v} different ones) and no number set more than ${capS} (most repeated: ${mv} and ${ms})`);
       }
       out(okN, `N ${g}: every right and wrong number recomputed from the given inputs by the checker's own rules (${nn} choices), every number in the text is a given input or a recomputed value ${okN ? '' : '- ' + whyN}`);
     }
@@ -137,6 +183,11 @@ if (on('diag') && need('P', (d) => d.questionsFor && d.diagnose && d.GAPS && ban
     let k5 = 0, k2000 = 0; for (let s = 1; s <= 5; s++) if (D.diagnose(g, picksOf(g, s, { t: 'guess' }, 9)) === null) k5++;
     for (let s = 1; s <= 2000; s++) if (D.diagnose(g, picksOf(g, s, { t: 'guess' }, 9)) === null) k2000++;
     out(k5 >= 4 && k2000 / 2000 >= 0.93, `G guesser on ${g}: no diagnosis in ${k5} of 5 seeds, ${k2000} of 2000 runs (${(k2000 / 20).toFixed(1)}%)`);
+  }
+  for (const g of GAP_IDS) {
+    const qs = bank.gaps[g], Vr = new Set(qs.map(rightOf)).size, Vs = new Set(qs.map(setOf)).size, capR = Math.ceil(Q_PER_GAP / Vr), capS = Math.ceil(Q_PER_GAP / Vs); let okS = true, worst = 0;
+    for (let seed = 1; seed <= 400; seed++) { const sv = D.questionsFor(g, seed); const a = mult(sv.map(rightOf)), b = mult(sv.map(setOf)); worst = Math.max(worst, a, b); if (a > capR || b > capS) okS = false; }
+    out(okS, `V a served set of ${Q_PER_GAP} for ${g} repeats no right answer more than ${capR} times and no number set more than ${capS} (the bank has ${Vr} right answers and ${Vs} number sets; worst in 400 seeds ${worst})`);
   }
   const d5 = D.diagnose('price', ['ok', 'price-ratio', 'price-ratio', 'price-ratio', 'price-ratio']);
   out(!!d5 && d5.m === 'price-ratio' && d5.hits === 4 && D.diagnose('price', ['ok', 'ok', 'price-ratio', 'price-ratio', 'price-ratio']) === null && D.diagnose('price', ['price-ratio', 'price-ratio', 'price-ratio', 'price-ratio']) === null && D.diagnose('price', Array(6).fill('price-ratio')) === null, 'P the exact rule: 4 of 5 the same wrong rule diagnoses, 3 does not, fewer or more than 5 entries do not');
