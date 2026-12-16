@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const CHECK = process.argv.includes('--check');
 const itemBy = Object.fromEntries(ITEMS.map(x => [x.id, x]));
 let total = 0, missing = 0, changed = 0; const bad = [];
-for (const f of ['data/postflop-club-drills.json', 'data/club-post-items.json']) {
+for (const f of ['data/postflop-club-drills.json', 'data/club-post-items.json', 'data/checkup-spots.json']) { // check-up: win % only (picks and values untouched)
   const file = path.join(ROOT, f), txt = fs.readFileSync(file, 'utf8'), d = JSON.parse(txt);
   let fc = 0;
   for (const s of d.spots) {

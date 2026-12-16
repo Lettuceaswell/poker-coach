@@ -11,6 +11,8 @@ import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url
 import { makeEnv, openPage, selectTable, sleep, closePanel, toMenu } from './score/v8/ui-lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+// --folds-shut (READING-GAUGE A2, Levi's go 2026-12-15): the Why sheet is shot as he sees it, folds closed (scroll shots then show what a tap would open, not everything at once)
+const FOLDS_SHUT = process.argv.includes('--folds-shut');
 const OUT = path.resolve(root, arg('--out', 'shots/atlas')), LOOK = arg('--look', 'classic'), HANDS = +arg('--hands', 44), SEED = +arg('--seed', 20261215);
 const ONLY = arg('--only', '') ? new Set(arg('--only', '').split(',').map(s => s.trim()).filter(Boolean)) : null;
 fs.mkdirSync(OUT, { recursive: true });
@@ -308,7 +310,7 @@ while (hands < HANDS && Date.now() - playT0 < PLAY_MS) {
       if (!seen.has('table-status-postflop')) await shootStatus('table-status-postflop', 'table, after acting postflop: status line + grade chip');
       if (out && !seen.has('why-' + out)) {
         await domClick('#status.why-tap .grade');
-        if (await waitFor(panelOn, 2000)) { await p.evaluate(() => document.querySelectorAll('#panelBody details').forEach(d => { d.open = true; })); await shoot('why-' + out, `table, after acting postflop (${out === 'right' ? 'the pick' : 'the worst option'}) > tap the grade chip`); }
+        if (await waitFor(panelOn, 2000)) { if (!FOLDS_SHUT) await p.evaluate(() => document.querySelectorAll('#panelBody details').forEach(d => { d.open = true; })); await shoot('why-' + out, `table, after acting postflop (${out === 'right' ? 'the pick' : 'the worst option'}) > tap the grade chip`); }
         await closePanel(p);
       }
     }

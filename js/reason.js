@@ -46,7 +46,9 @@ export function handPhrase(h) {
   if (h.strength === 'nothing') { const hi = (/^(\w+ high)/i.exec(n) || [])[1]; return h.plays ? `No pair of your own (${hi ? hi.toLowerCase() + '; ' : ''}the pair is the board's)` : `No pair (${n.split(',')[0]})`; }
   if (h.strength === 'draw') { const d = (h.draws && h.draws.length ? h.draws.join(' + ') : 'a draw'); const w = /^(flush|nut|open|double|gutshot|combo)/.test(d) ? (/^[aeiou]/i.test(d) ? 'An ' : 'A ') + d : cap(d); return /draw|gutshot|ender/.test(w) ? w : `${w} (a draw)`; }
   const bp = /^a pair of (\w+), plus the (\w+) on the board/.exec(n);
-  const base = bp ? `Your ${bp[1]} plus the board's ${bp[2]}` : cap(n.replace(/\s*\((?:two pair|a set|trips[^)]*)\)/, '').replace(/\s*\([^)]*\)$/, ''));
+  // a board-paired two pair is named as two pair, and the class says how it plays (the board's pair is everyone's)
+  if (bp) return `Two pair: your ${bp[1]} and the board's ${bp[2]} (plays like ${classNoun(h.strength)})`;
+  const base = cap(n.replace(/\s*\((?:two pair|a set|trips[^)]*)\)/, '').replace(/\s*\([^)]*\)$/, ''));
   return `${base} (${classNoun(h.strength)})`;
 }
 
@@ -380,7 +382,9 @@ function whyRows(D, r, cards = null) {
     out.push(row('Hand', `${cc}<span class="kw-hand">${escH(handPhrase(D.hand))}</span>`));
     const st = STREET_W[D.street] || D.street;
     const spot = D.facing ? cap(betDesc(D)) : `No bet to you on the ${st}`;
-    out.push(row('Spot', `${escH(spot)} · ${D.players >= 3 ? `${D.players} players` : 'heads-up'}`));
+    // the call's size in BB, so a big cost on a "half-pot" bet adds up (a pot grown by callers makes half-pot a lot of chips)
+    const toCall = D.facing && D.toCall >= 1 ? ` · ${Math.round(D.toCall)} BB to call` : '';
+    out.push(row('Spot', `${escH(spot)} · ${D.players >= 3 ? `${D.players} players` : 'heads-up'}${toCall}`));
     const rt = readTail(D).replace(/^ \(|\)$/g, ''); if (rt) out.push(row('Read', `<span class="kw-read">${escH(cap(rt))}</span>`));
     if (D.facing && D.need != null && D.win == null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
     else if (D.facing && D.need != null) out.push(row('Odds', meterHTML(D.win, D.need)));
@@ -416,7 +420,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // slot 1: the verdict bar (R2, R3, R4). Before he acts it names the coach's pick instead.
   const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
   // swing 3 (Chess.com's "Great move"): the right play that beats the next best by a big-mistake margin gets its own word
-  const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB && D.kind === 'post' && famOf(D.pick.key) !== 'f';
+  const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB && D.kind === 'post' && famOf(D.pick.key) !== 'f' && !/assisted/i.test(state); // the coach helped: right, but no Great
   const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : TIER[tier];
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';

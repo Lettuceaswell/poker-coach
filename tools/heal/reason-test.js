@@ -41,7 +41,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   const r = reasonFor(sd), D = r.decider, line = r.line, first = line.split(/(?<=\.)\s(?=[A-Z])/)[0];
   // 1a hand class
   const st = D.hand.strength;
-  const named = st === 'nothing' ? /^No pair/.test(line) : st === 'draw' ? /draw|gutshot|ender/i.test(first) : line.includes(`(${classNoun(st)})`);
+  const named = st === 'nothing' ? /^No pair/.test(line) : st === 'draw' ? /draw|gutshot|ender/i.test(first) : (line.includes(`(${classNoun(st)})`) || line.includes(`(plays like ${classNoun(st)})`)); // a board-paired two pair says how it plays
   ok(named, 'hand-class', `${label}: ${st}: ${line}`);
   ok(!/the board plays/.test(line), 'hand-class', `${label}: "the board plays" while his high card counts: ${line}`);
   // 1b archetypes: only the read's own words

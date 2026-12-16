@@ -340,7 +340,7 @@
    "close": true,
    "gap": 0.95,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your kings plus the board's nines (a strong hand) vs a big river bet: you win about 57%, you need 31%: call. Calling is worth about 0.9 BB more than going all-in, on average.",
+   "reason": "Two pair: your kings and the board's nines (plays like a strong hand) vs a big river bet: you win about 57%, you need 31%: call. Calling is worth about 0.9 BB more than going all-in, on average.",
    "want": "",
    "next": "Next time: a strong hand facing a big river bet, heads-up → call, unless you hold one decent pair or weaker (then fold).",
    "rules": [
@@ -584,7 +584,7 @@
    "close": false,
    "gap": 9.05,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your tens plus the board's fives (one decent pair) vs a big river bet: you win about 24%, you need 32%: fold. Folding is worth about 9.1 BB more than calling, on average.",
+   "reason": "Two pair: your tens and the board's fives (plays like one decent pair) vs a big river bet: you win about 24%, you need 32%: fold. Folding is worth about 9.1 BB more than calling, on average.",
    "want": "",
    "next": "Next time: one decent pair facing a big river bet, heads-up → fold, unless the bet is half the pot or smaller (then call).",
    "rules": [
@@ -1946,7 +1946,7 @@
    "close": false,
    "gap": 15.34,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Your aces plus the board's queens (a strong hand) with no bet to you on the flop, 3 players: you win about 75%, and worse hands still call a big bet: bet the pot. Betting the pot is worth about 15.3 BB more than checking, on average.",
+   "reason": "Two pair: your aces and the board's queens (plays like a strong hand) with no bet to you on the flop, 3 players: you win about 75%, and worse hands still call a big bet: bet the pot. Betting the pot is worth about 15.3 BB more than checking, on average.",
    "want": "bet",
    "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet big, unless you hold only one decent pair or weaker (then check).",
    "rules": [

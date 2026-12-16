@@ -149,7 +149,7 @@ function decidePost(s) {
   const readDecides = !!(readFlip || s.readSensitive || sensFlip);
   const strength = hand.strength;
   const si = STRENGTH_KEYS.indexOf(strength);
-  const D = { kind: 'post', answer: s.answer || 'table', street: s.street, hand, win, need, faceFrac, betFrac, mustWork, read, players: s.nPlayers, facing,
+  const D = { kind: 'post', answer: s.answer || 'table', street: s.street, hand, win, need, faceFrac, toCall: facing ? s.toCall : null, betFrac, mustWork, read, players: s.nPlayers, facing,
     pick: { key: pk.key, act: pickAct, label: pk.label, bb: pk.bb },
     rival: rival ? { key: rival.key, act: actOf(rival.key, facing), label: rival.label, bb: rival.bb } : null,
     edgeBB: rival ? pk.bb - rival.bb : null, // unrounded: one rounding, at the words

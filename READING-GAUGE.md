@@ -44,6 +44,9 @@ family is re-baselined under the new ruler.
 | I Learning content | ladder-*-rung, ladder-*-idea, ladder-*-example, lesson-idea, concepts-anchor, concepts-card, concepts-new-idea | Brilliant, Anki |
 | J Home and progress | home-*, progress*, today-*-card, today-*-done, ladder-*-list, *-done, *-result, *-end, *-stopped | Duolingo, Lichess |
 
+## Capture change A2 (2026-12-15, Levi: "Go", his call)
+From v100 the family A capture runs `node tools/reading-atlas.js --folds-shut`: the table Why sheet is shot with its folds closed, the way he sees it. Before, the atlas opened every fold, so the Why pages always read as four screens of grey text no matter what was folded. Rubric, reviewer brief, standard and shot list are unchanged. Rows from v100 are marked A2. v100 is scored under both captures (A1 and A2) once, so the change the capture makes and the change the code makes are reported apart.
+
 ## Ledger
 | Date | Version | Family | Reviewers (means) | Median | Standard | Note |
 |---|---|---|---|---|---|---|
