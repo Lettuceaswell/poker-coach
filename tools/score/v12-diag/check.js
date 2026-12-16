@@ -34,7 +34,8 @@ function recompute(kind, g) {
   }
   if (kind === 'outs') {
     const hero = g.hero, board = g.board, seen = [...hero, ...board], un = unseenOf(seen), cat = (cs) => CARDS.category(CARDS.evalHand(cs));
-    const F = un.filter(c => [5, 8].includes(cat([...seen, c]))), S = un.filter(c => [4, 8].includes(cat([...seen, c])));
+    const noSuits = (cs) => cs.map((c, i) => (c >> 2) * 4 + (i % 4)); // a straight is read with the suits taken away (the evaluator returns the flush for a card that makes both)
+    const F = un.filter(c => [5, 8].includes(cat([...seen, c]))), S = un.filter(c => cat(noSuits([...seen, c])) === 4);
     const both = F.filter(c => S.includes(c)), K = new Set([...F, ...S]).size, U = un.length, sOnly = S.filter(c => !F.includes(c)).length;
     const right = pc(K / U), wrong = { 'outs-suit': pc((13 + sOnly) / U), 'outs-twice': pc((F.length + S.length) / U), 'outs-times4': Math.min(99, 4 * K) };
     return { right, wrong, allowed: [F.length, S.length, both.length, K, U, right, ...Object.values(wrong)], facts: { made: cat(seen), F: F.length, S: S.length, both: both.length, U, board: board.length } };

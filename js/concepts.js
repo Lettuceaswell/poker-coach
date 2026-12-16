@@ -33,7 +33,7 @@ export const M = {
   bluffShare: (P, B) => B / (P + 2 * B),// bluffs in a balanced polarized river bet (= caller's pot odds)
 };
 export const SIZES = [[0.25, '1/4 pot'], [1 / 3, '1/3 pot'], [0.5, '1/2 pot'], [2 / 3, '2/3 pot'], [0.75, '3/4 pot'], [1, 'pot'], [1.5, '1.5x pot'], [2, '2x pot']];
-const POTS = [6, 12, 18, 24, 30, 36]; // multiples of 6: every size below is exact, so labels match the anchor table
+export const POTS = [6, 12, 18, 24, 30, 36]; // multiples of 6: every size below is exact, so labels match the anchor table
 function spot(minF = 0.25, maxF = 2) {
   const fs = SIZES.filter(([f]) => f >= minF - 1e-9 && f <= maxF + 1e-9);
   const P = pick(POTS), [f, name] = pick(fs);
@@ -607,6 +607,10 @@ export function markSwept() { const o = load(); o.swept = true; save(o); refresh
 export function refreshMenu() { try { const el = typeof document !== 'undefined' && document.getElementById('conceptSub'); if (el) el.textContent = menuLine(); } catch { /* no DOM */ } }
 export const isSwept = () => load().swept || Object.keys(load().items).length > 0;
 export const items = () => load().items;
+// v12-diag: the result of each gap's hinge questions (js/diag.js), kept beside the memory items so Back up / Restore holds it. Never a
+// memory item: answering a hinge card touches neither the schedule nor the meters.
+export const diagStore = () => load().diag || {};
+export function saveDiag(gap, rec) { const o = load(); o.diag = { ...(o.diag || {}), [gap]: rec }; save(o); }
 
 // estimated recall: 90 percent on the due day (power curve); a missed card starts at 45 percent
 export function recall(e, today = dayOf()) {
@@ -688,6 +692,8 @@ const backHTML = (c, card) => `<div class="cc-back">
     ${GUIDE[c.id] ? `<div class="cc-sec" data-use="1"><span class="cc-k">Use it at the table</span><p>${esc(GUIDE[c.id].use)}</p></div>` : ''}
   </div>`;
 
+// the back of a hinge card: the worked answer, the wrong rule his pick followed (when it followed one), why it matters
+const hingeBackHTML = (card, i) => `<div class="cc-back"><p class="cb-explain">${esc(card.explain)}</p>${i >= 0 && !card.choices[i].ok && card.choices[i].note ? `<p data-diag-note>${esc(card.choices[i].note)}</p>` : ''}${card.why ? `<div class="cc-sec"><span class="cc-k">Why it matters</span><p>${esc(card.why)}</p></div>` : ''}</div>`;
 // ctx: { openPanel, panelView, H, closePanel }
 export async function openConcepts(ctx) {
   await loadRules().catch(() => null);
@@ -790,12 +796,15 @@ function anchor(ctx) {
 }
 
 // a run of cards; misses come back 3 cards later (once), then the summary
-function run(ctx, plan) {
+// v12-diag: a HINGE card is a Concepts card whose wrong choices each name one misunderstanding (Wiliam, hinge questions). plan.kind 'diag' =
+// {cid, type:'hinge', card:{heading, q, choices:[{label, ok, m, note}], explain}} cards; the answers are collected in plan.picks and the run
+// ends in plan.finish(ctx, picks) instead of the memory summary. A hinge answer is never recorded, requeued or scheduled.
+export function run(ctx, plan) {
   const today = dayOf(), queue = plan.cards.slice(), touched = new Map(), back = new Set();
   let n = 0, right = 0, total = 0;
   const before = (cid) => { if (!touched.has(cid)) touched.set(cid, meter(cid, today)); };
   const next = () => {
-    if (!queue.length) { if (plan.kind === 'sweep' || plan.kind === 'learn') markSwept(); return summary(ctx, plan, touched, right, total); }
+    if (!queue.length) { if (plan.finish) return plan.finish(ctx, plan.picks); if (plan.kind === 'sweep' || plan.kind === 'learn') markSwept(); return summary(ctx, plan, touched, right, total); }
     const nx = queue.shift(), { cid, type } = nx, c = byId[cid];
     if (nx.teach) { // B-084: taught before it is asked
       ctx.openPanel('New idea', `<div class="concepts cc-card cc-learn" data-cid="${cid}" data-learn="1"><p class="cc-meta"><span class="cc-tag">New idea</span><span>${esc(c.name)}</span><span class="cc-count">${queue.length + 1} left</span></p>
@@ -803,14 +812,14 @@ function run(ctx, plan) {
       ctx.panelView().querySelector('[data-ask-me]').addEventListener('click', () => { queue.unshift({ cid, type }); next(); });
       return;
     }
-    const card = buildCard(cid, type, ctx.H);
+    const hinge = type === 'hinge', card = nx.card || buildCard(cid, type, ctx.H);
     before(cid); n++;
     const left = queue.length;
-    const tag = { what: 'Recall', why: 'Why', lies: 'When it lies', use: 'Use it' }[type];
-    ctx.openPanel(plan.kind === 'learn' ? 'New ideas' : 'Concepts', `<div class="concepts cc-card" data-cid="${cid}" data-type="${type}">
-      <p class="cc-meta"><span class="cc-tag">${tag}</span><span>${esc(c.name)}</span><span class="cc-count">${left} left</span></p>
+    const tag = { what: 'Recall', why: 'Why', lies: 'When it lies', use: 'Use it', hinge: 'Check' }[type];
+    ctx.openPanel(plan.kind === 'learn' ? 'New ideas' : plan.kind === 'diag' ? 'Quick check' : 'Concepts', `<div class="concepts cc-card" data-cid="${cid}" data-type="${type}">
+      <p class="cc-meta"><span class="cc-tag">${tag}</span><span>${esc(card.heading || c.name)}</span><span class="cc-count">${left} left</span></p>
       <p class="quiz-spot">${esc(card.q)}</p>
-      <div class="quiz-acts cc-acts${card.choices.some(ch => ch.label.length > 22) ? ' cc-long' : ''}">${card.choices.map((ch, i) => `<button class="btn" type="button" data-i="${i}">${esc(ch.label)}</button>`).join('')}<button class="btn ghost cc-dunno" type="button" data-i="-1">Don’t remember</button></div>
+      <div class="quiz-acts cc-acts${card.choices.some(ch => ch.label.length > 22) ? ' cc-long' : ''}">${card.choices.map((ch, i) => `<button class="btn" type="button" data-i="${i}">${esc(ch.label)}</button>`).join('')}<button class="btn ghost cc-dunno" type="button" data-i="-1">${hinge ? 'Not sure' : 'Don’t remember'}</button></div>
       <div class="cc-out"></div></div>`, { replace: true });
     const body = ctx.panelView(), acts = body.querySelector('.cc-acts');
     acts.addEventListener('click', (e) => {
@@ -819,12 +828,13 @@ function run(ctx, plan) {
       const i = +b.dataset.i, ok = i >= 0 && !!card.choices[i].ok;
       acts.querySelectorAll('button').forEach((x) => { x.disabled = true; const k = +x.dataset.i; if (k === i) { x.classList.add('chosen'); if (!ok) x.classList.add('chosen-wrong'); } if (k >= 0 && card.choices[k].ok) x.classList.add('rec', 'coach-pick'); });
       total++; if (ok) right++;
+      if (hinge) plan.picks.push(i < 0 ? 'unsure' : ok ? 'ok' : card.choices[i].m);
       const isRetry = back.has(key(cid, type));
-      if (!isRetry && !(plan.kind === 'practice' && ok)) record(cid, type, ok, {}, today);
+      if (!hinge && !isRetry && !(plan.kind === 'practice' && ok)) record(cid, type, ok, {}, today);
       // a wrong pick comes back once, a few cards later; "Don't remember" is shown the answer now and comes back tomorrow (B-235: not both)
-      const requeue = !ok && i >= 0 && !isRetry;
+      const requeue = !hinge && !ok && i >= 0 && !isRetry;
       if (requeue) { back.add(key(cid, type)); queue.splice(Math.min(3, queue.length), 0, { cid, type }); }
-      body.querySelector('.cc-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : i < 0 ? 'Not remembered' : 'Not quite'}</span>${requeue ? ' <span class="small dim">It comes back in a few cards.</span>' : !ok ? ' <span class="small dim">It comes back tomorrow.</span>' : ''}</p>${backHTML(c, card)}`;
+      body.querySelector('.cc-out').innerHTML = `<p><span class="grade ${ok ? 'qok' : 'qno'}">${ok ? 'Correct' : i < 0 ? (hinge ? 'Not sure' : 'Not remembered') : 'Not quite'}</span>${hinge ? '' : requeue ? ' <span class="small dim">It comes back in a few cards.</span>' : !ok ? ' <span class="small dim">It comes back tomorrow.</span>' : ''}</p>${hinge ? hingeBackHTML(card, i) : backHTML(c, card)}`;
       const nb = document.createElement('div'); nb.className = 'drill-next-bar';
       nb.innerHTML = `<button class="btn primary wide drill-next" type="button">${queue.length ? 'Next card' : 'Finish'}</button>`;
       body.appendChild(nb);

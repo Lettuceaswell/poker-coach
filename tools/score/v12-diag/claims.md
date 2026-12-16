@@ -137,3 +137,8 @@ Seeds 1 to 5 each. Every gap's 5 questions are served by `questionsFor(gap, seed
   origin/main under the same load before it is called pre-existing (the concepts test is on the known-failing list).
 
 ## Rulings (appended after measurement; the claims above are unchanged)
+- **Ruling 1 (2026-12-16, checker implementation fix, nothing loosened).** Claim N reads the straight outs of `outs` questions "by checking every
+  unseen card with the engine's hand evaluator". `js/cards.js evalHand` returns the flush category for a card that makes both a flush and a
+  straight, so reading the straight from the full hand under-counts the straight outs (7 instead of 8 on a 7♣ 6♣ / 5♣ 4♠ 9♣ hold). The
+  checker and the builder now read the straight with the suits taken away (category 4 is exactly "a straight exists", since no hand of at most
+  7 cards holds a full house and a straight together). The claim text, the formulas and every constant are unchanged.
