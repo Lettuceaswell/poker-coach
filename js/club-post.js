@@ -427,8 +427,8 @@ function priceFor(n, loss, maxLoss) {
 // HEAL W2-CURRICULUM (B-243): the #1 leak is never a rung the Ladder marks unproven (its simulated value's 95% range reaches 0);
 // those still rank (after the proven ones, marked unproven) on the leak lists, but never lead the home card.
 export function topLeak() { return rankedLeaks().find(l => !l.unproven) || null; }
-// the leak the drills aim at: the highest-ranked open leak that has drill spots (LEAK_IDS; the two v11-leaks types have none yet, so
-// when one of them is the top leak the drills fall through to the next drill-backed leak)
+// the leak the drills aim at: the highest-ranked open leak that has drill spots (LEAK_IDS: all ten types since gauge v12-drills, so the
+// two v11-leaks types are aimed at like the rest)
 export function drillTop() { const r = rankedLeaks(); return r.find(l => LEAK_IDS.includes(l.id) && !l.unproven) || r.find(l => LEAK_IDS.includes(l.id)) || null; } // B-243: proven first
 export function rankedLeaks() {
   const cl = new Set(closed()), out = [];

@@ -20,7 +20,7 @@
 import * as LEDGER from './ledger.js';
 import * as CP from './club-post.js';
 import * as LS from './leakstate.js';
-import { LEAK_IDS, familyOf } from './club-post-leaks.js';
+import { STAGE_IDS, familyOf } from './club-post-leaks.js';
 import { setStageSource } from './reason.js';
 import * as EX from './exams.js';
 
@@ -44,9 +44,10 @@ export const OPENS = [
 ];
 
 // the families of leak ids (light-call + over-fold are one decision type); the 7 leaks "fixed N of 7" counts
-// v11-leaks: counted on the drill-backed types (LEAK_IDS). The two new record types (big-hand-check, river-call) are shown as leaks
-// but do not join the stage count until they have drill spots (gauge claim L6).
-export const FAMILIES = [...new Set(LEAK_IDS.map(id => familyOf(id)[0]))];
+// v11-leaks: counted on the eight older types (STAGE_IDS). The two newer record types (big-hand-check, river-call) are shown as leaks and
+// have drill spots (gauge v12-drills) but do not join the stage count: exits stay on the old seven until tools/score/v9/climb.js is re-run
+// with nine and still passes (SPEC.md "v12-drills stage decision", gauge claim D8).
+export const FAMILIES = [...new Set(STAGE_IDS.map(id => familyOf(id)[0]))];
 
 // pure: the stage from its inputs. inp = {hands, wr:{n, lo, hi, per100}|null, closed, skillFams, aimHigher, override}
 export function computeStage(inp) {

@@ -23,15 +23,18 @@ import { tierOf } from './br-view.js';
 import { legacyClassOf, classify } from './handclass.js';
 import { gradeWithheld } from './trust-gate.js';
 
-// LEAK_IDS: the eight drill-backed types (over-fold since 2026-12-14; it shares light-call's family, so "fixed N of 7" is unchanged) (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
-// BOOK_IDS adds the "other spots" bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
-export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call', 'club-post-over-fold'];
-export const OVER_FOLD = 'club-post-over-fold', OTHER = 'club-post-other';
-// v11-leaks: two record types with no drill spots yet. They are listed, priced, ranked and closed like the others; the drill
-// target and the stage count (stage.js FAMILIES) stay on LEAK_IDS until they have drill spots.
+// STAGE_IDS: the eight older drill-backed types (over-fold since 2026-12-14; it shares light-call's family, so "fixed N of 7" is unchanged).
+// LEAK_IDS: the ten drill-backed types (data/*club* files tag items with these): STAGE_IDS plus the two v11-leaks types, which got drill
+// spots in gauge v12-drills (2026-12-16). Their ids come last so the index lookups below keep their places. The stage count and exits
+// (stage.js FAMILIES) stay on STAGE_IDS until tools/score/v9/climb.js passes with nine (SPEC "v12-drills stage decision").
+// RECORD_IDS = LEAK_IDS (every leak type is a record: over-fold's mirror B-097, the two new types); BOOK_IDS adds the "other spots"
+// bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
 export const BIG_CHECK = 'club-post-big-hand-check', RIVER_CALL = 'club-post-river-call';
 export const NEW_IDS = [BIG_CHECK, RIVER_CALL];
-export const RECORD_IDS = [...LEAK_IDS, ...NEW_IDS];
+export const STAGE_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call', 'club-post-over-fold'];
+export const LEAK_IDS = [...STAGE_IDS, ...NEW_IDS];
+export const OVER_FOLD = 'club-post-over-fold', OTHER = 'club-post-other';
+export const RECORD_IDS = [...LEAK_IDS];
 export const BOOK_IDS = [...RECORD_IDS, OTHER];
 // the two halves of one decision type: a close needs skill on both (B-097 + the one-button gate)
 export const FAMILY = { 'club-post-light-call': ['club-post-light-call', OVER_FOLD], [OVER_FOLD]: ['club-post-light-call', OVER_FOLD] };
@@ -156,13 +159,15 @@ export function leakWords(id, acts, actLoss) {
 // fold-river = calling, thin-value = checking, ...). When the spot's answer IS that action (its contrast half, e.g. a heads-up river
 // call the A-RIVER gate now shows), the habit it tests is the opposite fault (HABIT_FLIP), so the card never calls the right answer
 // a leak. own: false hides the type's idea line under it (that line argues for the default fault's fix).
-const FAULT_ACT = { 'club-post-fold-river': 'call', 'club-post-no-bluff-station': 'bet', 'club-post-thin-value': 'check', 'club-post-mw-cbet': 'bet', 'club-post-call-maniac': 'fold' };
+const FAULT_ACT = { 'club-post-fold-river': 'call', 'club-post-no-bluff-station': 'bet', 'club-post-thin-value': 'check', 'club-post-mw-cbet': 'bet', 'club-post-call-maniac': 'fold', [BIG_CHECK]: 'check', [RIVER_CALL]: 'call' };
 const HABIT_FLIP = {
   'club-post-fold-river': LEAK_ACT_WORDS['club-post-fold-river'].fold,
   'club-post-no-bluff-station': LEAK_ACT_WORDS['club-post-no-bluff-station'].check,
   'club-post-thin-value': LEAK_ACT_WORDS['club-post-thin-value'].bet,
   'club-post-mw-cbet': LEAK_ACT_WORDS['club-post-mw-cbet'].check,
   'club-post-call-maniac': 'You call a maniac with hands too weak for the price. Even a maniac has a real hand some of the time.',
+  [BIG_CHECK]: LEAK_ACT_WORDS[BIG_CHECK].bet,
+  [RIVER_CALL]: LEAK_ACT_WORDS[RIVER_CALL].fold,
 };
 export function spotHabit(id, pickKey) {
   const fam = String(pickKey || '').split(':')[0];

@@ -41,7 +41,7 @@ import * as STAGE from './stage.js';
 import { installGlossary, defineIn } from './glossary.js';
 import * as PD from './club-post-drills.js';
 import * as WU from './warmup.js';
-import { LEAK_IDS as CLUB_LEAK_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
+import { LEAK_IDS as CLUB_LEAK_IDS, STAGE_IDS as CLUB_STAGE_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate, deciderInput } from './postflop/poolbr.js';
@@ -2432,7 +2432,7 @@ const openLeakList = (n) => (isClub() ? (LEDGER.preLeaks('clubwpt', { kind: 'tab
 // 6-max: the leak shown on top (openLeakList), passed to startDrills as its focus (same shape as drill-plan focusOf), or, when
 // the drills have no spot for it, the top leak they can serve. ClubWPT: Drills run the ClubWPT postflop warm-up drills, which
 // aim at the top ClubWPT postflop leak (CP.topLeak), so the button and tile name that leak, never the preflop one on the panel.
-const CLUB_DRILL_NAMES = { 'club-post-fold-river': 'calling big river bets with medium hands', 'club-post-no-bluff-station': 'playing air against a calling station', 'club-post-thin-value': 'checking back thin value', 'club-post-mw-cbet': 'c-betting into several players', 'club-post-call-maniac': 'folding too much to a maniac', 'club-post-pot-control': 'playing one pair too big multiway', 'club-post-light-call': 'calling flop and turn bets too light', 'club-post-over-fold': 'folding to flop and turn bets too much' };
+const CLUB_DRILL_NAMES = { 'club-post-fold-river': 'calling big river bets with medium hands', 'club-post-no-bluff-station': 'playing air against a calling station', 'club-post-thin-value': 'checking back thin value', 'club-post-mw-cbet': 'c-betting into several players', 'club-post-call-maniac': 'folding too much to a maniac', 'club-post-pot-control': 'playing one pair too big multiway', 'club-post-light-call': 'calling flop and turn bets too light', 'club-post-over-fold': 'folding to flop and turn bets too much', 'club-post-big-hand-check': 'checking your very strong hands', 'club-post-river-call': 'calling river bets with one pair' };
 const PRE_FOCUS = /^(UTG1|UTG|HJ|LJ|MP|CO|BTN|SB|BB) (first in|vs open|vs 3-bet)$/, POST_FOCUS = /^(flop|turn|river) (facing a bet|acting first|checked to|first to act)$/;
 function focusForLeak(l) {
   const where = l.key.split('|')[0], post = POST_FOCUS.exec(where);
@@ -2445,9 +2445,9 @@ const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const lowFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 function drillAim() {
   if (isClub()) {
-    const top = CP.drillTop(), first = CP.topLeak(); // drills exist for all 8 leak types (over-fold since 2026-12-14)
+    const top = CP.drillTop(), first = CP.topLeak(); // drills exist for all 10 leak types (over-fold since 2026-12-14, big-hand-check and river-call since v12-drills)
     return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your ${first && first.id === top.id ? 'top' : 'top drillable'} postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
-      : { club: true, id: null, name: '', button: first ? 'Postflop drills (no drill spots for your top leak yet)' : 'Postflop drills (no postflop leak recorded yet)' }; // v11-leaks: the two new types have no drill spots
+      : { club: true, id: null, name: '', button: first ? 'Postflop drills (no drill spots for your top leak yet)' : 'Postflop drills (no postflop leak recorded yet)' };
   }
   const shown = openLeakList(1)[0];
   let focus = shown ? focusForLeak(shown) : null, same = !!focus;
@@ -2756,7 +2756,7 @@ function paintClubHome() {
   if (!isClub()) { el.innerHTML = ''; return; }
   CP.evaluate();
   const st = STAGE.getStage(), k = climbModel(st), top = CP.topLeak(), next = (CP.rankedLeaks()[0] || null);
-  const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: CLUB_LEAK_IDS.includes(m.id) ? k.fixed : null, of: k.of, next: next ? goalName(next.id, next.words) : null })); // v11-leaks: the two new types are not in the "N of 7" count, so their moment shows no tally
+  const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: CLUB_STAGE_IDS.includes(m.id) ? k.fixed : null, of: k.of, next: next ? goalName(next.id, next.words) : null })); // v11-leaks: the two newer types are not in the "N of 7" count (STAGE_IDS), so their moment shows no tally
   const totalN = STAGE.inputs().graded; // HEAL: the ledger's all-time graded spots (the same count as Progress; the club-post record when the hand store is empty)
   el.innerHTML = rateHomeHTML() + homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
   el.dataset.stage = st.stage;
