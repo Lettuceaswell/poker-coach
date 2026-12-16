@@ -37,3 +37,5 @@ Never edit a claim below: append a ruling at the bottom.
 - **D8 reading (2026-12-16).** D8 as written forces nine families whenever a nine-leak climb passes. The handoff only recommends it, and
   the thresholds `CLOSED_3` / `CLOSED_4` are frozen against seven families. Ruling: the SPEC line states `exits: old seven` or
   `exits: nine` and the code must follow that word; the climb re-run is recorded beside it. `check.js` reads that word.
+
+- **Ruling (overseer, 2026-12-16, v111 ship):** D10's "sw.js CACHE unchanged" was a guard for the v12-drills lane. Every later ship bumps CACHE, so the checker now prints the CACHE line instead of failing on it. The exams.js part of D10 still fails on any diff.
