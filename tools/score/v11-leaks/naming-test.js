@@ -1,8 +1,8 @@
 // Gauge v11-leaks, claims L2 (naming) and L3 (clean player). Real engine hands, the real answer engine, the real recorder
-// (sim-lib.mjs). About 15 minutes on 8 cores (19 runs, 8 workers). Run it as a capped unit and wait with is-active:
+// (sim-lib.mjs). About 20 minutes on 8 cores at --samples 200 (19 runs, 8 workers, longest first; 27 min at 300, measured). Run it as a capped unit and wait with is-active:
 //   systemd-run --user --unit=leaks2-types-naming -p CPUQuota=800% --working-directory=$PWD node tools/score/v11-leaks/naming-test.js
 //   node tools/score/v11-leaks/naming-test.js --report      (re-judge the saved runs in naming-results.json, seconds)
-// Options: --graded 300 (per run)  --seeds 3  --new 40 (chances each new id needs in the window run)  --samples 300  --jobs 8
+// Options: --graded 300 (per run)  --seeds 3  --new 40 (chances each new id needs in the window run)  --samples 200  --jobs 8
 // L2: five planted players x 3 seeds, each >= 300 graded postflop decisions, each playing the answer except one fault. A run
 //     passes when the top leak (club-post.js topLeak: what the home card shows) is the planted fault's id AND its sentence is
 //     the planted fault's: for (a) and (d) the habit's sentence (it must name the habit, not the parent type), for (b) and (c)
@@ -20,7 +20,7 @@ if (!isMainThread) {
   parentPort.postMessage(playRun(workerData));
 } else {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; };
-  const GRADED = arg('--graded', 300), SEEDS = arg('--seeds', 3), NEW = arg('--new', 40), SAMPLES = arg('--samples', 300), JOBS = arg('--jobs', 8);
+  const GRADED = arg('--graded', 300), SEEDS = arg('--seeds', 3), NEW = arg('--new', 40), SAMPLES = arg('--samples', 200), JOBS = arg('--jobs', 8);
   const { PLAYERS, LK } = await import('./sim-lib.mjs');
   let runs;
   if (process.argv.includes('--report')) runs = JSON.parse(fs.readFileSync(OUT, 'utf8')).runs;
@@ -29,6 +29,7 @@ if (!isMainThread) {
     for (const p of ['a', 'b', 'c', 'd', 'e']) for (let s = 1; s <= SEEDS; s++) jobs.push({ player: p, seed: s, minGraded: GRADED, samples: SAMPLES });
     for (let s = 1; s <= SEEDS; s++) jobs.push({ player: 'clean', seed: 100 + s, minGraded: GRADED, samples: SAMPLES });
     jobs.push({ player: 'clean', seed: 200, minGraded: 0, minNew: NEW, maxHands: 40000, samples: SAMPLES, onlyNew: true });
+    jobs.sort((x, y) => (y.onlyNew ? 2 : y.player === 'e' ? 1 : 0) - (x.onlyNew ? 2 : x.player === 'e' ? 1 : 0));   // longest runs first
     runs = []; let next = 0;
     await new Promise((done) => {
       let live = 0;
