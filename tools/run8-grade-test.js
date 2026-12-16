@@ -10,7 +10,7 @@ const seed = { 'poker-coach-history-v1': rd('history.json'), 'pc-sched-v1': rd('
 for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
 const L = await import('../js/club-post-leaks.js'), CP = await import('../js/club-post.js');
 const H = await import('../js/history.js'), C = await import('../js/chances.js'), LS = await import('../js/leakstate.js'), P = await import('../js/progress.js'), TD = await import('../js/today.js'), LD = await import('../js/ladder.js'), B = await import('../js/backup.js');
-const { leakOfPost, handClassOf, LEAK_IDS, LEAK_WORDS, isMistake } = L;
+const { leakOfPost, handClassOf, LEAK_IDS, STAGE_IDS, LEAK_WORDS, isMistake } = L;
 
 // ---------- cards: rank*4+suit ----------
 const R = '23456789TJQKA'; const cd = (s) => R.indexOf(s[0]) * 4 + 'shdc'.indexOf(s[1]);
@@ -84,14 +84,14 @@ ok(L.bookOf(mk({ facing: false, need: null, ...hand(MON), br: { pick: 'bet:7', p
   ok(!dup.length && L.BOOK_IDS.every(id => LEAK_WORDS[id] && L.CLOSED_WORDS[id] && L.SPOT_WORDS[id]), 'B-007 / v11-leaks: no sentence under two ids or two habits; every id has open, closed and spot words' + (dup.length ? ' — ' + dup.join(' | ') : ''));
   ok(Object.values(L.HABIT_WORDS).every(H => Object.values(H.open).every(a => Object.entries(a).every(([act, w]) => act !== 'call' || (/\bcall/.test(w[0]) && (!/^You (bet|raise)\b/.test(w[0]) || /^You bet, get raised, and call\b/.test(w[0])))))) && ['club-post-big-hand-check', 'club-post-river-call'].every(id => !/\b(bet|raise)/.test((L.LEAK_ACT_WORDS[id].call || '').split('.')[0].replace(/river bets/, ''))), 'v11-leaks: a call is never called a bet in a habit or new-id sentence');
 }
-for (const id of LEAK_IDS) {
+for (const id of STAGE_IDS) { // the two v11-leaks ids have their own fixtures above (bookOf, big-hand-check / river-call)
   const p = pos[id], n = neg[id];
   const gotP = p.map(leakOfPost), gotN = n.map(leakOfPost);
   ok(p.length >= 5 && gotP.every(x => x === id), `${id}: ${p.length} positives all classified${gotP.every(x => x === id) ? '' : ' got ' + JSON.stringify(gotP)}`);
   ok(n.length >= 5 && gotN.every(x => x !== id), `${id}: ${n.length} negatives never get it${gotN.every(x => x !== id) ? '' : ' got ' + JSON.stringify(gotN)}`);
 }
 ok(leakOfPost(null) === null && leakOfPost({ street: 'river' }) === null && leakOfPost({ street: 'preflop', br: { pick: 'fold' } }) === null, 'null / no br / preflop -> null');
-ok(LEAK_IDS.length === 8 && LEAK_IDS[6] === 'club-post-light-call' && LEAK_IDS[7] === L.OVER_FOLD && LEAK_IDS.every(id => /^[A-Z].*\.$/.test(LEAK_WORDS[id]) && !/\b(EV|equity|MDF|node|range advantage)\b/.test(LEAK_WORDS[id])), 'LEAK_WORDS: eight plain sentences (B-058 adds light-call, 2026-12-14 over-fold), no jargon');
+ok(STAGE_IDS.length === 8 && LEAK_IDS.length === 10 && LEAK_IDS.slice(0, 8).join() === STAGE_IDS.join() && LEAK_IDS[6] === 'club-post-light-call' && LEAK_IDS[7] === L.OVER_FOLD && LEAK_IDS[8] === 'club-post-big-hand-check' && LEAK_IDS[9] === 'club-post-river-call' && LEAK_IDS.every(id => /^[A-Z].*\.$/.test(LEAK_WORDS[id]) && !/\b(EV|equity|MDF|node|range advantage)\b/.test(LEAK_WORDS[id])), 'LEAK_WORDS: ten plain sentences (B-058 adds light-call, 2026-12-14 over-fold, v12-drills the two v11-leaks types), no jargon');
 ok(LEAK_WORDS['club-post-fold-river'] === 'You call big river bets from passive players with medium hands. They are value most of the time.', 'fold-river sentence as specified');
 // mistake rule
 const b = (o) => ({ br: { pick: 'fold', chosen: 'call', lossBB: 2, close: false, pickLo: 0, chosenHi: -1, ...o } });

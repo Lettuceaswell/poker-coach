@@ -32,6 +32,8 @@ work (/your-call, 2026-12-15); the two new-feature items below (C, D) still get 
 ## The work, in order
 
 ### A. Drill spots for the two new leaks (phase A; moves: the drills cover every leak he can have)
+**DONE 2026-12-16 (gauge v12-drills, `tools/score/v12-drills/`; LOG "Drill spots for the two new leaks"). 188 big-hand-check and 120 river-call spots; stage exits stay on the old seven (SPEC "v12-drills stage decision"). Steps below kept for the record.**
+
 Why first: today, when `club-post-big-hand-check` or `club-post-river-call` is his top leak, the Drills tile aims at an older leak,
 and neither counts toward "fixed N of 7".
 1. Extend `tools/build-club-drills.js` `maybeLeaks` with both ids (mirror the over-fold addition of 2026-12-14, LOG "Over-fold

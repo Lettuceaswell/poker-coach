@@ -21,7 +21,7 @@ const old = JSON.parse(FX.stores[CP.KEY]), oldState = JSON.parse(FX.stores[CP.ST
 ok(old.rules === 2 && O && O.n > 0 && Object.values(oldState.ids).some(s => s.state === 'closed'), `fixture: a rules-2 store with "other spots" (${O.n} chances, ${O.m} mistakes) and closed leaks`);
 const s = CP.data(); // loads and migrates
 ok(CP.RULES === 3 && s.rules === 3 && JSON.parse(localStorage.getItem(CP.KEY)).rules === 3, 'the store is at rules 3 after one load');
-ok(NEW.length === 2 && NEW.includes(BIG) && NEW.includes(RIV) && NEW.every(id => L.RECORD_IDS.includes(id) && !L.LEAK_IDS.includes(id)), 'two new record ids: club-post-big-hand-check and club-post-river-call (listed as leaks, not drill-backed)');
+ok(NEW.length === 2 && NEW.includes(BIG) && NEW.includes(RIV) && NEW.every(id => L.RECORD_IDS.includes(id) && L.LEAK_IDS.includes(id) && !L.STAGE_IDS.includes(id)), 'two new record ids: club-post-big-hand-check and club-post-river-call (listed as leaks, drill-backed since v12-drills, not in the stage count)');
 { // every existing id is byte-identical apart from the added habits field
   const bad = [];
   for (const [id, x] of Object.entries(old.ids)) {
@@ -81,7 +81,7 @@ ok(NEW.length === 2 && NEW.includes(BIG) && NEW.includes(RIV) && NEW.every(id =>
   const stt = JSON.parse(localStorage.getItem(CP.STATE_KEY)); const keep = JSON.stringify(stt);
   stt.ids[BIG] = { state: 'closed', before: { pct: 40, n: 20, k: 8 }, now: { pct: 95, n: 20, k: 19 }, at: now, total: 60, shown: true, path: 'gain', reopens: [] };
   localStorage.setItem(CP.STATE_KEY, JSON.stringify(stt)); CP.reset();
-  ok(CP.closed().includes(BIG) && ST.families().filter(f => f.closed).length === E.inp.closed && strip() === E.fixedLine, 'a closed new id does not change "fixed N of 7" (no drill spots yet)');
+  ok(CP.closed().includes(BIG) && ST.families().filter(f => f.closed).length === E.inp.closed && strip() === E.fixedLine, 'a closed new id does not change "fixed N of 7" (exits stay on the old seven, SPEC v12-drills stage decision)');
   localStorage.setItem(CP.STATE_KEY, keep); CP.reset();
   let diff = 'x'; try { diff = execFileSync('git', ['diff', '--stat', 'origin/main', '--', 'js/exams.js'], { cwd: new URL('../../../', import.meta.url).pathname, encoding: 'utf8' }); } catch (e) { diff = 'git failed: ' + e.message; }
   ok(diff.trim() === '', 'js/exams.js is untouched against origin/main');
@@ -129,7 +129,7 @@ ok(NEW.length === 2 && NEW.includes(BIG) && NEW.includes(RIV) && NEW.every(id =>
     for (let i = 0; i < 12; i++) CP.recordDecision(mk('ft', (p) => (i < 6 ? 'call' : p)), ++now);       // a smaller drill-backed leak
     const top = CP.topLeak(), dt = CP.drillTop(), rows = CP.progressRows(), c = CP.chances(id);
     ok(top && top.id === id && top.words === L.LEAK_ACT_WORDS[id][wrong], `${id} ranks as the top leak with its own sentence: "${top && top.words}"`);
-    ok(dt && dt.id === 'club-post-light-call' && L.LEAK_IDS.includes(dt.id), `the drill target falls through to a drill-backed leak (${dt && dt.id})`);
+    ok(dt && dt.id === id && L.LEAK_IDS.includes(dt.id), `v12-drills: the drill target is the new leak itself (${dt && dt.id}), no longer a fall-through`);
     ok(rows.some(r => r.id === id && r.words === top.words && r.spot === L.SPOT_WORDS[id] && r.chances.before.n === 20 && r.price) && c.before.n === 20 && c.now.n === 10 && c.gate && c.gate.base, `${id} has a Progress row, before -> now and the one-button gate`);
     ok(HM.goalName(id, top.words) && !/^You /.test(HM.goalName(id, top.words)), `home goal name: "${HM.goalName(id, top.words)}"`);
     // he learns: right from here on -> it closes (gain path, beating one button), with the closed words; then he slips -> it reopens

@@ -34,3 +34,6 @@ Never edit a claim below: append a ruling at the bottom.
 - **D10 untouched.** `js/exams.js` has no diff against origin/main; `sw.js` CACHE is not bumped.
 
 ## Rulings (appended after measurement; the claims above are unchanged)
+- **D8 reading (2026-12-16).** D8 as written forces nine families whenever a nine-leak climb passes. The handoff only recommends it, and
+  the thresholds `CLOSED_3` / `CLOSED_4` are frozen against seven families. Ruling: the SPEC line states `exits: old seven` or
+  `exits: nine` and the code must follow that word; the climb re-run is recorded beside it. `check.js` reads that word.

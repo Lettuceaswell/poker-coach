@@ -71,7 +71,7 @@ if (part === 'all' || part === 'meta') {
     ok(all.length && all.every(t => sentences(t).every(x => w(x) <= 15)) && !all.some(t => /\b(EV|equity|MDF|node|range advantage|solver|GTO)\b/i.test(t)), `D6 ${id}: plain words (<= 15 words a sentence, no jargon)`);
   }
   const spec = fs.readFileSync(path.join(ROOT, 'SPEC.md'), 'utf8'), line = spec.split('\n').find(l => /^.{0,6}v12-drills stage decision/i.test(l)) || '';
-  const nine = /nine-leak climb (run )?passes/i.test(line);
+  const nine = /exits: nine/i.test(line); // claims.md ruling 'D8 reading'
   ok(!!line, 'D8 SPEC.md records the v12-drills stage decision');
   ok(nine ? ST.FAMILIES.length === 9 : ST.FAMILIES.length === 7, `D8 the code follows the decision (FAMILIES ${ST.FAMILIES.length}, decision ${nine ? 'nine' : 'old seven'})`);
   let diff = 'x'; try { diff = execFileSync('git', ['diff', '--stat', 'origin/main', '--', 'js/exams.js'], { cwd: ROOT, encoding: 'utf8' }); } catch (e) { diff = 'git failed'; }
