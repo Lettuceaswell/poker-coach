@@ -20,7 +20,7 @@
 import * as LEDGER from './ledger.js';
 import * as CP from './club-post.js';
 import * as LS from './leakstate.js';
-import { RECORD_IDS, familyOf } from './club-post-leaks.js';
+import { LEAK_IDS, familyOf } from './club-post-leaks.js';
 import { setStageSource } from './reason.js';
 import * as EX from './exams.js';
 
@@ -44,7 +44,9 @@ export const OPENS = [
 ];
 
 // the families of leak ids (light-call + over-fold are one decision type); the 7 leaks "fixed N of 7" counts
-export const FAMILIES = [...new Set(RECORD_IDS.map(id => familyOf(id)[0]))];
+// v11-leaks: counted on the drill-backed types (LEAK_IDS). The two new record types (big-hand-check, river-call) are shown as leaks
+// but do not join the stage count until they have drill spots (gauge claim L6).
+export const FAMILIES = [...new Set(LEAK_IDS.map(id => familyOf(id)[0]))];
 
 // pure: the stage from its inputs. inp = {hands, wr:{n, lo, hi, per100}|null, closed, skillFams, aimHigher, override}
 export function computeStage(inp) {

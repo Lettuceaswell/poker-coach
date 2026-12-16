@@ -1699,7 +1699,10 @@ function enrichCtx() {
   const heroI = game.players.findIndex(p => p.isHero);
   const opp = game.players.map((q, i) => i).filter(i => i !== heroI && !game.players[i].folded && !game.players[i].out);
   const ag = [...game.history].reverse().find(h => h.street === game.street && h.type === 'raise' && h.seat !== heroI);
-  return { hero: game.players[heroI].cards.slice(), players: opp.length + 1, bettor: ag ? ag.seat : null, live: opp };
+  // v11-leaks habits: he bet or raised this street and was raised; players still to act behind him (engine: seats that still owe an action)
+  const raised = !!ag && game.history.some(h => h.street === game.street && h.type === 'raise' && h.seat === heroI);
+  const behind = [...(game.needs || [])].filter(i => i !== heroI && opp.includes(i)).length;
+  return { hero: game.players[heroI].cards.slice(), players: opp.length + 1, bettor: ag ? ag.seat : null, live: opp, raised, behind };
 }
 // B-005 (b): he acted before the table answer. Keep the job running; when it lands, grade the stored decision with the same rule
 // (trust gate and sanity gate included) and write the grade back into the hand record and the club-post chances, once.
@@ -2444,7 +2447,7 @@ function drillAim() {
   if (isClub()) {
     const top = CP.drillTop(), first = CP.topLeak(); // drills exist for all 8 leak types (over-fold since 2026-12-14)
     return top ? { club: true, id: top.id, name: CLUB_DRILL_NAMES[top.id] || lowFirst(top.words), button: `Drill your ${first && first.id === top.id ? 'top' : 'top drillable'} postflop leak: ${CLUB_DRILL_NAMES[top.id] || lowFirst(top.words)}` }
-      : { club: true, id: null, name: '', button: 'Postflop drills (no postflop leak recorded yet)' };
+      : { club: true, id: null, name: '', button: first ? 'Postflop drills (no drill spots for your top leak yet)' : 'Postflop drills (no postflop leak recorded yet)' }; // v11-leaks: the two new types have no drill spots
   }
   const shown = openLeakList(1)[0];
   let focus = shown ? focusForLeak(shown) : null, same = !!focus;
@@ -2753,7 +2756,7 @@ function paintClubHome() {
   if (!isClub()) { el.innerHTML = ''; return; }
   CP.evaluate();
   const st = STAGE.getStage(), k = climbModel(st), top = CP.topLeak(), next = (CP.rankedLeaks()[0] || null);
-  const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: k.fixed, of: k.of, next: next ? goalName(next.id, next.words) : null }));
+  const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: CLUB_LEAK_IDS.includes(m.id) ? k.fixed : null, of: k.of, next: next ? goalName(next.id, next.words) : null })); // v11-leaks: the two new types are not in the "N of 7" count, so their moment shows no tally
   const totalN = STAGE.inputs().graded; // HEAL: the ledger's all-time graded spots (the same count as Progress; the club-post record when the hand store is empty)
   el.innerHTML = rateHomeHTML() + homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
   el.dataset.stage = st.stage;

@@ -155,7 +155,7 @@ ok(lh.length > 0 && lh.some(h => !club.hands.includes(h)), `"Where it happened" 
   localStorage.setItem('pc-club-post-v1', JSON.stringify({ v: 1, ids: { 'club-post-fold-river': { n: 30, m: 12, loss: 20, seq: { f: '', l: '' }, last: 1 }, 'club-post-thin-value': { n: 30, m: 6, loss: 6, seq: { f: '', l: '' }, last: 1 } } }));
   CP.reset();
   const t = CP.topLeak(), s = LEDGER.summary({ scope: 'clubwpt' });
-  ok(CP.data().rules === 2 && t && t.id === 'club-post-fold-river' && t.n === 30 && t.m === 12, 'old record migrates; its per-leak counts carry on (top leak fold-river, 12 of 30): ' + JSON.stringify(t && { id: t.id, n: t.n, m: t.m }));
+  ok(CP.data().rules === CP.RULES && t && t.id === 'club-post-fold-river' && t.n === 30 && t.m === 12, 'old record migrates; its per-leak counts carry on (top leak fold-river, 12 of 30): ' + JSON.stringify(t && { id: t.id, n: t.n, m: t.m }));
   ok(s.n === 60 && s.m === 18 && s.legacy && s.legacy.n === 60 && s.leaks['club-post-fold-river'].n === 30, `ledger all time counts the 60 legacy spots, labelled legacy (${s.n} spots, legacy ${s.legacy && s.legacy.n})`);
 }
 Date.now = real;

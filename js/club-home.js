@@ -3,7 +3,7 @@
 // state, prices), never recomputed. HEAL W1-LEDGER: one cost unit (BB per 100 hands played, B-132), the real close bar and the
 // distance to it (B-209), before -> now coloured only past the noise guard (B-142), the one-button baseline beside the score
 // (B-230), "vs this table" on every price and on the closed card (B-121), the equity line only under light-call with a window (B-122).
-import { LEAK_WORDS, CLOSED_WORDS, OTHER, LEAK_ACT_WORDS } from './club-post-leaks.js';
+import { LEAK_WORDS, CLOSED_WORDS, OTHER, LEAK_ACT_WORDS, habitGoal } from './club-post-leaks.js';
 import { wilson } from './noise.js';
 import { Z, barText } from './leakstate.js';
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -73,9 +73,12 @@ export const GOALS = {
   'club-post-mw-cbet': { bet: 'Bet less into many players', check: 'Bet more into many players', size: 'Bet the right size multiway', _: 'Bet less into many players' },
   'club-post-call-maniac': { fold: 'Call maniacs more', call: 'Raise maniacs for value', raise: 'Just call maniacs more', size: 'Raise maniacs the right size', _: 'Call maniacs more' },
   'club-post-pot-control': { bet: 'Keep one-pair pots small', raise: 'Keep one-pair pots small', call: 'Fold one pair multiway more', fold: 'Keep calling with one pair multiway', check: 'Bet small with one pair', size: 'Bet small with one pair', _: 'Keep one-pair pots small' },
+  'club-post-big-hand-check': { check: 'Bet your very strong hands', bet: 'Check very strong hands more', size: 'Bet very strong hands the right size', _: 'Bet your very strong hands' },
+  'club-post-river-call': { call: 'Fold one pair to river bets more', fold: 'Call river bets at a good price', raise: 'Stop raising the river with one pair', size: 'Raise one pair the right size on the river', _: 'Fold one pair to river bets more' },
   [OTHER]: { _: 'Clean up your other spots' },
 };
 export function goalName(id, words) {
+  const hg = habitGoal(words); if (hg) return hg; // v11-leaks: a habit sentence carries its own short goal name
   const g = GOALS[id]; if (!g) return String(words || id).split('.')[0];
   const act = Object.entries(LEAK_ACT_WORDS[id] || {}).find(([, w]) => w === words);
   return (act && g[act[0]]) || g._;
