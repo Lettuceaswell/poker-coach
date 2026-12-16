@@ -1008,7 +1008,8 @@ $('newTable').addEventListener('click', () => {
 function whySnapshot() {
   const w = deskCoachDetail(); if (!w || !w.html) return;
   const g = graded; g.why = w.html; g.whyTitle = `${cs.pos} · ${cs.hand}`;
-  w.refine?.then(h => { if (h && g.why === w.html) g.why = h; });
+  // READING A: no Balanced answer came back -> drop the 'Reading Balanced play...' line instead of leaving it waiting forever
+  w.refine?.then(h => { if (g.why === w.html) g.why = h || w.html.replace(/<p class="dim small solver-wait">[^<]*<\/p>/, ''); });
 }
 // B-140: the header says what happened to this decision's grade, from the record (graded / estimate / not graded yet)
 function whyState(g) {

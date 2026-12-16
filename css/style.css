@@ -1788,3 +1788,8 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .drill-next-bar .nb-status .rv-prog, .drill-next-bar .nb-status .rv-rate { margin: 0 0 6px; }
 .drill-next-bar .nb-status .rv-rate { margin: 0; font-size: inherit; color: inherit; }
 .drill-next-bar .nb-status .rv-rate b { font-size: inherit; }
+/* swing 8: the card fits above the Next bar. "Tap: the rule in full" moves up beside NEXT TIME (it cost a line at the bottom) and rows tighten */
+.sc-rule > summary.why-next { position: relative; }
+.sc-rule > summary.why-next::after { content: "the rule in full ⓘ"; position: absolute; top: 7px; right: 0; }
+.sc-row { padding: 5px 0; }
+.sc-verdict, .sc .sc-verdict.grade { margin-bottom: 8px; }
