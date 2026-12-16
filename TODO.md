@@ -13,9 +13,9 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 7. W3-SAFE and W3-TABLE, then the HEAL verify pass. (W3-DEPTH moves to phase D.)
 8. ~~Multiway value bets~~: shipped 2026-12-15 as CACHE v102 (gauge v10-mw, M1-M6 pass; see LOG). The gate shows a multiway bet with a very strong hand. Next on the same line, biggest first (counts per 877 decisions, `tools/heal/mw-gate-coverage.js`):
    - **Drills never say "bet" multiway** (0 of 177 multiway drill spots). Harvest multiway value-bet spots (`build-club-drills.js --value` keeps them now that the gate passes `hclass`) into the drill pool and the held-out check-up pool, with a leak name ("bet your big hands into a crowd"). Wait for the READING session to finish with data/postflop-club-drills.json.
-   - **Multiway raises, 58 withheld** (flop with top pair good kicker / an overpair 22, very strong 8). Freeze a value-raise gauge first: very strong hands facing a bet multiway.
-   - **A bet with nothing or a draw into a calling station, 51 withheld.** Split draws from nothing: a draw betting is a different claim from a bluff.
-   - **Top pair good kicker / overpair betting multiway, 16 withheld**, and **river value raises, 16.** Each needs its own sourced claim; C8 does not cover loose fields.
+   - ~~Multiway raises with very strong hands~~: shipped 2026-12-16, CACHE v103 (gauge v11-mwr; 12 of 877 decisions). Still withheld: multiway raises with top pair good kicker / an overpair (28), one pair, nothing.
+   - **A bet into a calling station, 51 withheld:** 25 nothing, 19 a draw, 7 a pair. Sources lean toward checking a draw there (free card), so the gate looks right; the open question is why the engine wants these bets. Check the model's fold-to-bet for stations before any gauge.
+   - **Top pair good kicker / overpair betting multiway, 16 withheld:** sources are mixed and solver advice leans check; no loose-field source found. Stays withheld. **River value raises with very strong hands, 12:** supported only by a low-authority site; find a better source, then freeze a gauge.
 
 Carried into phase A because they're truth bugs:
 - ~~`app.js` ClubWPT rake still says cap 8 BB~~: stale. The default stake's cap has been 6 BB since W1-WIRE (`RAKE_CAP_BB.low`); rake-night (2026-12-14) checked it. Still open: the `micro` (0.01/0.02) cap is 8 BB in app.js and CLUBWPT.md's table, but CLUBWPT.md A3 says 0.40 = 20 BB there. Settle with one source.

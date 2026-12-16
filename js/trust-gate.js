@@ -27,6 +27,10 @@ const CARE_RE = /^Our model has .* folding to a bet/;
 // (C5, C8), every multiway raise, and a bet with no hand class stay withheld. A tougher table is already covered by the engine's own
 // softenPick (the shown pick moves when a tougher pool punishes it); the test reports what the bet gives up against that table.
 export const mwValueBet = ({ toCall, pick, hclass }) => kind(pick) === 'bet' && !(toCall > 0) && hclass === 'monster';
+// Gauge v11-mwr (tools/score/v11-mwr/claims.md, tools/heal/mw-raise-claims-test.js: R1-R5): a multiway RAISE of a bet on the flop or turn
+// with a very strong hand (hclass 'monster') is shown. Every river raise, one pair, air and a raise with no hand class stay withheld;
+// the river rules and the bluff-into-station rule are checked before this one in untrustedPick.
+export const mwValueRaise = ({ street, toCall, pick, hclass }) => kind(pick) === 'raise' && toCall > 0 && (street === 'flop' || street === 'turn') && hclass === 'monster';
 export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, reason = null, hclass = null }) {
   const a = kind(pick);
   const aggressive = a === 'bet' || a === 'raise';
@@ -36,7 +40,7 @@ export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, r
     if (a === 'raise') return 'raising a river bet';
     if (nPlayers !== 2) return 'calling a river bet with three or more players'; // unknown player count stays withheld
   }
-  if (nPlayers >= 3 && aggressive && !mwValueBet({ toCall, pick, hclass })) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
+  if (nPlayers >= 3 && aggressive && !mwValueBet({ toCall, pick, hclass }) && !mwValueRaise({ street, toCall, pick, hclass })) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
   return null;
 }
 // a baked spot (drills, items) carries the engine's flag as s.bluffVsStation and a build-time verdict as s.withheld (W1-WIRE)

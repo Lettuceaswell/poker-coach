@@ -432,6 +432,7 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Decision (ROADMAP A, "open the gate wherever a claim passes"): a multiway bet is shown and graded when there is no bet to face and the hand is very strong (two pair with both cards, a set, trips with a good kicker, a straight or better). Claims M1-M6 frozen in `tools/score/v10-mw/claims.md` before measuring; all pass.
 - Kept withheld: multiway bets with one pair or nothing (C5, C8), every multiway raise, river raises, multiway river calls, bluffs into a station.
 - Rejected design: also requiring the engine's tougher pool to bet (38 of 48 shown, under the frozen 90%). The cost against that pool is reported by the test instead (1.38 BB mean, 3.32 max).
+- 2026-12-16 (gauge v11-mwr): a multiway raise on the flop or turn with a very strong hand facing a bet is shown and graded too (R1-R5 pass). River raises, and raises with one pair or nothing, stay withheld.
 ## The high score: Table Rating (Feature Swipe, 2026-12-14, ROADMAP phase B) (Y, all 10 + 1)
 Levi: "I love it. Implement it all." Claude orders the work (PHASE-B.md).
 1. Table Rating on Home: one Glicko-2 number with its ± band and a trend line; graded first-sight decisions on trusted spots, coach off.

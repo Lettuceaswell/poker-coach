@@ -54,7 +54,8 @@ for (const id of ['M1', 'M2', 'M3', 'M4']) {
   ok(held === B.length, `M6 air and one-pair multiway bets stay withheld: ${held} of ${B.length} bet picks (air ${R.air.filter(x => isBetPick(x.r)).length}, one pair ${R.med.filter(x => isBetPick(x.r)).length})`);
   ok(!!untrustedPick({ street: 'turn', toCall: 0, nPlayers: 3, pick: 'bet:9' }), 'M6 a multiway bet with no hand class stays withheld');
   ok(!!untrustedPick({ street: 'turn', toCall: 0, nPlayers: 3, pick: 'bet:9', hclass: 'strong' }), 'M6 a multiway bet with top pair / an overpair stays withheld');
-  ok(!!untrustedPick({ street: 'turn', toCall: 6, nPlayers: 3, pick: 'raise:20', hclass: 'monster' }), 'M6 a multiway raise stays withheld, even with a monster');
+  // gauge v11-mwr (tools/heal/mw-raise-claims-test.js) opened the flop and turn raise with a monster; the river raise stays withheld
+  ok(!!untrustedPick({ street: 'river', toCall: 6, nPlayers: 3, pick: 'raise:20', hclass: 'monster' }), 'M6 a multiway river raise stays withheld, even with a monster');
   ok(!untrustedPick({ street: 'flop', toCall: 0, nPlayers: 4, pick: 'bet:9', hclass: 'monster' }), 'M5 a multiway value bet with a set is shown');
   ok(!!untrustedPick({ street: 'river', toCall: 0, nPlayers: 3, pick: 'bet:9', hclass: 'monster', answer: { bluffVsStation: true } }), 'M6 the station-bluff rule still wins'); }
 { // reported, not a gate: what the shown bet gives up against the engine's tougher pool (robust.reg), where that pool would check
