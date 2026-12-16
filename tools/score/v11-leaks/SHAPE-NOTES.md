@@ -38,3 +38,11 @@
 9. **The block is on "Why you're losing" only**, not also on Analysis > Leaks (say it once). One call to add it there if wanted.
 10. **tools/text-shots.js cannot be pointed at this block** (it drives the Why sheet and needs the spot card). `shape-shots.js` applies the same kinds of rule in the page (sizes, contrast, lines, no figure twice) plus the S4 ones.
 11. With all five flags the block is about two screens long at phone size.
+
+## Tests run (2026-12-15/16, machine load about 21 from other lanes)
+- `node tools/score/v11-leaks/shape-test.js` -> `shape-test: all pass` (113 checks; `V=1` lists them).
+- `node tools/score/v11-leaks/shape-shots.js --looks classic,paper,lounge,arcade,tv --no-live` -> `shape-shots: 15 screens, 0 breaks`.
+- `node tools/score/v11-leaks/shape-shots.js --looks classic` (with the live walk) -> `live: 36 hands saved, 19 folded all with foldStreet, flops seen 25, unknown 0; old-hand derivation: 33 agree, 3 unknown, 0 wrong` and `shape-shots: 3 screens, 0 breaks`.
+- All 18 `tools/heal/*-test.js` pass (constant-policy, curriculum, data-invariant, grade, hand, ladder-constant, ledger, mw-value-claims, pool-gate, poolsolve-firstin, pool-target 155/155, reason, river-claims, rules-consistency, sessions, stage 127/127, teachback), plus run7-mode, run8-grade, run6-backup, r1-sessions, r1-review, keys.
+- `stage-test.js` needs the ignored swarm profiles copied into the worktree (`tester-swarm/kit/profiles/*.json`); without them it exits on a missing file.
+- `tools/table-shots.js` not run: no table or sizing UI moved (the block is inside the leaks panel).
