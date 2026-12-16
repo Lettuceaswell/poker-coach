@@ -222,6 +222,9 @@ if (on('card') && need('C', (w) => w.whyText)) {
 if (on('card') || part === 'all') {
   const diff = (f) => { try { return execFileSync('git', ['diff', '--stat', 'origin/main', '--', f], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return 'git failed'; } };
   out(diff('js/exams.js') === '', 'B2 js/exams.js has no diff against origin/main');
-  out(diff('sw.js') === '', 'B2 sw.js CACHE is not bumped (no diff against origin/main)');
+  { /* ruling 2026-12-16: the lane may not touch sw.js; the ship commit may change only the CACHE line and add why.js/why-text.js to FILES */
+    const d = diff('sw.js').split('\n').filter(l => /^[-+][^-+]/.test(l)).map(l => l.replace(/'poker-coach-v\d+'/, "'V'").replace(/'js\/why(-text)?\.js', /g, ''));
+    const minus = d.filter(l => l[0] === '-').map(l => l.slice(1)), plus = d.filter(l => l[0] === '+').map(l => l.slice(1));
+    out(minus.length === plus.length && minus.every((l, i) => l === plus[i]), 'B2 sw.js changes only CACHE and the two why files in FILES (ruling)'); }
 }
 console.log(bad ? `\n${bad} claim line(s) FAILED` : '\nall claim lines passed'); process.exit(bad ? 1 : 0);
