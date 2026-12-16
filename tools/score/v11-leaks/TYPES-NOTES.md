@@ -62,7 +62,29 @@ right. The test keeps (d) as specified and reports it. The claim is mis-specifie
 
 ## Known oddities, not changed
 - The family window can close light-call while many mistakes remain (seen while planting a screenshot profile). Existing judge.
-- `tools/heal/pool-gate-test.js` has one timing check ("none over 6 s cold") that fails under load, the same on clean origin/main.
+- `tools/heal/pool-gate-test.js` has one timing check ("none over 6 s cold") that fails under load, the same on clean origin/main; it passes on a quiet machine (final run).
 
-## Tests
-See LOG.md "Gauge v11-leaks, lane TYPES". Results of the last run are in the handback.
+## Naming run (final code, 17 runs, CPUQuota=800%: 21 min 59 s wall, 2 h 46 min CPU)
+| Player | Runs naming the fault | Top leak row (mistakes of chances, BB per 100 hands) |
+|---|---|---|
+| (a) calls every flop/turn bet with a bare draw | 3/3 | light-call / draw habit: 17 of 18, 20 of 22, 21 of 23; 27-33 BB |
+| (b) checks every very strong hand | 3/3 | big-hand-check: 9 of 14, 6 of 7, 17 of 20; 16-30 BB |
+| (c) calls every heads-up river bet with one pair | 3/3 | river-call: 2 of 5, 3 of 6, 1 of 1; 5-14 BB (thin: the spot is rare, about 1 graded decision in 50) |
+| (d) calls every big turn bet with top pair | 0/3 | no top leak in any run (0 light-call mistakes with top pair) |
+| (e) folds every flop/turn bet | 3/3 | over-fold, the type's own sentence: 100 of 113, 91 of 108, 90 of 101; 237-358 BB |
+| clean | pass | 300 graded: 0 open leaks, 0 open habits. With `--clean-seeds 3` (two earlier runs, 27 min): all 3 seeds the same |
+
+The 19-run version (3 clean seeds) costs 3 h 17 min CPU = 27 min wall on 8 cores, whatever `--samples` is, so the default is one
+clean seed. Results file `naming-results.json` is generated and not tracked.
+
+## Tests (2026-12-16, this branch; "same on main" = same result on a clean `git archive origin/main` copy, same machine)
+- Pass: coverage.mjs, migrate-test 59/59, words-test 281/281, onebutton-test 18/18 (10,000 runs), shape-test, run8-grade-test,
+  run7-mode, run6-backup, run6-leakclosed, run8-proof, run8-drills, run8-ladder, rating-ui, edge, exams, warmup, r1-*, and every
+  `tools/heal/*-test.js` except the one below.
+- naming-test: exit 1 by design of the claim (12 of 15; L3 passes).
+- Not runnable in a worktree: `heal/poolsolve-firstin-test` (needs untracked `data/preflop-8*.bin`), `run7-default-test`
+  (needs a `/tmp/r7-main` snapshot). `heal/stage-test` needs the untracked tester profiles; with them linked in: 127/127.
+- Fail the same on main (not from this lane): concepts-test (1), run6-chances (3), run6-drill-target (2), run6-drill-layout (6),
+  run6-today (8 here, 10 on main), run7-load (1), run7-table (1), run8-br (1), pt-hud (8), limp-compat, limp-hands.
+- pt-assist-test crashed once under load (browser closed), passes alone (19 PASS).
+- A real regression this suite caught and I fixed: stage-test B-240 (see decision 4).
