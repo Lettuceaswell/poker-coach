@@ -91,7 +91,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
-## 2026-12-15 Gauge v11-leaks, lane SHAPE: how he plays overall (branch leaks2/shape, CACHE v105)
+## 2026-12-15 Gauge v11-leaks, lane SHAPE: how he plays overall (branch leaks2/shape, CACHE v106)
 ROADMAP phase A (Truth). Whole-game numbers and habits that no single spot shows (research rows 38, 43, 48-51).
 - **`js/shape.js`** (pure; takes stored ClubWPT hands in): bets and raises per call after the flop, went to showdown, won at showdown, won after the flop, pots won, average win and loss in BB, BB per 100 hands with and without showdown. Each is `{value, n, enough, floor}`; under its floor the value is null and the screen says "too few hands" with the count so far. Floors: 50 bets/raises/calls, 50 flops, 30 showdowns, 50 played hands, 10 won / 10 lost, 100 hands.
 - **What counts:** his choices (bets, raises, calls, sizes) never read an assisted, auto or withheld decision. How hands ended skips any hand that holds an assisted decision. The two per-100 money numbers count every stored hand with a known result, so they add up to the ledger's win rate for those hands. Drills and 6-max hands are never read.

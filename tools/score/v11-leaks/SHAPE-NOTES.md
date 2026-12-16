@@ -23,7 +23,7 @@
 - `js/history.js` endHand: one line, `cur.foldStreet` (the street he folded on) so "saw the flop" is exact going forward.
 - `js/app.js`: one import line and one call inside `openClubLeaks` (`${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}` after `preHTML`). Not in the decision-record code.
 - `css/style.css`: one block of 10 rules appended at the end (`.shp-*`). No new colours: `var(--line)`, `var(--dim)`, the body colour.
-- `sw.js`: CACHE +1 over origin/main (v104 -> v105 after the rebase), `js/shape.js` and `js/shape-ui.js` added to the file list.
+- `sw.js`: CACHE +1 over origin/main (v105 -> v106 after the second rebase), `js/shape.js` and `js/shape-ui.js` added to the file list.
 - `LOG.md` (two test rows + an entry), `SPEC.md` (one decision entry). `TODO.md` not touched (line 38 covers both lanes; left for the merge).
 
 ## Decided myself (risks)
@@ -52,5 +52,6 @@
 2. **Next time + top three:** every flag carries `next` (12 words or fewer, tested). `shape().flags` is the top 3 by `FLAG_ORDER` (value-small, small-pots, calls-down-light, folds-easily, size-tells, low-aggression); `flagsAll` keeps every one that fired, for tests.
 3. **Wording follows the ratio:** under 0.5 bets per call "You call much more than..."; under 1 "You call more than..."; 1 to 1.5 (still flagged) "You call almost as often as you bet or raise."
 4. **The two results:** they were already per 100 of ALL his hands (the divisor is every hand with a known ending), so S1's hand-worked values did not change (+610 and -25 over the fixture's 10 hands). The all-flags fixture really is -258 and +235, summing to -23: its numbers are extreme, the unit was not wrong. What changed: the sub-line now says "per 100 of all your hands", the labels are "From hands played to the end" / "From hands that ended early", and a "Together" row shows the sum (`numbers.bb100`, S1 expects +585; the screen test checks the three add up).
-- Rebased onto origin/main (CACHE v104 there, v105 here). SPEC.md and css/style.css conflicts kept both sides.
+- Rebased onto origin/main twice (CACHE v105 there, v106 here). SPEC.md and css/style.css conflicts kept both sides.
 - Tests after the sendback: `shape-test: all pass`; `shape-shots` in five looks with the live walk; ledger, stage, hand, grade, sessions, constant-policy, run7-mode, run8-grade, run6-backup, keys re-run on the rebased tree (results in the reply).
+- `tools/keys-test.js` timed out on the first rebase base (67b9ba6d, v104) and passes on the second (7ca3c017, v105: origin's replay crash fix). On the final tree: shape-test, shape-shots (classic), ledger-test and keys-test re-run and pass; the five-look shots, the live walk and the other nine tests were run one commit earlier (same lane code).
