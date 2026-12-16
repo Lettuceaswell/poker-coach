@@ -320,7 +320,7 @@ function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick 
   const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
   const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
   // swing 5: the bars' scale in words, so a short bar reads as "lost a lot" on every screen
-  const axis = `<div class="vb-axis" aria-hidden="true"><span>bar: full = best play</span><span>empty = ${VS_SCALE_BB}+ BB lost</span></div>`;
+  const axis = `<div class="vb-axis" aria-hidden="true"><span>◂ ${VS_SCALE_BB}+ BB lost</span><span>best ▸</span></div>`;
   return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}${axis}</div>`;
 }
 // the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.
