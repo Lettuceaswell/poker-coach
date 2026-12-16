@@ -107,6 +107,7 @@ export function endHand(game) {
   cur.net = h.stack - cur.start;
   cur.folded = h.folded;
   cur.showdown = !!game.result?.showdown;
+  { const f = (game.history || []).find(x => x.seat === heroI && x.type === 'fold'); if (f) cur.foldStreet = f.street; } // shape.js: did he see the flop (exact, going forward)
   cur.pot = +(game.totalPot / game.bb).toFixed(1); // final pot in BB, for sorting the history
   cur.street = game.board?.length >= 5 ? 'river' : game.board?.length === 4 ? 'turn' : game.board?.length === 3 ? 'flop' : 'preflop';
   cur.shown = game.players.filter((p, i) => i !== heroI && p.shown && !p.folded).map(p => ({ name: p.name, pos: game.positions()[game.players.indexOf(p)], cards: p.cards.slice() }));

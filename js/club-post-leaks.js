@@ -11,18 +11,27 @@
 //   br: {pick, chosen, chosenBB, bestBB, lossBB, close, pickLo, chosenHi, opts:[{k,bb,lo,hi}], posterior:{seat:{...}}, bettor, live}
 // Cards are ints 0..51 (rank = c>>2, 0 = deuce .. 12 = ace).
 // Order (first match wins): fold-river, call-maniac, thin-value, flop/turn facing a bet (light-call | over-fold), no-bluff-station,
-// mw-cbet, pot-control; else other.
+// mw-cbet, pot-control, then the two types carved from "other spots" (gauge v11-leaks, rules v3): big-hand-check (a very strong
+// hand, no bet to face) and river-call (a river bet into a pair or better short of very strong); else other. The two new types sit
+// last, so no older type loses a decision to them.
+// HABITS (gauge v11-leaks): a layer under the ids. habitOf(rec) names what he holds and what he faces inside a type, from the
+// situation only (never the answer or his pick). The store tallies each habit; the sentence he reads names the habit when one
+// habit holds most of that leak's lost BB (namedHabit below).
 // B-058: light-call is also graded by equity vs price when the table answer is withheld: eqLightCall(rec) below. That grade is its
 // own record (pc-club-post-v1 ids[light-call].eq), never a vs-this-table grade.
 import { tierOf } from './br-view.js';
-import { legacyClassOf } from './handclass.js';
+import { legacyClassOf, classify } from './handclass.js';
 import { gradeWithheld } from './trust-gate.js';
 
 // LEAK_IDS: the eight drill-backed types (over-fold since 2026-12-14; it shares light-call's family, so "fixed N of 7" is unchanged) (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
 // BOOK_IDS adds the "other spots" bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
 export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call', 'club-post-over-fold'];
 export const OVER_FOLD = 'club-post-over-fold', OTHER = 'club-post-other';
-export const RECORD_IDS = [...LEAK_IDS]; // over-fold joined LEAK_IDS 2026-12-14 (its own drill spots)
+// v11-leaks: two record types with no drill spots yet. They are listed, priced, ranked and closed like the others; the drill
+// target and the stage count (stage.js FAMILIES) stay on LEAK_IDS until they have drill spots.
+export const BIG_CHECK = 'club-post-big-hand-check', RIVER_CALL = 'club-post-river-call';
+export const NEW_IDS = [BIG_CHECK, RIVER_CALL];
+export const RECORD_IDS = [...LEAK_IDS, ...NEW_IDS];
 export const BOOK_IDS = [...RECORD_IDS, OTHER];
 // the two halves of one decision type: a close needs skill on both (B-097 + the one-button gate)
 export const FAMILY = { 'club-post-light-call': ['club-post-light-call', OVER_FOLD], [OVER_FOLD]: ['club-post-light-call', OVER_FOLD] };
@@ -37,6 +46,8 @@ export const SPOT_WORDS = {
   'club-post-pot-control': 'One pair against several players',
   'club-post-light-call': 'Flop and turn bets where folding is right',
   [OVER_FOLD]: 'Flop and turn bets where calling or raising is right',
+  [BIG_CHECK]: 'A very strong hand, no bet to face',
+  [RIVER_CALL]: 'A river bet into your pair',
   [OTHER]: 'Other graded spots',
 };
 // Default sentence per id (the type's classic fault). Shown only when no mistake has been recorded yet; leakWords() below picks
@@ -50,6 +61,8 @@ export const LEAK_WORDS = {
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
   'club-post-light-call': 'You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
   [OVER_FOLD]: 'You fold to flop and turn bets too often. When the price is small for your hand, call.',
+  [BIG_CHECK]: 'You check your very strong hands when no one has bet. Bet them: these players call with worse.',
+  [RIVER_CALL]: 'You call river bets with one pair too often. Most river bets beat one pair.',
   [OTHER]: 'Mistakes in other spots: none of the leak types above.',
 };
 // B-007 / B-195: the sentence he reads = id + the action family he chose in his mistakes there (actKey: fold | check | call | bet |
@@ -100,6 +113,17 @@ export const LEAK_ACT_WORDS = {
     call: 'You just call flop and turn bets with hands worth a raise.',
     raise: 'You raise flop and turn bets where just calling is better.',
     size: 'You raise flop and turn bets at the wrong size.',
+  },
+  [BIG_CHECK]: {
+    check: LEAK_WORDS[BIG_CHECK],
+    bet: 'You bet very strong hands where checking wins more. Let them bet into you.',
+    size: 'You bet your very strong hands at the wrong size.',
+  },
+  [RIVER_CALL]: {
+    call: LEAK_WORDS[RIVER_CALL],
+    fold: 'You fold one pair to river bets when the price is good enough to call.',
+    raise: 'You raise river bets with one pair. Better hands call and worse hands fold.',
+    size: 'You raise river bets with one pair at the wrong size.',
   },
   [OTHER]: {
     fold: 'Other spots: you fold where a call or a raise is better.',
@@ -155,6 +179,8 @@ export const CLOSED_WORDS = {
   'club-post-pot-control': 'You now keep the pot the right size with one pair multiway.',
   'club-post-light-call': 'You now fold the flop and turn bets your hand cannot pay for.',
   [OVER_FOLD]: 'You now call the flop and turn bets your hand can pay for.',
+  [BIG_CHECK]: 'You now bet your very strong hands when no one has bet.',
+  [RIVER_CALL]: 'You now play river bets right with one pair.',
   [OTHER]: 'Your other spots are clean.',
 };
 export const MISTAKE_BB = 0.5;       // loss vs the shown pick must exceed this
@@ -183,9 +209,11 @@ export function isMistake(rec) {
   return tierOf(b.chosen === b.pick, b.lossBB, overlap, potOf(rec)) === 'mistake';
 }
 
-export function leakOfPost(rec) {
-  if (!rec || !rec.br || !rec.br.pick || rec.street === 'preflop' || !rec.street) return null;
-  const b = rec.br, pick = optKind(b.pick), post = b.posterior || {}, n = rec.players || 2;
+// The spot type from the situation alone (no answer, no pick): one of the KINDS below, or null. leakOfPost maps it to an id; the
+// flop/turn facing-a-bet kind ('ft') is the only one the table answer splits (light-call | over-fold).
+function kindOf(rec) {
+  if (!rec || rec.street === 'preflop' || !rec.street) return null;
+  const b = rec.br || {}, post = b.posterior || {}, n = rec.players || 2;
   const hc = rec.hclass || handClassOf(rec.hero, rec.board), facing = !!rec.facing;
   if (!hc) return null;
   const opps = (b.live && b.live.length ? b.live : Object.keys(post));
@@ -194,21 +222,187 @@ export function leakOfPost(rec) {
   const station = opps.some(s => sumArch(post[s], STATION) >= STATION_MIN);
   const medium = hc === 'medium', onePair = hc === 'medium' || hc === 'strong';
   // 1. a big river bet from a passive player into a medium hand (call, fold or raise all scored)
-  if (rec.street === 'river' && facing && (rec.need || 0) >= BIG_NEED && passiveBettor && medium) return LEAK_IDS[0];
+  if (rec.street === 'river' && facing && (rec.need || 0) >= BIG_NEED && passiveBettor && medium) return 'fold-river';
   // 2. a maniac bets into his pair
-  if (facing && maniacBettor && onePair) return LEAK_IDS[4];
+  if (facing && maniacBettor && onePair) return 'maniac';
   // 3. one pair (not a monster) heads-up with no bet to face: bet for thin value or check
-  if (!facing && n <= 2 && onePair) return LEAK_IDS[2];
+  if (!facing && n <= 2 && onePair) return 'thin';
   // 4. a flop or turn bet (B-097): every one is a chance; the table answer only says which half of the pair it tests
-  if ((rec.street === 'flop' || rec.street === 'turn') && facing) return pick === 'fold' ? LEAK_IDS[6] : OVER_FOLD;
+  if ((rec.street === 'flop' || rec.street === 'turn') && facing) return 'ft';
   // 5. no pair, no bet to face, a calling station in the hand (B-195: never a facing spot, so never "you call ...")
-  if (!facing && hc === 'air' && station) return LEAK_IDS[1];
+  if (!facing && hc === 'air' && station) return 'station';
   // 6. the flop against several players with no bet to face and no strong hand: c-bet or check
-  if (rec.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') return LEAK_IDS[3];
+  if (rec.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') return 'mw-cbet';
   // 7. one pair against several players: keep the pot small (any action scored)
-  if (n >= 3 && onePair) return LEAK_IDS[5];
+  if (n >= 3 && onePair) return 'pot-control';
+  // 8. (v11-leaks) a very strong hand with no bet to face: bet or check. Types 3, 5, 6 and 7 never hold a very strong hand
+  //    with no bet to face, so every such spot was in "other spots" before.
+  if (!facing && hc === 'monster') return 'big-check';
+  // 9. (v11-leaks) a river bet into a pair or better that is short of very strong, not claimed by 1 (passive bettor), 2 (maniac)
+  //    or 7 (three or more players): in practice the heads-up river call or fold.
+  if (rec.street === 'river' && facing && onePair) return 'river-call';
   return null;
 }
+const KIND_ID = { 'fold-river': LEAK_IDS[0], maniac: LEAK_IDS[4], thin: LEAK_IDS[2], station: LEAK_IDS[1], 'mw-cbet': LEAK_IDS[3], 'pot-control': LEAK_IDS[5], 'big-check': BIG_CHECK, 'river-call': RIVER_CALL };
+export function leakOfPost(rec) {
+  if (!rec || !rec.br || !rec.br.pick) return null;
+  const k = kindOf(rec);
+  if (k === 'ft') return optKind(rec.br.pick) === 'fold' ? LEAK_IDS[6] : OVER_FOLD;
+  return k ? KIND_ID[k] : null;
+}
+// ---- habits (gauge v11-leaks): what he holds and what he faces inside a type ----
+// habitOf(rec) -> a HABIT_WORDS key or null. Situation only: street, bet faced, the price, his cards and the board
+// (handclass.js classify: draws and the 7-word strength), and two fields written on decisions from rules v3 on (club-post.js
+// enrich): rec.raised (he bet this street and was raised) and rec.behind (players still to act behind him). Records without
+// those two fields never get the two habits that need them.
+// Flop/turn facing a bet, first match wins:
+//   ft-big-hand   a very strong hand (two pair with both cards, a set, or more)
+//   ft-draw       no pair, a flush or straight draw
+//   ft-nothing    no pair, no draw
+//   ft-top-big    top pair, an overpair or weak trips, against a big bet (HABIT_BIG_NEED: half the pot or more)
+//   ft-raised     any other pair: he bet and was raised
+//   ft-behind     a weak or medium pair with players still to act behind him
+//   ft-weak-pair  a weak or medium pair (second pair or lower)
+//   (top pair against a small bet that is not a raise of his bet: no habit of its own)
+// No pair into a calling station: station-flop (the first bluff) and station-later (he keeps betting the turn or river).
+// HABIT_BIG_NEED: his price toCall / (pot + toCall), where pot already holds the bet. A half-pot bet is 0.5 / 2 = 0.25.
+// (BIG_NEED above keeps its 1/3 for the fold-river type: that is a pot-size bet, and the type's records must not move.)
+export const HABIT_BIG_NEED = 0.25;
+const LC = 'club-post-light-call';
+export function habitOf(rec) {
+  const k = kindOf(rec);
+  if (k === 'station') return rec.street === 'flop' ? 'station-flop' : 'station-later';
+  if (k !== 'ft') return null;
+  const c = rec.hero && rec.hero.length >= 2 && rec.board && rec.board.length >= 3 ? classify(rec.hero, rec.board) : null;
+  const s = c && c.strength;
+  if (!s) return null;
+  if (s === 'veryStrong' || s === 'monster') return 'ft-big-hand';
+  if (s === 'draw') return 'ft-draw';
+  if (s === 'nothing') return 'ft-nothing';
+  const top = s === 'strong' || c.pairRank === 'top';
+  if (top && (rec.need || 0) >= HABIT_BIG_NEED) return 'ft-top-big';
+  if (rec.raised) return 'ft-raised';
+  if (top) return null;
+  if (rec.behind > 0) return 'ft-behind';
+  return 'ft-weak-pair';
+}
+// Per habit: spot (the situation, no fault), closed (past habit, fixed), and open[id][act] = [the sentence, the short goal name].
+// A habit is named only through a sentence here: an (id, act) with no entry keeps the type's own sentence (leakWords).
+// Words: short sentences for a beginner; a call is never called a bet; no sentence repeats under another id or habit (tested:
+// tools/score/v11-leaks/words-test.js).
+export const HABIT_WORDS = {
+  'ft-draw': {
+    spot: 'Flop and turn bets when you hold only a draw',
+    closed: 'You now play your draws right against flop and turn bets.',
+    open: {
+      [LC]: {
+        call: ['You call flop and turn bets with only a draw. Fold when the price is too high.', 'Stop paying too much for draws'],
+        raise: ['You raise flop and turn bets with only a draw. These players call too often for that.', 'Stop raising with only a draw'],
+      },
+      [OVER_FOLD]: { fold: ['You fold your draws to flop and turn bets. Call when the price is small.', 'Call with draws at a small price'] },
+    },
+  },
+  'ft-nothing': {
+    spot: 'Flop and turn bets when you hold no pair and no draw',
+    closed: 'You now fold to flop and turn bets when you hold nothing.',
+    open: {
+      [LC]: {
+        call: ['You call flop and turn bets with no pair and no draw. Fold those hands.', 'Fold when you hold nothing'],
+        raise: ['You raise flop and turn bets with no pair and no draw. These players call too often.', 'Stop raising with nothing'],
+      },
+    },
+  },
+  'ft-weak-pair': {
+    spot: 'Flop and turn bets when you hold a weak or medium pair',
+    closed: 'You now play weak and medium pairs right against flop and turn bets.',
+    open: {
+      [LC]: { call: ['You call flop and turn bets with a weak or medium pair. Fold more of them.', 'Fold weak pairs more'] },
+      [OVER_FOLD]: { fold: ['You fold a weak or medium pair to small flop and turn bets. Call the small ones.', 'Call small bets with a pair'] },
+    },
+  },
+  'ft-top-big': {
+    spot: 'Big flop and turn bets when you hold top pair',
+    closed: 'You now play top pair right against big flop and turn bets.',
+    open: {
+      [LC]: {
+        call: ['You call big flop and turn bets with top pair. A big bet often beats one pair.', 'Fold top pair to big bets more'],
+        raise: ['You raise big flop and turn bets with top pair. Only hands that beat you call.', 'Stop raising big bets with top pair'],
+      },
+      [OVER_FOLD]: {
+        fold: ['You fold top pair to big flop and turn bets. It still wins often enough to call.', 'Call big bets with top pair'],
+        call: ['You just call big flop and turn bets with top pair. A raise wins more.', 'Raise top pair against big bets'],
+      },
+    },
+  },
+  'ft-big-hand': {
+    spot: 'Flop and turn bets when you hold a very strong hand',
+    closed: 'You now play very strong hands right against flop and turn bets.',
+    open: {
+      [OVER_FOLD]: {
+        call: ['You just call flop and turn bets with a very strong hand. Raise to win more.', 'Raise your very strong hands'],
+        fold: ['You fold very strong hands to flop and turn bets. Two pair or more should stay in.', 'Stop folding very strong hands'],
+        raise: ['You raise very strong hands where a call wins more. Let them keep betting.', 'Just call with very strong hands more'],
+      },
+    },
+  },
+  'ft-raised': {
+    spot: 'You bet the flop or turn with a pair and get raised',
+    closed: 'You now play your pairs right after your bet gets raised.',
+    open: {
+      [LC]: { call: ['You bet, get raised, and call with one pair. A raise here means a strong hand.', 'Fold one pair to raises more'] },
+      [OVER_FOLD]: { fold: ['You bet, get raised, and fold one pair too often. Call when the raise is small.', 'Call small raises with a pair'] },
+    },
+  },
+  'ft-behind': {
+    spot: 'Flop and turn bets with a weak pair and players still to act behind you',
+    closed: 'You now fold weak pairs when players behind you can still raise.',
+    open: {
+      [LC]: { call: ['You call with a weak pair while players behind you can still raise. Fold more there.', 'Fold weak pairs with players behind'] },
+    },
+  },
+  'station-flop': {
+    spot: 'The flop with no pair, a calling station in the hand',
+    closed: 'You now check the flop with no pair when a calling station is in.',
+    open: { 'club-post-no-bluff-station': { bet: ['You bet the flop with no pair into a calling station. They call, so check.', 'Stop bluffing stations on the flop'] } },
+  },
+  'station-later': {
+    spot: 'The turn or river with no pair, a calling station in the hand',
+    closed: 'You now give up on the turn and river against a calling station.',
+    open: { 'club-post-no-bluff-station': { bet: ['You keep betting the turn and river with no pair into a calling station. Give up sooner.', 'Give up bluffs on the turn and river'] } },
+  },
+};
+export const HABIT_KEYS = Object.keys(HABIT_WORDS);
+// the ids a habit can sit under (where its tallies are kept)
+export const habitIds = (h) => (h && HABIT_WORDS[h] ? (h.startsWith('ft-') ? [LC, OVER_FOLD] : Object.keys(HABIT_WORDS[h].open)) : []);
+// THE NAMING RULE (one place; club-post.js wordsOf / spotOf / closedWordsOf all read it). L = the store entry of one id
+// {loss, habits: {<habit>: {n, m, loss, acts, actLoss}}}. A habit is named when
+//   1. it holds more than HABIT_SHARE (half) of ALL the BB lost under that id (chances whose hands are gone count in the
+//      total and under no habit, so an old record leans toward the type's own sentence), and
+//   2. it has at least HABIT_MIN_M (3) mistakes (one big pot cannot name a habit), and
+//   3. the action he most often gets wrong in that habit has a sentence of its own under this id.
+// -> {habit, words, goal} or null
+export const HABIT_SHARE = 0.5, HABIT_MIN_M = 3;
+export function namedHabit(id, L) {
+  const hs = L && L.habits; if (!hs || !(L.loss > 0)) return null;
+  for (const [h, H] of Object.entries(hs)) {
+    if (!HABIT_WORDS[h] || (H.m || 0) < HABIT_MIN_M || !((H.loss || 0) > HABIT_SHARE * L.loss)) continue;
+    const w = habitSentence(id, h, H);
+    return w ? { habit: h, ...w } : null;
+  }
+  return null;
+}
+// the sentence of habit h under id for the action he most often gets wrong there, or null when that action has none
+export function habitSentence(id, h, H) {
+  const own = ((HABIT_WORDS[h] || {}).open || {})[id] || {};
+  const ks = Object.entries((H && H.acts) || {}).filter(([, v]) => v > 0).map(([k]) => k);
+  ks.sort((a, b) => (H.acts[b] - H.acts[a]) || (((H.actLoss || {})[b] || 0) - ((H.actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)));
+  const w = ks.length ? own[ks[0]] : null;
+  return w ? { words: w[0], goal: w[1], act: ks[0] } : null;
+}
+// the short goal name of a habit sentence (club-home.js goalName), or null
+const HABIT_GOALS = new Map(Object.values(HABIT_WORDS).flatMap(H => Object.values(H.open).flatMap(o => Object.values(o))));
+export const habitGoal = (words) => HABIT_GOALS.get(words) || null;
+
 // every graded table spot books to exactly one id (B-099 c)
 export const bookOf = (rec) => (rec && rec.br && rec.br.pick && rec.street && rec.street !== 'preflop' ? leakOfPost(rec) || OTHER : null);
 

@@ -103,7 +103,7 @@ ok(L.BOOK_IDS.reduce((a, id) => a + ((ids[id] || {}).n || 0), 0) === A.n, 'every
 const rows = AH.clubPostLeaks(); bad = rows.filter(r => r.n !== A.leaks[r.id].n || r.m !== A.leaks[r.id].m).map(r => r.id);
 ok(rows.length && !bad.length, `the Leaks list rows match the ledger (${rows.length} rows)` + (bad.length ? ' — ' + bad.join(',') : ''));
 const ranked = CP.rankedLeaks();
-ok(ranked.length && ranked.every(r => r.n === A.leaks[r.id].n) && CP.topLeak().id === ranked[0].id, `home card leak = first ranked leak (${CP.topLeak() && CP.topLeak().id}), same counts`);
+ok(ranked.length && ranked.every(r => r.n === (r.led ? CP.data().ids[r.id].habits[r.habit].n : A.leaks[r.id].n)) /* v11-leaks: a habit-led row carries the habit's own count */ && CP.topLeak().id === ranked[0].id, `home card leak = first ranked leak (${CP.topLeak() && CP.topLeak().id}), same counts`);
 // ---- Progress and Analysis read the same numbers ----
 const pg = PG.clubSessionHTML();
 const m1 = pg.match(/data-club-headline data-n="(\d+)" data-ok="(\d+)"/);
@@ -155,7 +155,7 @@ ok(lh.length > 0 && lh.some(h => !club.hands.includes(h)), `"Where it happened" 
   localStorage.setItem('pc-club-post-v1', JSON.stringify({ v: 1, ids: { 'club-post-fold-river': { n: 30, m: 12, loss: 20, seq: { f: '', l: '' }, last: 1 }, 'club-post-thin-value': { n: 30, m: 6, loss: 6, seq: { f: '', l: '' }, last: 1 } } }));
   CP.reset();
   const t = CP.topLeak(), s = LEDGER.summary({ scope: 'clubwpt' });
-  ok(CP.data().rules === 2 && t && t.id === 'club-post-fold-river' && t.n === 30 && t.m === 12, 'old record migrates; its per-leak counts carry on (top leak fold-river, 12 of 30): ' + JSON.stringify(t && { id: t.id, n: t.n, m: t.m }));
+  ok(CP.data().rules === CP.RULES && t && t.id === 'club-post-fold-river' && t.n === 30 && t.m === 12, 'old record migrates; its per-leak counts carry on (top leak fold-river, 12 of 30): ' + JSON.stringify(t && { id: t.id, n: t.n, m: t.m }));
   ok(s.n === 60 && s.m === 18 && s.legacy && s.legacy.n === 60 && s.leaks['club-post-fold-river'].n === 30, `ledger all time counts the 60 legacy spots, labelled legacy (${s.n} spots, legacy ${s.legacy && s.legacy.n})`);
 }
 Date.now = real;

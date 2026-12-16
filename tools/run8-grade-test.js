@@ -71,7 +71,19 @@ mv(neg['club-post-pot-control'], [2, 5], pos['club-post-pot-control']);
 // light-call's positives (answer fold), a river bet, and a spot with no bet to face
 pos[L.OVER_FOLD] = [neg['club-post-light-call'][1], neg['club-post-light-call'][4], mk({ street: 'turn', ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'call', posterior: { 1: REG } } }), mk({ street: 'flop', need: 0.2, ...hand(F.AIR), br: { pick: 'call', posterior: { 1: STAT } } }), mk({ street: 'turn', players: 3, ...hand(['7h Ac', 'Ks 7d 2c 9h']), br: { pick: 'call', live: [1, 2], posterior: { 1: REG, 2: REG } } })];
 neg[L.OVER_FOLD] = [...pos['club-post-light-call'], mk({ street: 'river', ...hand(MED), br: { pick: 'call', posterior: { 1: REG } } }), mk({ street: 'turn', facing: false, need: null, ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'check', posterior: { 1: REG } } })];
-ok(L.bookOf(mk({ br: { posterior: { 1: REG } } })) === L.OTHER && L.bookOf(mk({ street: 'preflop' })) === null, 'HEAL B-099 c: a graded spot no type claims books to "other spots"');
+ok(L.bookOf(mk({ ...hand(AIR), br: { posterior: { 1: REG } } })) === L.OTHER && L.bookOf(mk({ ...hand(MON), br: { posterior: { 1: REG } } })) === L.OTHER && L.bookOf(mk({ street: 'preflop' })) === null, 'HEAL B-099 c: a graded spot no type claims (no pair, or a very strong hand, facing a river bet) books to "other spots"');
+// gauge v11-leaks: two types carved out of "other spots" (rules v3)
+ok(L.bookOf(mk({ br: { posterior: { 1: REG } } })) === 'club-post-river-call' && L.bookOf(mk({ ...hand(STR), br: { posterior: { 1: REG } } })) === 'club-post-river-call' && L.bookOf(mk({ players: 3, br: { live: [1, 2], posterior: { 1: REG, 2: REG } } })) === 'club-post-pot-control' && L.bookOf(mk({ br: { posterior: { 1: MAN } } })) === 'club-post-call-maniac' && L.bookOf(mk({})) === 'club-post-fold-river',
+  'v11-leaks: a river bet into one pair from a bettor who is not passive is a river-call spot; multiway, maniac and passive-bettor spots keep their older type');
+ok(L.bookOf(mk({ facing: false, need: null, ...hand(MON), br: { pick: 'bet:7', posterior: { 1: REG } } })) === 'club-post-big-hand-check' && L.bookOf(mk({ street: 'flop', facing: false, need: null, players: 3, ...hand(['7h 7s', 'Ks 7d 2c']), br: { pick: 'check', live: [1, 2], posterior: { 1: STAT, 2: REG } } })) === 'club-post-big-hand-check' && L.bookOf(mk({ facing: false, need: null, ...hand(STR), br: { pick: 'check', posterior: { 1: REG } } })) === 'club-post-thin-value',
+  'v11-leaks: a very strong hand with no bet to face is a big-hand-check spot on any street and any player count; one pair stays thin-value');
+{ // B-007 extended (v11-leaks L7): no sentence sits under two ids, habits included
+  const seen = new Map(), dup = []; const put = (t, o) => { if (seen.has(t) && seen.get(t) !== o) dup.push(t); seen.set(t, o); };
+  for (const id of L.BOOK_IDS) { put(LEAK_WORDS[id], id); put(L.CLOSED_WORDS[id], id); for (const w of Object.values(L.LEAK_ACT_WORDS[id] || {})) put(w, id); }
+  for (const [h, H] of Object.entries(L.HABIT_WORDS)) { put(H.closed, h); for (const [id, a] of Object.entries(H.open)) for (const w of Object.values(a)) put(w[0], h + '|' + id); }
+  ok(!dup.length && L.BOOK_IDS.every(id => LEAK_WORDS[id] && L.CLOSED_WORDS[id] && L.SPOT_WORDS[id]), 'B-007 / v11-leaks: no sentence under two ids or two habits; every id has open, closed and spot words' + (dup.length ? ' — ' + dup.join(' | ') : ''));
+  ok(Object.values(L.HABIT_WORDS).every(H => Object.values(H.open).every(a => Object.entries(a).every(([act, w]) => act !== 'call' || (/\bcall/.test(w[0]) && (!/^You (bet|raise)\b/.test(w[0]) || /^You bet, get raised, and call\b/.test(w[0])))))) && ['club-post-big-hand-check', 'club-post-river-call'].every(id => !/\b(bet|raise)/.test((L.LEAK_ACT_WORDS[id].call || '').split('.')[0].replace(/river bets/, ''))), 'v11-leaks: a call is never called a bet in a habit or new-id sentence');
+}
 for (const id of LEAK_IDS) {
   const p = pos[id], n = neg[id];
   const gotP = p.map(leakOfPost), gotN = n.map(leakOfPost);
@@ -128,7 +140,7 @@ play('c', { brState: 'working' }); play('c', { brState: 'estimate' }); play('c',
 const e1 = play('c', { brState: 'estimate' });
 ok(e1.answerKind === 'estimate' && !e1.br && !e1.postLeak, 'estimate / not-ready record: answerKind estimate, no br, no postLeak');
 ok(CP.chances(idF).n === 4, 'working / estimate / assisted / estimate:true records never count (still 4)');
-const pf = play('c', { posterior: REG }); ok(pf.postLeak === L.OTHER && CP.chances(idF).n === 4 && CP.chances(L.OTHER).n === 1 && CP.chances(L.OTHER).n === CP.data().ids[L.OTHER].n, 'HEAL B-099 c: a spot no type claims (bettor not passive) books to "other spots", not to the leak');
+const pf = play('c', { posterior: REG }); ok(pf.postLeak === 'club-post-river-call' && CP.chances(idF).n === 4 && CP.chances(pf.postLeak).n === 1 && !CP.data().ids[L.OTHER], 'v11-leaks (was HEAL B-099 c "other spots"): a river bet into one pair from a bettor who is not passive books to river-call, not to fold-river');
 // flat 50% never closes
 CP.reset(); localStorage.removeItem('pc-club-post-v1'); localStorage.removeItem('pc-club-post-state-v1'); CP.reset();
 for (let i = 0; i < 60; i++) play(i % 2 ? 'f' : 'c'); ok(CP.closed().length === 0, 'flat 50% over 60 chances never closes');
@@ -228,7 +240,7 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: [{ no: 1, mode: 'clubwpt', decisions: [d, d] }], leaks: {}, live: null }));
   localStorage.setItem(CP.KEY, JSON.stringify({ v: 1, ids: { [d.postLeak]: { n: 5, m: 2, loss: 10, seq: { f: '00111', l: '00111' }, last: 1 } } }));
   CLUB.reset(); CP.reset();
-  { const S = CP.data(), O = S.ids[L.OTHER]; ok(O && O.n === 2 && O.acts.call === 2 && !/bluff/i.test(CP.wordsOf(L.OTHER)) && S.legacy && S.legacy.n === 3 && JSON.parse(localStorage.getItem(CP.KEY)).rules === 2, 'HEAL rules v2: an old store is rebuilt once from the stored hands (air facing a bet -> other spots, 2 calls), the 3 spots no longer stored kept as legacy so lifetime totals never fall'); }
+  { const S = CP.data(), O = S.ids[L.OTHER]; ok(O && O.n === 2 && O.acts.call === 2 && !/bluff/i.test(CP.wordsOf(L.OTHER)) && S.legacy && S.legacy.n === 3 && JSON.parse(localStorage.getItem(CP.KEY)).rules === CP.RULES, 'HEAL rules v2 (now v3): an old store is rebuilt once from the stored hands (air facing a bet -> other spots, 2 calls), the 3 spots no longer stored kept as legacy so lifetime totals never fall'); }
   CLUB.reset();
 }
 // ---------- B-017: thin loose/tight pairs hidden, 'Most frequent' until priced, two labelled cards ----------
