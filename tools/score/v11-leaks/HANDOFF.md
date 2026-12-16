@@ -67,6 +67,7 @@ and neither counts toward "fixed N of 7".
 6. Re-run gauge player d if the pool's turn betting changes (TODO "bots read the bettor").
 
 ### C. The why tag (phase C; new feature; moves: what the app prescribes for a leak)
+**DONE 2026-12-16 (branch leaks3/why; gauge v12-why, `tools/score/v12-why/`; LOG "The why tag on the top leak card"; SPEC "The why tag"). Not shipped: add `js/why.js` and `js/why-text.js` to `sw.js` FILES with the CACHE bump. Steps below kept for the record.**
 Goal: for each open leak, say which kind it is, from research section 3a:
 - **doesn't know it**: wrong in drills and at the table;
 - **knows it, loses it at the table**: right in drills (80%+), wrong at the table;

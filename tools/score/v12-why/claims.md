@@ -107,3 +107,8 @@ Every player except `tilts` also has big losses in 1.2% of hands (no effect on h
   does not repeat it).
 
 ## Rulings (appended after measurement; the claims above are unchanged)
+
+- **Result (2026-12-16):** every claim line passes: P, T 5 of 5 seeds for each of the six planted players, the clean player 10 of 10 seeds with 0 tags in 110 reads; L, O, F, R (688 of 688), W, C and B2 pass; `shots.mjs` 10 shots, 0 breaks. B1: shape-test, words-test, migrate-test, onebutton-test, stage-test, ledger-test, sessions-test, data-invariant-test, run8-drills-test, v12-drills/check.js, run7-mode-test, run8-grade-test, run6-backup-test, run8-small-test and shape-shots (classic, paper, no live) all exit 0.
+- **The fast read is beyond the brief.** The brief named tilt and fade; the same machinery and the stored `ms` gauge a third read, so the rushes and hard-fast players were added before the freeze. The hard-fast player is the difficulty trap (a flat fast-versus-slow split flags him, the difficulty-adjusted read does not).
+- **Shots:** the fade profile uses the first seed (1 to 5) whose top leak is the planted one, because on seed 1 the top leak was `club-post-river-call` and the card shows the top leak only. The shots checker asserts it.
+- **Open:** a real store of 400 hands will seldom hold 20 condition and 40 baseline decisions of one leak, so the three "when" reads will often not show on his phone; the kind line is the solid part. `sw.js` FILES needs `js/why.js` and `js/why-text.js` at ship time.
