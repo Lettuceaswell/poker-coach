@@ -434,6 +434,17 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Rejected design: also requiring the engine's tougher pool to bet (38 of 48 shown, under the frozen 90%). The cost against that pool is reported by the test instead (1.38 BB mean, 3.32 max).
 - 2026-12-16 (gauge v11-mwr): a multiway raise on the flop or turn with a very strong hand facing a bet is shown and graded too (R1-R5 pass). River raises, and raises with one pair or nothing, stay withheld.
 
+### A fuller leak list: habits and two new leaks (2026-12-16, gauge v11-leaks, lane TYPES)
+Verdicts delegated by Levi (/your-call, 2026-12-15); approved scope items 1 (split the big type) and 2 (name the "other" spots and let them rank). Claims L1-L7, B1, B2 frozen in `tools/score/v11-leaks/claims.md` before the build.
+- Decision: existing leak ids, counts, closes, drill tags, stage numbers and exams do not change. Habits are a layer under an id; a habit is read from the situation only, never from the answer or his pick.
+- Decision: a "big bet" for a habit is half pot or more (price 0.25). The older `BIG_NEED` (a pot-size bet) is unchanged.
+- Decision: a habit is judged by the leak judge on its own sequence, from 10 chances and 3 mistakes; under 40 chances it is open only when he is under 80% right. A leak closes only when no judged habit under it is open. A leak already closed is not reopened by the migration.
+- Decision: the row names a habit when the habit holds more than half of the leak's lost BB (3+ mistakes), or when the leak itself reads fine and the habit is open. Then the row shows the habit's own count and cost.
+- Decision: two new record ids, `club-post-big-hand-check` and `club-post-river-call`, typed last so no existing id loses a decision. They rank for top leak, have no drills yet and stay out of the stage count until they do.
+- Decision: checking-a-big-hand reads "not a leak" at 80%+ right over 40+ chances without beating one button, because betting is right 99% of the time there. It still cannot close through one button.
+- Open (overseer to rule): claim L2 player (d) cannot be named honestly; the engine grades his top-pair calls as right. Measured 12 of 15.
+- Not built: drill spots for the two new leaks; habits for the other ids beyond the calling-station street split.
+
 ### Whole-game shape numbers and the sizing habit (2026-12-15, gauge v11-leaks, lane SHAPE)
 Verdicts delegated by Levi (/your-call, 2026-12-15); approved scope items 3 (sizing as its own leak) and 4 (whole-game shape numbers). Claims S1-S4, B1, B2 frozen in `tools/score/v11-leaks/claims.md` before the build.
 - Decision: one block, "How you play overall", on the ClubWPT leaks screen under the leak list. One source: `js/shape.js` (pure, stored ClubWPT hands in). Hands and results are the same stored hands the ledger counts; shape.js adds only what the ledger does not count.
