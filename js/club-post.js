@@ -439,7 +439,7 @@ export function rankedLeaks() {
     const hb = habitNamed(id);
     if (c.habit && hb) { // led by an open habit (the parent's own record reads fine): the habit's own chances, mistakes and BB
       const hp = priceFor(hb.n, hb.loss, 0);
-      out.push({ id, words: hb.words, habit: hb.habit, bb: hp.per100Hands, expected: hp.expected, perSpot: hp.perSpot, n: hb.n, m: hb.m, loss: r1(hb.loss), early: hb.n < PRICED_MIN, maxShare: 0, hands: hp.hands, unproven: isUnproven(id) });
+      out.push({ id, words: hb.words, habit: hb.habit, led: true, bb: hp.per100Hands, expected: hp.expected, perSpot: hp.perSpot, n: hb.n, m: hb.m, loss: r1(hb.loss), early: hb.n < PRICED_MIN, maxShare: 0, hands: hp.hands, unproven: isUnproven(id) });
       continue;
     }
     out.push({ id, words: wordsOf(id), habit: hb ? hb.habit : null, bb: p.per100Hands, expected: p.expected, perSpot: p.perSpot, n: L.n, m: L.m, loss: r1(L.loss), early: L.n < PRICED_MIN, maxShare: p.maxShare, hands: p.hands, unproven: isUnproven(id) });

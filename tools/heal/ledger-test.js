@@ -103,7 +103,7 @@ ok(L.BOOK_IDS.reduce((a, id) => a + ((ids[id] || {}).n || 0), 0) === A.n, 'every
 const rows = AH.clubPostLeaks(); bad = rows.filter(r => r.n !== A.leaks[r.id].n || r.m !== A.leaks[r.id].m).map(r => r.id);
 ok(rows.length && !bad.length, `the Leaks list rows match the ledger (${rows.length} rows)` + (bad.length ? ' — ' + bad.join(',') : ''));
 const ranked = CP.rankedLeaks();
-ok(ranked.length && ranked.every(r => r.n === A.leaks[r.id].n) && CP.topLeak().id === ranked[0].id, `home card leak = first ranked leak (${CP.topLeak() && CP.topLeak().id}), same counts`);
+ok(ranked.length && ranked.every(r => r.n === (r.led ? CP.data().ids[r.id].habits[r.habit].n : A.leaks[r.id].n)) /* v11-leaks: a habit-led row carries the habit's own count */ && CP.topLeak().id === ranked[0].id, `home card leak = first ranked leak (${CP.topLeak() && CP.topLeak().id}), same counts`);
 // ---- Progress and Analysis read the same numbers ----
 const pg = PG.clubSessionHTML();
 const m1 = pg.match(/data-club-headline data-n="(\d+)" data-ok="(\d+)"/);
