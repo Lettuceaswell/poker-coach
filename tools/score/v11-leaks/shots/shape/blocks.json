@@ -3,12 +3,16 @@
   "look": "classic",
   "name": "all-flags",
   "flags": [
+   "value-small",
    "small-pots",
-   "low-aggression",
-   "calls-down-light",
-   "size-tells",
-   "value-small"
+   "calls-down-light"
   ],
+  "flagText": [
+   "You bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.",
+   "You win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.",
+   "You call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming."
+  ],
+  "soon": null,
   "rows": [
    "Went to showdown Flops you saw and then played to the end. 37.2% most winning players: 22 to 28%",
    "Won at showdown Hands you played to the end and won. 23.5% most winning players: 50% or more",
@@ -17,15 +21,18 @@
    "Average win What you gain in a hand you win. +4.5 BB",
    "Average loss What you lose in a hand you lose. −9.5 BB",
    "Bets and raises per call After the flop. Higher means more betting, less calling. 0.83 per call most winning players: 2 to 3.5",
-   "Result when cards were shown Money won or lost in hands played to the end. −258.4 BB per 100 hands",
-   "Result when someone folded Money won or lost in hands that ended early. +235 BB per 100 hands"
+   "From hands played to the end What those hands won or lost you overall. −258.4 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +235 BB per 100 of all your hands",
+   "Together The two lines above, added up. −23.4 BB per 100 of all your hands"
   ],
-  "text": "HOW YOU PLAY OVERALL\nYou win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nYou call much more than you bet or raise.\nAfter the flop you called 150 times and bet or raised 124 times. Calling can only win by having the best hand.\nYou call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nYour bet size gives your hand away.\nWith a strong hand you bet about 70% of the pot. With one pair, about 39%. Players who watch can read that.\nYou bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nWent to showdown\nFlops you saw and then played to the end.\n37.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n23.5%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n66.4%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n66.4%\nAverage win\nWhat you gain in a hand you win.\n+4.5 BB\nAverage loss\nWhat you lose in a hand you lose.\n−9.5 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n0.83 per call\nmost winning players: 2 to 3.5\nResult when cards were shown\nMoney won or lost in hands played to the end.\n−258.4 BB\nper 100 hands\nResult when someone folded\nMoney won or lost in hands that ended early.\n+235 BB\nper 100 hands\n\nYour last 274 ClubWPT hands · your own choices only"
+  "text": "HOW YOU PLAY OVERALL\nYou bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.\nYou win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.\nYou call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming.\nWent to showdown\nFlops you saw and then played to the end.\n37.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n23.5%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n66.4%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n66.4%\nAverage win\nWhat you gain in a hand you win.\n+4.5 BB\nAverage loss\nWhat you lose in a hand you lose.\n−9.5 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n0.83 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n−258.4 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+235 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n−23.4 BB\nper 100 of all your hands\n\nYour last 274 ClubWPT hands · your own choices only"
  },
  {
   "look": "classic",
   "name": "no-flags",
   "flags": [],
+  "flagText": [],
+  "soon": null,
   "rows": [
    "Went to showdown Flops you saw and then played to the end. 17.2% most winning players: 22 to 28%",
    "Won at showdown Hands you played to the end and won. 56% most winning players: 50% or more",
@@ -34,26 +41,302 @@
    "Average win What you gain in a hand you win. +6.6 BB",
    "Average loss What you lose in a hand you lose. −5.3 BB",
    "Bets and raises per call After the flop. Higher means more betting, less calling. 4.8 per call most winning players: 2 to 3.5",
-   "Result when cards were shown Money won or lost in hands played to the end. +22.1 BB per 100 hands",
-   "Result when someone folded Money won or lost in hands that ended early. +75.1 BB per 100 hands"
+   "From hands played to the end What those hands won or lost you overall. +22.1 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +75.1 BB per 100 of all your hands",
+   "Together The two lines above, added up. +97.2 BB per 100 of all your hands"
   ],
-  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\n17.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n56%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n55.9%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n55.9%\nAverage win\nWhat you gain in a hand you win.\n+6.6 BB\nAverage loss\nWhat you lose in a hand you lose.\n−5.3 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n4.8 per call\nmost winning players: 2 to 3.5\nResult when cards were shown\nMoney won or lost in hands played to the end.\n+22.1 BB\nper 100 hands\nResult when someone folded\nMoney won or lost in hands that ended early.\n+75.1 BB\nper 100 hands\n\nYour last 390 ClubWPT hands · your own choices only"
+  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\n17.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n56%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n55.9%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n55.9%\nAverage win\nWhat you gain in a hand you win.\n+6.6 BB\nAverage loss\nWhat you lose in a hand you lose.\n−5.3 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n4.8 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n+22.1 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+75.1 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n+97.2 BB\nper 100 of all your hands\n\nYour last 390 ClubWPT hands · your own choices only"
  },
  {
   "look": "classic",
   "name": "too-few",
   "flags": [],
+  "flagText": [],
+  "soon": "Your numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.",
+  "rows": [],
+  "text": "HOW YOU PLAY OVERALL\nYour numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.\n\nYour last 11 ClubWPT hands · your own choices only · 1 played with the coach on are left out · 2 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "classic",
+  "name": "part",
+  "flags": [],
+  "flagText": [],
+  "soon": "More numbers show after 10 hands lost. You have 9 so far.",
   "rows": [
-   "Went to showdown Flops you saw and then played to the end. too few hands 6 of 50 flops seen so far",
-   "Won at showdown Hands you played to the end and won. too few hands 3 of 30 hands played to the end so far",
-   "Won after the flop Flops you saw where you won the pot. too few hands 6 of 50 flops seen so far",
-   "Pots won Hands you did not fold early, and won. too few hands 7 of 50 hands played so far",
-   "Average win What you gain in a hand you win. too few hands 4 of 10 hands won so far",
-   "Average loss What you lose in a hand you lose. too few hands 3 of 10 hands lost so far",
-   "Bets and raises per call After the flop. Higher means more betting, less calling. too few hands 8 of 50 bets, raises and calls so far",
-   "Result when cards were shown Money won or lost in hands played to the end. too few hands 10 of 100 hands so far",
-   "Result when someone folded Money won or lost in hands that ended early. too few hands 10 of 100 hands so far"
+   "Average win What you gain in a hand you win. +8.1 BB"
   ],
-  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\ntoo few hands\n6 of 50 flops seen so far\nWon at showdown\nHands you played to the end and won.\ntoo few hands\n3 of 30 hands played to the end so far\nWon after the flop\nFlops you saw where you won the pot.\ntoo few hands\n6 of 50 flops seen so far\nPots won\nHands you did not fold early, and won.\ntoo few hands\n7 of 50 hands played so far\nAverage win\nWhat you gain in a hand you win.\ntoo few hands\n4 of 10 hands won so far\nAverage loss\nWhat you lose in a hand you lose.\ntoo few hands\n3 of 10 hands lost so far\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\ntoo few hands\n8 of 50 bets, raises and calls so far\nResult when cards were shown\nMoney won or lost in hands played to the end.\ntoo few hands\n10 of 100 hands so far\nResult when someone folded\nMoney won or lost in hands that ended early.\ntoo few hands\n10 of 100 hands so far\n\nYour last 11 ClubWPT hands · your own choices only · 1 played with the coach on are left out · 2 older hands not counted (ending unknown)"
+  "text": "HOW YOU PLAY OVERALL\nAverage win\nWhat you gain in a hand you win.\n+8.1 BB\nMore numbers show after 10 hands lost. You have 9 so far.\n\nYour last 33 ClubWPT hands · your own choices only · 3 played with the coach on are left out · 6 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "paper",
+  "name": "all-flags",
+  "flags": [
+   "value-small",
+   "small-pots",
+   "calls-down-light"
+  ],
+  "flagText": [
+   "You bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.",
+   "You win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.",
+   "You call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming."
+  ],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 37.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 23.5% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 66.4% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 66.4%",
+   "Average win What you gain in a hand you win. +4.5 BB",
+   "Average loss What you lose in a hand you lose. −9.5 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 0.83 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. −258.4 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +235 BB per 100 of all your hands",
+   "Together The two lines above, added up. −23.4 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nYou bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.\nYou win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.\nYou call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming.\nWent to showdown\nFlops you saw and then played to the end.\n37.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n23.5%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n66.4%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n66.4%\nAverage win\nWhat you gain in a hand you win.\n+4.5 BB\nAverage loss\nWhat you lose in a hand you lose.\n−9.5 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n0.83 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n−258.4 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+235 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n−23.4 BB\nper 100 of all your hands\n\nYour last 274 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "paper",
+  "name": "no-flags",
+  "flags": [],
+  "flagText": [],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 17.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 56% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 55.9% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 55.9%",
+   "Average win What you gain in a hand you win. +6.6 BB",
+   "Average loss What you lose in a hand you lose. −5.3 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 4.8 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. +22.1 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +75.1 BB per 100 of all your hands",
+   "Together The two lines above, added up. +97.2 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\n17.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n56%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n55.9%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n55.9%\nAverage win\nWhat you gain in a hand you win.\n+6.6 BB\nAverage loss\nWhat you lose in a hand you lose.\n−5.3 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n4.8 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n+22.1 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+75.1 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n+97.2 BB\nper 100 of all your hands\n\nYour last 390 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "paper",
+  "name": "too-few",
+  "flags": [],
+  "flagText": [],
+  "soon": "Your numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.",
+  "rows": [],
+  "text": "HOW YOU PLAY OVERALL\nYour numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.\n\nYour last 11 ClubWPT hands · your own choices only · 1 played with the coach on are left out · 2 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "paper",
+  "name": "part",
+  "flags": [],
+  "flagText": [],
+  "soon": "More numbers show after 10 hands lost. You have 9 so far.",
+  "rows": [
+   "Average win What you gain in a hand you win. +8.1 BB"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nAverage win\nWhat you gain in a hand you win.\n+8.1 BB\nMore numbers show after 10 hands lost. You have 9 so far.\n\nYour last 33 ClubWPT hands · your own choices only · 3 played with the coach on are left out · 6 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "lounge",
+  "name": "all-flags",
+  "flags": [
+   "value-small",
+   "small-pots",
+   "calls-down-light"
+  ],
+  "flagText": [
+   "You bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.",
+   "You win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.",
+   "You call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming."
+  ],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 37.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 23.5% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 66.4% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 66.4%",
+   "Average win What you gain in a hand you win. +4.5 BB",
+   "Average loss What you lose in a hand you lose. −9.5 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 0.83 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. −258.4 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +235 BB per 100 of all your hands",
+   "Together The two lines above, added up. −23.4 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nYou bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.\nYou win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.\nYou call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming.\nWent to showdown\nFlops you saw and then played to the end.\n37.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n23.5%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n66.4%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n66.4%\nAverage win\nWhat you gain in a hand you win.\n+4.5 BB\nAverage loss\nWhat you lose in a hand you lose.\n−9.5 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n0.83 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n−258.4 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+235 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n−23.4 BB\nper 100 of all your hands\n\nYour last 274 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "lounge",
+  "name": "no-flags",
+  "flags": [],
+  "flagText": [],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 17.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 56% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 55.9% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 55.9%",
+   "Average win What you gain in a hand you win. +6.6 BB",
+   "Average loss What you lose in a hand you lose. −5.3 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 4.8 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. +22.1 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +75.1 BB per 100 of all your hands",
+   "Together The two lines above, added up. +97.2 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\n17.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n56%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n55.9%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n55.9%\nAverage win\nWhat you gain in a hand you win.\n+6.6 BB\nAverage loss\nWhat you lose in a hand you lose.\n−5.3 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n4.8 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n+22.1 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+75.1 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n+97.2 BB\nper 100 of all your hands\n\nYour last 390 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "lounge",
+  "name": "too-few",
+  "flags": [],
+  "flagText": [],
+  "soon": "Your numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.",
+  "rows": [],
+  "text": "HOW YOU PLAY OVERALL\nYour numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.\n\nYour last 11 ClubWPT hands · your own choices only · 1 played with the coach on are left out · 2 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "lounge",
+  "name": "part",
+  "flags": [],
+  "flagText": [],
+  "soon": "More numbers show after 10 hands lost. You have 9 so far.",
+  "rows": [
+   "Average win What you gain in a hand you win. +8.1 BB"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nAverage win\nWhat you gain in a hand you win.\n+8.1 BB\nMore numbers show after 10 hands lost. You have 9 so far.\n\nYour last 33 ClubWPT hands · your own choices only · 3 played with the coach on are left out · 6 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "arcade",
+  "name": "all-flags",
+  "flags": [
+   "value-small",
+   "small-pots",
+   "calls-down-light"
+  ],
+  "flagText": [
+   "You bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.",
+   "You win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.",
+   "You call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming."
+  ],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 37.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 23.5% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 66.4% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 66.4%",
+   "Average win What you gain in a hand you win. +4.5 BB",
+   "Average loss What you lose in a hand you lose. −9.5 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 0.83 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. −258.4 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +235 BB per 100 of all your hands",
+   "Together The two lines above, added up. −23.4 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nYou bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.\nYou win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.\nYou call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming.\nWent to showdown\nFlops you saw and then played to the end.\n37.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n23.5%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n66.4%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n66.4%\nAverage win\nWhat you gain in a hand you win.\n+4.5 BB\nAverage loss\nWhat you lose in a hand you lose.\n−9.5 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n0.83 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n−258.4 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+235 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n−23.4 BB\nper 100 of all your hands\n\nYour last 274 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "arcade",
+  "name": "no-flags",
+  "flags": [],
+  "flagText": [],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 17.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 56% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 55.9% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 55.9%",
+   "Average win What you gain in a hand you win. +6.6 BB",
+   "Average loss What you lose in a hand you lose. −5.3 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 4.8 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. +22.1 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +75.1 BB per 100 of all your hands",
+   "Together The two lines above, added up. +97.2 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\n17.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n56%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n55.9%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n55.9%\nAverage win\nWhat you gain in a hand you win.\n+6.6 BB\nAverage loss\nWhat you lose in a hand you lose.\n−5.3 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n4.8 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n+22.1 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+75.1 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n+97.2 BB\nper 100 of all your hands\n\nYour last 390 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "arcade",
+  "name": "too-few",
+  "flags": [],
+  "flagText": [],
+  "soon": "Your numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.",
+  "rows": [],
+  "text": "HOW YOU PLAY OVERALL\nYour numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.\n\nYour last 11 ClubWPT hands · your own choices only · 1 played with the coach on are left out · 2 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "arcade",
+  "name": "part",
+  "flags": [],
+  "flagText": [],
+  "soon": "More numbers show after 10 hands lost. You have 9 so far.",
+  "rows": [
+   "Average win What you gain in a hand you win. +8.1 BB"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nAverage win\nWhat you gain in a hand you win.\n+8.1 BB\nMore numbers show after 10 hands lost. You have 9 so far.\n\nYour last 33 ClubWPT hands · your own choices only · 3 played with the coach on are left out · 6 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "tv",
+  "name": "all-flags",
+  "flags": [
+   "value-small",
+   "small-pots",
+   "calls-down-light"
+  ],
+  "flagText": [
+   "You bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.",
+   "You win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.",
+   "You call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming."
+  ],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 37.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 23.5% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 66.4% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 66.4%",
+   "Average win What you gain in a hand you win. +4.5 BB",
+   "Average loss What you lose in a hand you lose. −9.5 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 0.83 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. −258.4 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +235 BB per 100 of all your hands",
+   "Together The two lines above, added up. −23.4 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nYou bet too small with strong hands against callers.\nA bigger bet earned more in 16 of 24 such bets. Graded vs this table (our model).\nNext time: Bet bigger with strong hands against players who call a lot.\nYou win small pots and lose the big ones.\nYou won 66% of the pots you played, but lost money. Your average loss is 9.5 BB. Your average win is 4.5 BB.\nNext time: With one pair, fold to big bets from players who rarely bluff.\nYou call down with hands that are too weak.\nYou played 37% of your flops to the end and won 24% of those.\nNext time: Fold weak pairs when the bets keep coming.\nWent to showdown\nFlops you saw and then played to the end.\n37.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n23.5%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n66.4%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n66.4%\nAverage win\nWhat you gain in a hand you win.\n+4.5 BB\nAverage loss\nWhat you lose in a hand you lose.\n−9.5 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n0.83 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n−258.4 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+235 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n−23.4 BB\nper 100 of all your hands\n\nYour last 274 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "tv",
+  "name": "no-flags",
+  "flags": [],
+  "flagText": [],
+  "soon": null,
+  "rows": [
+   "Went to showdown Flops you saw and then played to the end. 17.2% most winning players: 22 to 28%",
+   "Won at showdown Hands you played to the end and won. 56% most winning players: 50% or more",
+   "Won after the flop Flops you saw where you won the pot. 55.9% most winning players: 44 to 48%",
+   "Pots won Hands you did not fold early, and won. 55.9%",
+   "Average win What you gain in a hand you win. +6.6 BB",
+   "Average loss What you lose in a hand you lose. −5.3 BB",
+   "Bets and raises per call After the flop. Higher means more betting, less calling. 4.8 per call most winning players: 2 to 3.5",
+   "From hands played to the end What those hands won or lost you overall. +22.1 BB per 100 of all your hands",
+   "From hands that ended early What hands won or lost without showing cards. +75.1 BB per 100 of all your hands",
+   "Together The two lines above, added up. +97.2 BB per 100 of all your hands"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nWent to showdown\nFlops you saw and then played to the end.\n17.2%\nmost winning players: 22 to 28%\nWon at showdown\nHands you played to the end and won.\n56%\nmost winning players: 50% or more\nWon after the flop\nFlops you saw where you won the pot.\n55.9%\nmost winning players: 44 to 48%\nPots won\nHands you did not fold early, and won.\n55.9%\nAverage win\nWhat you gain in a hand you win.\n+6.6 BB\nAverage loss\nWhat you lose in a hand you lose.\n−5.3 BB\nBets and raises per call\nAfter the flop. Higher means more betting, less calling.\n4.8 per call\nmost winning players: 2 to 3.5\nFrom hands played to the end\nWhat those hands won or lost you overall.\n+22.1 BB\nper 100 of all your hands\nFrom hands that ended early\nWhat hands won or lost without showing cards.\n+75.1 BB\nper 100 of all your hands\nTogether\nThe two lines above, added up.\n+97.2 BB\nper 100 of all your hands\n\nYour last 390 ClubWPT hands · your own choices only"
+ },
+ {
+  "look": "tv",
+  "name": "too-few",
+  "flags": [],
+  "flagText": [],
+  "soon": "Your numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.",
+  "rows": [],
+  "text": "HOW YOU PLAY OVERALL\nYour numbers show here after 10 hands won at the ClubWPT table. You have 4 so far.\n\nYour last 11 ClubWPT hands · your own choices only · 1 played with the coach on are left out · 2 older hands not counted (ending unknown)"
+ },
+ {
+  "look": "tv",
+  "name": "part",
+  "flags": [],
+  "flagText": [],
+  "soon": "More numbers show after 10 hands lost. You have 9 so far.",
+  "rows": [
+   "Average win What you gain in a hand you win. +8.1 BB"
+  ],
+  "text": "HOW YOU PLAY OVERALL\nAverage win\nWhat you gain in a hand you win.\n+8.1 BB\nMore numbers show after 10 hands lost. You have 9 so far.\n\nYour last 33 ClubWPT hands · your own choices only · 3 played with the coach on are left out · 6 older hands not counted (ending unknown)"
  }
 ]

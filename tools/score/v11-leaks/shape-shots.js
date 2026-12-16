@@ -4,7 +4,7 @@
 // another block, so the same rules are applied here to this block:
 //   T1 text >= 11 px everywhere, labels / values / flag sentences >= 15 px (text-rules C6)      T2 contrast >= 4.5 (C9)
 //   T3 no row value over 3 lines, nothing wider than the screen (C4)                             T4 no figure printed twice in the flags (C8 / R10)
-//   T5 every number row: a unit on the value and a meaning of 5 to 10 words                       T6 flags are sentences of <= 15 words about "you"
+//   T5 every number row: a unit and a meaning of 5 to 10 words; under its floor no row, one card; the two results add up                       T6 at most 3 flags, sentences <= 15 words about "you", each with a next-time line <= 12 words
 //   T7 no jargon (v8 clarity list + AF, WTSD, W$SD, VPIP, red line, aggression factor)            T8 no grade colour: values and flags wear the body
 //   T9 a range appears only as "most winning players: X to Y" (or "X or more")                       colour, secondary text the dim colour, no fills
 //   node tools/score/v11-leaks/shape-shots.js [--looks classic,paper]      exit 1 on any break
@@ -12,7 +12,7 @@ import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url
 import { makeEnv, openPage, selectTable, sleep, JARGON, walkHands } from '../v8/ui-lib.js';
 import { SIZES } from '../v7/lib.js';
 import { shape, sawFlop } from '../../../js/shape.js';
-import { baseHands, sizingPlayer, plainPlayer, hand, bet, call } from './shape-fixtures.js';
+import { baseHands, sizingPlayer, plainPlayer, hand, bet, call, times } from './shape-fixtures.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../../..'), OUT = path.join(here, 'shots/shape');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const LOOKS = arg('--looks', 'classic,paper').split(',');
@@ -30,9 +30,10 @@ function allFlags() {
   return out;
 }
 const CASES = [
-  { name: 'all-flags', hands: allFlags(), flags: ['small-pots', 'low-aggression', 'calls-down-light', 'size-tells', 'value-small'] },
+  { name: 'all-flags', hands: allFlags(), flags: ['value-small', 'small-pots', 'calls-down-light'] }, // five fire; the top three show
   { name: 'no-flags', hands: [...plainPlayer(1), ...sizingPlayer('random', 90, 4100)], flags: [] },
   { name: 'too-few', hands: baseHands().filter(h => h.mode), flags: [], few: true },
+  { name: 'part', hands: times(() => baseHands().filter(h => h.mode), 3), flags: [], rows: ['avgWon'] }, // one number has met its floor
 ];
 let breaks = 0; const bad = (c, m) => { console.log(`  BREAK ${c}: ${m}`); breaks++; };
 for (const C of CASES) { const got = shape(C.hands).flags.map(f => f.id); if (got.join() !== C.flags.join()) bad(C.name, `fixture flags ${got} != ${C.flags}`); }
@@ -49,7 +50,7 @@ const CHECK = ({ jargon }) => {
     const t = n.textContent.trim(), e = n.parentElement; if (!t) continue;
     const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize);
     if (fs < 11) push('T1', `${fs}px "${t.slice(0, 30)}"`);
-    if (e.closest('.shp-k > span, .shp-v > b, .shp-flag > b, .shp-flag > span') && fs < 15) push('T1', `body text ${fs}px "${t.slice(0, 30)}"`);
+    if (e.closest('.shp-k > span, .shp-v > b, .shp-flag > b, .shp-flag > span, .shp-soon') && fs < 15) push('T1', `body text ${fs}px "${t.slice(0, 30)}"`);
     const f = rgb(cs.color), bg = bgOf(e), a = lum(f), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     if (ratio < 4.5) push('T2', `contrast ${ratio.toFixed(2)} on "${t.slice(0, 30)}"`);
     if (!e.closest('.sec-h')) colours.add(cs.color); // the section heading wears the look's own heading colour, as every .sec-h does
@@ -59,29 +60,38 @@ const CHECK = ({ jargon }) => {
   const flags = [...blk.querySelectorAll('[data-shape-flag]')];
   const figs = (flags.map(f => f.innerText).join(' ').match(/\d+(?:\.\d+)?(?: BB|%)/g) || []); const dup = figs.find((x, i) => figs.indexOf(x) !== i); if (dup) push('T4', `"${dup}" printed twice in the flags`);
   const rows = [...blk.querySelectorAll('[data-shape-num]')];
-  if (rows.length !== 9) push('T5', `${rows.length} number rows, want 9`);
+  const soon = blk.querySelector('[data-shape-soon]');
+  if (rows.length > 10) push('T5', `${rows.length} number rows`);
+  if (rows.length < 9 && !soon) push('T5', 'numbers are missing and no card says when they show');
+  if (/too few/i.test(blk.innerText)) push('T5', 'a "too few hands" row is listed');
+  if (soon) { if (!/after \d+ [a-z, ]+(?: at the ClubWPT table)?\. You have \d+ so far\.$/.test(soon.textContent)) push('T5', `the "soon" card reads "${soon.textContent}"`); for (const x of soon.textContent.split(/(?<=\.)\s+/)) if (words(x) > 15) push('T5', `soon card sentence of ${words(x)} words`); }
+  const val = {};
   for (const r of rows) {
-    const mean = r.querySelector('.shp-k small').textContent, val = r.querySelector('.shp-v b').textContent, k = r.dataset.shapeNum;
+    const mean = r.querySelector('.shp-k small').textContent, v = r.querySelector('.shp-v b').textContent, k = r.dataset.shapeNum;
     const w = words(mean); if (w < 5 || w > 10) push('T5', `${k}: meaning is ${w} words`);
-    if (r.dataset.enough === '1') { if (!/(%|BB|per call)/.test(val)) push('T5', `${k}: "${val}" has no unit`); if (/BB100/.test(k) && (r.querySelector('.shp-v small') || {}).textContent !== 'per 100 hands') push('T5', `${k}: no "per 100 hands"`); }
-    else { if (val !== 'too few hands') push('T5', `${k}: under the floor but reads "${val}"`); if (!/^\d+ of \d+ /.test((r.querySelector('[data-shape-floor]') || {}).textContent || '')) push('T5', `${k}: no count toward the floor`); }
+    if (!/(%|BB|per call)/.test(v)) push('T5', `${k}: "${v}" has no unit`);
+    if (/bb100/i.test(k)) { val[k] = parseFloat(v.replace('−', '-')); if ((r.querySelector('.shp-v small') || {}).textContent !== 'per 100 of all your hands') push('T5', `${k}: does not say "per 100 of all your hands"`); }
     const rg = r.querySelector('[data-shape-range]'); if (rg && !/^most winning players: [\d.]+(?:%)? (?:to [\d.]+%?|or more)$/.test(rg.textContent)) push('T9', `${k}: range reads "${rg.textContent}"`);
   }
+  if ('sdBB100' in val && Math.abs(val.sdBB100 + val.nsdBB100 - val.bb100) > 0.051) push('T5', `the two results (${val.sdBB100}, ${val.nsdBB100}) do not add up to Together (${val.bb100})`);
+  if (flags.length > 3) push('T6', `${flags.length} flags shown (at most 3)`);
   for (const f of flags) {
     for (const s of f.innerText.split(/(?<=[.?!])\s+/).filter(x => x.trim())) { if (words(s) > 15) push('T6', `${words(s)} words: "${s.slice(0, 50)}"`); }
+    const nx = f.querySelector('[data-shape-next]'), nt = nx ? nx.textContent : '';
+    if (!/^Next time: /.test(nt) || words(nt.replace(/^Next time: /, '')) > 12) push('T6', `next-time line missing or over 12 words: "${nt}"`);
     if (!/\b[Yy]ou(r)?\b/.test(f.querySelector('b').textContent)) push('T6', `flag is not about what he does: "${f.querySelector('b').textContent}"`);
   }
   for (const e of blk.querySelectorAll('.shp-flag > span *, .shp-k > span *')) if (getComputedStyle(e).display === 'block') push('T3', `a word broken onto its own line: "${e.textContent}"`);
   const J = new RegExp(jargon, 'i'), J2 = /\b(AF|WTSD|W\$SD|WWSF|VPIP|PFR|red line|blue line|aggression factor|showdown value)\b/i, txt = blk.innerText;
   for (const re of [J, J2]) { const m = re.exec(txt); if (m) push('T7', `jargon "${m[0]}"`); }
   if (/\bshowdown\b/i.test(txt) && !/played to the end/i.test(txt)) push('T7', '"showdown" without its meaning');
-  const body = getComputedStyle(blk).color, dim = getComputedStyle(blk.querySelector('.shp-k > small')).color, note = getComputedStyle(blk.querySelector('.shp-note')).color;
+  const body = getComputedStyle(blk).color, dim = getComputedStyle(blk.querySelector('.shp-k > small') || blk.querySelector('.shp-note')).color, note = getComputedStyle(blk.querySelector('.shp-note')).color;
   for (const c of colours) if (c !== body && c !== dim && c !== note) push('T8', `a text colour that is not body or dim: ${c}`);
   for (const e of blk.querySelectorAll('.shp-v > b, .shp-flag > b')) if (getComputedStyle(e).color !== body) push('T8', `a value or flag is coloured: "${e.textContent.slice(0, 30)}"`);
   for (const e of blk.querySelectorAll('.shp-r, .shp-v > small')) if (getComputedStyle(e).color !== dim) push('T8', `secondary text is coloured: "${e.textContent.slice(0, 30)}"`);
   for (const e of blk.querySelectorAll('*')) { const c = rgb(getComputedStyle(e).backgroundColor); if (c && c.a > 0) push('T8', `filled background on .${e.className}`); }
   if (/\b(good|bad|healthy|too high|too low|target|should be)\b/i.test(rows.map(r => r.innerText).join(' '))) push('T9', 'a number row grades the number');
-  return { breaks: B, facts: { flags: flags.map(f => f.dataset.shapeFlag), rows: rows.map(r => r.innerText.replace(/\s+/g, ' ')), height: Math.round(blk.getBoundingClientRect().height), text: txt } };
+  return { breaks: B, facts: { flags: flags.map(f => f.dataset.shapeFlag), flagText: flags.map(f => f.innerText), soon: soon ? soon.textContent : null, keys: rows.map(r => r.dataset.shapeNum), rows: rows.map(r => r.innerText.replace(/\s+/g, ' ')), height: Math.round(blk.getBoundingClientRect().height), text: txt } };
 };
 
 const env = await makeEnv(root), size = SIZES.find(s => s.name === '390x844');
@@ -96,7 +106,8 @@ for (const look of LOOKS) for (const C of CASES) {
   if (!/losing|fix first/.test(title)) bad(`${look}/${C.name}`, `leaks screen did not open (title "${title}")`);
   for (const b of chk.breaks) bad(`${look}/${C.name}`, `${b.rule} ${b.why}`);
   if ((chk.facts.flags || []).join() !== C.flags.join()) bad(`${look}/${C.name}`, `flags on screen ${chk.facts.flags} != ${C.flags}`);
-  if (C.few && !(chk.facts.rows || []).every(r => /too few hands/.test(r))) bad(`${look}/${C.name}`, 'a number shows under its floor');
+  if (C.few && ((chk.facts.rows || []).length || !chk.facts.soon)) bad(`${look}/${C.name}`, 'too few hands: want no rows and one card');
+  if (C.rows && (chk.facts.keys || []).join() !== C.rows.join()) bad(`${look}/${C.name}`, `rows shown ${chk.facts.keys} != ${C.rows}`);
   // shots: the block from its top, then each further screen of it
   const H = chk.facts.height || 0, n = Math.max(1, Math.ceil(H / 700));
   for (let i = 0; i < n; i++) {
@@ -104,7 +115,7 @@ for (const look of LOOKS) for (const C of CASES) {
     await sleep(150); await p.screenshot({ path: path.join(OUT, `${look}-${C.name}${n > 1 ? '-' + (i + 1) : ''}.png`) });
   }
   if (p.errs.length) bad(`${look}/${C.name}`, `page errors ${p.errs.slice(0, 2).join(' | ')}`);
-  report.push({ look, name: C.name, flags: chk.facts.flags, rows: chk.facts.rows, text: chk.facts.text });
+  report.push({ look, name: C.name, flags: chk.facts.flags, flagText: chk.facts.flagText, soon: chk.facts.soon, rows: chk.facts.rows, text: chk.facts.text });
   console.log(`${look} ${C.name}: ${chk.breaks.length ? 'BREAKS' : 'ok'} · flags ${(chk.facts.flags || []).length} · block ${H}px`);
   await p.__ctx?.close?.().catch(() => {});
 }

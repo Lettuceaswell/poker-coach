@@ -1,6 +1,6 @@
 // Gauge v11-leaks, lane 2 (shape): S1 numbers, S2 sizing habit, S3 small pots, B2 what never counts.
 //   node tools/score/v11-leaks/shape-test.js     (no browser, exit 0/1)
-import { shape, sizing, sawFlop, FLOORS } from '../../../js/shape.js';
+import { shape, sizing, sawFlop, FLOORS, FLAG_ORDER, FLAG_MAX } from '../../../js/shape.js';
 import { strengthOf } from '../../../js/handclass.js';
 import { baseHands, times, sizingPlayer, potsPlayer, plainPlayer, CLASS, cds, hand, bet, call } from './shape-fixtures.js';
 let fails = 0; const ok = (c, m) => { if (!c) { console.log('  FAIL ' + m); fails++; } else if (process.env.V) console.log('  ok   ' + m); };
@@ -15,8 +15,8 @@ const eq = (a, b, m) => ok(a === b, `${m}: got ${a}, want ${b}`);
 // his own postflop bets + raises: hand 1 (2), hand 6 (1) = 3; calls: hand 1 (1), hand 2 (3), hand 3 (1) = 5 -> 0.6 (n 8)
 //   (hand 9's bet is assisted, hand 10's call is withheld, checks and folds are neither)
 // money, hands 1-10 (10 hands): shown down by him 1,2,9,10 = 20 - 15 + 50 + 6 = 61 -> +610 BB per 100;
-//   the rest -4 -1 +1.5 +5 -1 -3 = -2.5 -> -25 BB per 100
-const WANT = { aggression: [0.6, 8], wtsd: [50, 6], wsd: [66.7, 3], wwsf: [50, 6], potsWon: [57.1, 7], avgWon: [8.1, 4], avgLost: [7.3, 3], sdBB100: [610, 10], nsdBB100: [-25, 10] };
+//   the rest -4 -1 +1.5 +5 -1 -3 = -2.5 -> -25 BB per 100. Both are per 100 of ALL 10 hands, so together 58.5 / 10 -> +585
+const WANT = { aggression: [0.6, 8], wtsd: [50, 6], wsd: [66.7, 3], wwsf: [50, 6], potsWon: [57.1, 7], avgWon: [8.1, 4], avgLost: [7.3, 3], sdBB100: [610, 10], nsdBB100: [-25, 10], bb100: [585, 10] };
 {
   const S = shape(baseHands());
   for (const [k, [v, n]] of Object.entries(WANT)) {
@@ -40,14 +40,14 @@ for (const [k, [c, b]] of Object.entries(CLASS)) eq(strengthOf(cds(c), cds(b)), 
 {
   const seeds = Array.from({ length: 10 }, (_, i) => 4100 + i);
   const pl = seeds.map(s => shape(sizingPlayer('planted', 200, s))), rd = seeds.map(s => shape(sizingPlayer('random', 200, s)));
-  const hit = pl.filter(S => S.flags.some(f => f.id === 'size-tells')).length, fa = rd.filter(S => S.flags.some(f => f.id === 'size-tells')).length;
+  const hit = pl.filter(S => S.flagsAll.some(f => f.id === 'size-tells')).length, fa = rd.filter(S => S.flagsAll.some(f => f.id === 'size-tells')).length;
   ok(hit >= 9, `S2 planted flagged in ${hit}/10 (needs >= 9)`); ok(fa <= 1, `S2 random flagged in ${fa}/10 (needs <= 1)`);
   // wider look, reported: 200 more seeds each
   let h2 = 0, f2 = 0; for (let s = 0; s < 200; s++) { if (sizing(sizingPlayer('planted', 200, 9000 + s)).flagged) h2++; if (sizing(sizingPlayer('random', 200, 9000 + s)).flagged) f2++; }
   ok(f2 <= 10, `S2 random over 200 seeds flagged ${f2} (<= 5%)`); ok(h2 >= 190, `S2 planted over 200 seeds flagged ${h2}`);
   // under 40 bets with a pair or better: nothing, however strong the habit
   const few = sizingPlayer('planted', 300, 77).filter(h => ['weak', 'medium', 'strong', 'veryStrong', 'monster'].includes(strengthOf(h.cards, h.decisions[0].board))).slice(0, 39);
-  const Sf = shape(few); ok(Sf.sizing.n === 39 && !Sf.sizing.enough && !Sf.sizing.flagged && Sf.sizing.rho === null && !Sf.flags.some(f => f.id === 'size-tells'), 'S2 39 bets: nothing shows');
+  const Sf = shape(few); ok(Sf.sizing.n === 39 && !Sf.sizing.enough && !Sf.sizing.flagged && Sf.sizing.rho === null && !Sf.flagsAll.some(f => f.id === 'size-tells'), 'S2 39 bets: nothing shows');
   const one = sizing(sizingPlayer('planted', 200, 4100)), two = sizing(sizingPlayer('planted', 200, 4100));
   ok(one.rho === two.rho && one.p === two.p, 'S2 same hands, same answer (seeded noise test)');
   // assisted and auto bets are never read
@@ -62,18 +62,18 @@ for (const [k, [c, b]] of Object.entries(CLASS)) eq(strengthOf(cds(c), cds(b)), 
   for (let s = 0; s < N; s++) {
     const L = shape(potsPlayer(200, 600 + s, { p: 0.6, winBB: 3, lossBB: 8 })), W = shape(potsPlayer(200, 600 + s, { p: 0.6, winBB: 8, lossBB: 3 }));
     if (s === 0) { eq(L.numbers.potsWon.value, 60, 'S3 loser pots won %'); eq(W.numbers.potsWon.value, 60, 'S3 winner pots won %'); ok(L.counts.playedNet < 0 && W.counts.playedNet > 0, 'S3 loser loses, winner wins'); }
-    if (L.flags.some(f => f.id === 'small-pots')) lose++; if (W.flags.some(f => f.id === 'small-pots')) win++;
+    if (L.flagsAll.some(f => f.id === 'small-pots')) lose++; if (W.flagsAll.some(f => f.id === 'small-pots')) win++;
   }
   ok(lose === N, `S3 loser at 60% pots won flagged ${lose}/${N}`); ok(win === 0, `S3 winner at 60% pots won flagged ${win}/${N} (needs 0)`);
   ok(!shape(potsPlayer(99, 600)).flags.length, 'S3 under 100 played hands: no flag');
   // a small loser whose losses are about the size of his wins is not "loses the big ones"
-  ok(!shape(potsPlayer(200, 601, { p: 0.5, winBB: 5, lossBB: 5.6 })).flags.some(f => f.id === 'small-pots'), 'S3 even pots, small loser: not flagged');
+  ok(!shape(potsPlayer(200, 601, { p: 0.5, winBB: 5, lossBB: 5.6 })).flagsAll.some(f => f.id === 'small-pots'), 'S3 even pots, small loser: not flagged');
   console.log(`  S3: loser flagged ${lose}/${N}, winner flagged ${win}/${N}`);
 }
 
 // ---- the other flags, each with its floor ----
 {
-  const has = (S, id) => S.flags.some(f => f.id === id);
+  const has = (S, id) => S.flagsAll.some(f => f.id === id);
   ok(shape(plainPlayer(1)).flags.length === 0, `healthy player: no flags (got ${shape(plainPlayer(1)).flags.map(f => f.id)})`);
   ok(has(shape(plainPlayer(2, { agg: 0.6 })), 'low-aggression'), 'low aggression flagged at 0.6');
   ok(!has(shape(plainPlayer(2, { agg: 0.6, flops: 99 })), 'low-aggression'), 'low aggression: nothing under 100 actions');
@@ -91,6 +91,28 @@ for (const [k, [c, b]] of Object.entries(CLASS)) eq(strengthOf(cds(c), cds(b)), 
   ok(!has(shape(mk(6, 24)), 'value-small'), 'value bets 6 of 24: not flagged');
   const noCp = mk(16, 24); for (const h of noCp) delete h.decisions[0].cp;
   ok(shape(noCp).value.n === 0, 'B2 value flag reads graded vs-this-table decisions only');
+}
+// ---- what he is shown: at most three flags, money-backed first; every flag has a next-time line; wording matches the count ----
+{
+  const all = [];
+  for (let i = 0; i < 150; i++) { const sd = i < 66, win = sd ? i < 24 : i < 136; all.push(hand(sd ? (win ? 4 : -14) : (win ? 3 : -5), sd ? 30 : 8, { showdown: sd, folded: !sd && !win, foldStreet: !sd && !win ? 'turn' : null, decisions: [call('flop')] })); }
+  for (const h of sizingPlayer('planted', 100, 4100)) { if (h.folded) { h.folded = false; h.showdown = true; delete h.foldStreet; } all.push(h); }
+  for (let i = 0; i < 24; i++) all.push(hand(5, 20, { cards: 'Kh Ac', decisions: [bet('flop', i < 16 ? 33 : 75, { size: i < 16 ? 4 : 9, cp: 1, strength: 'strong', br: { pick: 'bet:9', chosen: i < 16 ? 'bet:4' : 'bet:9', lossBB: i < 16 ? 1.4 : 0, live: [3], posterior: { 3: { fish: 0.5, bigfish: 0.2, reg: 0.3 } } } })] }));
+  const S = shape(all);
+  eq(S.flagsAll.map(f => f.id).join(), 'value-small,small-pots,calls-down-light,size-tells,low-aggression', 'five flags fire, in the fixed order');
+  eq(S.flags.map(f => f.id).join(), 'value-small,small-pots,calls-down-light', 'only the top three are shown');
+  ok(FLAG_MAX === 3 && FLAG_ORDER.length === 6, 'flag order and cap stated');
+  const words = (t) => t.trim().split(/\s+/).length;
+  const every = [S, shape(plainPlayer(4, { toSd: 0.12 }))].flatMap(x => x.flagsAll);
+  eq(new Set(every.map(f => f.id)).size, 6, 'all six flags seen');
+  for (const f of every) ok(f.next && words(f.next) <= 12 && /\.$/.test(f.next), `next-time line for ${f.id} is 12 words or fewer (${f.next ? words(f.next) : 0})`);
+  eq(new Set(every.map(f => f.next)).size, 6, 'no next-time line used twice');
+  // 150 calls vs 124 bets and raises is "more", not "much more"
+  const la = S.flagsAll.find(f => f.id === 'low-aggression');
+  eq(la.text, 'You call more than you bet or raise.', 'low aggression wording at 150 calls : 124 bets');
+  const text = (b, c) => shape([...Array.from({ length: b }, () => hand(1, 4, { decisions: [bet('flop')] })), ...Array.from({ length: c }, () => hand(1, 4, { decisions: [call('flop')] }))]).flagsAll.find(f => f.id === 'low-aggression');
+  eq(text(40, 160).text, 'You call much more than you bet or raise.', 'wording at 160 calls : 40 bets');
+  eq(text(260, 240).text, 'You call almost as often as you bet or raise.', 'wording at 240 calls : 260 bets (ratio 1.08, still flagged)');
 }
 // ---- B2: what never counts ----
 {

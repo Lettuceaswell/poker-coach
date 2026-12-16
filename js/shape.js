@@ -40,6 +40,11 @@ export const RULES = {
   valueShare: 0.5, valueEdge: 1 / 3, station: 0.5, mistakeBB: 0.5, // row 38: half or more of his strong bets vs callers are too small
 };
 
+// Which flags he sees when several fire: money-backed first. value-small is graded in BB; small-pots and the showdown pair are
+// read from his results; the last two are habits with no price of their own.
+export const FLAG_ORDER = ['value-small', 'small-pots', 'calls-down-light', 'folds-easily', 'size-tells', 'low-aggression'];
+export const FLAG_MAX = 3;
+
 const r1 = (x) => Math.round(x * 10) / 10;
 const r2 = (x) => Math.round(x * 100) / 100;
 const pct1 = (k, n) => (n ? r1(100 * k / n) : null);
@@ -182,24 +187,30 @@ export function shape(hands, opts = {}) {
     sdBB100: num(N ? r1(100 * sdNet / N) : null, N, F.hands),
     nsdBB100: num(N ? r1(100 * nsdNet / N) : null, N, F.hands),
   };
+  // the two parts are each per 100 of ALL his hands, so they add up; the total is the sum of the two shown figures
+  numbers.bb100 = num(N ? r1(numbers.sdBB100.raw + numbers.nsdBB100.raw) : null, N, F.hands);
   const size = sizing(hs, opts), value = valueSizing(hs);
 
   // ---- flags: only those that fire, each over its own floor ----
   const flags = [];
   const aw = C.won ? C.wonBB / C.won : 0, al = C.lost ? C.lostBB / C.lost : 0;
   if (C.played >= F.flagPlayed && C.won / C.played >= RULES.potsWon && C.playedNet < 0 && al >= RULES.lossRatio * aw)
-    flags.push({ id: 'small-pots', n: C.played, text: 'You win small pots and lose the big ones.', detail: `You won ${Math.round(100 * C.won / C.played)}% of the pots you played, but lost money. Your average loss is ${r1(al)} BB. Your average win is ${r1(aw)} BB.` });
+    flags.push({ id: 'small-pots', n: C.played, text: 'You win small pots and lose the big ones.', next: 'With one pair, fold to big bets from players who rarely bluff.', detail: `You won ${Math.round(100 * C.won / C.played)}% of the pots you played, but lost money. Your average loss is ${r1(al)} BB. Your average win is ${r1(aw)} BB.` });
   if (br + calls >= F.flagAggression && calls > 0 && br / calls < RULES.aggLow && wilson(br, br + calls).hi < RULES.aggEdge / (1 + RULES.aggEdge))
-    flags.push({ id: 'low-aggression', n: br + calls, text: 'You call much more than you bet or raise.', detail: `After the flop you called ${calls} times and bet or raised ${br} times. Calling can only win by having the best hand.` });
+    flags.push({ id: 'low-aggression', n: br + calls, text: br / calls < 0.5 ? 'You call much more than you bet or raise.' : br < calls ? 'You call more than you bet or raise.' : 'You call almost as often as you bet or raise.', next: 'Bet your strong hands yourself instead of waiting to call.', detail: `After the flop you called ${calls} times and bet or raised ${br} times. Calling can only win by having the best hand.` });
   { const w = wilson(C.sd, C.flops);
     if (C.flops >= F.flagFlops && C.sd >= F.flagShowdowns && C.sd / C.flops >= RULES.wtsdHigh && w.lo > RULES.wtsdEdgeHi && C.sdWon / C.sd < RULES.wsdLow)
-      flags.push({ id: 'calls-down-light', n: C.flops, text: 'You call down with hands that are too weak.', detail: `You played ${Math.round(100 * C.sd / C.flops)}% of your flops to the end and won ${Math.round(100 * C.sdWon / C.sd)}% of those.` });
+      flags.push({ id: 'calls-down-light', n: C.flops, text: 'You call down with hands that are too weak.', next: 'Fold weak pairs when the bets keep coming.', detail: `You played ${Math.round(100 * C.sd / C.flops)}% of your flops to the end and won ${Math.round(100 * C.sdWon / C.sd)}% of those.` });
     else if (C.flops >= F.flagFlops && w.hi < RULES.wtsdEdgeLo)
-      flags.push({ id: 'folds-easily', n: C.flops, text: 'You fold too easily after the flop.', detail: `You played only ${Math.round(100 * C.sd / C.flops)}% of your flops to the end. Some of the hands you folded would have won.` }); }
+      flags.push({ id: 'folds-easily', n: C.flops, text: 'You fold too easily after the flop.', next: 'Call more with a pair when the bet is small.', detail: `You played only ${Math.round(100 * C.sd / C.flops)}% of your flops to the end. Some of the hands you folded would have won.` }); }
   if (size.flagged)
-    flags.push({ id: 'size-tells', n: size.n, text: 'Your bet size gives your hand away.', detail: size.strongPct != null && size.pairPct != null ? `With a strong hand you bet about ${Math.round(size.strongPct)}% of the pot. With one pair, about ${Math.round(size.pairPct)}%. Players who watch can read that.` : 'You bet bigger when your hand is stronger. Players who watch can read that.' });
+    flags.push({ id: 'size-tells', n: size.n, text: 'Your bet size gives your hand away.', next: 'Against players who watch, bet the same size strong or weak.', detail: size.strongPct != null && size.pairPct != null ? `With a strong hand you bet about ${Math.round(size.strongPct)}% of the pot. With one pair, about ${Math.round(size.pairPct)}%. Players who watch can read that.` : 'You bet bigger when your hand is stronger. Players who watch can read that.' });
   if (value.flagged)
-    flags.push({ id: 'value-small', n: value.n, text: 'You bet too small with strong hands against callers.', detail: `A bigger bet earned more in ${value.small} of ${value.n} such bets. Graded vs this table (our model).` });
+    flags.push({ id: 'value-small', n: value.n, text: 'You bet too small with strong hands against callers.', next: 'Bet bigger with strong hands against players who call a lot.', detail: `A bigger bet earned more in ${value.small} of ${value.n} such bets. Graded vs this table (our model).` });
 
-  return { hands: hs.length, counts: { ...C, hands: N, noEnd, bets: br, calls }, numbers, sizing: size, value, flags };
+  // at most FLAG_MAX are shown, in a fixed order: the ones backed by money first (FLAG_ORDER)
+  flags.sort((a, b) => FLAG_ORDER.indexOf(a.id) - FLAG_ORDER.indexOf(b.id));
+  const flagsAll = flags.slice();
+  flags.length = Math.min(flags.length, FLAG_MAX);
+  return { hands: hs.length, flagsAll, counts: { ...C, hands: N, noEnd, bets: br, calls }, numbers, sizing: size, value, flags };
 }

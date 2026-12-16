@@ -1806,5 +1806,7 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .shp-k > small, .shp-v > small, .shp-r { display: block; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .shp-v { text-align: right; white-space: nowrap; }
 .shp-r { grid-column: 1 / -1; }
+.shp-flag > .shp-next { color: inherit; font-weight: 600; }
+.shp-soon { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 8px; font-size: 15px; line-height: 1.4; }
 .shp-v b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .shp-note { line-height: 1.4; margin: 10px 2px 0; }
