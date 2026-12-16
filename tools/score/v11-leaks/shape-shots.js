@@ -31,6 +31,9 @@ function allFlags() {
 }
 const CASES = [
   { name: 'all-flags', hands: allFlags(), flags: ['value-small', 'small-pots', 'calls-down-light'] }, // five fire; the top three show
+  { name: 'folds-easily', hands: plainPlayer(4, { toSd: 0.12 }), flags: ['folds-easily'] },
+  { name: 'size-tells', hands: [...plainPlayer(1), ...sizingPlayer('planted', 100, 4100).map(h => { if (h.folded) { h.folded = false; h.showdown = true; delete h.foldStreet; } return h; })], flags: ['size-tells'] },
+  { name: 'low-aggression', hands: plainPlayer(2, { agg: 0.6 }), flags: ['low-aggression'] },
   { name: 'no-flags', hands: [...plainPlayer(1), ...sizingPlayer('random', 90, 4100)], flags: [] },
   { name: 'too-few', hands: baseHands().filter(h => h.mode), flags: [], few: true },
   { name: 'part', hands: times(() => baseHands().filter(h => h.mode), 3), flags: [], rows: ['avgWon'] }, // one number has met its floor
