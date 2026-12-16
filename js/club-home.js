@@ -6,6 +6,7 @@
 import { LEAK_WORDS, CLOSED_WORDS, OTHER, LEAK_ACT_WORDS, habitGoal } from './club-post-leaks.js';
 import { wilson } from './noise.js';
 import { Z, barText } from './leakstate.js';
+import { whyText } from './why-text.js';
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // B-012 sample floors: a BB price needs PRICE_MIN graded spots of that leak; before -> now needs WINDOW_MIN spots in EACH window
 // (first and latest); "nothing leaking" needs CLEAN_MIN graded spots in all. Under them the card says "early read".
@@ -176,11 +177,16 @@ export function homeInnerHTML({ top, chances, totalN = 0, pending = [], eq = nul
 }
 // the full leak card for the Leaks panel (B-115 a): the sentence, cost, the long bar and the skill line
 // B-122: the equity-vs-price line sits here, only under light-call (the top leak), with its window
-export function leakPanelHTML(top, chances, eq = null) {
+// v12-why: `why` (js/why.js whyOf, or null) adds one block under the bar: the two numbers, which kind of leak it is, one next step.
+export function leakPanelHTML(top, chances, eq = null, why = null) {
   if (!top) return '';
   const bar = chances ? chances.bar : null;
   const eqL = top.id === 'club-post-light-call' && eq && eq.m ? `<p class="small ch-eq" data-eq-light data-k="${eq.m}" data-n="${eq.n}">Also: ${eq.m} of ${eq.n} calls below the price when no table answer showed.${eq.latest && eq.before && eq.n > eq.before.n ? ` Latest ${eq.latest.n}: ${eq.latest.m}; first ${eq.before.n}: ${eq.before.m}.` : ''}</p>` : '';
-  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div><div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}${eqL}`;
+  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div><div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}${eqL}${why ? whyHTML(why) : ''}`;
+}
+function whyHTML(w) {
+  const t = whyText(w);
+  return `<div class="wl-why" data-why="${esc(w.kind)}" data-why-when="${w.when ? esc(w.when.kind) : ''}"><p data-why-line>${esc(t.line)}</p><p data-why-verdict>${esc(t.verdict)}</p><p class="wl-next" data-why-next>${esc(t.next)}</p></div>`;
 }
 // Progress: one row per leak he has committed (club-post.js progressRows). rows = [{id, words, n, m, chances, closed, closedInfo, price, bar}]
 // B-142: better / worse only when the latest window's 99% Wilson interval clears the first window's (the close rule's guard); else grey.

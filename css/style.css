@@ -1585,6 +1585,10 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .menu-inner:has(#clubHome:not([hidden])) #modeCash .pl-res { color: var(--text); }
 #modeCash .pl-range, #modeCash .pl-recap { font-size: 14px; }
 .why-lose .wl-aim { margin: 10px 0 6px; }
+/* v12-why: the why block on the top leak card */
+.wl-why { margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.wl-why p { margin: 0 0 6px; font-size: 15px; line-height: 1.35; }
+.wl-why .wl-next { font-weight: 600; }
 /* ---------- HEAL W2-CLIMB: glossary words (dotted underline) and the sheet ---------- */
 .gl-term { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; }
 .gl-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 60; display: none; }
