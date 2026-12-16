@@ -89,6 +89,12 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-15 READING family A climb under the frozen gauge (CACHE v88-v99)
+- Phase C (Climb). Moves READING-GAUGE family A (spot-card reveals: table Why, placement, drills, today, warm-ups, check-up) from 5.57 to 6.71 (median of 3 independent reviewers, standard frozen at 9.0). Ledger with every round in READING-GAUGE.md; reviewer files in tools/reading-gauge/runs/v8x-v99-A-r*.json; shots in shots/atlas-vNN.
+- Shipped: you-vs-best as loss bars on one 20 BB axis (more red = more lost, best = dot at 0); his cards and the board on the card; win % baked into all 495 drill spots (tools/heal/bake-win.js, then bake-reasons) so every drill reveal has the Need/Win meter; a Because on every reveal naming this hand's gap ('N points short of the price', later bets when close, his raise); the play said once (DO line, no So row); solid Right/Fine banners, 'Great <play>' for plays that put chips in and beat the next best by 3+ BB; in-a-row run + 'N right today · +X BB found' inside the verdict bar; set progress + rating move in the Next bar; reveal lands at the top with room under it; 'the rule in full' beside NEXT TIME; method paragraphs folded; the stuck 'Reading Balanced play' line cleared.
+- Tests: tools/heal/reason-test (all-in rule wording accepted), run8-drills-test and run7-fixes-test (nested closed folds count as hidden; a concepts set that ends early is not a failure), text-rules C7 (the DO line names the play). concepts-test's '7 questions' check fails at random on HEAD too (pre-existing).
+- Plateau at 6.71 for three rounds; what is left is listed in TODO (rating move on every reveal, the atlas opening every fold, content flags).
+
 ## 2026-12-15 READING round 2: scored, then climbed (CACHE v80-v86)
 - Independent scoring of all 101 coaching screens (tools/reading-atlas.js, a reviewer that never saw the reasoning): 4.3 / 10 vs the standards' 8.8 (READING-SCORE.md). Re-score after this round: READING-SCORE-2.md.
 - Gap 1, verdict on screen: every reveal (ClubWPT drills/Today/warm-up/check-up/placement/ladder, 6-max drills, ladder, quiz) calls `landReveal` (drill-coach.js) and scrolls its verdict bar to the top; Next stays pinned below.
