@@ -346,10 +346,11 @@ export function installClubLessons(ctx) {
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
       // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
       const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;
-      const rateHTML = rd && RT.provisional(rd.before) ? `<p class="rv-rate" data-rate-placing="${Math.round(rd.after.r)}"><b>Placing your rating</b> ${Math.round(rd.after.r)} so far; it settles as you answer</p>` : rd ? `<p class="rv-rate" data-rate-delta="${rd.delta.toFixed(1)}"><b>${Math.abs(rd.delta) < 0.5 ? '= ' : rd.delta > 0 ? '▲ ' : '▼ '}${Math.abs(rd.delta) < 0.5 ? 'no change' : Math.round(Math.abs(rd.delta))}</b> Table Rating ${Math.round(rd.after.r)}</p>` : '';
+      // swing 7b: the rating move is part of the one-line status in the Next bar (a line of its own covered the rule card)
+      const rateHTML = rd && RT.provisional(rd.before) ? `<span class="rv-rate" data-rate-placing="${Math.round(rd.after.r)}">Rating <b>${Math.round(rd.after.r)}</b> (placing)</span>` : rd ? `<span class="rv-rate" data-rate-delta="${rd.delta.toFixed(1)}"><b>${Math.abs(rd.delta) < 0.5 ? '= ' : rd.delta > 0 ? '▲ ' : '▼ '}${Math.abs(rd.delta) < 0.5 ? '0' : Math.round(Math.abs(rd.delta))}</b> Rating ${Math.round(rd.after.r)}</span>` : '';
       // the set's progress on every reveal (Duolingo's lesson bar), with a run of right answers named
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
-      const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}</span></div>`;
+      const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${rateHTML ? ` · ${rateHTML}` : ''}</span></div>`;
       v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${sureHTML}
         <details class="sc-extra rv-more-all" data-rv-more><summary>More: every option in BB, the reads, the habit</summary>
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
@@ -360,7 +361,7 @@ export function installClubLessons(ctx) {
       wireNumbers(v);
       nextBar(v);
       // swing 7: the set's progress and the rating move ride in the Next bar (Duolingo's always-visible lesson bar); under the card they hid behind Next
-      { const nb = v.querySelector('.drill-next-bar'); if (nb) nb.insertAdjacentHTML('afterbegin', `<div class="nb-status">${rateHTML}${comboHTML}</div>`); }
+      { const nb = v.querySelector('.drill-next-bar'); if (nb) nb.insertAdjacentHTML('afterbegin', `<div class="nb-status">${comboHTML}</div>`); }
       persist();
       landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it

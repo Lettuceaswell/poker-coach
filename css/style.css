@@ -1786,3 +1786,5 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 /* the set's progress + rating move in the Next bar */
 .drill-next-bar .nb-status { margin: 0 0 8px; }
 .drill-next-bar .nb-status .rv-prog, .drill-next-bar .nb-status .rv-rate { margin: 0 0 6px; }
+.drill-next-bar .nb-status .rv-rate { margin: 0; font-size: inherit; color: inherit; }
+.drill-next-bar .nb-status .rv-rate b { font-size: inherit; }
