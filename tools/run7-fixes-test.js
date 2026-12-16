@@ -104,7 +104,7 @@ for (const S of SIZES) for (const SF of SURF) {
   try { await SF.open(p); } catch (e) { bad(`${S.n} ${SF.n}: could not open (${e.message.split('\n')[0]})`); await ctx.close(); continue; }
   let shot = 0;
   for (let i = 0; i < SF.items * (PART === 'probe' ? 1 : 1); i++) {
-    try { if (SF.n === 'concepts') { await p.waitForSelector(`${ACT}, [data-ask-me]`); const a = await p.$('[data-ask-me]'); if (a) await a.click(); } // HEAL W2-CURRICULUM B-084: a new idea is taught first, then one question
+    try { if (SF.n === 'concepts') { await p.waitForSelector(`${ACT}, [data-ask-me], .ss-tiles`); if (await p.$('.ss-tiles')) break; /* the run's length depends on which answers were right: a set that ended is not a failure */ const a = await p.$('[data-ask-me]'); if (a) await a.click(); } // HEAL W2-CURRICULUM B-084: a new idea is taught first, then one question
       await p.waitForSelector(ACT); await sleep(i === 0 ? 600 : 60);
       if (SF.n === 'drills') { // VAL-FIX-003: prior action in its own element, drill-spot text untouched
         const d = await p.evaluate(() => ({ line: (document.querySelector('.drill-line') || {}).textContent || '', spot: (document.querySelector('.drill-spot') || {}).textContent || '', kind: document.querySelector('.drill').dataset.judgment }));

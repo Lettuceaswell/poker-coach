@@ -233,15 +233,16 @@ export function landReveal(out) {
   const t = el.dataset.tier || '', right = t === 'right' || t === 'fine' || (!t && el.classList.contains('g'));
   // swing 5: today's tally (Duolingo's lesson count) on every right answer, beside the run
   const tally = noteTally(right);
+  const tierEl = el.querySelector('.sc-tier');
+  const put = (h) => tierEl ? tierEl.insertAdjacentHTML('beforeend', h) : el.insertAdjacentHTML('afterend', `<p class="sc-run-line">${h}</p>`); // old verdict chips keep their own text
   if (!card.querySelector('.sc-streak') && !own) {
     let n = 0; try { n = right ? (+sessionStorage.getItem(RUN_KEY) || 0) + 1 : 0; sessionStorage.setItem(RUN_KEY, String(n)); } catch { /* none */ }
-    if (n >= 2) el.insertAdjacentHTML('afterend', streakChip(n));
+    if (n >= 2) put(streakChip(n));
   }
-  if (right && tally.n >= 2) {
-    const chip = card.querySelector('.sc-streak');
-    const txt = `${tally.r} of ${tally.n} right today`;
+  if (right && tally.r >= 2) { // a count of right answers (Duolingo's XP), not an accuracy grade
+    const chip = card.querySelector('.sc-streak'), txt = `${tally.r} right today`;
     if (chip) chip.insertAdjacentHTML('beforeend', ` <span class="sc-tally" data-tally="${tally.r}/${tally.n}">· ${txt}</span>`);
-    else el.insertAdjacentHTML('afterend', `<p class="sc-streak sc-tally-only"><span class="sc-tally" data-tally="${tally.r}/${tally.n}">${txt}</span></p>`);
+    else put(`<small class="sc-streak sc-tally-only"><span class="sc-tally" data-tally="${tally.r}/${tally.n}">${txt}</span></small>`);
   }
   // room under the card so it can reach the top of the screen: the old buttons scroll away and nothing hides under Next
   const sc = scrollerOf(card);

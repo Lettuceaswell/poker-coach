@@ -355,8 +355,9 @@ function cardsInline(cards) {
 function priceBecause(D) {
   if (D.decidedBy !== 'price' || !D.facing || D.win == null || D.need == null) return '';
   const f = famOf(D.pick.key);
-  if (f === 'f') return 'you win less often than the price asks, so putting more chips in loses over time';
-  if (f === 'c') return 'you win more often than the price asks, so the call earns chips over time';
+  const raised = D.chosen && famOf(D.chosen.key) === 'r';
+  if (f === 'f') return raised ? 'you win less often than even a call needs, and your raise put in more chips' : 'you win less often than the price asks, so putting more chips in loses over time';
+  if (f === 'c') return raised ? 'you win often enough to call, but a raise folds the worse hands and keeps the better ones' : 'you win more often than the price asks, so the call earns chips over time';
   return '';
 }
 function whyRows(D, r, cards = null) {
@@ -378,7 +379,8 @@ function whyRows(D, r, cards = null) {
     if (D.facing && D.need != null && D.win == null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
     else if (D.facing && D.need != null) out.push(row('Odds', meterHTML(D.win, D.need)));
     else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
-    const cl = clauseOf(D).replace(/^(and|so|but) /, '').replace(/^which is about the price/, 'your win chance is about the price') || priceBecause(D); if (cl) out.push(row('Because', escH(cap(cl))));
+    const cl = clauseOf(D).replace(/^(and|so|but) /, '').replace(/^which is about the price/, 'your win chance is about the price')
+      .replace(/^the model has this player folding to a bet more than (.+?) usually does: bet only if you have seen him fold$/, 'he folds more than $1 usually does; bet only if you have seen it') || priceBecause(D); if (cl) out.push(row('Because', escH(cap(cl))));
   }
   // the BB edge lives in the verdict bar only (R10: say it once). Swing 3: the DO line of the rule card already says the
   // play, so the So row stays only when the rule has no DO slot (Best / So / DO said it three times)
@@ -398,7 +400,8 @@ function ruleCardHTML(r, acted, prov = '') {
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
 const costHTML = (cost) => { const m = /^(\S+ BB|within \S+ BB)\s*(.*)$/.exec(cost); return m && m[2] ? `<span class="sc-cost">${escH(m[1])}<small>${escH(m[2])}</small></span>` : `<span class="sc-cost">${escH(cost)}</span>`; };
 const NORMAL_STATE = /^Graded and counted/;
-export const streakChip = (n) => `<p class="sc-streak" data-streak="${n}"><span aria-hidden="true">🔥</span> <b>${n} right in a row</b></p>`;
+// swing 6: the run and today's count ride inside the verdict bar (a row of their own pushed the rule card under Next)
+export const streakChip = (n) => `<small class="sc-streak" data-streak="${n}"><span aria-hidden="true">🔥</span> ${n} right in a row</small>`;
 export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '', cards = null, streak = null } = {}) {
   if (!r) return '';
   const D = r.decider || null;
@@ -412,12 +415,12 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
   const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
-    + `<span class="sc-tier">${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}</span>${cost ? costHTML(cost) : ''}</div>`;
+    + `<span class="sc-tier">__TIER__</span>${cost ? costHTML(cost) : ''}</div>`;
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
   if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →
     const eq = tier === 'right' || tier === 'fine' || tier === 'close';
-    vs = vsBarsHTML(D, { you: actOfRow(D, D.chosen), other: actOfRow(D, D.pick), loss: D.lossBB, eq, tier, attr: 'data-vs', otherWord: eq ? 'Coach' : 'Best', otherPick: true });
+    vs = vsBarsHTML(D, { you: actOfRow(D, D.chosen), other: actOfRow(D, D.pick), loss: D.lossBB, eq, tier, attr: 'data-vs', otherWord: 'Best', otherPick: true });
   } else if (acted && D && (tier === 'right' || tier === 'fine') && D.rival && D.edgeBB != null && D.edgeBB >= 0.05) {
     // right: his move beside the next best one, so "right" has a picture (Chess.com's best-move line)
     vs = vsBarsHTML(D, { you: actOfRow(D, D.pick), other: actOfRow(D, D.rival), loss: -D.edgeBB, eq: false, tier, attr: 'data-vs-rival', otherWord: 'Next best', otherPick: false });
@@ -434,7 +437,8 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const assisted = tier === 'pick' && D ? `<p class="sc-note" data-assisted-note>Coach on: this decision won't count toward your record.</p>` : '';
   // swing 3 (Duolingo's "N in a row"): a run of right answers is named beside the verdict. streak = null: drill-coach landReveal counts
   const run = acted && streak != null && streak >= 2 && (tier === 'right' || tier === 'fine') ? streakChip(streak) : '';
-  return `<section class="why-head sc" data-why-head data-tier="${tier}"${streak != null ? ' data-streak-own' : ''}>` + bar + run + assisted + vs + nuance
+  const tierHTML = `${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}${run}`;
+  return `<section class="why-head sc" data-why-head data-tier="${tier}"${streak != null ? ' data-streak-own' : ''}>` + bar.replace('__TIER__', tierHTML) + assisted + vs + nuance
     + (odd ? `<p class="sc-state" data-why-state>${escH(state)}</p>` : '')
     + why + ruleCardHTML(r, acted, D ? r.prov : '')
     + (extra ? `<details class="sc-extra" data-sc-extra><summary>How this is graded</summary>${extra}</details>` : '')

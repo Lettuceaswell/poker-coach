@@ -1774,3 +1774,7 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .sc-tally-only .sc-tally { color: var(--text, #e8e8ec); }
 .sc-vsbars .vb-axis { display: flex; justify-content: space-between; margin-left: calc(46% + 10px); font-size: 11.5px; color: var(--dim); margin-top: 2px; }
 .sc-vsbars .vb-axis span { white-space: nowrap; }
+/* swing 6: run + count as the verdict's second line */
+.sc-verdict .sc-tier .sc-streak { display: block; margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: inherit; opacity: .9; animation: none; }
+.sc-verdict .sc-tier .sc-tally, .sc-verdict .sc-tier .sc-tally-only .sc-tally { color: inherit; font-weight: 600; }
+.sc-run-line { margin: -4px 0 10px; font-size: 14px; } .sc-run-line .sc-streak { display: inline; }
