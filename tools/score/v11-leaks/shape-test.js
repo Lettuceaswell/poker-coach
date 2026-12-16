@@ -1,6 +1,6 @@
 // Gauge v11-leaks, lane 2 (shape): S1 numbers, S2 sizing habit, S3 small pots, B2 what never counts.
 //   node tools/score/v11-leaks/shape-test.js     (no browser, exit 0/1)
-import { shape, sizing, sawFlop, FLOORS, FLAG_ORDER, FLAG_MAX } from '../../../js/shape.js';
+import { shape, sizing, sawFlop, FLOORS, FLAG_ORDER, FLAG_MAX, RULES } from '../../../js/shape.js';
 import { strengthOf } from '../../../js/handclass.js';
 import { baseHands, times, sizingPlayer, potsPlayer, plainPlayer, CLASS, cds, hand, bet, call } from './shape-fixtures.js';
 let fails = 0; const ok = (c, m) => { if (!c) { console.log('  FAIL ' + m); fails++; } else if (process.env.V) console.log('  ok   ' + m); };
@@ -140,6 +140,42 @@ for (const [k, [c, b]] of Object.entries(CLASS)) eq(strengthOf(cds(c), cds(b)), 
   const full = [...times(() => plainPlayer(1), 1), ...asst(3)];
   const hf = shapeBlockHTML(full); ok(!/data-shape-soon/.test(hf) && !/data-shape-helped/.test(hf), 'B2 no card, no notice');
   eq(shapeBlockHTML([]), '', 'B2 no hands: no block');
+}
+// ---- leaks3 review fixes: the three numbers on the coach-on card add up; the shown range and the flag are one source ----
+{
+  const { shapeBlockHTML } = await import('../../../js/shape-ui.js');
+  const hs = [...Array.from({ length: 40 }, () => hand(3, 8, { showdown: true, decisions: [bet('flop', 50, { assisted: true })] })), ...baseHands().filter(h => h.mode)];
+  const S = shape(hs), html = shapeBlockHTML(hs);
+  eq(S.hands, 51, 'coach-on card: 51 hands'); eq(S.counts.helped, 41, 'coach-on card: 41 had the coach on'); eq(S.counts.unknown, 2, 'coach-on card: 2 ending unknown'); eq(S.counts.counted, 8, 'coach-on card: 8 counted');
+  eq(S.counts.helped + S.counts.unknown + S.counts.counted, S.hands, 'coach-on card: counted + coach on + unknown = all hands');
+  const soon = /data-next-num="(\w+)"[^>]*>[^<]*You have (\d+) so far/.exec(html);
+  ok(soon && +soon[2] === S.numbers[soon[1]].n && +soon[2] <= S.counts.counted, `coach-on card: "You have ${soon && soon[2]} so far" is the nearest number's own count and at most the 8 that count`);
+  ok(!['sdBB100', 'nsdBB100', 'bb100'].includes(soon && soon[1]), 'coach-on card: a money-per-100 number never names the card');
+  ok(html.includes('41 of your last 51 hands') && html.includes('· 8 counted ·') && html.includes('2 older hands not counted'), 'coach-on screen: 41 of 51 / 8 counted / 2 older all print');
+}
+{ // one source: the range shown under a number IS the bar the flag uses. n is large so the noise test does not hide the edge.
+  const mk = (flops, sd, sdWon) => { const out = []; for (let i = 0; i < flops; i++) { const s = i < sd; out.push(hand(s ? (i < sdWon ? 4 : -4) : -1, 10, { showdown: s, folded: !s, foldStreet: s ? null : 'turn', decisions: [call('flop')] })); } return out; };
+  const N = 20000, has = (S, id) => S.flagsAll.some(f => f.id === id);
+  const rg = shape(mk(100, 30, 15)).numbers; // the shown ranges
+  eq(rg.wtsd.range.hi, Math.round(RULES.wtsdHigh * 100), 'range top of went-to-showdown is the flag bar'); eq(rg.wtsd.range.lo, Math.round(RULES.wtsdEdgeLo * 100), 'range bottom of went-to-showdown is the folds-easily bar'); eq(rg.wsd.range.lo, Math.round(RULES.wsdLow * 100), 'won-at-showdown range is the flag bar');
+  const hi = rg.wtsd.range.hi / 100, lo = rg.wtsd.range.lo / 100, wl = rg.wsd.range.lo / 100;
+  for (const [p, want] of [[hi - 0.01, false], [hi, false], [hi + 0.001, true], [hi + 0.01, true]]) {
+    const S = shape(mk(N, Math.round(p * N), Math.round(0.4 * p * N))), v = S.numbers.wtsd.value; // won at showdown 40%: under its bar
+    eq(has(S, 'calls-down-light'), want, `went to showdown ${v}% (range ${rg.wtsd.range.lo} to ${rg.wtsd.range.hi}%): calls-down-light ${want ? 'fires' : 'quiet'}`);
+    eq(v > rg.wtsd.range.hi, want, `went to showdown ${v}%: outside the shown top is the same as the flag`);
+  }
+  for (const [p, want] of [[lo + 0.01, false], [lo, false], [lo - 0.01, true], [lo - 0.02, true]]) {
+    const S = shape(mk(N, Math.round(p * N), Math.round(0.5 * p * N))), v = S.numbers.wtsd.value;
+    eq(has(S, 'folds-easily'), want, `went to showdown ${v}%: folds-easily ${want ? 'fires' : 'quiet'}`);
+    eq(v < rg.wtsd.range.lo, want, `went to showdown ${v}%: outside the shown bottom is the same as the flag`);
+  }
+  const sd = Math.round(0.35 * N);
+  for (const [p, want] of [[wl + 0.01, false], [wl, false], [wl - 0.001, true], [wl - 0.01, true]]) {
+    const S = shape(mk(N, sd, Math.round(p * sd))), v = S.numbers.wsd.value;
+    eq(has(S, 'calls-down-light'), want, `won at showdown ${v}% (range ${rg.wsd.range.lo}% or more) with 35% to showdown: calls-down-light ${want ? 'fires' : 'quiet'}`);
+    eq(v < rg.wsd.range.lo, want, `won at showdown ${v}%: outside the shown range is the same as the flag`);
+  }
+  ok(!has(shape(mk(N, Math.round(0.35 * N), Math.round(0.6 * 0.35 * N))), 'calls-down-light'), 'a big showdown share with 60% won there: outside the first range, no flag (the flag needs both)');
 }
 console.log(`shape-test: ${fails ? fails + ' FAIL' : 'all pass'}`);
 process.exit(fails ? 1 : 0);

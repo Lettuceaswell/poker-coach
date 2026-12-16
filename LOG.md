@@ -981,6 +981,7 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - B2: too-few card says "N of your last M hands didn't count: the coach's pick was on screen." under it (`data-shape-helped`, `js/shape-ui.js`, `.shp-helped`). Test: `shape-test.js` section "B2 (leaks3)"; shot case `coach-on` in shape-shots.
 - B3: gauge v12-shape. `node tools/score/v12-shape/measure.js` (about 4 min on 8 workers; run it as `systemd-run --user -p CPUQuota=800%`) writes `result.json`. Bars measured 33 / 22 / 45 vs 32 / 22 / 46: kept (within 2 points). Source noted in `js/shape.js` and SPEC.
 - B4, B5 as decided; B6 skipped (bots.js unchanged since v95).
+- Overseer fixes: the card's "You have N so far" counts only counted hands (money rows never name it) and the note prints "N counted" so counted + coach-on + unknown = all hands; the shown showdown ranges come from the flag bars (22 to 32%, 46% or more). Exact-count and edge tests in `shape-test.js`.
 - Tests: `node tools/score/v11-leaks/{shape-test,words-test,onebutton-test,migrate-test}.js`, `node tools/score/v11-leaks/shape-shots.js --no-live`.
 
 ## Drill spots for the two new leaks (2026-12-16, gauge v12-drills, ROADMAP A: the drills cover every leak he can have)

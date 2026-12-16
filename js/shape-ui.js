@@ -18,6 +18,8 @@ export const ROWS = [
   ['nsdBB100', 'From hands that ended early', 'What hands won or lost without showing cards.', v => `${sign(v)} BB`, 'hands', 'per 100 of all your hands'],
   ['bb100', 'Together', 'The two lines above, added up.', v => `${sign(v)} BB`, 'hands', 'per 100 of all your hands'],
 ];
+// the three money rows count every hand with a known result (the ledger's), so they never name the "you have N so far" card: it counts only the hands that count
+const MONEY = new Set(['sdBB100', 'nsdBB100', 'bb100']);
 const rangeText = (r) => (!r ? '' : r.hi == null ? `most winning players: ${r.lo}${r.unit} or more` : `most winning players: ${r.lo} to ${r.hi}${r.unit}`);
 
 export function shapeBlockHTML(hands) {
@@ -28,7 +30,7 @@ export function shapeBlockHTML(hands) {
   const soon = [];
   const rows = ROWS.map(([k, label, mean, fmt, what, per]) => {
     const n = S.numbers[k], ok = n.enough && n.value != null;
-    if (!ok) { if (k !== 'bb100' && n.floor > n.n) soon.push({ k, n: n.n, floor: n.floor, what }); return ''; }
+    if (!ok) { if (!MONEY.has(k) && n.floor > n.n) soon.push({ k, n: n.n, floor: n.floor, what }); return ''; }
     const sub = rangeText(n.range);
     return `<div class="shp-row" data-shape-num="${k}" data-n="${n.n}"><div class="shp-k"><span>${label}</span><small>${mean}</small></div><div class="shp-v"><b>${fmt(n.value)}</b>${per ? `<small>${per}</small>` : ''}</div>${sub ? `<small class="shp-r" data-shape-range>${sub}</small>` : ''}</div>`;
   }).join('');
@@ -39,6 +41,6 @@ export function shapeBlockHTML(hands) {
   // B2 (leaks3): hands played with the coach's pick on screen never count (same words as the Home notice, v63). When that is why
   // the numbers are short (the card above is showing), say so, so a player with the coach on always knows where his hands went.
   const helpedHTML = nx && helped ? `<p class="shp-helped" data-shape-helped>${helped} of your last ${S.hands} hands didn't count: the coach's pick was on screen.</p>` : '';
-  const note = `Your last ${S.hands} ClubWPT hand${S.hands === 1 ? '' : 's'} · your own choices only${helped && !helpedHTML ? ` · ${helped} played with the coach on are left out` : ''}${unk ? ` · ${unk} older hand${unk === 1 ? '' : 's'} not counted (ending unknown)` : ''}`;
+  const note = `Your last ${S.hands} ClubWPT hand${S.hands === 1 ? '' : 's'} · your own choices only${helped || unk ? ` · ${S.counts.counted} counted` : ''}${helped && !helpedHTML ? ` · ${helped} played with the coach on are left out` : ''}${unk ? ` · ${unk} older hand${unk === 1 ? '' : 's'} not counted (ending unknown)` : ''}`;
   return `<div class="shp" data-shape><div class="sec-h">How you play overall</div>${flags ? `<div class="shp-flags">${flags}</div>` : ''}${rows ? `<div class="shp-rows">${rows}</div>` : ''}${soonHTML}${helpedHTML}<p class="shp-note small dim">${note}</p></div>`;
 }

@@ -27,9 +27,6 @@ export const FLOORS = {
   // flags
   flagAggression: 100, flagFlops: 100, flagShowdowns: 40, flagPlayed: 100, flagValue: 20,
 };
-export const RANGES = { // "most winning players: X to Y" (research section 4). Secondary text, never a grade.
-  aggression: { lo: 2, hi: 3.5, unit: '' }, wtsd: { lo: 22, hi: 28, unit: '%' }, wsd: { lo: 50, hi: null, unit: '%' }, wwsf: { lo: 44, hi: 48, unit: '%' },
-};
 // Showdown bars (wtsdHigh .32, wsdLow .46, wtsdEdgeLo .22), measured 2026-12-16 by gauge v12-shape (tools/score/v12-shape/claims.md,
 // result.json) from the ClubWPT bot pool's own winners (reg, nit, casual: 800000 hands, 1000-hand stints): they show 33 / 45 / 22 at the
 // 90th / 10th / 10th percentile, all within 2 points of these, so these stay. The source is the pool model, not the real site.
@@ -42,6 +39,14 @@ export const RULES = {
   sizeRho: 0.3, sizeP: 0.01, sizePerms: 1000,    // row 43: rank correlation size ~ hand class >= 0.3 and permutation p <= 0.01
   valueShare: 0.5, valueEdge: 1 / 3, station: 0.5, mistakeBB: 0.5, // row 38: half or more of his strong bets vs callers are too small
 };
+
+// "most winning players: X to Y" text under the numbers. Secondary text, never a grade. ONE source with the flags (leaks3, 2026-12-16):
+// went to showdown and won at showdown show the very bars the calls-down-light and folds-easily flags use (measured by gauge v12-shape from
+// the ClubWPT bot pool's winners), so a number outside the shown range is the flag's first condition, and the flag's noise test and
+// its second condition (calls-down-light also needs won-at-showdown under its bar) are what keep a small sample quiet.
+// Bets per call and won after the flop keep the published ranges (research/leak-library-2026-12-15.md section 4; no pool measurement).
+const pc = (x) => Math.round(x * 100);
+export const RANGES = { aggression: { lo: 2, hi: 3.5, unit: '' }, wtsd: { lo: pc(RULES.wtsdEdgeLo), hi: pc(RULES.wtsdHigh), unit: '%' }, wsd: { lo: pc(RULES.wsdLow), hi: null, unit: '%' }, wwsf: { lo: 44, hi: 48, unit: '%' } };
 
 // Which flags he sees when several fire: money-backed first. value-small is graded in BB; small-pots and the showdown pair are
 // read from his results; the last two are habits with no price of their own.
@@ -158,12 +163,13 @@ export function shape(hands, opts = {}) {
     if (d.chosen === 'r') br++; else if (d.chosen === 'c' && (d.facing || d.toCallBB > 0)) calls++;
   }
   // how hands ended (his own hands only)
-  const C = { flops: 0, sd: 0, sdWon: 0, flopWon: 0, played: 0, won: 0, lost: 0, wonBB: 0, lostBB: 0, wonPot: 0, lostPot: 0, playedNet: 0, unknown: 0, helped: 0 };
+  const C = { counted: 0, flops: 0, sd: 0, sdWon: 0, flopWon: 0, played: 0, won: 0, lost: 0, wonBB: 0, lostBB: 0, wonPot: 0, lostPot: 0, playedNet: 0, unknown: 0, helped: 0 };
   for (const h of hs) {
     if (!known(h)) continue;
     if (!ownHand(h)) { C.helped++; continue; }
     const f = sawFlop(h), p = played(h), s = atShowdown(h), v = h.net / h.bb;
     if (f === null || p === null || s === null) { C.unknown++; continue; }
+    C.counted++;
     if (f) { C.flops++; if (v > 0) C.flopWon++; if (s) { C.sd++; if (v > 0) C.sdWon++; } }
     if (p) {
       C.played++; C.playedNet += v;
@@ -202,7 +208,7 @@ export function shape(hands, opts = {}) {
   if (br + calls >= F.flagAggression && calls > 0 && br / calls < RULES.aggLow && wilson(br, br + calls).hi < RULES.aggEdge / (1 + RULES.aggEdge))
     flags.push({ id: 'low-aggression', n: br + calls, text: br / calls < 0.5 ? 'You call much more than you bet or raise.' : br < calls ? 'You call more than you bet or raise.' : 'You call almost as often as you bet or raise.', next: 'Bet your strong hands yourself instead of waiting to call.', detail: `After the flop you called ${calls} times and bet or raised ${br} times. Calling can only win by having the best hand.` });
   { const w = wilson(C.sd, C.flops);
-    if (C.flops >= F.flagFlops && C.sd >= F.flagShowdowns && C.sd / C.flops >= RULES.wtsdHigh && w.lo > RULES.wtsdEdgeHi && C.sdWon / C.sd < RULES.wsdLow)
+    if (C.flops >= F.flagFlops && C.sd >= F.flagShowdowns && C.sd / C.flops > RULES.wtsdHigh && w.lo > RULES.wtsdEdgeHi && C.sdWon / C.sd < RULES.wsdLow)
       flags.push({ id: 'calls-down-light', n: C.flops, text: 'You call down with hands that are too weak.', next: 'Fold weak pairs when the bets keep coming.', detail: `You played ${Math.round(100 * C.sd / C.flops)}% of your flops to the end and won ${Math.round(100 * C.sdWon / C.sd)}% of those.` });
     else if (C.flops >= F.flagFlops && w.hi < RULES.wtsdEdgeLo)
       flags.push({ id: 'folds-easily', n: C.flops, text: 'You fold too easily after the flop.', next: 'Call more with a pair when the bet is small.', detail: `You played only ${Math.round(100 * C.sd / C.flops)}% of your flops to the end. Some of those folds were probably too early.` }); }
