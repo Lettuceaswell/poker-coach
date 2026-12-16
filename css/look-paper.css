@@ -433,3 +433,4 @@ body.desk.desk-drill .panel { background: var(--paper); }
 .rv-prog i { background: rgba(0,0,0,.1); } .rv-prog u { background: #222; }
 /* swing 3: the solid right banner on paper */
 .sc .sc-verdict.t-right { color: #fff; background: var(--sc-right); border-color: var(--sc-right); }
+.sc .sc-verdict.t-fine { color: #fff; background: rgb(48, 107, 75); border-color: var(--sc-right); }

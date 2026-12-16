@@ -356,8 +356,14 @@ function priceBecause(D) {
   if (D.decidedBy !== 'price' || !D.facing || D.win == null || D.need == null) return '';
   const f = famOf(D.pick.key);
   const raised = D.chosen && famOf(D.chosen.key) === 'r';
-  if (f === 'f') return raised ? 'you win less often than even a call needs, and your raise put in more chips' : 'you win less often than the price asks, so putting more chips in loses over time';
-  if (f === 'c') return raised ? 'you win often enough to call, but a raise folds the worse hands and keeps the better ones' : 'you win more often than the price asks, so the call earns chips over time';
+  // swing 9: this hand's own gap in points, and the later bets when the price alone is close (57: 1 point short, -5.1 BB)
+  const gap = Math.round(100 * Math.abs(D.need - D.win)), close = gap <= 5 && D.street !== 'river';
+  if (f === 'f') {
+    const short = `${gap} point${gap === 1 ? '' : 's'} short of the price`;
+    if (raised) return `${short}, and your raise put in even more chips`;
+    return close ? `${short} now, and more bets are coming that this hand rarely wins` : `${short}: calling loses chips over time`;
+  }
+  if (f === 'c') return raised ? 'you win often enough to call, but a raise folds the worse hands and keeps the better ones' : `${gap} point${gap === 1 ? '' : 's'} over the price: the call earns chips over time`;
   return '';
 }
 function whyRows(D, r, cards = null) {

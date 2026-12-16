@@ -1793,3 +1793,5 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .sc-rule > summary.why-next::after { content: "the rule in full ⓘ"; position: absolute; top: 7px; right: 0; }
 .sc-row { padding: 5px 0; }
 .sc-verdict, .sc .sc-verdict.grade { margin-bottom: 8px; }
+/* swing 9: Fine is a pass, filled like Right (lighter) */
+.sc .sc-verdict.t-fine { color: #04220f; background: rgb(46, 178, 122); border-color: var(--sc-right); }

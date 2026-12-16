@@ -212,10 +212,10 @@ export function postflopExplain({ s, best, k, cost, bb }) {
 // READING gap 1 (Duolingo's answer sheet): when an answer lands, its verdict goes to the top of the screen, so the first view after
 // a tap is verdict -> you vs best -> why rows -> rule, with Next pinned below, not the question again. out = the reveal container.
 const RUN_KEY = 'pc-inrow-v1', TALLY_KEY = 'pc-tally-v1';
-function noteTally(right) {
-  const k = dayKey(); let o = { k, n: 0, r: 0 };
+function noteTally(right, bb = 0) {
+  const k = dayKey(); let o = { k, n: 0, r: 0, bb: 0 };
   try { const x = JSON.parse(localStorage.getItem(TALLY_KEY)); if (x && x.k === k) o = x; } catch { /* fresh */ }
-  o.n++; if (right) o.r++;
+  o.n++; if (right) { o.r++; o.bb = (o.bb || 0) + Math.max(0, bb); } // bb: what the right play beat the next best by (the verdict's +BB)
   try { localStorage.setItem(TALLY_KEY, JSON.stringify(o)); } catch { /* memory only */ }
   return o;
 }
@@ -232,7 +232,8 @@ export function landReveal(out) {
   const sec = el.closest('[data-why-head]'), own = !!(sec && sec.hasAttribute('data-streak-own'));
   const t = el.dataset.tier || '', right = t === 'right' || t === 'fine' || (!t && el.classList.contains('g'));
   // swing 5: today's tally (Duolingo's lesson count) on every right answer, beside the run
-  const tally = noteTally(right);
+  const costEl = el.querySelector('.sc-cost'), m = costEl && /^\+([\d.]+) BB/.exec(costEl.textContent.trim());
+  const tally = noteTally(right, m ? +m[1] : 0);
   const tierEl = el.querySelector('.sc-tier');
   const put = (h) => tierEl ? tierEl.insertAdjacentHTML('beforeend', h) : el.insertAdjacentHTML('afterend', `<p class="sc-run-line">${h}</p>`); // old verdict chips keep their own text
   if (!card.querySelector('.sc-streak') && !own) {
@@ -240,7 +241,7 @@ export function landReveal(out) {
     if (n >= 2) put(streakChip(n));
   }
   if (right && tally.r >= 2) { // a count of right answers (Duolingo's XP), not an accuracy grade
-    const chip = card.querySelector('.sc-streak'), txt = `${tally.r} right today`;
+    const chip = card.querySelector('.sc-streak'), found = Math.round(tally.bb || 0), txt = `${tally.r} right today${found >= 1 ? ` · +${found} BB found` : ''}`;
     if (chip) chip.insertAdjacentHTML('beforeend', ` <span class="sc-tally" data-tally="${tally.r}/${tally.n}">· ${txt}</span>`);
     else put(`<small class="sc-streak sc-tally-only"><span class="sc-tally" data-tally="${tally.r}/${tally.n}">${txt}</span></small>`);
   }
