@@ -36,6 +36,7 @@ const CASES = [
   { name: 'low-aggression', hands: plainPlayer(2, { agg: 0.6 }), flags: ['low-aggression'] },
   { name: 'no-flags', hands: [...plainPlayer(1), ...sizingPlayer('random', 90, 4100)], flags: [] },
   { name: 'too-few', hands: baseHands().filter(h => h.mode), flags: [], few: true },
+  { name: 'coach-on', hands: [...Array.from({ length: 40 }, () => hand(3, 8, { showdown: true, decisions: [bet('flop', 50, { assisted: true })] })), ...baseHands().filter(h => h.mode)], flags: [], few: true, helped: true }, // the coach was on for most hands
   { name: 'part', hands: times(() => baseHands().filter(h => h.mode), 3), flags: [], rows: ['avgWon'] }, // one number has met its floor
 ];
 let breaks = 0; const bad = (c, m) => { console.log(`  BREAK ${c}: ${m}`); breaks++; };
@@ -110,6 +111,7 @@ for (const look of LOOKS) for (const C of CASES) {
   for (const b of chk.breaks) bad(`${look}/${C.name}`, `${b.rule} ${b.why}`);
   if ((chk.facts.flags || []).join() !== C.flags.join()) bad(`${look}/${C.name}`, `flags on screen ${chk.facts.flags} != ${C.flags}`);
   if (C.few && ((chk.facts.rows || []).length || !chk.facts.soon)) bad(`${look}/${C.name}`, 'too few hands: want no rows and one card');
+  if (C.helped && !/\d+ of your last \d+ hands didn't count: the coach's pick was on screen\./.test(chk.facts.text || '')) bad(`${look}/${C.name}`, 'the card does not say the coach was on');
   if (C.rows && (chk.facts.keys || []).join() !== C.rows.join()) bad(`${look}/${C.name}`, `rows shown ${chk.facts.keys} != ${C.rows}`);
   // shots: the block from its top, then each further screen of it
   const H = chk.facts.height || 0, n = Math.max(1, Math.ceil(H / 700));

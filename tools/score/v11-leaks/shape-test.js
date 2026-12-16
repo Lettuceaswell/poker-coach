@@ -127,5 +127,19 @@ for (const [k, [c, b]] of Object.entries(CLASS)) eq(strengthOf(cds(c), cds(b)), 
   const wh = [...hs, hand(2, 9, { showdown: true, decisions: [bet('river', 60, { withheld: 1 }), call('turn', { withheld: 1 })] })];
   eq(shape(wh).numbers.aggression.n, S0.numbers.aggression.n, 'B2 withheld decisions never counted');
 }
+// ---- B2 (leaks3): the too-few card says when the coach being on is why ----
+{
+  const { shapeBlockHTML } = await import('../../../js/shape-ui.js');
+  const asst = (k) => Array.from({ length: k }, () => hand(3, 8, { showdown: true, decisions: [bet('flop', 50, { assisted: true })] }));
+  const own = Array.from({ length: 5 }, () => hand(2, 6, { showdown: true, decisions: [bet('flop', 50)] }));
+  const h1 = shapeBlockHTML([...asst(40), ...own]);
+  ok(/data-shape-soon/.test(h1), 'B2 the too-few card is showing');
+  ok(h1.includes(`data-shape-helped>40 of your last 45 hands didn't count: the coach's pick was on screen.`), 'B2 card names the 40 hands the coach was on');
+  ok(!/data-shape-helped/.test(shapeBlockHTML(own)), 'B2 no coach-on hands: no notice');
+  // numbers all met their floors: no card, so no notice (the small note line still counts them)
+  const full = [...times(() => plainPlayer(1), 1), ...asst(3)];
+  const hf = shapeBlockHTML(full); ok(!/data-shape-soon/.test(hf) && !/data-shape-helped/.test(hf), 'B2 no card, no notice');
+  eq(shapeBlockHTML([]), '', 'B2 no hands: no block');
+}
 console.log(`shape-test: ${fails ? fails + ' FAIL' : 'all pass'}`);
 process.exit(fails ? 1 : 0);

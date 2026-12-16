@@ -36,6 +36,9 @@ export function shapeBlockHTML(hands) {
   const nx = soon[0];
   const soonHTML = nx ? `<div class="shp-soon" data-shape-soon data-next-num="${nx.k}">${rows ? 'More numbers show' : 'Your numbers show here'} after ${nx.floor} ${nx.what}${rows ? '' : ' at the ClubWPT table'}. You have ${nx.n} so far.</div>` : '';
   const helped = S.counts.helped, unk = S.counts.unknown;
-  const note = `Your last ${S.hands} ClubWPT hand${S.hands === 1 ? '' : 's'} · your own choices only${helped ? ` · ${helped} played with the coach on are left out` : ''}${unk ? ` · ${unk} older hand${unk === 1 ? '' : 's'} not counted (ending unknown)` : ''}`;
-  return `<div class="shp" data-shape><div class="sec-h">How you play overall</div>${flags ? `<div class="shp-flags">${flags}</div>` : ''}${rows ? `<div class="shp-rows">${rows}</div>` : ''}${soonHTML}<p class="shp-note small dim">${note}</p></div>`;
+  // B2 (leaks3): hands played with the coach's pick on screen never count (same words as the Home notice, v63). When that is why
+  // the numbers are short (the card above is showing), say so, so a player with the coach on always knows where his hands went.
+  const helpedHTML = nx && helped ? `<p class="shp-helped" data-shape-helped>${helped} of your last ${S.hands} hands didn't count: the coach's pick was on screen.</p>` : '';
+  const note = `Your last ${S.hands} ClubWPT hand${S.hands === 1 ? '' : 's'} · your own choices only${helped && !helpedHTML ? ` · ${helped} played with the coach on are left out` : ''}${unk ? ` · ${unk} older hand${unk === 1 ? '' : 's'} not counted (ending unknown)` : ''}`;
+  return `<div class="shp" data-shape><div class="sec-h">How you play overall</div>${flags ? `<div class="shp-flags">${flags}</div>` : ''}${rows ? `<div class="shp-rows">${rows}</div>` : ''}${soonHTML}${helpedHTML}<p class="shp-note small dim">${note}</p></div>`;
 }
