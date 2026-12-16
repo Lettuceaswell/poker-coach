@@ -142,3 +142,12 @@ Seeds 1 to 5 each. Every gap's 5 questions are served by `questionsFor(gap, seed
   straight, so reading the straight from the full hand under-counts the straight outs (7 instead of 8 on a 7♣ 6♣ / 5♣ 4♠ 9♣ hold). The
   checker and the builder now read the straight with the suits taken away (category 4 is exactly "a straight exists", since no hand of at most
   7 cards holds a full house and a straight together). The claim text, the formulas and every constant are unchanged.
+- **Ruling 2 (2026-12-16, build notes; claims and constants unchanged).** (a) `questionsFor(gap, seed, avoid)` takes an optional third argument, the ids of
+  the last set served for that gap, which are put at the back of the order so a repeat set differs; with two arguments it is exactly the claimed
+  function. (b) `verdict` also returns `hits` and `unsure`; `resultText` for a mixed result reads "You were unsure on most. That is a fine place to start."
+  when three or more picks were "Not sure" (the checker's mixed case has one). (c) The saved record also holds `ids`, the ids of the set served.
+  (d) A few fixed strings are outside the checker's text list (the result's count line "You got N right.", the intro button "Start", the unsure
+  variant above); the builder scanned them with the checker's own W rules (15 words a sentence, jargon, verdict words, percent sign, "N of M"):
+  25 strings, 0 breaks. (e) `GAPS[g].name` is written lower case so it reads inside a sentence; the block, the intro and the results quote it.
+  (f) After a set ends, the leaks screen under the result no longer shows the block (`js/diag.js` removes the `[data-diag]` element), so Back
+  does not offer a set just answered.
