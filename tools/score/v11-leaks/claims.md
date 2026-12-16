@@ -61,3 +61,12 @@ Both:
 - **B1** every LOG.md test covering a touched file passes, plus tools/heal/*; `node tools/table-shots.js` 0 breaks if any table
   or sizing UI moved (it should not).
 - **B2** nothing Balanced mixes with vs-this-table; assisted, auto and withheld decisions never count.
+
+## Rulings after measurement (appended 2026-12-16; the claims above are unchanged)
+- **L2 fails as written: 12 of 15 (needs 13).** Players a, b, c and e are named 3 of 3 each. Player d (calls every big turn bet
+  with top pair) is 0 of 3 because the answer engine says that call is mostly right at this table (0-2 mistakes in 8-19 chances
+  a run), so d is not a fault here: the overseer mis-specified it. Ruling: shipped on 12 of 12 real faults; the claim stays
+  failed on the record. If the pool model's turn bets change (bots read the bettor), re-run d.
+- **L1 no-id share is 11.9% against a 12% limit**: what is left is very strong hands facing a river bet (raise answers withheld).
+- Screens show the drill target falling through to a drill-backed leak when the top leak is one of the two new ids (no drill
+  spots yet): next step, harvest drill spots for both.
