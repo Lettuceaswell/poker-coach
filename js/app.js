@@ -1,6 +1,7 @@
 import './safe-boot.js'; // first: repairs a damaged store before anything loads (B-002)
 import { Game } from './engine.js';
 import { makeBot, decide, lifeStats } from './bots.js';
+import { clubSeat } from './roster.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
 import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt, poolTree } from './coach.js';
@@ -100,7 +101,7 @@ const isClub = () => settings.table === 'clubwpt';
 const RAKE_CAP_BB = { micro: 8, low: 6, mid: 4 }; // 0.01/0.02 · 0.02/0.05-0.10/0.20 · 0.20/0.50 and up
 const rakeCapBB = () => RAKE_CAP_BB[settings.stake] ?? RAKE_CAP_BB.low;
 const newGame = () => new Game(isClub() ? { sb: SB, bb: BB, rake: { pct: 0.05, capBB: rakeCapBB() } } : { sb: SB, bb: BB });
-const botFor = (taken) => (isClub() ? makeBot(taken, Math.random, { pool: 'clubwpt' }) : makeBot(taken));
+const botFor = (taken) => (isClub() ? clubSeat(taken) : makeBot(taken)); // ClubWPT: returning regulars (js/roster.js)
 let game = newGame();
 
 function seatTable(restore) {
@@ -2110,6 +2111,7 @@ function openProfile(i) {
         <div><span class="prof-k">PFR</span><b>${pc('pfr')}</b><small>raises before the flop</small></div>
       </div>
     </section>
+    ${p.regular && p.seen > 1 ? `<p class="dim">Played with you before: ${p.seen - 1} other day${p.seen > 2 ? 's' : ''}.</p>` : ''}
     ${!p.folded && !game.handOver ? `<section><button class="btn wide" data-peek="${i}">Their likely hands (coach)</button></section>` : ''}`;
   openPanel(`${pos} profile`, html);
 }

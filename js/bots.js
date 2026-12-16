@@ -43,8 +43,8 @@ export const CLUB_WEIGHTS = { reg: 0.23, casual: 0.20, fish: 0.23, bigfish: 0.08
 // 8-10 BB fairly common. No hand-strength tell in the size, so poolbr/pool-lock need no size model (only toCall moves the call bar).
 export const CLUB_OPEN_SIZES = [[2, 0.29], [3, 0.29], [5, 0.29], [8, 0.065], [10, 0.065]];
 const clubOpenBB = (rng) => { let r = rng(); for (const [x, w] of CLUB_OPEN_SIZES) { r -= w; if (r < 0) return x; } return 3; };
-const CLUB_KEYS = Object.keys(CLUB_PERSONAS);
-function drawClub(rng) {
+export const CLUB_KEYS = Object.keys(CLUB_PERSONAS);
+export function drawClub(rng) {
   let r = rng();
   for (const k of CLUB_KEYS) { r -= CLUB_WEIGHTS[k]; if (r < 0) return k; }
   return CLUB_KEYS[CLUB_KEYS.length - 1];
