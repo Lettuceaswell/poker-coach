@@ -439,7 +439,7 @@ Verdicts delegated by Levi (/your-call, 2026-12-15); approved scope items 1 (spl
 - Decision: existing leak ids, counts, closes, drill tags, stage numbers and exams do not change. Habits are a layer under an id; a habit is read from the situation only, never from the answer or his pick.
 - Decision: a "big bet" for a habit is half pot or more (price 0.25). The older `BIG_NEED` (a pot-size bet) is unchanged.
 - Decision: a habit is judged by the leak judge on its own sequence, from 10 chances and 3 mistakes; under 40 chances it is open only when he is under 80% right. A leak closes only when no judged habit under it is open. A leak already closed is not reopened by the migration.
-- Decision: the row names a habit when the habit holds more than half of the leak's lost BB (3+ mistakes), or when the leak itself reads fine and the habit is open. Then the row shows the habit's own count and cost.
+- Decision: the row names a habit when the habit holds more than half of the leak's lost BB (3+ mistakes); the row keeps the whole leak's count and cost. When the leak itself reads fine and a habit under it is open, the row is the habit's: its own count, cost and sentence.
 - Decision: two new record ids, `club-post-big-hand-check` and `club-post-river-call`, typed last so no existing id loses a decision. They rank for top leak, have no drills yet and stay out of the stage count until they do.
 - Decision: checking-a-big-hand reads "not a leak" at 80%+ right over 40+ chances without beating one button, because betting is right 99% of the time there. It still cannot close through one button.
 - Open (overseer to rule): claim L2 player (d) cannot be named honestly; the engine grades his top-pair calls as right. Measured 12 of 15.

@@ -210,12 +210,13 @@ export function openHabits(id) {
   }
   return out.sort((a, b) => b.loss - a.loss);
 }
-// the open habit that leads its id: the costliest open one, when the parent's own record reads fine or that habit holds more
-// than half of the parent's lost BB (HABIT_SHARE). A closed parent is left alone.
+// the open habit that leads its id: the costliest open one, when the parent's own record reads fine (then the row carries the
+// habit's own count and cost). A parent open on its own keeps the whole leak's numbers, so no lost BB drops off the list.
+// A closed parent is left alone.
 function leadHabit(id, c = ownChances(id)) {
   if (c.state === 'closed') return null;
-  const o = openHabits(id)[0], L = load().ids[id];
-  return o && (c.state === 'fine' || o.loss > HABIT_SHARE * L.loss) ? o : null;
+  const o = openHabits(id)[0];
+  return o && c.state === 'fine' ? o : null;   /* an open parent keeps its own count and cost (its sentence still names a habit that holds most of the loss) */
 }
 export function chances(id) {
   const c = ownChances(id), lead = leadHabit(id, c);

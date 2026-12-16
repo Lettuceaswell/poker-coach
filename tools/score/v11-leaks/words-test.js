@@ -112,13 +112,20 @@ const words = (s) => s.trim().split(/\s+/).length, sentences = (t) => t.split(/(
   for (let i = 0; i < 60; i++) CP.recordDecision(ft(['top', 'big', 'weak'][i % 3], 'call', 'call', 0), ++now);
   { const tp = CP.topLeak(), c = CP.chances(LC), Hd = CP.data().ids[LC].habits['ft-draw'];
     ok(Hd.n === 22 && Hd.m >= 17 && Hd.seq && Hd.seq.l.length === 22, `the draw habit keeps its own sequence (${Hd.n} chances, ${Hd.m} wrong)`);
-    ok(tp && tp.id === LC && tp.habit === 'ft-draw' && tp.words === hw[0] && tp.n === Hd.n && tp.m === Hd.m && tp.loss === Hd.loss, `wrong on ${Hd.m} of ${Hd.n} draws while right on the other ${CP.data().ids[LC].n - Hd.n} light-call spots: the top leak is the draw habit with its own numbers ("${tp && tp.words}")`);
-    ok(c.state === 'open' && c.habit === 'ft-draw' && c.n === Hd.n && c.bar && c.bar.text && CP.openHabits(LC)[0].habit === 'ft-draw', `the parent no longer reads "not a leak": its bar is the habit's (${c.bar && c.bar.text})`);
+    ok(tp && tp.id === LC && tp.habit === 'ft-draw' && tp.words === hw[0] && !tp.led && tp.n === CP.data().ids[LC].n && tp.m === CP.data().ids[LC].m, `wrong on ${Hd.m} of ${Hd.n} draws while right on the other ${CP.data().ids[LC].n - Hd.n} light-call spots, parent still open on its own: the row names the draw habit and keeps the whole leak's count and cost ("${tp && tp.words}")`);
+    ok(c.state === 'open' && !c.habit && c.n === CP.data().ids[LC].n && c.bar && c.bar.text && CP.openHabits(LC)[0].habit === 'ft-draw', `an open parent keeps its own bar (${c.bar && c.bar.text})`);
     ok(!CP.closed().includes(LC) && HM.goalName(LC, tp.words) === hw[1] && CP.progressRows().find(r => r.id === LC).words === hw[0], 'the parent cannot close while the habit is open; home goal and Progress row name the habit');
     // he fixes it: right on the next draws -> the habit closes by the judge, the parent reads fine again
     let closedAt = 0; for (let i = 0; i < 120 && !closedAt; i++) { CP.recordDecision(ft('draw', i % 2 ? 'fold' : 'call', i % 2 ? 'fold' : 'call', 5), ++now); CP.evaluate(); if (!CP.openHabits(LC).length && !CP.openHabits(OF).length) closedAt = i + 1; }
     if (process.env.DBG) console.log(JSON.stringify(CP.openHabits(LC).map(o => ({ h: o.habit, n: o.n, m: o.m, st: o.j.state, bl: o.j.blocked, bar: o.j.bar, gate: o.j.gate, now40: o.j.now40 }))), JSON.stringify(CP.openHabits(OF).map(o => o.habit)));
     ok(closedAt > 0 && !CP.rankedLeaks().some(l => l.id === LC), `after ${closedAt} right draw decisions the habit is no longer open and the leak leaves the list`); }
+  // the draw chaser whose parent reads "not a leak" on its own (first window 80%+ and well ahead of one button): the habit leads
+  fresh();
+  for (let i = 0; i < 110; i++) { const k = i % 5 === 0 ? 'draw' : i % 5 < 3 ? 'nothing' : 'weak', pick = k === 'weak' ? 'call' : 'fold'; CP.recordDecision(ft(k, pick, k === 'draw' && i % 25 ? 'call' : pick, 9), ++now); }
+  { const tp = CP.topLeak(), c = CP.chances(LC), Hd = CP.data().ids[LC].habits['ft-draw'];
+    if (process.env.DBG) console.log(JSON.stringify({ tp, c, Hd, P: CP.data().ids[LC].n }));
+    ok(tp && tp.id === LC && tp.led && tp.habit === 'ft-draw' && tp.words === hw[0] && tp.n === Hd.n && tp.m === Hd.m && tp.loss === Hd.loss, `parent "not a leak" on its own, wrong on ${Hd.m} of ${Hd.n} draws: the top leak is the draw habit with its own numbers`);
+    ok(c.state === 'open' && c.habit === 'ft-draw' && c.n === Hd.n && c.bar && c.bar.text, `the parent no longer reads "not a leak": its bar is the habit's (${c.bar && c.bar.text})`); }
   // no pair into a calling station: flop and later streets read differently
   const st = (street, chosen) => { const board = cds(street === 'flop' ? 'Ks 7d 2c' : 'Ks 7d 2c 9h'); const r = { street, facing: false, need: null, pot: 14, players: 2, hero: cds('Ah Qc'), board, mode: 'clubwpt', answerKind: 'table',
     br: { pick: 'check', chosen, lossBB: chosen === 'check' ? 0 : 4, chosenBB: chosen === 'check' ? 0 : -4, bestBB: 0, pickLo: -0.3, chosenHi: chosen === 'check' ? 0.3 : -3.7, pot: 14, bettor: null, live: [1], posterior: { 1: { fish: 0.5, bigfish: 0.4, casual: 0.1 } }, opts: [{ k: 'check', bb: 0, lo: -0.3, hi: 0.3 }, { k: 'bet:7', bb: -4, lo: -4.3, hi: -3.7 }] } };

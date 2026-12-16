@@ -43,8 +43,11 @@ right. The test keeps (d) as specified and reports it. The claim is mis-specifie
    the bots bet 45-85% of pot, so it almost never fires. `BIG_NEED` itself is unchanged.
 2. **Naming rule on the parent's sentence:** a habit is named when it holds more than half of that leak's lost BB with 3+ mistakes.
 3. **Habit judging floor:** a habit is judged from 10 chances and 3 mistakes; under 40 chances it is open only when under 80% right.
-4. **Lead habit:** the costliest open habit leads its parent's row (own count, own BB, own sentence) when the parent itself reads
-   fine, or when the habit holds more than half of the parent's loss. A parent closes only when no judged habit under it is open.
+4. **Lead habit:** the costliest open habit leads its parent's row (own count, own BB, own sentence) only when the parent itself
+   reads fine. **A parent that is open on its own keeps the whole leak's count and cost** and its sentence names the habit by
+   rule 2. This is narrower than the send-back asked ("rank an open habit by its own BB"): doing that for open parents dropped
+   the rest of the leak's lost BB off the list (veteran profile: light-call 127.6 BB/100 became "calls with nothing" 77.1, the
+   top leak flipped to over-fold and stage-test B-240 failed). A parent closes only when no judged habit under it is open.
    **A parent that read 'fine' can now show an open habit.** This is what fixed player (a): light-call read 'fine' while draws
    were wrong 16-21 times in 19-23. A parent already closed is left alone (L5).
 5. **Player (e) gets the parent's sentence, not a habit's:** his biggest habit (folding very strong hands) held 37-49% of the
