@@ -67,7 +67,7 @@ let dClaims = 0, dSafer = 0;
 for (const s of D.spots) {
   const w = `drill ${s.id}`;
   checkPick(s, w); dClaims += checkReason(s, w); if (s.safer) dSafer++;
-  ok(!untrustedPick({ street: s.street, toCall: s.toCall, nPlayers: s.nPlayers, pick: s.pick, reason: s.reason, answer: s.bluffVsStation ? { bluffVsStation: true } : null }), `${w}: pick ${s.pick} is not a withheld kind`);
+  ok(!untrustedPick({ street: s.street, toCall: s.toCall, nPlayers: s.nPlayers, pick: s.pick, reason: s.reason, hclass: s.hclass, answer: s.bluffVsStation ? { bluffVsStation: true } : null }), `${w}: pick ${s.pick} is not a withheld kind`); // v12-drills: hclass as keepSpot passes it at serve time (a multiway very-strong value bet is shown, gauge v10-mw)
 }
 ok(new Set(D.spots.map(s => s.id)).size === D.spots.length, `drill ids unique (${D.spots.length})`);
 

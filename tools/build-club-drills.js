@@ -82,7 +82,7 @@ function maybeLeaks(g, spot, heroI) {
   return out;
 }
 
-function harvest(seed0, hands, caps, forceRiver) {
+function harvest(seed0, hands, caps, forceRiver, minPlayers = 0) {
   const found = [], cnt = {};
   const full = () => (VALUE ? (cnt['club-post-other'] || 0) >= caps['club-post-other'] : LEAK_IDS.every(id => (cnt[id] || 0) >= caps[id]));
   for (let h = 0; h < hands && !full(); h++) {
@@ -99,7 +99,8 @@ function harvest(seed0, hands, caps, forceRiver) {
         if (g.street !== 'preflop' && !seen.has(g.street) && g.players.filter(p => g.inHand(p)).length >= 2) {
           seen.add(g.street);
           const spot = spotFromGame(g, heroI), mw = mwOf(spot);
-          const want = maybeLeaks(g, spot, heroI).filter(id => (cnt[id] || 0) < caps[id] && (cnt[id + g.street + mw] || 0) < Math.ceil(caps[id] * (mw ? 0.6 : 0.5)));
+          // --min-players N: top-up harvests of crowded spots only (v12-drills: the pool's multiway share)
+          const want = minPlayers && spot.live.length < minPlayers ? [] : maybeLeaks(g, spot, heroI).filter(id => (cnt[id] || 0) < caps[id] && (cnt[id + g.street + mw] || 0) < Math.ceil(caps[id] * (mw ? 0.6 : 0.5)));
           if (want.length) {
             const q = brAnswer(spot, { seed: seed, timeBudgetMs: QUICK_MS, robust: false });
             const leak = VALUE ? (/^bet/.test(q.pick) && !q.close ? 'club-post-other' : null) : leakOfPost(recOf(spot, g, heroI, q));
@@ -135,7 +136,7 @@ function price(c) {
 }
 
 if (!isMainThread) {
-  if (workerData.phase === 'A') parentPort.postMessage(harvest(workerData.seed0, workerData.hands, workerData.caps, workerData.forceRiver));
+  if (workerData.phase === 'A') parentPort.postMessage(harvest(workerData.seed0, workerData.hands, workerData.caps, workerData.forceRiver, workerData.minPlayers));
   else parentPort.postMessage(workerData.items.map(c => { const { res, leak } = price(c); return { key: c.key, res, leak }; }));
 } else {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -162,7 +163,7 @@ if (!isMainThread) {
     // withholds (a bluff into a station, a multiway bet, a river call), are dropped and listed in data.dropped.
     const old = JSON.parse(fs.readFileSync(out)); old.spots.forEach((s, i) => { const sp = { ...s._spot, rake: s._spot.rake ? { ...s._spot.rake, capBB: RAKE.capBB } : s._spot.rake }; picked.push({ key: i, id: s.id, seed: s.seed, street: s.street, mw: s.nPlayers >= 3, hclass: handClassOf(sp.hero, sp.board), spot: sp, line: s.line }); });
   } else {
-  const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver, value: VALUE })));
+  const partsA = await Promise.all(Array.from({ length: W }, (_, w) => run({ phase: 'A', seed0: seed0 + w * hands, hands, caps, forceRiver, minPlayers: +arg('--min-players', 0), value: VALUE })));
   let cands = partsA.flat().map((c, i) => ({ ...c, key: i }));
   console.error(`phase A: ${cands.length} candidates from ${W * hands} hands in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   // ---- stratified selection (over-select 1.25x because the full pass can change a leak) ----
@@ -196,7 +197,7 @@ if (!isMainThread) {
     const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
     { // W1-WIRE: every build (re-price, fresh or merge) drops spots that fit no drill leak or whose pick the trust gate withholds
       const bestBB = Math.max(...r.options.map(o => o.bb)), pkO = r.options.find(o => o.key === r.pick);
-      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason, hclass: c.hclass });
+      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason, hclass: c.hclass }); // v12-drills: hclass lets a multiway very-strong value bet through, as at serve time (keepSpot)
       if (why) { dropped.push({ id: c.id, seed: c.seed, pick: r.pick, why }); continue; }
     }
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak || (VALUE ? 'club-post-other' : p.leak),
