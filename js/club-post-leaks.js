@@ -11,17 +11,17 @@
 //   br: {pick, chosen, chosenBB, bestBB, lossBB, close, pickLo, chosenHi, opts:[{k,bb,lo,hi}], posterior:{seat:{...}}, bettor, live}
 // Cards are ints 0..51 (rank = c>>2, 0 = deuce .. 12 = ace).
 // Order (first match wins): fold-river, call-maniac, thin-value, flop/turn facing a bet (light-call | over-fold), no-bluff-station,
-// mw-cbet, pot-control; else other.
+// mw-cbet, pot-control, mw-value (a very strong hand, 3+ players, no bet to face); else other.
 // B-058: light-call is also graded by equity vs price when the table answer is withheld: eqLightCall(rec) below. That grade is its
 // own record (pc-club-post-v1 ids[light-call].eq), never a vs-this-table grade.
 import { tierOf } from './br-view.js';
 import { legacyClassOf } from './handclass.js';
 import { gradeWithheld } from './trust-gate.js';
 
-// LEAK_IDS: the eight drill-backed types (over-fold since 2026-12-14; it shares light-call's family, so "fixed N of 7" is unchanged) (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
+// LEAK_IDS: the nine drill-backed types (mw-value since 2026-12-15, over-fold since 2026-12-14; it shares light-call's family, so "fixed N of 7" is unchanged) (data/*club* files tag items with these); RECORD_IDS adds the over-fold mirror (B-097);
 // BOOK_IDS adds the "other spots" bucket (B-099 c). Screens list RECORD_IDS as leaks and OTHER as its own line.
-export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call', 'club-post-over-fold'];
-export const OVER_FOLD = 'club-post-over-fold', OTHER = 'club-post-other';
+export const LEAK_IDS = ['club-post-fold-river', 'club-post-no-bluff-station', 'club-post-thin-value', 'club-post-mw-cbet', 'club-post-call-maniac', 'club-post-pot-control', 'club-post-light-call', 'club-post-over-fold', 'club-post-mw-value'];
+export const OVER_FOLD = 'club-post-over-fold', MW_VALUE = 'club-post-mw-value', OTHER = 'club-post-other';
 export const RECORD_IDS = [...LEAK_IDS]; // over-fold joined LEAK_IDS 2026-12-14 (its own drill spots)
 export const BOOK_IDS = [...RECORD_IDS, OTHER];
 // the two halves of one decision type: a close needs skill on both (B-097 + the one-button gate)
@@ -37,6 +37,7 @@ export const SPOT_WORDS = {
   'club-post-pot-control': 'One pair against several players',
   'club-post-light-call': 'Flop and turn bets where folding is right',
   [OVER_FOLD]: 'Flop and turn bets where calling or raising is right',
+  [MW_VALUE]: 'A very strong hand against several players, no bet to face',
   [OTHER]: 'Other graded spots',
 };
 // Default sentence per id (the type's classic fault). Shown only when no mistake has been recorded yet; leakWords() below picks
@@ -50,6 +51,7 @@ export const LEAK_WORDS = {
   'club-post-pot-control': 'You bet or raise one pair too big against several players. Keep the pot small with one pair.',
   'club-post-light-call': 'You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.',
   [OVER_FOLD]: 'You fold to flop and turn bets too often. When the price is small for your hand, call.',
+  [MW_VALUE]: 'You check your big hands when several players are in. Bet them: someone will pay you.',
   [OTHER]: 'Mistakes in other spots: none of the leak types above.',
 };
 // B-007 / B-195: the sentence he reads = id + the action family he chose in his mistakes there (actKey: fold | check | call | bet |
@@ -101,6 +103,11 @@ export const LEAK_ACT_WORDS = {
     raise: 'You raise flop and turn bets where just calling is better.',
     size: 'You raise flop and turn bets at the wrong size.',
   },
+  [MW_VALUE]: {
+    check: LEAK_WORDS[MW_VALUE],
+    bet: 'You bet a big hand against several players where checking is better.',
+    size: 'You bet your big hand against several players at the wrong size.',
+  },
   [OTHER]: {
     fold: 'Other spots: you fold where a call or a raise is better.',
     check: 'Other spots: you check where a bet is better.',
@@ -132,12 +139,13 @@ export function leakWords(id, acts, actLoss) {
 // fold-river = calling, thin-value = checking, ...). When the spot's answer IS that action (its contrast half, e.g. a heads-up river
 // call the A-RIVER gate now shows), the habit it tests is the opposite fault (HABIT_FLIP), so the card never calls the right answer
 // a leak. own: false hides the type's idea line under it (that line argues for the default fault's fix).
-const FAULT_ACT = { 'club-post-fold-river': 'call', 'club-post-no-bluff-station': 'bet', 'club-post-thin-value': 'check', 'club-post-mw-cbet': 'bet', 'club-post-call-maniac': 'fold' };
+const FAULT_ACT = { 'club-post-fold-river': 'call', 'club-post-no-bluff-station': 'bet', 'club-post-thin-value': 'check', 'club-post-mw-cbet': 'bet', 'club-post-call-maniac': 'fold', 'club-post-mw-value': 'check' };
 const HABIT_FLIP = {
   'club-post-fold-river': LEAK_ACT_WORDS['club-post-fold-river'].fold,
   'club-post-no-bluff-station': LEAK_ACT_WORDS['club-post-no-bluff-station'].check,
   'club-post-thin-value': LEAK_ACT_WORDS['club-post-thin-value'].bet,
   'club-post-mw-cbet': LEAK_ACT_WORDS['club-post-mw-cbet'].check,
+  'club-post-mw-value': LEAK_ACT_WORDS['club-post-mw-value'].bet,
   'club-post-call-maniac': 'You call a maniac with hands too weak for the price. Even a maniac has a real hand some of the time.',
 };
 export function spotHabit(id, pickKey) {
@@ -155,6 +163,7 @@ export const CLOSED_WORDS = {
   'club-post-pot-control': 'You now keep the pot the right size with one pair multiway.',
   'club-post-light-call': 'You now fold the flop and turn bets your hand cannot pay for.',
   [OVER_FOLD]: 'You now call the flop and turn bets your hand can pay for.',
+  [MW_VALUE]: 'You now bet your big hands when several players are in.',
   [OTHER]: 'Your other spots are clean.',
 };
 export const MISTAKE_BB = 0.5;       // loss vs the shown pick must exceed this
@@ -207,6 +216,8 @@ export function leakOfPost(rec) {
   if (rec.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') return LEAK_IDS[3];
   // 7. one pair against several players: keep the pot small (any action scored)
   if (n >= 3 && onePair) return LEAK_IDS[5];
+  // 8. a very strong hand against several players with no bet to face: bet it or check (2026-12-15, the multiway value bet is shown now)
+  if (!facing && n >= 3 && hc === 'monster') return MW_VALUE;
   return null;
 }
 // every graded table spot books to exactly one id (B-099 c)

@@ -82,6 +82,7 @@ export const REMIND = {
   'club-post-call-maniac': 'The maniac keeps betting: call with your medium hands, do not fold them.',
   'club-post-pot-control': 'One pair against several players: keep the pot small.',
   'club-post-light-call': 'A real bet and your hand is weak: fold when the price is too high.',
+  'club-post-mw-value': 'A big hand against several players: bet it, someone will pay.',
   'club-post-over-fold': 'A small bet into you: call with a pair, the price is cheap.',
 };
 const FALLBACK = ['club-post-thin-value', 'club-post-fold-river', 'club-post-mw-cbet'];
