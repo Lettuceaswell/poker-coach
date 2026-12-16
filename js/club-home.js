@@ -73,7 +73,6 @@ export const GOALS = {
   'club-post-mw-cbet': { bet: 'Bet less into many players', check: 'Bet more into many players', size: 'Bet the right size multiway', _: 'Bet less into many players' },
   'club-post-call-maniac': { fold: 'Call maniacs more', call: 'Raise maniacs for value', raise: 'Just call maniacs more', size: 'Raise maniacs the right size', _: 'Call maniacs more' },
   'club-post-pot-control': { bet: 'Keep one-pair pots small', raise: 'Keep one-pair pots small', call: 'Fold one pair multiway more', fold: 'Keep calling with one pair multiway', check: 'Bet small with one pair', size: 'Bet small with one pair', _: 'Keep one-pair pots small' },
-  'club-post-mw-value': { check: 'Bet your big hands into a crowd', bet: 'Check more with big hands multiway', size: 'Bet the right size with big hands', _: 'Bet your big hands into a crowd' },
   [OTHER]: { _: 'Clean up your other spots' },
 };
 export function goalName(id, words) {

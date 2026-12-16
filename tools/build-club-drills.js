@@ -72,7 +72,6 @@ function maybeLeaks(g, spot, heroI) {
   if (hc === 'air' && opp.some(s => per(s) === 'fish' || per(s) === 'bigfish')) out.push('club-post-no-bluff-station');
   if (spot.street === 'flop' && !facing && n >= 3 && hc !== 'monster' && hc !== 'strong') out.push('club-post-mw-cbet');
   if (n >= 3 && one) out.push('club-post-pot-control');
-  if (!facing && n >= 3 && hc === 'monster') out.push('club-post-mw-value'); // leakOfPost: monster, 3+ players, no bet to face (2026-12-15)
   if (VALUE) return !facing && (hc === 'strong' || hc === 'monster') ? ['club-post-other'] : [];
   if ((spot.street === 'flop' || spot.street === 'turn') && facing) out.push('club-post-light-call', 'club-post-over-fold'); // leakOfPost: fold right -> light-call, else over-fold
   return out;
@@ -145,7 +144,7 @@ if (!isMainThread) {
     console.log(JSON.stringify({ id: s.id, pickStored: s.pick, pickNow: res.pick, nonOverlapping: bad.map(o => o.key) })); process.exit(bad.length ? 1 : 0);
   }
   const t0 = Date.now();
-  const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12, 'club-post-mw-value': 0.12 };
+  const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12 };
   const reprice = process.argv.includes('--reprice'), only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
   const caps = Object.fromEntries(LEAK_IDS.map(id => [id, only && !only.split(',').includes(id) ? 0 : Math.max(4, Math.ceil(target * 1.5 * (only ? 1 / only.split(',').length : SHARE0[id]) / W))]));
   if (VALUE) caps['club-post-other'] = Math.ceil(target * 1.5 / W);
@@ -162,7 +161,7 @@ if (!isMainThread) {
   console.error(`phase A: ${cands.length} candidates from ${W * hands} hands in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   // ---- stratified selection (over-select 1.25x because the full pass can change a leak) ----
   const want = Math.round(target * 1.25);
-  const SHARE = only ? Object.fromEntries(LEAK_IDS.map(i => [i, only.split(',').includes(i) ? 1 / only.split(',').length : 0])) : { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12, 'club-post-mw-value': 0.12 };
+  const SHARE = only ? Object.fromEntries(LEAK_IDS.map(i => [i, only.split(',').includes(i) ? 1 / only.split(',').length : 0])) : { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12 };
   const byLeak = {}; for (const c of cands) (byLeak[c.leak] ||= []).push(c);
   const used = new Set(), cell = {};
   const take = (c) => { picked.push(c); used.add(c.key); const k = c.street + c.mw; cell[k] = (cell[k] || 0) + 1; };
@@ -191,7 +190,7 @@ if (!isMainThread) {
     const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
     { // W1-WIRE: every build (re-price, fresh or merge) drops spots that fit no drill leak or whose pick the trust gate withholds
       const bestBB = Math.max(...r.options.map(o => o.bb)), pkO = r.options.find(o => o.key === r.pick);
-      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason, hclass: c.hclass });
+      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason });
       if (why) { dropped.push({ id: c.id, seed: c.seed, pick: r.pick, why }); continue; }
     }
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak || (VALUE ? 'club-post-other' : p.leak),
