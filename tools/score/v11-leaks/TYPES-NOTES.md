@@ -86,5 +86,7 @@ clean seed. Results file `naming-results.json` is generated and not tracked.
   (needs a `/tmp/r7-main` snapshot). `heal/stage-test` needs the untracked tester profiles; with them linked in: 127/127.
 - Fail the same on main (not from this lane): concepts-test (1), run6-chances (3), run6-drill-target (2), run6-drill-layout (6),
   run6-today (8 here, 10 on main), run7-load (1), run7-table (1), run8-br (1), pt-hud (8), limp-compat, limp-hands.
+  run8-table-test: 16 fails here and the same 16 on main on a quiet machine (15 x "panel text >= 13 px" on the Why card labels,
+  1 x multiway not reached at 390x844); 28-30 minutes a run.
 - pt-assist-test crashed once under load (browser closed), passes alone (19 PASS).
 - A real regression this suite caught and I fixed: stage-test B-240 (see decision 4).
