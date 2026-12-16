@@ -7,6 +7,7 @@
 //   1. River facing a bet (C3 passive raise, C4 maniac call-down, C7 passive double barrel): a call or raise pick is withheld
 //      (A-RIVER narrowed it: heads-up calls are shown, see below).
 //   2. Three or more players, ANY street (C8 and the multiway model bias; was the turn only): a bet or raise pick is withheld.
+//      (v10-mw: except a value bet with a very strong hand, see mwValueBet below.)
 //   3. A bet or raise from a weak hand into a player read as a calling station ("care" answers; B-238): withheld until the B-096
 //      retune is verified on real play. answer.bluffVsStation (poolbr) marks them; baked drills without the field are matched on the
 //      old care sentence ("Our model has ... folding to a bet").
@@ -20,7 +21,13 @@ export const PRICE_MARGIN = 0.10; // ten points either side of the price is "clo
 
 const kind = (pick) => String(pick || '').split(':')[0];
 const CARE_RE = /^Our model has .* folding to a bet/;
-export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, reason = null }) {
+// Gauge v10-mw (2026-12-15, tools/score/v10-mw/claims.md, tools/heal/mw-value-claims-test.js: M1-M6 pass): a multiway VALUE bet is
+// shown and graded. That is a bet (no bet to face) with a very strong made hand: two pair using both cards, a set, trips with a good
+// kicker, a straight or better (handclass.js veryStrong / monster = the 4-word class 'monster', passed as hclass). One pair and air
+// (C5, C8), every multiway raise, and a bet with no hand class stay withheld. A tougher table is already covered by the engine's own
+// softenPick (the shown pick moves when a tougher pool punishes it); the test reports what the bet gives up against that table.
+export const mwValueBet = ({ toCall, pick, hclass }) => kind(pick) === 'bet' && !(toCall > 0) && hclass === 'monster';
+export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, reason = null, hclass = null }) {
   const a = kind(pick);
   const aggressive = a === 'bet' || a === 'raise';
   const reasonText = typeof reason === 'string' ? reason : reason && reason.text;
@@ -29,7 +36,7 @@ export function untrustedPick({ street, toCall, nPlayers, pick, answer = null, r
     if (a === 'raise') return 'raising a river bet';
     if (nPlayers !== 2) return 'calling a river bet with three or more players'; // unknown player count stays withheld
   }
-  if (nPlayers >= 3 && aggressive) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
+  if (nPlayers >= 3 && aggressive && !mwValueBet({ toCall, pick, hclass })) return `${a === 'raise' && toCall > 0 ? 'raising' : 'betting'} the ${street} with three or more players`;
   return null;
 }
 // a baked spot (drills, items) carries the engine's flag as s.bluffVsStation and a build-time verdict as s.withheld (W1-WIRE)

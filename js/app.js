@@ -41,7 +41,7 @@ import * as STAGE from './stage.js';
 import { installGlossary, defineIn } from './glossary.js';
 import * as PD from './club-post-drills.js';
 import * as WU from './warmup.js';
-import { LEAK_IDS as CLUB_LEAK_IDS } from './club-post-leaks.js';
+import { LEAK_IDS as CLUB_LEAK_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate, deciderInput } from './postflop/poolbr.js';
@@ -1472,13 +1472,13 @@ function startBrJob() {
   let spot;
   try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
   job.spot = spot; // HEAL W2-DECIDER: the Decider reads the same spot the engine priced
-  const tg = job.tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length };
+  const tg = job.tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length, hclass: clubHandClass(game.players[heroI].cards, game.board) }; // hclass: the gate shows a multiway value bet only with a very strong hand (v10-mw)
   brClient.start(spot, { pool: 'clubwpt' }, {
     onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
     onResult: (r) => {
       if (job.late) lateGrade(job, r, spot); // he already acted: write the grade back into his record (B-005)
       if (brJob !== job) return; job.ms = Date.now() - job.t0;
-      const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick, answer: r }); // HEAL B-098/B-238: answer carries bluffVsStation
+      const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick, answer: r, hclass: tg.hclass }); // HEAL B-098/B-238: answer carries bluffVsStation
       const insane = why ? null : sanityGate(spot, r); // B-057: an option value that is impossible from here withholds the answer
       if (why) { job.state = 'estimate'; job.withheld = why; job.price = r && r.price; } // trust gate (js/trust-gate.js); job.price feeds gradeWithheld (B-098)
       else if (insane) { job.state = 'estimate'; job.insane = insane; CP.noteGate(insane); }
@@ -1710,7 +1710,7 @@ function lateGrade(job, r, spot) {
   const L = job.late; job.late = null;
   if (!L || !r || L.rec.lateGraded) return;
   const rec = L.rec;
-  const gated = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r });
+  const gated = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r, hclass: L.tg.hclass });
   const why = gated || (spot && sanityGate(spot, r));
   if (why) { rec.lateWithheld = why; if (gated && r.price) rec.wprice = r.price; H.lateGraded(rec, false); return; } // B-098: trust-gate only (a sanity-gated answer's price is not trusted)
   const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot });
