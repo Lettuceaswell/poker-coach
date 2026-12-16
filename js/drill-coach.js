@@ -241,7 +241,7 @@ export function landReveal(out) {
     if (n >= 2) put(streakChip(n));
   }
   if (right && tally.r >= 2) { // a count of right answers (Duolingo's XP), not an accuracy grade
-    const chip = card.querySelector('.sc-streak'), found = Math.round(tally.bb || 0), txt = `${tally.r} right today${found >= 1 ? ` · +${found} BB found` : ''}`;
+    const chip = card.querySelector('.sc-streak'), found = Math.round(tally.bb || 0), txt = found >= 1 ? `${tally.r} right · +${found} BB today` : `${tally.r} right today`; // v101: one line in the banner (74 wrapped)
     if (chip) chip.insertAdjacentHTML('beforeend', ` <span class="sc-tally" data-tally="${tally.r}/${tally.n}">· ${txt}</span>`);
     else put(`<small class="sc-streak sc-tally-only"><span class="sc-tally" data-tally="${tally.r}/${tally.n}">${txt}</span></small>`);
   }

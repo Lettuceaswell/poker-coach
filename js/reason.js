@@ -343,7 +343,7 @@ function meterHTML(win, need, needWord = 'Need') {
     // the need label sits on its tick (Mayer spatial contiguity); anchored inward near the edges
     + (n != null ? `<div class="sc-need-t"><span class="${w >= n ? 'ok' : 'short'}${n < 18 ? ' a-l' : n > 82 ? ' a-r' : ''}" style="left:${n}%">${escH(needWord)} <strong>${n}%</strong></span></div>` : '')
     + `<div class="sc-bar"><i style="width:${w}%"></i>${n != null ? `<b style="left:${n}%"></b>` : ''}</div>`
-    + `<div class="sc-meter-t"><span>Win <strong>${w}%</strong></span></div></div>`;
+    + `<div class="sc-meter-t"><span>Win <strong>${w === 0 && win > 0 ? '&lt;1' : w}%</strong></span></div></div>`; // v101: a live hand never reads 0%
 }
 const row = (k, v, cls = '') => `<div class="sc-row${cls ? ' ' + cls : ''}"><span class="sc-k">${k}</span><span class="sc-v">${v}</span></div>`;
 // READING-GAUGE A: his cards on the card (Chess.com keeps the board beside the verdict). cards = { hand: ['Ks','8h'], board: [...] }
@@ -359,8 +359,10 @@ function priceBecause(D) {
   const f = famOf(D.pick.key);
   const raised = D.chosen && famOf(D.chosen.key) === 'r';
   // swing 9: this hand's own gap in points, and the later bets when the price alone is close (57: 1 point short, -5.1 BB)
-  const gap = Math.round(100 * Math.abs(D.need - D.win)), close = gap <= 5 && D.street !== 'river';
+  const gap = Math.abs(pc(D.need) - pc(D.win)), close = gap <= 5 && D.street !== 'river'; // v101: the gap from the numbers on the bar (26 - 5 reads 21, never 22)
   if (f === 'f') {
+    // v101 (62): the win is over the price yet the coach folds; say what the bar leaves out
+    if (pc(D.win) >= pc(D.need)) return `the price alone says call${gap ? ` (${gap} point${gap === 1 ? '' : 's'} over)` : ''}, but more bets are coming that this hand rarely wins, so the call loses chips`;
     const short = `${gap} point${gap === 1 ? '' : 's'} short of the price`;
     if (raised) return `${short}, and your raise put in even more chips`;
     return close ? `${short} now, and more bets are coming that this hand rarely wins` : `${short}: calling loses chips over time`;
@@ -383,7 +385,7 @@ function whyRows(D, r, cards = null) {
     const st = STREET_W[D.street] || D.street;
     const spot = D.facing ? cap(betDesc(D)) : `No bet to you on the ${st}`;
     // the call's size in BB, so a big cost on a "half-pot" bet adds up (a pot grown by callers makes half-pot a lot of chips)
-    const toCall = D.facing && D.toCall >= 1 ? ` · ${Math.round(D.toCall)} BB to call` : '';
+    const toCall = D.facing && D.toCall >= 1 ? ` · ${+(+D.toCall).toFixed(1)} to call` : ''; // the answers list's own number (Call 6.5)
     out.push(row('Spot', `${escH(spot)} · ${D.players >= 3 ? `${D.players} players` : 'heads-up'}${toCall}`));
     const rt = readTail(D).replace(/^ \(|\)$/g, ''); if (rt) out.push(row('Read', `<span class="kw-read">${escH(cap(rt))}</span>`));
     if (D.facing && D.need != null && D.win == null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
@@ -402,9 +404,10 @@ function ruleCardHTML(r, acted, prov = '') {
   const label = `<span class="sc-rule-h">${head}</span>`;
   if (!P) return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}<span class="sc-rule-txt">${escH(r.next.replace(/^(Next time|The rule here):\s*/, ''))}</span></summary>${ruleBodyHTML(r.rules)}</details>`;
   return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}`
-    + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
+    // v101: after he acts the IF only repeated the Hand and Spot rows right above it (all 3 reviewers); the full rule stays one tap away
+    + (acted ? '' : `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`)
     + `<span class="sc-do"><b>DO</b><span><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong>${prov ? ` <em class="prov-tag" data-prov>${escH(prov)}</em>` : ''}</span></span>`
-    + (P.unless ? `<span class="sc-unless"><b>${/^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
+    + (P.unless ? `<span class="sc-unless"><b>${acted ? 'BUT IF' : /^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
     + `</summary>${ruleBodyHTML(r.rules)}</details>`;
 }
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
@@ -493,9 +496,10 @@ export function ruleMiniHTML(next, head = 'Next time') {
   const P = ruleParts(next);
   if (!P) return `<p class="why-next" data-next>${escH(next || '')}</p>`;
   return `<div class="sc-rule sc-rule-mini why-next" data-next><span class="sc-rule-h">${escH(head)}</span>`
-    + `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`
+    // v101: after he acts the IF only repeated the Hand and Spot rows right above it (all 3 reviewers); the full rule stays one tap away
+    + (acted ? '' : `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`)
     + `<span class="sc-do"><b>DO</b><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong></span>`
-    + (P.unless ? `<span class="sc-unless"><b>${/^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '') + `</div>`;
+    + (P.unless ? `<span class="sc-unless"><b>${acted ? 'BUT IF' : /^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '') + `</div>`;
 }
 // READING.md Wave 3b: the action so far as a street timeline (one row per street, his own actions bold, the last action marked),
 // not a paragraph. line: "Preflop: UTG raised to 2.5 BB, you (BTN) called, 5 folded. Flop: SB bet 6.5 BB, UTG called."
