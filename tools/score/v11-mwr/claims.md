@@ -24,3 +24,9 @@ Hero checked, seat 1 bet, seat 2 called, action is back on hero. Reads conf 0.95
 | R5 | the gate stays shut: every raise pick with the `med` hand (one pair) or the `air` hand in the R1 and R2 spots is withheld; so is every multiway river raise, every multiway raise with no hand class, and every heads-up or multiway raise the old rules withheld for another reason (river raise, bluff into a station) | 100% |
 
 The gate change ships only if R1-R5 all pass and a raising source is recorded. Thresholds are never edited after this commit.
+
+## Sources added (2026-12-16; pages opened and quotes copied by a fetch agent, not re-read by the overseer; no threshold changed)
+- PokerStrategy, weekly special on slow-playing: https://www.pokerstrategy.com/strategy/weekly-specials/1402/ : "If so, you're almost always better off raising than simply calling." (slow-play only when no protection is needed and calling earns more). Supports.
+- PokerNews, "A Multi-Way Hand: Raise for Value or Call to Keep Players In?": https://www.pokernews.com/strategy/a-multi-way-hand-raise-for-value-or-call-to-keep-players-in-23744.htm : "In retrospect I should have raised to build a pot against a strong range" (bottom set, multiway). Supports.
+- PokerListings, "Two views on flopping a set in a multi-way pot": https://pokerlistings.com/poker-strategies/pro-tips/two-views-on-flopping-a-set-in-a-multi-way-pot : two pros split: "in general you should 3-bet here" vs "against pros I would slow play". Mixed; the slow-play view is about pros, not loose tables.
+- None of the three is specific to loose recreational fields; CLUBWPT.md B4 (stations pay off) carries that half.
