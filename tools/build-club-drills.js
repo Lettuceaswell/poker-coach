@@ -190,7 +190,7 @@ if (!isMainThread) {
     const r = p.res, sp = c.spot, pot = sp.pot / sp.bb;
     { // W1-WIRE: every build (re-price, fresh or merge) drops spots that fit no drill leak or whose pick the trust gate withholds
       const bestBB = Math.max(...r.options.map(o => o.bb)), pkO = r.options.find(o => o.key === r.pick);
-      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason });
+      const why = pkO && bestBB - pkO.bb > 1 ? 'safer pick more than 1 BB under the best row (B-197)' : VALUE ? (/^bet/.test(r.pick) && !r.close ? null : 'not a clear value bet') : !p.leak ? 'no drill leak' : !LEAK_IDS.includes(p.leak) ? 'now ' + p.leak + ' (no drill content)' : untrustedPick({ street: sp.street, toCall: sp.toCall, nPlayers: sp.live.length, pick: r.pick, answer: r, reason: r.reason, hclass: c.hclass });
       if (why) { dropped.push({ id: c.id, seed: c.seed, pick: r.pick, why }); continue; }
     }
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak || (VALUE ? 'club-post-other' : p.leak),

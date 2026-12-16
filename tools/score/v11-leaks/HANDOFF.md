@@ -35,6 +35,8 @@ work (/your-call, 2026-12-15); the two new-feature items below (C, D) still get 
 Why first: today, when `club-post-big-hand-check` or `club-post-river-call` is his top leak, the Drills tile aims at an older leak,
 and neither counts toward "fixed N of 7".
 1. Extend `tools/build-club-drills.js` `maybeLeaks` with both ids (mirror the over-fold addition of 2026-12-14, LOG "Over-fold
+
+> **2026-12-16 progress (multiway lane):** 52 priced spots for `club-post-big-hand-check` are in `tools/score/v11-leaks/big-check-harvest.json` (seeds 9960000+, multi-seed priced, reasons, win % and reads baked; all 52 book to big-hand-check under the current `leakOfPost`). All are 3+ players; 48 answer bet, 4 check (8%), so the 30% contrast bar is NOT met. Still to do: heads-up spots and check answers, then merge into the drill file and step 3. `build-club-drills.js` now passes `hclass` to the gate, so multiway value bets are no longer dropped at harvest. Note 5 below (betting right 99%) may make the 30% bar unreachable for this leak; if so, write that ruling down rather than forcing check spots.
    drills"), harvest and price with the multi-seed pricer (`tools/multiseed-price.js`), 30+ spots each, at least 30% of answers
    on each side (bet vs check; call vs fold) so no one button wins (SPEC B-036).
 2. River-call spots: heads-up only (multiway river calls are withheld by `js/trust-gate.js`). The spot is rare in play; the
