@@ -43,3 +43,13 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 - Update `LOG.md` and `TODO.md` as you go. When a phase's "done when" is met, update `ROADMAP.md`.
 - `COMPARISON.md` is the scoreboard against GTO Wizard, the desktop solvers and the rest. When a ship moves a row, update that row (and its date) in the same commit; pick new work from its levers.
 - Table layout has written rules (`tools/table-rules.js`: seats never on the board or each other, each bet chip in front of its own player, Min/All-in always offered, the raise sheet above the keyboard). Any table or sizing change runs `node tools/table-shots.js` in every look and ships only with 0 breaks; add a rule when Levi finds a new kind of mess.
+
+## How we climb a score (lessons, 2026-12-15 READING session)
+- Keep: freeze the gauge first, score with 3 independent reviewers (median), change one factor per swing, log every row in the ledger.
+- Keep: fix only what 2 or more reviewers flag; content bugs (numbers that don't match the bar) come before polish.
+- Check the capture first: shots must show what Levi sees. After 2 flat rounds, question the measurement before trying another swing (3 swings were wasted at 6.71 while the atlas opened every fold). When the method changes, score the same build both ways once.
+- Another session ships to `main` too: pull `--rebase` right before bumping `CACHE`, stage named files only, and message them before touching their lane (rating.js).
+- A failing test is "pre-existing" only once it's proven on a clean `git worktree` of HEAD under the same load. Run table-shots when the machine is quiet (load over 10 gives false T11 breaks).
+- Long jobs run in `systemd-run --user`; wait with `systemctl --user is-active`, never done-files (stale-file races).
+- Scripted edits assert exactly one match (a replace hit two sites once). Use `/* */`, not `//`, in one-line JS.
+- Reward wording counts up, never grades ("16 right today", not "16 of 20").
