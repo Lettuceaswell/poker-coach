@@ -30,6 +30,9 @@ export const FLOORS = {
 export const RANGES = { // "most winning players: X to Y" (research section 4). Secondary text, never a grade.
   aggression: { lo: 2, hi: 3.5, unit: '' }, wtsd: { lo: 22, hi: 28, unit: '%' }, wsd: { lo: 50, hi: null, unit: '%' }, wwsf: { lo: 44, hi: 48, unit: '%' },
 };
+// Showdown bars (wtsdHigh .32, wsdLow .46, wtsdEdgeLo .22), measured 2026-12-16 by gauge v12-shape (tools/score/v12-shape/claims.md,
+// result.json) from the ClubWPT bot pool's own winners (reg, nit, casual: 800000 hands, 1000-hand stints): they show 33 / 45 / 22 at the
+// 90th / 10th / 10th percentile, all within 2 points of these, so these stay. The source is the pool model, not the real site.
 // flag thresholds (research rows 48-50); each flag also needs its bound clear of the winners' range, so noise alone cannot fire it
 export const RULES = {
   aggLow: 1.5, aggEdge: 2,                       // row 48: bets + raises / calls under 1.5, and the 95% bound under 2

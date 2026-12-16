@@ -51,6 +51,8 @@ and neither counts toward "fixed N of 7".
    migrate-test pass; a planted slowplayer's Today session holds more than half spots of that leak.
 
 ### B. Finish what round 1 left rough (phase A; small)
+**DONE 2026-12-16 (branch leaks3/rough; LOG "Leaks round 1 left rough"; gauge v12-shape). B1 three lines shot, two reworded; B2 too-few card names coach-on hands; B3 bars measured 33 / 22 / 45 vs 32 / 22 / 46, kept (within 2 points); B4, B5 as decided; B6 skipped (bots.js unchanged since v95). Steps below kept for the record.**
+
 1. Judge on screen the three "next time" lines never seen in a screenshot (folds too easily, size gives hand away, low
    aggression): `js/shape.js`, capture with `tools/score/v11-leaks/shape-shots.js` using a store that fires each.
 2. The shape block reads only the newest 400 stored hands and skips any hand with an assisted decision. With the coach on

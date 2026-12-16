@@ -35,3 +35,7 @@ Never edit a claim below: append a ruling at the bottom.
    ClubWPT postflop play. This measures what winners of this pool do; the source is the pool model, not the real site.
 
 ## Rulings (appended after measurement; the claims above are unchanged)
+- **Result (2026-12-16, `result.json`, 800000 hands, 6400 stints).** Winners: reg (+30.9 BB/100), nit (+53.1), casual (+11.4); the other three lose
+  (fish -26.5, maniac -166.6, bigfish -190.3). Winners' stints: WTSD p10 / p50 / p90 = 21.9 / 27.5 / 33.3 (n 2995); W$SD p10 / p50 / p90 =
+  45.5 / 54.0 / 62.6 (n 2682). Losers' stints: WTSD 32.8 / 38.3 / 43.0, W$SD 34.7 / 43.5 / 51.8. Measured bars 33 / 22 / 45 against the current
+  32 / 22 / 46: all within 2 points, so rule 7 keeps the current bars. They stand on the pool's own winners as well as on the published ranges.
