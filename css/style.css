@@ -1276,7 +1276,7 @@ body:not(.desk) #seats .seat .seat-line .stk { display: none; }
 body:not(.desk) #seats .seat { cursor: pointer; }
 .prof-stack { display: flex; align-items: baseline; justify-content: space-between; font-size: 30px; margin-bottom: 14px; }
 .prof-k { display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
-.prof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.prof-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .prof-grid > div { border: 1.5px solid var(--line, #333); border-radius: 14px; padding: 10px; }
 .prof-grid b { display: block; font-size: 28px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
 .prof-grid small { display: block; font-size: 13px; opacity: .7; line-height: 1.25; }

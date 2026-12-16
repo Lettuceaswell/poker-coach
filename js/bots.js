@@ -50,6 +50,17 @@ function drawClub(rng) {
   return CLUB_KEYS[CLUB_KEYS.length - 1];
 }
 
+// Lifetime profile numbers (Levi 2026-12-15): what a ClubWPT profile card shows, not hands at this table. Centre = the archetype's
+// measured VPIP/PFR from the bots' own play (node tools/real-pool-check.js, 2026-12-15); each player varies around it like real cards do.
+export const CLUB_LIFE = { bigfish: [59, 5], nit: [13, 6], fish: [36, 13], casual: [33, 8], reg: [26, 16], maniac: [50, 21],
+  station: [45, 6], rock: [15, 11], regular: [23, 18], fish6: [38, 10] }; // 6-max personas: typical card shapes, not measured
+export function lifeStats(persona, rng = Math.random) {
+  const [v0, r0] = CLUB_LIFE[persona] || [30, 12];
+  const j = (w) => (rng() + rng() - 1) * w;
+  const vpip = Math.max(8, Math.min(80, Math.round(v0 + j(6))));
+  const pfr = Math.max(1, Math.min(vpip - 1, Math.round(r0 + j(4))));
+  return { vpip, pfr };
+}
 const NAMES = ['riverrat', 'kev_22', 'jess.b', 'nitbot', 'lucky7', 'mo_money', 'ace_hi', 'big_sal',
   'chipz', 'turbo_tom', 'lindz', 'dee.dee', 'Porkchop', 'mr_fold', 'cardsharkk', 'tilted_tina',
   'gutshot_g', 'sammie', 'potlord', 'jjforlife', 'r0ckstar', 'busterb', 'tabby_cat', 'nuts_or_bust',
@@ -61,11 +72,13 @@ export function makeBot(taken = new Set(), rng = Math.random, opts = null) {
     taken.add(v);
     return v;
   };
-  if (opts && opts.pool === 'clubwpt') return { name: pick(NAMES), persona: drawClub(rng), pool: 'clubwpt', isBot: true };
+  if (opts && opts.pool === 'clubwpt') { const persona = drawClub(rng); return { name: pick(NAMES), persona, pool: 'clubwpt', isBot: true, life: lifeStats(persona) }; } // own Math.random: seeded tools keep their bot stream
+  const persona = PERSONA_KEYS[Math.floor(rng() * PERSONA_KEYS.length)];
   return {
     name: pick(NAMES),
-    persona: PERSONA_KEYS[Math.floor(rng() * PERSONA_KEYS.length)],
+    persona,
     isBot: true,
+    life: lifeStats(persona === 'fish' ? 'fish6' : persona),
   };
 }
 

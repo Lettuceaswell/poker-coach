@@ -1,6 +1,6 @@
 import './safe-boot.js'; // first: repairs a damaged store before anything loads (B-002)
 import { Game } from './engine.js';
-import { makeBot, decide } from './bots.js';
+import { makeBot, decide, lifeStats } from './bots.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
 import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt, poolTree } from './coach.js';
@@ -1227,7 +1227,6 @@ async function loop() {
     session.hands++;
     session.net += hero().stack - startStack;
     save();
-    tallyProfiles(game);
     const doneHand = H.endHand(game);
     const tdBack = TD.handDone(); // Today's hands block: true when the planned hands are done
     const orbitHands = H.closeOrbitIfDue(doneHand);
@@ -2098,30 +2097,17 @@ $('panelBody').addEventListener('click', (e) => {
   const pk = e.target.closest('[data-peek]');
   if (pk) return openVillain(+pk.dataset.peek);
 });
-// Player profiles (Levi, 2026-12-06): stacks are off the table; tap a seat for its stack and the ClubWPT-style numbers,
-// counted over the hands this player has sat through here. VPIP = put money in before the flop by choice (blinds and a free
-// BB check don't count); PFR = raised before the flop. Seeing the numbers is table information, not coaching; the range peek is.
-function tallyProfiles(g) {
-  g.players.forEach((p, i) => {
-    if (p.out || p.isHero || !p.cards?.length) return;
-    const pre = g.history.filter(h => h.seat === i && h.street === 'preflop');
-    const st = p.st || (p.st = { h: 0, v: 0, r: 0 });
-    st.h++;
-    if (pre.some(h => h.type === 'call' || h.type === 'raise')) st.v++;
-    if (pre.some(h => h.type === 'raise')) st.r++;
-  });
-}
+// Player profiles (Levi, 2026-12-06; lifetime 2026-12-15): stacks are off the table; tap a seat for its stack and the
+// ClubWPT-style lifetime VPIP/PFR (bots.js lifeStats). Seeing the numbers is table information, not coaching; the range peek is.
 function openProfile(i) {
-  const p = game.players[i], st = p.st || { h: 0, v: 0, r: 0 }, pos = game.positions()[i] || 'Seat';
-  const pc = (k) => (st.h ? Math.round(100 * st[k] / st.h) + '%' : '–');
+  const p = game.players[i], life = p.life || (p.life = lifeStats(p.persona)), pos = game.positions()[i] || 'Seat';
+  const pc = (k) => (life ? life[k] + '%' : '–');
   const html = `<section class="prof">
       <div class="prof-stack"><span class="prof-k">Stack</span><b>${amt(p.stack)}</b></div>
       <div class="prof-grid">
-        <div><span class="prof-k">VPIP</span><b>${pc('v')}</b><small>puts money in before the flop</small></div>
-        <div><span class="prof-k">PFR</span><b>${pc('r')}</b><small>raises before the flop</small></div>
-        <div><span class="prof-k">Hands</span><b>${st.h}</b><small>seen at this table</small></div>
+        <div><span class="prof-k">VPIP</span><b>${pc('vpip')}</b><small>puts money in before the flop</small></div>
+        <div><span class="prof-k">PFR</span><b>${pc('pfr')}</b><small>raises before the flop</small></div>
       </div>
-      ${st.h && st.h < 20 ? '<p class="dim">Fewer than 20 hands: these numbers still swing a lot.</p>' : ''}
     </section>
     ${!p.folded && !game.handOver ? `<section><button class="btn wide" data-peek="${i}">Their likely hands (coach)</button></section>` : ''}`;
   openPanel(`${pos} profile`, html);
