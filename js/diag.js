@@ -186,6 +186,7 @@ export async function openDiag(ctx, gap) {
     finish: (c2, picks) => {
       const v = verdict(gap, picks);
       saveDiag(gap, { day: dayOf(), kind: v.kind, m: v.m, right: v.right, ids: qs.map(q => q.id) });
+      if (typeof document !== 'undefined') document.querySelectorAll('.diag-block[data-diag]').forEach(el => el.remove()); /* the leaks screen under this one no longer offers a set that was just answered */
       c2.openPanel('Quick check', resultHTML(gap, v), { replace: true });
     },
   };

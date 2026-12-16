@@ -25,6 +25,7 @@ import { focusOf } from './drill-plan.js';
 import * as CPL from './club-post-ladder.js';
 import { openQuiz } from './quiz.js';
 import { openConcepts, openConceptCard, menuLine as conceptLine } from './concepts.js';
+import { diagBlockHTML, symptomsOf, openDiag } from './diag.js'; /* v12-diag: the hinge questions behind the leaks */
 import { dueLine, dayOf } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
@@ -2473,7 +2474,7 @@ function openClubLeaks() {
   const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
   const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })))}
       ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p><button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.id)}">Drill it</button>` : ''}</div>` : '<p class="dim">No postflop leak yet. Play some hands at the ClubWPT table without the coach on: only your own choices count.</p>';
-  const html = `<div class="why-lose">${head}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}</div>`;
+  const html = `<div class="why-lose">${head}${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}</div>`;
   const done = openPanel(topIsLosing() ? "Why you're losing" : 'What to fix first', html);
   defineIn(panelView());
   return done;
@@ -2697,6 +2698,8 @@ $('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPan
 $('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }); });
 // HEAL W2-WIRE: Why -> Concepts. A [data-concept] link (the rule tap's next layer, the More links) opens that card on top of the sheet; back returns
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-concept]'); if (!b) return; e.preventDefault(); e.stopPropagation(); openConceptCard({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }, b.dataset.concept); });
+/* v12-diag: a [data-diag-start] button on the leaks screen opens that gap's five questions; the intro is pushed, so Back returns to the leaks */
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-diag-start]'); if (!b) return; e.preventDefault(); e.stopPropagation(); openDiag({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }, b.dataset.diagStart); });
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
