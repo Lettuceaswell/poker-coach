@@ -386,13 +386,18 @@ export function namedHabit(id, L) {
   const hs = L && L.habits; if (!hs || !(L.loss > 0)) return null;
   for (const [h, H] of Object.entries(hs)) {
     if (!HABIT_WORDS[h] || (H.m || 0) < HABIT_MIN_M || !((H.loss || 0) > HABIT_SHARE * L.loss)) continue;
-    const own = (HABIT_WORDS[h].open || {})[id] || {};
-    const ks = Object.entries(H.acts || {}).filter(([, v]) => v > 0).map(([k]) => k);
-    ks.sort((a, b) => (H.acts[b] - H.acts[a]) || (((H.actLoss || {})[b] || 0) - ((H.actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)));
-    const w = ks.length ? own[ks[0]] : null;
-    return w ? { habit: h, words: w[0], goal: w[1], act: ks[0] } : null;
+    const w = habitSentence(id, h, H);
+    return w ? { habit: h, ...w } : null;
   }
   return null;
+}
+// the sentence of habit h under id for the action he most often gets wrong there, or null when that action has none
+export function habitSentence(id, h, H) {
+  const own = ((HABIT_WORDS[h] || {}).open || {})[id] || {};
+  const ks = Object.entries((H && H.acts) || {}).filter(([, v]) => v > 0).map(([k]) => k);
+  ks.sort((a, b) => (H.acts[b] - H.acts[a]) || (((H.actLoss || {})[b] || 0) - ((H.actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)));
+  const w = ks.length ? own[ks[0]] : null;
+  return w ? { words: w[0], goal: w[1], act: ks[0] } : null;
 }
 // the short goal name of a habit sentence (club-home.js goalName), or null
 const HABIT_GOALS = new Map(Object.values(HABIT_WORDS).flatMap(H => Object.values(H.open).flatMap(o => Object.values(o))));

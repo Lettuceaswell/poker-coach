@@ -14,8 +14,8 @@
 // the hand leaves no orphan mistake. rec.cp = 1 marks a counted decision (written once; the ledger counts exactly these).
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
 import { isUnproven } from './rung-value.js'; // HEAL W2-CURRICULUM B-243 (generated: tools/build-rung-value.js)
-import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, NEW_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS, habitOf, habitIds, namedHabit, HABIT_WORDS } from './club-post-leaks.js';
-import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText } from './leakstate.js';
+import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, NEW_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS, habitOf, habitIds, namedHabit, habitSentence, HABIT_WORDS, BIG_CHECK, HABIT_MIN_M, HABIT_SHARE } from './club-post-leaks.js';
+import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText, FINE_FIRST } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
 import { strengthOf } from './handclass.js';
@@ -144,16 +144,17 @@ function book(s, rec, t) {
   L.seq.f.length < N && (L.seq.f += c);
   L.seq.l = (L.seq.l + c).slice(-KEEP);
   L.last = t;
-  tallyHabit(L, rec, bad, loss, t);
+  tallyHabit(L, rec, bad, loss, t, c);
   rec.cp = 1;
   return { L, bad };
 }
 // v11-leaks: the habit under the id (club-post-leaks habitOf). n / m / loss / last, plus what he chose in its mistakes (acts).
-function tallyHabit(L, rec, bad, loss, t) {
+function tallyHabit(L, rec, bad, loss, t, code = encode(!bad, policiesOf(rec))) {
   const h = habitOf(rec);
   if (!h || !habitIds(h).includes(rec.postLeak)) return;
   const hs = L.habits || (L.habits = {}), H = hs[h] || (hs[h] = { n: 0, m: 0, loss: 0, last: 0 });
   H.n++; H.last = t;
+  const q = H.seq || (H.seq = { f: '', l: '' }); q.f.length < N && (q.f += code); q.l = (q.l + code).slice(-KEEP); /* its own right/wrong sequence, judged like an id's */
   if (!bad) return;
   H.m++; H.loss = +(H.loss + loss).toFixed(3);
   const k = actKey(rec); if (k) { H.acts = H.acts || {}; H.acts[k] = (H.acts[k] || 0) + 1; H.actLoss = H.actLoss || {}; H.actLoss[k] = +((H.actLoss[k] || 0) + loss).toFixed(3); }
@@ -180,12 +181,58 @@ const seqOf = (L) => (L.n <= L.seq.l.length ? L.seq.l : L.seq.f + L.seq.l);
 const famSeqs = (id) => familyOf(id).filter(x => x !== id).map(x => load().ids[x]).filter(Boolean).map(seqOf);
 // before -> now for one id (B-103: before anchored at the first chance, now = the latest 20 after it, never overlapping), the one
 // close bar and the distance to it (B-209), and the one-button baseline on the same spots (B-230). -> judge() info + n
+// ---- habits judged on their own (v11-leaks send-back) ----
+// Each habit keeps its own sequence and is judged by the same judge() as an id (first window, "not a leak", the close statistic,
+// the one-button gate, reopen); the same habit under the other half of the flop/turn pair is its family window. A habit is OPEN
+// when it has at least HABIT_JUDGE_N (10) chances and HABIT_MIN_M (3) mistakes, a sentence for what he does wrong there, is not
+// closed, and: under 40 chances (too few for the judge to call it "not a leak") he is right in under 80% of them; from 40 on, the
+// judge does not call it fine. An open habit keeps its parent open: a parent reads "not a leak" or closes only when no habit under
+// it is open. When the parent's own record reads fine, the id is led by its costliest open habit: chances(id), its sentence and
+// its place in rankedLeaks are the habit's (its own chances, mistakes, BB and bar).
+export const HABIT_JUDGE_N = 10;
+const hkey = (id, h) => id + '|' + h;
+const habState = () => { const st = loadState(); return st.habits || (st.habits = {}); };
+function habitJudge(id, h) {
+  const H = ((load().ids[id] || {}).habits || {})[h]; if (!H || !H.seq) return null;
+  const fam = familyOf(id).filter(x => x !== id).map(x => ((load().ids[x] || {}).habits || {})[h]).filter(x => x && x.seq).map(seqOf);
+  return { H, j: judge(seqOf(H), habState()[hkey(id, h)], H.n, fam) };
+}
+export function openHabits(id) {
+  const hs = (load().ids[id] || {}).habits || {}, out = [];
+  for (const h of Object.keys(hs)) {
+    const H = hs[h]; if (!H.seq || H.n < HABIT_JUDGE_N || (H.m || 0) < HABIT_MIN_M) continue;
+    const w = habitSentence(id, h, H); if (!w) continue;
+    const S = habState()[hkey(id, h)]; if (S && S.state === 'closed') continue;
+    const { j } = habitJudge(id, h);
+    if (j.state === 'fine') continue;
+    if (H.n < 2 * N && (H.n - H.m) / H.n >= FINE_FIRST) continue;
+    out.push({ habit: h, words: w.words, goal: w.goal, n: H.n, m: H.m, loss: H.loss, j });
+  }
+  return out.sort((a, b) => b.loss - a.loss);
+}
+// the open habit that leads its id: the costliest open one, when the parent's own record reads fine or that habit holds more
+// than half of the parent's lost BB (HABIT_SHARE). A closed parent is left alone.
+function leadHabit(id, c = ownChances(id)) {
+  if (c.state === 'closed') return null;
+  const o = openHabits(id)[0], L = load().ids[id];
+  return o && (c.state === 'fine' || o.loss > HABIT_SHARE * L.loss) ? o : null;
+}
 export function chances(id) {
+  const c = ownChances(id), lead = leadHabit(id, c);
+  if (!lead) return c;
+  const j = lead.j, h = { before: j.before, now: j.now, now40: j.now40, n: lead.n, early: j.early, bar: j.bar, gate: j.gate, fam: 0, state: 'open', blocked: j.blocked || null, habit: lead.habit };
+  h.bar = barText(h);
+  return h;
+}
+function ownChances(id) {
   const L = load().ids[id];
   if (!L || !L.n) return { before: { pct: null, n: 0, k: 0 }, now: { pct: null, n: 0, k: 0 }, n: 0, early: true, bar: { path: null, need: null }, gate: { ok: true, you: { k: 0, n: 0 }, base: null }, state: 'open' };
   const j = judge(seqOf(L), loadState().ids[id], L.n, famSeqs(id));
   const S = loadState().ids[id];
   const c = { before: j.before, now: j.now, now40: j.now40, n: L.n, early: j.early, bar: j.bar, gate: j.gate, fam: familyOf(id).length > 1 ? 1 : 0, state: S && S.state === 'closed' ? 'closed' : j.state === 'fine' ? 'fine' : 'open', blocked: j.blocked || null };
+  // v11-leaks: at a very strong hand with no bet to face one button (bet) IS the play (measured: right 95-99% of the time), so
+  // nobody can beat it by 10 points. "Not a leak" there needs only the first window at 80%; a CLOSE still needs the gate.
+  if (id === BIG_CHECK && c.state === 'open' && L.n >= 2 * N && j.now.n >= N && j.before.n >= N && j.before.k / j.before.n >= FINE_FIRST) c.state = 'fine';
   c.bar = barText(c); // B-209: the one bar object of this leak; every screen renders c.bar
   return c;
 }
@@ -196,11 +243,19 @@ export function evaluate() {
   for (const id of RECORD_IDS) {
     const L = load().ids[id]; if (!L || !L.n) continue;
     const prev = st.ids[id], j = judge(seqOf(L), prev, L.n, famSeqs(id)), reopens = (prev && prev.reopens) || [];
-    if (j.closed) { st.ids[id] = { state: 'closed', before: j.before, now: j.now, at: Date.now(), total: L.n, shown: false, path: j.path, reopens, retain: { due: Date.now() + RETAIN_DAYS * 864e5, n: 0, k: 0 } }; out.push(id); }
+    if (j.closed && !openHabits(id).length) { st.ids[id] = { state: 'closed', before: j.before, now: j.now, at: Date.now(), total: L.n, shown: false, path: j.path, reopens, retain: { due: Date.now() + RETAIN_DAYS * 864e5, n: 0, k: 0 } }; out.push(id); }
     else if (j.reopened) st.ids[id] = { state: 'open', at: Date.now(), total: L.n, reopenedAt: L.n, shown: true, reopens: [...reopens, { at: Date.now(), total: L.n, closedAt: prev.at }].slice(-10), reopenSeen: false };
   }
+  // habits close and reopen by the same judge (state kept apart from the ids', so the ids' states stay as they were)
+  let hab = false;
+  for (const id of RECORD_IDS) for (const h of Object.keys((load().ids[id] || {}).habits || {})) {
+    const r = habitJudge(id, h); if (!r || r.H.n < 2 * N) continue;
+    const k = hkey(id, h), prev = habState()[k];
+    if (r.j.closed) { habState()[k] = { state: 'closed', at: Date.now(), total: r.H.n }; hab = true; }
+    else if (r.j.reopened) { habState()[k] = { state: 'open', at: Date.now(), total: r.H.n, reopenedAt: r.H.n }; hab = true; }
+  }
   st.rules = RULES;
-  if (out.length || Object.keys(st.ids).length) saveState();
+  if (out.length || hab || Object.keys(st.ids).length) saveState();
   return out;
 }
 export const closed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed').map(([id]) => id);
@@ -219,8 +274,8 @@ export function closedInfo(id) {
 // B-007: the sentence for a leak id, built from what he chose in his mistakes there (club-post-leaks.js leakWords)
 // v11-leaks: when one habit holds most of the leak's lost BB (club-post-leaks namedHabit: the one rule), the sentence, the spot
 // words and the closed words name that habit; otherwise the type's own. Every screen reads these three.
-export const habitNamed = (id) => namedHabit(id, load().ids[id]);
-export const wordsOf = (id) => { const L = load().ids[id] || {}, h = namedHabit(id, L); return h ? h.words : leakWords(id, L.acts, L.actLoss); };
+export const habitNamed = (id) => { const L = load().ids[id]; return (L && L.n ? leadHabit(id) : null) || namedHabit(id, L); };
+export const wordsOf = (id) => { const L = load().ids[id] || {}, h = habitNamed(id); return h ? h.words : leakWords(id, L.acts, L.actLoss); };
 export const spotOf = (id) => { const h = habitNamed(id); return h ? HABIT_WORDS[h.habit].spot : SPOT_WORDS[id]; };
 export const closedWordsOf = (id) => { const h = habitNamed(id); return h ? HABIT_WORDS[h.habit].closed : (CLOSED_WORDS[id] || wordsOf(id)); };
 // per-habit tallies of one id, for screens and tests: [{habit, n, m, loss, last, spot}]
@@ -345,8 +400,12 @@ export function setHandCount(fn) { handsFn = fn; }
 export const handsPlayed = () => Math.max(1, handsFn() || 0);
 const r1 = (x) => Math.round(x * 10) / 10;
 export function priceOf(id) {
-  const ids = load().ids, L = ids[id];
+  const L = load().ids[id];
   if (!L || !L.n) return null;
+  return priceFor(L.n, L.loss, L.maxLoss);
+}
+function priceFor(n, loss, maxLoss) {
+  const ids = load().ids, L = { n, loss, maxLoss };
   let pn = 0, pl = 0; for (const k of BOOK_IDS) { const x = ids[k]; if (x) { pn += x.n || 0; pl += x.loss || 0; } }
   const prior = pn ? pl / pn : 0, hands = handsPlayed();
   const shrunk = (L.loss + PRIOR_K * prior) / (L.n + PRIOR_K);
@@ -375,9 +434,14 @@ export function rankedLeaks() {
   for (const id of RECORD_IDS) {
     const L = load().ids[id];
     if (!L || !L.m || cl.has(id)) continue;
-    if (chances(id).state === 'fine') continue;
+    const c = chances(id); if (c.state === 'fine') continue;
     const p = priceOf(id);
     const hb = habitNamed(id);
+    if (c.habit && hb) { // led by an open habit (the parent's own record reads fine): the habit's own chances, mistakes and BB
+      const hp = priceFor(hb.n, hb.loss, 0);
+      out.push({ id, words: hb.words, habit: hb.habit, bb: hp.per100Hands, expected: hp.expected, perSpot: hp.perSpot, n: hb.n, m: hb.m, loss: r1(hb.loss), early: hb.n < PRICED_MIN, maxShare: 0, hands: hp.hands, unproven: isUnproven(id) });
+      continue;
+    }
     out.push({ id, words: wordsOf(id), habit: hb ? hb.habit : null, bb: p.per100Hands, expected: p.expected, perSpot: p.perSpot, n: L.n, m: L.m, loss: r1(L.loss), early: L.n < PRICED_MIN, maxShare: p.maxShare, hands: p.hands, unproven: isUnproven(id) });
   }
   return out.sort((a, b) => (a.unproven - b.unproven) || (a.early - b.early) || (a.early ? b.loss - a.loss : b.expected - a.expected)); // B-243: unproven last

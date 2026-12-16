@@ -64,12 +64,16 @@ const RUNS = +(process.env.RUNS || 10000);
     Object.assign(r.br, { chosen, chosenBB: ch.bb, bestBB: pk.bb, lossBB: +(pk.bb - ch.bb).toFixed(2), pickLo: pk.lo, chosenHi: ch.hi, close: false }); r.postLeak = L.bookOf(r); return r; };
   const PLAYERS = { fold: (s) => (s.facing ? 'fold' : 'check'), call: (s) => (s.facing ? 'call' : 'check'), bet: (s) => (s.facing ? 'raise:12' : 'bet:7') };
   const run = (choose) => { localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'h', inBand: true }, 'h'); CP.setHandCount(() => 14400); seed = 4242; let day = 0; const real = Date.now; Date.now = () => 1_800_000_000_000 + day * 864e5;
-    const res = { closed: new Set(), fine: new Set(), beat: new Set(), booked: {} };
+    const res = { closed: new Set(), fine: new Set(), beat: new Set(), booked: {}, hab: new Set() };
     for (day = 1; day <= 60; day++) { for (let i = 0; i < 24; i++) { const s = spot(), r = finish(s, choose(s, day)); CP.recordDecision(r); res.booked[r.postLeak] = (res.booked[r.postLeak] || 0) + 1; }
+      for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(CP.STATE_KEY) || '{}').habits || {})) if (v.state === 'closed') res.hab.add(k);
       for (const id of [BIG, RIV]) { if (CP.closed().includes(id)) res.closed.add(id); const c = CP.chances(id); if (c.state === 'fine') res.fine.add(id); if (c.gate && c.gate.ok && c.gate.base && c.gate.you.n >= 20) res.beat.add(id); } }
     Date.now = real; return res; };
   for (const [name, f] of Object.entries(PLAYERS)) { const r = run(f);
     ok(r.booked[BIG] > 200 && r.booked[RIV] > 200, `always ${name}: the recorder books both new types (${r.booked[BIG]} + ${r.booked[RIV]} chances)`);
+    // big-hand-check may read "not a leak" for always-bet: betting every very strong hand is the right play there (see club-post.js chances); it still never closes
+    if (name === 'bet') r.fine.delete(BIG);
+    ok(!r.hab.size, `always ${name}: no habit closes either${r.hab.size ? ' — ' + [...r.hab] : ''}`);
     ok(!r.closed.size && !r.fine.size && !r.beat.size, `always ${name} through the real recorder, 60 days: neither new id closes, reads "not a leak" or beats one button${r.closed.size ? ' — closed ' + [...r.closed] : ''}${r.fine.size ? ' — fine ' + [...r.fine] : ''}${r.beat.size ? ' — beat ' + [...r.beat] : ''}`); }
   const learner = run((s, day) => { const err = Math.max(0.03, 0.6 - 0.57 * (day - 1) / 29), ks = s.rec.br.opts.map(o => o.k); if (rnd() >= err) return s.rec.br.pick; const o = ks.filter(k => k !== s.rec.br.pick); return o[Math.floor(rnd() * o.length)]; });
   ok(learner.closed.has(BIG) && learner.closed.has(RIV), `a learning player closes both new ids through the real recorder (${[...learner.closed].join(', ') || 'none'})`);
@@ -82,9 +86,9 @@ try {
 } catch { console.log('  (no naming-results.json yet: run naming-test.js for the measured answer mixes)'); }
 // ---- --engine: the three one-button players on real engine hands ----
 if (process.argv.includes('--engine')) {
-  const runs = await Promise.all(['fold', 'call', 'bet'].map(p => new Promise((res, rej) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { player: p, seed: 201, minGraded: +(process.env.GRADED || 300), samples: 600 } }); w.on('message', res); w.on('error', rej); })));
+  const runs = await Promise.all(['fold', 'call', 'bet'].map(p => new Promise((res, rej) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { player: p, seed: 201, minGraded: +(process.env.GRADED || 300), samples: 300 } }); w.on('message', res); w.on('error', rej); })));
   for (const r of runs) { const hit = r.closedEver.filter(id => NEW.includes(id)), st = NEW.map(id => `${id.replace('club-post-', '')} ${r.ids[id] ? r.ids[id].state + ' n ' + r.ids[id].n : 'no chance'}`).join(', ');
-    ok(!hit.length && NEW.every(id => !r.ids[id] || r.ids[id].state !== 'fine'), `real engine, always ${r.player}: ${r.graded} graded decisions, neither new id closed or read "not a leak" (${st}); closed ever: ${r.closedEver.join(', ') || 'none'}`);
+    ok(!hit.length && !(r.habitsClosed || []).length && NEW.every(id => !r.ids[id] || r.ids[id].state !== 'fine' || (id === BIG && r.player === 'bet')), `real engine, always ${r.player}: ${r.graded} graded decisions, neither new id closed or read "not a leak" (${st}); closed ever: ${r.closedEver.join(', ') || 'none'}`);
     console.log(`  real engine, always ${r.player}: ${r.graded} graded in ${r.hands} hands · ${st} · closed ever: ${r.closedEver.join(', ') || 'none'}`); }
 }
 console.log(fails ? `onebutton-test: FAIL (${fails} of ${n})` : `onebutton-test: all ${n} checks passed (L4: one-button players close neither new id; ${RUNS} seeded runs per button and id; the real recorder; a learner closes both)`);

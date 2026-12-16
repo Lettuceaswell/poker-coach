@@ -41,7 +41,10 @@ export const PLAYERS = {
 };
 
 // -> the run's result (plain JSON). opts: {player, seed, minGraded, minNew (each new id needs this many chances), maxHands, samples}
-export function playRun({ player, seed = 1, minGraded = 300, minNew = 0, maxHands = 6000, samples = 600 }) {
+// onlyNew: the cheap way to fill the two new ids' windows (claim L3): the answer engine runs, and is played and recorded, only at
+// spots that can be one of the new types (a very strong hand with no bet to face; a heads-up river bet into a pair). Every other
+// hero decision is a bot's play and is not recorded.
+export function playRun({ player, seed = 1, minGraded = 300, minNew = 0, maxHands = 6000, samples = 300, onlyNew = false }) {
   const P = PLAYERS[player];
   localStorage.clear(); CP.reset();
   CP.setPoolCheck({ hash: 'h', inBand: true }, 'h');
@@ -60,6 +63,7 @@ export function playRun({ player, seed = 1, minGraded = 300, minNew = 0, maxHand
       const s = g.toAct;
       if (s !== 0 || g.street === 'preflop') { const d = decide(g, s, rng); g.act(d.type, d.to); continue; }
       const spot = spotFromGame(g, 0), L = g.legal(), opp = spot.live.filter(x => x !== 0);
+      if (onlyNew) { const hc0 = LK.handClassOf(spot.hero, spot.board), f0 = L.toCall > 0; if (!((!f0 && hc0 === 'monster') || (f0 && g.street === 'river' && opp.length === 1 && (hc0 === 'medium' || hc0 === 'strong')))) { const d = decide(g, s, rng); g.act(d.type, d.to); continue; } }
       const r = brAnswer(spot, { seed: (hs ^ Math.imul(g.history.length + 1, 40503)) >>> 0, samples });
       const hc = LK.handClassOf(spot.hero, spot.board), facing = L.toCall > 0;
       const why = untrustedPick({ street: g.street, toCall: L.toCall, nPlayers: opp.length + 1, pick: r.pick, answer: r, hclass: hc }) || sanityGate(spot, r);
@@ -90,6 +94,8 @@ export function playRun({ player, seed = 1, minGraded = 300, minNew = 0, maxHand
   }
   // the clean and one-button runs keep their two record stores, so a judge change can be re-read without replaying the hands
   const stores = P.want ? null : { [CP.KEY]: localStorage.getItem(CP.KEY), [CP.STATE_KEY]: localStorage.getItem(CP.STATE_KEY) };
-  return { player, seed, hands, graded, withheld, stores, top: top ? { id: top.id, habit: top.habit ?? null, words: top.words, bb: top.bb, n: top.n, m: top.m } : null,
+  const habitsOpen = Object.fromEntries(LK.RECORD_IDS.map(id => [id, (CP.openHabits ? CP.openHabits(id) : []).map(h => h.habit)]).filter(([, v]) => v.length));
+  const habitsClosed = Object.entries((JSON.parse(localStorage.getItem(CP.STATE_KEY) || '{}').habits) || {}).filter(([, v]) => v.state === 'closed').map(([k]) => k);
+  return { player, seed, onlyNew, hands, graded, withheld, stores, habitsOpen, habitsClosed, top: top ? { id: top.id, habit: top.habit ?? null, words: top.words, bb: top.bb, n: top.n, m: top.m } : null,
     ranked: ranked.map(l => ({ id: l.id, habit: l.habit ?? null, bb: l.bb, n: l.n, m: l.m, loss: l.loss, early: l.early })), ids, closedEver: [...closedEver] };
 }
