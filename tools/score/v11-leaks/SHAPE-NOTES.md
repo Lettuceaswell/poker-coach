@@ -1,0 +1,40 @@
+# SHAPE lane notes (gauge v11-leaks, branch leaks2/shape)
+
+## Claims
+| Claim | Status | Measured | Proof |
+|---|---|---|---|
+| S1 numbers | pass | 9 numbers exact on the hand-built fixture (0.6 per call, 50%, 66.7%, 50%, 57.1%, 8.1 BB, 7.3 BB, +610 and -25 BB per 100); each has n and reads "too few" under its floor; same values at 10x with every floor met | `shape-test.js` |
+| S2 sizing | pass | planted flagged 10/10 seeds (200/200 more), random 0/10 (0/200 more); 39 bets: nothing | `shape-test.js` |
+| S3 small pots | pass | loser at 60% pots won flagged 10/10; winner at 60% flagged 0/10 | `shape-test.js` |
+| S4 legible | pass | 15 screens (3 stores x 5 looks) at 390x844, 0 breaks on T1-T9; shots looked at | `shape-shots.js`, `shots/shape/` |
+| B1 | pass | see the test list below | |
+| B2 | pass | assisted, auto, withheld decisions, drills and 6-max hands change nothing (shape-test B2 block); the only graded input (value-bet flag) reads vs-this-table records only; nothing Balanced is read | `shape-test.js` |
+
+## The rules I chose (one line each)
+- **Wins small pots, loses the big ones:** 100+ hands he did not fold before the flop, won half or more of them, net result on those hands negative, average loss at least 1.5x average win.
+- **Calls much more than he bets or raises:** 100+ own postflop bets/raises/calls, ratio under 1.5 and the 95% bound (Wilson, on the bet share) under 2.
+- **Calls down too weak:** 100+ flops seen and 40+ showdowns, went to showdown 32% or more with the 95% lower bound over 28%, and won under 46% of them.
+- **Folds too easily:** 100+ flops seen and the 95% upper bound of went-to-showdown under 22%.
+- **Bet size gives the hand away:** 40+ own postflop bets/raises with a pair or better; Spearman rank correlation of hand class with size (% of pot) at least 0.3 and a one-sided permutation p of 0.01 or less (1,000 seeded shuffles).
+- **Bets too small with strong hands against callers (row 38):** 20+ graded vs-this-table bets with a strong hand or better, a likely calling station in the hand (fish + big fish weight 0.5+), the answer also a bet; half or more were smaller than the answer and cost over 0.5 BB, with the 95% lower bound over one third.
+- **Number floors:** 50 bets/raises/calls; 50 flops seen; 30 showdowns; 50 played hands; 10 hands won / 10 lost; 100 hands for the per-100 money split.
+
+## Files touched outside js/shape.js, js/shape-ui.js and the tests
+- `js/history.js` endHand: one line, `cur.foldStreet` (the street he folded on) so "saw the flop" is exact going forward.
+- `js/app.js`: one import line and one call inside `openClubLeaks` (`${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}` after `preHTML`). Not in the decision-record code.
+- `css/style.css`: one block of 10 rules appended at the end (`.shp-*`). No new colours: `var(--line)`, `var(--dim)`, the body colour.
+- `sw.js`: CACHE v102 -> v103, `js/shape.js` and `js/shape-ui.js` added to the file list.
+- `LOG.md` (two test rows + an entry), `SPEC.md` (one decision entry). `TODO.md` not touched (line 38 covers both lanes; left for the merge).
+
+## Decided myself (risks)
+1. **"Average pot won / lost" is his own result in the hand, not the pot size.** That is what makes "average loss bigger than average win" true to his money. The pot-size averages are in the data (`numbers.avgWon.pot`, `.avgLost.pot`) and tested, not shown.
+2. **"Pots won" is over hands he did not fold before the flop**, not over every hand dealt (8-handed, that would read about 15% for everyone). A walk in the big blind counts as a small pot won.
+3. **Hands with any assisted decision are left out of how-hands-ended numbers** (showdown, pots won, averages). With the coach set to "always", every hand is assisted and the block reads "too few hands"; the note under it says how many were left out. The per-100 money split counts every hand, as the ledger's win rate does.
+4. **Withheld decisions are left out of his choice counts** (claim B2 as written). They are mostly very strong hands facing a river bet, so this can pull bets-per-call slightly down. Measured effect not known on his real data.
+5. **Bets and raises per call reads logged decisions only.** A decision made while the coach data was still loading is not in the record (app.js `grade()` returns early), so it is not counted.
+6. **Old hands:** a folded hand that reached a flop with no fold in its record is "unknown" (live check: 3 of 36 hands would be unknown without the new field, 0 wrong). Only stored hands are read (the newest 400); hands retired into the ledger's day totals carry no showdown data and are not counted.
+7. **The showdown flags use thresholds from research row 49**, which come from 6-max and full-ring sources. In a loose 8-max game the real edges may sit elsewhere. They are flags with stated counts, and the ranges on screen are labelled "most winning players", never a grade.
+8. **The sizing test mixes bets and raises** (a raise's % of pot is on a different scale) and all streets. Only "bigger with stronger" is flagged; the reverse habit is not.
+9. **The block is on "Why you're losing" only**, not also on Analysis > Leaks (say it once). One call to add it there if wanted.
+10. **tools/text-shots.js cannot be pointed at this block** (it drives the Why sheet and needs the spot card). `shape-shots.js` applies the same kinds of rule in the page (sizes, contrast, lines, no figure twice) plus the S4 ones.
+11. With all five flags the block is about two screens long at phone size.

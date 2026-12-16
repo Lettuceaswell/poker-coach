@@ -433,6 +433,18 @@ Lead notes: the drills lane added maniac call-down contrast items to the Ladder 
 - Kept withheld: multiway bets with one pair or nothing (C5, C8), every multiway raise, river raises, multiway river calls, bluffs into a station.
 - Rejected design: also requiring the engine's tougher pool to bet (38 of 48 shown, under the frozen 90%). The cost against that pool is reported by the test instead (1.38 BB mean, 3.32 max).
 - 2026-12-16 (gauge v11-mwr): a multiway raise on the flop or turn with a very strong hand facing a bet is shown and graded too (R1-R5 pass). River raises, and raises with one pair or nothing, stay withheld.
+### Whole-game shape numbers and the sizing habit (2026-12-15, gauge v11-leaks, lane SHAPE)
+Verdicts delegated by Levi (/your-call, 2026-12-15); approved scope items 3 (sizing as its own leak) and 4 (whole-game shape numbers). Claims S1-S4, B1, B2 frozen in `tools/score/v11-leaks/claims.md` before the build.
+- Decision: one block, "How you play overall", on the ClubWPT leaks screen under the leak list. One source: `js/shape.js` (pure, stored ClubWPT hands in). Hands and results are the same stored hands the ledger counts; shape.js adds only what the ledger does not count.
+- Decision: a published "healthy range" is never a grade. It shows as small "most winning players: X to Y" text with no colour; the sources disagree and none is for 8-max (research section 4).
+- Decision: every number has a floor and reads "too few hands" under it; every flag has a higher floor and shows nothing under it. A flag also needs its 95% bound clear of the winners' range where it is a rate, so noise alone cannot fire it.
+- Decision: "pots won" and the average win / loss are over hands he did not fold before the flop (a walk counts as a small pot won); the averages are his own result in BB, not the pot size (the pot size is kept in the data as `pot`).
+- Decision: his choices never read assisted, auto or withheld decisions; a hand with any assisted decision is left out of how-hands-ended numbers. The per-100 money split counts every hand, like the ledger's win rate.
+- Decision: an old hand whose fold street is not in the record is "unknown", never guessed. New hands store `foldStreet`.
+- Sizing habit rule: Spearman rank correlation between hand class (weak pair .. monster) and bet size as % of pot, over his own postflop bets and raises with a pair or better; flagged at rho >= 0.3 with a one-sided permutation p <= 0.01 (1,000 seeded shuffles); nothing under 40 such bets. Measured: planted 10/10 and 200/200 seeds, random 0/10 and 0/200.
+- Built as well: "bets too small with strong hands against callers" (row 38), only from graded vs-this-table bets where the answer was also a bet and a likely calling station was in the hand.
+- Not built: the opposite sizing habit (big with weak hands), a scared small bet multiway (row 44), a "losing without showdown" flag (row 51: the number is shown, no flag; no source gives a threshold).
+
 ## The high score: Table Rating (Feature Swipe, 2026-12-14, ROADMAP phase B) (Y, all 10 + 1)
 Levi: "I love it. Implement it all." Claude orders the work (PHASE-B.md).
 1. Table Rating on Home: one Glicko-2 number with its ± band and a trend line; graded first-sight decisions on trusted spots, coach off.
