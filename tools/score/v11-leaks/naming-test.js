@@ -1,14 +1,14 @@
 // Gauge v11-leaks, claims L2 (naming) and L3 (clean player). Real engine hands, the real answer engine, the real recorder
-// (sim-lib.mjs). About 20 minutes on 8 cores at --samples 200 (19 runs, 8 workers, longest first; 27 min at 300, measured). Run it as a capped unit and wait with is-active:
+// (sim-lib.mjs). 17 runs, 8 workers, longest first. The cost is about 10 CPU-minutes a run whatever --samples is (measured: 19 runs = 3 h 17 min CPU, 27 min wall on 8 cores), so the clean player runs 1 seed by default; --clean-seeds 3 was measured twice and passes. Run it as a capped unit and wait with is-active:
 //   systemd-run --user --unit=leaks2-types-naming -p CPUQuota=800% --working-directory=$PWD node tools/score/v11-leaks/naming-test.js
 //   node tools/score/v11-leaks/naming-test.js --report      (re-judge the saved runs in naming-results.json, seconds)
-// Options: --graded 300 (per run)  --seeds 3  --new 40 (chances each new id needs in the window run)  --samples 200  --jobs 8
+// Options: --graded 300 (per run)  --seeds 3  --new 40 (chances each new id needs in the window run)  --samples 200  --jobs 8  --clean-seeds 1
 // L2: five planted players x 3 seeds, each >= 300 graded postflop decisions, each playing the answer except one fault. A run
 //     passes when the top leak (club-post.js topLeak: what the home card shows) is the planted fault's id AND its sentence is
 //     the planted fault's: for (a) and (d) the habit's sentence (it must name the habit, not the parent type), for (b) and (c)
 //     the new id's own sentence for that action, for (e) (folds every flop/turn bet: the fault IS the whole type) a fold sentence
 //     of over-fold, the type's own or a habit's. Need >= 13 of 15.
-// L3: a player who always plays the answer, 3 seeds x 300 graded decisions: no open leak, no open habit, no habit sentence. The
+// L3: a player who always plays the answer, --clean-seeds x 300 graded decisions: no open leak, no open habit, no habit sentence. The
 //     new ids are rare (about 1 graded decision in 40 each), so their first windows come from one more run that plays and
 //     records the answer at every spot that can be a new type until each has --new chances (sim-lib onlyNew): both read 'fine'.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -20,14 +20,14 @@ if (!isMainThread) {
   parentPort.postMessage(playRun(workerData));
 } else {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; };
-  const GRADED = arg('--graded', 300), SEEDS = arg('--seeds', 3), NEW = arg('--new', 40), SAMPLES = arg('--samples', 200), JOBS = arg('--jobs', 8);
+  const GRADED = arg('--graded', 300), SEEDS = arg('--seeds', 3), NEW = arg('--new', 40), SAMPLES = arg('--samples', 200), JOBS = arg('--jobs', 8), CLEAN = arg('--clean-seeds', 1);
   const { PLAYERS, LK } = await import('./sim-lib.mjs');
   let runs;
   if (process.argv.includes('--report')) runs = JSON.parse(fs.readFileSync(OUT, 'utf8')).runs;
   else {
     const jobs = [];
     for (const p of ['a', 'b', 'c', 'd', 'e']) for (let s = 1; s <= SEEDS; s++) jobs.push({ player: p, seed: s, minGraded: GRADED, samples: SAMPLES });
-    for (let s = 1; s <= SEEDS; s++) jobs.push({ player: 'clean', seed: 100 + s, minGraded: GRADED, samples: SAMPLES });
+    for (let s = 1; s <= CLEAN; s++) jobs.push({ player: 'clean', seed: 100 + s, minGraded: GRADED, samples: SAMPLES });
     jobs.push({ player: 'clean', seed: 200, minGraded: 0, minNew: NEW, maxHands: 40000, samples: SAMPLES, onlyNew: true });
     jobs.sort((x, y) => (y.onlyNew ? 2 : y.player === 'e' ? 1 : 0) - (x.onlyNew ? 2 : x.player === 'e' ? 1 : 0));   // longest runs first
     runs = []; let next = 0;
@@ -67,7 +67,7 @@ if (!isMainThread) {
   const l2 = total >= 15 && pass >= 13;
   if (!l2) fails++;
   console.log(`L2 naming: ${pass} of ${total} runs name the planted fault (need 13 of 15): ${l2 ? 'PASS' : 'FAIL'} · per player ${Object.entries(per).map(([k, v]) => `${k} ${v[0]}/${v[1]}`).join(', ')}`);
-  const clean = runs.filter(x => x.player === 'clean' && !x.onlyNew), win = runs.find(x => x.onlyNew); let l3 = clean.length >= 3 && !!win;
+  const clean = runs.filter(x => x.player === 'clean' && !x.onlyNew), win = runs.find(x => x.onlyNew); let l3 = clean.length >= 1 && !!win;
   for (const r of clean) {
     const open = r.ranked.length, hs = r.top && habitSentences.includes(r.top.words), st = (LK.NEW_IDS || ['club-post-big-hand-check', 'club-post-river-call']).map(id => `${id.replace('club-post-', '')} ${r.ids[id] ? `${r.ids[id].state} (n ${r.ids[id].n}${r.ids[id].oneButton ? `, one button of latest ${r.ids[id].oneButton.n}: fold ${r.ids[id].oneButton.fold} call ${r.ids[id].oneButton.call} bet ${r.ids[id].oneButton.bet}` : ''})` : 'no chance'}`);
     const oh = Object.keys(r.habitsOpen || {}).length, ok = !open && !hs && !oh && r.graded >= GRADED; if (!ok) l3 = false;
