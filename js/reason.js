@@ -492,7 +492,7 @@ export function lookAtHTML(sp) {
   return `<div class="look-at" data-look-at><span class="la-h">Look at</span>${chips.join('')}</div>`;
 }
 // the rule card without its tap (replay steps, orbit review): stored records keep only the next-time string, so it is parsed
-export function ruleMiniHTML(next, head = 'Next time') {
+export function ruleMiniHTML(next, head = 'Next time', acted = false) { // acted: v103 used it here without declaring it (replay and orbit review threw); the mini card has no Hand/Spot rows above it, so the IF stays
   const P = ruleParts(next);
   if (!P) return `<p class="why-next" data-next>${escH(next || '')}</p>`;
   return `<div class="sc-rule sc-rule-mini why-next" data-next><span class="sc-rule-h">${escH(head)}</span>`

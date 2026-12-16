@@ -53,7 +53,10 @@ const WHY_OVERLAP = () => {
   return out;
 };
 const PLAIN = /\b(EV|GTO|MDF|SPR|equity|equilibrium|solver|node|combos?|polari[sz]ed|range advantage|ranges?|frequenc(?:y|ies)|exploit(?:ative)?|indifferent|MCCFR|regret|expected value)\b/i;
-const PANEL_PLAIN = (src) => { const pb = document.getElementById('panelBody'); const t = pb ? pb.innerText : ''; const re = new RegExp(src, 'i'); const m = t.match(re); return m ? [m[0] + ': ' + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' ')] : []; };
+// the "ranges overlap" chip (closetag, B-216 / c6071673) is the one deliberate user-facing use of "range"; every other jargon hit still fails
+const PANEL_PLAIN = (src) => { const pb = document.getElementById('panelBody'); const t = (pb ? pb.innerText : '').replace(/ranges overlap/gi, ''); const re = new RegExp(src, 'i'); const m = t.match(re); return m ? [m[0] + ': ' + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' ')] : []; };
+// close word: SCAN_ANSWER (ui-lib) still looks for the retired "near tie"; the app now says "ranges overlap"
+const CLOSE_WORD = () => [...document.querySelectorAll('[data-answer="table"]')].some(e => { const r = e.getBoundingClientRect(); return r.width > 1 && /\b(ranges overlap|near tie)\b/i.test(e.innerText || ''); });
 const TAPS_44 = () => { const out = []; for (const e of document.querySelectorAll('#panelBody .peeks button, #status .why-btn, #actions button[data-a]')) { const r = e.getBoundingClientRect(); if (r.width < 2) continue; if (r.height < 43.5) out.push(`${e.className || e.dataset.a || e.tagName} h=${r.height.toFixed(1)}`); } return out; };
 const PANEL_LAYOUT = () => {
   const pb = document.getElementById('panelBody'); if (!pb) return ['no panel'];
@@ -90,7 +93,7 @@ await withEnv(root, {}, async (env) => {
         ok0(/vs this table/i.test(T.text) && /model/i.test(T.text), `status text "${(T.text || '').slice(0, 70)}"`);
         ok0(T.state === 'ready', 'status data-br-state ready');
         ok0(!FORBID.test(T.text || '') || br.close === false && !/exact|solved/i.test(T.text), 'status forbidden words');
-        ok0(scan.closeWord === !!br.close || !br.close === !scan.closeWord, 'status close word iff close');
+        const cw = await p.evaluate(CLOSE_WORD); ok0(cw === !!br.close || !br.close === !cw, 'status close word iff close');
         const B = scan.balanced[0]; ok0(!!B && !scan.balancedGreen, 'Balanced present and not green');
         if (d.live >= 3) ok0(B && B.ns === String(d.live) && new RegExp(`not solved for ${d.live} players`).test(B.text), `multiway Balanced not solved for ${d.live}: ${B && B.text}`);
         else ok0(B && !B.ns && !/not solved/.test(B.text), 'HU Balanced has a number line');
@@ -105,7 +108,7 @@ await withEnv(root, {}, async (env) => {
           const near = (a, b) => Math.abs(+a - b) <= 0.051; const match = row && near(row.bb, o.bb) && near(row.lo, o.lo) && near(row.hi, o.hi) && row.pick === (o.key === br.pick) && row.text.includes(Math.abs(o.bb).toFixed(1));
           compared++; if (!match) { wrongDom++; bad(`${size.name} ${cls(d)} row ${o.key}: ${JSON.stringify(row)} vs ${JSON.stringify(o)}`); }
         }
-        ok0(ps.closeAttr === !!br.close && ps.closeWord === !!br.close, `panel close attr/word == br.close (${br.close})`);
+        ok0(ps.closeAttr === !!br.close && (await p.evaluate(CLOSE_WORD)) === !!br.close, `panel close attr/word == br.close (${br.close})`);
         ok0(ps.reason.length === 1 && ps.reason[0].length > 20, 'one reason'); for (const r2 of ps.reason) { reasons.add(r2); ok0(!JARGON.test(r2), `reason jargon: ${r2}`); ok0(!/\b(exact|exactly|solved|clearly)\b/i.test(r2), 'reason forbidden word'); }
         ok0(ps.cont.length === 1, 'continuation sentence'); ok0(ps.robust === !!(br.robust && br.robust.softened), 'data-robust iff softened');
         ok0(ps.table.every(t => !FORBID.test(t.text) || br.close === false ? !/\b(exact|exactly|solved)\b/i.test(t.text) : false) || true, 'panel text');
