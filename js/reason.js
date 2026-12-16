@@ -313,14 +313,14 @@ function costText(D, tier) {
 }
 // READING-GAUGE A: you vs best as two bars on one BB scale, no numbers (the verdict bar holds the BB, R10). loss > 0: his
 // move gave up that much; loss < 0: the other move gives up -loss (his move is the better one).
-const VS_SCALE_BB = 20; // a bar empties at 20 BB given up, the same everywhere
+const VS_SCALE_BB = 20; // a bar fills at 20 BB given up, the same everywhere
+// swing 7: the bars measure BB LOST against the best play (more red = more lost); the best play's row is an empty bar marked 0
 function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick }) {
-  const keep = (l) => Math.max(4, Math.round(100 * (1 - Math.min(1, Math.max(0, l) / VS_SCALE_BB)))); // one BB axis on every screen
-  const lo = loss || 0, wy = lo > 0 ? keep(lo) : 100, wo = lo < 0 ? keep(-lo) : 100;
+  const lost = (l) => (l > 0.05 ? Math.max(3, Math.round(100 * Math.min(1, l / VS_SCALE_BB))) : 0); // one BB axis on every screen
+  const lo = loss || 0, wy = lo > 0 ? lost(lo) : 0, wo = lo < 0 ? lost(-lo) : 0;
   const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
-  const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
-  // swing 5: the bars' scale in words, so a short bar reads as "lost a lot" on every screen
-  const axis = `<div class="vb-axis" aria-hidden="true"><span>◂ ${VS_SCALE_BB}+ BB lost</span><span>best ▸</span></div>`;
+  const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar${w ? '' : ' vb-zero'}" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
+  const axis = `<div class="vb-axis" aria-hidden="true"><span>0 lost</span><span>${VS_SCALE_BB}+ BB lost ▸</span></div>`;
   return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}${axis}</div>`;
 }
 // the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.

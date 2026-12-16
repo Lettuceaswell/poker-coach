@@ -1778,3 +1778,11 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .sc-verdict .sc-tier .sc-streak { display: block; margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: inherit; opacity: .9; animation: none; }
 .sc-verdict .sc-tier .sc-tally, .sc-verdict .sc-tier .sc-tally-only .sc-tally { color: inherit; font-weight: 600; }
 .sc-run-line { margin: -4px 0 10px; font-size: 14px; } .sc-run-line .sc-streak { display: inline; }
+/* swing 7: loss bars. An empty bar (0 lost) shows a dot at zero; the best play's dot is green */
+.sc-vsbars .vb-bar { overflow: visible; position: relative; }
+.sc-vsbars .vb-zero::before { content: ''; position: absolute; left: 0; top: -2px; width: 14px; height: 14px; border-radius: 50%; background: #8a8a94; }
+.sc-vsbars .vb-pick .vb-zero::before { background: var(--go); }
+.sc-vsbars .vb-axis span:first-child { order: 0; }
+/* the set's progress + rating move in the Next bar */
+.drill-next-bar .nb-status { margin: 0 0 8px; }
+.drill-next-bar .nb-status .rv-prog, .drill-next-bar .nb-status .rv-rate { margin: 0 0 6px; }

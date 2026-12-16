@@ -165,7 +165,7 @@ export function installClubLessons(ctx) {
         <button class="btn ghost rv-more" type="button" data-show-numbers aria-expanded="false">Show numbers</button>
         <div class="rv-numbers" data-numbers data-collapsed>${bal}</div>`;
       wireNumbers(v);
-      nextBar(v); persist();
+      nextBar(v);
     });
   }
   function refresherItem() { // one read-the-table refresher (text only; the live drill lives in Read the table)
@@ -350,7 +350,7 @@ export function installClubLessons(ctx) {
       // the set's progress on every reveal (Duolingo's lesson bar), with a run of right answers named
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
       const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}</span></div>`;
-      v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${rateHTML}${comboHTML}${sureHTML}
+      v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${sureHTML}
         <details class="sc-extra rv-more-all" data-rv-more><summary>More: every option in BB, the reads, the habit</summary>
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
@@ -359,6 +359,8 @@ export function installClubLessons(ctx) {
         ${hab.own ? `<p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p>` : ''}</div></details>`;
       wireNumbers(v);
       nextBar(v);
+      // swing 7: the set's progress and the rating move ride in the Next bar (Duolingo's always-visible lesson bar); under the card they hid behind Next
+      { const nb = v.querySelector('.drill-next-bar'); if (nb) nb.insertAdjacentHTML('afterbegin', `<div class="nb-status">${rateHTML}${comboHTML}</div>`); }
       persist();
       landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
