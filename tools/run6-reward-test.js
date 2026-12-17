@@ -52,8 +52,11 @@ for (const [name, L] of Object.entries(LEARN)) {
   for (let r = 0; r < runs; r++) { const c = simulate(L, r); for (const k of KEYS) { tot[k] += c[k]; if (c[k] > 0) runsWith[k]++; } }
   out[name] = { tot, runsWith };
 }
-// streak: the app has no streak-of-days reward at all (AGENTS rule); prove it by grep
-const streakHits = ['js/reward.js', 'js/progress.js', 'js/app.js', 'js/drills.js', 'js/postflop-drills.js'].filter(f => /streak/i.test(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')));
+// streak: allowed only in its earned form (SPEC 2026-12-17 reverses the old "no streak" rule): a day is marked only by a right answer.
+// Prove it by source: every notePractice() call sits behind a right-answer condition.
+const src = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const unearned = ['js/drill-coach.js', 'js/concepts.js', 'js/app.js', 'js/reward.js', 'js/progress.js', 'js/drills.js', 'js/postflop-drills.js']
+  .flatMap(f => src(f).split('\n').filter(l => /notePractice\(\)/.test(l) && !/if \((right|right > 0)\) notePractice\(\)/.test(l)).map(l => f + ': ' + l.trim().slice(0, 60)));
 let fail = 0; const chk = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) fail++; };
 console.log(JSON.stringify(out, null, 1));
 const st = out.stagnant, im = out.improving;
@@ -64,5 +67,5 @@ for (const k of ['accuracy-up', 'reward-tier', 'personal-best']) {
 console.log('stagnant gauge seed 710002 run 0: ' + JSON.stringify(simulate(LEARN.stagnant, 0)));
 chk(simulate(LEARN.stagnant, 0)['reward-tier'] === 0 && simulate(LEARN.stagnant, 0)['personal-best'] === 0, 'stagnant gauge seed (run 0) earns 0');
 chk(st.tot['attr-missing'] + im.tot['attr-missing'] === 0, 'every rendered reward carries data-earned');
-chk(streakHits.length === 0, 'no streak reward exists in ' + 'reward/progress/app/drills' + (streakHits.length ? ' (found in ' + streakHits + ')' : ''));
+chk(unearned.length === 0, 'the streak is earned: a day counts only with a right answer' + (unearned.length ? ' (unguarded: ' + unearned.join(' | ') + ')' : ''));
 console.log(fail ? `FAIL ${fail}` : 'ALL PASS'); process.exit(fail ? 1 : 0);

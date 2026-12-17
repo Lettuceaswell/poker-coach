@@ -8,14 +8,30 @@
 // the one decision that earned it, then the bar to the next goal).
 //
 // Rivals are the simulated learners of the frozen climb gauge (tools/score/v9/proposal.json, 60 days, 30 runs, mean final
-// rating). The names are ours. A rival's number is what that way of playing ends at, so passing one is a real statement.
+// rating). A rival's number is what that way of playing ends at, so passing one is a real statement. v117 (Levi 2026-12-17, "make sure
+// Sam doesn't feel random"; gauge v14-pull K1): each one is cast as the table type that plays that way, with the type's seat badge,
+// a face (img/faces, drawn locally with Z-Image Turbo), a Chess.com-style bio and a Pokemon-gym-style "how to beat" and defeat line.
+// persona = the js/bots.js CLUB_PERSONAS key whose regulars are "like him at your tables" (js/roster.js).
 export const RIVALS = [
-  { id: 'bea', name: 'Bet-Every-Hand Bea', short: 'Bea', r: 921, does: 'bets every hand' },
-  { id: 'al', name: 'Calling Cal', short: 'Cal', r: 1235, does: 'calls everything' },
-  { id: 'sam', name: 'Stuck Sam', short: 'Sam', r: 1347, does: 'stopped learning' },
-  { id: 'carl', name: 'Check-Fold Carl', short: 'Carl', r: 1503, does: 'never bets' },
-  { id: 'kim', name: 'Climbing Kim', short: 'Kim', r: 1683, does: 'kept learning for 60 days' },
+  { id: 'bea', face: 'bea', name: 'Bea', short: 'Bea', r: 921, persona: 'maniac', type: 'Maniac', does: 'bets every hand', plays: 'Raises every hand',
+    line: 'Bets and raises almost every hand.', bio: "Hi, I'm Bea! Folding is boring, so I don't. Flinch and I'll take the pot.",
+    beat: 'Call her down with good hands. Let her bluff into you.', lose: "Okay, okay. Maybe I'll fold one. Tomorrow.", passLine: 'You beat wild bettors' },
+  { id: 'al', face: 'cal', name: 'Cal', short: 'Cal', r: 1235, persona: 'fish', type: 'Station', does: 'calls everything', plays: 'Calls everything',
+    line: 'Calls everything, folds almost nothing.', bio: "Hey, I'm Cal. I didn't drive here to fold. Show me what you've got!",
+    beat: "Never bluff him. Bet your good hands big; he'll pay.", lose: 'Huh. You had it every time?', passLine: 'You beat the callers' },
+  { id: 'sam', face: 'sam', name: 'Sam', short: 'Sam', r: 1347, persona: 'casual', type: 'Casual', does: 'learned the basics, then stopped', plays: 'Bets big with real hands',
+    line: 'Bets big only with a real hand.', bio: 'Sam here. I watched a few streams and I play Saturdays. Good enough, right?',
+    beat: "Don't pay off his big bets.", lose: "Alright, you've clearly been practicing.", passLine: 'You beat casuals' },
+  { id: 'carl', face: 'carl', name: 'Carl', short: 'Carl', r: 1503, persona: 'nit', type: 'Nit', does: 'never bets', plays: 'Never bluffs',
+    line: 'Waits for great hands, never bluffs.', bio: "I'm Carl. I've been waiting for pocket aces since 1987. When I bet, believe me.",
+    beat: 'Steal his blinds. When he finally bets big, fold.', lose: 'Hmph. Lucky cards, I expect.', passLine: 'You beat the rocks' },
+  { id: 'kim', face: 'kim', name: 'Kim', short: 'Kim', r: 1683, persona: 'reg', type: 'Regular', does: 'kept learning for 60 days', plays: 'Few leaks',
+    line: 'Studies every day. Few leaks.', bio: 'Kim. Four tables, every session reviewed. Want my seat? Earn it.',
+    beat: 'No trick. Make fewer mistakes than she does.', lose: 'Good. See you at the next table.', passLine: 'You beat the regulars' },
 ];
+export const pron = (x) => (x.id === 'kim' || x.id === 'bea' ? 'her' : 'him');
+export const TYPE_CLS = { Maniac: 'man', Station: 'sta', Casual: 'cas', Nit: 'nit', Regular: 'reg' };
+export const FACE = (x, v = '') => `img/faces/${x.face || x}${v ? '-' + v : ''}.webp`;
 // Arenas = the stages his exams open (js/stage.js NAMES; js/exams.js marks). An arena's mark is its exam's rating bar.
 export const ARENAS = [
   { exam: 2, mark: 1450, name: 'The loose table', sub: 'Win off players who call too much, limp in and bet wild.', stage: 3 },
@@ -24,7 +40,9 @@ export const ARENAS = [
 ];
 export const MEANINGS = {
   rating: 'Your Table Rating: a score for your choices at loose tables. Right answers raise it, misses lower it.',
-  rival: (x) => `${x.name}: a practice player we simulated for 60 days. Someone who ${x.does} ends near ${x.r}.`,
+  rival: (x) => `${x.name} plays like a ${x.type.toLowerCase()} at your tables. A player who ${x.does} ends near ${x.r} on your spots (simulated for 60 days).`,
+  type: (x) => `${x.type}: ${x.plays.toLowerCase()}. One of the player types at your ClubWPT tables.`,
+  streak: 'Days in a row you practised. It lights when you get a new spot right today.',
   arena: (a) => `${a.name}: your next big goal. ${a.sub} Reach ${a.mark}${a.exam ? ', then pass the weekly test there' : ''}.`,
   stage: 'Your stage: New, Learning, Steadying, Beating the loose table, Crushing it, Aiming higher. Passing the next goal and its weekly test moves you up one.',
   leak: 'Your top leak: the mistake that costs you the most at loose tables, in big blinds lost per 100 hands. Today\'s step drills it.',
@@ -70,24 +88,63 @@ export function stepText(s0) {
   return { t, sub, cost };
 }
 
-const stoneHTML = (x, cls = '') => {
-  if (x.kind === 'fixed') return `<li class="rd-stone rd-fixed ${cls}" data-stone="fixed" data-meaning="${esc(MEANINGS.fixed(x.name))}"><i aria-hidden="true">${CHECK}</i><span><b>${esc(x.name)}</b></span></li>`;
-  return `<li class="rd-stone rd-rival ${cls}" data-stone="${x.id}" data-r="${x.r}" data-meaning="${esc(MEANINGS.rival(x))}"><i aria-hidden="true">${cls === 'rd-passed' ? CHECK : esc(x.short[0])}</i><span><b>${esc(x.name)} · ${x.r}</b>${cls === 'rd-passed' ? '' : `<small>${esc(x.does)}</small>`}</span></li>`;
-};
-// the whole Home face. m = roadModel(), step = {kind, label, min}, opts.playLabel (the Play button's game name)
-export function homeHTML(m, step) {
-  const st = stepText(step), fill = fillOf(m), C = 2 * Math.PI * 30;
-  const ring = `<svg class="rd-ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="rd-ring-bg"/><circle cx="36" cy="36" r="30" class="rd-ring-fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - fill)).toFixed(1)}" transform="rotate(-90 36 36)"/></svg>`;
-  const hero = m.r == null
-    ? `<div class="rd-hero-t"><span class="rd-k" data-meaning="${esc(MEANINGS.rating)}">Table Rating</span><b class="rd-none">No score yet</b><small>15 spots give you your first one</small></div>`
-    : `<div class="rd-hero-t"><span class="rd-k" data-meaning="${esc(MEANINGS.rating)}">Table Rating${m.provisional ? ' · still settling' : ''}</span><b class="rd-to" data-what>Skill at loose tables</b><small>${m.stage ? `<span data-stage data-meaning="${esc(MEANINGS.stage)}">${esc(m.stage)}</span>` : ''}${m.stage && m.nextRival ? ' · ' : ''}${m.nextRival ? `<span data-next-rival="${m.nextRival.id}">${R(m.nextRival.r - m.r)} more to pass ${esc(m.nextRival.short)}</span>` : ''}</small></div>`;
-  const arena = `<div class="rd-arena" data-arena="${m.arena.stage}" data-mark="${m.arena.mark}" data-meaning="${esc(MEANINGS.arena(m.arena))}"><span class="rd-ak"${m.toArena != null ? ` data-to-arena="${m.toArena}"` : ''}>Next goal${m.toArena != null ? ` · ${m.toArena} to go` : ` · ${m.arena.mark}`}</span><b>${esc(m.arena.name)}</b><span class="rd-seats" aria-hidden="true">${'<i></i>'.repeat(7)}<i class="me"></i></span></div>`;
-  const you = `<li class="rd-stone rd-you" data-stone="you" data-meaning="${esc(MEANINGS.you)}"><i aria-hidden="true">You</i><span><b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : R(m.r)}</b></span></li>`;
-  const road = `<ol class="rd-road" data-road>${m.ahead.map(x => stoneHTML(x)).join('')}${you}${m.passed.slice(0, 1).map(x => stoneHTML(x, 'rd-passed')).join('')}</ol>`;
-  return `<button id="roadHero" class="rd-hero" type="button" data-road-hero data-rating="${m.r == null ? '' : R(m.r)}" aria-label="Your Table Rating${m.r == null ? '' : ' ' + R(m.r)}: see how it moved"><span class="rd-ringw">${ring}<b class="rd-num" data-road-num>${m.r == null ? '?' : R(m.r)}</b>${m.r == null ? '' : `<small class="rd-ringl" data-ring-to="${m.arena.mark}">to ${m.arena.mark}</small>`}</span>${hero}</button>
-  <div class="rd-mid">${arena}${road}</div>
-  <div class="rd-foot"><button id="roadStep" class="rd-go" type="button" data-next-step="${step.kind}"><b>${esc(st.t)}</b>${st.sub ? `<small>${esc(st.sub)}</small>` : ''}</button>
-  ${st.cost ? `<p class="rd-why rd-leak" data-leak-cost="${st.cost}" data-meaning="${esc(MEANINGS.leak)}">Top leak: −${st.cost} BB per 100 hands</p>` : ''}<p class="rd-why" data-meaning="${esc(MEANINGS.step)}">New spots you get right move you up.</p></div>`;
+const TROPHY = '<svg class="rj-trophy" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 2.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3zm10 4v4a3 3 0 0 0 2-2.8V7h-2zM5 7v1.2A3 3 0 0 0 7 11V7H5z"/></svg>';
+const FLAME = '<svg class="rj-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.2A5.1 5.1 0 0 1 12 17.5 5.1 5.1 0 0 1 7 12.2c0-2 1-3.4 2.1-4.4.2 1.7 1 2.8 2.2 3.2C11 7.8 11.3 4.6 12 2z"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>';
+export const faceHTML = (x, size, { v = '', cls = '' } = {}) => `<span class="rj-face rj-${TYPE_CLS[x.type] || 'you'} ${cls}" style="--s:${size}px"><img src="${FACE(x, v)}" alt="" width="${size}" height="${size}" decoding="async"></span>`;
+const YOU = { face: 'you', type: '' };
+export const badgeHTML = (x) => `<span class="rj-badge rj-b-${TYPE_CLS[x.type]}" data-meaning="${esc(MEANINGS.type(x))}">${esc(x.type)}</span>`;
+const locked = (x, m) => x.r >= m.arena.mark; // above the next arena: hidden until he gets there (gym leaders above you are unknown)
+const silHTML = (x, size) => `<span class="rj-sil" style="--s:${size}px"><img src="${FACE(x, 'sil')}" alt="" width="${size}" height="${size}"><i>${LOCK}</i></span>`;
+// the arena: the cast seated at the table he is climbing to, and the one bar (from the last passed rival to the mark) with the next rival pinned on it
+function arenaHTML(m) {
+  const seats = [...RIVALS].sort((a, b) => a.r - b.r).slice(0, 5), lo = m.floor == null ? 1000 : m.floor, hi = m.arena.mark;
+  const pct = (v) => Math.max(0, Math.min(100, (100 * (v - lo)) / Math.max(1, hi - lo))).toFixed(1);
+  const pin = m.nextRival && m.nextRival.r < hi && m.r != null ? `<span class="rj-pin" style="left:${pct(m.nextRival.r)}%">${faceHTML(m.nextRival, 22)}</span>` : '';
+  const go = m.toArena != null ? `<span class="rj-go-l" data-to-arena="${m.toArena}">${m.toArena} to go</span>` : `<span class="rj-go-l">Your first score starts the climb</span>`;
+  return `<button class="rj-arena" type="button" data-arena="${m.arena.stage}" data-mark="${m.arena.mark}" data-open-regulars aria-label="${esc(m.arena.name)}: the regulars">
+    <span class="rj-ah"><small>Next</small> ${esc(m.arena.name)}</span>
+    <span class="rj-seats">${seats.map((x, i) => `<span class="rj-seat" style="--i:${i}">${locked(x, m) ? silHTML(x, 42) : faceHTML(x, x === m.nextRival ? 54 : 44)}</span>`).join('')}</span>
+    <span class="rj-bar"><i style="width:${m.r == null ? 0 : pct(m.r)}%"></i>${pin}${go}<span class="rj-cap">${TROPHY}${hi}</span></span></button>`;
+}
+const node = (x, cls, inner, text, open = false) => `<li class="rj-node ${cls}" data-stone="${x.id || x}"${x.r ? ` data-r="${x.r}"` : ''}${open ? ` data-open-rival="${x.id}"` : ''}>${inner}<span class="rj-nt">${text}</span></li>`;
+// the whole Home face. m = roadModel(), step = {kind, label, min}, o = { streak, lit } (js/drill-coach.js practice days)
+export function homeHTML(m, step, o = {}) {
+  const st = stepText(step), nx = m.nextRival, streak = o.streak || 0;
+  const top = `<div class="rj-top"><button id="roadHero" class="rj-hero" type="button" data-road-hero data-rating="${m.r == null ? '' : R(m.r)}" aria-label="Your Table Rating${m.r == null ? '' : ' ' + R(m.r)}: see how it moved">${TROPHY}<b class="rj-num" data-road-num data-meaning="${esc(MEANINGS.rating)}">${m.r == null ? '?' : R(m.r)}</b></button>
+    <span class="rj-streak${o.lit ? ' lit' : ''}" data-streak="${streak}" data-meaning="${esc(MEANINGS.streak)}">${FLAME}<b>${streak}</b></span></div>`;
+  const ahead = (m.r == null ? m.ahead : nx && nx.r < m.arena.mark ? [nx] : []).map((x, i) => node(x, i === 0 ? 'rj-next' : '', faceHTML(x, i === 0 ? 72 : 58),
+    `<b>${esc(x.short)} ${badgeHTML(x)}${o.met && !o.met.includes(x.id) ? '<span class="rj-new">New</span>' : ''}</b><small>${esc(x.line)}<br><em>Pass ${pron(x)}: ${esc(x.passLine.replace(/^You /, 'you '))}.</em></small>`, true));
+  const you = node('you', 'rd-you rj-you', `<span class="rj-yf">${faceHTML(YOU, 62)}<i>You</i></span>`,
+    `<b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : `You · ${R(m.r)}`}</b>${m.r != null && nx ? `<small data-next-rival="${nx.id}">${R(nx.r - m.r)} to pass ${esc(nx.short)}</small>` : ''}`);
+  const behind = m.passed.filter(x => x.kind === 'rival').slice(0, 2).map(x => node(x, 'rd-passed rj-passed', `${faceHTML(x, 54)}<i class="rj-ck">${CHECK}</i>`, `<b>${esc(x.short)} ${badgeHTML(x)}</b><small>Passed</small>`, true));
+  const chase = nx && ['today', 'resume', 'more'].includes(step.kind) && m.r != null;
+  const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${st.sub ? `<small>${esc(st.sub)}</small>` : ''}</span><span class="rj-gp">${PLAY}</span></button>`;
+  return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol>${go}`;
+}
+// the rival's card (Chess.com bot card): face, type, his own words, one way to beat him, and his look-alikes from your tables
+export function rivalCardHTML(x, m, like = []) {
+  const gap = m && m.r != null && x.r > m.r ? `<span class="rj-gap">${R(x.r - m.r)} to pass</span>` : m && m.r != null ? '<span class="rj-gap ok">Passed</span>' : '';
+  return `<div class="rj-card" data-rival-card="${x.id}" role="dialog" aria-label="${esc(x.name)}"><div class="rj-card-in">
+    ${faceHTML(x, 200, { cls: 'rj-hero-f' })}<h2>${esc(x.name)}</h2><p class="rj-meta">${badgeHTML(x)}<b data-meaning="${esc(MEANINGS.rival(x))}">${x.r}</b>${gap}</p>
+    <p class="rj-bubble">“${esc(x.bio)}”</p><p class="rj-beat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>${esc(x.beat)}</p>
+    ${like.length ? `<p class="rj-like">Like ${pron(x)} at your tables: ${like.map(n => `<span>${esc(n)}</span>`).join('')}</p>` : ''}
+    ${m && m.nextRival && m.nextRival.id === x.id && m.r != null
+      ? `<button class="rj-go" type="button" data-card-chase>${faceHTML(x, 56)}<span class="rj-gt"><b>Chase ${esc(x.short)}</b></span><span class="rj-gp">${PLAY}</span></button><button class="rj-back" type="button" data-card-close>Back</button>`
+      : '<button class="rj-btn" type="button" data-card-close>Got it</button>'}</div></div>`; /* the next rival's card ends on the next step, not a dead end (Impeccable v117 #2) */
+}
+// the regulars (gym leaders): one type each, passed in order; the ones above the next arena stay hidden
+export function regularsHTML(m) {
+  const rows = [...RIVALS].sort((a, b) => b.r - a.r).map(x => {
+    const lock = locked(x, m), done = m.r != null && m.r >= x.r, next = m.nextRival && m.nextRival.id === x.id;
+    return `<button class="rj-row${next ? ' rj-nx' : ''}${lock ? ' rj-lock' : ''}" type="button"${lock ? ' disabled' : ` data-open-rival="${x.id}"`}>${lock ? silHTML(x, 54) : `<span class="rj-rf">${faceHTML(x, 54)}${done ? `<i class="rj-ck">${CHECK}</i>` : ''}</span>`}
+      <span class="rj-nt"><b>${lock ? '???' : esc(x.name)} ${badgeHTML(x)}</b><small>${lock ? `At ${esc(m.arena.name.toLowerCase())}` : esc(x.plays)}</small></span><span class="rj-rr"><b>${x.r}</b>${next && m.r != null ? `<small>${R(x.r - m.r)} to pass</small>` : ''}</span></button>`;
+  });
+  const youAt = m.r == null ? 0 : rows.length - RIVALS.filter(x => x.r <= m.r).length;
+  if (m.r != null) rows.splice(youAt, 0, `<div class="rj-row rj-me">${faceHTML(YOU, 54)}<span class="rj-nt"><b>You</b></span><span class="rj-rr"><b>${R(m.r)}</b></span></div>`);
+  return `<div class="rj-card rj-regs" data-regulars role="dialog" aria-label="The regulars"><div class="rj-card-in"><h2>The regulars</h2><p class="rj-sub">The players at every loose table. Pass them in order.</p>
+    <div class="rj-rows">${rows.join('')}</div><button class="rj-btn" type="button" data-card-close>Back</button></div></div>`;
 }
 
 // ---- the after-session moment (F) ----
@@ -110,7 +167,7 @@ export function momentHTML(mv, m, headOf = () => '', { start = false, fix = fals
   if (start) { // the placement test: no "from" (the 1500 seed means nothing); his first number, placed among the rivals
     const below = RIVALS.filter(x => x.r <= mv.to).sort((a, b) => b.r - a.r)[0];
     return `<div class="rd-moment up" data-road-moment data-start="${R(mv.to)}"><p class="rdm-k">Your starting Table Rating</p><p class="rdm-big" data-count-to="${R(mv.to)}">${R(mv.to)}</p>
-      ${below ? `<div class="rdm-pass" data-passed-rival="${below.id}"><i aria-hidden="true">${esc(below.short[0])}</i><div><b>Already past ${esc(below.name)}</b><small>Someone who ${esc(below.does)} ends near ${below.r}.</small></div></div>` : ''}
+      ${below ? `<div class="rdm-pass" data-passed-rival="${below.id}">${faceHTML(below, 56)}<div><b>Already past ${esc(below.name)}</b><small>${esc(below.passLine)} (${esc(below.type.toLowerCase())}s).</small></div></div>` : ''}
       <div class="rdm-bar pre" role="img" aria-label="${m.toArena} to ${esc(m.arena.name)}"><u data-fill="${Math.round(100 * fillOf(m))}" style="--fill:${(100 * fillOf(m)).toFixed(1)}%"></u></div>
       <p class="rdm-next"><span>${m.toArena} to ${esc(m.arena.name.toLowerCase())}</span><span>${m.arena.mark}</span></p>${SEE}</div>`;
   }
@@ -122,8 +179,8 @@ export function momentHTML(mv, m, headOf = () => '', { start = false, fix = fals
   return `<div class="rd-moment${up ? ' up' : ''}" data-road-moment data-delta="${R(mv.delta)}" data-from="${R(mv.from)}" data-to="${R(mv.to)}">
     <p class="rdm-k">Table Rating</p><p class="rdm-big" data-count-to="${R(mv.delta)}">${signed(mv.delta)}</p>
     <p class="rdm-from"><s>${R(mv.from)}</s> &rarr; <b>${R(mv.to)}</b></p>
-    ${pass ? `<div class="rdm-pass" data-passed-rival="${pass.id}"><i aria-hidden="true">${esc(pass.short[0])}</i><div><b>You passed ${esc(pass.name)}</b><small>Someone who ${esc(pass.does)} ends near ${pass.r}.</small></div></div>` : ''}
-    ${back ? `<div class="rdm-pass back" data-passed-back="${back.id}"><i aria-hidden="true">${esc(back.short[0])}</i><div><b>${esc(back.name)} is ahead again</b><small>${R(back.r - mv.to)} to pass ${esc(back.short)} again.</small></div></div>` : ''}
+    ${pass ? `<div class="rdm-beat" data-passed-rival="${pass.id}"><span class="rdm-duo">${faceHTML(pass, 140, { v: 'beat' })}<b class="rdm-ribbon">Passed</b></span><p class="rdm-bub">“${esc(pass.lose)}” <small>— ${esc(pass.name)}</small></p><p class="rdm-means">${esc(pass.passLine)} now.</p></div>` : ''}
+    ${back ? `<div class="rdm-pass back" data-passed-back="${back.id}">${faceHTML(back, 48)}<div><b>${esc(back.name)} is ahead again</b><small>${R(back.r - mv.to)} to pass ${esc(back.short)} again.</small></div></div>` : ''}
     ${moves ? `<div class="rdm-moves">${moves}</div>` : ''}
     <div class="rdm-bar pre" role="img" aria-label="${m.toArena} to ${esc(m.arena.name)}"><u data-fill="${Math.round(100 * fill)}" style="--fill:${(100 * fill).toFixed(1)}%"></u></div>
     <p class="rdm-next"><span>${m.toArena} to ${esc(m.arena.name.toLowerCase())}</span><span>${m.arena.mark}</span></p>${fixHead ? FIX(fixHead, mv.worst.id) : SEE}</div>`;

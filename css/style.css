@@ -1948,3 +1948,148 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 #panel .rd-go.rdm-road small { font: 400 13px "Inter", -apple-system, system-ui, sans-serif; color: #fff; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #panel .rd-go.rdm-road:active { background: #4f5bc4; } @media (hover: hover) { #panel .rd-go.rdm-road:hover { background: #6872d9; } }
 #panel .rdm-link { display: block; margin: 8px auto 0; min-height: 44px; padding: 0 12px; background: none; border: 0; color: #d0d6e0; font: 500 14px "Inter", -apple-system, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- ROADMAP F.2 v117: Home in the navy jewel game look (Levi 2026-12-17: "game look on Home", round 7 mockup,
+   research/home-mockups-2026-12-17/round7.html). Clash Royale arena card, Duolingo chunky road, gold 3D game button; the rivals are
+   the table types with faces (img/faces, drawn locally) and the seat badges. Same face in every Look (gauge v13-face H8). ---------- */
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("../fonts/Nunito-latin.woff2") format("woff2"); }
+@font-face { font-family: "Lilita One"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/LilitaOne-latin.woff2") format("woff2"); }
+#menu.menu, .rj-card, #panel .rdm-beat { --hc: #0e1626; --hf: "Nunito", -apple-system, system-ui, sans-serif; --jd: "Lilita One", "Nunito", system-ui, sans-serif;
+  --jg: #f6c23e; --jg1: #ffd75e; --jg2: #f2b21f; --jgd: #b38a1c; --jge: #8a6410; --jt: #b9c4dc; --jy: #ffe39a; }
+#menu.menu {
+  background: radial-gradient(120% 50% at 50% 0%, rgba(120,150,255,.16), transparent 60%), linear-gradient(#1b2b4a, #0e1626 60%) fixed; }
+#menu.menu:not(.all) .home-face { gap: 14px; }
+#homeFace .rd-top { position: absolute; right: max(env(safe-area-inset-right), 8px); top: max(env(safe-area-inset-top), 12px); height: 48px; margin: 0; z-index: 2; }
+#homeFace { position: relative; } #homeFace .menu-gear { color: #c9d3ea; }
+.rj-top { display: flex; align-items: center; gap: 14px; height: 48px; padding-right: 48px; }
+.rj-hero { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: #fff; min-height: 44px; }
+.rj-trophy { width: 30px; height: 30px; color: var(--jg); filter: drop-shadow(0 2px 0 var(--jgd)); flex: none; }
+.rj-num { font: 400 34px/1 var(--jd); letter-spacing: .5px; text-shadow: 0 3px 0 rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+.rj-streak { margin-left: auto; display: flex; align-items: center; gap: 4px; font: 400 22px var(--jd); color: #fff; }
+.rj-flame { width: 26px; height: 26px; fill: none; stroke: #8a97b5; stroke-width: 1.8; } .rj-streak.lit .rj-flame { fill: #ff9b2f; stroke: #ff9b2f; }
+.rj-face { --s: 48px; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; flex: none; display: inline-block; position: relative; background: #24345a; box-shadow: 0 0 0 3px var(--rc, #fff); }
+.rj-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rj-man { --rc: #c7334a; } .rj-sta { --rc: #0f7f78; } .rj-cas { --rc: #f59e0b; } .rj-nit { --rc: #8fa3c7; } .rj-reg { --rc: #6d3fe0; } .rj-you { --rc: #fff; }
+.rj-badge { font: 900 12px var(--hf); letter-spacing: .06em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; color: #fff; vertical-align: 2px; }
+.rj-b-man { background: #c7334a; } .rj-b-sta { background: #0f7f78; } .rj-b-cas { background: #f59e0b; color: #241a00; } .rj-b-nit { background: #56637f; } .rj-b-reg { background: #6d3fe0; }
+.rj-sil { --s: 44px; width: var(--s); height: var(--s); border-radius: 50%; background: #3d5078; position: relative; display: inline-block; flex: none; box-shadow: 0 0 0 3px #56637f; }
+.rj-sil img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.rj-sil i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: #0e1626; color: #c9d3ea; display: grid; place-items: center; }
+/* the arena: the room, the cast at the table, one bar to the mark */
+.rj-arena { position: relative; display: block; width: 100%; height: 190px; padding: 0; border-radius: 22px; overflow: hidden; text-align: left; color: #fff; flex: none;
+  border: 2.5px solid var(--jg); box-shadow: 0 6px 0 var(--jge); background: #22184a url("../img/faces/arena.webp") center 60% / cover; }
+.rj-arena::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,14,50,.62), rgba(20,14,50,0) 34%, rgba(20,14,50,.1) 70%, rgba(20,14,50,.45)); }
+.rj-ah { position: absolute; left: 14px; top: 10px; font: 400 25px var(--jd); text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.rj-ah small { font: 900 12px var(--hf); letter-spacing: .1em; color: var(--jy); text-transform: uppercase; margin-right: 4px; }
+.rj-seats { position: absolute; left: 0; right: 0; top: 58px; height: 80px; }
+.rj-seat { position: absolute; left: calc(14% + var(--i) * 17.5%); top: calc(28px - (2 - (var(--i) - 2) * (var(--i) - 2) / 2) * 9px); transform: translateX(-50%); }
+.rj-seat .rj-face { box-shadow: 0 0 0 3px var(--rc), 0 6px 8px rgba(0,0,0,.55); }
+.rj-bar { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.25); }
+.rj-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: linear-gradient(var(--jg1), var(--jg2)); }
+.rj-pin { position: absolute; top: -13px; transform: translateX(-50%); }
+.rj-go-l { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 80px; font: 400 14px var(--jd); text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; }
+.rj-cap { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); height: 30px; padding: 0 8px; border-radius: 15px; background: #241a00; border: 2px solid var(--jg); display: flex; align-items: center; gap: 3px; font: 400 13px var(--jd); color: var(--jg1); }
+.rj-cap .rj-trophy { width: 16px; height: 16px; filter: none; }
+/* the road: raised discs on a winding gold path */
+.rj-road { list-style: none; margin: 0; padding: 0 0 0 4px; position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; min-height: 0; }
+.rj-road::before { content: ""; position: absolute; left: 31px; top: 24px; bottom: 24px; width: 12px; border-radius: 6px; background: linear-gradient(#2b3a57 0 var(--you, 40%), var(--jg) var(--you, 40%) 100%); box-shadow: 0 4px 0 rgba(0,0,0,.45); }
+.rj-node { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
+.rj-node:nth-child(even) { padding-left: 22px; }
+.rj-node > .rj-face, .rj-yf .rj-face { box-shadow: 0 0 0 3px var(--rc), 0 6px 0 rgba(0,0,0,.45); }
+.rj-next > .rj-face { box-shadow: 0 0 0 4px var(--jg), 0 0 26px rgba(246,194,62,.6), 0 6px 0 rgba(0,0,0,.45); }
+.rj-nt { display: flex; flex-direction: column; min-width: 0; }
+.rj-nt b { font: 400 21px/1.15 var(--jd); color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rj-nt small { font: 800 14px/1.35 var(--hf); color: var(--jt); margin-top: 2px; }
+.rj-next .rj-nt small { color: #fff; } .rj-next .rj-nt em { font-style: normal; font-weight: 900; color: var(--jy); }
+.rj-yf { position: relative; flex: none; } .rj-yf i { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: #fff; color: #0e1626; font: 400 11px var(--jd); padding: 1px 7px; border-radius: 6px; font-style: normal; }
+.rd-you.rj-you { margin: 0; padding: 0; background: none; } .rd-you.rj-you.rise .rj-yf { animation: rd-rise .9s cubic-bezier(.2,.8,.2,1) both; }
+.rj-ck { position: absolute; left: 40px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #3a9d5d; color: #fff; display: grid; place-items: center; border: 2.5px solid #0e1626; font-style: normal; }
+.rj-ck svg { width: 14px; height: 14px; } .rj-node:nth-child(even) .rj-ck { left: 62px; }
+/* the one button: a gold game button that chases the next rival */
+.rj-go { position: relative; min-height: 86px; border-radius: 22px; padding: 0 14px 0 12px; display: flex; align-items: center; gap: 14px; text-align: left; flex: none;
+  background: linear-gradient(var(--jg1), var(--jg2)); color: #241a00; border: 2px solid var(--jge); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 var(--jgd); }
+.rj-go:active { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 2px 0 var(--jgd); }
+.rj-go .rj-face { box-shadow: 0 0 0 3px #241a00; }
+.rj-gt { display: flex; flex-direction: column; min-width: 0; } .rj-gt b { font: 400 28px/1.05 var(--jd); text-transform: uppercase; text-shadow: 0 2px 0 rgba(255,255,255,.35); }
+.rj-gt small { font: 900 14px var(--hf); opacity: .75; }
+.rj-gi, .rj-gp { width: 44px; height: 44px; border-radius: 50%; background: #241a00; color: var(--jg1); display: grid; place-items: center; flex: none; } .rj-gp { margin-left: auto; width: 40px; height: 40px; }
+#homeFace #modeCash.rd-play, #homeFace .rd-more { min-height: 48px; border-radius: 14px; border: 0; background: linear-gradient(#22345a, #1a2847); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 rgba(0,0,0,.4);
+  font: 400 16px var(--jd); color: #fff; }
+#homeFace #modeCash .mode-kicker, #homeFace #modeCash .mode-title { font: 400 16px var(--jd); color: #fff; }
+#homeFace #modeCash .mode-title { color: var(--jt); }
+/* the rival card and the regulars (sheets over Home) */
+.rj-card { position: fixed; inset: 0; z-index: 70; background: rgba(4,8,18,.72); display: flex; align-items: flex-end; justify-content: center; animation: rj-fade .2s both; }
+.rj-card-in { width: 100%; max-width: 480px; max-height: 94%; overflow: auto; border-radius: 28px 28px 0 0; padding: 22px 18px max(env(safe-area-inset-bottom), 20px);
+  background: linear-gradient(#1b2b4a, #0e1626); color: #fff; font-family: var(--hf, "Nunito", system-ui); text-align: center; animation: rj-up .32s cubic-bezier(.2,.8,.2,1) both; }
+.rj-card h2 { margin: 12px 0 0; font: 400 36px var(--jd, "Lilita One"); text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.rj-hero-f { box-shadow: 0 0 0 4px var(--rc), 0 10px 0 rgba(0,0,0,.35) !important; }
+.rj-meta { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 6px 0 0; font: 400 18px "Lilita One", system-ui; }
+.rj-gap { color: #ffe39a; } .rj-gap.ok { color: #7fdc9c; }
+.rj-bubble { position: relative; margin: 18px 0 0; background: #fff; color: #18223a; border-radius: 18px; padding: 13px 16px; font: 800 16.5px/1.38 "Nunito", system-ui; text-align: left; }
+.rj-bubble::before { content: ""; position: absolute; top: -10px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.rj-beat { display: flex; gap: 12px; align-items: center; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: linear-gradient(#22345a, #1a2847); border: 2px solid rgba(246,194,62,.55); font: 900 17px "Nunito", system-ui; color: #ffe39a; text-align: left; }
+.rj-beat svg { flex: none; }
+.rj-like { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 0; font: 800 14px "Nunito", system-ui; color: #b9c4dc; }
+.rj-like span { background: rgba(255,255,255,.1); color: #fff; border-radius: 99px; padding: 4px 10px; }
+.rj-btn { width: 100%; margin-top: 18px; min-height: 56px; border-radius: 18px; border: 2px solid #8a6410; background: linear-gradient(#ffd75e, #f2b21f); color: #241a00; font: 400 22px "Lilita One", system-ui; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #b38a1c; }
+.rj-sub { margin: 2px 0 0; font: 800 15px "Nunito", system-ui; color: #b9c4dc; }
+.rj-rows { display: grid; gap: 10px; margin-top: 14px; text-align: left; }
+.rj-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 18px; border: 0; color: #fff; text-align: left; position: relative;
+  background: linear-gradient(#22345a, #1a2847); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 rgba(0,0,0,.4); font-family: "Nunito", system-ui; }
+.rj-row .rj-nt b { font-size: 19px; } .rj-row .rj-nt small { white-space: nowrap; }
+.rj-rr { margin-left: auto; text-align: right; font: 400 20px "Lilita One", system-ui; white-space: nowrap; } .rj-rr small { display: block; font: 900 12.5px "Nunito", system-ui; color: #ffe39a; }
+.rj-rf { position: relative; flex: none; } .rj-rf .rj-ck { left: 36px; }
+.rj-nx { outline: 3px solid #f6c23e; } .rj-lock { opacity: .85; } .rj-me { background: rgba(255,255,255,.06); box-shadow: none; }
+@keyframes rj-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rj-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-height: 760px) { .rj-arena { height: 168px; } .rj-seats { top: 50px; } .rj-node > .rj-face { --s: 50px !important; } .rj-go { min-height: 76px; } }
+@media (prefers-reduced-motion: reduce) { .rj-card, .rj-card-in { animation: none; } }
+/* the moment: the passed rival's beaten face, a gold ribbon, his line */
+#panel .rdm-beat { margin: 18px 0 0; animation: rdm-up .5s 1s cubic-bezier(.2,.8,.2,1) both; }
+#panel .rdm-duo { position: relative; display: inline-block; }
+#panel .rdm-ribbon { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%) rotate(-4deg); background: linear-gradient(#ffd75e, #f2b21f); color: #241a00; font: 400 22px "Lilita One", system-ui; letter-spacing: .06em; text-transform: uppercase; padding: 3px 20px; border-radius: 8px; border: 2.5px solid #fff; box-shadow: 0 4px 0 #8a6410; white-space: nowrap; }
+#panel .rd-moment p.rdm-bub { margin: 24px 0 0; background: #fff; color: #18223a; border-radius: 16px; padding: 11px 14px; font: 800 16px/1.35 "Nunito", system-ui; }
+#panel .rd-moment p.rdm-bub small { color: #5b6478; font-weight: 700; }
+#panel .rd-moment p.rdm-means { margin: 12px 0 0; font: 400 20px "Lilita One", system-ui; color: #fff; }
+#panel .rdm-pass .rj-face { --s: 48px; }
+@media (prefers-reduced-motion: reduce) { #panel .rdm-beat { animation: none; } }
+.rj-node[data-open-rival] { cursor: pointer; }
+.rj-new { font: 900 11px "Nunito", system-ui; letter-spacing: .08em; text-transform: uppercase; background: #e0475b; color: #fff; border-radius: 6px; padding: 2px 6px; animation: rj-pulse 1.6s ease-in-out infinite; }
+@keyframes rj-pulse { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .rj-new { animation: none; } }
+
+/* v117 Impeccable round (finish review 6.5/10): the moment joins the navy jewel world; the card ends on the next step; gold checks; packed road */
+#panel .rd-moment { --jd: "Lilita One", "Nunito", system-ui, sans-serif; --hf: "Nunito", system-ui, sans-serif; font-family: var(--hf);
+  background: linear-gradient(#1b2b4a, #0e1626); border: 0; border-radius: 22px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+#panel .rd-moment.up { background: radial-gradient(60% 40% at 50% 42%, rgba(255,215,94,.26), transparent 70%), linear-gradient(#1b2b4a, #0e1626); }
+#panel .rd-moment p.rdm-k { font: 900 13px var(--hf); letter-spacing: .12em; color: #b9c4dc; }
+#panel .rd-moment.up .rdm-k { color: #ffe39a; }
+#panel .rd-moment p.rdm-big { font: 400 80px/1 var(--jd); letter-spacing: 0; margin-top: 6px; }
+#panel .rd-moment.up p.rdm-big { color: #ffd75e; text-shadow: 0 5px 0 #b38a1c, 0 0 30px rgba(246,194,62,.35); }
+#panel .rd-moment p.rdm-from { font: 400 22px var(--jd); margin-top: 8px; color: #fff; } #panel .rdm-from s { color: #7f8db0; }
+#panel .rd-moment .rdm-ribbon { font-family: "Lilita One", system-ui, sans-serif; }
+#panel .rd-moment .rdm-duo { position: relative; isolation: isolate; }
+#panel .rd-moment .rdm-duo::before { content: ""; position: absolute; inset: -50px; z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,215,94,.16) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); animation: rj-spin 40s linear infinite; }
+@keyframes rj-spin { to { transform: rotate(1turn); } }
+#panel .rd-moment .rdm-moves p { color: #d6ddee; font-family: var(--hf); font-weight: 700; }
+#panel .rd-moment .rdm-pass { background: #22345a; border: 0; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#panel .rd-moment .rdm-pass b { font: 400 18px var(--jd); } #panel .rd-moment .rdm-pass small { color: #b9c4dc; font-weight: 700; }
+#panel .rd-moment .rdm-bar { height: 14px; border-radius: 7px; background: #0b1220; box-shadow: inset 0 2px 0 rgba(0,0,0,.4); }
+#panel .rd-moment .rdm-bar u { background: linear-gradient(#ffd75e, #f2b21f); border-radius: 7px; }
+#panel .rd-moment .rdm-next { color: #b9c4dc; font-weight: 800; }
+#panel .rd-moment .rd-go.rdm-road { min-height: 58px; border-radius: 16px; border: 2px solid #8a6410; background: linear-gradient(#ffd75e, #f2b21f); color: #241a00;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #b38a1c; margin-bottom: 6px; }
+#panel .rd-moment .rd-go.rdm-road b { font: 400 21px "Lilita One", system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #241a00; }
+#panel .rd-moment .rd-go.rdm-road small { font: 800 13px "Nunito", system-ui, sans-serif; color: #5a4100; }
+#panel .rd-moment .rd-go.rdm-road:active { background: linear-gradient(#f2b21f, #e0a10f); transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255,255,255,.4), 0 2px 0 #b38a1c; }
+@media (hover: hover) { #panel .rd-moment .rd-go.rdm-road:hover { background: linear-gradient(#ffe07a, #f5bb2e); } }
+#panel .rd-moment .rdm-link { color: #b9c4dc; font-family: var(--hf); font-weight: 700; }
+.rj-ck { background: var(--jg, #f6c23e); color: #241a00; }
+.rj-card .rj-go { width: 100%; margin-top: 16px; }
+.rj-back { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 18px; border: 0; background: none; color: #b9c4dc; font: 800 15px "Nunito", system-ui, sans-serif; }
+.rj-road { flex: 0 1 auto; margin-block: auto; justify-content: flex-start; gap: 18px; }
+#homeFace #modeCash .mode-kicker, #homeFace #modeCash .mode-title { white-space: nowrap; }
+@media (min-width: 900px) { #menu.menu:not(.all) #homeFace { max-width: 480px; margin-inline: auto; } }
+@media (prefers-reduced-motion: reduce) { #panel .rd-moment .rdm-duo::before { animation: none; } }

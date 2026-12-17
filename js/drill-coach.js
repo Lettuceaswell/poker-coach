@@ -224,7 +224,6 @@ function scrollerOf(e) {
   return document.scrollingElement;
 }
 export function landReveal(out) {
-  notePractice();
   const el = out && (out.querySelector('[data-verdict]') || out.firstElementChild);
   if (!el || !el.scrollIntoView) return;
   const card = el.closest('.rv-card, .sc, .why-head') || el;
@@ -234,6 +233,7 @@ export function landReveal(out) {
   // swing 5: today's tally (Duolingo's lesson count) on every right answer, beside the run
   const costEl = el.querySelector('.sc-cost'), m = costEl && /^\+([\d.]+) BB/.exec(costEl.textContent.trim());
   const tally = noteTally(right, m ? +m[1] : 0);
+  if (right) notePractice(); /* v117: the streak is earned (SPEC 2026-12-17): a day counts only with a spot right */
   const tierEl = el.querySelector('.sc-tier');
   const put = (h) => tierEl ? tierEl.insertAdjacentHTML('beforeend', h) : el.insertAdjacentHTML('afterend', `<p class="sc-run-line">${h}</p>`); // old verdict chips keep their own text
   if (!card.querySelector('.sc-streak') && !own) {
@@ -260,7 +260,7 @@ export function landReveal(out) {
 }
 
 // READING gap 4 (Duolingo's lesson end): practice days for a streak, and the summary tiles every session end leads with.
-// Days come from every answered item (landReveal) plus, once, the rating log's days, so table play and old practice count too.
+// Days come from every right answer (landReveal, v117 earned form) plus, once, the rating log's days, so table play and old practice count too.
 const DAYS_KEY = 'pc-days-v1';
 const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function loadDays() {
@@ -272,6 +272,7 @@ function loadDays() {
 export function notePractice(t = Date.now()) {
   try { const o = loadDays(), k = dayKey(t); if (!o.days.includes(k)) { o.days.push(k); o.days.sort(); if (o.days.length > 400) o.days.splice(0, o.days.length - 400); } localStorage.setItem(DAYS_KEY, JSON.stringify(o)); } catch { /* memory only */ }
 }
+export const practicedToday = (now = Date.now()) => loadDays().days.includes(dayKey(now)); // the Home flame lights
 // days in a row ending today (or yesterday, so a morning check before practice still shows the run)
 export function streakDays(now = Date.now()) {
   const set = new Set(loadDays().days); let n = 0, t = now;

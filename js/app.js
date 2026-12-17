@@ -1,7 +1,8 @@
 import './safe-boot.js'; // first: repairs a damaged store before anything loads (B-002)
 import { Game } from './engine.js';
 import { makeBot, decide, lifeStats } from './bots.js';
-import { clubSeat } from './roster.js';
+import { clubSeat, ROSTER_KEY } from './roster.js';
+import { streakDays, practicedToday } from './drill-coach.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
 import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt, poolTree } from './coach.js';
@@ -2845,7 +2846,7 @@ function paintRoad() {
   const el = $('homeRoad'); if (!el) return;
   const { p, ck, m } = roadNow(), step = roadStep(p, ck);
   roadGo = step.go;
-  el.innerHTML = ROAD.homeHTML(m, step);
+  el.innerHTML = ROAD.homeHTML(m, step, { streak: streakDays(), lit: practicedToday(), met: rivalsMet() });
   const you = el.querySelector('.rd-you');
   // the climb since he last looked: count the number up and lift the marker (reduced motion: the end state at once)
   let seen = null; try { seen = JSON.parse(localStorage.getItem(ROAD_SEEN)); } catch { /* first look */ }
@@ -2872,7 +2873,36 @@ function roadTip(text) {
   if (!t) { t = document.createElement('div'); t.id = 'roadTip'; t.className = 'rd-tip'; t.setAttribute('role', 'status'); document.body.appendChild(t); t.addEventListener('click', () => { t.hidden = true; }); }
   t.textContent = text; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 5000);
 }
+// v117: the regulars. A rival's card (face, bio, how to beat, look-alikes from his own roster) opens from his face on the road or
+// from the regulars list (the arena); the first look clears his "New" tag. pc-rivals-met-v1 is a device-only marker (backup: never play).
+const RIVALS_MET = 'pc-rivals-met-v1';
+function rivalsMet() { try { const o = JSON.parse(localStorage.getItem(RIVALS_MET)); return Array.isArray(o && o.ids) ? o.ids : []; } catch { return []; } }
+function meetRival(id) { const ids = rivalsMet(); if (!ids.includes(id)) { ids.push(id); try { localStorage.setItem(RIVALS_MET, JSON.stringify({ ids })); } catch { /* memory only */ } } }
+function lookAlikes(persona) { // his own returning regulars of that type, the ones he has sat with first
+  try { const r = JSON.parse(localStorage.getItem(ROSTER_KEY)); return (r && r.players || []).filter(p => p.persona === persona).sort((a, b) => (b.seen || 0) - (a.seen || 0)).slice(0, 3).map(p => p.name); } catch { return []; }
+}
+function closeRoadCard() { document.querySelectorAll('.rj-card').forEach(c => c.remove()); }
+function openRoadCard(html) {
+  closeRoadCard();
+  const w = document.createElement('div'); w.innerHTML = html; const card = w.firstElementChild; document.body.appendChild(card);
+  card.addEventListener('click', (e) => {
+    const mean = e.target.closest('[data-meaning]'); if (mean) { e.stopPropagation(); roadTip(mean.dataset.meaning); return; }
+    const op = e.target.closest('[data-open-rival]'); if (op) { openRival(op.dataset.openRival); return; }
+    if (e.target.closest('[data-card-chase]')) { closeRoadCard(); $('roadStep')?.click(); return; } /* same path as Home's gold button */
+    if (e.target === card || e.target.closest('[data-card-close]')) closeRoadCard();
+  });
+  card.querySelector('.rj-go, .rj-btn')?.focus({ preventScroll: true });
+}
+function openRival(id) {
+  const x = ROAD.RIVALS.find(r => r.id === id); if (!x) return;
+  openRoadCard(ROAD.rivalCardHTML(x, roadNow().m, lookAlikes(x.persona)));
+  meetRival(id); paintRoad(); placeYou();
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.rj-card')) closeRoadCard(); });
 $('homeFace').addEventListener('click', (e) => {
+  const op = e.target.closest('[data-open-rival]');
+  if (op && !e.target.closest('.rj-badge')) { openRival(op.dataset.openRival); return; }
+  if (e.target.closest('[data-open-regulars]')) { openRoadCard(ROAD.regularsHTML(roadNow().m)); return; }
   const mean = e.target.closest('[data-meaning]');
   if (mean) { e.stopPropagation(); roadTip(mean.dataset.meaning); return; }
   if (e.target.closest('#roadStep')) { markClubMoments(); closePanel(); roadGo?.(); return; }

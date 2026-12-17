@@ -260,6 +260,15 @@ components:
 - This app adds a gold accent and celebration styling (gold road, arena art, score pops like "+42"), used only at reward and progress moments.
 - Never copy Linear's wordmark or logo tiles.
 
+### Home: navy jewel (v117, ROADMAP F.2; Levi 2026-12-17 picked it from the round 3 mockups)
+Home alone is a game screen; the dense tool screens stay Linear. Tokens live on `#menu.menu` and `.rj-card` (cards are appended to `body`, so they carry their own copy).
+- **Surface:** navy gradient `#1b2b4a` → `#0e1626`, raised panels `#22345a` with a 4px darker bottom edge (the "chunky" press depth from Duolingo).
+- **Type:** Lilita One for numbers, names and the main button; Nunito 800–900 for body. Both OFL, self-hosted (`fonts/LICENSES.md`).
+- **The one gold button** (`.rj-go`): gradient `#ffd75e` → `#f2b21f`, border `#8a6410`, a 6px `#b38a1c` drop edge, dark text. One per screen; it is the next step.
+- **Rivals:** cartoon busts (drawn locally with Z-Image Turbo, `img/faces/`), a ring and badge in their table type's colour: maniac `#c7334a`, station `#0f7f78`, casual `#f59e0b` (dark text), nit `#56637f`, regular `#6d3fe0`. Locked rivals are a light silhouette with a lock, never a face. A passed rival gets a gold check.
+- **Green** still means only the coach's pick and +BB results; type colours never use the grade green.
+- **Motion:** the next rival glows and the "New" tag pulses until his card is opened; everything stops under `prefers-reduced-motion`.
+
 ## Overview
 
 Linear's marketing canvas is the deepest dark surface in this collection — `{colors.canvas}` is #010102, essentially pure black with a faint blue tint. On top sits a four-step surface ladder (`{colors.surface-1}` through `{colors.surface-4}`) for cards, panels, and lifted tiles, with hairline borders running from `{colors.hairline}` (#23252a) up through `{colors.hairline-strong}` and `{colors.hairline-tertiary}`. Light gray text (`{colors.ink}` #f7f8f8) carries the body and headlines.

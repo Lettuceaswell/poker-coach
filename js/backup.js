@@ -21,6 +21,7 @@ const k0 = (o) => isObj(o) && Object.keys(o).length > 0;
 const num = (x) => typeof x === 'number' && x > 0;
 export const PREF_KEYS = ['poker-coach-v1', 'poker-coach-keys-v1', 'poker-coach-keyopts-v1'];
 export const PLAY_STORES = {
+  'pc-rivals-met-v1': () => false, // rivals whose card he has opened (clears the New tag): backed up, never play
   'pc-road-seen-v1': () => false, // the rating he last saw on Home (UI marker): backed up, never play
   'pc-opens-v1': () => false, // gauge v14-pull M1: open times, backed up but never play (js/opens.js)
   'poker-coach-history-v1': (o) => n0(o.hands) || num(o.drills && o.drills.n) || !!o.live || k0(o.reviews) || num(o.calib && o.calib.n) || k0(o.leaks),

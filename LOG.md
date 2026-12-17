@@ -102,6 +102,15 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 Rivals get faces: the navy jewel Home (ROADMAP F.2, CACHE v117)
+- **Home is now a game screen** (DESIGN.md "Home: navy jewel"): rating + streak flame on top, the arena ("Next: The loose table", the five seats, a bar to 1450), the road (next rival, You, the last two passed), and one gold "Chase Sam" button. Tool screens keep the Linear look.
+- **Faces** (`img/faces/`, 17 webp, 132 KB total): a bust, a beaten face and a locked silhouette for each rival, plus You and the arena art. Drawn locally with ComfyUI Z-Image Turbo (research/home-mockups-2026-12-17, PLAN §8c).
+- **Rival card** (`ROAD.rivalCardHTML`, tap a rival): face, type badge, rating, "N to pass", first-person bio, how to beat him, look-alikes from the roster. **Regulars list** (`ROAD.regularsHTML`, tap the arena): all five in order with You among them; rivals above you are locked silhouettes. **Pass moment**: beaten face, Passed ribbon, his line, what you can beat now.
+- **Earned streak** (`streakDays`, `practicedToday` in drill-coach.js): a day counts only with a right answer (was: any answer). New stores: `pc-rivals-met-v1` (never play, backup rule).
+- Fonts: Nunito and Lilita One (OFL, `fonts/LICENSES.md`), cached in sw.js.
+- Checks: v13-face 31 of 33 (S1/S2 are the Settings rows, out of scope since v114); road-test (now checks every face file exists, the K1 line, locks, the card, the list, the moment); rating-ui, run8-proof, run6-backup, sync, keys, run6-reward (guard rewritten: earned streak), run6-reward-browser, run7-lessons, run8-drills pass. Shots at 390/430/1280 plus card, list, moment.
+- Known, not mine: on desktop the left rail's "Hands this session" rows overlap each other (same on a clean HEAD worktree).
+
 ## 2026-12-17 Home reset groundwork: gauge v14-pull, the open log, the rivals measured (ROADMAP F.2, CACHE v116)
 - Levi reset Home's direction (research/home-diagnosis-2026-12-17/PLAN.md, verdicts §7–8). **Gauge v14-pull frozen** (`tools/score/v14-pull/claims.md`, FROZEN.sha256):
   - L1: his 1–10 "want to open";

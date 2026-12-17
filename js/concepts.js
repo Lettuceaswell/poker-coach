@@ -845,7 +845,7 @@ export function run(ctx, plan) {
 }
 
 function summary(ctx, plan, touched, right, total) {
-  notePractice();
+  if (right > 0) notePractice(); /* earned streak: a day counts only with something right */
   const today = dayOf();
   const rows = [...touched.entries()].map(([cid, r0]) => ({ c: byId[cid], r0, r1: meter(cid, today) }));
   const back = rows.filter(x => level(x.r1) === 'Strong' && x.r0 != null && level(x.r0) !== 'Strong');
