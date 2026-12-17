@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home round 2: the climb + the rating, with ceremony</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e1; font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; color: #111; padding: 28px; }
+  h1 { text-align: center; font-size: 26px; } .sub { text-align: center; color: #555; margin: 6px 0 24px; font-size: 15px; }
+  .row { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tag { font-weight: 800; font-size: 21px; } .steal { font-size: 13px; color: #8a5a00; font-weight: 700; margin-top: -8px; }
+  .why { width: 390px; font-size: 14px; line-height: 1.45; color: #444; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 56px 18px 30px; display: flex; flex-direction: column; }
+  .start { height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px; }
+
+  /* D trophy road */
+  .d { background: linear-gradient(#1b2b4a, #0e1626 60%); color: #fff; }
+  .d .hdr { display: flex; align-items: center; gap: 10px; }
+  .d .hdr .r { font-size: 30px; font-weight: 900; } .d .hdr .r small { font-size: 14px; opacity: .6; font-weight: 600; }
+  .d .hdr .st { margin-left: auto; font-size: 13px; background: rgba(255,255,255,.1); border-radius: 99px; padding: 6px 12px; font-weight: 700; }
+  .d .road { position: relative; flex: 1; margin: 12px 0 10px; }
+  .d .line { position: absolute; left: 62px; top: 0; bottom: 0; width: 8px; border-radius: 4px; background: linear-gradient(#2b3a57 0 44%, #f6c23e 44% 100%); }
+  .d .arena { position: absolute; left: 0; right: 0; top: 0; height: 170px; border-radius: 22px; overflow: hidden; background: radial-gradient(ellipse at 50% 120%, #1f7a4a 0 45%, #11402a 46% 60%, transparent 61%), linear-gradient(#3b2a6e, #22184a); border: 2px solid #f6c23e; }
+  .d .arena .lock { position: absolute; top: 10px; left: 12px; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #f6c23e; }
+  .d .arena h3 { position: absolute; top: 28px; left: 12px; font-size: 22px; line-height: 1.1; }
+  .d .arena p { position: absolute; top: 86px; left: 12px; width: 150px; font-size: 13px; opacity: .85; line-height: 1.35; }
+  .d .seat { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: #0e1626; border: 2px solid rgba(255,255,255,.35); font-size: 9px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; line-height: 1; }
+  .d .mk { position: absolute; left: 44px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .d .mk i { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 900; font-size: 13px; flex: none; }
+  .d .mk.gate i { background: #f6c23e; color: #241a00; border-radius: 12px; }
+  .d .mk.riv i { background: #2b3a57; border: 2px solid #8fa3c7; }
+  .d .mk.beat i { background: #3a9d5d; }
+  .d .mk.you i { background: #fff; color: #0e1626; width: 54px; height: 54px; margin-left: -5px; box-shadow: 0 0 0 6px rgba(255,255,255,.25); font-size: 15px; }
+  .d .mk b { display: block; } .d .mk small { opacity: .65; font-size: 12px; }
+  .d .start { background: #f6c23e; color: #241a00; box-shadow: 0 5px 0 #b38a1c; }
+
+  /* E rank emblem */
+  .e { background: #0b0d12; color: #f1f2f5; }
+  .e .emb { margin: 6px auto 0; width: 210px; height: 210px; position: relative; }
+  .e .emb svg { position: absolute; inset: 0; }
+  .e .emb .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .e .emb .in small { font-size: 12px; letter-spacing: .14em; font-weight: 800; color: #6fd3ff; }
+  .e .emb .in b { font-size: 56px; letter-spacing: -2px; line-height: 1; margin-top: 4px; }
+  .e .emb .in span { font-size: 13px; opacity: .6; margin-top: 4px; }
+  .e .rk { text-align: center; font-size: 22px; font-weight: 900; margin-top: 4px; }
+  .e .rk small { display: block; font-size: 14px; font-weight: 600; opacity: .6; margin-top: 2px; }
+  .e .ruler { margin-top: 18px; position: relative; height: 64px; }
+  .e .ruler .bar { position: absolute; left: 0; right: 0; top: 28px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3a3f4b, #6fd3ff); }
+  .e .ruler .band { position: absolute; top: 22px; height: 18px; border-radius: 9px; background: rgba(111,211,255,.18); border: 1px dashed rgba(111,211,255,.6); }
+  .e .ruler .pt { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; text-align: center; opacity: .75; width: 70px; }
+  .e .ruler .pt i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #8b93a5; margin: 23px auto 0; }
+  .e .ruler .pt.me { opacity: 1; font-weight: 800; color: #6fd3ff; } .e .ruler .pt.me i { background: #fff; width: 16px; height: 16px; margin-top: 20px; box-shadow: 0 0 0 4px rgba(111,211,255,.35); }
+  .e .ruler .pt span { position: absolute; top: 42px; left: 0; right: 0; }
+  .e .meaning { margin-top: 14px; font-size: 14px; line-height: 1.45; opacity: .8; }
+  .e .rival { margin-top: auto; background: #161a22; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+  .e .rival .av { width: 50px; height: 50px; border-radius: 14px; background: #2a2f3b; display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+  .e .rival b { font-size: 16px; } .e .rival p { font-size: 13px; opacity: .7; margin-top: 2px; line-height: 1.35; }
+  .e .start { margin-top: 12px; background: #6fd3ff; color: #00222e; }
+
+  /* F ceremony */
+  .f { background: radial-gradient(circle at 50% 30%, #3b2a00, #120d00 70%); color: #fff7e0; align-items: center; text-align: center; }
+  .f .k { margin-top: 24px; font-size: 13px; letter-spacing: .16em; font-weight: 800; color: #ffcf4a; }
+  .f .big { font-size: 96px; font-weight: 900; letter-spacing: -4px; margin-top: 6px; color: #ffcf4a; text-shadow: 0 0 40px rgba(255,207,74,.45); }
+  .f .to { font-size: 22px; font-weight: 700; } .f .to s { opacity: .45; }
+  .f .pass { margin-top: 26px; width: 100%; background: rgba(255,255,255,.07); border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px; text-align: left; }
+  .f .pass .av { width: 54px; height: 54px; border-radius: 14px; background: #3a2f12; display: flex; align-items: center; justify-content: center; font-size: 26px; position: relative; flex: none; }
+  .f .pass .av::after { content: '✓'; position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; background: #3a9d5d; color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+  .f .pass b { font-size: 17px; } .f .pass p { font-size: 13px; opacity: .7; margin-top: 2px; }
+  .f .move { margin-top: 12px; width: 100%; text-align: left; font-size: 14px; opacity: .85; background: rgba(255,255,255,.04); border-radius: 16px; padding: 12px 16px; line-height: 1.4; }
+  .f .move b { color: #7ee2a8; }
+  .f .next { margin-top: 18px; width: 100%; }
+  .f .nbar { height: 14px; border-radius: 7px; background: rgba(255,255,255,.1); overflow: hidden; } .f .nbar u { display: block; height: 100%; width: 42%; background: #ffcf4a; }
+  .f .nl { display: flex; justify-content: space-between; font-size: 13px; opacity: .7; margin-top: 6px; }
+  .f .start { margin-top: auto; width: 100%; background: #ffcf4a; color: #2a1d00; }
+
+  /* G path + rating hero */
+  .g { background: #f4efe4; color: #1d1a16; }
+  .g .hero { background: #1d1a16; color: #fff; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .g .hero .ring { width: 74px; height: 74px; flex: none; position: relative; }
+  .g .hero .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .g .hero .t small { font-size: 12px; opacity: .6; letter-spacing: .06em; font-weight: 700; } .g .hero .t div { font-size: 16px; font-weight: 800; margin-top: 2px; } .g .hero .t p { font-size: 13px; opacity: .7; margin-top: 3px; }
+  .g .path { flex: 1; position: relative; margin-top: 10px; }
+  .g .node { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+  .g .done { width: 58px; height: 58px; background: #3a9d5d; color: #fff; box-shadow: 0 5px 0 #2a7444; font-size: 22px; }
+  .g .now { width: 84px; height: 84px; background: #e8a21a; color: #fff; box-shadow: 0 6px 0 #b77d0c, 0 0 0 10px rgba(232,162,26,.2); font-size: 15px; text-align: center; line-height: 1.05; }
+  .g .lbl { position: absolute; font-size: 13px; font-weight: 700; color: #6d6558; width: 150px; line-height: 1.3; }
+  .g .goal { position: absolute; left: 0; right: 0; top: 0; height: 132px; border-radius: 20px; background: linear-gradient(135deg, #14532d, #0d3b20); color: #fff; padding: 12px 14px; overflow: hidden; }
+  .g .goal small { font-size: 11px; letter-spacing: .1em; font-weight: 800; color: #ffd36b; } .g .goal h3 { font-size: 19px; margin-top: 4px; line-height: 1.15; } .g .goal p { font-size: 12px; opacity: .85; margin-top: 4px; width: 210px; line-height: 1.35; }
+  .g .goal .chips { position: absolute; right: 12px; top: 16px; display: grid; grid-template-columns: repeat(3, 34px); gap: 6px; }
+  .g .goal .chips i { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.4); font-size: 8px; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1; }
+  .g .dots { position: absolute; left: 50%; width: 4px; border-left: 4px dotted #cfc6b5; }
+  .g .start { background: #e8a21a; color: #fff; box-shadow: 0 5px 0 #b77d0c; }
+
+  .notes { max-width: 1700px; margin: 30px auto 0; font-size: 14px; color: #444; line-height: 1.5; }
+  .notes table { border-collapse: collapse; width: 100%; margin-top: 8px; } .notes td, .notes th { border-top: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+</style></head><body>
+<h1>Home, round 2: the climb you can see + the rating with ceremony</h1>
+<p class="sub">Your feedback: keep B's "see what you'll be crushing", make C's rating bigger and clearer. Every number is real: your 12-16 card (1461 ±150, Stage 2) and rivals measured in our climb gauge (tools/score/v9).</p>
+<div class="row">
+
+<div class="col">
+  <div class="tag">D · Table Road</div><div class="steal">steals: Clash Royale Trophy Road</div>
+  <div class="phone d">
+    <div class="hdr"><span class="r">1461 <small>±150</small></span><span class="st">Stage 2 · Steadying</span></div>
+    <div class="road">
+      <div class="line"></div>
+      <div class="arena">
+        <span class="lock">🔒 NEXT ARENA · 1575</span>
+        <h3>The Loose Table</h3>
+        <p>8 seats of callers, limpers and maniacs. Here you start <b>winning</b>, not just surviving.</p>
+        <span class="seat" style="right:84px;top:52px">calls<br>all</span><span class="seat" style="right:38px;top:60px">mani<br>-ac</span><span class="seat" style="right:12px;top:100px">limps</span><span class="seat" style="right:52px;top:124px">calls</span><span class="seat" style="right:100px;top:118px">nit</span><span class="seat" style="right:128px;top:84px">limps</span>
+      </div>
+      <div class="mk gate" style="top:186px"><i>1575</i><div><b>Exam 3: Sharp</b><small>unlocks thinking players</small></div></div>
+      <div class="mk riv" style="top:244px"><i>🃏</i><div><b>Check-Fold Carl · 1503</b><small>never bets. Pass him next</small></div></div>
+      <div class="mk you" style="top:300px"><i>YOU</i><div><b>1461</b><small>42 points to Carl</small></div></div>
+      <div class="mk gate" style="top:366px"><i>✓</i><div><b>Steady · 1450</b><small>rating gate cleared</small></div></div>
+      <div class="mk beat" style="top:420px"><i>✓</i><div><b>Stuck Sam · 1347</b><small>stopped learning. Passed</small></div></div>
+      <div class="mk beat" style="top:474px"><i>✓</i><div><b>Always-Call Al · 1235</b><small>Passed</small></div></div>
+    </div>
+    <div class="start">Today: one-pair bets · 9 min</div>
+  </div>
+  <div class="why"><b>Bet:</b> the rating <i>is</i> the road. The next arena sits at the top of the screen as a picture of the table you'll be crushing, so every point is visibly a step toward it. Rivals are the stones along the way.</div>
+</div>
+
+<div class="col">
+  <div class="tag">E · The rank card</div><div class="steal">steals: Valorant rank + RR bar, Lichess "?", Chess.com bots</div>
+  <div class="phone e">
+    <div class="emb">
+      <svg viewBox="0 0 210 210"><polygon points="105,8 192,56 192,154 105,202 18,154 18,56" fill="#111722" stroke="#2a3446" stroke-width="3"/>
+        <polygon points="105,8 192,56 192,154 105,202 18,154 18,56" fill="none" stroke="#6fd3ff" stroke-width="6" stroke-dasharray="560" stroke-dashoffset="512" stroke-linecap="round"/></svg>
+      <div class="in"><small>TABLE RATING</small><b>1461</b><span>11 of 125 points into Steadying</span></div>
+    </div>
+    <div class="rk">Steadying<small>Stage 2 of 5 · next: Sharp at 1575</small></div>
+    <div class="ruler">
+      <div class="bar"></div>
+      <div class="band" style="left:17%;width:67%"></div>
+      <div class="pt" style="left:4%"><i></i><span>Al 1235</span></div>
+      <div class="pt" style="left:25%"><i></i><span>Sam 1347</span></div>
+      <div class="pt me" style="left:50%"><i></i><span>You 1461</span></div>
+      <div class="pt" style="left:62%"><i></i><span style="top:-16px">Carl 1503</span></div>
+      <div class="pt" style="left:94%"><i></i><span>Climber 1683</span></div>
+    </div>
+    <div class="meaning"><b>What 1461 means:</b> you pick what a winning player picks more often than a player who stopped learning, and less often than one who keeps climbing. The shaded band is how sure we are (1311–1611). It narrows every time you play.</div>
+    <div class="rival">
+      <div class="av">🃏</div>
+      <div><b>Next rival: Check-Fold Carl · 1503</b><p>Never bets. You pass him by betting the hands he checks, which is exactly today's practice.</p></div>
+    </div>
+    <div class="start">Beat Carl: one-pair bets · 9 min</div>
+  </div>
+  <div class="why"><b>Bet:</b> the rating as a rank you own: an emblem that fills, a named stage, and a ruler that says what the number means in rivals you can picture. The band is shown, not hidden (Lichess honesty). Today's practice is framed as beating the next rival.</div>
+</div>
+
+<div class="col">
+  <div class="tag">F · The moment</div><div class="steal">steals: Duolingo lesson end, Chess.com Game Review, Valorant rank-up</div>
+  <div class="phone f">
+    <div class="k">SESSION DONE · RATING</div>
+    <div class="big">+42</div>
+    <div class="to"><s>1461</s> → 1503</div>
+    <div class="pass"><div class="av">🃏</div><div><b>You passed Check-Fold Carl</b><p>Next on the road: Exam 3 at 1575</p></div></div>
+    <div class="move">Biggest move: <b>+11</b>, betting top pair on the turn into two callers.<br>Biggest miss: −6, calling a river raise from the passive player.</div>
+    <div class="next"><div class="nbar"><u></u></div><div class="nl"><span>Steadying</span><span>72 to The Loose Table</span></div></div>
+    <div class="start">See it on the road</div>
+  </div>
+  <div class="why"><b>Bet:</b> ceremony happens where it's earned: after a session, not on Home. A count-up number, a rival passed, the one decision that earned it (feedback stays tied to the learning), then the bar toward the next arena. Already half-built: the app's rating moment shows "+18 → 1258" and "Biggest move".</div>
+</div>
+
+<div class="col">
+  <div class="tag">G · Path + rank</div><div class="steal">steals: Duolingo path + C's rating, with Trophy Road's arena</div>
+  <div class="phone g">
+    <div class="hero">
+      <div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="#3a342b" stroke-width="7"/><circle cx="37" cy="37" r="31" fill="none" stroke="#e8a21a" stroke-width="7" stroke-dasharray="195" stroke-dashoffset="178" stroke-linecap="round" transform="rotate(-90 37 37)"/></svg><b>1461</b></div>
+      <div class="t"><small>TABLE RATING · STEADYING</small><div>114 to The Loose Table</div><p>Passed Stuck Sam. Next rival: Check-Fold Carl (1503)</p></div>
+    </div>
+    <div class="path">
+      <div class="goal"><small>YOUR GOAL · 1575</small><h3>Crush the loose table</h3><p>Win big pots off callers, limpers and maniacs at ClubWPT 8-max.</p>
+        <div class="chips"><i>calls</i><i>mani<br>ac</i><i>limps</i><i>calls</i><i>YOU</i><i>limps</i></div></div>
+      <div class="dots" style="top:136px;height:40px"></div>
+      <div class="node now" style="left:146px;top:184px">bet<br>one<br>pair</div><div class="lbl" style="left:244px;top:200px;color:#b77d0c">Today<br>9 min</div>
+      <div class="node done" style="left:84px;top:294px">✓</div><div class="lbl" style="left:154px;top:302px">Call less light</div>
+      <div class="node done" style="left:166px;top:372px">✓</div><div class="lbl" style="left:236px;top:380px">Steady exam · 1450</div>
+    </div>
+    <div class="start">START</div>
+  </div>
+  <div class="why"><b>Bet:</b> keeps B's path but every stone is a real leak or exam, and the arena you're climbing toward sits at the top as the prize. C's rating becomes a ring that fills toward the arena, with rivals in one line.</div>
+</div>
+
+</div>
+<div class="notes">
+<b>Where the numbers come from (honest by construction).</b> Rival ratings are the simulated players in our frozen climb gauge (tools/score/v9/proposal.json, 60 days, 30 runs): always calls ≈ 1235, stops improving ≈ 1347, never bets ≈ 1503, keeps improving ≈ 1683. The names are ours. Gates are the frozen exam bars (js/exams.js: Steady 1450, Sharp 1575). The band is the app's ±2 RD; under Lichess's rule it reads as provisional while RD > 110. Bar fills and +42 are illustrative. One honest wrinkle: "never bets" reaches 1503 by rating alone, so the road shows the <i>exam</i> at 1575, not a rating number, as the gate to the next arena; exams can't be farmed with one button.
+<table><tr><th>Stolen from</th><th>What we take</th><th>Link</th></tr>
+<tr><td>Clash Royale Trophy Road</td><td>Rating as a road, arenas unlocked at thresholds, the next arena visible ahead</td><td>supercell.com release notes "Enter the Trophy Road"; support.clashroyale.com "Trophy Road"</td></tr>
+<tr><td>Valorant ranks + Rank Rating</td><td>A named rank with a 0-100 bar inside it; rank emblem</td><td>support-valorant.riotgames.com "Rank Rating (RR) for Iron through Ascendant"</td></tr>
+<tr><td>Chess.com bots</td><td>Rated named opponents as a ladder of characters</td><td>support.chess.com "How can I play against the Chess.com bots"</td></tr>
+<tr><td>Lichess provisional rating</td><td>Show uncertainty honestly ("?" while RD > 110)</td><td>lichess.org/faq</td></tr>
+<tr><td>Duolingo path + lesson end</td><td>One path, celebration at the end of a session</td><td>blog.duolingo.com/new-duolingo-home-screen-design</td></tr>
+</table></div>
+</body></html>
