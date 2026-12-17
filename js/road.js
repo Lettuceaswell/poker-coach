@@ -68,9 +68,9 @@ export function roadModel({ r = null, provisional = false, examsAt = {}, fixed =
   const ahead = rivals.filter(x => x.r > r && x.r < arena.mark).sort((a, b) => b.r - a.r);
   const nextRival = rivals.filter(x => x.r > r).sort((a, b) => a.r - b.r)[0] || null;
   const below = [...rivals.filter(x => x.r <= r).sort((a, b) => b.r - a.r)];
-  const passed = [...fixed.map(f => ({ kind: 'fixed', ...f })), ...below]; // fixed habits sit right under him: the newest win
+  const passed = [...fixed.map(f => ({ kind: 'fixed', ...f })), ...below.slice(0, 2)]; // fixed habits first, then the two nearest passed rivals (v119: habits no longer push a rival off the road; Levi 2026-12-17 "I didn't see Bea")
   const floor = below.length ? below[0].r : Math.min(r, 1000);
-  return { r, stage, provisional, arena, ahead: ahead.slice(-2), passed: passed.slice(0, 2), toArena: Math.max(0, R(arena.mark - r)), nextRival, floor };
+  return { r, stage, provisional, arena, ahead: ahead.slice(-2), passed, toArena: Math.max(0, R(arena.mark - r)), nextRival, floor };
 }
 // 0..1 along the segment from the last passed stone to the arena (the bar on the moment screen and the ring on Home)
 export const fillOf = (m) => (m.r == null ? 0 : Math.max(0, Math.min(1, (m.r - m.floor) / Math.max(1, m.arena.mark - m.floor))));

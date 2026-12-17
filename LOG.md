@@ -1080,3 +1080,8 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - Home's own settings button (#menuSettings) gets the Feather gear too.
 - Mockups for Levi's pick: `research/home-mockups-2026-12-17/index.html` + compare.png.
 
+## v119: Home fits the iPhone home-screen app; Bea stays on the road; dopamine audit of v118 (2026-12-17, ROADMAP F.2)
+- **Fit (Levi: "the screen didn't fit on my iPhone 17e when added to the home screen"):** `html.ios-pwa .menu` reaches 80 px under the home bar, and `.home-face { min-height: 100% }` laid Home out on that extra 80 px: the bottom row (Play / All tools) was off screen and the gold step button sat under the home bar. `html.ios-pwa .home-face { min-height: calc(100% - 80px) }`. Checked by emulating the 17e's safe areas (CSS env() rewritten to top 47 / bottom 34 px at 390x844): the bottom row ends at 810 (was 890 of 844).
+- **Bea (Levi: "I didn't see Bea on the ladder"):** `roadModel().passed` held fixed habits first and was cut to 2; Home draws only rivals, so one fixed habit pushed Bea off. Now fixed habits + the two nearest passed rivals. `tools/road-test.js` (44 checks) adds "a fixed habit never pushes a passed rival off" and "Bea is drawn on Home with a fixed habit".
+- **Audit:** `research/home-diagnosis-2026-12-17/AUDIT-v118.md`. Top three: Sam rides along in the session (a chase strip that counts down on rated reveals), every set ends on one hero moment with one button, and the v118 senses reach his iPhone (no Vibration API on iOS; WebAudio follows the silent switch).
+- **Test:** `node tools/road-test.js`; `node tools/score/v13-face/check.js` 31 of 33 (S1/S2 Settings groups fail the same on clean HEAD).

@@ -23,7 +23,9 @@ ok(m.passed.map(x => x.id).join() === 'al,bea', 'passed: Al then Bea (nearest fi
 ok(Math.abs(R.fillOf(m) - (1271 - 1235) / (1450 - 1235)) < 1e-9, 'ring fill runs from the last passed stone to the arena');
 // fixed habits sit right under him
 const mf = R.roadModel({ r: 1271, examsAt: { 1: 'w' }, fixed: [{ id: 'club-post-light-call', name: 'Call less light' }] });
-ok(mf.passed[0].kind === 'fixed' && mf.passed.length === 2, 'a fixed habit is the first stone behind him');
+ok(mf.passed[0].kind === 'fixed' && mf.passed.length === 3, 'a fixed habit is the first stone behind him');
+ok(mf.passed.filter(x => x.kind === 'rival').map(x => x.id).join() === 'al,bea', 'a fixed habit never pushes a passed rival off the road (Bea stays)');
+ok((R.homeHTML(mf, { kind: 'today', label: 'x' }).match(/data-stone="bea"/g) || []).length === 1, 'Bea is drawn on Home with a fixed habit');
 // past the mark but exam 2 not passed: the arena stays, distance 0 (the test is what is left)
 const m2 = R.roadModel({ r: 1460, examsAt: { 1: 'w' } });
 ok(m2.arena.mark === 1450 && m2.toArena === 0, 'over 1450 without exam 2: still the loose table, 0 points to go');

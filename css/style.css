@@ -1733,6 +1733,8 @@ html.ios-pwa .sheet { bottom: -80px; padding-bottom: calc(max(env(safe-area-inse
 html.ios-pwa #settingsSheet { max-height: calc(100% - 24px + 80px); }
 html.ios-pwa #app { height: calc(100dvh + 0px); }
 html.ios-pwa body { min-height: 100lvh; }
+/* v119: the menu reaches 80px under the home bar, so Home must not lay out on that extra 80px (Levi 2026-12-17: Home didn't fit on his iPhone 17e home-screen app; the Play row was off screen) */
+html.ios-pwa .home-face { min-height: calc(100% - 80px); }
 html:has(#menu.on) { background: var(--bg); }
 html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 #settingsSheet .grab { margin-bottom: 34px; }
