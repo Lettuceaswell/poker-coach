@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home: three directions (2026-12-17)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e1; font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; color: #111; padding: 28px; }
+  .row { display: flex; gap: 36px; justify-content: center; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tag { font-weight: 800; font-size: 22px; }
+  .why { width: 390px; font-size: 14px; line-height: 1.45; color: #444; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 59px 20px 34px; display: flex; flex-direction: column; }
+  .meaning { border-bottom: 1.5px dotted currentColor; }
+  .gear { position: absolute; top: 58px; right: 20px; width: 26px; height: 26px; opacity: .6; }
+
+  /* A: one button */
+  .a { background: #0f1720; color: #f3f5f7; }
+  .a .hello { font-size: 15px; opacity: .65; margin-top: 4px; }
+  .a .num { margin-top: 26px; display: flex; align-items: baseline; gap: 10px; }
+  .a .num b { font-size: 64px; letter-spacing: -2px; }
+  .a .num span { font-size: 15px; color: #7ee2a8; font-weight: 700; }
+  .a .numsub { font-size: 15px; opacity: .75; margin-top: 2px; }
+  .a .bar { height: 10px; border-radius: 6px; background: #22303d; margin-top: 16px; overflow: hidden; }
+  .a .bar u { display: block; height: 100%; width: 61%; background: linear-gradient(90deg, #36c27a, #7ee2a8); }
+  .a .barl { display: flex; justify-content: space-between; font-size: 13px; opacity: .6; margin-top: 6px; }
+  .a .today { margin-top: auto; background: #f7f3ea; color: #111; border-radius: 28px; padding: 22px 22px 18px; }
+  .a .today .k { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #9a6b12; }
+  .a .today h2 { font-size: 27px; line-height: 1.15; margin-top: 6px; }
+  .a .today p { font-size: 15px; color: #444; margin-top: 8px; line-height: 1.4; }
+  .a .go { margin-top: 16px; height: 62px; border-radius: 20px; background: #111; color: #fff; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .a .rest { display: flex; justify-content: space-between; margin-top: 16px; font-size: 16px; opacity: .8; }
+
+  /* B: the path */
+  .b { background: #f6f2ea; color: #1d1a16; }
+  .b .top { display: flex; align-items: center; gap: 10px; }
+  .b .top b { font-size: 22px; }
+  .b .pill { margin-left: auto; margin-right: 34px; background: #fff; border-radius: 99px; padding: 6px 12px; font-weight: 800; font-size: 15px; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+  .b .path { flex: 1; position: relative; margin-top: 10px; }
+  .b .node { position: absolute; width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+  .b .done { background: #3a9d5d; color: #fff; box-shadow: 0 6px 0 #2a7444; }
+  .b .lock { background: #ddd6c9; color: #a59d8f; box-shadow: 0 6px 0 #c6bdad; }
+  .b .now { background: #e8a21a; color: #fff; box-shadow: 0 6px 0 #b77d0c, 0 0 0 10px rgba(232,162,26,.18); width: 92px; height: 92px; font-size: 30px; }
+  .b .lbl { position: absolute; font-size: 13px; font-weight: 700; color: #6d6558; width: 140px; }
+  .b .card { position: absolute; left: 0; right: 0; bottom: 76px; background: #fff; border-radius: 22px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .b .card .k { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #b77d0c; text-transform: uppercase; }
+  .b .card h2 { font-size: 22px; margin-top: 4px; }
+  .b .card p { font-size: 14px; color: #555; margin-top: 4px; }
+  .b .go { margin-top: 12px; height: 54px; border-radius: 16px; background: #e8a21a; color: #fff; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #b77d0c; }
+  .b .tabs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; font-size: 13px; font-weight: 700; color: #8a8173; border-top: 1px solid #e2dbcf; padding-top: 12px; }
+  .b .tabs .on { color: #1d1a16; }
+
+  /* C: the coach's note */
+  .c { background: #12110f; color: #efe9df; }
+  .c .who { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .c .ava { width: 46px; height: 46px; border-radius: 50%; background: #2d2a25; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .c .who b { font-size: 17px; } .c .who small { display: block; font-size: 13px; opacity: .55; }
+  .c .note { margin-top: 18px; font-size: 22px; line-height: 1.38; font-weight: 500; }
+  .c .note em { font-style: normal; color: #ffb454; font-weight: 800; }
+  .c .lvl { margin-top: 24px; background: #1d1b18; border-radius: 18px; padding: 14px 16px; }
+  .c .lvlh { display: flex; justify-content: space-between; font-size: 14px; opacity: .75; }
+  .c .lvlbar { display: flex; gap: 4px; margin-top: 10px; }
+  .c .lvlbar i { flex: 1; height: 12px; border-radius: 3px; background: #33302b; }
+  .c .lvlbar i.f { background: #ffb454; }
+  .c .lvlf { font-size: 13px; opacity: .6; margin-top: 8px; }
+  .c .plan { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .c .step { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+  .c .step i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #5a554c; flex: none; }
+  .c .step.cur i { border-color: #ffb454; background: radial-gradient(#ffb454 45%, transparent 50%); }
+  .c .step small { margin-left: auto; opacity: .5; font-size: 13px; }
+  .c .go { margin-top: auto; height: 62px; border-radius: 18px; background: #ffb454; color: #1b1203; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .c .more { text-align: center; margin-top: 14px; font-size: 15px; opacity: .6; }
+</style></head><body>
+<div class="row">
+
+<div class="col">
+  <div class="tag">A · One button</div>
+  <div class="phone a">
+    <svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.18V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.18 19.73l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.17 14H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.27 7.18l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.83 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <div class="hello">Wednesday evening</div>
+    <div class="num"><b>1461</b><span>▲ climbing</span></div>
+    <div class="numsub"><span class="meaning">Your skill number</span>. It goes up each time you pick what a winning player would.</div>
+    <div class="bar"><u></u></div>
+    <div class="barl"><span>Level 2: not losing</span><span>Level 3: fix 1 leak</span></div>
+    <div class="today">
+      <div class="k">Today · 9 min</div>
+      <h2>Bet your one-pair hands</h2>
+      <p>This is where you lose the most right now. 8 spots, then the table.</p>
+      <div class="go">Start ›</div>
+    </div>
+    <div class="rest"><span>Just play</span><span>Hands</span><span>More</span></div>
+  </div>
+  <div class="why"><b>Bet:</b> one number, one sentence, one button. Everything else goes behind "More". Fastest from open to the first spot (1 tap). Least novel: the pull is the number moving.</div>
+</div>
+
+<div class="col">
+  <div class="tag">B · The path</div>
+  <div class="phone b">
+    <div class="top"><b>Level 2</b><span style="opacity:.6;font-weight:600">not losing</span><span class="pill">1461</span></div>
+    <div class="path">
+      <div class="node done" style="left:150px;top:0">✓</div><div class="lbl" style="left:236px;top:24px">Floor</div>
+      <div class="node done" style="left:70px;top:96px">✓</div><div class="lbl" style="left:156px;top:120px">Hand strength</div>
+      <div class="node now" style="left:140px;top:190px">2</div><div class="lbl" style="left:246px;top:222px;color:#b77d0c">You are here</div>
+      <div class="node lock" style="left:220px;top:306px">3</div><div class="lbl" style="left:90px;top:330px">Crush loose tables</div>
+    </div>
+    <div class="card">
+      <div class="k">Today · 9 min</div>
+      <h2>Bet your one-pair hands</h2>
+      <p>Your biggest leak. 8 spots, then the table.</p>
+      <div class="go">START</div>
+    </div>
+    <div class="tabs"><span class="on">Path</span><span>Play</span><span>Hands</span><span>Me</span></div>
+  </div>
+  <div class="why"><b>Bet:</b> the climb is a road you can see (Duolingo 2022). Stages become places, leaks become the next stone. Tabs hold the rest with the same 4 doors on every screen. Most "game", most new building.</div>
+</div>
+
+<div class="col">
+  <div class="tag">C · The coach's note</div>
+  <div class="phone c">
+    <div class="who"><div class="ava">♠</div><div><b>Your coach</b><small>after your last 60 hands</small></div></div>
+    <div class="note">You're close to <em>not losing</em> at loose tables. The money is leaking when you <em>check one pair</em> that should bet. Tonight we fix that.</div>
+    <div class="lvl">
+      <div class="lvlh"><span>Skill 1461</span><span>Level 2 → 3</span></div>
+      <div class="lvlbar"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div>
+      <div class="lvlf">Fix 1 leak and pass 2 check-ups to move up</div>
+    </div>
+    <div class="plan">
+      <div class="step cur"><i></i>8 one-pair spots<small>5 min</small></div>
+      <div class="step"><i></i>17 spots you missed before<small>3 min</small></div>
+      <div class="step"><i></i>Play the table<small>any time</small></div>
+    </div>
+    <div class="go">Start tonight's plan</div>
+    <div class="more">Everything else</div>
+  </div>
+  <div class="why"><b>Bet:</b> answers his three questions in one paragraph, in coach voice (how I'm doing, today, why). The plan is a checklist that fills in. Most words of the three, but no jargon.</div>
+</div>
+
+</div><p style="text-align:center;margin-top:22px;color:#666;font-size:13px">Numbers are Levi's real home card from 2026-12-16 (1461, Stage 2, 0 leaks fixed, goal "bet one pair for value", 8 spots, 17 due). Level 3 needs exam 2 (check-ups) and 1 fixed leak (js/exams.js). Bar fills are illustrative.</p></body></html>

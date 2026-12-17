@@ -1,0 +1,10 @@
+# P1 baseline on v112 (2026-12-17): three persona reviewers, Home at 390x844 (baseline-v112-shots/home-390-*.png)
+
+## Reviewer 1
+(1) Badly: losing about 7 buy-ins per 100, 0 of 7 leaks fixed, 0 of 13 rungs, practice 4 of 13 right. 1271 is a score, can't tell if good. (2) Not sure: three big buttons (Quick 2 minutes, Play at the ClubWPT table, Practice again) plus Warm up; "practice done, 30 come back tomorrow" vs "Practice again" contradict. Guess warm up then play. (3) Roughly: call less with weak hands, lose less; can't connect it to 1271 -> 1450. (4) Many "no idea": vs this table, check-ups, per decision, light, "11 of your first 20 spots", "Fixed at about 37 of 40", Balanced answers, orbit reviews, 174.0 BB lost in practice, 30 come back, -727.2 vs "17 down to 2 up", 196 vs 727, Analysis/Review/Report/Lab. (5) 5/10, Play at the ClubWPT table (biggest button); the pile of numbers puts me off.
+
+## Reviewer 2
+(1) Badly: red "Why you're losing", 7 buy-ins per 100; 1271 unknown if good; 0 of 7 leaks. (2) Not sure: three big buttons, no clear winner; "done" message; plus Warm up, Drills, Quiz, Concepts, Ladder. Best guess play the table. (3) Don't know for sure; nothing says calling less light moves the 1271. (4) No idea: ±166, vs this table, exam/check-ups/per decision, BB, light, spots/count, 37 of 40, Balanced answers, orbit reviews, 30, -727.2 range; too many tools. (5) 5/10, Play at the ClubWPT table; "lost and judged rather than excited".
+
+## Reviewer 3
+(1) Not well: 7 buy-ins per 100, last table -312.7 with 15 mistakes, 0 of 7 leaks, 4 of 13 right; 1271 unknown. (2) Not sure: "done for today" vs three buttons vs Warm up; guess warm up then play; goal "Call less light". (3) Partly: stopping saves 196 per 100; "only table hands fix it"; how it moves 1271 or what 1450 needs, unknown. (4) No idea: vs this table, check-ups/per decision, light, spots/count, 37 of 40, Balanced answers, orbit reviews, the price; BB unsure; 174.0 BB lost in practice confusing. (5) 6/10, Play at the ClubWPT table; second Concepts; overwhelming.

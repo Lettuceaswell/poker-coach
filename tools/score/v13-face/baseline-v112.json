@@ -1,0 +1,249 @@
+{
+ "rows": [
+  {
+   "id": "H1",
+   "who": "returning@390",
+   "val": 18,
+   "pass": false,
+   "note": "menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,modeCash,menuLeaks,menuHands,menuProgress,menuAnalysis,modeLadder,modeConcepts,modeWarm,btn,clubHomeStart,ch-link"
+  },
+  {
+   "id": "H2",
+   "who": "returning@390",
+   "val": {
+    "next": 0,
+    "above": false
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H3",
+   "who": "returning@390",
+   "val": 2.45,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H5",
+   "who": "returning@390",
+   "val": 17,
+   "pass": false,
+   "note": "due: Nothing due today; next review Fri | due: Nothing due today; next review Fri | vs this table: vs this table | rung: Rungs done: 0 of 13 | Table Rating: Table Rating | rating: Table Rating"
+  },
+  {
+   "id": "H6",
+   "who": "returning@390",
+   "val": 6,
+   "pass": false,
+   "note": "0 of 13, 2 of 3, 0 of 7, 37 of 40"
+  },
+  {
+   "id": "H7",
+   "who": "returning@390",
+   "val": 1360,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H4",
+   "who": "returning@390",
+   "val": "none",
+   "pass": false,
+   "note": "no [data-next-step]"
+  },
+  {
+   "id": "H1",
+   "who": "fresh@390",
+   "val": 19,
+   "pass": false,
+   "note": "menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,modeCash,menuHands,menuProgress,menuAnalysis,modeLadder,modeConcepts,modeWarm,btn,ck-tile,btn,clubHomeStart,ch-link"
+  },
+  {
+   "id": "H2",
+   "who": "fresh@390",
+   "val": {
+    "next": 0,
+    "above": false
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H3",
+   "who": "fresh@390",
+   "val": 2.2,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H5",
+   "who": "fresh@390",
+   "val": 14,
+   "pass": false,
+   "note": "vs this table: vs this table | due: 0 due today | due: 0 due today | rung: Rungs done: 0 of 13 | Table Rating: Table Rating | rating: Table Rating"
+  },
+  {
+   "id": "H6",
+   "who": "fresh@390",
+   "val": 2,
+   "pass": false,
+   "note": "0 of 13, 0 of 7"
+  },
+  {
+   "id": "H7",
+   "who": "fresh@390",
+   "val": 953,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H4",
+   "who": "fresh@390",
+   "val": "none",
+   "pass": false,
+   "note": "no [data-next-step]"
+  },
+  {
+   "id": "H1",
+   "who": "returning@430",
+   "val": 18,
+   "pass": false,
+   "note": "menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,modeCash,menuLeaks,menuHands,menuProgress,menuAnalysis,modeLadder,modeConcepts,modeWarm,btn,clubHomeStart,ch-link"
+  },
+  {
+   "id": "H2",
+   "who": "returning@430",
+   "val": {
+    "next": 0,
+    "above": false
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H3",
+   "who": "returning@430",
+   "val": 2.13,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H5",
+   "who": "returning@430",
+   "val": 17,
+   "pass": false,
+   "note": "due: Nothing due today; next review Fri | due: Nothing due today; next review Fri | vs this table: vs this table | rung: Rungs done: 0 of 13 | Table Rating: Table Rating | rating: Table Rating"
+  },
+  {
+   "id": "H6",
+   "who": "returning@430",
+   "val": 6,
+   "pass": false,
+   "note": "0 of 13, 2 of 3, 0 of 7, 37 of 40"
+  },
+  {
+   "id": "H7",
+   "who": "returning@430",
+   "val": 1360,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H4",
+   "who": "returning@430",
+   "val": "none",
+   "pass": false,
+   "note": "no [data-next-step]"
+  },
+  {
+   "id": "H1",
+   "who": "fresh@430",
+   "val": 19,
+   "pass": false,
+   "note": "menuLibrary,menuLab,menuReview,menuReport,menuExport,modeDrills,modeQuiz,modeCash,menuHands,menuProgress,menuAnalysis,modeLadder,modeConcepts,modeWarm,btn,ck-tile,btn,clubHomeStart,ch-link"
+  },
+  {
+   "id": "H2",
+   "who": "fresh@430",
+   "val": {
+    "next": 0,
+    "above": false
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H3",
+   "who": "fresh@430",
+   "val": 1.91,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H5",
+   "who": "fresh@430",
+   "val": 14,
+   "pass": false,
+   "note": "vs this table: vs this table | due: 0 due today | due: 0 due today | rung: Rungs done: 0 of 13 | Table Rating: Table Rating | rating: Table Rating"
+  },
+  {
+   "id": "H6",
+   "who": "fresh@430",
+   "val": 2,
+   "pass": false,
+   "note": "0 of 13, 0 of 7"
+  },
+  {
+   "id": "H7",
+   "who": "fresh@430",
+   "val": 953,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H4",
+   "who": "fresh@430",
+   "val": "none",
+   "pass": false,
+   "note": "no [data-next-step]"
+  },
+  {
+   "id": "H8",
+   "who": "returning@390",
+   "val": "5 faces",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "S1",
+   "who": "returning@390",
+   "val": 0,
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "S2",
+   "who": "returning@390",
+   "val": [],
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "S3",
+   "who": "returning@390",
+   "val": "hidden",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "S4",
+   "who": "returning@390",
+   "val": "none lost",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "passed": 2,
+ "of": 33
+}

@@ -1,0 +1,32 @@
+{
+ "stage": {
+  "stage": 1,
+  "name": "Learning",
+  "inp": {
+   "scope": "clubwpt",
+   "hands": 43,
+   "exams": 1,
+   "graded": 51,
+   "wr": {
+    "n": 43,
+    "per100": -727.2,
+    "lo": -1664.2,
+    "hi": 209.7,
+    "buyins": -7.27,
+    "buyinsLo": -16.64,
+    "buyinsHi": 2.1,
+    "sure": "not yet"
+   },
+   "closed": 0,
+   "skillFams": 0,
+   "aimHigher": false
+  },
+  "next": {
+   "stage": 2,
+   "need": "257 more hands, not losing big",
+   "opens": "Balanced answers and orbit reviews"
+  },
+  "forced": false
+ },
+ "homeText": "Library Lab Review Report Export LESSON Drills Aimed at: calling flop and turn bets too light Nothing due today; next review Fri LESSON Quiz Nothing due today; next review Fri Poker Coach PLAY ClubWPT 8‑Max Losing about 7 buy-ins per 100 hands −727.2 BB per 100 · could be anywhere from 17 down to 2 up Last table: 43 hands · −312.7 BB · 15 mistakes WHY YOU'RE LOSING You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price. Costs you about 196 BB per 100 hands · vs this table YOUR DATA AND TOOLS Hands Progress Analysis LADDER Rungs done: 0 of 13 Now: Know what you have LESSON Concepts Short poker ideas, then recall them 17 new ideas to learn BEFORE YOU SIT DOWN Warm up before you play A few minutes of the spots that matter at your table TABLE RATING vs this table 1271 ±166 Exam 2 of 3 next: Table Rating 1450 or more, and two check-ups in a row losing 6.5 BB or less per decision. STAGE 1 · LEARNING Leaks fixed 0 of 7 GOAL Call less light 11 of your first 20 spots played: the count starts after them Fixed at about 37 of 40 Practice: 7 of 19 right · only table hands fix it Stage 2 next: 257 more hands, not losing big. Opens Balanced answers and orbit reviews. Today's practice done: 4 of 13 right, 174.0 BB lost. 30 come back tomorrow. Quick 2 minutes Play at the ClubWPT table Practice again"
+}

@@ -1027,3 +1027,9 @@ Bots and the model mirroring them only. CLUB_MODEL_VERSION 8. `node tools/real-p
 - **Settings icon** (note 3): Feather's gear (MIT) replaces the sun-like circle with rays.
 - **Test:** `node tools/keep-result-test.mjs`, `node tools/count-note-test.js`, run7-answers, table-shots.
 
+## Gauge v13-face frozen + Home mockups (2026-12-17, CACHE v113, ROADMAP F.2)
+- `tools/score/v13-face/`: claims.md (H1-H8 Home, S1-S4 Settings, P1 persona), check.js (`node tools/score/v13-face/check.js`, ~1 min, exit 1 until every row passes), returning-store.json (fixture: the store after one `tools/reading-atlas.js --dump-store` run on v112), v112-keys.json (S4's settings list), LEDGER.md, the v112 baseline (2 of 33 rows; P1 4.0).
+- `tools/reading-atlas.js --dump-store file.json` saves the whole localStorage at the end of a run.
+- Home's own settings button (#menuSettings) gets the Feather gear too.
+- Mockups for Levi's pick: `research/home-mockups-2026-12-17/index.html` + compare.png.
+

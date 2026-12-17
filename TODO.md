@@ -28,8 +28,8 @@ Carried into phase A because they're truth bugs:
 
 ## Now, second lane: Phase F, Face (frictionless; ROADMAP Phase F, from PLAYTEST 2026-12-16)
 1. ~~Feedback that stays (note 1)~~: shipped 2026-12-16 v112 (`tools/keep-result-test.mjs`). Also shipped: the "didn't count" home banner retired (note 5), a real gear icon (note 3).
-2. **Freeze gauge v13-face** (claims, persona prompt, shot script) before building anything else in F.
-3. **Home design process** (notes 3, 5, 6): 3 directions as mockups (one next step in a fixed place; rating card in his three questions; own face, not a table Look) → Levi picks → build. Feature Swipe the pieces, verdicts in SPEC.md.
+2. ~~Freeze gauge v13-face~~: frozen 2026-12-17 (`tools/score/v13-face/claims.md`, fixture `returning-store.json` from one atlas run). Baseline v112: 2 of 33 mechanical rows, P1 4.0 vs 8 (LEDGER.md).
+3. **Home design process** (notes 3, 5, 6): mockups A One button / B The path / C The coach's note in `research/home-mockups-2026-12-17/` (compare.png), **waiting on Levi's pick**. Was: 3 directions as mockups (one next step in a fixed place; rating card in his three questions; own face, not a table Look) → Levi picks → build. Feature Swipe the pieces, verdicts in SPEC.md.
 4. **Two-answer wording** (note 4): one constant for both labels; pitch the pairs to Levi; show only where the answers differ, plus a one-tap meaning.
 5. **Save the why with the decision** (note 2), then Settings groups and the Ladder / Quiz / Lessons pass on the v13 gauge.
 

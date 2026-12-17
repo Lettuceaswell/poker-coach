@@ -5,7 +5,7 @@
 // readOrbits=1), then every ClubWPT menu screen (leaks, hands, replay, orbit review, Analysis, Review, Report, Lab, Library,
 // Progress, Ladder rung/drills/checkpoint, preflop lesson, Drills, Today, Warm up, check-up), then the 6-max table (Drills
 // preflop + postflop, Ladder, Quiz, Concepts, Today). Long panels also get scrolled shots (#panelBody, viewport steps, max 4).
-// usage: node tools/reading-atlas.js [--out shots/atlas] [--look classic|lounge|arcade|paper|tv] [--only slug,slug] [--hands 44] [--seed 20261215]
+// usage: node tools/reading-atlas.js [--dump-store file.json] [--out shots/atlas] [--look classic|lounge|arcade|paper|tv] [--only slug,slug] [--hands 44] [--seed 20261215]
 // Writes <out>/<NN>-<slug>.png (+ -2/-3/-4 scrolled) and <out>/atlas.json. Exit 0 even when screens are unreachable (listed).
 import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
 import { makeEnv, openPage, selectTable, sleep, closePanel, toMenu } from './score/v8/ui-lib.js';
@@ -485,6 +485,9 @@ await step('drills-6max', async () => {
   await runItems('drills-6max', 'Home > Drills (6-max)', { max: 24, kinds: ['pre', 'post'], kindOf: () => p.evaluate((t) => document.querySelector(t + ' [data-judgment="drill-postflop"]') ? 'post' : 'pre', topSel) });
   await goMenu();
 });
+
+// ---------- optional: save the whole store (a returning player's state, used as a frozen fixture by gauge v13-face) ----------
+if (arg('--dump-store', null)) { const st = await p.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }); fs.writeFileSync(path.resolve(root, arg('--dump-store')), JSON.stringify(st)); console.log('store saved:', arg('--dump-store'), Object.keys(st).length, 'keys'); }
 
 // ---------- write ----------
 const ok = atlas.filter(a => a.ok), bad = atlas.filter(a => !a.ok);
