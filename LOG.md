@@ -102,6 +102,20 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 Home reset groundwork: gauge v14-pull, the open log, the rivals measured (ROADMAP F.2, CACHE v116)
+- Levi reset Home's direction (research/home-diagnosis-2026-12-17/PLAN.md, verdicts §7–8). **Gauge v14-pull frozen** (`tools/score/v14-pull/claims.md`, FROZEN.sha256):
+  - L1: his 1–10 "want to open";
+  - R1: a blind rank against 4 real game homes, cropped into `~/.cache/pc-v14-bench/`, outside the repo, hashes in claims;
+  - C1/C2: real changes only;
+  - K1: rivals not random;
+  - M1: measured opens.
+
+  v13 rows and P1 ≥ 7 become guards.
+- **`js/opens.js`** logs open times (cold start, or visible again after 5+ min) in `pc-opens-v1`. No UI, never play (backup.js rule), `__poker.opens()` gives the summary. The 14-day M1 baseline on this Home starts now.
+- **`tools/rivals-rate.js [--balanced]`** rates each ClubWPT table type's own `decide()` on the rated spots, served like gauge v9 (`tools/rivals-rate*.json`). Result: all six types fall between 1389 and 1574 and overlap within their ±100 run spread; casual and nit rate above reg. They can't form a road, so the v9 learner numbers stay, recast as table types in pure form plus two students (PLAN §8b).
+- Fix (my v114 regression): `pc-road-seen-v1` wrote a timestamp on every Home paint. A restore never reloaded equal (run6-backup-test), and a fresh install that only opened Home counted as having play. It now writes `{r}` only when r changes and has a never-play backup rule.
+- Tests: run6-backup, sync, road, rating-ui, run8-proof and keys pass. run6-chances still has 3 old failures (proven on a clean HEAD worktree, which had a 4th, the road-seen diff, now fixed).
+
 ## 2026-12-17 Home critique round (ROADMAP F.2, CACHE v115)
 Levi's picks from the Impeccable critique (24/40; must-fix + high, label the ring, a drop leads with the fix):
 - Step in plain words ("Call less with weak hands", Home only: `ROAD.plainLabel`; goal names elsewhere unchanged), with "Top leak: −N BB per 100 hands" under it (`[data-leak-cost]`, from `CP.topLeak().bb`, hidden while early) and a tap meaning.

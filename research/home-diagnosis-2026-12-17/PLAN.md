@@ -201,3 +201,25 @@ Sound volume and timbre, haptic strength, whether the breathing glow nags, the c
 - **Gauge v14 guard:** blind readers, shown only Home, must answer "who is the next rival and why does passing them matter" correctly (2 of 3). Any "who is this?" answer fails the row.
 
 **Open question for the measurement:** whether the table types, rated on the spot pool, spread out the way the road needs (several below his 1271, one or two above, a top type near 1683). If they bunch up, the arena and exam stones carry the top of the road. Check before mockups pin numbers.
+
+### 8b. Measured (2026-12-17, `tools/rivals-rate.js`, 60 days × 20 runs, same serving as gauge v9): the table types don't form a road
+| type | rating, random serving (min..max) | balanced serving (min..max) | right |
+|---|---|---|---|
+| maniac | 1389 (1265..1499) | 1483 (1310..1579) | 51–59% |
+| bigfish | 1434 (1361..1508) | 1492 (1406..1602) | 56–59% |
+| fish | 1467 (1367..1576) | 1510 (1429..1594) | 58–61% |
+| reg | 1509 (1414..1609) | 1515 (1371..1603) | 59–61% |
+| nit | 1574 (1482..1716) | 1543 (1445..1628) | 60–65% |
+| casual | 1569 (1446..1674) | 1570 (1479..1665) | 62–64% |
+
+- **Every type sits inside about 190 points**, and each type's run-to-run range (about ±100) overlaps its neighbours'. The rating can't separate a station from a reg on these spots.
+- **The order fights poker sense:** the casual and the nit come out above the reg. The rated spots lean on his leaks (folding and checking are often right), so passive play scores well there.
+- "Pass the reg" or "pass the nit" stones would be **noise dressed as a ladder** and would mislead.
+- Side finding: all six types rate above his 1271 and lose 500–700 BB per 100 decisions on the check-up against the table answer. The bots' decisions agree with the answer key more often than his do.
+
+**Revised rival design (Claude's call under /your-call): one cast, honest numbers.**
+- **Keep the v9 numbers, because they separate cleanly** (921 / 1235 / 1347 / 1503 / 1683, measured). Cast them as what they are.
+  - **Three are the table types in their purest form.** Always-bets is the maniac turned up to 100%, always-calls is the station, never-bets is the passive nit. Each gets the same type badge and colour he sees on that seat at the ClubWPT table. The meet card names his own regulars of that type ("You've played softer versions: riverrat, sammie").
+  - **Two are students like him.** One practised and stopped improving; one kept practising for 60 days. They're introduced as practice players who started where he did, which is exactly what they are in the simulation.
+- **Every rival passes the §8 checks** (a face, a "plays like" line, a place he met them or what they are), and the first sight is a meet card.
+- **K1 in v14-pull** (blind "who is the next rival and why does passing matter") is the test. If students-as-rivals fail K1, they leave the road and the exams carry the top.

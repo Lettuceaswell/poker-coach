@@ -63,6 +63,7 @@ import * as RT from './rating.js';
 import * as EX from './exams.js';
 import * as RU from './rating-ui.js';
 import * as ROAD from './road.js';
+import * as OPENS from './opens.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -2855,7 +2856,7 @@ function paintRoad() {
     const tick = (t) => { const k = Math.min(1, (t - t0) / 900), v = Math.round(a + (r - a) * (1 - (1 - k) ** 3)); if (num) num.textContent = v; if (big) big.textContent = v; if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
-  try { localStorage.setItem(ROAD_SEEN, JSON.stringify({ r, t: Date.now() })); } catch { /* memory only */ }
+  if (!seen || seen.r !== r) try { localStorage.setItem(ROAD_SEEN, JSON.stringify({ r })); } catch { /* memory only */ } // only when it changed: a restore reloads equal
 }
 // where "you" sits on the road line: grey ahead of the marker, gold behind it (measured once Home is on screen)
 function placeYou() {
@@ -3070,3 +3071,5 @@ try {
     document.body.appendChild(bar);
   }
 } catch (e) { /* no hint */ }
+// gauge v14-pull M1: log opens (cold start, or back after 5+ min away). Measurement only; nothing reads it on screen.
+try { OPENS.noteOpen(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') OPENS.noteOpen(); }); window.__poker = Object.assign(window.__poker || {}, { opens: OPENS.summary }); } catch (e) { /* never block boot */ }
