@@ -1,5 +1,6 @@
 // Run 6 w-drill-layout (VAL-PT-005/006): every drill answer button fully inside the viewport minus insets (Hint closed + open),
 // pre-answer coaching <= 1 line, method behind Hint and in the reveal (fading by level). Usage: node tools/run6-drill-layout-test.js [--items 30] [--root .]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path';
 import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
@@ -22,7 +23,7 @@ const SIZES = [
   const H = (n, acc) => ({ history: { drills: { n } }, drillAccuracy: () => acc });
   if (fadeLevel(H(0, null)) !== 'full' || fadeLevel(H(10, .7)) !== 'mid' || fadeLevel(H(20, .85)) !== 'min') bad('fadeLevel thresholds');
 }
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const summary = [];
 for (const S of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: S.dsf, isMobile: !S.desk, hasTouch: !S.desk });

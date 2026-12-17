@@ -1,13 +1,14 @@
 // Keyboard layer test (desktop context: fine pointer, no touch). node tools/keys-test.js [--shots dir]
 // Checks: badges on, home keys, table keys (call/check, size chip, raise, next hand, fold), size sheet keys,
 // '?' opens the Keyboard screen, rebinding moves a key, drills answer by number and advance by Space, Esc backs out.
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const shots = arg('--shots', path.join(here, '../shots/keys')); fs.mkdirSync(shots, { recursive: true });
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
-const srv = await startServer(path.join(here, '..')), b = await launch();
+const srv = await startServer(path.join(here, '..')), b = await launch(); homeAll(b);
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
 await ctx.addInitScript(seedScript(42)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after', orbitReview: false, calibration: false }));
 const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', e => errs.push(e.message));

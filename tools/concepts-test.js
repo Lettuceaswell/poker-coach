@@ -1,6 +1,7 @@
 // Concepts (js/concepts.js): every card has exactly one right choice and distinct labels; bet-family numbers match
 // the formulas; schedule, meters, session planning; then a phone-sized browser pass (quick check, summary, store,
 // home line, concept page, anchor table, desktop nav).   node tools/concepts-test.js [--no-browser]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import path from 'path'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
@@ -87,7 +88,7 @@ console.log(`node checks ${checks}, fails ${fails}`);
 // 4. browser
 if (!process.argv.includes('--no-browser')) {
   const { startServer, launch, sleep, seedScript } = await import('./score/v2/lib.js');
-  const browser = await launch(), srv = await startServer(path.join(here, '..'));
+  const browser = await launch(), srv = await startServer(path.join(here, '..')); homeAll(browser);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(seedScript(4242));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', x => errs.push(x.message)); p.setDefaultTimeout(8000);

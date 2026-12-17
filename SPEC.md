@@ -507,3 +507,10 @@ Levi: "I love it. Implement it all." Claude orders the work (PHASE-B.md).
 10. Rating history: Progress chart over time, exam flags, check-up dots; tap a dot for that week's misses.
 11. (Levi's own) **Pre-session warm-up:** a short mental warm-up before sitting at ClubWPT Gold (and a normal-table version): he fills in the table he's about to play (stake, players, what they look like), and it serves a few minutes of only the hands and spots that matter, chosen intelligently by the app. Levi: "don't ask me how to implement it or what it should be based on".
 Maybe later: none. Rejected: none.
+
+## Home design (Levi's pick, 2026-12-17, ROADMAP F.2)
+From round 2 (`research/home-mockups-2026-12-17/round2.png`): **Home = D's Table Road + G's path, with F's after-session moment.** E (rank card) not picked as a screen; its "what the number means" survives as the one-tap meanings.
+- Rivals on the road are gauge v9's simulated learners (names ours): Bet-Every-Hand Bea 921, Calling Cal 1235, Stuck Sam 1347, Check-Fold Carl 1503, Climbing Kim 1683.
+- Arenas are the stages the exams open: the loose table at 1450 (exam 2), Crushing it at 1575 (exam 3), then Climbing Kim.
+- The old home stays whole as the "Everything" view (nothing removed).
+- Steals and what was not taken: `research/home-build-2026-12-17/STEALS.md`.

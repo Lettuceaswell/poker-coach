@@ -3,6 +3,7 @@
 //   improving (error 0.7 -> 0.04) and stagnant (0.7 flat). Browser half: the stores are loaded into the real app at the
 //   ClubWPT table; the home card, DOM order, before->now, leak-closed moment, Progress row, empty state and five Looks are
 //   read from the screen and compared with the store. Screenshots go to $R8_SHOTS (default ~/.cache/r8/w-proof-home).
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import { CONTRAST_FN } from './contrast-lib.js';
 import fs from 'fs'; import os from 'os'; import path from 'path';
 import { startServer, launch, newPage, sleep } from './score/v2/lib.js';
@@ -46,7 +47,7 @@ ok(stag.top && stag.top.id === ID && stag.ch.n === 112, `stagnant top leak ${sta
 
 // ---- browser ----
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const club = { table: 'clubwpt', seats: 8 };
 const seedKeys = (obj) => `if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const [k,v] of Object.entries(${JSON.stringify(obj)}))if(v)localStorage.setItem(k,v);}`;
 const open = (opts) => newPage(browser, srv.origin, { settings: club, ...opts });

@@ -1,6 +1,7 @@
 // UI tour: every screen at iPhone 17e size (390x844 CSS px, notch 47 px, home bar 34 px), saved to shots/<out>/NN-name.png.
 // Chromium has no env(safe-area-inset-*), so css/style.css is served with the iPhone insets written in.
 //   node tools/ui-tour.js [--out tour-before] [--root .] [--hands 30] [--dsf 2]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -10,7 +11,7 @@ const HANDS = +arg('--hands', 30), DSF = +arg('--dsf', 2);
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const SAT = 47, SAB = 34;
 
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DSF, isMobile: true, hasTouch: true });
 await ctx.addInitScript(seedScript(20261128));
 await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after' }));

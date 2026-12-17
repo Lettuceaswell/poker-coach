@@ -3,6 +3,7 @@
 // (not exported there), with the frozen legibility-exempt.json. Added here: a green check (green text/fill/border on a visible element
 // that is not the coach's pick, a grade chip or a +BB result). Long panels are scrolled in viewport steps so every row is scanned.
 //   node tools/legib-screens.js [--root .] [--json out.json] [--shots dir] [--only name,name]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ const GREEN = () => {
 };
 
 const results = []; // {screen, vp, font, contrast, tap, clip, green, nodes, taps}
-const browser = await launch(), srv = await startServer(root);
+const browser = await launch(), srv = await startServer(root); homeAll(browser);
 const mk = async (vp, settings = {}, seed = 20261128) => {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dsf || 1, isMobile: true, hasTouch: true });
   await ctx.addInitScript(seedScript(seed)); await ctx.addInitScript(settingsScript({ seats: 3, speed: 'fast', ...settings }));

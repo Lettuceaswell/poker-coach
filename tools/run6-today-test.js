@@ -1,9 +1,10 @@
 // Today (js/today.js, store pc-today-v1) browser test: VAL-TODAY-001..006.
 //   node tools/run6-today-test.js            (ephemeral-port server, /usr/bin/chromium, page.clock fake days)
 // Profiles reuse the v6 gauge learners (tools/score/v6/learners.js) for module-level injection only (read-only use).
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import { startServer, launch, newPage, tap, visAttr, isVis, sleep, closePage, T0, DAY, mulberry32 } from './score/v6/lib.js';
 import * as LR from './score/v6/learners.js';
-const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch();
+const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch(); homeAll(browser);
 const env = { browser, origin: srv.origin, mods: {}, sink: [], notes: [], pageErrors: [], learners: {}, memo: {} };
 let fail = 0; const chk = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fail++; };
 const step = (p) => visAttr(p, '[data-today]', 'data-today');

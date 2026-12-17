@@ -1,7 +1,8 @@
 // VAL-PT-007 browser check: every reward/earned element carries data-earned, and a stagnant history shows none.
 //   node tools/run6-reward-browser.js        (ephemeral-port server, /usr/bin/chromium)
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import { startServer, launch, newPage } from './score/v2/lib.js';
-const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch();
+const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch(); homeAll(browser);
 let fail = 0; const chk = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fail++; };
 const sess = (rows) => `localStorage.setItem('poker-coach-progress-v1', JSON.stringify({ sessions: ${JSON.stringify(rows)} }));`;
 const S = (t, ok, dec, dn, dg) => ({ t, dec, ok, bb: 0, dn, dg, cn: 0, ch: 0 });

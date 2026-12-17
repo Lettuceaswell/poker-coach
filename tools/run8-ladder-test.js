@@ -6,6 +6,7 @@
 //  browser: ClubWPT ladder rungs [data-rung-id^=club-post-][data-bb] sorted desc with data-locked; idea / example / drills (hint fade)
 //           / checkpoint walk; fail keeps the next rung locked, pass opens it; reload keeps state; backup holds pc-club-ladder-v1;
 //           430x932 and 390x844 with iPhone insets; all five Looks; 6-max ladder shows no club rungs
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs';
 import { CONTRAST_FN } from './contrast-lib.js';
 import * as P from '../js/club-post-ladder.js';
@@ -95,7 +96,7 @@ if (part === 'all' || part === 'data') {
 
 if (part === 'all' || part === 'browser') {
   const { startServer, launch, sleep, settingsScript } = await import('./score/v2/lib.js');
-  const srv = await startServer('.'), br = await launch();
+  const srv = await startServer('.'), br = await launch(); homeAll(br);
   const mk = async (vp, look = 'classic', club = true) => {
     const ctx = await br.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript(settingsScript(club ? { table: 'clubwpt', seats: 8, look } : { look }));

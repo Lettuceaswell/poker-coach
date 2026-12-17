@@ -4,12 +4,13 @@
 //        (2) fresh profile: first 30 items sit in the low band (mean <= the high seed's, and message never says "100 percent" on 1 answer);
 //        (3) high seed, 10 correct items, 6 consecutive misses, 10 more: mean difficulty of the 10 after falls >= 0.08 vs the 10 before, in >= 9/10 seeded trials.
 // Difficulty = data-dif on the drill container (1 - solver top frequency of the served item, reviews included).
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { startServer, launch, newPage, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const root = path.resolve(arg('--root', path.join(here, '..'))), TR = +arg('--trials', 10), jsonOut = arg('--json', '');
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 let fails = 0; const check = (ok, msg) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 const mean = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
 const KEY = 'poker-coach-history-v1';

@@ -1,8 +1,9 @@
 // Desktop-layout screenshots at 1366x680, 1440x900, 1920x1080 into shots/desk/. Usage: node tools/desk-shots.js [size-index]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import { startServer, launch, seedScript, sleep } from './score/v2/lib.js';
 const SIZES = [[1366, 680], [1440, 900], [1920, 1080]];
 const srv = await startServer(process.cwd());
-const b = await launch();
+const b = await launch(); homeAll(b);
 const only = process.argv[2];
 for (const [i, [w, h]] of SIZES.entries()) {
   if (only != null && +only !== i) continue;

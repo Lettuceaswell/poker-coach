@@ -2,6 +2,7 @@
 // W1-WARM gates: node tools/warmup-test.js [--part unit|browser] [--shots dir]
 // (a) planWarmup unit cases on the real ClubWPT drill library; (b) browser: Home -> sheet -> start -> answer all -> end card
 // with 3 reminders -> Go play returns Home, at 430x932 and 390x844, five Looks, contrast >= 4.5:1, no page errors.
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs';
 import * as WU from '../js/warmup.js';
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
@@ -50,7 +51,7 @@ if (part === 'all' || part === 'unit') {
 if (part === 'all' || part === 'browser') {
   const { startServer, launch } = await import('./score/v2/lib.js');
   const { CONTRAST_FN } = await import('./contrast-lib.js');
-  const srv = await startServer('.'), br = await launch();
+  const srv = await startServer('.'), br = await launch(); homeAll(br);
   const SIZES = [{ n: '430x932', w: 430, h: 932 }, { n: '390x844', w: 390, h: 844 }];
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
   const seed = `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));

@@ -1,4 +1,5 @@
 // Run 8 small fixes (VAL-SMALL-001/002/003). Usage: node tools/run8-small-test.js [--root .] [--shots /tmp/r8-small/after] [--part a|b|c|all] [--hands 36]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path';
 import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript } from './score/v2/lib.js';
@@ -8,7 +9,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const root = path.resolve(arg('--root', path.join(here, '..'))), PART = arg('--part', 'all'), HANDS = +arg('--hands', 36);
 const shots = arg('--shots', '/tmp/r8-small/after'); fs.mkdirSync(shots, { recursive: true });
 let fails = 0; const bad = (m) => { fails++; console.log('FAIL', m); }; const ok = (c, m) => { if (!c) bad(m); else console.log('ok  ', m); };
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const VP = { width: 430, height: 932 };
 async function mk(settings, seed, init) {
   const ctx = await browser.newContext({ viewport: VP, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

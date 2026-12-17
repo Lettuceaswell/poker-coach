@@ -17,3 +17,6 @@ Files: BarlowCondensed-{Medium,SemiBold,Bold,ExtraBold}.ttf, Barlow-{Medium,Semi
 ## from look e
 # Fonts
 - Newsreader (variable, upright + italic): SIL Open Font License 1.1. Source: https://github.com/google/fonts/tree/main/ofl/newsreader (Production Type). License text: OFL-Newsreader.txt.
+
+## from Home (ROADMAP F.2, 2026-12-17)
+- Inter (variable, wght 100-900, latin subset), by Rasmus Andersson: SIL Open Font License 1.1 (https://openfontlicense.org). Source: Google Fonts (github.com/google/fonts/tree/main/ofl/inter), fetched with the Impeccable font-fetch helper. File: Inter-latin.woff2. DESIGN.md names Inter as the free substitute for Linear's type.

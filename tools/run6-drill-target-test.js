@@ -2,6 +2,7 @@
 // Unit: 200 sessions of 10 planned slots per profile (focus share 50-85%, item 1 on focus, fresh too).
 // Browser: first 10 items on seeded histories (river-unfaced top like Levi's, preflop top, fresh + postflop top), then 20 items DOM dump at 430x932.
 // Usage: node tools/run6-drill-target-test.js [--root .]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path';
 import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
@@ -40,7 +41,7 @@ for (const [name, h] of Object.entries(PROFILES)) {
   if (leakLine({ history: hist([leak('river first to act|too passive', 9)], 40) }, { focus: false, kind: 'pre', leak: null }).why !== 'Mixing in a preflop spot') bad('mix reason'); else ok('mix reason line');
 }
 // ---- browser
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const KEY = 'poker-coach-history-v1';
 async function session(name, h, count, size = { width: 430, height: 932 }) {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' });

@@ -8,6 +8,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 | Command | What it checks |
 |---|---|
+| `node tools/road-test.js` | Home Table Road (js/road.js, pure): rivals = gauge v9 learners, arenas = exam marks + stage names, road model at 1271 and fresh install, Home text, crossings, the after-session moment up/down/placement (24 checks). Face gauge: `node tools/score/v13-face/check.js` (H1-H8, S1-S4) |
 | `node tools/roster-test.js` | Returning regulars (js/roster.js): >=60% of ClubWPT seats are saved regulars, type mix within 3 pts of CLUB_WEIGHTS, roster identical after reload, 40 unique names, no duplicate names at a table |
 | `node tools/run8-br-test.js [--only=fidelity,hidden,coverage,toy,posterior,robust]` | Pool best-response engine (js/postflop/poolbr.js): VAL-BR-004 villain model vs real decide() (220 situations x 400 draws), BR-001 hidden info (54 spots, persona/cards/deck permuted, sync + async), BR-005/006 coverage over 306 seeded decisions (HU/3-way/4+ x flop/turn/river, legality, intervals, clear/close, seed stability, banned words), toy exactness (3 hand-computed closed forms + the gauge toy spots vs the gauge oracle), BR-009 posterior cases, robust fields. Whole run about 10 min; `--only=` for parts. BR-004 pass rule: >=98% of ~1400 comparisons inside max(0.06, 99% band) (a literal all-in-band rule fails by chance for any correct model), mean dev <= 0.02, max <= 0.20 (contract text says 0.10; river 4-opponent spots reach 0.16, see w-pool-sound); last run (w-pool-sound final) max dev 0.115, mean 0.0133, 9 of ~1430 comparisons outside their band, residual misses are 4-opponent low-equity flops |
 | `node tools/run8-br-speed.js [--n=24]` | Worker path of the BR engine in Chromium at 4x CPU throttle (CDP): p50/p95 answer time vs 1.5 s / 2.5 s (MET/MISSED), progress messages, worker result == sync result. Exit 1 only if the worker path is broken |
@@ -100,6 +101,15 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
+
+## 2026-12-17 Home = Table Road (ROADMAP F.2, CACHE v114)
+Levi's pick from round 2: D's Table Road + G's path + F's after-session moment. Steals logged in `research/home-build-2026-12-17/STEALS.md` (Clash Royale Trophy Road, Duolingo path + leagues, Lichess ratings, Chess.com rating moments, Valorant rank-up, and others).
+- `js/road.js` (pure): rivals from the gauge v9 simulated learners (Bea 921, Cal 1235, Sam 1347, Carl 1503, Kim 1683), arenas at the exam marks (1450 the loose table, 1575 crushing it), the one step (`stepText`), the moment (`momentHTML`, `playMoment`: count-up, then the bar, then "See it on the road").
+- Home is `#homeFace` (own face, Inter self-hosted, same in all five Looks): rating ring, next arena card, the road (gold behind you), one lavender step button with `data-next-step`, Play and "Everything" (the old menu, `#menuAll`, with "← Road"). Every term has a one-tap meaning (`data-meaning`).
+- The moment shows after Today, placement and check-up ends; the done-state step serves a fresh rated Today set (quick sets don't move the rating).
+- Tests that drove the old menu set `window.__pcHomeAll` via `tools/lib/home-all.mjs` (23 tools patched; frozen gauges untouched). `run7-default-test` will diff "home button order" on purpose.
+- Scores: v13-face 31 of 33 rows (S1/S2 are Settings, step 5), P1 6.4 (target 8). Impeccable critique: Nielsen 24/40; fixes listed in TODO.
+- Checked: road-test, rating-ui, run8-proof, warmup, run6-ladder, keep-result, keys, run7-lessons/fixes(reveal), run8-drills/ladder (browser) pass. run6-today-test's 10 fails and concepts-test's 1 fail are pre-existing (same on a clean HEAD worktree).
 
 ## 2026-12-16 Diagnostic questions behind the leaks (gauge v12-diag, branch leaks3/diag; ROADMAP phase C, HANDOFF item D; not shipped: no CACHE bump)
 ROADMAP phase C (what the app prescribes for a leak). The number it moves: one cause behind several leaks is named and linked to its Concept card.

@@ -1,5 +1,6 @@
 // history-test: the rating history on Progress (#10): chart with band, check-up dots, exam flags, week rows open to misses.
 // Synthetic 5 weeks of rated play + 4 stamped check-ups. --shots=<dir> saves screenshots.
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs';
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
 const shots = arg('shots', null);
@@ -18,7 +19,7 @@ weeks['2027-W03'] = mk(12, 620, 1430, 110, false, 14, 40); weeks['2027-W04'] = m
 const seed = `try{ localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
   localStorage.setItem('pc-rating-v1', ${JSON.stringify(JSON.stringify({ v: 1, table: { r, rd, vol: 0.06, n: log.length }, balanced: null, log }))});
   localStorage.setItem('pc-checkup-v1', ${JSON.stringify(JSON.stringify({ v: 1, weeks }))}); }catch(e){}`;
-const srv = await startServer('.'), br = await launch();
+const srv = await startServer('.'), br = await launch(); homeAll(br);
 for (const look of ['classic', 'paper']) for (const [w, h] of [[430, 932], [390, 844]]) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript(seed); const pg = await ctx.newPage(); pg.setDefaultTimeout(20000); const errs = []; pg.on('pageerror', e => errs.push(String(e)));

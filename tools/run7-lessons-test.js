@@ -6,6 +6,7 @@
 //  browser: ClubWPT mode: rungs [data-rung-id^=club-] with data-bb sorted; drill reveal has table (green) and balanced
 //           answers; Drills/Today items counted by leak (>= 50% from the top ClubWPT leak); 6-max ladder/Today unchanged
 //           and show no club rungs; warm-up from home (#modeClubWarmup) <= 5 min and 1 tap
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as CL from '../js/club-lessons.js';
@@ -41,7 +42,7 @@ if (part === 'all' || part === 'plan') {
 }
 if (part === 'all' || part === 'browser') {
   const { startServer, launch } = await import('./score/v2/lib.js');
-  const srv = await startServer('.'), br = await launch();
+  const srv = await startServer('.'), br = await launch(); homeAll(br);
   const club = { v: 1, hands: [], live: null, leaks: { 'river facing a bet|more-call': { key: 'river facing a bet|more-call', label: 'x', mode: 'clubwpt', n: 9, cost: 9, ev: 9, last: 1 }, 'BTN first in|less-raise': { key: 'BTN first in|less-raise', label: 'y', mode: 'clubwpt', n: 2, cost: 1, ev: 1, last: 1 } } };
   const mk = async (clubMode) => {
     const ctx = await br.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 });

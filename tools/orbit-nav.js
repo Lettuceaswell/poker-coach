@@ -1,11 +1,12 @@
 // Orbit review flow: pivotal spot + verdict, open a hand, Back keeps the review,
 // reopen it later from Hands with answers kept; blind hands log real results.
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import { createRequire } from 'module'; import { spawn } from 'child_process';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const srv = spawn('python3', ['-m', 'http.server', '8776', '--bind', '127.0.0.1'], { stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 1500));
-const b = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+const b = await chromium.launch({ executablePath: '/usr/bin/chromium' }); homeAll(b);
 const p = await (await b.newContext({ viewport: { width: 393, height: 852 } })).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.goto('http://127.0.0.1:8776/'); await p.evaluate(() => localStorage.clear()); await p.reload();

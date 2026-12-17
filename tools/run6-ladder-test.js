@@ -3,6 +3,7 @@
 // walk one preflop and one postflop rung (idea, example, drills, checkpoint), pass unlocks, fail keeps, reload equal,
 // backup holds the store. Screenshots in /tmp/ladder-shots at 430x932 and 1366x768.
 //   node tools/run6-ladder-test.js
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs';
 let fail = 0; const chk = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fail++; };
 globalThis.localStorage = { _: {}, getItem(k) { return this._[k] ?? null; }, setItem(k, v) { this._[k] = String(v); }, removeItem(k) { delete this._[k]; } };
@@ -42,7 +43,7 @@ L.reset();
 
 // ---- B: browser
 const { startServer, launch, newPage } = await import('./score/v2/lib.js');
-const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch();
+const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch(); homeAll(browser);
 fs.mkdirSync('/tmp/ladder-shots', { recursive: true });
 const hist = (key) => `if (!localStorage.getItem('poker-coach-history-v1')) localStorage.setItem('poker-coach-history-v1', JSON.stringify({ leaks: { ${JSON.stringify(key)}: { key: ${JSON.stringify(key)}, label: ${JSON.stringify(key)}, n: 30, cost: 20, ev: 0, last: Date.now() } }, hands: [], drills: { n: 0, good: 0, queue: [] } }));`;
 const rungs = (p) => p.evaluate(() => [...document.querySelectorAll('[data-rung-id]')].map(e => e.dataset.rungId + ':' + e.dataset.rungState));

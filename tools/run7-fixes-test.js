@@ -1,4 +1,5 @@
 // Run 7 fixes (VAL-FIX-001/002/003). Usage: node tools/run7-fixes-test.js [--items 12] [--root .] [--part size|reveal|line|all]
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'fs'; import path from 'path';
 import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
@@ -30,7 +31,7 @@ if (PART === 'all' || PART === 'line') {
 }
 if (PART === 'line') { console.log(fails ? `FAILED ${fails}` : 'OK'); process.exit(fails ? 1 : 0); }
 
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const ACT = '.drill-acts .btn:not([disabled]), .quiz-acts .btn:not([disabled])', ACT_ANY = ACT;
 
 const SURF = [

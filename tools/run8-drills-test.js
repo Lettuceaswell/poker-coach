@@ -7,6 +7,7 @@
 //           in-session returns, schedule store across fake days (steps 1/3/7/16), pc-sched-v1 untouched, fade levels
 //  browser: Drills at ClubWPT (DOM hooks, reveal, returns, next-day returns, fades), Today warm-up card + pace + one tap to play,
 //           430x932 / 390x844 insets, five Looks
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTRAST_FN } from './contrast-lib.js';
@@ -160,7 +161,7 @@ if (part === 'all' || part === 'plan') {
 
 if (part === 'all' || part === 'browser') {
   const { startServer, launch, sleep } = await import('./score/v2/lib.js');
-  const srv = await startServer(root), br = await launch();
+  const srv = await startServer(root), br = await launch(); homeAll(br);
   const SIZES = [{ n: '430x932', w: 430, h: 932, dsf: 2, t: 47, b: 34 }, { n: '390x844', w: 390, h: 844, dsf: 1, t: 47, b: 34 }];
   const seedClub = (extra = {}) => `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
     if(!localStorage.getItem('pc-club-post-v1')) localStorage.setItem('pc-club-post-v1',JSON.stringify({v:1,ids:{'club-post-fold-river':{n:30,m:12,loss:20,seq:{f:'',l:''},last:1},'club-post-thin-value':{n:30,m:6,loss:6,seq:{f:'',l:''},last:1}}}));

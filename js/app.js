@@ -62,6 +62,7 @@ import { installDesk, deskSpots } from './desk.js';
 import * as RT from './rating.js';
 import * as EX from './exams.js';
 import * as RU from './rating-ui.js';
+import * as ROAD from './road.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 
 const SB = 5, BB = 10, START = 100 * BB;
@@ -2644,12 +2645,13 @@ async function startPlacement() {
 }
 function placementEnd(R, o = {}) {
   const p = RT.get('table');
-  openPanel('Placement test', `<div class="rung-screen pl-end" data-placement-end data-n="${R.length}">
+  openPanel('Placement test', `<div class="rung-screen pl-end" data-placement-end data-n="${R.length}">${o.road || ''}
     ${p ? `<h3 class="rung-title" data-start-rating="${Math.round(p.r)}" data-band="${RT.band(p)}">Your starting Table Rating: ${Math.round(p.r)} ±${RT.band(p)}</h3>
     <p>It firms up as you play drills and the check-up.</p>` : '<h3 class="rung-title">No rating yet</h3><p>These spots are not rated yet, so no number could be set.</p>'}
     <p class="small dim">${R.filter(r => !r.miss).length} of ${R.length} right${o.stopped ? ' (stopped early)' : ''}.</p>${o.moment || ''}
     <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
   panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
+  ROAD.playMoment(panelView(), matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 async function startCheckup() {
   closePanel();
@@ -2680,12 +2682,15 @@ async function checkupEnd(R, o = {}) {
   }
   const cur = RU.checkupScore(w), lw = RU.lastWeek(ck, wk), prev = lw ? RU.checkupScore(ck.weeks[lw]) : null;
   const left = w ? w.ids.length - w.answers.length : 0;
-  openPanel('Weekly check-up', `<div class="rung-screen ck-end" data-checkup-end data-left="${left}">
+  openPanel('Weekly check-up', `<div class="rung-screen ck-end" data-checkup-end data-left="${left}">${left ? '' : o.road || ''}
     ${left ? `<h3 class="rung-title">Check-up saved: ${w.answers.length} of ${w.ids.length} done</h3><p class="small">${left} left. The Home tile picks up where you stopped.</p>` : RU.checkupResultHTML(cur, prev)}${exam}
     ${o.moment || ''}
     <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
   panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
+  ROAD.playMoment(panelView(), matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
+// F: "See it on the road" on any moment closes the screen and shows Home, where the marker climbs from where he last saw it
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-road-see]')) { e.stopPropagation(); closePanel(); showMenu(); } });
 // Progress: the rating history (#10) first, then the leak progress
 async function openProgress() {
   const ck = RU.loadCheckup(); let byId = new Map();
@@ -2805,6 +2810,66 @@ $('menu').addEventListener('click', (e) => {
   const go = e.target.closest('#clubHome [data-go], #sixClimb [data-go]');
   if (go) { if (go.dataset.go === 'leaks') openLeaks(); else if (go.dataset.go === 'lab') openLab(featCtx()); else openProgress(); }
 });
+// ---------- ROADMAP F.2: Home = the Table Road (js/road.js; Levi 2026-12-17: D Table Road + G path + F moment) ----------
+// Every number from js/rating.js (pc-rating-v1), js/exams.js (pc-checkup-v1), the club-post store and the Today plan.
+const ROAD_SEEN = 'pc-road-seen-v1'; // the rating he last saw on the road: the marker climbs from there (Trophy Road)
+function roadNow() {
+  const p = RT.get('table'), ck = RU.loadCheckup(), at = EX.passed(ck.weeks);
+  let fixed = [];
+  if (isClub()) { try { CP.evaluate(); fixed = STAGE.families().filter(f => f.closed).map(f => { const id = f.ids.find(i => CP.closed().includes(i)); return { id, name: goalName(id, '') }; }); } catch { fixed = []; } }
+  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, provisional: RT.provisional(p), examsAt: at, fixed }) };
+}
+// today's one step, in order: a number first, then today's practice (or its rest), then the weekly test, then a quick set
+function roadStep(p, ck) {
+  if (!p) return { kind: 'placement', go: () => startPlacement() };
+  if (!isClub()) return { kind: 'today', label: 'practice', go: () => TD.openToday(todayCtx) };
+  const ts = clubTodayState(), top = CP.topLeak(), label = top ? goalName(top.id, top.words).toLowerCase() : 'mixed spots';
+  if (ts.resume) return { kind: 'resume', label, min: ts.plan.min, go: () => CLUBL.startToday() };
+  if (!ts.done) return { kind: 'today', label, min: ts.plan.min, go: () => CLUBL.startToday() };
+  const wk = RU.isoWeek(nowMs());
+  if (!RT.provisional(p) && !RU.weekDone(ck, wk)) return { kind: 'checkup', go: () => startCheckup() };
+  return { kind: 'more', label, min: ts.plan.min, go: () => { PD.clearRun('today'); CLUBL.startToday(); } }; // a new set (the end screen's Again): new spots, so the number can move
+}
+let roadGo = null;
+function paintRoad() {
+  const el = $('homeRoad'); if (!el) return;
+  const { p, ck, m } = roadNow(), step = roadStep(p, ck);
+  roadGo = step.go;
+  el.innerHTML = ROAD.homeHTML(m, step);
+  const you = el.querySelector('.rd-you');
+  // the climb since he last looked: count the number up and lift the marker (reduced motion: the end state at once)
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(ROAD_SEEN)); } catch { /* first look */ }
+  const r = p ? Math.round(p.r) : null;
+  if (r != null && seen && Number.isFinite(seen.r) && seen.r !== r && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const num = el.querySelector('[data-road-num]'), big = el.querySelector('[data-road-r]'), t0 = performance.now(), a = seen.r;
+    if (r > a && you) you.classList.add('rise');
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 900), v = Math.round(a + (r - a) * (1 - (1 - k) ** 3)); if (num) num.textContent = v; if (big) big.textContent = v; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  try { localStorage.setItem(ROAD_SEEN, JSON.stringify({ r, t: Date.now() })); } catch { /* memory only */ }
+}
+// where "you" sits on the road line: grey ahead of the marker, gold behind it (measured once Home is on screen)
+function placeYou() {
+  const road = document.querySelector('#homeRoad [data-road]'), you = road && road.querySelector('.rd-you');
+  if (!you) return;
+  const mid = you.offsetTop + you.offsetHeight / 2, H = Math.max(1, road.offsetHeight);
+  road.style.setProperty('--you', you.nextElementSibling ? `${(100 * mid / H).toFixed(1)}%` : '100%');
+  road.style.setProperty('--end', you.nextElementSibling ? '0px' : `${Math.round(H - mid)}px`); // nothing behind him yet: the road starts at him
+}
+addEventListener('resize', placeYou);
+function roadTip(text) {
+  let t = document.getElementById('roadTip');
+  if (!t) { t = document.createElement('div'); t.id = 'roadTip'; t.className = 'rd-tip'; t.setAttribute('role', 'status'); document.body.appendChild(t); t.addEventListener('click', () => { t.hidden = true; }); }
+  t.textContent = text; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 5000);
+}
+$('homeFace').addEventListener('click', (e) => {
+  const mean = e.target.closest('[data-meaning]');
+  if (mean) { e.stopPropagation(); roadTip(mean.dataset.meaning); return; }
+  if (e.target.closest('#roadStep')) { markClubMoments(); closePanel(); roadGo?.(); return; }
+  if (e.target.closest('#roadHero')) { openProgress(); return; }
+});
+$('menuAllBtn').addEventListener('click', () => { $('menu').classList.add('all'); $('menu').scrollTop = 0; });
+$('allBack').addEventListener('click', () => { $('menu').classList.remove('all'); $('menu').scrollTop = 0; paintRoad(); placeYou(); });
 // B-225 / B-115 a: the leak card. ClubWPT: the postflop top leak leads (the priority), preflop is one small line under it.
 // Its header says "Why you're losing" only while he is losing; otherwise "What to fix first".
 function paintLeakCard(wr) {
@@ -2863,8 +2928,12 @@ function showMenu() {
   $('menuTrend').innerHTML = progressMini();
   LAD.refreshHome();
   paintStageTiles(STAGE.getStage().stage);
-  defineIn($('menu'));
+  defineIn($('menuAll'));
+  $('menu').classList.remove('all'); // Home opens on the road, the same place every time (ROADMAP F.2)
+  $('menu').classList.toggle('legacy', !!window.__pcHomeAll); // tests from before the road (tools/lib/home-all.mjs): road + Everything together
+  paintRoad();
   $('menu').classList.add('on');
+  placeYou();
   desk.sync();
 }
 // ROADMAP B.1 (AUDIT #1) home notice retired (playtest 2026-12-16 #5): it repeated a choice he made on purpose, every visit. The coach-on

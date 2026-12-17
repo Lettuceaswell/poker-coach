@@ -6,6 +6,7 @@
 // (b) browser: fresh install -> "Take the placement test" -> 15 spots -> starting rating -> Home card shows it; a Drills set ->
 //     moment line; reveal spot line; check-up 20 spots without a hint, result card; same week: tile gone; next ISO week (faked
 //     clock): tile back with another set; five Looks at 430x932 and 390x844 (contrast, no sideways scroll); no page errors.
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs';
 import * as RU from '../js/rating-ui.js';
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
@@ -77,7 +78,7 @@ if (part === 'all' || part === 'unit') {
 if (part === 'all' || part === 'browser') {
   const { startServer, launch } = await import('./score/v2/lib.js');
   const { CONTRAST_FN } = await import('./contrast-lib.js');
-  const srv = await startServer('.'), br = await launch();
+  const srv = await startServer('.'), br = await launch(); homeAll(br);
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
   const seed = `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
     const sh = +localStorage.getItem('__shift') || 0; if (sh) window.__pcNow = () => Date.now() + sh; }catch(e){}`;

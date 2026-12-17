@@ -7,6 +7,7 @@
 // preflop + postflop, Ladder, Quiz, Concepts, Today). Long panels also get scrolled shots (#panelBody, viewport steps, max 4).
 // usage: node tools/reading-atlas.js [--dump-store file.json] [--out shots/atlas] [--look classic|lounge|arcade|paper|tv] [--only slug,slug] [--hands 44] [--seed 20261215]
 // Writes <out>/<NN>-<slug>.png (+ -2/-3/-4 scrolled) and <out>/atlas.json. Exit 0 even when screens are unreachable (listed).
+import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
 import { makeEnv, openPage, selectTable, sleep, closePanel, toMenu } from './score/v8/ui-lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
@@ -23,7 +24,7 @@ const seen = new Set();         // slugs captured
 const want = (slug) => !ONLY || ONLY.has(slug);
 const log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`, ...a);
 
-const env = await makeEnv(root);
+const env = await makeEnv(root); homeAll(env.browser);
 const size = { name: '390x844', width: 390, height: 844, dsf: 1, mobile: true, phone: true };
 const p = await openPage(env, { size, seed: SEED, settings: { look: LOOK, coach: 'after', speed: 'fast', orbitReview: false, calibration: false, readOrbits: 1 } });
 p.setDefaultTimeout(5000);
