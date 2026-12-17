@@ -12,6 +12,7 @@
 // Sam doesn't feel random"; gauge v14-pull K1): each one is cast as the table type that plays that way, with the type's seat badge,
 // a face (img/faces, drawn locally with Z-Image Turbo), a Chess.com-style bio and a Pokemon-gym-style "how to beat" and defeat line.
 // persona = the js/bots.js CLUB_PERSONAS key whose regulars are "like him at your tables" (js/roster.js).
+import * as SFX from './sfx.js';
 export const RIVALS = [
   { id: 'bea', face: 'bea', name: 'Bea', short: 'Bea', r: 921, persona: 'maniac', type: 'Maniac', does: 'bets every hand', plays: 'Raises every hand',
     line: 'Bets and raises almost every hand.', bio: "Hi, I'm Bea! Folding is boring, so I don't. Flinch and I'll take the pot.",
@@ -194,9 +195,13 @@ export function playMoment(root, reduce = false) {
   const el = root && root.querySelector('[data-road-moment]'); if (!el) return;
   const big = el.querySelector('[data-count-to]'), bar = el.querySelector('.rdm-bar');
   const done = () => bar && bar.classList.remove('pre');
-  if (reduce || !big || typeof requestAnimationFrame === 'undefined') { done(); return; }
+  /* v118 sound on the same beats as the motion: ticks climb with the number, it lands at 0.9 s, the pass fanfare plays as the beaten face rises (1.1 s) */
+  const passed = !!el.querySelector('.rdm-beat[data-passed-rival]'), up = !big || +big.dataset.countTo >= 0 || !!el.dataset.start;
+  const finale = (at) => { if (typeof setTimeout === 'undefined') return; setTimeout(() => SFX.play(up ? 'land' : 'down'), at); if (passed) setTimeout(() => SFX.play('pass'), at + 200); };
+  if (reduce || !big || typeof requestAnimationFrame === 'undefined') { done(); finale(0); return; }
+  finale(900); let lastTick = 0;
   const to = +big.dataset.countTo, start = !!el.dataset.start, from = start ? Math.max(0, to - 400) : 0, t0 = performance.now();
   const fmt = (v) => (start ? String(v) : (v >= 0 ? '+' : '−') + Math.abs(v));
-  const tick = (t) => { const k = Math.min(1, (t - t0) / 900), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); big.textContent = fmt(v); if (k < 1) requestAnimationFrame(tick); };
+  const tick = (t) => { const k = Math.min(1, (t - t0) / 900), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); if (fmt(v) !== big.textContent && t - lastTick > 70 && k < 1) { lastTick = t; SFX.play('tick', k); } big.textContent = fmt(v); if (k < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick); requestAnimationFrame(() => requestAnimationFrame(done));
 }

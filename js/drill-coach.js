@@ -62,6 +62,7 @@ export function wireHint(root) {
   t.addEventListener('click', () => { h.hidden = !h.hidden; t.setAttribute('aria-expanded', String(!h.hidden)); });
 }
 
+import * as SFX from './sfx.js';
 import { reasonFor, headHTML, streakChip } from './reason.js';
 import { preflopGroup, SEAT_WORDS } from './decider.js';
 // ---------- preflop ----------
@@ -233,7 +234,7 @@ export function landReveal(out) {
   // swing 5: today's tally (Duolingo's lesson count) on every right answer, beside the run
   const costEl = el.querySelector('.sc-cost'), m = costEl && /^\+([\d.]+) BB/.exec(costEl.textContent.trim());
   const tally = noteTally(right, m ? +m[1] : 0);
-  if (right) notePractice(); /* v117: the streak is earned (SPEC 2026-12-17): a day counts only with a spot right */
+  if (right) { notePractice(); SFX.play('right'); } /* v118 sound on a right answer; v117: the streak is earned (SPEC 2026-12-17): a day counts only with a spot right */
   const tierEl = el.querySelector('.sc-tier');
   const put = (h) => tierEl ? tierEl.insertAdjacentHTML('beforeend', h) : el.insertAdjacentHTML('afterend', `<p class="sc-run-line">${h}</p>`); // old verdict chips keep their own text
   if (!card.querySelector('.sc-streak') && !own) {

@@ -1,0 +1,28 @@
+// v118 sound + haptics for earned beats only (ROADMAP F.2; dopamine audit: congruence, proportion).
+// Synthesised with WebAudio, no files. Small win = small sound; passing a rival = the one fanfare.
+// Off in Settings (Sound: On/Off) silences both sound and vibration. Never plays before a user gesture (browsers block it anyway).
+let on = true, ctx = null;
+export const setOn = (v) => { on = v !== false; };
+export const isOn = () => on;
+function ac() {
+  if (!on || typeof window === 'undefined') return null;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  try { ctx = ctx || new C(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; }
+}
+// one soft bell-ish note: sine + a quiet octave, fast attack, exponential decay
+function note(c, f, at, dur = 0.18, vol = 0.12, type = 'sine') {
+  const t = c.currentTime + at, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain();
+  o.type = type; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.25;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+}
+const buzz = (p) => { try { if (on && navigator.vibrate) navigator.vibrate(p); } catch { /* none */ } };
+const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5;
+export const SOUNDS = {
+  right: (c) => { note(c, E5, 0, 0.14, 0.09); note(c, G5, 0.07, 0.2, 0.09); buzz(12); }, // a right answer: two quick rising notes
+  tick: (c, k = 0) => { note(c, 880 + 440 * k, 0, 0.05, 0.035, 'triangle'); }, // the count-up: pitch climbs with the number
+  land: (c) => { note(c, G5, 0, 0.22, 0.1); buzz(18); }, // the number lands
+  pass: (c) => { [C5, E5, G5, C6].forEach((f, i) => note(c, f, i * 0.09, 0.3, 0.11)); note(c, E6, 0.4, 0.6, 0.09); buzz([30, 50, 70]); }, // passed a rival
+  down: (c) => { note(c, 392, 0, 0.18, 0.06); note(c, 330, 0.1, 0.26, 0.06); }, // a drop: quiet, never a buzz
+};
+export function play(name, ...a) { const c = ac(); const f = SOUNDS[name]; if (!c || !f) return false; try { f(c, ...a); return true; } catch { return false; } }

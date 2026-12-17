@@ -3,6 +3,7 @@ import { Game } from './engine.js';
 import { makeBot, decide, lifeStats } from './bots.js';
 import { clubSeat, ROSTER_KEY } from './roster.js';
 import { streakDays, practicedToday } from './drill-coach.js';
+import * as SFX from './sfx.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
 import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt, poolTree } from './coach.js';
@@ -75,7 +76,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: true, sound: true, ...saved.settings };
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
@@ -200,6 +201,7 @@ let heroKey = '';
 let acting = -1;
 
 function applySettings() {
+  SFX.setOn(settings.sound !== false);
   document.body.dataset.table = isClub() ? 'clubwpt' : '6max';
   document.querySelectorAll('[data-six]').forEach(b => { b.hidden = isClub(); });
   document.querySelectorAll('[data-club]').forEach(b => { b.hidden = !isClub(); });
@@ -967,7 +969,7 @@ $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit ===
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
+  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher' || k === 'sound') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
   if (k === 'stageOverride' && v !== 'auto') v = +v;
   if (k === 'stakeUsd') v = v === 'off' ? null : +v;
   if (k === 'seats') v = +v;

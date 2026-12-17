@@ -56,7 +56,7 @@ for (const [name, L] of Object.entries(LEARN)) {
 // Prove it by source: every notePractice() call sits behind a right-answer condition.
 const src = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const unearned = ['js/drill-coach.js', 'js/concepts.js', 'js/app.js', 'js/reward.js', 'js/progress.js', 'js/drills.js', 'js/postflop-drills.js']
-  .flatMap(f => src(f).split('\n').filter(l => /notePractice\(\)/.test(l) && !/if \((right|right > 0)\) notePractice\(\)/.test(l)).map(l => f + ': ' + l.trim().slice(0, 60)));
+  .flatMap(f => src(f).split('\n').filter(l => /notePractice\(\)/.test(l) && !/if \((right|right > 0)\) \{? ?notePractice\(\)/.test(l)).map(l => f + ': ' + l.trim().slice(0, 60)));
 let fail = 0; const chk = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) fail++; };
 console.log(JSON.stringify(out, null, 1));
 const st = out.stagnant, im = out.improving;

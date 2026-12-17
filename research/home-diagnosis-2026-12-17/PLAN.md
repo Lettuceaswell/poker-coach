@@ -237,3 +237,17 @@ Sound volume and timbre, haptic strength, whether the breathing glow nags, the c
 **Cast decision.** Round 3's K1 was 0/3, because practice players aren't table types. So every rival is now a table type: Bea MANIAC 921 (always bets), Cal STATION 1235 (always calls), Sam CASUAL 1347 (learned the basics and stopped), Carl NIT 1503 (never bets), Kim REGULAR 1683 (kept studying). The ratings are the measured v9 players. The type is how that player plays, and the "you've met him" line names his own regulars of the type (js/roster.js).
 
 **Faces.** Drawn locally with Z-Image Turbo (ComfyUI, 8 steps, a 3D clay-cartoon prompt on navy), 3 seeds each, the best one picked. The picks are in `research/home-mockups-2026-12-17/faces/`. The prompts and seeds are in round4's notes.
+
+## 9. Pitch: the Chase match (v119 candidate; Feature Swipe, awaiting Levi's Y/N)
+Why: R1 has sat at median 3 for five rounds. Every ranker says the same thing: "a practice tool, not a live game". The rivals now have faces, but you never *play* them; "Chase Sam" opens the normal daily practice. Real game homes (Clash Royale, Chess.com bots) all end on a match against someone.
+
+**What it is (duplicate poker, steal: duplicate bridge and Chess.com's "Play Sam" bot button):**
+- Tap Chase Sam → a 12-decision match. You and Sam get **the same dealt spots** (rated spots from the vs-this-table pool, postflop-first per Levi's priority).
+- Sam answers each one with his own table type's `decide()` (casual), shown after you act: his face, his choice, and the BB each choice gives up against the solver.
+- Score = BB lost vs the solver over the 12, lower wins (the same cost the coach already prices). A live scoreboard: "You −1.4 BB · Sam −6.2 BB".
+- Win → the beaten face, his defeat line, and a rating step on the normal Table Rating (the decisions are graded the same way; the match only frames them). Lose → his win line plus the one spot that cost most, queued for review.
+
+**Honest:** Sam's moves are real (his type's actual `decide()`), the spots are real, and the grade is unchanged. It is the daily practice framed as a match, never a second rating. It counts toward "vs this table" only.
+**Moves:** gauge v14-pull R1 (a real opponent on Home's main button), L1, M1 (a match is a reason to open). Guards: v13 H4 (one tap to a decision), C1 (real change).
+**Cost:** about one session. Reuse club-lessons-ui's run, `bots.js` CLUB_PERSONAS.casual decide(), and the v117 faces/moment.
+**Risk:** at 12 spots the match is noisy. A weak casual `decide()` could make every match an easy win (PLAN §8b: types rate 1389–1574). Mitigation: show the BB margin, and pick spots where his type actually errs (that is the lesson).
