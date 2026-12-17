@@ -118,20 +118,26 @@ export function installDesk(ctx) {
     const g = ctx.game(), cs = ctx.cs(), mode = ctx.settings.coach;
     if (g.handOver) {
       const h = ctx.H.allHands().at(-1);
-      if (h && h.decisions) {
+      if (h && h.decisions && last && last.handNo === h.no) { /* the replay only when he made a manual decision this hand; else his last result stays */
         const one = ctx.replayHTML(h).replace(/class="rstep"/g, 'class="rstep open"');
         return { sig: 'over:' + h.no + ':' + mode, html: head(`Hand ${h.no}`, 'result') + body(one) };
       }
     }
     if (mode === 'off') return { sig: 'off', html: head('Coach') + body(note('The coach is off. Turn it on above to see the solver mix, the reasons and the range for each spot.')) };
     if (ctx.heroTurn()) {
-      if (mode !== 'always') return { sig: 'wait:' + g.handNo + g.street, html: head('Coach') + body(note('The coach opens here once you have acted. Nothing about this spot is shown before that.')) };
+      if (mode !== 'always') return { sig: 'wait:' + g.handNo + g.street + ':' + (last ? last.handNo + '.' + last.n : ''), html: head('Coach') + body(note('Your turn. The coach opens on this spot once you act.') + lastHTML()) };
       if (!cs || cs.loading) return { sig: 'load', html: head('Coach') + body(note('Coach loading...')) };
       if (cs.off) return { sig: 'nosol:' + g.handNo + g.street, html: head(`${cs.pos} · ${cs.hand}`) + body(note(`No solution here (${esc(cs.why || '')}).`)) };
       return { sig: ['live', g.handNo, g.street, g.currentBet, cs.pick && cs.pick.label, cs.mix.map(m => m.label + Math.round(m.freq * 100)).join(','), cs.live && (cs.live.done ? 'd' : cs.live.error ? 'e' : 'p'), cs.solved ? 1 : 0].join('|'), spot: cs };
     }
-    if (last && last.handNo === g.handNo) return { sig: 'last:' + last.handNo + last.n, html: head('Your decision') + body(`<div class="dk-graded">${last.graded}</div>${last.html || ''}`) };
+    if (last) return { sig: 'last:' + last.handNo + '.' + last.n + ':' + (last.handNo === g.handNo), html: head('Your decision', last.handNo === g.handNo ? '' : 'last hand') + body(`<div class="dk-graded">${last.graded}</div>${last.html || ''}`) };
     return { sig: 'idle:' + mode, html: head('Coach') + body(note(mode === 'always' ? 'Waiting for your turn. The spot appears here the moment it is yours.' : 'The coach opens here after each decision you make.')) };
+  }
+
+  // playtest 2026-12-16 #1: his last manual result stays in the pane until his next manual action (dimmed while a new spot is live)
+  function lastHTML(full = true) {
+    if (!last) return '';
+    return `<div class="dk-last"><p class="dk-last-h">Your last decision${last.handNo === ctx.game().handNo ? '' : ' (last hand)'}</p><div class="dk-graded">${last.graded}</div>${full ? last.html || '' : ''}</div>`;
   }
 
   function liveSpotHTML(spot, detail) {
@@ -139,7 +145,7 @@ export function installDesk(ctx) {
     const ranges = spot.mix.filter(m => m.lo != null && m.hi >= m.lo);
     return head(`${spot.pos} · ${spot.hand}`, spot.estimate ? 'estimate' : spot.three ? '3-way solve' : spot.quality === 'approx' ? 'approximate' : '') +
       body(`<div class="dk-pick"><span>Coach picks</span><b>${esc(pickLbl)}</b></div>` +
-        (detail ? detail.html : ''));
+        (detail ? detail.html : '') + lastHTML(false));
   }
 
   function sync() {

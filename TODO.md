@@ -26,6 +26,13 @@ Carried into phase A because they're truth bugs:
 - Curriculum rule texts (Ladder methods, Concept cards) sit outside the Why's 15-word/jargon limits (W2-WIRE NOTES §4): a plain-words pass on rung.light-call, rung.hand-class, rung.outs.
 - B-135: baked spots show "you need Y%" without the win %; needs a model run per spot.
 
+## Now, second lane: Phase F, Face (frictionless; ROADMAP Phase F, from PLAYTEST 2026-12-16)
+1. ~~Feedback that stays (note 1)~~: shipped 2026-12-16 v112 (`tools/keep-result-test.mjs`). Also shipped: the "didn't count" home banner retired (note 5), a real gear icon (note 3).
+2. **Freeze gauge v13-face** (claims, persona prompt, shot script) before building anything else in F.
+3. **Home design process** (notes 3, 5, 6): 3 directions as mockups (one next step in a fixed place; rating card in his three questions; own face, not a table Look) → Levi picks → build. Feature Swipe the pieces, verdicts in SPEC.md.
+4. **Two-answer wording** (note 4): one constant for both labels; pitch the pairs to Levi; show only where the answers differ, plus a one-tap meaning.
+5. **Save the why with the decision** (note 2), then Settings groups and the Ladder / Quiz / Lessons pass on the v13 gauge.
+
 ## Next: Phase B, Measure (the high score exists)
 1. ~~Counting defaults~~: shipped 2026-12-14 (CACHE v63): Home notice "N of your last M decisions didn't count" + one tap to "After I act" (old phones keep a saved coach 'always'; fresh installs were already "after").
 2. ~~Feature Swipe + Wave 1-2~~: shipped 2026-12-14 (CACHE v67): Table Rating on Home, placement test, weekly check-up (held-out pool, 63 clear bet answers so no button wins), rating moments, spot rating on reveal, warm-up.

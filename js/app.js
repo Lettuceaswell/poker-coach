@@ -425,13 +425,14 @@ function render() {
     const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
     const rc = dn == null ? null : R.handRecap(handSteps.filter(x => !x.rec || !x.rec.assisted), dn / BB); // B-257: which choices cost it
     const recap = rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : '';
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}`;
+    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}${graded ? `<br><span class="prev-chip" data-kept-grade>${prevGradeHTML(false)}</span>` : ''}`;
   } else if (coachHTML()) {
     const html = coachHTML();
     // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
-    const old = graded && html === graded.html && graded.street && graded.street !== game.street;
-    const stName = old ? graded.street[0].toUpperCase() + graded.street.slice(1) : '';
-    $('status').innerHTML = old ? `<span class="prev-grade">${html.replace('<span class="grade', `<em class="prev-st">${stName}:</em> <span class="grade`)}</span>` : html;
+    const mine = graded && html === graded.html;
+    const old = mine && (graded.hand !== game.handNo || (graded.street && graded.street !== game.street));
+    /* coach 'always' on the phone: the live answer owns the line on his turn (table rule T11, no room for a second line); his result returns as he acts. Desktop keeps both. */
+    $('status').innerHTML = old ? `<span class="prev-grade">${prevGradeHTML(true)}</span>` : html;
   } else {
     const st = game.street ? game.street[0].toUpperCase() + game.street.slice(1) : '';
     $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
@@ -712,7 +713,6 @@ function renderQuick() {
 
 function renderActions() {
   if (!heroTurn) document.querySelectorAll('.rec').forEach(x => x.classList.remove('rec'));
-  if (heroTurn && cs && graded) graded = null;
   const el = $('actions');
   const h = hero();
   el.classList.remove('waiting');
@@ -1150,7 +1150,7 @@ async function loop() {
     await gate();
     game.startHand(); handSteps = [];
     handLive = true;
-    graded = null; // R1 B-015: the last hand's grade never sits over the new cards
+    /* playtest 2026-12-16 #1: his last manual result outlives the deal (dimmed, named 'Last hand'); it is replaced only by his next manual action */
     H.beginHand(game, isClub() ? 'clubwpt' : undefined);
     pendingAssist = false;
     pre = null; preAuto = false;
@@ -1189,7 +1189,8 @@ async function loop() {
           if (auto !== 'fold' || pre !== null) await sleep(200);
           const g0 = graded;
           grade(auto);
-          if (graded && graded !== g0) graded.street = game.street;
+          if (autoPlayed) graded = g0; /* playtest 2026-12-16 #1: an auto action (auto-fold, armed row) is logged but never replaces his last manual result */
+          else if (graded && graded !== g0) graded.street = game.street;
           autoPlayed = false;
           game.act(auto);
         } else {
@@ -1228,7 +1229,6 @@ async function loop() {
     if (resetRequested || reseatRequested) continue;
     handLive = false;
     acting = -1;
-    if (graded && graded.hand !== game.handNo) graded = null;
     session.hands++;
     session.net += hero().stack - startStack;
     save();
@@ -1593,6 +1593,15 @@ function statusBlocks(sp) {
   if (sp.unreached) return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet' : 'vs this table: none yet'}</em></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
   return `<span data-answer="table" class="ans-line" data-fallback><em class="alab">${sp.n === 7 ? 'vs this table: not solved for 7 players yet, showing Balanced' : 'vs this table: none yet, showing Balanced'}</em><span class="mixline">${green(sp.mix, sp.pick)}</span></span><span data-answer="balanced" class="ans-line"><em class="alab">Balanced</em>${est}<span class="mixline">${bal}</span></span>`;
 }
+// playtest 2026-12-16 #1: his last manual result, named by its street (same hand) or 'Last hand'; full = with its detail line
+function prevGradeHTML(full) {
+  if (!graded) return '';
+  const when = graded.hand !== game.handNo ? 'Last hand' : graded.street ? graded.street[0].toUpperCase() + graded.street.slice(1) : '';
+  const lbl = when ? `<em class="prev-st">${when}:</em> ` : '';
+  if (full) return graded.html.replace('<span class="grade', `${lbl}<span class="grade`);
+  const m = graded.html.match(/<span class="grade [a-z]">[^<]*<\/span>/);
+  return m ? lbl + m[0] : '';
+}
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
     if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…${loadStage[cs.big] && loadStage[cs.big] !== 'ready' ? ' ' + loadStage[cs.big] : ''}` : 'Coach loading…'}</span>`;
@@ -1672,7 +1681,7 @@ function grade(type, toChips) {
     hand: game.handNo, street: game.street, brG, rs, tier: brG ? brG.tier : bG.tier, chip, cls,
     html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br>${chipLine || `<span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && (sp.tbl || balLab === 'Balanced') ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span>`}</span>`,
   };
-  desk.decided(deskCoachDetail(), graded.html);
+  if (!autoPlayed) desk.decided(deskCoachDetail(), graded.html); /* auto actions keep his last manual result in the pane */
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
   graded.chip = chip; graded.cls = cls;
   graded.rec = rec;
@@ -2847,7 +2856,6 @@ function showMenu() {
   // "no leak yet" line, so the tile hides until there is a leak (open or fixed) to show; it was the same sentence twice
   $('menuLeaks').hidden = STAGE.getStage().stage === 0 || (isClub() && hasLeak === false && !(climbModel().fixed > 0));
   todayHome();
-  paintCountNote(scope);
   paintClubHome();
   paintSixClimb();
   $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); $('conceptSub').textContent = conceptLine();
@@ -2859,25 +2867,8 @@ function showMenu() {
   $('menu').classList.add('on');
   desk.sync();
 }
-// ROADMAP B.1 (AUDIT #1): "Am I getting better?" only has an answer from counted decisions. A decision made with the coach's pick on
-// screen is assisted and never counts (auto-folds are excluded on purpose and not mentioned). Home says how many of his recent
-// decisions went uncounted that way, and while the coach is on, one tap switches it to "After I act" so the next ones count.
-// Old phones keep a saved coach: 'always' (fresh installs default to 'after'), so this is how the default reaches him.
-function countNoteModel(hands, coach, last = 60) {
-  const ds = []; for (const h of hands) for (const d of h.decisions || []) if (!d.auto) ds.push(d);
-  const rec = ds.slice(-last), helped = rec.filter(d => d.assisted).length;
-  const show = coach === 'always' || (rec.length >= 10 && helped >= 5 && helped / rec.length >= 0.25);
-  if (!show) return null;
-  const txt = rec.length === 0 ? 'Coach is on: your decisions won\'t count toward your progress.'
-    : `${helped} of your last ${rec.length} decisions didn't count: the coach's pick was on screen.`;
-  return { txt, btn: coach === 'always', helped, of: rec.length };
-}
-function paintCountNote(scope) {
-  const m = countNoteModel(AH.hands({ mode: scope === 'clubwpt' ? 'clubwpt' : 'six' }), settings.coach);
-  $('countNote').hidden = !m; if (!m) return;
-  $('countNoteTxt').textContent = m.txt; $('countNoteBtn').hidden = !m.btn;
-}
-$('countNoteBtn').addEventListener('click', () => { setCoachMode('after'); if (settings.coach !== 'after') { settings.coach = 'after'; save(); } showMenu(); });
+// ROADMAP B.1 (AUDIT #1) home notice retired (playtest 2026-12-16 #5): it repeated a choice he made on purpose, every visit. The coach-on
+// toast (coachOnNote, 'Coach on: not counted') says it once, at the moment he turns the coach on; assisted decisions still never count.
 function play() {
   markClubMoments();
   $('menu').classList.remove('on');
@@ -2918,7 +2909,7 @@ installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: t
     } finally { busy = false; } };
   new MutationObserver(() => { if (!busy && !t) t = setTimeout(run, 30); }).observe($('panelBody'), { childList: true, subtree: true });
 }
-window.__poker = { countNoteModel, stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

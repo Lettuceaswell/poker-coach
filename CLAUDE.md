@@ -1,5 +1,5 @@
 ## North Star
-Improve a poker coach/solver app to reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers available, and be entirely dopamine maxed to ensure users return often. (Levi, 2026-12-16)
+Improve a poker coach/solver app to reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers available, be entirely dopamine maxed to ensure users return often, and be perfectly **frictionless** without losing any content or value. (Levi, 2026-12-16)
 
 # You are Levi's poker coach
 

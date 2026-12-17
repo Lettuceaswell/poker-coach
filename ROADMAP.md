@@ -69,6 +69,26 @@ A. TRUTH ──► B. MEASURE ──► C. CLIMB ──► (Stage 3 reachable)
 ### Phase E: Ceiling (Stages 4–5)
 Balanced check-up and rating, the "thinking players" layer (Lab node lock reachable from rungs, villains locked to the pool model, then villains that adapt), and a GTO bot table mode.
 
+### Phase F: Face (frictionless, added 2026-12-16)
+The North Star now asks for *frictionless*, *dopamine maxed*, *teaches better than Duolingo* and *feels better than PokerStars*. The engine is deep (phases A, B, D), but the 2026-12-16 playtest (PLAYTEST.md notes 1–6) shows the layer he touches every visit losing what the engine earns. A rating can only climb through feedback he actually sees, so F feeds C. It runs as its own lane next to A: front-end files, not the engine.
+
+**Where the leverage is, biggest first** (each names the number it moves):
+1. **Feedback that stays** (note 1). Every gain in the Table Rating goes through immediate, specific feedback (Hattie & Timperley 2007; Kluger & DeNisi 1996 add that feedback about the task helps while feedback aimed at the person can hurt, so the chip grades the decision, never him). His result vanished in 0.15 s after a fold, at his turn, at showdown and under auto-folds. *Moves: graded results he actually sees per decision (was near 0 after folds).* **Shipped 2026-12-16 (v112).**
+2. **Home = today's one step, in the same place every time** (notes 3, 5, 6). About 14 entry points and a rating card holding 6 unframed concepts, so he chooses before he plays. Fixed routines in a stable context are what turn practice into a habit (Wood & Neal 2007; Lally et al. 2010: about 66 days median). Choice overload is real but conditional (Chernev et al. 2015 meta-analysis: it depends on the task and on how hard the options are to compare), so it's *speculative* as the main cause; the fixed routine is the stronger reason. Duolingo's 2022 single path is the working model. Home gets its own design (not a table Look), from compared mockups Levi picks. The rating card answers his three questions (how am I doing, what is today, why it raises my number), each concept with its one-line meaning, and counts up ("18 right"). *Moves: frictionless gauge (below), taps from cold open to first graded decision.*
+3. **Plain words for the two answers** (note 4). "vs this table" appears about 110 times and means nothing to a new player. One constant, a plain pair Levi picks (Feature Swipe), shown where the two answers differ, plus a one-tap meaning. *Moves: new-player comprehension.*
+4. **The "why" he read is the "why" he rereads** (note 2). Save the live Why / coach-pane text with the decision, so the replay shows what he saw. Rereading your own explained mistakes is retrieval plus feedback on the spot that cost you. *Moves: replay steps with a full reason (6-max postflop has none today).*
+5. **Settings in groups, the panels on the same face** (note 3). Settings' 17 rows into Game / Coach / Look / Training / Data, the Stage test setting hidden. Ladder, Quiz and Lessons get home's design and the READING gauge. *Moves: READING score per screen.*
+
+**The gauge, frozen before any F build past step 1** (`tools/score/v13-face/`, the Zenith rule): per screen (Home, Ladder, Quiz, Lessons, Settings, Review), at 430x932 and 1366x768:
+- new-player persona (3 independent reviewers, median) answers his three questions unprompted after one read;
+- choices on Home's first screen that aren't the next step, and taps from cold open to the first graded decision (target 1);
+- terms on screen with no meaning within one tap (target 0);
+- READING-GAUGE.md score;
+- a dopamine-audit read: does each reward point at the learning (earned, visible progress), not just activity.
+- **Done when:** every screen scores at least 8 of 10 on the persona median, Home's first screen offers one next step, and Levi has picked Home's design from compared mockups.
+
+Leave alone: the table and its Looks (Levi, 2026-12-16). Phase A stays the critical path for truth; F never changes a grade, a number or a store.
+
 ## 3. How work gets picked (Shape Up, not a backlog)
 - **No growing backlog.** `TODO.md` holds only Now (the current phase's next 3–5 steps), Next (the following phase) and Later (one line per phase D–E item). Anything else lives in `research/archive/` or the swarm backlog and has to be pitched again to come back. Old ideas that matter come back on their own.
 - **Every piece of work names its phase and which number it moves:** the rating's truth (A), the rating existing (B), the climb (C), or a COMPARISON row (D/E). Work that moves none of them doesn't get built.
