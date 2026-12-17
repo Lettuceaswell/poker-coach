@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home round 5: the regulars, polished (navy jewel)</title>
+<style>
+  @font-face { font-family: 'Nunito'; src: url(fonts/nunito.woff2) format('woff2'); font-weight: 200 1000; }
+  @font-face { font-family: 'Lilita One'; src: url(fonts/lilita.woff2) format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e1; font-family: 'Nunito', system-ui, sans-serif; color: #111; padding: 28px; }
+  h1 { text-align: center; font-size: 28px; font-weight: 900; } .sub { text-align: center; color: #555; margin: 6px auto 22px; font-size: 15px; max-width: 1200px; }
+  .row { display: flex; gap: 22px; justify-content: center; }
+  .col { display: flex; flex-direction: column; gap: 10px; width: 390px; }
+  .tag { font-weight: 900; font-size: 18px; } .why { font-size: 13.5px; line-height: 1.45; color: #444; }
+  svg.i { width: 1em; height: 1em; vertical-align: -.12em; }
+  .D { font-family: 'Lilita One', 'Nunito', sans-serif; font-weight: 400; letter-spacing: .01em; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    padding: 54px 16px 24px; display: flex; flex-direction: column; background: linear-gradient(#1b2b4a, #0e1626 62%); color: #fff; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 8px; }
+  .trophy { width: 30px; height: 30px; color: #f6c23e; filter: drop-shadow(0 2px 0 #b38a1c); }
+  .num { font-size: 34px; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+  .streak { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 22px; }
+  .fl { font-size: 26px; color: #ff9b2f; } .fl.off { color: transparent; -webkit-text-stroke: 0; }
+  .fl.off svg path { fill: none; stroke: #8a97b5; stroke-width: 1.6; }
+  .gear { width: 24px; height: 24px; opacity: .8; margin-left: 6px; }
+
+  /* faces */
+  .face { display: inline-block; border-radius: 50%; overflow: hidden; flex: none; position: relative; background: #24345a; }
+  .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ring-man { box-shadow: 0 0 0 3px #c7334a; } .ring-sta { box-shadow: 0 0 0 3px #0f7f78; } .ring-cas { box-shadow: 0 0 0 3px #f59e0b; }
+  .ring-nit { box-shadow: 0 0 0 3px #8fa3c7; } .ring-reg { box-shadow: 0 0 0 3px #6d3fe0; } .ring-you { box-shadow: 0 0 0 4px #fff; }
+  .badge { font-size: 12px; font-weight: 900; letter-spacing: .06em; border-radius: 6px; padding: 2px 7px; color: #fff; }
+  .b-man { background: #c7334a; } .b-sta { background: #0f7f78; } .b-cas { background: #f59e0b; color: #241a00; } .b-nit { background: #56637f; } .b-reg { background: #6d3fe0; }
+  .ck { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #3a9d5d; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 2.5px solid #0e1626; color: #fff; }
+  .youtag { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: #fff; color: #0e1626; font-size: 11px; padding: 1px 7px; border-radius: 6px; }
+
+  /* arena: rendered room, the cast seated, a trophy bar */
+  .arena { position: relative; height: 190px; border-radius: 22px; overflow: hidden; margin-top: 14px; flex: none; border: 2.5px solid #f6c23e;
+    background: #22184a url(faces/arena.webp) center 60% / cover; box-shadow: 0 6px 0 #8a6410; }
+  .arena::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(20,14,50,.86), rgba(20,14,50,.15) 52%, rgba(20,14,50,.35)); }
+  .arena h3 { position: absolute; top: 12px; left: 14px; font-size: 25px; display: flex; align-items: center; gap: 8px; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .arena h3 svg { width: 18px; height: 18px; color: #f6c23e; }
+  .seatf { position: absolute; }
+  .tbar { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.25); overflow: hidden; }
+  .tbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ffd75e, #f2b21f); border-radius: 9px; }
+  .tbar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13.5px; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+
+  /* road */
+  .road { position: relative; flex: 1; margin: 18px 0 8px; }
+  .road .track { position: absolute; left: 33px; width: 8px; border-radius: 4px; }
+  .st { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 14px; }
+  .st .nm { font-size: 21px; display: flex; align-items: center; gap: 8px; }
+  .st .ln { font-size: 14.5px; font-weight: 800; color: #b9c4dc; margin-top: 2px; }
+  .st.next .ln { color: #ffe39a; }
+  .st.next .face { box-shadow: 0 0 0 4px #f6c23e, 0 0 28px rgba(246,194,62,.6); }
+  .st.passed .face img { filter: saturate(.75); }
+
+  /* the one button */
+  .play { position: relative; border-radius: 22px; height: 86px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 14px; flex: none;
+    background: linear-gradient(#ffd75e, #f2b21f); color: #241a00; border: 2px solid #8a6410;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #b38a1c; }
+  .play b { font-size: 30px; display: block; line-height: 1; text-shadow: 0 2px 0 rgba(255,255,255,.35); }
+  .play small { font-size: 14px; font-weight: 900; opacity: .75; }
+  .pips { display: flex; gap: 6px; margin-top: 6px; } .pips i { width: 10px; height: 10px; border-radius: 50%; background: rgba(36,26,0,.22); display: block; } .pips i.on { background: #fff; box-shadow: 0 0 0 2px #241a00; }
+  .play .go { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: #241a00; color: #ffd75e; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .doors { display: flex; gap: 10px; margin-top: 14px; } .doors > span { position: relative; flex: 1; text-align: center; border-radius: 14px; padding: 12px 0; font-size: 16px; background: rgba(255,255,255,.1); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .dot { position: absolute; font-weight: 400; top: -7px; right: -5px; min-width: 22px; height: 22px; border-radius: 11px; background: #e0475b; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #0e1626; }
+
+  /* profile */
+  .prof .back, .back { font-size: 15px; font-weight: 800; opacity: .75; }
+  .prof .hero { margin: 10px auto 0; }
+  .prof h2 { text-align: center; font-size: 38px; margin-top: 14px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+  .prof .meta { display: flex; justify-content: center; gap: 10px; align-items: center; margin-top: 6px; font-size: 18px; }
+  .bubble { position: relative; margin-top: 18px; background: #fff; color: #18223a; border-radius: 18px; padding: 13px 16px; font-size: 16.5px; line-height: 1.38; font-weight: 800; }
+  .bubble::before { content: ''; position: absolute; top: -10px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: #fff; }
+  .beat { margin-top: 16px; display: flex; gap: 12px; align-items: center; background: rgba(246,194,62,.13); border: 2px solid rgba(246,194,62,.5); border-radius: 16px; padding: 12px 14px; font-size: 17px; font-weight: 900; color: #ffe39a; }
+  .beat svg { width: 26px; height: 26px; flex: none; }
+  .met { margin-top: 14px; font-size: 14px; font-weight: 800; color: #b9c4dc; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .met span { background: rgba(255,255,255,.1); color: #fff; border-radius: 99px; padding: 4px 10px; }
+  .btn { margin-top: auto; border-radius: 20px; padding: 16px; text-align: center; font-size: 24px; background: linear-gradient(#ffd75e, #f2b21f); color: #241a00; border: 2px solid #8a6410; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #b38a1c; }
+
+  /* lineup */
+  .lineup { margin-top: 14px; display: grid; gap: 10px; }
+  .lu { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.07); border-radius: 18px; padding: 10px 12px; position: relative; }
+  .lu .nm { font-size: 19px; display: flex; gap: 8px; align-items: center; } .lu .ln { font-size: 13.5px; color: #b9c4dc; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+  .lu .r { margin-left: auto; text-align: right; font-size: 20px; white-space: nowrap; min-width: 84px; } .lu .r small { display: block; font-size: 12.5px; color: #ffe39a; font-family: 'Nunito'; font-weight: 900; }
+  .sil { width: 58px; height: 58px; border-radius: 50%; background: #2b3a57; position: relative; flex: none; overflow: hidden; }
+  .sil img { width: 100%; height: 100%; filter: brightness(0); opacity: .85; }
+  .sil .lk { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; background: #0e1626; color: #8fa3c7; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .lu.lock { background: rgba(255,255,255,.04); }
+  .lu.nx { outline: 3px solid #f6c23e; background: rgba(246,194,62,.13); }
+
+  /* the pass moment */
+  .M { align-items: center; text-align: center; background: radial-gradient(circle at 50% 22%, rgba(255,207,74,.55), rgba(255,207,74,0) 42%), linear-gradient(#1b2b4a, #0e1626 62%); }
+  .M .k { margin-top: 18px; font-size: 16px; letter-spacing: .14em; color: #ffe39a; }
+  .M .bigd { font-size: 104px; line-height: 1; color: #ffd75e; text-shadow: 0 5px 0 #b38a1c, 0 0 40px rgba(255,207,74,.5); }
+  .M .to { font-size: 22px; margin-top: 4px; } .M .to s { opacity: .5; }
+  .M .duo { position: relative; margin-top: 22px; }
+  .ribbon { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%) rotate(-4deg); background: linear-gradient(#ffd75e, #f2b21f); color: #241a00; font-size: 24px; letter-spacing: .08em; padding: 4px 22px; border-radius: 8px; border: 2.5px solid #fff; box-shadow: 0 4px 0 #8a6410; white-space: nowrap; }
+  .M .bubble { margin-top: 30px; width: 100%; }
+  .M .means { margin-top: 16px; font-size: 20px; color: #fff; }
+  .M .tbar { position: relative; left: auto; right: auto; bottom: auto; width: 100%; margin-top: 10px; height: 26px; }
+  .M .btn { width: 100%; }
+  .notes { max-width: 1700px; margin: 28px auto 0; font-size: 14px; color: #333; line-height: 1.5; }
+</style></head><body>
+<h1>Home, round 5: the regulars, polished</h1>
+<p class="sub">The round 4 Impeccable review's 10 fixes: a real display font, the button chases a rival, one goal instead of two, your own avatar, a rendered arena with a trophy bar, legible badges, a shorter profile, and a pass moment with Sam's beaten face. Art drawn on your PC (Z-Image Turbo).</p>
+<div class="row" id="row"></div>
+<div class="notes" id="notes"></div>
+<script>
+const F = (k) => `faces/${k}.webp`;
+const SVG = {
+  flame: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.6 5 10.2A5.1 5.1 0 0 1 12 17.5 5.1 5.1 0 0 1 7 12.2c0-2 1-3.4 2.1-4.4.2 1.7 1 2.8 2.2 3.2C11 7.8 11.3 4.6 12 2z"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  lock: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  trophy: '<svg class="trophy" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 2.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3zm10 4v4a3 3 0 0 0 2-2.8V7h-2zM5 7v1.2A3 3 0 0 0 7 11V7H5z"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  gear: '<svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+};
+const CAST = {
+  bea:  { n: 'Bea',  t: 'man', type: 'MANIAC',  r: 921,  plays: 'Raises every hand' },
+  cal:  { n: 'Cal',  t: 'sta', type: 'STATION', r: 1235, plays: 'Calls everything' },
+  sam:  { n: 'Sam',  t: 'cas', type: 'CASUAL',  r: 1347, plays: 'Never studies',
+          bio: 'Sam here. I watched a few streams and I play Saturdays. Good enough, right?',
+          beat: "Don't pay off his big bets.", lose: "Alright, you've clearly been practicing." },
+  carl: { n: 'Carl', t: 'nit', type: 'NIT',     r: 1503, plays: 'Waits for aces' },
+  kim:  { n: 'Kim',  t: 'reg', type: 'REGULAR', r: 1683, plays: 'Studies every day' },
+};
+const face = (k, sz, cls = '', img) => `<span class="face ring-${k === 'you' ? 'you' : CAST[k].t} ${cls}" style="width:${sz}px;height:${sz}px"><img src="${F(img || k)}" alt=""></span>`;
+const badge = (k) => `<span class="badge b-${CAST[k].t}" style="font-family:Nunito">${CAST[k].type}</span>`;
+const pips = (n) => `<span class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const tbar = (from, to, now, label) => `<div class="tbar D"><i style="width:${Math.round(100 * (now - from) / (to - from))}%"></i><span>${label}</span></div>`;
+const topbar = (r, streak, lit) => `<div class="top">${SVG.trophy}<span class="num D">${r}</span><span class="streak D"><span class="fl ${lit ? '' : 'off'}">${SVG.flame}</span>${streak}</span>${SVG.gear}</div>`;
+
+const home = () => `<div class="phone">${topbar(1271, 4, false)}
+  <div class="arena"><h3 class="D">${SVG.lock} The loose table</h3>
+    ${[['cal', 40, 62], ['bea', 104, 50], ['sam', 168, 46], ['carl', 232, 50], ['kim', 296, 62]].map(([k, x, y]) => `<span class="seatf" style="left:${x - 6}px;top:${y + 8}px">${face(k, 48)}</span>`).join('')}
+    ${tbar(1100, 1450, 1271, '179 to go')}</div>
+  <div class="road">
+    <i class="track" style="top:40px;height:96px;background:#2b3a57"></i><i class="track" style="top:136px;height:138px;background:#f6c23e"></i>
+    <div class="st next" style="top:0">${face('sam', 76)}<span><span class="nm D">Sam ${badge('sam')}</span><span class="ln">76 to pass · beat the casuals</span></span></div>
+    <div class="st" style="top:110px"><span style="position:relative;margin-left:4px">${face('you', 68)}<span class="youtag D">YOU</span></span><span><span class="nm D">You</span><span class="ln">Today: 0 of 5</span></span></div>
+    <div class="st passed" style="top:214px"><span style="position:relative;margin-left:6px">${face('cal', 62)}<span class="ck" style="right:-4px;bottom:-4px">${SVG.check}</span></span><span><span class="nm D">Cal ${badge('cal')}</span><span class="ln">Passed</span></span></div>
+  </div>
+  <div class="play">${face('sam', 58)}<span><b class="D">CHASE SAM</b><small>6 min</small>${pips(0)}</span><span class="go">${SVG.play}</span></div>
+  <div class="doors D"><span>Real table</span><span>All tools<b class="dot">2</b></span></div></div>`;
+
+const profile = () => { const c = CAST.sam; return `<div class="phone prof"><span class="back">‹ The regulars</span>
+  <div class="hero">${face('sam', 236)}</div><h2 class="D">Sam</h2>
+  <div class="meta D">${badge('sam')}<span>1347</span><span style="opacity:.5">·</span><span style="color:#ffe39a">76 to pass</span></div>
+  <div class="bubble">“${c.bio}”</div>
+  <div class="beat">${SVG.target}<span>${c.beat}</span></div>
+  <div class="met">Like him at your tables: <span>sunnyD</span><span>PokerPaul</span><span>riverrat</span></div>
+  <div class="btn D">CHASE SAM</div></div>`; };
+
+const lu = (k, cls, right) => `<div class="lu ${cls}">${cls === 'lock' ? `<span class="sil"><img src="faces/${k}-sil.png" alt=""><span class="lk">${SVG.lock}</span></span>` : `<span style="position:relative">${face(k, 58)}${cls === 'done' ? `<span class="ck" style="right:-4px;bottom:-4px">${SVG.check}</span>` : ''}</span>`}
+  <span><span class="nm D">${cls === 'lock' ? '???' : CAST[k].n} ${badge(k)}</span><span class="ln">${cls === 'lock' ? 'At the loose table' : CAST[k].plays}</span></span><span class="r D">${CAST[k].r}${right ? `<small>${right}</small>` : ''}</span></div>`;
+const lineup = () => `<div class="phone"><span class="back">‹ Home</span><h2 class="D" style="font-size:34px;margin-top:8px">The regulars</h2>
+  <p style="font-size:15px;color:#b9c4dc;font-weight:800;margin-top:2px">The players at every loose table. Pass them in order.</p>
+  <div class="lineup">
+    ${lu('kim', 'lock')}${lu('carl', 'lock')}${lu('sam', 'nx', '76 to pass')}
+    <div class="lu" style="background:rgba(255,255,255,.04)"><span style="position:relative">${face('you', 58)}</span><span><span class="nm D">You</span><span class="ln">Your table rating</span></span><span class="r D">1271</span></div>
+    ${lu('cal', 'done')}${lu('bea', 'done')}
+  </div>
+  <div class="play" style="margin-top:auto">${face('sam', 58)}<span><b class="D">CHASE SAM</b><small>6 min</small></span><span class="go">${SVG.play}</span></div></div>`;
+
+const moment = () => `<div class="phone M"><span class="k D">SESSION DONE</span><span class="bigd D">+81</span><span class="to D"><s>1271</s> → 1352</span>
+  <div class="duo">${face('sam', 168, '', 'sam-beat')}<span class="ribbon D">PASSED</span></div>
+  <div class="bubble">“${CAST.sam.lose}” <span style="opacity:.6">— Sam</span></div>
+  <p class="means D">You outplay casuals now.</p>
+  ${tbar(1100, 1450, 1352, 'The loose table · 98 to go')}
+  <div class="btn D" style="margin-top:auto">SEE THE ROAD</div></div>`;
+
+const FR = [
+  ['1 · Home', 'One goal (the arena with a trophy bar), one rival, one button that chases him. Overnight solves became a red 2 on All tools.', home],
+  ['2 · Sam, first sight', "Chess.com's bot card, shorter: face, his own words, one way to beat him, his look-alikes from your tables.", profile],
+  ['3 · The regulars', 'Gym leaders: one type each, passed in order, locked silhouettes above.', lineup],
+  ['4 · You passed Sam', 'His beaten face, a gold PASSED ribbon, his line, what it means, and the bar to the loose table.', moment],
+];
+document.getElementById('row').innerHTML = FR.map(([t, w, fn]) => `<div class="col"><div class="tag">${t}</div>${fn()}<div class="why">${w}</div></div>`).join('');
+document.getElementById('notes').innerHTML = `<b>Honesty.</b> Rival ratings are measured (tools/score/v9: always-bets 921, always-calls 1235, learned-then-stopped 1347, never-bets 1503, kept-studying 1683). "Chase Sam" is today's practice, the thing that moves your rating past his; you don't play a bot called Sam. Look-alikes are your own returning regulars of his type (js/roster.js). Fonts: Nunito and Lilita One (SIL Open Font License).`;
+</script></body></html>

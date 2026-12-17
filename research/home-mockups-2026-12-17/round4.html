@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home round 4: the regulars (navy jewel)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e1; font-family: "Nunito", -apple-system, "SF Pro Rounded", system-ui, sans-serif; color: #111; padding: 28px; }
+  h1 { text-align: center; font-size: 28px; font-weight: 900; } .sub { text-align: center; color: #555; margin: 6px auto 22px; font-size: 15px; max-width: 1200px; }
+  .row { display: flex; gap: 22px; justify-content: center; }
+  .col { display: flex; flex-direction: column; gap: 10px; width: 390px; }
+  .tag { font-weight: 900; font-size: 18px; } .why { font-size: 13.5px; line-height: 1.45; color: #444; }
+  svg.i { width: 1em; height: 1em; vertical-align: -.12em; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    padding: 54px 16px 24px; display: flex; flex-direction: column; background: linear-gradient(#1b2b4a, #0e1626 62%); color: #fff; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 10px; }
+  .num { font-size: 34px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .pill { font-size: 13px; font-weight: 800; border-radius: 99px; padding: 6px 11px; background: rgba(255,255,255,.12); }
+  .streak { margin-left: auto; display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 18px; }
+  .fl { font-size: 24px; color: #ff9b2f; } .fl.off { color: #4b5875; }
+  .gear { width: 22px; height: 22px; opacity: .6; }
+
+  /* faces */
+  .face { display: inline-block; border-radius: 50%; overflow: hidden; flex: none; position: relative; background: #24345a; }
+  .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ring-man { box-shadow: 0 0 0 3px #e0475b; } .ring-sta { box-shadow: 0 0 0 3px #13a39a; } .ring-cas { box-shadow: 0 0 0 3px #f59e0b; }
+  .ring-nit { box-shadow: 0 0 0 3px #8fa3c7; } .ring-reg { box-shadow: 0 0 0 3px #8b5cf6; }
+  .badge { font-size: 10.5px; font-weight: 900; letter-spacing: .07em; border-radius: 6px; padding: 2px 7px; }
+  .b-man { background: #e0475b; } .b-sta { background: #13a39a; } .b-cas { background: #f59e0b; color: #241a00; } .b-nit { background: #6b7a99; } .b-reg { background: #8b5cf6; }
+
+  /* arena: the cast sits at the felt */
+  .arena { position: relative; height: 168px; border-radius: 22px; overflow: hidden; margin-top: 12px; flex: none;
+    background: linear-gradient(#3b2a6e, #22184a); border: 2.5px solid #f6c23e; }
+  .arena .k { position: absolute; top: 12px; left: 14px; font-size: 11.5px; font-weight: 900; letter-spacing: .09em; color: #f6c23e; }
+  .arena h3 { position: absolute; top: 29px; left: 14px; font-size: 24px; font-weight: 900; }
+  .arena .go { position: absolute; top: 62px; left: 14px; font-size: 14px; font-weight: 800; color: #ffe39a; }
+  .felt { position: absolute; left: 30px; right: 30px; bottom: -70px; height: 150px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, #2c9c5e, #14532d 70%); border: 7px solid #5a3a1a; }
+  .arena .seatf { position: absolute; width: 44px; height: 44px; }
+
+  /* road: portraits on the path */
+  .road { position: relative; flex: 1; margin: 14px 0 8px; }
+  .road::before { content: ''; position: absolute; left: 27px; top: 10px; bottom: 10px; width: 8px; border-radius: 4px;
+    background: linear-gradient(#2b3a57 0 var(--you), #f6c23e var(--you) 100%); }
+  .st { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 12px; }
+  .st .face { width: 62px; height: 62px; }
+  .st .ck { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: #3a9d5d; display: flex; align-items: center; justify-content: center; font-size: 13px; border: 2px solid #0e1626; }
+  .st .nm { font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 7px; }
+  .st .ln { font-size: 13.5px; font-weight: 700; color: #b9c4dc; margin-top: 3px; }
+  .st.next .face { width: 74px; height: 74px; margin-left: -6px; box-shadow: 0 0 0 4px #f6c23e, 0 0 26px rgba(246,194,62,.55); }
+  .st.next .ln b { color: #ffe39a; }
+  .st.passed { opacity: .72; } .st.passed .face { filter: saturate(.7); }
+  .you { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #0e1626; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; box-shadow: 0 0 0 6px rgba(255,255,255,.2); flex: none; }
+  .gate { width: 62px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; background: #2b3a57; border: 2px solid #8fa3c7; flex: none; }
+
+  /* the one button: a game button */
+  .play { border-radius: 20px; padding: 13px 16px 12px; display: flex; align-items: center; gap: 12px; flex: none;
+    background: #f6c23e; color: #241a00; box-shadow: 0 6px 0 #b38a1c; }
+  .play .tri { width: 46px; height: 46px; border-radius: 50%; background: #241a00; color: #f6c23e; display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
+  .play b { font-size: 22px; font-weight: 900; display: block; letter-spacing: .02em; } .play small { font-size: 13px; font-weight: 800; opacity: .8; }
+  .pips { display: flex; gap: 6px; margin-left: auto; flex-direction: column; } .pips i { width: 11px; height: 11px; border-radius: 50%; background: rgba(36,26,0,.22); display: block; } .pips i.on { background: #fff; box-shadow: 0 0 0 2px #241a00; }
+  .doors { display: flex; gap: 10px; margin-top: 12px; } .doors span { flex: 1; text-align: center; border-radius: 14px; padding: 11px 0; font-weight: 900; font-size: 14px; background: rgba(255,255,255,.08); }
+  .since { margin-top: 10px; border-radius: 14px; padding: 9px 12px; font-size: 13.5px; font-weight: 800; background: rgba(255,207,74,.14); color: #ffe39a; }
+
+  /* profile (Chess.com bot card + gym leader) */
+  .prof { padding-top: 46px; }
+  .prof .back { font-size: 15px; font-weight: 800; opacity: .75; }
+  .prof .hero { margin: 14px auto 0; width: 210px; height: 210px; }
+  .prof h2 { text-align: center; font-size: 30px; font-weight: 900; margin-top: 16px; }
+  .prof .meta { display: flex; justify-content: center; gap: 8px; align-items: center; margin-top: 8px; font-weight: 900; font-size: 15px; }
+  .quote { position: relative; margin-top: 18px; background: rgba(255,255,255,.08); border-radius: 18px; padding: 14px 16px; font-size: 16px; line-height: 1.4; font-weight: 700; }
+  .quote::before { content: ''; position: absolute; top: -9px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: rgba(255,255,255,.08); }
+  .facts { margin-top: 14px; display: grid; gap: 10px; }
+  .fact { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; font-weight: 700; }
+  .fact .ic { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex: none; font-size: 15px; background: rgba(255,255,255,.1); }
+  .fact b { color: #ffe39a; display: block; font-size: 11.5px; letter-spacing: .08em; }
+  .btn { margin-top: auto; border-radius: 18px; padding: 15px; text-align: center; font-weight: 900; font-size: 19px; background: #f6c23e; color: #241a00; box-shadow: 0 6px 0 #b38a1c; }
+
+  /* the regulars: lineup */
+  .lineup { margin-top: 14px; display: grid; gap: 10px; }
+  .lu { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.06); border-radius: 18px; padding: 10px 12px; }
+  .lu .face { width: 58px; height: 58px; }
+  .lu .nm { font-size: 16.5px; font-weight: 900; display: flex; gap: 7px; align-items: center; } .lu .ln { font-size: 13px; color: #b9c4dc; font-weight: 700; margin-top: 3px; }
+  .lu .r { margin-left: auto; text-align: right; font-weight: 900; font-size: 18px; } .lu .r small { display: block; font-size: 11.5px; color: #b9c4dc; }
+  .lu.lock .face img { filter: blur(5px) brightness(.55) saturate(.4); } .lu.lock { opacity: .8; }
+  .lu.me { background: rgba(255,255,255,.14); outline: 2px solid #fff; }
+  .lu.nx { outline: 2.5px solid #f6c23e; background: rgba(246,194,62,.12); }
+
+  /* the pass moment */
+  .M { background: radial-gradient(circle at 50% 30%, #3b2a00, #120d00 70%); align-items: center; text-align: center; color: #fff7e0; }
+  .M .k { margin-top: 22px; font-size: 13px; letter-spacing: .16em; font-weight: 900; color: #ffcf4a; }
+  .M .bigd { font-size: 88px; font-weight: 900; letter-spacing: -4px; color: #ffcf4a; text-shadow: 0 0 40px rgba(255,207,74,.45); line-height: 1.05; }
+  .M .to { font-size: 21px; font-weight: 800; } .M .to s { opacity: .45; }
+  .M .face { width: 150px; height: 150px; margin-top: 24px; }
+  .M .stamp { position: absolute; left: 50%; margin-left: 22px; top: 330px; transform: rotate(-12deg); background: #3a9d5d; color: #fff; font-weight: 900; font-size: 15px; letter-spacing: .1em; padding: 6px 12px; border-radius: 8px; border: 3px solid #fff; }
+  .M .bubble { margin-top: 18px; background: rgba(255,255,255,.08); border-radius: 18px; padding: 12px 16px; font-size: 16px; font-weight: 700; font-style: italic; }
+  .M .means { margin-top: 12px; font-size: 15px; font-weight: 700; line-height: 1.45; opacity: .85; }
+  .M .btn { width: 100%; }
+  .notes { max-width: 1700px; margin: 28px auto 0; font-size: 14px; color: #333; line-height: 1.5; }
+  .notes table { border-collapse: collapse; width: 100%; margin-top: 8px; } .notes td, .notes th { border-top: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+</style></head><body>
+<h1>Home, round 4: the regulars</h1>
+<p class="sub">Navy jewel only. Every rival is a type you meet at your table, with a face, a bio and a way to beat them (Chess.com's bot cards + Pokémon's gym leaders). Home has about half the words of round 3. The faces were drawn on your PC (Z-Image Turbo, ComfyUI).</p>
+<div class="row" id="row"></div>
+<div class="notes" id="notes"></div>
+<script>
+const F = (k) => `faces/${k}.webp`;
+const SVG = {
+  flame: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.6 5 10.2A5.1 5.1 0 0 1 12 17.5 5.1 5.1 0 0 1 7 12.2c0-2 1-3.4 2.1-4.4.2 1.7 1 2.8 2.2 3.2C11 7.8 11.3 4.6 12 2z"/><path d="M12 22a5 5 0 0 1-5-4.6c1.4 1 3.1 1.6 5 1.6s3.6-.6 5-1.6A5 5 0 0 1 12 22z" opacity=".55"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  lock: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  gear: '<svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+};
+// The cast. Ratings are measured (tools/score/v9, 60 simulated days): a player who always bets, one who always calls,
+// one who learned the basics then stopped, one who never bets, one who kept studying.
+const CAST = {
+  bea:  { n: 'Bea',  t: 'man', type: 'MANIAC',  r: 921,  plays: 'Bets and raises almost every hand',
+          bio: "Hi, I'm Bea! Folding is boring, so I don't. Flinch and I'll take the pot.",
+          beat: 'Call her down with good hands. Let her bluff into you.', lose: "Okay, okay. Maybe I'll fold one. Tomorrow." },
+  cal:  { n: 'Cal',  t: 'sta', type: 'STATION', r: 1235, plays: 'Calls almost everything',
+          bio: "Hey, I'm Cal. I didn't drive here to fold. Show me what you've got!",
+          beat: "Never bluff him. Bet your good hands big; he'll pay.", lose: 'Huh. You had it every time?' },
+  sam:  { n: 'Sam',  t: 'cas', type: 'CASUAL',  r: 1347, plays: 'Knows the basics, never studies',
+          bio: 'Sam here. I watched a few streams and I play Saturdays. Good enough, right?',
+          beat: "He calls too much after the flop. Don't pay off his big bets.", lose: "Alright, you've clearly been practising." },
+  carl: { n: 'Carl', t: 'nit', type: 'NIT',     r: 1503, plays: 'Waits for great hands, never bluffs',
+          bio: "I'm Carl. I've been waiting for pocket aces since 1987. When I bet, believe me.",
+          beat: 'Steal his blinds. When he finally bets big, fold.', lose: 'Hmph. Lucky cards, I expect.' },
+  kim:  { n: 'Kim',  t: 'reg', type: 'REGULAR', r: 1683, plays: 'Studies every day, few leaks',
+          bio: 'Kim. Four tables, every session reviewed. Want my seat? Earn it.',
+          beat: 'No trick. Make fewer mistakes than she does.', lose: 'Good. See you at the next table.' },
+};
+const face = (k, sz, extra = '') => `<span class="face ring-${CAST[k].t} ${extra}" style="width:${sz}px;height:${sz}px"><img src="${F(k)}" alt="${CAST[k].n}"></span>`;
+const badge = (k) => `<span class="badge b-${CAST[k].t}">${CAST[k].type}</span>`;
+const topbar = (r, streak, lit) => `<div class="top"><span class="num">${r}</span><span class="pill">Stage 1 · Learning</span><span class="streak"><span class="fl ${lit ? '' : 'off'}">${SVG.flame}</span>${streak}</span>${SVG.gear}</div>`;
+const arena = (go) => `<div class="arena"><span class="k">${SVG.lock} NEXT ARENA · 1450</span><h3>The loose table</h3><span class="go">${go} to go</span>
+  <div class="felt"></div>${[['cal', 60, 98], ['bea', 112, 80], ['sam', 168, 74], ['carl', 224, 80], ['kim', 276, 98]].map(([k, x, y]) => `<span class="seatf" style="left:${x}px;top:${y}px">${face(k, 44)}</span>`).join('')}</div>`;
+const stone = (k, y, cls, line) => `<div class="st ${cls}" style="top:${y}px">${face(k, cls === 'next' ? 74 : 62)}${cls === 'passed' ? `<span class="ck" style="position:absolute;left:44px;top:44px">${SVG.check}</span>` : ''}<span><span class="nm">${CAST[k].n} ${badge(k)} <span style="opacity:.7">${CAST[k].r}</span></span><span class="ln">${line}</span></span></div>`;
+const pips = (n) => `<span class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+
+const home = () => `<div class="phone">${topbar(1271, 4, false)}<div class="since">Overnight: 2 new solved spots for your leak</div>${arena(179)}
+  <div class="road" style="--you:200px">
+    <div class="st" style="top:0"><span class="gate">1450</span><span><span class="nm">Exam 2</span><span class="ln">Win at the loose table</span></span></div>
+    ${stone('sam', 70, 'next', '<b>76 to pass.</b> Pass him = you outplay the casuals.')}
+    <div class="st" style="top:166px"><span class="you">YOU</span><span><span class="nm">You · 1271</span><span class="ln">your Table Rating</span></span></div>
+    ${stone('cal', 246, 'passed', 'Passed: you beat the callers')}
+  </div>
+  <div class="play"><span class="tri">${SVG.play}</span><span><b>PLAY</b><small>6 min · call less with weak hands</small></span>${pips(0)}</div>
+  <div class="doors"><span>Real table</span><span>All tools</span></div></div>`;
+
+const profile = (k) => { const c = CAST[k]; return `<div class="phone prof"><span class="back">‹ The regulars</span>
+  <div class="hero">${face(k, 210)}</div><h2>${c.n}</h2><div class="meta">${badge(k)}<span>${c.r}</span><span style="opacity:.6">·</span><span style="opacity:.8">76 above you</span></div>
+  <div class="quote">“${c.bio}”</div>
+  <div class="facts">
+    <div class="fact"><span class="ic">🃏</span><span><b>PLAYS LIKE</b>${c.plays}</span></div>
+    <div class="fact"><span class="ic">🎯</span><span><b>HOW TO BEAT HIM</b>${c.beat}</span></div>
+    <div class="fact"><span class="ic">🪑</span><span><b>YOU'VE MET HIM</b>3 casuals at your ClubWPT tables: sunnyD, PokerPaul, riverrat</span></div>
+  </div>
+  <div class="btn">Got it: chase Sam</div></div>`; };
+
+const lineup = () => `<div class="phone"><span style="font-size:15px;font-weight:800;opacity:.75">‹ Home</span><h2 style="font-size:28px;font-weight:900;margin-top:10px">The regulars</h2>
+  <p style="font-size:14px;color:#b9c4dc;font-weight:700;margin-top:4px">Five players you meet at every loose table. Pass them in order.</p>
+  <div class="lineup">
+    <div class="lu lock">${face('kim', 58)}<span><span class="nm">??? ${badge('kim')}</span><span class="ln">Unlocks at the loose table</span></span><span class="r">1683</span></div>
+    <div class="lu lock">${face('carl', 58)}<span><span class="nm">??? ${badge('carl')}</span><span class="ln">Unlocks at the loose table</span></span><span class="r">1503</span></div>
+    <div class="lu nx">${face('sam', 58)}<span><span class="nm">Sam ${badge('sam')}</span><span class="ln">${CAST.sam.plays}</span></span><span class="r">1347<small>76 to pass</small></span></div>
+    <div class="lu me"><span class="you" style="width:58px;height:58px">YOU</span><span><span class="nm">You</span><span class="ln">Stage 1 · Learning</span></span><span class="r">1271</span></div>
+    <div class="lu">${face('cal', 58)}<span><span class="nm">Cal ${badge('cal')}</span><span class="ln">${CAST.cal.plays}</span></span><span class="r">1235<small>passed</small></span></div>
+    <div class="lu">${face('bea', 58)}<span><span class="nm">Bea ${badge('bea')}</span><span class="ln">${CAST.bea.plays}</span></span><span class="r">921<small>passed</small></span></div>
+  </div></div>`;
+
+const moment = () => `<div class="phone M"><span class="k">SESSION DONE</span><span class="bigd">+81</span><span class="to"><s>1271</s> → 1352</span>
+  ${face('sam', 150)}<span class="stamp">PASSED</span>
+  <div class="bubble">“${CAST.sam.lose}” <span style="font-style:normal;opacity:.7">— Sam</span></div>
+  <p class="means">You now play better than someone who learned the basics and stopped. Next: the loose table, 98 to go.</p>
+  <div class="btn">See the road</div></div>`;
+
+const FR = [
+  ['1 · Home, morning', 'Half the words. The next rival is a face with his type and what passing him means. The cast sits at the arena you are climbing to.', home],
+  ['2 · Meet Sam (first sight)', "Chess.com's bot card: big face, his own line, how he plays, how to beat him, and real names of players like him from your table.", () => profile('sam')],
+  ['3 · The regulars', 'Pokémon gym leaders: one type each, passed in order, locked silhouettes above. Tap any face for his card.', lineup],
+  ['4 · You passed Sam', 'The F moment with his face, a PASSED stamp and his line when he loses. Then what it means at the table.', moment],
+];
+document.getElementById('row').innerHTML = FR.map(([t, w, fn]) => `<div class="col"><div class="tag">${t}</div>${fn()}<div class="why">${w}</div></div>`).join('');
+document.getElementById('notes').innerHTML = `<b>Cast, honesty.</b> Ratings are measured: each rival is a simulated player scored on your rated spots for 60 days (tools/score/v9): always-bets 921, always-calls 1235, learned-then-stopped 1347, never-bets 1503, kept-studying 1683. The type badge names the table type that plays that way. The players "you've met" are your own returning regulars of that type (js/roster.js), filled in at run time.`;
+</script></body></html>

@@ -223,3 +223,17 @@ Sound volume and timbre, haptic strength, whether the breathing glow nags, the c
   - **Two are students like him.** One practised and stopped improving; one kept practising for 60 days. They're introduced as practice players who started where he did, which is exactly what they are in the simulation.
 - **Every rival passes the §8 checks** (a face, a "plays like" line, a place he met them or what they are), and the first sight is a meet card.
 - **K1 in v14-pull** (blind "who is the next rival and why does passing matter") is the test. If students-as-rivals fail K1, they leave the road and the exams carry the top.
+
+### 8c. The regulars: faces and bios (2026-12-17, Levi: "cool poker cartoon profile pictures… steal the player bios the way Chess.com does")
+**Steal haul.**
+- **Chess.com bots** (the main source): an illustrated bust, a name, a rating, a one-line first-person bio with a voice, and lines in chat during the game. A personality makes a rating legible ("Martin is the beginner dad"), and the faces are why people say "I finally beat Nelson".
+- **Pokémon gym leaders** (the structure): each leader has one type, you beat them in a fixed order, they say an intro line and a defeat line, and leaders above you are unknown until you reach them. That maps one to one onto the table types.
+- **Poker Night at the Inventory** (Telltale): opponents carry personality through banter, and their tells are readable.
+- **Duolingo's cast** (Lily, Duo): a strong silhouette plus one trait, the same in every screen.
+- **Clash Royale arenas:** the place you are climbing to shows who is there.
+
+**What we keep.** From Chess.com: the bust portrait, the name, rating and first-person bio card. From Pokémon: order, type, the "how to beat" line, the defeat line, unknown above. **What we change:** our own art, and every bio teaches the type's real tell and its counter, so a bio is a lesson.
+
+**Cast decision.** Round 3's K1 was 0/3, because practice players aren't table types. So every rival is now a table type: Bea MANIAC 921 (always bets), Cal STATION 1235 (always calls), Sam CASUAL 1347 (learned the basics and stopped), Carl NIT 1503 (never bets), Kim REGULAR 1683 (kept studying). The ratings are the measured v9 players. The type is how that player plays, and the "you've met him" line names his own regulars of the type (js/roster.js).
+
+**Faces.** Drawn locally with Z-Image Turbo (ComfyUI, 8 steps, a 3D clay-cartoon prompt on navy), 3 seeds each, the best one picked. The picks are in `research/home-mockups-2026-12-17/faces/`. The prompts and seeds are in round4's notes.
