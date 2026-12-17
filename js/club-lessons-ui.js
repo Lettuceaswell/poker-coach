@@ -115,11 +115,11 @@ export function installClubLessons(ctx) {
   // PHASE-B W2: the rating moment of a set (RT.since from the log index at its start) and the one-line head of its biggest move
   const momentOf = (rows) => (!['today', 'placement', 'checkup'].includes(S.kind) ? '' : RU.momentHTML(S.i0 != null ? RT.since(S.i0) : null, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }));
   // ROADMAP F.2 (F): the moment on the road. Rated sets only; the placement test shows his first number placed among the rivals.
-  const roadMomentOf = (rows) => {
+  const roadMomentOf = (rows, fix = false) => {
     if (!['today', 'placement', 'checkup'].includes(S.kind) || S.i0 == null) return '';
     const mv = ROAD.sessionMoves(RT.load().log, S.i0), p = RT.get('table'); if (!mv || !p) return '';
     const m = ROAD.roadModel({ r: p.r, provisional: RT.provisional(p), examsAt: EX.passed(RU.loadCheckup().weeks) });
-    return ROAD.momentHTML(mv, m, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }, { start: S.kind === 'placement' });
+    return ROAD.momentHTML(mv, m, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }, { start: S.kind === 'placement', fix });
   };
   function itemHTML(it) {
     const d = CL.LESSONS[it.lesson].drills[it.drill], total = total0();
@@ -237,18 +237,21 @@ export function installClubLessons(ctx) {
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
     const head0 = { warmup: "Today's practice: done", today: "Today's practice: done", drills: 'Drills done', rung: 'Session done' }[S.kind] || 'Done';
     const head = stopped ? `Stopped after ${done} of ${total}` : paused ? `Quick set done: ${done} of ${total} of today's set` : head0;
+    const rm = roadMomentOf(R, !!missHTML); // ROADMAP F.2: with the road moment shown, the loss numbers wait under More (one frame per screen)
+    const lossLines = `${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
+      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}`;
     const play = S.kind === 'today' || S.kind === 'warmup', resumable = !complete && !!S.sess && done < total;
     ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${dc.tomorrow}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
       <h3 class="rung-title">${head}</h3>
-      ${roadMomentOf(R)}
+      ${rm}
       ${resumable ? `<p class="small" data-saved>Saved. ${total - done} left in this set; Start picks up at item ${done + 1}.</p>` : ''}
-      ${done ? sessionTilesHTML({ right, n: done, rating: ['today', 'placement', 'checkup'].includes(S.kind) && S.i0 != null ? RT.since(S.i0) : null, scoreAttrs: 'data-club-score', scoreText: `${right} of ${done} right${miss ? `, ${miss} missed` : ''}.` }) : `<p data-club-score>${right} of ${done} right.</p>`}
-      ${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
+      ${done ? sessionTilesHTML({ right, n: done, count: true, rating: !rm && ['today', 'placement', 'checkup'].includes(S.kind) && S.i0 != null ? RT.since(S.i0) : null, scoreAttrs: 'data-club-score', scoreText: `right today` }) : `<p data-club-score>${right} right today.</p>`}
       ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}
-      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}
+      ${rm ? '' : lossLines}
       ${missHTML ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missHTML}</div>` : ''}
       <p class="small" data-come-back="${dc.tomorrow}" data-due-now="${dc.now}">${PD.leftLine(dc)}${dc.now > dc.cap ? ` ${esc(PD.backlogLine(dc))}` : ''}</p>
       <details class="rv-more-row" data-more><summary>More</summary>
+        ${rm ? lossLines : ''}
         ${momentOf(R)}
         ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than before.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} right${BR.ready ? ` · last ${BR.cur.fn} new spots: ${BR.cur.fk} right (${Math.round(100 * BR.cur.fk / BR.cur.fn)}%), ${BR.prev.fn} earlier ones: ${BR.prev.fk} (${Math.round(100 * BR.prev.fk / BR.prev.fn)}%)` : prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
         ${pre.length ? `<p class="small dim" data-pre-line>Preflop: ${pre.filter(r => !r.miss).length} of ${pre.length} right.</p>` : ''}

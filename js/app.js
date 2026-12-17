@@ -2691,6 +2691,14 @@ async function checkupEnd(R, o = {}) {
 }
 // F: "See it on the road" on any moment closes the screen and shows Home, where the marker climbs from where he last saw it
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-road-see]')) { e.stopPropagation(); closePanel(); showMenu(); } });
+// a drop night: "See the fix" opens his biggest miss in the list below (the right play and why) and scrolls to it
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-road-fix]'); if (!b) return;
+  const box = b.closest('.club-done') || document; const all = [...box.querySelectorAll('details[data-miss]')];
+  const d = all.find(x => x.dataset.spotId === b.dataset.roadFix) || all[0]; if (!d) return;
+  d.open = true; const body = d.closest('.panel-body'); if (!body) return; // vertical only (scrollIntoView also slid the panel sideways)
+  body.scrollTo({ top: body.scrollTop + d.getBoundingClientRect().top - body.getBoundingClientRect().top - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 // Progress: the rating history (#10) first, then the leak progress
 async function openProgress() {
   const ck = RU.loadCheckup(); let byId = new Map();
@@ -2817,18 +2825,19 @@ function roadNow() {
   const p = RT.get('table'), ck = RU.loadCheckup(), at = EX.passed(ck.weeks);
   let fixed = [];
   if (isClub()) { try { CP.evaluate(); fixed = STAGE.families().filter(f => f.closed).map(f => { const id = f.ids.find(i => CP.closed().includes(i)); return { id, name: goalName(id, '') }; }); } catch { fixed = []; } }
-  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, provisional: RT.provisional(p), examsAt: at, fixed }) };
+  let stage = ''; try { const g = STAGE.getStage(); stage = g && STAGE.NAMES[g.stage] ? `Stage: ${STAGE.NAMES[g.stage]}` : ''; } catch { stage = ''; }
+  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, provisional: RT.provisional(p), examsAt: at, fixed, stage }) };
 }
 // today's one step, in order: a number first, then today's practice (or its rest), then the weekly test, then a quick set
 function roadStep(p, ck) {
   if (!p) return { kind: 'placement', go: () => startPlacement() };
   if (!isClub()) return { kind: 'today', label: 'practice', go: () => TD.openToday(todayCtx) };
-  const ts = clubTodayState(), top = CP.topLeak(), label = top ? goalName(top.id, top.words).toLowerCase() : 'mixed spots';
-  if (ts.resume) return { kind: 'resume', label, min: ts.plan.min, go: () => CLUBL.startToday() };
-  if (!ts.done) return { kind: 'today', label, min: ts.plan.min, go: () => CLUBL.startToday() };
+  const ts = clubTodayState(), top = CP.topLeak(), label = top ? goalName(top.id, top.words).toLowerCase() : 'mixed spots', cost = top && !top.early ? top.bb : 0;
+  if (ts.resume) return { kind: 'resume', label, cost, min: ts.plan.min, go: () => CLUBL.startToday() };
+  if (!ts.done) return { kind: 'today', label, cost, min: ts.plan.min, go: () => CLUBL.startToday() };
   const wk = RU.isoWeek(nowMs());
   if (!RT.provisional(p) && !RU.weekDone(ck, wk)) return { kind: 'checkup', go: () => startCheckup() };
-  return { kind: 'more', label, min: ts.plan.min, go: () => { PD.clearRun('today'); CLUBL.startToday(); } }; // a new set (the end screen's Again): new spots, so the number can move
+  return { kind: 'more', label, cost, min: ts.plan.min, go: () => { PD.clearRun('today'); CLUBL.startToday(); } }; // a new set (the end screen's Again): new spots, so the number can move
 }
 let roadGo = null;
 function paintRoad() {

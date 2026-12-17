@@ -53,4 +53,17 @@ ok(!/rd-moment up/.test(dn) && /−15/.test(text(dn)) && /data-passed-back="sam"
 ok(R.momentHTML(null, m) === '', 'no rated decision: no moment');
 const st = R.momentHTML({ n: 15, from: 1500, to: 1271, delta: -229 }, m, () => '', { start: true });
 ok(/data-start="1271"/.test(st) && !/−229/.test(st) && /Already past Calling Cal/.test(text(st)), 'placement: his first number placed on the road, no meaningless drop from the 1500 seed');
+// round 2 (critique F2-F7): plain step words + his leak's cost, what the rating measures, the ring's target, a drop leads with the fix
+const h2 = R.homeHTML(R.roadModel({ r: 1271, examsAt: { 1: 'w' }, stage: 'Stage: Learning' }), { kind: 'today', label: 'call less light', min: 6, cost: 196.4 });
+ok(/call less with weak hands/i.test(text(h2)) && !/light/.test(text(h2)), 'the step says "call less with weak hands", never "light"');
+ok(/data-leak-cost="196" data-meaning="[^"]+">Top leak: −196 BB per 100 hands/.test(h2) && /about 6 min/.test(text(h2)), 'under the step: his top leak and its cost (with a one-tap meaning)');
+ok(/Skill at loose tables/.test(text(h2)) && /data-stage data-meaning="[^"]+">Stage: Learning/.test(h2), 'the hero says what the rating measures and his stage');
+ok(/data-ring-to="1450">to 1450/.test(h2), 'the ring is labelled with the mark it fills toward');
+ok(/data-to-arena="179">Next goal · 179 to go/.test(h2) && (text(h2).match(/179/g) || []).length === 1, 'the distance to the arena is said once');
+ok(!/Top leak/.test(text(R.homeHTML(m, { kind: 'checkup', cost: 196 }))), 'the weekly test shows no leak cost');
+ok(text(h2).length < 300, `Home text stays short (${text(h2).length} chars from road.js; the gauge caps the whole screen at 350)`);
+const dnf = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'ck7', r0: 1350, r1: 1335 }], 0), R.roadModel({ r: 1335, examsAt: {} }), () => 'Q♣Q♥ on the river', { fix: true });
+ok(/data-road-fix="7"/.test(dnf) && /See the fix/.test(text(dnf)) && /class="rdm-link" type="button" data-road-see/.test(dnf), 'a drop with misses: "See the fix" leads (his biggest miss), the road is a quiet link');
+ok(!/data-road-fix/.test(R.momentHTML(mv, R.roadModel({ r: 1349, examsAt: { 1: 'w' } }), (id) => `spot ${id}`, { fix: true })), 'a gain keeps "See it on the road"');
+ok(!/btn primary/.test(up + dnf), 'the moment buttons are Home\'s lavender (.rd-go), not the white pill');
 console.log(bad ? `\n${bad} FAILED` : '\nall ok'); process.exit(bad ? 1 : 0);

@@ -280,10 +280,10 @@ export function streakDays(now = Date.now()) {
   return n;
 }
 // tiles: accuracy (with a bar), the rating move, the streak. scoreAttrs/scoreText keep the old score line's hooks and words.
-export function sessionTilesHTML({ right, n, rating = null, scoreText = '', scoreAttrs = '' }) {
+export function sessionTilesHTML({ right, n, rating = null, scoreText = '', scoreAttrs = '', count = false }) { // count: the tile counts up ("4 right today"), no percent
   if (!n) return '';
   const pct = Math.round((100 * right) / n), st = streakDays();
   const rt = rating && Number.isFinite(rating.to) ? `<div class="ss-tile" data-ss-rating><b>${Math.round(rating.to)}</b><span>Table Rating <em class="${rating.delta >= 0.5 ? 'up' : rating.delta <= -0.5 ? 'down' : ''}">${rating.delta >= 0.5 ? '▲ ' + Math.round(rating.delta) : rating.delta <= -0.5 ? '▼ ' + Math.round(-rating.delta) : 'no change'}</em></span></div>` : '';
-  return `<div class="ss-tiles" data-session-tiles><div class="ss-tile ss-acc" data-ss-acc="${pct}"><b>${pct}%</b><span ${scoreAttrs}>${scoreText || `${right} of ${n} right`}</span><i class="ss-bar" aria-hidden="true"><u style="width:${pct}%"></u></i></div>`
+  return `<div class="ss-tiles" data-session-tiles><div class="ss-tile ss-acc" data-ss-acc="${pct}"><b>${count ? right : pct + '%'}</b><span ${scoreAttrs}>${scoreText || `${right} of ${n} right`}</span>${count ? '' : `<i class="ss-bar" aria-hidden="true"><u style="width:${pct}%"></u></i>`}</div>`
     + `${rt}<div class="ss-tile" data-ss-streak="${st}"><b>${st}</b><span>${st === 1 ? 'day' : 'days'} in a row</span></div></div>`;
 }

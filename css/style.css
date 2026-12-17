@@ -1533,7 +1533,8 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .how-sure { display: flex; align-items: center; gap: 6px; margin: 4px 0; flex-wrap: wrap; justify-content: center; }
 .how-sure .btn { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 .how-sure .btn[aria-pressed="true"] { border-color: var(--text); }
-.rv-cards { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 6px 0; transform: scale(0.8); transform-origin: center; }
+.rv-cards { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin: 6px 0; zoom: .8; } /* zoom, not transform: the row's layout width shrinks too (an open miss no longer widens the panel) */
+.rv-misses > details { min-width: 0; max-width: 100%; }
 .rv-cards .drill-board, .rv-cards .drill-cards { margin: 0; }
 
 /* ---------- HEAL W2-CLIMB: the climb strip, the hero, first-run cards, the orbit card (home) ---------- */
@@ -1893,7 +1894,7 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .rd-foot { display: flex; flex-direction: column; gap: 6px; }
 .rd-go { min-height: 60px; border-radius: 8px; background: var(--hp); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 8px 14px; }
 .rd-go:active { background: #5e69d1; } @media (hover: hover) { .rd-go:hover { background: var(--hp2); } }
-.rd-go b { font: 600 18px var(--hf); letter-spacing: -.2px; } .rd-go small { font: 400 13px var(--hf); opacity: .85; }
+.rd-go b { font: 600 18px var(--hf); letter-spacing: -.2px; } .rd-go small { font: 400 13px var(--hf); color: #fff; } /* full white: 4.7:1 on #5e6ad2 (.85 was 3.9) */
 .rd-why { margin: 0; text-align: center; font: 400 13px var(--hf); color: var(--hi3); }
 .rd-row { display: flex; gap: 8px; }
 #homeFace #modeCash.rd-play, .rd-more { flex: 1; min-height: 48px; border-radius: 8px; border: 1px solid var(--hl); background: var(--hs1); color: var(--hi);
@@ -1936,3 +1937,14 @@ html:has(body[data-look="lounge"] #menu.on) { background: #0d0605; }
 .rd-you { margin: 0 -8px; padding: 4px 8px; border-radius: 12px; background: linear-gradient(90deg, rgba(245,200,74,.10), rgba(245,200,74,0) 75%); }
 #panel .rd-moment .rdm-road { animation: rdm-up .45s 1.5s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { #panel .rd-moment .rdm-road { animation: none; } }
+
+/* ROADMAP F.2 round 2 (critique F3/F4/F5/F7): the ring says what it fills toward; the hero says what the rating measures;
+   the moment's button is Home's lavender, not a white pill; a drop night leads with the fix and the road is a quiet link */
+#menu.menu .rd-ringw:has(.rd-ringl) .rd-num { padding-bottom: 12px; }
+#menu.menu .rd-ringl { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font: 500 10px var(--hf); color: var(--hi3); letter-spacing: .1px; }
+#menu.menu .rd-hero-t .rd-to { font-size: 17px; }
+#panel .rd-go.rdm-road { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: #5e6ad2; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 8px 14px; font-family: "Inter", -apple-system, system-ui, sans-serif; cursor: pointer; }
+#panel .rd-go.rdm-road b { font: 600 17px "Inter", -apple-system, system-ui, sans-serif; letter-spacing: -.2px; color: #fff; }
+#panel .rd-go.rdm-road small { font: 400 13px "Inter", -apple-system, system-ui, sans-serif; color: #fff; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel .rd-go.rdm-road:active { background: #4f5bc4; } @media (hover: hover) { #panel .rd-go.rdm-road:hover { background: #6872d9; } }
+#panel .rdm-link { display: block; margin: 8px auto 0; min-height: 44px; padding: 0 12px; background: none; border: 0; color: #d0d6e0; font: 500 14px "Inter", -apple-system, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

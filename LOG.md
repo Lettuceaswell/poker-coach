@@ -102,6 +102,14 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 Home critique round (ROADMAP F.2, CACHE v115)
+Levi's picks from the Impeccable critique (24/40; must-fix + high, label the ring, a drop leads with the fix):
+- Step in plain words ("Call less with weak hands", Home only: `ROAD.plainLabel`; goal names elsewhere unchanged), with "Top leak: −N BB per 100 hands" under it (`[data-leak-cost]`, from `CP.topLeak().bb`, hidden while early) and a tap meaning.
+- Hero says what the rating measures ("Skill at loose tables") and his stage (`[data-stage]`); the ring is labelled "to 1450" (`[data-ring-to]`); the distance shows once (arena card "179 to go"); Home shows one passed stone; "Everything" is "All tools".
+- End screen: "N right today" (count-up tile, no percent bar); with the road moment shown, the rating tile goes and "Tapping one button", "Cost of misses" move under More. A drop with misses leads with "See the fix" (opens his biggest miss, scrolls vertically) and the road becomes a quiet link. Moment buttons are lavender `.rd-go`, not the white pill. "about 6 min" contrast 4.7:1.
+- An open miss no longer widens the panel (`.rv-cards` zoom + wrap instead of transform).
+- Scores: v13-face 31 of 33 (H7 338), P1 7.4 (was 6.4). Tests: road-test (35), rating-ui, run8-proof, run6-reward-browser, warmup, keys, run7-lessons/run8-drills browser, run6-ladder pass; run6-today's 10 fails are the same pre-existing ones.
+
 ## 2026-12-17 Home = Table Road (ROADMAP F.2, CACHE v114)
 Levi's pick from round 2: D's Table Road + G's path + F's after-session moment. Steals logged in `research/home-build-2026-12-17/STEALS.md` (Clash Royale Trophy Road, Duolingo path + leagues, Lichess ratings, Chess.com rating moments, Valorant rank-up, and others).
 - `js/road.js` (pure): rivals from the gauge v9 simulated learners (Bea 921, Cal 1235, Sam 1347, Carl 1503, Kim 1683), arenas at the exam marks (1450 the loose table, 1575 crushing it), the one step (`stepText`), the moment (`momentHTML`, `playMoment`: count-up, then the bar, then "See it on the road").
