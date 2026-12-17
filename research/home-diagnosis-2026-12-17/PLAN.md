@@ -177,3 +177,27 @@ Sound volume and timbre, haptic strength, whether the breathing glow nags, the c
 - step 3: earned loop (pips, quests, solving streak, the since-last-time beat, rival ghosts, overnight-solve arrivals);
 - step 4: senses (sound kit, Android haptics, idle glow);
 - step 5: one daily reminder, later.
+
+## 8. Rivals must never feel random (Levi, 2026-12-17: "the user should not say 'who the heck is Sam?'")
+**Why they feel random now:** Bea, Cal, Sam, Carl and Kim are gauge v9's simulated *students* ("one-button call", "stopped learning"). He never meets them anywhere else, and the persona readers said so ("not sure if he's a real person"). The table has its own cast: 40 returning regulars (`js/roster.js`: riverrat, sammie, hot_dish, …), each with a fixed type (station, maniac, nit, casual, reg). So the road and the table tell two unrelated stories.
+
+**Fix: one cast.** The road's rivals are the regulars he actually sits with. Steal: Chess.com bots (portrait, name, rating, one-line "plays like", and a button to play them) and Clash Royale's arena (the next goal is the table those players sit at).
+- **Each rival is a table type with a face:**
+  - the station who calls everything;
+  - the maniac who bets every hand;
+  - the passive nit who never bets;
+  - the casual;
+  - the reg.
+
+  Use the name of a real regular from his roster, with the same avatar and type label he sees on that seat at the ClubWPT table.
+- **Honest ratings by construction:** each type's rating is its own `decide()` run through the rated spot pool, the way v9 rated its one-button learners. "You passed the station" then means "your choices now score higher than a calling station's", which is true and is the poker lesson. *Needs a measurement run before any number ships; the current 1235/1347/1503 values belong to the v9 learners, not to these types.*
+- **Every rival passes three checks before it may appear on Home:**
+  1. a face (avatar or emblem);
+  2. one "plays like" line in his words ("calls with anything");
+  3. a place he has met them: a seat at his table, a drill spot, or the arena picture.
+- **First sight is a meet moment:** a small card ("This is sammie. Calls everything. You've played 31 hands with her.") with a "Play her table" door.
+- **The arena picture seats these same characters**, so the goal ("beat the loose table") shows the people on the road.
+- **Personal link, after placement:** "You play most like the station" when his shape data supports it (`js/shape.js`); otherwise nothing.
+- **Gauge v14 guard:** blind readers, shown only Home, must answer "who is the next rival and why does passing them matter" correctly (2 of 3). Any "who is this?" answer fails the row.
+
+**Open question for the measurement:** whether the table types, rated on the spot pool, spread out the way the road needs (several below his 1271, one or two above, a top type near 1683). If they bunch up, the arena and exam stones carry the top of the road. Check before mockups pin numbers.
