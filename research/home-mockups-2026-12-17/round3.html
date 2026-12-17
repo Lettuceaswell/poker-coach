@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home round 3: a day with the app (D navy and G cream)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e6e1; font-family: "Nunito", -apple-system, "SF Pro Rounded", system-ui, sans-serif; color: #111; padding: 28px; }
+  h1 { text-align: center; font-size: 28px; font-weight: 900; } .sub { text-align: center; color: #555; margin: 6px auto 22px; font-size: 15px; max-width: 1500px; }
+  h2 { font-size: 22px; font-weight: 900; margin: 18px 0 12px 8px; }
+  .row { display: flex; gap: 22px; flex-wrap: nowrap; }
+  .col { display: flex; flex-direction: column; gap: 10px; width: 390px; }
+  .tag { font-weight: 900; font-size: 18px; } .tag small { display: block; font-size: 13px; color: #6b5a33; font-weight: 700; margin-top: 2px; }
+  .why { font-size: 13.5px; line-height: 1.45; color: #444; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 54px 16px 26px; display: flex; flex-direction: column; }
+  svg.i { width: 1em; height: 1em; vertical-align: -.12em; }
+
+  /* ---------- shared pieces ---------- */
+  .top { display: flex; align-items: center; gap: 10px; }
+  .num { font-size: 34px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .pill { font-size: 13px; font-weight: 800; border-radius: 99px; padding: 6px 11px; }
+  .streak { margin-left: auto; display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 18px; }
+  .streak .fl { font-size: 24px; }
+  .gear { width: 22px; height: 22px; opacity: .6; }
+  .since { margin-top: 10px; border-radius: 14px; padding: 9px 12px; font-size: 13.5px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+  .since b { font-weight: 900; }
+  .arena { position: relative; height: 150px; border-radius: 22px; overflow: hidden; margin-top: 12px; flex: none; }
+  .arena .k { position: absolute; top: 11px; left: 13px; font-size: 11.5px; font-weight: 900; letter-spacing: .09em; }
+  .arena h3 { position: absolute; top: 28px; left: 13px; font-size: 23px; font-weight: 900; line-height: 1.1; }
+  .arena .go { position: absolute; top: 60px; left: 13px; font-size: 13px; font-weight: 800; opacity: .9; }
+  .felt { position: absolute; right: -14px; bottom: -44px; width: 226px; height: 150px; border-radius: 50%; }
+  .seat { position: absolute; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #fff; border: 2.5px solid #fff; }
+  .seat.me { background: #fff !important; color: #111; font-size: 10px; }
+  .road { position: relative; flex: 1; margin: 8px 0 6px; }
+  .stone { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 12px; }
+  .av { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex: none; position: relative; color: #fff; }
+  .av .ck { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .stone .t b { font-size: 15.5px; font-weight: 900; display: block; } .stone .t small { font-size: 12.5px; font-weight: 700; }
+  .badge { font-size: 10px; font-weight: 900; letter-spacing: .06em; border-radius: 6px; padding: 2px 6px; margin-right: 6px; vertical-align: 1px; }
+  .b-sta { background: #13a39a; color: #fff; } .b-man { background: #e0475b; color: #fff; } .b-nit { background: #6b7a99; color: #fff; } .b-stu { background: #8b5cf6; color: #fff; }
+  .a-sta { background: #13a39a; } .a-man { background: #e0475b; } .a-nit { background: #6b7a99; } .a-stu { background: #8b5cf6; }
+  .gate { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex: none; }
+  .you .av { width: 56px; height: 56px; margin-left: -5px; font-size: 14px; }
+  .quests { display: flex; gap: 8px; margin-bottom: 10px; }
+  .q { flex: 1; border-radius: 14px; padding: 8px 9px; font-size: 11.5px; font-weight: 800; line-height: 1.25; display: flex; gap: 6px; align-items: flex-start; min-height: 52px; }
+  .q .bx { width: 18px; height: 18px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px; }
+  .start { border-radius: 18px; padding: 10px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+  .start b { font-size: 19px; font-weight: 900; } .start small { font-size: 13px; font-weight: 800; opacity: .85; }
+  .pips { display: flex; gap: 7px; } .pips i { width: 15px; height: 15px; border-radius: 50%; display: block; }
+  .doors { display: flex; gap: 10px; margin-top: 10px; } .doors span { flex: 1; text-align: center; border-radius: 14px; padding: 11px 0; font-weight: 900; font-size: 14px; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; padding: 22px 20px 30px; box-shadow: 0 -10px 40px rgba(0,0,0,.35); }
+  .sheet .big { width: 84px; height: 84px; font-size: 34px; margin: 0 auto; }
+  .sheet h4 { text-align: center; font-size: 24px; font-weight: 900; margin-top: 10px; }
+  .sheet p { font-size: 15px; line-height: 1.45; margin-top: 10px; font-weight: 600; }
+  .sheet .btn { margin-top: 16px; border-radius: 16px; padding: 14px; text-align: center; font-weight: 900; font-size: 17px; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .glow { box-shadow: 0 0 0 6px rgba(255,207,74,.35), 0 0 30px rgba(255,207,74,.6) !important; }
+
+  /* ---------- D: navy jewel (Clash Royale arena + Duolingo chunk) ---------- */
+  .D { background: linear-gradient(#1b2b4a, #0e1626 62%); color: #fff; }
+  .D .pill { background: rgba(255,255,255,.12); }
+  .D .streak .fl.on { color: #ff9b2f; } .D .streak .fl.off { color: #4b5875; }
+  .D .since { background: rgba(255,207,74,.14); color: #ffe39a; }
+  .D .arena { background: linear-gradient(#3b2a6e, #22184a); border: 2.5px solid #f6c23e; }
+  .D .arena .k { color: #f6c23e; }
+  .D .felt { background: radial-gradient(ellipse at 50% 40%, #2c9c5e, #14532d 70%); border: 6px solid #5a3a1a; }
+  .D .road::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 8px; border-radius: 4px; background: linear-gradient(#2b3a57 0 var(--you), #f6c23e var(--you) 100%); }
+  .D .stone .t small { color: #b9c4dc; }
+  .D .gate { background: #2b3a57; border: 2px solid #8fa3c7; color: #fff; } .D .gate.ok { background: #f6c23e; color: #241a00; border: 0; }
+  .D .av .ck { background: #3a9d5d; color: #fff; }
+  .D .you .av { background: #fff; color: #0e1626; box-shadow: 0 0 0 6px rgba(255,255,255,.22); }
+  .D .q { background: rgba(255,255,255,.08); color: #dfe6f5; } .D .q .bx { border: 2px solid #6d7ea3; } .D .q.ok { background: rgba(58,157,93,.25); color: #c9f2d7; } .D .q.ok .bx { background: #3a9d5d; border: 0; color: #fff; }
+  .D .start { background: #f6c23e; color: #241a00; box-shadow: 0 6px 0 #b38a1c; }
+  .D .pips i { background: rgba(36,26,0,.22); } .D .pips i.on { background: #fff; box-shadow: 0 0 0 2px #241a00; }
+  .D .start.doneday { background: #2c9c5e; color: #fff; box-shadow: 0 6px 0 #1d6b40; } .D .start.doneday .pips i.on { background: #f6c23e; box-shadow: none; }
+  .D .doors span { background: rgba(255,255,255,.08); }
+  .D .sheet { background: #16223a; color: #fff; } .D .sheet .btn { background: #f6c23e; color: #241a00; box-shadow: 0 5px 0 #b38a1c; }
+
+  /* ---------- G: cream felt (Duolingo path + G's goal card) ---------- */
+  .G { background: #f4efe4; color: #1d1a16; }
+  .G .pill { background: #1d1a16; color: #fff; }
+  .G .streak .fl.on { color: #ff8a00; } .G .streak .fl.off { color: #cfc6b5; }
+  .G .since { background: #fff3cf; color: #6b4a00; }
+  .G .arena { background: linear-gradient(135deg, #14532d, #0d3b20); color: #fff; }
+  .G .arena .k { color: #ffd36b; }
+  .G .felt { background: radial-gradient(ellipse at 50% 40%, #2f8f55, #175c33 70%); border: 6px solid #e8dcc2; }
+  .G .road::before { content: ''; position: absolute; left: 21px; top: 0; bottom: 0; border-left: 4px dotted #cfc6b5; }
+  .G .stone .t small { color: #7a7064; }
+  .G .av { box-shadow: 0 5px 0 rgba(0,0,0,.18); }
+  .G .gate { background: #e6dfcf; color: #6d6558; box-shadow: 0 5px 0 #cfc6b5; } .G .gate.ok { background: #e8a21a; color: #fff; box-shadow: 0 5px 0 #b77d0c; }
+  .G .av .ck { background: #3a9d5d; color: #fff; }
+  .G .you .av { background: #e8a21a; color: #fff; box-shadow: 0 6px 0 #b77d0c, 0 0 0 9px rgba(232,162,26,.2); }
+  .G .q { background: #fff; color: #3a342b; box-shadow: 0 3px 0 #e2d9c6; } .G .q .bx { border: 2px solid #cfc6b5; } .G .q.ok { background: #e9f7ee; color: #1f6b3e; } .G .q.ok .bx { background: #3a9d5d; border: 0; color: #fff; }
+  .G .start { background: #e8a21a; color: #fff; box-shadow: 0 6px 0 #b77d0c; }
+  .G .pips i { background: rgba(255,255,255,.35); } .G .pips i.on { background: #fff; }
+  .G .start.doneday { background: #3a9d5d; box-shadow: 0 6px 0 #2a7444; } .G .start.doneday .pips i.on { background: #ffd36b; }
+  .G .doors span { background: #fff; box-shadow: 0 3px 0 #e2d9c6; }
+  .G .sheet { background: #fffaf0; color: #1d1a16; } .G .sheet .btn { background: #e8a21a; color: #fff; box-shadow: 0 5px 0 #b77d0c; }
+
+  /* ---------- the moment (F), shared ---------- */
+  .M { align-items: center; text-align: center; }
+  .D.M { background: radial-gradient(circle at 50% 30%, #3b2a00, #120d00 70%); color: #fff7e0; }
+  .G.M { background: radial-gradient(circle at 50% 28%, #fff1c2, #f4efe4 70%); color: #1d1a16; }
+  .M .k { margin-top: 26px; font-size: 13px; letter-spacing: .16em; font-weight: 900; color: #e8a21a; }
+  .D.M .k { color: #ffcf4a; }
+  .M .bigd { font-size: 96px; font-weight: 900; letter-spacing: -4px; margin-top: 4px; color: #e8a21a; }
+  .D.M .bigd { color: #ffcf4a; text-shadow: 0 0 40px rgba(255,207,74,.45); }
+  .M .to { font-size: 22px; font-weight: 800; } .M .to s { opacity: .45; }
+  .M .pass { margin-top: 24px; width: 100%; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px; text-align: left; }
+  .D.M .pass { background: rgba(255,255,255,.07); } .G.M .pass { background: #fff; box-shadow: 0 4px 0 #e2d9c6; }
+  .M .pass b { font-size: 17px; font-weight: 900; } .M .pass p { font-size: 13px; margin-top: 3px; font-weight: 700; opacity: .75; }
+  .M .move { margin-top: 12px; width: 100%; text-align: left; font-size: 14px; font-weight: 700; border-radius: 16px; padding: 12px 16px; line-height: 1.45; }
+  .D.M .move { background: rgba(255,255,255,.05); } .G.M .move { background: #fff; }
+  .M .move b { color: #2e9e5b; }
+  .M .start { margin-top: auto; width: 100%; }
+
+  .notes { max-width: 2550px; margin: 28px auto 0; font-size: 14px; color: #333; line-height: 1.5; }
+  .notes table { border-collapse: collapse; width: 100%; margin-top: 8px; } .notes td, .notes th { border-top: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+</style></head><body>
+<h1>Home, round 3: one day with the app</h1>
+<p class="sub">D and G copied, not translated: their colours, chunky buttons and arena. New this round: rivals have faces and the same type badge you see on table seats, and everything that changes on Home was earned. Numbers are the returning test player's (1271, Stage 1 Learning, top leak calling with weak hands, −196 BB per 100 hands).</p>
+<div id="rows"></div>
+<div class="notes">
+<b>How each frame earns its change (gauge v14-pull C2: only real changes).</b>
+<table>
+<tr><th>Frame</th><th>What changed since the last open</th><th>Backed by</th><th>Stolen from</th></tr>
+<tr><td>1 Morning</td><td>2 overnight solves for his leak arrived; 4-day solving streak waits, unlit until today's first right answer</td><td>overnight solve library; streak = days with a new spot right</td><td>Clash Royale arrivals, Chess.com streak</td></tr>
+<tr><td>2 First right answer</td><td>the first day pip lights, the flame lights and counts up to 5</td><td>a first-sight rated spot answered right</td><td>Clash Royale Daily Battle Rewards pips</td></tr>
+<tr><td>3 Meet the next rival</td><td>first sight of Stuck Sam: who he is, why passing him matters</td><td>Sam's rating is measured (gauge v9: a player who practised, then stopped improving)</td><td>Chess.com bots (face, rating, "plays like")</td></tr>
+<tr><td>4 After a session</td><td>+81: passed Stuck Sam, the biggest move and why</td><td>the rating log of that session</td><td>Duolingo lesson end, Valorant rank-up (round 2 F)</td></tr>
+<tr><td>5 Back on Home</td><td>Sam's stone has flipped to passed; the next stop is the arena's exam</td><td>the rating</td><td>Clash Royale Trophy Road</td></tr>
+<tr><td>6 Day complete</td><td>5 pips, 3 quests, streak 5; the open loop says what comes back tomorrow (real reviews due)</td><td>pips, quests, the review schedule</td><td>Duolingo daily goal, Finch day done</td></tr>
+</table>
+<p style="margin-top:10px"><b>Rivals, one cast:</b> Calling Cal (pure calling station: calls everything, 1235), Bet-Every-Hand Bea (pure maniac, 921), Check-Fold Carl (pure nit: never bets, 1503) wear the table's own type badges; Stuck Sam and Climbing Kim are practice players who started where you did (1347 stopped improving; 1683 kept going 60 days). Ratings are measured (tools/score/v9). The table types' own bots don't separate on these spots (tools/rivals-rate.js), so they appear as seats at the arena, not as road stones.</p>
+</div>
+<script>
+const SVG = {
+  flame: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.6 5 10.2A5.1 5.1 0 0 1 12 17.5 5.1 5.1 0 0 1 7 12.2c0-2 1-3.4 2.1-4.4.2 1.7 1 2.8 2.2 3.2C11 7.8 11.3 4.6 12 2z"/><path d="M12 22a5 5 0 0 1-5-4.6c1.4 1 3.1 1.6 5 1.6s3.6-.6 5-1.6A5 5 0 0 1 12 22z" opacity=".55"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  lock: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>',
+  gift: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h16v10H4zM3 7h18v4H3z" opacity=".9"/><path d="M11 7h2v14h-2z" fill="#fff" opacity=".5"/></svg>',
+  gear: '<svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+};
+// the arena seats the cast you meet at the table (type colours = the table's type badges)
+const seats = (me) => {
+  const S = [['J','sta',14,34],['M','man',56,8],['C','sta',104,0],['B','man',150,6],['R','nit',176,34]];
+  return S.map(([l, t, x, y]) => `<span class="seat a-${t}" style="left:${x}px;top:${y}px">${l}</span>`).join('') + (me ? `<span class="seat me" style="left:150px;top:124px">YOU</span>` : '');
+};
+const stone = (o) => {
+  if (o.gate) return `<div class="stone" style="top:${o.y}px"><span class="gate ${o.ok ? 'ok' : ''}">${o.ok ? SVG.check : o.gate}</span><span class="t"><b>${o.name}</b><small>${o.sub}</small></span></div>`;
+  if (o.you) return `<div class="stone you" style="top:${o.y}px"><span class="av">YOU</span><span class="t"><b>${o.r}</b><small>${o.sub}</small></span></div>`;
+  return `<div class="stone" style="top:${o.y}px"><span class="av a-${o.t} ${o.glow ? 'glow' : ''}">${o.l}${o.passed ? `<span class="ck">${SVG.check}</span>` : ''}</span><span class="t"><b><span class="badge b-${o.t}">${o.badge}</span>${o.name} · ${o.r}</b><small>${o.sub}</small></span></div>`;
+};
+const ROAD = (st) => {
+  const L = st.passedSam ? [
+    { gate: '1450', name: 'Exam 2 · the loose table', sub: 'reach 1450, then pass the weekly test' },
+    { you: 1, r: st.r, sub: '102 to the loose table' },
+    { t: 'stu', l: 'S', badge: 'PRACTICE', name: 'Stuck Sam', r: 1347, sub: 'passed: you choose better than him now', passed: true },
+    { t: 'sta', l: 'C', badge: 'STATION', name: 'Calling Cal', r: 1235, sub: 'calls everything · passed', passed: true },
+  ] : [
+    { gate: '1450', name: 'Exam 2 · the loose table', sub: 'reach 1450, then pass the weekly test' },
+    { t: 'stu', l: 'S', badge: 'PRACTICE', name: 'Stuck Sam', r: 1347, sub: 'practised, then stopped improving · 76 to pass', glow: st.glowSam },
+    { you: 1, r: st.r, sub: 'you · 76 behind Sam' },
+    { t: 'sta', l: 'C', badge: 'STATION', name: 'Calling Cal', r: 1235, sub: 'calls everything · passed', passed: true },
+    { gate: '1', name: 'Exam 1 · beat one-button play', sub: 'passed', ok: true },
+  ];
+  return L.map((o, i) => Object.assign(o, { y: i * 62 }));
+};
+const quests = (n) => { const Q = ['5 new spots right', "Fix 2 of yesterday's misses", 'Play 20 hands at the table']; return `<div class="quests">${Q.map((q, i) => `<div class="q ${i < n ? 'ok' : ''}"><span class="bx">${i < n ? SVG.check : ''}</span><span>${q}</span></div>`).join('')}</div>`; };
+const pips = (n) => `<span class="pips">${[0,1,2,3,4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+function home(skin, st) {
+  const youPct = st.passedSam ? '100px' : '150px';
+  return `<div class="phone ${skin}">
+    <div class="top"><span class="num">${st.r}</span><span class="pill">Stage 1 · Learning</span><span class="streak"><span class="fl ${st.lit ? 'on' : 'off'}">${SVG.flame}</span>${st.streak}</span>${SVG.gear}</div>
+    ${st.since ? `<div class="since">${SVG.gift}<span>${st.since}</span></div>` : ''}
+    <div class="arena"><span class="k">${SVG.lock} NEXT ARENA · 1450</span><h3>The loose table</h3><span class="go">${st.passedSam ? '102' : '179'} to go</span><div class="felt">${seats(false)}</div></div>
+    <div class="road" style="--you:${youPct}">${ROAD(st).map(stone).join('')}</div>
+    ${quests(st.q)}
+    <div class="start ${st.done ? 'doneday' : ''}">${st.done ? '<b>Day complete</b><small>Tomorrow: 9 of today\'s spots come back</small>' : `<b>Call less with weak hands</b><small>about 6 min · your top leak</small>`}${pips(st.pips)}</div>
+    <div class="doors"><span>Play the table</span><span>All tools</span></div>
+    ${st.meet ? `<div class="dim"></div><div class="sheet"><div class="av a-stu big">S</div><h4>Meet Stuck Sam</h4><p><span class="badge b-stu">PRACTICE PLAYER</span>Sam started where you did. He's a practice player: he drilled the same spots you do, then stopped improving at <b>1347</b>.</p><p>You're 76 points behind him. Pass Sam and your choices are better than a player who stopped learning.</p><div class="btn">Got it</div></div>` : ''}
+  </div>`;
+}
+function moment(skin) {
+  return `<div class="phone ${skin} M"><span class="k">SESSION DONE · TABLE RATING</span><span class="bigd">+81</span><span class="to"><s>1271</s> → 1352</span>
+    <div class="pass"><span class="av a-stu">S<span class="ck" style="background:#3a9d5d;color:#fff">${SVG.check}</span></span><div><b>You passed Stuck Sam</b><p>You now choose better than a player who stopped learning. Next: the loose table at 1450.</p></div></div>
+    <div class="move">Biggest move: <b>+14</b>, folding one weak pair to a half-pot turn bet, 3 players.<br>That's your top leak, fixed once.</div>
+    <div class="start" style="margin-top:auto"><b>See it on the road</b></div></div>`;
+}
+const FR = [
+  ['1 · Morning, cold open', 'Overnight solves arrived. The flame waits, grey, until today\'s first right answer.', home, { r: 1271, streak: 4, lit: false, since: '<b>Overnight:</b> 2 new solved spots for your top leak', q: 0, pips: 0 }],
+  ['2 · First right answer', 'One pip lights and the flame lights: day 5 counted. That is the whole reward for one right answer.', home, { r: 1271, streak: 5, lit: true, since: '<b>Day 5:</b> first spot right today', q: 0, pips: 1 }],
+  ['3 · Meet the next rival', 'First sight of a rival opens a meet card: who he is, how far, why passing him matters.', home, { r: 1279, streak: 5, lit: true, q: 0, pips: 2, meet: true, glowSam: true }],
+  ['4 · After a session', 'Round 2 F, with the rival\'s face. Ceremony happens where it was earned.', moment, null],
+  ['5 · Back on Home', 'Sam\'s stone has flipped to passed. The road shows the next stop: the arena\'s exam.', home, { r: 1352, streak: 5, lit: true, since: '<b>You passed Stuck Sam</b> (+81 this session)', q: 2, pips: 5, passedSam: true }],
+  ['6 · Day complete', 'Every pip, every quest. The open loop names what really comes back tomorrow.', home, { r: 1352, streak: 5, lit: true, q: 3, pips: 5, passedSam: true, done: true }],
+];
+let html = '';
+for (const [skin, name, steal] of [['D', 'D · navy jewel', 'Clash Royale arena + Duolingo chunk'], ['G', 'G · cream felt', 'Duolingo path + G\'s goal card']]) {
+  html += `<h2>${name} <span style="font-size:14px;color:#6b5a33">steals: ${steal}</span></h2><div class="row">`;
+  for (const [t, why, fn, st] of FR) html += `<div class="col"><div class="tag">${t}</div>${fn(skin, st)}<div class="why">${why}</div></div>`;
+  html += '</div>';
+}
+document.getElementById('rows').innerHTML = html;
+</script>
+</body></html>
