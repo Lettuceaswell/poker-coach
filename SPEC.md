@@ -514,3 +514,10 @@ From round 2 (`research/home-mockups-2026-12-17/round2.png`): **Home = D's Table
 - Arenas are the stages the exams open: the loose table at 1450 (exam 2), Crushing it at 1575 (exam 3), then Climbing Kim.
 - The old home stays whole as the "Everything" view (nothing removed).
 - Steals and what was not taken: `research/home-build-2026-12-17/STEALS.md`.
+
+## Home direction reset (Levi, 2026-12-17, ROADMAP F.2; research/home-diagnosis-2026-12-17/PLAN.md)
+- v115's Home "doesn't look like the home page of an app I want to use". Diagnosis: the Linear design system (a calm office-tool look), mockups translated instead of copied, a gauge that measured reading and not wanting, nothing new between visits, no senses.
+- Decision: **game look on Home**, copied from mockups D/G (Duolingo-style chunky buttons, Clash Royale arena and jewel colors). Linear stays on the dense tool screens.
+- Decision (reverses the 2026-12-14 rejection, earned form only): **solving streak** (a day counts with at least one new spot right), **learning quests** (acts like "fix 2 of yesterday's misses"), **day pips** (the first 5 new spots right). Still rejected: leagues, loss-framed nags, energy gates, paid or gambled multipliers.
+- Decision (Claude's call, delegated): no scheduled 1-hour review step and no "spot of the hour" clock (engagement without a learning case; the daily spacing stays). A single daily reminder is parked until a push sender exists.
+- Decision: Home's design target is gauge v14-pull (Levi's 1–10, a blind rank against real game homes, measured opens per day); v13 rows and P1 become guards.

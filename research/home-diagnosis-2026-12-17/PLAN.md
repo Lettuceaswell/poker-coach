@@ -154,3 +154,26 @@ Sound volume and timbre, haptic strength, whether the breathing glow nags, the c
 - No paid or gambled multipliers.
 - No loss-framed nags.
 - If nothing real changed, Home says so and shows when something will.
+
+## 7. Levi's verdicts (2026-12-17) and what they change
+1. **Game look on Home.** Copy D/G (Duolingo chunky buttons + Clash Royale arena and jewel colors). Linear stays only on the dense tool screens (Review, Hands, Settings).
+2. **Earned streak, quests and pips: yes, all three.** This reverses the 2026-12-14 rejection in earned form:
+   - **solving streak:** a day counts only with at least one new spot right;
+   - **learning quests:** acts like "fix 2 of yesterday's misses" or "pass Sam";
+   - **day pips:** the first 5 new spots right each day.
+
+   Still no leagues, loss-framed nags or energy gates.
+3. **"Hourly" was a figure of speech for "so good I keep coming back"**, not a feature. My call on clocks and notifications:
+   - **No scheduled 1-hour review step.** The daily spacing (1/3/7/16 days, sleep between reviews) is the better-evidenced schedule, and a 1-hour step would mostly serve engagement.
+   - **No "spot of the hour" countdown.** It's an artificial clock. Mixed spots already come from the drill planner.
+   - **Kept:** the "since last time" beat on open, built only from real events (pips, quests done, a rival ghost moved, overnight solves landed, reviews due today).
+   - **Notifications stay parked.** A single daily reminder at a time he picks would stand on its own: a stable cue at a fixed time is what habit research supports (Wood & Neal 2007; Lally et al. 2010). But it needs a push sender (the sync server, hosted by Levi) and an installed iOS PWA, so it's a later step, never loss-framed.
+4. **New score:** his 1–10 "want to open" plus a blind rank against real game homes, plus measured opens per day. P1 comprehension becomes a guard (≥ 7).
+
+**Revised path:**
+- step 0: freeze v14-pull;
+- step 1: round 3 mockups (D/G copied exactly, a day in frames, navy and cream skins), Levi picks;
+- step 2: game design system for Home;
+- step 3: earned loop (pips, quests, solving streak, the since-last-time beat, rival ghosts, overnight-solve arrivals);
+- step 4: senses (sound kit, Android haptics, idle glow);
+- step 5: one daily reminder, later.
