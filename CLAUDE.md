@@ -47,6 +47,9 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 - `COMPARISON.md` is the scoreboard against GTO Wizard, the desktop solvers and the rest. When a ship moves a row, update that row (and its date) in the same commit; pick new work from its levers.
 - Table layout has written rules (`tools/table-rules.js`: seats never on the board or each other, each bet chip in front of its own player, Min/All-in always offered, the raise sheet above the keyboard). Any table or sizing change runs `node tools/table-shots.js` in every look and ships only with 0 breaks; add a rule when Levi finds a new kind of mess.
 
+## Design
+- All UI follows DESIGN.md. After any frontend change, serve the app with a static file server (`python3 -m http.server 8080` in the repo root; the app is static files, there is no dev server), screenshot the affected screen at mobile and desktop widths with Playwright, critique it against DESIGN.md, and fix before reporting done. Copy the style system, never logos or wordmarks.
+
 ## How we climb a score (lessons, 2026-12-15 READING session)
 - Keep: freeze the gauge first, score with 3 independent reviewers (median), change one factor per swing, log every row in the ledger.
 - Keep: fix only what 2 or more reviewers flag; content bugs (numbers that don't match the bar) come before polish.
