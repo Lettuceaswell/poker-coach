@@ -2,6 +2,11 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
+## Now, accounts lane: Taste-Team round 6 (Levi approved all 8, 2026-12-18; SPEC.md)
+1. ~~I-531 account before the first hand~~: shipped 2026-12-18, CACHE v134 (see LOG).
+2. I-516 Save Log (Your data lists the server's saved copies with what changed), then I-556 Tape On The Frame, then I-509 face picker (player face sheet painted overnight).
+3. Waiting on Levi: Funnel (HTTPS) for passkeys, invite links and friends (I-525).
+
 ## Now: Phase A, Truth (HEAL)
 Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 1. ~~W2-DECIDER sendback, W2-WIRE Phase B, ship Wave 2~~: shipped 2026-12-11 as CACHE v56 (see LOG).

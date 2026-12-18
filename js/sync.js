@@ -114,9 +114,33 @@ function fail(r) {
   return 'error';
 }
 
+// I-531: an account made on the first screen (js/account.js) waits as pendingSignup until the server answers.
+// -> {status: 'ok' | 'none' | 'taken' | 'closed' | 'offline' | 'error'}
+let registering = null;
+export function registerPending(opts = {}) { return registering || (registering = doRegister(opts).finally(() => { registering = null; })); }
+async function doRegister({ timeout = 15000 } = {}) {
+  const st = getState();
+  if (st.token) return { status: 'ok' };
+  if (!st.pendingSignup || !st.user || !st.pass) return { status: 'none' };
+  let r = await api('POST', '/api/signup', { user: st.user, pass: st.pass, device: deviceName() }, { token: '', timeout });
+  if (r.status === 409 || r.status === 403) { // the name may already be his: a retry after an answer that got lost
+    const l = await api('POST', '/api/login', { user: st.user, pass: st.pass, device: deviceName() }, { token: '', timeout });
+    if (l.ok) r = l;
+    else if (r.status === 409) { setState({ lastError: 'taken' }); emit(); return { status: 'taken' }; }
+  }
+  if (r.ok) { setState({ token: r.token, user: r.user, pendingSignup: false, localOnly: false, baseRev: null, baseHash: '', lastError: '', registered: new Date().toISOString() }); emit(); return { status: 'ok' }; }
+  if (r.status === 403) { setState({ lastError: 'closed' }); emit(); return { status: 'closed' }; }
+  setState({ lastError: r.status === 0 ? 'offline' : (r.error || 'Sync failed.') }); emit();
+  return { status: r.status === 0 ? 'offline' : 'error' };
+}
+
 // one pass; returns what happened
 export async function syncNow({ mayReload = !interacted } = {}) {
-  if (!signedIn() || busy) return 'skip';
+  if (busy) return 'skip';
+  if (!signedIn()) {
+    if (!getState().pendingSignup) return 'skip';
+    if ((await registerPending()).status !== 'ok') return 'skip';
+  }
   busy = true;
   try {
     for (let tries = 0; tries < 3; tries++) {
@@ -154,15 +178,15 @@ export async function useProfile() {
 export async function signIn(user, pass, { create = false, srv } = {}) {
   const base = (srv || server()).replace(/\/+$/, '');
   const r = await api('POST', create ? '/api/signup' : '/api/login', { user, pass, device: deviceName() }, { srv: base, token: '' });
-  if (!r.ok) return { ok: false, error: r.status === 0 ? `Can't reach the sync server. Is BigOma on, and is Tailscale on for this device?` : (r.error || 'Sign-in failed.') };
-  setState({ server: base === DEFAULT_SERVER ? '' : base, token: r.token, user: r.user, baseRev: null, baseHash: '', lastError: '' });
+  if (!r.ok) return { ok: false, error: r.status === 0 ? `Can't reach your server. Is BigOma on, and is Tailscale on for this device?` : r.status === 401 ? 'Wrong name or key.' : (r.error || 'Sign-in failed.') };
+  setState({ server: base === DEFAULT_SERVER ? '' : base, token: r.token, user: r.user, baseRev: null, baseHash: '', lastError: '', pendingSignup: false, localOnly: false });
   const res = await syncNow({ mayReload: true });
   return { ok: true, result: res };
 }
 export async function signOut() {
   await api('POST', '/api/logout', null, { timeout: 5000 });
   const s = getState();
-  setState({ token: '', user: '', baseRev: null, baseHash: '', lastSync: '', lastError: '', server: s.server || '' });
+  setState({ token: '', user: '', pass: '', pendingSignup: false, localOnly: false, baseRev: null, baseHash: '', lastSync: '', lastError: '', server: s.server || '' });
   pending = null; emit();
 }
 export async function health(srv) { return api('GET', '/api/health', null, { srv: (srv || server()).replace(/\/+$/, ''), token: '', timeout: 8000 }); }
@@ -171,7 +195,7 @@ export async function health(srv) { return api('GET', '/api/health', null, { srv
 export function start() {
   if (started || typeof window === 'undefined') return;
   started = true;
-  window.__pokerSync = { syncNow, decide, hashStores, getState, pendingAction, keepThisDevice, useProfile };
+  window.__pokerSync = { syncNow, decide, hashStores, getState, pendingAction, keepThisDevice, useProfile, registerPending };
   const mark = () => { interacted = true; };
   window.addEventListener('pointerdown', mark, { once: true, capture: true });
   window.addEventListener('keydown', mark, { once: true, capture: true });
@@ -209,6 +233,7 @@ export function renderProfile(box) {
   const paint = () => {
     if (!box.isConnected) { off && off(); return; }
     const st = getState();
+    if (!st.token && st.user && (st.pendingSignup || st.localOnly)) return paintLocal(st);
     if (!st.token) return paintSignedOut();
     const err = st.lastError === 'offline' ? `Can't reach BigOma right now. Your play is saved here and syncs when it can (BigOma on in Linux, Tailscale on).` : esc(st.lastError || '');
     let choice = '';
@@ -226,6 +251,8 @@ export function renderProfile(box) {
       ${err ? `<div class="f-line bad">${err}</div>` : ''}
       ${choice}
       <button class="btn wide f-btn" data-s="now">Sync now</button>
+      ${st.pass ? '<button class="btn wide f-btn" data-s="key">Show my key</button><div data-s-keybox></div>' : ''}
+      <div data-s-history></div>
       <button class="btn wide f-btn" data-s="out">Sign out</button></div>`;
     const on = (k, f) => box.querySelector(`[data-s=${k}]`)?.addEventListener('click', f);
     on('now', async () => { box.querySelector('#syncWhen').textContent = 'Syncing…'; await syncNow({ mayReload: false }); paint(); });
@@ -233,6 +260,25 @@ export function renderProfile(box) {
     on('profile', () => useProfile());
     on('device', async () => { await keepThisDevice(); paint(); });
     on('out', async () => { await signOut(); paint(); });
+    on('key', () => showKey(st));
+    paintHistory(box.querySelector('[data-s-history]'));
+  };
+  const showKey = (st) => {
+    const kb = box.querySelector('[data-s-keybox]'); if (!kb) return;
+    import('./account.js').then(A => { kb.innerHTML = A.keyCardHTML(st.user, st.pass); box.querySelector('[data-s=key]')?.remove(); });
+  };
+  const paintHistory = () => {}; /* I-516 Save Log fills this */
+  const paintLocal = (st) => {
+    const why = st.lastError === 'taken' ? 'Someone on your server already has this name. Sign out and pick another.'
+      : st.localOnly || st.lastError === 'closed' ? 'Your server takes new players by invite only, so your play stays on this device for now.'
+        : `Not on your server yet: this device can't reach it right now. Your play is saved here and goes up the first time it can.`;
+    box.innerHTML = `<div class="sync-box" data-sync-state="local">
+      <div class="f-line"><b>Your account: ${esc(st.user)}</b></div>
+      <div class="f-line dim">${why}</div>
+      ${st.localOnly ? '' : '<button class="btn wide f-btn" data-s="try">Try now</button>'}
+      ${st.pass ? '<button class="btn wide f-btn" data-s="key">Show my key</button><div data-s-keybox></div>' : ''}</div>`;
+    box.querySelector('[data-s=try]')?.addEventListener('click', async () => { await syncNow({ mayReload: false }); paint(); });
+    box.querySelector('[data-s=key]')?.addEventListener('click', () => showKey(st));
   };
   const paintSignedOut = async () => {
     const st = getState();

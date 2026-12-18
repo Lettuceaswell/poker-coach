@@ -68,6 +68,7 @@ import * as ROAD from './road.js';
 import * as OPENS from './opens.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 import * as FACES from './faces.js'; /* v120: a face for every player */
+import * as ACCT from './account.js'; /* I-531: no hand before a name */
 
 const SB = 5, BB = 10, START = 100 * BB;
 const SPEED = { slow: [1200, 2200], normal: [600, 1300], fast: [220, 480] };
@@ -3111,6 +3112,8 @@ desk = installDesk({
 desk.sync();
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());
 // sign-in + sync (Gear → Your data); never waits on the network, does nothing until he signs in
+/* I-531 The Locker Has Your Name: an account before the first hand. Sync loads lazily; the gate needs it only on a tap. */
+try { ACCT.gate({ signIn: (...a) => import('./sync.js').then(m => m.signIn(...a)), registerPending: (o) => import('./sync.js').then(m => m.registerPending(o)), startPlacement: () => { if (!RT.get('table')) startPlacement(); } }); } catch (e) { /* never block boot */ }
 import('./sync.js').then(m => m.start()).catch(() => {});
 import('./backup.js').then(m => m.watchMilestones()).catch(() => {});
 // Keep his play: ask the browser not to clear storage, and on an iPhone browser tab (where Safari can wipe a site's data after
