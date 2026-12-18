@@ -371,7 +371,7 @@ export function modelDist(P, E, v) {
       pBluff = pV * Math.max(0, bl - c) + (1 - pV) * Math.min(1, bl);
     }
     for (const f of SIZE_BINS) out.push({ type: 'raise', to: raiseTo(v.pot * f), p: pValue / SIZE_BINS.length });
-    if (pBluff > 0) { // A-RIVER: bluffs sized like value bets where bots.decide does (bluffSizedLikeValue), else half pot
+    if (pBluff > 0) { // A-RIVER + D27 (v9): bluffs sized like value bets where bots.decide does (bluffSizedLikeValue: every street for ClubWPT archetypes), else half pot
       if (bluffSizedLikeValue(P, v.street)) for (const f of SIZE_BINS) out.push({ type: 'raise', to: raiseTo(v.pot * f), p: pBluff / SIZE_BINS.length });
       else out.push({ type: 'raise', to: raiseTo(v.pot * 0.5), p: pBluff });
     }

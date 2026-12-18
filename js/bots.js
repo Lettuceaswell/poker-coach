@@ -34,7 +34,7 @@ export const CLUB_PERSONAS = {
   nit: { play: 7, raise: 8.5, threeBet: 11, aggr: 0.35, bluff: 0.1, bluffR: 0.02, pstick: 3, stick: 0.9, noise: 0.05, fcut: 0.3, fcutL: 0.35, fcutR: 0.45, rraise: 0.9, mwk: 0.4 , iso: 1.5},
 };
 // Bump when a ClubWPT-only decide() formula changes without a CLUB_PERSONAS value change; folded into the pool hash so pool-check.json goes stale.
-export const CLUB_MODEL_VERSION = 8; // 8 = real-pool retune: nit archetype, new seat mix, open sizes 2/3/5/8-10 BB (CLUB_OPEN_SIZES); 7 = river bluffs sized like value bets, no size tell (HEAL/A-RIVER); 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
+export const CLUB_MODEL_VERSION = 9; // 9 = flop/turn bluffs sized like value bets too, no size tell on any street (DECISIONS D27); 8 = real-pool retune: nit archetype, new seat mix, open sizes 2/3/5/8-10 BB (CLUB_OPEN_SIZES); 7 = river bluffs sized like value bets, no size tell (HEAL/A-RIVER); 2 = postflop call bar potOdds + fcut/fcutL; 3 = river raise bar rraise; 4 = river call bar fcutR; 5 = multiway callEq (mwk) + river bluffR (HEAL B-096); 6 = river bluff-raise 0.25 x bluffR (raiseBluffOf)
 // Real-pool retune (2026-12-11): seat mix fitted to the profile-card buckets (research/clubwpt-profiles.csv, MEASURED, 51 players):
 // nit 8 | 21-30 VPIP 23 (reg) | 31-40 39 (casual + fish) | 41+ passive 8 (bigfish) | 41+ raiser 22 (maniac). Maniac set to .18 / fish .23
 // (LR -4, middle +4, inside +-5): at .22 maniacs the prior broke direction claim C5 (multiway c-bet less, river-claims-test). Check: node tools/real-pool-check.js
@@ -101,7 +101,9 @@ export const raiseBluffOf = (P, street) => (street === 'river' && P.bluffRR != n
 // any bigger river bet as pure value (a maniac's 2/3-pot barrel could never be a bluff). Recreational bluffs come at every size
 // (pool-targets.json source R7: fish overbet leads still hold 28-37% weak hands), so on the streets listed here a bluff is drawn
 // from the value-bet sizes (45-85% of the pot). poolbr.modelDist reads the same predicate.
-export const BLUFF_LIKE_VALUE_STREETS = ['river'];
+// D27 (model v9, 2026-12-18): the flop and turn too. Their bluffs were exactly half the pot while value bets drew 45-85%, so the
+// model read a size tell no real player gives (any flop/turn bet off 0.5 pot was pure value).
+export const BLUFF_LIKE_VALUE_STREETS = ['flop', 'turn', 'river'];
 export const bluffSizedLikeValue = (P, street) => P.bluffR != null && BLUFF_LIKE_VALUE_STREETS.includes(street);
 const roundTo = (x, unit) => Math.max(unit, Math.round(x / unit) * unit);
 
