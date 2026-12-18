@@ -48,6 +48,30 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 - `COMPARISON.md` is the scoreboard against GTO Wizard, the desktop solvers and the rest. When a ship moves a row, update that row (and its date) in the same commit; pick new work from its levers.
 - Table layout has written rules (`tools/table-rules.js`: seats never on the board or each other, each bet chip in front of its own player, Min/All-in always offered, the raise sheet above the keyboard). Any table or sizing change runs `node tools/table-shots.js` in every look and ships only with 0 breaks; add a rule when Levi finds a new kind of mess.
 
+## Ways to work (the full menu, Levi 2026-12-18)
+A session isn't only "pick a TODO and code it." When Levi steps back ("your call", "you pick", an open run), choose the way of working with the most leverage on the North Star, not the most familiar one. Default to the most ambitious bet a gauge can judge. Chain them: research finds the gap, a lane builds it, a swarm verifies it, a gauge proves it moved. Skills marked call-only still wait for Levi to invoke them; when one is the best move, say so and name it. Ways marked **needs Levi** produce choices for him, so set them up and leave the choices waiting for him.
+
+| Way | Use it when | Where it lives / how |
+|---|---|---|
+| **Frozen-gauge climb** (Zenith run) | A quality you can score: legibility, coaching, reach, solver speed | Freeze the gauge first (`tools/score/vN`, `READING-GAUGE.md`), 3 reviewers (median), one change per swing, ratchet the other families. v2 36→77, v4 39→72, v6 29→83 |
+| **Overnight solve night** | Answers need more compute than the phone has | `tools/solve9/` (plan → `launch.sh` on cores 2-15 → morning `accept.js`), `systemd-run --user` units, write-once, frozen spec sha |
+| **Parallel builder lanes** | A big plan splits into independent pieces | `lanes/`, `heal/` (W1/W2 waves): one worktree per lane, a brief with numeric done-bars; the overseer judges screenshots and gates and sends work back, never builds |
+| **Root-cause consolidation** | Bug lists keep piling up | HEAL pattern: group the items into a few root causes, one structural fix each, a permanent test per cause (`heal/PLAN.md`) |
+| **Tester swarm** (verify) | End of a phase: does it hold up for real players? | `tester-swarm/` kit drives the app at iPhone size with personas. Show the plan before dispatch; testers only log, never fix |
+| **Taste-Team** (needs Levi) | Imagining what the app could become | `taste-team/` rounds produce menus, Levi says yes or no, verdicts go in `SPEC.md` |
+| **Feature Swipe** (needs Levi) | Pitching features | Rounds of ten Y/N; verdicts and rejects in `SPEC.md` |
+| **Research project** | A truth or design question with an answer out there | `research/optimal/` (PROOF: assumptions, experiments, ledger, hard verdicts in DECISIONS.md); audits (`AUDIT-2026-12-05.md`), `leak-library`, `micro-pool`. Cite sources, mark thin evidence as speculative |
+| **Steal from the best** | Any design or learning problem | Study the leaders in any field (Lichess, Duolingo, Steps Method, GTO Wizard, games) and write down what we took (`ROADMAP.md` §5, `STEALS.md`). Copy the mechanism, never logos |
+| **Playwright design loop** | Any UI change | Serve, screenshot phone + desktop, critique against DESIGN.md, fix, repeat. Tour scripts: `tools/ui-tour.js`, `table-shots.js`, `text-shots.js`, `review-shots.mjs` |
+| **Look contest / mockup rounds** (needs Levi) | The look or a key screen feels wrong | Many vibes in parallel worktrees (`research/look-contest-2026-12-03/`), or HTML mockup rounds he picks from (`research/home-mockups-2026-12-17/`), led by a diagnosis doc (`home-diagnosis-2026-12-17/`) |
+| **Playtest intake** | Levi sends phone notes | `PLAYTEST.md` + `playtest/` shots; log until he says "that's all", then each note gets a fix and a regression test |
+| **Pool measurement** | "vs this table" answers need a real pool | ClubWPT profile screenshots → `research/clubwpt-profiles.*`, retune bots to stated targets, re-price |
+| **Model re-fit and re-stamp** | The pool model or solve recipe changes | Re-fit, re-price every baked file, stamp provenance (the truth/v9 merge) |
+| **Benchmark vs competitors** | Solver strength or speed claims | `bench/`, `COMPARISON.md` rows with dates |
+| **Skills worth naming** (call-only) | When they fit, recommend one to Levi | `/taste-team`, `/tester-swarm`, `/feature-swipe`, `/dopamine-audit`, `/app-design-laws`, `/backtrack`, `/first-principles`, `/satnnd`, `/deletion-skill`, `/count-the-cost`, `/html-reports`, `/watershed`, `/starmap` |
+
+New kinds of work are welcome. When a session invents one that works, add a row here.
+
 ## Design
 - All UI follows DESIGN.md. After any frontend change, serve the app with a static file server (`python3 -m http.server 8080` in the repo root; the app is static files, there is no dev server), screenshot the affected screen at mobile and desktop widths with Playwright, critique it against DESIGN.md, and fix before reporting done. Copy the style system, never logos or wordmarks.
 
