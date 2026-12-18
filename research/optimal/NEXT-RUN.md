@@ -1,4 +1,21 @@
-# PROOF run 4: build the lock, then measure the missing river (planned 2026-12-17, not started)
+# PROOF run 4: build the lock, then measure the missing river (planned 2026-12-17; started 2026-12-18, branch `proof/run4`)
+
+## Status (2026-12-18, 10:30): Part A done, **E004 done: FIX** (D7). Next: E005 sizes (D8), E017 the bots' rule (D28), E011; the library re-solve with river betting waits on E005 so it happens once.
+
+### Was (00:51): Part A done, E004 running overnight
+- **Part A shipped on branch `proof/run4`** (not on main; the main session folds it in). `input.lockStrategy` in `js/postflop/solver.js`; tests in the LEDGER notes for E004. **Warning for the fold-in:** `solver.js` is a FROZEN/PINNED library file (`tools/solve9/accept.js`, `run.js`). Once it changes on main, the next `node tools/solve9/accept.js` rejects every v2 library file ("solve files changed since the stamped commit") and empties the manifest. That fits D4 and D7 (both re-solve the library under a new spec), but don't run accept.js between the fold-in and the re-solve.
+- **E004 is frozen** (LEDGER row E004, committed before the run) and runs as `systemd-run --user --unit=proof-e004 -p MemoryMax=6G -p Nice=19`: 72 jobs (12 spots x dl, full, flop0, flop1, then lock0, lock1), memory-gated against the shared machine. Expected: phase 1 (decides D7) by about 05:30-06:30, phase 2 by about 08:00-09:00 (rough: it shares the machine with ComfyUI and `reprice-v9`).
+
+### Reading E004 in the morning
+1. `systemctl --user is-active proof-e004` (`active` = still running; `inactive`/`failed` = finished or died). Log: `journalctl --user -u proof-e004 --no-pager | tail -30` (every start/done/FAILED line). Never trust a done-file.
+2. Rows: `research/optimal/experiments/e004-missing-river/results.jsonl`, one per job. Summary any time (also when partial): `node research/optimal/experiments/e004-missing-river/run.mjs analyse` writes `summary.json` next to it and prints `summary.flop.decision` (decides D7) and `summary.lock` (NEXT-RUN's flop+turn lock, reported only).
+3. If it died or was stopped: relaunch the same `systemd-run` command (working directory `research/optimal/experiments/e004-missing-river`, `node run.mjs sched ~/.cache/proof-e004 8 4.5`); it skips every job already in `results.jsonl`. The dl lock tables live in `~/.cache/proof-e004/`.
+4. Verdict per the frozen row: `decision.verdict` is KEEP / FIX / UNCLEAR. UNCLEAR = solve longer (raise FULL_CAP in run.mjs, delete those rows, re-run), no verdict. Check `decision.complete` is true (all 12 spots, both players) before ruling.
+5. Same session: write the Result and Verdict cells of E004 in LEDGER.md (never edit the frozen cell), D7's verdict in DECISIONS.md (FIX: the library is re-solved with river betting or a better leaf under a new spec hash, D4 joins it; KEEP: lift "no solve nights on v2"), README.md section 3 row "Heads-up flop" and the E004 row, TODO.md's PROOF line. Name any spot over 2% (frozen row says so).
+6. Control (added during the run, decides nothing; `experiments/e004-missing-river/control.mjs`, unit `proof-e004-ctrl`, row in `control.jsonl`): OOP's flop locked at the FULL solve's own flop strategy on SRP Kh9h4c; IP's gain must be about 0 (inside its interval). If it isn't, the lock or the tree mapping is wrong and E004 can't be ruled on. Put it in the E004 notes. **Result (01:41): IP gains -0.003% of pot, interval [-0.035, 0.078]: passes** (against 1.65% for the depth-limited lock on the same spot), so the lock and the tree mapping are sound.
+7. First rows seen before handing off (01:46; 2 of 12 spots, no verdict from them): SRP Kh9h4c, OOP's flop locked to the depth-limited strategy: IP gains 1.65% of pot [1.61, 1.72]; IP locked: OOP gains 0.00% [-0.05, 0.07]. SRP Qs8s3s: 1.58% [1.54, 1.65] and 0.09% [0.04, 0.15]. Full solves stop at 500 passes, 0.026%; the depth-limited solves sit at 0.04-0.06% of their own game. So far it is OOP's (the BB's) depth-limited flop that leaks.
+8. Words for Levi: what the app does (flop answers assume nobody bets the river), what's right, what it costs him in % of pot and BB at these pots (SRP pot 5.5 BB, limped pot 2.5 BB).
+
 
 For a fresh agent with no memory of runs 1–3. ROADMAP phase A (Truth). Numbers it moves: the proof table (`README.md` §3) and the MEASURE FIRST rows in `DECISIONS.md` (D7, D8, D28 first).
 

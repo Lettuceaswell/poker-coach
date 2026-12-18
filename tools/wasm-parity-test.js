@@ -46,6 +46,11 @@ const cases = [
   ['rake all-in heavy turn (cap binds)', { board: C('AsJh7s4h'), pot: 60, stack: 40, ranges: [topRange(0.3), topRange(0.25)], rake: { pct: 0.05, capBB: 6 } }, 40],
   ['subgame start (facing bet)', { board: C('Qh8d5c4s2h'), pot: 10, stack: 50, ranges: [topRange(0.3), topRange(0.3)], start: { bets: [4, 0], toAct: 1 } }, 40],
 ];
+{ /* per-combo lock (input.lockStrategy): OOP root + IP after the check, from a 10-pass solve */
+  const base = { board: C('Kd9c6s3h2c'), pot: 10, stack: 40, ranges: [topRange(0.3), randomRange(0.3)] };
+  const pre = createSolver({ ...base, backend: 'js' }); pre.step(10);
+  cases.push(['lockStrategy (river, per-combo)', { ...base, lockStrategy: { '': pre.strategyTable([]).probs, '0': pre.strategyTable([0]).probs } }, 40]);
+}
 
 function walk(a, b, out) {
   if (a.t === 0 && a.reg) { // ACT

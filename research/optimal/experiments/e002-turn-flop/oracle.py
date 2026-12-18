@@ -5,6 +5,8 @@ which cards can be dealt) and the per-card average strategy. Its own: hand evalu
 depth-limited leaf (a turn close is worth its showdown equity over every river card: the same shortened
 game the solver plays, NOT real poker), the best response, and (unraked turn, small ranges) a
 sequence-form LP for the exact game value.   python oracle.py spot.json [--lp]
+Run 4 (node lock): if the dump lists `locked` path keys (real cards), a best response keeps those nodes
+at the dumped strategy: the solver's restricted best response. Without `locked`, nothing changes.
 """
 import json, sys, itertools
 import numpy as np
@@ -58,6 +60,7 @@ compat = np.array([[0.0 if set(a) & set(b) else 1.0 for b in hands[1]] for a in 
 chance = compat * np.outer(wts[0], wts[1]); chance /= chance.sum()
 has = [np.array([[c in h for c in range(52)] for h in hands[p]]) for p in (0, 1)]   # [hand][card]
 nodes = {tuple(n['path']): n for n in d['nodes']}
+LOCKED = set(d.get('locked') or [])
 
 def rake_of(T):
     if not rake: return 0.0
@@ -161,7 +164,8 @@ def ev_and_br(p):
         if n['player'] == opp:
             return sum(rec(path + (a,), reach_opp * s[:, a], mode) for a in range(s.shape[1]))
         vals = np.stack([rec(path + (a,), reach_opp, mode) for a in range(s.shape[1])], axis=1)
-        return vals.max(axis=1) if mode == 'br' else (vals * s).sum(axis=1)
+        free = '.'.join(map(str, path)) not in LOCKED
+        return vals.max(axis=1) if mode == 'br' and free else (vals * s).sum(axis=1)
     ones = np.ones(len(hands[opp]))
     return rec((), ones, 'avg').sum(), rec((), ones, 'br').sum()
 
@@ -229,4 +233,5 @@ print(json.dumps({
     'solver_exploit_pct': s['exploitabilityPct'], 'oracle_exploit_pct': pct(nashconv / 2),
     'exploit_diff_pct': abs(s['exploitabilityPct'] - pct(nashconv / 2)),
     'value_gap_pct': None if lp_value is None else pct(abs(ev0 - lp_value)),
+    **({'locked_nodes': len(LOCKED), 'locked_player': d.get('lockedPlayer'), 'solver_br_bb': s['br'], 'oracle_br_bb': [br0, br1]} if LOCKED else {}),
 }))

@@ -1,0 +1,947 @@
+{
+ "spots": 12,
+ "rows": [
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "As7d2c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 12.3742,
+   "lo": 12.3311,
+   "hi": 12.4399,
+   "dlGainPct": 0.05,
+   "fullExploit": 0.02773219243043069,
+   "lockExploit": 0.026632244709875765,
+   "iters": [
+    1150,
+    500
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "As7d2c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 19.3241,
+   "lo": 19.2824,
+   "hi": 19.3945,
+   "dlGainPct": 0.0498,
+   "fullExploit": 0.02773219243043069,
+   "lockExploit": 0.028287174723759776,
+   "iters": [
+    1150,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "As7d2c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 1.9751,
+   "lo": 1.9327,
+   "hi": 2.0439,
+   "dlGainPct": 0.05,
+   "fullExploit": 0.02773219243043069,
+   "lockExploit": 0.027860742456838186,
+   "iters": [
+    1150,
+    1050
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "As7d2c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.9488,
+   "lo": 0.9064,
+   "hi": 1.0166,
+   "dlGainPct": 0.0498,
+   "fullExploit": 0.02773219243043069,
+   "lockExploit": 0.027361696756120973,
+   "iters": [
+    1150,
+    850
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "Kh9h4c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 7.1133,
+   "lo": 7.078,
+   "hi": 7.1887,
+   "dlGainPct": 0.0579,
+   "fullExploit": 0.026367570131593316,
+   "lockExploit": 0.02898669423866306,
+   "iters": [
+    500,
+    300
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "Kh9h4c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 5.5055,
+   "lo": 5.459,
+   "hi": 5.5657,
+   "dlGainPct": 0.0407,
+   "fullExploit": 0.026367570131593316,
+   "lockExploit": 0.026978664957706802,
+   "iters": [
+    500,
+    450
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "Kh9h4c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 1.652,
+   "lo": 1.61,
+   "hi": 1.721,
+   "dlGainPct": 0.0579,
+   "fullExploit": 0.026367570131593316,
+   "lockExploit": 0.029094974463162903,
+   "iters": [
+    500,
+    500
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "Kh9h4c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0021,
+   "lo": -0.0472,
+   "hi": 0.065,
+   "dlGainPct": 0.0407,
+   "fullExploit": 0.026367570131593316,
+   "lockExploit": 0.02971364475898045,
+   "iters": [
+    500,
+    550
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "5c4d2h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 17.9214,
+   "lo": 17.8776,
+   "hi": 17.9921,
+   "dlGainPct": 0.2583,
+   "fullExploit": 0.02934151746822171,
+   "lockExploit": 0.02794302507732806,
+   "iters": [
+    1400,
+    500
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "5c4d2h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 17.977,
+   "lo": 17.9288,
+   "hi": 18.0544,
+   "dlGainPct": 0.2032,
+   "fullExploit": 0.02934151746822171,
+   "lockExploit": 0.03343237182558336,
+   "iters": [
+    1400,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "5c4d2h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 2.7691,
+   "lo": 2.7221,
+   "hi": 2.8368,
+   "dlGainPct": 0.2583,
+   "fullExploit": 0.02934151746822171,
+   "lockExploit": 0.027992689087451623,
+   "iters": [
+    1400,
+    900
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "5c4d2h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 1.3239,
+   "lo": 1.2755,
+   "hi": 1.3922,
+   "dlGainPct": 0.2032,
+   "fullExploit": 0.02934151746822171,
+   "lockExploit": 0.029016580723690996,
+   "iters": [
+    1400,
+    950
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "TcTd4s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 11.4599,
+   "lo": 11.4076,
+   "hi": 11.5338,
+   "dlGainPct": 0.2478,
+   "fullExploit": 0.027990309705821555,
+   "lockExploit": 0.035104751857526685,
+   "iters": [
+    1250,
+    600
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "TcTd4s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 16.623,
+   "lo": 16.5748,
+   "hi": 16.6898,
+   "dlGainPct": 0.1328,
+   "fullExploit": 0.027990309705821555,
+   "lockExploit": 0.02951516704815249,
+   "iters": [
+    1250,
+    500
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "TcTd4s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.968,
+   "lo": 0.9194,
+   "hi": 1.0304,
+   "dlGainPct": 0.2478,
+   "fullExploit": 0.027990309705821555,
+   "lockExploit": 0.027512377442947846,
+   "iters": [
+    1250,
+    950
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "TcTd4s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.6534,
+   "lo": 0.6139,
+   "hi": 0.7298,
+   "dlGainPct": 0.1328,
+   "fullExploit": 0.027990309705821555,
+   "lockExploit": 0.029933509530547218,
+   "iters": [
+    1250,
+    2050
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "Qs8s3s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 8.6883,
+   "lo": 8.6496,
+   "hi": 8.7559,
+   "dlGainPct": 0.046,
+   "fullExploit": 0.02593892921861528,
+   "lockExploit": 0.027202202493398723,
+   "iters": [
+    550,
+    350
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "Qs8s3s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 10.0263,
+   "lo": 9.9767,
+   "hi": 10.0885,
+   "dlGainPct": 0.0561,
+   "fullExploit": 0.02593892921861528,
+   "lockExploit": 0.029920974555424692,
+   "iters": [
+    550,
+    400
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "Qs8s3s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 1.5843,
+   "lo": 1.5433,
+   "hi": 1.6511,
+   "dlGainPct": 0.046,
+   "fullExploit": 0.02593892921861528,
+   "lockExploit": 0.02795592295557935,
+   "iters": [
+    550,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "Qs8s3s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0884,
+   "lo": 0.0414,
+   "hi": 0.1524,
+   "dlGainPct": 0.0561,
+   "fullExploit": 0.02593892921861528,
+   "lockExploit": 0.02959767872689024,
+   "iters": [
+    550,
+    600
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "7s6s3h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 7.5179,
+   "lo": 7.4921,
+   "hi": 7.6077,
+   "dlGainPct": 0.0637,
+   "fullExploit": 0.0283008640814693,
+   "lockExploit": 0.029534571272208075,
+   "iters": [
+    900,
+    350
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "SRP",
+   "flop": "7s6s3h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 10.8368,
+   "lo": 10.7831,
+   "hi": 10.9313,
+   "dlGainPct": 0.0556,
+   "fullExploit": 0.0283008640814693,
+   "lockExploit": 0.04579204422747376,
+   "iters": [
+    900,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "7s6s3h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 1.4743,
+   "lo": 1.4381,
+   "hi": 1.5476,
+   "dlGainPct": 0.0637,
+   "fullExploit": 0.0283008640814693,
+   "lockExploit": 0.026442230806797164,
+   "iters": [
+    900,
+    500
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "SRP",
+   "flop": "7s6s3h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 1.2929,
+   "lo": 1.241,
+   "hi": 1.3512,
+   "dlGainPct": 0.0556,
+   "fullExploit": 0.0283008640814693,
+   "lockExploit": 0.026826286386474125,
+   "iters": [
+    900,
+    800
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "As7d2c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 10.4202,
+   "lo": 10.3838,
+   "hi": 10.4965,
+   "dlGainPct": 0.0538,
+   "fullExploit": 0.028274041597184937,
+   "lockExploit": 0.028078880332791375,
+   "iters": [
+    1200,
+    500
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "As7d2c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 10.1402,
+   "lo": 10.0836,
+   "hi": 10.2562,
+   "dlGainPct": 0.0552,
+   "fullExploit": 0.028274041597184937,
+   "lockExploit": 0.05803890348394569,
+   "iters": [
+    1200,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "As7d2c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.3236,
+   "lo": 0.2828,
+   "hi": 0.3987,
+   "dlGainPct": 0.0538,
+   "fullExploit": 0.028274041597184937,
+   "lockExploit": 0.029685784295367945,
+   "iters": [
+    1200,
+    1100
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "As7d2c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": -0.0032,
+   "lo": -0.0514,
+   "hi": 0.0619,
+   "dlGainPct": 0.0552,
+   "fullExploit": 0.028274041597184937,
+   "lockExploit": 0.028343026203323515,
+   "iters": [
+    1200,
+    1300
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "Kh9h4c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.4202,
+   "lo": 0.381,
+   "hi": 0.4924,
+   "dlGainPct": 0.0553,
+   "fullExploit": 0.02744791337545127,
+   "lockExploit": 0.02827048867834137,
+   "iters": [
+    800,
+    300
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "Kh9h4c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 1.2287,
+   "lo": 1.1992,
+   "hi": 1.3059,
+   "dlGainPct": 0.0418,
+   "fullExploit": 0.02744791337545127,
+   "lockExploit": 0.02591016038974825,
+   "iters": [
+    800,
+    550
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "Kh9h4c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.0818,
+   "lo": 0.0436,
+   "hi": 0.1558,
+   "dlGainPct": 0.0553,
+   "fullExploit": 0.02744791337545127,
+   "lockExploit": 0.028628405658683857,
+   "iters": [
+    800,
+    550
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "Kh9h4c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0794,
+   "lo": 0.0522,
+   "hi": 0.1602,
+   "dlGainPct": 0.0418,
+   "fullExploit": 0.02744791337545127,
+   "lockExploit": 0.026512695459706137,
+   "iters": [
+    800,
+    700
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "5c4d2h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 2.6656,
+   "lo": 2.6398,
+   "hi": 2.7523,
+   "dlGainPct": 0.0203,
+   "fullExploit": 0.0277573335752912,
+   "lockExploit": 0.02850016323251214,
+   "iters": [
+    750,
+    500
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "5c4d2h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 12.1414,
+   "lo": 12.0738,
+   "hi": 12.2227,
+   "dlGainPct": 0.0794,
+   "fullExploit": 0.0277573335752912,
+   "lockExploit": 0.04666184234573212,
+   "iters": [
+    750,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "5c4d2h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 1.1077,
+   "lo": 1.0811,
+   "hi": 1.1918,
+   "dlGainPct": 0.0203,
+   "fullExploit": 0.0277573335752912,
+   "lockExploit": 0.02760227709348584,
+   "iters": [
+    750,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "5c4d2h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0,
+   "lo": -0.0399,
+   "hi": 0.0709,
+   "dlGainPct": 0.0794,
+   "fullExploit": 0.0277573335752912,
+   "lockExploit": 0.027620383795614604,
+   "iters": [
+    750,
+    850
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "TcTd4s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 9.0264,
+   "lo": 8.9889,
+   "hi": 9.104,
+   "dlGainPct": 0.2912,
+   "fullExploit": 0.027866596750836248,
+   "lockExploit": 0.029660245398845934,
+   "iters": [
+    1350,
+    550
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "TcTd4s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 21.5437,
+   "lo": 21.4804,
+   "hi": 21.6164,
+   "dlGainPct": 0.0759,
+   "fullExploit": 0.027866596750836248,
+   "lockExploit": 0.040166424478695895,
+   "iters": [
+    1350,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "TcTd4s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 1.9011,
+   "lo": 1.8769,
+   "hi": 1.989,
+   "dlGainPct": 0.2912,
+   "fullExploit": 0.027866596750836248,
+   "lockExploit": 0.028160154995893194,
+   "iters": [
+    1350,
+    1400
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "TcTd4s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": -0.0005,
+   "lo": -0.0558,
+   "hi": 0.0574,
+   "dlGainPct": 0.0759,
+   "fullExploit": 0.027866596750836248,
+   "lockExploit": 0.028759807711784543,
+   "iters": [
+    1350,
+    1250
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "Qs8s3s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 10.7729,
+   "lo": 10.6552,
+   "hi": 10.9745,
+   "dlGainPct": 0.1585,
+   "fullExploit": 0.029282830562926687,
+   "lockExploit": 0.13036188372294477,
+   "iters": [
+    1950,
+    600
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "Qs8s3s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 15.2452,
+   "lo": 15.1574,
+   "hi": 15.4373,
+   "dlGainPct": 0.1223,
+   "fullExploit": 0.029282830562926687,
+   "lockExploit": 0.11066018816863754,
+   "iters": [
+    1950,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "Qs8s3s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.7252,
+   "lo": 0.6722,
+   "hi": 0.7884,
+   "dlGainPct": 0.1585,
+   "fullExploit": 0.029282830562926687,
+   "lockExploit": 0.028831396472767112,
+   "iters": [
+    1950,
+    1900
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "Qs8s3s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.8334,
+   "lo": 0.7895,
+   "hi": 0.9063,
+   "dlGainPct": 0.1223,
+   "fullExploit": 0.029282830562926687,
+   "lockExploit": 0.029151060058935085,
+   "iters": [
+    1950,
+    1900
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "7s6s3h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 14.7322,
+   "lo": 14.6939,
+   "hi": 14.8626,
+   "dlGainPct": 0.1447,
+   "fullExploit": 0.029015999304549123,
+   "lockExploit": 0.055315383196703205,
+   "iters": [
+    2350,
+    600
+   ]
+  },
+  {
+   "fam": "lock",
+   "line": "LMP",
+   "flop": "7s6s3h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 18.8813,
+   "lo": 18.7827,
+   "hi": 19.1219,
+   "dlGainPct": 0.0729,
+   "fullExploit": 0.029015999304549123,
+   "lockExploit": 0.1406093095444727,
+   "iters": [
+    2350,
+    600
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "7s6s3h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 6.2514,
+   "lo": 6.2163,
+   "hi": 6.3308,
+   "dlGainPct": 0.1447,
+   "fullExploit": 0.029015999304549123,
+   "lockExploit": 0.028215307515354615,
+   "iters": [
+    2350,
+    1700
+   ]
+  },
+  {
+   "fam": "flop",
+   "line": "LMP",
+   "flop": "7s6s3h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.8329,
+   "lo": 0.7799,
+   "hi": 0.8957,
+   "dlGainPct": 0.0729,
+   "fullExploit": 0.029015999304549123,
+   "lockExploit": 0.028848933143149624,
+   "iters": [
+    2350,
+    2000
+   ]
+  }
+ ],
+ "summary": {
+  "flop": {
+   "OOP": {
+    "n": 12,
+    "meanGainPct": 0.5043,
+    "meanLo": 0.4588,
+    "meanHi": 0.5716,
+    "bySRP": 0.7182,
+    "byLMP": 0.2903,
+    "worst": {
+     "fam": "flop",
+     "line": "SRP",
+     "flop": "5c4d2h",
+     "locked": "IP",
+     "gainer": "OOP",
+     "gainPct": 1.3239,
+     "lo": 1.2755,
+     "hi": 1.3922,
+     "dlGainPct": 0.2032,
+     "fullExploit": 0.02934151746822171,
+     "lockExploit": 0.029016580723690996,
+     "iters": [
+      1400,
+      950
+     ]
+    }
+   },
+   "IP": {
+    "n": 12,
+    "meanGainPct": 1.7345,
+    "meanLo": 1.6949,
+    "meanHi": 1.8071,
+    "bySRP": 1.7371,
+    "byLMP": 1.7318,
+    "worst": {
+     "fam": "flop",
+     "line": "LMP",
+     "flop": "7s6s3h",
+     "locked": "OOP",
+     "gainer": "IP",
+     "gainPct": 6.2514,
+     "lo": 6.2163,
+     "hi": 6.3308,
+     "dlGainPct": 0.1447,
+     "fullExploit": 0.029015999304549123,
+     "lockExploit": 0.028215307515354615,
+     "iters": [
+      2350,
+      1700
+     ]
+    }
+   },
+   "decision": {
+    "player": "IP",
+    "meanGainPct": 1.7345,
+    "interval": [
+     1.6949,
+     1.8071
+    ],
+    "complete": true,
+    "verdict": "FIX"
+   }
+  },
+  "lock": {
+   "OOP": {
+    "n": 12,
+    "meanGainPct": 13.2894,
+    "meanLo": 13.2318,
+    "meanHi": 13.3904,
+    "bySRP": 13.3821,
+    "byLMP": 13.1967,
+    "worst": {
+     "fam": "lock",
+     "line": "LMP",
+     "flop": "TcTd4s",
+     "locked": "IP",
+     "gainer": "OOP",
+     "gainPct": 21.5437,
+     "lo": 21.4804,
+     "hi": 21.6164,
+     "dlGainPct": 0.0759,
+     "fullExploit": 0.027866596750836248,
+     "lockExploit": 0.040166424478695895,
+     "iters": [
+      1350,
+      600
+     ]
+    }
+   },
+   "IP": {
+    "n": 12,
+    "meanGainPct": 9.426,
+    "meanLo": 9.3815,
+    "meanHi": 9.5167,
+    "bySRP": 10.8458,
+    "byLMP": 8.0062,
+    "worst": {
+     "fam": "lock",
+     "line": "SRP",
+     "flop": "5c4d2h",
+     "locked": "OOP",
+     "gainer": "IP",
+     "gainPct": 17.9214,
+     "lo": 17.8776,
+     "hi": 17.9921,
+     "dlGainPct": 0.2583,
+     "fullExploit": 0.02934151746822171,
+     "lockExploit": 0.02794302507732806,
+     "iters": [
+      1400,
+      500
+     ]
+    }
+   },
+   "decision": {
+    "player": "OOP",
+    "meanGainPct": 13.2894,
+    "interval": [
+     13.2318,
+     13.3904
+    ],
+    "complete": true,
+    "verdict": "FIX"
+   }
+  }
+ }
+}
