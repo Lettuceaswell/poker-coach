@@ -77,11 +77,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: true, sound: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: false, sound: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
 if ((saved.version || 1) < 2) settings.stacks = 'topup';
+/* v123 (Levi 2026-12-17): the turn-order highlight becomes off by default; saved settings carried the old default (on), so it turns off once */
+if (!settings.rippleOff123) { settings.ripple = false; settings.rippleOff123 = true; }
 // HEAL W2-CLIMB B-248: Orbit review and Calibration follow the stage ('auto'): off at stages 0-1, a dismissible home card from
 // stage 2. Saved settings carried the old default (true) for everyone, so true becomes 'auto' once; an explicit Off stays off.
 if (settings.climbV !== 1) { if (settings.orbitReview === true) settings.orbitReview = 'auto'; if (settings.calibration === true) settings.calibration = 'auto'; settings.climbV = 1; }
@@ -208,7 +210,7 @@ function applySettings() {
   document.body.dataset.table = isClub() ? 'clubwpt' : '6max';
   document.querySelectorAll('[data-six]').forEach(b => { b.hidden = isClub(); });
   document.querySelectorAll('[data-club]').forEach(b => { b.hidden = !isClub(); });
-  $('tableNote').hidden = !isClub(); $('tableNote').textContent = `5% rake, at most ${rakeCapBB()} BB; 100 BB stacks. 7 players: one seat sits out.`;
+  $('tableNote').hidden = false; $('tableNote').textContent = isClub() ? `Like ClubWPT Gold: 8 players who call too much. 5% rake, at most ${rakeCapBB()} BB; 100 BB stacks.` : 'For later: 6 players who play tighter, each with one leak. Not pros yet.';
   document.body.classList.toggle('four', settings.fourColor);
   document.body.classList.toggle('no-ripple', settings.ripple === false);
   /* v120 one look (Levi 2026-12-17, gauge v15-one K1): the five Looks and the felt setting are gone; the game's navy jewel is the app */
@@ -380,6 +382,7 @@ function render() {
   const pos = game.positions();
   winCards = winningCards(wins);
 
+  const oldFaces = new Map([...$('seats').querySelectorAll('.seat-face')].map(f => [f.closest('.seat').id, f])); /* v123: kept across renders (see below) */
   $('seats').innerHTML = order.map((i, k) => {
     const p = ps[i];
     const [x, y] = spots[k];
@@ -400,6 +403,12 @@ function render() {
       ${below}
     </div>`;
   }).join('');
+  /* v123 (Levi 2026-12-17: faces vanished for a split second on every action): the ring is rebuilt each render, and a new
+     element repaints its picture from scratch, which flashes on the iPhone. The same player's old face element goes back in,
+     with only its tag and classes updated, so the picture itself is never rebuilt. */
+  $('seats').querySelectorAll('.seat-face').forEach(nf => { const id = nf.closest('.seat').id, of = oldFaces.get(id);
+    if (of && of.style.backgroundPosition === nf.style.backgroundPosition && of.style.backgroundImage === nf.style.backgroundImage) {
+      of.className = nf.className; if (of.innerHTML !== nf.innerHTML) of.innerHTML = nf.innerHTML; nf.replaceWith(of); } });
 
   // board
   const b = game.board || [];
@@ -2583,7 +2592,7 @@ function openWarm() {
     if (!SEATS.includes(st.seats)) st.seats = club ? 8 : 6;
     openPanel('Warm up', `<div class="rung-screen wu-sheet" data-wu-sheet data-wu-table-now="${st.table}">
       <h3 class="rung-title">What table are you sitting at?</h3>
-      <div class="wu-row" role="group" aria-label="Table">${btn('table', 'clubwpt', 'ClubWPT Gold', club)}${btn('table', '6max', 'Normal cash game', !club)}</div>
+      <div class="wu-row" role="group" aria-label="Table">${btn('table', 'clubwpt', 'Loose table', club)}${btn('table', '6max', 'Tight table', !club)}</div>
       <p class="wu-q">Players at the table</p><div class="wu-row" role="group" aria-label="Players">${SEATS.map(n => btn('seats', n, `${n} players`, st.seats === n)).join('')}</div>
       ${club ? `<p class="wu-q">Stakes</p><div class="wu-row" role="group" aria-label="Stakes">${WU_STAKES.map(([v, l]) => btn('stake', v, l, st.stake === v)).join('')}</div>
 ` : ''}

@@ -10,3 +10,5 @@ export function faceStyle(name) {
   const i = faceIndex(name), c = i % COLS, r = Math.floor(i / COLS);
   return `background-image:url(img/faces/table.webp);background-size:${COLS * 100}% ${ROWS * 100}%;background-position:${(100 * c / (COLS - 1)).toFixed(3)}% ${(100 * r / Math.max(1, ROWS - 1)).toFixed(3)}%`;
 }
+/* v123: decode the sheet once at boot and hold it, so the first faces don't paint late */
+if (typeof Image !== 'undefined') { const im = new Image(); im.src = 'img/faces/table.webp'; if (im.decode) im.decode().catch(() => {}); globalThis.__facesSheet = im; }

@@ -311,11 +311,11 @@ export function installClubLessons(ctx) {
     return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-set="${sp.set || 'drills'}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${it.review === 'missed' ? ' · like a spot you missed' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
+      <div class="drill-hand" data-drill-hand><div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div></div>${/* v123 (Levi 2026-12-17: the set opened scrolled down): the cards come first, so the screen opens at the top */ ''}
       ${timelineHTML(sp.line)}${sp.reads && sp.reads.length ? `
       ${readsChipsHTML(sp.reads, esc, { bettor: bettorOf(sp.line) })}` : ''}
       ${S.noHint ? '' : lookAtHTML(sp)}<p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
       ${S.noHint ? '' : hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
-      <div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div>
       <div class="${actsClass(sp.opts.map(o => o.label))}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
   }

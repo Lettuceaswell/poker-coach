@@ -547,3 +547,9 @@ From round 2 (`research/home-mockups-2026-12-17/round2.png`): **Home = D's Table
   call has no size of its own). The number he needs to call ("To call you need 20%") is a different one and stays in the coach.
 - **Rejected:** a 3D table rendered in Blender (a CSS felt keeps exact seat geometry for the table rules and costs nothing);
   type-coloured rings on table seats (they would give away a player's type before he has read it).
+
+## Table names, turn-order highlight, faces that stay (v123, Levi 2026-12-17)
+- Settings "Game" → "Table": **Loose table** (ClubWPT 8-max, left, the default for new installs) and **Tight table** (6-max). A line under the picker says what each one is. Not "Pro table": the 6-max bots are normies with one leak each, not pros (TODO Later: the tight table grows up).
+- The turn-order highlight is off by default and turned off once on phones that saved the old default. It stays one tap away in Settings.
+- Seat faces keep their element across renders (no flash on every action). `tools/face-keep-test.mjs`.
+- Session spots: the cards come first (under the spot line), so a set opens at the top and never auto-scrolls. The chase strip has its own row and never runs off the right edge.

@@ -103,6 +103,13 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 Levi's four reports: the set fits, the table names, the highlight off, faces that stay (ROADMAP F.2, CACHE v123)
+- **The chase set opened scrolled down, and Carl sat off screen to the right**: `fitDrill` scrolled the panel so the hand (at the bottom) sat above the pinned answers. The board and hand now come right under the spot line, so every spot opens at the top (scrollTop 0 on 390x844 and 375x667, was 70–358). The chase strip gets its own full-width row in the head (it overflowed by 4 px at 375), and the panel never scrolls sideways.
+- **Settings "Table": Loose table / Tight table** (was "6-max" / "ClubWPT 8-max"). Loose is on the left and is the default for new installs, with a one-line note on what each is. The warm-up picker uses the same names. The tight table's bots aren't pros, so it isn't called "Pro table". The pro roster and progression lock are in TODO Later.
+- **Turn-order highlight off by default**, switched off once on phones that saved the old default.
+- **Faces flashed on every action**: the seat ring is rebuilt each render. The same player's old face element now goes back in, so its picture is never rebuilt, and the face sheet is decoded once at boot. `node tools/face-keep-test.mjs`: 882 of 882 face renders kept the same node over 3 hands (0 with the fix disabled).
+- Checks: chase, face-keep, sfx, run8-drills, warmup, rating-ui, keep-result, road and history pass. v15-one mechanical rows pass. table-shots: 8p 0, 6p 15 T11 (pre-existing), 8p-after 0.
+
 ## 2026-12-17 Sound reaches the iPhone; every set ends on one button (ROADMAP F.2, dopamine audit fixes 3, 2 and 1, CACHE v121–v122)
 - **Sound (Levi: "never heard any sound, even unmuted")**: iPhone Safari starts WebAudio only inside a tap, and every v118 sound fires on a timer, so the audio context never started. `js/sfx.js` now unlocks it on every tap until it runs (resume + one silent sample), including after iOS suspends it in the background. `navigator.audioSession.type = 'playback'` while Sound is On, so the silent switch doesn't swallow the earned beats. Sound Off in Settings restores `auto`.
 - **Haptics on iPhone**: there is no `navigator.vibrate`, so a hidden `<input type=checkbox switch>` is toggled instead (the Safari 18 system haptic). Its click never reaches the app's handlers. *Speculative until felt on the 17e.*

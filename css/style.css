@@ -2270,3 +2270,10 @@ body.desk .hero-pos .pos-tag { bottom: -8px; height: 16px; font-size: 11px; }
 .chase.passed .ch-txt, .chase.passed .ch-txt b { color: #3a2400; }
 .chase.passed .ch-bar { display: none; }
 .chase.in-bar { margin: 0 auto 8px; width: fit-content; max-width: 100%; }
+/* v123 the chase strip has its own row in the session head (it ran off the right edge on narrow phones) */
+.rung-head { flex-wrap: wrap; row-gap: 8px; }
+.rung-head .chase { flex: 1 1 100%; margin-left: 0; order: 3; }
+.rung-head .chase .ch-bar { flex: 1 1 auto; width: auto; min-width: 40px; }
+.panel-body, #panelBody { overflow-x: hidden; }
+.drill-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.drill-hand .drill-board, .drill-hand .drill-cards { margin: 0; }
