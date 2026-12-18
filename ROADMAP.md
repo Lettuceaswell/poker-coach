@@ -87,7 +87,8 @@ The North Star now asks for *frictionless*, *dopamine maxed*, *teaches better th
 - a dopamine-audit read: does each reward point at the learning (earned, visible progress), not just activity.
 - **Done when:** every screen scores at least 8 of 10 on the persona median, Home's first screen offers one next step, and Levi has picked Home's design from compared mockups.
 
-Leave alone: the table and its Looks (Levi, 2026-12-16). Phase A stays the critical path for truth; F never changes a grade, a number or a store.
+~~Leave alone: the table and its Looks (Levi, 2026-12-16).~~ Reversed by Levi 2026-12-17: "make every screen in the entire app cohesive with the home page … we don't need multiple looks anymore."
+6. **One app, one look** (backtrack, 2026-12-17). The design system itself was the root: DESIGN.md was Linear and Home alone was a game. Now the navy jewel is the app: one look, a blue felt table, a face for every player, BB and % on every bet. *Moves: gauge v15-one (`tools/score/v15-one/`): screens a blind reviewer calls "the same app as Home" (baseline: Home alone).* **Shipped 2026-12-17 (v120).** Phase A stays the critical path for truth; F never changes a grade, a number or a store.
 
 ## 3. How work gets picked (Shape Up, not a backlog)
 - **No growing backlog.** `TODO.md` holds only Now (the current phase's next 3–5 steps), Next (the following phase) and Later (one line per phase D–E item). Anything else lives in `research/archive/` or the swarm backlog and has to be pitched again to come back. Old ideas that matter come back on their own.

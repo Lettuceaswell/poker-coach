@@ -102,6 +102,15 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 One app, one look (ROADMAP F.6, gauge v15-one, CACHE v120)
+- **Backtrack (Levi, 2026-12-17):** Home was a navy jewel game and every other screen was still the old black Linear look. The fix went to the design system, not to individual screens. `DESIGN.md` is rewritten as "Navy jewel (one look)", and the old state is tagged `pre-backtrack-v119`.
+- **Looks retired:** the Look and felt settings are gone, along with `css/look-*.css`, `tools/look-check.mjs` and the Barlow, Newsreader and Playfair fonts. `css/style.css` now runs on navy tokens with Lilita One and Nunito: gold chunky buttons for the next step, raised navy tiles everywhere, and filled navy secondary buttons. Tests that clicked a Look now run the one look (history, rating-ui, warmup, run8-drills).
+- **The table:** an oval blue felt with a navy rail and a gold rim, gold-lattice card backs, and the pot and bets in Lilita.
+- **Faces:** every player has a face. `img/faces/table.webp` holds 78 cartoon faces (212 KB), drawn locally with Z-Image Turbo (`tools/faces/cast.json`, `draw.py`, `pack.py`). `js/faces.js` maps a name to a face and hashes strangers onto 12 spares. The hero shows You. Folded seats go grey.
+- **Bets show both numbers:** every bet or raise chip shows BB and the % of pot. The % is the solver standard: the bet against the pot before it (for a raise, the raise-by against the pot after calling). Calls and blinds show BB.
+- **Progress:** one check-up point now shows the rating as a big number instead of an empty chart. Headline %s are in Lilita.
+- **Gauge v15-one:** O1–O3, B1, F1 and K1 pass on all 15 screens. O4 (3 blind reviewers) went 11/14 → 10/14 → **14/14, 3 of 3 yes**. table-shots: 8p 0, 6p 15 T11 (pre-existing), 8p-after 0. road, keep-result, history, rating-ui, warmup and run8-drills all pass. L1 (Levi's 1–10) is open.
+
 ## 2026-12-17 Sound and haptics on earned beats (ROADMAP F.2, CACHE v118)
 - **`js/sfx.js`**: WebAudio-synthesised sounds, no files. `right` (two rising notes + 12 ms buzz) on a right answer (landReveal); in the rating moment (`ROAD.playMoment`), ticks whose pitch climbs with the count-up, `land` at 0.9 s (or a quiet `down` on a drop, never a buzz), and `pass` (the one fanfare + a 30/50/70 buzz) at 1.1 s as the beaten face rises. Proportion: the small win is small; passing a rival is the only fanfare.
 - **Settings → Sound: On/Off** (`settings.sound`, default on) silences sound and vibration.

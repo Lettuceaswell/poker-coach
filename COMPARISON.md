@@ -71,7 +71,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | Cost | $0 | ~$40–$279 a month | $75–$1,100 one-time *(unverified ranges)* | varies | **Ahead** | keep $0 (PC solves overnight) | — |
 | Sync across devices | sign-in via his PC over Tailscale | cloud | no | — | Even | — | sync-test |
 | Library breadth | small, growing nightly | huge | n/a (solve yourself) | — | Far behind | nightly solves by frequency of use | spots covered |
-| Polish | 5 Looks, table layout rules | high | low | mixed | Behind | tester swarm backlog | v2 legibility |
+| Polish | one game look on every screen (v120, 2026-12-17): navy jewel, a blue felt table, a cartoon face for every player, BB and % on every bet; table layout rules | high | low | mixed | Closer (blind reviewers: screens that match Home, gauge v15-one) | Levi's own 1–10 on his phone; sound on iPhone | v15-one O4 |
 
 ## Where we can be best (the levers that matter most)
 1. **ClubWPT 8-max as a first-class game**: rake, seats, pool, all stamped. Nobody sells this.

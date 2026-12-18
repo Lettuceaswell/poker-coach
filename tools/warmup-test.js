@@ -56,13 +56,13 @@ if (part === 'all' || part === 'browser') {
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
   const seed = `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
     if(!localStorage.getItem('pc-club-post-v1')) localStorage.setItem('pc-club-post-v1',JSON.stringify({v:1,ids:{'club-post-fold-river':{n:30,m:12,loss:20,seq:{f:'',l:''},last:1},'club-post-thin-value':{n:30,m:6,loss:6,seq:{f:'',l:''},last:1}}})); }catch(e){}`;
-  const setLook = (pg, look) => pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`).click(), look);
+  const setLook = (pg, look) => pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(), look);
   for (const S of SIZES) {
     const ctx = await br.newContext({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript(seed);
     const pg = await ctx.newPage(); pg.setDefaultTimeout(15000); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
     await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeCash');
-    const looks = S.n === '430x932' ? ['classic', 'lounge', 'arcade', 'paper', 'tv'] : ['classic'];
+    const looks = S.n === '430x932' ? ['one'] : ['one'];
     for (const look of looks) {
       await setLook(pg, look); await pg.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); });
       const tag = `${S.n} ${look}`;
@@ -72,13 +72,13 @@ if (part === 'all' || part === 'browser') {
       await pg.click('[data-wu-seats="9"]'); await pg.click('[data-wu-min="3"]');
       ok(await pg.isVisible('[data-wu-seats="9"][aria-pressed=true]'), `${tag}: players choice toggles`);
       { const c = await pg.evaluate(CONTRAST_FN, '[data-wu-sheet]'); ok(c.length === 0, `${tag}: sheet contrast >= 4.5:1 ${c.slice(0, 4).join('; ')}`); }
-      if (look === 'classic' || look === 'paper') await shot(pg, `sheet-${look}-${S.n}`);
+      if (look === 'one') await shot(pg, `sheet-${look}-${S.n}`);
       await pg.click('[data-wu-start]');
       let n = 0, shotDone = false;
       for (;;) {
         await pg.waitForSelector('[data-club-item=post], [data-wu-end]');
         if (await pg.$('[data-wu-end]')) break;
-        if (!shotDone && (look === 'classic' || look === 'paper')) { await shot(pg, `spot-${look}-${S.n}`); shotDone = true; }
+        if (!shotDone && (look === 'one')) { await shot(pg, `spot-${look}-${S.n}`); shotDone = true; }
         await pg.click(n % 3 === 0 ? '.drill-acts button[data-i="0"]' : '.drill-acts button[data-i="1"]');
         await pg.waitForSelector('.drill-next'); if (n === 0) { const c = await pg.evaluate(CONTRAST_FN, '.drill-out'); ok(c.length === 0, `${tag}: reveal contrast ${c.slice(0, 3).join('; ')}`); }
         await pg.click('.drill-next'); n++;
@@ -89,7 +89,7 @@ if (part === 'all' || part === 'browser') {
       ok(end && end.rem.length === 3 && end.btns === 1, `${tag}: 3 reminders, one button (${end && end.rem.join(' | ')})`);
       { const c = await pg.evaluate(CONTRAST_FN, '[data-wu-end]'); ok(c.length === 0, `${tag}: end card contrast ${c.slice(0, 4).join('; ')}`); }
       { const sw = await pg.evaluate(() => document.documentElement.scrollWidth); ok(sw <= S.w, `${tag}: no sideways scroll (${sw})`); }
-      if (look === 'classic' || look === 'paper') await shot(pg, `end-${look}-${S.n}`);
+      if (look === 'one') await shot(pg, `end-${look}-${S.n}`);
       await pg.click('[data-wu-go]');
       await pg.waitForTimeout(300);
       ok(await pg.isVisible('#modeWarm') && await pg.evaluate(() => document.getElementById('menu').classList.contains('on')), `${tag}: Go play returns Home`);

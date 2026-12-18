@@ -82,7 +82,7 @@ if (part === 'all' || part === 'browser') {
   const shot = async (pg, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await pg.screenshot({ path: `${shots}/${name}.png` }); } };
   const seed = `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
     const sh = +localStorage.getItem('__shift') || 0; if (sh) window.__pcNow = () => Date.now() + sh; }catch(e){}`;
-  const setLook = (pg, look) => pg.evaluate((v) => { document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`).click(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); }, look);
+  const setLook = (pg, look) => pg.evaluate((v) => { document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); }, look);
   const home = async (pg) => { await pg.evaluate(() => { const c = document.getElementById('panelClose'); if (document.getElementById('panel').classList.contains('on') && c) c.click(); }); await pg.waitForTimeout(350); await pg.waitForSelector('#clubHome [data-rate-card]'); };
   // answer items until `endSel` shows; returns {n, hint (a hint toggle was seen), spotLine (a reveal carried "This spot: X · You: Y")}
   const play = async (pg, endSel, tag, look, name) => {
@@ -100,7 +100,7 @@ if (part === 'all' || part === 'browser') {
     }
     return { n, hint, spotLine };
   };
-  const runs = [{ w: 430, h: 932, look: 'classic', full: true }, { w: 430, h: 932, look: 'paper', full: true }, { w: 390, h: 844, look: 'classic', full: true }];
+  const runs = [{ w: 430, h: 932, look: 'one', full: true }, { w: 390, h: 844, look: 'one', full: true }];
   for (const RN of runs) {
     const ctx = await br.newContext({ viewport: { width: RN.w, height: RN.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript(seed);

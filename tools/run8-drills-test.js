@@ -297,8 +297,8 @@ if (part === 'all' || part === 'browser') {
     // ---------- five Looks ----------
     {
       const pg = await mk(SIZES[1]);
-      for (const look of ['classic', 'lounge', 'arcade', 'paper', 'tv']) {
-        await pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`).click(), look);
+      for (const look of ['one']) {
+        await pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(), look);
         await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); });
         await pg.waitForSelector('[data-club-post]');
         await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });

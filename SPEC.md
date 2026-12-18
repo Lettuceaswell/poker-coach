@@ -530,3 +530,20 @@ From round 2 (`research/home-mockups-2026-12-17/round2.png`): **Home = D's Table
 - Decision: **rivals above you stay hidden.** Silhouette with a lock, "???", no bio, like gym leaders you haven't reached. The arena (tap) lists all of them in order with You placed among them.
 - Decision: faces are drawn locally (ComfyUI, Z-Image Turbo), 240px webp, about 10 KB each. No licensed or celebrity likeness, no runtime AI.
 - Decision (earned form, enforced): the solving streak counts a day only when at least one answer is right (`notePractice` sits behind a right answer; `run6-reward-test` now guards that instead of "no streak at all").
+
+## One app, one look (v120, Levi 2026-12-17, /backtrack then /your-call; ROADMAP F.6)
+- **Decision:** the navy jewel of Home is the whole app. DESIGN.md is rewritten around it (the Linear base is gone). Supersedes
+  "Look contest, 2026-12-03" (Classic + four opt-in Looks) and v117's "the dense tool screens stay Linear".
+- **Removed:** the five Looks (`css/look-*.css`, their fonts) and the Look and felt settings. A saved `look` or `felt` is ignored.
+- **The table:** a blue felt oval on a dark rail with a gold rim; each seat is the player's face with the position as a tag;
+  card backs on the seats are gone on the phone (a face in colour is in the hand, a grey face has folded); empty board slots are
+  faint outlines; the hero's box shows his own face.
+- **Faces for every player** (Levi: "every player at the table should receive a picture, if they're cheap to make"): 78 drawn
+  locally (Z-Image Turbo, the rivals' style): the 50 regular names, the 16 strangers, 12 spares for any other name (hashed, so a
+  name always has the same face). One 212 KB sprite. Usernames stay off the seat (2026-11-28); the face is the identity.
+- **Bet chips show the amount and the size** (Levi: "every bet … a big blind number and a percentage number"): the % is the bet
+  as a share of the pot before it (a raise: raise-by over the pot after calling), the solver standard (GTO Wizard and the
+  desktop solvers label sizes this way; PokerStars-style clients show amounts only). Calls and blinds show the amount only (a
+  call has no size of its own). The number he needs to call ("To call you need 20%") is a different one and stays in the coach.
+- **Rejected:** a 3D table rendered in Blender (a CSS felt keeps exact seat geometry for the table rules and costs nothing);
+  type-coloured rings on table seats (they would give away a player's type before he has read it).

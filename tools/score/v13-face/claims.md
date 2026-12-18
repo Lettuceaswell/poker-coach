@@ -56,4 +56,4 @@ Every mechanical claim passes on both sizes and P1 is at least 8, and Levi picke
 (`research/home-mockups-*/`). Ratchet: no ship may raise H1, H5, H6 or H7 once they pass.
 
 ## Rulings
-(none yet)
+- **Ruling (2026-12-17, v120):** S4 ("no setting lost") now reports `look` and `felt`. Both were removed on purpose: Levi asked for one look ("we don't need multiple looks anymore"), gauge v15-one row K1. S4 passes when its only losses are these two keys.

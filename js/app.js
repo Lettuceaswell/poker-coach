@@ -67,6 +67,7 @@ import * as RU from './rating-ui.js';
 import * as ROAD from './road.js';
 import * as OPENS from './opens.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
+import * as FACES from './faces.js'; /* v120: a face for every player */
 
 const SB = 5, BB = 10, START = 100 * BB;
 const SPEED = { slow: [1200, 2200], normal: [600, 1300], fast: [220, 480] };
@@ -76,7 +77,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', felt: 'black', look: 'classic', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: true, sound: true, ...saved.settings };
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: true, sound: true, ...saved.settings };
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
@@ -192,7 +193,9 @@ function phoneSpots(n, el) {
   return (SLOT_ORDER[n] || SLOT_ORDER[7]).map(sl => { const [x, y] = at(sl); return [(x - r.left) / r.width * 100, (y - RAD) / H * 100]; });
 }
 // what a bet chip says: blinds and calls in BB (or chips), bets and raises as a share of the pot when they were made; all-ins say the amount
-const chipText = (p) => (!p.bet ? '' : p.betPct != null && !p.allIn ? `${p.betPct}%` : num(p.bet));
+/* v120 (Levi 2026-12-17): every bet shows its amount AND its size. The % is the bet as a share of the pot before it (a raise:
+   raise-by over the pot after calling), the solver standard; a call or a blind shows the amount only. */
+const chipText = (p) => (!p.bet ? '' : p.betPct != null && !p.allIn ? `<b>${num(p.bet)}</b> <small>${p.betPct}%</small>` : `<b>${num(p.bet)}</b>`);
 
 // ---------- render ----------
 let boardShown = 0;
@@ -208,15 +211,7 @@ function applySettings() {
   $('tableNote').hidden = !isClub(); $('tableNote').textContent = `5% rake, at most ${rakeCapBB()} BB; 100 BB stacks. 7 players: one seat sits out.`;
   document.body.classList.toggle('four', settings.fourColor);
   document.body.classList.toggle('no-ripple', settings.ripple === false);
-  document.body.classList.remove('felt-green', 'felt-navy');
-  if (settings.felt !== 'black') document.body.classList.add('felt-' + settings.felt);
-  { // Look (Settings): classic = style.css alone; others add css/look-<name>.css after it
-    const lk = /^[a-z]+$/.test(settings.look || '') ? settings.look : 'classic'; let el = document.getElementById('lookCss');
-    if (lk === 'classic') el?.remove();
-    else { if (!el) { el = document.createElement('link'); el.id = 'lookCss'; el.rel = 'stylesheet'; document.head.appendChild(el); } if (el.getAttribute('href') !== `css/look-${lk}.css`) el.setAttribute('href', `css/look-${lk}.css`); }
-    document.body.dataset.look = lk;
-    const felt = document.querySelector('#settingsSheet .seg[data-key="felt"]')?.closest('.set-row'); if (felt) felt.hidden = lk === 'paper'; // R1 B-066: Paper has no felt
-  }
+  /* v120 one look (Levi 2026-12-17, gauge v15-one K1): the five Looks and the felt setting are gone; the game's navy jewel is the app */
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
   $('coachTog').classList.toggle('on', settings.coach === 'always');
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
@@ -399,7 +394,7 @@ function render() {
     const below = paid ? `<span class="bet-chip won">${wonLabel(paid)}</span>` : `<span class="bet-chip${p.betPct != null && !p.allIn && p.bet ? ' pct' : ''}" data-amt="${p.bet ? num(p.bet) : ''}">${chipText(p)}</span>`;
     const dx = Math.round(Math.sign(50 - x) * Math.min(26, Math.abs(50 - x) * 0.7));
     return `<div class="${cls}" id="seat-${i}" style="left:${x}%;top:${y}%;--dx:${dx}px">
-      <div class="ava-wrap"><div class="pos ${pos[i] === 'BTN' ? 'btn-pos' : ''}">${pos[i]}</div>
+      <div class="ava-wrap"><div class="pos seat-face ${pos[i] === 'BTN' ? 'btn-pos' : ''}" style="${FACES.faceStyle(p.name)}"><b class="pos-tag">${pos[i]}</b></div>
         <div class="timer"></div>${mini}</div>
       <div class="seat-line">${label}<span class="stk">${num(p.stack)}</span></div>
       ${below}
@@ -412,8 +407,9 @@ function render() {
   const sd = game.handOver && game.result?.showdown && winCards.size;
   $('board').innerHTML = [0, 1, 2, 3, 4].map(k => (k < b.length
     ? cardHTML(b[k], [k >= boardShown ? 'deal' : '', sd ? (winCards.has(b[k]) ? 'hilite' : 'lowlite') : ''].join(' '))
-    : '<div class="card back"></div>')).join('');
+    : '<div class="card back slot"></div>')).join('');
   boardShown = b.length;
+  { const sr = $('seats').getBoundingClientRect(), pr = document.querySelector('.pot-row')?.getBoundingClientRect(); if (pr && sr.height) $('seats').style.setProperty('--felt-under', Math.max(0, Math.round(pr.bottom - sr.bottom + 6)) + 'px'); } /* v120: the felt runs under the board and the pot */
 
   // pot + status
   $('pot').innerHTML = game.handOver ? '' : `<span class="pot-lbl">Pot</span>${amt(game.totalPot)}`;
@@ -447,11 +443,11 @@ function render() {
   // hero
   const h = hero();
   const heroPaid = pays.get(heroI);
-  $('heroBet').textContent = heroPaid ? wonLabel(heroPaid) : chipText(h);
+  $('heroBet').innerHTML = heroPaid ? wonLabel(heroPaid) : chipText(h);
   $('heroBet').dataset.amt = h.bet ? num(h.bet) : '';
   $('heroBet').classList.toggle('won', !!heroPaid);
-  $('heroPos').textContent = pos[heroI];
-  $('heroPos').className = 'pos hero-pos' + (pos[heroI] === 'BTN' ? ' btn-pos' : '');
+  $('heroPos').innerHTML = `<b class="pos-tag">${pos[heroI]}</b>`;
+  $('heroPos').className = 'pos hero-pos hero-face' + (pos[heroI] === 'BTN' ? ' btn-pos' : '');
   $('heroBox').classList.toggle('turn', heroTurn);
   $('heroStack').textContent = num(h.stack);
   // the stack alone misleads with top-ups (losses refilled to 100 BB, wins kept): this table's real result sits under it

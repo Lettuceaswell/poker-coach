@@ -60,7 +60,7 @@ if (PART === 'b' || PART === 'all') {
   const sessions = Array.from({ length: 6 }, (_, i) => ({ t: 1.7e12 + i * 864e5, dec: 40, ok: 20 + i * 3, bb: 8 - i, dn: 20, dg: 10 + i * 2, cn: 10, ch: 6 + (i > 3 ? 2 : 0) }));
   const hist = { hands: [], leaks: { 'BTN first in|too loose': { key: 'BTN first in|too loose', label: 'x', n: 9, cost: 4, ev: 7.5, last: 1 }, 'SB vs open|too tight': { key: 'SB vs open|too tight', label: 'y', n: 6, cost: 3, ev: 4.1, last: 1 }, 'flop facing a bet|too passive': { key: 'flop facing a bet|too passive', label: 'z', n: 5, cost: 2, ev: 2.2, last: 1 } } };
   const init = `if(!localStorage.getItem('poker-coach-progress-v1'))localStorage.setItem('poker-coach-progress-v1',JSON.stringify({sessions:${JSON.stringify(sessions)}}));if(!localStorage.getItem('poker-coach-history-v1'))localStorage.setItem('poker-coach-history-v1',JSON.stringify(${JSON.stringify(hist)}));`;
-  for (const look of (arg('--looks', 'classic,lounge,arcade,paper,tv')).split(',')) for (const [btn, nm] of [['#menuProgress', 'progress'], ['#menuLeaks', 'leaks']]) {
+  for (const look of (arg('--looks', 'one')).split(',')) for (const [btn, nm] of [['#menuProgress', 'progress'], ['#menuLeaks', 'leaks']]) {
     const p = await mk({ look, speed: 'fast', seats: 6, coach: 'after' }, 7, init);
     await p.evaluate((b) => document.querySelector(b).click(), btn); await sleep(500);
     const list = await p.evaluate(GOLD), neutral = list.filter(x => !x.earned);

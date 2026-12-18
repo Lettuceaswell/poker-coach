@@ -1,6 +1,6 @@
 // text-shots.js: READING.md's gate. Opens the Why sheet on rigged ClubWPT 8-max spots at phone size (390x844), once answered right and
 // once wrong (the best option of another kind), in each Look, judges the spot card with tools/text-rules.js (C1-C9) and screenshots it.
-// usage: node tools/text-shots.js [--looks classic,lounge,arcade,paper,tv] [--out shots/text] [--seed 20261210] [--only value-set]
+// usage: node tools/text-shots.js [--looks one] [--out shots/text] [--seed 20261210] [--only value-set]
 // Exit 1 on any break, missing shot or page error. Writes <out>/<look>-<spot>.png and <out>/cards.json.
 import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
 import { makeEnv, openPage, selectTable, startPlay, sleep, closePanel } from './score/v8/ui-lib.js';
@@ -18,7 +18,7 @@ const BASE = [
 // each spot twice: right (the pick) and wrong (the best option of another kind)
 const SPOTS = BASE.flatMap(s => [{ ...s, name: s.name + '-right', act: 'pick' }, { ...s, name: s.name + '-wrong', act: 'wrong' }])
   .concat([{ name: 'set-facing-worst', hero: ['7h', '7d'], flop: ['7s', 'Kc', '2d'], want: { toCall: 1 }, act: 'worst' }]); // folding a set: a big mistake
-const LOOKS = arg('--looks', 'classic,paper').split(',');
+const LOOKS = arg('--looks', 'one').split(',');
 const ONLY = arg('--only', '') ? arg('--only', '').split(',') : null;
 const todo = SPOTS.filter(s => !ONLY || ONLY.some(o => s.name.includes(o)));
 const card = (t) => '23456789TJQKA'.indexOf(t[0]) * 4 + 'shdc'.indexOf(t[1]);

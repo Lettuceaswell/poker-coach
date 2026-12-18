@@ -2,7 +2,7 @@
 // Plays seeded hands (hero calls/checks), and per look saves: 8-max preflop facing bets, 8-max postflop facing a bet,
 // the raise sheet (with a simulated iPhone keyboard when the sheet has a text box), 6-max preflop. Every polled frame is judged.
 // The end-of-hand frame is judged too, and each look also plays ClubWPT with the coach on "After I act" (the default).
-//   node tools/table-shots.js [--out before] [--looks classic,lounge,arcade,paper,tv] [--hands 14] [--dsf 2] [--root .]
+//   node tools/table-shots.js [--out before] [--looks one] [--hands 14] [--dsf 2] [--root .]
 // Exit 1 when any rule breaks on a frame where nothing is animating.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { startServer, launch, sleep, seedScript, settingsScript } from './score/v2/lib.js';
@@ -10,7 +10,7 @@ import { RULES, SHEET_RULES, QUICK_RULES } from './table-rules.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const root = path.resolve(arg('--root', path.join(here, '..'))), out = path.join(here, '../shots/table', arg('--out', 'after'));
-const LOOKS = arg('--looks', 'classic,lounge,arcade,paper,tv').split(','), HANDS = +arg('--hands', 14), DSF = +arg('--dsf', 2), MINH = +arg('--min-hands', 5);
+const LOOKS = arg('--looks', 'one').split(','), HANDS = +arg('--hands', 14), DSF = +arg('--dsf', 2), MINH = +arg('--min-hands', 5);
 const VW = +arg('--w', 390), VH = +arg('--h', 844), SAT = 47, SAB = 34, KB = 336; // iOS keyboard with the suggestion bar, CSS px
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const srv = await startServer(root), browser = await launch();

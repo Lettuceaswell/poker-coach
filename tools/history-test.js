@@ -20,11 +20,11 @@ const seed = `try{ localStorage.setItem('poker-coach-v1',JSON.stringify({setting
   localStorage.setItem('pc-rating-v1', ${JSON.stringify(JSON.stringify({ v: 1, table: { r, rd, vol: 0.06, n: log.length }, balanced: null, log }))});
   localStorage.setItem('pc-checkup-v1', ${JSON.stringify(JSON.stringify({ v: 1, weeks }))}); }catch(e){}`;
 const srv = await startServer('.'), br = await launch(); homeAll(br);
-for (const look of ['classic', 'paper']) for (const [w, h] of [[430, 932], [390, 844]]) {
+for (const look of ['one']) for (const [w, h] of [[430, 932], [390, 844]]) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript(seed); const pg = await ctx.newPage(); pg.setDefaultTimeout(20000); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeCash');
-  await pg.evaluate((v) => { document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`).click(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); }, look);
+  await pg.evaluate((v) => { document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); }, look);
   await pg.waitForSelector('#clubHome [data-rate-card]'); await pg.click('#clubHome [data-rate-card]');
   await pg.waitForSelector('[data-rating-history]');
   const tag = `${look} ${w}x${h}`;

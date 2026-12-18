@@ -195,6 +195,9 @@ export function historyHTML(log, weeks = {}, at = {}, spotOf = () => null) {
   const rows = W.slice().reverse().map(wk => { const x = weeks[wk], s = x.stamp, miss = x.answers.filter(a => !a.ok);
     return `<details class="rh-week" data-rh-week="${wk}"><summary><b>${s.k} of ${s.n}</b> · ${(s.per100 / 100).toFixed(1)} BB lost a decision${exWeek[wk] ? ` · <span class="rh-pass">Exam ${exWeek[wk]} passed</span>` : ''}<span class="small dim"> · week ${esc(wk.split('-W')[1])}</span></summary>
       ${miss.length ? `<ul class="rh-miss">${miss.map(a => { const sp = spotOf(a.id); return `<li>${esc(sp ? spotHead(sp) : 'spot ' + a.id)}: cost ${(a.lossBB || 0).toFixed(1)} BB</li>`; }).join('')}</ul>` : '<p class="small">No misses.</p>'}</details>`; }).join('');
-  return `<section class="rh" data-rating-history="${pts.length}" data-rh-weeks="${W.length}"><h3>Table Rating over time <em class="alab">vs this table</em></h3>${svg}
-    <p class="small dim">Line: your rating. Shade: how sure the number is (it narrows as you play). Dots: weekly check-ups.</p>${rows ? `<h4>Check-ups</h4>${rows}` : ''}</section>`;
+  /* v120: one point draws no line, so show the number itself, not an empty chart */
+  const one = pts.length < 2 && dots.length < 2, r1 = pts.length ? pts[pts.length - 1].r : dots.length ? dots[0].r : null;
+  const body = one && r1 != null ? `<div class="rh-one"><b>${r0(r1)}</b><span class="small dim">Your line starts at your next check-up.</span></div>`
+    : `${svg}<p class="small dim">Line: your rating. Shade: how sure the number is (it narrows as you play). Dots: weekly check-ups.</p>`;
+  return `<section class="rh" data-rating-history="${pts.length}" data-rh-weeks="${W.length}"><h3>Table Rating over time <em class="alab">vs this table</em></h3>${body}${rows ? `<h4>Check-ups</h4>${rows}` : ''}</section>`;
 }
