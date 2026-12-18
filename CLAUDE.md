@@ -40,6 +40,7 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 ## Working rules
 - Read `ROADMAP.md` first (the high score, the phases, how work is picked), then `TODO.md` (Now / Next / Later), `LOG.md` (what exists, how to test) and `SPEC.md` (feature decisions, including the rejected list) before changing anything.
 - Every piece of work names its `ROADMAP.md` phase and the number it moves. Work that moves nothing doesn't get built. `TODO.md` holds no backlog: old items live in `research/archive/` and come back only by being pitched again.
+- Any gap PROOF (`research/optimal/`) finds between best practice and the app gets a hard verdict in `research/optimal/DECISIONS.md` in the same session (FIX, MEASURE FIRST or KEEP), never a pitch. A FIX outranks new features; Levi can veto a row. (Levi, 2026-12-17)
 - Pitch new features with the Feature Swipe skill and record the verdicts in `SPEC.md`.
 - Run the test tools listed in `LOG.md` before you call something done. Commit and push to `main` to ship, and bump `CACHE` in `sw.js`.
 - Green means the coach's pick, plus grade chips and +BB results in review panels (Levi, 2026-11-27). Swipe-to-fold stays. No runtime AI or paid APIs; the phone does the live solving, the PC does the overnight solves.
