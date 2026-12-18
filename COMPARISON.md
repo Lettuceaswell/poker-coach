@@ -37,6 +37,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | Multiway postflop | 3-way river CFR+, solver-narrowed ranges, pool best response any width | up to 3-way | none (HU only) | DeepSolver multiway *(unverified)* | **Ahead vs a model**, Behind on equilibrium | 3-way flop solves of common loose spots | multiway-narrow-test, paired sim |
 | Speed (answer latency) | flop ~1.3 s on desktop; phone unmeasured | instant (library) / seconds (AI) | minutes per spot | — | Behind | library lookup = instant | bench/ T1/F1 on a real iPhone |
 | Node-locking | Lab per-street lock | yes (paid tier) | yes, full | — | Even (basic) | lock to pool profiles automatically | lock-test |
+| Solver numbers checked by outside code | river, turn and depth-limited flop each match an independent oracle to 1e-14 (best response, raked and unraked, suit shortcut on); river and turn values match an exact linear program (PROOF E001, E002, 2026-12-17); flop still solved without river betting | benchmarks against other solvers (vendor blog); no exact-LP check found published | none published | — | **Ahead** (method); the game itself (no river betting on the flop, one bet size) is unmeasured | E004 (per-combo lock), E005 | rungs in research/optimal/README.md §3 |
 | Accuracy shown to the user | trust gate + "not trusted here yet" + estimate labels | exploitability shown | exploitability shown | — | **Ahead** (honesty) | % of pot on every answer | — |
 
 ## 3. Exploiting the real pool
