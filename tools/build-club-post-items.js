@@ -163,6 +163,12 @@ export const ITEMS = [
     ['tv10', 'Qh Jh'.replace(' ', ''), 'Qs8d3c2h6s', 'bigfish', 'bet'], ['tv11', '7h7d', 'Ac8s4d2h5c', 'casual', 'check'], ['tv12', 'Ah8h', 'Ad9s4c2h3d', 'fish', 'bet']]
     .map(([id, h, b, a, w]) => huRiverChecked('club-post-thin-value', id, h, b, a, w)),
 ];
+
+// v9 (2026-12-18): four more fold-river pairs, appended so E013's item indices stay put. E013 on v9 marked fr16's fold
+// 'depends on the table', leaving 2 firm pairs (fr3, fr14: a fish's big river bet into a middle pocket pair on an ace/king-high board),
+// under the curriculum's 40% contrast-pair bar. Same shape; each twin holds a set on the same board.
+ITEMS.push(...[['fr17','6c6d','AcTs7d3h2s','fish',1.0],['fr18','4s4d','KhQd9c7s2h','fish',0.9],['fr19','8c8d','AdJc5h3sTs','fish',1.0],['fr20','7h7s','KcJd8h4s3c','fish',0.9]]
+  .map(([id,h,b,a,f]) => huRiverFacing(id,h,b,a,f,'')));
 // multiway c-bet restraint (flop, hero raised, 2-3 callers, checked to hero)
 const mw = (id, hero, board, vs, want) => ({ id, rung: 'club-post-mw-cbet', hero, board, v: vs, pre: 'h', want, line: [['flop', vs.map(([s]) => [s, 'check'])]] });
 ITEMS.push(...[
@@ -244,7 +250,9 @@ EQ_ITEMS.push(
   pvAuto('frt1', 'fr1', '4h4d', 'Ks8d4c2h6s', 'casual', 0.8), pvAuto('frt2', 'fr2', '5h5c', 'KhJs5d3c2s', 'casual', 0.9), pvAuto('frt3', 'fr3', '9d9c', 'AhJs4d2h9s', 'fish', 1.0),
   pvAuto('frt4', 'fr4', '8h8d', 'Js8c4d2h6s', 'casual', 0.75), pvAuto('frt5', 'fr5', '7h7c', 'Th7d3s2c8h', 'bigfish', 0.8), pvAuto('frt6', 'fr6', '6s6c', '9h6h2c3dKs', 'casual', 0.8),
   pvAuto('frt11', 'fr11', '7s7h', 'Kd7c3s2h9d', 'casual', 0.75), pvAuto('frt13', 'fr13', '3c3s', 'Kd9c3h2d7s', 'casual', 0.8), pvAuto('frt14', 'fr14', '8h8d', 'Ah9s8c4h2d', 'fish', 0.9),
-  pvAuto('frt16', 'fr16', '4h4c', 'Ks9c4d6h2c', 'bigfish', 0.8));
+  pvAuto('frt16', 'fr16', '4h4c', 'Ks9c4d6h2c', 'bigfish', 0.8),
+  pvAuto('frt17', 'fr17', '3c3d', 'AcTs7d3h2s', 'fish', 1.0), pvAuto('frt18', 'fr18', '9h9d', 'KhQd9c7s2h', 'fish', 0.9),
+  pvAuto('frt19', 'fr19', '5c5d', 'AdJc5h3sTs', 'fish', 1.0), pvAuto('frt20', 'fr20', '8c8s', 'KcJd8h4s3c', 'fish', 0.9));
 // river checked to you, heads-up: check or bet two thirds of the pot, counted against his river hands and the ones that call.
 // station (no-bluff-station): reached the river with ace-high or better (tighter: any pair); calls with any pair (looser: ace-high
 // or better). thin value, a casual player: reached it with ace-high or better (tighter: any pair; looser: any two); calls with any

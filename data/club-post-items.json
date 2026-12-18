@@ -5532,6 +5532,174 @@
    ]
   },
   {
+   "id": "club-post-fold-river:fr17",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♣ 10♠ 7♦ 3♥ 2♠",
+   "hand": "6♣ 6♦",
+   "pot": 69,
+   "toCall": 34.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 100% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 34.5 BB",
+     "bb": -28.29,
+     "lo": -28.39,
+     "hi": -28.19
+    },
+    {
+     "key": "raise:83.5",
+     "label": "All-in 83.5 BB",
+     "bb": -68.83,
+     "lo": -68.93,
+     "hi": -68.73
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 28.29,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Pocket sixes (a weak pair) vs a big river bet: you win about 7%, you need 33%: fold. Folding is worth about 28.3 BB more than calling, on average.",
+   "want": "",
+   "pair": "club-post-fold-river:fr17|club-post-fold-river:frt17",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:fr18",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ Q♦ 9♣ 7♠ 2♥",
+   "hand": "4♠ 4♦",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": -25.94,
+     "lo": -26.04,
+     "hi": -25.84
+    },
+    {
+     "key": "raise:77.5",
+     "label": "Raise to 77.5 BB",
+     "bb": -64.4,
+     "lo": -64.5,
+     "hi": -64.3
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 25.94,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Pocket fours (a weak pair) vs a big river bet: you win about 5%, you need 32%: fold. Folding is worth about 25.9 BB more than calling, on average.",
+   "want": "",
+   "pair": "club-post-fold-river:fr18|club-post-fold-river:frt18",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:fr19",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ J♣ 5♥ 3♠ 10♠",
+   "hand": "8♣ 8♦",
+   "pot": 69,
+   "toCall": 34.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 100% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 34.5 BB",
+     "bb": -29.65,
+     "lo": -29.75,
+     "hi": -29.55
+    },
+    {
+     "key": "raise:83.5",
+     "label": "All-in 83.5 BB",
+     "bb": -70.96,
+     "lo": -71.06,
+     "hi": -70.86
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 29.65,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Pocket eights (a weak pair) vs a big river bet: you win about 4%, you need 33%: fold. Folding is worth about 29.7 BB more than calling, on average.",
+   "want": "",
+   "pair": "club-post-fold-river:fr19|club-post-fold-river:frt19",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:fr20",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♣ J♦ 8♥ 4♠ 3♣",
+   "hand": "7♥ 7♠",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": -22.66,
+     "lo": -22.76,
+     "hi": -22.56
+    },
+    {
+     "key": "raise:77.5",
+     "label": "Raise to 77.5 BB",
+     "bb": -60.68,
+     "lo": -60.78,
+     "hi": -60.58
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "gap": 22.66,
+   "sizeNote": "bet and raise rows show the best-paying size",
+   "reason": "Pocket sevens (a weak pair) vs a loose player's big river bet: you win about 6%, you need 32%: fold. Folding is worth about 22.7 BB more than calling, on average.",
+   "want": "",
+   "pair": "club-post-fold-river:fr20|club-post-fold-river:frt20",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
    "id": "club-post-fold-river:fre1",
    "rung": "club-post-fold-river",
    "street": "river",
@@ -6927,6 +7095,210 @@
    "twinOf": "fr16",
    "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
    "pair": "club-post-fold-river:fr16|club-post-fold-river:frt16",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt17",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♣ 10♠ 7♦ 3♥ 2♠",
+   "hand": "3♣ 3♦",
+   "pot": 69,
+   "toCall": 34.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 100% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 34.5 BB",
+     "bb": 50.89,
+     "lo": 37.67,
+     "hi": 55.74
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 50.89,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.868,
+    "tight": 0.734,
+    "loose": 0.918,
+    "need": 0.333,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:A",
+     "loose": "kind:pair:T"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 190 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 87% (73-92% for a tighter or looser range). You need 33% to call.",
+   "want": "call",
+   "twinOf": "fr17",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr17|club-post-fold-river:frt17",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt18",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♥ Q♦ 9♣ 7♠ 2♥",
+   "hand": "9♥ 9♦",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": 50.38,
+     "lo": 39.22,
+     "hi": 53.77
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 50.38,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.888,
+    "tight": 0.766,
+    "loose": 0.925,
+    "need": 0.321,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:Q"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 196 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 89% (77-92% for a tighter or looser range). You need 32% to call.",
+   "want": "call",
+   "twinOf": "fr18",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr18|club-post-fold-river:frt18",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt19",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "A♦ J♣ 5♥ 3♠ 10♠",
+   "hand": "5♣ 5♦",
+   "pot": 69,
+   "toCall": 34.5,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 100% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 34.5 BB",
+     "bb": 44.26,
+     "lo": 27.18,
+     "hi": 50.99
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 44.26,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.801,
+    "tight": 0.627,
+    "loose": 0.869,
+    "need": 0.333,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:A",
+     "loose": "kind:pair:J"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 206 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 80% (63-87% for a tighter or looser range). You need 33% to call.",
+   "want": "call",
+   "twinOf": "fr19",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr19|club-post-fold-river:frt19",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+  },
+  {
+   "id": "club-post-fold-river:frt20",
+   "rung": "club-post-fold-river",
+   "street": "river",
+   "nPlayers": 2,
+   "board": "K♣ J♦ 8♥ 4♠ 3♣",
+   "hand": "8♣ 8♠",
+   "pot": 65.5,
+   "toCall": 31,
+   "line": "A loose player raised before the flop and you called. Flop: a loose player bets 50% of the pot, you call. Turn: a loose player bets 60% of the pot, you call. River: a loose player bets 90% of the pot.",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "key": "call",
+     "label": "Call 31 BB",
+     "bb": 57.62,
+     "lo": 53.62,
+     "hi": 58.72
+    }
+   ],
+   "pick": "call",
+   "close": false,
+   "gap": 57.62,
+   "src": "equity",
+   "pool": "drill",
+   "eq": {
+    "mid": 0.967,
+    "tight": 0.923,
+    "loose": 0.979,
+    "need": 0.321,
+    "range": {
+     "tight": "kind:twopair",
+     "mid": "kind:pair:K",
+     "loose": "kind:pair:J"
+    },
+    "calls": null
+   },
+   "sizeNote": "priced by counting hands, not by the table model",
+   "reason": "Counted, not modelled: of the 180 hands a passive player bets this big with (a pair of the top card or better; tighter: two pair or better; looser: second pair or better), your hand wins about 97% (92-98% for a tighter or looser range). You need 32% to call.",
+   "want": "call",
+   "twinOf": "fr20",
+   "cue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "pair": "club-post-fold-river:fr20|club-post-fold-river:frt20",
    "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
