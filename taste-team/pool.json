@@ -1,5 +1,5 @@
 {
- "nextId": 323,
+ "nextId": 409,
  "items": [
   {
    "id": "I-001",
@@ -7410,6 +7410,1991 @@
    "mergedInto": "I-274",
    "status": "pool",
    "notes": []
+  },
+  {
+   "id": "I-323",
+   "raw": "HOUSE-1",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Weekly league of the regulars",
+   "pitch": "A weekly league of the 40 named regulars where league points come only from decisions graded better than the answer.",
+   "fields": {
+    "The moment": "On Sunday night Dana, who plays two sessions a week, opens Home and sees she moved from 27th to 14th, and the only points she can point to are three river calls the coach priced in BB.",
+    "Grows from": "The 40-name returning-regular roster and the Table Road rival cards (ROADMAP F: weekly sessions returned to per week).",
+    "Borrowed from": "own",
+    "First slice": "One week of league table over the existing 40-name roster, points = BB saved per graded decision, no sign-up.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Levi rejected leagues."
+   ]
+  },
+  {
+   "id": "I-324",
+   "raw": "HOUSE-2",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Puzzle Rush, sixty seconds",
+   "pitch": "A 60-second timed run of quick graded spots from the Drills and Quiz pool, where each correct grade adds time and the run ends on the first big BB miss.",
+   "fields": {
+    "The moment": "At 0:41 a flop comes up with a 4-way pot and Mike has 3 seconds to pick; the timer jumps and the reveal prices the miss in BB before the next card is dealt.",
+    "Grows from": "The Quiz (5 kinds) and Drills, graded in BB (ROADMAP C: spots graded per session).",
+    "Borrowed from": "Chess.com Puzzle Rush (timed run that ends on a miss; the run is the whole mode)",
+    "First slice": "One timed mode on the Quiz screen, using only spots already graded, with a run score that is a count of right grades and never a made-up number.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominated; trimmed by host: a timer edges on Levi's 'no artificial clocks' ruling."
+   ]
+  },
+  {
+   "id": "I-325",
+   "raw": "HOUSE-3",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Hand of the day",
+   "pitch": "One spot a day, picked from the ClubWPT flop library, shown on Home before any other card, with the answer hidden until he commits.",
+   "fields": {
+    "The moment": "The card says \"Today: 3-way flop, you have second pair\" and the answer stays a blank until he taps; the reveal then shows which library spot it came from.",
+    "Grows from": "The Today screen (edge-served at 70–85%) and the pool-aware ClubWPT flop library v2 (ROADMAP C: days in a row with one hand graded).",
+    "Borrowed from": "own",
+    "First slice": "A fixed daily spot pulled from the library by date, with the existing reveal, nothing new on the grading side.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: near the rejected spot-of-the-hour clock; ripens when the spot comes from his leaks."
+   ]
+  },
+  {
+   "id": "I-326",
+   "raw": "HOUSE-4",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Share a graded hand as a card",
+   "pitch": "Turn any graded hand into one image card with the board, his line, the solver line and the BB cost, sent from the phone.",
+   "fields": {
+    "The moment": "He sends the card to a friend in the group chat with \"I was 4 BB down on this one\", and the friend opens the app to see the spot.",
+    "Grows from": "The hand replay and the Hands list (ROADMAP F: returns from shared hands per week).",
+    "Borrowed from": "own",
+    "First slice": "One share button on the reveal that writes a static image of the graded hand, no account and no upload.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: moves no row; ripens when the card carries the sturdy/depends stamp."
+   ]
+  },
+  {
+   "id": "I-327",
+   "raw": "HOUSE-5",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Badges on a shelf",
+   "pitch": "A shelf of earned badges, each one tied to a specific exam, leak closed or rung passed, and never to logging in.",
+   "fields": {
+    "The moment": "Priya taps a badge labelled \"Closed the 3-way river leak\" and it lists the three hands and the BB it saved.",
+    "Grows from": "The logbook of exams and the leak-closed moment (ROADMAP F: badges earned per session).",
+    "Borrowed from": "own",
+    "First slice": "Five badges on one shelf in Home, each linked to a rung or leak already recorded.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: re-pitches approved logbook ideas; ripens when each badge is a receipt."
+   ]
+  },
+  {
+   "id": "I-328",
+   "raw": "HOUSE-6",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Preflop chart drill",
+   "pitch": "A drill on the preflop Balanced charts where he picks the open, call or fold for a hand on a timer and sees the chart's answer.",
+   "fields": {
+    "The moment": "A hand of K-9 suited in the cutoff comes up; he taps open, the chart fills that cell green, and the BB cost of the miss shows at the corner.",
+    "Grows from": "The preflop Balanced files for 3, 4, 5 and 8-max (ROADMAP A: preflop answers he can trust).",
+    "Borrowed from": "Anki (cards that come back on an interval until you know them)",
+    "First slice": "One drill for 8-max cutoff opens only, reading the Balanced file, no new solves.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: any solver app has one; ripens when it drills pool-aware ClubWPT opens."
+   ]
+  },
+  {
+   "id": "I-329",
+   "raw": "HOUSE-7",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Bankroll variance simulator",
+   "pitch": "A simulator that takes his real measured BB/100 with its band and shows a thousand possible 10,000-hand futures, so he sees how much luck a losing or winning stretch can hide.",
+   "fields": {
+    "The moment": "He drags the hands slider to 50,000 and the fan of possible results spreads out; he sees that a losing month is still inside the band.",
+    "Grows from": "The Table Rating band and the BB/100 estimate (ROADMAP B: BB/100 estimate #9 with its band).",
+    "Borrowed from": "own",
+    "First slice": "A single fan chart at the default 10,000 hands, computed on the phone from the stored BB results, labelled as a simulation.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: I-363 does it with his ledger; ripens as I-363's hands slider."
+   ]
+  },
+  {
+   "id": "I-330",
+   "raw": "HOUSE-8",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Tournament ICM trainer",
+   "pitch": "A push/fold and ICM trainer for the bubble, priced in chips and then in dollars of tournament equity.",
+   "fields": {
+    "The moment": "Eight players left, he is the short stack on the bubble with 9 BB, and the reveal shows what calling would cost in equity against the pay jumps.",
+    "Grows from": "The 6-max and 8-max grading and the shove/fold grading already in the solver (ROADMAP E: stage 5 exam pass rate).",
+    "Borrowed from": "own (COMPARISON row \"Tournaments / ICM\" marks this as n/a for now)",
+    "First slice": "One bubble push/fold chart for 9 players left with the pay table as the only input.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: tournaments are another game; ripens if tournaments become an epoch."
+   ]
+  },
+  {
+   "id": "I-331",
+   "raw": "HOUSE-9",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Full-screen hand replay",
+   "pitch": "A full-screen replay that flips each card with motion and pauses on every decision the coach would grade.",
+   "fields": {
+    "The moment": "The river card lands and the replay pauses on his check; the coach line reads \"this check cost 2.1 BB\" and he taps to continue.",
+    "Grows from": "The hand replay with the solver line beside his line (ROADMAP F: hands replayed per week).",
+    "Borrowed from": "own",
+    "First slice": "A replay of one stored hand with three pause points, no change to the graded values.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: polish only; ripens when pauses show sturdy/depends tags."
+   ]
+  },
+  {
+   "id": "I-332",
+   "raw": "HOUSE-10",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Shared table with the regulars",
+   "pitch": "A shared table where he plays hands against named regulars who are real people at other phones, not bots, and the grades still come from the same answers.",
+   "fields": {
+    "The moment": "Two players sit at a table of six, the blue felt fills in, and the friend across from him says \"you always bet the turn\" before the coach has even graded it.",
+    "Grows from": "The 40-name roster and the bots built from 51 real ClubWPT profile cards (ROADMAP C: stages climbed with a live opponent).",
+    "Borrowed from": "own",
+    "First slice": "Two phones, one shared table, a hand-by-hand log of actions, no accounts and no real hands imported.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominated; trimmed by host: real people at a shared table breaks the solo grain and isn't 'only we know'."
+   ]
+  },
+  {
+   "id": "I-333",
+   "raw": "HOUSE-11",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Native app in the store",
+   "pitch": "A native iPhone and Android app wrapping the PWA, so it installs from the store and takes notifications and haptics the way the table app does.",
+   "fields": {
+    "The moment": "He installs it from the app store on the phone in the car park and the first screen is the Table Road map, already the same as the web version.",
+    "Grows from": "The plain-JS PWA and the sound and haptics on earned beats (v118, v121) (ROADMAP F: installs and first-week returns).",
+    "Borrowed from": "own",
+    "First slice": "A store build of the existing PWA with the same data, no new screens.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: bolt-on; ripens when installs bottleneck returns."
+   ]
+  },
+  {
+   "id": "I-334",
+   "raw": "HOUSE-12",
+   "taster": "HOUSE",
+   "round": 4,
+   "horizon": "next",
+   "title": "Night felt",
+   "pitch": "A dark felt theme for late sessions that keeps every grade colour the same and only dims the table.",
+   "fields": {
+    "The moment": "At 11 PM he flips the felt to the dark theme and the chip amounts stay exactly as bright as before.",
+    "Grows from": "The blue felt of the ClubWPT 8-max table (ROADMAP F: minutes per session).",
+    "Borrowed from": "own",
+    "First slice": "One dark felt setting in Settings, no other colour changes.",
+    "Only me": "no"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: cosmetic, can ship as a setting any time."
+   ]
+  },
+  {
+   "id": "I-335",
+   "raw": "T02-1",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "next",
+   "title": "Close Calls Confirm In Threes",
+   "pitch": "When two options are so close that the engine's own error could flip them, it won't grade that decision alone. It holds three such close calls and then tells him how many of the three he got right, never which ones.",
+   "fields": {
+    "The moment": "A GTO Wizard user calls a turn bet in Today. Instead of a green chip he gets a grey \"sealed: too close to call alone (0.1 BB apart, inside the solve's error)\" slip. Two spots later the third slip lands and the panel turns over: \"2 of these 3 close calls right.\" He realizes his $200 tool has been grading him to two decimals on noise for a year.",
+    "Grows from": "the Today reveal's \"+8.3 BB vs calling\" chip and the per-option BB bars (\"0 lost … 20+ BB lost\") in js/ledger.js. Close options currently get the same Right/Mistake chip as clear ones (ROADMAP A: share of grades issued inside solve error, to 0)",
+    "Borrowed from": "Return of the Obra Dinn. A fate is confirmed only when three are correct together, so the game never says a single guess is right.",
+    "First slice": "In Today only, any decision whose best-vs-chosen gap is below the solve's reported error gets a sealed slip. Every third slip opens as \"N of 3\". The ledger records the grade unchanged; only the display waits.",
+    "Only me": "yes"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: withholding three spots delays feedback; I-391 carries the sealed idea; ripens when a sealed review state is wanted."
+   ]
+  },
+  {
+   "id": "I-336",
+   "raw": "T02-2",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "next",
+   "title": "The Rake Tile",
+   "pitch": "When the 5% rake is what turns a call into a fold, the reveal marks that pot with a hazard tile and says how many BB the rake took out of the decision.",
+   "fields": {
+    "The moment": "Hand over, a reg looks at \"Flop: MISTAKE -1.6 BB\". Next to it sits a small striped tile: \"Rake decided this: without the 6 BB cap the call was +0.3.\" He has never seen a solver say the house changed his answer, because his solver runs rake-free or with a generic site.",
+    "Grows from": "the rake-aware postflop solve and the Settings line \"5% rake, at most 6 BB\" (ROADMAP A: answers that show the rake's effect, 0 to all rake-flipped spots)",
+    "Borrowed from": "Into the Breach. Environmental hazards (tidal-wave tiles, incoming lightning) are marked on the board with the same warning language as enemy attacks, so the map's threats are as visible as the monsters'.",
+    "First slice": "For river spots (exact CFR+ solve), solve once with rake and once without. If the best action differs, show the tile on the reveal with the BB gap.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-353",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-337",
+   "raw": "T02-3",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "next",
+   "title": "The Bots Kept Their Word",
+   "pitch": "After a session at the simulated table, one line shows that the bots played exactly the pool model he was graded against, seat by seat, so a \"vs this table\" grade is never graded against one table while he played another.",
+   "fields": {
+    "The moment": "He finishes 40 hands at the loose table and the end screen says: \"Cal called flop bets 71 times in 100 (model: 70). Bea raised 18 (model: 19). You were graded against the table you played.\" A Pio owner who has always wondered whether a trainer's bots match its grader gets his answer in one glance.",
+    "Grows from": "the \"vs this table (our model)\" line on the table, the bots built from 51+ ClubWPT profile cards, and the \"Table -12.0 BB\" session tally (ROADMAP A: gap between the bots' play and the graded model, shown per session)",
+    "Borrowed from": "Into the Breach. An enemy always attacks exactly the tile it telegraphed, so the player can trust the rules even when he loses.",
+    "First slice": "Count each bot's flop-call and raise frequencies during the session, set them beside the model's numbers on the end-of-hand-set screen, and flag any seat that drifted more than 5 points.",
+    "Only me": "no"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: a check of the sim, good hygiene but less felt than I-376/I-392; ripens as a one-line set-end row."
+   ]
+  },
+  {
+   "id": "I-338",
+   "raw": "T02-4",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Numbered Seats Of Doubt",
+   "pitch": "On the reveal of a multiway \"vs this table\" answer, each opponent's seat gets a small number for how soon a wrong read on that player would flip the answer: 1 flips it first, 3 hardly matters.",
+   "fields": {
+    "The moment": "In a four-way flop pot, Levi's call is graded right. The reveal shows a \"1\" on the station in the cutoff, a \"2\" on the button maniac and a \"3\" on the nit. Tapping 1 reads: \"If this player folds more than 4 in 10 to a bet, fold.\" He learns whose habits his money rides on, which no two-player solver can tell him.",
+    "Grows from": "the OUR READ chips (\"UTG+1 maniac 3 in 10\"), the 3-player river solve, the trust gate and E013 sturdy-vs-fragile. Today the fragility is one mark for the whole spot, not split by seat (ROADMAP D: multiway answers with per-seat sensitivity, 0 to all fragile multiway Ladder spots)",
+    "Borrowed from": "Into the Breach. Each enemy carries a small number for the order it will attack in, so you can see which threat comes first before you sort out the rest.",
+    "First slice": "For the 40 \"depends on the table\" Ladder spots that are multiway, rerun the answer with each seat's model moved one notch. Rank the seats by how far each move shifts it, and show the numbers on the reveal only, after he acts.",
+    "Only me": "yes"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: folded into I-392 (same per-seat rerun plus source label); ships plain if the citation lookup proves not worth it."
+   ]
+  },
+  {
+   "id": "I-339",
+   "raw": "T02-5",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Unfinished Book",
+   "pitch": "The first screen a solver user can open shows a running count of what the engine knows for his game, settled answers out of all the spots that exist, and tells him straight which rooms are still unsettled.",
+   "fields": {
+    "The moment": "A $200-a-month subscriber taps the trophy and sees a page like a ship's ledger: \"ClubWPT 8-max flops: 1,180 settled of 1,755. Three-way rivers: settled. Four-way turns: 0 of 600. Not trusted yet.\" The blank count is what earns his trust. His solver's catalogue has never listed what it lacks.",
+    "Grows from": "the pool-aware ClubWPT flop library v2, the overnight solve outputs in tools/solve9 (invisible today), and the trust gate's \"not trusted here yet\" (ROADMAP A: coverage shown to the user, from hidden to one page)",
+    "Borrowed from": "Return of the Obra Dinn. The book keeps a plain running count of how many of the sixty fates are settled, and the empty count is what keeps you working.",
+    "First slice": "A static page built from the flop library's index: settled, pencil and missing counts for each spot family, updated each morning from the solve9 output folder.",
+    "Only me": "no"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a catalogue page, I-348 covers the ground; ripens when library v2 is stable enough to count against a fixed total."
+   ]
+  },
+  {
+   "id": "I-340",
+   "raw": "T02-6",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Roster Book",
+   "pitch": "The 40 named regulars become a deduction book. From frozen showdowns at his table he works out each regular's type and habit, and the app confirms his reads only three at a time.",
+   "fields": {
+    "The moment": "A solver user who has never had a pool read opens the book: forty faces, most marked \"?\". He scrubs a frozen river where \"Dale\" showed down third pair after calling three streets, writes \"station\" beside him, does the same for two more players, and the book chimes: \"3 of 3 confirmed. Inked.\" The app has turned the one thing a solver can't sell him, knowing who is at the table, into the game.",
+    "Grows from": "the 40-name returning-regular roster (js/roster.js, pc-roster-v1), per-player history and the rival cards. Today the roster is barely shown (ROADMAP E: reads named correctly at the table, from not measured to a count)",
+    "Borrowed from": "Return of the Obra Dinn. You name each crew member's identity and fate by deducing from frozen moments, and the book confirms correct fates only in sets of three.",
+    "First slice": "Ten regulars, each with three frozen showdown hands from the sim. He assigns one of the six bot types to each; every three correct assignments get inked and turn that face from \"?\" into a portrait. Types are the regulars' true bot types, as the rules require.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: needs authored frozen showdowns per regular; ripens when regulars have real habits."
+   ]
+  },
+  {
+   "id": "I-341",
+   "raw": "T02-7",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Engine Pays Its Fines",
+   "pitch": "Once a month the app checks its own old answers against its newer solves and lists every answer it taught wrong, priced in the BB it cost him, the way Obra Dinn's final report pays or fines each fate.",
+   "fields": {
+    "The moment": "On the first of the month a page opens: \"We taught you wrong on 3 spot families in November. Overcalling flush draws four-way was really a fold: it cost you about 2.1 BB per 100 over 64 hands. Fixed overnight on Nov 19.\" A reg who has watched his solver change versions without a word sees an engine that owns its mistakes in his own currency.",
+    "Grows from": "the per-decision ledger with cost (js/ledger.js) and the flop library being re-solved overnight. Old grades stay untouched; this only reports the gap, so no record changes (ROADMAP A: answers changed after he was graded on them, from silent to listed with their cost)",
+    "Borrowed from": "Return of the Obra Dinn. The closing insurance assessment lists every crew member's fate with a payout or a fine, so every judgement is settled out in the open.",
+    "First slice": "Store a version stamp on every ledger row. When a re-solve changes a library answer, find the rows graded on the old version, add up the BB gap, and show a one-page monthly list.",
+    "Only me": "no"
+   },
+   "branch": "The engine's track record",
+   "echoes": [
+    "T10"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-342",
+   "raw": "T02-8",
+   "taster": "T02",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Check-Up Answers In Threes",
+   "pitch": "The weekly check-up never says whether a single spot was right. Results come back only as groups of three spots, so the frozen exam can't be learned answer by answer and his Table Rating stays something you can't forge.",
+   "fields": {
+    "The moment": "Twenty spots done, no hints. The result screen shows seven sealed triples: \"3 of 3\", \"2 of 3\", \"1 of 3\". A pro who could reverse-engineer any quiz in a week sees he can't do it here, and he believes the 1,640 beside his name.",
+    "Grows from": "the weekly held-out check-up (\"20 spots, no hints – the same test idea every week\") and the frozen exams in js/exams.js (ROADMAP B: exam answer leakage per week, to 0)",
+    "Borrowed from": "Return of the Obra Dinn. Correct fates are announced only three at a time, so you can't brute-force a single answer.",
+    "First slice": "Group the 20 check-up spots into fixed triples (two left over as a pair), show only the per-group counts on the result screen, and keep the per-spot grades in the ledger as now.",
+    "Only me": "no"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: defensive, nothing to feel; ripens when exam leakage is measured as a real problem."
+   ]
+  },
+  {
+   "id": "I-343",
+   "raw": "T03-1",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "next",
+   "title": "Hands Seen Under Every Answer",
+   "pitch": "Every preflop \"vs this table\" answer prints how many times the overnight solve actually played that exact spot, the way Lichess prints kilonodes under an eval.",
+   "fields": {
+    "The moment": "A GTO Wizard reg sits UTG+1 facing a limp and a raise, opens the reveal, and under the answer reads \"played about 4 million times overnight\". Two spots later, a four-way limped pot: \"played about 900 times: thin, treat as a sketch\". He has never seen a solver admit which of its own rows it barely visited.",
+    "Grows from": "data/preflop-8-pool.vis (visit count per tree node, quantised log2×4, loaded by js/pool-answer.js) and the RARE_VIS = 64 cut, which today only flips one flag (\"few hands seen here\"); the stamp's quality.decisionNodesReached 193,892 of 247,096 nodes (ROADMAP A: share of preflop answers shown with their visit count) · COMPARISON \"Accuracy shown to the user\" and \"Preflop accuracy\"",
+    "Borrowed from": "Lichess cloud eval: \"Depth 42 · 3,120 kN\" printed in small type under every evaluation.",
+    "First slice": "On the preflop reveal at the ClubWPT table, turn the existing vis byte into one rounded line (\"played about N times overnight\"), shown after he acts.",
+    "Only me": "yes"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a cheap, true line from the existing vis byte, but same branch as pick 4 · ripens as pick 4's dot on preflop rows, with \"few hands seen\" turning the dot amber, rather than a separate count line."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-344",
+   "raw": "T03-2",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "next",
+   "title": "Thrown Out Overnight",
+   "pitch": "When he plays a flop the PC solved and then rejected, the app says so: \"solved this one last night, threw it out, 1.86% off, over our 1% bar\".",
+   "fields": {
+    "The moment": "Levi checks back in the BB on 6-4-2 after a button limp, and the reveal falls back to the live phone solve as usual, but one quiet line sits under it: \"The PC solved this flop on Dec 14 and refused it: not settled enough to sell you.\" A $200 subscriber reads that twice; his library has never shown him a failed solve.",
+    "Grows from": "tools/solve9/rejects.json (per file: \"why\", e.g. \"exploitability 1.8567% > bar 1%\", plus the nut-fold sanity rejects) and the manifest's own count, accepted 11,976 / rejected 1,014; today these sit untracked and the app never sees them (ROADMAP A: rejected files a player can see, of 1,014) · COMPARISON \"Accuracy shown to the user\" and \"Postflop accuracy (pre-solved)\"",
+    "Borrowed from": "Wikipedia's \"citation needed\": the claim is still printed, but it wears a mark that it failed the bar.",
+    "First slice": "Ship a tiny rejects index (line, flop, reason, percent) next to manifest.json, and on a flop-lib miss that matches a rejected file, show the one line after he acts.",
+    "Only me": "yes"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a good honest line, cheap, in pick 6's branch · ripens as pick 4's dot on a library miss (\"the PC solved this and refused it: 1.86% off, over our 1% bar\"), once rejects.json ships next to the manifest."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-345",
+   "raw": "T03-3",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "next",
+   "title": "The Rake Shadow",
+   "pitch": "On a library flop that was also solved without rake, the reveal shows the no-rake answer faint behind the real one, so he sees what a solver set to the wrong rake would have told him.",
+   "fields": {
+    "The moment": "The reg faces a 2/3-pot c-bet in a single-raised pot. The answer reads \"Fold 38%\", and behind it in grey: \"without ClubWPT's 5% cap 6 BB rake: fold 36%\". He realises his own solver has been quietly playing a different game from the one he sits in.",
+    "Grows from": "the v1 library files still on disk in data/club-flop-lib/3053ff41/ (solved unraked, out of the manifest) overlapping about 430 (line, flop) pairs with the raked v2 files, and tools/solve9/rake-compare.js, which already measured the shift (folds facing 66% +1.7 to 2.0 points, stabs -1.5); every v2 stamp carries rake {pct 0.05, capBB 6} (ROADMAP D: flops showing a rake shadow, of ~430) · COMPARISON \"Rake structures\"",
+    "Borrowed from": "own",
+    "First slice": "A build step that writes the v1 mix for the overlapping pairs into a small side file; the reveal shows one grey \"without rake\" line on those flops only.",
+    "Only me": "no"
+   },
+   "branch": "The rake's own answer",
+   "echoes": [
+    "T09"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a faint 1.7–2 point shift is a footnote; ripens when I-353 ships and the shadow can sit under its stamp."
+   ]
+  },
+  {
+   "id": "I-346",
+   "raw": "T03-4",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Lend The Night Shift Your PC",
+   "pitch": "A reg who owns a desktop lends it to the library overnight, his machine solves ClubWPT flops, and every answer it adds names the machine that solved it and the second machine that checked it.",
+   "fields": {
+    "The moment": "A Pio owner leaves his PC running one Friday night. Saturday morning the app says \"your PC added 212 flops to the ClubWPT book; 209 passed the check, 3 were thrown out\", and later at the practice table an answer reads \"solved by a reader's PC, confirmed on BigOma\". He stops being a customer of the library and becomes one of the people who build it, and the library grows faster than one PC ever could.",
+    "Grows from": "the library's checking chain, already built: tools/solve9/run.js writes deterministic files whose stamp pins every input's sha256 plus host and runner (\"host\": \"BigOma\", \"runner\": 8), tools/solve9/accept.js re-checks stamps, range rebuild, row sums and the nut-fold sanity, and the manifest stores each file's sha256; tools/solve9/plan.json already hands out (line, flop) jobs that runners skip when they are on disk; STATUS.md's measured ceiling (3.54% exact-hit share, 1,755 canonical flops per line, a full library ~710 MB) is a compute problem (ROADMAP D: library files accepted per week) · COMPARISON \"Library breadth\" (Far behind) and \"Cost\" ($0 with your own compute)",
+    "Borrowed from": "Lichess fishnet: volunteers' machines run the analysis, the server hands out jobs and checks what comes back, and the analysis credits nobody's wallet.",
+    "First slice": "Two of Levi's own machines (BigOma and the Pi or a laptop) run the same plan.json slice; accept.js takes files from the second machine only when a re-solve of a random 1 in 20 on BigOma matches its sha256.",
+    "Only me": "yes"
+   },
+   "branch": "Check it yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: library breadth is \"Far behind\" and this is a real compute lever, but it needs other people's machines · ripens with a second user. Levi's own second machine could run the card's sha256 check sooner if it's fast enough to matter."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-347",
+   "raw": "T03-5",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Five Seeds, One Verdict",
+   "pitch": "Every baked drill and Ladder spot is priced by five independent table-model runs, and the reveal says whether they agreed or split.",
+   "fields": {
+    "The moment": "The reg answers a turn call in a Ladder drill. The reveal says \"5 of 5 runs say call, worth +7.8 to +8.8 BB\". On the next drill: \"3 of 5 say call, 2 say fold: the engine can't separate these yet\". He has paid for years for answers that never told him when two runs of the same solver disagree.",
+    "Grows from": "tools/multiseed-price.js (SEEDS_K = 5, seed-spread interval; it found drill 70 at +4.09 on one seed and +7.8 to +8.8 on three others, each wearing a false ±0.7 \"95%\"), poolbr's per-option lo/hi, and the preflop pool stamp's six seeds 201–206 with tools/merge-seeds-deviation.js (ROADMAP A: baked spots carrying a seed-agreement count) · COMPARISON \"Accuracy shown to the user\", \"Proof the exploit wins\"",
+    "Borrowed from": "own",
+    "First slice": "Run multiseed-price over the baked ClubWPT postflop drills one night, store picks-per-seed in the drill data, and show \"N of 5 agree\" on the reveal.",
+    "Only me": "no"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [
+    "T12"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: I-380 carries the same 'did the re-run agree' honesty; ripens if the drill seeds keep splitting."
+   ]
+  },
+  {
+   "id": "I-348",
+   "raw": "T03-6",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Every Pot Type Graded",
+   "pitch": "Every kind of pot in the app wears a public quality grade from Stub to Featured, built only from what the engine has already proved there, with the checklist for the next grade written underneath.",
+   "fields": {
+    "The moment": "The reg opens the Library page and scrolls. \"BTN vs BB single-raised: Featured: solved overnight on 182 flops, median 0.27% off, survives a wrong table model, claims sourced.\" \"SB vs BB limped: Start: 196 flops thrown out, live phone answer only. Needs: flops under the 1% bar.\" He has never seen a solver grade itself pot by pot, and he trusts the Featured grade more because the Start grade is there too.",
+    "Grows from": "per-line stats already in data/club-flop-lib/manifest.json (files per line, exploitPct per file), rejects.json per line, E013 summary.json by_spot_type and by_rung (never_flip, joint_flip_pct), trust-gate.js rules and which claims C1–C8 pass, grade.js provenance kinds (ROADMAP A: pot types with a grade and its checklist) · COMPARISON \"Accuracy shown to the user\", \"Library breadth\"",
+    "Borrowed from": "Wikipedia's article quality scale (Stub, Start, C, B, GA, A, Featured) with the written criteria for each step.",
+    "First slice": "A build script that writes one grade per library line from the manifest and rejects (Stub/Start/B/Featured only), shown as a list in the Solver section.",
+    "Only me": "yes"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [
+    "T11"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator (2 tasters reached it): overlaps I-339/I-357; ripens when per-line manifest stats exist so grades aren't mostly Stub."
+   ]
+  },
+  {
+   "id": "I-349",
+   "raw": "T03-7",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Table Model Cites Its Sources",
+   "pitch": "The \"vs this table\" answer links to its own sources: each habit of the pool model shows the real number it is matched to, and each one with no source wears \"citation needed\".",
+   "fields": {
+    "The moment": "The reg doubts the exploit answer (call wider vs the maniac) and taps the label. He sees: \"Plays 35.6% of hands. Real ClubWPT: 32–40% [source]. In range.\" \"Calls down wide vs a maniac: CLUBWPT B4 + GTO Wizard blog [claim C4, passes].\" \"Folds to a river raise when passive: folk wisdom, unquantified [citation needed].\" He can see exactly which part of the table answer is measured and which is believed.",
+    "Grows from": "data/pool-check.json (each pool stat with its band, per-seed value, n = 160,000, inBand), tools/score/v8/claims.md (C1–C8 with sources such as \"CLUBWPT B6 (folk wisdom, unquantified)\" and \"URL UNVERIFIED\"), research/micro-pool-2026-12-09.md, and the trust gate's withheld-claim notes in js/trust-gate.js (ROADMAP A: pool habits shown with a source or \"citation needed\") · COMPARISON \"Pool model\" (lever: source the unsourced rec postflop bands) and \"vs this table answer\"",
+    "Borrowed from": "Wikipedia's \"citation needed\", plus the numbered footnote that takes you to the source.",
+    "First slice": "A static \"Where the table model comes from\" sheet generated from pool-check.json and claims.md, reached from the \"vs this table\" label after he acts.",
+    "Only me": "yes"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: honest and nearly free (pool-check.json and claims.md exist), but it's a sheet to read · ripens as the detail behind pick 4's \"who's in the pot\" dot, together with I-392."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-350",
+   "raw": "T03-8",
+   "taster": "T03",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Run It Yourself",
+   "pitch": "Any library answer can be re-solved by the reg on his own PC with one command, and it comes out byte-for-byte identical, so he never has to take the answer on trust.",
+   "fields": {
+    "The moment": "A doubting Pio owner reads \"BTN vs BB limped, 5-2-2: check 54%\". He copies a line off the answer, runs it on his own desktop overnight, and in the morning his file's fingerprint matches the app's. Now he believes every other answer too, and he tells his study group.",
+    "Grows from": "every library stamp already says seed \"deterministic (no RNG; fixed leaf-sample rotation)\", pins the sha256 of every input (SOLVE-SPEC.md, solver.js, kernels.wasm, preflop-8.bin.gz...), the commit, backend and host; the manifest holds each file's sha256; tools/solve9/run.js and accept.js already re-check stamps against HEAD (ROADMAP A: answers anyone can reproduce) · COMPARISON \"Accuracy shown to the user\" and \"Cost\" ($0 with your own compute)",
+    "Borrowed from": "Lichess's open analysis: the engine and its settings are public, so anyone can re-run a cloud eval and get the same number.",
+    "First slice": "One documented command that re-solves a single (line, flop) with tools/solve9/run.js, and a proof that a second machine gives the same sha256 on 10 library files.",
+    "Only me": "no"
+   },
+   "branch": "Check it yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: proof of determinism is worth having internally (I-391's note relies on it), but nobody in the house will rerun a flop · ripens with a second user. Its 10-file sha256 proof can run as a one-off check any night."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-351",
+   "raw": "T04-1",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "next",
+   "title": "The Answer Label",
+   "pitch": "Every answer carries the same fixed four-row panel, like a nutrition label, and nothing else is allowed to sit beside it.",
+   "fields": {
+    "The moment": "A reg who pays for a solver finishes a hand and the reveal opens on a small boxed panel, identical to the last one: ANSWER (fold), COST IF WRONG (8.3 BB), HOLDS AT ANY TABLE (no, depends), HOW SURE (solved to 0.3%). He flips two hands back and forth and reads both panels in one glance, because the rows never move. The rest of the reveal sits below the fold.",
+    "Grows from": "The Today reveal top block (the Right/+BB card, \"NEXT TIME ... table model\" chip) and the trust gate's \"not trusted here yet\" state, which become the fourth row of the panel (ROADMAP A: answers he can trust; COMPARISON row \"Accuracy shown to the user\")",
+    "Borrowed from": "FDA Nutrition Facts label: fixed rows, fixed order, same on every package, so comparison needs no reading.",
+    "First slice": "Render the four rows on the Today reveal from fields the reveal already has, with \"n/a\" shown rather than a row ever being dropped.",
+    "Only me": "no"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a layout shell; ripens when I-360, I-399 and the trust gate give it rows nobody else has."
+   ]
+  },
+  {
+   "id": "I-352",
+   "raw": "T04-2",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "next",
+   "title": "Below The Noise",
+   "pitch": "When the gap between two options is smaller than the solve's own error, the app shows no BB number at all and says \"no difference we can measure.\"",
+   "fields": {
+    "The moment": "Priya-style reg gets a flop call versus fold where the engine's answer is 0.4 BB apart on a solve good to 0.5 BB. Instead of \"+0.4 BB\", the reveal shows two options side by side in the same colour and the words \"too close to call.\" He stops arguing with the app about a coin flip, and trusts the +8.3 BB it does show elsewhere a little more.",
+    "Grows from": "The solve-accuracy figure behind the trust gate (e.g. library median 0.28% of pot) and the per-option BB lines in the reveal bars (ROADMAP A: answers he can trust; COMPARISON row \"Accuracy shown to the user\")",
+    "Borrowed from": "Tufte's data-ink: erase any mark that carries no information; a number inside its own error carries none. Syzygy's refusal to rank equal results.",
+    "First slice": "Hide the BB figure and grade chip on any spot where the top two options differ by less than the stored solve error, show \"too close to call\".",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-360",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-353",
+   "raw": "T04-3",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "next",
+   "title": "Raked Out",
+   "pitch": "A spot where the solver line wins before rake and loses after it gets its own stamp and the answer \"fold: the rake eats it.\"",
+   "fields": {
+    "The moment": "He calls a flop bet with a hand the $200 solver would happily continue. The reveal says \"Wins 0.6 BB before rake. The 5% rake takes 0.9. Fold.\" He had never seen that on a solver, because theirs ignore ClubWPT's cap. He tells his home-game friend this one.",
+    "Grows from": "The rake-aware ClubWPT flop library (5% cap, stamped overnight solves) and its raked/unraked solves (ROADMAP A: answers he can trust; COMPARISON row \"Rake structures\")",
+    "Borrowed from": "Syzygy's \"cursed win\": a position that wins on paper and is drawn by the rules of the room.",
+    "First slice": "Flag library nodes where the best action's EV flips sign between rake=0 and rake=5%, and show the one-line stamp on the reveal for those.",
+    "Only me": "no"
+   },
+   "branch": "The rake's own answer",
+   "echoes": [
+    "T02"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: real ClubWPT-only edge, and the sentence \"the rake eats it\" is the one he'd repeat to friends. But a sign flip in the best action's EV may be rare: rake-compare measured shifts of about 2 points in fold frequency, not flips · ripens when one pass over the ~430 raked/unraked pairs counts the flips. If there are dozens, it's a cheap reveal stamp and I-394's exam spots in one build. If there are a handful, it's I-345's grey \"without rake\" line instead."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-354",
+   "raw": "T04-4",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "next",
+   "title": "A Draw Is A Word",
+   "pitch": "Options whose values are inside a tiny gap of each other are all shown as \"Draw: any of these,\" never as a right and a wrong.",
+   "fields": {
+    "The moment": "Three plays at a 4-way flop are within 0.2 BB of each other. He taps the least popular one and the reveal does not go red; it says \"Draw: all three are fine here,\" and the only thing it grades is that he did not fold. He relaxes into the decisions that actually have a loser.",
+    "Grows from": "The green coach pick and grade chips in review panels, and the existing option list priced in BB under \"More: every option in BB\" (ROADMAP F: frictionless face; COMPARISON row \"Play vs bots with feedback\")",
+    "Borrowed from": "Syzygy WDL: tablebases store win, draw or loss, not a score, because that is all the position's truth supports.",
+    "First slice": "When the gap to the best option is under a set tolerance, show the chip \"Draw\" instead of -x BB; face change only, the stored grade is untouched.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-360",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-355",
+   "raw": "T04-5",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Proof Or Depends",
+   "pitch": "Before the answer opens he taps one of two buttons: \"holds at any table\" or \"depends on who's there.\"",
+   "fields": {
+    "The moment": "A flop spot is dealt. Before the reveal he taps \"depends.\" The reveal opens with the answer and one banner: \"Held at every table we tried, you were wrong about that.\" Over weeks a small count grows: how often his sense of what's table-proof was right. He starts looking at the pool, not just his cards.",
+    "Grows from": "The E013 sturdy-vs-fragile labelling of Ladder spots (65% hold, 35% hinge on how lightly the pool calls) and the \"table model\" chip (ROADMAP B: the rating; COMPARISON row \"Reading opponents\")",
+    "Borrowed from": "Chessable MoveTrainer's \"play the move from memory before it shows you\" (my own seat's diet) pointed at the sureness, not the move.",
+    "First slice": "One two-button prompt before the reveal on Ladder spots that already carry a sturdy/fragile label; log his hit rate, no rating effect.",
+    "Only me": "no"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [
+    "T12"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator (2 tasters reached it): precursor to I-381/I-394; ripens if the Sturdiness Flight doesn't ship."
+   ]
+  },
+  {
+   "id": "I-356",
+   "raw": "T04-6",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Reveal Wears Down",
+   "pitch": "Each part of the reveal he never opens for weeks stops being drawn, until the screen is only what he actually reads.",
+   "fields": {
+    "The moment": "Three months in, his reveal is a third of its original height: the answer, the cost and the sureness. The Odds bar is gone because he never touched it; a pinch brings it back. A beginner's phone shows the full version; his is nearly bare, and he can tell exactly why.",
+    "Grows from": "The Today reveal blocks (Hand, Spot, Odds, Because, NEXT TIME, \"More:\" line) and the progress he already makes visible (ROADMAP F: frictionless face; COMPARISON row \"Polish\")",
+    "Borrowed from": "Tufte's data-ink ratio taken as a process: erase non-data ink, then erase redundant data ink, applied per user from his own taps; Anki's \"one fact per card\" pruning.",
+    "First slice": "Count opens per reveal block for a user; after 30 reveals auto-collapse any never-opened block behind a one-tap \"show\".",
+    "Only me": "yes"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominated; trimmed by host: a Phase F face idea, better for direction 4's thumb-only round."
+   ]
+  },
+  {
+   "id": "I-357",
+   "raw": "T04-7",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Closed Book",
+   "pitch": "Where overnight solves reach a proven answer for a whole family of ClubWPT spots, the app stamps them \"closed\" and stops drilling them as unknowns.",
+   "fields": {
+    "The moment": "A year in, a \"Closed\" shelf shows river nodes the PC has solved to exactness against the pool, each with a date, and each simply an answer he either has or doesn't. The $200 reg sees a shelf that never changes for a spot, only grows, and the app says \"nothing more to learn about the engine here, only about you.\"",
+    "Grows from": "The nightly solve loop, the library coverage gauge and the trust gate's \"trusted / not trusted\" states (ROADMAP D: depth; COMPARISON row \"Postflop accuracy (pre-solved)\")",
+    "Borrowed from": "Syzygy endgame tablebases: positions solved completely, the answer is proven and stays proven; the base only grows by whole piece-count layers.",
+    "First slice": "Mark library nodes whose solve error is under a tight bar as \"closed\" in the data, show a count on the Leaks page and skip them from the \"engine unsure\" lists.",
+    "Only me": "yes"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: 'closed' claims a proof an overnight solve can't give yet; ripens once an honest 'closed' bar is defined (see I-402)."
+   ]
+  },
+  {
+   "id": "I-358",
+   "raw": "T04-8",
+   "taster": "T04",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Five Seats, One Hand",
+   "pitch": "The answer to any spot is drawn as five tiny identical panels, one per table type from tight to loose, side by side.",
+   "fields": {
+    "The moment": "He opens a spot and sees five small panels, each one word (bet, bet, bet, check, check) and a face for the table type. The two that disagree tell him in half a second that this one depends. No bar, no axis, no sentence; the row is the whole explanation.",
+    "Grows from": "The pool model's five archetypes and the vs-this-table answer, plus the 24 pool versions behind E013 (ROADMAP E: ceiling; COMPARISON row \"Pool model\")",
+    "Borrowed from": "Tufte's small multiples and sparklines: the same tiny graphic repeated, so comparison needs no legend.",
+    "First slice": "For Ladder spots with E013 data, render one row of five word-sized answers under the reveal.",
+    "Only me": "no"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: shows disagreement without price or reason; ripens when five archetype answers are stored for most spots."
+   ]
+  },
+  {
+   "id": "I-359",
+   "raw": "T09-1",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "next",
+   "title": "Line Movement",
+   "pitch": "Every library answer shows how it moved as the overnight solves deepened, so a reg sees which answers have settled and which are still drifting.",
+   "fields": {
+    "The moment": "A reg opens a flop spot he argues about with his own solver. Under the answer a thin strip reads \"Check 61% (first solve) -> 48% (deeper) -> 47% (rake added)\" with a flat tail. He thinks: this one has closed. Next spot the strip is still jumping, and the line says \"still moving, treat as a lean\".",
+    "Grows from": "ClubWPT flop library v1 and v2 stamped solves (tools/solve9, SOLVE-SPEC.md stamps) and the trust gate \"not trusted here yet\" (ROADMAP A: share of answers marked settled; COMPARISON row \"Accuracy shown to the user\")",
+    "Borrowed from": "Pinnacle opening vs closing line: the move between the two is the information; a line that stopped moving is the sharp one.",
+    "First slice": "For the flops that exist in both v1 and v2, store both frequency vectors and show a one-line strip with the gap in percentage points on the reveal.",
+    "Only me": "yes"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: I-344/I-380 show reliability more directly; ripens when v1/v2 overlap is large or the settled signal is needed to earn stars."
+   ]
+  },
+  {
+   "id": "I-360",
+   "raw": "T09-2",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "next",
+   "title": "Too Close To Call",
+   "pitch": "When two actions sit inside the solve's own error, the reveal says \"too close to call\" instead of picking a winner.",
+   "fields": {
+    "The moment": "He checks a flop that the app says is worth 0.1 BB less than betting. Beside the grade chip a thin band shows both actions' EVs as overlapping bars and the words \"within the engine's error: either is fine\". A reg who has been told \"mistake\" by other tools for 0.05 BB gaps feels, for the first time, respected.",
+    "Grows from": "the grade chip and EV per action on the coach reveal, and the %-of-pot accuracy each solve already carries (ROADMAP A: grades that are only called past the error; COMPARISON row \"Postflop accuracy\")",
+    "Borrowed from": "Lichess/Stockfish only labels inaccuracy/mistake/blunder past a centipawn loss threshold; 538's bands that refuse to name a favorite inside the margin.",
+    "First slice": "On library-backed reveals, show the band as a display only beside the existing grade, sized from the stamped % of pot, and tag gaps smaller than it.",
+    "Only me": "no"
+   },
+   "branch": "Too close to call",
+   "echoes": [
+    "T04",
+    "T12"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-361",
+   "raw": "T09-3",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "next",
+   "title": "Rake-Free Ghost",
+   "pitch": "One toggle shows the answer a rake-free solver would give for the same spot and what following it would have cost at ClubWPT's rake.",
+   "fields": {
+    "The moment": "A reg looks at a marginal turn probe and taps \"ghost\". The usual rake-free line appears in grey, \"bet 40%\", beside the real one, \"check 70%\", with \"Following the rake-free line here costs 0.6 BB\". He realizes his $200 tool has been quietly wrong at this site all year.",
+    "Grows from": "rake-aware postflop solves and library v2 (raked 5% cap 6 BB) beside the v1 files (COMPARISON row \"Rake structures\" Ahead for ClubWPT) (ROADMAP A: answers he can trust at his site)",
+    "Borrowed from": "Pinnacle de-vigged lines: strip the house cut to see the true price, then price the cut itself.",
+    "First slice": "For flops solved both with and without rake, show both frequencies and the BB difference on the reveal behind one toggle.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-345",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-362",
+   "raw": "T09-4",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Number Worth Knowing",
+   "pitch": "A reverse index lists each pool habit (river call rate, flop fold rate) with how many of his spots hinge on it, so he knows what to go and measure.",
+   "fields": {
+    "The moment": "Before a session he opens the \"pool sheet\" and sees \"Cal calls the river 64% (51 cards, plus or minus 9). 22 of your 114 Ladder spots flip below 52%.\" One line says \"watch this at the real table afterwards\", with no entry of hands, just a number to check in his head or a profile card. He sits down with one job.",
+    "Grows from": "E013 sturdy-vs-fragile results (research/optimal/experiments/e013-model-risk) and the five pool archetypes with sourced bands in research/micro-pool-2026-12-09.md (ROADMAP A: pool model sourced; COMPARISON row \"Pool model\")",
+    "Borrowed from": "Morningstar fact sheets and 538 intervals: every input shown with its sample size and range, and what the output depends on.",
+    "First slice": "For three habits, count the fragile spots that flip on each one from existing E013 output and show a three-row sheet with n and interval.",
+    "Only me": "yes"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a reference sheet, mostly recounts E013; ripens when pool habits have real sample sizes from profile cards."
+   ]
+  },
+  {
+   "id": "I-363",
+   "raw": "T09-5",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Two Win Rates",
+   "pitch": "His results line and his decisions line are drawn together with a widening cone, so he sees how many hands it takes before results mean anything.",
+   "fields": {
+    "The moment": "After a brutal 187-hand night showing -759 BB, he opens Progress. The results line is a wide fog that includes plus and minus; the decisions line, priced in BB against the answers, is a narrow band sitting above zero. The caption: \"Results need about 9,000 more hands to say anything. Your decisions already do.\"",
+    "Grows from": "the per-decision ledger with cost (js/ledger.js) and the session Net line on Home and the paired-sim CI in gauge v8 (ROADMAP B: rating confidence; COMPARISON row \"Proof the exploit wins\")",
+    "Borrowed from": "538 fan charts, and poker's all-in-EV graph, with the band drawn from sample size.",
+    "First slice": "Draw both lines for the last 20 sessions from the ledger with a plain standard-error cone on the results line only.",
+    "Only me": "yes"
+   },
+   "branch": "Around the edges",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: it answers \"am I winning?\", but the approved I-045 (Cards Took, You Took) and I-247 (The Mimic) already own that question · ripens as a view inside I-045, not a new chart on Progress."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-364",
+   "raw": "T09-6",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Engine's Own Calibration",
+   "pitch": "The engine publishes its own track record: when it predicted +X BB for a play, how close the overnight simulation came.",
+   "fields": {
+    "The moment": "A skeptical reg opens an \"engine record\" page. A scatter shows predicted vs simulated BB for 2,000 spots hugging a diagonal, with a red patch where the vs-this-table model overpromised: \"multiway river bluff-catches: predicted +3.1, simulated +1.4\". He trusts it more for having been shown the miss.",
+    "Grows from": "gauge v8 paired sim (+25.3 BB/100, 95% CI [11.1, 39.5]) and the trust gate claims C1-C8 (6/8 passing) (ROADMAP A: claims passing; COMPARISON row \"Proof the exploit wins\")",
+    "Borrowed from": "538 reliability diagrams scoring forecasts against outcomes; Morningstar publishing its rating's own hit record.",
+    "First slice": "Plot predicted vs paired-sim BB for the spots the C1-C8 claims already test.",
+    "Only me": "no"
+   },
+   "branch": "The engine's track record",
+   "echoes": [
+    "T12"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a predicted-vs-simulated scatter is \"looking at data\", and his palate leans away from that · ripens as a single line inside I-385 (\"our Sure answers held up N of 100\"), not as a chart."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-365",
+   "raw": "T09-7",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Open Library",
+   "pitch": "The stamped ClubWPT library ships as plain files with its solve logs, so any reg can audit it or load it in his own tools.",
+   "fields": {
+    "The moment": "A reg downloads one flop file and opens the log: rake, tree, iterations, % of pot, date, the pool model hash. He cross-checks one line against Pio, finds it within 0.4% of pot, and posts it in a forum. A hundred regs arrive from that post, each wanting the hands the library doesn't cover yet.",
+    "Grows from": "library v2 files, SOLVE-SPEC.md stamping rules and the Library screen (ROADMAP D: spots covered; COMPARISON rows \"Library breadth\", \"Cost\")",
+    "Borrowed from": "Pinnacle's openness about its lines being bet into; open data sets in chess (Lichess publishes every game).",
+    "First slice": "One zip of 20 flops with a plain readme and the stamp fields; no accounts, nothing paid.",
+    "Only me": "no"
+   },
+   "branch": "Check it yourself",
+   "echoes": [
+    "T10"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: giving the library away weakens 'worth more'; ripens when coverage is broad enough for a sample to be a pitch."
+   ]
+  },
+  {
+   "id": "I-366",
+   "raw": "T09-8",
+   "taster": "T09",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Wizard Against The Pool",
+   "pitch": "He pastes a solver's strategy for a spot and the app prices it against the loose pool, in BB per 100.",
+   "fields": {
+    "The moment": "A reg pastes the GTO Wizard frequencies for a 3-bet pot. The app runs it as hero against the 40-regular pool model overnight and reports in the morning: \"Balanced here earns +2.1 BB/100 at ClubWPT. The vs-this-table line earns +9.4. The gap is how light the pool calls.\" He now has a number for what his $200 does not know, in his own spot.",
+    "Grows from": "the node-lock Lab and the best-response engine (Lab screen, paired sim) and the Balanced vs vs-this-table separation (ROADMAP D: solver depth; COMPARISON rows \"Node-locking\", \"vs this table answer\")",
+    "Borrowed from": "closing-line-value backtests, where a bettor's historical picks are re-priced at the closing line; here an outside strategy is re-priced against the pool.",
+    "First slice": "Accept a strategy as a frequency table for one flop spot, run the existing best-response comparison, and print the BB gap.",
+    "Only me": "yes"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the most literal answer to the seat, but Levi doesn't own GTO Wizard, and pasting frequency tables is typing his palate pushes away. It's also the same branch as pick 2 · ripens with a second user who owns a solver, or as a Lab feature fed by the app's own Balanced file (Balanced vs vs-this-table, priced against the pool, with nothing pasted)."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-367",
+   "raw": "T10-1",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "next",
+   "title": "A Setup Sheet For Your Solver",
+   "pitch": "Every library answer gets a \"check it yourself\" sheet: the exact board, pot, stacks, rake, bet sizes and ranges, plus our numbers, laid out so a reg can rebuild it in his own solver in five minutes.",
+   "fields": {
+    "The moment": "A reg at his desk opens a flop answer in the app, taps \"Check it\", and sees a plain sheet: 100 BB, 5% rake capped at 6 BB, bet sizes 33/75/all-in, both ranges as pasteable text, and \"we say bet 33% 61% of the time, 0.28% of the pot exploitable\". He rebuilds it in his own solver while the coffee is hot, and either gets the same frequencies or knows exactly which line to argue with.",
+    "Grows from": "the ClubWPT flop library v2 stamped overnight solves (the rake/size stamp in SOLVE-SPEC.md) and the answer card on the coach reveal (ROADMAP A: share of library answers whose setup can be rebuilt from the sheet; COMPARISON row \"Postflop accuracy (pre-solved)\")",
+    "Borrowed from": "Two Plus Two solver threads: a claim is only taken seriously once the poster gives the exact setup so someone else can rerun it.",
+    "First slice": "One \"Check it\" button on the flop reveal that opens a text sheet built from the fields already stamped in the library file; no new solve.",
+    "Only me": "no"
+   },
+   "branch": "Check it yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: serves the imagined reg exactly, but Levi doesn't run a desktop solver, and it echoes the earlier \"Answer Ticket\" pitch · ripens with a second user who owns one, or as a tap on pick 4's \"Balanced answer\" row that shows the stamp in plain words."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-368",
+   "raw": "T10-2",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "next",
+   "title": "One Honest Number Per Answer",
+   "pitch": "Every answer carries a single \"solve figure\", built from a frozen published formula, that combines how much of the pot is still exploitable, whether the river was played out, and how much the answer leans on the pool model.",
+   "fields": {
+    "The moment": "Two regs in a chat argue about a spot, and one types \"that's a 91 on the app, the other one's a 64\". The 91 means the engine is sure and the setup was complete; the 64 means it is depth-limited and pool-dependent. They stop arguing about adjectives and start arguing about the 64's reason line.",
+    "Grows from": "the trust gate (\"not trusted here yet\") and the % of pot shown on live and library answers, plus E013 sturdy/fragile marks (ROADMAP A: the number of answers that carry a figure; COMPARISON row \"Accuracy shown to the user\")",
+    "Borrowed from": "Daily Racing Form Beyer Speed Figures: one number from a formula everyone can read, adjusted by a published daily variant, then argued from.",
+    "First slice": "Define the formula on one page, compute the figure for the existing 3,915-flop library from fields already on file, and show it as a small chip on the reveal.",
+    "Only me": "yes"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: blends three signals into one number, edging toward a faked number; ripens after each part has shown alone."
+   ]
+  },
+  {
+   "id": "I-369",
+   "raw": "T10-3",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "next",
+   "title": "The Corrections Column",
+   "pitch": "A plain page lists every answer the engine has changed after a re-solve, with the old answer, the new answer, why, and what the change would have cost in BB, printed the way a magazine prints a correction.",
+   "fields": {
+    "The moment": "A reg who remembers a spot from last month opens the app and finds it on the page: \"Dec 14: raked solve replaced the unraked one; check on K72 flips from 40% to 55%; worth 0.6 BB per hundred of those spots.\" He believes the rest of the app a little more, because it was willing to print its own error.",
+    "Grows from": "the library versions v1 to v2 (2026-12-09 to 2026-12-14), the ledger of past grades (js/ledger.js) and the \"regraded\" cost of an answer that changed (ROADMAP A: the share of changed answers with a printed reason; COMPARISON row \"Accuracy shown to the user\")",
+    "Borrowed from": "Consumer Reports prints corrections and retested-model notices as their own column rather than quietly editing the review.",
+    "First slice": "One static list built by diffing library v1 against v2, with the plain reason line, shown from Settings.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-341",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-370",
+   "raw": "T10-4",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Bought And Tested",
+   "pitch": "Overnight the PC runs a sample of library spots through a second, open-source solver the app did not write, and the app prints how often the two agree and shows the spots where they don't.",
+   "fields": {
+    "The moment": "A reg opens the \"Tested\" page and reads: \"400 flops re-solved by a different engine: 94% within 1% of pot, 6% not, here are the 24\". He taps one of the 24 and sees both answers side by side, and thinks \"okay, they showed me where they're wrong.\"",
+    "Grows from": "the overnight solve harness in tools/solve9 and the library's per-spot exploitability stamp (ROADMAP A: share of sampled library spots that an outside engine reproduces; COMPARISON rows \"Postflop accuracy (pre-solved)\" and \"Accuracy shown to the user\")",
+    "Borrowed from": "Consumer Reports buys the product at retail and tests it in its own lab, never on the maker's word.",
+    "First slice": "Pick one free open-source solver, run 50 library flops through it, and write one page with the agreement rate and the disagreements.",
+    "Only me": "no"
+   },
+   "branch": "Check it yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: needs an open-source second solver on the PC; ripens when one runs the ClubWPT tree."
+   ]
+  },
+  {
+   "id": "I-371",
+   "raw": "T10-5",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Two Halves Of The Pool",
+   "pitch": "A \"sturdy\" stamp only stays if a second pool model, built from the other half of the 51 real ClubWPT profile cards, gives the same answer.",
+   "fields": {
+    "The moment": "A reg looks at a sturdy Ladder spot and sees \"Held under both halves of the pool: built from 25 cards and again from 26.\" On a fragile spot he sees \"Flips with the other half: depends on how lightly these players call.\" He now knows which answers a different sample of the same players would have broken.",
+    "Grows from": "E013 sturdy vs fragile spots (research/optimal/experiments/e013-model-risk), the 51+ profile cards behind the bots, and the \"Depends on the table\" marks on 40 Ladder spots (ROADMAP A: the share of sturdy stamps that survive a split-half check; COMPARISON row \"Pool model\")",
+    "Borrowed from": "split-half reliability, the standard test in psychometrics and any replication study; own use for solver answers.",
+    "First slice": "Split the profile cards at random twice, rebuild the pool model each time, and rerun E013 on 20 of the sturdy Ladder spots.",
+    "Only me": "no"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: quiet back-end check; ripens when I-376 ships and the stamp has a price to sit beside."
+   ]
+  },
+  {
+   "id": "I-372",
+   "raw": "T10-6",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Pick Sheet",
+   "pitch": "Before the overnight sims run, the app publishes dated, sealed predictions (\"vs this table beats Balanced against Kim-type by 6 to 12 BB/100\"), then prints the result next to the prediction and keeps the hit rate.",
+   "fields": {
+    "The moment": "A reg opens the page on Friday and sees Thursday's prediction, its seal date, and the result: \"Predicted 6 to 12, came in at 9.4.\" Three weeks in, the page says the engine's forecasts landed in range 11 of 13 times, and he treats a miss as information instead of an insult.",
+    "Grows from": "the gauge v8 paired-sim +25.3 BB/100 [11.1, 39.5] and the overnight PC runs; claims list C1 to C8 in research/micro-pool-2026-12-09.md (ROADMAP A: share of engine forecasts that land in their stated range; COMPARISON row \"Proof the exploit wins\")",
+    "Borrowed from": "the handicapper's published pick sheet: picks are posted before the race, the track record is public, and nobody argues with a record.",
+    "First slice": "Write predictions for the next three overnight sims into a dated, hashed text file, run them, and print each next to its prediction.",
+    "Only me": "yes"
+   },
+   "branch": "The engine's track record",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: same honesty as I-364 as sealed forecasts; ripens when overnight sims run on a schedule and weeks of sealed predictions exist."
+   ]
+  },
+  {
+   "id": "I-373",
+   "raw": "T10-7",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Anchor Player",
+   "pitch": "A known-strong player, a friend of the family who beats the game, plays the frozen exam and check-up spots once, and the Table Rating must put him above Levi and below a solver-perfect line, or the app flags the exam as untrusted.",
+   "fields": {
+    "The moment": "Levi's friend from the Thursday game, who has won at this stake for years, sits down for twenty minutes on the family iPad and takes the exam. The page shows his rating, 1710, and a line: \"Beats Levi by 380 points. The rating passed the sanity check.\" A reg reading the page sees that the number was checked against a person.",
+    "Grows from": "the frozen exams in js/exams.js, the weekly held-out check-up, the Table Rating and its stage thresholds (ROADMAP B: the rating gap between a known winner and a known loser; COMPARISON row \"Reading opponents\" and Table Rating)",
+    "Borrowed from": "Beyer figures were validated against horses with known form; chess ratings are anchored to players with titles. Own use: a human reference point for the rating.",
+    "First slice": "One friend plays the 20 frozen check-up spots on a separate profile; the app prints the rating he lands on and whether it passes the gap check.",
+    "Only me": "no"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: one friend is one data point; ripens when several known winners and losers can sit the exam."
+   ]
+  },
+  {
+   "id": "I-374",
+   "raw": "T10-8",
+   "taster": "T10",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Open Shelf",
+   "pitch": "The app publishes the whole pool-aware ClubWPT 8-max library as a plain download, with setup, answers and checksums, plus a small page any reg can open to re-solve a river spot himself and watch it land on our number.",
+   "fields": {
+    "The moment": "A reg who owns PioSolver downloads the shelf on Sunday night, loads three hundred spots into a spreadsheet next to his own output, and on Monday posts \"found four where they're off, the other 296 match.\" The app has become a reference people check their own work against, which is the opposite of a black box.",
+    "Grows from": "the overnight library (tools/solve9), the river CFR+ solver already verified against exact LP, and the stamps in SOLVE-SPEC.md (ROADMAP D: spots published with checksums; COMPARISON rows \"Library breadth\" and \"Cost\")",
+    "Borrowed from": "Beyer-style open method: the formula and inputs are public so any handicapper can reproduce the figure; Two Plus Two reproducibility culture.",
+    "First slice": "Export 100 library spots with stamps and checksums to one CSV, plus a static page that re-solves a river spot in the browser from its row.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-365",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-375",
+   "raw": "T11-1",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "next",
+   "title": "Too Close To Matter",
+   "pitch": "When two plays are within a few tenths of a BB of each other, the app says \"too close to matter\" and grades him right for saying so, so he learns which spots aren't worth his study time.",
+   "fields": {
+    "The moment": "Dana, three years in, a reg who used to spend Sunday nights staring at 52/48 splits in her old solver, gets a turn spot and taps the new third button, \"Too close to call\", instead of Bet or Check. The reveal agrees: \"Right. Check and bet are 0.2 BB apart here; either is fine. Spend your study on the river.\" She says it's the first tool that told her which answers to stop memorising.",
+    "Grows from": "the \"EV per action\" lines on the coach reveal and the \"Right +8.3 BB vs calling / 0 lost … 20+ BB lost\" bar on Today, which already price every option; a spot whose best and next-best sit under a fixed gap gets the \"too close\" answer (ROADMAP A: no answer shown that the engine doesn't believe; COMPARISON: Accuracy shown to the user)",
+    "Borrowed from": "Court of Master Sommeliers deductive tasting: a confident \"I can't tell between these two\" is a sound conclusion, and calling only what the glass supports is the skill being tested.",
+    "First slice": "On Today and drills only, add \"Too close\" as an answer on spots where the top two options are under 0.3 BB apart (and under the % of pot the answer's own accuracy allows); grade it right there, and wrong everywhere else.",
+    "Only me": "yes"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a new grading rule that asks him to call a tie before it's priced; ripens when I-360's band is trusted."
+   ]
+  },
+  {
+   "id": "I-376",
+   "raw": "T11-2",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "next",
+   "title": "Win If Right, Cost If Wrong",
+   "pitch": "Every \"vs this table\" answer shows two prices side by side: what it earns if the table is what the app thinks, and what it costs if the table is tighter than that.",
+   "fields": {
+    "The moment": "Marcus, who owned PioSolver for six years, sees \"Raise: +3.1 BB if they call like we think. −0.4 BB if they don't.\" on a four-way flop, and next hand \"Bet: +1.2 if right, −2.8 if wrong.\" He folds the second exploit back to the Balanced line in his head and finally understands why some exploits are free and some are a bet on the pool.",
+    "Grows from": "E013 sturdy vs fragile (35% of Ladder spots hinge on how lightly the pool calls) and the existing pool-wrong runs behind it, plus the \"DEPENDS ON THE TABLE\" box on the Ladder reveal; the downside number is the regret of the exploit under the tighter pool setting already computed (ROADMAP A: answers he can trust, the fragile 35%; COMPARISON: \"vs this table\" answer)",
+    "Borrowed from": "own",
+    "First slice": "On the 40 marked \"depends on the table\" Ladder spots, add one line under the answer with the two BB numbers from the E013 runs (as-modelled pool vs the tightest tested pool); no new solves.",
+    "Only me": "no"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-377",
+   "raw": "T11-3",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "next",
+   "title": "Worth A Stop, Worth A Detour",
+   "pitch": "Every leak and spot family carries one of three plain study grades, \"worth a stop\", \"worth a detour\", \"worth the trip\", set by the BB at stake, how often ClubWPT deals it, and how sure the engine is about the answer.",
+   "fields": {
+    "The moment": "Priya opens Leaks after a rough week and sees her 4-way turn leak marked only \"worth a stop\" although it costs 9 BB per 100: the line under it says \"the engine is unsure here, so drilling it may teach you something it will change\". Her river-call leak, smaller but answered with full trust, says \"worth the trip\". She drills the river and the app was right to send her there.",
+    "Grows from": "\"Why you're losing\" (TOP LEAK … costs you about 127.6 BB per 100 hands) and the trust gate; the grade is BB × frequency discounted by the answer's trust, so an unsure answer can never earn the top grade no matter how big (ROADMAP C: rating climb per study minute; COMPARISON: Leaks priced in BB, top-leak focus)",
+    "Borrowed from": "Michelin Guide stars: one = worth a stop, two = worth a detour, three = worth a special journey; the guide tells you how far to travel, not just how good it is.",
+    "First slice": "A small grade chip on each leak card on \"Why you're losing\", computed from cost per 100 and whether its spots sit behind the trust gate or the \"depends on the table\" mark.",
+    "Only me": "yes"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: re-ranks leaks already priced; ripens when trust and visit counts are on the reveal and Leaks still can't steer study."
+   ]
+  },
+  {
+   "id": "I-378",
+   "raw": "T11-4",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Doubt Has An Address",
+   "pitch": "The reveal is laid out as the engine's own reasoning in fixed steps (the board, the betting, who's in the pot, the Balanced answer, the answer for this table), each step with its own \"how sure\", so he sees exactly which step the doubt lives in.",
+   "fields": {
+    "The moment": "Theo, a $200-a-month subscriber in his old life, misses a river and opens the reveal. Steps one, two and four are solid green; step three, \"Who bet: calling station, 4 in 10 sure\", is amber, and the final answer is amber only because of it. He says: \"My solver gave me one number. This told me the maths was fine and the read was the weak link.\"",
+    "Grows from": "the \"OUR READ: MP (the bettor) calling station 4 in 10 / A guess: play him as the table average\" line on the check-up, the Why card built from numbers, and the Balanced vs vs-this-table pair on the reveal (ROADMAP A: no answer shown that the engine doesn't believe; COMPARISON: Accuracy shown to the user)",
+    "Borrowed from": "Court of Master Sommeliers deductive grid: sight, nose, palate, initial conclusion, final conclusion, written in order so an examiner can point to the step where a wrong call went wrong.",
+    "First slice": "Re-cut the existing Why card into five fixed rows in that order, each with a sure/lean/unsure dot from data the reveal already has (trust gate, read confidence, accuracy % of pot); no new grades, no new numbers.",
+    "Only me": "yes"
+   },
+   "branch": "Where the answer comes from",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-379",
+   "raw": "T11-5",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Engine Wears A Belt",
+   "pitch": "The engine itself carries a belt per spot family, and a stripe is added only when overnight proof is in (a claim passes, a paired sim clears zero), on no schedule, so he always knows what rank of coach he is learning from in each kind of spot.",
+   "fields": {
+    "The moment": "Three years on, Lena opens the Spot families page and sees the engine as a brown belt with two stripes on \"river call vs a station\" but a blue belt on \"4-way turn after a check-raise\". One morning a new stripe appears on 3-way flops with a dated note, \"earned last night: held against 16,000 paired hands\". She says she trusts the brown-belt answers the way she trusted her old coach's, and treats the blue-belt ones as a sparring partner's opinion.",
+    "Grows from": "the river-model claims (\"claims passing 6/8\"), the paired sim (+25.3 BB/100, CI [11.1, 39.5]), the multiway value-bet trust gate and the overnight solve outputs in tools/solve9 that are \"invisible to him\" today (ROADMAP A and D: claims passing, solver depth per family; COMPARISON: Proof the exploit wins, Accuracy shown to the user)",
+    "Borrowed from": "BJJ belt stripes, given by the coach when he has seen it on the mats, never on a calendar; and a brown belt can still be a white belt at one position.",
+    "First slice": "A read-only \"The coach's rank\" list of the 8 sourced claims and the gated families, each drawn as a belt colour from its pass state and proof, with the date of its last stripe.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-348",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-380",
+   "raw": "T11-6",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Inspected Unannounced, Then Starred",
+   "pitch": "Overnight, the PC quietly re-solves library answers it already stamped, with a different seed, tree and pool draw and without seeing the old answer, and a spot only earns a trust star after it has been checked twice and agreed with itself; stars can be lost.",
+   "fields": {
+    "The moment": "Sam the reg sees a flop answer he drilled last month wearing a small grey star outline and the line \"re-inspected 3 times, agreed twice: 1 star\". A week later the same spot shows \"lost its star last night: a new check at a tighter pool flipped the bet to a check\". He says it was the first time a tool told him an answer was being watched, not just printed.",
+    "Grows from": "the ClubWPT flop library v2 (3,915 stamped flops over 60 lines, median 0.28% of pot) and the overnight PC solve queue in tools/solve9; re-inspection runs on spare nights after the main solve (ROADMAP A and D: accepted files, answers he can trust; COMPARISON: Postflop accuracy (pre-solved), Accuracy shown to the user)",
+    "Borrowed from": "Michelin inspectors: anonymous, pay their own bill, return more than once before awarding a star, and a star can be withdrawn the next year.",
+    "First slice": "One night re-solves 50 already-stamped flops blind; the morning writes a plain list \"agreed / disagreed\" with the BB gap, and the agreed ones get a star outline in the Spot library.",
+    "Only me": "no"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: same branch and nearly the same nightly job as pick 6 (re-solve stamped flops, write agreed or changed). Pick 6's full-depth check is the stronger test · ripens after pick 6's first 30 flops, as the star face for \"held\" (stars can be lost when a later check changes the answer)."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-381",
+   "raw": "T11-7",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Sturdiness Flight",
+   "pitch": "The top exam stops asking only \"what is the play\" and asks \"how much would you trust the play\": for each of twelve spots he says \"holds at any table\", \"depends on who's there\" or \"too close to call\", and is graded against the engine's own sturdy/fragile/close record.",
+   "fields": {
+    "The moment": "A regular from a serious study group, three years on, sits the Flight at 11 p.m. on a Sunday. He gets the actions mostly right, as he always did with his old solver, and still fails: he called four fragile spots \"holds anywhere\". The results card says \"You know the answers. You don't yet know which ones to bet your bankroll on.\" He retakes it a month later and passes, and that badge is the one his group asks each other about.",
+    "Grows from": "E013 sturdy vs fragile (65% hold, 35% hinge), the frozen exams in js/exams.js and the weekly held-out check-up (~20 spots, no hints); this becomes the Stage 4-5 exam for players who already know solver answers (ROADMAP E: stages 4-5, a Stage 4 exam that a solver owner can't pass by memory; COMPARISON: Accuracy shown to the user, Proof a leak is closed)",
+    "Borrowed from": "Court of Master Sommeliers blind tasting exam: the candidate is graded on the soundness of each deduction and on committing only as far as the evidence supports, not only on naming the wine.",
+    "First slice": "A 12-spot frozen flight drawn from the 114 E013 spots (6 sturdy, 6 fragile), one extra tap per spot to classify it, scored separately from the action; shown under All tools, outside the Table Rating.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: I-394 is the sharper version with rake; ripens as the full Stage 4 exam with I-394's rake spots folded in."
+   ]
+  },
+  {
+   "id": "I-382",
+   "raw": "T11-8",
+   "taster": "T11",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Yearly Red Book",
+   "pitch": "Once a year the app publishes a dated, frozen edition of every ClubWPT 8-max answer the engine stands behind, each with its trust stars, and keeps every past edition so anyone can see which answers gained, kept or lost their stars as the pool changed.",
+   "fields": {
+    "The moment": "January 2029, and the regulars in a Discord count down to the new edition the way chefs wait for the guide. Ellis opens it and goes straight to the \"dropped\" page: \"BB vs BTN, check-raise on low boards: two stars in 2028, one in 2029, because the pool started folding more.\" He says no solver ever told him its own answer had a history.",
+    "Grows from": "COMPARISON.md's own rule (\"when a ship moves a row, update that row's Us cell, its date and its gauge reading in the same commit\") applied to answers instead of rows, plus the stamped library files (rake, pool model version, solve date) and the pool model built from real ClubWPT profile cards; this turns the app into a dated publication with editions, not a lookup (ROADMAP A and D: answers he can trust, library breadth; COMPARISON: Library breadth, Accuracy shown to the user)",
+    "Borrowed from": "Michelin Guide's yearly dated edition, where a restaurant's star history across editions is itself the record people read.",
+    "First slice": "Freeze today's library and its trust marks as \"Edition 2026-12\" inside the app, read-only; the first time any answer changes after that, the Spot library shows \"changed since Edition 2026-12\" with old and new side by side.",
+    "Only me": "no"
+   },
+   "branch": "The engine's track record",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a publication format on top of trust marks; ripens when Sure/Lean/Toss-up words exist to freeze and a first library answer changes."
+   ]
+  },
+  {
+   "id": "I-383",
+   "raw": "T12-1",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "next",
+   "title": "Plain Flag, Plain Fallback",
+   "pitch": "When a reveal rests on \"depends on the table\", the answer line is replaced by a short card that says \"don't lean on this, go by the read\" and shows the one table habit to go by.",
+   "fields": {
+    "The moment": "He folds a pair on the Ladder reveal and sees DEPENDS ON THE TABLE. Where the single \"Best call\" bar was, a grey card says \"The engine won't pick for you here. Go by your read: Cal calls everything, so raise.\" He sees both answers, Balanced and vs this table, side by side and unmixed, and learns the pick is his.",
+    "Grows from": "the \"DEPENDS ON THE TABLE / Watch for:\" chip on the Ladder reveal and the OUR READ pills on spots (ROADMAP A: answers he can trust)",
+    "Borrowed from": "GPS RAIM annunciation: the receiver doesn't show a position it can't trust, it shows \"fall back to other instruments\" and points at them.",
+    "First slice": "On rungs already tagged depends-on-table, swap the single answer bar for the two-answer card plus the read line; no grade change.",
+    "Only me": "yes"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: withholding the pick weakens 'say plainly'; ripens when I-376 shows spots where the downside is large."
+   ]
+  },
+  {
+   "id": "I-384",
+   "raw": "T12-2",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "next",
+   "title": "Two Solves, One Flag",
+   "pitch": "The phone's live solve and the PC's overnight solve are checked against each other, and when they disagree the grade chip turns dashed and says \"unsure, no BB counted\" until they agree.",
+   "fields": {
+    "The moment": "He taps a river bet on the check-up and the chip comes up dashed: \"Engine unsure. Two solves disagree by 3 BB.\" No red, no green, no number moved. Next morning the PC solve lands, the chip fills in, and a small \"agreed overnight\" tag shows.",
+    "Grows from": "the grade chip (\"Big mistake -3.5 BB\") and the trust gate's \"not trusted here yet\" wording (ROADMAP A: answers he can trust)",
+    "Borrowed from": "RAIM: one satellite can't tell you it's wrong, a redundant measurement can; the flag fires on disagreement, not on a guess.",
+    "First slice": "Compare live-solved and overnight-solved action on the existing check-up spots; show the dashed chip only on disagreement.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-347",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-385",
+   "raw": "T12-3",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "next",
+   "title": "Sure, Lean, Toss-up",
+   "pitch": "Every answer wears one of three words, and each word is scored publicly against what deeper solves later said, so \"Sure\" has to earn being true 9 times in 10.",
+   "fields": {
+    "The moment": "He sees \"SURE\" on a call and below it, in small type, \"Our Sure answers held up 94 of 100 times.\" On a \"Toss-up\" spot the line says \"Either play is fine here; I won't grade it.\"",
+    "Grows from": "Progress screen's \"Fine counts as right\" rule and the \"Closes at...\" lines on Leaks (ROADMAP B: the rating, so the rating counts only sure spots)",
+    "Borrowed from": "Brier score and reliability diagrams: \"70%\" means rain 7 times in 10, and the forecaster is graded on that, not on being right once.",
+    "First slice": "Add the three words from existing gap-to-second-best and recompute the hold rate against the PC re-solves already on disk.",
+    "Only me": "no"
+   },
+   "branch": "The engine's track record",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: really one build with pick 1. \"Toss-up\" is the too-close band given a word, and \"Sure\" can't claim \"held 94 of 100\" until there's a re-solve record to score against. Its \"rating counts only sure spots\" also changes the rating · ripens when pick 6 has played out a few hundred answers, so \"Sure\" has a real hold rate. The Sure/Lean words could then ride on pick 4's dots."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-386",
+   "raw": "T12-4",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Give-Or-Take Limit",
+   "pitch": "Each answer carries a give-or-take in BB, and when it is bigger than the gap between the best and second-best play the app says \"I can't separate these two\" and grades both fine.",
+   "fields": {
+    "The moment": "He calls instead of raising and sees \"Call +1.1, Raise +0.9, give or take 0.8.\" The chip reads \"Too close to call\", and he gets a plain line: \"Either is fine; here's what would settle it: how often Cal folds.\"",
+    "Grows from": "the \"every option in BB\" list under each reveal and Progress \"(could be anywhere from -787.2 to -25.3)\" wording (ROADMAP A: answers he can trust)",
+    "Borrowed from": "RAIM protection level vs alert limit: the receiver computes its worst-case error and compares it with the limit the phase of flight tolerates, and flags only when error exceeds the limit.",
+    "First slice": "Compute give-or-take from the 24 pool-model versions already solved; show \"too close to call\" when it exceeds the gap.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-360",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-387",
+   "raw": "T12-5",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Tonight's Outages",
+   "pitch": "Before he sits down, Home lists the spot families where the engine has no trusted answer against tonight's likely lineup, with one plain rule to use instead.",
+   "fields": {
+    "The moment": "On Home above CHASE CAL: \"Outages tonight: river bluff-catching vs Bea. Use: fold when she checks back a draw.\" He reads it over coffee, not at the table. After the session the app reports whether the rule would have held.",
+    "Grows from": "Home's rival road (Cal STATION, Bea MANIAC) and the roster of 40 named regulars (ROADMAP A: answers he can trust)",
+    "Borrowed from": "RAIM prediction: pilots check before flight which satellites will be too few for a fix at their destination and plan around the outage.",
+    "First slice": "Cross the trust-gate's untrusted families with the two bot types on today's road card; print one card on Home.",
+    "Only me": "yes"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: needs a list of untrusted families and leans on named regulars' habits; ripens when both exist."
+   ]
+  },
+  {
+   "id": "I-388",
+   "raw": "T12-6",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Call It Before The Engine Does",
+   "pitch": "A Ladder rung lets him tap \"I wouldn't trust the engine here\" before he acts, and the app scores his flag against its own; as he gets it right, the app's flag fades and his stays.",
+   "fields": {
+    "The moment": "On a placement-style spot he taps \"Don't trust\" before choosing. After the reveal: \"You flagged it, the engine did too. 3 in a row.\" After ten, the app stops showing its flag on that family and asks him to flag it himself.",
+    "Grows from": "Ladder rungs with \"you can test out\", and the trust gate (ROADMAP C: steering him up the stages)",
+    "Borrowed from": "driver's-ed dual brake and the FAA supervised solo: the instructor's brake is removed only after the student shows he'd have used it; also Montessori control of error.",
+    "First slice": "Add a pre-action \"Don't trust\" tap on drills, scored against existing gate flags; no hint shown before he acts.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-355",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-389",
+   "raw": "T12-7",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Audited Solver",
+   "pitch": "The app publishes a monthly calibration certificate for its own answers (sure, lean, toss-up hold rates, spots it retracted), something a $200 solver never prints about itself.",
+   "fields": {
+    "The moment": "A regular who pays for GTO Wizard opens the Settings certificate and reads: \"Last month: 412 Sure answers, 388 held. 9 answers retracted and priced for you.\" He has never seen a solver tell him how often it was wrong.",
+    "Grows from": "Library \"Balanced... pre-solved offline\" copy, the Lab, and the frozen-exam rating (ROADMAP E: ceiling, trust at stage 4-5)",
+    "Borrowed from": "Brier-scored forecasting, where forecasters are publicly ranked on calibration, and RAIM integrity certification.",
+    "First slice": "One static page from the overnight solve logs: hold rate per word, count of changed answers.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-364",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-390",
+   "raw": "T12-8",
+   "taster": "T12",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Unaided Dial",
+   "pitch": "Table Rating grows a second dial, \"Unaided\", scored only on spots where the engine withheld its answer and he went by the read, and graded when the overnight solve arrives.",
+   "fields": {
+    "The moment": "After a month his rating card shows 1210 with a small \"Unaided 1050, rising.\" A withheld-answer spot, played by his read, gets its grade the next morning and moves only the Unaided dial.",
+    "Grows from": "Table Rating card on Home and the check-up's \"A guess: play him as the table average\" line (ROADMAP B: the rating)",
+    "Borrowed from": "partial-panel instrument training, where pilots practice with GPS covered so the fallback is a skill, and top-rope to lead climbing.",
+    "First slice": "Tag check-up spots with no trusted answer, collect his answers, grade late, show one number.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: I-395 pushes it further; ripens if I-395 needs an on-ramp."
+   ]
+  },
+  {
+   "id": "I-391",
+   "raw": "B5-1",
+   "taster": "B5",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Two Machines Or No Grade",
+   "pitch": "A close call sealed as \"too close to call alone\" is re-solved overnight on a second machine, and it only ever gets a grade if both machines pick the same best play.",
+   "fields": {
+    "The moment": "At 7 a.m. a GTO Wizard user opens last night's three sealed slips. Two read \"BigOma and the laptop agree: call, 0.12 BB ahead. You called.\" The third reads \"The two machines split on this one. It will never be graded.\" He has never seen a solver admit that a second run of itself disagrees, and he trusts the two graded slips more because of the one that wasn't.",
+    "Grows from": "the sealed close-call slip (best-vs-chosen gap below the solve's reported error), tools/solve9/plan.json handing out (line, flop) jobs, and the run.js stamp that already pins \"host\" and \"runner\"; the overnight PC solve picks up only the sealed spots (ROADMAP A: share of grades issued inside solve error, to 0) · COMPARISON \"Accuracy shown to the user\"",
+    "Borrowed from": "I-335 × I-346, CROSS (sealed close calls + a second machine that checks the first)",
+    "First slice": "Each night, the day's sealed Today spots go into a small plan.json slice that runs on BigOma and one other runner count; the morning slip shows \"agree\" (graded) or \"split\" (stays sealed, never graded), and the ledger stores which.",
+    "Only me": "no"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the library solver is deterministic (same inputs, same sha256, per I-350), so a second machine running the same job agrees by construction and adds no evidence. It only adds information with a different seed or tree, and then it's I-380 · ripens if the solver gains a seeded mode, folded into I-380's blind re-inspection."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-392",
+   "raw": "B5-2",
+   "taster": "B5",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "The Answer Rides On Seat One",
+   "pitch": "On a multiway \"vs this table\" reveal, the seat whose habit flips the answer first also shows whether that habit is measured or only believed, so he sees what his money really rides on.",
+   "fields": {
+    "The moment": "Levi folds the turn in a four-way pot and is graded right. The cutoff station wears a \"1\", and under it, in small grey type: \"This fold rides on him calling 4 in 10 to a bet. Source: citation needed.\" The button maniac wears a \"2\" with a green \"measured, ClubWPT profile cards, n = 160,000 sim hands\". He realises the grade he just earned is only as solid as the shakiest number on seat 1.",
+    "Grows from": "the OUR READ chips, the per-seat sensitivity rerun of the 40 multiway \"depends on the table\" Ladder spots, and data/pool-check.json with tools/score/v8/claims.md (C1 to C8, \"folk wisdom, unquantified\") (ROADMAP A: pool habits shown with a source or \"citation needed\") · COMPARISON \"vs this table answer\", \"Pool model\"",
+    "Borrowed from": "I-338 × I-349, CROSS (numbered seats of doubt + the table model's citations)",
+    "First slice": "For the 40 multiway Ladder spots, find the seat ranked 1 and look up the claim its moved habit maps to in claims.md; show \"measured\" or \"citation needed\" under the 1 on the reveal only, after he acts.",
+    "Only me": "no"
+   },
+   "branch": "Depends on who's there",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: one build with I-349 (seat 1's habit plus its source), and both live inside pick 4's third step · ripens when pick 4 ships. Its \"1\" marker shows after he acts, per his rulings. Note that it echoes \"Flip Line\" from an earlier round, which was pitched but not approved."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-393",
+   "raw": "B5-3",
+   "taster": "B5",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Edition Opens On What We Don't Know",
+   "pitch": "Every yearly edition of the answer book opens with a priced page of the pool habits the engine has no source for, and the next edition shows which ones got measured and which answers moved because of it.",
+   "fields": {
+    "The moment": "January, and a Pio owner opens Edition 2027 to its first page: \"Unknown 1: do loose ClubWPT players fold the river to a raise? 37 answers in this book ride on it. Unknown 2: ...\" Turning to Edition 2028, the same line now reads \"Measured. 11 of the 37 answers changed; 26 held.\" He has never owned a tool that publishes its own ignorance and then shows the receipts a year later.",
+    "Grows from": "Edition 2026-12 (the frozen read-only library with trust marks), claims.md's \"citation needed\" and \"URL UNVERIFIED\" claims, and the trust gate's withheld-claim notes in js/trust-gate.js (ROADMAP D: library answers with a sourced pool model) · COMPARISON \"Pool model\", \"Library breadth\"",
+    "Borrowed from": "I-382 × I-349, CROSS (the dated yearly edition + \"citation needed\" on the table model)",
+    "First slice": "In Edition 2026-12, add one page listing each unsourced claim in claims.md with the count of library answers whose best play changes when that habit moves one notch.",
+    "Only me": "no"
+   },
+   "branch": "The engine's track record",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host to keep the final at 24 (one per branch cut); ripens with I-382's first edition."
+   ]
+  },
+  {
+   "id": "I-394",
+   "raw": "B5-4",
+   "taster": "B5",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Did The House Decide It",
+   "pitch": "The Sturdiness Flight gets a fourth verdict besides \"holds anywhere\", \"depends on who's there\" and \"too close to call\": \"the rake decides it\", which a player trained on a rake-free solver will keep missing.",
+   "fields": {
+    "The moment": "A three-year GTO Wizard regular sits the Flight on a Sunday night and gets every action right. Two spots fail him anyway: he called them \"holds anywhere\", and the results card says \"Both are calls before rake and folds after it. Your solver never showed you these.\" It's the one question in the Flight his old tool could not have prepared him for.",
+    "Grows from": "the frozen 12-spot Sturdiness Flight (E013's sturdy/fragile record) and the raked/unraked library solves that flag nodes where the best action's EV flips sign between rake 0 and rake 5% (ROADMAP E: a Stage 4 exam a solver owner can't pass by memory) · COMPARISON \"Rake structures\"",
+    "Borrowed from": "I-381 × I-353, CROSS (judging how far to trust the answer + the answer the rake turns over)",
+    "First slice": "Swap 2 of the Flight's 12 spots for rake-flipped library nodes and add the fourth tap; score the classification separately from the action, outside the Table Rating.",
+    "Only me": "no"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: it needs the Sturdiness Flight (I-381), which isn't approved or built, plus a rake-flip flag nobody has counted yet · ripens when the Flight exists and I-353's flag pass finds at least 2 flipped nodes worth an exam spot."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-395",
+   "raw": "B5-5",
+   "taster": "B5",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Last Stage Has No Key",
+   "pitch": "The top stage of the Table Rating is passed only on the Unaided dial: spots no machine has solved yet, played by his read, graded the next morning when the PC is done.",
+   "fields": {
+    "The moment": "Levi sits the Stage 6 exam and the screen says plainly \"Nobody knows these answers yet, including us.\" He plays twelve spots on his reads alone. The next morning nine have been solved overnight and graded, three are still running, and his badge reads \"Stage 6: 7 of 9 so far.\" He has passed the point where the coach can tell him the answer first, and it says so.",
+    "Grows from": "the Unaided dial on the Table Rating card, the frozen exams in js/exams.js, and tools/solve9/plan.json, which can deal flops not yet on disk (ROADMAP E: stages 4-5, a top exam graded only after the fact) · COMPARISON \"Accuracy shown to the user\"",
+    "Borrowed from": "I-390, PUSH (from a second dial for unaided spots, past an unaided check-up, to a top stage that has no answer key when he sits it)",
+    "First slice": "Freeze 12 exam spots drawn from plan.json flops with no solve on disk, collect his answers, queue them for the overnight run, and show \"N of M graded so far\" under All tools.",
+    "Only me": "no"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-396",
+   "raw": "B5-6",
+   "taster": "B5",
+   "round": 4,
+   "horizon": "next",
+   "title": "Checked Twice, On The Ticket",
+   "pitch": "Each night BigOma re-solves one in twenty library answers from scratch, and the Answer Ticket says \"checked twice: matched\" or \"not checked yet\" for the answer he just played.",
+   "fields": {
+    "The moment": "A reg taps the answer line after a flop call and reads, under the solve date and rake, \"Checked twice on BigOma, Dec 16: same file.\" On the next spot it reads \"Not checked yet (1 in 20 are each night).\" He has never been told which of his solver's answers anyone ever looked at twice.",
+    "Grows from": "the Answer Ticket (pool model version, solve date, rake used), tools/solve9/accept.js re-checking stamps and row sums, and the manifest's per-file sha256 (ROADMAP A: library answers re-checked by a second solve) · COMPARISON \"Accuracy shown to the user\"",
+    "Borrowed from": "I-346, SHRINK (from volunteers' machines to one PC re-solving its own work, keeping the soul: every answer names who checked it)",
+    "First slice": "A nightly job re-solves a random 1 in 20 accepted files, compares sha256 with the manifest, writes \"checked\" or \"mismatch\" into the manifest, and the Answer Ticket shows that one line.",
+    "Only me": "no"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: plain version of I-380; ripens if I-380's blind re-solves prove too slow or noisy."
+   ]
+  },
+  {
+   "id": "I-397",
+   "raw": "T03w-1",
+   "taster": "T03w",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "One Library Per Stake",
+   "pitch": "The PC solves the flop library again at each ClubWPT stake's rake cap, so the answer he sees is the one for the stake he plays, and moving up shows him which spots change.",
+   "fields": {
+    "The moment": "Levi has played 0.05/0.10 for two months and is eyeing 0.20/0.50. He flips the stake in the Spot library and a short list appears: \"At 0.20/0.50 the house takes at most 4 BB, not 6. 11 of your Ladder spots change: in the big blind you call the 66% bet with more hands.\" His $200 tool has one rake setting per site; this one tells him what moving up changes before he sits down.",
+    "Grows from": "RAKE_CAP_BB = { micro: 8, low: 6, mid: 4 } and settings.stake in js/app.js (the live table already changes its cap with the stake, app.js line 996), while every v2 flop file's stamp.rake.capBB is 6 and data/preflop-8-pool.stamp.json says stake \"0.05/0.10\"; tools/solve9/rake-compare.js already diffs two library dirs by (line, flop) (ROADMAP D: stakes with their own flop library, of 3) · COMPARISON \"Rake structures\"",
+    "Borrowed from": "own",
+    "First slice": "One night re-solves one line (BTN-BB-SRP) at capBB 4 and capBB 8 into their own spec dirs; run rake-compare.js across the three caps; show \"spots that change at this stake\" in the Spot library for that line only.",
+    "Only me": "yes"
+   },
+   "branch": "The rake's own answer",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the strongest rake item, but it only pays when he changes stakes, and each cap costs nights pick 6 wants · ripens when Levi plans a move up from 0.05/0.10. Start with the card's one-line, two-cap slice."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-398",
+   "raw": "T03w-2",
+   "taster": "T03w",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The No-Rake Room",
+   "pitch": "The app opens a second room, a home game with no rake, served by the unraked v1 flop library already on disk, so his home-game friends get their own honest answers and both rooms show where the house changes the game.",
+   "fields": {
+    "The moment": "Friday night Levi's friend Jake, who only plays the kitchen-table game, installs the app and picks \"Home game, no rake\". On 9-6-3 he calls a flop bet and is graded right; Levi, in the ClubWPT room, folds the same hand and is graded right too. They hold the phones side by side and the difference has a name on both screens: \"the rake\".",
+    "Grows from": "data/club-flop-lib/3053ff41/ (v1: 2,556 unraked files, out of the manifest since CACHE v60), the Game constructor's rake = null default in js/engine.js (the 6-max table already plays unraked), and manifest.json's single spec8 pointer; the room would be one more field on each ledger row so rooms never mix, the same way Balanced and vs this table don't (ROADMAP F: rooms a player can pick, of 2) · COMPARISON \"Rake structures\"",
+    "Borrowed from": "PokerStars Home Games: a private club with its own settings and its own leaderboard, living inside the same client as the real-money tables.",
+    "First slice": "A hidden setting that points the flop-lib loader at a manifest rebuilt over 3053ff41 and sets the table's rake to null; tag each ledger row with its room; one screen shows the same flop answer in both rooms for the ~430 pairs both libraries share.",
+    "Only me": "no"
+   },
+   "branch": "The rake's own answer",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: a second room is a big surface for a 'no rake' footnote; ripens when Levi wants home-game friends in."
+   ]
+  },
+  {
+   "id": "I-399",
+   "raw": "T03w-3",
+   "taster": "T03w",
+   "round": 4,
+   "horizon": "stretch",
+   "title": "Mixed Means Tied",
+   "pitch": "When the solver plays his exact hand both ways (bet 55%, check 45%), the reveal says both are right for that hand, and his mix is graded only across many such hands, the way the solver means it.",
+   "fields": {
+    "The moment": "Levi checks A-J on a K-7-2 flop and the stored answer for that exact hand is check 45, bet 55. The reveal reads: \"This hand is played both ways; either is right. Your mix over 14 hands like this: check 80%. The answer: about half.\" For the first time the leak is his habit across hands, not one click he got told off for.",
+    "Grows from": "the per-combo mix bytes in every library node (js/flop-lib.js: q, k values per combo summing to 255, read as probs at line 126), which the reveal reads for one hand but the ledger never tallies across hands; the five node kinds tools/solve9/rake-compare.js already names (\"IP after a check\", \"IP facing a 66% lead\"...) give the families to tally by (ROADMAP A: single-hand grades given on hands the answer plays both ways, to 0) · COMPARISON \"Accuracy shown to the user\"",
+    "Borrowed from": "Lichess puzzle dashboard: weakness is read from a theme's results over many puzzles, ranked, never from one puzzle.",
+    "First slice": "Library-backed flop reveals only: when his hand's top action is under 70% in q, show the \"played both ways\" line; tally his picks per node kind and show one frequency row once he has 10 hands in a kind.",
+    "Only me": "yes"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: mixed-hand grading is real but I-360 covers the reveal first; ripens as I-360's second slice."
+   ]
+  },
+  {
+   "id": "I-400",
+   "raw": "T03w-4",
+   "taster": "T03w",
+   "round": 4,
+   "horizon": "leap",
+   "title": "The Book of Dead Heats",
+   "pitch": "When two plays come out too close, the PC spends nights solving that spot deeper until it either separates them or proves them tied, and the proven ties become a growing book no solver sells.",
+   "fields": {
+    "The moment": "A Pio owner opens the app's \"Dead heats\" book and finds BTN vs BB on 8-7-5 two-tone, bet vs check with middle pair: \"Tied. Solved three nights, played out to the river: 0.02 BB apart, smaller than the solve's own error at every check. Stop studying this one.\" He has burned his own CPU on that spot for years and it never once said \"tied\".",
+    "Grows from": "every v2 stamp's checks curve [seconds, iterations, exploitPct] (MP-SB-SRP/6c4c2d: 1.50% of pot at 435 iterations down to 0.24% at 2,540, still falling at the stop), its nashConvPct and depthLimited: true, plus the per-option BB the reveal already prices; the overnight runner tools/solve9/run.js fed by plan.json (ROADMAP D: proven ties in the book) · COMPARISON \"Accuracy shown to the user\", \"Postflop accuracy (pre-solved)\"",
+    "Borrowed from": "the racing photo finish: the stewards study the print, and when it can't separate them they declare a dead heat and both horses are paid as winners.",
+    "First slice": "Pick the 20 library nodes whose best-vs-second gap is smallest against their own exploitPct; one night re-solves them without the depth limit at 4x the iterations; the morning writes \"separated\" or \"still tied\" with the new gap and the new error.",
+    "Only me": "yes"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the right next use for pick 1's near-tie set and pick 6's full-depth runner, and a book no solver sells · ripens after picks 1 and 6 ship. Then it's pick 6's runner pointed at the 20 smallest gaps instead of random flops."
+   ],
+   "finalRound": 4
+  },
+  {
+   "id": "I-401",
+   "raw": "T03w-5",
+   "taster": "T03w",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Why This Answer Moved",
+   "pitch": "Every answer keeps its own history of solves, and when it changes the app names the cause: the solver changed, the table model changed, the rake changed, or the solve went deeper.",
+   "fields": {
+    "The moment": "Levi drilled \"fold to the turn barrel\" in March. In May the same spot reads call, and under it: \"Changed May 3. Cause: the table model now has the loose regulars bluffing more on turns. Your March answers were right for the table we knew then.\" He doesn't feel lied to; he feels he is watching the engine learn, and his March grades stand as they were.",
+    "Grows from": "stamp.inputs in every library file (18 file hashes: js/postflop/solver.js, js/bots.js, data/preflop-8-pool.bin.gz, tools/pool-lock.js, SOLVE-SPEC.md ...) plus stamp.rake and stamp.commit; accept.js already forces a re-solve into a new spec8 dir when a FROZEN input changes, and two such dirs (3053ff41, c314e0b2) already sit side by side (ROADMAP A: answers carrying a named cause for every change) · COMPARISON \"Accuracy shown to the user\"",
+    "Borrowed from": "git blame: every line shows the commit that last changed it, who made it and why.",
+    "First slice": "For the ~430 (line, flop) pairs in both 3053ff41 and c314e0b2, diff stamp.inputs and stamp.rake into a one-line cause per pair (\"rake added; solver changed\") in a side file, and show it under the answer when the top action differs between the two.",
+    "Only me": "yes"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: only ~430 pairs and says why, not whether to trust; ripens when more spec dirs pile up."
+   ]
+  },
+  {
+   "id": "I-402",
+   "raw": "T03w-6",
+   "taster": "T03w",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Played Out To The River",
+   "pitch": "On spare nights the PC re-solves stamped flops again without the shortcut that estimates the turn and river, and each answer that holds when everything is played out earns a permanent mark; over a season the library turns from estimates into proof.",
+   "fields": {
+    "The moment": "A GTO Wizard subscriber opens a library flop and sees \"Played out to the river Dec 20: held\". The next flop says \"Estimated; not played out yet\". On Home a single line reads \"1,204 of 3,915 answers played out; 1,171 held, 33 changed\", and he realises he is watching a library being checked in public, one night at a time.",
+    "Grows from": "depthLimited: true on every v2 stamp (and in js/narrow-solved.js and js/grade.js's depthLimited flag), js/postflop/worker.js's cost model (depth-limited x5), mean 72 s per flop on 14 cores that idle after the 06:00 deadline in tools/solve9/STATUS.md (ROADMAP D: answers played out to the river, of 3,915) · COMPARISON \"Postflop accuracy (pre-solved)\"",
+    "Borrowed from": "chess endgame tablebases (Thompson, Nalimov, Syzygy): position by position, an engine's estimate was replaced by a proven result, and the GUI shows \"TB win\" instead of a score.",
+    "First slice": "One night re-solves 30 stamped BTN-BB-SRP flops full depth; compare the top action at each stored node; write held/changed per flop and show \"Played out: held\" on those 30 only.",
+    "Only me": "no"
+   },
+   "branch": "Solved again overnight",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-403",
+   "raw": "T11w-1",
+   "taster": "T11w",
+   "round": 4,
+   "horizon": "next",
+   "title": "Same Kata, Other Table",
+   "pitch": "Somewhere in a set, the same spot comes back a second time at a table full of different regulars, with no warning, and only afterwards does he learn whether he changed his play and whether he should have.",
+   "fields": {
+    "The moment": "Joel, three years in, plays a 3-way turn with top pair against Dale and two loose callers, and bets. Eleven spots later the same board, same cards, same action comes up against three tight regulars from the roster. He checks, not knowing it's a repeat. The set-end card shows the two side by side: \"You changed. The engine didn't: this one holds at any table. You paid 2.1 BB to a read you didn't need.\" The next pair goes the other way: \"You didn't change. You should have.\"",
+    "Grows from": "the Today set and its set-end screen, the 40-name roster with true bot types filling the seats, and E013's sturdy/fragile marks on the 114 Ladder spots, which say in advance which answers move with the table (ROADMAP C: Today sets, share of repeat pairs where his change/no-change matches the engine's; COMPARISON: Reading opponents, Accuracy shown to the user)",
+    "Borrowed from": "karate bunkai: the kata never changes; what you must read is which use of the movement fits the opponent in front of you. Here the form is the spot and the opponent is the table.",
+    "First slice": "In Today only, one E013 spot per set is dealt twice, 5 to 12 spots apart, with seats re-filled from roster types at the opposite end of the pool model; nothing marks the repeat. The set-end card adds one row, \"Same spot, two tables\", with his two actions, the engine's two answers, and the BB cost. Grades for each hand are unchanged.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Nominated, trimmed by host: strong repeat-at-another-table drill but a re-cut of Today; first in line if I-406 stalls."
+   ]
+  },
+  {
+   "id": "I-404",
+   "raw": "T11w-2",
+   "taster": "T11w",
+   "round": 4,
+   "horizon": "next",
+   "title": "Name What It Leans On",
+   "pitch": "On a \"depends on the table\" spot, after he has acted and before the \"Watch for\" line opens, he taps which of three table habits the answer leans on, and the reveal tells him whether he named it.",
+   "fields": {
+    "The moment": "Ana calls a four-way river and the answer is CALL, vs this table. The gold box is still closed. Three tiles: \"They bluff too much\", \"They call too much\", \"They fold to raises too much\". She taps \"bluff too much\". The box opens: \"It leans on: they call too much. They value-bet thin here, so their bets are weaker than they look.\" Over a month the small count beside her name (\"named it 14 of 23\") is the number she checks first.",
+    "Grows from": "the gold \"DEPENDS ON THE TABLE / Watch for: if players here call more than most, raising pays more\" box on the Ladder reveal, and the E013 runs, which record which pool knob flipped each fragile spot (ROADMAP C: Ladder, his hit rate at naming the hinge; COMPARISON: Pool model, Reading opponents)",
+    "Borrowed from": "merit badge counselling: the Scout explains the requirement in his own words first, then the counsellor tests it; the reveal reads the same text, but only after he has said it.",
+    "First slice": "On the 40 Ladder spots already marked \"depends on the table\", one three-tile tap after his action and before the box opens. Tiles come from the E013 knob that flipped the spot plus two others. Log the hit rate; no grade or rating change.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: smaller cousin of the depends reveal; ripens when E013's hinge-knob record makes three tiles fair."
+   ]
+  },
+  {
+   "id": "I-405",
+   "raw": "T11w-3",
+   "taster": "T11w",
+   "round": 4,
+   "horizon": "next",
+   "title": "The Dissent Slip",
+   "pitch": "After any \"vs this table\" answer, he can file a slip saying \"I'd play Balanced here\", and the overnight checks grade whether that caution was right or cost him money.",
+   "fields": {
+    "The moment": "Marco, an old Pio owner, sees the reveal say RAISE vs this table, fold Balanced, on a five-way flop. He doesn't believe the pool is that loose tonight and files a dissent. Next morning: \"Your dissent was right: at the tighter tables we tried, the raise lost 1.9 BB and the fold lost nothing. Keep doubting this one.\" Another slip comes back: \"This exploit held at every table. Your doubt cost 3.4 BB.\" After a few months his card reads \"Dissents: 11 right, 4 wrong\", and that's the record he trusts.",
+    "Grows from": "the Balanced / vs this table pair on every reveal, the E013 pool-wrong runs (35% of Ladder spots hinge on how lightly the pool calls), and the overnight queue in tools/solve9 for spots E013 hasn't covered (ROADMAP A: answers he can trust; COMPARISON: \"vs this table\" answer, Proof the exploit wins). It's a separate record from the answer's grade, so the two kinds never mix. It isn't Throw The Flag either: the flag says a grade is wrong, the slip says the answer is right only if the read is right.",
+    "Borrowed from": "BJJ coaching: the coach doesn't stop a sweep you shouldn't have tried; afterwards he asks whether keeping the safe position was the smarter choice, and choosing not to take the risk is treated as a skill.",
+    "First slice": "A \"Dissent: I'd play Balanced\" link under the vs-this-table answer on Today reveals. Slips on E013 spots are graded at once from the existing runs; any others queue for the night. A plain tally of right and wrong on the Progress page, kept outside the Table Rating.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: close to I-406; ripens when signed rules and dissent can share one overnight check."
+   ]
+  },
+  {
+   "id": "I-406",
+   "raw": "T11w-4",
+   "taster": "T11w",
+   "round": 4,
+   "horizon": "next",
+   "title": "Write It, Then Get It Signed",
+   "pitch": "After a set he can write a rule from a fixed menu (\"In [spot family], [action], at [any table / loose tables only]\"), and overnight the engine checks it across every table it models and signs it, signs it with a limit, or refuses it.",
+   "fields": {
+    "The moment": "Priya writes \"Top pair, 4-way turn: check, at any table.\" In the morning the card has a red line through \"any table\": \"Signed for loose tables only. At tight tables, betting is 1.6 BB better.\" Her other rule, \"River call vs a station with second pair: call, any table\", comes back with a signature and a date. Three years on, her sash of signed rules is what she rereads before a session.",
+    "Grows from": "the spot families on the Spot library and Leaks pages, the 24 pool-model versions behind E013 and the table-proof rulebook result (55% of loose-multiway spots held under all 24), and the overnight solve queue (ROADMAP A: answers he can trust; COMPARISON: Proof a leak is closed, Accuracy shown to the user). The app's rulebook is the engine's; this one is his, written before he knows which half his rule falls in.",
+    "Borrowed from": "the Scouts' merit badge sash: the Scout does the work, a counsellor who checked it signs the card, and nothing is sewn on unsigned.",
+    "First slice": "A three-dropdown rule writer on the set-end screen, with families and actions taken from the library. Each night checks each rule against the stamped library under all 24 pool versions and writes Signed / Signed with a limit / Refused, with the BB at the limit. A \"My signed rules\" list on Progress.",
+    "Only me": "yes"
+   },
+   "branch": "Judging the trust yourself",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 4
+  },
+  {
+   "id": "I-407",
+   "raw": "T11w-5",
+   "taster": "T11w",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Your Smallest Winning Game",
+   "pitch": "Overnight the PC builds him the simplest strategy that still beats ClubWPT, folding every too-close-to-call spot into one fixed habit, and the app becomes a place to learn that small game instead of the solver's whole tree.",
+   "fields": {
+    "The moment": "Three years on, Dev, who has never understood a mixed strategy, opens \"My game\" and sees 31 rules on one page, plus a line: \"Your game gives up 0.8 BB per 100 to the full answer. Everywhere else the difference was too close to matter, so we picked one play and kept it.\" He plays the same few lines every night. A serious reg who reads the page over his shoulder says it's the first time software showed him how much of his solver was noise.",
+    "Grows from": "the per-option BB bars on Today and the stamped library's % of pot error (median 0.28%), which together mark every spot where the options sit inside the noise; the overnight PC solves and the paired sim (+25.3 BB/100) to prove the simple game still wins; and the low-IQ player in the brief who wants to climb without learning mixes (ROADMAP E: stages 4-5, BB/100 given up by the simplified game, measured; COMPARISON: Accuracy shown to the user, Proof the exploit wins). Grades stay against the engine's real answer. \"My game\" is a separate study page, not a new grade.",
+    "Borrowed from": "Marcelo Garcia's BJJ: he won at the top level with a small set (arm drag, butterfly guard, guillotine, back take) he hit every time, and taught that a narrow game drilled deep beats a wide one.",
+    "First slice": "One night: for one spot family in the library, collapse every node where the top two options are within the solve's error to its larger action, re-run the paired sim, and print one page with the rule count and the BB/100 given up.",
+    "Only me": "yes"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a separate study mode needing I-400's proven ties; ripens when I-400 has them."
+   ]
+  },
+  {
+   "id": "I-408",
+   "raw": "T11w-6",
+   "taster": "T11w",
+   "round": 4,
+   "horizon": "leap",
+   "title": "Where The Rice Is",
+   "pitch": "The app becomes a map of ClubWPT 8-max that shows, for each kind of spot, how much of it is too close to matter and where the money actually is, so a regular plans his study hours from it instead of from what the solver is able to compute.",
+   "fields": {
+    "The moment": "A GTO Wizard veteran, three years after switching, opens the map on a Sunday night. Most of the 3-way-flop region is pale: \"82% of decisions here are inside 0.3 BB. Don't study this.\" A thin dark band runs through four-way turn decisions facing a check-raise: \"11% of hands, 46% of the BB at stake.\" He has spent two years on flop textures and none on that band. He moves his study there and his Table Rating moves in a month.",
+    "Grows from": "the stamped ClubWPT flop library (3,915 flops, 60 lines, % of pot error on each), the per-option BB prices, the dealt-frequency counts from the sim table, and \"Why you're losing\", which ranks only his own leaks today (ROADMAP C: rating climb per study minute; ROADMAP D: library breadth with its share of close decisions; COMPARISON: Library breadth, Multiway postflop, Accuracy shown to the user). It changes what the library is for: from looking up answers to deciding where answers are worth learning.",
+    "Borrowed from": "sushi apprenticeship: years on rice before the knife, because the rice is where good and great actually differ. The map shows each player where his rice is.",
+    "First slice": "A read-only page listing the library's spot families with two numbers each: the share of decisions within the solve's error of a tie, and the share of total BB at stake. Sort by the second.",
+    "Only me": "no"
+   },
+   "branch": "Too close to call",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: best pull of the leaps but a planning tool; ripens when the library covers multiway turns or I-400 supplies tie shares."
+   ]
   }
  ]
 }

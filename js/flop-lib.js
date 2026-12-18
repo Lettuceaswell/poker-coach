@@ -126,7 +126,7 @@ export function answerFromFile(file, spot, reach = null) {
   const probs = []; for (let a = 0; a < k; a++) probs.push(node.q[h * k + a] / 255);
   return {
     provenance: 'solved', actions: node.actions.map(x => ({ ...x })), probs, path,
-    line: file.line, flop: file.flop, iterations: file.stamp.iterations, exploit: file.stamp.exploitPct,
+    line: file.line, flop: file.flop, iterations: file.stamp.iterations, exploit: file.stamp.maxGainPct ?? file.stamp.nashConvPct ?? 2 * file.stamp.exploitPct, // D3: the larger player's gain (older files: NashConv, which is never below it)
     secs: file.stamp.seconds, spec: file.stamp.specSha.slice(0, 8), commit: file.stamp.commit.slice(0, 8),
   };
 }

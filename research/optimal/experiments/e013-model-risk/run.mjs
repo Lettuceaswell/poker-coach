@@ -5,7 +5,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { brAnswer, ALT_POOLS, ARCH } from '../../../../js/postflop/poolbr.js';
+import { ALT_POOLS, ARCH } from '../../../../js/postflop/poolbr.js';
+import { brAnswerMulti } from '../../../../tools/multiseed-price.js';
 import { CLUB_PERSONAS, CLUB_WEIGHTS } from '../../../../js/bots.js';
 import { ITEMS, buildSpot } from '../../../../tools/build-club-post-items.js';
 
@@ -41,14 +42,15 @@ const file = path.join(HERE, 'out', `${from}.jsonl`);
 fs.writeFileSync(file, '');
 for (let m = from; m < to; m++) {
   const M = models[m], pool = 'e013-' + m;
-  ALT_POOLS[pool] = { personas: M.personas, weights: { ...CLUB_WEIGHTS } };
+  /* reads: true (run 2, 2026-12-17): run 1 dropped every spot's seat reads, so its 'base' was not the app's model (DECISIONS D33) */
+  ALT_POOLS[pool] = { personas: M.personas, weights: { ...CLUB_WEIGHTS }, reads: true };
   const t0 = Date.now();
   ITEMS.forEach((it, i) => {
     let row;
     try {
       const spot = buildSpot(it);
       /* fixed seed: the same sampled worlds for every model where the engine samples; larger sample than the app's default */
-      const r = brAnswer(spot, { seed: 7, pool, robust: false, sensitivity: false, flips: false, samples: 600, timeBudgetMs: 4000 });
+      const r = brAnswerMulti(spot, { seed: 7, pool, robust: false, sensitivity: false, samples: 600, timeBudgetMs: 4000 }); /* run 2: 5 seeds, as the item build */
       row = { m, model: M.name, i, rung: it.rung, id: it.id, street: spot.street, n: spot.live.length, potBB: spot.pot / spot.bb,
         opts: r.options.map(o => ({ key: o.key, bb: o.bb, lo: o.lo, hi: o.hi })), pick: r.pick };
     } catch (e) { row = { m, model: M.name, i, id: it.id, error: String(e.message || e) }; }

@@ -1,0 +1,360 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-349",
+     "b": "I-376",
+     "winner": "I-376",
+     "reason": "Shows the dollar cost of a wrong table read per exploit, which tells Levi when an exploit is worth risking in loose multiway pots."
+    },
+    {
+     "n": 2,
+     "a": "I-350",
+     "b": "I-385",
+     "winner": "I-385",
+     "reason": "Calibrated Sure/Lean/Toss-up labels tell him which answers to trust at a loose table; re-solving on his own PC is something he'd never do."
+    },
+    {
+     "n": 3,
+     "a": "I-406",
+     "b": "I-363",
+     "winner": "I-406",
+     "reason": "Writing his own multiway rules and getting them signed or limited by table type is what he'd actually use and miss."
+    },
+    {
+     "n": 4,
+     "a": "I-397",
+     "b": "I-341",
+     "winner": "I-341",
+     "reason": "A monthly list of answers it taught wrong, priced in BB, is trust a $200 tool never gives; stake libraries matter less."
+    },
+    {
+     "n": 5,
+     "a": "I-353",
+     "b": "I-367",
+     "winner": "I-367",
+     "reason": "A setup sheet lets a reg verify any answer in his own solver; rake flips are rare in loose multiway pots."
+    },
+    {
+     "n": 6,
+     "a": "I-364",
+     "b": "I-392",
+     "winner": "I-392",
+     "reason": "Shows which seat's habit his multiway grade rests on and whether it is measured, which is exactly his weak spot."
+    },
+    {
+     "n": 7,
+     "a": "I-402",
+     "b": "I-395",
+     "winner": "I-402",
+     "reason": "Replacing depth-limited estimates with full river solves makes every library answer sturdier; an unsolved exam spot teaches him little."
+    },
+    {
+     "n": 8,
+     "a": "I-394",
+     "b": "I-346",
+     "winner": "I-394",
+     "reason": "Teaching when rake flips an answer is real ClubWPT edge a rake-free solver never shows; lending a PC is not."
+    },
+    {
+     "n": 9,
+     "a": "I-343",
+     "b": "I-400",
+     "winner": "I-343",
+     "reason": "Visit counts show how thin a vs-this-table preflop answer is; a book of ties barely changes play."
+    },
+    {
+     "n": 10,
+     "a": "I-378",
+     "b": "I-344",
+     "winner": "I-378",
+     "reason": "Pinpointing whether the maths or the table read is weak is the multiway question Levi needs answered; rejected-solve notices are minor."
+    },
+    {
+     "n": 11,
+     "a": "I-380",
+     "b": "I-366",
+     "winner": "I-366",
+     "reason": "Pricing any solver's strategy against the loose pool gives the GTO Wizard payer a number his $200 tool cannot show."
+    },
+    {
+     "n": 12,
+     "a": "I-360",
+     "b": "I-391",
+     "winner": "I-360",
+     "reason": "Declining to grade near-ties spares him false mistakes in thin multiway spots, and it ships now without two-machine overhead."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-343",
+     "b": "I-406",
+     "winner": "I-406",
+     "reason": "Adds a durable checking loop (rules signed against all 24 pool models) that reuses the overnight queue; A only relabels an existing byte."
+    },
+    {
+     "n": 2,
+     "a": "I-366",
+     "b": "I-402",
+     "winner": "I-402",
+     "reason": "Turns estimated library answers into permanently proven ones using idle cores; A is one-off outside-strategy pricing."
+    },
+    {
+     "n": 3,
+     "a": "I-360",
+     "b": "I-378",
+     "winner": "I-378",
+     "reason": "Per-step confidence exposes where doubt lives, reusing existing trust-gate data; A is only a display band on grades."
+    },
+    {
+     "n": 4,
+     "a": "I-394",
+     "b": "I-376",
+     "winner": "I-376",
+     "reason": "Adds a robustness price to every exploit from existing E013 runs, with no new solves; A swaps in frozen exam spots."
+    },
+    {
+     "n": 5,
+     "a": "I-367",
+     "b": "I-385",
+     "winner": "I-385",
+     "reason": "Calibrated Sure/Lean/Toss-up scored against re-solves makes the rating honest; A's sheet only helps reproduction."
+    },
+    {
+     "n": 6,
+     "a": "I-341",
+     "b": "I-392",
+     "winner": "I-341",
+     "reason": "Version-stamping ledger rows gives permanent answer-change accounting; B only relabels one reveal."
+    },
+    {
+     "n": 7,
+     "a": "I-349",
+     "b": "I-395",
+     "winner": "I-349",
+     "reason": "Auditable sourcing of every pool habit hardens the model underneath; B's unaided exam serves one stage."
+    },
+    {
+     "n": 8,
+     "a": "I-350",
+     "b": "I-346",
+     "winner": "I-346",
+     "reason": "Second-machine checking grows the library, reusing the accept chain; A merely proves determinism."
+    },
+    {
+     "n": 9,
+     "a": "I-400",
+     "b": "I-353",
+     "winner": "I-400",
+     "reason": "Deeper re-solves of near-ties build a proven-tie book and fix depth limits; B is one flag."
+    },
+    {
+     "n": 10,
+     "a": "I-391",
+     "b": "I-344",
+     "winner": "I-391",
+     "reason": "Two-machine agreement gates grades, strengthening trust; B only surfaces rejects that already exist."
+    },
+    {
+     "n": 11,
+     "a": "I-363",
+     "b": "I-397",
+     "winner": "I-397",
+     "reason": "Per-stake rake libraries multiply library coverage and reuse rake-compare; A is only a chart."
+    },
+    {
+     "n": 12,
+     "a": "I-364",
+     "b": "I-380",
+     "winner": "I-380",
+     "reason": "Blind re-inspection and revocable stars add an ongoing self-check loop; A is a one-off scatter."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-378",
+     "b": "I-402",
+     "winner": "I-378",
+     "reason": "Shows exactly which step the doubt lives in, a game-like plain-words reveal; B is a library-proof stat on Home, not a decision."
+    },
+    {
+     "n": 2,
+     "a": "I-406",
+     "b": "I-341",
+     "winner": "I-406",
+     "reason": "He writes a rule and gets it signed: an earned, decision-pointed reward with a keepsake; B is just a report."
+    },
+    {
+     "n": 3,
+     "a": "I-385",
+     "b": "I-376",
+     "winner": "I-376",
+     "reason": "Plain BB win-if-right/cost-if-wrong on the table answer, pointed at the decision; A is calibration-stats jargon."
+    },
+    {
+     "n": 4,
+     "a": "I-400",
+     "b": "I-394",
+     "winner": "I-394",
+     "reason": "Rake flips a play, an exam question he can fail and learn from; A's proven-ties book is data to look at."
+    },
+    {
+     "n": 5,
+     "a": "I-346",
+     "b": "I-343",
+     "winner": "I-343",
+     "reason": "A plain count under his own answer after he acts; A is a volunteer-compute project, not play."
+    },
+    {
+     "n": 6,
+     "a": "I-380",
+     "b": "I-391",
+     "winner": "I-380",
+     "reason": "Stars earned, lost and watched feel like a game reward on an honest engine; B only shows a slip."
+    },
+    {
+     "n": 7,
+     "a": "I-367",
+     "b": "I-349",
+     "winner": "I-349",
+     "reason": "Shows which table habits are measured versus guessed, answering \"why trust this\", while A sends him to another solver."
+    },
+    {
+     "n": 8,
+     "a": "I-397",
+     "b": "I-392",
+     "winner": "I-392",
+     "reason": "Seat 1 and seat 2 tied to table types he meets, with honest measured labels; A is stake-library infrastructure."
+    },
+    {
+     "n": 9,
+     "a": "I-360",
+     "b": "I-366",
+     "winner": "I-360",
+     "reason": "Plain \"too close to call\" respects him on every reveal; B needs pasting solver output, which is typing and data."
+    },
+    {
+     "n": 10,
+     "a": "I-344",
+     "b": "I-350",
+     "winner": "I-344",
+     "reason": "One quiet honest line in his own play; B asks him to run a command on his own PC."
+    },
+    {
+     "n": 11,
+     "a": "I-364",
+     "b": "I-353",
+     "winner": "I-353",
+     "reason": "A concrete BB-lost-to-rake moment he tells friends; A is a calibration scatter, \"looking at data\"."
+    },
+    {
+     "n": 12,
+     "a": "I-363",
+     "b": "I-395",
+     "winner": "I-395",
+     "reason": "A top-stage exam with one climbing badge and honest frozen grading; A is a chart for looking at data."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-378",
+     "b": "I-406",
+     "winner": "I-406",
+     "reason": "Self-written rules that get signed overnight give a return habit and teaching, and no solver sells that."
+    },
+    {
+     "n": 2,
+     "a": "I-376",
+     "b": "I-341",
+     "winner": "I-376",
+     "reason": "Showing the win-if-right and cost-if-wrong prices together teaches exploit risk in BB, with no new solves."
+    },
+    {
+     "n": 3,
+     "a": "I-349",
+     "b": "I-402",
+     "winner": "I-402",
+     "reason": "Replacing depth-limited estimates with full river solves moves answers toward real GTO, and the progress counter on Home pulls him back."
+    },
+    {
+     "n": 4,
+     "a": "I-380",
+     "b": "I-394",
+     "winner": "I-380",
+     "reason": "Re-inspection that can award and withdraw trust stars makes answers more trustworthy and gives users a reason to come back."
+    },
+    {
+     "n": 5,
+     "a": "I-392",
+     "b": "I-385",
+     "winner": "I-385",
+     "reason": "Public Sure/Lean/Toss-up scoring is simple for any player and makes the rating count only sure spots."
+    },
+    {
+     "n": 6,
+     "a": "I-360",
+     "b": "I-343",
+     "winner": "I-360",
+     "reason": "Too close to call\" stops mislabelled mistakes and keeps the reveal frictionless, where visit counts add jargon."
+    },
+    {
+     "n": 7,
+     "a": "I-395",
+     "b": "I-344",
+     "winner": "I-395",
+     "reason": "A top stage with no answer key, graded the next morning, gives progression and an overnight payoff."
+    },
+    {
+     "n": 8,
+     "a": "I-353",
+     "b": "I-391",
+     "winner": "I-353",
+     "reason": "Raked-out stamps teach a concrete rake-aware lesson that rake-free solvers lack, and the slice is cheap."
+    },
+    {
+     "n": 9,
+     "a": "I-367",
+     "b": "I-366",
+     "winner": "I-366",
+     "reason": "Pricing any pasted solver strategy against the pool in BB/100 shows value a $200 solver cannot."
+    },
+    {
+     "n": 10,
+     "a": "I-397",
+     "b": "I-346",
+     "winner": "I-397",
+     "reason": "A library per stake gives content a rake-ignoring solver lacks and shows what moving up changes before he sits down."
+    },
+    {
+     "n": 11,
+     "a": "I-363",
+     "b": "I-400",
+     "winner": "I-363",
+     "reason": "Results beside decisions answers \"am I winning?\" and rewards good play even through bad variance."
+    },
+    {
+     "n": 12,
+     "a": "I-364",
+     "b": "I-350",
+     "winner": "I-364",
+     "reason": "A published predicted-vs-simulated record, with the misses shown, builds trust through legible progress; self-reproduction serves only a few regs."
+    }
+   ]
+  }
+ ]
+}

@@ -22,3 +22,10 @@ What shipped (DECISIONS D1, second half):
 - `build-club-post-items.js` prices every item with the check and stores `engineDep`; `mark-table-dep.mjs` marks any spot
   E013 never ran from it. The 114 current spots keep E013's marks (38 models at 600 samples is the stronger test).
 - Next: when the item set is re-priced, re-run E013 rather than trusting the engine check alone (its recall is 29 of 35).
+
+## Re-scored against E013 run 2 (2026-12-17, same day)
+E013 run 1 had dropped the spots' reads (DECISIONS D33), so the yardstick above was off. With the reads kept in both E013 and
+the `tight` / `loose` pools, and the items re-priced on 5 seeds (the build stores each spot's `engineDep`):
+- E013 run 2: 43 fragile spots, 42 of them under one of the four stick / fold-bar changes.
+- The engine check finds **37 of 42** (bar: 30 of 35, 86%; this is 88%) and marks **6** spots run 2 doesn't (bar 12).
+  Agrees with E013 on 102 of 114. **Passes both quality bars.** Cost is unchanged, so it stays build-time only.

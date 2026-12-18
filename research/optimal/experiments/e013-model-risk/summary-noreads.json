@@ -1,0 +1,562 @@
+{
+ "spots": 114,
+ "models_one": 14,
+ "models_joint": 24,
+ "missing_models": [],
+ "never_flip_one_at_a_time_pct": 64.9,
+ "joint_mean_regret_bb": 0.477,
+ "joint_flip_rate_pct": 9.0,
+ "spots_never_flip_joint_pct": 55.3,
+ "baseline_mean_edge_bb": 8.41,
+ "drivers": [
+  [
+   "stick x0.7",
+   1.762,
+   28
+  ],
+  [
+   "foldbar x1.3",
+   0.727,
+   12
+  ],
+  [
+   "stick x1.3",
+   0.398,
+   11
+  ],
+  [
+   "foldbar x0.7",
+   0.215,
+   6
+  ],
+  [
+   "bluff x1.3",
+   0.192,
+   8
+  ],
+  [
+   "aggr x0.7",
+   0.183,
+   10
+  ],
+  [
+   "noise x0.7",
+   0.141,
+   5
+  ],
+  [
+   "aggr x1.3",
+   0.126,
+   5
+  ],
+  [
+   "bluff x0.7",
+   0.125,
+   4
+  ],
+  [
+   "mwk x0.7",
+   0.098,
+   4
+  ],
+  [
+   "noise x1.3",
+   0.071,
+   4
+  ],
+  [
+   "mwk x1.3",
+   0.047,
+   3
+  ],
+  [
+   "rraise x0.7",
+   0.0,
+   0
+  ],
+  [
+   "rraise x1.3",
+   0.0,
+   0
+  ]
+ ],
+ "by_rung": {
+  "call-maniac": {
+   "n": 12,
+   "never_flip_one_pct": 50,
+   "joint_mean_regret_bb": 0.56,
+   "joint_flip_pct": 6,
+   "mean_edge_bb": 14.21
+  },
+  "fold-river": {
+   "n": 16,
+   "never_flip_one_pct": 44,
+   "joint_mean_regret_bb": 1.28,
+   "joint_flip_pct": 15,
+   "mean_edge_bb": 15.0
+  },
+  "mw-cbet": {
+   "n": 12,
+   "never_flip_one_pct": 67,
+   "joint_mean_regret_bb": 0.04,
+   "joint_flip_pct": 2,
+   "mean_edge_bb": 4.8
+  },
+  "no-bluff-station": {
+   "n": 12,
+   "never_flip_one_pct": 92,
+   "joint_mean_regret_bb": 0.16,
+   "joint_flip_pct": 6,
+   "mean_edge_bb": 8.32
+  },
+  "pot-control": {
+   "n": 50,
+   "never_flip_one_pct": 62,
+   "joint_mean_regret_bb": 0.48,
+   "joint_flip_pct": 12,
+   "mean_edge_bb": 7.56
+  },
+  "thin-value": {
+   "n": 12,
+   "never_flip_one_pct": 92,
+   "joint_mean_regret_bb": 0.05,
+   "joint_flip_pct": 4,
+   "mean_edge_bb": 1.09
+  }
+ },
+ "by_spot_type": {
+  "flop 3-way": {
+   "n": 50,
+   "never_flip_one_pct": 64,
+   "joint_mean_regret_bb": 0.43,
+   "joint_flip_pct": 11,
+   "mean_edge_bb": 6.92
+  },
+  "flop 4-way": {
+   "n": 12,
+   "never_flip_one_pct": 58,
+   "joint_mean_regret_bb": 0.27,
+   "joint_flip_pct": 4,
+   "mean_edge_bb": 7.47
+  },
+  "river 2-way": {
+   "n": 51,
+   "never_flip_one_pct": 69,
+   "joint_mean_regret_bb": 0.58,
+   "joint_flip_pct": 8,
+   "mean_edge_bb": 10.21
+  },
+  "turn 2-way": {
+   "n": 1,
+   "never_flip_one_pct": 0,
+   "joint_mean_regret_bb": 0.16,
+   "joint_flip_pct": 4,
+   "mean_edge_bb": 2.67
+  }
+ },
+ "by_pick_kind": {
+  "aggressive": {
+   "n": 51,
+   "never_flip_one_pct": 76,
+   "joint_mean_regret_bb": 0.16,
+   "joint_flip_pct": 4,
+   "mean_edge_bb": 9.03
+  },
+  "fold": {
+   "n": 37,
+   "never_flip_one_pct": 65,
+   "joint_mean_regret_bb": 0.36,
+   "joint_flip_pct": 8,
+   "mean_edge_bb": 11.11
+  },
+  "passive": {
+   "n": 26,
+   "never_flip_one_pct": 42,
+   "joint_mean_regret_bb": 1.26,
+   "joint_flip_pct": 20,
+   "mean_edge_bb": 3.38
+  }
+ },
+ "fragile_spots": [
+  [
+   "club-post-pot-control:pct28",
+   "raise:97",
+   24.6,
+   [
+    "aggr x0.7",
+    "stick x0.7",
+    "foldbar x1.3",
+    "noise x0.7"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr6",
+   "fold",
+   19.5,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc32",
+   "raise:97",
+   19.3,
+   [
+    "stick x0.7",
+    "foldbar x1.3",
+    "mwk x0.7"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr15",
+   "call",
+   18.6,
+   [
+    "stick x0.7",
+    "stick x1.3",
+    "foldbar x1.3"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr10",
+   "call",
+   16.9,
+   [
+    "stick x0.7",
+    "foldbar x1.3"
+   ]
+  ],
+  [
+   "club-post-call-maniac:cm1",
+   "call",
+   16.9,
+   [
+    "stick x0.7",
+    "stick x1.3",
+    "foldbar x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc17",
+   "fold",
+   15.2,
+   [
+    "aggr x0.7",
+    "stick x1.3",
+    "foldbar x0.7",
+    "noise x0.7"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr7",
+   "call",
+   14.3,
+   [
+    "stick x0.7",
+    "foldbar x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc7",
+   "call",
+   13.2,
+   [
+    "aggr x0.7",
+    "aggr x1.3",
+    "bluff x1.3",
+    "stick x1.3",
+    "noise x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pct15",
+   "fold",
+   12.8,
+   [
+    "aggr x0.7",
+    "aggr x1.3",
+    "bluff x0.7",
+    "bluff x1.3",
+    "stick x0.7",
+    "stick x1.3",
+    "foldbar x0.7",
+    "noise x0.7",
+    "noise x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc16",
+   "fold",
+   12.3,
+   [
+    "stick x1.3",
+    "foldbar x0.7",
+    "mwk x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc34",
+   "raise:19.3",
+   11.7,
+   [
+    "aggr x0.7",
+    "stick x0.7",
+    "foldbar x1.3"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr2",
+   "fold",
+   10.1,
+   [
+    "aggr x0.7",
+    "bluff x1.3",
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc23",
+   "call",
+   10.0,
+   [
+    "stick x1.3",
+    "foldbar x0.7"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr12",
+   "call",
+   9.3,
+   [
+    "bluff x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc22",
+   "raise:10",
+   7.0,
+   [
+    "aggr x0.7",
+    "aggr x1.3",
+    "bluff x0.7",
+    "bluff x1.3",
+    "stick x0.7",
+    "foldbar x0.7",
+    "foldbar x1.3",
+    "noise x0.7",
+    "mwk x1.3"
+   ]
+  ],
+  [
+   "club-post-no-bluff-station:nb11",
+   "bet:11.4",
+   5.7,
+   [
+    "stick x1.3",
+    "foldbar x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc35",
+   "raise:19.3",
+   5.0,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc15",
+   "call",
+   4.3,
+   [
+    "stick x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc28",
+   "raise:19.3",
+   4.3,
+   [
+    "bluff x0.7",
+    "bluff x1.3",
+    "stick x0.7",
+    "foldbar x1.3",
+    "mwk x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pct4",
+   "raise:12.3",
+   4.0,
+   [
+    "stick x0.7",
+    "foldbar x1.3",
+    "mwk x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pct23",
+   "call",
+   3.9,
+   [
+    "aggr x0.7",
+    "noise x1.3"
+   ]
+  ],
+  [
+   "club-post-mw-cbet:mc4",
+   "bet:10.5",
+   3.8,
+   [
+    "stick x0.7",
+    "foldbar x1.3"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc20",
+   "call",
+   3.7,
+   [
+    "aggr x1.3",
+    "stick x0.7",
+    "stick x1.3",
+    "foldbar x1.3",
+    "noise x0.7",
+    "noise x1.3",
+    "mwk x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc4",
+   "call",
+   3.5,
+   [
+    "bluff x1.3",
+    "stick x0.7",
+    "mwk x1.3"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr5",
+   "fold",
+   3.3,
+   [
+    "bluff x1.3"
+   ]
+  ],
+  [
+   "club-post-call-maniac:cm5",
+   "call",
+   3.3,
+   [
+    "aggr x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc18",
+   "fold",
+   3.2,
+   [
+    "aggr x0.7",
+    "bluff x1.3",
+    "stick x1.3"
+   ]
+  ],
+  [
+   "club-post-call-maniac:cm6",
+   "fold",
+   2.9,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-thin-value:tv3",
+   "check",
+   2.7,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr1",
+   "fold",
+   1.4,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-call-maniac:cm4",
+   "fold",
+   1.1,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-mw-cbet:mc7",
+   "check",
+   1.0,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-fold-river:fr16",
+   "fold",
+   0.5,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-call-maniac:cm9",
+   "fold",
+   0.2,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-mw-cbet:mc6",
+   "check",
+   0.0,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-mw-cbet:mc12",
+   "bet:10.5",
+   0.0,
+   [
+    "aggr x1.3"
+   ]
+  ],
+  [
+   "club-post-call-maniac:cm11",
+   "fold",
+   0,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc25",
+   "raise:15.8",
+   0.0,
+   [
+    "stick x0.7"
+   ]
+  ],
+  [
+   "club-post-pot-control:pc30",
+   "raise:33.3",
+   0.0,
+   [
+    "stick x0.7"
+   ]
+  ]
+ ]
+}

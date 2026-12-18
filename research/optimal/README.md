@@ -56,7 +56,7 @@ Bar for rung 4 unless stated: total measured loss ≤ 0.5% of the pot (commercia
 | Preflop vs this table | 1 | pool model, P1 | E006 |
 | 3-way river | 1 | per-player gain not reported, stability unknown (M1) | E008 |
 | vs this table, river | 2 (closed-form brute checks, `run8-proof-test`) | none at this rung | E011 |
-| vs this table: is the pick right if the model is off? | measured (E013): 65% of Ladder spots sturdy, 35% depend on how lightly the pool calls | that number has no real-table measurement (X1b) | E014 |
+| vs this table: is the pick right if the model is off? | measured (E013 run 2, reads kept): 62% of Ladder spots sturdy, 38% depend on how lightly the pool calls | that number has no real-table measurement (X1b) | E014 |
 | vs this table, flop/turn | 1 | hero's later decisions use a fixed heuristic, so not an exact best reply (X2) | E011 |
 | Coaching formulas (MDF, break-even, pot odds, outs) | 1 | each card stated against its exact conditions (C1) | E009 |
 | Grades (BB lost per decision) | 1 | mixed plays, which opponent the loss is priced against (C2) | E010 |
@@ -100,7 +100,7 @@ Rules:
 | E010 | Grades: a zero-cost mixed play is never marked wrong; the BB cost equals an independent action-value. | C2 | E001's oracle | 1 session |
 | E012 | Turn/river re-solves from flop ranges: how far can the unsafe re-solve drift from the flop solve's values? | A8 | compare values at the street seam | 1 session |
 
-| E015 | Does the engine's own robustness check (pools that fold or call 20% more) find E013's fragile spots? | X1b | E013's 38-model run | **done 2026-12-17**: 29 of 35 (bar 30), 5 false alarms (bar 12); build-time only (3-4x the time) |
+| E015 | Does the engine's own robustness check (pools that fold or call 20% more) find E013's fragile spots? | X1b | E013's 38-model run | **done 2026-12-17**: against run 1, 29 of 35 (bar 30), 5 false alarms; against E013 run 2 (reads kept), **37 of 42, 6 false alarms: passes**; build-time only (3-4x the time) |
 | E014 | Measure the pool's real "fold to a bet" / showdown rates, then re-run E013 with the measured band instead of my 30%. Needs Levi: whatever postflop number the ClubWPT profile card or hand history shows. | X1b | real tables | Levi's screenshots, then 1 session |
 
 Not experiments, because the maths already answers them: "is there one GTO answer multiway?" (no), "is the raked answer unbeatable?" (no). Those change wording and labels, and go through E003/E008 for the numbers.
@@ -115,8 +115,8 @@ Not experiments, because the maths already answers them: "is there one GTO answe
 - postflop is where the money is.
 
 **E013 measured how much that matters.** Change every postflop number by up to 30% and:
-- on average the picks keep about 94% of their edge (0.48 BB lost per spot out of 8.4);
-- but 35% of the Ladder's spots change their answer under some single change;
+- on average the picks keep about 94% of their edge (0.49 BB lost per spot out of 8.8);
+- but 38% of the Ladder's spots (43 of 114) change their answer under some single change (run 2, 2026-12-17: run 1 had dropped the spots' reads, `experiments/e013-model-risk/RUN2.md`);
 - almost all of that comes from one number: **how lightly the pool calls bets**;
 - value bets and raises for value hold up; calls and big river raises don't.
 

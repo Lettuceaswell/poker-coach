@@ -11,10 +11,10 @@ export const SEEDS_K = 5;
 const T975 = { 1: 12.71, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262 };
 export const seedK = (seed, k) => (seed + Math.imul(k, 1000003)) >>> 0;
 
-export function brAnswerMulti(spot, { seed, timeBudgetMs, K = SEEDS_K } = {}) {
+export function brAnswerMulti(spot, { seed, timeBudgetMs, K = SEEDS_K, ...rest } = {}) {
   const runs = [];
   for (let k = 0; k < K; k++) {
-    runs.push(brAnswer(spot, { seed: seedK(seed, k), timeBudgetMs }));
+    runs.push(brAnswer(spot, { ...rest, seed: seedK(seed, k), timeBudgetMs }));
     if (k === 1 && runs[0].options.every((o, i) => Math.abs(o.bb - runs[1].options[i].bb) < 1e-9)) break; // exact: seed-free
   }
   const n = runs.length, keys = runs[0].options.map(o => o.key);

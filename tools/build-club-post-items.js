@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brAnswer, MODEL, reasonFromStored } from '../js/postflop/poolbr.js';
+import { brAnswerMulti } from './multiseed-price.js';
 import { gradeOptions } from '../js/br-view.js';
 import { untrustedPick } from '../js/trust-gate.js';
 import { evalCards } from '../js/postflop/eval7.js';
@@ -70,7 +71,11 @@ const ENGINE_WORDS = { 'a calling station': NAMES.fish, 'a big fish': NAMES.bigf
 export const lineWords = (t) => String(t || '').replace(/\b([Aa]) (calling station|big fish)\b/g, (m, a, w) => { const r = ENGINE_WORDS['a ' + w]; return a === 'A' ? r[0].toUpperCase() + r.slice(1) : r; });
 export function runItem(it, opts = {}) {
   const spot = buildSpot(it);
-  const r = brAnswer(spot, { seed: 7, depCheck: true, ...opts }); // depCheck: E015, the engine's own "depends on the table" test
+  // 2026-12-17 (DECISIONS D33): priced on 5 seeds at a fixed 600 samples (tools/multiseed-price.js), never one seed on a time budget:
+  // a flop answer moved with the seed (pc16 call on seed 7, fold on 5 of 5 others) and with the machine's load
+  const r = brAnswerMulti(spot, { seed: 7, samples: 600, ...opts });
+  const rd = brAnswer(spot, { seed: 7, samples: 600, depCheck: true, sensitivity: false, flips: false }); // E015: the engine's own "depends on the table" test
+  r.robust = { ...r.robust, dep: rd.robust.dep };
   const fam = (k) => k.split(':')[0];
   const best = {}; for (const x of r.options) { const f = fam(x.key); if (!best[f] || x.bb > best[f].bb) best[f] = x; }
   const o = ['fold', 'check', 'call', 'bet', 'raise'].filter(f => best[f]).map(f => best[f]);

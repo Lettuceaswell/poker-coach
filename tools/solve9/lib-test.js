@@ -54,12 +54,15 @@ for (const rel of rels.slice(0, 6)) {
   const buf = fs.readFileSync(path.join(LIB, rel));
   ok(crypto.createHash('sha256').update(buf).digest('hex') === man.files[rel].sha256, `manifest sha matches ${rel}`);
   const body = JSON.parse(buf);
-  ok(checkFile(rel, structuredClone(body), { bar: man.bar, head, headSpecSha }).length === 0, `accepted file re-checks clean ${rel}`);
+  { const why = checkFile(rel, structuredClone(body), { bar: man.bar, head, headSpecSha }), g = body.stamp.maxGainPct ?? body.stamp.nashConvPct;
+    // D3 (2026-12-17): files accepted on the mean gain before the bar moved to the larger player's gain fail only that line until re-accepted
+    ok(g <= man.bar ? why.length === 0 : why.length === 1 && /larger player's gain/.test(why[0]), `accepted file re-checks clean (or fails only the D3 gain line, ${g}%) ${rel}`); }
   const S = body.stamp;
   for (const k of ['specSha', 'commit', 'inputs', 'line', 'flop', 'pot', 'stack', 'rake', 'seed', 'seconds', 'iterations', 'exploitPct', 'host']) ok(S[k] !== undefined, `stamp has ${k}`);
   ok(S.inputs['data/preflop-8.bin.gz'] && S.inputs['data/eq169.bin'] && S.inputs['js/postflop/solver.js'], 'stamp has input shas');
   const bad = (f, what) => { const b = structuredClone(body); f(b); const why = checkFile(rel, b, { bar: man.bar, head, headSpecSha }); ok(why.length > 0, `accept rejects ${what} (${rel})`); };
-  bad(b => { b.stamp.exploitPct = man.bar + 0.01; }, 'exploitability over the bar');
+  bad(b => { b.stamp.maxGainPct = man.bar + 0.01; b.stamp.exploitPct = 0; }, "the larger player's gain over the bar, mean under it (D3)");
+  bad(b => { delete b.stamp.maxGainPct; b.stamp.nashConvPct = man.bar + 0.01; b.stamp.exploitPct = 0; }, 'an older stamp: NashConv over the bar (D3 bound)');
   bad(b => { b.stamp.specSha = 'f'.repeat(64); }, 'wrong spec sha');
   bad(b => { b.stamp.commit = '0'.repeat(40); }, 'unknown commit');
   bad(b => { b.stamp.inputs['data/preflop-8.bin.gz'] = '0'.repeat(64); }, 'wrong preflop sha');
@@ -102,7 +105,7 @@ for (const rel of rels.slice(0, 40)) {
       const a = FL.answerFromFile(file, { board, heroCards: hero, heroSide: n.player, pot: file.pot * 1.01, stack: file.stack, acts }, reach);
       const k = n.actions.length;
       ok(a && a.provenance === 'solved' && a.probs.every((p, i) => Math.abs(p - n.q[h * k + i] / 255) < 1e-12), `iso-mapped answer == stored row (${rel} ${pk})`);
-      ok(a && a.iterations === file.stamp.iterations && a.exploit === file.stamp.exploitPct, 'answer carries iterations + exploitability');
+      ok(a && a.iterations === file.stamp.iterations && a.exploit === (file.stamp.maxGainPct ?? file.stamp.nashConvPct), 'answer carries iterations + the larger gain (D3)');
       if (a) tested++;
       // fallbacks
       ok(FL.answerFromFile(file, { board, heroCards: hero, heroSide: n.player, pot: file.pot * 1.2, stack: file.stack, acts }, reach) === null, 'pot off -> null');

@@ -8,6 +8,7 @@
 // 4. Equilibrium: on a river solve, the IP range calls a bet less often with
 //    rake, and NashConv is reported (exploitability = NashConv / 2).
 import { createSolver, comboIndex, NUM_COMBOS } from '../js/postflop/solver.js';
+import { maxGainPct } from '../js/postflop/gain.js';
 
 const C = s => s.match(/../g).map(t => '23456789TJQKA'.indexOf(t[0]) * 4 + 'shdc'.indexOf(t[1]));
 const combo = s => { const [a, b] = C(s); return comboIndex(Math.min(a, b), Math.max(a, b)); };
@@ -91,6 +92,12 @@ for (const backend of ['js', undefined]) {
   ok(Math.abs(fa - 0.5) < 0.01 && Math.abs(fb - want) < 0.01 && fb < fa, `polar toy: IP calls ${(fa * 100).toFixed(1)}% unraked (theory 50.0%), ${(fb * 100).toFixed(1)}% raked (theory ${(want * 100).toFixed(1)}%)`);
   const nc = b.nashConv(), ex = b.exploitability();
   ok(Math.abs(nc / 2 - ex) < 1e-9 && nc < 0.5, `NashConv ${nc.toFixed(3)}% of pot (exploitability = NashConv/2 = ${ex.toFixed(3)}%)`);
+  // DECISIONS D3: the shown accuracy is the larger player's gain: between the mean and NashConv; on a lopsided early solve it is
+  // well above the mean (the mean would hide it)
+  const mg = maxGainPct(b); ok(mg >= ex - 1e-9 && mg <= nc + 1e-9, `larger player's gain ${mg.toFixed(3)}% sits in [mean ${ex.toFixed(3)}, NashConv ${nc.toFixed(3)}]`);
+  const e = createSolver({ ...base, rake: RAKE }); e.step(5);
+  const [g0, g1] = [0, 1].map(p => e.bestResponseValues()[p] - e.evs()[p]), mge = maxGainPct(e), exe = e.exploitability();
+  ok(Math.abs(mge - Math.max(g0, g1) / base.pot * 100) < 1e-6 || mge >= exe, `5 iterations: larger gain ${mge.toFixed(2)}% vs mean ${exe.toFixed(2)}% (gains ${g0.toFixed(2)} / ${g1.toFixed(2)} chips)`);
 }
 
 console.log(fail ? `\n${fail} FAILED` : '\nAll rake checks passed.');

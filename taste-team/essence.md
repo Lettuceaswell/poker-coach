@@ -19,7 +19,7 @@ Improve a poker coach/solver app to reach entirely "game theory optimal", teach 
 ## The grain
 **At its best it is:** an honest coach with a game's face: every reward is earned by a better decision, priced in BB, against an answer the engine actually believes.
 **It would stop being itself if:** it rewarded showing up instead of deciding better, mixed exploit and equilibrium grades, faked a number, or became something to use during a live hand.
-**Best ten seconds:** Today's set end: "+16, 1078 → 1093" over "Fixed it: 2 returns you missed before, now right (+7.2 BB)" — a number that moved because of decisions he can name (8 of 13 tasters, Round 1). Round 2: the Today reveal, "Right +8.3 BB", the Need 29% / Win 5% bar, then NEXT TIME DO FOLD, BUT IF you hold a pair or stronger — one rule, one price, one exception (4 of 7 tasters).
+**Best ten seconds:** Today's set end: "+16, 1078 → 1093" over "Fixed it: 2 returns you missed before, now right (+7.2 BB)" — a number that moved because of decisions he can name (8 of 13 tasters, Round 1). Round 2: the Today reveal, "Right +8.3 BB", the Need 29% / Win 5% bar, then NEXT TIME DO FOLD, BUT IF you hold a pair or stronger — one rule, one price, one exception (4 of 7 tasters). Round 4 (seen by solver-owning regs): the gold "DEPENDS ON THE TABLE / Watch for…" box on the Ladder reveal, the engine saying out loud what its answer leans on (4 of 7).
 
 ## Rules every idea lives under (from CLAUDE.md / ROADMAP)
 - Nothing for use during a live hand (the site bans it). No runtime AI, no paid services; phone solves live, PC solves overnight.

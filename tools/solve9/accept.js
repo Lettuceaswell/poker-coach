@@ -6,7 +6,7 @@
 // ancestor of HEAD; every stamped input sha == that file at the stamped commit; the solve-deciding files are
 // unchanged from the stamped commit to HEAD; tree sizes == the live flop tree parsed from js/postflop-coach.js at
 // HEAD; line/flop/pot/stack agree with the path and with a fresh tools/solve9/lines8.js walk; the flop is
-// canonical under the current js/flop-lib.js. (2) exploitability <= bar (% of pot). (3) every stored row sums
+// canonical under the current js/flop-lib.js. (2) the larger player's gain <= bar (% of pot; D3). (3) every stored row sums
 // to exactly 255/255. (4) sanity: the stored root range == the live-built range; the nut hand of a player
 // facing a bet never folds (<= 1/255).
 import fs from 'node:fs';
@@ -71,7 +71,10 @@ export function checkFile(rel, body, { bar, head, headSpecSha }) {
   try { lr = once('lr:' + body.acts, () => lineRanges(body.acts.split(','))); } catch (e) { why.push('line off the tree: ' + e.message); }
   if (lr && (Math.abs(lr.pot - body.pot) > 1e-9 || Math.abs(lr.stack - body.stack) > 1e-9 || lr.oop !== body.oop || lr.ip !== body.ip)) why.push('pot/stack/seats != tree walk');
   // (2) quality
-  if (!(S.exploitPct <= bar)) why.push(`exploitability ${S.exploitPct}% > bar ${bar}%`);
+  // DECISIONS D3: the bar holds the larger of the two players' gains. tools/solve9/run.js is frozen, so stamps carry nashConvPct
+  // (the sum of both gains, never below the larger one) until a spec change adds maxGainPct; a file with neither fails.
+  const gain = S.maxGainPct ?? S.nashConvPct;
+  if (!(gain <= bar)) why.push(`larger player's gain ${gain}%${S.maxGainPct == null ? ' (NashConv bound)' : ''} > bar ${bar}%`);
   if (!(S.iterations > 0)) why.push('no iterations');
   // (3) rows + (4) sanity
   let nodes;
@@ -163,7 +166,7 @@ function main() {
       ok++;
       const L = (man.lines[body.acts] ||= { line: body.line, pot: body.pot, stack: body.stack, oop: body.oop, ip: body.ip, files: {} });
       L.files[body.flop] = rel;
-      man.files[rel] = { sha256: sha(buf), bytes: buf.length, exploitPct: body.stamp.exploitPct, iterations: body.stamp.iterations, seconds: body.stamp.seconds, commit: body.stamp.commit.slice(0, 12), reach: body.__reach };
+      man.files[rel] = { sha256: sha(buf), bytes: buf.length, exploitPct: body.stamp.exploitPct, maxGainPct: body.stamp.maxGainPct ?? null, nashConvPct: body.stamp.nashConvPct ?? null, iterations: body.stamp.iterations, seconds: body.stamp.seconds, commit: body.stamp.commit.slice(0, 12), reach: body.__reach };
     }
   }
   man.accepted = ok; man.rejected = bad;

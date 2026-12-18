@@ -42,6 +42,7 @@
 // returns the onmessage function; tools/postflop-test.js uses it directly.
 
 import { createSolver, DEFAULT_SIZES } from './solver.js';
+import { maxGainPct } from './gain.js';
 import { wasmReady, wasmState } from './wasm-loader.js';
 import * as ot from './offtree.js'; // circular with offtree.js (it imports mapActs); both only call each other at run time
 
@@ -116,7 +117,7 @@ export function createWorkerHandler(post, opts) {
 
   function measure(job) {
     const a = performance.now();
-    job.exploit = job.solver.exploitability();
+    job.exploit = maxGainPct(job.solver); // DECISIONS D3: the larger player's gain, not the mean
     job.exploitIter = job.solver.iterations;
     job.exploitCost = performance.now() - a;
     job.lastExploitAt = performance.now();

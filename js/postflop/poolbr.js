@@ -63,12 +63,14 @@ function depPool(f) {
   for (const a of ARCH) { const P = { ...CLUB_PERSONAS[a] }; for (const k of Object.keys(f)) if (P[k] != null) P[k] *= f[k]; out[a] = P; }
   return out;
 }
+// reads: true keeps the spot's seat reads ("this player is a maniac") in the posterior, as the clubwpt pool does. 'reg' (every
+// seat a regular) and 'shifted' never did; an alternative pool that stands for "the same table, a number off" must (E013 bug, 2026-12-17).
 // ALT_POOLS[name] = {personas:{archetype:{play,raise,threeBet,aggr,bluff,stick,noise}}, weights:{archetype:w}} (gauge v8 reads this shape)
 export const ALT_POOLS = {
   reg: { personas: Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }])), weights: { reg: 1, casual: 0, fish: 0, bigfish: 0, maniac: 0, nit: 0 } },
   shifted: { personas: shifted(), weights: { ...CLUB_WEIGHTS }, shift: SHIFT },
-  tight: { personas: depPool(DEP.tight), weights: { ...CLUB_WEIGHTS }, shift: DEP.tight },
-  loose: { personas: depPool(DEP.loose), weights: { ...CLUB_WEIGHTS }, shift: DEP.loose },
+  tight: { personas: depPool(DEP.tight), weights: { ...CLUB_WEIGHTS }, shift: DEP.tight, reads: true },
+  loose: { personas: depPool(DEP.loose), weights: { ...CLUB_WEIGHTS }, shift: DEP.loose, reads: true },
 };
 const ROBUST_POOLS = ['reg', 'shifted']; // the phone's pass; tools add 'tight', 'loose' with opts.depCheck (E015: 3.7x the time, build only)
 const poolsOf = (opts) => opts.robustPools || (opts.depCheck ? [...ROBUST_POOLS, 'tight', 'loose'] : ROBUST_POOLS);
@@ -1108,7 +1110,7 @@ function prepare(spot, opts, pool) {
   const params = paramsFor(pool), prior = priorFor(pool);
   const st = buildState(spot);
   const dead = new Set([...spot.hero, ...spot.board]);
-  const { post, marg, trace } = makePosterior(spot, params, prior, pool === 'clubwpt', toy ? opts.villainRanges : null, dead);
+  const { post, marg, trace } = makePosterior(spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
   const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation };
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
