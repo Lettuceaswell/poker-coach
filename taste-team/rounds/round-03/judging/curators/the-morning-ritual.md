@@ -1,0 +1,6 @@
+NOMINEES: I-289, I-291, I-294, I-292
+BRANCH IN ONE LINE: Turn the morning after a losing night into one fixed, repeatable ritual whose only reward is deciding as well as on a good morning, so the app becomes a daily habit that never rewards just showing up.
+NOTES (one line for every item you did not nominate: why not now, and "ripens when..." if a condition would change your mind):
+I-249: Strong reward-prediction-error idea, but it isn't tied to the morning after, since any day's set could carry a forecast line; it also sits close to the approved Table Rating and per-spot-type rating. Ripens when the Loss Didn't Follow morning set exists, because the forecast line can then ride on that fixed set as its reward.
+I-263: A spoken brief is passive and rewards listening, not deciding; the voice render also risks the no-runtime-AI rule if it needs a generated voice. Ripens when the overnight pipeline can render audio from local, non-AI tooling and the brief ends in a spot he has to answer.
+I-295: A stranger's first-run flow is a different project (acquisition), not the morning after for Levi; the rating-band idea is good but needs the eight fixed shapes proven first. Ripens when I-289's eight spots exist and show a tighter band than the 15-spot test.

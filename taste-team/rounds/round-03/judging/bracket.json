@@ -1,0 +1,360 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-248",
+     "b": "I-289",
+     "winner": "I-289",
+     "reason": "Answers \"did the loss follow me?\" with a plain sentence I can earn this morning, not a delayed number."
+    },
+    {
+     "n": 2,
+     "a": "I-250",
+     "b": "I-294",
+     "winner": "I-250",
+     "reason": "One morning number with ranked rows telling me exactly what to fix today, like Oura."
+    },
+    {
+     "n": 3,
+     "a": "I-320",
+     "b": "I-253",
+     "winner": "I-320",
+     "reason": "Targets tilt after a big lost pot, the exact thing a two-buy-in night leaves behind."
+    },
+    {
+     "n": 4,
+     "a": "I-312",
+     "b": "I-241",
+     "winner": "I-241",
+     "reason": "Turns last night's costliest mistake into one tap-to-recover moment right now; the other is abstract."
+    },
+    {
+     "n": 5,
+     "a": "I-251",
+     "b": "I-288",
+     "winner": "I-251",
+     "reason": "Names the pot that hurt and shows my real call rate versus right, then drills it."
+    },
+    {
+     "n": 6,
+     "a": "I-257",
+     "b": "I-305",
+     "winner": "I-257",
+     "reason": "One threat, one countermeasure, a finished job by evening; turns the loss into a task."
+    },
+    {
+     "n": 7,
+     "a": "I-319",
+     "b": "I-310",
+     "winner": "I-319",
+     "reason": "Credits right decisions that lost, giving me the receipt that last night was mostly variance."
+    },
+    {
+     "n": 8,
+     "a": "I-306",
+     "b": "I-247",
+     "winner": "I-247",
+     "reason": "Puts a BB price on my leak, measured on my own game, with a fix worth chasing."
+    },
+    {
+     "n": 9,
+     "a": "I-243",
+     "b": "I-316",
+     "winner": "I-243",
+     "reason": "Fits this exact morning: did last night's closed leak hold after sleep; the other waits months."
+    },
+    {
+     "n": 10,
+     "a": "I-291",
+     "b": "I-245",
+     "winner": "I-291",
+     "reason": "A spot to carry all day gives a losing morning a purpose; the other needs a real-table link."
+    },
+    {
+     "n": 11,
+     "a": "I-292",
+     "b": "I-281",
+     "winner": "I-281",
+     "reason": "Gives me the cooler-or-punt verdict that lets me stop replaying the hand."
+    },
+    {
+     "n": 12,
+     "a": "I-252",
+     "b": "I-299",
+     "winner": "I-252",
+     "reason": "Shows my deciding is improving apart from results, with last night as one dot."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-243",
+     "b": "I-320",
+     "winner": "I-243",
+     "reason": "Verifies a closed leak actually holds after sleep, hardening the leak ledger with the existing no-hint check-up format."
+    },
+    {
+     "n": 2,
+     "a": "I-247",
+     "b": "I-250",
+     "winner": "I-247",
+     "reason": "Builds a reusable ledger-fitted policy simulator that unlocks the BB/100 winning estimate and fix-value numbers."
+    },
+    {
+     "n": 3,
+     "a": "I-281",
+     "b": "I-319",
+     "winner": "I-319",
+     "reason": "Reads stored graded hands only; needs no sharing infrastructure, and adds a process-credit scoreboard the rating can sit beside."
+    },
+    {
+     "n": 4,
+     "a": "I-291",
+     "b": "I-251",
+     "winner": "I-251",
+     "reason": "Wires a one-tap self-report straight to leak ids and trusted claims; A's carry mechanic adds new machinery."
+    },
+    {
+     "n": 5,
+     "a": "I-252",
+     "b": "I-289",
+     "winner": "I-252",
+     "reason": "Permanent per-day record from existing ledger tallies, noise-guarded, that grows into the transfer proof."
+    },
+    {
+     "n": 6,
+     "a": "I-257",
+     "b": "I-241",
+     "winner": "I-257",
+     "reason": "Counts real ledger rows of the top leak for a measured result; B's stain is face-only."
+    },
+    {
+     "n": 7,
+     "a": "I-248",
+     "b": "I-310",
+     "winner": "I-248",
+     "reason": "Settles rating only after deep re-grade, making the core number more trustworthy; B is mostly decoration."
+    },
+    {
+     "n": 8,
+     "a": "I-316",
+     "b": "I-245",
+     "winner": "I-316",
+     "reason": "Re-tests passed stages on frozen marks, giving durable validation of the exam system using existing code."
+    },
+    {
+     "n": 9,
+     "a": "I-306",
+     "b": "I-299",
+     "winner": "I-306",
+     "reason": "Credits only unaided recall hours later, testing real fade; B merely counts a stat."
+    },
+    {
+     "n": 10,
+     "a": "I-253",
+     "b": "I-288",
+     "winner": "I-253",
+     "reason": "Steers the overnight solve plan by his real losses, growing library coverage where it matters."
+    },
+    {
+     "n": 11,
+     "a": "I-294",
+     "b": "I-312",
+     "winner": "I-312",
+     "reason": "Fitted per-leak half-life is a model that can later drive scheduling; A is only a Home reshuffle."
+    },
+    {
+     "n": 12,
+     "a": "I-292",
+     "b": "I-305",
+     "winner": "I-305",
+     "reason": "Forecast versus outcome calibrates expect() against deep grades, strengthening the rating's honesty; A is a filter."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-243",
+     "b": "I-319",
+     "winner": "I-243",
+     "reason": "Gold stamp only after a cold right answer, a game-style earned reward; B is a trophy shelf of data."
+    },
+    {
+     "n": 2,
+     "a": "I-257",
+     "b": "I-251",
+     "winner": "I-257",
+     "reason": "One plain job for today with a count he finishes; B asks him to browse stats."
+    },
+    {
+     "n": 3,
+     "a": "I-247",
+     "b": "I-252",
+     "winner": "I-247",
+     "reason": "A copy of him playing overnight answers \"am I winning\" like a game; B is a data grid."
+    },
+    {
+     "n": 4,
+     "a": "I-316",
+     "b": "I-291",
+     "winner": "I-316",
+     "reason": "Frozen exam marks re-sat honestly, ring earned; B is a gimmick memory stunt."
+    },
+    {
+     "n": 5,
+     "a": "I-250",
+     "b": "I-320",
+     "winner": "I-250",
+     "reason": "One climbing morning number with honest rows pointing at spots; B drifts into breathing routines."
+    },
+    {
+     "n": 6,
+     "a": "I-253",
+     "b": "I-241",
+     "winner": "I-241",
+     "reason": "A gold stain with one try to reclaim is a game face tied to a decision."
+    },
+    {
+     "n": 7,
+     "a": "I-248",
+     "b": "I-306",
+     "winner": "I-306",
+     "reason": "Loan returned only on a right unaided fold, earned; A delays his rating reward overnight."
+    },
+    {
+     "n": 8,
+     "a": "I-289",
+     "b": "I-305",
+     "winner": "I-289",
+     "reason": "Same eight spots, plain line showing whether the loss followed him; B is forecast math."
+    },
+    {
+     "n": 9,
+     "a": "I-312",
+     "b": "I-281",
+     "winner": "I-281",
+     "reason": "Plain cooler-or-punt ruling answers \"why am I losing\" without data; A is half-life jargon."
+    },
+    {
+     "n": 10,
+     "a": "I-245",
+     "b": "I-292",
+     "winner": "I-245",
+     "reason": "Regulars with faces and priced reads, earned gold; he hates not knowing who Sam is."
+    },
+    {
+     "n": 11,
+     "a": "I-299",
+     "b": "I-288",
+     "winner": "I-299",
+     "reason": "Small honest shrink in right answers needed, earned; B is a teacher's data sheet."
+    },
+    {
+     "n": 12,
+     "a": "I-294",
+     "b": "I-310",
+     "winner": "I-310",
+     "reason": "Cal, a rival with a face, hands him the problem and the line is earned."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-247",
+     "b": "I-257",
+     "winner": "I-247",
+     "reason": "Measures his whole game in BB per 100 with a priced fix; a solver-grade number B's one card lacks."
+    },
+    {
+     "n": 2,
+     "a": "I-243",
+     "b": "I-241",
+     "winner": "I-243",
+     "reason": "Spaced, unhinted retrieval after sleep proves a leak stays closed; B's stain just replays a spot."
+    },
+    {
+     "n": 3,
+     "a": "I-319",
+     "b": "I-251",
+     "winner": "I-251",
+     "reason": "Ties the loss to his own leak rate versus the engine's right rate, then drills it; A's shelf only reminisces."
+    },
+    {
+     "n": 4,
+     "a": "I-250",
+     "b": "I-306",
+     "winner": "I-250",
+     "reason": "Pool-weighted readiness steers practice at the costliest real-table spot and moves on graded answers; B is one spot."
+    },
+    {
+     "n": 5,
+     "a": "I-281",
+     "b": "I-252",
+     "winner": "I-252",
+     "reason": "Proves in-app decisions transfer to real results with a noise guard; A depends on a friend, adding friction."
+    },
+    {
+     "n": 6,
+     "a": "I-316",
+     "b": "I-289",
+     "winner": "I-289",
+     "reason": "Daily fixed eight builds a return habit and measures whether losses leak into decisions; A fires rarely."
+    },
+    {
+     "n": 7,
+     "a": "I-248",
+     "b": "I-253",
+     "winner": "I-253",
+     "reason": "Aims the PC's solves at spots he loses in, personalizing solver value; A only delays the rating."
+    },
+    {
+     "n": 8,
+     "a": "I-245",
+     "b": "I-310",
+     "winner": "I-245",
+     "reason": "Prices his table reads in BB against true bot types, teaching exploitation; B is a text-flavored carry spot."
+    },
+    {
+     "n": 9,
+     "a": "I-305",
+     "b": "I-299",
+     "winner": "I-305",
+     "reason": "Forecast versus result creates earned prediction error on overnight solves; B only compares fade counts."
+    },
+    {
+     "n": 10,
+     "a": "I-312",
+     "b": "I-320",
+     "winner": "I-312",
+     "reason": "Per-leak half-life fit beats Duolingo's scheduling and shows lessons lasting longer; B measures one tilt number."
+    },
+    {
+     "n": 11,
+     "a": "I-292",
+     "b": "I-291",
+     "winner": "I-292",
+     "reason": "Teaches least-bad EV reading, a real GTO skill; B's memory carry adds friction without new content."
+    },
+    {
+     "n": 12,
+     "a": "I-294",
+     "b": "I-288",
+     "winner": "I-294",
+     "reason": "One fixed morning program removes friction and builds the daily return; B serves teachers, not the player."
+    }
+   ]
+  }
+ ]
+}

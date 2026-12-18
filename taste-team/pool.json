@@ -1,5 +1,5 @@
 {
- "nextId": 229,
+ "nextId": 323,
  "items": [
   {
    "id": "I-001",
@@ -5243,6 +5243,2173 @@
    "notes": [
     "Curator: Same BB ledger number as I-225 with a friend's target; ripens when I-225 or per-type rating exists and a weekly target is wanted."
    ]
+  },
+  {
+   "id": "I-229",
+   "raw": "HOUSE-1",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "next",
+   "title": "Last night, plainly",
+   "pitch": "On open, a short plain recap of last night's real-table result, with the one spot that cost the most.",
+   "fields": {
+    "The moment": "He opens the app with coffee and sees one honest line, not a wall of stats.",
+    "Grows from": "Today set",
+    "Borrowed from": "own",
+    "First slice": "Add a morning card at the top of Today that shows the last session's result in big blinds and names one hand to review.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: needs last night's real-table hands, which the app never sees (no manual entry)."
+   ]
+  },
+  {
+   "id": "I-230",
+   "raw": "HOUSE-2",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "next",
+   "title": "Five hands, no more",
+   "pitch": "The morning Today set is capped at five hands, all drawn from the worst spots of the previous night.",
+   "fields": {
+    "The moment": "He sees a short, finishable list instead of a backlog that looks like homework.",
+    "Grows from": "Today set",
+    "Borrowed from": "own",
+    "First slice": "When a real-game session is logged as a loss, build that day's Today set from the three biggest-cost decisions of that session.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-273",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-231",
+   "raw": "HOUSE-3",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "next",
+   "title": "Rating dip, with a reason",
+   "pitch": "When the Table Rating drops, show the two or three decisions that pulled it down, in plain table words.",
+   "fields": {
+    "The moment": "The number falls and he sees exactly why, so the drop feels fixable rather than random.",
+    "Grows from": "rating",
+    "Borrowed from": "own",
+    "First slice": "Attach a short \"what moved it\" list under the Table Rating number for any drop since the last check.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Useful but plain; a \"what moved it\" list is a feature of the rating, not a morning event. Ripens when rating has per-spot-type drops to cite."
+   ]
+  },
+  {
+   "id": "I-232",
+   "raw": "HOUSE-4",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "next",
+   "title": "Leak of the night",
+   "pitch": "Name the single leak that showed up most in last night's play and offer one drill for it.",
+   "fields": {
+    "The moment": "He gets one leak with one drill, not a full leak report.",
+    "Grows from": "leaks",
+    "Borrowed from": "own",
+    "First slice": "Tag each real-game session's worst decision with its leak name and show the most frequent tag on the morning card.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-273",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-233",
+   "raw": "HOUSE-5",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "How did the night feel",
+   "pitch": "After a losing night, ask three quick taps (rushed, on tilt, stuck to plan) and let the answers shape the morning's set.",
+   "fields": {
+    "The moment": "The app notices he was rushing and picks lighter, slower practice without lecturing him.",
+    "Grows from": "Today set",
+    "Borrowed from": "own",
+    "First slice": "Add a three-tap check-in on the morning card that switches the Today set to a short, low-pressure variant when \"rushed\" or \"on tilt\" is picked.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-275",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-234",
+   "raw": "HOUSE-6",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Replay the bad spot",
+   "pitch": "Replay last night's costliest spot as a hand he plays again, with the better line shown in big blinds after he commits.",
+   "fields": {
+    "The moment": "He gets to re-live the exact spot that hurt and see the difference in money terms.",
+    "Grows from": "Today set",
+    "Borrowed from": "own",
+    "First slice": "Store the costliest decision from each logged session with its full hand history state and offer a one-tap replay on the morning card.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-241",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-235",
+   "raw": "HOUSE-7",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Cool-off that still teaches",
+   "pitch": "After a loss over a set amount, the practice set stays open but drills are kept to short, calm sessions with no score pressure.",
+   "fields": {
+    "The moment": "He can keep learning the morning after without the app pushing a score race on him.",
+    "Grows from": "rating",
+    "Borrowed from": "own",
+    "First slice": "Add a calm-mode flag that hides rating change animations for the rest of the day after a logged loss over a chosen threshold.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: a cool-off after a loss is an energy gate (rejected) and needs the real loss amount."
+   ]
+  },
+  {
+   "id": "I-236",
+   "raw": "HOUSE-8",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Week against the rating",
+   "pitch": "A weekly view that puts real-game results beside the Table Rating so he can see whether practice is showing up at the table.",
+   "fields": {
+    "The moment": "He sees whether the work is paying off in real money, not only in the app.",
+    "Grows from": "rating",
+    "Borrowed from": "own",
+    "First slice": "Build a two-column weekly strip showing real-game net result in big blinds next to the rating change for the same week.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-252",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-237",
+   "raw": "HOUSE-9",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Solved overnight, waiting by breakfast",
+   "pitch": "Queue an overnight solve on the PC for last night's exact spots, so the corrected lines are waiting when he opens the app.",
+   "fields": {
+    "The moment": "He wakes to the right answers for the hands that cost him, already checked and ready to drill.",
+    "Grows from": "overnight solves",
+    "Borrowed from": "own",
+    "First slice": "Have the PC solve job pick up any logged session's top three decisions and stamp the results to the morning card by 6 AM.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-253",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-238",
+   "raw": "HOUSE-10",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Ladder reroutes after a bad night",
+   "pitch": "The Ladder moves the next lesson to the one that fixes last night's most costly leak, and the old order waits behind it.",
+   "fields": {
+    "The moment": "The lesson path itself changes in response to his real results, so his plan follows the damage.",
+    "Grows from": "leaks",
+    "Borrowed from": "own",
+    "First slice": "When a session's top leak has a lesson on the Ladder, move that lesson to the front of the next-up slot.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket (house idea); Today's edge serving already steers toward the top leak."
+   ]
+  },
+  {
+   "id": "I-239",
+   "raw": "HOUSE-11",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "leap",
+   "title": "A coach who knows the table",
+   "pitch": "A coach message that speaks in table terms, tied to the real opponents he faced last night as they appear in his profile intake.",
+   "fields": {
+    "The moment": "The advice names the player who took his chips and what to do the next time that type sits down.",
+    "Grows from": "leaks",
+    "Borrowed from": "own",
+    "First slice": "Link each logged real-game session to the opponents recorded in profile intake and surface the one most-costly opponent type on the morning card.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: needs the real opponents he faced last night, which the app never sees."
+   ]
+  },
+  {
+   "id": "I-240",
+   "raw": "HOUSE-12",
+   "taster": "HOUSE",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The next table plan",
+   "pitch": "Before he sits down again, a short plan for the next session built from last night, with the stop point and the one thing to watch for written in.",
+   "fields": {
+    "The moment": "He opens the app with a plan for the next game instead of a post-mortem of the last one.",
+    "Grows from": "Today set",
+    "Borrowed from": "own",
+    "First slice": "Generate a three-line session plan (stop point, one leak to watch, one lesson) from the morning recap and show it as the last card of Today.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-257",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-241",
+   "raw": "T02-1",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "next",
+   "title": "Runes Where You Fell",
+   "pitch": "The BB he gave away to mistakes in last night's practice session lies as one golden stain on the Table Road at the spot that cost the most, and the morning gives him one try to pick it back up by getting that kind of spot right.",
+   "fields": {
+    "The moment": "7:10 am, Levi opens the app after a bad Thursday. Between \"You · 1093\" and Cal on the road there is a small gold glow labelled \"−14.6 BB · second pair, 3 players, big flop bet\". He taps it, a fresh spot of that exact kind is dealt, he folds, and the glow flies up into the trophy with \"14.6 BB picked up\", the way runes rush into the counter when you touch your bloodstain.",
+    "Grows from": "the per-decision ledger cost (js/ledger.js) summed per session, and the end-of-hand line \"Mistake: flop call −1.6 BB avg\" on the ClubWPT table; the stain is a face only, no grade or record changes, and a miss just leaves it in the leak where it already counts (ROADMAP F: next-morning return rate after a losing session, and C: top-leak BB per 100)",
+    "Borrowed from": "Elden Ring, the golden rune stain left where you died that you get exactly one trip back to recover",
+    "First slice": "On Home's first open after a session that ended with mistakes, show one stain for the costliest decision's spot type; one dealt spot of that type, right = the stain empties into the trophy with its BB figure, wrong = it fades without a word.",
+    "Only me": "yes"
+   },
+   "branch": "The way back",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a fine game face, but the stain is set by last night's practice, and a morning after a real night often has no practice session behind it · ripens if Home gets a stain for the tapped pot type instead."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-242",
+   "raw": "T02-2",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Shipping Bin Count",
+   "pitch": "Every right decision he made in last night's practice goes into a bin, and the next morning the bin is counted out loud by kind of decision, each priced in BB against his next-best option, before one total lands.",
+   "fields": {
+    "The moment": "He opens the app with coffee. The screen reads \"Shipped last night\" and ticks up one row at a time: \"Good folds ×9 · +31.4 BB\", \"Value bets ×3 · +6.2 BB\", \"Calls that were right ×4 · +5.0 BB\", then a fourth row slides in late, \"Arrived overnight ×2 · +3.8 BB\", the decisions the solver only graded while he slept. The total stops at +46.4 BB and he can see that most of his night's value came from folding.",
+    "Grows from": "the reveal's \"+8.3 BB vs calling\" figure (EV gap to the next-best action) already stored per decision in the ledger, grouped by action, plus the approved late grades from Mail From the Solver dropping into the same bin; the number is already computed, only the counting is moved to the morning (ROADMAP F: next-morning return rate; C: share of BB earned by folds in loose multiway pots)",
+    "Borrowed from": "Stardew Valley, the overnight shipping screen that pays nothing at drop-off and counts the bin by category (Farming, Foraging, Fishing, Mining, Other) before the total",
+    "First slice": "A morning card with three rows (folds, bets, calls) and a total, built from yesterday's ledger, counted up with the existing earned-beat sound.",
+    "Only me": "yes"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The bin count is the safest morning card, but it overlaps the approved Mail From the Solver and rule truth rates. Ripens when I-305 or I-308 needs its bin as a base."
+   ]
+  },
+  {
+   "id": "I-243",
+   "raw": "T02-3",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Leak Wakes At Rest",
+   "pitch": "A leak he closed last night does not count as closed on his road until he answers one unhinted spot from it the next morning, after sleep.",
+   "fields": {
+    "The moment": "Last night \"You call flop and turn bets with no pair and no draw\" hit 31 of 35 and the leak-closed moment played. This morning the leak card sits grey with \"Closed. Wakes after one cold answer.\" He is dealt jack-high facing half pot with three players, no Hint button, folds, and the card lights gold with \"Held overnight: 127.6 BB per 100 you no longer pay.\"",
+    "Grows from": "the leak-closed moment and the \"Closes at 31 of your latest 35 right\" line on Why you're losing, with the morning spot drawn from the weekly check-up's no-hint format; the closed status and its BB stay exactly as graded, the morning only adds a \"held\" stamp (ROADMAP C: leaks that stay closed after a night, measured by the next-morning cold answer)",
+    "Borrowed from": "Elden Ring, a Great Rune is won at a boss but stays dormant until you activate it with a Rune Arc at a Site of Grace",
+    "First slice": "After any leak-closed moment, the next app open the following calendar day deals one unhinted spot from that leak; right adds a \"Held overnight\" stamp to the leak card.",
+    "Only me": "no"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a strong, cheap fit for this morning, but it's in the same branch as The Mimic and the leap won the slot · ripens as the next pick from Proof it's sticking, ideally right after the first leak-closed moment ships into the morning."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-244",
+   "raw": "T02-4",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Night Level-Up Pick",
+   "pitch": "When one of his spot types crosses into a new stage during the day, nothing dings; the next morning opens on that news and asks him to pick which of two harder next layers opens first, each priced in what it costs him now.",
+   "fields": {
+    "The moment": "Yesterday his \"one pair, small bet, 3 players\" rating went past 1450 in the middle of a set and he never noticed. This morning, before Home, the screen says \"One pair vs small bets: Stage 2\" and shows two cards: \"Raise it when the callers are sticky · costs you 9 BB per 100\" and \"Fold it to a raise behind · costs you 22 BB per 100\". He takes the 22, and that layer is his rung for the week.",
+    "Grows from": "the approved rating per spot type (I-029) and the Ladder's rung list with \"Wins +x BB per 100\" lines; the crossing is already computed, it just waits for the morning screen, and the choice only orders which rung opens first (ROADMAP C: time from a spot type's stage-up to the next layer started)",
+    "Borrowed from": "Stardew Valley, skill level-ups shown on the night screen rather than when earned, and the forced profession pick at levels 5 and 10 before the morning can begin",
+    "First slice": "Store spot-type stage crossings with a \"shown\" flag; the first open of the next day shows one crossing and two rung cards with their BB per 100 from the leak prices; the pick sets the Ladder's next open rung.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A night level-up screen with a forced pick is a good Stardew borrow. It leans on the approved per-spot-type rating, so it adds little beyond that. Ripens when spot-type ratings ship and the crossings are visible."
+   ]
+  },
+  {
+   "id": "I-245",
+   "raw": "T02-5",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Reads That Survive The Night",
+   "pitch": "The seat reads he locked in at the practice table last night are checked overnight against what those bots really are, priced in BB, and only the right ones stay pinned to those regulars when they sit down again in the morning.",
+   "fields": {
+    "The moment": "Last night he used \"Read the table\" to call Sam a calling station and Cal a maniac. This morning the table is full again, same regulars, but over Sam's chair is a crossed-out tag: \"You read station. He's a casual: that read cost you 3.2 BB on two river calls.\" Over Cal, his own \"station\" read is still pinned, now gold, \"kept: +4.0 BB\".",
+    "Grows from": "the \"Read the table\" popup with \"Lock in my read\", the 40-name roster with per-player history (js/roster.js, pc-roster-v1) and each bot's true type from the ClubWPT profile cards; the PC prices each read overnight as the BB difference between his best response to his read and to the true type, a vs-this-table number only (ROADMAP C: read accuracy on the regulars, and BB per 100 his reads cost)",
+    "Borrowed from": "Elden Ring, resting at a Site of Grace respawns every enemy but keeps your map markers and what you have learned of the world",
+    "First slice": "Keep the locked reads per roster name; next open, compare each to that bot's true type and show right/wrong tags on the seats with the hands where the read mattered; right tags stay on the seat.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: pins reads to roster names, which grazes his ruling that named regulars stay plain counts · ripens when regulars have real habits, or as a type-only version (read vs true bot type, no names)."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-246",
+   "raw": "T02-6",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Card Room Bundles",
+   "pitch": "A run-down card room on Home has rooms that each need a bundle of five specific right decisions, and when the last one goes in at night, the room is restored overnight and the morning opens on it.",
+   "fields": {
+    "The moment": "The rail room needs \"five folds of one decent pair to a raise in a 4-way pot\"; he put in the fifth at 11:40 pm. At 7 am the app opens on a short scene: the dusty rail room lights up, a new felt is on the table, and Cal now sits in it with a card, \"This room teaches raises from the sticky callers.\"",
+    "Grows from": "the Table Road's arenas-as-stages and the Ladder's rung skills, with each bundle slot being a ledger decision of a named kind graded right at the loose table; nothing is restored for playing, only for the right decision in that slot (ROADMAP C: rungs passed per week; F: next-morning return rate)",
+    "Borrowed from": "Stardew Valley, Community Center bundles filled item by item and the room restored overnight by Junimos, shown as a morning cutscene",
+    "First slice": "One room, one bundle of five decision kinds from the top leak, a greyed room picture on Home that turns full color on the next morning's first open.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The Card Room Bundles are a restoration cutscene wrapped around decisions he already makes, and the room picture adds a theme layer that weakens the grain. Ripens when the Table Road needs a morning payoff."
+   ]
+  },
+  {
+   "id": "I-247",
+   "raw": "T02-7",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Mimic Plays All Night",
+   "pitch": "Every night the PC builds a copy of him from how he actually played in the app and runs it for 10,000 hands at the ClubWPT table, so each morning he sees what his own game wins, and what it would win with his one fix.",
+   "fields": {
+    "The moment": "Morning after a bad night. \"Your copy played 10,000 hands while you slept: −61 BB per 100.\" Under it, a second copy, the same in every way except it folds the flop calls the leak card told him to fold: \"−19 BB per 100.\" He sees that one habit is worth 42 BB per 100, measured on his own game, and a week later the first number has moved because he did.",
+    "Grows from": "the shape numbers (js/shape.js, \"you play like the station\") and the per-decision ledger as the copy's policy, the bots from 51+ ClubWPT profiles as the table, and the overnight PC solve runner (tools/solve9) for the hands; it is a vs-this-table estimate, labelled as one, never mixed into the rating (ROADMAP B: the Am I winning BB per 100 estimate, #9)",
+    "Borrowed from": "Elden Ring, the Mimic Tear spirit ash, a copy of you in your own gear that fights on its own",
+    "First slice": "Fit a crude preflop + flop policy from his ledger frequencies, run 10,000 hands overnight against the loose-table bots, and show the two numbers (as is, with one leak closed) on the morning card with their error range.",
+    "Only me": "yes"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [
+    "T06",
+    "T07"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 3
+  },
+  {
+   "id": "I-248",
+   "raw": "T02-8",
+   "taster": "T02",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Sleep Is The Save",
+   "pitch": "The night's rating changes show as a preview, and they are only written to his record in the morning, after the PC has checked every decision of the night with a deeper solve, so the morning number is the one he can trust.",
+   "fields": {
+    "The moment": "Last night ended \"+16 (saves tonight)\". At 7 am the rating counts from 1078, stops at 1101, and a line reads \"+23: two calls you made in fog were checked overnight and were right.\" On a bad night it might say \"+9: one fold we called right was a small mistake at depth.\" Either way he knows the number he wakes to has been slept on by the solver.",
+    "Grows from": "the Today set-end \"+16 / 1078 → 1093\" moment, the Glicko-2 Table Rating, the trust gate (\"not trusted here yet\") and the overnight-solve arrivals (tools/solve9); this changes when the record is written, so it is an A/B change, not a face change (ROADMAP A: share of rated decisions graded against a deep answer; B: rating band width)",
+    "Borrowed from": "Stardew Valley, the game saves only when you go to sleep, and the day's totals are settled on the overnight screen",
+    "First slice": "Mark each night's rating change \"pending\"; at 4 am re-grade only the night's decisions whose phone answer was below the trust line with the PC solve, commit, and show the before/after on the first morning open.",
+    "Only me": "yes"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: holding the rating until a deeper solve changes when the record is written and touches the rating.js lane · ripens when the share of in-fog rated decisions is measured and found large."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-249",
+   "raw": "T03-1",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "next",
+   "title": "Beat The Coach's Forecast",
+   "pitch": "Every morning set opens with the engine's own guess of how many he'll get right, and the reward is beating that guess, not finishing the set.",
+   "fields": {
+    "The moment": "7:05 am, the morning after he dropped two buy-ins on ClubWPT. Levi opens Today and the top line reads \"The coach expects 7.4 right out of 12.\" He ends on 10, the line counts up to \"+2.6 over the forecast\", and the two spots the forecast gave him less than a 40% chance on get a gold tick. A bad night didn't make the coach any softer on him, and he still beat it.",
+    "Grows from": "js/rating.js expect(p, spot), the Glicko chance he gets a spot right, summed over the spots Today already serves (data/spot-ratings.json; the rating log already keeps sr per entry). The reward is right minus expected, which is reward prediction error made literal. A longer set raises the forecast with it, so playing more earns nothing, and the gold goes only to right answers on spots he was expected to miss. (ROADMAP C: Today's hit rate held at 70-85% and the Table Rating)",
+    "Borrowed from": "Lichess puzzle dashboard, where each theme's performance rating is shown against your own rating, so you see how far above or below expectation you played.",
+    "First slice": "one line above Today item 1 (the sum of expect() over the served spots) and one line on the set-end card (right minus that sum, to one decimal), with no new store.",
+    "Only me": "no"
+   },
+   "branch": "The morning ritual",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strong reward-prediction-error idea, but it isn't tied to the morning after, since any day's set could carry a forecast line; it also sits close to the approved Table Rating and per-spot-type rating. Ripens when the Loss Didn't Follow morning set exists, because the forecast line can then ride on that fixed set as its reward."
+   ]
+  },
+  {
+   "id": "I-250",
+   "raw": "T03-2",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Table Readiness, Weighted By The Pool",
+   "pitch": "A morning number, built overnight, of how many BB he'd give up per 100 decisions at a ClubWPT table tonight, with the spot types under it listed Oura-style by how much each one costs him times how often it comes up there.",
+   "fields": {
+    "The moment": "Levi opens the app with his coffee and sees \"Table readiness 68\". Under it: \"River call vs a quiet bettor · comes up about 1 pot in 9 · Pay attention\", then \"Multiway c-bet · Good\", then \"Thin value · Optimal\". He taps the Pay attention row and gets three spots. Two are right, and the row turns to Good only after the set is graded, and the number moves to 71.",
+    "Grows from": "the approved rating per spot type (I-029) and ledger.js per-leak tallies [chances, mistakes, BB], weighted by how often each leak type comes up at the 8-max pool table. That frequency is a one-off re-tally of the existing 80,000-hand bot simulation (tools/solve9/line-freq.js, seed 7) by club-post-leaks bookOf, the same sim that already ranks the solve lines in line-freq-v2.json. Nothing new is measured about him. A row changes only on graded first-sight answers, and the weighting points practice at the spot that costs him most at the real table. (ROADMAP C: expected BB lost per 100 decisions at his table, the C.3 transfer number)",
+    "Borrowed from": "Oura readiness, a 0-100 score ready at wake-up with each contributor (HRV balance, recovery index, sleep balance) on its own bar marked Optimal / Good / Pay attention.",
+    "First slice": "compute the number on open from the ledger's per-leak price times the stats.byLeak shares already in data/checkup-spots.json (a stand-in for the sim tally), and show it with three contributor rows on Home's first open of the day.",
+    "Only me": "yes"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: same branch as One Threat, and a second morning number next to the Table Rating risks two scores that disagree · ripens when the 80,000-hand sim tally exists and can rank One Threat's choice instead of making a new score."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-251",
+   "raw": "T03-3",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "next",
+   "title": "Which Pot Hurt",
+   "pitch": "After the one-tap \"how did last night go\", a second tap picks which kind of pot hurt from eight plain pictures, and the morning shows what his own app record says he does in that pot.",
+   "fields": {
+    "The moment": "He taps \"Lost\", then the picture \"I called a river bet and got shown a better hand.\" The screen reads: \"In the app you call here 61 times in 100. Against quiet players who bet the river, the right rate is about 33.\" Below that are three river spots from that family, and the morning's only gold comes from folding the ones that should be folded.",
+    "Grows from": "the eight leak types in js/club-post-leaks.js (bookOf, the plain sentences in leak-words.js), each with its stored acts and actLoss in pc-club-post-v1, and the heads-up river claims C3/C4/C7 that now pass in trust-gate.js, so the \"right rate\" is one the engine believes. The tap itself earns nothing. The reward is only a right answer in the family he named. (ROADMAP C: chances served on the family that cost him at the real table)",
+    "Borrowed from": "Oura tags. You tap \"alcohol\" or \"late meal\" in the morning, and the app later shows that tag beside the readiness it predicted. A one-tap self-report instead of logging.",
+    "First slice": "eight picture buttons after the \"lost\" tap, mapped one-to-one to leak ids, each showing his stored action rate and the record's right rate, then a 3-spot drill from the existing leak drills.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 3
+  },
+  {
+   "id": "I-252",
+   "raw": "T03-4",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Decision Graph",
+   "pitch": "A year grid where each day's square is coloured by how well he decided that day (BB given up per graded decision against his own median), never by how much he played, with his one-tap real-night results as small dots on the same days.",
+   "fields": {
+    "The moment": "The morning after a losing night he taps \"Lost\" and a dot lands on yesterday's square, which is deep green. Months later the grid has 40 dots, and a line appears only once the noise guard clears: \"Nights after a green week: 11 won, 6 lost. After a pale week: 4 won, 10 lost.\" That is the first time the app has shown him that deciding better in here shows up out there.",
+    "Grows from": "ledger.js keeps per-day tallies forever (retired[scope][day] with n, m and bb, written when a hand leaves the 400-hand store) plus the stored hands by schedule.js dayOf. The colour needs no new measure. The only new input is the allowed one-tap night result. The \"after green weeks\" line goes through noise.js gainOk (Wilson, z = 2.8), so it can't claim luck. There's no streak, and an empty day is blank, not grey. (ROADMAP C.3: proving transfer, in-app decision quality against real-night results)",
+    "Borrowed from": "the GitHub contribution graph: the 52x7 day grid, the hover tooltip with the count and date, and GitHub's 2016 removal of streak counters because people gamed them.",
+    "First slice": "a 12-week grid on Progress from the ledger's per-day BB per graded decision, five shades against his median, a tooltip per day, and no dots yet.",
+    "Only me": "yes"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [
+    "T07",
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the transfer proof is big, but it lives in pick 1's branch and its dots need months of taps · ripens after about 40 tapped nights; the grid-only first slice could come sooner."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-253",
+   "raw": "T03-5",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Tell The Night Shift",
+   "pitch": "The pot type he taps as last night's hurt becomes the next solve night's plan, so the PC spends tonight on the spots that cost him at the real table and they arrive as tomorrow's set.",
+   "fields": {
+    "The moment": "Tuesday morning he taps \"Lost · my top pair lost a big pot with three players in.\" On Wednesday morning Home reads \"Solved overnight: 140 three-way flops where top pair met three callers.\" The first one is dealt, he checks where Tuesday-him would have bet, and the reveal prices the check at +3.1 BB.",
+    "Grows from": "tools/solve9/plan.json (the runners solve whatever lines and flops it lists, write-once) and morning.sh (accept, test, ship at 06:00). The tap picks the plan's lines by mapping the pot picture to leak types and then to lines8.js lines. Arrival builds on the approved Mail From the Solver. The reward is right answers on the new spots, never the solve count. (ROADMAP D: library coverage of the spots he actually loses in)",
+    "Borrowed from": "own",
+    "First slice": "the morning tap writes one family name to a file the PC's nightly plan.js reads to reorder its weighted-random job list. Nothing else changes in the runners.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 3
+  },
+  {
+   "id": "I-254",
+   "raw": "T03-6",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "next",
+   "title": "First Twenty, Last Twenty",
+   "pitch": "For each leak, the app shows his very first 20 decisions it ever stored as a row of squares above his latest 20, so the morning after a bad night he can see whether his play there is worse than it was or only the cards.",
+   "fields": {
+    "The moment": "He wakes up sure he's getting worse. Leaks shows two rows for \"River calls\": the first 20 from October, 7 green, and the last 20, 16 green. On \"Multiway c-bet\" the two rows look the same, with no flourish, and the one button under that pair says \"Three spots here.\"",
+    "Grows from": "pc-club-post-v1 already stores seq.f, the first 20 right/wrong codes per leak id (and per habit), frozen forever, next to seq.l, the last 100 (club-post.js lines 122-157). No screen reads seq.f as a picture. Green comes only from decisions. A pair that hasn't moved points Today at the leak where he hasn't improved. (ROADMAP C: leak accuracy then and now, as seen)",
+    "Borrowed from": "Spotify Wrapped's \"your first play vs now\", where a year of logs gives back where you started next to where you are.",
+    "First slice": "two rows of 20 squares per open leak on the Leaks screen, read straight from seq.f and the tail of seq.l.",
+    "Only me": "yes"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Honest and cheap (seq.f is already stored), but it is a picture of data we have; it is the quietest item and nothing in it is stranger than I-312's per-leak lifespan. Ripens when the Leaks screen has a home for paired rows."
+   ]
+  },
+  {
+   "id": "I-255",
+   "raw": "T03-7",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Morning Is The App",
+   "pitch": "For the player who already plays real games at night, the front door becomes a three-minute morning ritual: one tap for how last night went, one readiness number, the three spots that number says matter most, done. The simulated table moves one tap back.",
+   "fields": {
+    "The moment": "A tired player, not Levi but someone like the low-IQ climber the app is for, opens it at the bus stop. \"How'd it go?\" He taps Lost. \"Readiness 64. River calls need you.\" Three spots. Two are right, the coach's forecast was 1.6, and the screen closes on \"+0.4 over the forecast · readiness 66.\" He never sat at a felt and still decided better than he was expected to.",
+    "Grows from": "Home's single next step (ROADMAP F.2, Table Road plus path) turned around so the morning is the step, combining T03-1's forecast, T03-2's readiness and the one-tap result, all from expect(), the ledger and the existing drills. Today's edge serving (C.1) picks the three. The reward is the forecast gap and readiness rows changing state, and both move only on graded first-sight answers. (ROADMAP F: taps from cold open to first graded decision, target 1)",
+    "Borrowed from": "Oura/Whoop's morning open: the score is waiting, contributors are one swipe down, and the app is done in under a minute.",
+    "First slice": "a Home variant shown only before noon on a day after a tapped night result: the tap, the number, a 3-spot set, and the close card.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-294",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-256",
+   "raw": "T03-8",
+   "taster": "T03",
+   "round": 3,
+   "horizon": "leap",
+   "title": "He Becomes The Pool's Field Reporter",
+   "pitch": "One more morning tap, about a single telegraph and never a hand (\"a quiet player raised the river: it was a monster / a bluff / didn't see\"), and over months his own reports test the trust gate's river claims against the real ClubWPT pool.",
+   "fields": {
+    "The moment": "Night 63, and Levi taps \"quiet raise on the river · monster\" as he has 21 times before. Home shows \"Your table: 19 of 22 quiet river raises were monsters. The engine says 85 of 100. Your nights agree.\" The river-raise answer that has been withheld behind \"not trusted here yet\" opens with his name in the source line, and the next spot it grades is a fold he now makes without flinching.",
+    "Grows from": "trust-gate.js, where a river raise is still withheld because \"no claim tests it\", and the C3/C4/C7 claims tested only against the bot pool (tools/score/v8/claims.md). It also builds on the approved Three Telegraphs, whose counts give each report its slot. No cards, sizes or results are entered, only one of three words about one event. The reward is the gate opening on answers he can now trust, and it points at the fold. (ROADMAP A: sourced claims passing, the \"≥ 6 of 8\" done-when)",
+    "Borrowed from": "eBird, where each birder's per-outing checklist counts are pooled into the range and abundance maps scientists use, turning a hobbyist's routine into a measurement.",
+    "First slice": "one optional tap row under the night result for the river-raise telegraph only, stored locally, with a running \"x of y were monsters\" line next to the engine's own number for that claim.",
+    "Only me": "yes"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strange and strong on the trust gate, but it is a claim-testing item, not proof a lesson stuck; it sits off this branch's theme and leans on Three Telegraphs. Ripens when Three Telegraphs ships and the river-raise gate is still withheld."
+   ]
+  },
+  {
+   "id": "I-257",
+   "raw": "T05-1",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "next",
+   "title": "One Threat For Today",
+   "pitch": "After a rough night the first card on Home names exactly one threat for today (a spot type that will test him) and one countermeasure, and the day ends with a count of how many times he met it and got it right.",
+   "fields": {
+    "The moment": "Levi taps \"rough night\" on Home. One card, no scroll: \"Today's threat: a four-caller turn bet when you hold no pair. Your countermeasure: fold, unless you hold a pair or stronger.\" Tonight at the end of his Today set it reads \"Met it 3 times. Handled it 3 times. +6.4 BB.\" and he feels the loss turn into a job he finished.",
+    "Grows from": "the \"Why you're losing\" top-leak card (the costliest leak in BB) and the NEXT TIME / BUT IF rule on the Today reveal; the threat is the top leak, the countermeasure is its stored rule line (ROADMAP C: top-leak mistake rate and leak-closed count)",
+    "Borrowed from": "Airline threat-and-error management crew brief (one named threat, one countermeasure, said before departure)",
+    "First slice": "One Home card built from the top leak's existing rule text; at set end, count today's ledger rows of that leak type and their graded results.",
+    "Only me": "yes"
+   },
+   "branch": "The one thing today",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 3
+  },
+  {
+   "id": "I-258",
+   "raw": "T05-2",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Swing Before The Verdict",
+   "pitch": "When he taps \"rough night\", the app first shows how big a swing like that is for someone with his decision score, then says what part is left that is his.",
+   "fields": {
+    "The moment": "Levi taps \"down\" on the one-tap how-did-it-go. Ten seconds: a bar shows the Progress band (\"could be anywhere from -787 to -25 BB per 100\") with last night's dot inside it, and \"49% of your spots right: a night this bad happens to players at your score about 1 in 4 nights\". Then one line: \"What was yours: 16 calls with no pair and no draw.\" The shame lets go because the number is honest, and the next thing is one tap away.",
+    "Grows from": "the Progress card's \"Results swing a lot; the decision score below is the steadier number\" band, the 49% graded-spots-right figure, and the Leaks screen's priced mistakes (ROADMAP B: decision score vs. results gap)",
+    "Borrowed from": "Army After Action Review (separates what happened from why, with no blame), plus own",
+    "First slice": "Compute chance of a losing night at his current decision score from the existing variance band and show it as one line above the leak card.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-265",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-259",
+   "raw": "T05-3",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "next",
+   "title": "Pick Your Cue Word",
+   "pitch": "Before his first hand after a loss he spends ten seconds choosing a short cue word from his own rules, and the table shows that word on the first reveal of the session.",
+   "fields": {
+    "The moment": "Levi opens the morning warm-up. Three beats on one screen: \"Breathe out. What was yours last night? Pick the cue.\" He taps \"Price\", one of three words taken from his own leaks. On the first hand that asks about a flop call the word sits in the corner of the reveal, so the cue he chose is the first thing he sees when the app grades him.",
+    "Grows from": "the pre-session Warm-up screen and the reveal's \"Because\" row on the Today reveal (ROADMAP F: face, time to first right answer)",
+    "Borrowed from": "Sports-psychology reset routine (breathe, name control, one pre-chosen cue word)",
+    "First slice": "Add a three-word pick to Warm-up and echo the chosen word on one reveal chip; store only the word.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-276",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-260",
+   "raw": "T05-4",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Probable Cause Chain",
+   "pitch": "For his single costliest in-app mistake he walks a four-link chain (setup, what he saw, what he did, what it cost), then names the probable cause, and the overnight solve checks the name.",
+   "fields": {
+    "The moment": "Morning, Levi opens last night's worst spot (a -25.5 BB river call). Four taps in AAR order: \"What was supposed to happen? What happened? Why? What next?\" The \"why\" is a pick from four plain cause words. When the overnight answer arrives, a stamp reads \"Cause confirmed: you thought the price was fine; it was short 24 points.\" The surprise is bigger when he was wrong about why, so he reads it.",
+    "Grows from": "the why tag and the diagnostic questions behind the leaks, plus the per-decision ledger's cost and coach text (ROADMAP A: share of why-tags the engine agrees with)",
+    "Borrowed from": "NTSB probable-cause chains and the Army After Action Review's four questions",
+    "First slice": "Run the four steps on one mistake from the ledger; compare his cause pick to the existing why tag for that spot and show matched or not.",
+    "Only me": "yes"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Needs a cause-pick UI and overnight check, heavy for a low-IQ morning; ripens when the why-tag agreement rate is high enough to trust the stamp."
+   ]
+  },
+  {
+   "id": "I-261",
+   "raw": "T05-5",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Skills That Can Slip",
+   "pitch": "Every spot family gets a plain level (familiar, proficient, mastered), and a short unit test can knock one down a level overnight, so the morning shows what held.",
+   "fields": {
+    "The moment": "Levi opens Home and sees \"Fold with no pair vs a flop bet: still proficient. Count your outs: knocked back to familiar (two misses on the test).\" The drop shows a price: \"-3.1 BB if it stays.\" He drills it once and the level comes back with a visible step up, a real reward from a real recovery.",
+    "Grows from": "the Ladder rungs and their 6-of-8 checkpoint, the Quiz 1/3/7/16-day schedule, and the approved per-spot-type rating (ROADMAP C: share of rungs holding after 7 days)",
+    "Borrowed from": "Khan Academy mastery levels (familiar, proficient, mastered) and unit tests that can lower a level",
+    "First slice": "Show three level words for the top three leak types, computed from checkpoint passes and last-7-day results; add one four-spot unit test.",
+    "Only me": "yes"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The idea of skills that can slip fits the morning, but it is a safer Khan Academy lift and a loss-framed drop sits near the rejected nags; I-307 shows its fairer form. Ripens when the fair-trigger version (I-307) is settled."
+   ]
+  },
+  {
+   "id": "I-262",
+   "raw": "T05-6",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "next",
+   "title": "Missed Tuesday, Right Today",
+   "pitch": "Whenever a spot repeats one he missed before, the reveal wears a gold seam that says when he missed it and what the fix is worth.",
+   "fields": {
+    "The moment": "Levi answers a river-facing-a-bet spot correctly. The Right card gets a thin gold line: \"You missed this kind on Tuesday (-2.1 BB). Right today: +7.2 BB swing.\" It lasts two seconds, once per fix, and tells him a specific old mistake died.",
+    "Grows from": "the set-end line \"Fixed it: 2 returns you missed before, now right (+7.2 BB)\" and the Today reveal's Right +8.3 BB card (ROADMAP C: fixed-miss count per week)",
+    "Borrowed from": "Khan Academy mastery (the explicit mark when a previously missed skill is now correct), plus own",
+    "First slice": "On reveal, look up the same spot family in the miss history and show the seam when the earlier answer was wrong.",
+    "Only me": "no"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A nice two-second seam, but it rewards a fix at the moment of the fix, not proof it held; I-243 does the same job after sleep. Ripens when I-243 ships and a same-session seam is still missing."
+   ]
+  },
+  {
+   "id": "I-263",
+   "raw": "T05-7",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Brief You Hear",
+   "pitch": "The PC renders a sixty-second spoken morning brief overnight (last night's best decision, the one threat, the one rule) that he can listen to before he opens the app.",
+   "fields": {
+    "The moment": "Levi pours coffee and taps play. A calm voice: \"Best decision last night: fold on the turn, saved 8.3 BB. One threat today: four callers, no pair. Rule: fold unless you hold a pair.\" He is already carrying the rule when he opens the table, and no screen was involved.",
+    "Grows from": "the overnight PC solve pipeline (tools/solve9) and the audio drills pitched earlier, but used here for the morning brief (ROADMAP F: reviews started per week)",
+    "Borrowed from": "Airline crew briefing (spoken, one threat, before departure) and the Army AAR \"sustain, improve\" pair",
+    "First slice": "Render one text brief to an audio file overnight from the existing top-leak and best-decision lines; play it from Home.",
+    "Only me": "no"
+   },
+   "branch": "The morning ritual",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A spoken brief is passive and rewards listening, not deciding; the voice render also risks the no-runtime-AI rule if it needs a generated voice. Ripens when the overnight pipeline can render audio from local, non-AI tooling and the brief ends in a spot he has to answer."
+   ]
+  },
+  {
+   "id": "I-264",
+   "raw": "T05-8",
+   "taster": "T05",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Threat Pips",
+   "pitch": "Through the day a small pip lights each time the table deals the named threat, and it turns gold only if he handled it better than last time.",
+   "fields": {
+    "The moment": "Levi plays a six-hand session after the brief. A hollow pip appears when a four-caller no-pair spot arrives; he folds and it fills gold with \"+2.4 BB, better than your last\". At end of day: \"Threat met 4 times: 3 better than before.\" It is earned only by a better decision, never by arriving.",
+    "Grows from": "the table's end-of-hand \"Mistake: flop call -1.6 BB avg\" line and the per-decision ledger cost field (ROADMAP C: top-leak mistake rate in the same session)",
+    "Borrowed from": "Airline threat-and-error management (threats are tracked through the flight, not only briefed) and the sports-psych cue word idea",
+    "First slice": "Tag ledger rows that match the day's threat; draw a pip on the hand-end card and fill it gold only when cost beats his last result in that spot.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Pips only pay off if the threat is dealt, and mostly extends I-257; ripens after I-257 ships and the threat is known to appear."
+   ]
+  },
+  {
+   "id": "I-265",
+   "raw": "T06-1",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "next",
+   "title": "Luck Or Leak, 7 A.M.",
+   "pitch": "After one tap on \"how did last night go\", the app uses the swing band it already computes to say how much of that night was luck and how much was decisions, then points at one decision.",
+   "fields": {
+    "The moment": "Levi, coffee in hand, taps \"Lost big.\" The card says: \"A night this bad happens to a break-even player about 1 in 5. Your in-app decisions cost 4.1 BB per 100 this week, down from 5.3. The part you can move is one spot.\" Under it sits one spot and a Fix it button. He stops replaying the river call in his head and opens the spot.",
+    "Grows from": "Progress screen \"-406.3 BB per 100 hands (could be anywhere from -787.2 to -25.3)\" and the decision-cost line \"1257.3 BB lost to mistakes\"; Home Stage goal line \"Right lately: 4 of 12\" (ROADMAP B: Table Rating band and decision cost per 100)",
+    "Borrowed from": "Strava's honest \"effort vs result\" split on a hard day (the effort number stays even when the pace was bad) | own for the luck-share maths, which is the band the app already shows",
+    "First slice": "One tap with four faces (Won big / Won / Lost / Lost big); the answer shows only the swing band chance and this week's decision cost, no new measurement; the tap is never stored as a result.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [
+    "T05"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Good honesty, but it mostly re-says the band the app already shows and the Caller Line/rating-per-spot cover the fix-it half. Ripens when the luck share is said in table words and ties to one named leak."
+   ]
+  },
+  {
+   "id": "I-266",
+   "raw": "T06-2",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Grid, Not The Chips",
+   "pitch": "Each session ends as a Wordle-style row of coloured squares, one per graded decision, which he can read at 7 a.m. and share as plain squares.",
+   "fields": {
+    "The moment": "Levi opens Home and sees last night's in-app session as 12 small squares: nine green, two amber, one red. He taps the red one and the replay opens on the spot, with the same spot-family square from three days ago shown beside it, now green. He sends the squares to his brother with no chips and no hands, and his brother replies \"what's the red one\".",
+    "Grows from": "Per-decision ledger with cost (js/ledger.js) and the grade chips on the Hands list (mistake -5.4 BB) (ROADMAP F: decisions graded right per session)",
+    "Borrowed from": "Wordle share grid: the result as a spoiler-free coloured shape (green/yellow/grey), same shape every day so you can compare nights by eye",
+    "First slice": "Render one row from the existing ledger (green = best, amber = under 2 BB cost, red = more) on the Today set-end card; copy-as-text button; nothing stored new.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Shareable squares are a nice face but reward-by-looking, and sharing is not a decision gain. Ripens when a red square opens a drill that turns it green."
+   ]
+  },
+  {
+   "id": "I-267",
+   "raw": "T06-3",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "next",
+   "title": "Slept On It",
+   "pitch": "The 3 spots he missed or just learned the evening before come back cold at 7 a.m. with no hints, and the app counts how many sleep fixed.",
+   "fields": {
+    "The moment": "He misses a flop call with no pair at 11 p.m. and sees the fix. At 7 a.m. Home shows three small cards, \"Slept on it.\" He answers all three with no help; two are right that he would have missed at 11, and the line says \"Sleep fixed 2 of 3 (+5.4 BB).\" The third stays on the shelf for tomorrow, not scolded.",
+    "Grows from": "Quiz 1/3/7/16-day schedule and the \"Fixed it: 2 returns you missed before, now right (+7.2 BB)\" box on Today set end (ROADMAP C: leaks fixed count, the \"Right lately\" line)",
+    "Borrowed from": "Duolingo's session-after-sleep review in spirit and the sleep-dependent consolidation research already cited in CLAUDE.md (speculative on size of effect here); Lichess Puzzle Storm's count-up score | own for counting the overnight gain",
+    "First slice": "At set end, queue the day's misses for the next first-open before noon; score them with the same grader; show only the count fixed.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-059",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-268",
+   "raw": "T06-4",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Who Stopped By",
+   "pitch": "Each leak he closed brings back one of the 40 returning regulars to the lobby overnight, and the morning shows who visited and which of his old habits they used to eat.",
+   "fields": {
+    "The moment": "Levi opens Home after a bad night and, beside the road, a small card says: \"Dot stopped by. She is a station. You used to pay her off on rivers 16 times in 28. This week you folded 11 of 14.\" A paw-print-sized new face sits on the card. He taps it and the warm-up opens preset to a table with Dot in seat 3. He did nothing but fix a habit and a person showed up for it.",
+    "Grows from": "Roster of 40 regulars with types and per-player history (js/roster.js), leak-closed moment, Warm-up table chooser (ROADMAP C: leaks fixed count)",
+    "Borrowed from": "Neko Atsume: visitors come because of what you put out, and the joy is seeing who came while you were away | Clash Royale rival cards for the face and one-line tip",
+    "First slice": "When a leak closes, pick the roster regular whose type best matches that leak, show one visit card at next open with a Warm-up preset; visits only come from closed leaks, never from showing up.",
+    "Only me": "yes"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Who Stopped By is charming, but it rewards a closed leak with a cosmetic visitor and brushes against the ruling that regulars stay plain counts until they have real habits. Ripens when regulars have real habit data."
+   ]
+  },
+  {
+   "id": "I-269",
+   "raw": "T06-5",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "next",
+   "title": "Guess The Price",
+   "pitch": "Before the Leaks page shows his top leak's price, he drags a slider to guess how many BB it costs, and the reveal shows his miss.",
+   "fields": {
+    "The moment": "After a losing night he opens \"Why you're losing\" and a slider asks how many BB per 100 hands \"calling flop and turn bets with no pair\" costs him. He slides to 40. The page reveals 127.6 and the bar shoots past his guess. Two weeks later he guesses 90 and the truth is 94; the page says \"within 5%\" and he knows the leak is smaller because he fixed it.",
+    "Grows from": "Leaks screen \"Costs you about 127.6 BB per 100 hands you play vs this table\", calibration hit rate (orbit review 90% questions) (ROADMAP B: calibration hit rate)",
+    "Borrowed from": "Wordle's guess-then-reveal feedback and Clash Royale chest reveal | own for pricing a leak as a guess",
+    "First slice": "Slider on the top leak card only; store guess and truth; show the gap; no new numbers.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strange and calibrated, but the guess is a number quiz, not a table decision. Ripens when the guess is tied to a spot he then plays."
+   ]
+  },
+  {
+   "id": "I-270",
+   "raw": "T06-6",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Ripe Overnight",
+   "pitch": "Concept cards and Ladder rungs whose memory fades past a line overnight show up in the morning as \"ripe\", the way fruit is ripe on an Animal Crossing tree, each with its BB tie to his leaks.",
+   "fields": {
+    "The moment": "He opens the app on the couch and the Concepts door has a small shine. Inside, three ideas are ripe: \"pot odds\", \"outs x2 x4\", \"one bet, four numbers\", each tagged with the leak it protects (\"protects 127.6 BB/100 leak\"). He picks one, answers, and the meter jumps; the shine goes out. The shelf is different tomorrow because the memory meters aged, not because of a clock.",
+    "Grows from": "Concepts memory meters (\"Memory is estimated from your answers and fades with time\") and Quiz spacing, Ladder rung checkpoints (ROADMAP C: leaks fixed count)",
+    "Borrowed from": "Animal Crossing shop and tree restock: the world is slightly different on open, and picking is the fun | Neko Atsume: it changed while you were away",
+    "First slice": "Compute which memory meters crossed the \"due\" mark overnight; show only those on Concepts with the leak they protect.",
+    "Only me": "yes"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Ripe Overnight is mostly a spaced-repetition due list with a shine on it, and it is the weakest fit with the morning-after focus. Ripens when memory meters ship and need a way in."
+   ]
+  },
+  {
+   "id": "I-271",
+   "raw": "T06-7",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Say It In One Tap",
+   "pitch": "After a night he plays elsewhere, he taps what kind of bad beat or bad feeling it was (from his leak types, no hands), and the app lines it up against what the app's own drills say he does.",
+   "fields": {
+    "The moment": "At 7 a.m. Levi taps \"paid off big river bets\" and \"got bluffed off the best hand.\" The app doesn't ask which hands. It replies: \"You said river calls. Your drills show 16 of 28 no-pair calls. You didn't mention check-folds on the turn, 4 of 12.\" One spot per tap opens. He sees his self-report and the app's number side by side and learns which of his guesses are right.",
+    "Grows from": "The 8 leak types and \"Diagnostic questions behind the leaks\" (built), orbit review calibration, one-tap \"how did last night go\" allowed by the round brief (ROADMAP B: calibration hit rate)",
+    "Borrowed from": "Lichess post-game \"accuracy\" next to your own feeling of the game; Strava's perceived-effort slider beside measured heart rate",
+    "First slice": "8 leak chips, multi-select; compare to the existing \"Mistake in N of M spots\" counts; store nothing but the chips.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-275",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-272",
+   "raw": "T06-8",
+   "taster": "T06",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Shadow Levi Played All Night",
+   "pitch": "The PC overnight plays a copy of Levi, built from his own shape numbers, against the loose table for a few thousand hands, and the morning shows its BB/100 and which spots cost it most.",
+   "fields": {
+    "The moment": "Levi wakes after a losing night and sees a card: \"Shadow Levi: -3.2 BB/100 over 4,000 hands at the loose table, up from -4.1 last week. Closed leaks made the difference. His biggest bleed this week is one spot: top pair, four callers.\" The shadow is not him, and it says so. It is his playing shape, aged by his drills, and every morning it is a little better if he is.",
+    "Grows from": "Shape numbers (js/shape.js: \"you play like the station\"), the 40 pool bots from ClubWPT cards, tools/solve9 overnight runs, per-leak decision cost (ROADMAP B: BB/100 estimate)",
+    "Borrowed from": "Forza Drivatars: your driving style raced against others while you are away; Strava relative-effort for the trend line | own for using it as a decision-cost estimator",
+    "First slice": "One 2,000-hand sim overnight with the shape model and pool bots; show shadow's BB/100 and top bleeding spot family; label clearly it is the model of his play.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-247",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-273",
+   "raw": "T07-1",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "next",
+   "title": "One Note, Then Swings",
+   "pitch": "The morning-after Home shows one sentence about last night's costliest decision type, then a five-spot batting practice on exactly that type, and the page is visibly turned when it ends.",
+   "fields": {
+    "The moment": "Levi opens the app with \"Table -12.0 BB\" still in his head. The screen holds one line (\"Big flop bets with one pair, 3 players: the call cost you 1.6 BB each time\") and one yellow button, \"Swings, 3 minutes\". Five spots later the line gets a stamp, \"Page turned: 4 of 5 right\", and the screen clears to the normal road.",
+    "Grows from": "the end-of-hand \"Mistake: flop call -1.6 BB avg\" line, the ledger cost per decision and the Today set-end card layout (ROADMAP F: Frictionless face, first-minute clarity)",
+    "Borrowed from": "baseball manager's day-after routine: one clubhouse note, then batting practice, then the game is over",
+    "First slice": "On open after a session with a graded mistake, replace Home's top card with the single costliest decision type from the ledger and a 5-spot Today set of that type; stamp on 4 of 5 right.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Close cousin of I-257 with a more guaranteed practice set, but the stamp is just a finish line; ripens when I-257's threat may never come up in play and a forced set is needed."
+   ]
+  },
+  {
+   "id": "I-274",
+   "raw": "T07-2",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Range Bag",
+   "pitch": "Last night's in-app decision cost, split by street and decision type, sets how many reps of each type tonight's warm-up contains.",
+   "fields": {
+    "The moment": "Before sitting down, Levi opens Warm-up and sees five bars like clubs in a bag: \"Flop calls 9 reps, turn bets 4, river calls 3, preflop 1, sizing 0\". Each right answer in a rep shrinks that bar's cost number in BB; a wrong one does not. When the bags empties he sees the biggest bar fell from 2.1 BB to 1.4 BB.",
+    "Grows from": "Warm-up (pre-session) screen, the ledger cost per decision (js/ledger.js) and the leak tracker priced in BB (ROADMAP C: Climb, steering him up the stages)",
+    "Borrowed from": "Arccos / Shot Scope strokes-gained practice plans: range time is allotted in proportion to strokes lost by shot type in the last round",
+    "First slice": "Group the last 7 days of ledger cost by street and action, round to a rep count out of 15, and fill Warm-up with spots in those proportions, showing the bars.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [
+    "T07w"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Good strokes-gained allocation, but it is a pre-session warm-up mix more than a morning event; ripens when Warm-up needs a reason to vary rep counts."
+   ]
+  },
+  {
+   "id": "I-275",
+   "raw": "T07-3",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "next",
+   "title": "Felt Hard, Measured Hard",
+   "pitch": "One tap on \"what felt hard last night\" is set against what the app measured as costliest, and the gap is shown without blame.",
+   "fields": {
+    "The moment": "He taps \"Big bets\" from three plain choices. After the swings the card says \"You felt big bets were the problem. In the app, flop calls cost more: 1.6 BB against 0.4 BB.\" Or, on the weeks he is right, \"You read yourself right. Third week in a row.\"",
+    "Grows from": "the allowed one-tap \"how did last night go\", the Leaks screen \"Why you're losing\" and Orbit review calibration (ROADMAP B: Measure, calibration hit rate)",
+    "Borrowed from": "hansei (Japanese reflection after a setback): name what happened and what is next, no blame; plus NFL players' film study where gut feel is checked against the tape",
+    "First slice": "A three-button question on morning open; store the pick; after the next set compare it to the top ledger cost type and show one line.",
+    "Only me": "yes"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [
+    "T06",
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Reached by 3 people, but felt-vs-measured is the weaker cousin of I-251 and I-296; one line of comparison. Ripens when I-251's picker exists and this reuses it."
+   ]
+  },
+  {
+   "id": "I-276",
+   "raw": "T07-4",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Swing Thought for Tonight",
+   "pitch": "Before sitting down he picks one rule from his own Ladder rules as tonight's swing thought, drills three spots on it, and next morning sees how that rule did in the app.",
+   "fields": {
+    "The moment": "At 7 pm he taps \"Fold no pair to big flop bets\" and plays three spots on it, then goes off to ClubWPT. Next morning the rule's card shows its truth rate in his in-app decisions, \"12 of 14 right, up from 9 of 14\", and a one-tap \"kept it / forgot / never came up\" is saved beside it.",
+    "Grows from": "\"Next time DO ... BUT IF\" rules on the reveal card, \"I-100 rule truth rates\" approved item, Warm-up (ROADMAP C: Climb)",
+    "Borrowed from": "golf swing thoughts and the Arccos pre-round plan: one cue per round, reviewed after it",
+    "First slice": "A rule picker on the Warm-up screen, 3 drill spots for it, and a morning card that shows that rule's last-7-day right count from the ledger.",
+    "Only me": "yes"
+   },
+   "branch": "The one thing today",
+   "echoes": [
+    "T05"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Overlaps the approved rule truth rates and rule-picker ideas; ripens when those ship and a pre-night pick is wanted."
+   ]
+  },
+  {
+   "id": "I-277",
+   "raw": "T07-5",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Miss Pattern",
+   "pitch": "After each batting set, a dispersion picture shows which way his misses go, such as calls that should be folds, and tightens over weeks.",
+   "fields": {
+    "The moment": "Levi finishes 20 reps and sees a dot cloud: 11 of his 13 misses lie on the \"called, should fold\" side, a few on \"folded, should call\". Two weeks later the cloud is narrower and the centre has moved toward zero.",
+    "Grows from": "ledger action chosen versus best action with cost, and shape numbers (js/shape.js, \"you play like the station\") (ROADMAP B: Measure, leak BB/100)",
+    "Borrowed from": "golf launch-monitor and Arccos miss dispersion (\"your miss is a right fade\")",
+    "First slice": "Plot last 30 graded decisions on one axis (too loose to too tight) sized by BB cost, shown at the set end.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A dispersion picture is insight, not a morning event or a decision to act on; ripens when shape.js miss direction is already on screen."
+   ]
+  },
+  {
+   "id": "I-278",
+   "raw": "T07-6",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Posted Lineup",
+   "pitch": "The last screen of the morning posts tomorrow's three spots as a lineup card, one slot held for a fresh overnight solve.",
+   "fields": {
+    "The moment": "He sees \"Tomorrow: 1. Flop call, 3 players. 2. Turn double-barrel. Pinch hitter: arrives tonight\", with the BB his current misses cost in each. Tomorrow the pinch hitter slot is filled with a spot the PC solved overnight, marked \"solved while you slept\".",
+    "Grows from": "Today (edge-served daily set), tools/solve9 overnight outputs, ClubWPT flop library (ROADMAP F: Face, reward and return)",
+    "Borrowed from": "baseball lineup card posted the night before, with a bench slot for the pinch hitter",
+    "First slice": "Show the next day's set family names and costs at set end; reserve one slot filled from the newest overnight solve file.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Posting tomorrow's lineup is a nice return hook but rewards showing up more than deciding; ripens when overnight solves reliably fill the pinch-hitter slot."
+   ]
+  },
+  {
+   "id": "I-279",
+   "raw": "T07-7",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Your Twin Played All Night",
+   "pitch": "Overnight the PC plays thousands of hands as a copy of his own in-app habits against the loose table and shows his variance-free result in the morning.",
+   "fields": {
+    "The moment": "After a losing night, Levi sees \"Your twin, playing the way you played in the app this week, over 20,000 hands: -9 BB per 100. Last week: -14.\" Real variance is out of it; the number moves only when his decisions improve.",
+    "Grows from": "bots built from 51 ClubWPT profile cards, ledger action frequencies by spot type and the planned Am I winning BB/100 (ROADMAP B: Measure, BB/100 estimate)",
+    "Borrowed from": "Arccos strokes-gained benchmark (compare against a stable baseline, not the scorecard) and chess engine self-play ratings",
+    "First slice": "One overnight run of 5,000 hands where the hero picks actions with his per-spot-type frequencies; show the BB/100 and a band.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-247",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-280",
+   "raw": "T07-8",
+   "taster": "T07",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Resulting Grid",
+   "pitch": "A small grid of nights, using his one-tap result and the app's decision cost that day, teaches him to tell a bad night from bad play.",
+   "fields": {
+    "The moment": "After four weeks he sees nights as dots in four cells: lost with good decisions, lost with poor ones, won with good, won with poor. The first night in \"lost, played well\" is labelled plainly \"variance, not a leak\" and the next morning's swings are skipped for it.",
+    "Grows from": "the allowed one-tap result, the ledger cost per day and Progress \"Results: -406.3 BB per 100 hands\" (ROADMAP F: Face, feel and reward)",
+    "Borrowed from": "NFL film study that grades the play, not the scoreboard, and hansei's no-blame reflection",
+    "First slice": "Add the one-tap result to morning open, plot each day's tap against that day's in-app decision cost relative to his own average on a Progress tab.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-252",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-281",
+   "raw": "T10-1",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Ruling",
+   "pitch": "The morning after, one person he picks sees his three biggest losing in-app hands with the result hidden and rules \"cooler or punt\" before the coach reveals which it was.",
+   "fields": {
+    "The moment": "Levi opens Home at 7 AM after a bad night and taps \"send three to Dan.\" Dan gets three hands: cards, board, the actions, no minus sign. He taps punt, cooler, punt. Levi's phone buzzes: Dan was right on two; the third hand lost 58.5 BB but the coach says the decision cost nothing, so it was a pure cooler, and Levi finally has the receipt that lets him stop replaying it.",
+    "Grows from": "Hands list rows that show the result and \"mistake -X BB vs this table\" separately, plus the overnight-solved grades that arrive late (Mail From the Solver) (ROADMAP F: the \"Hands/Report\" feel and the sense of \"am I winning\" for the app's decision score)",
+    "Borrowed from": "the group-text \"who got coolered\" thread; Twitch chat voting before the streamer acts",
+    "First slice": "Home card after a losing session picks the 3 hands with biggest result-loss and a share link of a static page with cards and actions only; Dan taps a verdict, the page then shows the stored grade. No account, no real-hand entry.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a share page and a second person add friction, and the cooler/punt answer already comes from the Hands grades · ripens if he asks for a friend loop."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-282",
+   "raw": "T10-2",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Waiver Wire",
+   "pitch": "Each morning the leaks the solver priced overnight go on a waiver wire, and two friends in the app take turns claiming which leak to own this week, worst-off picks first.",
+   "fields": {
+    "The moment": "Levi and his brother open the app Tuesday. The wire shows five leaks with BB prices; Levi is lower rated so he picks first and claims \"you call flop and turn bets with no pair.\" His brother claims river overfolds. Next Tuesday each sees the other's leak: Levi closed his, a gold \"fixed, claimed Tue\" stamp, and the brother's still open, so Levi can now name the drill that fixed his.",
+    "Grows from": "\"Why you're losing\" screen (top leak, 127.6 BB per 100 hands), eight drill-backed leak types, the leak-closed moment (ROADMAP C: leaks fixed count and Stage 2 exam readiness)",
+    "Borrowed from": "fantasy football waiver order (worst record picks first), the Tuesday claim ritual",
+    "First slice": "Two-person pairing code; shared list of the top 5 leaks from each person's own data, a pick order by Table Rating, and a \"claimed\" tag on the Leaks screen. No new measure; the leak close uses the existing closing rule.",
+    "Only me": "no"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; the second-person lane rests after two rounds without a pick."
+   ]
+  },
+  {
+   "id": "I-283",
+   "raw": "T10-3",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "next",
+   "title": "Said Out Loud",
+   "pitch": "The night before, Levi tells one person a single rule he'll hold, and the morning after they get a plain \"held it 6 of 8, broke it twice\" with the two hands.",
+   "fields": {
+    "The moment": "Wednesday night he taps \"tell Maria: fold when I have no pair and no draw.\" After his Thursday-morning practice she gets a text card: \"Held 6 of 8. Broke it on 9s 2d river, UTG; it cost 25.5 BB.\" He sees she saw it. Friday he holds 8 of 8 and her card turns gold for her, too.",
+    "Grows from": "\"Next time\" rule card (DO FOLD / BUT IF pair or stronger), the rule truth rates, the goal line \"Fold when you hold nothing\" on Home (ROADMAP C: Leaks fixed 0 of 7)",
+    "Borrowed from": "Alcoholics-style accountability partner and the home game fridge ledger where the rule is written once and everyone sees it",
+    "First slice": "One rule picked from the current goal; count how many matching spots he met that day in the app and how many he folded; share a static text card through the phone share sheet, nothing stored remotely.",
+    "Only me": "no"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Said Out Loud is mostly a re-pitch of the approved rule truth rates with a witness added, and its reward leans on being seen holding a rule; ripens when rule truth rates ship and a witness changes how often he holds the rule."
+   ]
+  },
+  {
+   "id": "I-284",
+   "raw": "T10-4",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Everyone Gets A Headline",
+   "pitch": "A Tuesday recap, written like the fantasy league email, gives each of two to six friends one headline about a decision that improved, with no results, no ranking and no \"winner\".",
+   "fields": {
+    "The moment": "Tuesday 8 AM the group chat gets one page: \"Levi finally folds the river bluff-catcher (+7.2 BB fixed), Dan's turn sizing moved from guess to habit, Maria had the week's best single call.\" Dan screenshots his line and replies \"stop it\" while opening the app to see the hand.",
+    "Grows from": "the \"Fixed it: 2 returns you missed before, now right (+7.2 BB)\" line on the Today set end, and the weekly check-up result (ROADMAP F: the return loop and the \"am I getting better\" answer)",
+    "Borrowed from": "the fantasy-football weekly recap email (one named storyline per roster, including the losing teams)",
+    "First slice": "Generate recap text locally from each member's own exported \"Fixed it\" lines and biggest move, copy to clipboard; no server and no leaderboard rank, each person gets exactly one headline.",
+    "Only me": "no"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Everyone Gets A Headline is the gentlest, safest item but mainly a recap that rewards showing up in a group chat; ripens when \"Fixed it\" lines are a reliable weekly output and two or more friends use the app."
+   ]
+  },
+  {
+   "id": "I-285",
+   "raw": "T10-5",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Hand Swap",
+   "pitch": "Two friends trade their costliest in-app mistake of the night, each tries to name what the other did wrong before the solver tells them both.",
+   "fields": {
+    "The moment": "Levi opens the app and sees Dan's hand, not his own: \"BB, river, 9s 2d, pot 186 BB.\" He has to tap \"called too light\" or \"should have raised\" for Dan. The overnight grade says \"called too light,\" Levi is right, and a small stamp \"Spotted\" lands, before Dan sees the same spot labeled for Levi's own hand and discovers he did Levi's exact thing last week.",
+    "Grows from": "Hands list with mistake-flagged rows, the leaks \"where it happened\" list and the late-overnight grade arrivals (ROADMAP C: teaching others is where his steer gets sharper)",
+    "Borrowed from": "the poker Discord hand-history channel where friends analyze each other's hands; protege-effect teaching and Backseat-free peer review in chess clubs",
+    "First slice": "Swap one mistake-hand between two paired phones (static link with cards and actions); recipient picks a leak type; the app reveals the stored leak tag and tallies \"spotted\" on the recipient's side.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; needs paired phones; the second-person lane rests."
+   ]
+  },
+  {
+   "id": "I-286",
+   "raw": "T10-6",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Throw The Flag",
+   "pitch": "The morning after, he can challenge one grade he thinks is wrong; the PC re-solves that spot overnight and a friend can second the flag.",
+   "fields": {
+    "The moment": "He reads \"calling loses 8.3 BB, fold\" and disagrees. He picks the reason from three plain choices (\"he bluffs more than the table model says\") and throws the flag. At 6 AM the card says \"Flag upheld: the deeper solve moved your call to -1.1 BB.\" The old grade changes and he gains the BB back, and every flag he throws that is upheld makes his next challenge tell the engine something real.",
+    "Grows from": "the trust gate (\"not trusted here yet\"), the \"Next best call\" reveal line, overnight solves from tools/solve9 (ROADMAP A: answers he can trust)",
+    "Borrowed from": "NFL coach's challenge flag and replay booth; Hawk-Eye line calls in tennis",
+    "First slice": "Only on spots already marked less trusted; one flag per spot; overnight deeper solve of that single node; the stored grade changes only if the new solve moves it past a set cutoff, and the change is logged. Never mixes Balanced and vs this table.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Throw The Flag is stranger and fun, but it rewrites stored grades on his say-so and risks gaming the rating. Ripens when the trust gate is proven and flags can be limited to spots it marked less trusted."
+   ]
+  },
+  {
+   "id": "I-287",
+   "raw": "T10-7",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "next",
+   "title": "Cal's Morning Text",
+   "pitch": "The morning after a losing night, the rival who beat him, Cal or Bea, sends a one-line trash-talk text that names the exact habit he got caught on.",
+   "fields": {
+    "The moment": "Home opens with Cal's face: \"You called me down with nothing again, that's 4 times. Love it.\" Levi laughs, hates it, and plays his practice set folding the no-pair spots. Next morning Cal's text reads \"Fine. You folded. Somebody taught you.\" and it's the best line he reads all week.",
+    "Grows from": "rival cards (Cal STATION \"Never bluff him\"), shape.js \"you play like the station\" numbers and the Table Road passed-rival moment (ROADMAP F: reward and the return pull)",
+    "Borrowed from": "the fantasy-football group chat's specific, wrong-footed-by-next-week smack",
+    "First slice": "Three templated lines per rival keyed to the top leak count and last-session change; line flips when the count drops. No AI; fixed strings and existing numbers.",
+    "Only me": "yes"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Fun, but I-310 is the stronger, earned version of the same rival text; ripens as the cheap first slice under I-310."
+   ]
+  },
+  {
+   "id": "I-288",
+   "raw": "T10-8",
+   "taster": "T10",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Trainer's Form Sheet",
+   "pitch": "A page for the person who teaches others, a dad or home-game host, reads like a Racing Form: each student's last six outings per spot family as a strip, with workouts and layoffs.",
+   "fields": {
+    "The moment": "Mo opens the sheet Thursday afternoon before the game. Levi's line reads \"river calls: -25, -9, -4, -1, 0, +2, bullet workout\" and Dan's reads \"layoff 11 days.\" Mo tells Dan to play the practice set before tonight; Dan does it on the couch, and Mo sees the layoff clear before the cards are dealt.",
+    "Grows from": "Table Rating history, per-spot-type ratings (I-029), the Hands and Report lists (ROADMAP C: steering the person up the stages, and for whoever teaches him)",
+    "Borrowed from": "Daily Racing Form past-performance lines and workout notes (bullet, breeze)",
+    "First slice": "Read-only page built from a student's exported rating history and per-spot results, shown as strips of six; students opt in by sharing a link. Decisions only, no chips won.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: built for a teacher who doesn't exist yet · ripens with a second user."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-289",
+   "raw": "T11-1",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Loss Didn't Follow",
+   "pitch": "Every morning he plays the same eight kinds of postflop spot with fresh cards, taps how last night went, and over weeks the app shows whether a losing night still shows up in his decisions the next morning.",
+   "fields": {
+    "The moment": "It's 7:10 the morning after a 2-buy-in loss, and Levi taps \"Lost\" and plays the eight spots: 3-way flop facing a bet, river against a station, and the rest, always in the same order. The closing card reads \"After lost nights your eight cost 4.1 BB. After good nights, 4.0. The loss didn't follow you in.\" That sentence can only be earned by deciding as well on a bad morning as on a good one, and it comes on an unpredictable morning. Showing up with a stiff game earns nothing.",
+    "Grows from": "the per-decision ledger cost (js/ledger.js) on a fixed-shape morning set, filed by the allowed one-tap \"how did last night go\" (ROADMAP B: BB lost per 100 decisions on the morning eight, split by last night's tap)",
+    "Borrowed from": "Rajio taisō: the same broadcast sequence every morning, so any stiffness shows against moves that never change",
+    "First slice": "Eight fixed spot shapes with fresh cards from the existing spot banks, one tap (Won / About even / Lost), and one line comparing his average cost after Lost mornings with all other mornings, shown once 5 of each exist.",
+    "Only me": "yes"
+   },
+   "branch": "The morning ritual",
+   "echoes": [
+    "T03w"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 3
+  },
+  {
+   "id": "I-290",
+   "raw": "T11-2",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Card Stamps the Night",
+   "pitch": "A stamp card where each square is a night, not a morning, and a square gets its stamp only when the overnight solver grades a decision he made that night as right, sometimes days later.",
+   "fields": {
+    "The moment": "Thursday morning Levi opens the app and the square for Monday, his worst night of the month, has just been stamped in vermilion: a river call he made in the warm-up before that session, with no trusted answer at the time, came back from the PC as Right, +3.2 BB. The losing night now has a mark on the card, and it was earned by a decision, not by opening the app. Nights with nothing waiting stay blank, so the card can't be filled by attendance.",
+    "Grows from": "the approved Mail From the Solver tray (late overnight grades) and the overnight solve arrival times in tools/solve9 (ROADMAP F: late grades he sees within a day of arriving)",
+    "Borrowed from": "Rajio taisō summer attendance card, stamped square by square by the neighbourhood adult; here the solver holds the stamp and stamps the night the decision was made",
+    "First slice": "A 6-week grid of nights on Home. When a late grade lands Right, its night's square gets a stamp with the hand under it. A late Miss gets a plain outline that links to the spot.",
+    "Only me": "yes"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The stamp card is close to an attendance card, and stamps depend on rare late grades, so the card would mostly sit blank. Ripens when late grades arrive often enough to fill it."
+   ]
+  },
+  {
+   "id": "I-291",
+   "raw": "T11-3",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Pocket Problem",
+   "pitch": "At breakfast he sees one spot for fifteen seconds, then it disappears, and he answers it from memory in the warm-up before that night's session.",
+   "fields": {
+    "The moment": "Levi looks at a 4-way turn with top pair over his coffee, the cards fade, and the screen says only \"Carry it.\" At 8 p.m. the warm-up opens with a blank board and four buttons, and he has to remember the spot to answer. When he gets it right, the reveal adds one word, \"Carried\", to the normal grade. The reward goes to reading a whole spot well enough to hold it all day, the way a Go player carries a problem to the train.",
+    "Grows from": "Warm-up (\"What table are you sitting at?\") and the Quiz 1/3/7/16-day spacing, with the breakfast spot taken from his costliest spot family in the ledger (ROADMAP C: right answers on spots answered hours after one look)",
+    "Borrowed from": "Go tsumego before breakfast, read in the head without placing stones and carried through the day unsolved",
+    "First slice": "One breakfast spot, a 15-second look, then the answer as the first item of that evening's warm-up, graded as usual, with a small \"Carried\" stamp when it's right.",
+    "Only me": "yes"
+   },
+   "branch": "The morning ritual",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the carry mechanic adds friction without new content · ripens if the evening warm-up shows a need for recall practice."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-292",
+   "raw": "T11-4",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "next",
+   "title": "Lose the Least",
+   "pitch": "Some morning problems say plainly that every play loses money, and the right answer is the one that loses least.",
+   "fields": {
+    "The moment": "The morning after a losing night, Levi's first problem is headed \"Every play here loses. Lose the least.\" He picks call, and the bar shows fold −0.0, call −1.4, raise −6.8, with \"Right, the best this spot has\" in green on a negative number. It's the first time the app has told him that a spot where all he could do was lose a little was still a good decision, and he earns it by finding the least-bad play.",
+    "Grows from": "the EV per action already shown on the reveal (\"Fold +0.0 BB / Call 4 BB +3.5 BB / Raise…\"), picking spots where every action's EV against the pre-hand pot is negative (ROADMAP C: right answers on spots where every play loses)",
+    "Borrowed from": "Tsumego headings whose correct answer is ko or seki: the problem states that the best result isn't a clean win, and reading that is part of the skill",
+    "First slice": "A filter over the existing spot banks for spots where every option is below zero, a header line on those spots, and the reveal reworded for them. Grades stay the same.",
+    "Only me": "yes"
+   },
+   "branch": "The morning ritual",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 3
+  },
+  {
+   "id": "I-293",
+   "raw": "T11-5",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "next",
+   "title": "What You Took to the Table",
+   "pitch": "The morning after, the warm-up he played before last night's session is graded again with the overnight solves, and the app tells him which leak he carried to the table and which he left behind.",
+   "fields": {
+    "The moment": "Levi opens the app, taps \"Lost\", and the first card says \"Last night's warm-up, re-read overnight: 4 of 5 clean. You took one thing to the table: calling turn bets with no pair (−2.6 BB).\" The one spot is ready to answer again right there. The good mornings say \"You went in clean\", and he can only get that by playing the warm-up right.",
+    "Grows from": "Warm-up (pre-session, fills in the table he's about to play) plus overnight-solve arrivals, which upgrade any warm-up spot that was behind the trust gate (ROADMAP C: warm-up misses answered right the next morning)",
+    "Borrowed from": "own",
+    "First slice": "Store the warm-up's spot IDs with a timestamp. The next morning show its grades, including any that became trusted overnight, and offer one replay of the costliest miss.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: What You Took to the Table is a good next-size item, but it is mostly a re-read of the warm-up with overnight grades and so overlaps Mail From the Solver. Ripens when the warm-up is a regular habit before his real sessions."
+   ]
+  },
+  {
+   "id": "I-294",
+   "raw": "T11-6",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The App Is a Morning",
+   "pitch": "Home stops being a list of tools and becomes one fixed seven-minute morning program in the same order every day: the eight, the mail, the pocket problem.",
+   "fields": {
+    "The moment": "A year in, Levi doesn't think of \"opening Poker Coach\". He does his morning, the way his grandmother does the radio exercise: the same short chime, the same three parts, and the rating moves once, at the end. Friends who quit other trainers ask what he does, and he says \"seven minutes before work.\" The table and tools are still there behind it. What brings him back is that the morning ends with a number the night's decisions earned.",
+    "Grows from": "Home's one big button (\"CHASE CAL / about 6 min\") and Today's set end (\"TABLE RATING +16 / 1078 → 1093\") (ROADMAP F: taps from opening the app to the first graded decision)",
+    "Borrowed from": "Rajio taisō's fixed broadcast program and Japanese school clubs' asa-ren (morning practice), where the order never changes and the content does",
+    "First slice": "A \"Morning\" button on Home that runs the eight spots, then any late mail, then the pocket problem, with one rating moment at the end, used for two weeks against the current Home.",
+    "Only me": "yes"
+   },
+   "branch": "The morning ritual",
+   "echoes": [
+    "T03"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the right far shape for picks 1–3, but too early to rebuild Home around it · ripens after a month of the morning eight, as the two-week A/B the card proposes."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-295",
+   "raw": "T11-7",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Front Door Is the Morning After",
+   "pitch": "The first thing a stranger does in the app is the morning eight after his own bad night, with no account or setup, instead of a 15-spot placement test.",
+   "fields": {
+    "The moment": "A ClubWPT player who lost $40 last night searches for help, opens the link, taps \"Lost\" and plays eight spots in four minutes. The card says \"Starting Table Rating 1120 ± 260. Tomorrow's eight will firm it up.\" His first contact turns a losing night into his first rated morning. The app is now for anyone the morning after a loss, not only for people already set on improving, and the reward is a rating that firms up only as he decides better.",
+    "Grows from": "the placement test (\"FIND YOUR STARTING SCORE / 15 spots, about 4 min\") and its Glicko-2 ± band (ROADMAP B: rating band width after the first three mornings)",
+    "Borrowed from": "Rajio taisō in the park: anyone joins in, with no sign-up, because the moves are the same for everyone",
+    "First slice": "Make the eight fixed shapes a placement path on the fresh first screen, and compare how wide the rating band is after three mornings with the band after the 15-spot test.",
+    "Only me": "no"
+   },
+   "branch": "The morning ritual",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A stranger's first-run flow is a different project (acquisition), not the morning after for Levi; the rating-band idea is good but needs the eight fixed shapes proven first. Ripens when I-289's eight spots exist and show a tighter band than the 15-spot test."
+   ]
+  },
+  {
+   "id": "I-296",
+   "raw": "T11-8",
+   "taster": "T11",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Your Own Read of Last Night",
+   "pitch": "The morning tap has four options, lost or won crossed with \"played well\" or \"played badly\", and the morning eight shows over time whether his sense of his own play matches how he actually decides.",
+   "fields": {
+    "The moment": "Levi taps \"Lost · played badly\", the way he always does after a loss, and plays the eight clean. After a month the card says \"After 9 losses you said 'played badly' 8 times. Your mornings after those were as sharp as after wins.\" He finds out that he blames himself after losses whatever happened, and the event he chases is \"Your read of your own game was right\", earned only when an honest self-read matches the ledger.",
+    "Grows from": "the calibration hit rate already computed in orbit review (buried, per essence.md) and the ledger cost on the morning set (ROADMAP B: calibration hit rate on his self-read of last night)",
+    "Borrowed from": "own",
+    "First slice": "A four-option tap, stored with each morning. After 20 mornings, one line compares morning cost after \"played badly\" taps with morning cost after \"played well\" taps.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Self-read tap is clever but needs 20 mornings before it says anything, and it measures mood more than decisions. Ripens when there are enough stored mornings to show a pattern."
+   ]
+  },
+  {
+   "id": "I-297",
+   "raw": "T12-1",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Lap Before The Project",
+   "pitch": "After a rough-night tap, Today opens with three spots from families he already beats, then ends on the one spot he missed most expensively last session.",
+   "fields": {
+    "The moment": "Levi taps \"Rough\" and Home's button says \"TAKE A LAP / 3 clean, then the one that got you\". He folds a no-pair flop spot, calls a priced one, and folds again, all green, and the fourth card is the 9s 2d river he lost 25.5 BB on in his last in-app session. He gets it right and the set-end shows \"Fixed it\" with the BB it was worth.",
+    "Grows from": "Today set-end \"Fixed it\" line and the \"WHERE IT HAPPENED\" list under Why you're losing; spot ratings that already exist per spot, used to pick lap spots below his rating that he has answered right before. (ROADMAP C: the \"days to Stage 2\" count, through fewer abandoned sessions after a bad night)",
+    "Borrowed from": "climbing coach's \"take a lap\" after a fall: easy ground first, then back on the project; the lap ends on the project, never on the easy route.",
+    "First slice": "One Today variant: 3 spots with spot rating at least 100 under his rating and a past right answer, then the costliest miss from the Review list; set-end reuses \"Fixed it\".",
+    "Only me": "no"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Safe and sensible (easy laps, then the costly miss), but I-241 covers the same \"fixed it\" payoff with a stranger, more visible face. Ripens when I-241 ships and he wants a warm-up lap before the stain."
+   ]
+  },
+  {
+   "id": "I-298",
+   "raw": "T12-2",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "next",
+   "title": "Handrails On Loan",
+   "pitch": "After a rough-night tap, the coach supports he faded past come back for that morning's practice only, stamped \"on loan from Stage 2\", and never touch the weekly check-up.",
+   "fields": {
+    "The moment": "Levi opens Today at Stage 3 and the red danger mark he stopped seeing a month ago glows again on a station raise, with a small tag \"Loaned from Stage 2 - just for this set\". He doesn't have to ask for it. After the set the tag reads \"Returned. You did 4 without it.\" Tomorrow the mark is gone and nobody says he was moved down.",
+    "Grows from": "the approved \"coach that fades\" and the Stage 2/3 danger marks on reveal; the check-up's \"no hints\" rule stays as is. (ROADMAP C: the stage-exam pass rate, since the check-up stays unsupported)",
+    "Borrowed from": "PT home program after a flare-up: step back exactly one level, never to zero, and write the level down; plus climbing top-rope vs lead, where the climber always knows which rope is on.",
+    "First slice": "One flag \"loan one level\" on Today for one morning; the previous stage's mark shows with the loan tag; check-up and exams ignore the flag.",
+    "Only me": "yes"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Re-pitches the approved \"coach that fades\", though the loan idea is good. It lives on inside I-306 and I-299, so it does not need its own slot. Ripens when the fade ships and loaning a mark back needs a base item."
+   ]
+  },
+  {
+   "id": "I-299",
+   "raw": "T12-3",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "next",
+   "title": "Faster Than The First Time",
+   "pitch": "When a loaned support goes away again, the app shows how many right answers it took to fade it this time against the first time he earned it away.",
+   "fields": {
+    "The moment": "Levi finishes the loan set and sees \"Brake fades in 4. First time: 14.\" with two small dots, one long row and one short row. He didn't get a point for showing up; the row is short because he got the spots right without it.",
+    "Grows from": "the fade criterion the coach already counts (right answers without the support); set-end \"right today\" tile. (ROADMAP C: the right-in-a-row count that decides promotion)",
+    "Borrowed from": "driver's-ed dual-control: the instructor's own sense of ready is the number of lessons since the brake was last touched, shown to the student as it falls.",
+    "First slice": "Store the spot-count at first fade; on re-fade, print both numbers on the set-end tile.",
+    "Only me": "yes"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: small and honest, waits on I-133's fades being re-loaned often enough to compare · ripens after I-133 ships."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-300",
+   "raw": "T12-4",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Dip Dial",
+   "pitch": "One tap on Home (\"Rough / Fine / Good\") sets the morning's length and turns the existing result band into a plain card about how normal a night like that is for his decisions.",
+   "fields": {
+    "The moment": "He taps Rough and sees \"A bad night sits inside your band (down 4 buy-ins can happen at your decision score). The steadier number is up 49% to 51%.\" Under it, one button: the lap. It never asks which hands.",
+    "Grows from": "Progress card \"Results: -406.3 BB per 100 hands ... could be anywhere from -787.2 to -25.3\" and \"decision score is the steadier number\". (ROADMAP B: the BB/100 estimate)",
+    "Borrowed from": "PT pain scale at the start of each session: one number from the patient picks how much of the program goes today.",
+    "First slice": "Three buttons above the road button; Rough chooses lap (item 1), Fine keeps Chase Cal, Good adds the weekly test; the card prints the already-computed band.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Dial that sets length of the morning is mostly routing; the band card repeats I-265. Ripens when the lap and weekly test exist to route to."
+   ]
+  },
+  {
+   "id": "I-301",
+   "raw": "T12-5",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Cleared To Sit Again",
+   "pitch": "After a rough night he earns a dated stamp, \"Cleared for the loose table, this family\", by getting a fixed number of the family's spots right across two mornings, and the warm-up shows it.",
+   "fields": {
+    "The moment": "Thursday morning the lap ends with a small stamp on the Warm-up card: \"Cleared: calling flop bets with no pair, loose table, Thursday\". Before he sits that evening it is the first thing the Warm-up shows. If he skipped the days it never appears, and no nag says so.",
+    "Grows from": "Warm-up entry (\"What table are you sitting at?\") and the leak \"closes at 31 of your latest 35 right\". (ROADMAP F: sessions where he runs the warm-up before sitting)",
+    "Borrowed from": "FAA student pilot solo endorsement: signed for one specific thing, dated, and the instructor writes it, not the student.",
+    "First slice": "Use the existing \"closes at 31 of 35\" threshold for the top leak; at the threshold the Warm-up card gets one stamp line with the date.",
+    "Only me": "no"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Re-pitches the approved solo endorsement (stickiness/warm-up stamp). Ripens when the endorsement is built and a family-specific, dated version is wanted."
+   ]
+  },
+  {
+   "id": "I-302",
+   "raw": "T12-6",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Cylinder Board",
+   "pitch": "The Why-you're-losing list becomes a board of sockets, one per missed spot, and a spot only goes in when he picks the right answer, shape and all.",
+   "fields": {
+    "The moment": "The morning shows his five costliest misses as five gray sockets. He drags the Fold card into the 9s 2d river socket; it won't fit a Call. When he picks right the socket drops in with a click and goes gold, and the BB on it rolls into the Fixed-it line. No text told him.",
+    "Grows from": "\"WHERE IT HAPPENED\" hand list and the \"You check -> Best bet\" bar on the reveal. (ROADMAP F: leaks closed per week)",
+    "Borrowed from": "Montessori knobbed cylinder block: control of error is in the material, wrong cylinders don't seat.",
+    "First slice": "Render the top 5 mistakes from the Review list as sockets, with right/wrong shown by fit before any text.",
+    "Only me": "yes"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; a face for The Lap Before The Project's misses, ripens after it."
+   ]
+  },
+  {
+   "id": "I-303",
+   "raw": "T12-7",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Re-Entry Staircase",
+   "pitch": "A rough-night tap starts a 1-to-3-day staircase, one step back and then back up to where he was, that ends early the moment his in-app right answers say he is back.",
+   "fields": {
+    "The moment": "Home's top card shows three steps, the middle one lit, and \"Back to Stage 2 coach: 5 right to go\". He clears it on day two and the banner says \"Out in two days\" with the Stage plate unchanged the whole time. A longer stay on the stairs never shows a penalty, only the number still to go.",
+    "Grows from": "the Home stage card (\"Stage 2 next: 113 more hands...\") and the day pips. (ROADMAP C: the time between a bad night and his best rating back)",
+    "Borrowed from": "PT home program after a flare-up: one level back, then climbing with a written plan and clear exit criteria.",
+    "First slice": "Day pips redrawn as three stair steps for a rough tap; exit is the existing right-count threshold; stage plate untouched.",
+    "Only me": "no"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The staircase is a stage-regress frame that edges toward loss framing, and it mostly relabels day pips. Ripens when a rough-night mode exists and needs a visible exit criterion."
+   ]
+  },
+  {
+   "id": "I-304",
+   "raw": "T12-8",
+   "taster": "T12",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Brake Taps Down",
+   "pitch": "In the return program the coach lightly taps the brake on his one known leak and the count of taps per set shows, falling across days.",
+   "fields": {
+    "The moment": "Morning one the red brake flashes 4 times as he reaches for Call on a no-pair spot. Morning two: 2. Morning three: the set ends with \"0 taps\" and a quiet ding. He sees the number as a drop he caused, because every tap he avoided was a decision he fixed before the grade.",
+    "Grows from": "the top leak \"calling flop and turn bets with no pair and no draw\" and the Hint button on Today. (ROADMAP C: the right-lately count toward closing the leak)",
+    "Borrowed from": "driver's-ed dual-control brake: the instructor's pedal is never a punishment, and its use count falling is how both know he is ready.",
+    "First slice": "When he taps Call on a spot of his top leak in the loan set, flash one \"hold\" and let him change; log the taps per set; show the count on set-end.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: flashes a hold before he acts; Levi's round-2 answer is danger shown only after he acts."
+   ]
+  },
+  {
+   "id": "I-305",
+   "raw": "B4-1",
+   "taster": "B4",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Fog Forecast",
+   "pitch": "When a night's practice ends with decisions still waiting on the overnight solve, the coach writes down how many of them it expects to hold up, and the morning shows how many actually did, against that forecast.",
+   "fields": {
+    "The moment": "At 11:40 pm the set-end card reads \"5 calls made in fog. The coach expects 2.1 to hold.\" At 7 am, after a real ClubWPT night that went badly, Levi opens the app and the five arrive one by one from Mail From the Solver: held, held, missed, held, held. The line counts up to \"4 held, +1.9 over the forecast\", and the river call the forecast gave him 30% on gets a gold tick, because he read a spot the coach didn't think he could.",
+    "Grows from": "js/rating.js expect(p, spot) summed over the decisions sitting in the approved Mail From the Solver \"awaiting\" tray (I-058), written to the set-end card at the moment the tray fills; the morning count is the late grades he would get anyway, set against a forecast fixed the night before. Grades and the rating are untouched; the reward is held minus expected, so a night of easy fog earns nothing and a hard read that holds earns gold. (ROADMAP B: share of rated decisions graded against a deep answer, shown against the expected share)",
+    "Borrowed from": "I-249 + I-248",
+    "First slice": "one line on the set-end card when the awaiting tray is non-empty (sum of expect() over its spots, one decimal), and one line on the first morning open after the tray empties (held minus that stored sum), with the gold tick on held spots under 40%.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: clean, but same branch as Tell The Night Shift, and it only matters once the I-058 tray is filling nightly · ripens after Mail From the Solver ships."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-306",
+   "raw": "B4-2",
+   "taster": "B4",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Return The Loan By Heart",
+   "pitch": "The handrail the coach loans him after a rough night must be given back by memory: he sees the loaned danger mark on one spot at breakfast, and that evening's warm-up deals the same spot bare, so the loan is only \"returned\" when he plays it right with the mark gone.",
+   "fields": {
+    "The moment": "Levi taps \"rough night\" over coffee. Today's first spot is a station raising the turn, the red Stage 2 mark glowing on it with \"Loaned from Stage 2\", and after fifteen seconds the cards fade to \"Carry it back tonight.\" At 8 pm, the warm-up opens on that spot again: no mark, no tag, four buttons. He folds. The reveal adds one stamp: \"Loan returned. You carried the mark yourself.\"",
+    "Grows from": "the approved coach that fades (I-133) and the Stage 2 danger marks on reveal, the Warm-up (\"What table are you sitting at?\") as the evening slot, and the one-tap \"how did last night go\" as the only trigger; the spot comes from his costliest family in the ledger. The check-up and exams ignore the loan, and the evening answer is graded like any other. The reward (\"returned\") is earned only by the right unaided answer hours later, so it points straight at the fold. (ROADMAP C: right answers on faded-support spots answered hours after one supported look)",
+    "Borrowed from": "I-298 + I-291",
+    "First slice": "one loaned spot per rough-night morning, shown with the previous stage's mark and a 15-second look; that spot goes first in the evening warm-up with all marks off, and a \"Loan returned\" stamp on a right answer, \"Still on loan\" on a miss, which keeps the loan for one more morning.",
+    "Only me": "no"
+   },
+   "branch": "The way back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: showing the loaned danger mark at breakfast leans against his \"no danger before he acts\" ruling · ripens if the loan is shown after a morning answer, not before."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-307",
+   "raw": "B4-3",
+   "taster": "B4",
+   "round": 3,
+   "horizon": "next",
+   "title": "Slips Priced Against The Forecast",
+   "pitch": "A spot family's level (familiar, proficient, mastered) only slips when he does worse than the coach expected on those spots, and only climbs back when he beats that expectation, so hard spots never cost him a level just for being hard.",
+   "fields": {
+    "The moment": "The morning after a losing night Levi half expects the app to pile on. Home reads \"Count your outs: held at proficient. You missed two, but they were 1450-rated spots and the coach expected you to miss them.\" One row down: \"Fold with no pair vs a flop bet: slipped to familiar, 1.8 below forecast on easy spots, -3.1 BB if it stays.\" He knows the drop is real because the easy ones fell, and he drills exactly that.",
+    "Grows from": "I-261's three level words on the Ladder rungs and the Quiz 1/3/7/16-day schedule, with I-249's expect(p, spot) from js/rating.js and data/spot-ratings.json as the judge of a unit test: a four-spot test moves a level only by right-minus-expected, both numbers already stored per ledger entry (sr). No new measure, a fairer trigger. (ROADMAP C: share of rungs holding after 7 days)",
+    "Borrowed from": "I-261 + I-249",
+    "First slice": "three level words for the top three leak types; each morning's four-spot unit test computes right minus sum of expect(); below -1.0 drops one level, above +1.0 restores one, anything between says \"held\" with both numbers shown.",
+    "Only me": "no"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A fairer trigger for slips, but it depends on I-261's levels, which are not approved and are weaker than this item. Ripens when level words exist and a loss night starts to feel like a pile-on."
+   ]
+  },
+  {
+   "id": "I-308",
+   "raw": "B4-4",
+   "taster": "B4",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Empty Crate",
+   "pitch": "The overnight bin count gets a crate for every kind of right decision the stage expects, and the crate that came back empty (value bets he never made where they were right) picks the morning's set, so tomorrow's count shows that crate's first shipment.",
+   "fields": {
+    "The moment": "Morning after a losing night. \"Shipped last night\" ticks up: Good folds ×9 +31.4 BB, Calls ×4 +5.0 BB, and then a row that doesn't tick at all: \"Value bets ×0 · 6 were there · 0 BB.\" Today opens on thin value bets against stations. The next morning the bin counts again and the value crate ships for the first time, \"×2 · +3.9 BB\", and that row gets the earned-beat sound, not the total.",
+    "Grows from": "I-242's bin, counted from the per-decision ledger's EV gap to the next-best action (js/ledger.js), taken two steps on: first the crates that stayed empty are shown with how many right chances there were (the ledger already stores the best action on every decision he got wrong), then the empty crate steers Today's edge serving the way the top leak does, and the payoff is the first shipment into it. Showing up fills nothing; only the missing kind of right decision does. (ROADMAP C: share of BB earned by value bets in loose multiway pots, next to the share earned by folds)",
+    "Borrowed from": "I-242",
+    "First slice": "add the empty-crate row to the three-row morning bin (count of decisions where the best action was a bet and he checked or called, and the BB left), and serve three of those spots first in Today; the crate's sound plays only when it goes from zero to one.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The Empty Crate points straight at value bets, which is Levi's priority, but it depends on I-242 and is a second step on it. Ripens when the bin count is built."
+   ]
+  },
+  {
+   "id": "I-309",
+   "raw": "B4-5",
+   "taster": "B4",
+   "round": 3,
+   "horizon": "next",
+   "title": "The Slept-On Tick",
+   "pitch": "This week's version of a rating that the solver sleeps on: no record is held back, but the first morning open says how many of last night's rated decisions sat on spots the PC re-solved deeper overnight, and whether those deeper answers still agree with the grades he got.",
+   "fields": {
+    "The moment": "Levi opens the app at 7 am feeling bad about a real ClubWPT night the app never saw. The rating chip reads 1093 with a small tick and \"slept on: 11 of 14 decisions re-checked, 10 still agree.\" The one that didn't agree is already the first spot in Today: \"Your turn check here was graded fine. Deeper, it's a bet.\" He plays it, and the tick goes solid.",
+    "Grows from": "I-248's soul (the number he wakes to has been checked by the solver while he slept), shrunk to what tools/solve9 already produces each night: the overnight flop library and pool solves are matched to last night's ledger entries by spot, and agreement is counted. Grades and rating are not rewritten (face only; any real re-grade stays with the approved Mail From the Solver). The reward is the solid tick, which only comes from playing the dissenting spot right. (ROADMAP A: share of rated decisions graded against a deep answer)",
+    "Borrowed from": "I-248",
+    "First slice": "a morning script that joins the night's ledger rows to that night's solve9 outputs by spot key, counts re-checked and agreeing, and writes one line under the rating chip; disagreements go into Today's first slot.",
+    "Only me": "no"
+   },
+   "branch": "While he slept",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The Slept-On Tick is a smaller, cheaper cut of I-248's idea, and the stronger I-248 already holds this slot. Ripens when I-248 is judged too risky to build."
+   ]
+  },
+  {
+   "id": "I-310",
+   "raw": "B4-6",
+   "taster": "B4",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Cal Hands You The Problem",
+   "pitch": "The morning after, the rival who plays like his leak texts him one spot to carry all day, and at the evening warm-up that rival is sitting in the seat when the spot comes back blank.",
+   "fields": {
+    "The moment": "Home opens on Cal's face: \"Here's the river I'd call you down on. Bet it or don't. Carry it.\" Levi looks for fifteen seconds over coffee: station on the button, four-way, top pair on a paired river. At 8 pm the warm-up deals it with no cards showing and Cal in the seat. He bets the right size. Next morning Cal's text reads \"Fine. You carried it. I paid.\" and the rival card's \"Never bluff him\" line has a small \"carried ×1\" beside it.",
+    "Grows from": "the rival cards (Cal STATION \"Never bluff him\"), shape.js \"you play like the station\" numbers picking which rival texts, I-287's fixed-string texts keyed to the top leak count, and I-291's carry-to-warm-up slot. The spot is drawn from the ledger family that rival's type costs him most; the text changes only on a right evening answer, so the line he likes reading is earned by the decision. Fixed strings, no AI. (ROADMAP F: next-morning return rate, counted only on mornings whose carried spot is answered right)",
+    "Borrowed from": "I-287 + I-291",
+    "First slice": "Cal and Bea only; three templated morning lines and two next-morning lines each (carried / dropped), the breakfast spot from the costliest family vs that type, answered first in the evening warm-up with the rival's face in the villain seat.",
+    "Only me": "no"
+   },
+   "branch": "The one thing today",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a lovely rival voice, but it rides on the carry mechanic above · ripens with I-291, and the rival texts could then re-skin One Threat."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-311",
+   "raw": "T03w-1",
+   "taster": "T03w",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Cold Themes",
+   "pitch": "Every spot type gets two performance ratings, one from answers given within a day of drilling it and one from answers given a week or more after, and the morning list is ranked by how far the cold one has fallen behind.",
+   "fields": {
+    "The moment": "The morning after a losing night Levi opens Leaks expecting to feel bad. The top row reads \"River calls vs a quiet bettor · warm 1480 · cold 1290\", and the row under it, \"Multiway c-bet · warm 1410 · cold 1405\", carries a small \"holds\" tick. He sees straight away that one lesson stayed and one only works while it's fresh, and the one button under the top row deals three river calls.",
+    "Grows from": "pc-rating-v1's log keeps t, kind, ok and sr (spot rating) for every graded first-sight decision, and pc-club-post-sched-v1 keeps the last drill day per item and leak. Split the log by days since that leak was last drilled (under 1 day is warm, 7 or more is cold) and run the same Glicko performance on each half. That is the approved rating per spot type (I-029), cut by time. The event is a theme's cold rating catching its warm one. The reward is a \"holds\" tick that only cold right answers can earn, and it sends practice to the theme with the biggest gap. (ROADMAP C: cold-to-warm rating gap per spot type, the transfer number)",
+    "Borrowed from": "Lichess puzzle dashboard, where each theme's performance rating sits next to your own rating and the list sorts weakest first.",
+    "First slice": "on Leaks, per open leak, two win rates (warm and cold) from the rating log and the drill store's last-drilled day, sorted by gap, with the tick shown only when the cold side has 15+ answers.",
+    "Only me": "yes"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Warm vs cold rating is strong, but it overlaps I-243 (cold answer) and I-312 (gap since drilling) and leans on the approved per-type rating. Ripens when I-243's cold-answer stamp exists and he asks for the gap per spot type."
+   ]
+  },
+  {
+   "id": "I-312",
+   "raw": "T03w-2",
+   "taster": "T03w",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "His Own Half-Life",
+   "pitch": "From the gaps between his own answers, the app fits how many days each leak's lesson lasts in his head, and the morning list shows which leaks are past their half-life.",
+   "fields": {
+    "The moment": "7:10 am, the day after a bad night. Home reads: \"Thin value lasts you about 19 days. Last touched 6 days ago.\" Under it: \"Big river folds last you about 5 days. It's been 9.\" He taps that row, gets four spots and three are right. A week later that row reads \"lasts you about 8 days\", the first time the app has shown him a lesson getting harder to forget.",
+    "Grows from": "every graded decision already carries its time (stored hands' t, the rating log's t) and its leak id (rec.postLeak), and the drill store keeps the last day each leak was practised. For each answer, the gap since that leak's last answer plus right/wrong is the input to a per-leak half-life fit, with spot difficulty taken out by expect(). The event is the half-life getting longer, which only right answers after long gaps can do, so the reward points at keeping the decision, not at playing often. The fit stays hidden until noise.js has enough answers. (ROADMAP C: days a closed leak holds, per leak type)",
+    "Borrowed from": "Duolingo's half-life regression (Settles and Meeder, ACL 2016): a half-life fitted per word from the gaps between practice and whether the learner got it right, used to pick what is due.",
+    "First slice": "a node script over a backup JSON that fits one half-life per leak from (gap, right) pairs, written into a Leaks row line \"lasts you about N days\", with no scheduling change yet.",
+    "Only me": "no"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: needs months of gap/right pairs per leak before the fit means anything · ripens when noise.js clears a fit for at least 3 leaks."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-313",
+   "raw": "T03w-3",
+   "taster": "T03w",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Meter Meets The Table",
+   "pitch": "Each Concepts card's memory meter, which today is only a curve guessed from his flashcard history, gets checked against his real decisions in the spots that card's rule covers, and the card is stamped \"Proven at the table\" or quietly marked down.",
+   "fields": {
+    "The moment": "He opens Concepts after a losing night. \"Price of a call\" shows the meter at Strong 92%, and next to it a new line: \"At the table: 11 of 18 calls right where this applies.\" The meter drops to \"Fading\" in front of him. Two cards down, \"Hand strength depends on the action\" reads Strong, and under it a gold stamp: \"Proven at the table, 23 of 26.\" He drills the first and leaves the second alone.",
+    "Grows from": "concepts.js recall() and meter() estimate memory from a power curve over flashcard steps alone (90% on the due day). rules.js already ties Concepts cards, rules and leak lines together by rule id, and club-post.js counts() picks out the graded table decisions per leak. The event is the meter's guess meeting the table's record. The stamp needs 20+ table chances and a Wilson interval that agrees with the meter (noise.js), so recall alone earns nothing and only right table decisions stamp the card. (ROADMAP A: honest numbers, the meter's agreement with the table)",
+    "Borrowed from": "own",
+    "First slice": "on three Concepts cards with a clear rule-to-leak link, show \"At the table: k of n where this applies\" under the meter, from counts(), with no stamp yet.",
+    "Only me": "no"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Honest-number check of the meter against the table is good, but it is a calibration of the app's own estimate more than a morning event for him. Ripens when 20+ table chances per rule are common and the meter is shown to disagree with the table."
+   ]
+  },
+  {
+   "id": "I-314",
+   "raw": "T03w-4",
+   "taster": "T03w",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Right, And Quicker",
+   "pitch": "For each spot type, a Strava-style matched chart of how long his right answers take, so a lesson that has really stuck shows as right answers getting faster, while one he still has to reason out stays slow.",
+   "fields": {
+    "The moment": "Levi opens the app the morning after a losing night when he felt rushed on the river. \"Flop c-bet: right answers now take 4 s, down from 11 s in October.\" Next row: \"River calls: right, but still 14 s. This one hasn't set yet.\" Three river spots follow, and when one comes back right in 6 s a small mark lands on that chart.",
+    "Grows from": "why.js already reads d.ms (time to decide) on every stored decision and uses his quickest third for the \"fast\" read. Only right answers are plotted, so a fast wrong answer earns nothing, and nothing in it is a clock while he answers (time is read afterwards, never shown during a decision). The event is a spot type's median right-answer time dropping a step. The reward points practice at the right-but-slow families, which are the ones most likely to break at a fast real table. (ROADMAP C: median right-answer time per spot type)",
+    "Borrowed from": "Strava Matched Runs: every run of the same route is lined up on one chart of pace over months, so you see the fitness staying.",
+    "First slice": "one row per open leak on Leaks, the median ms of right answers in the first 20 against the latest 20 with timing data, from the stored hands.",
+    "Only me": "yes"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Right answers getting faster is a good proof signal, but it risks reading as a speed reward (a clock in disguise) and is a thin spot-type fact. Ripens when there is enough timing data to separate fast-right from rushed."
+   ]
+  },
+  {
+   "id": "I-315",
+   "raw": "T03w-5",
+   "taster": "T03w",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "Bounce-Back Level",
+   "pitch": "Across his tapped losing nights, the app measures whether his decisions in the app the next morning hold steady or dip, and gives him a slow five-level bounce-back rating, with the spot type that dips most named as the morning's practice.",
+   "fields": {
+    "The moment": "Third losing night this month. He taps \"Lost\" and Home shows \"Bounce-back: Solid. After your last 6 losing nights, your morning decisions stayed within 0.2 BB of normal. Except big river calls, where you call 1 in 3 more often the morning after.\" He starts on river folds because that's where the loss gets into him.",
+    "Grows from": "why.js already has the \"after a big loss\" read inside the app (C.BIG_LOSS_BB 50, a 12-hand window) and controls spot difficulty with expect() against data/spot-ratings.json. Here the trigger is the allowed one-tap night result instead of an in-app loss, and the measure is the next 24 hours of graded first-sight decisions against his own expected rate. The level moves slowly and only from his decisions, so a losing night costs nothing in itself. The reward is moving up a level, which takes steady decisions the morning after, and the dipping family gets the next practice. (ROADMAP C: next-morning decision cost after a tapped losing night vs his baseline)",
+    "Borrowed from": "Oura Resilience: a slow level from Limited to Exceptional for how well you recover after strain, built only from data the ring already logs.",
+    "First slice": "store the one-tap result with its day, and after five tapped losses show one line: BB per decision on the following day against his 30-day median, with the worst leak named.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-289",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-316",
+   "raw": "T03w-6",
+   "taster": "T03w",
+   "round": 3,
+   "horizon": "stretch",
+   "title": "The Re-Sit",
+   "pitch": "Sixty and 180 days after he passes a stage exam, the check-up quietly re-deals the exact spots from the week he passed, scores them the way the exam did, and the stage badge gets a \"held at 60 days\" ring or a short list of what slipped.",
+   "fields": {
+    "The moment": "A Sunday check-up two months after \"Beat every button\". Nothing is announced. At the end the card reads \"Re-sit: you beat every button again, 15 of 20 against the best button's 11. Stage 1 held at 60 days.\" The ring closes around the badge. On Stage 2 the next season the re-sit names two spots that slipped, both multiway c-bets, and those are what Today deals on Monday.",
+    "Grows from": "exams.js passed() records the week each exam was passed, stampWeek() already scores a week's answers against the best one-button score, and rating-ui.js pickCheckup() already recycles used spot ids once the held-out pool runs out. The re-sit takes the passed week's ids (pc-checkup-v1 weeks[wk].ids) instead of a random recycle. The ring is earned only by beating the frozen marks again on held-out, unhinted spots. The marks never change (exams.js is frozen), and a stage is never taken away, only ringed or not. (ROADMAP B: a passed stage confirmed at 60 and 180 days)",
+    "Borrowed from": "the FAA flight review (14 CFR 61.56): a pilot's certificate stays, but every 24 months they fly with an instructor again on the same manoeuvres to stay current.",
+    "First slice": "when pickCheckup runs 60+ days after an exam week, seed half the set from that week's ids, and stamp the re-sit line on the finished card with stampWeek's beat and per100.",
+    "Only me": "no"
+   },
+   "branch": "Proof it's sticking",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: honest and cheap, but no stage is 60 days old yet · ripens 60 days after his first exam pass."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-317",
+   "raw": "T07w-1",
+   "taster": "T07w",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Odds You Lose Tonight",
+   "pitch": "Before he sits down, the app states the plain odds that a night at his current skill still ends in the red, so a losing night is expected weather, not a verdict.",
+   "fields": {
+    "The moment": "Thursday 7pm, Levi opens Home and sees \"Your decisions are the best they have been. Even so, about 4 nights in 10 at this table still lose.\" The fan of past-and-possible nights is a dozen faint lines, most up, four down. At 1am he is down 90 BB and the morning screen shows the line he drew last night ending in the faint four, and he feels a loss that was announced in advance, not a flaw revealed.",
+    "Grows from": "the overnight PC table simulation and the stored per-decision BB prices and swing sizes; the \"Form before you sit\" line on Home is the slot it sits beside (ROADMAP B: the BB/100 estimate, item 9)",
+    "Borrowed from": "Arccos strokes gained: a golfer's round is compared with a baseline distribution of rounds, so one bad round is read against the spread it came from. Own twist: said before the round.",
+    "First slice": "One overnight job that replays 1000 simulated 3-hour 8-max sessions at his current leak profile and writes one percentage and one fan of 12 lines to a file the Home card reads.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Odds before sitting down is a prediction of luck, not a decision lesson; needs an overnight sim job with a fan chart. Ripens when I-318's re-deal engine exists and can feed it."
+   ]
+  },
+  {
+   "id": "I-318",
+   "raw": "T07w-2",
+   "taster": "T07w",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Nine Other Nights",
+   "pitch": "Overnight the PC re-deals every in-app session he played using the same decisions on fresh cards, and the morning shows where last night sat among a thousand versions of itself.",
+   "fields": {
+    "The moment": "He taps \"How did last night go\" and picks \"lost big\". A strip of a thousand small bars appears with a gold tick on his night: \"Same decisions, fresh cards: you lost more than this in only 1 night of 9.\" Below, the median bar: \"The usual result of those decisions: +6 BB.\" He exhales, because the number he is carrying is now one dot among many, and the app asks nothing of him except the one decision whose price was widest.",
+    "Grows from": "the Hands list (stored hands, BB per hand, mistake tags) and the overnight solve queue, with Run It Back Twenty's single-flop re-deal generalised to the whole session (ROADMAP B: the BB/100 estimate, item 9)",
+    "Borrowed from": "box score plus the baseball \"expected runs\" idea: the same plays re-run through the same park to say what the result should have been. Detail taken: the result is shown beside what the plays usually produce.",
+    "First slice": "Take one stored 24-hand in-app session, re-deal remaining streets 500 times per hand with his recorded actions held fixed, and print only the percentile of his actual total.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The luck percentile is the purest answer to \"was it luck\" but its reward is relief, not a better decision, and it is heavy. Ripens when the percentile can end by pointing at the one widest-priced decision."
+   ]
+  },
+  {
+   "id": "I-319",
+   "raw": "T07w-3",
+   "taster": "T07w",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Right And Robbed",
+   "pitch": "A decision that was graded right and still lost a big pot becomes a keepsake on a shelf, and the shelf is the app's second scoreboard next to the rating.",
+   "fields": {
+    "The moment": "Morning, a gold card slides in: \"Called with second pair, 38 BB pot: right call, 71% to win, lost to a river. Right and Robbed.\" It joins four others on a shelf; each shows the hand, the price of the decision in BB and how close to a coin flip the loss was. Levi realises his worst night is mostly in the right-column and his one wrong call is the single card in the grey slot beside them.",
+    "Grows from": "the Hands list grades (\"mistake\", \"BEST\") crossed with the end-of-hand \"You lost 8 BB\" line; the trophy on Home and Progress screens as the place the shelf lives (ROADMAP F: the number is keepsakes earned only by a correct decision, and each one carries its BB price)",
+    "Borrowed from": "baseball card/box score culture: the pitcher's \"quality start\" is credited even in a loss, because the line shows the process was good. Detail taken: process earns credit independent of the final score.",
+    "First slice": "A static shelf screen that lists only stored hands graded best/fine with a lost pot over 20 BB, each as a card with grade, pot and result.",
+    "Only me": "yes"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: good process credit, but same branch as pick 1, and a second scoreboard competes with the one number · ripens as a shelf inside I-045's Cards Took view instead of a new scoreboard."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-320",
+   "raw": "T07w-4",
+   "taster": "T07w",
+   "round": 3,
+   "horizon": "leap",
+   "title": "The Hand After The Hit",
+   "pitch": "The app measures how his decisions hold in the next hands after a big lost pot, and trains a short reset routine he rehearses until that number closes.",
+   "fields": {
+    "The moment": "Morning card: \"After a pot lost over 30 BB your next five decisions gave up 2.1 BB each, versus 0.6 on a quiet table.\" It offers a 20-second routine to rehearse (look off, one breath, say the next card out loud), then runs a drill that deals a bad-beat spot and a clean spot back to back and grades only the clean one. Two weeks later the line reads \"0.7 BB\", and Levi sees the reset is a skill with a number, like a pitcher's between-pitch routine, and the loss itself is no longer the thing he is working on.",
+    "Grows from": "the stored hand order and per-hand BB grades in Hands; the table's \"Next hand\" button and swipe-up fold as the place the reset cue lives (ROADMAP C: his BB given up per decision in the five hands after a big loss)",
+    "Borrowed from": "baseball turn-the-page routine: pitchers use a fixed physical cue after a home run so the next pitch is treated as its own pitch. Detail taken: a rehearsed cue and a measured next-pitch result.",
+    "First slice": "Compute only the one number from existing stored hands (BB given up in the 5 hands after a 30+ BB loss vs baseline) and show it as a single card; no drill yet.",
+    "Only me": "yes"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the after-a-big-loss number is real, but the reset routine is a non-poker habit with thin evidence · ripens if the one-number slice shows a gap above 1 BB per decision."
+   ],
+   "finalRound": 3
+  },
+  {
+   "id": "I-321",
+   "raw": "T07w-5",
+   "taster": "T07w",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Results Lose The Scoreboard",
+   "pitch": "The app's headline scoreboard is decisions, and real results are demoted to a box score in small type with a plain \"this many hands before it means anything\" ruler.",
+   "fields": {
+    "The moment": "Home's top shows \"Decisions: 94 of 100 right this week\" large, and below, small, \"Results: -40 BB. The cards need about 40,000 hands to show your true win rate; your decisions need 30.\" He moves a thumb along the ruler to see that 30 decisions already tell him something and a month of results does not. The morning after stops feeling like a result to defend.",
+    "Grows from": "Home hero (rating 1078, \"157 to pass Cal\") and the per-decision BB price; the planned \"Am I winning? BB/100 estimate\" slot (ROADMAP B: the BB/100 estimate, item 9, shown with its error bar)",
+    "Borrowed from": "newspaper box score: the score is one small line, the plays above it carry the story. Detail taken: ordering of importance by size of type.",
+    "First slice": "One card computing hands-to-trust from the standard deviation of the engine's own per-hand BB swings, rendered as a ruler under the BB/100 number.",
+    "Only me": "no"
+   },
+   "branch": "Luck or decisions",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Re-ordering the scoreboard is a framing change; rating and decisions already lead. Ripens when the BB/100 estimate ships with its error bar."
+   ]
+  },
+  {
+   "id": "I-322",
+   "raw": "T07w-6",
+   "taster": "T07w",
+   "round": 3,
+   "horizon": "leap",
+   "title": "Monday Practice Plan",
+   "pitch": "The night's cost is split into streets and spot types like strokes gained, and the app builds a 20-minute plan from the biggest slice, with a target to beat.",
+   "fields": {
+    "The moment": "Morning, a tidy table: Preflop -0.4, Flop -3.1, Turn -0.8, River +0.2 BB, labelled \"your part\". The plan below reads \"Flop, 3 callers: 8 spots, about 12 minutes, target: under 1 BB given up\". He does the set in 12 minutes, and the flop line on the table redraws smaller in front of him, the first time a bad night has been turned into a thing with a finish line.",
+    "Grows from": "the existing leak pricing in BB on the Leaks screen, the Today set and the Ladder drill bank (ROADMAP C: BB given up on the weakest street, per decision)",
+    "Borrowed from": "Arccos strokes gained practice plan: total strokes lost are split by category against a baseline and practice time is assigned to the largest loss. Hansei is the tone: your part, then the next change, no blame.",
+    "First slice": "Group last session's graded decisions by street and spot family, sort by BB given up, and show the top bucket as a named Today set with a target.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-274",
+   "status": "pool",
+   "notes": []
   }
  ]
 }
