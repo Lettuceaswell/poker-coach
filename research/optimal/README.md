@@ -9,6 +9,7 @@ Files here:
 | `ASSUMPTIONS.md` | every assumption the build rests on, its status, and the experiment that settles it |
 | `SOURCES.md` | the papers, docs and code this rests on, with what each one proves |
 | `LEDGER.md` | one row per experiment: prediction, result, verdict |
+| `DECISIONS.md` | every gap between best practice and the app, with a hard verdict: FIX, MEASURE FIRST or KEEP |
 | `experiments/eNNN-name/` | the code and raw results of each experiment |
 
 ## 1. What "optimal" can and can't mean (the maths, in plain words)
@@ -71,8 +72,9 @@ Same shape as our score climbs (CLAUDE.md, "How we climb a score"), applied to t
 5. **Verdict** in the ledger: PASS, FAIL, or UNCLEAR (then question the measurement first).
 6. **Act:**
    - PASS: move the rung in section 3, and turn the oracle into a regression test listed in `LOG.md`.
-   - FAIL: write the cost in % of pot or BB, then pitch the fix into `TODO.md` under phase A or D. Until fixed, the trust gate or label for that answer type must say what is true.
-7. **Reopen** any row whose inputs changed (solver code, spec hash, ranges).
+   - FAIL: write the cost in % of pot or BB, then give it a verdict in `DECISIONS.md` in the same session (FIX, MEASURE FIRST or KEEP; rules there). A FIX goes to `TODO.md` "Now". Until fixed, the trust gate or label for that answer type must say what is true.
+7. **End every session on `DECISIONS.md`:** add rows for new findings, and name the top unbuilt FIX as the next session's first job.
+8. **Reopen** any row whose inputs changed (solver code, spec hash, ranges).
 
 Rules:
 - One assumption per experiment.
