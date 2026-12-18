@@ -435,7 +435,7 @@ function render() {
     const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
     const rc = dn == null ? null : R.handRecap(handSteps.filter(x => !x.rec || !x.rec.assisted), dn / BB); // B-257: which choices cost it
     const recap = rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : '';
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}${graded ? `<br><span class="prev-chip" data-kept-grade>${prevGradeHTML(false)}</span>` : ''}`;
+    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}${graded && settings.coach !== 'off' ? `<br><span class="prev-chip" data-kept-grade>${prevGradeHTML(false)}</span>` : ''}`;
   } else if (coachHTML()) {
     const html = coachHTML();
     // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
@@ -1634,7 +1634,7 @@ function coachHTML() {
     if (cs.unreached) return `<span class="coach"><span class="coach-top"><span class="ct-txt">${cs.pos} · ${lineHand(cs.hand)}</span><button class="why-btn">Why?</button></span>${unreachedLine(cs)}</span>`; // B-021
     return `<span class="coach"><span class="coach-top"><span class="ct-txt"><span class="die${anim}">${roll}</span>${cs.pos} · ${lineHand(cs.hand)}${tag(cs)}</span><button class="why-btn">Why?</button></span><span class="mixline">${parts}</span><span class="mixfoot">${mixBar(cs.mix)}${lv}</span></span>`;
   }
-  if (graded) return graded.html;
+  if (graded && settings.coach !== 'off') return graded.html; /* coach Off: no kept grade on the table (Levi 2026-12-18) */
   return '';
 }
 
@@ -1695,7 +1695,7 @@ function grade(type, toChips) {
     hand: game.handNo, street: game.street, brG, rs, tier: brG ? brG.tier : bG.tier, chip, cls,
     html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br>${chipLine || `<span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && (sp.tbl || balLab === 'Balanced') ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span>`}</span>`,
   };
-  if (!autoPlayed) desk.decided(deskCoachDetail(), graded.html); /* auto actions keep his last manual result in the pane */
+  if (!autoPlayed && settings.coach !== 'off') desk.decided(deskCoachDetail(), graded.html); /* auto actions keep his last manual result in the pane */
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
   graded.chip = chip; graded.cls = cls;
   graded.rec = rec;

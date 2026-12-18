@@ -10,6 +10,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 |---|---|
 | `node tools/proof-fix-test.mjs` | DECISIONS D18 (thin preflop estimate never counts) and D25 (at the ClubWPT table the table grade alone marks a hand red and prices it) |
 | `node tools/review-shots.mjs [--shots dir]` | Playtest 2026-12-18: the Last hand Review button opens the hand; no red BB on a step that isn't a Mistake (phone + desktop) |
+| `node tools/coach-off-test.mjs` | Coach switched Off mid-session: no kept "Last hand" grade on the phone status line or the desktop pane (fails on v128: 70 sightings) |
 | `node tools/orbit-club-test.mjs [shotsDir]` | Orbit review On opens between hands at the loose table after his BB hand |
 | `node tools/road-test.js` | Home Table Road (js/road.js, pure): rivals = gauge v9 learners, arenas = exam marks + stage names, road model at 1271 and fresh install, Home text, crossings, the after-session moment up/down/placement (24 checks). Face gauge: `node tools/score/v13-face/check.js` (H1-H8, S1-S4) |
 | `node tools/mark-table-dep.mjs [--check]` | E013 "depends on the table": marks the 40 fragile Ladder spots (`tableDep` + `watch`) in data/club-post-items.json from the frozen E013 results; `--check` fails if the data is unmarked |
@@ -106,6 +107,9 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
+
+## 2026-12-18 Coach Off hides the kept grade (Levi, CACHE v129)
+- With the coach switched Off, the last grade stayed on the table for good (coachHTML fell back to `graded.html`; the hand-end line and the desktop pane too). Off now shows no kept grade; grades are still recorded. Test: coach-off-test. table-shots ran at load 9-12 (overnight jobs): one-6p T11 15 vs 10 at quiet load, in a coach-on run this change can't reach; re-run when quiet.
 
 ## 2026-12-18 Record truth + playtest v127 notes (ROADMAP A PROOF D18/D19/D25, ROADMAP F, CACHE v128)
 - D18: a thin ClubWPT preflop node marked `estimate` no longer counts (`all-hands.js` gradeOf). D25: at the ClubWPT table a hand's red mark and its cost come from the table grade only; Balanced stays visible, never flags (`isMistake`, `costOf`). D19: a 6-max postflop decision grades only with a measured exploitability <= 1% of pot (`logHeroDecision`), and an unpriced postflop frequency gap shows its chip but never counts (`ledger.js` handTally).
