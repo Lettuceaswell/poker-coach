@@ -12,6 +12,8 @@ Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/P
 - Sizes and numbers on the table itself (BB and % on every bet chip). (SPEC "One app, one look")
 - Bold moves when asked ("aggressive changes"), one look for the whole app.
 
+- Approves whole menus that keep the engine honest and point every reward at a decision; a full-menu yes with no edits. (yes: I-100, I-045, I-044, I-029, I-058, I-025, I-133)
+
 ## Leans away from
 - Leagues, loss-framed nags, energy gates, paid or gambled multipliers. (SPEC "Home direction reset": still rejected)
 - Artificial clocks and engagement without a learning case (no 1-hour review step, no spot-of-the-hour). (PLAN §7.3, delegated call)
@@ -28,3 +30,4 @@ Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/P
 - 2026-12-17: "the user should not say 'who the heck is Sam?'"
 - 2026-12-17: v115 Home "doesn't look like the home page of an app I want to use".
 - 2026-12-17: "make every screen in the entire app cohesive with the home page … we don't need multiple looks anymore."
+- R01, on the whole menu (2026-12-17): "I approve the full menu in order"

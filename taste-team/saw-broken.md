@@ -11,3 +11,4 @@ One line each, as tasters reported them. Unverified.
 - R01 T10: Progress says "A trend shows after 3 days" while the card above says "after a few days".
 - R01 T11: seeded mid-climb Ladder shows passed rungs as "Passed · best 0 of 8" (may be the seed profile).
 - R01 T03: tools/solve9/STATUS.md says app.js rakes with an 8 BB cap vs the spec's 6 BB (TODO says the default stake is already 6 BB; micro stays open).
+- R02 T02w: end-of-hand names a hand "8s + board pair" while Ladder rung 1 teaches seven class names (a weak pair, one decent pair…); table and lesson use different words.

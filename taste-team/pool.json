@@ -1,5 +1,5 @@
 {
- "nextId": 137,
+ "nextId": 229,
  "items": [
   {
    "id": "I-001",
@@ -579,8 +579,10 @@
    "branch": "The stage changes the world",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
+   ],
    "finalRound": 1
   },
   {
@@ -669,8 +671,10 @@
    "branch": "Proof of the climb",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
+   ],
    "finalRound": 1
   },
   {
@@ -1015,8 +1019,10 @@
    "branch": "The multiway lesson",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
+   ],
    "finalRound": 1
   },
   {
@@ -1037,8 +1043,10 @@
    "branch": "The lost-pot debrief",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
+   ],
    "finalRound": 1
   },
   {
@@ -1332,8 +1340,10 @@
    "branch": "The morning after",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
+   ],
    "finalRound": 1
   },
   {
@@ -2310,8 +2320,10 @@
    "branch": "Deeper readings",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
+   ],
    "finalRound": 1
   },
   {
@@ -3068,9 +3080,10 @@
    "branch": "Proof of the climb",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [
-    "Head judge wildcard: the coach fades as he climbs; self-grade stored beside the engine grade, never changes it."
+    "Head judge wildcard: the coach fades as he climbs; self-grade stored beside the engine grade, never changes it.",
+    "Levi R01 (2026-12-17): \"I approve the full menu in order\""
    ],
    "finalRound": 1
   },
@@ -3139,6 +3152,2096 @@
    "status": "cellar",
    "notes": [
     "Curator: A different skill, far from the multiway priority. Ripens at Stage 4 with postflop leaks closed."
+   ]
+  },
+  {
+   "id": "I-137",
+   "raw": "T12-1",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "next",
+   "title": "Three chips, three exits",
+   "pitch": "On a top pair against four callers the spot screen carries three coach chips, and each stage takes one off and hands that job to him.",
+   "fields": {
+    "The moment": "Stage 1: he sees \"LOOK AT: a strong hand (top pair, good kicker)\", \"4 callers: small bet, one will call\" and \"To call you need 29%\" already written. Moving into Stage 2 the hand-name chip is a blank box he fills (rung 1's seven classes), then the callers-and-size chip goes and he types how many callers pay. At Stage 3 the last chip, the odds line, is gone: he sets his own price before the bar draws, and the bar is only the check. Each exit says what replaced it: \"That chip was you saying it. Now you say it.\"",
+    "Grows from": "the \"LOOK AT\" and \"To call you need 29%\" chips on the Today spot screen and the seven hand classes of rung 1 \"Know what you have\" (ROADMAP C: his stage-to-stage climb rate)",
+    "Borrowed from": "Driver's-ed dual-control car: support lifted one pedal at a time, never all at once",
+    "First slice": "One spot family, \"top pair, 4 callers\": hand-name chip becomes blank at Stage 2, and the reveal shows the original chip beside his typed answer.",
+    "Only me": "yes"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-138",
+   "raw": "T12-2",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The solo endorsement",
+   "pitch": "His first solo on top pair, four callers is a hand with no chips, no reads, no hint and no reveal until the pot ends, and passing it writes a dated entry in a logbook.",
+   "fields": {
+    "The moment": "After he has named, sized and priced it himself in three sessions, the app offers the solo: \"Your solo. I'll be in the car park.\" The table is bare. He bets a third of the pot, gets two calls, checks the turn, folds to a big river bet. At the end a log line appears: \"Solo, top pair, 4 callers, 17 Dec, matched the answer on all 3 streets, -0.4 BB vs best.\" Beside it, a stamp that says what the coach now stops doing for good.",
+    "Grows from": "the Ladder's \"6-of-8 checkpoint\" and test-outs, and the weekly check-up's no-hint spots (ROADMAP B: Table Rating confidence)",
+    "Borrowed from": "FAA student pilot's first supervised solo: the instructor signs a dated logbook endorsement for the specific conditions before getting out of the plane",
+    "First slice": "A single hand dealt on request from the stored spot bank, flagged \"solo\", graded only at the end, entry saved in a list on Progress.",
+    "Only me": "yes"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-139",
+   "raw": "T12-3",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "next",
+   "title": "Look away?",
+   "pitch": "Before a support is taken away the coach asks \"ready for me to look away?\", and he can say \"not yet\" and get it back at no cost.",
+   "fields": {
+    "The moment": "He has named the hand right six times running. The reveal ends with a small card: \"I've been naming your hand for you. Want to try it without me? [Try it] [Not yet]\". Tapping Not yet brings the chip back and nothing is marked down; two weeks later it asks again. Tapping Try it, the next spot shows a gray box where the chip was, and the screen says in one line what is on him now.",
+    "Grows from": "the per-decision \"assisted\" flag in js/ledger.js and the Hint button on Today/Ladder spots (ROADMAP C: stage-to-stage climb)",
+    "Borrowed from": "Driver's-ed instructor saying \"your car\" aloud when handing over the controls, so the handover is spoken and agreed",
+    "First slice": "One prompt after the sixth right hand-name in the family, storing his choice; no change to any grade.",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [
+    "T02w"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The handover prompt is a lovely gesture but only a consent layer on I-137; ripens when I-137 exists and fade timing feels pushy."
+   ]
+  },
+  {
+   "id": "I-140",
+   "raw": "T12-4",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "next",
+   "title": "The rope that isn't clipped",
+   "pitch": "At Stage 2 the coach stays silent unless he is about to lose more than 2 BB, then it catches him, and the number of catches is how the app knows he's ready for Stage 3.",
+   "fields": {
+    "The moment": "He is playing a four-caller top-pair hand, finger over Call on a big river bet. The screen holds for a heartbeat: \"Caught. This call costs about 5 BB.\" He chooses again. At set end a plain count: \"Caught 4 times this week, down from 9.\" It never alters a grade; it is a count of times the coach had to step in. At 0 catches over 30 hands the family is cleared for solo.",
+    "Grows from": "the \"After I act\" toggle and the swipe-up-to-fold on the table, plus the per-option BB values the Coach reveal already holds (ROADMAP C: hands-to-Stage-3 pace)",
+    "Borrowed from": "Climbing mock lead: you trail the rope without clipping it, so the belayer still catches the fall, and the falls you take tell the coach how ready you are",
+    "First slice": "One trap condition (cost over 2 BB on this family) shows the catch card before the action is locked; count stored per week.",
+    "Only me": "yes"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Catch-and-count is a strong idea but I-208 is the sharper, more personal version of it; ripens if I-208's drift trigger proves too narrow."
+   ]
+  },
+  {
+   "id": "I-141",
+   "raw": "T12-5",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The cylinder that won't fit",
+   "pitch": "When he picks a bet size on top pair against four callers, the pot is drawn as four slots, and a size that scares three of them out visibly will not seat, so the screen corrects him without a word.",
+   "fields": {
+    "The moment": "He drags the sizing slider to pot. Four chip slots hold the four callers; at 33% four seat snugly, at pot only one stays lit and three slide shut. He feels the bet \"doesn't fit\" before tapping. The Stage 1 sentence \"Next time bet small\" is no longer needed on this family, so the coach drops that line.",
+    "Grows from": "the raise sheet with Min/33%/50%/75%/Pot/All-in and the pool's measured calling rates behind \"vs this table (our model)\" (ROADMAP F: Face feel; reads from the existing model, no grade changes)",
+    "Borrowed from": "Montessori knobbed cylinder block: a wrong piece physically will not fit, so the material itself is the feedback and no adult has to say \"wrong\"",
+    "First slice": "In the raise sheet, a four-dot row above the slider that dims dots by modeled call rate as the size changes.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; a face version of the per-caller price idea carried by I-157."
+   ]
+  },
+  {
+   "id": "I-142",
+   "raw": "T12-6",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Wheels back on for a new caller",
+   "pitch": "Support is kept per spot and per caller count, so fading at 3 callers does not remove it at 4, and the coach comes back one chip for each new complication.",
+   "fields": {
+    "The moment": "He soloed the 2-caller top pair weeks ago. Today the table deals four callers and the chip that named the hand reappears, small and gray, with \"New caller. One chip back, only for the first hand.\" He plays it, the chip fades again, and the family card now reads \"2 callers solo, 3 callers solo, 4 callers with coach\".",
+    "Grows from": "the spot-type families in Progress and the \"Familiar / Proficient / Mastered\" and the Four-Caller Line idea of spot families (ROADMAP C: stages as steering)",
+    "Borrowed from": "Climbing progression top-rope to lead: you move to a harder route and go back on the rope for one climb, then lead the next one",
+    "First slice": "A support-state table keyed by (family, callers) read by the Today spot screen to decide which chips to draw.",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Per-caller support state is the right plumbing for I-137 but not felt on its own; ripens when I-137 ships and the 2/3/4 caller families are live."
+   ]
+  },
+  {
+   "id": "I-143",
+   "raw": "T12-7",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Pip, the new driver",
+   "pitch": "At Stage 3 the roles swap: a newcomer named Pip plays the four-caller top pair hand badly, and he is the one standing with a foot over the second brake.",
+   "fields": {
+    "The moment": "Pip's stack sits on the screen with a hand he has already shown. Pip bets pot into four callers. Levi gets one button: \"Stop him\" or \"Let him\". If he lets Pip take the pot, Pip's mistake gets named only afterwards, and the app scores whether Levi's call to stop matched the answer for the spot. It is how he finds out whether he can do alone, out loud, what the coach used to do.",
+    "Grows from": "Table Road's rival faces (Bea maniac 921, Sam casual 1347) and the rival cards with tips (ROADMAP E: the ceiling, he can teach and tell)",
+    "Borrowed from": "Driver's-ed dual-control car turned around: the student now has the instructor's pedal and has to decide when to use it",
+    "First slice": "Five stored spots where a character shows a leak, one button \"Stop him\" / \"Let him\", graded against the stored answer.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-144",
+   "raw": "T12-8",
+   "taster": "T12",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Silent flight",
+   "pitch": "After the first solo, a whole 30-hand ClubWPT session runs with the coach silent, and only afterwards does a debrief open the few decisions that cost over 1 BB.",
+   "fields": {
+    "The moment": "The table shows no grade chips, no reveal, no \"BEST\". Thirty hands go by, felt blue, bets and folds. At the end the coach speaks once: \"You were solo for 30 hands. I'd have stopped you twice, both flop calls with top pair, four callers, one pot.\" Fewer words than before, and the two hands open like a short film.",
+    "Grows from": "the After I act toggle, \"Table -12.0 BB\" end-of-hand summary and the \"Before -> now when leaving the table\" scorecard (ROADMAP F: frictionless feel; no grade changes, the grades are stored and shown late)",
+    "Borrowed from": "FAA student's longer cross-country solo: the instructor is not there at all and reads the log afterward",
+    "First slice": "A table setting \"silent session\" that withholds chips and reveals and stores them for the end-of-session debrief.",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A silent 30-hand session is a good debrief shape but largely the approved late-overnight-grades idea; ripens after I-138's first solo has been felt."
+   ]
+  },
+  {
+   "id": "I-145",
+   "raw": "HOUSE-1",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "next",
+   "title": "Multiway sizing reminder",
+   "pitch": "When three or more opponents see the flop, a one-line sizing reminder appears before the bet decision.",
+   "fields": {
+    "The moment": "The player holds top pair with four players in and sees \"many callers: size for value\" before tapping a bet.",
+    "Grows from": "Solver grading of each decision",
+    "Borrowed from": "Chess.com (move hints)",
+    "First slice": "One static hint at the flop decision node whenever the pot has 3+ players.",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A static sizing hint is a generic chess-hint bolt-on that adds support instead of removing it; ripens never unless it is a Stage 1 chip inside I-137."
+   ]
+  },
+  {
+   "id": "I-146",
+   "raw": "HOUSE-2",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "next",
+   "title": "Top pair threat flashcards",
+   "pitch": "Flashcards ask which runout cards beat top pair on a wet multiway board.",
+   "fields": {
+    "The moment": "The player flips a card showing a flop with two straight draws and must name the hands that beat them.",
+    "Grows from": "Flashcards",
+    "Borrowed from": "Anki",
+    "First slice": "Ten flashcards covering one flop texture for top pair.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-201",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-147",
+   "raw": "HOUSE-3",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "next",
+   "title": "Stage-gated multiway lesson",
+   "pitch": "A lesson path unit on top pair multiway unlocks at each stage, with a different set of textures per stage.",
+   "fields": {
+    "The moment": "The player finishes a short lesson and the unit label shows which stage it belongs to.",
+    "Grows from": "Lesson path, six-stage rating",
+    "Borrowed from": "Duolingo",
+    "First slice": "One beginner lesson with three flop textures, gated behind stage 1.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-173",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-148",
+   "raw": "HOUSE-4",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "next",
+   "title": "One-line grade reason",
+   "pitch": "After each solver grade, a single sentence explains why the solver preferred its line.",
+   "fields": {
+    "The moment": "The player bets, the grade appears, and a line reads \"check: pot control with a medium hand against four players.\"",
+    "Grows from": "Solver grading",
+    "Borrowed from": "Lichess (post-game analysis)",
+    "First slice": "Stored reason text for the 20 most common top pair flop spots.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: already built (the Why line on every reveal)."
+   ]
+  },
+  {
+   "id": "I-149",
+   "raw": "HOUSE-5",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Named rival seats",
+   "pitch": "Each of the simulated opponents has a named style the player learns to read during multiway hands.",
+   "fields": {
+    "The moment": "The player notices the same seat bets big on paired boards and adjusts the call.",
+    "Grows from": "Rivals, loose 8-handed table",
+    "Borrowed from": "own",
+    "First slice": "Three rival profiles with one trait each, such as calls wide or never folds to a bet.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: already built (named rivals with types and tips: Cal, Bea, Sam)."
+   ]
+  },
+  {
+   "id": "I-150",
+   "raw": "HOUSE-6",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Four-hand multiway drill",
+   "pitch": "A drill deals the same top pair spot against four opponents and scores each sizing decision.",
+   "fields": {
+    "The moment": "After four bets, the drill shows four results in a row so the player sees which sizing repeats.",
+    "Grows from": "Drills",
+    "Borrowed from": "Lumosity (short daily sessions)",
+    "First slice": "One drill of 10 hands with a fixed flop and a fixed opponent count.",
+    "Only me": "no"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A generic four-bet drill with no distinct mechanism; Drills already cover it; ripens when it names what the four results teach."
+   ]
+  },
+  {
+   "id": "I-151",
+   "raw": "HOUSE-7",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Stage exam with a pass mark",
+   "pitch": "A short exam at the end of each stage tests top pair multiway decisions, and passing raises the rating.",
+   "fields": {
+    "The moment": "The player finishes the exam and the rating ticks up with a short chess-style animation.",
+    "Grows from": "Stage exams, chess-style rating",
+    "Borrowed from": "Chess.com (puzzle rating)",
+    "First slice": "One five-question beginner exam with a pass mark of four.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: already built (frozen stage exams in js/exams.js)."
+   ]
+  },
+  {
+   "id": "I-152",
+   "raw": "HOUSE-8",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Replay from the flop",
+   "pitch": "After a losing multiway hand, the player replays from the flop with the same cards and tries another line.",
+   "fields": {
+    "The moment": "The player sees the river card, taps replay, and tries check-call instead of betting.",
+    "Grows from": "Solver grading, table simulation",
+    "Borrowed from": "Chess.com (game review)",
+    "First slice": "A replay button on the last hand that restarts from the flop action.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-181",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-153",
+   "raw": "HOUSE-9",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Spoken table coach",
+   "pitch": "A voice coach reads the table aloud as players join the pot and says what that does to top pair.",
+   "fields": {
+    "The moment": "Three players call preflop and the coach says \"four in, your top pair is weaker than it feels.\"",
+    "Grows from": "Lesson path, loose 8-handed table",
+    "Borrowed from": "Peloton (spoken cues)",
+    "First slice": "Recorded voice lines for three opponent-count states on the flop.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: reads the table aloud as players join the pot, i.e. during a hand; breaks the no-live-hand rule."
+   ]
+  },
+  {
+   "id": "I-154",
+   "raw": "HOUSE-10",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Adaptive flop picks",
+   "pitch": "The app picks each next flop texture from the player's recent grades, so every session lands at the edge of their stage.",
+   "fields": {
+    "The moment": "After three losing calls on wet boards, the next hand is a dry board with one extra opponent.",
+    "Grows from": "Six-stage rating, drills",
+    "Borrowed from": "Khan Academy (mastery-based practice)",
+    "First slice": "Choose the next flop texture from the last 10 grades on top pair spots.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": null,
+   "status": "no",
+   "notes": [
+    "Dropped at the map: already built (Today is edge-served from his rating)."
+   ]
+  },
+  {
+   "id": "I-155",
+   "raw": "HOUSE-11",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Guess the opponent range",
+   "pitch": "Before betting, the player guesses each opponent's range as hand groups, then the solver reveals the real ranges.",
+   "fields": {
+    "The moment": "The player drags hand groups onto three seats and taps reveal to see how close they were.",
+    "Grows from": "Rivals, solver grading",
+    "Borrowed from": "GTO Wizard (range views)",
+    "First slice": "Guess one seat's range on one flop and score it against the solver.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-170",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-156",
+   "raw": "HOUSE-12",
+   "taster": "HOUSE",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Multiway ladder",
+   "pitch": "Rivals compete on a separate ladder for multiway top pair play, apart from the overall rating.",
+   "fields": {
+    "The moment": "The player sees they rank third in multiway play while ranking first in their stage.",
+    "Grows from": "Rivals, chess-style rating",
+    "Borrowed from": "Strava (segment leaderboards)",
+    "First slice": "A single multiway leaderboard built from the existing rating history.",
+    "Only me": "no"
+   },
+   "branch": "His own mirror",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Rivals' multiway ladder is a leaderboard, which sits next to the rejected leagues. It rewards rank, not a better decision. Ripens when rivals are a stated feature and the ladder is a private personal-best view with no rank against others."
+   ]
+  },
+  {
+   "id": "I-157",
+   "raw": "T02-1",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Price, Turned Around",
+   "pitch": "At Stage 3, when he bets top pair into four callers, the reveal shows the same \"Need X% / Win Y%\" bar he learned as a caller, but now four times, once per caller, because now he is the one setting their price.",
+   "fields": {
+    "The moment": "Levi, two months in, bets 9 BB with A-K on a K-8-4 board into four players and the reveal doesn't show his odds bar; it shows four thin bars under four faces, \"Cal needs 31%, has it with 58% of his hands\" glowing green, \"Sam needs 31%, has it with 12%\". He stops: this is the bar from rung 6, the one he used to sweat over when calling, and he's on the other side of it. He realises his bet size is a price tag he writes.",
+    "Grows from": "The reveal's Odds row (\"Need 29% / Win 5%\", 04-today-item1-reveal) and Ladder rung 6 \"Price your flop and turn calls: Call when you win more than the price\" (ROADMAP C: Stage 3 exam score on 4-way flop value bets)",
+    "Borrowed from": "Metroid: the known room re-entered from the far side with a new ability, so the same walls now read as a route.",
+    "First slice": "On Ladder rung 11+ multiway value-bet reveals only, render one odds bar per live caller using the existing range peek (share of each caller's range that beats the price), no new grading.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [
+    "T10"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-158",
+   "raw": "T02-2",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "next",
+   "title": "Danger Mark On The Raise",
+   "pitch": "The one move that kills top pair in a loose pool, a raise from a player who only ever calls, gets a red mark the first time it happens, and the counter (fold one pair) is taught exactly once.",
+   "fields": {
+    "The moment": "Stage 1, Levi bets top pair into four callers and Cal, the station whose card says \"calls everything, folds almost nothing\", raises. For half a second a red mark flashes on Cal's bet chip before the buttons wake up, and a single card says \"A caller raised. One pair folds here.\" From that hand on, every time a station raises into him, at the table, in Today, in review, the same red mark flashes, and by Stage 3 he finds he's folding before it lands.",
+    "Grows from": "The bet chip on each seat (\"6 / 80%\" on BTN, 03-table-flop-facing-bet), the rival type tags (STATION, Cal's tip \"Never bluff him\") and the OUR READ pills (ROADMAP C: BB/100 lost to \"calls a passive player's raise with one pair\")",
+    "Borrowed from": "Sekiro: the red perilous-attack kanji that flashes before a thrust, and the Mikiri counter taught once in the tutorial and then used for the rest of the game.",
+    "First slice": "When a seat whose read is station or casual raises postflop and the hero holds one pair, flash a red mark on that chip and show the one-time counter card the first time only; count marks seen and folds after them in the ledger.",
+    "Only me": "yes"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-159",
+   "raw": "T02-3",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "next",
+   "title": "Wear Two Of Four",
+   "pitch": "At Stage 3 the help pills on a top-pair multiway spot (OUR READ, LOOK AT your hand, To call you need X%, the caller count) become charms with limited slots: he picks which two to wear before the hand, and the ones he leaves off are what he's trusting himself to read.",
+   "fields": {
+    "The moment": "Today, Stage 3, a slot tray appears above a top-pair four-way spot: four charms, two notches. Levi drags \"OUR READ\" and \"To call you need\" in and leaves \"LOOK AT: You have top pair\" off, because he names his hand without help now. After the reveal a quiet line says \"Without the compass: 9 of 10 right in this spot\", and the empty notch feels like a medal.",
+    "Grows from": "The \"LOOK AT You have no pair (jack high)\" and \"To call you need 29%\" pills and the \"OUR READ\" row on Today spots (04-today-item1-spot) (ROADMAP C: right rate on 4-way spots with aids off)",
+    "Borrowed from": "Hollow Knight: the Wayward Compass charm that puts \"you are here\" on Cornifer's map but costs a notch, so wearing it means giving up something else.",
+    "First slice": "On Today items in the top-pair 3+ caller family for Stage 3 profiles, hide all pills behind a 2-slot picker and log which pills were worn with each decision; show the \"without X: n right\" line.",
+    "Only me": "yes"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Charm slots are fun and strange but overlap I-137's chip exits and cost him choosing overhead; ripens when chips are already fading per stage and he wants a choice."
+   ]
+  },
+  {
+   "id": "I-160",
+   "raw": "T02-4",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Shortcut To The Turn",
+   "pitch": "Once his record shows he makes the flop bet with top pair into four callers reliably, a door opens and those hands at the table start on the turn, where his Stage 3 decisions actually live.",
+   "fields": {
+    "The moment": "Levi sits at the loose table, gets A-Q on Q-7-3 with four callers, and instead of the flop the screen shows a small door sliding open: \"Flop: you bet 7 BB (your usual, 33 of 36 right)\", and he lands on the turn facing Cal's check and Bea's lead. He never has to walk the corridor he already cleared; every minute at the table is spent at the boss. A tap on the door walks him back through the flop any time he wants.",
+    "Grows from": "The ClubWPT table's flop decision (03-table-flop-facing-bet), the ledger's per-decision right/wrong, and the approved \"rating per spot type\" (4-way flops) (ROADMAP F: graded turn/river decisions per session minute)",
+    "Borrowed from": "Dark Souls: the one-way shortcut door that, once kicked open, means you never again walk the cleared corridor back to the boss.",
+    "First slice": "For profiles where the 4-way flop spot rating clears a bar, auto-play the hero's majority flop action (logged as \"shortcut, not graded\") in that family and start at the turn; a toggle in Settings turns it off.",
+    "Only me": "yes"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Skipping the flop removes the postflop decisions Levi most needs to practise and auto-plays ungraded hands; ripens only if the flop is proven mastered and the skip is his tap."
+   ]
+  },
+  {
+   "id": "I-161",
+   "raw": "T02-5",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Four Chairs Fill Up",
+   "pitch": "The top-pair-four-callers spot gets its own little table with four empty chairs, one per caller type, and a chair fills only when his record proves he plays top pair right against that type; whoever sits there then speaks one line in every later reveal of the spot.",
+   "fields": {
+    "The moment": "Stage 1, the table has one chair lit: \"Any caller: bet your top pair.\" Months later, at Stage 3, Levi's fold to Bea's turn shove fills the third chair, and Bea walks in and sits down. The next time he has top pair four-way with a maniac in it, the reveal carries one line in her voice: \"I shove draws here, sugar. Call me down once, not twice.\"",
+    "Grows from": "The Home table picture with locked seats (\"NEXT The loose table\"), rival faces and tips (Cal, Bea, Sam), and the 40-name roster types (ROADMAP C: types covered in the 4-way top-pair family, 1 of 4 to 4 of 4)",
+    "Borrowed from": "Dark Souls: Firelink Shrine filling with the people you freed, each standing in a fixed place and offering one thing.",
+    "First slice": "One page for the top-pair 4-way family showing four type chairs (station, casual, fish, maniac) lit from ledger results by caller type, and one canned line per filled chair added to that family's reveal.",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Four Chairs Fill Up is a lovely unlock frame, but a lock/progress layer on top of content already approved (rating per spot type); ripens when the per-type ledger exists and needs a face."
+   ]
+  },
+  {
+   "id": "I-162",
+   "raw": "T02-6",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Back Through The Preflop Door",
+   "pitch": "At Stage 3 the top-pair-four-callers reveal gets a door that leads backward to the preflop raise that let four callers in, showing what top pair would have been worth in the three-way pot a bigger open would have made.",
+   "fields": {
+    "The moment": "Levi checks-folds A-J on J-9-8 into four callers and the reveal says right, -0 BB. Then a door in the corner glows: \"This room has another entrance.\" He taps through to his own 3 BB open from the cutoff, and sees: \"Open to 5 BB here: about 2 callers, not 4. Your A-J on this flop: +6.1 BB instead of check-fold.\" The rung 3 seat list he learned at Stage 1 suddenly has a second column: how big.",
+    "Grows from": "Ladder rung 3 \"Which hands to play, by seat: Folded to you: raise your seat's list\", preflop pool solves, and the PREFLOP line on every spot (\"UTG raised to 3 BB, UTG+1 called, CO called\") (ROADMAP C: BB/100 in 4+ way pots)",
+    "Borrowed from": "Metroid: the old dead end you remember, which turns into a route once you have the new ability.",
+    "First slice": "On multiway flop reveals where the hero opened preflop, add one line from the preflop pool solve: expected callers at the hero's size vs the next size up, priced for this hand class.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strong Metroid door, but it moves the lesson to preflop, off Levi's top-pair-four-callers postflop focus. Ripens when the preflop pool solves can price caller counts per open size."
+   ]
+  },
+  {
+   "id": "I-163",
+   "raw": "T02-7",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Verbs Are Items",
+   "pitch": "The table's buttons become abilities: Stage 1 has only Fold / Call / Check / one Bet, and each stage gives him a new verb (raise sizes, then check-raise, then the thin river bet), with the locked verb drawn as a visible door that shows what it would have earned.",
+   "fields": {
+    "The moment": "Stage 1, top pair, four callers, Levi has two buttons and the hand is simple. Next to them sits a dim padlocked button, \"Check-raise\", with \"+2.4 BB here\" on it in grey. Three stages later the padlock cracks on promotion night, and the next time he's in that exact spot the button is lit, and the Hands list quietly marks every old hand where that grey number sat.",
+    "Grows from": "The size row (Min / 2.5x / 3x / 4x / Pot / All-in) and Raise button on the table, and the six stages with exams in js/exams.js (ROADMAP C: verbs unlocked per stage, and Stage 1 decision time on 4-way spots)",
+    "Borrowed from": "Metroid: the visible locked door you can see (and here, price) long before you have the item that opens it.",
+    "First slice": "Behind a Stage 1 table option, hide raise sizes and check-raise for postflop multiway pots; the full grade is still stored against every option, and the hidden option's BB shows on a padlocked button.",
+    "Only me": "yes"
+   },
+   "branch": "The coach steps back",
+   "echoes": [
+    "T04"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-164",
+   "raw": "T02-8",
+   "taster": "T02",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Three Telegraphs",
+   "pitch": "Postflop at a loose table, from Stage 1 to Stage 3, is re-cut as reading three telegraphs a passive pool gives when one pair is beaten (a caller raises, someone leads into the field, the quiet player bets big on the river), each with one counter, so the app becomes a telegraph reader, not a spot grader.",
+   "fields": {
+    "The moment": "A player who has never thought about ranges sits down with top pair against four callers. Nothing flashes on the flop: bet. The turn, a fish who checked twice leads into everyone, and the screen gives him one beat: telegraph two. He folds, and at the end of the night the only number on the summary is \"3 telegraphs, 3 read.\" At Stage 3 the same three telegraphs carry their truth rates and the rare spots where the counter is wrong.",
+    "Grows from": "The OUR READ type pills (casual, big fish, maniac, station), the \"Depends on the table\" marks and the approved truth-rate rules, and the top leak \"You call flop and turn bets with no pair and no draw\" (ROADMAP C: Stage 1 to Stage 3 transfer: BB/100 vs passive aggression in multiway pots)",
+    "Borrowed from": "Sekiro: perilous attacks come in only three kinds, each signalled by the same red kanji and each with one counter (Mikiri the thrust, jump the sweep, dodge the grab).",
+    "First slice": "Tag every multiway decision in the ledger as telegraph 1/2/3 or none; show a telegraph count and read rate on the table's end-of-session line.",
+    "Only me": "no"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-165",
+   "raw": "T03-1",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Decision That Mattered",
+   "pitch": "After a multiway hand, the one decision with the biggest gap between his best and worst choice gets a gold mark, whether he got it right or not.",
+   "fields": {
+    "The moment": "Levi finishes a five-way pot with AJ on a J-7-3 board and opens the replay. The flop c-bet sits there plain, but the turn, where Cal raised him, carries a small gold mark: \"This is where the hand was decided: 19 BB between your best and worst choice.\" He got the flop right and the gold one wrong, and now he knows which one he should have slowed down for.",
+    "Grows from": "rec.br.opts on every graded ClubWPT decision (js/club-post.js enrich keeps each option's bb, lo and hi). The size of a decision is max bb minus min bb, already stored, never shown. Stage 1: one gold mark per hand. Stage 2: the 3-4 gold decisions of the whole session, which in top-pair four-caller pots are mostly the turn facing a raise, not the flop. Stage 3: the gold decisions he got right are counted apart, as \"big ones held\". (ROADMAP C: share of his top-pair multiway losses that come from gold-marked decisions)",
+    "Borrowed from": "chess.com Game Review key moments: the turning points are picked from the swing size alone, not from whether you blundered.",
+    "First slice": "In Hand review, mark the decision in each hand with the largest max(opts.bb) - min(opts.bb), and list the last 20 ClubWPT hands' gold decisions with right or wrong.",
+    "Only me": "yes"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Gold mark is true and cheap, but it only points at the decision; I-181 lets him act on it. Ripens when the freeze needs a rule for which decision to reopen, then it is the picker."
+   ]
+  },
+  {
+   "id": "I-166",
+   "raw": "T03-2",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "next",
+   "title": "Players Behind You, Sorted",
+   "pitch": "His top-pair multiway score is split by how many players are still to act behind him and sorted against his overall score, weakest cut first.",
+   "fields": {
+    "The moment": "Stage 2. Levi taps his 4-way flop rating and sees four rows, worst first: \"3 still to act behind you: 1080 (you overall 1260)\", \"2 behind: 1190\", \"1 behind: 1300\", \"last to act: 1410\". He had always counted callers. Nobody had told him that what hurts him is the callers who haven't acted yet.",
+    "Grows from": "rec.behind (js/club-post.js enrich, rules v3: players still to act behind him) and rec.hclass on every counted chance, inside the approved \"rating per spot type\". Stage 1 shows one sentence only: \"With players still to act behind you, top pair bets less.\" Stage 2 shows the sorted rows. Stage 3 crosses them with rec.raised (\"bet, then raised with 2 behind\"). (ROADMAP B: spot-type ratings, the behind cut)",
+    "Borrowed from": "Lichess puzzle dashboard: a performance rating per theme, sorted by the gap to your overall rating so the weakest theme is listed first.",
+    "First slice": "A table on Progress with right % and BB lost for counted top-pair 3+ player chances, split by rec.behind 0/1/2/3+ and sorted by the gap to his overall right %.",
+    "Only me": "yes"
+   },
+   "branch": "His own mirror",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-167",
+   "raw": "T03-3",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "next",
+   "title": "What They Showed Down",
+   "pitch": "Every hand the callers turned over against his top pair in 4-way-plus pots is pinned in one wall, so he sees what loose players really arrive with.",
+   "fields": {
+    "The moment": "Levi is sure he lost to \"always the flush\". The wall says otherwise: of 31 showdowns against his top pair four-way, 11 were two pair or better made on the flop, 7 were a worse ace, 6 were draws that got there, and 7 were plain junk he beat. He stops blaming the river and starts respecting the flop check-call.",
+    "Grows from": "history.js endHand stores cur.shown (name, position, cards) for every caller who showed, beside rec.hclass and rec.players for the hand. Stage 1: the wall of cards in plain classes. Stage 2: each slice set beside what the engine expected (rec.br.posterior, the type mix it believed for those seats). Stage 3: the wall split by the type the engine believed, so \"the station showed a worse ace 9 of 14 times\" is in his own data. (ROADMAP A: hands shown vs the pool model's expected mix at 4-way)",
+    "Borrowed from": "own",
+    "First slice": "A Hands-list filter \"top pair, 4+ players, went to showdown\" that lays out the shown cards grouped by the 7-word class (handclass.js strengthOf)."
+   },
+   "branch": "His own mirror",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-168",
+   "raw": "T03-4",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Drifting Toward Cal",
+   "pitch": "Two decaying averages of how often he just calls with top pair in multiway pots, one slow and one fast, drawn against the right rate, show when he is drifting into a calling station.",
+   "fields": {
+    "The moment": "Thursday before a session, the warm-up shows two lines. The slow one, six weeks: he calls top pair four-way 38% of the time, the right rate on his spots is 35%. The fast one, this week, says 57%, and Cal's tiny face sits at the top of the chart. He has been tired and passive, and the drift shows before the leak tracker has enough hands to price it.",
+    "Grows from": "rec.br.chosen and rec.br.pick on every counted chance with a timestamp, plus the one-button bits already packed into each leakstate seq code (encode(right, pol): which of fold, call or bet would have been right). Stage 1: the right rate only (\"on your spots, top pair four-way bets about half the time\"). Stage 2: the two averages. Stage 3: the gap is split by pool type of the bettor. (ROADMAP C: days from drift starting to a leak being priced)",
+    "Borrowed from": "Strava Fitness & Freshness: one log, a 42-day and a 7-day decaying average, with the gap shown as its own line.",
+    "First slice": "On the Leaks screen, two EWMA lines (half-life 21 days and 3 days) of his call share on counted top-pair 3+ player chances, with a flat line for the call share of the picks on the same chances.",
+    "Only me": "yes"
+   },
+   "branch": "His own mirror",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Close call. The two-average drift mirror is the base idea, but I-206 does it per status word, so it is more actionable and stranger, and it keeps the Stage 1 word meanings true. Ripens when I-206 ships and a single overall drift line is wanted, or if the status-word split proves too thin on data."
+   ]
+  },
+  {
+   "id": "I-169",
+   "raw": "T03-5",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "next",
+   "title": "How Sticky, Not How Many",
+   "pitch": "At Stage 3, the top-pair four-caller lesson shows that the answer depends on how sticky the callers are far more than on how many there are.",
+   "fields": {
+    "The moment": "Levi has played by \"four callers, slow down\" since Stage 1, and it was right most of the time. At Stage 3 the reveal lines up his four callers by stickiness, and one sentence appears: \"In the app's test of 24 tables, making callers less sticky changed 28 answers. Changing how the number of callers counts changed 4.\" The rule he learned still holds. He now knows why it holds.",
+    "Grows from": "research/optimal/experiments/e013-model-risk/summary.json drivers (\"stick x0.7\" 1.76 BB, 28 spots; \"mwk x0.7\" 0.10 BB, 4 spots; passive picks flip 20% vs aggressive 4%) and the stick knob per persona in js/bots.js. Stage 1 keeps the count rule. Stage 2 adds the stickiness pips on the faces. Stage 3 shows the measured sentence and that check/call answers flip five times as often as bet answers. (ROADMAP C: share of Stage 3 top-pair multiway checkpoint spots he gets right on the passive-pick side)",
+    "Borrowed from": "own",
+    "First slice": "A Stage 3 concept card that holds the two E013 numbers and three of his own counted top-pair 4-way spots, each with the callers' believed types from rec.br.posterior."
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-170",
+   "raw": "T03-6",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Read the Callers First",
+   "pitch": "Before the reveal in a multiway pot he guesses what kind of player each caller is, and his guess is graded against what the engine believed from their actions.",
+   "fields": {
+    "The moment": "Stage 2, a four-way flop, he holds KQ on K-9-4. Before the coach opens, he taps each face once: station, casual, station, maniac. The reveal shows the engine's belief beside his: he matched three. The one he missed, he called a station, but the engine read him as a nit from his preflop raise, and that one read is why the answer was check, not bet.",
+    "Grows from": "rec.br.posterior (js/club-post.js enrich stores poolbr makePosterior's marg: per live seat, the chance of each player type given what that seat did) and rec.br.live. Stage 1: no guessing, just the one word the engine believed for the bettor. Stage 2: tap a type for each caller, scored on matches. Stage 3: the reveal also shows the seat's real type from the roster (pc-roster-v1 persona), so he sees when the engine itself was fooled. (ROADMAP C: read match rate on 3+ player spots)",
+    "Borrowed from": "own",
+    "First slice": "On counted 3+ player flops, an optional one-tap type row per caller before the reveal, scored against the top type in rec.br.posterior and stored as a read tally."
+   },
+   "branch": "The people in the pot",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Read the Callers First is sound calibration training but grades him against the engine's belief, not the truth, and overlaps the approved cards-took/you-took work; ripens at Stage 3 once the real roster type is shown beside the belief."
+   ]
+  },
+  {
+   "id": "I-171",
+   "raw": "T03-7",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Puzzles Mined From the Table",
+   "pitch": "The four-caller top-pair lessons stop coming from a fixed bank and are mined each night from thousands of seeded bot hands, each puzzle picked by how much the decision mattered and rated by how often the bots missed it.",
+   "fields": {
+    "The moment": "Levi opens Today and the puzzle is new: a top-pair hand he has never seen, from a hand the PC played overnight, tagged \"4-way, turn, raised, 2 behind\" and rated 1390. Like a Lichess puzzle it has a theme, a rating, and one turning point, and tomorrow there will be another. The top-pair family never runs dry.",
+    "Grows from": "tools/heal/mw-gate-coverage.js already deals 6000 seeded 8-seat ClubWPT hands with a bot as hero and calls brAnswer and untrustedPick at every postflop decision. Keep the trusted 3+ player top-pair ones whose option spread is large (T03-1's measure) and rate them from bot miss rates the way data/spot-ratings.json does. Stage 1 gets only puzzles where the pick is sturdy. Stage 2 gets the full rated stream. Stage 3 gets the ones E013-style sweeps mark as depending on the table. (ROADMAP D: count of trusted, rated top-pair 3+ player spots in the bank)",
+    "Borrowed from": "Lichess puzzle database: puzzles are mined from real games at the turning point, then rated by how solvers fare. chess.com key moments supply the turning-point rule.",
+    "First slice": "One night's run of the coverage loop that writes the top 200 trusted top-pair 3+ player spots by option spread into a JSON shaped like data/postflop-club-drills.json.",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Mined puzzles keep the family from running dry, but bot miss rates are not a trusted answer; ripens when the mined spots are verified against the solver or the vs-table answer."
+   ]
+  },
+  {
+   "id": "I-172",
+   "raw": "T03-8",
+   "taster": "T03",
+   "round": 2,
+   "horizon": "leap",
+   "title": "The Regulars Learn Back",
+   "pitch": "At Stage 3 his \"vs this table\" answer for a four-caller pot is priced against how these named regulars have actually played in his own hands, learned overnight on the PC.",
+   "fields": {
+    "The moment": "Levi sits down and Cal, Dot and Rook are in the pot with him again, after 140 hands together. The reveal no longer says \"vs a station\". It says \"vs Cal, who has called a flop bet 4-way 81% of the time across your hands\", and the bet size it picks for his top pair is bigger for it. The table stops being a type and becomes people he knows.",
+    "Grows from": "roster.js (pc-roster-v1, 40 named regulars with a persona, a seen count and a last date), the full action history the engine already replays per seat (poolbr observedActions), and rec.br.live plus rec.br.posterior saved on every decision. An overnight job on the PC fits a per-name stickiness from his own stored hands. It stays one \"vs this table\" answer, never mixed with Balanced. Stage 1 and 2 see only the type. Stage 3 sees the name and its count of hands. (ROADMAP E: BB per decision gap between the type answer and the per-name answer on his 4-way spots)",
+    "Borrowed from": "own",
+    "First slice": "A PC script that reads an exported backup, tallies each regular's flop call rate facing a bet in 3+ player pots, and lists the names whose rate sits outside their persona's stick band."
+   },
+   "branch": "The people in the pot",
+   "echoes": [
+    "T03w"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-173",
+   "raw": "T04-1",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Sentence With Blanks",
+   "pitch": "The top-pair-four-callers lesson is one sentence that never changes, and each stage blanks out a different word of it for him to fill.",
+   "fields": {
+    "The moment": "Stage 1, a tired Tuesday night: he sees \"Four callers. Nobody is folding, so bet to get ____.\" and taps \"paid\", not \"them out\". Three weeks later, at Stage 2, the same sentence comes back with \"bet ____\" blanked and he has to pick the size; at Stage 3 the blank is \"from ____\" and the answer is a caller's face. The sentence on the screen is always the one he already knew, with one more word he now has to earn.",
+    "Grows from": "the NEXT TIME \"DO ... BUT IF ...\" card on the Today reveal, and Ladder rung 6 \"Price your flop and turn calls\" (ROADMAP C: Ladder rung count with a postflop sentence, one ladder on Home)",
+    "Borrowed from": "Anki cloze deletion plus minimum information: one sentence, one blank, one fact per card.",
+    "First slice": "Write the three clozes for this one spot (Stage 1 blank \"paid\", Stage 2 blank \"small\", Stage 3 blank \"the one who calls twice\") and show one on the reveal after any top-pair multiway hand. Mission versions, with what each hides. Stage 1: \"Four callers means nobody folds. Bet only to get paid.\" Hides: equity, sizing, kicker, who the callers are, every street after the flop. Stage 2: \"Bet small to get paid by one worse pair. If two of them fight back, you're beat.\" Hides: ranges, the solver's mix, the callers' types, what to do with a draw. Stage 3: \"Bet small to get paid by the caller who pays; check when the only ones left to pay you are the ones who raise.\" Hides: nothing, but each earlier sentence is still its prefix, so nothing taught before is wrong now.",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-174",
+   "raw": "T04-2",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "next",
+   "title": "Say It Before You See It",
+   "pitch": "A top-pair lesson that hides his own two cards, asks him to say bet or check from the board and the number of callers alone, then flips the cards, and asks again at growing gaps.",
+   "fields": {
+    "The moment": "He sees a K-8-4 flop, four little faces in the pot and a gold \"your pair is top pair\" tag, but no hole cards. He taps Check. The cards flip: K-J. Four hands later the same spot comes back, same decision, cards still face-down, then 15 hands later, then tomorrow's Today. Each time he has to produce the answer before he is allowed to look, and the gap grows the way a Pimsleur lesson stretches the pause.",
+    "Grows from": "the Today set (item 1 \"1 of 13\") and its spaced-miss queue, which already reorders spots across hands (ROADMAP C: Today spots answered correctly twice at 4 and 15 hands apart)",
+    "Borrowed from": "Pimsleur graduated-interval recall, where you must say the phrase before you hear it, and the gap before the answer grows inside one lesson.",
+    "First slice": "One top-pair-four-callers spot, three replays at gaps of 4, 15 and next-day, the cards hidden on the first ask and shown from the second.",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Pimsleur-style hidden cards are strange and good, but it trains hand-blind recall, which is a narrower skill than reading the spot; ripens when the Today spaced-miss queue shows he can't answer top pair from the board alone."
+   ]
+  },
+  {
+   "id": "I-175",
+   "raw": "T04-3",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Kicker Is Hidden",
+   "pitch": "At Stage 1 every one-pair hand is just \"top pair\" and the kicker stays face-down; the kicker only appears at Stage 2 when it starts to decide who is ahead.",
+   "fields": {
+    "The moment": "At Stage 1 his K-Q and K-9 both read \"Top pair\" and both get the same answer, so he stops trying to out-think a pair he can't read yet. Months later a message arrives at Stage 2: \"Kickers now matter\", and the lower card finally lights up with a number: \"of the hands that call you here, 1 in 3 beat a K-9.\" The thing he once ignored is now the thing the app has trained him to look for.",
+    "Grows from": "the hand strength name on the table (\"Second pair\" in the BB badge) and Ladder rung 1 \"Know what you have\" (ROADMAP C: Ladder stage 1 hand-naming rung)",
+    "Borrowed from": "Anki minimum information principle: one fact per card, so the kicker is a separate card that does not exist until its turn.",
+    "First slice": "In the Stage 1 coach text for one-pair multiway hands, never name the kicker; at Stage 2 add one line \"your kicker is a K-9, it loses to K-J, K-Q, K-A\".",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Hiding the kicker is a good Stage 1 simplification but a single lesson, not a destination; ripens as a content rule inside I-137 or I-180."
+   ]
+  },
+  {
+   "id": "I-176",
+   "raw": "T04-4",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Two-Button Flop",
+   "pitch": "At Stage 1 the top-pair lesson screen offers exactly two buttons, \"Bet small\" and \"Check\", and nothing else, one move per screen like a Chessable line.",
+   "fields": {
+    "The moment": "A new player taps Bet small on a four-caller flop, sees the callers' faces, a short one-line comment (\"one of them has you beat; keep the price low\") and the next screen already has the turn card. No slider, no sizes, no all-in. Stage 2 adds a third button the first time it is correct, \"Bet big\", and Stage 3 adds \"Check-raise\", so the buttons are the curriculum.",
+    "Grows from": "the sizing row Min 2.5x 3x 4x Pot All-in and the Call/Raise pair on the flop facing a bet (ROADMAP C: Ladder rungs, the sizing choices a Stage 1 player sees)",
+    "Borrowed from": "Brilliant (one interactive per screen) and Chessable MoveTrainer (one move, one short comment).",
+    "First slice": "A lesson-only screen (not the table; the table always keeps Min and All-in) with two buttons, for ten top-pair-multiway flops.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-163",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-177",
+   "raw": "T04-5",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "A Fifth Of The Pot",
+   "pitch": "The pot is drawn as five slices, and the lesson is that top pair is worth a little more than one slice, not the whole pot.",
+   "fields": {
+    "The moment": "Pot 13.5 BB sits on his screen cut into five slices of 2.7 BB; his pair glows a slice and a half. The note says \"you're not 'ahead', you're 'a bit more than your share',\" and when he bets 3x the slices turn into the bet he alone is paying for. At Stage 2 the slices become BB by street; at Stage 3 they split by caller, so the leak \"you built a pot you own a fifth of\" has a picture.",
+    "Grows from": "the POT 13.5 BB readout and the Need 29% / Win 5% bar on the Today reveal (ROADMAP B: the BB shown on each decision, and C: a lesson per leak type)",
+    "Borrowed from": "own",
+    "First slice": "Draw the five slices on one four-caller reveal, with the pair's share shown as a measured slice count from the engine's own equity number.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Five-slice pot is the right Stage 1 picture, but it is the base layer that I-207 grows from, so it survives inside the leap. Ripens as a standalone if I-207 is dropped."
+   ]
+  },
+  {
+   "id": "I-178",
+   "raw": "T04-6",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Dark Seat",
+   "pitch": "In a four-caller top-pair spot, one caller's face is dark, and the lesson is to say what that unseen hand must be for the bet to be right.",
+   "fields": {
+    "The moment": "Three players show their faces, a nit, a station, a maniac, and the fourth seat is a grey silhouette. He taps \"pair\" and \"draw\" until the bet he wants to make still works; if no guess makes it work the app says so (\"every hand he could hold beats your bet\"). The dark seat is the one subtraction: the missing caller is the whole lesson.",
+    "Grows from": "the face for every player and persona types on the table (BTN has the shocked face, HJ the red cap) (ROADMAP C: the lineup-aware Stage 3 postflop rung)",
+    "Borrowed from": "Brilliant (one interactive per screen, here \"fill in the missing piece\") and Anki's cloze deletion applied to a seat.",
+    "First slice": "One spot where the dark seat's possible hands are a stored list from the overnight solve, and the tap grid shows whether each guess still makes the bet right.",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The Dark Seat is a sharp one-subtraction idea, but it needs a stored solve list of unseen hands that does not exist yet; ripens when the overnight solves can enumerate a hidden caller's range."
+   ]
+  },
+  {
+   "id": "I-179",
+   "raw": "T04-7",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Top Pair, Out Loud",
+   "pitch": "A screen-free audio drill, rendered overnight, plays the top-pair spot aloud, pauses for him to say \"bet\" or \"check\", and answers after longer gaps each round.",
+   "fields": {
+    "The moment": "Driving to a game night, he hears: \"Five-way flop, K-8-4, you have the king. Say your move.\" Silence. Then the voice says, \"Check. Two of them called a raise to see this.\" The next ask comes after thirty seconds, the next after two minutes. No hand is live; he is in his own car, before a session, and the spot returns until he answers before the voice does.",
+    "Grows from": "the overnight PC solve (so the answers are stored files, no runtime AI) and Today's 13-spot set (ROADMAP F: graded decisions per week for a player who is not at his phone)",
+    "Borrowed from": "Pimsleur, the audio asks you to produce the phrase and leaves a gap that grows within one lesson.",
+    "First slice": "One ten-minute audio file of eight top-pair spots, answers from the stored solve, no grades recorded (listening only, so no store changes).",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Audio top-pair drill is good for a player away from his phone, but nothing it does is graded or measured; ripens when a no-store listening drill can be shown to move the rating."
+   ]
+  },
+  {
+   "id": "I-180",
+   "raw": "T04-8",
+   "taster": "T04",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Top Pair Retires",
+   "pitch": "At Stage 3 the label \"top pair\" is retired with a small ceremony, because he now plays the price and the lineup, and the app shows him the hand class was a training wheel.",
+   "fields": {
+    "The moment": "Stage 3 begins and the card says \"You no longer need 'top pair'. Here is what it was standing in for.\" The coach shows his hand as a spot in the range (\"this hand is 38th of 120 combos that call a bet here\"), and the sentence he learned at Stage 1 is still true: it was the first one-word summary of that range. The simple lesson did not get replaced; it got opened.",
+    "Grows from": "the hand name label under his cards (Second pair, Top pair) and the \"Your range from BB\" grid in Analysis (ROADMAP E: the Stage 4 move from hand names to ranges)",
+    "Borrowed from": "own",
+    "First slice": "One Stage 3 card for one top-pair spot showing where the hand sits in the range, with the Stage 1 sentence quoted above it as \"still true\".",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; a ceremony that belongs at the end of the fading coach, after I-137 and I-138."
+   ]
+  },
+  {
+   "id": "I-181",
+   "raw": "T05-1",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "next",
+   "title": "Freeze Before The Call",
+   "pitch": "After a five-way pot goes wrong, one button puts the table back at the exact second before his costly call, with the same cards and the same four callers, and lets him act again.",
+   "fields": {
+    "The moment": "Levi sees \"Cards took 2 BB, your call took 6 BB\" on the end-of-hand screen, taps \"Back to the flop\", and the felt snaps back: pot 19.5, K-8-4 on board, four faces still in, his thumb over Call. He folds; the second bar on the end screen shrinks from 6 to 0 with a short tick, and the cards bar does not move, so he sees which part was never his to fix.",
+    "Grows from": "Table end-of-hand \"You lost 8 BB / Mistake: flop call -1.6 BB avg\" lines and the replay/Hands list (js ledger decision record). (ROADMAP F: the fixed-it moment count; also C Climb)",
+    "Borrowed from": "Flight simulator freeze-and-reposition: instructor stops the sim one second before the error and the student flies that second again.",
+    "First slice": "One button on the end-of-hand screen for hands where his decision bar is over 1 BB; it re-opens that single decision from the stored hand; the re-answer is graded with the same engine and written as a \"second try\" stamp, never changing the first record.",
+    "Only me": "yes"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-182",
+   "raw": "T05-2",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "next",
+   "title": "Near-Miss Debrief",
+   "pitch": "The cards-versus-decision bars also appear on pots he won when the decision was bad, so \"you won, but the call cost you 3 BB\" shows up as often as the loss does.",
+   "fields": {
+    "The moment": "Dale-style: Cal's station hand hits a lucky river and Levi drags a 24 BB pot with top pair he should have folded to the turn raise. The screen says \"Cards gave you 9 BB. Your call took 3 BB.\" He has never been told a win can be wrong, and the number is the first thing that explains why the same play loses next time.",
+    "Grows from": "The end-of-hand result line (\"BTN wins 18.6 BB / You lost 8 BB\") and the per-decision cost field in the ledger. (ROADMAP A: trust in the grade; F: frequency of the moment)",
+    "Borrowed from": "NTSB / aviation incident reporting: incidents with no accident are written up with the same chain as crashes.",
+    "First slice": "When a won hand contains a decision with cost over 1 BB, show the same two bars with the cards bar as a gift in green and the decision bar as a loss in red.",
+    "Only me": "no"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Extends the already-approved cards/decision bars to wins; honest but a re-pitch of an approved item. Ripens when the bars ship and wins-that-were-wrong need a face."
+   ]
+  },
+  {
+   "id": "I-183",
+   "raw": "T05-3",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Rewind As Far As You Are",
+   "pitch": "How far the freeze goes back depends on his stage: Stage 1 returns to the bad call, Stage 2 to the bet that built the pot, Stage 3 to the preflop call that let four players in.",
+   "fields": {
+    "The moment": "At Stage 3 Levi taps the freeze after a lost five-way pot and the table rewinds to preflop, where he called with K-9 off from the cutoff, and the app asks only \"what do you do here?\" The first bar to appear is \"this call made the pot four-way and cost 1.4 BB before the flop\", so he learns the mistake started two streets earlier than where it hurt.",
+    "Grows from": "Ladder stages (js stages/exams), the Caller Line and Chain approvals, and Why-you're-losing leak types. (ROADMAP C: stage steering; E: depth)",
+    "Borrowed from": "Flight-sim instructors who reposition to the decision that set up the error, not to the error itself.",
+    "First slice": "Two depths only: the bad decision and the earlier decision with the largest cost; choose which by stage.",
+    "Only me": "yes"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Rewind As Far As You Are is a stage layer on Freeze Before The Call (a finalist); ripens when Freeze ships."
+   ]
+  },
+  {
+   "id": "I-184",
+   "raw": "T05-4",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Blame Gauge",
+   "pitch": "Each debrief he first slides how much of the loss he blames on the cards, then the bars reveal the truth, and a running number tracks how much he over-blames luck.",
+   "fields": {
+    "The moment": "Levi drags the slider to \"70% cards, 30% me\" after the Kings beat his pair. The bars show 25% cards, 75% call, and a small line on Home that week reads \"You blame the cards 2.8 times more than the numbers do\", which tightens to 1.4 over three weeks.",
+    "Grows from": "The orbit review's 90% calibration questions and the approved \"Cards took / your call took\" bars. (ROADMAP B: calibration hit rate; F: feel)",
+    "Borrowed from": "US Army AAR: participants state what happened and why before the facilitator reveals, so the gap becomes the lesson.",
+    "First slice": "One slider before the bars on lost pots over 5 BB, stored in the ledger, and a single weekly average shown on the Analysis Stats tab.",
+    "Only me": "no"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Calibration slider is sound but sits beside the approved bars and the fading coach (he grades himself first). Ripens when the bars are live and a weekly over-blame number has data behind it."
+   ]
+  },
+  {
+   "id": "I-185",
+   "raw": "T05-5",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Walk-Away Line",
+   "pitch": "At the flop he can pre-set one line, \"I get out if it is raised\", and the debrief shows the exact street where he broke his own line.",
+   "fields": {
+    "The moment": "Levi taps \"out if raised\" while holding top pair, four callers in. On the turn the maniac raises, he calls anyway, loses 9 BB, and the end screen says \"You said you were out if raised. He raised. You stayed in: that took 6 BB.\" It is his own words, not a solver's.",
+    "Grows from": "The Next-time rule line under the reveal (\"Next time fold: one decent pair facing a big flop bet\") and the raise sheet. (ROADMAP C: Climb; F: face)",
+    "Borrowed from": "Army AAR: compares what was supposed to happen with what happened.",
+    "First slice": "One optional chip beside Check/Bet on flop decisions in multiway pots; shown only at Stage 2, then fades at Stage 3.",
+    "Only me": "no"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; ripens when the freeze/rewind debrief exists to hold the pre-set line."
+   ]
+  },
+  {
+   "id": "I-186",
+   "raw": "T05-6",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "next",
+   "title": "One Over, One Under",
+   "pitch": "After he fixes a five-way top-pair hand, two quick re-deals show the same flop with one fewer and one more caller, so he sees the answer flip at the edge.",
+   "fields": {
+    "The moment": "Levi folds correctly the second time at four callers and earns \"Fixed it\". The next two cards come up: same K-8-4, two callers (bet) then five callers (check). He gets both right and the rule stops being a rule for one hand; Mastery turns a step up.",
+    "Grows from": "The Ladder rungs with 6-of-8 checkpoints and \"Tell it from its twin\" drill text. (ROADMAP C: climb steps; B: spot rating)",
+    "Borrowed from": "Khan Academy mastery: neighbouring-skill checks to see you learned the skill, not the item.",
+    "First slice": "Two stored twins per top-pair family with the right answers from the existing flop library, dealt after any second-try pass.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-197",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-187",
+   "raw": "T05-7",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "leap",
+   "title": "The Right Seat",
+   "pitch": "At Stage 3 he sits in the instructor seat and watches an old hand of his own from Stage 1, pressing freeze where he would have stopped it.",
+   "fields": {
+    "The moment": "Levi watches a replay of his own five-way call from three weeks ago, four callers, same pair, his old thumb hovering. He presses freeze one street too late; the app shows the real first costly link and says \"You would have caught it on the turn, not the flop.\" He is now grading himself, and the Stage 3 identity stops being \"the student.\"",
+    "Grows from": "Hands list/replay and the Hand review screen, plus the rating moments after a set. (ROADMAP E: Ceiling; F: feel)",
+    "Borrowed from": "Flight instruction: the debrief is run by the student after enough hours, with the instructor asking only where they would have stopped.",
+    "First slice": "One stored old hand with a costly decision, a single freeze button, and a graded \"within one street\" result.",
+    "Only me": "yes"
+   },
+   "branch": "The lost-pot debrief",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-188",
+   "raw": "T05-8",
+   "taster": "T05",
+   "round": 2,
+   "horizon": "leap",
+   "title": "The Spot Tax",
+   "pitch": "Each kind of spot carries a \"tax\" the average Stage 3 player pays, and the loss is shown as \"you paid 3.4 against a tax of 1.1\".",
+   "fields": {
+    "The moment": "After a five-way loss Levi sees a third bar: \"This spot costs the average player 1.1 BB. You lost 3.4.\" He realises some losses are the price of a spot, so he stops being angry at spots and learns which ones he overpays.",
+    "Grows from": "Spot ratings (difficulty from miss rates) and the Table Rating bands; the end-of-hand bars. (ROADMAP B: Measure; A: Truth)",
+    "Borrowed from": "NTSB: contributing factors are weighed separately from the probable cause.",
+    "First slice": "Compute tax from the spot's average cost in the ledger across all stored decisions of that family; show it only when 30 or more hands exist.",
+    "Only me": "no"
+   },
+   "branch": "His own mirror",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; ripens when spot-type ratings (approved I-029) give a Stage 3 average to tax against."
+   ]
+  },
+  {
+   "id": "I-189",
+   "raw": "T10-1",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "next",
+   "title": "Say It Out Loud",
+   "pitch": "Each caller at the table says one line in his own voice that announces his type (\"I never fold a pair\"), and after the hand the app shows whether the line was true.",
+   "fields": {
+    "The moment": "He bets top pair on K-8-4 and Cal's bubble pops up, \"A pair is a pair, friend.\" Four callers, four bubbles. At showdown Cal turned over 7-6 on a K-8-4 board and the card under his face says \"He said it. He did it.\" He stops thinking \"four callers\" and starts thinking \"Cal is in, and Cal never goes away.\"",
+    "Grows from": "the bots' types (station, maniac, nit, casual, reg) and Cal's rival-card line \"I didn't drive here to fold\", plus the 51 real profile cards the bots are built from; the line is chosen from the bot's measured call-with-a-pair rate, so Stage 1 hears it plain and Stage 3 hears subtler lines (a nit says \"I only play good cards\" and then calls with ace-high) that he must discount. Never changes a grade. (ROADMAP F: Face)",
+    "Borrowed from": "live table talk, where players announce their style and the announcement is itself the tell (the \"I never fold a pair\" line).",
+    "First slice": "Five lines, one per type, shown as a bubble over each seat that calls a flop bet in the Cal/Bea/Sam/Carl/Kim seats, with one \"he said it, he did it\" line on the end-of-hand card when the claim is shown at showdown.",
+    "Only me": "yes"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; face-only voice lines, ripens with the rival-card work in Phase F."
+   ]
+  },
+  {
+   "id": "I-190",
+   "raw": "T10-2",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "next",
+   "title": "Why They Called",
+   "pitch": "When four people call his top-pair bet, each caller's seat gives a one-line reason in his own voice for why he is still in.",
+   "fields": {
+    "The moment": "The hand ends and he sees four small cards flip, each with a sentence: Bea \"Any ace is a hand\", Sam \"I had a flush draw and a hunch\", Carl \"Honest, I just had the king\", Cal \"Pot's big\". He sees that the pot is full of reasons to call, not four people with nothing. The word \"callers\" stops meaning a crowd and becomes four hands that each have a way to win.",
+    "Grows from": "the end-of-hand card (\"BTN wins 18.6 BB · Three Kings\", \"Mistake: flop call -1.6 BB avg\") and the opponent range peek; each caller reason is drawn from that bot's real range at the flop (pair, draw, ace-high, nothing) and said by type, with Stage 1 showing only the hand name, Stage 3 the range share (\"a flush draw is 1 in 5 of Sam's calls\"). (ROADMAP C: Climb)",
+    "Borrowed from": "the radio second-guess segment, where every caller gives his reason in one breath and you can judge the reason before the host does.",
+    "First slice": "On the end-of-hand card for any multiway pot, the winner and each caller who showed down get one reason line from a table of 5 types by 6 hand shapes (30 lines).",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Why They Called is a pleasant end-of-hand card, but it is a canned 30-line table that explains the hand after the fact and does not move a decision; ripens when the lines are drawn from the live range at the flop for his own spot, not a lookup."
+   ]
+  },
+  {
+   "id": "I-191",
+   "raw": "T10-3",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Call-In Panel",
+   "pitch": "After a top-pair hand a panel of the table's people phone in with opposing takes on his flop line, each wrong in the way their type is wrong, and he taps whose take the engine agrees with.",
+   "fields": {
+    "The moment": "Flop line done, the coach goes quiet, and Cal says \"Bet big, they'll pay\", Carl says \"Check, four callers means someone has you\", Bea says \"Bet and keep betting\". He has 10 seconds and one tap. The coach then shows a tick by one voice and a sentence on why the other two were right only at a different table. At Stage 1 one voice speaks (Cal); at Stage 2 two (Cal and Carl) so he sees bet versus check; at Stage 3 all five, and the one who is right changes with the lineup.",
+    "Grows from": "the Why card built from numbers on the reveal, the Balanced versus \"vs this table\" answers (each caller's take is labelled with which kind it matches, never mixed), and rival tips like Cal's \"Never bluff him\". (ROADMAP C: Climb)",
+    "Borrowed from": "the sports-radio second-guess segment of a 4th-down call: several callers with opposite certain takes, and the host settling it with a number.",
+    "First slice": "Two scripted voices (Cal, Carl) on the Why card for one family, \"top pair, 3+ callers, flop\", with a one-tap pick before the check mark appears.",
+    "Only me": "yes"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The Call-In Panel is clear in feel but has voices with a timer-like 10 seconds (close to the rejected artificial clocks) and scripted takes; ripens when it drops the clock and the takes come from real labelled answers."
+   ]
+  },
+  {
+   "id": "I-192",
+   "raw": "T10-4",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Be The Caller",
+   "pitch": "A drill deals him one of the four callers' hands and has him play the pot from that seat against a bettor who has top pair.",
+   "fields": {
+    "The moment": "He is Cal, holding 7-6 on K-8-4, facing a bet from the \"hero\" bot. He calls because it feels right, and the app says \"You were getting 3.2 to 1 and had 8 outs, that call is fine.\" Then it deals him Sam's hand and the same call is a -2 BB mistake. The one time he is on the caller side he learns what those four people are actually holding and why top pair gets so little of the pot.",
+    "Grows from": "the flop-facing-bet screen (the \"Call 6 BB / Raise 12 BB\" bar and the hand-strength tile at bottom right) and the stored ClubWPT flop library; the seat swaps, the answer is graded against that player's own range, and the score is its own spot rating, \"caller, 4-way flop\", kept apart from his bettor ratings. (ROADMAP D: Depth)",
+    "Borrowed from": "own",
+    "First slice": "Twenty stored flops from the library, each dealt from the caller's side, graded by the existing call/fold answer and counted in a separate line on the Leaks screen.",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Be The Caller is strange and teaches why top pair gets little of the pot, but it is a separate drill seat and a new rating, further from Levi's bettor-side priority; ripens when bettor-side multiway ratings are solid."
+   ]
+  },
+  {
+   "id": "I-193",
+   "raw": "T10-5",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "leap",
+   "title": "The Thursday Thread",
+   "pitch": "The app becomes the place where his twelve friends argue about hands: one seeded hand is posted, everyone votes bet, check or fold, and the coach answers last.",
+   "fields": {
+    "The moment": "Mo posts \"Hand of the week: top pair, four callers, K-8-4.\" The seed lives in a link, not a manual hand entry. Eleven friends vote on their phones and a bar fills: nine bet, two check. Levi sees the room's bar and the coach's answer (check, +1.4 BB) side by side, and below them a line: \"The room has matched the coach on 38% of these.\" The post-game argument now ends in a number, and the people in it are real.",
+    "Grows from": "the stored flop library and the hand replay with grades, plus the sync/backup path; the self-hosted sync server holds only seeds and votes, no accounts and no payments. (ROADMAP F: Face)",
+    "Borrowed from": "a poker Discord's hand-history channel (a hand posted as a fixed short form and replies as the lesson) and Twitch chat voting (the public vote bar that fills before the reveal).",
+    "First slice": "One seeded hand as a link that opens the same deal on two phones, a tally kept on the sync server, and a reveal that shows the vote bar beside the engine's answer.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; needs a self-hosted vote server; ripens with the round-1 Thursday Card (I-088)."
+   ]
+  },
+  {
+   "id": "I-194",
+   "raw": "T10-6",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Cast The Pot",
+   "pitch": "He picks which four people are in the pot, from the roster, and sees the same top-pair flop change its answer as the cast changes.",
+   "fields": {
+    "The moment": "One flop on screen: K-8-4 with his pair of kings. Below, five face slots. He drops in Cal, Cal and Sam and the answer says \"Bet 3/4 pot, they pay.\" He swaps one Cal for Bea and the bar flips to \"Check, Bea raises\" with a plain price in BB. He has moved the answer with his hands and learned that the table matters before any rule told him so.",
+    "Grows from": "the roster of 40 regulars with types (js/roster.js) and the pool-aware ClubWPT flop library (overnight solves); only combinations already solved are offered, and the rest are greyed with \"solving tonight\". At Stage 1 the cast is two faces, at Stage 2 four, at Stage 3 the full lineup of tonight's table. (ROADMAP D: Depth)",
+    "Borrowed from": "the PokerStars Home Games table, where the host picks who sits in each seat, so the cast is the game.",
+    "First slice": "Three fixed casts for one stored flop (calling station x4, mixed, nit-heavy) switched by three face-tap buttons, each showing its stored answer.",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-195",
+   "raw": "T10-7",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Price They Got",
+   "pitch": "On the reveal, each caller's seat shows the price his call was offered by his own bet, and a slider shows the prices change as the bet gets bigger or smaller.",
+   "fields": {
+    "The moment": "He bet 6 into 13.5 and four faces each show \"3.2 to 1\". He drags the bet size to 12 and every face drops to \"2.1 to 1\", with Cal still calling and Carl dropping off. He sees that his bet size is not a pile of chips but a price quoted to four different people.",
+    "Grows from": "the \"Need 29% / Win 5%\" odds bar on every reveal and the size row (Min / 33% / 50% / 75% / Pot), reusing the bar's numbers for each caller rather than only for him; the slider is a view of numbers already on the page. (ROADMAP A: Truth)",
+    "Borrowed from": "own",
+    "First slice": "On any multiway reveal, show a price tag under each caller's face using the pot and his bet, and add one slider that only recomputes those tags.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-157",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-196",
+   "raw": "T10-8",
+   "taster": "T10",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Pass The Phone, Pass The Pot",
+   "pitch": "Two real people play one pot on one phone, he as the bettor with top pair and a friend as one of the four callers, then the coach grades both seats.",
+   "fields": {
+    "The moment": "Thursday at the kitchen table, Levi hands the phone to his brother after the screen says \"Cal's seat\". His brother, with a flush draw and no idea, calls. The phone comes back and shows both decisions together: the bet graded in BB, the call graded in BB, and one sentence for each person. The loose-table lesson is no longer about a face on a screen but about a person who really did call.",
+    "Grows from": "the Hands list and replay with grades and cost, plus the pace of the swipe-to-fold table; the other three callers remain bots, and the pass screen hides each person's cards until it is his turn. Same-phone play needs no account and is never used during a live hand on the real site. (ROADMAP F: Face)",
+    "Borrowed from": "a Thursday home game where everyone at the table is real and the loudest part is the argument that follows, plus PokerStars Home Games' named seats.",
+    "First slice": "A pass screen and two decisions on one stored flop, graded by the existing answer for the bettor seat and the caller seat, shown together on one card.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strong (a real person who really calls) but one phone, two people and a pass screen is heavy; close to I-193 for the free pick, I-193 has more reach; ripens when I-223 shows he has a second person around."
+   ]
+  },
+  {
+   "id": "I-197",
+   "raw": "T11-1",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "next",
+   "title": "Two Boards, One Stone",
+   "pitch": "The five-way top-pair spot is dealt twice in a row, identical except for one thing, and he answers both before seeing either answer.",
+   "fields": {
+    "The moment": "Year two, Stage 2. Levi gets KQ on K-8-3 rainbow with four callers, then the same hand on K-8-3 with two hearts, everything else the same. He bets the first and freezes on the second. The reveal draws a gold ring around the one heart and says \"this stone changed it: bet became check, 2.4 BB\". People say this is where they finally learned that the board, not the hand, is the lesson.",
+    "Grows from": "Today's edge-served set and its \"Practice return, not scored\" items, plus the Hand / Spot / Odds / Because rows on the reveal card. The second deal changes exactly one of those rows: the board, the number of callers, the seat or the read. (ROADMAP C: right-rate at the edge on 4-way flop spots)",
+    "Borrowed from": "Kano's Graded Go Problems. A shape you solved in volume 1 comes back in volume 3 with one more stone, and that one stone changes the answer.",
+    "First slice": "10 pairs built from the ClubWPT flop library v2 that differ only in the board's suits, both answered first and then revealed side by side, with the changed card ringed.",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [
+    "T05"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-198",
+   "raw": "T11-2",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "next",
+   "title": "Count the Heads",
+   "pitch": "In a pot with three or more opponents, the bet buttons stay dim until he taps each caller's face once, and what one tap shows grows deeper at each stage.",
+   "fields": {
+    "The moment": "Stage 1: he taps four faces, \"1, 2, 3, 4\", the buttons light up, and he bets. That's the whole form. Stage 3, three years in, it's the same four taps, but each face flips to show that player's type and the one hand that player would raise him with, and by the fourth tap he already knows. Players say the four taps are what they do in their heads at the real table now. It's the bow before the kata.",
+    "Grows from": "The table's seat faces, the turn-order highlight and the \"OUR READ\" line. The tap order is the order they act after him. (ROADMAP F: graded multiway decisions made with every caller counted, plus C: 4-way flop spot rating)",
+    "Borrowed from": "The karate \"yoi\" (ready stance) before every kata, and the bunkai idea that the same motion is read deeper at each belt.",
+    "First slice": "Practice table only (never the real site). In pots with four or more players, add a tap-each-face gate whose Stage 1 reading is just the count. Measure whether 4-way flop mistakes fall.",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Count the Heads gates the bet buttons behind four taps, which adds friction against the frictionless star and risks reading as showing-up ritual; ripens when the tap shows value on its own without being a gate."
+   ]
+  },
+  {
+   "id": "I-199",
+   "raw": "T11-3",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Correction on Your Buttons",
+   "pitch": "When he picks the wrong size, the coach shows the fix by moving his own size row to the right stop, without a word.",
+   "fields": {
+    "The moment": "He bets Pot with top pair into four players. At the reveal, before any text appears, his own size row slides by itself from Pot back to 33%, gives one small haptic click, and stops there. Three years later players say the slide taught them more than any sentence did, because it happens on the same buttons their thumb uses.",
+    "Grows from": "The size row (Min / 2.5x / 3x / 4x / Pot / All-in, and 33% / 50% / 75% postflop), the grade chip (\"MISTAKE -1.6 BB\") and the haptics on earned beats. Face only: the grade and the record don't change. (ROADMAP F: graded results he actually sees per decision)",
+    "Borrowed from": "The sushi master who reshapes the apprentice's nigiri with two fingers and says nothing, so the correction happens on the work itself.",
+    "First slice": "On a sizing mistake at the table, animate the size-row pill from his choice to the coach's choice for 600 ms, one tick, then show the normal chip.",
+    "Only me": "yes"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Wordless slide of the size row is lovely, but it only corrects after the fact and overlaps I-141's no-words feedback, which acts before the tap. Ripens when I-141 ships and a post-hand version is still wanted."
+   ]
+  },
+  {
+   "id": "I-200",
+   "raw": "T11-4",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Alive, Dead, Standoff",
+   "pitch": "Every one-pair multiway spot gets a one-word status before any action word, and the list of status words grows by one word per stage without changing the old ones.",
+   "fields": {
+    "The moment": "Stage 1 has two words, \"Alive\" (bet, they'll pay) and \"Dead\" (give up). Stage 2 adds \"Standoff\": whoever puts more money in first loses it, so check and call small. Stage 3 adds \"Fight\": it depends on who's behind you. Levi's top pair, four callers, on a paired board reads \"Standoff\". He nods, because he's seen that word on this form 300 times. The word Alive still means exactly what it meant on day one.",
+    "Grows from": "The NEXT TIME DO / BUT IF card and rung 11, \"One pair: call small bets, fold big ones\". The status is worked out from the spot's EV per action (the gap between bet, check and fold). Plain words only. (ROADMAP C: right-rate on one-pair multiway spots, plus F: new-player comprehension)",
+    "Borrowed from": "Tsumego status words: alive, dead, seki (a standoff where neither side can safely play first) and ko (a fight decided by threats elsewhere). One word sums up the whole problem.",
+    "First slice": "Show the status word above DO on the Today reveal for one-pair spots with three or more players, using the two Stage 1 words only, from EV thresholds frozen before showing it.",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-201",
+   "raw": "T11-5",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Cards That Turn It",
+   "pitch": "After a flop with top pair and four callers, the reveal shows all 45 possible turn cards, with the ones that change his answer lit up in gold.",
+   "fields": {
+    "The moment": "He has AK on K-9-4, four callers, and bets. The reveal fans out the deck: 11 cards glow gold (the hearts, the Q, J, T). At Stage 1 the screen only says \"11 cards change it\". At Stage 2 he can see which 11. At Stage 3 a few more cards turn gold when Cal the station is the one left behind him. Three years on, players say they \"see the gold cards\" when the dealer burns.",
+    "Grows from": "The rake-aware postflop solver and the pool-aware ClubWPT flop library v2 (overnight turn solves per flop), shown under the \"Need 29% / Win 5%\" Odds row. Stage 3 adds the vs-this-table pool model, kept as a separate layer from the Balanced cards and never mixed into one count. (ROADMAP D: turn coverage of library flops, plus A: answers shown that the engine believes)",
+    "Borrowed from": "Tsumego's \"vital point\": one stone in one place changes the status, and strong players learn to see those points before reading anything else.",
+    "First slice": "For 20 library flops, an overnight solve of each turn card for the top-pair, four-way bet/check flip. Show the gold count only on the review screen.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-202",
+   "raw": "T11-6",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Rice Before Fish",
+   "pitch": "The base form (top pair, good kicker, four callers, flop, no bet yet) gets a one-minute timed set that counts right answers per minute, charted week by week for years.",
+   "fields": {
+    "The moment": "Month one: 6 right a minute, one wrong. Year three: 28 a minute, still none wrong, and the chart is a straight line climbing across 150 weeks. Coaches who come to the app later say this chart, his rice, is the reason the deeper stages stuck: by then the base form took no thought, so all of his attention went to the stones.",
+    "Grows from": "Rung 1's seven classes (\"A strong hand: top pair with a good kicker\"), Today's spot pool and the rating history chart. The count is face only and never moves the Table Rating, so speed can't be farmed into rank. (ROADMAP C: Stage 1 floor-rung fluency that carries into the Stage 2 check-up)",
+    "Borrowed from": "Sushi apprentices spend years making only the rice before they are allowed to cut fish. The chart format is Lindsley's Standard Celeration Chart from precision teaching (counts per minute on a log scale, one line per week).",
+    "First slice": "A 60-second set of base-form flops (bet or check only) on a log-scale weekly chart, beside the Ladder's rung 1.",
+    "Only me": "no"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Fluency counts per minute are a good Stage 1 base, but speed risks chasing volume over deciding better; ripens when the chart is shown to carry into the Stage 2 check-up."
+   ]
+  },
+  {
+   "id": "I-203",
+   "raw": "T11-7",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Problem 37",
+   "pitch": "The five-way pot becomes a fixed, numbered problem book that never changes, so \"number 37\" means the same spot to every player who ever uses the app.",
+   "fields": {
+    "The moment": "Three years in, a ClubWPT regular types \"37 again\" in table chat after a Q-J-x four-way flop, and two people who've never met know exactly what he means. Every problem has a fixed number, a fixed grade from Stage 1 to Stage 3, and the date he first solved it. Book 1 is the bare form, Book 2 adds one stone and Book 3 adds the stone that only matters at this table. The book is never reshuffled and never tuned. That's why it's trusted: it is the same 120 problems it was in year one.",
+    "Grows from": "The frozen exams in js/exams.js and the weekly held-out check-up, which already show that a frozen set is what keeps a number honest. The spot rating on the reveal (\"this spot 1350\") fixes each problem's grade. Answers are stamped with the spec hash they were solved under. (ROADMAP C: Stage 3 reachability on a shared frozen set, plus B: a measure anyone can compare)",
+    "Borrowed from": "Igo Hatsuyoron and Cho Chikun's encyclopedia, where problems are known by number for centuries (\"Hatsuyoron 120\") and the number itself becomes shared language.",
+    "First slice": "Freeze 40 top-pair multiway spots from the library as \"Book 1, problems 1 to 40\", show the number on each reveal, and keep a \"first solved\" date per problem.",
+    "Only me": "yes"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Frozen numbered problem book makes a shared vocabulary, but this is a one-player app for now; ripens when other players use the same spots and a shared set matters."
+   ]
+  },
+  {
+   "id": "I-204",
+   "raw": "T11-8",
+   "taster": "T11",
+   "round": 2,
+   "horizon": "leap",
+   "title": "He Sets the Stone",
+   "pitch": "At Stage 3 he stops only solving the five-way form and starts writing new problems for it: he adds one change to the base spot, and the overnight solver accepts it only if that change really flips the answer.",
+   "fields": {
+    "The moment": "Year three. Levi takes the base form, moves Carl the nit into the seat behind him, and submits it. The next morning the PC replies: \"Accepted. With Carl behind you, the bet becomes a check, 1.9 BB. Problem 121, set by Levi.\" It goes into Book 3, where a Stage 1 player will meet it in two years. Players say writing problems was the moment they knew they understood the form, because you can't set a stone you can't read.",
+    "Grows from": "The node-lock Lab, the overnight PC solve queue and the seat roster (Bea, Cal, Sam, Carl, Kim). A problem is accepted only if the solved answer changes between the base form and his version, and Balanced and vs-this-table submissions are checked and filed separately. (ROADMAP E: Stage 4-5 ceiling, plus D: solver coverage of the multiway one-pair family)",
+    "Borrowed from": "Tsumego composition. In Go, strong players show their understanding by setting problems, and a problem only counts if it has one answer and the extra stone is the reason for it.",
+    "First slice": "In the Lab, a \"change one thing\" form over the base spot (board card, caller count, or the type of one seat), solved overnight, that reports \"flips\" or \"doesn't flip\" with the BB gap.",
+    "Only me": "no"
+   },
+   "branch": "One form, read deeper",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-205",
+   "raw": "B3-1",
+   "taster": "B3",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Word That Flips",
+   "pitch": "A top-pair spot's status word changes on screen when the hand changes it: \"Alive\" on the flop turns into \"Dead\" when a caller raises, and the red mark is that change.",
+   "fields": {
+    "The moment": "Stage 1, Today replay of a four-caller pot: Levi's A-J on J-7-3 reads \"Alive\" in green over BET. On the next decision Cal, the station, raises. The word gets a red line through it, \"Dead\" drops in under it, and the one-time card says \"A caller raised. Your pair just died.\" By Stage 2 he sees \"Standoff\" flip to \"Dead\" on a paired turn the same way, and he learns his spot by which events flip which word, not by how many rules he remembers.",
+    "Grows from": "the NEXT TIME DO / BUT IF card on the Today reveal, the rival type tags (STATION, Cal's \"Never bluff him\"), and the per-action EV gap that sets the status word. The word is worked out again from the engine's own EVs at each decision. Nothing new is graded. Shown only in the app's own table and review, never during a real ClubWPT hand. (ROADMAP C: right-rate on one-pair multiway spots after a passive player's raise)",
+    "Borrowed from": "I-200 + I-158",
+    "First slice": "In hand replay for one-pair 3+ player pots, show the Stage 1 status word on each of his decisions. When it moves from Alive to Dead between two decisions and the event in between was a raise from a station or casual seat, draw the red strike and keep a count of flips seen in the ledger.",
+    "Only me": "no"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A restyle of I-158's red mark as a status word flipping Alive to Dead; same moment, and it leans on Stage 1 status words being everywhere. Ripens when I-158 ships and the status word is already on every decision."
+   ]
+  },
+  {
+   "id": "I-206",
+   "raw": "B3-2",
+   "taster": "B3",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Which Word Are You Ignoring",
+   "pitch": "His drift mirror is split by status word, so he can see which word he has stopped listening to this week, for example betting \"Standoff\" spots as if they were \"Alive\".",
+   "fields": {
+    "The moment": "Thursday warm-up, two short rows. \"Alive: you bet 71%, right is 74%. Fine.\" \"Standoff: you bet 48% this week, slow line 22%, right is 18%.\" Cal's tiny face sits at the end of the Standoff row. Levi doesn't need a leak report. He knows which word to watch for tonight, and Alive still means what it meant on day one.",
+    "Grows from": "rec.br.chosen and rec.br.pick on every counted chance, with a timestamp, plus the status word from the frozen EV thresholds stored on each one-pair 3+ way decision. Stage 1 shows one row per word it knows (Alive, Dead), Stage 2 adds the Standoff row, Stage 3 adds Fight. Before-session warm-up only. (ROADMAP C: days from drift starting to a leak being priced)",
+    "Borrowed from": "I-168 + I-200",
+    "First slice": "On the warm-up, one line per Stage 1 status word with a 3-day half-life average of how often he took that word's action, next to the right rate on the same chances.",
+    "Only me": "no"
+   },
+   "branch": "His own mirror",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; depends on status words (I-200) and the drift mirror existing first."
+   ]
+  },
+  {
+   "id": "I-207",
+   "raw": "B3-3",
+   "taster": "B3",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Slices With Names",
+   "pitch": "At Stage 3 the five-slice pot is cut by the named regulars in it, and each slice is the share of the pot that regular really takes from his top pair, worked out from how that person has played in his own hands.",
+   "fields": {
+    "The moment": "Pot 13.5 BB, four callers. At Stage 1 Levi sees five plain slices and his pair glowing a slice and a half. At Stage 3 the same circle has names: Cal's slice is fat (\"calls with any 7, 81% of the time across your 140 hands\"), Rook's is thin. The bet the engine picks is drawn as reaching into Cal's slice, and he finally sees why his bet should be bigger when Cal is in and smaller when Rook is in.",
+    "Grows from": "the POT readout and the Need / Win bar on the Today reveal, roster.js (pc-roster-v1, 40 named regulars with a seen count), poolbr observedActions per seat, and the overnight PC fit of per-name stickiness. The slices are the \"vs this table\" answer only, never mixed with Balanced. Stages 1 and 2 keep the unnamed five slices, which stay true because the named cut adds up to the same pot share. (ROADMAP E: BB per decision gap between the type answer and the per-name answer on his 4-way spots)",
+    "Borrowed from": "I-177 + I-172",
+    "First slice": "On one Stage 3 four-caller reveal, split his pair's equity share into one wedge per caller, using the engine's equity against each caller's range on its own, and label each wedge with the regular's name and hands seen.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-208",
+   "raw": "B3-4",
+   "taster": "B3",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Rope Clips When You Drift",
+   "pitch": "The Stage 2 coach only catches him on the spot family where his last few days of play have drifted toward a calling station, and says that is why it caught him.",
+   "fields": {
+    "The moment": "Practice table, top pair, four callers, big river bet, finger on Call. The screen holds: \"Caught. You've been calling like Cal this week. This call costs about 4 BB.\" He folds. Three sessions later his fast line has come back down, the rope on that family comes off without any message, and the first time he folds that river without being caught he notices the silence.",
+    "Grows from": "the \"After I act\" toggle on the in-app table, the per-option BB values the Coach reveal holds, and the call share on counted top-pair 3+ player chances (rec.br.chosen against rec.br.pick). A catch never changes a grade or a stored record. It is counted on its own. App table only, never during a real ClubWPT hand. (ROADMAP C: hands-to-Stage-3 pace)",
+    "Borrowed from": "I-140 + I-168",
+    "First slice": "Arm the catch card (cost over 2 BB) only on the top-pair multiway family, and only while his 3-day call-share average is more than 10 points above the right rate. Store catches per week.",
+    "Only me": "no"
+   },
+   "branch": "The coach steps back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The catch tied to his own calling-station drift is the strangest next item, but it duplicates the approved late-grade and drift ideas and needs I-140 to land first; ripens when catches exist and a drift measure is trusted."
+   ]
+  },
+  {
+   "id": "I-209",
+   "raw": "B3-5",
+   "taster": "B3",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Mark Goes Quiet",
+   "pitch": "Two steps past the danger mark: at Stage 2 every mark carries the BB his fold saved, and at Stage 3 the mark stays hidden on half the station raises in Today so the app can check whether he still folds when nothing flashes.",
+   "fields": {
+    "The moment": "Stage 2: the red mark on Cal's raise now leaves a small \"+6.2 BB\" on the chip after Levi folds, and the ledger line reads \"Marks obeyed: 14, saved 61 BB.\" Stage 3: Dot raises his top pair, and nothing flashes. He folds anyway. That night the warm-up says \"Folded 9 of 10 with no mark, 10 of 10 with it.\" When the two numbers match over 20 raises the mark is retired from his screens, and the only sign is one line on the stage's diploma: \"Reads a caller's raise without help.\"",
+    "Grows from": "the bet chip on each seat (\"6 / 80%\"), the STATION / casual OUR READ pills, the I-158 counter card and its ledger count. Which raises are hidden is decided by a coin frozen before the set starts. The grade is the same with or without the mark. (ROADMAP C: BB/100 lost to \"calls a passive player's raise with one pair\")",
+    "Borrowed from": "I-158",
+    "First slice": "In Stage 3 Today sets, hide the mark on a frozen half of station postflop raises against his one pair, and show marked and unmarked fold rates next to each other on the Leaks screen.",
+    "Only me": "no"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Hiding the mark to test whether he still folds is close to the approved \"coach that fades (he grades himself first)\". Ripens when the mark exists and the fade has a measured baseline."
+   ]
+  },
+  {
+   "id": "I-210",
+   "raw": "B3-6",
+   "taster": "B3",
+   "round": 2,
+   "horizon": "next",
+   "title": "Cal's Count On The Tag",
+   "pitch": "The \"Regulars Learn Back\" leap, made shippable this week: at Stage 3 the STATION tag on a four-way reveal gets the regular's name and one true count from his own hands, and the answer itself doesn't change.",
+   "fields": {
+    "The moment": "Levi's top pair, four callers, the reveal says bet. Under it, where \"vs a station\" used to be, it now reads \"vs a station: Cal, called a flop bet 4-way 31 of 38 times with you.\" It is the same answer, but he knows Cal now. Next week, when the overnight per-name answer arrives, the count is already where it will sit.",
+    "Grows from": "roster.js (pc-roster-v1: name, persona, seen count, last date) and the per-seat action history the engine already replays (poolbr observedActions). It is counted on the phone from stored hands, and shown only when there are 10 or more chances. It is a label on the \"vs this table\" answer and never feeds a grade. (ROADMAP E: share of Stage 3 four-way reveals that name a known regular)",
+    "Borrowed from": "I-172",
+    "First slice": "A phone-side tally of each named regular's flop call when facing a bet in 3+ player pots from his stored hands, printed under the type tag on Stage 3 reveals for regulars he has 10+ chances against.",
+    "Only me": "no"
+   },
+   "branch": "The people in the pot",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Cal's Count On The Tag is the shippable first slice of I-172 and re-pitches it; it ripens as I-172's first step, not as its own item."
+   ]
+  },
+  {
+   "id": "I-211",
+   "raw": "T02w-1",
+   "taster": "T02w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Inked At The Bench",
+   "pitch": "The danger signs that kill top pair get a map: Stage 1 hands him a rough outline of the few signs with one counter each, and each time a sign fires at the table it's pencilled in, then inked with his own count and the pool's real numbers only after the session ends.",
+   "fields": {
+    "The moment": "Levi finishes 40 minutes at the loose table and lands on Home's after-session moment. The danger map unrolls and three pencil pins from tonight darken into ink one at a time: \"Turn lead into the field: met 4 times, you folded 3, the leader showed two pair or better in 11 of 14 pots like this.\" One corner, \"the quiet player bets big on the river\", is still rough coach's outline because he has never been there, and he wants to go.",
+    "Grows from": "the after-session moment on Home and the Leaks \"WHERE IT HAPPENED\" hand list, plus the per-decision ledger in js/ledger.js that already stores each spot and its cost but never tells it as a place he has been (ROADMAP C: danger-sign spots answered right, Stage 1 to 3)",
+    "Borrowed from": "Hollow Knight, Cornifer's bought map that is only an outline, and the rule that the map inks what you explored only when you rest at a bench",
+    "First slice": "One map card on the after-session screen for the top-pair 4-way family: the two signs already in the pool (a caller raises, a lead into the field), each pin pencilled during play and inked after with \"met N, right M\" from the ledger.",
+    "Only me": "yes"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The after-session map is a nice frame but mostly re-tells the ledger; the pencil-to-ink beat is weaker than the pull of the other items. Ripens when I-164 telegraph tags exist and there are enough signs to fill a map."
+   ]
+  },
+  {
+   "id": "I-212",
+   "raw": "T02w-2",
+   "taster": "T02w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "One Sign, Three Forms",
+   "pitch": "At Stage 3 the Stage 1 sign \"someone leads into the field\" evolves into different forms depending on the condition (who led, what card just came, how big the lead was), each with its own counter, while the Stage 1 counter stays the plain default.",
+   "fields": {
+    "The moment": "Stage 3, Levi holds A-J on J-8-3 four-way and the turn brings the third heart; Sam, who checked the flop, leads big into everyone. The sign glows and changes shape on screen into its \"flush card + big lead\" form: \"Fold one pair. This form was a made flush or better in 9 of 10 here.\" Two hands later Bea leads small on a blank turn and the same sign changes into a different form: \"Maniac, small lead: call once.\"",
+    "Grows from": "the \"LOOK AT\" and \"OUR READ\" pills on the Today spot (Sam \"casual player 3 in 10\", Bea \"maniac\") and the BUT IF line on the reveal, which today carries only one exception (ROADMAP C: danger-sign spots answered right at Stage 3)",
+    "Borrowed from": "Pokémon, Eevee branching into a different evolution depending on the condition it meets (stone, friendship, time of day)",
+    "First slice": "The lead sign only, with three forms keyed on two things the app already knows: leader's type from OUR READ and whether the turn completed a flush; one Today set that deals all three forms and one Stage 1 plain lead.",
+    "Only me": "yes"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Stage 3 forms of one sign are real depth, but they belong after the plain counter and the truth-rate rules are live. Ripens when the approved truth rates ship and the single-form sign is proven."
+   ]
+  },
+  {
+   "id": "I-213",
+   "raw": "T02w-3",
+   "taster": "T02w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Door Behind The Raise",
+   "pitch": "Once Levi has folded top pair to a turn raise enough times, a door opens backward onto the flop of those same hands, where the raiser had already told him by calling a bet and a raise cold, and from then on that earlier sign shows on his flops too.",
+   "fields": {
+    "The moment": "Stage 2, he folds A-Q on Q-9-5 to Cal's turn raise for the sixth time, right each time. The reveal adds a door marked \"opens from this side now\", he taps it, and the hand rewinds to the flop: Levi bet, Bea raised, and Cal called both bets cold. \"This was the first sign. 7 of your 8 turn raises came after this.\" Next week, on a flop where a station cold-calls two bets, a small open door sits on Cal's chip before Levi acts on the turn.",
+    "Grows from": "hand replay with grades and cost, the \"Next time fold: one decent pair facing a big flop bet\" line on the table, and the Danger Mark On The Raise item already in the pool, which marks only the moment the raise lands (ROADMAP C: BB lost per 100 top-pair multiway hands)",
+    "Borrowed from": "Dark Souls, the door that \"will not open from this side\" until you reach the far side and kick it open, after which the shortcut back stays open for good",
+    "First slice": "For the turn-raise sign only: after 5 right folds, the reveal offers a one-tap rewind to that hand's flop with the cold-call highlighted, and a count of how often the cold-call came first in his stored hands.",
+    "Only me": "yes"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-214",
+   "raw": "T02w-4",
+   "taster": "T02w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "The Frigate Hand",
+   "pitch": "The danger-signs lesson at Stage 1 opens with one hand played with full Stage 3 sight (every caller's hands shown, the real count of how often this sign is a monster in this pool, every exception lit), and then that sight is taken away, leaving only the one counter, so he knows what he is climbing back to.",
+   "fields": {
+    "The moment": "A brand-new player gets top pair four-way and the table looks unlike anything he's seen: Cal's range glows across the felt, a small number floats over his raise (\"two pair or better 83%\"), and a gold line reads \"Stage 3 players call here when Cal raises small on a paired board.\" He folds, it's right, and then the glow drains out of the room one piece at a time until only the red mark and \"Fold one pair\" are left. At each promotion, one piece comes back.",
+    "Grows from": "the range grid and opponent range peek on the coach reveal, and the Ladder's rung 1 lesson (idea, worked example, fading drills), which today fades help but never shows the end state first (ROADMAP C: Stage 1 to 3 promotions on the top-pair family)",
+    "Borrowed from": "Metroid Prime, the opening on the frigate where you play with the full suit and then lose it, so the climb is a recovery of things you have already held",
+    "First slice": "One scripted top-pair four-way hand in the danger-signs rung with the range peek and pool count forced on, then a 3-second strip-away to the Stage 1 reveal; one \"regained at Stage 2\" line on promotion.",
+    "Only me": "yes"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: The strangest idea here, but showing a new player the full Stage 3 range sight risks the \"simple version\" being drowned and leans on the solver view. Ripens when there is a clean, short way to show one worked end-state without overloading Stage 1."
+   ]
+  },
+  {
+   "id": "I-215",
+   "raw": "T02w-5",
+   "taster": "T02w",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Colour Of The Door",
+   "pitch": "When a Stage 1 danger-sign fold is right, the reveal shows a small coloured door for the cases where that fold becomes wrong, coloured by the stage that will open it and naming the skill that opens it, so the exception is visible long before he can use it.",
+   "fields": {
+    "The moment": "Levi folds top pair to Bea's raise and gets \"Right\". Under BUT IF there's a small amber hatch, shut: \"Some of these are calls. Opens at Stage 3, with: who raised, and how big.\" He can't open it, but he knows it is there, and the first time an amber hatch lights up after his Stage 3 promotion he recognises it from across the room.",
+    "Grows from": "the NEXT TIME card's DO / BUT IF lines and the amber \"DEPENDS ON THE TABLE\" mark that already sits on 40 fragile Ladder spots (ROADMAP C: danger-sign exceptions answered right at Stage 3)",
+    "Borrowed from": "Metroid, door hatches whose colour tells you which weapon opens them before you own that weapon",
+    "First slice": "A shut hatch line under BUT IF on the reveal of the two pooled signs (a caller raises, a lead into the field), amber for Stage 3, with one fixed sentence naming the opening skill.",
+    "Only me": "no"
+   },
+   "branch": "Danger signs",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; close cousin of the approved truth-rate exceptions (I-100) that open at Stage 3."
+   ]
+  },
+  {
+   "id": "I-216",
+   "raw": "T02w-6",
+   "taster": "T02w",
+   "round": 2,
+   "horizon": "next",
+   "title": "Press B To Stay Simple",
+   "pitch": "When a danger sign's deeper Stage 3 version is ready, Levi can decline it and keep the Stage 1 counter, and the app simply offers it again after his next ten right answers on that sign.",
+   "fields": {
+    "The moment": "Promotion night to Stage 3, the raise sign starts to change shape on screen with the new exceptions. Levi is tired and tilting a little, taps \"Not yet\", and the sign settles back to plain \"Fold one pair.\" Ten right folds later, the next Saturday, it starts to change again, and this time he lets it.",
+    "Grows from": "stage promotion through the frozen exams in js/exams.js and the \"matches in X of Y spots here\" truth rates (approved round 1), which tell him how often the simple rule holds; the deeper layer arrives only when he takes it, and grades never change either way (ROADMAP F: deeper sign layers taken up, per stage)",
+    "Borrowed from": "Pokémon, pressing B to cancel an evolution, after which the Pokémon tries again at its next level-up",
+    "First slice": "A \"Not yet\" button on the first Stage 3 deeper-sign card, stored per sign, re-offered after 10 more right answers on that sign; nothing about the grade or rating changes.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-139",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-217",
+   "raw": "T03w-1",
+   "taster": "T03w",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Name Your Own Price",
+   "pitch": "At Stage 3 the bet buttons go away in top-pair pots with four callers, he types his own bet size, and the app tells him what share of the best size's value his number collected.",
+   "fields": {
+    "The moment": "Levi has A♠Q♦ on Q♥8♣4♦ with four callers in a 14 BB pot. There are no 33% / 66% / Pot chips. There is a number pad, and he types 9. The reveal says \"your 9 BB collected 88% of what this pot could pay; 11 BB would have collected all of it\", and the curve under it shows the value going up from a third of the pot, peaking around three-quarters, and dropping at all-in.",
+    "Grows from": "js/club-post.js chosenKey() currently snaps any size he bets to the nearest of the three sizes rootOptions() in js/postflop/poolbr.js scores (0.33 / 0.66 / 1 pot, plus all-in), so an 9 BB bet gets graded as if it were the 66% one. The engine prices any {type:'raise', to} the same way it prices those three (core() over rootOptions), so it can price his exact number and a handful of sizes around it. That makes sizing a skill on a sliding scale instead of a three-way pick (ROADMAP D: COMPARISON row \"Bet sizes per street\", Behind → Even).",
+    "Borrowed from": "Lichess puzzle dashboard: a puzzle scored by how close you got, not only pass/fail; own for the free-number pad.",
+    "First slice": "Hand review only: for one logged top-pair flop bet, re-price his exact size plus 25/50/75/100/125% pot with the stored spot, and draw the value curve with his size marked on it.",
+    "Only me": "yes"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Real skill change (free number pad, graded by closeness), but it removes the buttons and is mostly a grading change. Ripens when the engine's exact-size pricing is proven on logged hands."
+   ]
+  },
+  {
+   "id": "I-218",
+   "raw": "T03w-2",
+   "taster": "T03w",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Four Shoppers, Four Price Tags",
+   "pitch": "The app turns each caller type's call rule into a \"most he'll pay\" curve, so top pair becomes a shop where he sets one price for four shoppers with different limits.",
+   "fields": {
+    "The moment": "Before a session, Levi sees four small curves side by side: Cal the station still buying at a pot-size bet with bottom pair, Sam the casual dropping off past half pot, Carl the nit gone at a third, Bea the maniac buying and sometimes raising. He moves one price marker across all four and watches the shoppers drop off one by one. He sees it with his own eyes: 60% keeps three of them in, and a pot-size bet keeps only Cal.",
+    "Grows from": "modelDist() in js/postflop/poolbr.js already holds each type's call rule as a price threshold: a player calls when his hand strength times his stickiness beats the pot odds plus his fold bar (fcut, fcutL, fcutR). callExp() / mwk in js/bots.js models loose players calling more widely as callers are added. All of that is stored in CLUB_PERSONAS and only ever runs inside the engine. Drawn, it turns the app from a grader into a pricing course, and it opens it to someone who thinks in prices before they think in poker (ROADMAP C: improver reaches Stage 3 on the frozen climb gauge).",
+    "Borrowed from": "Strava Fitness & Freshness: one picture built from numbers already stored, with the user dragging a marker through time; here he drags a price.",
+    "First slice": "A static page that calls modelDist() for the six types at one flop (top pair on a dry board, four players), sweeping the bet from 20% to 150% pot, and plots the call share for each type. No grading.",
+    "Only me": "yes"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Best curves-of-opponents picture, but it explains the model more than it trains a decision. Ripens when a dragged price can be tied to his own graded hand."
+   ]
+  },
+  {
+   "id": "I-219",
+   "raw": "T03w-3",
+   "taster": "T03w",
+   "round": 2,
+   "horizon": "leap",
+   "title": "Price Capture, The Second Score",
+   "pitch": "Next to the Table Rating, a second long-term number tracks what share of the available value his bets actually collected in multiway top-pair pots, drawn as a slow line and a fast line like a fitness chart.",
+   "fields": {
+    "The moment": "Sunday night, Levi opens the Road. Under \"Table Rating 1240\" is a thin chart: a slow blue line sitting at 71% for six weeks and a fast orange line that jumped to 84% this week. A tag on the jump says \"since you stopped betting a third of the pot into four callers\". A good night that a bad river hid still shows on this line.",
+    "Grows from": "every graded ClubWPT postflop record already keeps rec.br.opts (the value of every size the engine scored), along with chosenBB and bestBB (js/club-post.js decorate/enrich), and js/ledger.js keeps the lifetime and per-day totals. Collected share = chosen ÷ best on bets where betting was the answer. That can be counted today with no new solving, and it stays a vs-this-table number and is never mixed with Balanced (ROADMAP B: a second ledger-backed number on Home).",
+    "Borrowed from": "Strava Fitness & Freshness: a 42-day line and a 7-day line drawn over the same stored activities, with the gap read as form.",
+    "First slice": "One ledger function, priceCapture({window:'days', days:42}), plus a two-line chart on the Analysis Stats tab, counting only top-pair-or-better bets with 3+ players.",
+    "Only me": "yes"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Useful second number, but it is a stats chart, not something felt in a hand. Ripens when the Table Rating is stable and a second line is wanted."
+   ]
+  },
+  {
+   "id": "I-220",
+   "raw": "T03w-4",
+   "taster": "T03w",
+   "round": 2,
+   "horizon": "leap",
+   "title": "The Sizing Puzzle Board",
+   "pitch": "Every hand where he picked the right action (bet) but the wrong size becomes a puzzle in a Lichess-style board, with themes ranked by how badly he does on them.",
+   "fields": {
+    "The moment": "Levi opens Puzzles and the top row reads \"Wet board, 4 callers, you in last position: 31% solved\", in red, above \"Dry board, 3 callers: 78%\". He taps the red one, and the first puzzle is his own hand from last Thursday with the size buttons hidden: only the pot, who's in, and \"how much?\". When he gets three in a row, that theme moves down the list.",
+    "Grows from": "size-lesson.js already flags sizeOnly (he bet, the answer was a bet, the sizes differ). Each record keeps the inputs (pot, stackBB, players, board, hclass) and rec.br.opts with the value of every size. boardWords() already sorts boards into wet and dry. That is a puzzle bank and its themes, already built and stored, that the app only ever shows as a lesson in hand review. The app becomes a sizing trainer fed by his own hands (ROADMAP C: improver reaches Stage 3 on the frozen climb gauge).",
+    "Borrowed from": "Lichess puzzle dashboard: themes ranked by performance against your rating, weakest at the top, each one playable in a single tap.",
+    "First slice": "A query over pc-club-v1 for sizeOnly records with 3+ players, grouped by wet/dry × player count. One screen lists the groups with his solved rate, and a tap replays one with the stored options as the answer.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Sound puzzle bank, but it is a trainer built from existing parts and not particular to top pair. Ripens when sizeOnly records are plentiful."
+   ]
+  },
+  {
+   "id": "I-221",
+   "raw": "T03w-5",
+   "taster": "T03w",
+   "round": 2,
+   "horizon": "leap",
+   "title": "The Four-Room Price List",
+   "pitch": "For each kind of board and number of callers, he carries one bet size that held up in all four versions of the table the engine tests, printed as a pocket price list he reads before he sits down.",
+   "fields": {
+    "The moment": "In the car before a ClubWPT night, Levi opens one card: \"Top pair, 4 callers. Dry: 60%. Two-tone: 75%. Three to a straight: 75%, never a third.\" Three rows have a small \"holds in every room\" stamp, and one row is marked \"depends who's there\", with the read that changes it. He closes the app before the site opens.",
+    "Grows from": "every table answer is already re-priced for every size under the 'reg' and 'shifted' pools, and in build tools also under 'tight' and 'loose' (ALT_POOLS, poolsOf, tableDep and softenPick in js/postflop/poolbr.js). The engine knows which size's value survives every room, but the app only uses that to soften a pick or put an amber mark on a spot. Sorted by board family × caller count over the ClubWPT flop library lines (data/club-flop-lib), it becomes a list of his prices, made for use before the session and never during it (ROADMAP A: claims passing; only sizes the engine believes in all four rooms are printed).",
+    "Borrowed from": "own",
+    "First slice": "A build tool that runs depCheck pricing on 40 top-pair, 4-player flops, keeps each spot's size whose worst-case loss across the four pools is under flipBar, and writes one 6-row card.",
+    "Only me": "no"
+   },
+   "branch": "The price he sets",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Honest pocket card, but it is read away from the table and is the safest idea here. Ripens when four-pool pricing covers the flop library."
+   ]
+  },
+  {
+   "id": "I-222",
+   "raw": "T03w-6",
+   "taster": "T03w",
+   "round": 2,
+   "horizon": "leap",
+   "title": "What Each Regular Will Pay",
+   "pitch": "Each of the 40 returning regulars keeps a running \"most he's called\" price that grows from the hands Levi plays against him, so a size can be aimed at a person, not just at a table.",
+   "fields": {
+    "The moment": "Levi sees \"lindz\" on the seat list and her card says \"has called up to 70% of the pot with second pair; folded to a pot-size bet twice\". In a hand later that night, during the review, the sizing lesson adds one line: \"you bet a pot-size bet into lindz and kev_22; at 70% both stay\". A regular he has played 30 times now has a price limit he worked out himself.",
+    "Grows from": "js/roster.js keeps 40 named regulars with a fixed type and lifetime stats across sessions (pc-roster-v1). Each type's price threshold is in CLUB_PERSONAS (stick, fcut, fcutL, fcutR), and every graded record already stores rec.br.posterior and rec.br.live (who was in, read as which type). Joining them gives each regular a price limit that is measured from play, not set by hand, and the project becomes a book on the people he actually meets (ROADMAP E: stage 4-5 reads of individual players).",
+    "Borrowed from": "Spotify Wrapped: your own forgotten history retold per artist; here, per regular.",
+    "First slice": "On the roster card, for each regular, show the largest bet (as % of the pot) he called and the smallest he folded to in Levi's stored hands, with the hand count. Nothing is modelled, only counted.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-172",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-223",
+   "raw": "T10w-1",
+   "taster": "T10w",
+   "round": 2,
+   "horizon": "next",
+   "title": "Say It To Someone",
+   "pitch": "After he learns the Stage 1 top-pair-four-callers rule, the app hands him a thirty-second spoken script to say to a real person, and the person asks him the three questions a newcomer always asks.",
+   "fields": {
+    "The moment": "Levi is at the kitchen counter and his brother-in-law, who has never played, is eating cereal. Levi taps \"Say it to someone\", the phone shows one plain sentence (\"One pair, four callers: it is usually a check-and-call, not a big bet\") and the number \"matches in X of Y spots here\", and the brother-in-law reads out \"Why not bet? What if I hold ace-king? What if it is only two callers?\" Levi answers aloud, then checks each answer against the card's \"but if\" line, and his stumble on the third question is the thing he drills next. This happens before or after a session, never at a table.",
+    "Grows from": "The \"NEXT TIME DO ... BUT IF ...\" card on every reveal and the Stage 1 rule with its truth rate (\"matches in X of Y spots here\"). (ROADMAP C: the Stage 1 to Stage 2 climb, rules he can state, not only follow)",
+    "Borrowed from": "Feynman-style teach-back and the classroom \"turn and tell your neighbour\" routine; the detail taken is that a real listener's naive question exposes the gap before a quiz does.",
+    "First slice": "One card for the top-pair-four-callers rule only: the sentence, the number, three fixed questions with the plain answer to each, and a \"which question did I miss\" tap that queues one drill from that exception.",
+    "Only me": "no"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [],
+   "finalRound": 2
+  },
+  {
+   "id": "I-224",
+   "raw": "T10w-2",
+   "taster": "T10w",
+   "round": 2,
+   "horizon": "next",
+   "title": "Friends In The Seats",
+   "pitch": "Before a practice session he names four seats after the real people he plays with on Thursday, and each name wears the face of the nearest existing table type.",
+   "fields": {
+    "The moment": "The flop-first four-caller pot deals, and the callers are labelled Dad, Doug, Marcy and the guy from church, each with the grin of Cal or the goggles of Bea. Levi has a pair of kings and the thought that arrives is not \"four callers\" but \"Dad never folds and Marcy never bets\", and he checks the top-pair line anyway. At reveal the grade is exactly what it would have been against the plain faces; only the room feels different.",
+    "Grows from": "The rival faces and type labels (Cal STATION, Bea MANIAC), the 78 table faces and the roster of 40 named regulars (js/roster.js). (ROADMAP F: the feel and return rate of the table)",
+    "Borrowed from": "Pokerstars Home Games and Wii Sports \"Mii\" casts: the detail taken is that a table you recognise as your own people is re-read with more care than a table of strangers.",
+    "First slice": "One settings field, \"Seat names\", four text boxes that replace display names in the existing roster for the practice table; the type under each name is picked from the five existing types by one tap, and no grade, solver input or stored record reads the name.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Feel-only (names on faces, grade unchanged); charming but teaches nothing about the pair; ripens when the table face needs a return hook and Stage 1 rule is already solid."
+   ]
+  },
+  {
+   "id": "I-225",
+   "raw": "T10w-3",
+   "taster": "T10w",
+   "round": 2,
+   "horizon": "next",
+   "title": "The Fridge Ledger",
+   "pitch": "Two or three people who learn together keep a shared one-line ledger for just the top-pair-four-callers family, scored by decision cost in BB and never by chips won.",
+   "fields": {
+    "The moment": "Thursday after the game, Mo's phone shows a short list: \"Top pair, four callers, this week: Levi gave up 1.1 BB a spot, Doug 2.4, Marcy 0.3.\" Nobody can say \"I got unlucky\", because the number ignores the river, and Doug laughs and asks for the card that explains the 2.4. The ledger resets only when somebody asks for it.",
+    "Grows from": "The per-decision ledger with cost (js/ledger.js), the \"Cards Took, You Took\" split of what the cards took against what his decision took, and the spot-family tag. (ROADMAP B: the rating of a spot type, with an honest comparison across people)",
+    "Borrowed from": "The fridge ledger at a home game, a magnet sheet of who owes what; the detail taken is that a ledger kept in plain sight and at one fixed place is read every week, and that it holds one column only.",
+    "First slice": "An export of one line from the existing ledger (family, count, average BB given up) into a copyable text block of three names, pasted into the group chat by hand, with no server and no accounts.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Sound and BB-priced, but it is the approved rating-per-spot-type with a share button; ripens when per-type rating ships and he asks for a comparison with Doug and Marcy."
+   ]
+  },
+  {
+   "id": "I-226",
+   "raw": "T10w-4",
+   "taster": "T10w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Hot Potato Pot",
+   "pitch": "Two friends play one four-caller pot as a relay: the first plays the flop and sends it on, and the second inherits the pot the first one built and plays the turn and river.",
+   "fields": {
+    "The moment": "Levi bets the flop big with top pair and sends the hand to his friend Doug's phone. Doug opens a turn card in a pot of 34 BB he never chose, and has to decide with one pair against Levi's size. When the hand ends, the end-of-hand screen shows two cost lines side by side, and the first thing both of them see is that Levi's flop bet made Doug's job impossible, at a price in BB.",
+    "Grows from": "The table's flop-to-river reveal flow and the Caller Line idea (where bet turns into check), plus the end-of-hand bars that split the cards from the decision. (ROADMAP C: understanding that a flop decision sets up every later one, priced for the Stage 2 climb)",
+    "Borrowed from": "Relay and tag-team formats, and correspondence chess by post: the detail taken is that each player inherits a position they did not choose, so the cost of an earlier move falls on someone who can feel it.",
+    "First slice": "The hand is stored as a small text code (seed, flop line, pot) that is copied by hand into the friend's app; the second half plays from a stored state, with each person's grade shown only on their own street.",
+    "Only me": "no"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee. Trimmed for the bracket; needs a hand-code exchange between two phones first."
+   ]
+  },
+  {
+   "id": "I-227",
+   "raw": "T10w-5",
+   "taster": "T10w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Mirror Seat",
+   "pitch": "A real newcomer plays the first rung of the Ladder on his own phone, and Levi sees the newcomer's top-pair plays in a mirrored copy of his own Stage 1 history.",
+   "fields": {
+    "The moment": "Levi's niece plays six top-pair spots on her phone while he does the dishes. Afterwards he opens a page that shows her answers beside the ones he gave on his first day, spot by spot, with his old answer and hers sharing a colour when they match. He sees that she calls a big flop bet with top pair four ways, which was his leak too, and that the thing which stopped him is the same sentence he can now say to her.",
+    "Grows from": "The placement test's fifteen spots with \"Your first fifteen\" day-one answers, and Ladder rung 1 (\"Know what you have\", the seven hand classes). (ROADMAP C: a faster Stage 1 to Stage 2 route, and a check that the rules he has learned work on a person who has not)",
+    "Borrowed from": "Twitch co-streaming and \"watch me react to my first video\" formats, where a second person's raw take is set beside the host's; the detail taken is that the viewer learns most at the points where the two diverge.",
+    "First slice": "Levi sends the niece one fixed six-spot link that runs in the browser with no account and returns her six answers as a text code; he pastes the code into a page that overlays them on his own day-one answers.",
+    "Only me": "no"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A niece's answers beside his day one is lovely but needs a newcomer on hand and a code pasted by hand; ripens when the Ladder rung 1 and the placement link can run with no account."
+   ]
+  },
+  {
+   "id": "I-228",
+   "raw": "T10w-6",
+   "taster": "T10w",
+   "round": 2,
+   "horizon": "stretch",
+   "title": "Beat The Line",
+   "pitch": "A friend sets a \"morning line\" for his week, a number of BB he will give up in top-pair-four-caller spots, and the line is settled by decision cost, never by chips won.",
+   "fields": {
+    "The moment": "On Sunday Mo texts the line: \"Levi gives up under 1.5 BB a spot in four-caller top pair this week.\" Through the week the phone shows only a small bar with the current figure, and on Friday the result lands as \"Beat the line by 0.4 BB\", with the three spots that moved it most. Mo cannot be proven right by a lucky river, because the number never sees one.",
+    "Grows from": "The leaks priced in BB (shape.js, \"Why you're losing\"), the \"Cards Took, You Took\" split, and the spot-family tag. (ROADMAP B: a family-level measure that others can point at)",
+    "Borrowed from": "The Daily Racing Form morning line and past-performance figures: a handicapper posts a number before the event, and the form is judged against conditions rather than the winner's purse.",
+    "First slice": "Levi types the number his friend sent into one field; the app compares it with the average BB given up from the ledger for that spot family over seven days and shows over or under, with no network involved.",
+    "Only me": "yes"
+   },
+   "branch": "A second person",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Same BB ledger number as I-225 with a friend's target; ripens when I-225 or per-type rating exists and a weekly target is wanted."
    ]
   }
  ]

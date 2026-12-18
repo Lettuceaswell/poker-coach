@@ -553,3 +553,15 @@ From round 2 (`research/home-mockups-2026-12-17/round2.png`): **Home = D's Table
 - The turn-order highlight is off by default and turned off once on phones that saved the old default. It stays one tap away in Settings.
 - Seat faces keep their element across renders (no flash on every action). `tools/face-keep-test.mjs`.
 - Session spots: the cards come first (under the spot line), so a set opens at the top and never auto-scrolls. The chase strip has its own row and never runs off the right edge.
+
+## Taste-Team round 1 (2026-12-17; taste-team/rounds/round-01/)
+Levi: "I approve the full menu in order." Build order as the head judge set it; each names its ROADMAP phase.
+1. **I-100 Every simple rule wears its truth rate** (A): each one-line Ladder rule shows "matches in X of Y spots here" against the vs-this-table answer; exceptions open at Stage 3; a rule under ~8 in 10 is rewritten before it is printed. First: rungs 11 and 13.
+2. **I-045 Cards Took, You Took** (F): end-of-hand bars split what the cards took from what his decisions took; the "good call" stamp only on a trusted grade.
+3. **I-044 The Caller Line** (D): in review, the solver re-asked at 2, 3 and 4 callers ("4 callers: check · 3: bet"), only where the multiway trust gate passes; otherwise "not trusted at 4 yet".
+4. **I-029 Your rating, spot type by spot type** (B): performance ratings per leak type and player count from the rating log, under the one Table Rating, with a rival's face and a Train button.
+5. **I-058 Mail From the Solver** (A): "not trusted here yet" decisions queue for the overnight solve and are graded late with an "arrived overnight" mark (with I-108's queue).
+6. **I-025 Cracked walls in old hands** (C): stored decisions whose trusted answer is a move his stage doesn't teach yet carry a crack; passing that rung deals them as a set.
+7. **I-133 The apprentice tastes first** (wildcard, C/E): the coach fades as he climbs; he grades himself before the reveal, stored beside the engine grade and never changing it.
+Direction questions, judge's leans standing (Levi approved the menu with them as defaults): (1) rules deepen and old hands reopen now, the fading coach as the Stage 4–5 gate, no per-stage world change; (2) a late overnight answer moves the Table Rating, marked "arrived overnight", exams stay frozen; (3) a rule's truth rate counts against vs this table through Stage 3, Balanced from Stage 4.
+Rejected: none. The other 122 ideas sit in the cellar with "ripens when" notes (taste-team/ledger.md); first pull: I-081 Flip Line.

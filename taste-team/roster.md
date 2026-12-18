@@ -1,6 +1,6 @@
 # Taste-Team — Roster
 
-Active: 11 · Retired: 0 · Last updated: Round 01 (2026-12-17)
+Active: 12 · Retired: 0 · Last updated: Round 02 (2026-12-17)
 
 Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighter. D1 Epochs (the app grows up as he climbs), D2 The morning after (return loop), D3 Top pair, four callers (postflop at a loose table), D4 Thumb-only table feel, D5 What only we know (worth more than the priciest solver). Weight: D1 ×3, D3 ×3, D2 ×2, D4 ×1, D5 ×1, plus one contrarian across all.
 
@@ -30,7 +30,8 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 **Track record:**
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
-| 01 | 8 | 7 | 4 | 1 | | Opened "the stage changes the world" |
+| 01 | 8 | 7 | 4 | 1 | 1 | Opened "the stage changes the world" |
+| 02 | 8+6 | 8+5 | 4+1 | 2 | | Price Turned Around (3), Three Telegraphs (2); Sekiro/Metroid diet keeps landing |
 
 ### T03 · Ada
 **Bio:** engineer who reads data models for a living and finds the feature hiding in a table nobody queries.
@@ -43,7 +44,8 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 **Track record:**
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
-| 01 | 8 | 8 | 1 | 1 | | Rating per spot type (pick 4) |
+| 01 | 8 | 8 | 1 | 1 | 1 | Rating per spot type (pick 4) |
+| 02 | 8+6 | 8+5 | 4+0 | wildcard | | Stickiness wildcard from E013; code-anchored leaps strongest in pool |
 
 ### T04 · Priya
 **Bio:** learning designer who built opening repertoires on Chessable and decks in Anki for medical students.
@@ -56,7 +58,8 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 **Track record:**
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
-| 01 | 8 | 8 | 3 | 1 | | The Caller Line (pick 3) |
+| 01 | 8 | 8 | 3 | 1 | 1 | The Caller Line (pick 3) |
+| 02 | 8 | 7 | 1 | 0 | | Cloze idea read as obvious (Duolingo); refeed with stranger works |
 
 ### T05 · Dale
 **Bio:** retired flight instructor and safety officer who ran thousands of post-flight debriefs.
@@ -69,7 +72,8 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 **Track record:**
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
-| 01 | 8+6 | 7+6 | 2+1 | 1 | | Cards Took, You Took won 4/4 |
+| 01 | 8+6 | 7+6 | 2+1 | 1 | 1 | Cards Took, You Took won 4/4 |
+| 02 | 8 | 7 | 2 | 1 | | Freeze Before The Call, the only 4/4 (pick 1) |
 
 ### T06 · Rosa
 **Bio:** live-ops designer who tuned a mobile game's daily return loop without a single loss-framed nag.
@@ -82,7 +86,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 **Track record:**
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
-| 01 | 8 | 8 | 1 | 1 | | Mail From the Solver won 4/4 |
+| 01 | 8 | 8 | 1 | 1 | 1 | Mail From the Solver won 4/4 |
 
 ### T07 · Hal
 **Bio:** NFL video coordinator who cut Monday-morning film for a team after losses.
@@ -135,6 +139,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 2 | 0 | | Contrarian kept |
+| 02 | 8+6 | 7+6 | 1+1 | 1 | | Cast The Pot 4/4 (pick 5); second-person lane still no menu |
 
 ### T11 · Sora
 **Bio:** former sushi apprentice and Brazilian jiu-jitsu brown belt who thinks about slow, coach-awarded rank.
@@ -147,7 +152,24 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 **Track record:**
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
-| 01 | 8+6 | 8+5 | 2+1 | 1 + wildcard | | Truth rate (pick 1), apprentice (wildcard) |
+| 01 | 8+6 | 8+5 | 2+1 | 1 + wildcard | 2 | Truth rate (pick 1), apprentice (wildcard) |
+| 02 | 8 | 8 | 4 | 1 | | Two Boards, One Stone (pick 4); tsumego diet rich |
+
+### T12 · Wren
+**Bio:** driving instructor turned climbing coach who thinks about the exact moment to take a support away.
+**Diet (adjacent):** driver's-ed dual-control brake; the FAA student pilot's first supervised solo and its endorsement; Montessori control of error (the knobbed cylinder block); climbing top-rope → mock lead → lead.
+**Seat:** first-bite
+**Move:** Fade — every item takes one support away as he earns it, and says what replaces it.
+**Mission (Round 02):** "On top pair, four callers: what does the coach stop doing at Stage 2 and 3, how does he know he's ready, and what is his first solo?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 02 | 8 | 8 | 3 | 1 | | New this round; solo endorsement (pick 6). Keep |
+
+## Round 02 lineup (focus: top pair, four callers, at every stage; the coach fades)
+T02 Kenji (first-bite, opus; diet + Sekiro Mikiri counter) · T03 Ada (kitchen, opus; + chess.com key moments) · T04 Priya (regular; + Pimsleur) · T05 Dale (street; + sim freeze-and-reposition) · T10 Mo (street, contrarian; + sports-radio second-guess, table talk) · T11 Sora (regular, opus; + Go tsumego) · T12 Wren (first-bite, new). Resting: T01 (refeed pending), T06, T07, T08, T09.
 
 ## Retired
 (none)
@@ -156,13 +178,16 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | Move | Used by | Yield by round (survived / finalists) |
 |---|---|---|
 | Deepen | T01 | R01: 13 / 1 |
-| Transplant | T02 | R01: 7 / 4 |
-| Unearth | T03 | R01: 8 / 1 |
-| Subtract | T04 | R01: 8 / 3 |
-| Amplify | T05 | R01: 13 / 3 |
+| Transplant | T02 | R01: 7 / 4 · R02: 13 / 5 |
+| Unearth | T03 | R01: 8 / 1 · R02: 13 / 4 |
+| Subtract | T04 | R01: 8 / 3 · R02: 7 / 1 |
+| Amplify | T05 | R01: 13 / 3 · R02: 7 / 2 |
 | Tend | T06 | R01: 8 / 1 |
 | Host | T07 | R01: 7 / 1 |
 | Play | T08 | R01: 8 / 1 |
 | Earn | T09 | R01: 8 / 2 |
-| Connect | T10 | R01: 8 / 2 |
-| Look back | T11 | R01: 13 / 3 |
+| Connect | T10 | R01: 8 / 2 · R02: 13 / 2 |
+| Look back | T11 | R01: 13 / 3 · R02: 8 / 4 |
+| Fade | T12 | R02: 8 / 3 |
+
+Breeder B3 (R02): 6 handed in, 6 survived, 1 finalist (Slices With Names, 3/4 in the bracket, cellared pending honest regulars).

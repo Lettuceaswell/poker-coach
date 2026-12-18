@@ -1,0 +1,332 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-201",
+     "b": "I-158",
+     "winner": "I-158",
+     "reason": "Names the exact way top pair dies in loose pools, a caller's raise, and gives a fold rule I can use."
+    },
+    {
+     "n": 2,
+     "a": "I-187",
+     "b": "I-166",
+     "winner": "I-166",
+     "reason": "Shows that players still to act behind me are my real leak, not caller count."
+    },
+    {
+     "n": 3,
+     "a": "I-137",
+     "b": "I-223",
+     "winner": "I-137",
+     "reason": "Chips fade one at a time on my own spot; B needs a bored relative."
+    },
+    {
+     "n": 4,
+     "a": "I-207",
+     "b": "I-163",
+     "winner": "I-207",
+     "reason": "Shows why Cal's calls make my bet bigger; B's grey padlocks are just decoration."
+    },
+    {
+     "n": 5,
+     "a": "I-143",
+     "b": "I-167",
+     "winner": "I-167",
+     "reason": "Real showdown cards from my own lost pots answer \"what were they holding\"."
+    },
+    {
+     "n": 6,
+     "a": "I-169",
+     "b": "I-204",
+     "winner": "I-169",
+     "reason": "Tells me what actually drives the answer on my four-caller pot; B is a builder's toy."
+    },
+    {
+     "n": 7,
+     "a": "I-172",
+     "b": "I-197",
+     "winner": "I-197",
+     "reason": "Same hand, one change, I feel why the board flips it; A waits on overnight fitting."
+    },
+    {
+     "n": 8,
+     "a": "I-200",
+     "b": "I-181",
+     "winner": "I-181",
+     "reason": "Replays my exact costly call and shows what the cards cost versus what I did."
+    },
+    {
+     "n": 9,
+     "a": "I-194",
+     "b": "I-157",
+     "winner": "I-194",
+     "reason": "I move the cast with my hands and watch the bet flip; B is an abstract odds bar."
+    },
+    {
+     "n": 10,
+     "a": "I-213",
+     "b": "I-138",
+     "winner": "I-213",
+     "reason": "Fixes my actual bad habit, folding top pair late; B is a ceremony with no new lesson."
+    },
+    {
+     "n": 11,
+     "a": "I-173",
+     "b": "I-164",
+     "winner": "I-164",
+     "reason": "Three concrete warning signs from a passive pool beat a fill-in-the-blank sentence."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-166",
+     "b": "I-137",
+     "winner": "I-166",
+     "reason": "Adds a new measured cut (players behind) to the ledger and ratings, a lasting data dimension; B is presentation only."
+    },
+    {
+     "n": 2,
+     "a": "I-164",
+     "b": "I-158",
+     "winner": "I-158",
+     "reason": "Small slice on existing seat chips and ledger counts; A re-cuts the whole app around an unproven taxonomy."
+    },
+    {
+     "n": 3,
+     "a": "I-197",
+     "b": "I-181",
+     "winner": "I-181",
+     "reason": "Reopening any stored decision with the same engine is a reusable mechanism; A needs hand-built paired boards."
+    },
+    {
+     "n": 4,
+     "a": "I-213",
+     "b": "I-207",
+     "winner": "I-207",
+     "reason": "Per-caller equity from engine ranges and roster names strengthens the pool model; A is a narrow replay trick."
+    },
+    {
+     "n": 5,
+     "a": "I-194",
+     "b": "I-169",
+     "winner": "I-194",
+     "reason": "Uses solved library across casts, making cast-conditioned solves the base; B is one static card."
+    },
+    {
+     "n": 6,
+     "a": "I-223",
+     "b": "I-167",
+     "winner": "I-167",
+     "reason": "Showdown capture feeds ledger and checks the pool model's expected mix; A has no data return."
+    },
+    {
+     "n": 7,
+     "a": "I-138",
+     "b": "I-157",
+     "winner": "I-157",
+     "reason": "Per-caller price bars reuse the range peek and expose the multiway model; A adds a mode with weak reuse."
+    },
+    {
+     "n": 8,
+     "a": "I-200",
+     "b": "I-143",
+     "winner": "I-200",
+     "reason": "EV-threshold status words frozen first give a stable vocabulary; B grades against a few hand-made spots."
+    },
+    {
+     "n": 9,
+     "a": "I-173",
+     "b": "I-204",
+     "winner": "I-204",
+     "reason": "Overnight-verified user-set problems grow the solver library and test the engine; A is a copy tweak."
+    },
+    {
+     "n": 10,
+     "a": "I-187",
+     "b": "I-172",
+     "winner": "I-172",
+     "reason": "Per-name stickiness fit from stored hands upgrades the pool model itself; A is a replay feature."
+    },
+    {
+     "n": 11,
+     "a": "I-201",
+     "b": "I-163",
+     "winner": "I-201",
+     "reason": "Overnight turn solves per library flop extend solver coverage; B hides options behind a table mode."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-194",
+     "b": "I-158",
+     "winner": "I-194",
+     "reason": "Real roster faces change the answer under his hands, the characters-with-types he loves; B is a lone warning flash."
+    },
+    {
+     "n": 2,
+     "a": "I-207",
+     "b": "I-167",
+     "winner": "I-207",
+     "reason": "Named regulars with their own numbers fit his cast of faces; B is a data wall he'd only look at."
+    },
+    {
+     "n": 3,
+     "a": "I-166",
+     "b": "I-181",
+     "winner": "I-181",
+     "reason": "He replays the costly call and plays it again; A is a sorted rating table, data to look at."
+    },
+    {
+     "n": 4,
+     "a": "I-137",
+     "b": "I-213",
+     "winner": "I-137",
+     "reason": "Honest stage-by-stage climb in plain chips, each exit hands him the job; B is convoluted door metaphor."
+    },
+    {
+     "n": 5,
+     "a": "I-204",
+     "b": "I-164",
+     "winner": "I-164",
+     "reason": "Three plain telegraphs for loose pools, one counter each; A is solver-lab problem writing, jargon and far from postflop-loose."
+    },
+    {
+     "n": 6,
+     "a": "I-172",
+     "b": "I-201",
+     "winner": "I-172",
+     "reason": "Cal and Rook become people he knows with an honest hand count; B's gold cards are data and lookup."
+    },
+    {
+     "n": 7,
+     "a": "I-157",
+     "b": "I-197",
+     "winner": "I-197",
+     "reason": "Play two near-identical boards and find why the answer flipped; A leans on range-percentage bars."
+    },
+    {
+     "n": 8,
+     "a": "I-200",
+     "b": "I-169",
+     "winner": "I-200",
+     "reason": "One plain word per spot grows by stage and stays true; B is research stats, not play."
+    },
+    {
+     "n": 9,
+     "a": "I-187",
+     "b": "I-138",
+     "winner": "I-138",
+     "reason": "Earned solo stamp with no hints and a dated log; A is passive replay watching."
+    },
+    {
+     "n": 10,
+     "a": "I-173",
+     "b": "I-163",
+     "winner": "I-173",
+     "reason": "One plain sentence that stays true while stages blank new words; B hides options behind padlocks."
+    },
+    {
+     "n": 11,
+     "a": "I-223",
+     "b": "I-143",
+     "winner": "I-143",
+     "reason": "A playable character spot graded Stop/Let, game-like; A needs a real person and leaves the app."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-181",
+     "b": "I-207",
+     "winner": "I-181",
+     "reason": "Instant retry loop turns a costly mistake into a graded, rewarding fix; B only adds exploit display."
+    },
+    {
+     "n": 2,
+     "a": "I-200",
+     "b": "I-194",
+     "winner": "I-194",
+     "reason": "Lets him move the solved answer by hand, giving solver depth and play; A is just a label."
+    },
+    {
+     "n": 3,
+     "a": "I-197",
+     "b": "I-164",
+     "winner": "I-197",
+     "reason": "Paired boards teach why the board changes the answer; B abandons spot grading and GTO depth."
+    },
+    {
+     "n": 4,
+     "a": "I-166",
+     "b": "I-158",
+     "winner": "I-158",
+     "reason": "In-the-moment flash plus one-time counter teaches and feels like a game; A is a stats table."
+    },
+    {
+     "n": 5,
+     "a": "I-172",
+     "b": "I-137",
+     "winner": "I-172",
+     "reason": "Per-name exploit pricing from his own hands is value no commercial solver offers; B only fades scaffolding."
+    },
+    {
+     "n": 6,
+     "a": "I-157",
+     "b": "I-167",
+     "winner": "I-157",
+     "reason": "Reuses the learned price bar from the other side, teaching transfer; B is an after-the-fact data wall."
+    },
+    {
+     "n": 7,
+     "a": "I-143",
+     "b": "I-201",
+     "winner": "I-201",
+     "reason": "Solver-backed turn-card map adds real depth and a memorable visual; A is a thin role-play."
+    },
+    {
+     "n": 8,
+     "a": "I-169",
+     "b": "I-213",
+     "winner": "I-213",
+     "reason": "A earned unlock with rewind gives dopamine and teaching; A is a statistic explainer."
+    },
+    {
+     "n": 9,
+     "a": "I-138",
+     "b": "I-204",
+     "winner": "I-138",
+     "reason": "Dated solo milestone gives a return-worthy mastery moment; B is a niche builder feature."
+    },
+    {
+     "n": 10,
+     "a": "I-187",
+     "b": "I-173",
+     "winner": "I-173",
+     "reason": "Tiny cloze sentence is frictionless, Duolingo-like, and keeps earlier lessons true; A is a heavy replay."
+    },
+    {
+     "n": 11,
+     "a": "I-163",
+     "b": "I-223",
+     "winner": "I-163",
+     "reason": "Visible locked verbs with priced BB give progression and anticipation; B is offline off-app work."
+    }
+   ]
+  }
+ ]
+}
