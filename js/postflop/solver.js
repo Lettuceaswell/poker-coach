@@ -331,7 +331,7 @@ function setup(input, countOnly) {
 
 // ------------------------------------------------------------ tree build ---
 
-function genActions(ctx, P, stack, puts, me, nBets) {
+function genActions(ctx, P, stack, puts, me, nBets, nBoard = 0) {
   const S = ctx.sizes;
   const my = puts[me], opp = puts[1 - me];
   const remaining = stack - my;
@@ -356,7 +356,7 @@ function genActions(ctx, P, stack, puts, me, nBets) {
     if (remaining > EPS && nBets < S.maxBets) {
       const potNow = P + puts[0] + puts[1];
       const list = [];
-      for (const f of S.bet) list.push(sized(my + Math.max(f * potNow, 1)));
+      for (const f of (S.betBy && (!S.betByBoards || S.betByBoards.includes(nBoard)) ? S.betBy[me] : S.bet)) list.push(sized(my + Math.max(f * potNow, 1))); /* E005: sizes.betBy = [oopFracs, ipFracs] (opt-in per-player bet menu), only on boards of the lengths in sizes.betByBoards when given */
       if (S.allin) list.push(stack);
       for (const to of list.sort((a, b) => a - b)) add(to >= stack - EPS ? 'allin' : 'bet', to);
     }
@@ -368,7 +368,7 @@ function buildStreet(ctx, board, P, stack, puts, toAct, nBets, checks, depth) {
   const node = new Node(ACT);
   node.player = toAct; node.board = board; node.pot = P; node.stack = stack;
   node.puts = puts.slice(); node.nBets = nBets;
-  node.actions = genActions(ctx, P, stack, puts, toAct, nBets);
+  node.actions = genActions(ctx, P, stack, puts, toAct, nBets, board.length);
   ctx.maxA = Math.max(ctx.maxA, node.actions.length);
   ctx.maxDepth = Math.max(ctx.maxDepth, depth + 1);
   if (node.actions[0].type === 'check') {
