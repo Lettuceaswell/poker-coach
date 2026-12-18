@@ -330,6 +330,39 @@ console.log('\ni. Suit isomorphism');
   check(F.isomorphism === 2 && asym < 1e-5, `i: depth-limited flop, sampled leaves + isomorphism: root strategy symmetric (max ${asym.toExponential(1)})`);
 }
 
+// ------------------------------------------------------------------ k ---
+console.log('\nk. Per-combo node lock (input.lockStrategy)');
+{
+  // Two-tone turn with the isomorphism on: lock OOP at every node (every real
+  // river card, so non-representative paths map through the suit perm) from a
+  // reference solve's strategyTable. IP's best response to the locked strategy
+  // must equal IP's best response in the reference; CFR must leave the lock alone.
+  const base = { board: C('AsJh7s4h'), pot: 10, stack: 30, ranges: [topRange(0.12), topRange(0.1)] };
+  const R = createSolver(base); R.step(20);
+  const lockStrategy = {};
+  (function walk(path) {
+    const info = R.nodeInfo(path);
+    if (info.type === 'chance') { for (const c of info.cards) walk([...path, c]); return; }
+    if (info.type !== 'action') return;
+    if (info.player === 0) lockStrategy[path.join('.')] = R.strategyTable(path).probs;
+    R.actionsAt(path).forEach((a, k) => walk([...path, k]));
+  })([]);
+  const L = createSolver({ ...base, lockStrategy });
+  const brIp = L.bestResponseValues()[1], want = R.bestResponseValues()[1];
+  L.step(30);
+  let moved = 0;
+  for (const key of Object.keys(lockStrategy).slice(0, 40)) {
+    const path = key === '' ? [] : key.split('.').map(Number), t = L.strategyTable(path).probs, u = lockStrategy[key];
+    for (let i = 0; i < t.length; i++) if (!Number.isNaN(u[i])) moved = Math.max(moved, Math.abs(t[i] - u[i]));
+  }
+  check(L.isomorphism === 2 && Math.abs(brIp - want) < 1e-5, `k: IP best response to the locked OOP strategy == reference (${brIp.toFixed(6)} vs ${want.toFixed(6)}, ${Object.keys(lockStrategy).length} locked nodes)`);
+  check(moved < 1e-6, `k: 30 CFR passes leave the locked strategy alone (max ${moved.toExponential(1)})`);
+  check(L.exploitability() >= 0 && L.bestResponseValues()[0] === L.evs()[0], 'k: a fully locked player has no best-response gain in the locked game');
+  let threw = false;
+  try { createSolver({ ...base, lockStrategy: { '': new Float32Array(5) } }); } catch (e) { threw = /1326/.test(e.message); }
+  check(threw, 'k: a lock table of the wrong size is refused');
+}
+
 // ------------------------------------------------------------------ v ---
 console.log('\nv. Action values');
 {

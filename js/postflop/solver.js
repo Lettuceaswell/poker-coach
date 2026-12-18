@@ -141,6 +141,7 @@ class Node {
     this.weight = 0; // CHANCE: 1 / (deck - 4)
     this.mult = 1; // count-only builds: copies this node stands for
     this.lock = null; // ACT: node-locked action probabilities (same for every combo), or null
+    this.lockS = null; // ACT: per-combo locked strategy (input.lockStrategy), Float32Array A * n action-major, or null
     this.lastT = -1; // ACT: last iteration whose regret update touched it
     this.flopRunout = false; // EQ: all-in on the flop (turn + river to come)
     this.sampled = false; // CHANCE: first chance level, eligible for sampling
@@ -157,7 +158,17 @@ class Node {
  *   start?: { bets: [oopPut, ipPut], toAct, nBets? }, sizes?, depthLimited?,
  *   isomorphism? (default true), maxMemoryBytes? (default 500 MB, counting
  *   exploitMemoryBytes),
- *   leafSamples? (default 1), allinSamples? (default 4), sampleChance? }
+ *   leafSamples? (default 1), allinSamples? (default 4), sampleChance?,
+ *   lockStrategy? }
+ * lockStrategy (opt-in, PROOF run 4): { [pathKey]: Float32Array(1326 * k) }.
+ * pathKey is a walk() path (action indices and dealt cards) joined by '.'
+ * ('' = root); the table is combo-major like strategyTable (probs[combo * k
+ * + a]), NaN for combos not in range or blocked. Every in-range, unblocked
+ * combo needs a row (rows are normalised; all-zero = uniform). A locked node plays that strategy
+ * per combo, its regrets are never updated, and the other player
+ * best-responds to it. Paths map through the suit permutation as strategyAt
+ * does, so with the isomorphism on, the locks must be suit-symmetric (a
+ * table from strategyTable of a solve with the same board and ranges is).
  * start.nBets (bets + raises already made this street, toward the cap)
  * defaults to 0 with no bets, 1 with one bet, 2 when both have put chips in.
  */
@@ -794,12 +805,12 @@ function evalAct(ctx, node, p, reach, out, depth, mode) {
   if (node.player === p) {
     const n = ctx.n[p];
     const Vs = ctx.poolV[depth];
-    if (mode === AVG || node.lock) averageStrategy(node.sum, A, n, S, stride, TOT, node.inW ? ctx.W : null);
+    if (mode === AVG || node.lock || node.lockS) averageStrategy(node.sum, A, n, S, stride, TOT, node.inW ? ctx.W : null);
     for (let a = 0; a < A; a++) {
       Vs[a].fill(0, 0, n);
       traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, mode);
     }
-    if (mode === BEST && !node.lock) {
+    if (mode === BEST && !node.lock && !node.lockS) {
       for (let h = 0; h < n; h++) {
         let m = Vs[0][h];
         for (let a = 1; a < A; a++) if (Vs[a][h] > m) m = Vs[a][h];
@@ -842,6 +853,16 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
         traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, CFR);
         const V = Vs[a];
         for (let h = 0; h < n; h++) out[h] += la * V[h];
+      }
+      return;
+    }
+    if (node.lockS) { // per-combo fixed strategy: value only, no regret update
+      const L = node.lockS;
+      for (let a = 0; a < A; a++) {
+        Vs[a].fill(0, 0, n);
+        traverse(ctx, kids[a], p, reach, Vs[a], depth + 1, CFR);
+        const V = Vs[a], base = a * n;
+        for (let h = 0; h < n; h++) out[h] += L[base + h] * V[h];
       }
       return;
     }
@@ -899,6 +920,17 @@ function evalActCfr(ctx, node, p, reach, out, depth) {
       const la = node.lock[a];
       if (!(la > 0)) continue;
       for (let j = 0; j < nO; j++) R[j] = reach[j] * la;
+      traverse(ctx, kids[a], p, R, out, depth + 1, CFR);
+    }
+    return;
+  }
+  if (node.lockS) { // per-combo lock: reach x lock; strategy sums hold the lock
+    const L = node.lockS;
+    for (let a = 0; a < A; a++) {
+      const base = a * nO;
+      let any = 0;
+      for (let j = 0; j < nO; j++) { const r = reach[j] * L[base + j]; R[j] = r; any += r; }
+      if (any <= 0) continue;
       traverse(ctx, kids[a], p, R, out, depth + 1, CFR);
     }
     return;
@@ -1538,6 +1570,41 @@ function makeApi(ctx) {
       if (h >= 0) out[i] = r[h];
     }
     return out;
+  }
+
+  // Per-combo node locks (input.lockStrategy; see createSolver).
+  if (ctx.input.lockStrategy) {
+    for (const key of Object.keys(ctx.input.lockStrategy)) {
+      const path = key === '' ? [] : key.split('.').map(Number);
+      const { node, g, dealt } = walk(path);
+      if (node.t !== ACT) throw new Error(`lockStrategy: ${key} is not a decision node`);
+      if (node.lock) throw new Error(`lockStrategy: ${key} already has a street lock`);
+      const tab = ctx.input.lockStrategy[key], A = node.actions.length;
+      if (!tab || tab.length !== NUM_COMBOS * A) throw new Error(`lockStrategy: ${key} needs 1326 x ${A} entries`);
+      const L = lists[node.player], n = L.n, perm = PERMS[g];
+      if (!node.lockS) { node.lockS = new Float64Array(A * n).fill(NaN); node.sum.fill(NaN); }
+      const S = node.lockS, sum = node.sum;
+      for (let i = 0; i < NUM_COMBOS; i++) {
+        if (blockedBy(dealt, i)) continue;
+        const h = L.local[permCombo(perm, i)];
+        if (h < 0) continue;
+        let tot = 0;
+        for (let a = 0; a < A; a++) { const x = tab[i * A + a]; if (!(x >= 0)) throw new Error(`lockStrategy: ${key} combo ${i} has no row`); tot += x; }
+        /* sum keeps the row as given, so averageStrategy (EV, best response,
+           strategyAt) normalises it exactly as the source solve did; an
+           all-zero row is uniform there, so it is here */
+        for (let a = 0; a < A; a++) { S[a * n + h] = tot > 0 ? tab[i * A + a] / tot : 1 / A; sum[a * n + h] = tab[i * A + a]; }
+      }
+    }
+    /* combos blocked on every locked path are never reached: uniform */
+    const fill = node => {
+      if (node.lockS) {
+        const A = node.actions.length, n = lists[node.player].n;
+        for (let h = 0; h < n; h++) if (Number.isNaN(node.lockS[h])) for (let a = 0; a < A; a++) { node.lockS[a * n + h] = 1 / A; node.sum[a * n + h] = 1 / A; }
+      }
+      if (node.kids) for (const k of node.kids) fill(k);
+    };
+    fill(ctx.root);
   }
 
   return {
