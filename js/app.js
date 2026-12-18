@@ -77,7 +77,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', ripple: false, sound: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
+const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
@@ -795,6 +795,7 @@ $('actions').addEventListener('click', (e) => {
   }
   const b = e.target.closest('button[data-a]');
   if (!b) return;
+
   const a = b.dataset.a;
   if (a === 'next') { nextResolve?.(); return; }
   if (a === 'replay') { if (lastHandRec) openReplay(lastHandRec); return; }
@@ -974,7 +975,7 @@ $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit ===
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher' || k === 'sound') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
+  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'readTable' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher' || k === 'sound') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
   if (k === 'stageOverride' && v !== 'auto') v = +v;
   if (k === 'stakeUsd') v = v === 'off' ? null : +v;
   if (k === 'seats') v = +v;
@@ -999,6 +1000,7 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
 }));
 let resetRequested = false, reseatRequested = false;
 let lastHandRec = null;
+document.addEventListener('click', (e) => { if (e.target.closest('[data-last-review]') && graded && graded.handRec) { e.stopPropagation(); openReplay(graded.handRec); } }, true);
 // R1 B-063: with a hand in play, New table asks first (a second tap within 4 s); between hands it acts at once
 let handLive = false, newTableArmed = 0;
 const NEW_TABLE_TXT = 'New table';
@@ -1243,11 +1245,12 @@ async function loop() {
     session.net += hero().stack - startStack;
     save();
     const doneHand = H.endHand(game);
+    if (graded && graded.hand === game.handNo && doneHand) graded.handRec = doneHand; /* playtest 2026-12-17: one button reviews the hand of his last manual action */
     const tdBack = TD.handDone(); // Today's hands block: true when the planned hands are done
     const orbitHands = H.closeOrbitIfDue(doneHand);
     if (hero().folded) {
       await sleep(150);
-      if (orbitHands) offerOrbit(orbitHands); // B-248: a home card, never a panel over Next
+      if (orbitHands) await offerOrbit(orbitHands); // B-248: a home card, never a panel over Next
       await maybeReadTable();
       await showClosedMoments();
       if (tdBack) { showMenu(); TD.afterHands(false); }
@@ -1258,7 +1261,7 @@ async function loop() {
     lastHandRec = doneHand;
     await new Promise(r => { nextResolve = r; });
     nextResolve = null;
-    if (orbitHands) offerOrbit(orbitHands);
+    if (orbitHands) await offerOrbit(orbitHands);
     await maybeReadTable();
     await showClosedMoments();
     if (tdBack) { showMenu(); TD.afterHands(false); }
@@ -1270,7 +1273,7 @@ async function loop() {
 // Read the table (ClubWPT only, between hands): every few orbits ask which seat is an archetype; scored in reads.js.
 let readHands = 0;
 async function maybeReadTable() {
-  if (!isClub()) { readHands = 0; return; }
+  if (!isClub() || !settings.readTable) { readHands = 0; return; } /* playtest 2026-12-17: opt-in, it interrupted play */
   readHands++;
   const every = (settings.readOrbits || RD.DEFAULT_ORBITS) * game.players.length;
   if (readHands < every) return;
@@ -1608,9 +1611,10 @@ function prevGradeHTML(full) {
   if (!graded) return '';
   const when = graded.hand !== game.handNo ? 'Last hand' : graded.street ? graded.street[0].toUpperCase() + graded.street.slice(1) : '';
   const lbl = when ? `<em class="prev-st">${when}:</em> ` : '';
-  if (full) return graded.html.replace('<span class="grade', `${lbl}<span class="grade`);
+  const rv = graded.handRec && !heroTurn ? ' <button class="last-review" data-last-review aria-label="Review that hand">Review</button>' : '';
+  if (full) return graded.html.replace('<span class="grade', `${lbl}<span class="grade`) + rv;
   const m = graded.html.match(/<span class="grade [a-z]">[^<]*<\/span>/);
-  return m ? lbl + m[0] : '';
+  return m ? lbl + m[0] + rv : '';
 }
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
@@ -1786,6 +1790,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (!pre) { // what the BB price needs: how converged the solve was, and what could be lost (history.priceOf)
     rec.exploit = cs && cs.live && cs.live.exploit != null ? cs.live.exploit : null;
     rec.risk = Math.max(L.toCall / BB, ...(sp.mix || []).map(m => m.t === 'r' && m.to ? m.to : 0));
+    if (rec.quality === 'solved' && !(rec.exploit != null && rec.exploit <= 1)) rec.quality = 'estimate'; /* D19: only a settled solve (measured, <= 1% of pot) grades */
   }
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
@@ -2210,6 +2215,18 @@ function handRecapHTML(h) { // B-257: which choices cost this hand
   return rc.long ? `<p class="small recap-line" data-recap>${rc.long}</p>` : '';
 }
 const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNREACHED_WORDS.replace('this hand', d.hand) : UNREACHED_WORDS}</p>`;
+/* playtest 2026-12-18: every step shows its verdict and the BB it lost at a glance, so he can weigh which to review */
+function stepVerdictHTML(d) {
+  const g = AH.gradeOf(d).table;
+  return g && g.word ? `<span class="grade ${g.cls || 'n'}">${esc(g.word)}</span>` : '';
+}
+function stepCostHTML(d) {
+  const g = AH.gradeOf(d), x = g.table || g.balanced;
+  if (!x || x.bb == null) return '';
+  /* playtest note 5: red BB is for his mistakes only; a right move gets only green */
+  if (AH.isMistake(d) && x.bb > 0.05) return `<b class="rstep-cost loss" data-step-cost="${x.bb}">−${x.bb.toFixed(1)} BB</b>`;
+  return x.bb > 0.05 ? `<b class="rstep-cost fine" data-step-cost="${x.bb}">−${x.bb.toFixed(1)} BB</b>` : '<b class="rstep-cost ok" data-step-cost="0">✓ Right</b>';
+}
 function replayHTML(h) {
   const steps = h.decisions.map((d, k) => {
     const grid = d.street === 'preflop' ? storedPreflopGrid(strategies, d) : null;
@@ -2228,7 +2245,7 @@ function replayHTML(h) {
       <div class="rstep-body">${unreachedHTML(d)}${d.facts && d.facts[0] ? factList([d.facts[0]]) : ''}${grid ? gridHTML({ mixes: grid.mixes, mark: d.cls, reach: grid.reach }) : ''}</div></div>`;
     }
     return `<div class="rstep" data-k="${k}">
-      <div class="rstep-head">${d.br && d.mode === 'clubwpt' ? '<small class="glab" data-no-gl>vs this table</small>' : gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>
+      <div class="rstep-head">${d.br && d.mode === 'clubwpt' ? stepVerdictHTML(d) + '<small class="glab" data-no-gl>vs this table</small>' : gradeChipsHTML(d)}<b>${d.street[0].toUpperCase() + d.street.slice(1)}</b>${stepCostHTML(d)}
         ${d.assisted ? '<span class="tagA">Assisted</span>' : ''}<span class="you rline">${replayLine(d)}</span>
         ${d.board && d.board.length ? `<span class="rboard">${cardsTxt(d.board)}</span>` : ''}</div>
         ${AH.likelyHTML(d)}
@@ -2241,7 +2258,7 @@ function replayHTML(h) {
       </div></div>`;
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
-  const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)} BB</span></div>
+  const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : AH.handMistake(h) ? 'down' : 'cards'}"${h.net < 0 && !AH.handMistake(h) ? ' title="The cards, not a mistake"' : ''}>${bbTxt(h.net / h.bb)} BB</span></div>
     ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}${handRecapHTML(h)}`;
   return head + `<div class="rsteps">${steps}</div>`;
 }
@@ -2299,7 +2316,7 @@ function handRows(hands) {
     const sub = `Pot ${(+H.potOf(h)).toFixed(1).replace(/\.0$/, '')} BB · ${h.street || (h.board && h.board.length >= 5 ? 'river' : h.board && h.board.length === 4 ? 'turn' : h.board && h.board.length === 3 ? 'flop' : 'preflop')}${h.mode === 'clubwpt' ? '' : ' · 6-max'}`;
     const tg = handTag(h);
     return `<button class="hrow" data-hand="${H.handKey(h)}"><span class="hcol"><span class="rp-cards">${cardsTxt(h.cards)}</span><span class="hsub">${sub}</span>${tg ? `<span class="htags">${tg}</span>` : ''}</span><span class="hpos">${h.pos}</span>
-      ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="rp-net ${h.net >= 0 ? 'up' : 'down'}">${bbTxt(h.net / h.bb)}</span></button>`;
+      ${h.decisions.some(d => d.assisted) ? '<span class="tagA">Assisted</span>' : ''}<span class="rp-net ${h.net >= 0 ? 'up' : AH.handMistake(h) ? 'down' : 'cards'}">${bbTxt(h.net / h.bb)}</span></button>`;
   }).join('');
 }
 
@@ -2781,9 +2798,11 @@ function heroModel(stage) {
 }
 function firstRunIndex(stage) { const c = STAGE.loadClimb(); return stage === 0 && !c.firstRunDone ? Math.min(c.firstRunAt || 0, FIRST_RUN.length - 1) : null; }
 // B-248 a: an orbit that just closed is offered on home (never a panel over Next); auto = from stage 2
-function offerOrbit(hands) {
+/* playtest 2026-12-17: On = the review opens between hands (his choice, so not a surprise); Auto = a card on home */
+async function offerOrbit(hands) {
   if (!STAGE.orbitOn(settings.orbitReview) || !hands || !hands.length) return;
-  STAGE.patchClimb({ orbit: { key: 's' + hands[0].orbit, n: hands.length, at: Date.now() } });
+  if (settings.orbitReview === true) { await openOrbitReview(hands, hands[0].mode === 'clubwpt' ? { club: true, key: 'o' + hands.at(-1).no, label: 'Your last orbit' } : {}); return; }
+  STAGE.patchClimb({ orbit: { key: hands[0].mode === 'clubwpt' ? 'o' + hands.at(-1).no : 's' + hands[0].orbit, n: hands.length, at: Date.now() } });
 }
 const orbitCard = () => { const o = STAGE.loadClimb().orbit; return o && STAGE.orbitOn(settings.orbitReview) ? o : null; };
 function paintClubHome() {

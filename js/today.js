@@ -12,7 +12,7 @@ import * as SCH from './schedule.js';
 import * as CH from './chances.js';
 import { leakPlan, leakLabel } from './skill.js';
 import { leakSentence, leakWhere } from './leak-words.js';
-import { gainOk } from './noise.js';
+import { gainOk, wilson } from './noise.js';
 import * as AH from './all-hands.js';
 
 export const KEY = 'pc-today-v1';
@@ -356,6 +356,12 @@ export function dueTomorrow() {
   for (const d of out) { const k = d.text + '|' + d.why, e = g.get(k); if (e) e.n++; else g.set(k, { ...d, n: 1 }); }
   return [...g.values()].map(d => ({ ...d, text: d.n > 1 ? `${d.text} (${d.n} hands)` : d.text })).sort((a, b) => (a.why === 'Missed today' ? 0 : 1) - (b.why === 'Missed today' ? 0 : 1));
 }
+/* before -> now is % played right; the word says which way, and only when the gap beats noise */
+const DIR_WORD = { up: 'Better.', down: 'Worse.', flat: 'No clear change yet.' };
+function rowDir(r) {
+  const a = wilson(Math.round(r.before * r.nb / 100), r.nb), b = wilson(Math.round(r.now * r.nn / 100), r.nn);
+  return b.lo > a.hi ? 'up' : b.hi < a.lo ? 'down' : 'flat';
+}
 function showSummary(s) {
   if (!s.summary) {
     const H = C.H, elapsed = Math.round((Date.now() - (s.t0 || Date.now())) / 1000);
@@ -367,15 +373,15 @@ function showSummary(s) {
   const seenM = new Set(), missList = s.items.filter(i => !i.ok && i.spot && !seenM.has(i.spot) && seenM.add(i.spot)).slice(0, 12)
     .map(i => `<details class="rv-miss" data-miss><summary><span class="grade r">Miss</span> ${esc(i.spot)}</summary>${i.why || i.leak ? `<p class="small dim">${esc(i.why || i.leak)}</p>` : ''}<p class="small dim">${i.pre ? 'Preflop' : 'Postflop'} drill${i.review ? ', a review' : ''}.</p></details>`).join('');
   const rows = m.rows.map(r => `<div class="td-row" data-leak-row data-leak="${esc(r.key)}" data-acc-before="${r.before}" data-acc-now="${r.now}">
-      <span class="td-row-n">${esc(r.text)}</span><b>${r.before}% → ${r.now}%</b><i class="small dim">your first ${r.nb} chances → your latest ${r.nn}</i></div>`).join('');
+      <span class="td-row-n">${esc(r.text)}</span><b>${r.before}% → ${r.now}%</b><i class="small dim">played right in your first ${r.nb} chances → your latest ${r.nn}. <em class="dir-${rowDir(r)}">${DIR_WORD[rowDir(r)]}</em></i></div>`).join('');
   const shown = m.due.slice(0, 8);
   const due = shown.map(d => `<li data-due-tomorrow data-why="${esc(d.why)}"><span>${esc(d.text)}</span><em>${esc(d.why)}</em></li>`).join('');
   const fl = s.placement ? `<p class="td-first">Your first leak: <b>${esc(s.placement.text)}</b>. The next session aims at it.</p>` : '';
   show(`<div class="td td-sum" ${rootAttrs(s, 'summary')}>
     <h2 class="td-h">Today in numbers</h2>
-    <p class="dim">${s.items.length} answered, ${miss} missed${s.handsDone ? `, ${s.handsDone} hand${s.handsDone > 1 ? 's' : ''} played` : ''}, ${mins(m.elapsed)} min.</p>
+    <p class="dim">${s.items.length} answered, ${miss} missed${s.handsDone ? `, ${s.handsDone} hand${s.handsDone > 1 ? 's' : ''} played` : ''}, ${mins(m.elapsed)} min since you started today.</p>
     ${fl}
-    ${rows ? `<div class="sec-h">Your top leak</div>${rows}` : '<p class="dim">No spot has enough answers yet to show before and now.</p>'}
+    ${rows ? `<div class="sec-h">Your top leak${m.rows.length > 1 ? "s" : ""}</div>${rows}` : '<p class="dim">No spot has enough answers yet to show before and now.</p>'}
     <div class="td-bb" data-bb-saved="${m.bb.toFixed(1)}">${m.bb > 0 ? `About ${m.bb.toFixed(1)} BB saved in your play today` : 'No BB saved in your play yet: it counts only when a real gain shows up.'}</div>
     <div class="sec-h">Tomorrow</div>
     ${due ? `<ul class="td-dlist">${due}</ul>${m.due.length > shown.length ? `<p class="small dim">${m.due.length - shown.length} more</p>` : ''}` : '<p class="dim">Nothing is scheduled for tomorrow.</p>'}

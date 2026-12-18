@@ -148,7 +148,8 @@ function gradeIs(h, g) {
 export const CLUB_ORBIT = 8;
 export function orbitOf(h) { return h.mode === 'clubwpt' ? { key: 'c' + Math.ceil(h.no / CLUB_ORBIT), n: Math.ceil(h.no / CLUB_ORBIT), club: true } : { key: 's' + h.orbit, n: h.orbit, club: false }; }
 export function orbitHands(H, key) {
-  const club = String(key)[0] === 'c', n = +String(key).replace(/^[sc]/, '');
+  const club = String(key)[0] === 'c', n = +String(key).replace(/^[sco]/, '');
+  if (String(key)[0] === 'o') return H.clubOrbit(n); /* loose-table orbits closed by his BB hand */
   return club ? H.clubHands().filter(h => Math.ceil(h.no / CLUB_ORBIT) === n) : H.history.hands.filter(h => h.orbit === n);
 }
 function orbitClosed(H, o) {

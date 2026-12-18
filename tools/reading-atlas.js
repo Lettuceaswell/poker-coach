@@ -26,7 +26,7 @@ const log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s]`,
 
 const env = await makeEnv(root); homeAll(env.browser);
 const size = { name: '390x844', width: 390, height: 844, dsf: 1, mobile: true, phone: true };
-const p = await openPage(env, { size, seed: SEED, settings: { look: LOOK, coach: 'after', speed: 'fast', orbitReview: false, calibration: false, readOrbits: 1 } });
+const p = await openPage(env, { size, seed: SEED, settings: { look: LOOK, coach: 'after', speed: 'fast', orbitReview: false, calibration: false, readTable: true, readOrbits: 1 } });
 p.setDefaultTimeout(5000);
 
 // ---------- page helpers ----------

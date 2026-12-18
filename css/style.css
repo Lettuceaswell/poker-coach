@@ -1118,6 +1118,10 @@ body.kbd #quick { overflow: visible; padding-top: 6px; height: 50px; }
 .td-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
 .td-row b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .td-row i { grid-column: 1 / -1; font-style: normal; }
+.td-row i em { font-style: normal; font-weight: 700; }
+.td-row em.dir-up { color: #8fc8ff; }
+.td-row em.dir-down { color: #ff9b8a; }
+.td-row em.dir-flat { color: #a9a9ae; }
 .td-bb { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 6px; font-size: 16px; }
 .td-dlist { list-style: none; margin: 0; padding: 0; }
 .td-dlist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #22345a; font-size: 15px; }
@@ -1342,6 +1346,7 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 #coachNote.on { opacity: 1; transform: translate(-50%, 0); }
 /* B-015: a grade from an earlier street is dimmed and named by its street */
 #status .prev-grade { opacity: .7; }
+#status .last-review { font: inherit; font-size: 13px; font-weight: 800; color: var(--text); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 10px; margin-left: 6px; cursor: pointer; vertical-align: middle; }
 #status .prev-grade .prev-st { font-style: normal; font-weight: 800; color: var(--text); margin-right: 2px; }
 /* B-020: after he acts ("After I act"), the grade chip opens that decision's Why */
 #status.why-tap .grade { cursor: pointer; position: relative; padding-right: 20px; }
@@ -1398,6 +1403,12 @@ body:not(.desk) .mixfoot .meter-text { white-space: nowrap; overflow: hidden; te
 .rstep-head { flex-wrap: wrap; row-gap: 4px; }
 .rstep-head .rline { flex-basis: 100%; margin-left: 0; color: #d6deee; line-height: 1.35; }
 .rstep-head .rboard { flex-basis: 100%; font-size: 15px; white-space: nowrap; }
+.rstep-head .rstep-cost { margin-left: auto; font-size: 16px; font-variant-numeric: tabular-nums; }
+.rstep-head .rstep-cost.loss { color: #ff9b8a; }
+.rstep-head .rstep-cost.ok { color: var(--go); font-weight: 800; font-size: 14px; }
+.rstep-head .rstep-cost.fine { color: var(--dim, #a9a9ae); font-weight: 600; font-size: 13px; }
+.rp-net.cards { color: var(--dim, #a9a9ae); }
+.rstep:has(.rstep-cost.loss) { box-shadow: inset 3px 0 0 #ff9b8a; }
 /* R1 lane tools */
 /* B-031: on a revealed answer row the coach's pick is green in every Look (each Look sets --go) and carries a tick, so it never rests on colour alone */
 .btn.coach-pick { border-color: var(--go) !important; box-shadow: 0 0 0 1px var(--go), 0 0 14px color-mix(in srgb, var(--go) 35%, transparent) !important; }

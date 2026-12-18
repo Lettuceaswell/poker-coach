@@ -128,7 +128,7 @@ export function firstRunHTML(i = 0) {
 // B-248 a: the orbit review is offered as a dismissible card on home, never a panel over Next
 export function orbitCardHTML(o) {
   if (!o) return '';
-  return `<div class="orbit-card" data-orbit-card="${esc(o.key)}"><span>Orbit ${esc(String(o.key).replace(/^[sc]/, ''))} review ready · ${nOf(o.n, 'hand')}</span><button class="btn oc-go" type="button" data-orbit-go>Review</button><button class="oc-x" type="button" data-orbit-x aria-label="Dismiss the orbit review">&#10005;</button></div>`;
+  return `<div class="orbit-card" data-orbit-card="${esc(o.key)}"><span>Orbit ${esc(String(o.key).replace(/^[sco]/, ''))} review ready · ${nOf(o.n, 'hand')}</span><button class="btn oc-go" type="button" data-orbit-go>Review</button><button class="oc-x" type="button" data-orbit-x aria-label="Dismiss the orbit review">&#10005;</button></div>`;
 }
 // the climb strip. k = {stage, name, next, fixed, of, closedList:[{id,name,held}], top, chances, practice, fixedToday}
 export function climbHTML(k) {

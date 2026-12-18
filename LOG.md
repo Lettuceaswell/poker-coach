@@ -8,6 +8,9 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 | Command | What it checks |
 |---|---|
+| `node tools/proof-fix-test.mjs` | DECISIONS D18 (thin preflop estimate never counts) and D25 (at the ClubWPT table the table grade alone marks a hand red and prices it) |
+| `node tools/review-shots.mjs [--shots dir]` | Playtest 2026-12-18: the Last hand Review button opens the hand; no red BB on a step that isn't a Mistake (phone + desktop) |
+| `node tools/orbit-club-test.mjs [shotsDir]` | Orbit review On opens between hands at the loose table after his BB hand |
 | `node tools/road-test.js` | Home Table Road (js/road.js, pure): rivals = gauge v9 learners, arenas = exam marks + stage names, road model at 1271 and fresh install, Home text, crossings, the after-session moment up/down/placement (24 checks). Face gauge: `node tools/score/v13-face/check.js` (H1-H8, S1-S4) |
 | `node tools/mark-table-dep.mjs [--check]` | E013 "depends on the table": marks the 40 fragile Ladder spots (`tableDep` + `watch`) in data/club-post-items.json from the frozen E013 results; `--check` fails if the data is unmarked |
 | `node tools/roster-test.js` | Returning regulars (js/roster.js): >=60% of ClubWPT seats are saved regulars, type mix within 3 pts of CLUB_WEIGHTS, roster identical after reload, 40 unique names, no duplicate names at a table |
@@ -103,6 +106,11 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
+
+## 2026-12-18 Record truth + playtest v127 notes (ROADMAP A PROOF D18/D19/D25, ROADMAP F, CACHE v128)
+- D18: a thin ClubWPT preflop node marked `estimate` no longer counts (`all-hands.js` gradeOf). D25: at the ClubWPT table a hand's red mark and its cost come from the table grade only; Balanced stays visible, never flags (`isMistake`, `costOf`). D19: a 6-max postflop decision grades only with a measured exploitability <= 1% of pot (`logHeroDecision`), and an unpriced postflop frequency gap shows its chip but never counts (`ledger.js` handTally).
+- Playtest notes 1-5: Today rows say "played right" plus Better / Worse / No clear change yet (Wilson at the app's Z); "min since you started today"; "Your top leaks" when there are two. One Review button on the "Last hand" line (shown only off his turn: table-shots 0 new breaks; the 10 T11 in one-6p are on HEAD too). Every vs-this-table replay step shows its verdict chip and BB; red BB only on a Mistake, a right move shows a green "✓ Right"; a losing hand with no mistake shows its net grey ("the cards"). Learning aids grouped in Settings; Read the table is opt-in; orbit review works at the loose table.
+- Tests: proof-fix-test, review-shots, orbit-club-test (new); ledger-test, grade-test, hand-test, history-test, run7-mode-test, keep-result-test, face-keep-test pass. autofold-test fails 2 here and 3 on clean HEAD (pre-existing).
 
 ## 2026-12-17 Seed-stable Ladder prices, E013 re-run with reads, the larger player's gain (ROADMAP A PROOF, DECISIONS D33 + D3, CACHE v127)
 - **D33, E013's yardstick.** `poolbr.js` turned seat reads on only for the `clubwpt` pool, so E013 (and E015's `tight` / `loose`) priced every alternative pool with no reads; all 114 Ladder spots carry reads. `ALT_POOLS[p].reads: true` now keeps them (`tight`, `loose`, E013's pools); `reg` and `shifted` are unchanged, so phone answers and gauge v8 are too.

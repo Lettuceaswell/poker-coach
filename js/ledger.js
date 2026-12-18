@@ -70,7 +70,7 @@ export function handTally(h, scope = h && h.mode === 'clubwpt' ? 'clubwpt' : 'si
         else if (g.balanced) { T.pre.bn++; if (g.balanced.mistake) T.pre.bm++; }
         else { T.ungraded++; if (g.likely) T.likely++; }
       }
-    } else if (isSixGraded(d)) {
+    } else if (isSixGraded(d) && !(d.street && d.street !== 'preflop' && isSixMistake(d) && !(d.leak && d.leak.ev > 0))) { /* D19: an unpriced postflop frequency gap shows the chip but never counts */
       const bad = isSixMistake(d), ev = bad && d.leak && d.leak.ev > 0 ? d.leak.ev : 0;
       T.n++; if (bad) { T.m++; T.bb += ev; if (!ev) T.unpriced++; } else T.ok++;
       const id = bad ? (d.leak ? d.leak.key : OTHER) : (d.leak ? d.leak.key : null);

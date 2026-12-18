@@ -22,6 +22,13 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } c
 
 export const history = db;
 export const clubHands = () => CLUB.hands();
+/* the loose-table orbit that ends with hand no: his hands after his previous BB hand, up to it */
+export function clubOrbit(no) {
+  const hs = CLUB.hands(), end = hs.findIndex(h => h.no === no);
+  if (end < 0) return [];
+  let st = end - 1; while (st >= 0 && hs[st].pos !== 'BB') st--;
+  return hs.slice(st + 1, end + 1);
+}
 // Every played hand, 6-max and ClubWPT, oldest first by when it was dealt (the two tables keep separate stores and numbers).
 // key = 's:<no>' or 'c:<no>' so a ClubWPT hand 12 and a 6-max hand 12 never collide.
 export const handKey = (h) => (h.mode === 'clubwpt' ? 'c:' : 's:') + h.no;
@@ -165,7 +172,9 @@ export const pinnedHands = (scope) => ((scope === 'clubwpt' ? CLUB.load().pinned
 
 // After the hero's BB hand the orbit closes. Returns the orbit's hands or null.
 export function closeOrbitIfDue(lastHand) {
-  if (!lastHand || lastHand.mode === 'clubwpt' || lastHand.pos !== 'BB') return null;
+  if (!lastHand || lastHand.pos !== 'BB') return null;
+  /* playtest 2026-12-17: the loose table closes orbits too (it never did, so orbit review never came); its own store only */
+  if (lastHand.mode === 'clubwpt') { const hs = clubOrbit(lastHand.no); return hs.length ? hs : null; }
   const hands = db.hands.filter(x => x.orbit === db.orbit);
   db.orbit++;
   persist();

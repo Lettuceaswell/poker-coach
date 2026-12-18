@@ -78,7 +78,7 @@ export function gradeOf(d) {
   }
   if (isClubPost(d) && d.br && d.answerKind === 'table' && d.estimate !== true) {
     table = { word: d.grade, cls: d.gcls, mistake: clubPostMistake(d), bb: typeof d.br.lossBB === 'number' ? r1(Math.max(0, d.br.lossBB)) : null };
-  } else if (d.mode === 'clubwpt' && d.street === 'preflop' && d.pool && d.answerKind !== 'estimate') {
+  } else if (d.mode === 'clubwpt' && d.street === 'preflop' && d.pool && d.answerKind !== 'estimate' && d.estimate !== true) { /* D18: a thin-node estimate never counts */
     table = { word: d.pool.grade, cls: d.pool.gcls, mistake: d.pool.gcls === 'r', bb: null };
   }
   const ungraded = !balanced && !table;
@@ -95,11 +95,12 @@ function likelyRaw(d) {
   return !!top && top.t === 'f' && top.freq >= LIKELY_TOP && d.eq < d.need * LIKELY_EQ_SHARE;
 }
 export const likelyMistake = (d) => gradeOf(d).likely;
-export function isMistake(d) { const g = gradeOf(d); return !!(g.balanced?.mistake || g.table?.mistake || g.likely); }
+export function isMistake(d) { const g = gradeOf(d); if (d.mode === 'clubwpt' && g.table) return !!g.table.mistake; /* D25: Balanced and Table never mix: the table grade decides at the ClubWPT table */ return !!(g.balanced?.mistake || g.table?.mistake || g.likely); }
 // priced cost of a mistake: the table cost on ClubWPT postflop, the Balanced cost elsewhere; null when no real BB value exists
 export function costOf(d) {
   const g = gradeOf(d);
   if (g.table && g.table.bb != null) return { bb: g.table.bb, kind: 'table' };
+  if (d.mode === 'clubwpt' && g.table) return { bb: null, kind: 'table' }; /* D25: no Balanced cost on a table-graded hand */
   if (g.balanced && g.balanced.bb != null) return { bb: g.balanced.bb, kind: 'balanced' };
   return { bb: null, kind: g.table ? 'table' : g.balanced ? 'balanced' : null };
 }
