@@ -32,7 +32,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8 | 7 | 4 | 1 | 1 | Opened "the stage changes the world" |
 | 02 | 8+6 | 8+5 | 4+1 | 2 | 2 | Price Turned Around (3), Three Telegraphs (2); Sekiro/Metroid diet keeps landing |
-| 03 | 8 | 8 | 5 | 1 | | The Mimic (pick 5, 4/4, echoed by T06 and T07); Stardew/Elden Ring details landed |
+| 03 | 8 | 8 | 5 | 1 | 1 | The Mimic (pick 5, 4/4, echoed by T06 and T07); Stardew/Elden Ring details landed |
 
 ### T03 · Ada
 **Bio:** engineer who reads data models for a living and finds the feature hiding in a table nobody queries.
@@ -47,7 +47,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 1 | 1 | 1 | Rating per spot type (pick 4) |
 | 02 | 8+6 | 8+5 | 4+0 | wildcard | 1 | Stickiness wildcard from E013; code-anchored leaps strongest in pool |
-| 03 | 8+6 | 7+5 | 4+2 | 2 | | Which Pot Hurt (pick 1), Tell The Night Shift (pick 4); code-anchored again |
+| 03 | 8+6 | 7+5 | 4+2 | 2 | 2 | Which Pot Hurt (pick 1), Tell The Night Shift (pick 4); code-anchored again |
 
 ### T04 · Priya
 **Bio:** learning designer who built opening repertoires on Chessable and decks in Anki for medical students.
@@ -76,7 +76,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8+6 | 7+6 | 2+1 | 1 | 1 | Cards Took, You Took won 4/4 |
 | 02 | 8 | 7 | 2 | 1 | 1 | Freeze Before The Call, the only 4/4 (pick 1) |
-| 03 | 8 | 6 | 1 | 1 | | One Threat For Today (pick 2) |
+| 03 | 8 | 6 | 1 | 1 | 1 | One Threat For Today (pick 2) |
 
 ### T06 · Rosa
 **Bio:** live-ops designer who tuned a mobile game's daily return loop without a single loss-framed nag.
@@ -160,7 +160,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8+6 | 8+5 | 2+1 | 1 + wildcard | 2 | Truth rate (pick 1), apprentice (wildcard) |
 | 02 | 8 | 8 | 4 | 1 | 1 | Two Boards, One Stone (pick 4); tsumego diet rich |
-| 03 | 8 | 8 | 4 | 1 + wildcard | | The Loss Didn't Follow (pick 3), Lose the Least (wildcard) |
+| 03 | 8 | 8 | 4 | 1 + wildcard | 2 | The Loss Didn't Follow (pick 3), Lose the Least (wildcard) |
 
 ### T12 · Wren
 **Bio:** driving instructor turned climbing coach who thinks about the exact moment to take a support away.

@@ -577,3 +577,14 @@ Focus: top pair, four callers, at every stage. Levi: "I approve all. You answer 
 7. **I-169 How Sticky, Not How Many** (wildcard, C/A): Stage 3 concept card from E013 (stickiness changed 28 answers, caller count 4); the Caller Line's Stage 3 layer adds stickiness.
 Direction answers (Levi delegated; the judge's leans): danger shows only after he acts (I-158's pre-action flash stays in the cellar); regulars show "what you've seen from Cal" as a plain hand count with no answer change until they get real personal habits (I-172, I-207 wait); Stage 1 keeps every table button and simplifies only the coach's words (I-163 stays cellared).
 Rejected: none. 71 others in the cellar with notes (taste-team/ledger.md).
+
+## Taste-Team round 3 (2026-12-17; taste-team/rounds/round-03/)
+Focus: the morning after a losing ClubWPT night. Levi: "I approve all." Build order as the head judge set it.
+1. **I-251 Which Pot Hurt** (C, on I-100/I-045): after "Lost", optional eight pot pictures mapped to the eight leak ids; each shows his stored rate vs the trusted right rate ("not trusted here yet" otherwise), then a 3-spot drill. The tap earns nothing.
+2. **I-257 One Threat For Today** (C, on I-100/I-029): one Home card naming the tapped pot type (or top leak) and its rule; set end counts "met N, handled M, +BB". Never marked when dealt; the count shows after he acts.
+3. **I-289 The Loss Didn't Follow** (B): the same eight postflop spot shapes each morning, fresh cards; the after-Lost vs other-mornings line hidden until 5 of each and noise-guarded.
+4. **I-253 Tell The Night Shift** (D, on I-058): the tapped pot type weights the PC's overnight solve plan; new spots arrive through the Mail From the Solver tray.
+5. **I-247 The Mimic Plays All Night** (B #9): a copy of his game fit from ledger frequencies plays 10,000 hands overnight vs the loose-table bots; "vs this table", never in the rating; shows only what one fix is worth until the copy matches his ledger.
+6. **I-292 Lose the Least** (wildcard, C): spots where every play loses get a header and reworded reveal; EV counted from the start of the hand so fold shows chips already in. Grades unchanged.
+Direction answers (judge's leans, Levi approved the page with them as defaults): the pot pictures are optional after "Lost"; the Mimic shows the fix's worth before any raw BB per 100.
+Rejected: none. 67 others in the cellar (taste-team/ledger.md).

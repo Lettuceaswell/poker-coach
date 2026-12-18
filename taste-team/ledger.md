@@ -1,17 +1,6 @@
 # Taste-Team ledger
 
-289 items · menu 6 · yes 14 · built 0 · later 0 · finalist 0 · pool 0 · cellar 259 · no 10
-
-## On the menu, awaiting Levi
-
-| ID | R | Branch | Horizon | Title | Pitch | By | Notes |
-|---|---|---|---|---|---|---|---|
-| I-247 | 3 | Proof it's sticking | leap | The Mimic Plays All Night | Every night the PC builds a copy of him from how he actually played in the app and runs it for 10,000 hands at the ClubWPT table, so each morning he sees what his own game wins, and what it would win with his one fix. | T02, T06, T07 |  |
-| I-251 | 3 | Luck or decisions | next | Which Pot Hurt | After the one-tap "how did last night go", a second tap picks which kind of pot hurt from eight plain pictures, and the morning shows what his own app record says he does in that pot. | T03 |  |
-| I-253 | 3 | While he slept | stretch | Tell The Night Shift | The pot type he taps as last night's hurt becomes the next solve night's plan, so the PC spends tonight on the spots that cost him at the real table and they arrive as tomorrow's set. | T03, HOUSE |  |
-| I-257 | 3 | The one thing today | next | One Threat For Today | After a rough night the first card on Home names exactly one threat for today (a spot type that will test him) and one countermeasure, and the day ends with a count of how many times he met it and got it right. | T05, HOUSE |  |
-| I-289 | 3 | The morning ritual | next | The Loss Didn't Follow | Every morning he plays the same eight kinds of postflop spot with fresh cards, taps how last night went, and over weeks the app shows whether a losing night still shows up in his decisions the next morning. | T11, T03w |  |
-| I-292 | 3 | The morning ritual | next | Lose the Least | Some morning problems say plainly that every play loses money, and the right answer is the one that loses least. | T11 |  |
+289 items · menu 0 · yes 20 · built 0 · later 0 · finalist 0 · pool 0 · cellar 259 · no 10
 
 ## Levi said yes
 
@@ -31,6 +20,12 @@
 | I-181 | 2 | The lost-pot debrief | next | Freeze Before The Call | After a five-way pot goes wrong, one button puts the table back at the exact second before his costly call, with the same cards and the same four callers, and lets him act again. | T05, HOUSE |  |
 | I-194 | 2 | The people in the pot | stretch | Cast The Pot | He picks which four people are in the pot, from the roster, and sees the same top-pair flop change its answer as the cast changes. | T10 |  |
 | I-197 | 2 | One form, read deeper | next | Two Boards, One Stone | The five-way top-pair spot is dealt twice in a row, identical except for one thing, and he answers both before seeing either answer. | T11, T05 |  |
+| I-247 | 3 | Proof it's sticking | leap | The Mimic Plays All Night | Every night the PC builds a copy of him from how he actually played in the app and runs it for 10,000 hands at the ClubWPT table, so each morning he sees what his own game wins, and what it would win with his one fix. | T02, T06, T07 |  |
+| I-251 | 3 | Luck or decisions | next | Which Pot Hurt | After the one-tap "how did last night go", a second tap picks which kind of pot hurt from eight plain pictures, and the morning shows what his own app record says he does in that pot. | T03 |  |
+| I-253 | 3 | While he slept | stretch | Tell The Night Shift | The pot type he taps as last night's hurt becomes the next solve night's plan, so the PC spends tonight on the spots that cost him at the real table and they arrive as tomorrow's set. | T03, HOUSE |  |
+| I-257 | 3 | The one thing today | next | One Threat For Today | After a rough night the first card on Home names exactly one threat for today (a spot type that will test him) and one countermeasure, and the day ends with a count of how many times he met it and got it right. | T05, HOUSE |  |
+| I-289 | 3 | The morning ritual | next | The Loss Didn't Follow | Every morning he plays the same eight kinds of postflop spot with fresh cards, taps how last night went, and over weeks the app shows whether a losing night still shows up in his decisions the next morning. | T11, T03w |  |
+| I-292 | 3 | The morning ritual | next | Lose the Least | Some morning problems say plainly that every play loses money, and the right answer is the one that loses least. | T11 |  |
 
 ## Cellar
 

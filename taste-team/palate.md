@@ -12,7 +12,7 @@ Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/P
 - Sizes and numbers on the table itself (BB and % on every bet chip). (SPEC "One app, one look")
 - Bold moves when asked ("aggressive changes"), one look for the whole app.
 
-- Approves whole menus that keep the engine honest and point every reward at a decision; a full-menu yes with no edits. (yes: I-100, I-045, I-044, I-029, I-058, I-025, I-133; R02 again whole: I-181, I-164, I-157, I-197, I-194, I-138, I-169)
+- Approves whole menus that keep the engine honest and point every reward at a decision; a full-menu yes with no edits. (yes: I-100, I-045, I-044, I-029, I-058, I-025, I-133; R02 again whole: I-181, I-164, I-157, I-197, I-194, I-138, I-169; R03 whole: I-251, I-257, I-289, I-253, I-247, I-292)
 - Hands direction questions back to the judge's leans when the menu is right (R02: "You answer the questions"): warnings after he acts, not before; regulars as plain counts until they have real habits; every table button kept at Stage 1.
 
 ## Leans away from
@@ -33,3 +33,4 @@ Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/P
 - 2026-12-17: "make every screen in the entire app cohesive with the home page … we don't need multiple looks anymore."
 - R01, on the whole menu (2026-12-17): "I approve the full menu in order"
 - R02, on the whole menu (2026-12-17): "I approve all. You answer the questions."
+- R03, on the whole menu (2026-12-17): "I approve all." (questions left at the judge's leans)

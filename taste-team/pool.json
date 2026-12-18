@@ -5670,7 +5670,7 @@
     "T07"
    ],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 3
   },
@@ -5763,7 +5763,7 @@
    "branch": "Luck or decisions",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 3
   },
@@ -5814,7 +5814,7 @@
     "HOUSE"
    ],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 3
   },
@@ -5905,7 +5905,7 @@
     "HOUSE"
    ],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 3
   },
@@ -6641,7 +6641,7 @@
     "T03w"
    ],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 3
   },
@@ -6710,7 +6710,7 @@
    "branch": "The morning ritual",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 3
   },
