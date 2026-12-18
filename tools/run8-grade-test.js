@@ -178,7 +178,10 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   for (let i = 0; i < 3; i++) CP.recordDecision(potCall('call'));
   // HEAL W2-WIRE: pot-control is an unproven rung (W2-CURRICULUM B-243), so it never leads home (topLeak); its sentence is read off the ranked list
   const tl = CP.rankedLeaks().find(l => l.id === 'club-post-pot-control');
-  ok(tl && tl.unproven && !(CP.topLeak() && CP.topLeak().id === 'club-post-pot-control'), 'B-243: unproven pot-control is ranked but never the top leak');
+  /* B-243 follows the data: on v8 pot-control's value range reached 0 (unproven); the v9 re-price (2026-12-18) priced it +226 +- 182, proven */
+  { const { isUnproven: unp } = await import('../js/rung-value.js'); const { unproven: rowUnp } = await import('../js/club-post-ladder.js');
+    ok(rowUnp({ bb: 10, ci: 20 }) && !rowUnp({ bb: 30, ci: 20 }), 'B-243: a rung whose 95% range reaches 0 is unproven, one clear of 0 is not');
+    ok(tl && tl.unproven === unp('club-post-pot-control') && (!tl.unproven || !(CP.topLeak() && CP.topLeak().id === 'club-post-pot-control')), 'B-243: pot-control is ranked, marked as its rung value says (' + (unp('club-post-pot-control') ? 'unproven' : 'proven') + '), and never the top leak while unproven'); }
   ok(tl && tl.id === 'club-post-pot-control' && tl.words === LEAK_ACT_WORDS['club-post-pot-control'].call && !/\b(bet|bets|raise|bluff)\b/i.test(tl.words.split('.')[0]), 'pot-control after calls reads "' + (tl && tl.words) + '" (no bet/raise/bluff)');
   const st0 = JSON.parse(localStorage.getItem(CP.KEY)).ids['club-post-pot-control'];
   ok(st0.acts && st0.acts.call === 3, 'store keeps the chosen kind of each mistake: ' + JSON.stringify(st0.acts));

@@ -1,57 +1,57 @@
 {
- "spots": 114,
+ "spots": 118,
  "models_one": 14,
  "models_joint": 24,
  "missing_models": [],
- "never_flip_one_at_a_time_pct": 58.8,
- "joint_mean_regret_bb": 0.49,
- "joint_flip_rate_pct": 8.8,
- "spots_never_flip_joint_pct": 50.0,
- "baseline_mean_edge_bb": 8.0,
+ "never_flip_one_at_a_time_pct": 60.2,
+ "joint_mean_regret_bb": 0.473,
+ "joint_flip_rate_pct": 8.5,
+ "spots_never_flip_joint_pct": 51.7,
+ "baseline_mean_edge_bb": 8.64,
  "drivers": [
   [
    "stick x0.7",
-   3.295,
+   3.183,
    38
   ],
   [
    "foldbar x1.3",
-   0.377,
+   0.364,
    9
   ],
   [
    "stick x1.3",
-   0.259,
+   0.251,
    7
   ],
   [
    "bluff x0.7",
-   0.232,
+   0.224,
    3
   ],
   [
    "bluff x1.3",
-   0.221,
+   0.214,
    6
   ],
   [
    "foldbar x0.7",
-   0.221,
+   0.214,
    7
   ],
   [
    "aggr x0.7",
-   0.091,
+   0.088,
    2
   ],
   [
    "aggr x1.3",
-   0.043,
+   0.042,
    2
   ],
   [
    "noise x1.3",
-   0.035,
+   0.033,
    3
   ],
   [
@@ -61,7 +61,7 @@
   ],
   [
    "mwk x0.7",
-   0.014,
+   0.013,
    1
   ],
   [
@@ -89,11 +89,11 @@
    "mean_edge_bb": 12.8
   },
   "fold-river": {
-   "n": 16,
-   "never_flip_one_pct": 25,
-   "joint_mean_regret_bb": 1.42,
-   "joint_flip_pct": 14,
-   "mean_edge_bb": 13.84
+   "n": 20,
+   "never_flip_one_pct": 40,
+   "joint_mean_regret_bb": 1.13,
+   "joint_flip_pct": 11,
+   "mean_edge_bb": 16.4
   },
   "mw-cbet": {
    "n": 12,
@@ -140,11 +140,11 @@
    "mean_edge_bb": 8.18
   },
   "river 2-way": {
-   "n": 51,
-   "never_flip_one_pct": 51,
-   "joint_mean_regret_bb": 0.78,
-   "joint_flip_pct": 11,
-   "mean_edge_bb": 9.8
+   "n": 55,
+   "never_flip_one_pct": 55,
+   "joint_mean_regret_bb": 0.72,
+   "joint_flip_pct": 10,
+   "mean_edge_bb": 11.02
   },
   "turn 2-way": {
    "n": 1,
@@ -163,11 +163,11 @@
    "mean_edge_bb": 10.33
   },
   "fold": {
-   "n": 31,
-   "never_flip_one_pct": 68,
-   "joint_mean_regret_bb": 0.7,
-   "joint_flip_pct": 8,
-   "mean_edge_bb": 9.33
+   "n": 35,
+   "never_flip_one_pct": 71,
+   "joint_mean_regret_bb": 0.62,
+   "joint_flip_pct": 7,
+   "mean_edge_bb": 11.31
   },
   "passive": {
    "n": 32,

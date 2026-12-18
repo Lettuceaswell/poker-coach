@@ -5568,10 +5568,14 @@
    "close": false,
    "gap": 28.29,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sixes (a weak pair) vs a big river bet: you win about 7%, you need 33%: fold. Folding is worth about 28.3 BB more than calling, on average.",
+   "reason": "Pocket sixes (a weak pair) vs a big river bet: you need 33%: fold. Folding is worth about 28.3 BB more than calling, on average.",
    "want": "",
    "pair": "club-post-fold-river:fr17|club-post-fold-river:frt17",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold"
+   ]
   },
   {
    "id": "club-post-fold-river:fr18",
@@ -5610,10 +5614,14 @@
    "close": false,
    "gap": 25.94,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fours (a weak pair) vs a big river bet: you win about 5%, you need 32%: fold. Folding is worth about 25.9 BB more than calling, on average.",
+   "reason": "Pocket fours (a weak pair) vs a big river bet: you need 32%: fold. Folding is worth about 25.9 BB more than calling, on average.",
    "want": "",
    "pair": "club-post-fold-river:fr18|club-post-fold-river:frt18",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold"
+   ]
   },
   {
    "id": "club-post-fold-river:fr19",
@@ -5652,10 +5660,14 @@
    "close": false,
    "gap": 29.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket eights (a weak pair) vs a big river bet: you win about 4%, you need 33%: fold. Folding is worth about 29.7 BB more than calling, on average.",
+   "reason": "Pocket eights (a weak pair) vs a big river bet: you need 33%: fold. Folding is worth about 29.7 BB more than calling, on average.",
    "want": "",
    "pair": "club-post-fold-river:fr19|club-post-fold-river:frt19",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold"
+   ]
   },
   {
    "id": "club-post-fold-river:fr20",
@@ -5694,10 +5706,14 @@
    "close": false,
    "gap": 22.66,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sevens (a weak pair) vs a loose player's big river bet: you win about 6%, you need 32%: fold. Folding is worth about 22.7 BB more than calling, on average.",
+   "reason": "Pocket sevens (a weak pair) vs a big river bet: you need 32%: fold. Folding is worth about 22.7 BB more than calling, on average.",
    "want": "",
    "pair": "club-post-fold-river:fr20|club-post-fold-river:frt20",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
+   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold"
+   ]
   },
   {
    "id": "club-post-fold-river:fre1",

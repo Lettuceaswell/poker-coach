@@ -66,3 +66,9 @@ Pass: data-invariant-test (every baked file on MODEL), bake-reasons --check (797
    grading is off on v9** until the model is re-fitted (one factor, as A-RIVER did) or the gate is ruled on.
 2. `tools/heal/curriculum-test.js` 318/319: fold-river contrast pairs fall to 25% of the checkpoint set (bar 40%): three
    fold-river items flipped, so fewer pairs keep opposite picks (contrast pairs 28, were 31).
+
+## Run 3b: the re-fit (2026-12-18, afternoon) — supersedes the numbers above
+- **Re-fit** (`js/bots.js`, one knob per stat on a band edge): nit fcutR .45→.55, casual fcutR .65→.60, bigfish fcut .60→.50, weights casual .20→.18 / reg .23→.25. MODEL `clubwpt-5759af6b8db0d7cb`. `pool-check-r8` in band on 6 of 6 seed pairs (5100005–14 and the gauge's 8900001/2); river claims 6/8, mw-raise and mw-value claims OK, `run8-br-test` fidelity 99.66%.
+- **Re-price** (unit `reprice-v9b`, snapshot `~/.cache/pc-reprice-v9b`, started from the shipped v8 data): drills 91 of 679 picks flipped, check-up 57 of 375, Ladder 11 of 114. Ladder rungs (BB/100 spots, v8 → v9): fold-river 2021 → 2391, call-maniac −195 → +645, no-bluff-station 365 → 439, thin-value 261 → 258, pot-control −3 → +226 (now proven), mw-cbet 96 → 190.
+- **Curriculum gap and fix:** E013 on v9 marked fr16's fold "depends on the table" (bluff x1.3), leaving 2 firm fold-river pairs (checkpoint contrast share 25%, bar 40%). Four pairs added in the shape of the firm ones (a fish's big river bet into a middle pocket pair on an ace/king-high board vs a set on the same board): fr17–fr20, folds clear by 23–30 BB, none fragile under any of the 38 models. curriculum-test 319/319.
+- **E013 on v9, 118 spots:** never flip one-at-a-time 60.2% (bar 80%: miss, as on v8), joint mean regret 0.473 BB (bar 0.5: met), joint flip rate 8.5%, mean edge 8.64 BB; 47 spots marked. `stick` x0.7 still drives it.
