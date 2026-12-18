@@ -1199,3 +1199,6 @@ Not yet: passkeys and invite links (need HTTPS from Funnel, which waits for Levi
 
 ## 2026-12-18: I-516 Save Log
 Taste-Team round 6 pick 3. The server answers `GET /api/history` (counts only, newest first; summaries cached per write-once file, dropped on prune). Gear → Your data → "Save log: N saved copies on your server" opens a read-only list: when, which device, and what changed since the save before ("+34 ClubWPT hands, −2 drill answers"; "no new hands"); copies a device replaced show dashed with what they held. `saveLogRows` in js/sync.js is pure and tested. poker-sync restarted (no accounts on it yet). Tests: account-test 28/28, sync-test all passed.
+
+## 2026-12-18: I-556 Tape On The Frame
+Taste-Team round 6 pick 4. Home's "You" face on the Table Road wears one white strip across the top of its ring per leak fixed (0-7, from the same closing rule as "Leaks fixed N of 7"), filling left to right; a reopened leak drops out of the fixed list, so its strip comes off. Tapping the face explains it ("4 of 7 leaks closed: one tape on your frame for each. Tape comes off if one reopens."). Drawn in CSS (`tapeHTML` in js/road.js), so it sits on any face, painted or picked. 6-max shows none. road-test: 4 new checks, all ok.

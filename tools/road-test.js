@@ -27,6 +27,14 @@ ok(mf.passed[0].kind === 'fixed' && mf.passed.length === 3, 'a fixed habit is th
 ok(mf.passed.filter(x => x.kind === 'rival').map(x => x.id).join() === 'al,bea', 'a fixed habit never pushes a passed rival off the road (Bea stays)');
 ok((R.homeHTML(mf, { kind: 'today', label: 'x' }).match(/data-stone="bea"/g) || []).length === 1, 'Bea is drawn on Home with a fixed habit');
 // past the mark but exam 2 not passed: the arena stays, distance 0 (the test is what is left)
+{ /* I-556 Tape On The Frame */
+  const t4 = R.roadModel({ r: 1200, fixed: [1, 2, 3, 4].map(i => ({ id: 'x' + i, name: 'L' })), fixedOf: 7 });
+  const h4 = R.homeHTML(t4, { kind: 'today' });
+  ok(t4.tape.n === 4 && (h4.match(/class="rj-tp"/g) || []).length === 4 && /data-tape="4" data-of="7"/.test(h4), 'tape: 4 leaks fixed = 4 strips on the You frame');
+  ok(/4 of 7 leaks closed[^"]*Tape comes off if one reopens/.test(h4), 'tape: the frame explains itself');
+  const t0 = R.roadModel({ r: null, fixedOf: 7 }), h0 = R.homeHTML(t0, { kind: 'placement' });
+  ok(t0.tape.n === 0 && !/class="rj-tp"/.test(h0), 'tape: none before a leak is fixed');
+  ok(!/data-tape/.test(R.homeHTML(R.roadModel({ r: 1200, fixedOf: 0 }), { kind: 'today' })), 'tape: 6-max (no leak families) shows no frame'); }
 const m2 = R.roadModel({ r: 1460, examsAt: { 1: 'w' } });
 ok(m2.arena.mark === 1450 && m2.toArena === 0, 'over 1450 without exam 2: still the loose table, 0 points to go');
 ok(R.roadModel({ r: 1500, examsAt: { 1: 'a', 2: 'b' } }).arena.mark === 1575, 'exam 2 passed: next arena is Crushing it at 1575');
