@@ -110,6 +110,13 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-18 Model v9 shipped (ROADMAP A Truth, DECISIONS D27 + D14 + D15, CACHE v131)
+- Branch `truth/v9-stamps` merged. D27: flop/turn bluffs sized like value bets (no size tell). **Re-fit** (four stats sat on band edges, pool-check failed 3/3 seed pairs): nit fcutR .55, casual fcutR .60, bigfish fcut .50, weights casual .18 / reg .25; pool-check in band 6/6 pairs incl. the gauge seeds. MODEL `clubwpt-5759af6b8db0d7cb`.
+- **Re-price** of every baked file from the v8 data (unit `reprice-v9b`): picks flipped on 91/679 drills, 57/375 check-up, 11/114 Ladder. Rungs now: fold-river 2391, call-maniac 645, no-bluff-station 439, thin-value 258, pot-control 226 (proven, was −3), mw-cbet 190 BB/100 spots. Details `research/optimal/experiments/e013-model-risk/RUN3-v9.md` (Run 3b).
+- **Fold-river pairs fr17–fr20** (`tools/build-club-post-items.js`, appended): E013 on v9 turned fr16's fold table-dependent, so 2 firm pairs were left (contrast share 25%, bar 40%). The new four are firm under all 38 E013 models. E013 re-run on 118 spots: 60.2% never flip, joint 0.473 BB, 47 marked.
+- `run8-grade-test` B-243 check now follows `js/rung-value.js` (it hard-coded pot-control as unproven) and tests the rule on synthetic rows.
+- Tests: data-invariant 2389, curriculum 319/319, teachback, bake-reasons 797/797, run8-drills/run7-lessons/run8-ladder `--part data`, ledger-test, run8-grade-test, river/mw-raise/mw-value claims, run8-br-test fidelity 99.66%, pool-check 6/6; Ladder screenshot 390x844 shows rung values, no console errors. lib-test 6 fails = the other lane's untracked LMP files (same on main); the library is pinned anyway until the D7 re-solve. stage-test: pre-existing 14 fails (same on a clean worktree).
+
 ## 2026-12-18 Stamps on v8 (ROADMAP A Truth, DECISIONS D16 + D17, I-341 part 1, CACHE v130)
 - From branch `truth/v9-stamps`, without D27/v9: one `MODEL` stamp in `js/model.js` checked at load (stale baked files are shown "Not graded", priced on an older table model), library pins pool params + `decide()` (lib-test 0 fails), ledger rows tagged `a<app>:<model>`, the re-price runner `tools/reprice-all.sh`. `APP_VERSION` 130 = CACHE.
 - Stale on v8 and hidden until the v9 re-price: `data/club-post-lessons.json`, `data/club-lessons.json`, `js/rung-value.js` (data-invariant-test FAIL 3 of 2396, exactly these).
