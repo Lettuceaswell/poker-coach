@@ -5,7 +5,7 @@
 //   device moved, server didn't  -> push with baseRev (server refuses a stale push)
 //   both moved                    -> ask; the copy he drops is kept in server history
 //   first sign-in: empty profile -> push; empty device -> pull; both have play -> ask
-import { SYNC_KEY, DEVICE_KEYS, hasPlayData } from './backup.js';
+import { SYNC_KEY, DEVICE_KEYS, hasPlayData, summaryText } from './backup.js';
 
 export const DEFAULT_SERVER = 'https://bigoma.tailc050cc.ts.net/poker-sync';
 const TICK_MS = 20000;
@@ -132,6 +132,24 @@ async function doRegister({ timeout = 15000 } = {}) {
   if (r.status === 403) { setState({ lastError: 'closed' }); emit(); return { status: 'closed' }; }
   setState({ lastError: r.status === 0 ? 'offline' : (r.error || 'Sync failed.') }); emit();
   return { status: r.status === 0 ? 'offline' : 'error' };
+}
+
+// I-516 Save Log rows: items newest first -> [{when, what, diff, kind}]; diff is against the next older save
+const SL_PARTS = [['club', 'ClubWPT hand'], ['sixMax', '6-max hand'], ['drills', 'drill answer']];
+export function saveLogRows(items, now = new Date()) {
+  const day = (d) => d.toDateString(), yest = new Date(now.getTime() - 864e5);
+  return items.map((it, i) => {
+    const d = new Date(it.at), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const when = day(d) === day(now) ? `Today ${t}` : day(d) === day(yest) ? `Yesterday ${t}` : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${t}`;
+    const dev = String(it.device || '').split(' · ')[0] || 'a device';
+    const what = it.kind === 'current' ? `Saved from ${dev}` : `Kept before ${dev} was replaced`;
+    const prev = items.slice(i + 1).find(x => x.kind === 'current'), sm = it.summary || {}, ps = prev && prev.summary;
+    let diff = '';
+    if (it.kind !== 'current') diff = summaryText(sm);
+    else if (!ps) diff = summaryText(sm);
+    else diff = SL_PARTS.map(([k, w]) => { const n = (sm[k] || 0) - (ps[k] || 0); return n ? `${n > 0 ? '+' : '−'}${Math.abs(n)} ${w}${Math.abs(n) === 1 ? '' : 's'}` : ''; }).filter(Boolean).join(', ') || 'no new hands';
+    return { when, what, diff, kind: it.kind };
+  });
 }
 
 // one pass; returns what happened
@@ -267,7 +285,15 @@ export function renderProfile(box) {
     const kb = box.querySelector('[data-s-keybox]'); if (!kb) return;
     import('./account.js').then(A => { kb.innerHTML = A.keyCardHTML(st.user, st.pass); box.querySelector('[data-s=key]')?.remove(); });
   };
-  const paintHistory = () => {}; /* I-516 Save Log fills this */
+  // I-516 Save Log: every copy your server keeps, newest first, with what changed since the one before. Read-only.
+  const paintHistory = async (el) => {
+    if (!el) return;
+    const r = await api('GET', '/api/history', null, { timeout: 8000 });
+    if (!el.isConnected || !r.ok || !Array.isArray(r.items) || !r.items.length) return;
+    el.innerHTML = `<details class="save-log" data-save-log><summary>Save log: ${r.items.length} saved cop${r.items.length === 1 ? 'y' : 'ies'} on your server</summary>
+      <ol class="save-log-list">${saveLogRows(r.items).map(x => `<li data-kind="${esc(x.kind)}"><span class="sl-when">${esc(x.when)}</span><span class="sl-what">${esc(x.what)}</span>${x.diff ? `<span class="sl-diff">${esc(x.diff)}</span>` : ''}</li>`).join('')}</ol>
+      <div class="f-line dim">Your server keeps the last 30 saves, one a day for 90 days, and a copy of anything a device replaced.</div></details>`;
+  };
   const paintLocal = (st) => {
     const why = st.lastError === 'taken' ? 'Someone on your server already has this name. Sign out and pick another.'
       : st.localOnly || st.lastError === 'closed' ? 'Your server takes new players by invite only, so your play stays on this device for now.'

@@ -3,6 +3,7 @@
 // registration, a taken name, offline signup that registers later, and "I already have an account".
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 import { makeKey, WORDS, normKey, nameOk, gateNeeded, hasAccount } from '../js/account.js';
+import { saveLogRows } from '../js/sync.js';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/account'); fs.mkdirSync(shots, { recursive: true });
@@ -15,6 +16,16 @@ ok(normKey('  Ace,  Bear-bell\tBEAN  barn ') === 'ace bear bell bean barn', 'key
 ok(nameOk('levi') && nameOk('a.b_c-1') && !nameOk('l') && !nameOk('le vi'), 'name rules match the server');
 ok(!hasAccount({}) && hasAccount({ user: 'a', token: 't' }) && hasAccount({ user: 'a', pendingSignup: true }) && hasAccount({ user: 'a', localOnly: true }) && !hasAccount({ user: 'a' }), 'hasAccount');
 ok(gateNeeded({}, { navigator: {}, location: { search: '' } }) && !gateNeeded({}, { navigator: { webdriver: true }, location: { search: '' } }) && gateNeeded({}, { navigator: { webdriver: true }, location: { search: '?gate' } }), 'gate: real browsers always; test runs only with ?gate');
+
+{ const now = new Date('2026-12-18T20:00:00'), at = (h) => new Date(now.getTime() - h * 36e5).toISOString();
+  const rows = saveLogRows([
+    { at: at(1), kind: 'current', device: 'iPhone', summary: { club: 46, sixMax: 0, drills: 12 } },
+    { at: at(2), kind: 'replaced-by-profile', device: 'Linux computer', summary: { club: 3, sixMax: 0, drills: 0 } },
+    { at: at(3), kind: 'current', device: 'iPhone', summary: { club: 12, sixMax: 0, drills: 14 } },
+    { at: at(30), kind: 'current', device: 'iPhone', summary: { club: 12, sixMax: 0, drills: 14 } }], now);
+  ok(rows[0].diff === '+34 ClubWPT hands, −2 drill answers' && rows[0].when.startsWith('Today'), `save log: diff against the older save (${rows[0].diff})`);
+  ok(/Kept before Linux computer/.test(rows[1].what) && rows[1].diff === '3 ClubWPT hands', 'save log: a kept copy says what it held');
+  ok(rows[2].diff === 'no new hands' && rows[3].when.startsWith('Yesterday') && rows[3].diff === '12 ClubWPT hands, 14 drill answers', 'save log: no change, and the oldest shows its totals'); }
 
 // ---- server ----
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poker-acct-test-'));
@@ -88,6 +99,14 @@ await c.click('#menuSettings'); await sleep(400); await c.click('#menuData'); aw
 await c.click('#syncBox [data-s=key]'); await sleep(400);
 ok((await c.$$eval('#syncBox .acct-key-words span', els => els.map(e => e.textContent).join(' '))) === s3.pass, 'Gear -> Your data -> Show my key');
 await c.screenshot({ path: path.join(shots, 'yourdata-key-phone.png') });
+await c.evaluate(() => { const j = JSON.parse(localStorage.getItem('pc-club-v1') || '{"v":1,"hands":[],"leaks":{}}'); j.hands = (j.hands || []).concat(Array.from({ length: 7 }, (_, i) => ({ no: 900 + i, mode: 'clubwpt', decisions: [] }))); localStorage.setItem('pc-club-v1', JSON.stringify(j)); });
+await c.evaluate(() => window.__pokerSync.syncNow({ mayReload: false })); await sleep(400);
+await c.click('#panelBack').catch(() => {}); await sleep(300);
+await c.click('#menuSettings'); await sleep(400); await c.click('#menuData'); await c.waitForSelector('#syncBox [data-save-log]'); 
+await c.click('#syncBox [data-save-log] summary'); await sleep(300);
+const sl = await c.$$eval('.save-log-list li', els => els.map(e => e.textContent));
+ok(sl.length >= 2 && /\+7 ClubWPT hands/.test(sl[0]), `Save log lists the server's copies with what changed (${sl[0]})`);
+await c.locator('[data-save-log]').scrollIntoViewIfNeeded(); await c.screenshot({ path: path.join(shots, 'yourdata-savelog-phone.png') });
 
 for (const [n, p] of [['a', a], ['b', b], ['c', c]]) ok(!p.errs.length, `no page errors (${n}) ${p.errs.join(' | ')}`);
 await br.close(); web.close?.(); sp.kill(); fs.rmSync(dir, { recursive: true, force: true });

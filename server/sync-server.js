@@ -12,11 +12,13 @@
 //   GET  /api/snapshot                        (Bearer) -> {rev, updatedAt, device, stores}
 //   PUT  /api/snapshot {baseRev, stores, device} (Bearer) -> {rev} | 409 {rev}   rev guard: a stale device can't overwrite
 //   POST /api/stash {stores, device, why}     (Bearer) -> {ok}     keeps a device's copy before it is replaced (history only)
+//   GET  /api/history                         (Bearer) -> {items: [{at, rev, kind, device, summary}]} newest first (I-516 Save Log; counts only, never the play)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { summarize } from '../js/backup.js';
 
 const PORT = +(process.env.POKER_SYNC_PORT || 3200);
 const HOST = process.env.POKER_SYNC_HOST || '127.0.0.1';
@@ -86,6 +88,21 @@ function writeSnapshot(u, stores, device, kind) {
   return meta;
 }
 
+// I-516 Save Log: what each kept copy held, as counts. Summaries are cached per file (files are write-once).
+const sumCache = new Map();
+export function historyOf(u) {
+  const hd = path.join(profileDir(u), 'history');
+  let files = []; try { files = fs.readdirSync(hd).filter(f => f.endsWith('.json')).sort().reverse(); } catch (e) { return []; }
+  return files.map(f => {
+    const fp = path.join(hd, f);
+    if (!sumCache.has(fp)) {
+      const j = readJSON(fp, null);
+      sumCache.set(fp, j ? { at: j.at, rev: j.rev, kind: j.kind || (/-rev\d+\.json$/.test(f) ? 'current' : 'stash'), device: j.device || '', summary: summarize(j.stores || {}) } : null);
+    }
+    return sumCache.get(fp);
+  }).filter(Boolean);
+}
+
 export function pickPrune(files, now = Date.now()) {
   // files: '<iso-ish>-rev000123.json' | '<iso-ish>-stash-why.json', sorted oldest first. -> names to delete
   const revs = files.filter(f => /-rev\d+\.json$/.test(f)), stash = files.filter(f => /-stash-/.test(f));
@@ -96,7 +113,7 @@ export function pickPrune(files, now = Date.now()) {
   for (const f of old) if (lastOfDay.get(f.slice(0, 10)) !== f || !keepDays.includes(f.slice(0, 10))) del.push(f);
   return del;
 }
-function pruneHistory(h) { for (const f of pickPrune(fs.readdirSync(h).sort())) fs.rmSync(path.join(h, f), { force: true }); }
+function pruneHistory(h) { for (const f of pickPrune(fs.readdirSync(h).sort())) { fs.rmSync(path.join(h, f), { force: true }); sumCache.delete(path.join(h, f)); } }
 
 function cors(req, res) {
   const o = req.headers.origin;
@@ -176,6 +193,7 @@ async function handle(req, res) {
     const m = writeSnapshot(u, b.stores, b.device, 'current');
     return send(res, 200, { rev: m.rev, updatedAt: m.updatedAt });
   }
+  if (p === '/api/history' && req.method === 'GET') return send(res, 200, { items: historyOf(u) });
   if (p === '/api/stash' && req.method === 'POST') {
     const b = await body(req);
     if (!validStores(b.stores)) return send(res, 400, { error: 'Damaged data, not saved.' });
