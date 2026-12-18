@@ -83,7 +83,7 @@ Evidence for every row is in `LEDGER.md` S01–S07. "Cost" is what it does to hi
 4. **D16 + D17** stamps checked at load, the right hash (before any re-price).
 5. **D27** remove the flop/turn size tell → model v9 → re-price everything (covers D14, D15), re-run E013.
 6. **D21** robust check over the rated sets.
-7. **D3, D4** (unchanged from run 1).
+7. **D4** with the library re-solve after E004 (D3 built in v127).
 8. **D26** Fine bar by % of pot; **D23** spot difficulty (rating lane, message its owner).
 9. **D12** micro cap.
 10. **D6 with D29** (preflop re-solve with an 8-max Balanced limp tree), then **D11**.
