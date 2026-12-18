@@ -1,5 +1,6 @@
 // ROADMAP Phase F.2: Home = the Table Road (Levi's pick 2026-12-17: D's Table Road + G's path, with F's after-session moment).
-// Pure strings and maths, no DOM, no storage (node-importable: tools/road-test.js). Every number is passed in from js/rating.js,
+import { youSrc } from './face-pick.js'; /* I-509 */
+// Pure strings and maths, no DOM, no storage except the picked You face (I-509) (node-importable: tools/road-test.js). Every number is passed in from js/rating.js,
 // js/exams.js or the Today plan; nothing here rates or grades anything (Phase F never changes a grade, a number or a store).
 //
 // Stolen (SATNND 2026-12-17, research/home-build-2026-12-17/STEALS.md): Clash Royale Trophy Road (the rating is a road, the next
@@ -32,7 +33,7 @@ export const RIVALS = [
 ];
 export const pron = (x) => (x.id === 'kim' || x.id === 'bea' ? 'her' : 'him');
 export const TYPE_CLS = { Maniac: 'man', Station: 'sta', Casual: 'cas', Nit: 'nit', Regular: 'reg' };
-export const FACE = (x, v = '') => `img/faces/${x.face || x}${v ? '-' + v : ''}.webp`;
+export const FACE = (x, v = '') => (x.face === 'you' && !v ? youSrc() : `img/faces/${x.face || x}${v ? '-' + v : ''}.webp`); // I-509: his picked face
 // Arenas = the stages his exams open (js/stage.js NAMES; js/exams.js marks). An arena's mark is its exam's rating bar.
 export const ARENAS = [
   { exam: 2, mark: 1450, name: 'The loose table', sub: 'Win off players who call too much, limp in and bet wild.', stage: 3 },

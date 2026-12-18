@@ -235,6 +235,7 @@ export function openData(ctx) {
   // opening the app once with ?sync (a shared copy never sees a sign-in it cannot use)
   let showSync = false; try { if (/[?&]sync\b/.test(location.search)) ls.setItem('pc-sync-show', '1'); showSync = !!ls.getItem(SYNC_KEY) || !!ls.getItem('pc-sync-show'); } catch (e) { /* hide */ }
   openPanel('Your data', `<div class="feat" data-feature="data">
+    <h4 class="f-h">Your face</h4><div id="faceBox"></div>
     ${showSync ? '<h4 class="f-h">Profile</h4><div id="syncBox"></div>' : ''}
     <h4 class="f-h">Backup file</h4>
     <p class="f-lead">Back your play up to a file now and then, and restore it if you change phones or clear the browser.</p>
@@ -244,6 +245,7 @@ export function openData(ctx) {
     <div id="dataMsg" class="f-line dim" role="status"></div>
     <div id="restoreAsk" hidden></div></div>`);
   const root = panelView(), $ = (s) => root.querySelector(s);
+  import('./face-pick.js').then(m => m.renderFaceBox($('#faceBox'))).catch(() => { /* faces could not load: the rest still works */ });
   if (showSync) import('./sync.js').then(m => m.renderProfile($('#syncBox'))).catch(() => { $('#syncBox').textContent = 'Sign-in could not load.'; });
   const msg = (t, bad) => { $('#dataMsg').textContent = t; $('#dataMsg').classList.toggle('bad', !!bad); };
   $('#backupBtn').addEventListener('click', async () => {
