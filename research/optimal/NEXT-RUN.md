@@ -2,6 +2,12 @@
 
 ## Status (2026-12-18, 10:30): Part A done, **E004 done: FIX** (D7). Next: E005 sizes (D8), E017 the bots' rule (D28), E011; the library re-solve with river betting waits on E005 so it happens once.
 
+### E005 (one flop bet size, decides D8): running since 2026-12-18 15:54 as unit `proof-e005`
+- Frozen row: LEDGER E005. 24 jobs (12 spots x F = OOP/IP with a 33/66/125% flop menu); baselines are E004's `full` rows. Memory-gated against the shared machine (ComfyUI ~15 GB), so expect overnight.
+- Morning: `systemctl --user is-active proof-e005` (never trust a done-file); log `journalctl --user -u proof-e005 --no-pager | tail`. Relaunch if it died: same command (`systemd-run --user --unit=proof-e005 -p MemoryMax=7G -p Nice=19 --working-directory=research/optimal/experiments/e005-sizes node run.mjs sched ~/.cache/proof-e005 8 5`), it skips finished jobs.
+- Rule: `node research/optimal/experiments/e005-sizes/run.mjs analyse` -> `summary.decision` (KEEP / FIX / UNCLEAR; check `complete`). Write LEDGER E005 Result/Verdict (never the frozen cell), D8 in DECISIONS, README proof table, TODO. Name spots over 1.5%.
+- Then the library re-solve spec (D7 + D4 + D8 together): river betting in (D7 FIX), the 0.5% bar (D4), and the flop menu E005 decides. This session owns it (agreed with the other session 2026-12-18).
+
 ### Was (00:51): Part A done, E004 running overnight
 - **Part A shipped on branch `proof/run4`** (not on main; the main session folds it in). `input.lockStrategy` in `js/postflop/solver.js`; tests in the LEDGER notes for E004. **Warning for the fold-in:** `solver.js` is a FROZEN/PINNED library file (`tools/solve9/accept.js`, `run.js`). Once it changes on main, the next `node tools/solve9/accept.js` rejects every v2 library file ("solve files changed since the stamped commit") and empties the manifest. That fits D4 and D7 (both re-solve the library under a new spec), but don't run accept.js between the fold-in and the re-solve.
 - **E004 is frozen** (LEDGER row E004, committed before the run) and runs as `systemd-run --user --unit=proof-e004 -p MemoryMax=6G -p Nice=19`: 72 jobs (12 spots x dl, full, flop0, flop1, then lock0, lock1), memory-gated against the shared machine. Expected: phase 1 (decides D7) by about 05:30-06:30, phase 2 by about 08:00-09:00 (rough: it shares the machine with ComfyUI and `reprice-v9`).
