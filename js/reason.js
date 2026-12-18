@@ -351,7 +351,7 @@ const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 function cardsInline(cards) {
   if (!cards || !cards.hand || !cards.hand.length) return '';
   const one = (c) => { const k = String(c); const su = k[1]; return `<span class="mc${su === 'h' || su === 'd' ? ' mc-red' : ''}">${k[0] === 'T' ? '10' : escH(k[0])}${SUIT[su] || escH(su || '')}</span>`; };
-  return `<span class="sc-cards" data-no-gl>${cards.hand.map(one).join('')}${cards.board && cards.board.length ? `<span class="mc-on dim">on</span>${cards.board.map(one).join('')}` : ''}</span>`;
+  return `<span class="sc-cards" data-no-gl><span class="mc-grp">${cards.hand.map(one).join('')}</span>${cards.board && cards.board.length ? `<span class="mc-grp"><span class="mc-on dim">on</span>${cards.board.map(one).join('')}</span>` : ''}</span>`; /* v124 (Levi 2026-12-17): the board never splits across lines; it wraps whole, under the hand */
 }
 // swing 4: a price-decided spot gets its Because in words too (the meter shows the numbers; every reveal keeps the same rows)
 function priceBecause(D) {

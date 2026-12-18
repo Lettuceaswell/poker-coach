@@ -2277,3 +2277,7 @@ body.desk .hero-pos .pos-tag { bottom: -8px; height: 16px; font-size: 11px; }
 .panel-body, #panelBody { overflow-x: hidden; }
 .drill-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 10px; }
 .drill-hand .drill-board, .drill-hand .drill-cards { margin: 0; }
+/* v124 the hand and the board each stay on one line; only the gap between them may wrap */
+.sc-cards { row-gap: 6px; column-gap: 6px; }
+.sc-cards .mc-grp { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.sc-cards .mc-grp .mc-on { margin: 0 4px 0 0; }

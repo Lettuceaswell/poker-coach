@@ -103,6 +103,9 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 The board never splits (ROADMAP F.2, CACHE v124)
+- Levi: the spot card's Hand row wrapped the board mid-way (3 cards, then 2 on the next line). `reason.js` now groups the hand and the board ("on" + its cards) and keeps each on one line, so a wrap only falls between them and the board sits whole under the hand. It fits the value column at 390, 375 and 320. text-shots (one look): 0 breaks.
+
 ## 2026-12-17 Levi's four reports: the set fits, the table names, the highlight off, faces that stay (ROADMAP F.2, CACHE v123)
 - **The chase set opened scrolled down, and Carl sat off screen to the right**: `fitDrill` scrolled the panel so the hand (at the bottom) sat above the pinned answers. The board and hand now come right under the spot line, so every spot opens at the top (scrollTop 0 on 390x844 and 375x667, was 70–358). The chase strip gets its own full-width row in the head (it overflowed by 4 px at 375), and the panel never scrolls sideways.
 - **Settings "Table": Loose table / Tight table** (was "6-max" / "ClubWPT 8-max"). Loose is on the left and is the default for new installs, with a one-line note on what each is. The warm-up picker uses the same names. The tight table's bots aren't pros, so it isn't called "Pro table". The pro roster and progression lock are in TODO Later.
