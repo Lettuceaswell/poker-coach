@@ -103,18 +103,27 @@ async function sched(work, maxW = 8, budgetGB = 3.8) {
     jobs.push({ kind, l, f, gb: kind === 'dl' ? 0.4 : (2 * est[`${l}|${f}`]) / 1e9 + 0.2, needsDl: kind !== 'dl' && kind !== 'full' });
   }
   const dlDone = new Set([...have].filter(k => k.startsWith('dl|')).map(k => k.slice(3)));
-  let running = [], usedGB = 0;
+  let running = [], usedGB = 0, lastStart = 0;
+  /* the machine is shared (ComfyUI ~13 GB, a re-price job): start a job only if MemAvailable covers it, allowing up to
+     1 GB of cold pages to go to swap (2 GB when nothing of ours runs, so the largest spot can always start alone),
+     one start per 90 s so the last job's memory shows up first, and our own total within the budget */
+  const availGB = () => +(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576;
+  setInterval(() => pump(), 60e3).unref();
+  let pump;
   const log = m => console.log(`${new Date().toISOString()} ${m}`);
   log(`${jobs.length} jobs to run, budget ${budgetGB} GB, ${maxW} workers`);
   await new Promise(resolve => {
-    const pump = () => {
+    pump = () => {
       if (!jobs.length && !running.length) return resolve();
       for (let i = 0; i < jobs.length && running.length < maxW; i++) {
         const j = jobs[i];
         if (j.needsDl && !dlDone.has(`${j.l}|${j.f}`)) continue;
+        if (Date.now() - lastStart < 90e3) break;
         if (usedGB + j.gb > budgetGB && running.length) continue;
+        if (availGB() - j.gb < (running.length ? -1 : -2)) continue;
+        lastStart = Date.now();
         jobs.splice(i--, 1); usedGB += j.gb; running.push(j);
-        log(`start ${j.kind} ${j.l} ${j.f} (~${j.gb.toFixed(1)} GB, ${usedGB.toFixed(1)} GB in use)`);
+        log(`start ${j.kind} ${j.l} ${j.f} (~${j.gb.toFixed(1)} GB, ${usedGB.toFixed(1)} GB ours, ${availGB().toFixed(1)} GB available)`);
         const ch = spawn(process.execPath, [fileURLToPath(import.meta.url), 'job', work, j.kind, j.l, j.f], { stdio: ['ignore', 'pipe', 'inherit'] });
         let out = '';
         ch.stdout.on('data', d => { out += d; });
