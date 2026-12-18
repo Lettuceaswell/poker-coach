@@ -55,6 +55,7 @@ Bar for rung 4 unless stated: total measured loss ≤ 0.5% of the pot (commercia
 | Preflop vs this table | 1 | pool model, P1 | E006 |
 | 3-way river | 1 | per-player gain not reported, stability unknown (M1) | E008 |
 | vs this table, river | 2 (closed-form brute checks, `run8-proof-test`) | none at this rung | E011 |
+| vs this table: is the pick right if the model is off? | measured (E013): 65% of Ladder spots sturdy, 35% depend on how lightly the pool calls | that number has no real-table measurement (X1b) | E014 |
 | vs this table, flop/turn | 1 | hero's later decisions use a fixed heuristic, so not an exact best reply (X2) | E011 |
 | Coaching formulas (MDF, break-even, pot odds, outs) | 1 | each card stated against its exact conditions (C1) | E009 |
 | Grades (BB lost per decision) | 1 | mixed plays, which opponent the loss is priced against (C2) | E010 |
@@ -97,4 +98,28 @@ Rules:
 | E010 | Grades: a zero-cost mixed play is never marked wrong; the BB cost equals an independent action-value. | C2 | E001's oracle | 1 session |
 | E012 | Turn/river re-solves from flop ranges: how far can the unsafe re-solve drift from the flop solve's values? | A8 | compare values at the street seam | 1 session |
 
+| E014 | Measure the pool's real "fold to a bet" / showdown rates, then re-run E013 with the measured band instead of my 30%. Needs Levi: whatever postflop number the ClubWPT profile card or hand history shows. | X1b | real tables | Levi's screenshots, then 1 session |
+
 Not experiments, because the maths already answers them: "is there one GTO answer multiway?" (no), "is the raked answer unbeatable?" (no). Those change wording and labels, and go through E003/E008 for the numbers.
+
+## 6. Is emulating the table the true way to win the most? (Levi's question, 2026-12-17)
+
+**Yes, and the maths is simple.** Opponents who don't adjust to you are a fixed field. Against a fixed field, the most money any strategy can make is the best reply to how that field really plays. That's a theorem, not an opinion. Balanced play makes less against them: it's built to be unbeatable, and it gives away whatever their mistakes would have paid. So "model the table, then play the best reply" is the right shape for maximum profit at a loose table.
+
+**The catch is one word: "really".** Profit comes from the best reply to the *model*, cashed in against the *real* pool. Every BB of error in the model is a BB at risk. And today:
+- the real data we have (72 profile cards) covers preflop only (VPIP, PFR);
+- every postflop number in the model is fitted to public stats or assumed;
+- postflop is where the money is.
+
+**E013 measured how much that matters.** Change every postflop number by up to 30% and:
+- on average the picks keep about 94% of their edge (0.48 BB lost per spot out of 8.4);
+- but 35% of the Ladder's spots change their answer under some single change;
+- almost all of that comes from one number: **how lightly the pool calls bets**;
+- value bets and raises for value hold up; calls and big river raises don't.
+
+**So the method that equips him is:**
+1. **Teach the sturdy plays first and as rules** (bet your good hands for value, don't bluff the callers, bet multiway only with real hands). They're right across the whole range of plausible pools.
+2. **Mark the fragile plays "depends on the table"** and teach them as reads, not rules: the answer plus the one thing to watch ("if this table folds to big bets, don't make this call").
+3. **Measure the one number that matters** on real tables (E014), then re-run E013. Each measurement turns fragile spots into sturdy ones.
+4. **Keep Balanced as the floor heads-up.** When a spot is fragile and there's no read, the Balanced answer loses the least if the model is wrong (true heads-up; multiway has no such floor).
+5. **Prove it on results last.** His Table Rating says he plays the model's best reply. Only real-hand results can say the model is right; with swings near 90 BB per 100 hands that takes tens of thousands of hands, so the measured pool numbers in step 3 are the faster proof.

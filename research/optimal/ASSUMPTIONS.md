@@ -47,7 +47,9 @@ Status words: **PROVEN** (ground truth agrees), **CHECKED** (independent code ag
 
 | ID | Assumption | Where | Status | Risk | Settled by |
 |---|---|---|---|---|---|
-| X1 | The pool model (five bot types) is how ClubWPT plays. Outside this project: it's measured against real hands in phase A (pool gauges, claims C1–C8). An exact best reply to a wrong model is exactly wrong. | bots.js | measured elsewhere | high | phase A gauges |
+| X1a | Best reply to the pool model is the way to win the most. True by theorem *if* opponents don't adapt and the model is right. | README §6 | PROVEN (as maths) | — | closed |
+| X1b | The model's postflop numbers are close enough that the picks are right. Real data covers preflop only (72 cards: VPIP, PFR). E013: 35% of Ladder spots change answer under a 30% change to one number, nearly all from call stickiness (`stick`) and the fold bars; mean cost 0.48 BB per spot against an 8.4 BB edge. | bots.js `CLUB_PERSONAS` | **FALSE for 40 of 114 spots** (fragile), holds for 74 | **high** | E014 (measure real fold-to-bet), then re-run E013 |
+| X1c | The pool plays by the *kind* of rule the bots use (hand strength against random hands, a threshold). A different rule is outside E013. | bots.js `decide()` | OPEN | high | phase A claims C1–C8, real hands |
 | X2 | The flop/turn answer is a best reply. It isn't quite: hero's *later* decisions follow a fixed stated heuristic and worlds are sampled, so the number is a lower bound on the true best reply, with sampling noise. | poolbr.js MODEL CHOICES | KNOWN GAP, size unmeasured | mid | E011 |
 | X3 | The river answer is exact (enumerated; hero's replies chosen per information set). | poolbr.js; `run8-brute-test.js` closed forms | CHECKED | low | closed unless code changes |
 | X4 | The analytic copy of the bots' decision rule equals the bots as they play. | poolbr.js vs bots.js `decide()` | CHECKED by existing tests (pool-check) | low | closed unless bots change |
