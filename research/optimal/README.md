@@ -51,7 +51,7 @@ Bar for rung 4 unless stated: total measured loss ≤ 0.5% of the pot (commercia
 | Heads-up river, raked (ClubWPT live) | **2** (E001) | meaning of the raked answer (A4) | E003 |
 | Heads-up turn (live re-solve), unraked | **3** (E002, E002b; small ranges) | ranges from the flop solve (A8), tree sizes (A6) | E012, E005 |
 | Heads-up turn, raked (ClubWPT live) | **2** (E002) | meaning of the raked answer (A4) | E003 |
-| Heads-up flop, live and library v2 | **2**, in a *different game* (E002: exact for the game without river betting) | river betting removed (A5); needs a per-combo lock to measure | E004 (after the lock, NEXT-RUN) |
+| Heads-up flop, live and library v2 | **2**, in a *different game* (E002: exact for the game without river betting) | river betting removed (A5): **E004 measured it, the other player gains 1.7% of pot in the real game** (bar 0.5%, D7 FIX) | library re-solve with river betting (D7, D4) |
 | Preflop Balanced, 2 players | 1, in a *made-up game* | flat realization factor (P1) | E006 |
 | Preflop Balanced, 3–8 players | 0–1 | P1, plus no multiway guarantee (P4) | E006, E008 |
 | Preflop vs this table | 1 | pool model, P1 | E006 |
@@ -90,7 +90,7 @@ Rules:
 |---|---|---|---|---|
 | E001 | River solver vs exact LP and independent best response | A1, A2 | sequence-form LP (HiGHS) | **done 2026-12-17** |
 | E002 | Same for the turn and the depth-limited flop (small ranges): chance cards, suit shortcuts, sampled leaves | A3 | LP + independent best response | **done 2026-12-17** (with E002b) |
-| E004 | **Lock the library's flop strategy into a full tree with river betting; measure each player's gain.** The headline number for library v2. | A5 | our full-depth solver on small ranges, then b-inary's solver | 1–2 sessions; **blocked**: needs a per-combo node lock in `solver.js` (today's lock is one mix per street), NEXT-RUN part A |
+| E004 | Lock the library's flop strategy into a full tree with river betting; measure each player's gain. The headline number for library v2. | A5 | our full-depth solver on small ranges (per-combo lock, `input.lockStrategy`) | **done 2026-12-18: FIX**, 1.73% of pot (D7) |
 | E006 | Preflop: how wrong is "equity × a flat factor"? Step 1: measure true realization per hand from library v2 against the factor used. Step 2: heads-up preflop with real postflop values, best response against the shipped file. | P1, P8 | flop library, then full solves | step 1: 1 session; step 2: nights |
 | E003 | Raked heads-up: each player's gain reported apart; does a different algorithm or seed land on a different equilibrium; hero's guaranteed floor. | A4 | independent best response; a zero-sum "opponent hurts hero" solve | 1 session |
 | E005 | Bet sizes: let one player use a rich menu against the locked one-size strategy; the gain is the tree's cost. | A6 | best response in the richer tree | 1 session |

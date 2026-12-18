@@ -1,6 +1,8 @@
 # PROOF run 4: build the lock, then measure the missing river (planned 2026-12-17; started 2026-12-18, branch `proof/run4`)
 
-## Status (2026-12-18, 00:51): Part A done, E004 running overnight
+## Status (2026-12-18, 10:30): Part A done, **E004 done: FIX** (D7). Next: E005 sizes (D8), E017 the bots' rule (D28), E011; the library re-solve with river betting waits on E005 so it happens once.
+
+### Was (00:51): Part A done, E004 running overnight
 - **Part A shipped on branch `proof/run4`** (not on main; the main session folds it in). `input.lockStrategy` in `js/postflop/solver.js`; tests in the LEDGER notes for E004. **Warning for the fold-in:** `solver.js` is a FROZEN/PINNED library file (`tools/solve9/accept.js`, `run.js`). Once it changes on main, the next `node tools/solve9/accept.js` rejects every v2 library file ("solve files changed since the stamped commit") and empties the manifest. That fits D4 and D7 (both re-solve the library under a new spec), but don't run accept.js between the fold-in and the re-solve.
 - **E004 is frozen** (LEDGER row E004, committed before the run) and runs as `systemd-run --user --unit=proof-e004 -p MemoryMax=6G -p Nice=19`: 72 jobs (12 spots x dl, full, flop0, flop1, then lock0, lock1), memory-gated against the shared machine. Expected: phase 1 (decides D7) by about 05:30-06:30, phase 2 by about 08:00-09:00 (rough: it shares the machine with ComfyUI and `reprice-v9`).
 
