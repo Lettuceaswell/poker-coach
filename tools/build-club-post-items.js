@@ -70,7 +70,7 @@ const ENGINE_WORDS = { 'a calling station': NAMES.fish, 'a big fish': NAMES.bigf
 export const lineWords = (t) => String(t || '').replace(/\b([Aa]) (calling station|big fish)\b/g, (m, a, w) => { const r = ENGINE_WORDS['a ' + w]; return a === 'A' ? r[0].toUpperCase() + r.slice(1) : r; });
 export function runItem(it, opts = {}) {
   const spot = buildSpot(it);
-  const r = brAnswer(spot, { seed: 7, ...opts });
+  const r = brAnswer(spot, { seed: 7, depCheck: true, ...opts }); // depCheck: E015, the engine's own "depends on the table" test
   const fam = (k) => k.split(':')[0];
   const best = {}; for (const x of r.options) { const f = fam(x.key); if (!best[f] || x.bb > best[f].bb) best[f] = x; }
   const o = ['fold', 'check', 'call', 'bet', 'raise'].filter(f => best[f]).map(f => best[f]);
@@ -83,7 +83,7 @@ export function runItem(it, opts = {}) {
   const withheld = untrustedPick({ street: spot.street, toCall: spot.toCall, nPlayers: spot.live.length, pick: pickFam, answer: r, reason: r.reason });
   return { ...(withheld ? { withheld } : {}), ...(r.bluffVsStation ? { bluffVsStation: true } : {}), id: it.id, rung: it.rung, street: spot.street, nPlayers: spot.live.length, board: pretty(it.board.slice(0, { flop: 6, turn: 8, river: 10 }[spot.street])), hand: pretty(it.hero),
     pot: +(spot.pot / BB).toFixed(1), toCall: +(spot.toCall / BB).toFixed(1), line: LINE_WORDS(it),
-    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', reason: lineWords(pickFam === r.pick ? r.reason && r.reason.text : reasonFromStored(spot, o, pickFam, close).reason.text), want: it.want }; // W1-WIRE: the reason argues for the stored pick (B-197)
+    opts: o.map(x => ({ key: x.key, label: x.label, bb: +x.bb.toFixed(2), lo: +x.lo.toFixed(2), hi: +x.hi.toFixed(2) })), pick: pickFam, close, gap: +gap.toFixed(2), sizeNote: 'bet and raise rows show the best-paying size', ...(r.robust && r.robust.dep && fam(r.pick) === fam(pickFam) ? { engineDep: { if: r.robust.dep.read, alt: fam(r.robust.dep.alt), bb: Math.round(r.robust.dep.gainBB * 10) / 10, pool: r.robust.dep.pool } } : {}), reason: lineWords(pickFam === r.pick ? r.reason && r.reason.text : reasonFromStored(spot, o, pickFam, close).reason.text), want: it.want }; // W1-WIRE: the reason argues for the stored pick (B-197)
 }
 
 // ---------------- equity-checked contrast items (B-030 b) ----------------
@@ -339,7 +339,8 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   const itemBy = Object.fromEntries(ITEMS.map(x => [x.id, x]));
   for (const s of spots) { const it = itemBy[s.id]; if (it && it.twinOf) Object.assign(s, { twinOf: it.twinOf, cue: it.cue }); }
   annotatePairs(spots);
-  // E013: the "depends on the table" marks (ids from the frozen E013 run; re-run E013 when the picks are re-priced)
+  // E013: the "depends on the table" marks (ids from the frozen E013 run; re-run E013 when the picks are re-priced); a spot
+  // E013 never ran is marked from the engine's own check (engineDep, E015)
   console.log(`depends on the table: ${(await import('./mark-table-dep.mjs')).markTableDep(spots)}`);
   fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');
   console.log(`wrote ${out} (${spots.length} items) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);

@@ -100,6 +100,7 @@ Rules:
 | E010 | Grades: a zero-cost mixed play is never marked wrong; the BB cost equals an independent action-value. | C2 | E001's oracle | 1 session |
 | E012 | Turn/river re-solves from flop ranges: how far can the unsafe re-solve drift from the flop solve's values? | A8 | compare values at the street seam | 1 session |
 
+| E015 | Does the engine's own robustness check (pools that fold or call 20% more) find E013's fragile spots? | X1b | E013's 38-model run | **done 2026-12-17**: 29 of 35 (bar 30), 5 false alarms (bar 12); build-time only (3-4x the time) |
 | E014 | Measure the pool's real "fold to a bet" / showdown rates, then re-run E013 with the measured band instead of my 30%. Needs Levi: whatever postflop number the ClubWPT profile card or hand history shows. | X1b | real tables | Levi's screenshots, then 1 session |
 
 Not experiments, because the maths already answers them: "is there one GTO answer multiway?" (no), "is the raked answer unbeatable?" (no). Those change wording and labels, and go through E003/E008 for the numbers.

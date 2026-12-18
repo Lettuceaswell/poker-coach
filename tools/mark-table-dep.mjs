@@ -52,9 +52,12 @@ export function tableDeps(picks) {
 // mutates spots: sets tableDep + watch on the fragile ones, clears them elsewhere; -> number marked
 export function markTableDep(spots) {
   const deps = tableDeps(Object.fromEntries(spots.map(s => [s.id, s.pick]))); let n = 0;
+  const e013 = new Set(fs.readFileSync(path.join(E, 'results.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l).id));
   for (const s of spots) {
     delete s.tableDep; delete s.watch;
-    const d = deps.get(s.id); if (!d) continue;
+    // E015: a spot E013 never ran (new since 2026-12-17) takes the engine's own check, stored by the build as engineDep
+    const e = !e013.has(s.id) && s.engineDep ? { if: s.engineDep.if, alt: s.engineDep.alt, from: fam(s.pick), firm: true, bb: s.engineDep.bb, model: 'engine ' + s.engineDep.pool } : null;
+    const d = deps.get(s.id) || e; if (!d) continue;
     s.tableDep = d; s.watch = watchLine(d, s.pick); n++;
   }
   return n;

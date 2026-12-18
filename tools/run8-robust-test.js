@@ -1,5 +1,6 @@
 // VAL-BR-008: robustness against the 'reg' and 'shifted' alternative pools, and softening. Usage: node tools/run8-robust-test.js [--n=60]
-import { softenPick, brAnswer, ALT_POOLS } from '../js/postflop/poolbr.js';
+import { softenPick, brAnswer, ALT_POOLS, tableDep } from '../js/postflop/poolbr.js';
+import { ITEMS, buildSpot } from './build-club-post-items.js';
 import { seededDecision, spotFromGame } from './run8-br-lib.js';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } else console.log('ok  ', m); };
 const N = +(process.argv.find(a => a.startsWith('--n='))?.slice(4) || 60);
@@ -18,6 +19,17 @@ ok(!r.softened, 'no overlapping safer option (check clearly worth less): the pic
 const same = { reg: [{ bb: 0.5 }, { bb: 0.5 }], shifted: [{ bb: 0.4 }, { bb: 0.4 }] };
 ok(!softenPick(out, same, 0, 8).softened, 'tie in loss: no softening');
 ok(ALT_POOLS.reg && ALT_POOLS.shifted && ALT_POOLS.reg.weights.reg === 1, 'ALT_POOLS has reg and shifted');
+// ---- E015 / DECISIONS D1: the build-time "depends on the table" check (tight / loose pools)
+ok(ALT_POOLS.tight && ALT_POOLS.loose && ALT_POOLS.tight.personas.reg.stick < ALT_POOLS.reg.personas.reg.stick && ALT_POOLS.loose.personas.reg.fcutR < ALT_POOLS.reg.personas.reg.fcutR, 'ALT_POOLS has tight (stickiness down, fold bars up) and loose (the reverse)');
+{ const o = (c, f) => [{ key: 'call', bb: c }, { key: 'fold', bb: f }];
+  let d = tableDep({ tight: o(1, 0), loose: o(2, 0) }, 'call', 10); ok(d === null, 'pick holds under both reads: no mark');
+  d = tableDep({ tight: o(-1, 0), loose: o(2, 0) }, 'call', 10); ok(d && d.read === 'fold more than most' && d.alt === 'fold' && d.gainBB === 1, 'folding wins by 1 BB under tight (bar 0.5): marked, read named');
+  d = tableDep({ tight: o(-0.2, 0), loose: o(2, 0) }, 'call', 10); ok(d === null, 'a 0.2 BB edge is under the bar (max(0.5 BB, 3% of pot)): no mark');
+  d = tableDep({ tight: [{ key: 'bet:6', bb: 1 }, { key: 'bet:3', bb: 3 }, { key: 'check', bb: 0 }], loose: null }, 'bet:6', 10); ok(d === null, 'another size of the same kind is not a flip'); }
+{ const sp = buildSpot(ITEMS.find(x => x.id === 'club-post-fold-river:fr6'));
+  const a = brAnswer(sp, { seed: 7 }), b = brAnswer(sp, { seed: 7, depCheck: true });
+  ok(a.robust.dep === null && a.pick === b.pick, 'the phone pass (no depCheck) never runs the check and the pick is unchanged');
+  ok(b.robust.dep && b.robust.dep.read === 'fold more than most', `E013's fold-river fr6 (flips when they call less) is marked by the engine: ${JSON.stringify(b.robust.dep)}`); }
 // ---- library: real answers with robust on
 let n = 0, soft = 0; const loss = { reg: [], shifted: [] }, lossHard = { reg: [], shifted: [] }; const t0 = Date.now();
 for (let seed = 50000; n < N && seed < 51500; seed++) {

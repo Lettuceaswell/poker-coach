@@ -1,0 +1,1025 @@
+{
+ "spots": 114,
+ "flagged": 36,
+ "recall_four": "29 of 35",
+ "recall_all40": "31 of 40",
+ "false_alarms": 5,
+ "median_ms_four_pools": 743,
+ "median_ms_two_pools": 178,
+ "cost_pct": 317,
+ "missed": [
+  "club-post-fold-river:fr16",
+  "club-post-call-maniac:cm1",
+  "club-post-call-maniac:cm9",
+  "club-post-call-maniac:cm11",
+  "club-post-pot-control:pc15",
+  "club-post-pot-control:pc18"
+ ],
+ "extra": [
+  [
+   "club-post-thin-value:tv7",
+   "fold more than most",
+   2.33
+  ],
+  [
+   "club-post-mw-cbet:mc10",
+   "fold more than most",
+   3.58
+  ],
+  [
+   "club-post-pot-control:pc9",
+   "fold more than most",
+   3.48
+  ],
+  [
+   "club-post-pot-control:pc31",
+   "fold more than most",
+   5.28
+  ],
+  [
+   "club-post-pot-control:pct22",
+   "call more than most",
+   1.67
+  ]
+ ],
+ "rows": [
+  {
+   "id": "club-post-fold-river:fr1",
+   "pick": "fold",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 3.03
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-fold-river:fr2",
+   "pick": "fold",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 9.65
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-fold-river:fr3",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr4",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr5",
+   "pick": "fold",
+   "dep": null,
+   "e013": true,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr6",
+   "pick": "fold",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 22.34
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-fold-river:fr7",
+   "pick": "call",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 8.02
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-fold-river:fr8",
+   "pick": "raise:83.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr9",
+   "pick": "raise:83.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr10",
+   "pick": "call",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 6.9
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-fold-river:fr11",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr12",
+   "pick": "fold",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 4.37
+   },
+   "e013": true,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr13",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr14",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-fold-river:fr15",
+   "pick": "call",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:83.5",
+    "gainBB": 7.35
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-fold-river:fr16",
+   "pick": "fold",
+   "dep": null,
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-no-bluff-station:nb1",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb2",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb3",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb4",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb5",
+   "pick": "bet:34.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb6",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb7",
+   "pick": "bet:34.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb8",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb9",
+   "pick": "bet:34.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb10",
+   "pick": "bet:11.4",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-no-bluff-station:nb11",
+   "pick": "check",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "bet:22.8",
+    "gainBB": 9.69
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-no-bluff-station:nb12",
+   "pick": "bet:34.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv1",
+   "pick": "bet:5.1",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv2",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv3",
+   "pick": "check",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "bet:10.2",
+    "gainBB": 3.43
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-thin-value:tv4",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv5",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv6",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv7",
+   "pick": "check",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "bet:5.1",
+    "gainBB": 2.33
+   },
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv8",
+   "pick": "bet:5.1",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv9",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv10",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv11",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-thin-value:tv12",
+   "pick": "bet:15.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc1",
+   "pick": "check",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc2",
+   "pick": "bet:10.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc3",
+   "pick": "check",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc4",
+   "pick": "bet:10.5",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "check",
+    "gainBB": 1.34
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-mw-cbet:mc5",
+   "pick": "bet:10.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc6",
+   "pick": "check",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "bet:4.5",
+    "gainBB": 0.64
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-mw-cbet:mc7",
+   "pick": "bet:3.5",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "check",
+    "gainBB": 1.3
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-mw-cbet:mc8",
+   "pick": "bet:10.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc9",
+   "pick": "check",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc10",
+   "pick": "check",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "bet:10.5",
+    "gainBB": 3.58
+   },
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc11",
+   "pick": "check",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-mw-cbet:mc12",
+   "pick": "bet:3.5",
+   "dep": null,
+   "e013": true,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm1",
+   "pick": "raise:82.5",
+   "dep": null,
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-call-maniac:cm2",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm3",
+   "pick": "raise:82.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm4",
+   "pick": "call",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:82.5",
+    "gainBB": 6.13
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-call-maniac:cm5",
+   "pick": "call",
+   "dep": null,
+   "e013": true,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm6",
+   "pick": "fold",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "raise:82.5",
+    "gainBB": 4.71
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-call-maniac:cm7",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm8",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm9",
+   "pick": "fold",
+   "dep": null,
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-call-maniac:cm10",
+   "pick": "raise:82.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-call-maniac:cm11",
+   "pick": "fold",
+   "dep": null,
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-call-maniac:cm12",
+   "pick": "raise:82.5",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc1",
+   "pick": "raise:22.8",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc2",
+   "pick": "raise:22.8",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc3",
+   "pick": "raise:22.8",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc4",
+   "pick": "call",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "fold",
+    "gainBB": 3.63
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc5",
+   "pick": "raise:22.8",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc6",
+   "pick": "raise:35",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc7",
+   "pick": "raise:16.3",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "fold",
+    "gainBB": 10.78
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc8",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc9",
+   "pick": "call",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "fold",
+    "gainBB": 3.48
+   },
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc10",
+   "pick": "raise:22.8",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc11",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc12",
+   "pick": "raise:22.8",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc13",
+   "pick": "call",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc14",
+   "pick": "call",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc15",
+   "pick": "call",
+   "dep": null,
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc16",
+   "pick": "call",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:12.3",
+    "gainBB": 1.94
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc17",
+   "pick": "fold",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:19.3",
+    "gainBB": 12.05
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc18",
+   "pick": "fold",
+   "dep": null,
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc19",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc20",
+   "pick": "fold",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "call",
+    "gainBB": 1.19
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc21",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc22",
+   "pick": "call",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:14",
+    "gainBB": 4.31
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc23",
+   "pick": "call",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:14",
+    "gainBB": 7
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc24",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc25",
+   "pick": "raise:15.8",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "call",
+    "gainBB": 2.29
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc26",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc27",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc28",
+   "pick": "raise:19.3",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "fold",
+    "gainBB": 15.46
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc29",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc30",
+   "pick": "fold",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:33.3",
+    "gainBB": 42.79
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc31",
+   "pick": "fold",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "call",
+    "gainBB": 5.28
+   },
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc32",
+   "pick": "raise:97",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "call",
+    "gainBB": 17.66
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc33",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pc34",
+   "pick": "fold",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:19.3",
+    "gainBB": 22.27
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc35",
+   "pick": "raise:19.3",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "call",
+    "gainBB": 5.91
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pc36",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct13",
+   "pick": "call",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct14",
+   "pick": "call",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct15",
+   "pick": "call",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "fold",
+    "gainBB": 8.99
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pct16",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct17",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct22",
+   "pick": "call",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:33.3",
+    "gainBB": 1.67
+   },
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct23",
+   "pick": "call",
+   "dep": {
+    "read": "call more than most",
+    "pool": "loose",
+    "alt": "raise:22.5",
+    "gainBB": 2.39
+   },
+   "e013": true,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct28",
+   "pick": "raise:42",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "fold",
+    "gainBB": 27.32
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pct4",
+   "pick": "raise:12.3",
+   "dep": {
+    "read": "fold more than most",
+    "pool": "tight",
+    "alt": "call",
+    "gainBB": 3.63
+   },
+   "e013": true,
+   "four": true
+  },
+  {
+   "id": "club-post-pot-control:pct8",
+   "pick": "raise:12.3",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct11",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct29",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct26",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  },
+  {
+   "id": "club-post-pot-control:pct19",
+   "pick": "fold",
+   "dep": null,
+   "e013": false,
+   "four": false
+  }
+ ]
+}

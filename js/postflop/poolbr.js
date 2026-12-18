@@ -53,11 +53,39 @@ function shifted() {
   }
   return out;
 }
+// E015 / DECISIONS D1: the two reads E013 found flip most answers, each as a whole pool ('tight' = they fold more than most:
+// postflop stick x0.7, fold bars x1.3; 'loose' = they call more than most: stick x1.3, fold bars x0.7). Preflop numbers unchanged.
+const DEP_F = 0.2; // E015: x0.7/x1.3 flagged 29 spots E013 didn't (bar 12); x0.8/x1.2 flags 5 and finds 29 of E013's 35 (bar 30)
+const DEP = { tight: { stick: 1 - DEP_F, fcut: 1 + DEP_F, fcutL: 1 + DEP_F, fcutR: 1 + DEP_F }, loose: { stick: 1 + DEP_F, fcut: 1 - DEP_F, fcutL: 1 - DEP_F, fcutR: 1 - DEP_F } };
+export const DEP_READ = { tight: 'fold more than most', loose: 'call more than most' };
+function depPool(f) {
+  const out = {};
+  for (const a of ARCH) { const P = { ...CLUB_PERSONAS[a] }; for (const k of Object.keys(f)) if (P[k] != null) P[k] *= f[k]; out[a] = P; }
+  return out;
+}
 // ALT_POOLS[name] = {personas:{archetype:{play,raise,threeBet,aggr,bluff,stick,noise}}, weights:{archetype:w}} (gauge v8 reads this shape)
 export const ALT_POOLS = {
   reg: { personas: Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }])), weights: { reg: 1, casual: 0, fish: 0, bigfish: 0, maniac: 0, nit: 0 } },
   shifted: { personas: shifted(), weights: { ...CLUB_WEIGHTS }, shift: SHIFT },
+  tight: { personas: depPool(DEP.tight), weights: { ...CLUB_WEIGHTS }, shift: DEP.tight },
+  loose: { personas: depPool(DEP.loose), weights: { ...CLUB_WEIGHTS }, shift: DEP.loose },
 };
+const ROBUST_POOLS = ['reg', 'shifted']; // the phone's pass; tools add 'tight', 'loose' with opts.depCheck (E015: 3.7x the time, build only)
+const poolsOf = (opts) => opts.robustPools || (opts.depCheck ? [...ROBUST_POOLS, 'tight', 'loose'] : ROBUST_POOLS);
+// -> { read, pool, alt, gainBB } when, under 'tight' or 'loose', the best play of another kind beats the best play of the pick's kind
+// by more than flipBar (E013's bar); the read with the larger gain is named. null when the pick holds under both.
+export function tableDep(alt, pickKey, potBB) {
+  let top = null;
+  for (const a of ['tight', 'loose']) {
+    const o = alt[a]; if (!o) continue;
+    const mine = Math.max(...o.filter(x => famOf(x.key) === famOf(pickKey)).map(x => x.bb));
+    const best = o.reduce((m, x) => (x.bb > m.bb ? x : m));
+    const gain = best.bb - mine;
+    if (famOf(best.key) !== famOf(pickKey) && gain > flipBar(potBB) && (!top || gain > top.gainBB))
+      top = { read: DEP_READ[a], pool: a, alt: best.key, gainBB: +gain.toFixed(2) };
+  }
+  return top;
+}
 export function paramsFor(pool) {
   const alt = ALT_POOLS[pool];
   return alt ? alt.personas : Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }]));
@@ -1311,20 +1339,21 @@ function* answerGen(spot, opts) {
   const cut = !!ctx.cut;
   let pi = pickOf(out);
   // robustness: value every option under the two alternative pools
-  const robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false };
+  const robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false, dep: null };
   const alt = {};
   if (doRobust) {
-    for (const a of ['reg', 'shifted']) {
+    for (const a of poolsOf(opts)) {
       const o2 = { ...opts, pool: a, robust: false, sensitivity: false, forceCut: cut || opts.forceCut, samples: opts.samples ? Math.max(40, Math.ceil(opts.samples / 3)) : undefined, timeBudgetMs: (opts.timeBudgetMs || 450) / 0.6 };
       const r = yield* core(spot, o2, a, 0.2);
       alt[a] = r.out;
       yield 0.97;
     }
-  } else { for (const a of ['reg', 'shifted']) alt[a] = null; }
+  } else { for (const a of ROBUST_POOLS) alt[a] = null; }
   if (doRobust) {
-    const sf = softenPick(out, alt, pi, spot.pot / spot.bb);
+    const sf = softenPick(out, { reg: alt.reg, shifted: alt.shifted }, pi, spot.pot / spot.bb); // softening keeps its frozen pools (gauge v8)
     pi = sf.pi;
-    for (const a of ['reg', 'shifted']) { const k = pickOf(alt[a]); robust[a] = { pick: alt[a][k].key, lossBB: Math.max(0, alt[a][k].bb - alt[a][pi].bb) }; } // loss of the SHOWN pick vs that pool's best option
+    robust.dep = tableDep(alt, out[pi].key, spot.pot / spot.bb);
+    for (const a of poolsOf(opts)) { const k = pickOf(alt[a]); robust[a] = { pick: alt[a][k].key, lossBB: Math.max(0, alt[a][k].bb - alt[a][pi].bb) }; } // loss of the SHOWN pick vs that pool's best option
     if (sf.softened) { robust.softened = true; robust.note = sf.note; robust.top = sf.top; }
   }
   const pk = out[pi];
@@ -1391,7 +1420,7 @@ function* answerGen(spot, opts) {
     win, price: priceInfo(win, spot), flips, // B-098: two-sided grading of withheld facing-bet answers; B-228: the Decider's win chance and flip re-asks
     cut: cut ? 'big multiway river: priced on a cut tree (nobody re-raises after the first bet) and fewer sampled hands (120)' : null }; // B-166
   res.reason = reasonOf(spot, res, flips);
-  if (!doRobust && !toy) res.robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false };
+  if (!doRobust && !toy) res.robust = { reg: { pick: null, lossBB: 0 }, shifted: { pick: null, lossBB: 0 }, softened: false, dep: null };
   res.ms = Date.now() - t0;
   return res;
 }
