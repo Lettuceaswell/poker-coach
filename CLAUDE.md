@@ -49,7 +49,7 @@ You are an expert no-limit hold'em coach and an expert solver builder. Your goal
 - Table layout has written rules (`tools/table-rules.js`: seats never on the board or each other, each bet chip in front of its own player, Min/All-in always offered, the raise sheet above the keyboard). Any table or sizing change runs `node tools/table-shots.js` in every look and ships only with 0 breaks; add a rule when Levi finds a new kind of mess.
 
 ## Ways to work (the full menu, Levi 2026-12-18)
-A session isn't only "pick a TODO and code it." When Levi steps back ("your call", "you pick", an open run), choose the way of working with the most leverage on the North Star, not the most familiar one. Default to the most ambitious bet a gauge can judge. Chain them: research finds the gap, a lane builds it, a swarm verifies it, a gauge proves it moved. Skills marked call-only still wait for Levi to invoke them; when one is the best move, say so and name it. Ways marked **needs Levi** produce choices for him, so set them up and leave the choices waiting for him.
+A session isn't only "pick a TODO and code it." When Levi steps back ("your call", "you pick", an open run), choose the way of working with the most leverage on the North Star, not the most familiar one. Default to the most ambitious bet a gauge can judge. Chain them: research finds the gap, a lane builds it, a swarm verifies it, a gauge proves it moved. **Standing permission (Levi, 2026-12-18): in this project, the agent may invoke any skill, including ones marked call-only ("run only when Levi invokes"), whenever its judgement says it's the best move.** This overrides the call-only line in those skills for this project. Say which skill you ran and why in the session report. Ways marked **needs Levi** produce choices for him, so set them up and leave the choices waiting for him.
 
 | Way | Use it when | Where it lives / how |
 |---|---|---|
@@ -68,7 +68,7 @@ A session isn't only "pick a TODO and code it." When Levi steps back ("your call
 | **Pool measurement** | "vs this table" answers need a real pool | ClubWPT profile screenshots → `research/clubwpt-profiles.*`, retune bots to stated targets, re-price |
 | **Model re-fit and re-stamp** | The pool model or solve recipe changes | Re-fit, re-price every baked file, stamp provenance (the truth/v9 merge) |
 | **Benchmark vs competitors** | Solver strength or speed claims | `bench/`, `COMPARISON.md` rows with dates |
-| **Skills worth naming** (call-only) | When they fit, recommend one to Levi | `/taste-team`, `/tester-swarm`, `/feature-swipe`, `/dopamine-audit`, `/app-design-laws`, `/backtrack`, `/first-principles`, `/satnnd`, `/deletion-skill`, `/count-the-cost`, `/html-reports`, `/watershed`, `/starmap` |
+| **Any skill** (standing permission above) | Whenever judgement says it fits; run it | `/taste-team`, `/tester-swarm`, `/feature-swipe`, `/dopamine-audit`, `/app-design-laws`, `/backtrack`, `/first-principles`, `/satnnd`, `/deletion-skill`, `/count-the-cost`, `/html-reports`, `/watershed`, `/starmap` |
 
 New kinds of work are welcome. When a session invents one that works, add a row here.
 
