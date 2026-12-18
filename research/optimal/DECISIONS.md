@@ -80,8 +80,8 @@ Evidence for every row is in `LEDGER.md` S01–S07. "Cost" is what it does to hi
 1. ~~**Record truth, one-liners:** D18, D25, D19.~~ Built 2026-12-18, v128.
 2. **Wording batch (say the truth at once):** D22, D30, D31, D20's "at least", D5's chip line, D32's carried "approx", D29's estimate rule.
 3. **D24** close spots don't count.
-4. **D16 + D17** stamps checked at load, the right hash (before any re-price).
-5. **D27** remove the flop/turn size tell → model v9 → re-price everything (covers D14, D15), re-run E013.
+4. **D16 + D17** stamps checked at load, the right hash (before any re-price). *Built 2026-12-18, branch truth/v9-stamps (LOG).*
+5. **D27** remove the flop/turn size tell → model v9 → re-price everything (covers D14, D15), re-run E013. *v9 built 2026-12-18 (same branch); re-price + E013 running as unit reprice-v9.*
 6. **D21** robust check over the rated sets.
 7. **D4** with the library re-solve after E004 (D3 built in v127).
 8. **D26** Fine bar by % of pot; **D23** spot difficulty (rating lane, message its owner).
