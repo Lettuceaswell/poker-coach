@@ -1,6 +1,6 @@
 # Taste-Team — Roster
 
-Active: 12 · Retired: 0 · Last updated: Round 04 (2026-12-17)
+Active: 12 · Retired: 0 · Last updated: Round 05 (2026-12-17)
 
 Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighter. D1 Epochs (the app grows up as he climbs), D2 The morning after (return loop), D3 Top pair, four callers (postflop at a loose table), D4 Thumb-only table feel, D5 What only we know (worth more than the priciest solver). Weight: D1 ×3, D3 ×3, D2 ×2, D4 ×1, D5 ×1, plus one contrarian across all.
 
@@ -34,6 +34,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 02 | 8+6 | 8+5 | 4+1 | 2 | 2 | Price Turned Around (3), Three Telegraphs (2); Sekiro/Metroid diet keeps landing |
 | 03 | 8 | 8 | 5 | 1 | 1 | The Mimic (pick 5, 4/4, echoed by T06 and T07); Stardew/Elden Ring details landed |
 | 04 | 8 | 7 | 1 | 1 | | The Engine Pays Its Fines (pick 5); Into the Breach / Obra Dinn landed |
+| 05 | 8 | 8 | 4 | 3 | | Hand Tray (4/4), Drag The Bet, Four Keys; live measurements won |
 
 ### T03 · Ada
 **Bio:** engineer who reads data models for a living and finds the feature hiding in a table nobody queries.
@@ -65,6 +66,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 01 | 8 | 8 | 3 | 1 | 1 | The Caller Line (pick 3) |
 | 02 | 8 | 7 | 1 | 0 | | Cloze idea read as obvious (Duolingo); refeed with stranger works |
 | 04 | 8 | 6 | 1 | 0 | | Refeed (Syzygy, Tufte, FDA label) gave fresh items; opened only 2 screenshots |
+| 05 | 8 | 6 | 1 | 0 | | Looked at 19 screens; chip dimming merged into pick 5 |
 
 ### T05 · Dale
 **Bio:** retired flight instructor and safety officer who ran thousands of post-flight debriefs.
@@ -80,6 +82,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 01 | 8+6 | 7+6 | 2+1 | 1 | 1 | Cards Took, You Took won 4/4 |
 | 02 | 8 | 7 | 2 | 1 | 1 | Freeze Before The Call, the only 4/4 (pick 1) |
 | 03 | 8 | 6 | 1 | 1 | 1 | One Threat For Today (pick 2) |
+| 05 | 8 | 6 | 3 | 1 | | Snap Deal (pick 4) |
 
 ### T06 · Rosa
 **Bio:** live-ops designer who tuned a mobile game's daily return loop without a single loss-framed nag.
@@ -108,6 +111,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8 | 7 | 1 | 0 | | Rest; echoed T06 twice |
 | 03 | 8+6 | 6+5 | 0+2 | 0 | | Second wave looked at 2 screenshots only; Refeed |
+| 05 | 8 | 7 | 2 | 1 + wildcard | | Refeed worked: Park Notch (pick 2), Same Chairs (wildcard) |
 
 ### T08 · Juno
 **Bio:** game-feel designer who has shipped card games on phones and cares about the last 50 ms of every tap.
@@ -121,6 +125,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
 |---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 1 | 0 | | Rest; D4 parked |
+| 05 | 8+6 | 8+6 | 4+1 | 0 | | Strong, but vibration-pattern items can't run on iPhone |
 
 ### T09 · Victor
 **Bio:** sports-betting modeller who sold picks to sharps and lived on closing-line value.
@@ -151,6 +156,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 02 | 8+6 | 7+6 | 1+1 | 1 | 1 | Cast The Pot 4/4 (pick 5); second-person lane still no menu |
 | 03 | 8 | 8 | 2 | 0 | | Second-person lane: three rounds, no menu pick; keep as contrarian, aim him elsewhere |
 | 04 | 8 | 6 | 1 | 0 | | "Honesty someone can check": reached the final, cellared (Levi owns no solver) |
+| 05 | 8 | 7 | 1 | 0 | | Physical second person (palm, guest) |
 
 ### T11 · Sora
 **Bio:** former sushi apprentice and Brazilian jiu-jitsu brown belt who thinks about slow, coach-awarded rank.
@@ -182,6 +188,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 02 | 8 | 8 | 3 | 1 | 1 | New this round; solo endorsement (pick 6). Keep |
 | 03 | 8 | 7 | 1 | 0 | | One item dropped (pre-action brake breaks the ruling) |
 | 04 | 8 | 4 | 1 | 0 | | Half merged into others (too close, calibration); refeed next |
+| 05 | 8+6 | 7+5 | 2+2 | 0 | | Kitchen seat found unused keys.js / pre-action layer |
 
 ## Round 02 lineup (focus: top pair, four callers, at every stage; the coach fades)
 T02 Kenji (first-bite, opus; diet + Sekiro Mikiri counter) · T03 Ada (kitchen, opus; + chess.com key moments) · T04 Priya (regular; + Pimsleur) · T05 Dale (street; + sim freeze-and-reposition) · T10 Mo (street, contrarian; + sports-radio second-guess, table talk) · T11 Sora (regular, opus; + Go tsumego) · T12 Wren (first-bite, new). Resting: T01 (refeed pending), T06, T07, T08, T09.
@@ -195,22 +202,26 @@ T02 Kenji (first-bite, opus; + Stardew shipping bin, Elden Ring grace) · T03 Ad
 ## Round 04 lineup (focus: direction 5, "What only we know")
 T02 Kenji (first-bite, opus; + Into the Breach intents, Obra Dinn threes) · T03 Ada (kitchen, opus; + Lichess cloud eval depth, Wikipedia citation needed / quality scale) · T04 Priya (regular; REFEED: Syzygy tablebases, Tufte data-ink, FDA nutrition label) · T09 Victor (street; + 538 forecast bands, Morningstar ratings) · T10 Mo (street, contrarian; + Beyer figures, Consumer Reports, 2+2 solver threads) · T11 Sora (regular, opus; + Michelin inspectors, sommelier blind grid) · T12 Wren (first-bite; + GPS RAIM, Brier score). Resting: T01, T05, T06, T07, T08.
 
+## Round 05 lineup (focus: direction 4, "Thumb-only, one-handed"; live app at 393x852)
+T02 Kenji (first-bite, opus; + Vampire Survivors stick, Clash Royale tray, Hades buffer) · T04 Priya (regular; Hoober thumb zones, Things 3 Magic Plus, Reachability, Fitts) · T05 Dale (street; neighbors GGPoker/Stars/WSOP; + dark cockpit, HOTAS) · T07 Hal (first-bite, opus; REFEED: Alto's Odyssey, Monument Valley, park detent) · T08 Juno (first-bite; + Marvel Snap, slide-to-unlock, HD rumble) · T10 Mo (street, contrarian; + pass-and-play, couch drop-in, one-handed parenting) · T12 Wren (kitchen; REFEED: Vim, Procreate gestures, fret markers). Resting: T01, T03, T06, T09, T11.
+
 ## Moves
 | Move | Used by | Yield by round (survived / finalists) |
 |---|---|---|
 | Deepen | T01 | R01: 13 / 1 |
-| Transplant | T02 | R01: 7 / 4 · R02: 13 / 5 · R03: 8 / 5 · R04: 7 / 1 |
+| Transplant | T02 | R01: 7 / 4 · R02: 13 / 5 · R03: 8 / 5 · R04: 7 / 1 · R05: 8 / 4 |
 | Unearth | T03 | R01: 8 / 1 · R02: 13 / 4 · R03: 12 / 6 · R04: 14 / 8 |
-| Subtract | T04 | R01: 8 / 3 · R02: 7 / 1 · R04: 6 / 1 |
-| Amplify | T05 | R01: 13 / 3 · R02: 7 / 2 · R03: 6 / 1 |
+| Subtract | T04 | R01: 8 / 3 · R02: 7 / 1 · R04: 6 / 1 · R05: 6 / 1 |
+| Amplify | T05 | R01: 13 / 3 · R02: 7 / 2 · R03: 6 / 1 · R05: 6 / 3 |
 | Tend | T06 | R01: 8 / 1 · R03: 5 / 0 |
-| Host | T07 | R01: 7 / 1 · R03: 11 / 2 |
-| Play | T08 | R01: 8 / 1 |
+| Host | T07 | R01: 7 / 1 · R03: 11 / 2 · R05: 7 / 2 |
+| Play | T08 | R01: 8 / 1 · R05: 14 / 5 |
 | Earn | T09 | R01: 8 / 2 · R04: 7 / 4 |
-| Connect | T10 | R01: 8 / 2 · R02: 13 / 2 · R03: 8 / 2 · R04: 6 / 1 |
+| Connect | T10 | R01: 8 / 2 · R02: 13 / 2 · R03: 8 / 2 · R04: 6 / 1 · R05: 7 / 1 |
 | Look back | T11 | R01: 13 / 3 · R02: 8 / 4 · R03: 8 / 4 · R04: 13 / 4 |
-| Fade | T12 | R02: 8 / 3 · R03: 7 / 1 · R04: 4 / 1 |
+| Fade | T12 | R02: 8 / 3 · R03: 7 / 1 · R04: 4 / 1 · R05: 12 / 4 |
 
 Breeder B3 (R02): 6 handed in, 6 survived, 1 finalist (Slices With Names, 3/4 in the bracket, cellared pending honest regulars).
 Breeder B4 (R03): 6 handed in, 6 survived, 3 finalists (Fog Forecast, Return The Loan, Cal Hands You The Problem), none on the menu.
+Breeder B6 (R05): 6 handed in, 5 survived, 4 finalists; I-478 The Turn Knocks Its Price on the menu.
 Breeder B5 (R04): 6 handed in, 6 survived, 4 finalists; wildcard I-395 The Last Stage Has No Key.

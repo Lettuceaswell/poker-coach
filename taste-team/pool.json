@@ -1,5 +1,5 @@
 {
- "nextId": 409,
+ "nextId": 495,
  "items": [
   {
    "id": "I-001",
@@ -9394,6 +9394,1987 @@
    "status": "cellar",
    "notes": [
     "Curator: best pull of the leaps but a planning tool; ripens when the library covers multiway turns or I-400 supplies tie shares."
+   ]
+  },
+  {
+   "id": "I-409",
+   "raw": "HOUSE-1",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "next",
+   "title": "Hold To Lock The Bet",
+   "pitch": "A quick tap on the bet button only arms it; holding it for half a second locks the amount in, so a thumb rest never puts money in.",
+   "fields": {
+    "The moment": "Levi's thumb drifts onto the bet button while he is holding a coffee, the button turns amber and says \"hold to bet 4 BB\", and he feels a small tick before the chips move.",
+    "Grows from": "the Min and All-in buttons and the raise sheet above the keyboard on the practice table, both checked by tools/table-rules.js (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "Hold-to-confirm on the bet and raise button only, with the armed state shown in the same colour as the existing button.",
+    "Only me": "no"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: adds a wait to every bet; ripens if play shows accidental bets from resting thumbs."
+   ]
+  },
+  {
+   "id": "I-410",
+   "raw": "HOUSE-2",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Thumb-Sized Everything",
+   "pitch": "Every table button, chip and quick-size tap target is at least a thumb wide, measured on a 393 by 852 phone rather than on a desktop.",
+   "fields": {
+    "The moment": "Levi taps the half-pot chip on a bus-jostled train without looking and hits it on the first try, and the sizing row never shifts under his thumb.",
+    "Grows from": "the quick chips and hero bet chip in the size row, held to the readable-text floor (>= 11 px) and the T11 action-button clearance rule in tools/table-rules.js (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A measured tap-target audit of the table screen with a 44-point floor, shown in table-shots output, and fixes only to the buttons that fail it.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: hygiene, should just be done (44 pt targets), not a headline."
+   ]
+  },
+  {
+   "id": "I-411",
+   "raw": "HOUSE-3",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "next",
+   "title": "Left-Hand Table",
+   "pitch": "One setting moves the action row, the raise sheet and the size chips to the left edge for players who hold the phone in their left hand.",
+   "fields": {
+    "The moment": "Levi switches to his left hand for the evening and every button is still under his thumb, the table itself never moves.",
+    "Grows from": "the Table section of Settings (Table / Coach / speed / auto-fold) and the raise sheet that sits above the keyboard (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A mirror flag on the action row only, with the seats left where they are, checked in table-shots for both settings.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-457",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-412",
+   "raw": "HOUSE-4",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "next",
+   "title": "Your Turn Edge",
+   "pitch": "When it is his turn, the bottom edge of the phone glows softly and gives one short buzz, so he knows to look without reading a seat label.",
+   "fields": {
+    "The moment": "Levi is half watching a cartoon, feels the single buzz, looks down, and sees the edge glow beside his own hole cards.",
+    "Grows from": "the turn-order highlight on the seats (off by default) and the sound and haptics already sent on earned beats (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A soft edge glow and one buzz on his own turn, default off, with a Settings toggle.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-440",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-413",
+   "raw": "HOUSE-5",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "next",
+   "title": "Deal The Next Hand For Me",
+   "pitch": "After a hand, the next one deals itself after a short pause, and one tap or a swipe up on the felt stops it so he can read the review.",
+   "fields": {
+    "The moment": "Levi finishes a hand with his thumb, the next cards land before his thumb has moved, and he taps once to hold the table while he reads the +BB line.",
+    "Grows from": "the end-of-hand review panel and its continue button on the practice table (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "An auto-deal toggle with a pause-on-tap rule, off by default, tested in table-shots at the end-of-hand frame.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-439",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-414",
+   "raw": "HOUSE-6",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Hands Drawer From The Bottom",
+   "pitch": "Swipe up from the bottom edge to pull out a drawer of his last hands, and swipe down to put it away without leaving the table.",
+   "fields": {
+    "The moment": "Levi wants to see the hand he lost two spots ago, thumbs up from the bottom edge, and the drawer slides up over the felt with the hand already open.",
+    "Grows from": "the Hands list and Hand review screens that open from the table today (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A bottom drawer that shows the last five hands as a list, opened and closed by a swipe, with no changes to the hand records.",
+    "Only me": "no"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: safe and expected; ripens when mid-session review is measured as friction."
+   ]
+  },
+  {
+   "id": "I-415",
+   "raw": "HOUSE-7",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Landscape Table",
+   "pitch": "Turn the phone sideways and the table opens wide, with the board in the middle and the coach line and actions on the right side for a second thumb.",
+   "fields": {
+    "The moment": "Levi lays the phone flat on his knee, the board spreads across the screen, and the grade chip sits where his right thumb already rests.",
+    "Grows from": "the table layout rules in tools/table-rules.js, which must hold at the landscape size too (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A landscape frame of the practice table, run through table-shots with the full rule set, with no portrait change.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominated; trimmed by host: landscape is a house idea with no one-thumb angle; ripens with a tablet."
+   ]
+  },
+  {
+   "id": "I-416",
+   "raw": "HOUSE-8",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Drag Your Own Action Row",
+   "pitch": "Long-press the action row and drag it up or down to the place his thumb already rests, and the position is kept for every session.",
+   "fields": {
+    "The moment": "Levi drags the row a finger-width higher on his phone, lets go, and the buttons settle where his thumb naturally lands; the next time he opens the table they are there.",
+    "Grows from": "the bottom action row and the swipe-to-fold gesture, which stays as it is (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "Vertical drag of the action row inside a fixed safe band, stored as one number in settings, with table-shots run at the two extremes.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-457",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-417",
+   "raw": "HOUSE-9",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "next",
+   "title": "Undo The Last Press",
+   "pitch": "A short toast after any fold, check or call says \"Undo\" for a few seconds, and tapping it puts the action back before the next card is dealt.",
+   "fields": {
+    "The moment": "Levi folds with a slip of the thumb, the toast says \"Undo\" for three seconds, he taps it, and the hand is back in front of him with his own two cards.",
+    "Grows from": "the swipe-to-fold gesture and the action buttons on the practice table (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "Gmail's Undo Send, a toast that stays a few seconds after Send and turns the send back into a draft",
+    "First slice": "An undo toast on fold only, reverting the action before the next street, with no record written until the hand is decided.",
+    "Only me": "no"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: not nominable — undoing a graded decision changes a grade and rewards retakes."
+   ]
+  },
+  {
+   "id": "I-418",
+   "raw": "HOUSE-10",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "next",
+   "title": "Count The Win Up",
+   "pitch": "When he wins a pot, the +BB number counts up from zero in the review panel, with a short chip sweep into the winner's seat.",
+   "fields": {
+    "The moment": "Levi wins a big pot, the chips slide across the felt into his seat, and the +BB number climbs from 0 to 14.2 while the sound plays.",
+    "Grows from": "the +BB results shown in review panels and the bet chips in each seat (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A count-up on the +BB number only in the review panel for a pot he won, with the final value unchanged and checked against the stored record.",
+    "Only me": "no"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: safest juice, no thumb angle; ripens when F.1 needs a reward beat."
+   ]
+  },
+  {
+   "id": "I-419",
+   "raw": "HOUSE-11",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Thumb Zone Map",
+   "pitch": "A one-time thumb map on first play shows which parts of the phone his thumb reaches with one hand, and the table is laid out to match it.",
+   "fields": {
+    "The moment": "On his first session he holds the phone one-handed, the map lights up the reachable band, and the buttons he was stretching for now sit inside it.",
+    "Grows from": "the first-run flow on the Table and the table-rules layout checks (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A static reach band drawn from a single hold position, tested on the 393 by 852 frame only.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-457",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-420",
+   "raw": "HOUSE-12",
+   "taster": "HOUSE",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Walk-And-Play By Ear",
+   "pitch": "The practice table runs with the screen dark: each hand is read aloud, each decision is a swipe you feel, and the grade is spoken after the hand.",
+   "fields": {
+    "The moment": "Levi is on a walk with earbuds in and the phone in his pocket; he swipes left to fold, feels the beat, and hears \"good fold, 0.4 BB saved\" a few seconds later.",
+    "Grows from": "the swipe-to-fold gesture and the sound and haptic beats on earned plays, which already carry the feel without a screen (ROADMAP F: v13-face P1 4.0)",
+    "Borrowed from": "own",
+    "First slice": "A screen-off practice mode for one street of one spot family, with the spoken grade read from the existing reveal text.",
+    "Only me": "no"
+   },
+   "branch": "A quiet table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominated; trimmed by host: a dark-screen audio table is a different product (and was the house list's); ripens if Levi wants audio-only practice."
+   ]
+  },
+  {
+   "id": "I-421",
+   "raw": "T02-1",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Tap Is Never Lost",
+   "pitch": "A tap on \"Next hand\", \"Next\" or \"Finish\" made while the table or reveal is still animating is caught and acted on the moment it is allowed, instead of being dropped.",
+   "fields": {
+    "The moment": "Levi has the toddler on his lap and taps \"Next hand\" while the river is still turning over and the pot is sliding to BTN. Today that tap would land on nothing. Instead the button's rim glows for a beat to say \"got it\", and the next deal starts the instant the slide ends. He never taps twice, and he never looks down to check whether it took.",
+    "Grows from": "The end-of-hand frame (pot slide, \"BTN wins 18.6 BB · Three Kings\", the yellow \"Next hand\" at 92,579 on the live table), the Today/Ladder reveal's \"Next\", and the placement's \"Finish\", all of which take taps only after their animation ends. It sits beside the existing pre-action row (Check/Fold · Check · Call any), which already buffers a decision. (ROADMAP F: v13-face P1, taps that do nothing per session → 0)",
+    "Borrowed from": "Hades. Attack pressed mid-dash is held in an input buffer and fires on the first frame the dash allows it.",
+    "First slice": "Only \"Next hand\" on the 8-max table. Hold one tap during the end-of-hand animation, show a 150 ms rim glow, and fire it when the animation ends. Count dropped taps before and after in a 20-hand script.",
+    "Only me": "no"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: plumbing (an input buffer); ripens when Snap Deal ships and dropped taps become the next friction."
+   ]
+  },
+  {
+   "id": "I-422",
+   "raw": "T02-2",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Hand Tray Never Moves",
+   "pitch": "Every answer set in the app (table actions, Today, Drills, check-up, placement, Ladder drills) sits in one fixed tray at the bottom of the phone, at the same height every time, so the thumb learns one place.",
+   "fields": {
+    "The moment": "On the couch, Levi's thumb hangs over the bottom of the glass between Today spots. The spot's text runs long or short, but Fold / Call / Raise / Raise land under the same thumb every time, and so do \"Nothing yet / A draw / A weak pair / One decent pair\" on rung 1. Each answer is a thumb press, not a thumb hunt.",
+    "Grows from": "Measured at 393x852 on the live app, the answer rows wander. Placement answers start at y=593 on one spot and y=642 on the next, with All-in down at 766. Drills answers sit at 704–818. The Ladder rung-1 drill puts its four answers at about y=266–328 over an empty lower half (pack 05-rung1-drill-spot). The table row is at 579–641. \"Stop\" is up at the top-left (18,64) on every study screen. (ROADMAP F: v13-face P1, answer rows inside the bottom thumb zone → every study screen)",
+    "Borrowed from": "Clash Royale. The four-card hand tray is the same strip in every match and every arena, and only the arena above it changes.",
+    "First slice": "Dock the Ladder drill's answer row and its Hint into the same bottom tray Drills uses, keeping every button. Then check that the tray's top edge is the same y on 10 random Today spots.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-423",
+   "raw": "T02-3",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "next",
+   "title": "One Thing On Select",
+   "pitch": "Levi picks one study action, such as \"next Today spot\", \"Warm-up\" or \"the leak drill\", and it lives under one small pocket button in the same bottom corner of every screen, one press from anywhere.",
+   "fields": {
+    "The moment": "He finishes a hand at the table and wants his two-minute Warm-up before he sits for the night. Instead of back, All tools, then scrolling to \"BEFORE YOU SIT DOWN\", his thumb taps the little pocket in the corner and the Warm-up opens. Two weeks later he moves the pocket to \"the leak drill\", the way you'd swap the Bike for the Itemfinder.",
+    "Grows from": "The All tools list, where on the live phone Warm-up sits at y≈872, Drills at 1024, Ladder at 1205 and Concepts at 1331, all below the first screen. It also uses the corner slots the table and Home already keep at the bottom edge (the 44x44 controls at 6 and 343 along the bottom). (ROADMAP F: v13-face P1, taps from any screen to his usual study action → 1)",
+    "Borrowed from": "Pokémon Gold/Silver and Platinum. One key item is registered to Select and used with one press from anywhere in the overworld, with no menu.",
+    "First slice": "A long-press on any All tools card registers it, and one fixed bottom-right pocket on Home, the table end-of-hand frame and the Today set-end opens it.",
+    "Only me": "yes"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: navigation, not table feel; ripens once study screens share the tray (I-422)."
+   ]
+  },
+  {
+   "id": "I-424",
+   "raw": "T02-4",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Drag The Bet Onto The Felt",
+   "pitch": "Besides tapping, he can drag the Raise/Bet button up onto the felt, where a see-through chip in front of his own seat grows with how far he drags, and letting go bets that size. Dragging it back down onto the buttons cancels it.",
+   "fields": {
+    "The moment": "Facing the BTN's 6 BB, Levi presses \"Raise 12BB\" and slides his thumb up toward the pot. A ghost chip sits in front of his seat reading 18 BB, then 24 BB, and the size chips (Min · 2.5x · … · All-in) light as he passes their mark. He changes his mind, pulls the thumb back down onto the button row, and the ghost fades with nothing bet.",
+    "Grows from": "The table's Raise button (166,579) and its size row (Min 2.5x 3x 4x Pot All-in at y=535), the hero's bet chip, and the table-rules T2–T4 chip rules: the ghost always sits in front of the hero's own circle. Every button stays and Min and All-in are still offered. (ROADMAP F: v13-face P1, bets made with one thumb motion; mis-sized raises undone before commit)",
+    "Borrowed from": "Clash Royale. A dragged card shows a see-through ghost troop where it will land, and dragging it back into the hand cancels the play with no elixir spent.",
+    "First slice": "On the 8-max table only, a drag from Raise snaps the ghost chip to the existing size-row stops. Release commits the same action the tap would have sent, and a drag back cancels. Then run table-shots in every look with 0 breaks.",
+    "Only me": "no"
+   },
+   "branch": "Size with one motion",
+   "echoes": [
+    "T12",
+    "T07"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-425",
+   "raw": "T02-5",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The Stick Lands Under Your Thumb",
+   "pitch": "Touching anywhere in the lower part of the table drops a small ring right under the thumb: slide left to check or call, right to bet or raise at the chosen size, and up to fold. The ring sits wherever the thumb landed, not in a fixed spot.",
+   "fields": {
+    "The moment": "Levi's thumb rests on his own 8♦6♥ because that's where it falls. He presses, a faint ring with \"Call 6 · Raise 12 · ↑ fold\" blooms right there, and he slides right. He never reached for the row above the cards. At Stage 1 the full button row is still lit above it, unchanged.",
+    "Grows from": "On the live phone the hole cards and hero box take the lowest band (y≈657–830), where a resting thumb naturally lands, while the action row sits above them at 579–641. It also builds on the existing swipe-up-to-fold on the cards (\"swipe up to fold\"): up stays fold. (ROADMAP F: v13-face P1, actions taken without the thumb leaving its resting band)",
+    "Borrowed from": "Vampire Survivors (mobile). The movement stick has no fixed home; it appears where the thumb first touches and steers from there.",
+    "First slice": "A Settings toggle \"Thumb ring\" that is off by default. A press-and-slide on the hero card area maps left, right and up to the same three actions the buttons send, with no new actions. Run it through table-shots and the T13 banner rule.",
+    "Only me": "no"
+   },
+   "branch": "Size with one motion",
+   "echoes": [
+    "T05"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: close runner-up (two tasters reached it); slides on the cards compete with swipe-to-fold; ripens if lateral slides prove safe."
+   ]
+  },
+  {
+   "id": "I-426",
+   "raw": "T02-6",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Hold For The Ladder Map",
+   "pitch": "In any Ladder drill or Today spot, holding the thumb on the bottom edge brings up a small map of his Ladder climb over the spot, and letting go drops it, so he can see where he stands without leaving the question.",
+   "fields": {
+    "The moment": "Drill 5 of 8 on rung 11, \"One pair: call small bets, fold big ones\". Levi wonders how close the checkpoint is. He holds the bottom edge, and a dim map slides up: rung 11 glowing, 4 of 8 drills inked in, the checkpoint pin, and rung 12 \"Bet size by hand strength\" still blank. He lifts his thumb and he's back on the spot, which never moved.",
+    "Grows from": "The Ladder list (\"1 Know what you have … 13 With more players, bluff less\", \"Open: checkpoint 6 of 8 to climb\", \"Locked · you can test out\") and the drill header \"Drill 1 of 8 · Know what you have\". Today it takes Stop, back and a scroll to see this. (ROADMAP F: v13-face P1, mid-set exits to check progress → 0)",
+    "Borrowed from": "Hollow Knight. The Quick Map: hold one button and the map shows over play, you keep your place, and you let go to return.",
+    "First slice": "A hold of 300 ms or more on the bottom tray in Ladder drills opens a read-only sheet with the current rung, its drill pips and the next rung's name. Release closes it, and nothing it shows changes.",
+    "Only me": "yes"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Ladder-side, not table feel; ripens when mid-drill exits are measured as a leak."
+   ]
+  },
+  {
+   "id": "I-427",
+   "raw": "T02-7",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Four Keys, Every Room",
+   "pitch": "The app gets one fixed four-slot verb map: the same four positions mean \"safest / middle / strongest / more\", whether that is Fold · Call · Raise · sizes at the table or the four answers of a Today spot. On desktop at 1366 and on a Bluetooth gamepad it maps to four keys or face buttons, so the whole app plays one-handed from the couch on the TV.",
+   "fields": {
+    "The moment": "Saturday night, laptop on the TV, Levi on the couch with one hand on a cheap gamepad and the other on his coffee. On the table, the left face button folds. On the Today spot that follows it, the same button is \"Fold\" again, and on rung 1 it is \"Nothing yet\", the humblest answer. He gets through a 13-spot Today set and 20 hands without touching the trackpad.",
+    "Grows from": "The four-answer layouts already in the app: Today's Fold / Call 9 BB / Raise to 22.5 / Raise to 31.5, the placement test's Check / Bet 34% / Bet 66% / Bet 100%, rung 1's Nothing yet / A draw / A weak pair / One decent pair, and the table's Fold / Call / Raise / ↑. They line up from passive to aggressive but are drawn as different grids on each screen. The desktop shots (pack *-desktop, 1366x768) are the same screens, wider. (ROADMAP F: v13-face P1, desktop and couch-TV sessions with no pointer)",
+    "Borrowed from": "Hades on a controller. Attack, special, cast and dash keep the same face button in every room, every weapon and every boss, so the hands never relearn.",
+    "First slice": "Keys 1–4 on desktop map to the four slots in left-to-right, passive-to-aggressive order on the table, Today and the Ladder drill, with a tiny key hint on each slot. Gamepad buttons follow through the Gamepad API.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-428",
+   "raw": "T02-8",
+   "taster": "T02",
+   "round": 5,
+   "horizon": "leap",
+   "title": "One Run Under One Thumb",
+   "pitch": "One press on Home starts a \"run\" that braids table hands, Today spots and his next Ladder drill into one unbroken stream under one thumb. Between pieces a three-card pick (\"a hand / a spot / a drill\") pops up the way a level-up does, and there are no menus until the run ends.",
+   "fields": {
+    "The moment": "Levi presses the big yellow button with his coffee hand busy. He plays four hands, and a three-card pick slides up: \"Cal's table · Today spot 5 · Rung 11 drill 3\". He thumbs the drill, then two more hands, then a pick again. Twelve minutes later the run ends on one screen: hands played, spots answered and rungs inked. He never once used Back or All tools.",
+    "Grows from": "The Home button \"CHASE CAL / about 6 min\", the Today set-end buttons (SEE IT ON THE ROAD / Play at the ClubWPT table / Again / Leak card), and All tools as the only way between rooms. Every number in the run is the same grade the rooms already give, and nothing is mixed: each piece keeps its own Balanced or vs this table record. (ROADMAP F: v13-face P1, room switches per session through menus → 0)",
+    "Borrowed from": "Vampire Survivors. A run is one unbroken half hour steered by one thumb, and the only pause is the level-up card choice, which arrives in the flow.",
+    "First slice": "\"Start a run\" on Home alternates 3 table hands with 2 Today spots for 3 cycles. The three-card pick is the only screen between them, and the run ends on the existing Today set-end panel.",
+    "Only me": "no"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the biggest opener in the pool and his \"play a few hands or a fun lesson-style activity\" made into a session, but it's in Snap Deal's branch, and it's better built on top of picks 1 and 4 than before them · ripens when the tray and Snap Deal ship. Then a run's hands snap, its spots and drills sit in the same tray, and the only screen between pieces is the three-card pick. First in line for the next round's leap."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-429",
+   "raw": "T04-1",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Pull The Lid Down",
+   "pitch": "A short pull-down on the empty felt slides the whole top bar (back, Analysis, blinds/units, gear) down to the thumb, and a release sends it home.",
+   "fields": {
+    "The moment": "Levi, coffee in the left hand, wants Analysis after a bad pot; his thumb cannot reach the top-left pill without his grip shifting. He drags down on the empty felt, the four top controls ride down to just above the buttons, he taps Analysis, and the table snaps back up when he lets go. Nothing about the table changed, and nothing was hidden from a beginner: the bar was always there, it just came to him.",
+    "Grows from": "the top bar on the phone table (back arrow, Analysis, ClubWPT, BB units, gear) at the 393x852 layout, which table-rules T8 keeps clear of seats (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Apple Reachability (pull the top of the screen down to the thumb) and Hoober's thumb-zone maps (top corners are the hardest reach)",
+    "First slice": "On the live table only, a 120 px downward drag on the felt translates the top bar down by that amount and back on release; seats and chips do not move, so T1-T12 still pass.",
+    "Only me": "yes"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: top bar rarely used mid-session; ripens if Analysis becomes a frequent mid-hand tap."
+   ]
+  },
+  {
+   "id": "I-430",
+   "raw": "T04-2",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "next",
+   "title": "Ghost Chips Until Thumb Lands",
+   "pitch": "The size chips (Min, 3x, 4x, 5x, All-in) sit at low weight until the thumb touches Bet or Raise, then brighten under the finger as the one place to slide.",
+   "fields": {
+    "The moment": "Levi faces a flop bet; the screen shows Call and Raise with a faint row above them, nothing shouting. He lays his thumb on Raise and the row lights up; sliding to 3x and lifting commits it, the way Things 3's plus drops into a list. The row was never gone, so a beginner can read every size, but the resting screen is down to Fold, Call, Raise.",
+    "Grows from": "the size-chip row above the action buttons (\"Min 3x 4x 5x All-in\") on the flop-facing-a-bet screen, plus the \"Min and All-in always offered\" rule in tools/table-rules.js (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Things 3 Magic Plus (the one button you drag onto its destination, with the destinations woken only by the touch)",
+    "First slice": "Drop the chip row's opacity and saturation to 35% at rest (Min and All-in stay legible and tappable), and on touchstart over the Bet or Raise button raise it to full and let a slide pick the nearest chip.",
+    "Only me": "yes"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: one build with pick 5 (press Raise, slide to a size). Its own part is dimming the chip row to 35% at rest, which comes close to hiding Min and All-in from a beginner, and the heat judge flagged exactly that · ripens as pick 5's highlight (chips brighten under the drag), with resting dimness only from Stage 3 up, if at all."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-431",
+   "raw": "T04-3",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Hint Retires Itself",
+   "pitch": "The small \"swipe up to fold\" line under the Call button disappears for good after he has swiped to fold three times.",
+   "fields": {
+    "The moment": "In week one Levi sees \"swipe up to fold\" under Call and uses it. By week three his thumb swipes without reading, and the grey line that has sat between the buttons and his cards for 300 hands is simply gone, leaving a clean strip above the cards. He never notices it leave; he would only notice if it had stayed.",
+    "Grows from": "the \"swipe up to fold\" hint under the action buttons on the phone table (the swipe-to-fold gesture stays) (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Anki's minimum-information principle (a hint that has done its job is noise) and Duolingo's fading of scaffolding once a skill is shown",
+    "First slice": "A device-local counter of swipe-folds; at 3 the hint element is not rendered, and a \"Show hints again\" line in settings brings it back.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-469",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-432",
+   "raw": "T04-4",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "next",
+   "title": "Only The Live Seats Speak",
+   "pitch": "When it is his turn, seats that already folded fade to a quiet ghost and lose their label, so the pot, the bettor and his cards are the whole picture.",
+   "fields": {
+    "The moment": "A hand with five folded seats: UTG, BB, HJ and BTN ghosted with FOLD tags crowding the felt. Levi's turn comes and the folded faces drop to a faint outline, FOLD labels gone, leaving the CO who bet, the pot and his own cards. His thumb has one thing to read before it moves. Tap a ghost and the label comes back, so nothing is lost.",
+    "Grows from": "the folded-seat avatars with FOLD tags around the table (UTG, BB, HJ, BTN in the 3-bet-pot screen); T1-T3 positions and bet chips stay where they are (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Chessable's MoveTrainer (the board shows only what the one move needs) and Brilliant's one-interactive-per-screen lessons",
+    "First slice": "Seats with folded status get opacity 0.25 and no \"FOLD\" tag while it is his turn; tapping one restores it for the street. Text size of remaining labels stays at or above 11 px (T7).",
+    "Only me": "no"
+   },
+   "branch": "A quiet table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: declutters only; ripens with I-437 as one quiet-table system."
+   ]
+  },
+  {
+   "id": "I-433",
+   "raw": "T04-5",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The Verdict Sits On The Button",
+   "pitch": "After a hand, one line of verdict sits directly above \"Next hand\" where his thumb rests, and the rest of the recap folds behind a pull-up.",
+   "fields": {
+    "The moment": "The hand ends: five lines of text in the mid-screen (who won, you lost, mistake, which street), far from the thumb. Levi's thumb is already hovering over the yellow button, so one short line lands right above it: \"Flop raise cost 33 BB. Fold next time.\" A thumb-length pull on that line opens the other four. Review stays in review, grades stay chips.",
+    "Grows from": "the end-of-hand block (\"BTN wins 198.5 BB\", \"You lost 95.5 BB\", \"Mistake: flop raise\", \"River: MISTAKE\") above the Next hand button (ROADMAP F: P1 4.0, frictionless; the grade chips stay review-only)",
+    "Borrowed from": "Fitts's law (put the information target next to the pointer) and Chessable's one short comment under the move",
+    "First slice": "Show the existing mistake line only, adjacent to Next hand; the remaining lines move into a pull-up drawer with identical text.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: only moves text; ripens when the recap is shortened anyway."
+   ]
+  },
+  {
+   "id": "I-434",
+   "raw": "T04-6",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Close Bar At The Bottom",
+   "pitch": "Every full-screen tool page (All tools, Progress, Analysis, Library) gets one wide close bar docked at the bottom edge, and its top-left arrow and top-right X retire.",
+   "fields": {
+    "The moment": "Levi on the couch opens Progress to see whether the line is climbing. He reads, and without moving his grip his thumb taps a bar across the bottom that says \"Back to the table\". The page used to have two top corners, an arrow and an X, both doing the same job in the farthest places from his hand.",
+    "Grows from": "the Progress screen's duplicate top ← and ✕, and the \"← Road\" back on All tools (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Hoober's thumb-zone research (top-left is the worst reach for a right thumb) and iOS sheet patterns that put the primary dismiss near the bottom",
+    "First slice": "On Progress only, replace the two top controls with one bottom bar; edge-swipe back also works.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: ordinary; ripens as part of I-422's shared tray."
+   ]
+  },
+  {
+   "id": "I-435",
+   "raw": "T04-7",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Couch Table",
+   "pitch": "A \"couch mode\" squeezes the whole table into the lower 60% of the screen so every tappable thing sits in the thumb's arc, and the top 40% shows one line from the coach.",
+   "fields": {
+    "The moment": "Levi, a toddler on his lap, plays with the phone barely held. The felt has shrunk to the bottom, seats are closer together, the board and his cards in the arc, and above it a calm line: \"Pot 41. CO bet 6.5.\" Nothing tappable is above the middle of the screen. He plays 20 hands without moving his wrist.",
+    "Grows from": "the phone table layout rules in tools/table-rules.js (seats, chips, board, hero box) that already define a legal arrangement, restated in a shorter frame (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Apple Reachability (permanently move the screen toward the thumb) and Fitts's law",
+    "First slice": "A settings switch that scales the table container to 60% height anchored to the bottom, with the table-shots checker run in that look; ship only with 0 breaks.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: risks table-rules and a dead top 40%; ripens as a setting inside I-457 that passes table-shots."
+   ]
+  },
+  {
+   "id": "I-436",
+   "raw": "T04-8",
+   "taster": "T04",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Which Hand Is Free",
+   "pitch": "The table notices which hand is holding the phone from where taps land, and offers to mirror the layout for the other thumb.",
+   "fields": {
+    "The moment": "Levi switches the coffee to his right hand and the phone to his left. His taps now fall left of center and miss the right-hand hero box area; the table slides a quiet \"Mirror for your left thumb?\" over the Next hand button. One tap and the hero box and Fold swap sides, nothing else about the hand changes.",
+    "Grows from": "the hero box (right) and cards (left) bottom row and the action row on the phone table (ROADMAP F: P1 4.0, frictionless)",
+    "Borrowed from": "Hoober's finding that people switch hands mid-task (about 1 in 5 hold-and-swap) and own",
+    "First slice": "A manual \"Left-thumb layout\" toggle in settings that flips the hero box and cards; detection comes after.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-457",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-437",
+   "raw": "T05-1",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "next",
+   "title": "Lights Out Between Turns",
+   "pitch": "When it is not his turn the table dims to a quiet dark, and the only lit things are the seat on the move and his own cards; when the action reaches him, the buttons and his ring light up.",
+   "fields": {
+    "The moment": "Levi has a coffee in one hand and the toddler is bouncing on his knee; he glances away while four bots act. When he looks back, the table is dark except the gold ring on his seat and three lit buttons, so he knows in a quarter second that it is his call. He never scans for a highlight.",
+    "Grows from": "the table's turn-order highlight (off by default) and the idle top half of the felt in the 393x852 table; all dimmed text stays >= 11 px so tools/table-rules.js T7 holds (ROADMAP F: P1 table feel)",
+    "Borrowed from": "aircraft \"dark cockpit\" philosophy: annunciator panels stay dark in normal flight and a light means something needs the pilot",
+    "First slice": "On the phone table, fade seat labels, last-action text and the top bar to about 40 percent while the hand is waiting on a bot, and snap them back as the hero's buttons light.",
+    "Only me": "yes"
+   },
+   "branch": "A quiet table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: close second; it's the base layer I-478 needs, build it first when I-478 is picked."
+   ]
+  },
+  {
+   "id": "I-438",
+   "raw": "T05-2",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "next",
+   "title": "Same Slot Every Street",
+   "pitch": "Fold/Check, Call, and Raise always sit in the same third of the screen on every street, so the thumb learns where each is and stops reading the labels.",
+   "fields": {
+    "The moment": "Levi is on the river with the screen tilted toward the toddler and he does not look down: his thumb is already on the left third because that is where \"get out\" lives, and on the right third because that is where \"put chips in\" lives. The label changes from Fold to Check; the slot does not.",
+    "Grows from": "the action row (Fold, Call 1BB, Call any) and the Min / All-in size row on the table; all buttons stay, Stage 1 keeps every one, Min and All-in always offered (ROADMAP F: P1 table feel)",
+    "Borrowed from": "HOTAS: a throttle lever is never relocated, only its setting changes, so muscle memory carries every flight",
+    "First slice": "Pin Fold-or-Check to the left third and the raise button to the right third across all streets at 393 wide, with a measurement that the three slot centres never move.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: table row already near the thumb; ripens if a measurement shows slots wander by street."
+   ]
+  },
+  {
+   "id": "I-439",
+   "raw": "T05-3",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "next",
+   "title": "Snap Deal",
+   "pitch": "The instant Levi folds, the table deals the next hand under his thumb while the rest of the old hand plays out small and dim in the corner.",
+   "fields": {
+    "The moment": "He flicks a trash hand away and, before the card has stopped sliding, new cards are already landing in front of him; the old pot finishes quietly as a one-line ghost at the top. He gets to his next real decision in two seconds instead of twenty.",
+    "Grows from": "swipe-to-fold and the auto-fold setting (Settings: Table / speed); the fold motion is the app's cleanest gesture, so this makes it more frequent (ROADMAP F: P1 table feel)",
+    "Borrowed from": "GGPoker Rush & Cash snap-fold: fold and the next hand is dealt at once, the old hand is gone from your attention",
+    "First slice": "After a swipe-fold, start the next hand immediately and show the old hand's result as a one-line ghost, with the Hands list still holding it complete.",
+    "Only me": "no"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-440",
+   "raw": "T05-4",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Your Light",
+   "pitch": "One single colour on the edge of the whole screen means \"the table is waiting on you\", and it goes out the instant he acts, so he can look away and be called back by a light.",
+   "fields": {
+    "The moment": "Levi is stirring a pot on the stove with the phone propped on the counter. A soft ring pulses at the screen edge, a small haptic taps, and his thumb comes down on the Call button without him finding his place first. When he acts, the edge goes dark and the table is quiet again.",
+    "Grows from": "the existing earned-beat haptics (v118, v121) and the gold seat ring on the loose table (ROADMAP F: P1 table feel)",
+    "Borrowed from": "cockpit master-caution light: one light, one meaning, silent until needed",
+    "First slice": "A screen-edge glow plus one haptic tick that turns on only when the hero is to act and off on the tap, with no hints in it.",
+    "Only me": "yes"
+   },
+   "branch": "A quiet table",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: one cue with pick 3. It's the silent-mode face of \"the table is waiting on you\" (edge glow plus one tick), and the same branch · ripens with pick 3, shipped together as the version used when the phone is on silent."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-441",
+   "raw": "T05-5",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Stick",
+   "pitch": "He puts his thumb anywhere on the lower felt and slides: up raises through size stops, left folds, right calls, and lifting the thumb at a stop commits, so one gesture is a whole decision.",
+   "fields": {
+    "The moment": "Levi's thumb goes down once. He slides up past Min, 2.5x, 3x, and feels a tick at each, pauses at Pot, and lifts: the raise is in. It took one touch, with no tap, no sheet and no second hand. The buttons are still all there for anyone who prefers them.",
+    "Grows from": "the raise sheet, the size row (Min / 2.5x / 3x / 4x / Pot / All-in) and swipe-to-fold; Min and All-in remain the two ends (ROADMAP F: P1 table feel)",
+    "Borrowed from": "HOTAS stick-and-throttle: one hand, one input carries several axes, and a detent under the thumb says where it is",
+    "First slice": "One axis only, vertical slide on the hero box that picks a size and commits on lift, shipped beside the existing buttons.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-425",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-442",
+   "raw": "T05-6",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "next",
+   "title": "Held Breath",
+   "pitch": "When the last chips go in with cards still to come, the table goes dark except the pot and the live seats, the board waits a heartbeat, and then the card turns.",
+   "fields": {
+    "The moment": "Levi has shoved top pair into a station and calls; the felt dims, the two faces still in glow, the pot big in the middle, one slow thud in the phone. The turn card lands in the quiet. The loudest second of the table now looks like the loudest second.",
+    "Grows from": "the all-in runout and the pot line at the centre of the felt, plus the existing sound and haptics on earned beats (ROADMAP F: P1 table feel)",
+    "Borrowed from": "ClubWPT/PokerStars all-in runout drama and a cockpit's quiet before a critical call-out",
+    "First slice": "On an all-in with cards to come, dim everything but the pot and live seats, hold 600 ms, then deal each runout card with a single beat.",
+    "Only me": "no"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: second all-in drama beat beside I-456; ripens once the reveal is built."
+   ]
+  },
+  {
+   "id": "I-443",
+   "raw": "T05-7",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Draw Your Thumb",
+   "pitch": "On first sit-down he sweeps his thumb once across the screen, and the table learns his reach and puts the buttons and size stops where that thumb lands, for either hand.",
+   "fields": {
+    "The moment": "Levi draws one arc with his thumb on the couch and the three buttons slide a little left and up to where it rests; the next night, with the phone in his left hand, he redraws it and everything mirrors. Nothing is hidden; the buttons are only moved.",
+    "Grows from": "the Settings Table options (Loose table / Tight table, speed) and the action row at y579-641 which currently sits mid-screen (ROADMAP F: P1 table feel)",
+    "Borrowed from": "HOTAS: controls are placed where the pilot's hand falls, and cockpit seats are adjusted to the person",
+    "First slice": "One sweep, stored as one number, that nudges the action row between two heights and flips it for left-handed use.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-457",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-444",
+   "raw": "T05-8",
+   "taster": "T05",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Hand On Your Lock Screen",
+   "pitch": "One practice hand waits as a notification with Fold, Call and Raise buttons, so a decision takes ten seconds anywhere with the phone still locked.",
+   "fields": {
+    "The moment": "Levi is in the kitchen and the phone buzzes: \"King-3 suited, BTN, facing 1BB.\" He presses Fold or Call on the lock screen and a second later the result and one line from the coach arrive. The toddler is still in his other arm.",
+    "Grows from": "the Warm-up (pre-session, fills in the table he is about to play) and the coach reveal; practice table only, never the real site (ROADMAP F: P1 table feel)",
+    "Borrowed from": "Rush & Cash's one-decision-at-a-time rhythm, and aircraft checklists that fit a single glance",
+    "First slice": "A scheduled notification carrying one dealt preflop hand with two action buttons and a reply that opens the reveal.",
+    "Only me": "no"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a PWA can't reliably put action buttons on an iPhone lock-screen notification, and there's no push sender yet (his palate parks notifications until one exists) · ripens as his already-accepted single daily reminder at a time he picks, opening one Warm-up hand in the app, once a push sender exists."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-445",
+   "raw": "T07-1",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Park Notch",
+   "pitch": "Pull the table down with one thumb until it clicks into \"Parked\", and the hand you are in waits exactly where you left it.",
+   "fields": {
+    "The moment": "Levi is on the flop with J♣2♣ when the baby monitor crackles. He drags his thumb down anywhere on the felt, feels one hard haptic click like a gear going into park, and the felt dims under a \"Parked\" plate with his two cards turned face down. He puts the phone on the couch arm knowing nothing moved.",
+    "Grows from": "The top-left back arrow on the table (y 10, the corner farthest from a right thumb). Today, tapping it mid-hand drops the J♣2♣ flop hand without a word: Home opens, and Play deals a new hand to a new table at 100 BB. Today's practice already \"picks up at item 2\"; the table has nothing like that. (ROADMAP F: v13-face P1 4.0, the leaving-mid-hand step)",
+    "Borrowed from": "The gearshift park detent: one notch you can find blind, with a feel you can't miss, and the car stays put until you shift out.",
+    "First slice": "A pull-down past 120 px on the felt (and Space-hold on desktop) freezes the game object in memory, shows the Parked plate with one haptic, and pulling up again resumes the same hand. Nothing gets written to the ledger until the hand really ends.",
+    "Only me": "yes"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [
+    "T10"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-446",
+   "raw": "T07-2",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "next",
+   "title": "One Press, All The Way",
+   "pitch": "One tap on \"Last hand\" plays this hand out and then sets him down on the leaving screen, so he never has to watch for the right moment to go.",
+   "fields": {
+    "The moment": "The toddler stirs, but Levi has K♥A♠ and wants to finish. He taps \"Last hand\" once, the button glows like a window switch held down, and he plays on. When the pot is pushed, the chairs fold back by themselves and the leaving card is waiting, with no second tap and no new hand dealt behind his back.",
+    "Grows from": "The pre-action row (Fold / Call 1BB / Call any) and the \"Check/Fold\" checkmark state that already lets one tap arm a choice ahead of time. \"Last hand\" is the same kind of armed tap, for leaving. (ROADMAP F: v13-face P1 4.0, leaving without a stray hand)",
+    "Borrowed from": "A car's one-touch auto-down window: one firm press and the glass travels all the way, and your hand is free.",
+    "First slice": "A \"Last hand\" toggle in the table's gear sheet. While it is armed, the deal of the next hand is skipped and the app goes to Home's existing after-session moment.",
+    "Only me": "yes"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Park Notch covers the moment; ripens if he wants a clean finish-then-leave after parking exists."
+   ]
+  },
+  {
+   "id": "I-447",
+   "raw": "T07-3",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "next",
+   "title": "Three-Beat Catch-Up",
+   "pitch": "When he picks a parked hand back up, the last three actions replay as three quick chip slides before his buttons wake, so he takes the hand back in without reading anything.",
+   "fields": {
+    "The moment": "Forty minutes later, coffee cold, Levi lifts the phone. The Parked plate lifts and in about two seconds he sees UTG's chip slide in, CO's slide in, and the BTN's 5.5 bet with its \"50%\" land. Then his own seat rings gold and the Check/Bet row lights up under his thumb. He knows the hand again before he has read a word.",
+    "Grows from": "The bet chips with BB and % that sit in front of each seat (table-rules T3/T4/T6), and the per-seat last-action tags (CALL / RAISE / CHECK). Every chip keeps its own seat and stays clear of the board, so the replay keeps every layout rule. (ROADMAP F: v13-face P1 4.0, re-entry time)",
+    "Borrowed from": "own",
+    "First slice": "On resume, re-animate the last three entries of the hand's action list with the existing chip-slide animation at 2x speed, with the action buttons disabled until the last chip lands.",
+    "Only me": "no"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [
+    "B6"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: follow-on to I-445 (B6 reached it too); ripens when parked hands ship."
+   ]
+  },
+  {
+   "id": "I-448",
+   "raw": "T07-4",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The First Ten Seconds Teach It",
+   "pitch": "The very first hand at the table teaches tap, swipe up to fold and hold to size with three wordless thumb ghosts, the way Alto's teaches jump and backflip.",
+   "fields": {
+    "The moment": "A new player sits for the first time with a coffee in his other hand. Only his two cards are lit. A faint thumb ghost flicks them upward once and they sail into the muck on a dead hand, then a ghost presses and holds the up-arrow and a chip swells. By his second hand he has folded with a flick and never read \"swipe up to fold\".",
+    "Grows from": "The small \"swipe up to fold\" caption under the hero cards, and the first-open table (02-table-sit) that teaches nothing about touch. All Stage 1 buttons stay on screen, and nothing hints at what to play; the ghosts only show how a thumb moves. (ROADMAP F: v13-face P1 4.0, time to first one-thumb fold)",
+    "Borrowed from": "Alto's Odyssey's opening: the board in your hand, one touch, and the first jump and first backflip are taught by doing it in the first ten seconds, with no text.",
+    "First slice": "On the first table visit only, a 1.2 s looping thumb-ghost over the hero cards on a hand the bots have already folded to him in a dead spot (say his BB walk). It disappears for good after his first real swipe.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: plays once on first visit; ripens with a new-player path or a second user."
+   ]
+  },
+  {
+   "id": "I-449",
+   "raw": "T07-5",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Hold To Grow The Bet",
+   "pitch": "Press and hold the raise button and his bet chip grows out of his seat toward the pot, clicking through Min, 2.5x, 3x, Pot and All-in, and letting go opens the raise sheet set to that size.",
+   "fields": {
+    "The moment": "Levi has top pair facing a check. He presses the up-arrow and holds, and the chip swells in front of his seat with a click at each step: 33%, 50%, 75%. He lets go at 75% and the sheet slides up with 75% already chosen and the confirm under his thumb. He never had to lift the coffee to aim at a small chip.",
+    "Grows from": "The up-arrow button (313,579), which today opens a sheet whose gold button reads \"Type a size\" before anything is chosen, and the quick-chip row (Min / 33% / 50% / 75% / Pot / All-in). The chip row and the sheet both stay, so Min and All-in are always offered and the sheet stays above the keyboard. (ROADMAP F: v13-face P1 4.0, taps per raise)",
+    "Borrowed from": "Alto's Odyssey's hold-to-backflip: how long you hold is the only thing you say, and the board answers at once.",
+    "First slice": "Long-press on the up-arrow steps through the existing size chips every 350 ms with a haptic tick and a growing hero chip. Release opens the current sheet with that chip already chosen.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-424",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-450",
+   "raw": "T07-6",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Same Chairs When You Come Back",
+   "pitch": "When he leaves the practice table and comes back, the same faces are in the same seats, so coming back feels like sitting back down, not walking into a new room.",
+   "fields": {
+    "The moment": "Levi sat with the purple-haired UTG and the man in the green cap, got pulled away, and comes back after lunch. The green cap is still in seat two and nods with a short \"back\" tag over his circle, and the purple-haired UTG still has the 97 stack she had. It feels like the table kept his chair for him.",
+    "Grows from": "Returning to the table after the back arrow (12-return-to-table) or a reload (14-table-after-reload): every face changes, stacks reset to 100, and the table he left is gone. The faces (78) and the 40-name roster (js/roster.js) already exist; this keeps the seating, and bot types stay true. (ROADMAP F: v13-face P1 4.0, return feel)",
+    "Borrowed from": "own",
+    "First slice": "Save the seat-to-face map and the stacks in localStorage on leave and restore them on the next Play within the same day. A tiny \"back\" tag shows on each kept seat for the first hand.",
+    "Only me": "no"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-451",
+   "raw": "T07-7",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Sitting Is The Unit",
+   "pitch": "The app stops thinking in sessions and thinks in sittings, one pick-up of the phone, and every sitting, even four hands long, gets its own small arrival and its own one-line goodbye.",
+   "fields": {
+    "The moment": "Levi gets five minutes before the kid wakes and plays four hands. When he parks, the felt doesn't just go dark: one line slides up, \"Sitting 3 today · 4 hands · you made the flop fold you used to call\", and three small pips on Home show today's three sittings like rungs on a short ladder. Leaving in the middle of his day feels finished, not cut off.",
+    "Grows from": "The desktop \"THIS SESSION · Hands 1 · Net +1.5\" panel and Home's after-session moment, which only ever looks at the whole session. It reads the ledger and never writes to it. (ROADMAP F: v13-face P1 4.0, how often a short visit ends on a felt win)",
+    "Borrowed from": "own",
+    "First slice": "Mark a sitting's start and end on page open and park/hide. On park, show one line built from the existing ledger entries in that window, plus a pip row on Home.",
+    "Only me": "no"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: risks rewarding showing up; ripens once the line can be built only from decision facts."
+   ]
+  },
+  {
+   "id": "I-452",
+   "raw": "T07-8",
+   "taster": "T07",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Front Door Is A Decision",
+   "pitch": "When the phone comes up, the first thing under his thumb is a decision already waiting (the parked hand, or else one Today spot laid on the felt), and words come later.",
+   "fields": {
+    "The moment": "Levi thumbs the app open in the hallway. No road and no \"Start here\", just a felt with K♠7♦ at the bottom, the action on him, and the Check / Bet row at the height his thumb already rests. He makes one choice inside two seconds, and only then does Home rise behind it with the rival road.",
+    "Grows from": "The first-open Home (01-first-open), where the one-thumb buttons (Play ClubWPT, All tools) sit at the bottom under a tall road, and the table and Today's spot both already put their answer buttons low. The spot comes from Today's existing edge-served queue, so no grade changes. (ROADMAP F: v13-face P1 4.0, seconds from open to first decision)",
+    "Borrowed from": "Monument Valley's first minute: you are touching and moving the world before the game says anything.",
+    "First slice": "If there is a parked hand, open straight to it. If not, open on Today's next item shown on the table felt, with a one-swipe-down to reveal Home.",
+    "Only me": "no"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: replaces Home, a big restructure; ripens after I-482 is tried."
+   ]
+  },
+  {
+   "id": "I-453",
+   "raw": "T08-1",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "next",
+   "title": "Flick to the Muck",
+   "pitch": "Folding becomes a flick: how fast his thumb leaves the screen decides how far his two cards skid toward the dealer, and a slow drag that stops short springs back into his hand.",
+   "fields": {
+    "The moment": "Levi, coffee in his right hand, holds 7-2 on the couch and flicks the cards up with his thumb. They skid across the felt, spin a quarter turn and stop in a small face-down muck pile by the button with a soft slap. Last hand he dragged too lazily, the cards wobbled halfway and sprang home, and he grinned and did it properly.",
+    "Grows from": "the \"swipe up to fold\" hint and the hole-card lift on the table (the cards already go see-through under the thumb) (ROADMAP F: P1 4.0, feel of the table)",
+    "Borrowed from": "Marvel Snap card drag: release over the lane commits, release short springs back with a little overshoot.",
+    "First slice": "Add release velocity to the existing swipe: fast flick = cards travel the whole way and land on a muck pile for the rest of the hand; the fold itself and its timing stay exactly as now. Seats and chips stay clear (muck sits inside the felt, away from every bet chip).",
+    "Only me": "yes"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: sharpens settled swipe-to-fold; ripens if gesture work becomes the lane and the muck pile passes T1–T4."
+   ]
+  },
+  {
+   "id": "I-454",
+   "raw": "T08-2",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "next",
+   "title": "Slide to Deal",
+   "pitch": "The yellow Next hand button gets a shimmer that sweeps across its label, and sliding it with a thumb works as well as tapping it.",
+   "fields": {
+    "The moment": "The hand ends, the board sits there with its result, and a pale shine runs left to right across \"Next hand\". Levi drags his thumb along it without thinking, the button follows his thumb like an unlock slider, and the old cards fly away as the new ones fan in under his thumb.",
+    "Grows from": "the yellow \"Next hand\" button at the end of every hand, in the same spot where Call sat (ROADMAP F: P1 4.0, frictionless between hands)",
+    "Borrowed from": "iPhone swipe-to-unlock and slide-to-power-off: the label shimmer tells the thumb which way to go.",
+    "First slice": "One shimmer pass on the existing button after the result shows, plus a horizontal drag that fires the same Next hand tap. A tap still works; the button stays where it is.",
+    "Only me": "no"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: decoration on a button that works; ripens as a skin of Snap Deal."
+   ]
+  },
+  {
+   "id": "I-455",
+   "raw": "T08-3",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Pot In Your Thumb",
+   "pitch": "Press and hold the POT number and the phone rolls a rumble whose weight and length tell him how big the pot really is, like feeling marbles in a box.",
+   "fields": {
+    "The moment": "Levi isn't sure if the pot is a small one or a monster. He holds his thumb on the POT figure and feels a light skitter that is one chip per bet, then a thick rolling thud when the 272 BB pot from the all-in hand is there. He stops looking at the number, and the number at the table stops being the only way to know.",
+    "Grows from": "the POT readout under the board and the sound + haptics on earned beats already on the table (ROADMAP F: P1 4.0, feel)",
+    "Borrowed from": "Nintendo Joy-Con HD rumble in 1-2-Switch's marble box and ice-cube glass, where you feel how many objects are inside.",
+    "First slice": "Hold on POT plays a pattern from the true pot in BB: one tick per bet already in it, then a roll sized by log of the pot; reads only numbers already on screen and writes nothing.",
+    "Only me": "yes"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a rumble with weight and length needs vibration patterns, and iPhone Safari has one tick. Pick 3 already moved this branch's idea to the ear · ripens on a gamepad with rumble (after pick 6) or on Android, never on his iPhone."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-456",
+   "raw": "T08-4",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Showdown In Turn Order",
+   "pitch": "At showdown the cards turn over one player at a time in the order they acted, with a rising beat, his own last, and a thumb tap skips to the end.",
+   "fields": {
+    "The moment": "Levi called the river. The cards don't all flash at once: the big-bet player flips first, then the caller, each with a bigger sound, and the whole table leans in on the last flip, his own. He feels the hand end as a reveal, not a report, and taps to skip when he's done savoring.",
+    "Grows from": "the end-of-hand board with the winner's cards on his seat and the \"+7.6 BB\" winner chip (ROADMAP F: P1 4.0, feel of results)",
+    "Borrowed from": "Marvel Snap's end-of-turn reveal, where each location flips cards in a fixed order and the tension builds to the last one.",
+    "First slice": "Sequence the existing reveal by action order, 350 ms apart with a rising tick; seats and chips stay where they are, so every table rule holds.",
+    "Only me": "no"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: real juice at every hand end, but not a thumb item. Its \"his own last\" also breaks real showdown order · ripens in a juice round, sharpened to the true order (the last river bettor shows first, otherwise the first player left of the button, his own cards wherever they fall), with a tap to skip. It pairs with Snap Deal: hands he folded never stop for a reveal."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-457",
+   "raw": "T08-5",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The Table Learns Your Thumb",
+   "pitch": "After a few hands the table works out which side his thumb lives on and slides the action row, size row and hole cards toward it.",
+   "fields": {
+    "The moment": "Levi hands the coffee to the other hand and starts tapping with his left thumb. Three hands later the buttons have quietly slid a few points to the left and Call has grown a little wider, and the far corner stays reachable. He never opens settings.",
+    "Grows from": "the bottom action row (Call, Raise, the arrow) and the size row (Min 2.5x 3x 4x Pot All-in) that run edge to edge today (ROADMAP F: P1 4.0, one-handed reach)",
+    "Borrowed from": "iPhone Reachability and the Action button's idea that the phone fits the hand it is held in; the specific detail taken is that the control comes to the thumb, not the thumb to the control.",
+    "First slice": "Count tap x positions over a session in memory; if 80 percent fall left or right of centre, shift the row 12 points toward that side. Min and All-in stay on screen every time.",
+    "Only me": "yes"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [
+    "T04",
+    "T05",
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: four tasters reached it alone, and here that shows obviousness rather than pull. Buttons that slide on their own contradict pick 1's whole point, and the judges heard \"unsettling\" · ripens as a one-time \"which thumb?\" choice in Settings that mirrors pick 1's tray, with Min and All-in always on screen."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-458",
+   "raw": "T08-6",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The Session Riff",
+   "pitch": "Every tap at the table plays a note of one slow tune, so a whole session of hands comes out as a short song he can play back.",
+   "fields": {
+    "The moment": "Levi folds, folds, raises, and the notes land in a pleasant pentatonic run; a big pot makes the tune swell for two beats. After ten hands he taps a tiny speaker on Home and hears his night played back in fifteen seconds. He couldn't tell you what he won, and he wants to play another ten.",
+    "Grows from": "the sound and haptics already tied to earned beats on the table, and the after-session moment on Home (ROADMAP F: P1 4.0, play with no goal)",
+    "Borrowed from": "Tetris Effect, where every move quantizes to the music, plus Joy-Con HD rumble's idea that a touch has texture.",
+    "First slice": "Map action to a note on a fixed scale (fold low, call middle, raise high) and record the sequence in memory only; playback is a button on the after-session screen. Notes never depend on a grade.",
+    "Only me": "no"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: play tied to no decision; ripens if notes can follow decisions, never grades."
+   ]
+  },
+  {
+   "id": "I-459",
+   "raw": "T08-7",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Couch Controller",
+   "pitch": "His phone becomes a pure thumb controller for the table drawn large on the desktop or a TV, linked by scanning a code, with the phone buzzing under his thumb.",
+   "fields": {
+    "The moment": "Levi sits across the room with the 1366-wide table on the TV and his phone held low like a Joy-Con: left swipe folds, right tap calls, hold to size a raise, and the phone rumbles on chips. The coffee never leaves his other hand and the screen he stares at is the big one.",
+    "Grows from": "the existing phone table, desktop table at 1366 and the keyboard shortcuts (ROADMAP F: P1 4.0, desktop and phone feel)",
+    "Borrowed from": "Nintendo Switch Joy-Con as a controller and the phone-as-remote model of the Wii U gamepad.",
+    "First slice": "Two pages on the same home Wi-Fi pass actions to each other with a one-time code; the phone sends only fold/call/raise-size taps, and the desktop plays the hand as it does today.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: needs device pairing; I-427's gamepad route gets the couch scene without it."
+   ]
+  },
+  {
+   "id": "I-460",
+   "raw": "T08-8",
+   "taster": "T08",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Lap Mode",
+   "pitch": "A tiny toddler-safe toy table opens when the phone is grabbed by little hands, so the real hand pauses and random taps only make chips clink and faces giggle.",
+   "fields": {
+    "The moment": "Levi's child grabs the phone mid-hand. He shakes it once, the table swaps for a soft playroom where every tap makes a chip stack and a face grins, and nothing about his hand is touched. When the child is done he swipes back up the way he would a lock screen and the cards are as he left them.",
+    "Grows from": "the 78 faces and chips already on the table, and the Hand-in-progress state (ROADMAP F: P1 4.0, fun to touch with no goal)",
+    "Borrowed from": "Tetris Effect's reactive touch and the iPhone swipe-up unlock; own idea for the toddler on the lap.",
+    "First slice": "A shake or three-finger tap swaps the table for a layer of tappable faces with sounds, with a slow swipe-up to return; the live hand is frozen, never acted for.",
+    "Only me": "yes"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: shake detection on iPhone needs a motion-permission prompt, and the toy room is off-goal. Pick 2 already keeps the hand safe from little hands · ripens after pick 2 as a skin on the Parked plate: while parked, taps on the felt make chips clink and faces grin, and the pull up resumes."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-461",
+   "raw": "T10-1",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Pass The Phone Hand",
+   "pitch": "He taps the pass chip, the phone turns to a big \"Pass to a guest\" cover, and a friend plays exactly one hand at the table with their own name and a plain seat, and none of it is written anywhere.",
+   "fields": {
+    "The moment": "Levi's brother-in-law says \"let me try one.\" Levi thumbs the pass chip; the felt dims to a cover with a big \"Hand it over\" and the guest's chosen avatar. The guest plays one unrecorded hand, no grade, no chip, no rating, and when it ends the phone shows only the pot and \"Pass it back\"; Levi's own bankroll, ledger and streak never moved.",
+    "Grows from": "the table's seat faces (78 avatars) and the \"You\" seat on Home; the hand ends on the existing end-of-hand screen (ROADMAP F: P1 4.0, the table row in COMPARISON.md \"Play vs bots with feedback\")",
+    "Borrowed from": "Ticket to Ride and Carcassonne pass-and-play apps: the full-screen \"Pass to\" cover before a handoff",
+    "First slice": "one chip in the table's top bar that deals a hand into a throwaway session (nothing stored), with a cover screen on each side of the hand.",
+    "Only me": "no"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a real couch moment, but it records nothing and teaches nothing, and it echoes the earlier \"Backseat\" pitch · ripens with a second user, or if Backseat comes back, as its handoff cover."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-462",
+   "raw": "T10-2",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "next",
+   "title": "Lap Guard",
+   "pitch": "Touches that are wider than a thumb, or that land in two places at once, never fold or call; they just make the button shiver.",
+   "fields": {
+    "The moment": "Levi has a toddler on his lap, a coffee in the other hand, and the child slaps the screen with a flat palm just as Fold is under it. Nothing happens except a small shiver on the button and a soft buzz; his next thumb tap, a clean small contact, goes through. The kid giggles at the shiver, and he never loses a hand to a fist.",
+    "Grows from": "the Fold / Call / Call-any button row at the bottom of the table and the swipe-to-fold gesture, plus the layout rules in tools/table-rules.js (ROADMAP F: P1 4.0)",
+    "Borrowed from": "one-handed parenting phone use (large-contact rejection that phone makers ship for palms) and Overcooked-style tolerance for the second pair of hands",
+    "First slice": "ignore any touch with contact radius above a threshold or with two simultaneous touches on the action row, and give the shiver; swipe-to-fold must need a single finger moving a clear distance.",
+    "Only me": "yes"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: folded into I-477 (park beats shiver); fallback if the palm check is too jumpy."
+   ]
+  },
+  {
+   "id": "I-463",
+   "raw": "T10-3",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "next",
+   "title": "Back In A Sec",
+   "pitch": "One flick on his own seat face puts a \"Back in a sec\" tag on him, and the bots stop and idle until he flicks it back.",
+   "fields": {
+    "The moment": "The toddler needs a wipe; Levi flicks his own face down off the bottom-right card. His seat greys with a small \"BRB\" tag like a friend stepping out at a home game, the other seven faces settle into sipping and glancing idle loops, and no clock runs. When he comes back, one thumb tap and the hand carries on exactly where it was, with the cards un-dimmed.",
+    "Grows from": "the seat-label and \"FOLD\" tag treatment on every face at the table and the \"After I act\" toggle strip under the hand card (ROADMAP F: P1 4.0)",
+    "Borrowed from": "PokerStars Home Games \"sitting out\" tag, which tells the table why a seat is quiet",
+    "First slice": "a flick on his own face sets a tag and pauses bot timers; one tap clears it. No new data stored.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-445",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-464",
+   "raw": "T10-4",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Drop-In Dealer",
+   "pitch": "A friend scans a code on the couch, their phone becomes one big \"Deal\" button, and Levi's table only turns the next card when the friend taps it.",
+   "fields": {
+    "The moment": "Sam picks up a phone, scans the code on Levi's table, and sees a single wide button with a card back on it. Levi folds to a bet, the flop waits face down, and her tap makes the three cards slap down on his felt with a short buzz in his hand; she did that, and he felt it. She leaves again as simply as she came; nobody made an account.",
+    "Grows from": "the table's board slots (five blank rounded cards under the felt) and the sound/haptic beats shipped in v118 and v121 (ROADMAP F: P1 4.0)",
+    "Borrowed from": "couch co-op drop-in controllers (a second player joins mid-round with one press and one small job); Poker Dealer (our own app) for who the dealer is",
+    "First slice": "a peer-to-peer page with one button that sends \"deal next\" to the table, which holds the next card until it arrives and falls back to auto-deal when nobody is connected.",
+    "Only me": "no"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: needs device pairing; ripens when a local link exists for another feature."
+   ]
+  },
+  {
+   "id": "I-465",
+   "raw": "T10-5",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Tell It At The Fridge",
+   "pitch": "After a hand he wants to talk about, one thumb tap shows the hand as the one-breath sentence a friend would tell, big enough to read aloud.",
+   "fields": {
+    "The moment": "Levi tilts the phone to the person on the other cushion: \"Listen, I had ace-deuce in the big blind, three of them limped, flop was two-seven-king...\" The card in front of him says it in plain words, one breath, one line per street, no numbers and no grade. They argue the hand the way the Thursday game does, and the argument is about his decision, not the chart.",
+    "Grows from": "the hand replay and the Hands list, and the plain hand names already on the hand card (\"Ace-2 offsuit\") (ROADMAP F: P1 4.0)",
+    "Borrowed from": "the Thursday home game and the fridge ledger: the hand is a sentence told aloud; Daily Racing Form past-performance lines, one dense line read to the next person",
+    "First slice": "a plain-words \"tell\" built from the existing hand record (hole cards, board, actions, pot), shown at 20+ px on one card from the end-of-hand screen.",
+    "Only me": "yes"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a text card for a review round; ripens when a round turns to hand review or sharing."
+   ]
+  },
+  {
+   "id": "I-466",
+   "raw": "T10-6",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "next",
+   "title": "Look, Don't Tap",
+   "pitch": "Press and hold the pot and the table locks into look-only: the next person can read the hand and seat names but no button acts.",
+   "fields": {
+    "The moment": "Levi's brother asks \"what's that fish doing?\" so Levi holds the pot with his thumb, and the buttons grey with a small lock. The brother can tap any seat and see a plain card (name, true bot type, count of hands seen), turn over nothing, and click nothing that costs a chip. Levi taps the pot again and play is back exactly where it was.",
+    "Grows from": "the seat faces and the named-regular roster (true bot types and plain counts) and the pot label at the table (ROADMAP F: P1 4.0)",
+    "Borrowed from": "pass-and-play apps' read-only \"spectate\" cover; the over-the-shoulder viewer who leans in without touching",
+    "First slice": "a long-press on the pot sets a flag that disables the action row and shows the seat card on tap; hints still never appear before he acts.",
+    "Only me": "no"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: quiet, nothing felt; ripens when seat cards carry enough to read."
+   ]
+  },
+  {
+   "id": "I-467",
+   "raw": "T10-7",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Hot Seat Heads-Up",
+   "pitch": "Two people share one phone for a heads-up practice match, with a \"Pass to Sam\" cover between each decision and a hold-to-peek at the hole cards.",
+   "fields": {
+    "The moment": "Levi and Sam sit knee to knee with one phone and one thumb each. After he acts, the screen blacks out to \"Pass to Sam\"; she takes it, holds a thumb on the corner to lift her cards, lets go to hide them, and chooses. The only thing on screen they both read together is the pot and the faces, and it is a game of two, not a drill.",
+    "Grows from": "the heads-up seating the 6-max \"Tight table\" already deals and the hand card (hole cards + hand name) at bottom right (ROADMAP F: P1 4.0)",
+    "Borrowed from": "Ticket to Ride pass-and-play (the blackout handoff so hidden cards are never seen) and the Carcassonne app's shared turn marker",
+    "First slice": "a hot-seat session of heads-up hands on the practice table, cards face down until a thumb is held, no ratings or grades touched.",
+    "Only me": "no"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: largely I-461 longer; ripens if people really hand the phone over."
+   ]
+  },
+  {
+   "id": "I-468",
+   "raw": "T10-8",
+   "taster": "T10",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Nap Felt",
+   "pitch": "When a child is asleep on him, a toggle turns the table to a dim warm felt with no sound and the softest buzzes, and everything still plays the same.",
+   "fields": {
+    "The moment": "The child falls asleep on his chest mid-session. Levi thumbs the moon chip in the top bar; the blue felt goes dark amber, bet chips stop sliding and just appear, every sound mutes, and a fold is one gentle tick he feels in his hand. He plays the rest of the session without waking the child, and the screen never lights the small face.",
+    "Grows from": "the blue felt and bet-chip rendering plus the sound and haptic settings in Settings (Table / Coach / speed) (ROADMAP F: P1 4.0)",
+    "Borrowed from": "sleeping-baby phone habits (a dim room, no sound); night modes in e-reader and music apps that cut brightness and motion together",
+    "First slice": "one moon chip that swaps the felt colors to a low-light set, mutes all sound, and drops haptics to the weakest pulse; grades and numbers are untouched.",
+    "Only me": "yes"
+   },
+   "branch": "A quiet table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a settings skin; ripens as the moon-chip entry to a general low-light mode."
+   ]
+  },
+  {
+   "id": "I-469",
+   "raw": "T12-1",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Hint That Retires",
+   "pitch": "The cards' \"swipe up to fold\" line goes quiet after he has flung a hand away a few times, and the Fold button beside Call narrows to make room.",
+   "fields": {
+    "The moment": "Levi, coffee in the other hand, is dealt 7-2 offsuit for the sixth time tonight and flicks the cards off without looking down. On the next deal the grey words under the cards are not there; where they were, the cards glow faintly at the top edge for one beat. The Fold button is still there, a little slimmer, one tap from where it always was.",
+    "Grows from": "the hint span \"swipe up to fold\" in app.js (dealt cards), the swipe-to-fold block and the pre-action row (Fold / Call / Call any) (ROADMAP F: P1 feel, the thumb's first quiet win)",
+    "Borrowed from": "Procreate's gesture teaching (shown until it is used, then never again); driver's-ed dual-control brake (the instructor's pedal stays installed) | partly own",
+    "First slice": "Count swipe-folds in localStorage (face-only, never in a hand record); at 5 hide the hint text and give the Fold button 60% width. Stage 1 never fades it. A \"bring it back\" long-press on the cards restores the words.",
+    "Only me": "no"
+   },
+   "branch": "Supports that fade",
+   "echoes": [
+    "T04"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: it's a fade of a teaching support, and the approved I-133 (the coach that fades) already owns that. Narrowing Fold to 60% width also edges toward hiding a button · ripens as one of I-133's fades: the \"swipe up to fold\" words go after 5 swipe-folds, Fold keeps its full width, and Stage 1 never fades."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-470",
+   "raw": "T12-2",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The Raise Button Is The Slider",
+   "pitch": "Drag up from the Raise button and the size slides through the size chips, one tick per stop, Min at the bottom and All-in at the top, with no sheet.",
+   "fields": {
+    "The moment": "Levi's thumb rests on \"Raise 2.5BB\", drags up, and the label climbs: Min, 33%, 50%, 75%, Pot, All-in, each with a light tick; he lets go on 75% and it bets. The raise sheet never opened. At Stage 1 the same drag does nothing but the up-arrow and the chip row are all there; once he has used the chip row for 30 raises a ghost thumb shows the drag one time.",
+    "Grows from": "sizes(L) in app.js (Min first, All-in last), the quick chip row, the up-arrow button that opens openRaise(), sfx.js tick() (ROADMAP F: P1 feel, fewer taps per decision)",
+    "Borrowed from": "Vim (the same action once as menu, later as a motion); Procreate (teach once, then silent) | own",
+    "First slice": "A pointer drag on the data-a=\"raise\" button that picks from sizes(L) by distance and ticks; releasing on a size acts exactly like tapping that chip then Raise. The sheet and chips stay for everyone.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-424",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-471",
+   "raw": "T12-3",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Throw The Chip",
+   "pitch": "After he has confirmed his raise on the sheet a few dozen times, the Go button is joined by his own bet chip that he can flick toward the pot to confirm.",
+   "fields": {
+    "The moment": "He types 7.5 into the box, and instead of reaching for \"Raise to 7.5\" the chip that shows 7.5 sits in front of his seat, lit. He flicks it with his thumb toward the middle; it slides, clacks, the sheet closes and the bet is made. The Go button was never taken away, it is just no longer the only door.",
+    "Grows from": "raiseGo confirmation in app.js, the hero bet chip in front of his seat (table-rules T2/T3), sfx.js chip sounds (ROADMAP F: P1 feel, one gesture to commit)",
+    "Borrowed from": "Montessori control of error (the cylinder only goes in one place, so the hand learns to lift it); poker rooms' chip-push | own",
+    "First slice": "On the open sheet, make the hero chip draggable; a drag of more than 60 px toward the pot calls the same click as raiseGo. Offer it only after 25 confirmed sheet raises.",
+    "Only me": "no"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: gated behind 25 raises, overlaps I-424; ripens if typed-sheet raises stay common."
+   ]
+  },
+  {
+   "id": "I-472",
+   "raw": "T12-4",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "next",
+   "title": "Key Caps That Wear Off",
+   "pitch": "On desktop each table button shows its key letter at first, and a key cap fades off a button once he has pressed that key five times.",
+   "fields": {
+    "The moment": "At 1366 wide, Levi sees Fold wearing a small F, Call a C, Raise an R, the size chips 1 to 4. By the third session the C and F are gone and only the Raise cap remains because he still clicks it. He notices only because the last cap goes on the day he stops clicking it.",
+    "Grows from": "the A list in keys.js (fold F, call C, raise R, size1..8, Space), the \"?\" key overlay, the table's #actions and #quick (ROADMAP F: P1 feel, desktop frictionless)",
+    "Borrowed from": "Vim (keys faster than the menu, menu stays); guitar fret inlays (a marker you stop seeing because the hand knows) | own",
+    "First slice": "Draw a key-cap badge from the key binding on each action button; count keypress uses per action id in localStorage; hide the badge at 5 uses. Rebinding in the key map updates the badge. The buttons never change.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: desktop cosmetic; ripens in a desktop pass or as Wheels-shelf labels."
+   ]
+  },
+  {
+   "id": "I-473",
+   "raw": "T12-5",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "next",
+   "title": "Two Fingers For Why",
+   "pitch": "A two-finger tap on the table opens the Why panel, taught once by a ghost gesture after he has tapped the Why button a handful of times.",
+   "fields": {
+    "The moment": "With his hand full, Levi taps with two fingers on the felt after a graded decision and the Why card slides up. The first time, two faint dots and the words \"two fingers\" showed once on the felt and then went away for good. The Why button is still in its place.",
+    "Grows from": "the Why chip (#status.why-tap, .why-btn) and openPanel in app.js; the \"W\" key in keys.js (ROADMAP F: P1 feel, fewer reaches)",
+    "Borrowed from": "Procreate (two-finger tap to undo, taught once, never shown again) | partly own",
+    "First slice": "A touchstart with two touches on #board/felt calls the .why-btn click when a grade exists; a one-time ghost overlay after the fifth button tap.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: a two-finger tap fights the one-thumb premise; ripens on tablets."
+   ]
+  },
+  {
+   "id": "I-474",
+   "raw": "T12-6",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Fret Dots On The Size Row",
+   "pitch": "The size chips settle into a strip of dots like fret inlays, and the label appears under the thumb only when it rests on a chip.",
+   "fields": {
+    "The moment": "He has raised 3x preflop all week. The strip under the pot still shows Min and All-in as words and the middle sizes as quiet dots in fixed places; his thumb lands on the third and the label pops: \"3x\". If the thumb lifts, the label goes. A new player sees full-size words on every chip.",
+    "Grows from": "renderQuick() in app.js (Min and All-in always kept), the pref key that remembers last size per spot, T7 readable-text rule (ROADMAP F: P1 feel, calm table)",
+    "Borrowed from": "guitar fret inlays (position markers a player stops looking at); Vim (motion memory) | own",
+    "First slice": "When the stored last-size preference has matched his pick 8 times in a row for a spot, render middle chips as 14 px dots with the label on touchstart (label text stays 11 px or larger). Min and All-in never become dots; the setting is per spot.",
+    "Only me": "yes"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: hides labels a beginner needs; ripens when he repeats one size per spot."
+   ]
+  },
+  {
+   "id": "I-475",
+   "raw": "T12-7",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Thumb Solo Night",
+   "pitch": "An optional session at a higher stage where the action buttons dim into a glass strip and every move is a gesture he has already learned, with a card at the end counting how many he used.",
+   "fields": {
+    "The moment": "Levi taps \"Thumb Solo\" on Today. The table looks the same with the action row ghosted; he flings to fold, drags the Raise to 50%, flicks his chip, two-finger taps Why. Thirty hands later a card reads \"28 of 30 moves with no button\" and he realises he never looked at the bottom of the screen.",
+    "Grows from": "the table-rules layout, swipe-to-fold, pre-action row, T12-2/T12-3 gestures, the Today session launcher (ROADMAP F: P1 feel, graduation of the hand)",
+    "Borrowed from": "FAA student pilot's first supervised solo (same plane, a supervisor on the ground, the endorsement); Vim (a session with the mouse unplugged) | partly own",
+    "First slice": "A setting that dims #actions to 35% (still tappable, never hidden) for one session and counts gestures vs taps in the session record's face-only field. Grades and ratings unchanged.",
+    "Only me": "no"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: its reward is a count of gestures, which is interface skill rather than a better decision, and that's off his grain. It also needs a gesture set that doesn't exist yet (picks 2, 5 and I-479) · ripens after those ship, as one line inside the approved I-138 solo endorsement (\"28 of 30 moves with no button\"), not as a session mode with dimmed buttons."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-476",
+   "raw": "T12-8",
+   "taster": "T12",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Wheels Shelf",
+   "pitch": "A shelf in Settings lists every support on the table, what move replaces it, how many times he has used the move, and lets him take a wheel off early or put one back at any time.",
+   "fields": {
+    "The moment": "Between hands, Levi opens the gear and sees six rows: Fold button, size row, Go button, key caps, hint words, Why button, each with \"now: swipe\" or \"now: chips\" and a count. He flips Fold to \"quiet\", flips Go back on after a bad night, and the app never asks him why. A beginner's shelf is full and locked until Stage 2 opens it.",
+    "Grows from": "the settingsSheet (autoFold, coach, ripple toggles) in app.js and the saved settings object (ROADMAP F: P1 feel, he drives the fade)",
+    "Borrowed from": "Montessori control of error (the learner, not the teacher, sees the mistake and takes the next step); climbing top-rope, mock lead, lead (the climber chooses when) | own",
+    "First slice": "One Settings row per fadeable support showing its replacement and use count, plus a restore button; it only reads counts that T12-1..6 write.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: control surface; ripens when two fades are live and need one place to reverse."
+   ]
+  },
+  {
+   "id": "I-477",
+   "raw": "B6-1",
+   "taster": "B6",
+   "round": 5,
+   "horizon": "next",
+   "title": "A Palm Parks The Hand",
+   "pitch": "When a flat palm or two fingers land on the practice table, the hand doesn't fold or call; it parks, frozen exactly where it was.",
+   "fields": {
+    "The moment": "Levi is facing a turn bet with Q♥T♥ when the toddler slaps the glass with a whole hand right over Call. The felt goes dim under a \"Parked\" plate with one hard click, his cards turn face down, and the toddler laughs at the click. Levi sets the coffee down, pulls up with one thumb, and the turn bet is still waiting for him, untouched.",
+    "Grows from": "The Lap Guard's wide-contact and two-touch check on the Fold / Call / Raise row and the Park Notch's frozen game object and \"Parked\" plate; the swipe-to-fold on the hero cards still needs one finger moving a clear distance, so the gesture he trusts stays the same (ROADMAP F: v13-face P1 4.0, no hand lost to a second pair of hands)",
+    "Borrowed from": "I-462 × I-445, CROSS: palm rejection from phone makers (a contact wider than a finger is not a finger) joined with the gearshift park detent; the reject becomes the shift into park",
+    "First slice": "In the table's touch handler, a touch with radiusX/radiusY above a threshold or a second simultaneous touch anywhere on the felt calls the same park routine as the pull-down, with one switch-tick haptic from js/sfx.js; one-thumb pull-up resumes. Nothing written to the ledger until the hand ends.",
+    "Only me": "no"
+   },
+   "branch": "Other hands in the room",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: one build with pick 2, as a second trigger into the same park routine. Two cautions: the palm has to be caught in a capture-phase touchstart before Call's own tap fires, and `radiusX` on iPhone Safari hasn't been measured, while a second simultaneous touch is a reliable signal · ripens right after pick 2 ships, starting with the two-touch trigger."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-478",
+   "raw": "B6-2",
+   "taster": "B6",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Turn Knocks Its Price",
+   "pitch": "When the action comes back to him on the quiet, dimmed table, a short sound tells him what it costs before he looks: one wooden knock for a free check, chip clicks for a call, a heavier stack-drop for a big one.",
+   "fields": {
+    "The moment": "Levi is watching the toddler stack blocks while four bots act on a dark felt. He hears a single soft knock and knows without looking it's checked to him; two hands later he hears a thick clatter of chips and looks down already knowing someone has bet big into him. His eyes arrive at the lit buttons with the size of the decision in his head.",
+    "Grows from": "The dark-between-turns table (lit seat on the move, lit hero buttons) and the sound + haptics module js/sfx.js, which already plays only on earned beats; the price comes from the \"to call\" number the Call button already shows, so nothing new is revealed and no hint arrives before he acts (ROADMAP F: v13-face P1 4.0, turn noticed without scanning)",
+    "Borrowed from": "I-437 × I-455, CROSS: the dark cockpit's \"a light means something needs you\" joined with the Joy-Con marble box's \"feel how many are inside\", moved from the hand to the ear because iPhone has no vibration pattern, only one switch tick",
+    "First slice": "Three sounds keyed off the call price in BB already on the Call button: 0 = knock, up to half pot = light chip clicks, more = a stack drop; off with the existing sound toggle, played only when the hero's buttons light.",
+    "Only me": "no"
+   },
+   "branch": "A quiet table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 5
+  },
+  {
+   "id": "I-479",
+   "raw": "B6-3",
+   "taster": "B6",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Four Corners, Every Screen",
+   "pitch": "Every answer set in the app, from table actions to Today and the Ladder's four rung-1 answers, sits in the same four-slot tray, and a short slide from the resting thumb toward a slot picks it, so one motion learned at the table works on every study screen.",
+   "fields": {
+    "The moment": "On rung 1 of the Ladder, Levi's thumb is resting low on the glass the way it rests on the table. He slides it up-right a centimetre, the \"One decent pair\" slot glows under the slide, he lets go and it's answered. It's the same flick that means Raise at the table, and he did it without reading the labels twice.",
+    "Grows from": "The Hand Tray's fixed bottom strip (the measured wandering rows: placement at y=593 vs 642, Drills at 704–818, Ladder rung-1 at 266–328, table at 579–641) and the Thumb Ring's press-and-slide on the hero card area; at Stage 1 every button stays lit and tappable, the slide is an extra way in, and the raise sheet still opens above the keyboard per table-rules.js (ROADMAP F: v13-face P1 4.0, answer rows inside the thumb zone on every screen)",
+    "Borrowed from": "I-422 × I-425, CROSS: Clash Royale's one fixed card tray joined with Vampire Survivors' stick that appears where the thumb lands; the tray becomes the map the stick points into",
+    "First slice": "One shared tray component with four fixed slots, used by the Ladder drill and Drills; a press anywhere in the bottom band followed by a slide of 30+ px toward a slot highlights it and release sends the same answer the button sends. On desktop at 1366 the four slots are keys 1 to 4.",
+    "Only me": "no"
+   },
+   "branch": "The buttons come to the thumb",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: one build with pick 1. It's the slide layer on the tray, and the same branch. A slide only helps once the slots stop moving · ripens when pick 1's tray has the same y on every screen, then as its 30 px slide, with pick 6 supplying the slot order."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-480",
+   "raw": "B6-4",
+   "taster": "B6",
+   "round": 5,
+   "horizon": "next",
+   "title": "Previously On This Hand",
+   "pitch": "When he unparks a hand, the table quickly replays the last few actions before his buttons light, so he picks the hand back up already remembering it.",
+   "fields": {
+    "The moment": "Levi parked on the flop with J♣2♣ to get the toddler a snack. Eight minutes later he pulls the table up, and for two seconds he watches the hand rewind and run: Kim raises, Sam calls, the J-7-2 flop lands, Cal bets 4. Then his ring lights and he's back inside the hand, not staring at a board wondering who did what.",
+    "Grows from": "The Park Notch (pull-down freezes the game object, pull-up resumes the same hand) and the existing Hand replay, reused on the live hand's action list; it shows only what already happened in this hand, never the coach's view (ROADMAP F: v13-face P1 4.0, the leaving-mid-hand step: coming back)",
+    "Borrowed from": "I-445, PUSH: step one, the resume replays the hand's actions at speed; step two, if he was gone past ten minutes the replay slows on the street he's on and the seats that are still in light up one by one. TV's \"previously on\" cold recap is the shape.",
+    "First slice": "On resume after a park longer than 60 seconds, animate the bet chips and last-action labels of the current hand back in, at about 300 ms per action, then light the hero buttons. Tap anywhere skips it.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-447",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-481",
+   "raw": "B6-5",
+   "taster": "B6",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Pre-Act In The Dark",
+   "pitch": "While the table is dark and bots are acting, a press and slide on the felt sets his pre-action (check/fold, call any) by direction, and a faint glow holds his choice until the action reaches him.",
+   "fields": {
+    "The moment": "The table is quiet and dark; Levi is three seats from the action with 7♣2♦ and a toddler pulling his sleeve. He presses his thumb down, slides up, and a dim \"Check / fold\" glow sits over his cards. He looks away; when it's his turn the hand folds itself the way he chose, and the next one is already dealing.",
+    "Grows from": "The existing pre-action row (Fold / Call / Call-any), the dark-between-turns table, and the Thumb Ring's directions (left = check or call, up = fold); same three choices the pre-action row offers, the row stays visible and tappable, and nothing hints at what's coming before he acts (ROADMAP F: v13-face P1 4.0, hands played without the thumb leaving its resting band)",
+    "Borrowed from": "I-437 × I-425, CROSS: the dark cockpit's quiet panels joined with Vampire Survivors' stick that appears where the thumb lands; the dark time stops being dead time and becomes where his next move gets set",
+    "First slice": "While a bot is acting, a press and slide on the hero card area maps to the existing pre-action buttons (up = check/fold, left = call any), shows a dim label over his cards, and a tap on the label clears it. Run it through table-shots with T13 so the label never covers the board or a seat.",
+    "Only me": "no"
+   },
+   "branch": "The table's rhythm",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: \"up = check/fold\" on the hero card area is the same direction as swipe-to-fold on the same cards, which invites the very mis-fold this round is trying to prevent, and the pre-action row is already tappable · ripens when pre-actions sit in pick 1's tray, as I-479's slide on the tray rather than a new gesture on the cards."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-482",
+   "raw": "B6-6",
+   "taster": "B6",
+   "round": 5,
+   "horizon": "next",
+   "title": "Your Move Sits At The Bottom",
+   "pitch": "When the app opens and a decision is waiting, the lowest button on Home is that decision itself, showing his two cards and the price, and one tap drops him onto the felt with the action on him.",
+   "fields": {
+    "The moment": "Levi thumbs the app open in the hallway with a mug in his other hand. Under his thumb, where \"Play ClubWPT\" usually sits, is a button showing K♠7♦ and \"Your move, 3 to call\". One tap and he's on the felt with the Check / Bet row lit at the same height, making a choice two seconds after opening.",
+    "Grows from": "The first-open Home (01-first-open) with its one-thumb buttons at the bottom under the Table Road, plus the Park Notch's parked hand and Today's edge-served queue as the two sources of a waiting decision; the road, rivals and every other button stay exactly where they are (ROADMAP F: v13-face P1 4.0, seconds from open to first decision)",
+    "Borrowed from": "I-452, SHRINK: Monument Valley's \"touch the world before any words\" kept as one button that is already the decision, instead of replacing Home with a felt",
+    "First slice": "If a parked hand exists, the bottom Home button reads its two cards and \"Your move\"; if not, it shows the next Today spot's cards. One tap opens that exact decision. Nothing else on Home moves.",
+    "Only me": "no"
+   },
+   "branch": "Leaving and coming back",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: overlaps I-452/I-445; ripens if open-to-first-decision stays the biggest v13-face gap."
+   ]
+  },
+  {
+   "id": "I-483",
+   "raw": "T08w-1",
+   "taster": "T08w",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Eyes-Closed Deal",
+   "pitch": "Every street and every opponent move has its own haptic pattern, so the practice table can be followed with the phone in his lap and the screen face down.",
+   "fields": {
+    "The moment": "Levi has a toddler on one knee and a coffee in the other hand, and he is not looking at the phone. A riffle buzz means cards are coming, three quick slaps is the flop, a slow double thump is someone raising, and a single soft tick means it is his turn. He feels it is on him, turns the phone over, and the hand is exactly where the buzzing said it would be.",
+    "Grows from": "the practice table's action log and turn-to-act state in js/app.js, with the existing sound and haptic hooks (ROADMAP F: the Polish row, P1 4.0)",
+    "Borrowed from": "Apple HIG haptic patterns (impact, selection, notification as a fixed vocabulary); Tetris Effect (a game you can feel before you see it)",
+    "First slice": "A \"Table by feel\" toggle in settings that maps six events (deal, flop, turn, river, someone raised, your turn) to six navigator.vibrate patterns, with a small legend in the same panel.",
+    "Only me": "yes"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominated; trimmed by host: relies on vibration patterns iPhone Safari lacks; ripens with a sound-pattern version (see I-478)."
+   ]
+  },
+  {
+   "id": "I-484",
+   "raw": "T08w-2",
+   "taster": "T08w",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Felt Ripples",
+   "pitch": "Any touch on empty felt sends a soft ring across the cloth with a low tick, and the rings nudge the chips on the table a hair so the whole surface feels alive.",
+   "fields": {
+    "The moment": "Between hands, waiting for a bot, Levi's thumb rests on the felt and drifts. A ring grows out from it, hits the pot stack and makes the chips shiver, and a quiet note plays. He does it three more times with no goal at all, then the next hand deals and the felt goes still.",
+    "Grows from": "the felt layer under #seats and the bet chips on the table, drawn beneath every seat part so tools/table-rules.js T1-T4 still hold (ROADMAP F: the Polish row, P1 4.0)",
+    "Borrowed from": "Balatro's idle card wobble and scale-on-hover; Tetris Effect's music answering each move; the water-ripple lock screens on phones",
+    "First slice": "A pointerdown on empty felt draws one CSS ring that fades in 600 ms and plays one tick from the sound library; chips get a 2 px shiver and return to their exact spots.",
+    "Only me": "yes"
+   },
+   "branch": "Juice in the hand",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: idle fidget, rewards showing up; ripens only as a between-hands loading mask."
+   ]
+  },
+  {
+   "id": "I-485",
+   "raw": "T08w-3",
+   "taster": "T08w",
+   "round": 5,
+   "horizon": "leap",
+   "title": "The Thumb Wheel",
+   "pitch": "To size a bet he presses his own chip stack and circles his thumb around it like a dial, with a detent at each named size, Min at the start and All-in a full turn round, and lifts to commit.",
+   "fields": {
+    "The moment": "Levi's thumb is down on his chips and he starts a slow clockwise circle. Each quarter turn clicks past 2.5x, 3x, pot, and the bet label above his stack changes with each tick. He passes pot, feels the click that says All-in is next, backs off one notch with a counter-turn, and lifts. The chip slides forward and the raise is made.",
+    "Grows from": "the hero bet chip and the size row (#quick) in the table, with Min and All-in as the two ends of the dial and the raise sheet still reachable above the keyboard (ROADMAP F: the Polish row, P1 4.0)",
+    "Borrowed from": "the iPod click wheel (circular motion as a scroll with detents); Apple's Digital Crown haptic detents",
+    "First slice": "A pointer-angle handler on the hero chip that steps through the existing size chips by 60-degree arcs, with a selection tick per step and commit on pointerup; a small cancel zone below the dial.",
+    "Only me": "yes"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the most tactile sizing in the pool, and one tick per detent fits iPhone exactly. But a circle drawn on the hero chip low on the glass is fiddly one-handed, and it's in pick 5's branch · ripens if pick 5's drags measurably overshoot or undershoot. Then test the dial against the drag on the same size stops."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-486",
+   "raw": "T08w-4",
+   "taster": "T08w",
+   "round": 5,
+   "horizon": "leap",
+   "title": "Tilt To Size",
+   "pitch": "Holding his thumb on Bet, he tips the phone forward to raise the size and back to lower it, detents ticking at each named size, and lifts the thumb to commit.",
+   "fields": {
+    "The moment": "Levi holds Bet with one thumb and eases the phone toward himself. The bet climbs from Min through each named size with a tick, and the chip stack in front of him grows with it. He tips it a touch too far, feels the All-in thud, tips back one tick, and lets go. The size is locked at exactly the number he felt.",
+    "Grows from": "the Bet button in #actions, the size chips in #quick and the size sheet; the sheet stays one tap away so Min and All-in are always offered (ROADMAP F: the Polish row, P1 4.0)",
+    "Borrowed from": "Mario Kart's tilt steering and the tilt-to-scroll in some e-readers; Apple HIG selection haptics for detents",
+    "First slice": "On first use, a DeviceOrientation permission prompt (iOS asks once); while Bet is held, the pitch angle maps to the existing size chip index with a tick per step, and releasing commits that size.",
+    "Only me": "yes"
+   },
+   "branch": "Size with one motion",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: iOS permission prompt and unreliable on the couch; ripens with a tilt-free fallback."
+   ]
+  },
+  {
+   "id": "I-487",
+   "raw": "T08w-5",
+   "taster": "T08w",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Wheel Is The Size Row",
+   "pitch": "On desktop, with the pointer over the table, the mouse wheel steps through the size chips from Min to All-in and Space or a click commits.",
+   "fields": {
+    "The moment": "Levi at 1366 wide has his right hand on the mouse and a coffee in the left. He hovers over the felt and rolls the wheel one notch at a time: Min, 2.5x, 3x, 4x, Pot, All-in. His chip stack grows with each notch and the label changes. A click on his own stack, or Space, makes the raise. The keys 1 to 8 still do the same thing in one press, but he never has to look for the row.",
+    "Grows from": "js/keys.js (size chips 1-8 act by clicking the same #quick buttons) and the hero chip at the table (ROADMAP F: the Polish row, P1 4.0)",
+    "Borrowed from": "Excel's and Figma's wheel-to-zoom; PokerStars desktop's slider that responds to the mouse wheel",
+    "First slice": "A wheel listener on the table, only when it is his turn and a size row exists, that clicks the next or previous #quick button and ignores the wheel otherwise.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [
+    "T12w"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: I-427 and keys 1–8 cover sizing; ripens if desktop proves mouse-first (two tasters reached it)."
+   ]
+  },
+  {
+   "id": "I-488",
+   "raw": "T08w-6",
+   "taster": "T08w",
+   "round": 5,
+   "horizon": "next",
+   "title": "Keys Press The Buttons",
+   "pitch": "Every key that does a table action visibly presses the matching on-screen button, so the keyboard feels like touching the screen rather than a hidden shortcut.",
+   "fields": {
+    "The moment": "Levi taps F at the desktop table. The Fold button sinks and springs back, his cards flick toward the muck in one motion, and a soft thud plays, exactly as a thumb tap on a phone would. Space presses Check, R presses Raise, 5 presses the fifth size chip and it glows briefly. He never looks at the keys and the screen tells him which one he hit.",
+    "Grows from": "js/keys.js (keys already act by clicking the same buttons a tap would, one code path) and the existing button press styles in #actions (ROADMAP F: the Polish row, P1 4.0)",
+    "Borrowed from": "Balatro's button squash on every click; the key-press animation of on-screen pianos in browser DAWs",
+    "First slice": "In keys.js, add an `.is-pressed` class for 120 ms on the clicked element before it is clicked, with a CSS rule that scales it down and then back.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: pure polish, safe; ripens when I-427's key map ships and keys need a visible press."
+   ]
+  },
+  {
+   "id": "I-489",
+   "raw": "T12w-1",
+   "taster": "T12w",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Wheel Is The Raise",
+   "pitch": "On desktop, rolling the mouse wheel over the table walks the bet through Min, the quick sizes and All-in with a tick per stop, and a click or Enter bets it.",
+   "fields": {
+    "The moment": "Levi, laptop on the couch arm, one hand on the trackpad and a coffee in the other, faces a bet with top pair. He two-finger-scrolls up: the hero chip in front of his seat climbs 2.5, 4, 6, 9 and the number under it follows, each stop with a small tick. He stops on 6, presses the trackpad down, and the chips slide to the pot. The size sheet never opened and the keyboard never got touched.",
+    "Grows from": "sizes(L) in app.js (Min first, All-in last), the quick chip row and the hero bet chip, openRaise()/raiseTo, tick() in sfx.js; the same bet the 1 to 8 size keys and the sheet already make (ROADMAP F: P1 feel, one hand on desktop, fewer reaches per bet)",
+    "Borrowed from": "Photoshop and Blender scrub-to-adjust (the wheel is the dial, the click is the commit); own",
+    "First slice": "In body.kbd only, a wheel listener on #app during his turn that steps raiseTo through sizes(L) exactly as clicking chip n does, ticks, shows the hero chip at that value, and a click on the chip (or Enter) calls the same click as raiseGo. Sheet, chips and keys stay; nothing changes for the phone.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-487",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-490",
+   "raw": "T12w-2",
+   "taster": "T12w",
+   "round": 5,
+   "horizon": "next",
+   "title": "The Hover Shows The Landing",
+   "pitch": "Hovering Fold, Call or Raise on desktop previews where the chip would land and the pot as it would stand, as a faint ghost on the table, before he clicks.",
+   "fields": {
+    "The moment": "Levi's mouse drifts over Call at 1366 wide. A pale chip appears in front of his seat reading 9 BB and the pot line shows \"pot 41 BB if you call\" in dim text; he slides right to Raise and the ghost chip grows to 22.5 and the pot line follows. He has seen the price of each button with the coach still silent; he clicks one. The ghost shows money only, never which button is right.",
+    "Grows from": "the hero bet chip in front of his seat, #pot line, the always-on cost label under Call, table rules T2/T3/T11 (ghost obeys them), body.kbd badge CSS in the stylesheet (ROADMAP F: P1 feel, price visible before the click)",
+    "Borrowed from": "Google Maps route preview (hover a route and the trip time shows before you commit); own",
+    "First slice": "A mouseenter/mouseleave on #actions buttons (hover: hover only) that fills the existing hero chip in a .ghost class at 40% opacity and a dim span in #pot; it never touches a grade, hint or the green pick, and sizes come from the same sizes(L)/call amount the click uses.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: honest, money only, and cheap, but desktop-hover only in a thumb round, and the same branch as pick 6 · ripens with pick 5. The ghost chip and `.ghost` class it needs will exist, and hover becomes a short desktop add-on."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-491",
+   "raw": "T12w-3",
+   "taster": "T12w",
+   "round": 5,
+   "horizon": "next",
+   "title": "Table Focus",
+   "pitch": "One key slides the docked left and right panes away and lets the oval grow to fill 1366 wide, with the cards and action buttons scaled up in step, and the same key brings the panes back.",
+   "fields": {
+    "The moment": "Levi is on hand eleven of an evening session, bored of the side panes full of last-hand review. He taps Z. The panes glide out, the felt widens, his hole cards grow and the three action buttons become big as the phone's. He plays four hands with one hand, and when a hand ends the review pane stays shut until he taps Z again, so nothing makes him choose between table and study.",
+    "Grows from": "js/desk.js docked panes (left nav, centre table, right coach) and OVAL seat spots, keys.js action list (a new \"focus\" action), table-rules.js T1 to T13 which must hold at the wider oval (ROADMAP F: P1 feel, the phone's big table on desktop)",
+    "Borrowed from": "Zen / reader mode in browsers and editors (one key hides the chrome and gives the text the room); own",
+    "First slice": "add('focus','table',...) in keys.js toggling a body.focus class; desk.js drops pane widths to 0 and deskSpots() recomputes with the full width; run the existing table-shots rules at 1366x768 in focus mode before it ships.",
+    "Only me": "no"
+   },
+   "branch": "Bigger screens",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: rearranges panes; ripens if 1366 still feels cramped after other desktop items."
+   ]
+  },
+  {
+   "id": "I-492",
+   "raw": "T12w-4",
+   "taster": "T12w",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Call Any Takes A Slide",
+   "pitch": "Once he has used the pre-action row (Fold / Call / Call any) many times and is past Stage 1, the row collapses to a single bar he drags left to fold or right to call any, with the words replaced by arrows his thumb already knows from swipe-up.",
+   "fields": {
+    "The moment": "Levi, third seat from the button, tilts his phone and his turn is two players away. Where the three little buttons used to sit under the cards there is a thin bar with a handle; his thumb slides it right and the bar fills green-less grey with a single chip and \"calls any\". He does not read a word. If the action reaches him with a raise, the bar goes back to full buttons for that one decision, and the folded-out row is one press-and-hold away.",
+    "Grows from": "the pre-action row in app.js (#actions [data-pre=\"callany\"], [data-pre=\"check\"], fold), the swipe-to-fold block, keys.js K (Call any) (ROADMAP F: P1 feel, support replaced by the gesture he already owns)",
+    "Borrowed from": "Driver's-ed dual-control: the second pedal stays installed; and iOS Slide to Power Off, where the slide is the whole confirmation | partly own",
+    "First slice": "Count pre-action uses in localStorage (face-only, never in a hand record); at 30 and Stage 2 or higher, render the row as a slide bar that fires the same data-pre click; the buttons return on any stage drop, any raise to him, or long-press. Stage 1 always keeps the three buttons.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: it swaps three labelled buttons for a slider with arrows, losing words for a gesture that saves almost nothing, and the bracket's 0-4 was right · ripens only if Levi asks for fewer words on the pre-action row; even then, I-479's slide on the tray does it with the buttons kept."
+   ],
+   "finalRound": 5
+  },
+  {
+   "id": "I-493",
+   "raw": "T12w-5",
+   "taster": "T12w",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "The Chips Lose Their Names",
+   "pitch": "The quick size chips (Min, 33%, 50%, Pot, All-in) shed their percent words as he picks sizes faster, and become stacks of real chips whose height shows the size, with the label coming back on a long-press.",
+   "fields": {
+    "The moment": "Levi's thumb has hit the second chip about forty times without looking. One evening the chip row has no \"50%\": it shows five little stacks of rising height with the BB amount beneath. Min is one chip tall and All-in is the whole pile. He taps the one that feels like half the pot and the hero chip shows 12. A new sit-down at Stage 1 still reads \"Min · 33% · 50% · Pot · All-in\" in words.",
+    "Grows from": "the quick chips in #quick built from sizes(L) in app.js, the raise sheet presets, the Min and All-in always-offered rule in table-rules.js (ROADMAP F: P1 feel, label replaced by a shape his hand already reads)",
+    "Borrowed from": "Montessori cylinder block: the pieces carry size in their shape, so the words are not needed once the hand knows it; own",
+    "First slice": "Count quick-chip taps; at 40 and Stage 2 or higher, render each chip with a stacked-chip SVG scaled to the size fraction and the BB amount as text. Min and All-in stay offered at all stages with their words on long-press, and the stack art obeys the 11 px text rule.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: lovely restyle; ripens after I-469 proves count-gated fades work."
+   ]
+  },
+  {
+   "id": "I-494",
+   "raw": "T12w-6",
+   "taster": "T12w",
+   "round": 5,
+   "horizon": "stretch",
+   "title": "Say The Number",
+   "pitch": "After he has bet from the raise sheet many times, typing digits on the keyboard at his turn sets the bet in the number box on the hero chip with no sheet at all, and the sheet stays one key away.",
+   "fields": {
+    "The moment": "Levi on the desktop has a plan: three times the big blind plus one caller. His fingers go 7, 5, Enter. The hero chip in front of his seat reads 7.5, a faint \"bet 7.5?\" tag under it, and the chips go to the pot on Enter. The raise sheet that used to cover half the table never opened. He is typing numbers the way he reads them, and the preset buttons are still on S.",
+    "Grows from": "#raiseInput and raiseGo in app.js, the quick-size digit keys in keys.js (1 to 8), the sheet's presets and its above-the-keyboard rule (ROADMAP F: P1 feel, the sheet's job done where his eyes already are)",
+    "Borrowed from": "Vim counts (type 3 then a motion: the count is the sentence); own",
+    "First slice": "Count sheet confirmations; at 25 and Stage 2 or higher, in keys.js add a number mode (key \"B\" then digits, Enter) that writes raiseInput and calls the existing raiseGo click. The sheet and the 1 to 8 chip keys stay for everyone at every stage; the typed number is clamped by the same legal range the box already enforces.",
+    "Only me": "yes"
+   },
+   "branch": "Supports that fade",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: desktop-only, nothing in the thumb; ripens in a desktop pass."
    ]
   }
  ]

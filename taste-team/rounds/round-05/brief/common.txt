@@ -1,0 +1,56 @@
+THE PROJECT
+Poker Coach: a phone-first no-limit hold'em coach and solver (plain-JS PWA). You play hands at a simulated ClubWPT Gold table (8-handed, loose recreational players, 5% rake); every decision is graded in big blinds (BB) against the app's answer, which comes in two kinds that are never mixed: "Balanced" (solver equilibrium) and "vs this table" (best response to a model of this loose pool). A chess-style Table Rating climbs through six stages with exams; leaks are priced in BB and trained with drills, a Ladder path, concept cards and a weekly held-out check-up. Built for Levi (plays ClubWPT Gold, weakest at postflop in loose multiway pots) and for a low-IQ player who wants to climb from losing, to crushing a loose table, to one day beating pros.
+North Star: Improve a poker coach/solver app to reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers available, be entirely dopamine maxed to ensure users return often, and be perfectly frictionless without losing any content or value.
+The grain: an honest coach with a game's face: every reward is earned by a better decision, priced in BB, against an answer the engine actually believes. It would stop being itself if it rewarded showing up instead of deciding better, mixed exploit and equilibrium grades, faked a number, or became something to use during a live hand.
+
+HOUSE RULES every idea lives under
+- Nothing for use during a live hand on the real site (it bans tools while its client is open). Before or after a session only.
+- No runtime AI and no paid services. The phone solves live; the PC solves overnight.
+- Face/feel ideas never change a grade, a number or a stored record.
+- "Balanced" and "vs this table" never mix in one grade or record.
+- No manual entry of real hands, ever. Plain poker words on his screens, no solver jargon.
+- Every item names the ROADMAP phase it moves, one of: A Truth (answers he can trust), B Measure (the rating), C Climb (steering him up the stages), D Depth (solver), E Ceiling (stages 4-5), F Face (frictionless, feel, reward). Put it at the end of "Grows from" as "(ROADMAP X: <the number it moves>)".
+
+ALREADY TAKEN (do not hand these in or reword them): read /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-05/taken.md
+ALREADY EXISTS (do not pitch what's built): read the "What exists" section of /home/lettuceaswell/Projects/poker-coach/taste-team/essence.md
+
+HAND IN 8 ITEMS
+- At least 2 at each horizon: next = fits the project's current shape, days of work; stretch = a new surface or system, weeks; leap = changes what the project is, or who it's for.
+- At least 2 marked "Only me: yes": items that needed your exact diet and seat.
+- Your first three ideas are everyone's first three. Write them down privately, then hand in what comes after.
+- Size and difficulty are not your problem. Don't shrink an idea to make it safe.
+
+RULES
+- Write ONLY to /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-05/items/<ID>.md. Do not modify, create, or delete anything else. Do not run git. Do not start servers.
+- No critique, no fixes, no "improve the…". If you notice something broken, one line under SAW BROKEN and move on.
+- "Grows from" must name a real, specific thing in this project (a screen, a mechanic, a line of copy, a field, a file). An item that could be pasted into any project is not an item.
+- "Borrowed from" must be a real work you studied or know well, with the detail you took. If the idea is your own, write "own". Never invent a reference.
+- Never touch real users, accounts, or payments.
+
+RETURN (written to your items file AND returned here, in exactly this shape; keep the ### line and Pitch: line exactly, they are machine-parsed)
+STATUS: DONE | PARTIAL | BLOCKED
+WHAT I TASTED: <one line>
+THE FEELING: <one sentence: what this project feels like at its best>
+BEST TEN SECONDS: <the single moment in it that already works best>
+STOLEN DETAILS: <one line per diet work>
+ITEMS:
+### <ID>-1 · <next|stretch|leap> · <Title, 2–6 words>
+Pitch: <one sentence a stranger would understand>
+The moment: <2–3 sentences. A specific person, a specific second, what they see and feel. Write the scene, not the feature.>
+Grows from: <the specific thing in this project it builds on> (ROADMAP X: <number it moves>)
+Borrowed from: <work + the detail taken> | own
+First slice: <the smallest version that would prove the idea>
+Only me: yes | no
+<repeat to <ID>-8>
+SAW BROKEN: <one line, or "nothing">
+
+ROUND 5 FOCUS (Levi's direction 4): "Thumb-only, one-handed": table feel. Better to play than PokerStars on a phone.
+Seat for everyone's imagination: Levi on the couch, iPhone 17e (about 393 x 852 points) in one hand, the other hand busy (a coffee, a toddler on his lap). He plays practice hands at the simulated ClubWPT table and studies on Today and the Ladder, all with one thumb. Then the same thing on desktop at 1366 wide.
+THE LIVE APP: http://127.0.0.1:8097/ is the real app, served for this round. If you have Playwright: import it from /home/lettuceaswell/Projects/poker-coach/node_modules/playwright-core/index.mjs, launch chromium (no options needed), use a 393x852 viewport with isMobile and hasTouch, and tap through the table (a few hands), Today and the Ladder. Use a fresh profile; never touch real accounts. If you can't drive it, use the pack screenshots.
+Rules for this round:
+- This is a Phase F round (Face: frictionless, feel, reward). Every item is face and feel only: it never changes a grade, a number or a stored record. Put "(ROADMAP F: <the number it moves>)" on every item; the gauge is v13-face (Phase F, P1 4.0).
+- The table has written layout rules in /home/lettuceaswell/Projects/poker-coach/tools/table-rules.js (read its header comment): seats never on the board or each other, each bet chip in front of its own player, Min and All-in always offered, the raise sheet above the keyboard, readable text >= 11 px. Every table idea must keep all of them.
+- Levi's rulings: Stage 1 keeps every table button (no button may be hidden from a beginner); swipe-to-fold stays; green means the coach's pick, and grade chips and +BB results show in review panels only; danger or hints never show before he acts; named regulars are plain counts and true bot types until they have real habits.
+- Nothing for use during a live hand on the real ClubWPT site. This is the practice table.
+Levi has approved 20 ideas to be built, and 7 more from round 4 are on his desk (end of taken.md). Build on them; don't re-pitch them.
+Items 8 per taster as usual. COMPARISON.md's "Polish" and "Play vs bots with feedback" rows are the scoreboard rows here.

@@ -1,0 +1,360 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-430",
+     "b": "I-457",
+     "winner": "I-430",
+     "reason": "Chips are still readable and brighten under the thumb. B shifts buttons around unprompted, which is unsettling and unneeded one-handed."
+    },
+    {
+     "n": 2,
+     "a": "I-439",
+     "b": "I-469",
+     "winner": "I-439",
+     "reason": "Snap Deal speeds up the folding I do constantly. B only retires a hint, which I'd never notice or miss."
+    },
+    {
+     "n": 3,
+     "a": "I-492",
+     "b": "I-445",
+     "winner": "I-445",
+     "reason": "Parking a hand when the baby cries is something I'd truly miss. A is a fiddly slider replacing buttons that already work."
+    },
+    {
+     "n": 4,
+     "a": "I-481",
+     "b": "I-422",
+     "winner": "I-422",
+     "reason": "A fixed answer tray under the thumb helps every screen I use. A needs blind gestures on a dark table."
+    },
+    {
+     "n": 5,
+     "a": "I-440",
+     "b": "I-456",
+     "winner": "I-440",
+     "reason": "A light calling me back to my turn is felt and missed. B is a nice flourish I'd skip."
+    },
+    {
+     "n": 6,
+     "a": "I-450",
+     "b": "I-477",
+     "winner": "I-477",
+     "reason": "Toddler slaps the glass; the hand parks and nothing is lost. A restores faces, which is nice but minor."
+    },
+    {
+     "n": 7,
+     "a": "I-490",
+     "b": "I-479",
+     "winner": "I-479",
+     "reason": "One thumb slide answers on every study screen. A is desktop hover, useless on my phone."
+    },
+    {
+     "n": 8,
+     "a": "I-478",
+     "b": "I-428",
+     "winner": "I-478",
+     "reason": "Hearing the price while looking away is useful with a toddler around. B is a big leap that turns the app into menus."
+    },
+    {
+     "n": 9,
+     "a": "I-424",
+     "b": "I-485",
+     "winner": "I-424",
+     "reason": "Dragging Raise with a ghost chip is natural one-handed and cancellable. B's dial is fiddly."
+    },
+    {
+     "n": 10,
+     "a": "I-460",
+     "b": "I-427",
+     "winner": "I-427",
+     "reason": "One consistent answer layout speeds every spot. A's toddler toy mode is a gimmick."
+    },
+    {
+     "n": 11,
+     "a": "I-461",
+     "b": "I-455",
+     "winner": "I-461",
+     "reason": "Passing the phone for a guest hand is a real couch moment. B's pot rumble can't work on iPhone's single tick."
+    },
+    {
+     "n": 12,
+     "a": "I-444",
+     "b": "I-475",
+     "winner": "I-475",
+     "reason": "A gesture-only solo night shows how much one thumb has learned. A lock-screen notification can't be built on iPhone Safari."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-430",
+     "b": "I-424",
+     "winner": "I-430",
+     "reason": "Opacity change on existing chip row, tiny slice, no new gesture system; B adds drag engine needing cancel logic and table-rules risk."
+    },
+    {
+     "n": 2,
+     "a": "I-439",
+     "b": "I-479",
+     "winner": "I-479",
+     "reason": "One shared tray component reused across screens is a foundation; A rewrites hand flow and risks ledger and timing."
+    },
+    {
+     "n": 3,
+     "a": "I-427",
+     "b": "I-440",
+     "winner": "I-427",
+     "reason": "Keys 1–4 plus gamepad over existing four-answer layouts is a cheap, reusable input layer; B is a glow only."
+    },
+    {
+     "n": 4,
+     "a": "I-478",
+     "b": "I-475",
+     "winner": "I-478",
+     "reason": "Three sounds keyed off an existing call price, sfx.js already exists; B adds a session mode and counters."
+    },
+    {
+     "n": 5,
+     "a": "I-445",
+     "b": "I-477",
+     "winner": "I-445",
+     "reason": "Park routine as a clean primitive with a simple pull-down trigger; B's palm detection is fragile and reuses A's routine."
+    },
+    {
+     "n": 6,
+     "a": "I-422",
+     "b": "I-461",
+     "winner": "I-422",
+     "reason": "Fixing a measured, concrete layout problem with a shared tray strengthens every screen; B is an unrelated mode."
+    },
+    {
+     "n": 7,
+     "a": "I-492",
+     "b": "I-428",
+     "winner": "I-428",
+     "reason": "Run loop reuses existing rooms and the set-end panel, opening a session architecture; A adds fragile stage-gated UI morphing."
+    },
+    {
+     "n": 8,
+     "a": "I-485",
+     "b": "I-490",
+     "winner": "I-490",
+     "reason": "Hover ghost reuses sizes() and call amount, small and safe; A's dial is a new gesture engine with ambiguous inputs."
+    },
+    {
+     "n": 9,
+     "a": "I-455",
+     "b": "I-460",
+     "winner": "I-455",
+     "reason": "Hold-on-POT reads existing numbers and reuses sfx.js; B needs shake detection, a toy layer and freezing state."
+    },
+    {
+     "n": 10,
+     "a": "I-457",
+     "b": "I-444",
+     "winner": "I-457",
+     "reason": "Small in-memory tap counting with a clear threshold; B needs notifications a PWA can't reliably deliver."
+    },
+    {
+     "n": 11,
+     "a": "I-456",
+     "b": "I-469",
+     "winner": "I-469",
+     "reason": "Counter-gated hint fade with a restore path is small and reversible; A resequences the reveal and adds timing."
+    },
+    {
+     "n": 12,
+     "a": "I-450",
+     "b": "I-481",
+     "winner": "I-481",
+     "reason": "Reuses existing pre-action buttons with a thin gesture mapping; A persists seat state, which touches table generation."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-427",
+     "b": "I-445",
+     "winner": "I-427",
+     "reason": "One fixed four-slot map across every screen matches his \"one look for the whole app\" and cohesion asks; B is a parking gimmick."
+    },
+    {
+     "n": 2,
+     "a": "I-422",
+     "b": "I-478",
+     "winner": "I-422",
+     "reason": "Fixed answer tray gives every screen one cohesive look he demanded; B's sound is an extra layer, not cohesion."
+    },
+    {
+     "n": 3,
+     "a": "I-430",
+     "b": "I-479",
+     "winner": "I-479",
+     "reason": "Same tray on every screen, all buttons stay lit; A's ghosted chips risk hiding sizes he wants shown."
+    },
+    {
+     "n": 4,
+     "a": "I-424",
+     "b": "I-490",
+     "winner": "I-490",
+     "reason": "Shows BB and pot numbers on the table itself, honest, no grade leak; A is a gesture trick."
+    },
+    {
+     "n": 5,
+     "a": "I-440",
+     "b": "I-439",
+     "winner": "I-439",
+     "reason": "Faster to the next real decision, which is his \"play a few hands\" want; A's glow is a nag-like pull."
+    },
+    {
+     "n": 6,
+     "a": "I-428",
+     "b": "I-461",
+     "winner": "I-428",
+     "reason": "A game-like run with earned picks ties the app into one flow; B records nothing and teaches nothing."
+    },
+    {
+     "n": 7,
+     "a": "I-469",
+     "b": "I-475",
+     "winner": "I-469",
+     "reason": "Teaching hint retires only after real use, an earned reward on his own habit; B is a gimmick session."
+    },
+    {
+     "n": 8,
+     "a": "I-457",
+     "b": "I-477",
+     "winner": "I-477",
+     "reason": "Protects the hand with plain, honest feel and keeps every button; A's drifting buttons make the face unstable."
+    },
+    {
+     "n": 9,
+     "a": "I-481",
+     "b": "I-455",
+     "winner": "I-455",
+     "reason": "Feeling pot size gives numbers a body without hiding data; A hides the pre-action row's honesty behind a gesture."
+    },
+    {
+     "n": 10,
+     "a": "I-485",
+     "b": "I-460",
+     "winner": "I-485",
+     "reason": "Sizing with named-size detents and BB labels keeps Min and All-in honest; B is a toddler toy."
+    },
+    {
+     "n": 11,
+     "a": "I-492",
+     "b": "I-450",
+     "winner": "I-450",
+     "reason": "Same faces in same seats is his \"who the heck is Sam?\" cast continuity; A hides buttons."
+    },
+    {
+     "n": 12,
+     "a": "I-456",
+     "b": "I-444",
+     "winner": "I-456",
+     "reason": "Showdown reveal order is a game-feel reward on a real result; B is a notification gimmick that leaves the table."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-479",
+     "b": "I-422",
+     "winner": "I-422",
+     "reason": "Fixes the measured wandering answer rows by docking them in one bottom tray; A adds a hidden slide gesture on top."
+    },
+    {
+     "n": 2,
+     "a": "I-427",
+     "b": "I-430",
+     "winner": "I-430",
+     "reason": "Cuts resting clutter and makes sizing one thumb slide; A is mostly desktop/gamepad keys, not phone feel."
+    },
+    {
+     "n": 3,
+     "a": "I-445",
+     "b": "I-490",
+     "winner": "I-445",
+     "reason": "Parks a hand with one pull and haptic, fixing the real mid-hand loss; B is desktop-hover only."
+    },
+    {
+     "n": 4,
+     "a": "I-439",
+     "b": "I-478",
+     "winner": "I-439",
+     "reason": "Snap fold cuts waiting between hands, the biggest feel gap against PokerStars-class speed; B is audio polish."
+    },
+    {
+     "n": 5,
+     "a": "I-477",
+     "b": "I-469",
+     "winner": "I-477",
+     "reason": "Protects the hand from toddler taps and uses the haptic; B fades a hint, which is minor."
+    },
+    {
+     "n": 6,
+     "a": "I-455",
+     "b": "I-428",
+     "winner": "I-428",
+     "reason": "Weaves hands, spots and drills into one frictionless run with level-up picks, a loop that brings users back; A is a gimmick."
+    },
+    {
+     "n": 7,
+     "a": "I-475",
+     "b": "I-461",
+     "winner": "I-475",
+     "reason": "Builds gesture mastery as a graduated challenge with a visible score; B is a pass-the-phone novelty that records nothing."
+    },
+    {
+     "n": 8,
+     "a": "I-450",
+     "b": "I-440",
+     "winner": "I-440",
+     "reason": "A single glowing edge cue is frictionless and pulls him back to the table; A is cosmetic continuity."
+    },
+    {
+     "n": 9,
+     "a": "I-481",
+     "b": "I-456",
+     "winner": "I-456",
+     "reason": "Reveal-in-order is a dopamine payoff at every hand end; A is a niche pre-action gesture."
+    },
+    {
+     "n": 10,
+     "a": "I-457",
+     "b": "I-485",
+     "winner": "I-485",
+     "reason": "Detented thumb dial makes bet sizing tactile and satisfying; A's learned shifting is invisible and risky."
+    },
+    {
+     "n": 11,
+     "a": "I-492",
+     "b": "I-424",
+     "winner": "I-424",
+     "reason": "Drag-to-size with a ghost chip and cancel gives fast one-thumb betting while keeping every button; A hides buttons."
+    },
+    {
+     "n": 12,
+     "a": "I-444",
+     "b": "I-460",
+     "winner": "I-444",
+     "reason": "A lock-screen hand is a daily return hook and a one-glance habit; B is a toddler toy off-goal."
+    }
+   ]
+  }
+ ]
+}

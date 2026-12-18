@@ -19,3 +19,9 @@ One line each, as tasters reported them. Unverified.
 - R04 T11: seeded Ladder path shows rungs 1–6 "Passed · best 0 of 8" (may be the localStorage seed).
 - R04 T03: E013 summary-noreads.json reports the same four headline numbers as summary.json (64.9 / 0.477 / 9.0 / 55.3); the no-reads arm may not differ.
 - R04 T03w: js/library.js RAKE_TXT says the preflop export is capped at 4 BB and "ClubWPT caps at 8 BB", while stamps say capBB 6 and app.js RAKE_CAP_BB gives 8/6/4 by stake.
+- R05 T10: fresh hand at 393x852, the top seat's "BB" label is half hidden by its own bet chip.
+- R05 T08: after the turn grade, the felt caption wraps as "Turn: MISTAKE -11.0 BB BB . Queen High" (stray BB, text under the felt rim) at 393 wide.
+- R05 T02: placement result reads "Table Rating −422 → 1078" on a first-ever score (reads like a drop).
+- R05 T07: on All tools, tapping the Warm-up card can hit the dotted "spots" glossary word and open its definition instead.
+- R05 T05: Settings buttons are in the DOM and "visible" at table start (may sit under the table); unverified.
+- R05 note (host): T04/T07 flagged the after-act grade line on the felt as breaking "grade chips in review panels only" — that was the brief's loose wording of the green rule; the coach-on line after he acts is by design. Not a bug.
