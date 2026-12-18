@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "model": "clubwpt-5759af6b8db0d7cb",
+ "clubModel": 9,
+ "built": "2026-12-18",
+ "hands": 20000,
+ "note": "vs this table (pool model). The copy plays like a steady regular everywhere except the seven priced spots.",
+ "w0": {
+  "bb100": 25.76,
+  "ci95": 35.01
+ },
+ "cost": {
+  "club-post-fold-river": {
+   "bb100": 4.85,
+   "ci95": 2.22
+  },
+  "club-post-no-bluff-station": {
+   "bb100": 0.72,
+   "ci95": 1.47
+  },
+  "club-post-thin-value": {
+   "bb100": 2.08,
+   "ci95": 3.74
+  },
+  "club-post-mw-cbet": {
+   "bb100": 8.95,
+   "ci95": 9.98
+  },
+  "club-post-call-maniac": {
+   "bb100": 3.5,
+   "ci95": 6.26
+  },
+  "club-post-pot-control": {
+   "bb100": 10.26,
+   "ci95": 10.54
+  },
+  "iso-raise": {
+   "bb100": 1.99,
+   "ci95": 4
+  }
+ },
+ "names": {
+  "club-post-fold-river": "Fold medium hands to passive big river bets",
+  "club-post-call-maniac": "Call down against maniacs",
+  "club-post-no-bluff-station": "Do not bluff stations",
+  "club-post-thin-value": "Bet thin for value on the river",
+  "club-post-pot-control": "Weak one pair, several players: call or fold, do not raise",
+  "club-post-mw-cbet": "Check more flops when several players are in",
+  "iso-raise": "Raise bigger against limpers"
+ }
+}

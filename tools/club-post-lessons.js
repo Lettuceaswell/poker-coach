@@ -17,7 +17,7 @@ import { chen, equity, evalHand, category, rankOf } from '../js/cards.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv0 = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 }, SEED0 = 9200000 + (isMainThread ? +argv0('--seed-offset', 0) : workerData.off), CHUNK = 10000; // --seed-offset: independent replication block
+export const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 }, SEED0 = 9200000 + (isMainThread ? +argv0('--seed-offset', 0) : workerData.off), CHUNK = 10000; // --seed-offset: independent replication block
 const PASSIVE = new Set(['casual', 'fish', 'bigfish', 'nit']), STATION = new Set(['fish', 'bigfish']);
 
 export const RUNGS = [
@@ -31,10 +31,10 @@ export const RUNGS = [
 export const ISO = { id: 'iso-raise', name: 'Raise bigger against limpers', rule: 'Raise to 3 BB plus 1 BB per limper (4 BB plus 1 per limper from the blinds)', mistake: 'Raise a flat 2.5 BB no matter how many limped' };
 export const ALL = [...RUNGS, ISO];
 
-function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+export function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const KEYS = Object.keys(CLUB_PERSONAS);
-function draw(rng) { let r = rng(); for (const k of KEYS) { r -= CLUB_WEIGHTS[k]; if (r < 0) return k; } return KEYS[KEYS.length - 1]; }
+export function draw(rng) { let r = rng(); for (const k of KEYS) { r -= CLUB_WEIGHTS[k]; if (r < 0) return k; } return KEYS[KEYS.length - 1]; }
 
 function onePair(p, board) {
   if (board.length < 3) return false;
@@ -45,7 +45,7 @@ function onePair(p, board) {
 }
 
 // One hero decision in a lesson spot: {d, fired} (d null = let the default bot decide)
-function hero(g, seat, rng, id, rule, st) {
+export function hero(g, seat, rng, id, rule, st) {
   const p = g.players[seat], L = g.legal(), bb = g.bb, n = g.players.length;
   const raiseTo = (x) => ({ type: 'raise', to: Math.max(L.minTo, Math.min(L.maxTo, Math.round(x / g.sb) * g.sb)) });
   const opps = g.players.filter((q, i) => i !== seat && g.inHand(q)).length;
@@ -133,9 +133,11 @@ const stats = (t, hands) => { const mean = t.n ? t.sum / t.n : 0, sd = t.n > 1 ?
   return { n: t.n, hands, bbPer100Spots: +(mean * 100).toFixed(1), ci95: +(1.96 * sd / Math.sqrt(Math.max(1, t.n)) * 100).toFixed(1),
     ruleBbPer100: +(t.n ? t.sumR / t.n * 100 : 0).toFixed(1), mistakeBbPer100: +(t.n ? t.sumM / t.n * 100 : 0).toFixed(1) }; };
 
-if (!isMainThread) {
+// I-247: tools/winrate/mimic.js imports hero() from here, so the worker and main branches run only for this tool's own runs
+const SELF = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (!isMainThread && workerData && workerData.tool === 'lessons') {
   parentPort.on('message', (m) => { if (m.done) process.exit(0); parentPort.postMessage({ ...m, r: runSlice(m.id, m.from, m.count) }); });
-} else {
+} else if (isMainThread && SELF) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
   const maxHands = +arg('--hands', 300000), minHands = +arg('--min', 150000), W = +arg('--workers', 8);
   const out = path.resolve(ROOT, arg('--out', 'data/club-post-lessons.json')), only = arg('--only', null);
@@ -144,7 +146,7 @@ if (!isMainThread) {
   const tot = {}, done = {}, hands = {}, fin = {}, cap = {};
   for (const l of todo) { tot[l.id] = { n: 0, sum: 0, sq: 0, sumR: 0, sumM: 0 }; hands[l.id] = 0; done[l.id] = 0; cap[l.id] = l.id === 'iso-raise' ? isoMult : maxHands; }
   const t0 = Date.now();
-  const workers = Array.from({ length: W }, () => new Worker(fileURLToPath(import.meta.url), { workerData: { off: SEED0 - 9200000 } }));
+  const workers = Array.from({ length: W }, () => new Worker(fileURLToPath(import.meta.url), { workerData: { off: SEED0 - 9200000, tool: 'lessons' } }));
   // scheduler: round-robin chunks over unfinished lessons; a lesson stops per the stop rule when all its issued chunks return
   const issued = {}; todo.forEach(l => issued[l.id] = 0);
   const stopped = (id) => { if (fin[id]) return true; const s = stats(tot[id], hands[id]); const need = id === 'iso-raise' ? Math.min(cap[id], 180000) : minHands;

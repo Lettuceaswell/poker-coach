@@ -12,6 +12,8 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 | Command | What it checks |
 |---|---|
+| `node tools/winrate-test.mjs` | Gauge v16-winrate W2-W6: Am I winning? card words/order, unmeasured range, monotone, hidden while the model file is pending |
+| `node tools/score/v16-winrate/check.mjs` | Gauge v16-winrate W1: phone estimate vs the direct Mimic sim on 12 random copies (needs `tools/winrate/mimic.js check`) |
 | `node tools/proof-fix-test.mjs` | DECISIONS D18 (thin preflop estimate never counts) and D25 (at the ClubWPT table the table grade alone marks a hand red and prices it) |
 | `node tools/review-shots.mjs [--shots dir]` | Playtest 2026-12-18: the Last hand Review button opens the hand; no red BB on a step that isn't a Mistake (phone + desktop) |
 | `node tools/coach-off-test.mjs` | Coach switched Off mid-session: no kept "Last hand" grade on the phone status line or the desktop pane (fails on v128: 70 sightings) |
@@ -114,6 +116,14 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 | `node tools/concepts-test.js [--no-browser]` | Concepts: every card has exactly one right choice; bet-family numbers match the formulas; schedule and meters; phone pass (quick check, summary, store, concept page, anchor table) and desktop nav (~60k checks, ~40 s) |
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
+
+## 2026-12-18 Am I winning? + The Mimic, code shipped, numbers overnight (ROADMAP B #9, SPEC I-247, gauge v16-winrate, CACHE v140)
+- **Number it moves:** his #1 unspoken question answered with an honest model number. Gauge `tools/score/v16-winrate/claims.md` frozen before the build (W1-W6).
+- `tools/winrate/mimic.js`: the copy = a steady regular at the ClubWPT 8-max table (same engine, pool, rake and seven priced spots as `tools/club-post-lessons.js`, whose hero()/draw()/mulberry32 are now exported, worker/main branches guarded; pricing output unchanged) that makes each spot's mistake at miss rate p. `base` writes data/winrate.json (w0 + cost per spot, paired seeds); `check` runs 12 random copies for W1 (`node tools/score/v16-winrate/check.mjs`).
+- `js/winrate.js` (pure): estimate = w0 − Σ p·cost from his latest window per leak (pc-club-post-v1), 95% range (Wilson on p, sim ranges), unmeasured spots p = 0.5 on 0–1. Progress card "Am I winning? · vs this table": his biggest fix's worth first (Levi's round-3 direction), then the BB/100 with its range and the steady-regular assumption; never feeds the rating. Hidden until data/winrate.json holds ≥ 1M hands (a 20k smoke run was ±35 BB/100).
+- **Pending:** the 4M-hand base + check run (unit `mimic-night`, ~4-5 h on a shared machine). Then: add `names` (lesson names) to data/winrate.json, run winrate-test (W2, W3) and check.mjs (W1), commit the data, bump CACHE.
+- Tests: winrate-test 11/11 (W2/W3 wait for the run), run7-mode, keep-result, review-shots, history pass. Phone + desktop Progress shots checked with a fixture store.
+- DECISIONS D26 marked held (conflicts with Levi's B-109 a); needs his ruling.
 
 ## 2026-12-18 Depends on the table, rated sets (ROADMAP A PROOF, DECISIONS D21, CACHE v137)
 - **Number it moves:** rated decisions that are firm across the plausible pool. `node tools/mark-rated-dep.mjs [--jobs 12] [--check]` runs the E015 engine check (poolbr `depCheck`, tight/loose pools) over data/postflop-club-drills.json and data/checkup-spots.json (about 4 min on 12 cores, cache + summary in research/optimal/experiments/e018-rated-dep/). Marked: **238 of 679 drill spots, 122 of 375 check-up spots** (`tableDep` + `watch`, the Ladder's shape, `src: 'engine'`).

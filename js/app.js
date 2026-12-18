@@ -39,6 +39,7 @@ import * as G from './grade.js';
 import { sizeLessonHTML, handWords } from './size-lesson.js';
 import { shortPhrase, preflopName } from './handclass.js';
 import * as CP from './club-post.js';
+import * as WR from './winrate.js'; // #9 Am I winning? + I-247 The Mimic
 import { homeInnerHTML, progressRowsHTML, resultsText, recapText, leakPanelHTML, goalName, firstRunHTML, orbitCardHTML, climbHTML, FIRST_RUN } from './club-home.js';
 import * as STAGE from './stage.js';
 import { installGlossary, defineIn } from './glossary.js';
@@ -2732,8 +2733,10 @@ document.addEventListener('click', (e) => {
 async function openProgress() {
   const ck = RU.loadCheckup(); let byId = new Map();
   if (Object.values(ck.weeks).some(w => w.stamp)) { try { byId = new Map((await CLUBL.checkupSpots()).map(s => [s.id, s])); } catch { /* heads fall back to ids */ } }
-  openPanel('Progress', RU.historyHTML(RT.load().log, ck.weeks, EX.passed(ck.weeks), (id) => byId.get(id)) + progressPanelHTML() + clubProgressHTML());
+  let wr = ''; try { wrDoc = wrDoc || await (await fetch('data/winrate.json')).json(); wr = WR.cardHTML(WR.estimate(wrDoc, (CP.data() || {}).ids || {}), esc); } catch { /* no model file: no card */ }
+  openPanel('Progress', RU.historyHTML(RT.load().log, ck.weeks, EX.passed(ck.weeks), (id) => byId.get(id)) + wr + progressPanelHTML() + clubProgressHTML());
 }
+let wrDoc = null;
 // Today (js/today.js): the daily session
 const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,

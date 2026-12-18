@@ -1,0 +1,6 @@
+{
+ "v": 1,
+ "pending": true,
+ "hands": 0,
+ "note": "Placeholder until tools/winrate/mimic.js base finishes (gauge v16-winrate). The Progress card stays hidden while hands < 1,000,000."
+}
