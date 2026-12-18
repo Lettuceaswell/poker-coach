@@ -2693,7 +2693,7 @@ async function startCheckup() {
     const c = RU.loadCheckup(), cw = c.weeks[wk];
     if (!cw.answers.some(x => x.id === sp.id)) cw.answers.push({ id: sp.id, key: a.key, ok: a.ok, lossBB: Math.round(100 * (a.lossBB || 0)) / 100 });
     RU.saveCheckup(c);
-    const rating = RT.rateDecision({ track: 'table', id: 'ck' + sp.id, spot: PD.spotRating(sp), ok: a.ok, kind: 'checkup', first: !seenBefore.has(sp.id), day: dayOf() });
+    const rating = a.close ? { skipped: 'too close to call' } : RT.rateDecision({ track: 'table', id: 'ck' + sp.id, spot: PD.spotRating(sp), ok: a.ok, kind: 'checkup', first: !seenBefore.has(sp.id), day: dayOf() }); // D24
     return { ok: a.ok, first: !seenBefore.has(sp.id), fixed: null, retired: false, rating };
   } });
 }

@@ -422,7 +422,8 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   // v9 gauge (2026-12-14): only policy-balanced sets move it; focused drills and the warm-up are practice
   const rkind = slot.rkind || S.rkind || 'drill';
   // a close spot (any answer within the noise) says nothing about skill: graded and scheduled, never rated (v9 gauge, 2026-12-14)
-  const rating = RATED_KINDS.includes(rkind) && !sp.close ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: sp.close ? 'close spot' : 'practice set' };
+  // D24: an answer too close to call (the pick's range reaches it) is neither right nor wrong for the rating
+  const rating = RATED_KINDS.includes(rkind) && !sp.close && !a.close ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: sp.close ? 'close spot' : a.close ? 'too close to call' : 'practice set' };
   return { ok, first, fixed, retired: !!out.retired, rating };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the

@@ -239,7 +239,7 @@ export function installClubLessons(ctx) {
     for (const r of R) if (r.miss) { const k = r.post ? (LEAK_SHORT[r.leak] || 'Postflop') : r.lesson === 'refresher' ? 'Read the table' : r.name; by[k] = (by[k] || 0) + 1; }
     const seen = new Set(), misses = R.filter(r => r.miss || r.tier === 'close').filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
     const cardsRow = (r) => (r.board && r.board.length ? `<div class="rv-cards" data-miss-cards><div class="drill-board">${r.board.map(cardH).join('')}</div><div class="drill-cards">${(r.hand || []).map(cardH).join('')}</div></div>` : '');
-    const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? 'Close' : 'Miss'}</span> ${esc(r.head || r.what)}${r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
+    const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? 'Too close to call' : 'Miss'}</span> ${esc(r.head || r.what)}${r.tier === 'close' && r.range ? ` <span class="rv-cost small dim">${esc(r.range)}</span>` : r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
       ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p>${r.next ? `<p class="small why-next" data-next>${esc(r.next)}</p>` : ''}</details>`).join('');
     const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
@@ -340,10 +340,10 @@ export function installClubLessons(ctx) {
       const unscored = it.review === 'missed' || stale; // B-018 (drills lane): an in-session return is practice, kept apart from the score
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
       // the check-up never touches the drill schedule (its spots are not drills, and their ids are their own): the rating and pc-checkup-v1 only
-      const out = stale ? { first: false, fixed: null, retired: false } : S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
-        : PD.answerSlot(S.sess, it, { key: ch.key, mistake, loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
+      const out = stale ? { first: false, fixed: null, retired: false } : S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, close: tier === 'close', lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
+        : PD.answerSlot(S.sess, it, { key: ch.key, mistake, close: tier === 'close', loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
       if (sure && !stale) PD.noteSure(sure, !mistake);
-      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
+      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
       (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (mistake) x.classList.add('chosen-wrong'); } if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
@@ -351,11 +351,11 @@ export function installClubLessons(ctx) {
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
       const hab = spotHabit(sp.leak, sp.pick); // HEAL A-SHIP2: the habit named from this spot's answer (a right call is never called the leak)
-      const [word, cls] = BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
+      const [word, cls] = tier === 'close' && g.label ? [g.label, 'y'] : BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
       // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason
       // and the next-time rule, all from the Decider (reason.js); the old lines stay as the fallback (rz is computed above, with the row)
       if (rz) br.reason.text = rz.line; // the numbers block quotes the same line (no baked canned text)
-      const say = rz && rz.verdict ? rz.verdict : tier === 'best' ? 'That is the play against this table.'
+      const say = tier === 'close' ? `Too close to call: the pick may be worth more (it ${g.range || 'costs a little'}), but the numbers can't prove it. Not counted as a miss.` : rz && rz.verdict ? rz.verdict : tier === 'best' ? 'That is the play against this table.'
         : tier === 'mistake' ? `Against this table the pick is worth ${loss.toFixed(1)} BB more.`
           : tier === 'close' ? `The ranges overlap, but the pick is worth about ${loss.toFixed(1)} BB more here.`
             : `Within ${BRV.CLOSE_COST_BB} BB of the pick${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;

@@ -419,16 +419,19 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   if (!r) return '';
   const D = r.decider || null;
   const tier = acted ? tierOf(g, D) : 'pick';
-  const cost = costText(D, tier);
+  const cost0 = costText(D, tier);
   // slot 1: the verdict bar (R2, R3, R4). Before he acts it names the coach's pick instead.
   const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
   // swing 3 (Chess.com's "Great move"): the right play that beats the next best by a big-mistake margin gets its own word
   const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB && D.kind === 'post' && famOf(D.pick.key) !== 'f' && !/assisted/i.test(state); // the coach helped: right, but no Great
-  const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : TIER[tier];
+  const toss = tier === 'close' && /^Too close to call/.test(String((g && g.label) || '')); // D24: the numbers can't split the two plays
+  const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : toss ? { icon: '≈', word: 'Too close to call' } : TIER[tier];
+  const cost = toss ? '' : cost0;
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
   const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
-    + `<span class="sc-tier">__TIER__</span>${cost ? costHTML(cost) : ''}</div>`;
+    + `<span class="sc-tier">__TIER__</span>${cost ? costHTML(cost) : ''}</div>`
+    + (toss ? `<p class="sc-note" data-toss>Not a miss: the best play might be worth more (it ${escH(String(g.label).split('· ')[1] || 'costs a little')}), but the numbers can't prove it.</p>` : '');
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
   if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →

@@ -62,19 +62,20 @@ export function chosenValue(br, type, toBB) {
 }
 // THE grade rule, one scale for every surface (HEAL W1-GRADE, js/grade.js): only the CHOSEN option against the pick, never the spot.
 // Callers: table chip (gradeBr), leak record (club-post-leaks isMistake -> tierOf), Ladder/warm-up judge and drills (gradeOptions),
-// review chips (grade.js recordGrade). Tier: 'best' | 'fine' | 'mistake' (| 'none' from grade.js). Band overlap no longer decides
+// review chips (grade.js recordGrade). Tier: 'best' | 'fine' | 'close' (D24) | 'mistake' (| 'none' from grade.js). Band overlap decides only Mistake vs Too close to call
 // (B-109); it is still reported as `close` for old readers.
 // Old constants kept for importers; MISTAKE_MIN_BB/CLOSE_COST_BB now both mean the Fine floor (1 BB), MISTAKE_GAP_BB the ceiling.
 export const MISTAKE_MIN_BB = G.FINE_FLOOR_BB, CLOSE_COST_BB = G.FINE_FLOOR_BB, MISTAKE_GAP_BB = G.FINE_CEIL_BB;
 // overlap is ignored (kept in the signature for old callers); pot (BB) sets the Fine bar, without it the bar is 1 BB
-// Legacy tier keys (kept so callers outside this lane keep working): 'best' | 'good' (= Fine) | 'mistake'. 'close' is never produced.
+// Legacy tier keys (kept so callers outside this lane keep working): 'best' | 'good' (= Fine) | 'close' (D24, Too close to call) | 'mistake'.
 export const legacyTier = (t) => (t === 'fine' ? 'good' : t);
 export function tierOf(same, lossBB, overlap, pot) {
-  return legacyTier(G.gradeLoss({ same, lossBB, pot }).tier);
+  return legacyTier(G.gradeLoss({ same, lossBB, pot, overlap: !!overlap }).tier);
 }
 // how any screen shows a tier: [label, grade class]. Old tiers ('good', 'close') are mapped onto the new scale by their loss.
 export function tierLabel(tier, lossBB, sizeOnly = false, pot) {
   if (tier === 'none') return [G.WORDS.none, 'n'];
+  if (tier === 'close') return [G.gradeLoss({ same: false, lossBB: typeof lossBB === 'number' ? lossBB : 99, pot: 0, overlap: true }).label, 'y'];
   const t = tier === 'best' || tier === 'fine' || tier === 'mistake' ? tier : tier === 'good' ? 'fine' : G.tierFromOld(tier, lossBB, pot);
   if (t !== 'mistake') return [G.WORDS[t], G.CLS[t]];
   const w = sizeOnly ? 'Mistake: size' : 'Mistake', bb = G.r1(lossBB);
@@ -86,8 +87,9 @@ export function gradeOptions(pk, ch, pot) {
   const same = pk.key === ch.key, lossBB = same ? 0 : Math.max(0, pk.bb - ch.bb);
   const overlap = !same && typeof ch.hi === 'number' && typeof pk.lo === 'number' && ch.hi >= pk.lo;
   const sizeOnly = !same && keyAction(pk.key).t === 'r' && keyAction(ch.key).t === 'r';
-  const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est });
-  return { tier: legacyTier(g.tier), lossBB: g.bb ?? +lossBB.toFixed(2), close: overlap, mistake: g.tier === 'mistake', word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: g.est };
+  const lossLo = overlap ? Math.max(0, pk.lo - ch.hi) : null, lossHi = overlap && typeof ch.lo === 'number' && typeof pk.hi === 'number' ? Math.max(0, pk.hi - ch.lo) : null;
+  const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est, overlap, lossLo, lossHi });
+  return { tier: legacyTier(g.tier), lossBB: g.bb ?? +lossBB.toFixed(2), close: overlap, mistake: g.tier === 'mistake', word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: g.est, ...(g.range ? { range: g.range } : {}) };
 }
 // the table chip's [label, class] for a gradeBr result (one BB number per verdict: the loss vs the pick, in the label)
 export function gradeWord(g) {

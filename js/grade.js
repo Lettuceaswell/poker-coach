@@ -10,12 +10,14 @@
 //   - under 1 BB is never red (B-109 a): the floor.
 //   - never Fine above ~1.5 BB (B-109 a): the ceiling.
 //   - in between it follows the pot (10%), so 1.2 BB lost in a 12 BB pot is Fine, in a 6 BB pot a Mistake.
-//   Band overlap no longer decides anything (B-109: the tier follows BB and pot size, not band overlap).
+//   Band overlap no longer decides Fine vs Mistake (B-109: the tier follows BB and pot size). D24 (PROOF, 2026-12-18): a loss over
+//   the bar whose pick range reaches the chosen option's range is 'close', "Too close to call" (amber, a cost range, never a miss).
 //   The brief's "min(1 BB, 10% pot)" can't hold together with "under 1 BB never red" in pots under 10 BB; the floor wins
 //   (an explicit rule), recorded in SPEC.md.
 
 export const ZERO_BB = 0.05;           // under this a loss is no loss (B-167: never "Mistake -0.0 BB")
 export const FINE_FLOOR_BB = 1, FINE_CEIL_BB = 1.5, FINE_POT_SHARE = 0.10;
+export const CLOSE_MAX_BB = 3;        // D24 within Levi's B-004 (a): from 3 BB lost it is a Mistake however wide the ranges
 export const MIX_MIN = 0.03;           // Balanced without option values: an action played under 3% of the time is outside the mix
 export const MIX_MAIN = 0.15;          // ... 15% or more (or the top action) is a main line
 export const PRICE_EXPLOIT = 1.0;      // a Balanced value is trusted at or below 1% of the pot exploitable (run6-price-test: worst miss 0.2 pot)
@@ -25,8 +27,8 @@ export const OFFTREE_TOL = 0.2;        // |log(his size / option size)| under th
 export const r1 = (x) => Math.round((+x || 0) * 10) / 10;
 export const fineBar = (pot) => (pot > 0 ? Math.min(FINE_CEIL_BB, Math.max(FINE_FLOOR_BB, FINE_POT_SHARE * pot)) : FINE_FLOOR_BB);
 
-export const WORDS = { best: 'Best', fine: 'Fine', mistake: 'Mistake', none: 'Not graded' };
-export const CLS = { best: 'g', fine: 'g', mistake: 'r', none: 'n' }; // red only for Mistake (B-224)
+export const WORDS = { best: 'Best', fine: 'Fine', mistake: 'Mistake', close: 'Too close to call', none: 'Not graded' };
+export const CLS = { best: 'g', fine: 'g', mistake: 'r', close: 'y', none: 'n' }; // red only for Mistake (B-224); amber for Too close to call (D24)
 // why a step is not graded (the chip's second line and the replay say this)
 export const WHY = {
   early: 'too early',
@@ -57,20 +59,27 @@ export function gradeLoss(o = {}) {
   else if (!priced) tier = o.unpricedTier || 'mistake';
   else if (loss < ZERO_BB) tier = 'best';
   else if (r1(loss) <= fineBar(o.pot)) tier = 'fine';
+  else if (o.overlap && r1(loss) < CLOSE_MAX_BB) tier = 'close'; // D24: the pick's 95% range reaches the chosen one's, so the evidence can't call it wrong
   else tier = 'mistake';
   const sizeOnly = !!o.sizeOnly && tier === 'mistake';
   const bb = priced ? (tier === 'best' ? 0 : r1(loss)) : null;
   const word = tier === 'mistake' && sizeOnly ? 'Mistake: size' : WORDS[tier];
-  const label = tier === 'mistake' ? (priced ? `${word} −${bbStr(bb)}` : `${word} · no BB price`) : word;
-  return { tier, word, cls: CLS[tier], bb, why: est ? 'estimate: your size is between two sizes we price' : null, label, sizeOnly, est, priced };
+  const range = tier === 'close' ? closeRange(o, loss) : null;
+  const label = tier === 'mistake' ? (priced ? `${word} −${bbStr(bb)}` : `${word} · no BB price`) : tier === 'close' ? `${word} · ${range}` : word;
+  return { tier, word, cls: CLS[tier], bb, why: tier === 'close' ? 'the two plays are too close for the numbers to split' : est ? 'estimate: your size is between two sizes we price' : null, label, sizeOnly, est, priced, ...(range ? { range } : {}) };
 }
 export const isMistakeTier = (t) => t === 'mistake';
+// D24: what a Too-close-to-call step could cost, as a range ("0 to 23 BB"). o.lossLo / o.lossHi when the caller has the bands.
+function closeRange(o, loss) {
+  const lo = Math.max(0, r1(o.lossLo ?? 0)), hi = Math.max(r1(o.lossHi ?? loss), r1(loss));
+  return `costs 0 to ${hi.toFixed(1)} BB`.replace('0 to', lo > 0 ? `${lo.toFixed(1)} to` : '0 to');
+}
 
 // Old stored words and tiers (before HEAL) -> the new tier, re-graded from the stored loss when there is one.
 // 'good' -> fine/best, 'close' -> fine or mistake by loss, 'rare' (Balanced, in the mix) -> fine.
 export function tierFromOld(tier, lossBB, pot) {
   if (tier === 'best' || tier === 'none') return tier;
-  if (typeof lossBB === 'number') return gradeLoss({ same: false, lossBB, pot }).tier;
+  if (typeof lossBB === 'number') { const t = gradeLoss({ same: false, lossBB, pot, overlap: tier === 'close' }).tier; return t; }
   if (tier === 'good' || tier === 'rare' || tier === 'fine' || tier === 'close') return 'fine';
   return 'mistake';
 }
@@ -192,7 +201,7 @@ export function recordGrade(d) {
   let table = null, balanced = null;
   if (d.br && typeof d.br.lossBB === 'number' && d.br.chosen != null) {
     const sizeOnly = /^(bet|raise):/.test(d.br.pick) && /^(bet|raise):/.test(d.br.chosen) && d.br.chosen !== d.br.pick;
-    table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est });
+    table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close });
   }
   if (d.unreached) balanced = gradeLoss({ none: 'unreached' });
   else if (d.gcls === 'n' && !d.br) balanced = gradeLoss({ none: d.early ? 'early' : d.lateWithheld ? 'untrusted' : 'estimate' });

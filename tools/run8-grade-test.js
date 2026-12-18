@@ -100,7 +100,8 @@ ok(isMistake(b({ close: true })), 'B-003: a spot-level close flag no longer veto
 ok(!isMistake(b({ close: true, chosenHi: 0.1, lossBB: 0.9 })), 'B-003/HEAL: a chosen option that loses under 1 BB is not a mistake');
 ok(!isMistake(b({ lossBB: 1 })) && isMistake(b({ lossBB: 1.1 })), 'HEAL B-252: loss must exceed the Fine bar (1 BB without a pot)');
 ok(!isMistake(b({ chosen: 'fold' })), 'chosen == pick is never a mistake');
-ok(isMistake(b({ chosenHi: 0.2 })), 'HEAL B-109: band overlap no longer excuses a 2 BB loss');
+ok(!isMistake(b({ chosenHi: 0.2 })), 'D24: a 2 BB loss inside the pick\'s range is Too close to call, not a leak');
+ok(isMistake(b({ chosenHi: 0.2, lossBB: 3.2 })), 'D24 within B-004 a: from 3 BB it is a mistake whatever the ranges');
 
 // ---------- session: store / chances / backup ----------
 const dump = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.includes('club')) o[k] = localStorage.getItem(k); } return o; };

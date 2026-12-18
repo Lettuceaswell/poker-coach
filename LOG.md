@@ -110,6 +110,12 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-18 Too close to call (ROADMAP A PROOF, DECISIONS D24, CACHE v132)
+- **Number it moves:** rated decisions graded on evidence. A wrong-looking answer whose 95% range reaches the pick's range, with a point loss over the Fine bar and under 3 BB, now grades **Too close to call** (amber, "costs 0 to N BB", "Not a miss"). It never counts as a leak mistake, a Ladder miss, or a Table Rating move (drills, Today, placement, check-up all skip it as "too close to call"). From 3 BB it stays a Mistake whatever the ranges (Levi's B-004 a, the AJ value-raise case).
+- On the shipped data: 158 of 1,608 drill wrong-answer options and 65 of 852 check-up options move from red to amber (DECISIONS counted 340 / 246 without the 3 BB cap).
+- Code: `js/grade.js` (tier `close`, `CLOSE_MAX_BB`, cost range; `recordGrade` reads the stored `br.close`), `js/br-view.js` (`gradeOptions` passes the bands, `tierOf`/`tierLabel`), `js/reason.js` (verdict bar word + the not-a-miss line), `js/club-lessons-ui.js`, `js/club-post-drills.js`, `js/app.js` (check-up rating skip).
+- Tests: run8-grade-test and r1-grading-test rewritten for D24 (old B-109 "overlap ignored" rows); pass. proof-fix, r1-sessions, rating, exams, warmup, run6-leak, run7-mode, keep-result, face-keep, review-shots, history, edge, road, run6-reward, replay-explain, coach-test, r1-review, chase pass. run6-today (11), run7-lessons (1), run6-ladder, run7-fixes, run8-ladder fail identically on clean HEAD (pre-existing). Phone + desktop shots of a drill reveal checked.
+
 ## 2026-12-18 Model v9 shipped (ROADMAP A Truth, DECISIONS D27 + D14 + D15, CACHE v131)
 - Branch `truth/v9-stamps` merged. D27: flop/turn bluffs sized like value bets (no size tell). **Re-fit** (four stats sat on band edges, pool-check failed 3/3 seed pairs): nit fcutR .55, casual fcutR .60, bigfish fcut .50, weights casual .18 / reg .25; pool-check in band 6/6 pairs incl. the gauge seeds. MODEL `clubwpt-5759af6b8db0d7cb`.
 - **Re-price** of every baked file from the v8 data (unit `reprice-v9b`): picks flipped on 91/679 drills, 57/375 check-up, 11/114 Ladder. Rungs now: fold-river 2391, call-maniac 645, no-bluff-station 439, thin-value 258, pot-control 226 (proven, was −3), mw-cbet 190 BB/100 spots. Details `research/optimal/experiments/e013-model-risk/RUN3-v9.md` (Run 3b).

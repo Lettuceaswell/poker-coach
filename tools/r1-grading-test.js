@@ -23,15 +23,16 @@ ok(gradeBr(br, 'raise', 6).tier === 'best' && gradeWord(gradeBr(br, 'raise', 6))
 ok(tierOf(false, 1, false) === 'good' && tierOf(false, 1.1, false) === 'mistake', 'HEAL B-109: no pot -> Fine up to 1 BB, Mistake above, whatever the bands');
 
 // ---- B-004: third tier. Overlap with a point loss >= 1 BB is 'close' (amber, costs ~N BB, never green, not a mistake); >= 3 BB is a mistake whatever the bands
-ok(tierOf(false, 0.9, true) === 'good' && tierOf(false, 1.1, true) === 'mistake' && tierOf(false, 1.4, true, 14) === 'good' && tierOf(false, 1.6, true, 40) === 'mistake', 'HEAL B-109/B-252: overlap ignored; Fine bar clamp(10% pot, 1, 1.5) BB');
+ok(tierOf(false, 0.9, false) === 'good' && tierOf(false, 1.1, false) === 'mistake' && tierOf(false, 1.4, false, 14) === 'good' && tierOf(false, 1.6, false, 40) === 'mistake', 'HEAL B-252: Fine bar clamp(10% pot, 1, 1.5) BB');
+ok(tierOf(false, 0.9, true) === 'good' && tierOf(false, 1.1, true) === 'close' && tierOf(false, 1.6, true, 40) === 'close' && tierOf(false, 2.9, true) === 'close' && tierOf(false, 3, true) === 'mistake', 'D24: over the bar with overlapping ranges is Too close to call, up to 3 BB (B-004 a)');
 // the Ladder AJ case (T11-D-11): call hi 20.4 reaches raise lo 9.6, but raise is worth 23 BB more -> mistake
 const aj = { opts: [{ key: 'raise:30', bb: 35, lo: 9.6, hi: 60 }, { key: 'call', bb: 12, lo: 3.6, hi: 20.4 }, { key: 'fold', bb: 0, lo: 0, hi: 0 }], pick: 'raise:30' };
 ok(!judge(aj, 'call').ok && judge(aj, 'call').tier === 'mistake', 'Ladder AJ: call 23 BB under the raise is a mistake although the bands overlap');
 const br4 = { options: [o('bet:6', 3, 1.5), o('check', 1.5, 1.5), o('fold', 2.5, 1)], pick: 'bet:6' };
 const g4 = gradeBr(br4, 'check'), w4 = gradeWord(g4);
-ok(g4.tier === 'mistake' && w4[1] === 'r' && w4[0] === 'Mistake −1.5 BB' && isMistake(recOf(g4)) && judge({ opts: br4.options, pick: 'bet:6' }, 'check').mistake, `HEAL: overlap, 1.5 BB (no pot): chip "${w4[0]}" red with its BB, leak record and Ladder agree`);
+ok(g4.tier === 'close' && w4[1] === 'y' && /^Too close to call · costs 0 to \d/.test(w4[0]) && !isMistake(recOf(g4)) && !judge({ opts: br4.options, pick: 'bet:6' }, 'check').mistake && !judge({ opts: br4.options, pick: 'bet:6' }, 'check').ok, `D24: overlap, 1.5 BB (no pot): chip "${w4[0]}" amber with a cost range, not a leak, not a Ladder miss`);
 ok(gradeWord(gradeBr(br4, 'fold'))[0] === 'Fine', 'under 1 BB: Fine');
-const brS = { options: [o('bet:6', 3, 1.5), o('bet:2', 1.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' };
+const brS = { options: [o('bet:6', 3, 0.2), o('bet:2', 1.2, 0.2), o('check', 0, 0.2)], pick: 'bet:6' };
 ok(gradeWord(gradeBr(brS, 'raise', 2))[0] === 'Mistake: size −1.8 BB' && gradeWord(gradeBr(brS, 'raise', 2, { pot: 20 }))[0] === 'Mistake: size −1.8 BB', 'size alone costs over the bar: Mistake: size -N BB');
 ok(gradeWord(gradeBr({ options: [o('bet:6', 3, 1.5), o('bet:4', 2.2, 1.5), o('check', 0, 0.2)], pick: 'bet:6' }, 'raise', 4))[0] === 'Fine', 'size alone under the bar: Fine (B-004 R3)');
 
