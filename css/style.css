@@ -1055,6 +1055,16 @@ body.kbd #quick { overflow: visible; padding-top: 6px; height: 50px; }
   background: linear-gradient(180deg, rgba(12, 20, 38, 0), rgba(12, 20, 38, .96) 22%); }
 .drill-acts .btn { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
 .drill-acts[data-done] { position: static; background: none; padding: 0 18px; }
+/* I-422 The Hand Tray Never Moves: on every study screen (Drills, Today, placement, check-up, Ladder) the answer row sits at the
+   bottom of the screen, one height, above the safe area; the Hint rides just above it. Short spots get the empty space above, not below. */
+.panel-body:has(> .pview:not([hidden]) > .club-item > .drill > .drill-acts:not([data-done])) { padding-bottom: 0; }
+.pview:has(> .club-item > .drill > .drill-acts:not([data-done])) { min-height: 100%; display: flex; flex-direction: column; }
+.pview > .club-item:has(> .drill > .drill-acts:not([data-done])) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.club-item > .drill:has(> .drill-acts:not([data-done])) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.drill > .drill-acts:not([data-done]) { margin-top: auto; margin-bottom: 0; }
+.drill > [data-hint]:has(+ .drill-acts:not([data-done])) { margin-top: auto; margin-bottom: 0; padding-top: 8px; }
+.drill > [data-hint] + .drill-acts:not([data-done]) { margin-top: 0; }
+.drill > [data-hint] > .hint-box { margin-bottom: 0; }
 .drill-cards { margin-bottom: 10px; }
 .drill-board { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
 @media (max-height: 860px) { .drill-cards .card { width: 74px; height: 102px; border-radius: 13px; } .drill-cards .card .rk { font-size: 34px; } .drill-cards .card .st { font-size: 24px; }

@@ -7,6 +7,10 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 2. ~~I-516 Save Log~~: shipped 2026-12-18, CACHE v135. ~~I-556 Tape On The Frame~~ shipped 2026-12-18, CACHE v136. I-509 face picker code shipped 2026-12-18 (v141), hidden until faces pass review. **Next session:** when `pc-player-faces2` is done (`systemctl --user is-active`), run `python3 tools/faces/players.py --sheet`, check each face against all six labels by eye, list the true ones in `tools/faces/players-ok.json`, repaint misses with a new seed, then `--pack`, run face-pick-test, ship.
 3. Waiting on Levi: Funnel (HTTPS) for passkeys, invite links and friends (I-525).
 
+## Now, table-feel lane: Taste-Team round 5 (Levi approved whole, 2026-12-18; SPEC.md)
+1. I-422 Hand Tray: slice 1 shipped 2026-12-18, CACHE v142 (study screens' answers pinned to the floor). Left: Stop to a bottom corner; non-ClubWPT drills/ladder; the table action row (needs a quiet machine for table-shots).
+2. Then I-445 Park Notch → I-478 Turn Knocks (+ I-440 silent glow) → I-439 Snap Deal → I-424/I-430 Drag the Bet → I-427 Four Keys; I-450 Same Chairs is the wildcard.
+
 ## Now: Phase A, Truth (HEAL)
 Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 1. ~~W2-DECIDER sendback, W2-WIRE Phase B, ship Wave 2~~: shipped 2026-12-11 as CACHE v56 (see LOG).
