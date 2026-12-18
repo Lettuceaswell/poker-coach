@@ -103,6 +103,13 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-17 Sound reaches the iPhone; every set ends on one button (ROADMAP F.2, dopamine audit fixes 3 and 2, CACHE v121)
+- **Sound (Levi: "never heard any sound, even unmuted")**: iPhone Safari starts WebAudio only inside a tap, and every v118 sound fires on a timer, so the audio context never started. `js/sfx.js` now unlocks it on every tap until it runs (resume + one silent sample), including after iOS suspends it in the background. `navigator.audioSession.type = 'playback'` while Sound is On, so the silent switch doesn't swallow the earned beats. Sound Off in Settings restores `auto`.
+- **Haptics on iPhone**: there is no `navigator.vibrate`, so a hidden `<input type=checkbox switch>` is toggled instead (the Safari 18 system haptic). Its click never reaches the app's handlers. *Speculative until felt on the 17e.*
+- `node tools/sfx-test.mjs`: Chromium with the iPhone rules (tap-only audio, no vibrate). 10 checks: nothing runs before a tap, a tap unlocks, a timer sound plays, a suspended context is re-unlocked, the haptic stand-in stays inside sfx.js, and Off is silent.
+- **Set end (audit fix 2)**: one gold button (Keep going (N left) / Play at the ClubWPT table / Again), with the rest as a quiet text row (New set, Play a table, Leak card). The head counts up ("4 done · saved", not "Stopped after 4 of 20"). The "Saved. N left…" line is gone because the button says it.
+- Tests: warmup, rating-ui, keep-result, road, history and run8-drills pass. run6-today fails on a clean HEAD worktree too (10 FAIL there, 8 here; pre-existing).
+
 ## 2026-12-17 One app, one look (ROADMAP F.6, gauge v15-one, CACHE v120)
 - **Backtrack (Levi, 2026-12-17):** Home was a navy jewel game and every other screen was still the old black Linear look. The fix went to the design system, not to individual screens. `DESIGN.md` is rewritten as "Navy jewel (one look)", and the old state is tagged `pre-backtrack-v119`.
 - **Looks retired:** the Look and felt settings are gone, along with `css/look-*.css`, `tools/look-check.mjs` and the Barlow, Newsreader and Playfair fonts. `css/style.css` now runs on navy tokens with Lilita One and Nunito: gold chunky buttons for the next step, raised navy tiles everywhere, and filled navy secondary buttons. Tests that clicked a Look now run the one look (history, rating-ui, warmup, run8-drills).

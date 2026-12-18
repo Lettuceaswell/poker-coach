@@ -2,12 +2,37 @@
 // Synthesised with WebAudio, no files. Small win = small sound; passing a rival = the one fanfare.
 // Off in Settings (Sound: On/Off) silences both sound and vibration. Never plays before a user gesture (browsers block it anyway).
 let on = true, ctx = null;
-export const setOn = (v) => { on = v !== false; };
+/* iPhone WebAudio follows the ring/silent switch; 'playback' lets the earned beats through while Sound is On (Safari 16.4+). */
+const session = () => { try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch { /* none */ } };
+export const setOn = (v) => { on = v !== false; session(); };
 export const isOn = () => on;
+function make() {
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  try { ctx = ctx || new C(); return ctx; } catch { return null; }
+}
 function ac() {
   if (!on || typeof window === 'undefined') return null;
-  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-  try { ctx = ctx || new C(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; }
+  const c = make(); if (!c) return null;
+  if (c.state !== 'running') { try { c.resume(); } catch { /* next tap */ } }
+  return c;
+}
+/* v121 iPhone: Safari starts WebAudio only inside a tap. The sounds fire on timers (the count-up, the reveal),
+   so the context is unlocked on every tap until it runs: resume + one silent sample. After the app returns from
+   the background iOS leaves it 'interrupted', so the next tap unlocks it again. */
+function unlock() {
+  if (!on) return; const c = make(); if (!c || c.state === 'running') return;
+  try { c.resume(); const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch { /* none */ }
+}
+if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+/* iPhone has no navigator.vibrate. Safari 18 gives a haptic tick when a switch checkbox is toggled, so a hidden one
+   stands in for a short buzz there (one tick, whatever the pattern). */
+let sw = null;
+function tick() {
+  try {
+    if (!sw) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.appendChild(i); l.addEventListener('click', (e) => e.stopPropagation()); /* never reaches the app's own click handlers */
+      l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none'; document.body.appendChild(l); sw = l; }
+    sw.click();
+  } catch { /* none */ }
 }
 // one soft bell-ish note: sine + a quiet octave, fast attack, exponential decay
 function note(c, f, at, dur = 0.18, vol = 0.12, type = 'sine') {
@@ -16,7 +41,7 @@ function note(c, f, at, dur = 0.18, vol = 0.12, type = 'sine') {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
 }
-const buzz = (p) => { try { if (on && navigator.vibrate) navigator.vibrate(p); } catch { /* none */ } };
+const buzz = (p) => { if (!on) return; try { if (navigator.vibrate) navigator.vibrate(p); else tick(); } catch { /* none */ } };
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5;
 export const SOUNDS = {
   right: (c) => { note(c, E5, 0, 0.14, 0.09); note(c, G5, 0.07, 0.2, 0.09); buzz(12); }, // a right answer: two quick rising notes
@@ -26,3 +51,6 @@ export const SOUNDS = {
   down: (c) => { note(c, 392, 0, 0.18, 0.06); note(c, 330, 0.1, 0.26, 0.06); }, // a drop: quiet, never a buzz
 };
 export function play(name, ...a) { const c = ac(); const f = SOUNDS[name]; if (!c || !f) return false; try { f(c, ...a); return true; } catch { return false; } }
+/* test hooks (tools/sfx-test.mjs) */
+export const __state = () => (ctx ? ctx.state : null);
+export const __suspend = () => (ctx ? ctx.suspend() : null);

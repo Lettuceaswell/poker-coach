@@ -236,7 +236,7 @@ export function installClubLessons(ctx) {
     const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
     const head0 = { warmup: "Today's practice: done", today: "Today's practice: done", drills: 'Drills done', rung: 'Session done' }[S.kind] || 'Done';
-    const head = stopped ? `Stopped after ${done} of ${total}` : paused ? `Quick set done: ${done} of ${total} of today's set` : head0;
+    const head = stopped || paused ? `${done} done · saved` : head0; /* v121: counts up (CLAUDE.md), never "4 of 20" */
     const rm = roadMomentOf(R, !!missHTML); // ROADMAP F.2: with the road moment shown, the loss numbers wait under More (one frame per screen)
     const lossLines = `${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
       ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}`;
@@ -244,7 +244,6 @@ export function installClubLessons(ctx) {
     ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${dc.tomorrow}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
       <h3 class="rung-title">${head}</h3>
       ${rm}
-      ${resumable ? `<p class="small" data-saved>Saved. ${total - done} left in this set; Start picks up at item ${done + 1}.</p>` : ''}
       ${done ? sessionTilesHTML({ right, n: done, count: true, rating: !rm && ['today', 'placement', 'checkup'].includes(S.kind) && S.i0 != null ? RT.since(S.i0) : null, scoreAttrs: 'data-club-score', scoreText: `right today` }) : `<p data-club-score>${right} right today.</p>`}
       ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}
       ${rm ? '' : lossLines}
@@ -260,11 +259,11 @@ export function installClubLessons(ctx) {
         ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
       </details>
       <div class="rung-bar club-done-bar">
-        ${play ? `<button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button>` : ''}
-        ${resumable ? `<button class="btn ${play ? 'ghost' : 'primary'} wide" type="button" data-club-resume>Keep going (${total - done} left)</button>` : ''}
-        <button class="btn ${play || resumable ? 'ghost' : 'primary'} wide" type="button" data-club-again>${resumable ? 'Start a new set' : 'Again'}</button>
-        ${play ? '' : '<button class="btn ghost wide" type="button" data-today-play>Play at the ClubWPT table</button>'}
-        <button class="btn ghost wide" type="button" data-club-leaks>Leak card</button></div></div>`, '', { replace: true });
+        ${resumable ? `<button class="btn primary wide" type="button" data-club-resume>Keep going (${total - done} left)</button>` : play ? `<button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button>` : `<button class="btn primary wide" type="button" data-club-again>Again</button>`}
+        <div class="done-alt" data-done-alt>${/* v121 dopamine audit fix 2: one primary button, the rest a quiet row */ ''}
+          ${resumable ? '<button class="alt" type="button" data-club-again>New set</button>' : play ? '<button class="alt" type="button" data-club-again>Again</button>' : ''}
+          ${resumable || !play ? '<button class="alt" type="button" data-today-play>Play a table</button>' : ''}
+          <button class="alt" type="button" data-club-leaks>Leak card</button></div></div></div>`, '', { replace: true });
     const v = view();
     ROAD.playMoment(v, typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
     v.querySelectorAll('[data-today-play]').forEach(pb => pb.addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); }));
