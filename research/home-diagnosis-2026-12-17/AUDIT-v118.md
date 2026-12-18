@@ -78,3 +78,6 @@ Levi's iPhone gets no haptics (iOS Safari has no `navigator.vibrate`).
   17e's safe areas emulated (top 47, bottom 34): the bottom row now ends at 810, above the home bar.
 - **Bea missing from the road.** `roadModel` kept only 2 "behind" stones and put fixed habits first; Home doesn't draw habits,
   so one fixed habit pushed Bea off. Passed rivals now keep their 2 slots (`tools/road-test.js`).
+
+## Shipped (v121, 2026-12-17)
+Fixes 1 (chase strip), 2 (one button at set end, counted-up head) and 3 (tap unlock, audioSession playback, switch haptic). Still to feel on the 17e: the haptic stand-in.

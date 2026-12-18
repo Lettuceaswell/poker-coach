@@ -2258,3 +2258,15 @@ body.desk .hero-pos .pos-tag { bottom: -8px; height: 16px; font-size: 11px; }
 /* v121 set end: one primary, a quiet row of the rest */
 .done-alt { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px; }
 .done-alt .alt { background: none; border: 0; color: var(--dim); font: 700 15px var(--font); padding: 10px 6px; min-height: 44px; text-decoration: underline; text-decoration-color: #3a4f80; text-underline-offset: 4px; }
+/* v121 the chase strip: the rival rides along in the session header */
+.chase { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border-radius: 999px; background: #1a2a4a; box-shadow: 0 3px 0 var(--edge); margin-left: auto; min-width: 0; flex: 0 1 auto; }
+.chase .ch-txt { font-size: 13px; white-space: nowrap; color: var(--dim); }
+.chase .ch-txt b { font-family: var(--disp); font-weight: 400; font-size: 17px; color: var(--text); }
+.chase .ch-bar { display: block; width: 44px; height: 6px; border-radius: 3px; background: #0e1a32; overflow: hidden; flex: none; }
+.chase .ch-bar u { display: block; height: 100%; background: var(--gold); border-radius: 3px; text-decoration: none; }
+.chase.down .ch-txt b, .chase.down .ch-bar u { color: var(--dim); background-color: #6f7fa3; }
+.chase.down .ch-txt b { background: none; }
+.chase.passed { background: linear-gradient(#ffd75e, #f0a81c); }
+.chase.passed .ch-txt, .chase.passed .ch-txt b { color: #3a2400; }
+.chase.passed .ch-bar { display: none; }
+.chase.in-bar { margin: 0 auto 8px; width: fit-content; max-width: 100%; }

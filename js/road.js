@@ -205,3 +205,41 @@ export function playMoment(root, reduce = false) {
   const tick = (t) => { const k = Math.min(1, (t - t0) / 900), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); if (fmt(v) !== big.textContent && t - lastTick > 70 && k < 1) { lastTick = t; SFX.play('tick', k); } big.textContent = fmt(v); if (k < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick); requestAnimationFrame(() => requestAnimationFrame(done));
 }
+
+// ---- v121 dopamine audit fix 1: the rival rides along in the session (the chase strip) ----
+// r = his table rating now. The strip shows the next rival's face, the distance and a bar from the last passed rival to him.
+export function chaseHTML(r) {
+  if (!Number.isFinite(r)) return '';
+  const x = RIVALS.filter(v => v.r > r).sort((a, b) => a.r - b.r)[0]; if (!x) return '';
+  const lo = (RIVALS.filter(v => v.r <= r).sort((a, b) => b.r - a.r)[0] || { r: Math.min(r, 1000) }).r;
+  const f = Math.max(0, Math.min(1, (r - lo) / Math.max(1, x.r - lo)));
+  return `<div class="chase" data-chase="${x.id}" data-chase-r="${R(r)}" data-chase-to="${x.r}" data-chase-lo="${lo}">${faceHTML(x, 28)}
+    <span class="ch-txt"><b data-chase-gap>${Math.max(0, R(x.r - r))}</b> to pass ${esc(x.name)}</span><i class="ch-bar" aria-hidden="true"><u style="width:${(100 * f).toFixed(1)}%"></u></i></div>`;
+}
+// a rated answer moved the rating from -> to: the gap counts down (400 ms, ease-out) with ticks climbing as it closes;
+// a miss counts back up quietly in grey. Crossing the rival: the strip turns gold, "Passed <name>" and the one fanfare,
+// then the next rival takes the strip. Returns true when a rival was passed.
+export function playChase(el, from, to, reduce = false) {
+  if (!el || !Number.isFinite(from) || !Number.isFinite(to)) return false;
+  const target = +el.dataset.chaseTo, lo = +el.dataset.chaseLo, gapEl = el.querySelector('[data-chase-gap]'), bar = el.querySelector('.ch-bar u');
+  const gap = (r) => Math.max(0, R(target - r)), fill = (r) => `${(100 * Math.max(0, Math.min(1, (r - lo) / Math.max(1, target - lo)))).toFixed(1)}%`;
+  const passed = to >= target, down = to < from;
+  el.dataset.chaseR = R(to); el.classList.toggle('down', down);
+  const end = () => {
+    gapEl.textContent = gap(to); bar.style.width = fill(to);
+    if (!passed) return;
+    const x = RIVALS.find(v => v.id === el.dataset.chase);
+    el.classList.add('passed'); el.querySelector('.ch-txt').innerHTML = `<b>Passed ${esc(x ? x.name : '')}</b>`; bar.style.width = '100%';
+    SFX.play('pass');
+    setTimeout(() => { if (!el.isConnected) return; const n = chaseHTML(to); if (!n) return; el.insertAdjacentHTML('afterend', n); if (el.classList.contains('in-bar')) el.nextElementSibling.classList.add('in-bar'); el.remove(); }, reduce ? 600 : 1200);
+  };
+  if (reduce || typeof requestAnimationFrame === 'undefined') { end(); return passed; }
+  const g0 = gap(from), g1 = gap(to), t0 = performance.now(); let last = g0;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 400), e = 1 - (1 - k) ** 3, g = R(g0 + (g1 - g0) * e);
+    if (g !== last) { last = g; if (!down && !passed) SFX.play('tick', 1 - g / Math.max(1, target - lo)); }
+    gapEl.textContent = g; bar.style.width = fill(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(step); else end();
+  };
+  requestAnimationFrame(step); return passed;
+}

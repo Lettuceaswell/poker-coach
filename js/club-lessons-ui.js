@@ -121,6 +121,13 @@ export function installClubLessons(ctx) {
     const m = ROAD.roadModel({ r: p.r, provisional: RT.provisional(p), examsAt: EX.passed(RU.loadCheckup().weeks) });
     return ROAD.momentHTML(mv, m, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }, { start: S.kind === 'placement', fix });
   };
+  /* v121 dopamine audit fix 1: the next rival rides along in rated sets (a placed rating only; the placement test has no number yet) */
+  const reduceMo = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function addChase(v) {
+    if (!['today', 'checkup'].includes(S.kind) || !v) return;
+    const p = RT.get('table'); if (!p || RT.provisional(p)) return;
+    const h = v.querySelector('.rung-head'); if (h && !h.querySelector('[data-chase]')) h.insertAdjacentHTML('beforeend', ROAD.chaseHTML(p.r));
+  }
   function itemHTML(it) {
     const d = CL.LESSONS[it.lesson].drills[it.drill], total = total0();
     const lab = { rung: 'Drill', drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
@@ -154,7 +161,7 @@ export function installClubLessons(ctx) {
     if (S.items[S.i].lesson === 'refresher') return showRefresher();
     const it2 = S.items[S.i], d = CL.LESSONS[it2.lesson].drills[it2.drill];
     ctx.openPanel(titleOf(S.kind), itemHTML(it2), '', { replace: true });
-    const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
+    const v = view(); addChase(v); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
@@ -315,7 +322,7 @@ export function installClubLessons(ctx) {
   function showPost(it) {
     const sp = it.spot;
     ctx.openPanel(titleOf(S.kind), postItemHTML(it), '', { replace: true });
-    const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
+    const v = view(); addChase(v); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
     fitDrill(v);
     let hintOpened = false, sure = null; // B-163: opening the hint is recorded with the answer; B-086: the optional confidence
     const ht = v.querySelector('[data-coach="hint-toggle"]'), hb = v.querySelector('[data-coach="hint"]');
@@ -376,6 +383,10 @@ export function installClubLessons(ctx) {
       // swing 7: the set's progress and the rating move ride in the Next bar (Duolingo's always-visible lesson bar); under the card they hid behind Next
       { const nb = v.querySelector('.drill-next-bar'); if (nb) nb.insertAdjacentHTML('afterbegin', `<div class="nb-status">${comboHTML}</div>`); }
       persist();
+      { /* the panel scrolls to the verdict, so the strip moves into the pinned Next bar, where the count-down is seen */
+        const ch = v.querySelector('[data-chase]'), nb = v.querySelector('.drill-next-bar');
+        if (ch && nb) { ch.classList.add('in-bar'); nb.insertAdjacentElement('afterbegin', ch); }
+        if (ch && rd && !RT.provisional(rd.before)) ROAD.playChase(ch, rd.before.r, rd.after.r, reduceMo()); }
       landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
       if (S.limit && tier === 'best' && !out.fixed) {
