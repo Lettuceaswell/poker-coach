@@ -1,5 +1,5 @@
 {
- "nextId": 495,
+ "nextId": 587,
  "items": [
   {
    "id": "I-001",
@@ -11385,6 +11385,2144 @@
    "status": "cellar",
    "notes": [
     "Curator: desktop-only, nothing in the thumb; ripens in a desktop pass."
+   ]
+  },
+  {
+   "id": "I-495",
+   "raw": "HOUSE-1",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "next",
+   "title": "Sign in before first hand",
+   "pitch": "Ask for an account once, on first launch, before any hand is dealt, so progress is tied to a login from day one.",
+   "fields": {
+    "The moment": "Levi finishes his first drill and sees a \"Save your progress\" card, so he understands why he is signing in before he plays. Nothing he has done is lost when he switches phones.",
+    "Grows from": "Accounts that sync to the owner's own server (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A sign-up screen gates the app shell, with email and password against the owner's server and a session token kept on the device.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-531",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-496",
+   "raw": "HOUSE-2",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "next",
+   "title": "Stay signed in on every device",
+   "pitch": "Keep the session alive so a returning player opens the app straight to the Table Rating, with no login prompt.",
+   "fields": {
+    "The moment": "Levi opens the PWA on his phone at the table cafe and it is already his rating and his last drill. A sign-out is a deliberate tap, never an accident.",
+    "Grows from": "Accounts that sync to the owner's own server (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A long-lived refresh token stored in local storage, checked once at launch against the owner's server, with a silent fallback to offline mode.",
+    "Only me": "no"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Restates decided offline/stay-signed-in plumbing. Ripens when a cold open still asks for a login."
+   ]
+  },
+  {
+   "id": "I-497",
+   "raw": "HOUSE-3",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "next",
+   "title": "Pick a painted avatar",
+   "pitch": "Let the player choose one of a small set of painted cartoon faces as his profile picture.",
+   "fields": {
+    "The moment": "The first time he opens Settings he sees his own face among the bot faces he already knows, which makes the app feel like his. Changing it takes one tap and the change is instant.",
+    "Grows from": "Profile pictures, pick one (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A grid of twelve existing bot portraits in Settings, with the chosen one saved to the account and shown in the header.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Restates the decided \"pick a painted avatar\"; no earned element. Ripens as the plain first slice under I-532."
+   ]
+  },
+  {
+   "id": "I-498",
+   "raw": "HOUSE-4",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Build your own painted face",
+   "pitch": "Let the player make a painted cartoon avatar from gender, skin tone, hair and colour choices, drawn in the same style as the bot faces.",
+   "fields": {
+    "The moment": "He spends a minute swapping hair and skin until the face looks like him, and he keeps changing it as he climbs. Each choice updates the preview live so there is nothing to get wrong.",
+    "Grows from": "Profile pictures, build one (gender, skin, hair, colours, painted cartoon style) (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "Three layered painted parts (head, hair, eyes) with two colour pickers, rendered to one image in the Settings preview.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-509",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-499",
+   "raw": "HOUSE-5",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "next",
+   "title": "Show your face at the table",
+   "pitch": "Put the player's chosen avatar on his seat at every table he plays and in his own header, so he sees himself in the game.",
+   "fields": {
+    "The moment": "He sits down in the hand review and the hero seat carries his painted face instead of a generic outline. It reads as his game, and he is more careful with a seat that is his.",
+    "Grows from": "Profile pictures, pick one or build one (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "The hero seat in the table view reads the avatar image from the account and falls back to the default face when none is set.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Restates decided face-on-seat plumbing. Ripens when the hero seat needs a distinct treatment."
+   ]
+  },
+  {
+   "id": "I-500",
+   "raw": "HOUSE-6",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "next",
+   "title": "Add a friend with a code",
+   "pitch": "Give each player a short friend code he can share, and let a friend add him by typing it in.",
+   "fields": {
+    "The moment": "Levi texts his code to a mate from the same card room, and the friend is on his list in one step. No search, no public profile, no waiting for an invite to be accepted.",
+    "Grows from": "Friends with competitive progress tracking (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A six-character code generated per account and a single text field under Friends that links the two accounts on the server.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Plain plumbing; friends are already decided. Ripens when the friend server is built, as the way in for I-525 and I-562."
+   ]
+  },
+  {
+   "id": "I-501",
+   "raw": "HOUSE-7",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Friends' Table Ratings side by side",
+   "pitch": "Show each friend's Table Rating beside his own, with the same six stages, so the climb is visible for everyone on the list.",
+   "fields": {
+    "The moment": "Levi sees his mate is one stage above him and the gap in points is written next to his name. The number is what pulls him back to the next drill.",
+    "Grows from": "Friends with competitive progress tracking (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A Friends list that shows each friend's avatar, name, current stage and rating from the server, refreshed when the app opens.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-515",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-502",
+   "raw": "HOUSE-8",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Weekly friend league",
+   "pitch": "Run a weekly table where friends are ranked by how many BB they gained from graded decisions, reset every Monday.",
+   "fields": {
+    "The moment": "On Sunday night Levi sees he is third in the league and two good sessions would move him up. Each week starts even again, so a late starter can still win.",
+    "Grows from": "Friends with competitive progress tracking (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A server-side weekly sum of BB gained per account, shown as a short ranked list under Friends with a Monday reset.",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A weekly BB-sum league is the rejected \"leagues\" idea and rewards volume. Ripens when it ranks only on the frozen check-up, not raw BB."
+   ]
+  },
+  {
+   "id": "I-503",
+   "raw": "HOUSE-9",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "next",
+   "title": "Same progress on every device",
+   "pitch": "Sync drills, leaks, the daily set and the Table Rating through the owner's server so the same state shows on phone and desktop.",
+   "fields": {
+    "The moment": "He finishes the daily set on the phone during his lunch break and the desktop already shows it when he sits down that evening. He never has to think about where he left off.",
+    "Grows from": "Accounts that sync to the owner's own server (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "Push and pull a single JSON state blob per account on each completed drill, with the newer write winning.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-496",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-504",
+   "raw": "HOUSE-10",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Challenge a friend to the daily set",
+   "pitch": "Let a player send a friend the same daily set and see both scores once each has finished.",
+   "fields": {
+    "The moment": "Levi sends his mate the set with a line of text, and the next morning both scores appear on the same card. Hidden until both have finished, so neither can copy the other's answers.",
+    "Grows from": "Friends with competitive progress tracking (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A server record that stores the daily set id and each player's score, with a result card shown once both entries exist.",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Sound shared daily set, least strange head-to-head. Ripens when async friend play needs a simple first slice."
+   ]
+  },
+  {
+   "id": "I-505",
+   "raw": "HOUSE-11",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Get a nudge when a friend passes you",
+   "pitch": "Send a short notification when a friend's Table Rating moves above the player's, with a one-tap link to the next drill.",
+   "fields": {
+    "The moment": "The phone buzzes with his mate's name and the new stage, and the tap lands him on the drill that closes the gap. A notification that is about someone he knows gets opened more than one about the app.",
+    "Grows from": "Friends with competitive progress tracking (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A server check after each synced rating change that queues one push notification per friend who has just been passed.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: \"A friend passed you\" buzz is a loss-framed nag near what Levi rejected. Ripens when it fires only on a positive event (a friend closed a leak) and the receiver opts in."
+   ]
+  },
+  {
+   "id": "I-506",
+   "raw": "HOUSE-12",
+   "taster": "HOUSE",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Rival ladder matched by rating",
+   "pitch": "Automatically pair each player with one nearby-rated rival whose score you can see, and run a head-to-head ladder between the two of you.",
+   "fields": {
+    "The moment": "Levi wakes to a rival who sits two points above him, and the whole week is about beating that one face on the screen. The rival is chosen by the server, so he never has to find or pick someone.",
+    "Grows from": "Friends with competitive progress tracking, with painted avatars from HOUSE-3 (ROADMAP F: frictionless)",
+    "Borrowed from": "own",
+    "First slice": "A server job that pairs each account with the closest-rated other account once a week and shows the pair's running score on the Friends screen.",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the server picks a stranger, and it lost every heat · ripens only as friends-only, inside I-515's bands."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-507",
+   "raw": "T02-1",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Check-In Desk",
+   "pitch": "Making an account is three spoken questions at a card-room front desk, and one of them sets which table you will actually play.",
+   "fields": {
+    "The moment": "A new player opens the app at 11 pm and, instead of a form, the dealer at a little desk in front of the loose-table picture says \"Name for your seat plate?\", then \"Pick a password, I'll hold your chips\", then \"Where do you play: 8 players who call too much, or a tight 6?\" He taps \"8, who call too much\", and the table picture behind the desk fills to 8 seats with his blank plate already in the empty chair. The next tap is the first placement spot.",
+    "Grows from": "the fresh Home card \"NEXT The loose table\" with its locked-seat table picture, and the fresh default \"Play ClubWPT 6-Max\" next to the Settings choice Loose table / Tight table and Players 7/8 (ROADMAP F: v13-face taps from cold open to the first graded decision held at the target while the account is made on the way)",
+    "Borrowed from": "Animal Crossing: New Horizons, Orville's check-in: only a few questions, and the hemisphere one silently decides the seasons of the whole island.",
+    "First slice": "Replace the sign-up step with the three dealer lines on one screen over the existing table picture; the third answer writes the Table and Players settings that already exist.",
+    "Only me": "no"
+   },
+   "branch": "The first minute",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Most taps of the four; asks a table choice already answered. Ripens when Stage 1 or the tight table needs a real fork at the start."
+   ]
+  },
+  {
+   "id": "I-508",
+   "raw": "T02-2",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "next",
+   "title": "Your Colour Everywhere",
+   "pitch": "At sign-up you pick one colour, and from then on it is your seat ring, your chip stack, your \"You\" tag and your line on any chart a friend sees.",
+   "fields": {
+    "The moment": "On the felt, his seat ring at the bottom glows teal, the exact teal he chose at the desk, and his bet chip in front of him carries a teal edge. Later, on a friend's Table Road, his face sits in a teal ring among the rivals, and he spots himself before he reads a name.",
+    "Grows from": "the \"You\" tag under you.webp on Table Road, the seat ring and bet chips at the ClubWPT table, and the rating history chart in Progress (ROADMAP F: the face and account read as \"mine\" on every screen with zero extra taps)",
+    "Borrowed from": "Mii Maker: the favourite colour picked once becomes that Mii's shirt colour in every game afterwards.",
+    "First slice": "One colour pick (8 swatches) stored on the account, applied to the hero seat ring and the \"You\" tag on the road.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Chosen colour is cosmetic. Ripens when friends' charts exist and lines need telling apart."
+   ]
+  },
+  {
+   "id": "I-509",
+   "raw": "T02-3",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Pick The Closest Regular",
+   "pitch": "The face builder starts by asking which of the table regulars looks most like you, then lets you step to faces that differ by one trait at a time, all pre-painted overnight.",
+   "fields": {
+    "The moment": "He scrolls the sheet of 78 regulars, taps the guy with the black hoodie and glasses, and four neighbours bloom around it: same face without glasses, lighter hair, darker skin, a beanie. He taps \"no glasses\", four new neighbours bloom, and after five taps the face looks like him and the coach says \"Sitting down as you.\"",
+    "Grows from": "the 78-face sheet img/faces/table.webp and the overnight face drawer (tools/faces/draw.py, cast.json); because painted faces can't be layered, the builder becomes a walk through a graph of pre-drawn faces, one trait step per tap (ROADMAP F: v13-face, the builder costs a few taps and still lands on a face he claims)",
+    "Borrowed from": "Mii Maker: \"Start from a look-alike\" shows ready faces, you pick the closest and only then adjust.",
+    "First slice": "Draw 6 one-trait neighbours for 12 base regulars overnight (about 70 faces) and ship the pick-then-step picker for those 12.",
+    "Only me": "yes"
+   },
+   "branch": "Your face",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Curator: Look-alike walk restates the decided builder; the safer way to build it, reached by two people. Ripens when the builder is scheduled, as the picker design.",
+    "Host top-up: curator cut it as restating the decided builder, but it is the concrete answer to Levi's 'editable default face in the bots' style' ask, reached by two people.",
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-510",
+   "raw": "T02-4",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Two-Word Title",
+   "pitch": "Under your face sits a two-word title, where the first word is earned by a leak you closed and the second by a rung or stage you passed, and you choose which pair to wear.",
+   "fields": {
+    "The moment": "He closes \"calling flop and turn bets too light\", the leak-closed moment plays, and a small card slides in: \"New first word: Patient.\" He opens his plate and sets it to \"Patient Station-Hunter\", the second half from passing Cal. A friend sees it under his face and knows exactly what he fixed, because every word has one way to earn it.",
+    "Grows from": "the leak-closed moment and the \"Leaks fixed 0 of 7\" dots in the rating card, Ladder rungs like \"One pair: call small bets, fold big ones\", and the rivals passed on Table Road (ROADMAP F: earned rewards visible beside the face; ROADMAP B: leaks closed made public in words)",
+    "Borrowed from": "Animal Crossing: New Horizons, passport titles: two halves unlocked separately by Nook Miles achievements and combined by the player.",
+    "First slice": "7 first words (one per drill-backed leak, earned only by its \"closes at\" rule) and 5 second words (one per rival passed); a picker on the profile.",
+    "Only me": "yes"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A picked label, the ordinary version of I-583. Ripens as the caption/legend on I-583's marks."
+   ]
+  },
+  {
+   "id": "I-511",
+   "raw": "T02-5",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Card In Your Hand",
+   "pitch": "Your profile card is your face holding the two cards of your best decision ever, stamped with the day you first sat down.",
+   "fields": {
+    "The moment": "His card shows his clay face holding 4♠ J♠, the turn where he gained +40, the felt behind him, and small type: \"At the table since Dec 2 · Stage 1 · best decision +40 BB vs this table\". A friend opens it and taps the two cards, and that exact spot plays for them to try.",
+    "Grows from": "img/faces/you.webp (the \"You\" face already holds two cards) and the Today set end line \"Biggest move: +40, 4♠J♠ turn, 4 players, facing 10.5 BB\" (ROADMAP F: the profile shows something earned, not something bought)",
+    "Borrowed from": "Pokémon Scarlet/Violet League Card: a photo of your own trainer with the date the journey started, made to be traded.",
+    "First slice": "Pre-draw each face variant with two plain card fronts in hand, lay the best-move cards over those fronts, add the \"since\" date and one BB line labelled Balanced or vs this table.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a proud profile card, but it needs a face and a share path first · ripens after I-509 and I-525, as the back of the visit card."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-512",
+   "raw": "T02-6",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Versus Screen",
+   "pitch": "When you start the weekly check-up, a two-second screen shows your face beside a friend who already took this week's same check-up, and their score stays hidden until you finish.",
+   "fields": {
+    "The moment": "He taps \"Weekly check-up\", the screen splits: his face left in teal, his friend Maya's face right, both with their stage and title, a \"VS\" between them, then it slides into spot 1. Twenty spots later the right side flips over: \"You 14 right, Maya 12 right, same 20 spots\", and nobody's rating moved because of the other.",
+    "Grows from": "the Weekly check-up card (\"20 spots, no hints, the same test idea every week\") and the five rivals' face cards on Table Road (ROADMAP B: the check-up becomes a fair, same-spots comparison between friends)",
+    "Borrowed from": "Clash Royale's battle loading screen: both names, levels and clan badges face to face before play, and friendly battles that move no trophies.",
+    "First slice": "Friends who took the same week's check-up see each other's right-count after finishing; the versus screen shows only friends who opted in to show this.",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Good versus screen; flourish could fold into I-566's match card. Ripens when faces exist and the check-up is stable."
+   ]
+  },
+  {
+   "id": "I-513",
+   "raw": "T02-7",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Your Seat At Their Table",
+   "pitch": "Your face sits at your friends' practice table and plays with your real measured leaks, so when you fix a leak, your seat at their table gets harder to beat.",
+   "fields": {
+    "The moment": "Maya sits at her loose table and Levi's teal-ringed face is in the HJ seat, tagged \"Plays like Levi, this week: calls flop bets too light\". She bets her top pair and he pays her off, again. Two weeks later his tag reads \"Plays like Levi, this week: folds the nothing hands\", her value bets stop getting paid, and she texts him \"what happened to you\". Different from the approved Mimic and from \"Friends In The Seats\": here the seat is a live, opt-in report of a friend's progress, updated from their ledger, visible only to friends they let in.",
+    "Grows from": "the bots built from 51+ real ClubWPT profile cards, the leak list \"You call flop and turn bets with no pair and no draw\", and the opponent read line \"OUR READ ... loose and passive 6 in 10\" (ROADMAP F: friends feel each other's progress at the table; ROADMAP B: leaks closed shown where they matter)",
+    "Borrowed from": "Wii Sports: your Miis turn up as opponents and crowd in games you didn't make them for.",
+    "First slice": "A friend's face takes one seat, its bot profile set from that friend's top open leak; never graded, only the opponent changes.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-528",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-514",
+   "raw": "T02-8",
+   "taster": "T02",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Crew Chest",
+   "pitch": "A crew of friends shares one chest that fills only from each member's BB saved by better decisions this week, and everyone opens the tier the crew reached together.",
+   "fields": {
+    "The moment": "Sunday night his crew of four sees the chest at tier 3 of 5. Levi needs nothing but three right folds in Today to push it over, and he does it in a two-minute Quick session. Monday morning all four open the same tier: a new title word, a face trinket, a new backdrop for the card. Nobody is ranked; the only way to fill it is deciding better, and playing more without deciding better fills nothing.",
+    "Grows from": "the ledger's BB lost per decision (js/ledger.js), the \"Fixed it: 2 returns you missed before, now right (+7.2 BB)\" line on the Today set end, and the badge shown next to a name on the road (ROADMAP F: a reason to come back that is earned by decisions; ROADMAP B: crew progress built only from priced decisions, Balanced and vs-this-table chests kept separate)",
+    "Borrowed from": "Clash Royale's Clan Chest: every member's crowns fill one shared chest and all members get the tier the clan reached; plus the clan badge built from a shape and colour pick, shown next to each name.",
+    "First slice": "A two-to-six-person crew with one weekly chest filled by \"Fixed it\" BB (vs this table only), five tiers, rewards limited to cosmetics.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-524",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-515",
+   "raw": "T03-1",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "next",
+   "title": "Ties Inside the Band",
+   "pitch": "On the friends board, friends whose rating bands overlap share one step, so nobody \"leads\" by noise.",
+   "fields": {
+    "The moment": "Levi opens the friends board after a Thursday session at 1262 ±70. Dana is 1248 ±90. They don't stand one above the other: their two faces share a step labelled \"too close to call\", and a thin line says \"about 40 more right answers settles it\". Two steps up, Mike's face sits alone at 1410 ±60 because that gap is real.",
+    "Grows from": "js/rating.js `band(p)` (2 × RD) and `provisional(p)` (RD > 110), which already turn into \"1240 ±80\" on Home. Ranks become groups where bands overlap, and a friend with RD > 110 shows \"?\" and stands beside the board, not on it. Table and Balanced are two separate boards, never one. (ROADMAP B: Table Rating shown with its band, now also between people)",
+    "Borrowed from": "Lichess, the \"?\" after a provisional rating while the deviation is high.",
+    "First slice": "A static board for Levi and one test account: group by overlapping 2×RD intervals, \"?\" for RD > 110, Table track only.",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-516",
+   "raw": "T03-2",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Save Log",
+   "pitch": "Your account shows every save it ever kept, like a commit history: when, which device, what changed. Tap any day to get it back.",
+   "fields": {
+    "The moment": "Levi's phone died mid-week and the new one feels empty. Gear → Your data → History lists \"Tue 9:14 pm · iPhone · +34 ClubWPT hands, +12 drill answers\" and below it \"Sat · Linux computer · kept when you chose the other copy\". He taps Tuesday and sees \"183 hands, 1258\" before he restores it. Nothing he did was lost, and he can see that.",
+    "Grows from": "The server already writes `history/<time>-rev000123.json` and `-stash-<why>.json` (KEEP 30 revs, the last one of each day for 90 days, 100 stashes) with `device` on each. js/backup.js `summarize()` / `summaryText()` already turn stores into \"183 ClubWPT hands, 40 drill answers\". It needs a `GET /api/history` that returns summaries (not stores) and the difference between neighbouring revisions. (ROADMAP F: COMPARISON \"Sync across devices\" row: safety you can see)",
+    "Borrowed from": "Git's `git log`: each commit has an author (here, the device), a time and a parent, and you can check out any one of them.",
+    "First slice": "A server route that lists history files with summarize() run on each. A read-only list in Your data, with no restore button yet.",
+    "Only me": "yes"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-517",
+   "raw": "T03-3",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "next",
+   "title": "Your Devices",
+   "pitch": "A list of every phone and computer signed in to your account, with when each signed in, and one tap to sign a lost one out.",
+   "fields": {
+    "The moment": "Levi lent his old iPad to his nephew. In Your devices he sees \"iPhone (this one), signed in Dec 12\", \"Linux computer, Dec 2\" and \"iPad, Nov 30\". He taps Sign out next to the iPad. The next time that iPad syncs it gets a quiet \"signed out on another device\" and his progress stays his.",
+    "Grows from": "sync-server.js `accounts.users[u].tokens[sha(token)] = {device, t}`. It already stores device name and time for each token, and `/api/logout` already deletes one token. The new parts are a route that lists the tokens (by hash prefix) and one that revokes a chosen token. (ROADMAP F: the \"Sync across devices\" row, account safety)",
+    "Borrowed from": "Google Account's \"Your devices\" page: each device with its last activity and a Sign out button.",
+    "First slice": "Add `last` (last request time) to the token record, a GET that lists the tokens and a DELETE by hash prefix, shown as one list in Your data.",
+    "Only me": "no"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Cheap and sensible but a settings list nobody would miss. Ripens when friends or Funnel put the account on other people's devices."
+   ]
+  },
+  {
+   "id": "I-518",
+   "raw": "T03-4",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Same Spot, Both of You",
+   "pitch": "A crosstable between two friends built only from spots both of you met for the first time, so the score compares identical problems.",
+   "fields": {
+    "The moment": "On Dana's friend card, under her face: \"Spots you both met fresh: 41. You 29 right, Dana 24. Last 10: 7–4.\" Levi taps it and sees the six spots where they split, hardest first. On a 1490-rated river spot Dana called and he didn't, and she was right. He opens that one first.",
+    "Grows from": "Every `pc-rating-v1` log row already stores `id` (the spot), `ok`, `track`, `kind`, `sr` (the spot's fixed rating from data/spot-ratings.json, the same file for everyone), and rows exist only for first-sight, unassisted, trusted decisions (`rateDecision` enforces that). Intersecting two friends' logs by `id` within one track gives a head-to-head on identical, difficulty-matched spots, with no extra session. This differs from \"Settle It\": nobody plays a set together. The score builds up from normal play, and Table and Balanced keep separate crosstables. (ROADMAP B: rating made comparable between people, spot by spot)",
+    "Borrowed from": "Lichess crosstable: the total score against one opponent plus the last-10 run.",
+    "First slice": "Each friend's account shares only `[id, track, ok, sr]` for first-sight rows. One card shows the count, both totals and the split spots.",
+    "Only me": "yes"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strong and cheap (first-sight rows on identical spots) but shares per-spot results; who-sees-what to settle. Ripens when friends sharing is live, as the data layer under any match."
+   ]
+  },
+  {
+   "id": "I-519",
+   "raw": "T03-5",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Leak Blend",
+   "pitch": "Two friends get a \"plays alike\" percentage and one shared drill queue made from both their priced leaks. Each card wears the face of the friend whose leak it is.",
+   "fields": {
+    "The moment": "Levi and his brother open their Blend: \"You play 72% alike. Biggest difference: he folds the river too often, you call too often.\" The queue alternates. A small face of his brother in the corner of a card means \"this one costs him 3.1 BB/100\". Levi gets it right, and the card says so in Levi's own grade. Nothing about his brother's record changes.",
+    "Grows from": "js/shape.js `shape()` (the whole-game numbers against the pool types, with `wilson()` intervals, so the match % can say when it isn't sure yet) and js/ledger.js `leakCard(id)` / `preLeaks()` (leaks priced in BB). The queue feeds the existing leak drills, and every grade stays in the person's own vs-this-table record. Blend is ClubWPT scope only, never mixed with 6-max or Balanced. (ROADMAP C: leaks closed, now trained from two players' leaks)",
+    "Borrowed from": "Spotify Blend: the taste-match % and each track carrying the avatar of whoever's listening put it there.",
+    "First slice": "The match % from two shape() outputs, plus a 10-card drill set from each player's top two priced leaks, with face badges.",
+    "Only me": "no"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: two players' leaks in one queue; exposes both leak lists · ripens after I-523 proves people will share leaks."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-520",
+   "raw": "T03-6",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Painted Overnight",
+   "pitch": "Build your face from traits, see the nearest pre-painted face right away, and wake up to your exact portrait painted in the bots' style.",
+   "fields": {
+    "The moment": "Levi picks hair, skin, a green hoodie and a cap, then taps Done. His seat shows the closest face from the sheet straight away. The next morning Home says \"Your portrait is ready\". His own clay-style face, painted overnight, now sits in the hero seat, and next to it is a \"beat\" version that a friend sees the day Levi passes them.",
+    "Grows from": "tools/faces/draw.py already runs `PRE + cast[name]` through ComfyUI with a fixed `--seed` and `--only`, and pack.py packs the results. The sync server runs on that same PC, so a trait record can arrive with a sync, turn into one cast.json-style sentence, get painted overnight (neutral, `-beat` and `-sil`, like the rivals), and ride back down with the next pull, the same arrival pattern as the overnight solves in tools/solve9. Nothing paints on the phone, and the image stays on Levi's PC and the friends' phones. (ROADMAP F: the face is personal in the existing style)",
+    "Borrowed from": "own",
+    "First slice": "A trait form that writes one sentence into a queue file, a nightly draw.py --only over that queue, and a /api/face route that returns the webp.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Overnight trait-to-portrait pipeline is the decided route; infrastructure for I-560/I-537. Ripens when a custom face is built."
+   ]
+  },
+  {
+   "id": "I-521",
+   "raw": "T03-7",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Merge, Don't Choose",
+   "pitch": "When two devices played offline, the account merges both lines of play the way Git merges branches, so you never have to pick one copy and drop the other.",
+   "fields": {
+    "The moment": "Levi played a week of drills on his phone at the cabin with no signal, while his PC browser played the table at home. Back online, there's no \"which copy do you keep?\" Instead: \"Merged: 212 hands from the PC, 96 drill answers from the phone. Your rating was replayed in order: 1271.\" He never sees a conflict screen again.",
+    "Grows from": "js/sync.js `decide()` today returns 'conflict' and asks, and the dropped copy goes to `/api/stash`. The data can merge. Hand stores are lists of hands with ids. The ledger keeps per-day retired totals. The rating log rows carry `t`, `ok`, `id` and `sr`, and `rateOne()` is pure, so the merged log can be replayed in time order through Glicko-2 (the spot RD comes from data/spot-ratings.json). The server already keeps the common ancestor (the last synced rev). (ROADMAP F: \"Sync across devices\" row from \"Even\" to ahead: offline on every device, nothing dropped)",
+    "Borrowed from": "Git: a merge commit with two parents and a three-way merge against the common ancestor, not \"theirs or mine\".",
+    "First slice": "A node merge for pc-club-v1 hands (union by id against the base rev) and pc-rating-v1 (union the logs, replay through rateOne), tested on two stashed real copies.",
+    "Only me": "yes"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Head judge wildcard: the bracket called it invisible plumbing; once login is forced on phone + PC, offline on two devices is common and 'which copy do you keep?' quietly loses hands.",
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-522",
+   "raw": "T03-8",
+   "taster": "T03",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Verified by Replay",
+   "pitch": "A friend's rating carries a \"verified\" mark only when Levi's server has rebuilt it from that friend's own decision log, so a number on the board can't be typed in.",
+   "fields": {
+    "The moment": "The friends board shows Mike at 1610 with a small check under his face. Levi taps it: \"Rebuilt from 1,384 first-sight decisions on the server, model stamp v8.\" A new friend's 1900 has no check, only \"not replayed yet\". Nobody has to argue about whether someone edited their numbers, because the board only trusts what it can re-run.",
+    "Grows from": "Every number is computed on the phone in localStorage, so on its own it can't be trusted between people. But `rateOne()` is pure and node-importable, the log rows hold `ok`, `id` and `sr`, data/spot-ratings.json is the same for everyone, ledger rows carry `STAMP_TAG`, and the server already stores each account's revisions. The server can replay the log and check it matches the claimed rating, and it can chain each rev's hash to its parent so history can't be rewritten later. (ROADMAP B: the rating becomes a number other people can trust)",
+    "Borrowed from": "Lichess's server-side ratings (a profile rating isn't self-reported), plus Git's hash chain, where each commit's hash covers its parent.",
+    "First slice": "A server script that replays one account's latest pc-rating-v1 log through rateOne and reports match or mismatch for the table and balanced tracks.",
+    "Only me": "yes"
+   },
+   "branch": "Proof outside the app",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-523",
+   "raw": "T06-1",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Leak Twin Letter",
+   "pitch": "When a friend closes a leak that you also still have, a letter waits on your Home at 7 a.m. with the exact spot he got wrong before and now gets right.",
+   "fields": {
+    "The moment": "Levi opens the app at 7 a.m. and a small mailbox on Home has one letter with Dan's painted face on the stamp: \"Dan closed 'calling the river with one pair' (+7.2 BB). You still leak it: -1.8 BB a hand.\" Under it is one button, \"Try Dan's spot\", which drops him into the very spot Dan missed first. He is not shown Dan's rating, only the leak and the fix, and the letter does not exist unless Dan really fixed something.",
+    "Grows from": "the \"Fixed it: 2 returns you missed before, now right (+7.2 BB)\" box on the Today set-end and the 8 priced leak types in js/ledger.js / js/shape.js (ROADMAP B: leaks closed, and BB lost per decision)",
+    "Borrowed from": "Animal Crossing: New Horizons mailbox, where the letter and the attached gift are one object; here the letter is the news and the attached gift is a spot.",
+    "First slice": "One leak-closed event from one friend, matched against the other's open leaks, rendered as one letter card on Home with a Try button.",
+    "Only me": "no"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a good friend-to-practice link, but it shares leak data · ripens once the share list exists and a friend opts in to share leaks."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-524",
+   "raw": "T06-2",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Fixed-Spot Chest",
+   "pitch": "A small group of friends fills one weekly chest, but only by getting right a spot they had missed before, and it opens on a hairstyle the PC drew overnight for everyone's face builder.",
+   "fields": {
+    "The moment": "On Sunday morning the chest on Levi's friends strip shows three coloured slices (his, Dan's, Mia's) and a line at 12 repaired spots, with Levi's slice labelled \"5 spots you used to miss\". It opens: a new hair colour, drawn once on the PC, appears in all three builders at once. Nobody can fill it faster by playing more hands, because only a repaired miss counts and each person's slice is capped at a third.",
+    "Grows from": "the profile-face builder (gender, skin, hair style, hair colour) over a pre-drawn trait set from tools/faces/draw.py and cast.json, and the repaired-miss count behind \"Fixed it\" (ROADMAP F: reward and return, with each slice tied to B decision gains)",
+    "Borrowed from": "Clash Royale clan chest: a shared fill line that opens for every member, with each person's share visible in it. The cap per person is my own, so volume cannot buy it, which is why it differs from a leaderboard or league.",
+    "First slice": "A dummy chest for two accounts counting repaired misses from the ledger, with a fixed three-reward list.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [
+    "T02"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Shared fill bar with a payout looks like a league. Ripens when the face builder has traits to unlock and a two-account friends strip exists."
+   ]
+  },
+  {
+   "id": "I-525",
+   "raw": "T06-3",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Visit Card",
+   "pitch": "Opening a friend's page shows his Table Road exactly as it stands now with a \"since you last looked\" strip of what changed, so you notice his progress the way you notice a changed island.",
+   "fields": {
+    "The moment": "Levi taps Mia's face and her Road appears read-only: the rival cards, a gold check on Cal that was not there Tuesday, and a strip of three small lines: \"Passed Cal\", \"Closed a river leak\", \"Checkpoint: Pot odds\". No numbers of hers beyond what she turned on in her Share list. He sees how far along she is without a ranking on top.",
+    "Grows from": "the Table Road with rival cards and passed check marks on Home, and the account/friends step the round decided (ROADMAP F: tap count to a friend's progress; B: Table Rating stage)",
+    "Borrowed from": "Animal Crossing: New Horizons island visits, where you arrive in the friend's place as it is now and see what changed, not a stats page.",
+    "First slice": "Render a second account's saved road state in the same Home component with a \"Visiting\" bar and a changed-since list stored as three event types.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [
+    "T07w"
+   ],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-526",
+   "raw": "T06-4",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Two-Halves Quest",
+   "pitch": "Two friends share one weekly bar, \"close six old misses together\", where each can fill at most half, so neither can carry the other.",
+   "fields": {
+    "The moment": "At 7 a.m. Levi sees a bar with his face on the left half, already gold from Sunday, and Mia's half pale with two segments filled overnight. There is nothing red anywhere; a stalled half just sits there waiting. He does one Today drill on an old miss and his last segment locks in with the chip click, and Mia's phone shows the bar a notch fuller.",
+    "Grows from": "Today's practice set, the day pips and \"Fixed it\" repaired-miss count, and learning quests on Home (ROADMAP F: days he returns to repair, tied to B leaks closed)",
+    "Borrowed from": "Duolingo Friend Quests: one bar for two, with each person's contribution drawn separately. I changed the unit from \"lessons done\" to \"old misses now right\", and capped each half, so it cannot reward showing up. It carries no streak, so nothing is lost by missing a day.",
+    "First slice": "A weekly pair record with two counters of repaired misses, each capped at 3, drawn as one split bar.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Close cousin of I-524. Ripens if a weekly pair record is wanted as the simplest first friend feature."
+   ]
+  },
+  {
+   "id": "I-527",
+   "raw": "T06-5",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "next",
+   "title": "Your Frame Changes With Your Stage",
+   "pitch": "When you pass a stage exam, the painted backdrop behind your profile face changes from plain navy to that stage's table, and friends see it change.",
+   "fields": {
+    "The moment": "Dan opens the friends list at 7 a.m. and Levi's circle has a green felt rim and a lamp glow behind his head instead of the navy it wore yesterday, with a small \"Stage 3\" under it. Nobody posted anything; the face just changed. Dan taps it and sees \"Crushing the loose table, passed Tuesday\".",
+    "Grows from": "the six stages in ROADMAP section 1, the plain deep navy face background and img/faces/you.webp, and the profile face builder (ROADMAP F: reward you can see; B: stage)",
+    "Borrowed from": "own (the Home arena art already changes per stage; this carries it to your portrait).",
+    "First slice": "Six backdrop variants drawn once on the PC and a CSS ring, picked by the stored stage and shown on the friend row.",
+    "Only me": "no"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [
+    "T10"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Safest; a backdrop is a status label rather than wear. Ripens when ring/tape ships and needs a coarse per-stage layer under it."
+   ]
+  },
+  {
+   "id": "I-528",
+   "raw": "T06-6",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Dan's Ghost Gets Better",
+   "pitch": "A friend appears as a bot at your practice table, playing the way his own recorded decisions say he plays, and every leak he closes is closed in the ghost too.",
+   "fields": {
+    "The moment": "Levi sits at the loose table and the seat to his left wears Dan's face. Last week Dan's ghost called every river; this morning a note says \"Dan stopped doing that Tuesday\" and the ghost folds the river for the first time. Levi realises he has been practising against an opponent who learns from what Dan learns.",
+    "Grows from": "the shape numbers in js/shape.js (\"you play like the station\"), the bot cast of 51+ profile cards, and the roster's per-player history in js/roster.js (ROADMAP B: practice vs a real, changing player)",
+    "Borrowed from": "Animal Crossing villagers, who exist whether or not you are there and are different each time you come back; here the villager is a friend.",
+    "First slice": "One friend's shape numbers mapped to the nearest bot parameters, and re-mapped whenever his numbers change.",
+    "Only me": "yes"
+   },
+   "branch": "Friends at your table",
+   "echoes": [
+    "T10",
+    "T09",
+    "T02"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strongest friend-as-bot (4 reached it alone), but I-564 gives the same changing-ghost feel with no consent cost. Ripens when friend consent and per-friend visibility exist on the Funnel server; would then replace I-567."
+   ]
+  },
+  {
+   "id": "I-529",
+   "raw": "T06-7",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "next",
+   "title": "Footprints And Rung Notes",
+   "pitch": "The Ladder path shows a small face on every rung a friend has passed, with how many tries it took, and a friend can leave one note from a fixed list on a rung.",
+   "fields": {
+    "The moment": "Levi opens the Ladder at 7 a.m. and on rung 6 there is a tiny Mia face with \"2 tries\" and a note card from her that reads \"Watch the size of the bet, not the cards.\" The path he is climbing already has people on it, and the note costs him one tap to read. She could pick only from a short list of plain poker words, so nobody types free text to a real person.",
+    "Grows from": "the Ladder path (13+ rungs, 6-of-8 checkpoints) and the Concepts card text in CONCEPTS.md (ROADMAP C: rungs cleared; F: the path feels travelled)",
+    "Borrowed from": "Animal Crossing mailbox letters (a short message found at your door) and Wordle's share, which never gives away the answer. The notes never name the answer.",
+    "First slice": "Store \"passed rung N, M tries\" per account and show friend faces on the path; add three preset notes on one rung.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Shows presence, teaches nothing priced. Ripens when preset notes tie to a graded rung result, or after I-523 proves friend data flows."
+   ]
+  },
+  {
+   "id": "I-530",
+   "raw": "T06-8",
+   "taster": "T06",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Sent Ahead",
+   "pitch": "You can send a Ladder rung you already cleared to a friend, and when he passes it your own memory meter for that concept gets a \"taught\" mark and a one-question refresher.",
+   "fields": {
+    "The moment": "Dan passes the pot-odds checkpoint at 11 p.m. and Levi's phone shows at 7 a.m.: \"Mia passed Pot odds, the rung you sent. Here is one question to keep it sharp.\" He answers it, the meter for the concept moves, and a small gold \"taught 1\" appears on his concept page. He cleared the rung months ago; teaching it makes him hold it for longer.",
+    "Grows from": "the honest concept memory meters in Concepts and the Ladder's checkpoint (ROADMAP B: concept retention, C: rungs cleared)",
+    "Borrowed from": "Duolingo Friend Quests (a goal that needs a friend's action) and own, with the protege effect (teaching helps the teacher) as the learning basis, which is moderately well-evidenced.",
+    "First slice": "A \"send rung\" action, a pass event routed to the sender, and one refresher question scheduled in the existing 1/3/7/16-day quiz.",
+    "Only me": "no"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: teaching helps the teacher (moderate evidence), but it needs friends and routed events · ripens after I-525's event model."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-531",
+   "raw": "T07-1",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Locker Has Your Name",
+   "pitch": "The account is made in one name field and one thumb tap, with the first graded spot already on screen behind it, and the password is a thing the app hands you, not a thing you invent.",
+   "fields": {
+    "The moment": "A man opens the app cold. Bea, in her goggles, says \"What do they call you?\" and he types \"Hal\"; a thumbprint prompt makes a passkey, and the account exists. His name appears on a plate where the road now says \"Start here\", and the first placement spot slides up on the next tap. He never saw the words \"password\" or \"confirm email\". A three-word recovery phrase (like \"red-barn-seven\") is shown once on a card he can screenshot, and it is what a new phone will ask for.",
+    "Grows from": "the \"Start here\" node with the \"You\" bubble on the fresh Home screen and the first-screen \"FIND YOUR STARTING SCORE\" button; server/sync-server.js accounts (ROADMAP F: taps from cold open to first graded decision, target 1, here 3 with the account inside)",
+    "Borrowed from": "Pokemon Red/Blue opening (name asked by a character, one line, then the story moves) plus Switch first boot (nothing between the name and the home screen)",
+    "First slice": "A name field and one button on the first screen that creates a local account, makes the recovery phrase, and drops straight into placement spot 1; the server hand-off waits until the first reveal.",
+    "Only me": "yes"
+   },
+   "branch": "The first minute",
+   "echoes": [
+    "T11",
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-532",
+   "raw": "T07-2",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "next",
+   "title": "Photo Day After The Score",
+   "pitch": "The face is not chosen at the door; it is chosen at the moment the first rating is revealed, so the portrait becomes the face on your road, not a form step.",
+   "fields": {
+    "The moment": "She has just seen 1078 and \"Already past Bea\". The next card is a photo booth: four pre-drawn frames of faces (not a builder yet) drop in like a strip from the slot, one try, and she taps the one that feels like her. The pick lands on the \"You\" bubble on the road, now at 1078 beside Bea's goggles. The booth strip stays in her profile as the day-one photo.",
+    "Grows from": "the 12-placement-result screen (\"Your starting Table Rating\" then \"SEE IT ON THE ROAD\") and img/faces/you.webp (ROADMAP F: reward on first rating, picture-set completion rate)",
+    "Borrowed from": "Passport photo booth (a strip of four, you keep one, the strip is the document) plus Switch first boot (icon picked, then it sits at the home screen straight away)",
+    "First slice": "After the placement result, show four candidate faces from the pre-drawn set in a row, and write the pick onto the \"You\" bubble on the road.",
+    "Only me": "yes"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-533",
+   "raw": "T07-3",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "next",
+   "title": "Who's Climbing Tonight",
+   "pitch": "A phone that already knows a few players shows their faces as tiles; tap yours and the app opens on your road, with a password only for a new device.",
+   "fields": {
+    "The moment": "Hal's wife borrows his phone to try the app; the cold open is two painted faces and a plus tile. He taps his own face and lands on his road, at 1612 and Stage 3, without typing; she taps plus and gets her own locker. Each tile wears a small badge of her rating so anyone looking sees whose is whose.",
+    "Grows from": "js/sync.js sign-in (today under Gear → Your data) and the faces in img/faces/table.webp (ROADMAP F: sign-in taps on a shared device, one account per profile)",
+    "Borrowed from": "Netflix \"Who's watching?\" (the face tile is the login; a plus tile adds a person)",
+    "First slice": "A launch screen listing locally stored accounts as face tiles, and a tile tap that opens that account's local data with a pin or passkey.",
+    "Only me": "no"
+   },
+   "branch": "The first minute",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Netflix borrowed whole; matters only with several accounts on one phone; real faces on tiles need who-sees-what. Ripens when faces and sign-in exist."
+   ]
+  },
+  {
+   "id": "I-534",
+   "raw": "T07-4",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The ID Card With A Code",
+   "pitch": "Backup is a picture card, your face, name, rating and stage, with a code in the corner, and pointing a new phone at it brings the whole account across with no server.",
+   "fields": {
+    "The moment": "He is upgrading his phone on a Sunday. On the old one he taps \"Pack up\" and a card appears like a passport page: his face from photo day, \"Hal, Stage 3, 4,102 hands\", a code. He saves it to Photos, and on the new phone the first screen says \"Got a card?\"; he scans it, the road fills in, and the first thing he sees is his own face and number before a single password.",
+    "Grows from": "js/backup.js (backup files named with date and hand count) and the \"Your data\" backup/restore area under Gear (ROADMAP F: restore-to-first-hand time on a new device; COMPARISON.md \"Sync across devices\" row)",
+    "Borrowed from": "Passport photo booth (the thing you walk out with is a document you can hold) plus Netflix \"Who's watching?\" (your face is shown first on return, so you know it is you)",
+    "First slice": "Render the card as an image with name, face, rating and a QR that carries a small encrypted pointer to the backup; scanning restores from a saved file.",
+    "Only me": "yes"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": "I-569",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-535",
+   "raw": "T07-5",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Rival In The Next Room",
+   "pitch": "A friend's invite opens the new player's first screen with the friend's face already sitting on the road as the first rival to pass.",
+   "fields": {
+    "The moment": "A coworker sends Hal a link. When he taps it, he types his name and the first card on his road says \"NEXT: Chase Dan. Rated 1340. Dan says: 'Come and get it.'\" Dan's face is in the same painted style as Cal. Dan, on his own phone, sees \"Hal has arrived\" with Hal's starting rating once Hal finishes placement.",
+    "Grows from": "the rival card sheet (\"CHASE CAL\", the speech bubble, the tip line) and the road with \"NEXT\" and locked silhouettes (ROADMAP F: friend-invite completion rate; B: pairs with rating)",
+    "Borrowed from": "Pokemon Red/Blue opening (the rival is already in the next room, and the first battle is with him)",
+    "First slice": "An invite link carrying a friend's id; the new player's road gets a rival node built from the friend's public face, rating and one self-chosen line.",
+    "Only me": "yes"
+   },
+   "branch": "The first minute",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-536",
+   "raw": "T07-6",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Table Remembers You Back",
+   "pitch": "On the first return after any gap, or on a new phone, the next rival on the road greets you by name with one thing you did last time.",
+   "fields": {
+    "The moment": "Hal opens the app the next day on a new phone after restoring. Cal's card slides up: \"Hal. Welcome back. Last night you folded to my river bet twice and you were right both times. 157 to go.\" It is one line from the ledger, only about a decision that earned BB, with one tap to carry on at the same place.",
+    "Grows from": "the \"since last time\" Home block and the rival speech bubbles on 02-rival-card (ROADMAP F: day-after return rate; B: pairs with the ledger)",
+    "Borrowed from": "own",
+    "First slice": "A greeting line made from the last session's best-graded decision type, said by the next rival, shown once per return.",
+    "Only me": "no"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Good earned greeting, but a rival-card feature. Ripens with the first-minute and return flows, inside Home's \"since last time\"."
+   ]
+  },
+  {
+   "id": "I-537",
+   "raw": "T07-7",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Face Earns Its Gear",
+   "pitch": "The face builder starts plain and unlocks each rival's signature piece of gear (Bea's goggles, Cal's cap) when you pass that rival.",
+   "fields": {
+    "The moment": "She passes Cal at 1235 and her portrait gets the teal cap he wore, with a short click. On a friend's profile tile she sees a face with three pieces of gear, and knows that person has passed three rivals, which she can read from the face before the number.",
+    "Grows from": "the five rival portraits and \"beat\" versions in img/faces/, and road passing (ROADMAP F: gear unlocked per rating step)",
+    "Borrowed from": "Switch icons (many profile icons unlock only by playing the game they come from)",
+    "First slice": "Draw one cap and one goggles variant of the default face overnight and unlock each after the matching rival pass.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: gear tied to passing rivals is earned, but it overlaps I-560 and I-583 for the same face slot · ripens if stage portraits feel too slow to arrive."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-538",
+   "raw": "T07-8",
+   "taster": "T07",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Binder Of Friends",
+   "pitch": "Friends are collected as faces in a binder where each card shows only what that person chose to show and how far up the road they are.",
+   "fields": {
+    "The moment": "Hal flips his binder on the couch: six cards, each a painted face with a stage ring and one line the person wrote. He taps Dan's and sees their rating and a gap to Hal in plain words, \"you are 41 ahead\". A card hides anything its owner turned off.",
+    "Grows from": "Table Rating with its plus or minus band and stage, and the Home rival cards (ROADMAP B: friend-compare views, who sees what set per card)",
+    "Borrowed from": "Pokemon Red/Blue (a collection of rivals and trainers you meet and can check)",
+    "First slice": "A friends list screen using the sync server for one friend's shared card with rating, stage and face, plus a switch for what is public.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Good collection screen, but \"you are 41 ahead\" is a bare head-to-head; I-562 is the stranger leap with the same who-sees-what. Ripens when the board exists, as a personal view of it."
+   ]
+  },
+  {
+   "id": "I-539",
+   "raw": "T09-1",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Held Seat",
+   "pitch": "An invite link opens on a table where your friend's face already sits in the seat beside an empty chair with your name on it, and choosing your face and a nickname is the whole account.",
+   "fields": {
+    "The moment": "Dan texts Priya a link on a Wednesday night. It opens on the felt with Dan's painted face grinning beside a free seat labelled \"Priya?\". She taps one of six faces, types her name, and her first hand is dealt before she has thought about passwords. The device key is the login, and an email or passphrase for other devices is asked for on day two, once there is something worth keeping.",
+    "Grows from": "js/faces.js sprite sheet and the table seat layout, plus js/sync.js sign-in that today lives only under Gear → Your data (ROADMAP F: taps from cold open to first graded decision, target 1)",
+    "Borrowed from": "Sleeper league invite link, which opens already inside the league with the commissioner's name showing before you do anything",
+    "First slice": "One invite URL carrying the sender's face id and nickname; the cold open shows that face in a seat, one tap on a pre-drawn face creates the account (key stored on the device), and hand 1 is dealt.",
+    "Only me": "no"
+   },
+   "branch": "The first minute",
+   "echoes": [
+    "T10"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Stranger device-key login, but email deferred to day two cuts against account-before-first-hand; overlaps I-535/I-574 on the invite link. Ripens when the invite link ships."
+   ]
+  },
+  {
+   "id": "I-540",
+   "raw": "T09-2",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Receipt Card",
+   "pitch": "After a set he can share one image of a real decision with the coach's grade chip and +BB on it, plus his rating with its plus-or-minus band and decision count, stamped so it can be checked.",
+   "fields": {
+    "The moment": "Priya gets a 74 BB-saved read on a nasty four-caller flop and shares the card to the group chat. Dan sees her face, \"Stage 3, 1310 ±90 after 412 decisions\", the hand, and the green chip. He doesn't see results or chips won, and a small line says \"Balanced\" or \"vs this table\", never both. He taps the card, lands on that exact spot, and meets the account step after he sees how hard the spot is.",
+    "Grows from": "The reveal's grade chip and +BB, the Table Rating ± band on Home, and the ledger rows in js/ledger.js (ROADMAP B: decision count behind a rating a friend can trust)",
+    "Borrowed from": "Chess.com's shared game review (the position and engine verdict are the invite) and sharp-betting trackers that always print sample size next to a record",
+    "First slice": "Render one card from the existing reveal screen to a PNG with a link that opens that seed; stamp it with the ledger revision and MODEL tag from I-341.",
+    "Only me": "yes"
+   },
+   "branch": "Proof outside the app",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: strong as a way to invite people, but friends come by invite for now · ripens when the Funnel is live and you want people outside your circle to come in."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-541",
+   "raw": "T09-3",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "next",
+   "title": "The Spread",
+   "pitch": "A friend matchup is scored by decision cost against what each player's own rating predicted, so a 1100 and a 1600 can have a fair week.",
+   "fields": {
+    "The moment": "Priya (1100) and Dan (1600) each get 40 graded decisions on the same seeded spots. Dan loses 0.31 BB a decision where his rating \"laid\" 0.28, and Priya loses 0.22 where hers \"laid\" 0.40. The card reads \"Priya beat her number by 0.18; Dan missed his by 0.03\", and nobody has to be better than the other, only better than expected. It is not a league: no tiers, no promotion, no table to sit at the bottom of.",
+    "Grows from": "Glicko-2 Table Rating with spot ratings (the \"this spot 1350, you 1240\" line) and ledger cost per decision in js/ledger.js (ROADMAP B: rating that predicts)",
+    "Borrowed from": "sports-betting point spreads and handicapping, which exist so unequal sides can both want the bet; also CLV, where beating the number counts more than winning",
+    "First slice": "One seeded 20-spot match between two accounts, with an \"expected cost\" from each player's spot ratings and a single result line.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-558",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-542",
+   "raw": "T09-4",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Spot Crowns",
+   "pitch": "Every spot family has a crown, held in your friend group, for the lowest BB lost per decision over a minimum number of hands.",
+   "fields": {
+    "The moment": "Priya opens Home and sees \"Dan holds Four-Caller Top Pair: 0.21 BB per decision, 63 hands. You: 0.34, 41 hands, 22 more hands to qualify.\" There is no push alert and no countdown: the crown is only ever shown when she chooses to look. She tries the family for ten minutes because she can see the gap and the hands needed to qualify.",
+    "Grows from": "Spot families and spot-type ratings (I-029 Your rating, spot type by spot type) and the decision ledger (ROADMAP B: per-spot-type numbers; F: a reason to reopen)",
+    "Borrowed from": "Strava segment KOM/QOM, where a named stretch has a crown, a minimum effort and a visible gap to it; Strava \"Local Legend\", which counts attendance, is the part I left out because showing up does not count here",
+    "First slice": "One crown for one spot family in a group of two, with a minimum of 30 graded decisions and the gap shown on the spot-rating screen.",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Crowns invite grinding one family. Ripens when spot-family ratings (I-029) exist and crowns show the band."
+   ]
+  },
+  {
+   "id": "I-543",
+   "raw": "T09-5",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Tail His Week",
+   "pitch": "A player can follow a better friend's training mix for a week, and the app later reports whether following paid, in BB, with its sample size.",
+   "fields": {
+    "The moment": "Priya taps \"Tail Dan's week\" and gets the same Warm-up and Ladder rung order that closed his most BB. Seven days later a card reads \"Tailing Dan: -0.06 BB per decision across 190 decisions. Too few to say it worked; 140 more.\" Her own baseline stays visible, so she learns which friend's plan works on her, not who sounds smartest.",
+    "Grows from": "Today's edge-served plan, Ladder rungs, and leak pricing in BB (ROADMAP C: which plan actually moves a rating)",
+    "Borrowed from": "tipster tracking in sports betting, where a follower's record is kept separately from the tipster's, with sample size always printed; also Strava clubs sharing routes",
+    "First slice": "Copy one friend's Today ordering for seven days, with a before-and-after cost per decision for the follower and a \"too few to say\" line under 150 decisions.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Needs ~150 decisions per follower; \"too few to say\" for weeks. Ripens when Today has the volume to resolve within a week."
+   ]
+  },
+  {
+   "id": "I-544",
+   "raw": "T09-6",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Ahead Of The Close",
+   "pitch": "When an overnight solve moves an answer and an old decision of his was closer to the new answer than the old one, he earns a quiet stamp, and friends can see how many stamps he holds.",
+   "fields": {
+    "The moment": "At 7 a.m. Dan's card says \"3 of your old decisions were ahead of the solver this week.\" One is a river call from October that the new overnight pool solve now prefers by 0.4 BB. The stamp shows only the count and the hands behind it, and cannot be gamed because it only pays when the solver later proves him right; a friend who sees \"Dan: 17 ahead\" understands that he thinks, not just that he plays a lot.",
+    "Grows from": "Ledger rows with MODEL stamps (I-341) and the overnight solve outputs in tools/solve9 that are \"invisible to him\" (ROADMAP A: Truth; B: a number that cannot be farmed)",
+    "Borrowed from": "Closing-line value in sports betting: a pick is judged by whether the market later moved toward it, not by whether it won",
+    "First slice": "On re-price, flag any ledger row where his chosen action's EV gain exceeds the engine's earlier best by a set margin, and count them on his profile.",
+    "Only me": "yes"
+   },
+   "branch": "Proof outside the app",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: clever, but too hard to read at Stage 1 · ripens when overnight re-prices run on a schedule and Stages 3+ are reachable."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-545",
+   "raw": "T09-7",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Ghost Seat",
+   "pitch": "A friend can let their play style sit at your practice table as a face, built from the shape numbers of their own hands, so you rehearse against the actual person.",
+   "fields": {
+    "The moment": "Priya opens Dan's \"ghost\" and the seat across from her wears his painted face and plays how his ledger says he plays: a little too loose in position, folds to river pressure. She beats the ghost for the first time and sends him one line, \"your ghost folds the river too much\", which is real information he did not have. Dan chose what the ghost shows, and he can switch it off or delete it whenever he likes.",
+    "Grows from": "Shape numbers in js/shape.js (\"you play like the station\") and the 40-regular roster in js/roster.js; the bot face system in js/faces.js (ROADMAP F: reward and a reason to bring friends; D: opponent models)",
+    "Borrowed from": "Strava Flyby and Zwift-style ghost riders, where a friend's past effort is replayed against you; also Chess.com bots modelled on real players",
+    "First slice": "One ghost fitted from a friend's shape numbers (no hands shared), drawn with their own face, seated in a Loose Table practice session with their consent flag stored in the account.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-528",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-546",
+   "raw": "T09-8",
+   "taster": "T09",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Open Ledger",
+   "pitch": "A coach, streamer or serious player can publish a read-only, verifiable decision record, so anyone can check their claimed level before paying or following.",
+   "fields": {
+    "The moment": "A streamer says \"I'm a stage-5 player\" and posts one link. A viewer opens it and sees the Table Rating with its band, the decision count, spot-type strengths, and the \"ahead of the solver\" count, all stamped from the ledger and impossible to edit after the fact. The viewer joins to see the same spots, and is now a new user. Backers and students finally have a way to check a coach's claim, and that is the thing people pay for.",
+    "Grows from": "Ledger plus revision guard in server/sync-server.js, rating history chart, check-up results, and the MODEL stamp (ROADMAP B: a rating other people can trust)",
+    "Borrowed from": "Verified track-record sites for sports-betting sellers (sample size, line-by-line record, no deleting losing picks); chess ratings used as a credential",
+    "First slice": "A public page rendered from one account's ledger with a hash chain of revisions, showing rating, band, hands, and the Balanced and vs-this-table records kept apart.",
+    "Only me": "yes"
+   },
+   "branch": "Proof outside the app",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Public pages for coaches/streamers add moderation, privacy and pay-for-credential beyond the friends focus; depends on I-522 and I-561. Ripens when those exist and strangers can reach the server."
+   ]
+  },
+  {
+   "id": "I-547",
+   "raw": "T10-1",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "next",
+   "title": "Pull Up A Chair",
+   "pitch": "When a friend sends an invite link, the first screen is that friend's painted face saying \"pull up a chair\", and making the account is just taking the empty seat at their table.",
+   "fields": {
+    "The moment": "Dan's niece taps the link Mo posted in the Discord. She sees Mo's face on the felt with an empty seat beside him; she types one name, three faces are dealt face-up and she taps one, and she is in her first hand with Mo's face still in the corner. No form ever appeared; it felt like sitting down.",
+    "Grows from": "the placement test's first minute and img/faces/you.webp, with the account step decided for round 6; the invite carries the inviter's face from img/faces/table.webp (ROADMAP F: taps from cold open to first graded decision, target 1)",
+    "Borrowed from": "Fortnite party invite: the invite opens onto the friend standing there, you do not fill in a form first.",
+    "First slice": "A link with a friend code that shows that friend's face above the name box and drops straight into placement hand one.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-539",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-548",
+   "raw": "T10-2",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "next",
+   "title": "Roles In Colour",
+   "pitch": "A friend's name is written in the colour of their stage, and the colour only changes when they pass an exam.",
+   "fields": {
+    "The moment": "On the friends list Mo scrolls past six names. Dan's has gone from grey to the Crushing-the-loose-table colour overnight, and Mo texts \"when did THAT happen\" before he has opened a single number. Nobody can colour themselves; only the exam does.",
+    "Grows from": "the six stages and frozen exams in js/exams.js, shown as Table Road arenas (ROADMAP B: the stage as the visible rating)",
+    "Borrowed from": "Discord server roles: the name's colour carries rank everywhere the name appears.",
+    "First slice": "Six name colours keyed to stage, used on the friends list and in the chase strip.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-527",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-549",
+   "raw": "T10-3",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "next",
+   "title": "Studying Now",
+   "pitch": "A friend's row shows one line of what they are working on, the kind of spot, never their rating or their results.",
+   "fields": {
+    "The moment": "At 9:40pm Mo opens the app and under Kim's name it reads \"3-way flop spots, 7 of 10 right today\". He taps in and starts the same warm-up because someone else is in the room. Nothing in the row says who is ahead.",
+    "Grows from": "spot-type ratings (I-029) and the Warm-up in Training, which already knows the spot type being served (ROADMAP F: sessions started per week)",
+    "Borrowed from": "Discord presence: the green dot plus \"Playing X\" is the whole conversation starter.",
+    "First slice": "Each device writes its current drill's spot type and a count of right answers today into the synced profile; the friend row reads it.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: \"7 of 10 right today\" shows a grade ratio and study volume, against the reward-wording rule. Ripens when the line shows only the spot type, no counts."
+   ]
+  },
+  {
+   "id": "I-550",
+   "raw": "T10-4",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Hand Dare",
+   "pitch": "He picks one hand he got wrong, sends it to a friend as a dare, and the friend plays that exact spot cold while the app shows both costs in BB side by side.",
+   "fields": {
+    "The moment": "Mo's cost on a river call was 4.2 BB and he wants to know if it is him or the spot. He sends it to Dan with one line, \"thoughts?\". Dan plays it cold, loses 0.3 BB, and Mo sees the number and the coach's reason together; no chips won, no winner banner.",
+    "Grows from": "js/ledger.js (per-decision cost) and the hand replay; the dare reuses a stored hand (ROADMAP B: more graded decisions per learner)",
+    "Borrowed from": "a poker Discord hand-history channel: post a hand with one line and let others answer; the dare adds a grade.",
+    "First slice": "A \"Send as dare\" button on one ledger row that exports a seeded spot as a link and a result card that shows both costs.",
+    "Only me": "no"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Weaker duplicate of I-575. Ripens if a cold-play, no-hindsight mode is wanted after I-575."
+   ]
+  },
+  {
+   "id": "I-551",
+   "raw": "T10-5",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Leak Bounty",
+   "pitch": "A friend puts a bounty on one of your leaks, a tick on the fridge sheet, and it is paid only when your own drills show the leak closed.",
+   "fields": {
+    "The moment": "Dan writes \"Mo will never stop calling river overbets with second pair.\" For two weeks the line sits on Mo's profile with a small tally mark. The night the leak-closed moment fires, Dan's face on Mo's phone gets the \"beat\" expression and the mark is struck through. Mo texts Dan \"pay up\", and what Dan owes is a drink at the Thursday game, not a number in the app.",
+    "Grows from": "the eight drill-backed leak types and the leak-closed moment (shape.js, leaks); the \"beat\" faces in img/faces/ (ROADMAP B: leaks closed)",
+    "Borrowed from": "the home-game fridge ledger: a column per person with tick marks for the whole night. Different from the rejected multipliers because nothing pays out in the app; the only thing that counts is the leak actually closing.",
+    "First slice": "One free-text bounty on one leak type between two accounts, struck through by the existing leak-closed event.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Strangest, but free-text about a real person's leak fights who-sees-what; \"pay up\" edges toward public shaming. Ripens when presets replace free text and the target opts in per leak."
+   ]
+  },
+  {
+   "id": "I-552",
+   "raw": "T10-6",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Reaction Faces",
+   "pitch": "The only reactions a friend can send are the faces already painted for the bots, and each one unlocks by being earned in the moment it describes.",
+   "fields": {
+    "The moment": "Kim closes a leak. Mo gets a card with her face, then taps the \"beat\" face back at her; it is the same painted expression a rival wears when you beat him. His own reaction palette only has the silhouette until he has passed that rival, so a friend ahead of him can send a face he has not unlocked yet.",
+    "Grows from": "the five rivals' \"beat\" and silhouette portraits in img/faces/ and js/faces.js (ROADMAP F: reward per session)",
+    "Borrowed from": "Fortnite emotes in the party lobby: a reaction is a small act you do beside friends, not a chat box.",
+    "First slice": "One reaction (the beat face) sendable only on the friend's leak-closed or rating-moment event.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-553",
+   "raw": "T10-7",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Wears His Face",
+   "pitch": "With his permission, a friend's own decision ledger becomes a bot at your practice table, wearing his painted face and playing the way he actually plays.",
+   "fields": {
+    "The moment": "Mo opens his table and sees Dan's face in seat 4. Dan always calls the river with top pair and folds to the second barrel, and Mo hears the same table-talk Dan gives on Thursdays when he gets caught. After the hand the reveal says \"this is how Dan really plays\", and Dan's phone shows Mo's gain in BB, not Dan's loss.",
+    "Grows from": "the bot pool models and \"vs this table\" answers, plus the shape numbers in js/shape.js and the roster (pc-roster-v1) (ROADMAP A: how true the vs-this-table answer is)",
+    "Borrowed from": "Fortnite's party lobby, where your friends are literally in the match with you, turned into the practice table; own.",
+    "First slice": "One friend's shape vector, shared with consent, drives one seat as a regular with his face from the account's picture.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-528",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-554",
+   "raw": "T10-8",
+   "taster": "T10",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Sponsor",
+   "pitch": "A friend two stages ahead can be a sponsor: they get a read-only view of the leaks you agreed to share and pick the one drill that you do next.",
+   "fields": {
+    "The moment": "Dan is Crushing the loose table and Mo is still Not losing. Dan opens Mo's shared leak list and picks one: \"start with calling too wide on the turn.\" Mo's Today starts with that spot and Dan's coloured name sits in the corner. When Mo closes it, Dan's profile shows \"helped close one\", and nothing in the rating changes for him.",
+    "Grows from": "Today's edge-served selection (70-85%) and the leak list priced in BB (ROADMAP C: leaks closed per week)",
+    "Borrowed from": "the home game, where the one who is better teaches the table over the post-game argument; own.",
+    "First slice": "Mo shares only his top three leak names with one account, and that friend can pin one to the top of Today.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Exposes leak lists, biggest privacy risk; competes with the edge-served plan. Ripens after I-523 proves people will share leaks, names only."
+   ]
+  },
+  {
+   "id": "I-555",
+   "raw": "T11-1",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "next",
+   "title": "Hang Your Tag",
+   "pitch": "Making an account is writing your name on a small wooden tag and hanging it on the bottom row of a board, next to Sam and Cal, and that's the whole sign-up.",
+   "fields": {
+    "The moment": "Three years on, Dee still tells people the first thing she did was write \"DEE\" on a tag. Her thumb dragged it onto the empty hook under Cal's tag, it clacked, and the first spot was dealt before she noticed she'd made an account. On the back of the tag, in small print, was the line she later used on her second phone: \"your name and a 4-word key; same tag on any device\".",
+    "Grows from": "The fresh Home's \"You / Start here\" entry at the foot of the Table Road under Sam and Cal, and server/sync-server.js accounts (user + salted hash, a token per device). Signing up becomes one name field plus a generated passphrase shown on the tag's back, and backup.js writes the tag file as the offline copy (ROADMAP F: v13-face taps from cold open to first graded decision, held at 1 plus the one drag; COMPARISON \"Sync across devices\" row).",
+    "Borrowed from": "Nafudakake, a member's wooden name tag hung in rank rows on the dojo wall. Joining the dojo is getting your tag hung.",
+    "First slice": "On first launch, replace \"Start here\" with a blank tag and a name field. Dragging it onto the road creates the account on the PC server, or queues it offline, and deals placement spot 1 in the same motion. Measure taps to the first graded decision.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-531",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-556",
+   "raw": "T11-2",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "next",
+   "title": "Tape On The Frame",
+   "pitch": "Each leak you close wraps one thin strip of white tape around your face's ring, so any friend can count how close you are to the next stage without reading a number.",
+   "fields": {
+    "The moment": "Mo opens the friends list and sees Levi's face with four white bars on its teal ring. He laughs out loud: \"four stripes, he's testing this week\". Levi never posted anything; the tape said it. A year later Mo can't picture the friends list without counting tape first.",
+    "Grows from": "The rating card's \"Leaks fixed 0 of 7\" row of empty dots, and the coloured rings on rival portraits (Cal's teal, Bea's red, the yellow \"You\" ring). The ring colour is the stage and the tape is the leaks closed toward that stage's exam. Tape is earned only when a leak closes by the rule already written (\"Closes at 31 of your latest 35 right\"), and it comes off if the leak reopens (ROADMAP F: leaks closed shown where friends look; feeds C, stage exams reached).",
+    "Borrowed from": "BJJ, the professor wrapping athletic tape round the black bar of the belt in front of the class.",
+    "First slice": "Draw 0 to 7 tape bars on your own face ring on Home, driven by the existing leaks-closed count, plus a one-line tooltip: \"4 of 7 leaks closed. Tape comes off if one reopens.\"",
+    "Only me": "no"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-557",
+   "raw": "T11-3",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Sunday Banzuke",
+   "pitch": "Once a week, after the check-up window closes, the app publishes one fixed ranking sheet of you and your friends, with names in calligraphy that shrinks down the ranks, Table on the East side and Balanced on the West, and it never changes until next Sunday.",
+   "fields": {
+    "The moment": "Sunday 9 pm, the sheet unrolls on Kim's phone. Her name has moved up two lines, and the brush letters are visibly bigger than last week. Under her name sits the one decision she made right that a stronger friend got wrong. Three years on, the group calls Sunday night \"sheet night\". Nobody checks ranks midweek, because there's nothing to check.",
+    "Grows from": "The weekly held-out check-up (\"20 spots, no hints · the same test idea every week\") and the two ratings in js/rating.js. A name moves only on the check-up result and the Table Rating with its ± band, both earned by decisions. East = vs this table and West = Balanced: two columns, never one merged order. A friend who skipped the week keeps last week's line, marked \"rested\". No drop, no nag (ROADMAP B: one frozen weekly comparison computed from the ledger; F: return visits anchored to a fixed day, not a streak).",
+    "Borrowed from": "Sumo banzuke: published on a fixed day and frozen through the tournament, rank shown by the size of the calligraphy down to the \"magnifying-glass\" bottom division, East and West sides.",
+    "First slice": "A static Sunday sheet for 2 to 6 accounts on Levi's server, East column only, names sized by rank, frozen until the next Sunday, with each person's check-up BB lost per decision under their name.",
+    "Only me": "yes"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-558",
+   "raw": "T11-4",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Stones On The Board",
+   "pitch": "A stronger and a weaker friend play an even match by each answering spots pitched at their own level, and before it starts the screen lays one stone per gap in skill on the weaker player's side, like a Go handicap game.",
+   "fields": {
+    "The moment": "Levi (Stage 3) and his brother Ty (Stage 1) open a Saturday match, and Ty sees four black stones click onto his side of the board. That's the gap, stated honestly. Twenty spots later Ty wins, because he beat his expected score by more than Levi beat his. He screenshots the four stones next to \"Ty won, even game\". Three years on, \"how many stones do you give him?\" is how the family talks about each other's poker.",
+    "Grows from": "The spot ratings in Glicko-2, which already know each player's expected score on any spot, and Today's 70–85% edge picking (tools/edge-test.js). Each friend gets a set at their own edge, and the winner is whoever beats their own expectation by more, in BB lost per decision. Stones = rating gap ÷ a fixed step, shown and never hidden. Table and Balanced matches are separate. A match never moves either rating; only the decisions inside it count, as they always do (ROADMAP B: fair cross-rank comparison from existing spot ratings; F: friend play that rewards only better decisions).",
+    "Borrowed from": "Go club handicap stones: one stone per rank of difference, placed on fixed star points, so the game is even and the win is real for either player.",
+    "First slice": "An async 10-spot match between two accounts, each set picked by the existing edge picker. The result card shows the stones, each player's \"right vs expected\", and the winner.",
+    "Only me": "yes"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [
+    "T09"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Parent of I-566 without the leak anchoring. Ripens if I-566's leak-sharing proves too exposed (plain gap stones then)."
+   ]
+  },
+  {
+   "id": "I-559",
+   "raw": "T11-5",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Friend Above Ties It",
+   "pitch": "When you pass a stage exam, the friend who passed that stage before you gets to do one thing: tie your new ring onto your face, a short ceremony you watch the next time you open the app.",
+   "fields": {
+    "The moment": "Levi passes exam 2 on Tuesday. On Wednesday morning Home opens to Mo's face leaning in and knotting a new ring around Levi's portrait, then a dated line: \"Stage 2 · Not losing · passed exam 2 · tied by Mo\". Mo didn't grade anything. The engine did. Mo just had the honour, and three years on Levi still remembers who tied each ring.",
+    "Grows from": "The stage exams frozen in js/exams.js and the line \"Stage 2 next: … pass exam 1 on a weekly check-up\". The promotion is still decided only by the exam. The ceremony is face and feel, and it never changes a grade. If no friend is above you, Cal or Bea, whichever rival you passed last, ties it (ROADMAP F: the promotion moment felt as a promotion; C: stage exits made visible).",
+    "Borrowed from": "BJJ promotion: the belt is tied on by the person who earned it before you, in front of the people you train with.",
+    "First slice": "When an exam is passed, store a \"promotion pending\" record. The next Home open plays a 3-second ring-tying animation with the last-passed rival's face, then the dated line. Friends come in a later slice.",
+    "Only me": "no"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-560",
+   "raw": "T11-6",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "A Portrait For Each Stage",
+   "pitch": "The night you pass a stage, the PC repaints your built face with the same traits but the bearing of someone who has climbed, and the old portraits stay in a row you and your friends can flip through.",
+   "fields": {
+    "The moment": "Ty taps his sister's face and it turns over like a tag. On the back are four portraits of the same woman, left to right: a nervous grin at Stage 0, steadier at 2, and at Stage 3 a calm half-smile with a short stack of chips at her shoulder. Each one is dated. He can't buy any of them or pick them in the builder. She played her way into each one.",
+    "Grows from": "tools/faces/draw.py and cast.json, the overnight PC painter, and the 128 px sprite cells in js/faces.js. The trait builder picks gender, skin and hair. The stage adds a pose and props layer that only a passed exam unlocks, painted overnight from the same seed and served like the rivals' \"beat\" variants in img/faces/ (ROADMAP F: reward earned by an exam pass, visible to friends; no runtime AI).",
+    "Borrowed from": "Nafudakake, the same tag moved up row by row, so the board holds your history. Also the BJJ habit of keeping your old belts.",
+    "First slice": "Paint two variants of you.webp (Stage 0 and Stage 1) in draw.py. When the Stage 1 exam is passed, swap the Home face and keep the old one behind a flip on the face.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [
+    "T07w"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the right earned reward for the face, but it needs a built face to repaint first · ripens when I-509 ships and a player passes a stage exam."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-561",
+   "raw": "T11-7",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Ring Is A Credential",
+   "pitch": "Three years on, a teal Stage-3 ring on anyone's face means the same thing everywhere: they passed the same frozen exam, version-stamped, and anyone can tap the ring to check which exam, when, and with what band.",
+   "fields": {
+    "The moment": "At a home game a stranger mentions he plays \"the coach app\". Levi asks to see his face, taps the ring, and reads \"Stage 3 · Crushing the loose table · exam set v9 · passed 2028-04-11 · Table 1612 ±41\". No argument about who's good. In three years the ring has come to mean what a purple belt means on any mat in any city.",
+    "Grows from": "Exams frozen in js/exams.js (gauge v9) and the I-341 version stamp on ledger rows. The ring and its stamp can be checked against the server's signed record, so a ring can't be faked by editing localStorage. Balanced rings (Stages 4–5) are a separate colour family and never stand in for Table ones (ROADMAP B: the rating means the same across players; E: the Stage 4–5 ceiling gets a public meaning).",
+    "Borrowed from": "BJJ belts: a belt colour means roughly the same thing in any academy, because it's earned in front of a professor, not bought. That's why you can walk into an open mat anywhere and be put with the right partners.",
+    "First slice": "A tap on your own ring shows the exam id, the gauge version, the pass date and the band, signed by Levi's server. A second account can check it with one tap.",
+    "Only me": "no"
+   },
+   "branch": "Proof outside the app",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a signed exam ring is real value, but it matters only once strangers meet · ripens when more than one group exists."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-562",
+   "raw": "T11-8",
+   "taster": "T11",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Your Group Gets A Board",
+   "pitch": "The app stops being one person's coach and becomes a small academy. Each friend group gets its own wall of tags in stage rows, a record of who brought whom in, and the one rule that keeps it honest: nothing on the wall moves except by a decision graded right.",
+   "fields": {
+    "The moment": "Three years on, the Thursday group's wall has eleven tags. Levi's is in the top row, Ty's two rows below, and a thin thread runs from Levi's tag to the three people he brought in. When the newest of them, Priya, passes Stage 2, her tag slides up a row with a wooden knock, and everyone's phone shows the same board the next morning. People in the group say the app is \"the dojo\". They can't imagine getting better at poker without the wall.",
+    "Grows from": "server/sync-server.js, which today allows one account on Levi's PC. It becomes many accounts in named groups, reached over free Tailscale Funnel. Each group's board is built from stage and leaks-closed data already computed on each phone, and every member chooses what their tag shows (face, stage, tape; ratings only if they opt in). The thread from whoever brought you in is shown, never scored. It isn't part of anyone's rating, so it can't reward recruiting over deciding (ROADMAP F: friends and return visits around earned rank; B: comparisons that stay honest; COMPARISON \"Sync across devices\" row).",
+    "Borrowed from": "Nafudakake (the whole member board in rank rows, moved only by promotion) and the BJJ lineage habit of naming who you trained under.",
+    "First slice": "Two to six accounts in one group on Levi's server. The board shows tags in stage rows with faces and tape, read-only, and updates once a day from each member's last sync.",
+    "Only me": "yes"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: the long-run picture of the circle · ripens after I-525 and I-515 prove that sharing and honest ranking work with two or three people."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-563",
+   "raw": "B7-1",
+   "taster": "B7",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Notarised Hunches",
+   "pitch": "Every \"ahead of the solver\" stamp carries the save-log revision that proves when he made the call, so a friend can tap a stamp and see \"chosen Oct 12, iPhone, rev 000123; the solver agreed Dec 17\". The stamp is a dated receipt, not a claim.",
+   "fields": {
+    "The moment": "Mo doubts that Dan saw the river call before the solver did. He taps Dan's stamp. It opens on the October save: the hand, Dan's call, the old answer saying fold by 0.3 BB. Below that is this week's re-price saying call by 0.4 BB. The two dates sit 66 days apart. Mo stops arguing and starts asking Dan how he saw it.",
+    "Grows from": "the ledger rows with MODEL stamps (I-341) and the tools/solve9 re-price runner, joined to the server's `history/<time>-rev000123.json` files that already record `device` and time. The re-price finds the row and the history finds the first revision that held it, so the stamp can't be backfilled by editing a store after the fact. (ROADMAP A: re-priced answers that move a player's record, made verifiable)",
+    "Borrowed from": "I-544 + I-516",
+    "First slice": "When the re-price flags a row, look up the oldest history revision that contains its hand id and save `{rev, device, time}` on the stamp. His own profile shows \"first saved Oct 12 on iPhone\" under each stamp.",
+    "Only me": "no"
+   },
+   "branch": "Proof outside the app",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Provenance add-on to I-544. Ripens as I-544's second slice once friends doubt stamps."
+   ]
+  },
+  {
+   "id": "I-564",
+   "raw": "B7-2",
+   "taster": "B7",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Last Month's You",
+   "pitch": "One seat at the loose table is your own ghost, playing the way your saved decisions from 30 days ago say you played. Your old leaks are now an opponent's leaks, and you learn to punish them.",
+   "fields": {
+    "The moment": "Levi sits down and the seat on his right wears his own face with a faded ring: \"You, Nov 18\". The ghost calls a river with second pair the way he used to. Levi value-bets thin into it and gets graded +0.6 BB in \"vs this table\". The coach adds: \"You called here 9 times last month. That cost you 4.1 BB.\" For the first time he sees his leak from the other side of the pot.",
+    "Grows from": "the save history revisions (the last revision of each day is kept for 90 days) and js/shape.js shape numbers, run on a 30-day-old store and mapped to the nearest of the 51+ bot profile cards. The ghost's hands are graded in \"vs this table\" only and never touch his Balanced record. (ROADMAP B: a measured gap between his shape now and 30 days ago, shown where he plays)",
+    "Borrowed from": "I-528 + I-516",
+    "First slice": "Compute shape numbers on the history revision closest to 30 days ago, pick the nearest bot card, and seat it once per session with the \"You, <date>\" ring plus one line naming the leak it carries.",
+    "Only me": "no"
+   },
+   "branch": "Friends at your table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "yes",
+   "notes": [
+    "Levi R06 (2026-12-18): \"Yes I approve all\" (questions left at the judge's leans: friends see face, ring and tape by default; invite-link sign-up only; player faces come from their own sheet)"
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-565",
+   "raw": "B7-3",
+   "taster": "B7",
+   "round": 6,
+   "horizon": "next",
+   "title": "Tape In His Colour",
+   "pitch": "When a leak closes on a Ladder rung a friend sent you, the tape strip on your face ring is wrapped in that friend's ring colour. Anyone can see who helped, and the sender sees his colour on someone else's face.",
+   "fields": {
+    "The moment": "Ty's ring shows three white strips and one teal one. Levi's ring is teal. Ty closed the pot-odds leak on the rung Levi sent in March. Every time Levi opens the friends list he sees his colour on his brother's face. It stays there only as long as Ty keeps the leak closed.",
+    "Grows from": "the rating card's \"Leaks fixed 0 of 7\" row, which closes at 31 of the latest 35 right, plus the ring colours on the portraits and a sent-rung record. Tape is still earned only by the receiver deciding better. The colour records credit and is not a reward for sending. (ROADMAP F: leaks closed shown where friends look; feeds C, rungs cleared)",
+    "Borrowed from": "I-556 + I-530",
+    "First slice": "Add `sentBy` to a Ladder rung when a friend sends it. When a leak tied to that rung's concept closes, draw its tape bar in the sender's ring colour on your own Home face, with a one-line tooltip: \"Closed on the rung Levi sent.\"",
+    "Only me": "no"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Needs friends and send-a-rung; sender's colour on someone's face raises who-sees-what. Ripens as I-556's second slice once friend-sent rungs are live."
+   ]
+  },
+  {
+   "id": "I-566",
+   "raw": "B7-4",
+   "taster": "B7",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Stones On The Leaks",
+   "pitch": "Handicap stones don't sit in a pile. Each one sits on one of the weaker player's open leaks, and it comes off the board for good on the day he closes that leak. The family's stone count becomes a shared progress chart that only better decisions can move.",
+   "fields": {
+    "The moment": "In March Ty gets four stones, labelled river calls, pot odds, c-bet too often and min-raise. By June there are two. He didn't play more matches. He closed two leaks, and those stones lifted off his side with a click on the morning each one closed. On the match screen he sees \"March 4 stones · June 2 stones\". Levi realises the stones measure the distance between them, and Ty is the one shortening it.",
+    "Grows from": "the Glicko-2 spot ratings and the edge picker in tools/edge-test.js. Stones are placed on the star points of the weaker player's open leaks (the existing leak list and its 31-of-35 closing rule). A stone lifts only when its leak closes, so no match result can move one. Matches still never move either rating. Table and Balanced matches keep separate stones. (ROADMAP B: a cross-player gap built from closed leaks; F: friend play that rewards only better decisions)",
+    "Borrowed from": "I-558",
+    "First slice": "On the async 10-spot match card, label each stone with the name of one of the weaker player's open leaks, and keep a dated per-pair log of the stone count so the result card can say \"4 stones in March, 2 now\".",
+    "Only me": "no"
+   },
+   "branch": "Fair fights between friends",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: honest handicaps, but it needs a match mode first · ripens when a friend match exists."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-567",
+   "raw": "B7-5",
+   "taster": "B7",
+   "round": 6,
+   "horizon": "next",
+   "title": "Dan Sits Down Mondays",
+   "pitch": "Every Monday one of the existing 51 bot cards wears a friend's face, the card nearest his shape numbers that week, with a single line saying what changed since last Monday. It's a ghost that updates weekly, with no new bot engine.",
+   "fields": {
+    "The moment": "Monday morning Levi sees Dan at seat 4: \"Dan played like the Station last week. This week he's the Nit.\" Levi has to stop value-betting thin into that seat. Dan's real study changed Levi's table, and nobody wrote any new bot code.",
+    "Grows from": "js/shape.js (\"you play like the station\"), the bot cast of 51+ profile cards and js/roster.js. Each week's shape numbers pick the nearest existing card, with no parameter mapping. Hands against that seat grade only as \"vs this table\". (ROADMAP B: practice against a real player's measured, changing shape)",
+    "Borrowed from": "I-528",
+    "First slice": "A Monday job that finds the nearest profile card to each friend's current shape numbers, seats one friend-faced card in the session, and shows the \"last week / this week\" card names on the seat tooltip.",
+    "Only me": "no"
+   },
+   "branch": "Friends at your table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Same job as I-528, weaker: snapping to the nearest of 51 cards blurs the friend. Ripens when real friends exist and the tooltip can show the numbers behind the match."
+   ]
+  },
+  {
+   "id": "I-568",
+   "raw": "B7-6",
+   "taster": "B7",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Contact Sheet",
+   "pitch": "Each passed stage exam reopens the photo booth for one strip, so the save history doubles as a contact sheet of faces, one per stage, each pinned to the revision that proved the exam.",
+   "fields": {
+    "The moment": "Levi passes the Stage 3 exam and the booth slides back in with four faces, each one trait away from the face he has now. He keeps the one with the beanie. In Gear, Your data, History, the list now opens with a row of three portraits above the revisions, \"Day one · Stage 2 · Stage 3\", and each portrait opens the save where that exam was passed. His climb is something he can see.",
+    "Grows from": "the 12-placement-result booth moment, img/faces/you.webp, the overnight face drawer (tools/faces/draw.py), the frozen stage exams, and the server history files read by js/backup.js summarize(). A face change can only be earned by passing an exam. (ROADMAP F: picture-set completion rate and stage climbs shown where he keeps his record; feeds C, stage exams reached)",
+    "Borrowed from": "I-532 + I-516",
+    "First slice": "When a stage exam is passed, save `{face, rev, stage}` into the profile and draw a read-only row of kept faces at the top of the Your data history list.",
+    "Only me": "no"
+   },
+   "branch": "Your face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Variant of I-560 tied to history. Ripens when I-560 ships."
+   ]
+  },
+  {
+   "id": "I-569",
+   "raw": "T07w-1",
+   "taster": "T07w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Rookie Card",
+   "pitch": "Your account is a single painted trading-card image that holds your name, face, number and rating, and the card file itself is the key you carry to a new phone or hand to a friend.",
+   "fields": {
+    "The moment": "Hal finishes placement and a card slides out of the screen like a pack pull: his painted face, \"#0417\", Stage 2, 1190 ± 80, a corner stamp of the date. \"Save your card\" drops one image into his Photos. Three weeks later he drops that image on a new phone and he is home; his buddy Dan scans it and Hal is a friend, no username typed, no server asked. The card was always the account; the server only keeps the copy.",
+    "Grows from": "js/backup.js backup files (named with date and hand count), the Table Rating with its ± band, and the faces in img/faces/ (ROADMAP F: sign-in taps on a new device, v13-face taps from cold open to first graded decision)",
+    "Borrowed from": "Pokemon Trading Card Game for Game Boy (cards as the thing you own and trade) plus NFL rookie cards (one printed face, number and stat line); the detail taken is that the object is the identity.",
+    "First slice": "Render the existing backup JSON into a PNG card (face, name, number, rating) with the backup embedded in the image data, and a \"load card\" button that restores from it.",
+    "Only me": "no"
+   },
+   "branch": "The first minute",
+   "echoes": [
+    "T07"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-570",
+   "raw": "T07w-2",
+   "taster": "T07w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Your Locker, Open House",
+   "pitch": "Every account owns a locker that friends can walk past, showing only what a better decision earned: your face, your number, your stage and the one leak you closed this week.",
+   "fields": {
+    "The moment": "Dan taps Hal's name on his friends list and the camera walks down a locker-room hall to a door with a plate, \"HAL, #0417\". Open, it shows a painted face poster, a stage badge, a little shelf of three closed leaks (priced in BB), and nothing else. Hal's lost hands, his Balanced and vs-this-table numbers, his streak and his real name stay behind a closed door that only he can open.",
+    "Grows from": "the Home road (\"You\" bubble, locked silhouettes) and Gear → Your data account, plus the ledger's leaks-closed list in js/ledger.js (ROADMAP B: leaks closed and Table Rating visible to friends; F: reason to open friends)",
+    "Borrowed from": "NFL locker rooms on arrival day (your name on the plate before you walk in, and what is inside is what the team chooses to show) plus Animal Crossing house visits (a visitor sees only what you put out).",
+    "First slice": "A static locker page rendered from the phone's own data (face, number, stage, leaks closed) as a shareable link; friends are just people who have the link, and the page never lists losses.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-525",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-571",
+   "raw": "T07w-3",
+   "taster": "T07w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Bump To Bring Your Playbook",
+   "pitch": "Moving to a new phone is holding the two phones together and tapping once, and the account travels device to device with no server and no password.",
+   "fields": {
+    "The moment": "Hal gets a new phone on Christmas. The old one shows a ring of his own painted face; he opens the app on the new one, picks \"I have a playbook\", and holds the phones side by side. The ring fills like a Switch user transfer, and his road, rating and 3,100 hands appear on the new screen with \"Transferred, 3,100 hands\" on a plate. The old phone offers \"keep or clear this one\" and nothing else.",
+    "Grows from": "js/backup.js file backup/restore and the offline-first PWA (the phone does the live solving), versus js/sync.js's need for his PC's server (ROADMAP F: sign-in friction on a new device; COMPARISON.md \"Sync across devices\" row)",
+    "Borrowed from": "Nintendo Switch system transfer (the new console pairs to the old one nearby and pulls your user across, no account typed) plus Pokemon Bank-style moves between handhelds; the detail taken is that proximity replaces the password.",
+    "First slice": "A QR code on the old phone containing a one-time local key and an address on the same Wi-Fi; the new phone scans it, downloads the backup over the local network, and restores it.",
+    "Only me": "yes"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A PWA probably can't serve/receive over the LAN; overlaps backup and sync. Ripens if a platform path to local transfer is proven."
+   ]
+  },
+  {
+   "id": "I-572",
+   "raw": "T07w-4",
+   "taster": "T07w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Passport Renewal",
+   "pitch": "Your profile picture is a passport photo you retake at each stage exam, and your old photos stay in a passport book that shows how far you came.",
+   "fields": {
+    "The moment": "In the first minute Hal steps into a curtain booth, the screen flashes four times, and he gets four strips: the same face drawn four ways, picked from the pre-drawn set (hair, skin, hat, in the Cal-and-Bea clay style). He keeps one. At Stage 3 the booth reopens: \"Renewal.\" Same face, now with the stage's new accessory, and the old photo gets a stamp: \"Stage 2, 1190, day 31\". Nothing here changes a grade; only the face and the book change.",
+    "Grows from": "the five rivals' portraits with \"beat\" and silhouette versions in img/faces/, img/faces/you.webp, the six stages with exams on Table Road, and the packed sprite sheet in js/faces.js (ROADMAP F: reward feel at exams; B: stage change made visible)",
+    "Borrowed from": "a photo booth strip (four frames, you pick) plus a real passport (renewed on a schedule, filled with stamps over time).",
+    "First slice": "Pre-draw four variants of each of six faces overnight on the PC, add a one-time four-frame picker as the account step, and stamp a dated entry in a local \"passport\" list each time the stage in the rating changes.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-560",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-573",
+   "raw": "T07w-5",
+   "taster": "T07w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Locker Clean-Out",
+   "pitch": "Leaving the app, or being away a month, is a honest goodbye with a box of your things, and coming back is a short, honest re-measure, not a guilt message.",
+   "fields": {
+    "The moment": "Hal taps \"I'm taking a break\" in Gear and a crate drops: a season-review card (rating line, closed leaks in BB, best hand) he can keep, his backup file, and a held locker with his name on the plate. Ninety days later the app opens on the plate and says \"Welcome back, Hal. Your rating band widened from ±70 to ±140 while you were gone: play a short combine and we will tighten it.\" Twelve hands later the band shrinks and his number is true again.",
+    "Grows from": "the Table Rating's ± band (Glicko-2 widens it with time away), the placement flow behind \"FIND YOUR STARTING SCORE\", and js/backup.js (ROADMAP B: rating honesty after inactivity; F: a warm return that is not a streak-guilt nag)",
+    "Borrowed from": "NFL \"clean out your locker\" day at season end (a box of your things, a handshake, the plate stays for a bit) plus Glicko-2's rating deviation that grows with inactivity; the detail taken is that being away has a true, neutral cost.",
+    "First slice": "A \"take a break\" button that writes the backup and a one-screen season card, and a return screen that shows the current ± band and starts a 10-spot mini-placement.",
+    "Only me": "no"
+   },
+   "branch": "Safe on every device",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-574",
+   "raw": "T07w-6",
+   "taster": "T07w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Your Vet Walks You In",
+   "pitch": "A friend who invited you becomes your assigned veteran on day one, walking you through the first week as a living version of the coach.",
+   "fields": {
+    "The moment": "Priya opens Dan's link. Dan's face sits beside hers with a line he recorded once, \"I'll show you where I lost my first 40 BB.\" On her road, the first three lessons are the three biggest leaks Dan closed, each with his before-and-after number. When Priya closes the first one, Dan's phone shows \"Priya closed her first leak\", and he gets a small earned mark only when her decisions improve, not when she shows up.",
+    "Grows from": "the rival card sheet (speech bubble, tip line, \"CHASE CAL\" button) and the ledger's leaks-closed records in js/ledger.js plus the Ladder path (ROADMAP C: steering a new player up the stages; B: leaks closed by the invited player)",
+    "Borrowed from": "an NFL rookie's assigned veteran buddy (the veteran shows you the building and the playbook in week one) plus Sleeper's invite link that opens inside the league.",
+    "First slice": "An invite link that carries a friend's three closed leaks and one recorded line, and a road node for the new player that pulls those three drills and reports one \"leak closed\" back to the friend.",
+    "Only me": "yes"
+   },
+   "branch": "The first minute",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a warm first week, but it depends on invite links and friends' closed leaks · ripens when the invite link ships."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-575",
+   "raw": "T10w-1",
+   "taster": "T10w",
+   "round": 6,
+   "horizon": "next",
+   "title": "Ask Dan About This Hand",
+   "pitch": "After a hand you got wrong, send that one spot to a friend; he answers it on his own phone, and his choice appears next to yours and the app's answer.",
+   "fields": {
+    "The moment": "Levi misses a river fold in a loose multiway pot and sees a small \"Send to a friend\" button on the review panel, with Mo's painted face on it. Two minutes later at the fridge Mo's answer lands under his own: \"Mo: call. App: fold, costs 4.2 BB.\" Mo's face looks sheepish, and Levi says \"see, you do it too\" out loud.",
+    "Grows from": "the review panel's grade chip and +BB result after a hand, plus the friend list and faces from this round's friends decision (ROADMAP F: v13-face feel, taps from cold open to first graded decision stays 1 because the friend sees the spot as his first hand)",
+    "Borrowed from": "the post-game home-poker argument (\"what would YOU have done?\"), which is a spot, two answers and a ruling from whoever kept the ledger.",
+    "First slice": "Share one finished decision as a link or file that holds only the cards, the action history and the question; the friend's phone grades his answer with the same engine and shows both answers beside the app's. His answer is graded as a normal decision in his own record, never in yours, and the spot carries its label (Balanced or vs this table) so the two never mix.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-576",
+   "raw": "T10w-2",
+   "taster": "T10w",
+   "round": 6,
+   "horizon": "next",
+   "title": "Ghost Outline On Your Hand",
+   "pitch": "Play a deal a friend already played, and a faint ghost chip at each decision shows what he did there and what it cost or earned in BB.",
+   "fields": {
+    "The moment": "Levi gets \"Mo played this deal\" on Home and sits down with the same cards. At the turn, after he commits, a see-through chip lands on the felt: Mo bet half pot, +0.8 BB. At the end a small banner says \"New ghost data: you beat Mo by 2.1 BB on this deal.\"",
+    "Grows from": "the table's bet chips and the review panel's +BB result per decision, plus the seeded deal each hand already has (ROADMAP B: BB lost per decision is the number the two ghosts are compared on)",
+    "Borrowed from": "Mario Kart time-trial ghosts: the ghost is a recording of one real run, drawn as an outline, and beating it flashes \"New ghost data\".",
+    "First slice": "One deal, one friend's recorded decisions and BB results stored on the server and fetched. The ghost chip appears only after your own action, so it never shows the answer first, and the ghost chip follows the table rules (T2/T3: in front of its own seat, never over another chip).",
+    "Only me": "yes"
+   },
+   "branch": "Friends at your table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: an honest same-deal comparison · ripens when friends' recorded deals are stored on the server (after I-525)."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-577",
+   "raw": "T10w-3",
+   "taster": "T10w",
+   "round": 6,
+   "horizon": "next",
+   "title": "Closed A Leak Today Line",
+   "pitch": "A friend's rival card carries one small line under his face when he closes a leak, like \"Mo closed: calling rivers with bottom pair\".",
+   "fields": {
+    "The moment": "Levi opens Home before bed and sees Mo's face with a gold tick and that one line, nine minutes old. He did not need to be told to play; he goes to his Ladder rung because he wants his own line to be there tomorrow.",
+    "Grows from": "the five rival cards on Home with faces, and the leaks-closed count in the leak list (ROADMAP F: the pull to return, counted by days with a right answer, not by showing up)",
+    "Borrowed from": "Discord's presence line under a name, which tells you what a friend is doing right now without asking him, and only to people in the same server.",
+    "First slice": "A leak closed event, written only when the engine's own leak price crosses to closed, sent to friends who accepted. The friend chooses once whether to show it, and the line never says \"online\", \"played today\" or any count of sessions, so nothing rewards turning up.",
+    "Only me": "no"
+   },
+   "branch": "The circle",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-578",
+   "raw": "T10w-4",
+   "taster": "T10w",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Thursday Night Room",
+   "pitch": "Up to eight friends join one room, all get the same seeded deals in the same order, and the table shows each friend's face lighting up as he commits.",
+   "fields": {
+    "The moment": "Thursday 8pm, four faces gather in a lobby with name tags, like the Fortnite party screen, and the host taps Deal. Everyone gets the same board, each in his own seat position; as each friend commits a small face-chip glows at the edge of the felt. After each hand the faces line up with the answer each chose and the BB each lost or won against the app's answer, and Mo says \"Dan, you folded that?\"",
+    "Grows from": "the bot faces sprite sheet in js/faces.js, the seeded deals, and server/sync-server.js reached through the free Tailscale Funnel (ROADMAP F: v13-face feel; B: friends' BB lost per decision on the identical deals, an apples-to-apples comparison)",
+    "Borrowed from": "Fortnite's party lobby (everyone's character visible before the match, you see who joined) and PokerStars Home Games (a private invited table among friends).",
+    "First slice": "A room code, two phones, ten shared deals; each phone plays its own game offline once the deals have been fetched, and results are posted at the end. Bots at the table are graded against the pool model exactly as at a solo table; the friends are not seats at the felt, they are glow chips on the rail, so the table rules for seats hold.",
+    "Only me": "yes"
+   },
+   "branch": "Friends at your table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: fun and obvious, but a big step into live multiplayer · ripens after I-576 shows same-deal play works on its own time."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-579",
+   "raw": "T10w-5",
+   "taster": "T10w",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "The Rail Leaves Pins",
+   "pitch": "A friend who is further up the stages can watch a replay of your session from the rail and drop pins on the decisions he would stop you at.",
+   "fields": {
+    "The moment": "Next morning Levi opens a finished session and three small faces sit on the rail at the edge of the screen. One pin on a flop check says \"Bea would never get here: look at who is behind you\", from a friend two stages up, and tapping it shows the exact BB cost. Levi feels watched in the good way, the way a regular at the home game leans over a shoulder after the hand.",
+    "Grows from": "the session review and the leak pricing in the ledger (js/ledger.js), plus the friend list from this round's decision (ROADMAP C: steering him up the stages by a person he trusts, with every pin tied to a priced decision)",
+    "Borrowed from": "a Thursday home game's rail, where the person who busted early stands behind the table and comments, and nobody minds because it is after the hand; also Discord threads attached to a message.",
+    "First slice": "One pin type attached to one past decision, one line of text, chosen from the friend's own review of your replay; it shows only after the session is finished (never live), and it is not a grade: the engine's grade stays the only number, and a pin cannot move your rating.",
+    "Only me": "yes"
+   },
+   "branch": "Learning together",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Puts a person's opinion near the grade; needs shared replays. Ripens once friends and replays exist and pins sit clearly apart from the grade."
+   ]
+  },
+  {
+   "id": "I-580",
+   "raw": "T10w-6",
+   "taster": "T10w",
+   "round": 6,
+   "horizon": "stretch",
+   "title": "Scout Dan Then Sit",
+   "pitch": "Before a session you read a friend's scouting card, a plain statement of how he plays, then play thirty hands against a seat tuned to it, graded in its own record called \"vs Dan\".",
+   "fields": {
+    "The moment": "Levi opens \"Scout Dan\" and sees four plain lines: calls too many rivers, never folds top pair, bets small on the flop. A banner says \"This is a vs Dan model. It will not touch your Balanced record or your vs this table record.\" He sits down, wins 11 BB against the painted face of his friend, and the card shows which line he exploited.",
+    "Grows from": "the pool-model grading (the \"vs this table\" best-response grade), the shape numbers in js/shape.js and the roster in js/roster.js (ROADMAP B: a third, separate record whose model is stated in words he can read)",
+    "Borrowed from": "the post-game argument at a home game (\"you always do X\"), turned into numbers someone can check, and Mario Kart's ghost, which is another person's real recorded behaviour you race against.",
+    "First slice": "One friend's shape numbers published with his consent, mapped to a stated model, with one fixed seat at one table; a separate record named \"vs Dan\" is kept next to Balanced and vs this table and never merged into either. The friend can see who scouted him, and can turn his card off at any time.",
+    "Only me": "no"
+   },
+   "branch": "Friends at your table",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-581",
+   "raw": "T11w-1",
+   "taster": "T11w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Knife Roll",
+   "pitch": "The app stops showing every tool to everyone: each deeper tool (the range grid, the Balanced answer, the node-lock Lab) is handed to you as a knife when an exam says you're ready for that cut, and the open roll at your portrait's shoulder shows friends exactly which knives you carry.",
+   "fields": {
+    "The moment": "Three years on, Ty's roll holds three knives and Levi's holds six. When Ty passes exam 2, the morning opens on Cal sliding a new knife into his roll, \"The range grid. You're trusted to read it now\", and the grid appears on his reveals for the first time. Friends glance at a roll and know what a player can read, and people say they can't imagine an app that dumps the whole kitchen on day one.",
+    "Grows from": "The coach reveal's stacked layers (grade chip, Why card, range grid, opponent range peek, EV per action, the Lab), the six stages and js/exams.js, and the open \"epochs\" direction in CLAUDE.md (the app advances with the player). Nothing is deleted: every knife can be borrowed for one hand with a long-press, marked \"borrowed\", so no content is lost; the roll shows only what an exam handed you. The grain holds because a knife is earned only by an exam pass (ROADMAP C: stage exits made concrete; F: fewer things on screen at Stage 0, v13-face taps held).",
+    "Borrowed from": "The sushi apprentice's knife roll: rice and vegetable work first, the fish-slicing knife only when the master trusts the cut.",
+    "First slice": "Gate the range grid behind exam 1 with a \"borrow for this hand\" long-press, and draw a two-slot roll on your own Home portrait: one knife at Stage 0, the second when exam 1 passes.",
+    "Only me": "yes"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Gating tools behind exams conflicts with \"Stage 1 keeps every table button\"; borrow long-press adds friction. Ripens when Levi reopens epochs and the gate covers only deep tools, never table buttons."
+   ]
+  },
+  {
+   "id": "I-582",
+   "raw": "T11w-2",
+   "taster": "T11w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Your Seal Is Your Name",
+   "pitch": "Every account gets a red square seal, carved from your own play: one stroke for each leak you've closed and an outer border for your stage, and the seal, not a username, is how friends recognise you everywhere in the app.",
+   "fields": {
+    "The moment": "Three years on, Priya gets a friend request and doesn't read the name at all; she sees a seal with a thick double border and five strokes and knows it's her cousin, who just closed his fifth leak. When a leak reopens, its stroke goes pale on the next sync, and he notices before anyone tells him. Nobody in the group remembers usernames; they remember seals.",
+    "Grows from": "The account-first sign-up (decided this round), server/sync-server.js accounts, the 8 drill-backed leak types and their \"Closes at 31 of your latest 35 right\" rule, and the stage stored with the rating. The seal is drawn deterministically on the phone from the account id plus stage plus closed leaks, so it needs no runtime AI and can't be picked or bought. Table leaks are carved in vermilion; Balanced marks (Stages 4–5) in black ink, never on the same seal face (ROADMAP F: identity that is itself earned progress; B: leaks closed readable at a glance).",
+    "Borrowed from": "The menjo's red seal: the paper means nothing until the seal is pressed on it, and a seal is read faster than a signature.",
+    "First slice": "A 64 px seal generated from the account id with a stage border and one stroke per closed leak, shown next to your face on Home and on your backup file's name card.",
+    "Only me": "yes"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: A generated seal would replace the painted face as identity. Ripens when a stroke-count mark is needed on backups/exports."
+   ]
+  },
+  {
+   "id": "I-583",
+   "raw": "T11w-3",
+   "taster": "T11w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Every Leak Leaves Its Mark",
+   "pitch": "Each of the eight leak types has its own visible mark on your painted portrait, so friends can tell not just how many leaks you've closed but which ones, without a single word or number.",
+   "fields": {
+    "The moment": "Three years on, Mo looks at Levi's face on the friends list: reading glasses pushed up on his head (river calls fixed), a closed fist resting on his chips (stopped over-bluffing multiway), sleeves rolled up (thin value bets fixed). Mo says, \"Still no glasses on you, huh?\" to Dan, and Dan knows exactly which leak he means. The group talks about poker in the marks.",
+    "Grows from": "The 8 leak types in shape.js, the leak-closed moment, the \"Why you're losing\" list, and tools/faces/draw.py painting variants overnight like the rivals' \"beat\" portraits. Each mark is a pre-painted variant of your built face, swapped in only when that leak closes by its rule and swapped out if it reopens; marks change no grade or record. Table and Balanced leaks use different mark families (worn objects vs the backdrop light) so they never blur (ROADMAP F: closed leaks visible where friends look; B: which leak, not just a count).",
+    "Borrowed from": "The BJJ belt that tells a story through wear, combined with the knife roll's rule that each object means one exact skill.",
+    "First slice": "Paint two marks for two leak types onto you.webp in draw.py, swap them in when each leak closes, and show a one-line legend on tap: \"Glasses: stopped calling rivers too light.\"",
+    "Only me": "no"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Head judge: a lovely idea, but each mark combination is another pre-painted variant · ripens after tape (I-556) ships; keep the first slice to two marks."
+   ],
+   "finalRound": 6
+  },
+  {
+   "id": "I-584",
+   "raw": "T11w-4",
+   "taster": "T11w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Class Photo",
+   "pitch": "Once a year the PC paints one group portrait of your whole friend group, posed like a dojo photo, with the highest stages seated in front and everyone wearing their marks, and it becomes the thing the group keeps.",
+   "fields": {
+    "The moment": "Three years on, the Thursday group has three photos. In the first, Ty is a small face at the back edge; in the third he's seated in front, one seat from Levi, with the reading glasses on. At the year-end game someone pulls up all three on the TV and the room goes quiet, then loud. Nobody bought a place in the photo; every seat was decided by an exam.",
+    "Grows from": "tools/faces/draw.py and cast.json (the overnight painter that already drew 78 faces), the six stages, and the friends list decided this round. Positions come only from the stored stage and closed leaks on the photo date; each member chooses whether to appear, and anyone can leave without a gap showing. The photo is a picture, not a ranking that updates, so there's nothing to grind for it (ROADMAP F: a reward people keep for years; B: each seat set by earned stage).",
+    "Borrowed from": "The annual dojo group photo with black belts seated in front; the banzuke's idea of one fixed sheet per cycle that is never edited.",
+    "First slice": "One overnight render of Levi's face plus the five rivals in a two-row pose, seats set by the Table Road order, shown at the year's end on Home.",
+    "Only me": "yes"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Needs a real group and a year of data. Ripens when friends have been live for a year and marks exist."
+   ]
+  },
+  {
+   "id": "I-585",
+   "raw": "T11w-5",
+   "taster": "T11w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "The Mirror Is Home",
+   "pitch": "For the player who can't read numbers, Home becomes a large mirror of his own painted face, and the face itself answers \"am I getting better?\", while every number waits one tap behind it.",
+   "fields": {
+    "The moment": "Three years on, a player who never read a stat opens the app, sees his own face a little steadier than last month, with a new strip of tape and the ring one shade warmer, and grins. He taps the face and the numbers slide out: \"Table Rating 1310 ± 40, 3 leaks closed this month.\" He says he never understood charts; he understood his own face.",
+    "Grows from": "CLAUDE.md's \"low-IQ player who wants to climb\" and the unspoken questions (Am I winning? Am I getting better?), img/faces/you.webp, the Table Road Home, and the stage and leaks-closed data already computed on the phone. The face changes only when a stored, earned value changes; it never changes a grade, and the Balanced and Table numbers stay separate behind the tap (ROADMAP F: v13-face taps from cold open held at 1 with the next decision under the mirror; C: progress read without reading).",
+    "Borrowed from": "The BJJ mirror wall: you watch yourself and see your own posture change over months, with no score on it.",
+    "First slice": "A large-face Home mode with stage ring and leak tape on your portrait, one tap to the current rating card, and a test of whether players answer \"am I getting better?\" right more often than from the number screen.",
+    "Only me": "no"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator nominee, trimmed for the bracket (host kept the field at 24: free picks of the biggest branches first)."
+   ]
+  },
+  {
+   "id": "I-586",
+   "raw": "T11w-6",
+   "taster": "T11w",
+   "round": 6,
+   "horizon": "leap",
+   "title": "Two Lights On One Face",
+   "pitch": "Your portrait is lit from two sides: the warm lamp of the loose table on one cheek and the cold white light of the solver on the other, and each side brightens only with its own kind of progress, so friends see at a glance whether you crush this table, play balanced, or both.",
+   "fields": {
+    "The moment": "Three years on, Dan's face is lit gold on the left and almost dark on the right: he crushes the loose table and has never touched Stages 4–5. Levi's right cheek has begun to glow white. Dan sees it on the friends list and asks him what he's studying. People say the two lights taught them that beating the table and playing balanced are two different skills.",
+    "Grows from": "The rule that \"Balanced\" and \"vs this table\" never mix, the two ratings in js/rating.js, the stage table in ROADMAP section 1 (Stages 1–3 table, 4–5 Balanced), and the \"plain deep navy background\" of the painted faces. The warm side follows only the Table Rating stage; the cold side only the Balanced Rating stage. They are two separate lights, never blended into one brightness (ROADMAP E: Stages 4–5 given a visible meaning; B: two ratings shown side by side and never merged).",
+    "Borrowed from": "Sumo banzuke's East and West columns, side by side and never merged; combined with portrait lighting from two sources.",
+    "First slice": "A CSS gradient on your own face cell: a warm left glow set by the Table stage and a cool right glow set by the Balanced stage, plus a one-line legend on tap.",
+    "Only me": "yes"
+   },
+   "branch": "Rank worn on the face",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "Curator: Cold light dark for everyone until Stages 4-5. Ripens when Stages 4-5 are reachable."
    ]
   }
  ]

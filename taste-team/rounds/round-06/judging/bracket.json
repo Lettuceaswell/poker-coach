@@ -1,0 +1,360 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-516",
+     "b": "I-540",
+     "winner": "I-540",
+     "reason": "A shareable card with my grade and rating makes me want to show friends; A is backup plumbing I'd never open."
+    },
+    {
+     "n": 2,
+     "a": "I-519",
+     "b": "I-560",
+     "winner": "I-560",
+     "reason": "Face changes as I climb, a visible reward I'd feel; A needs a friend and compares leaks I don't understand."
+    },
+    {
+     "n": 3,
+     "a": "I-583",
+     "b": "I-525",
+     "winner": "I-525",
+     "reason": "Seeing a friend's road and what changed is instantly understandable; A needs me to decode glasses and fists."
+    },
+    {
+     "n": 4,
+     "a": "I-574",
+     "b": "I-506",
+     "winner": "I-574",
+     "reason": "A friend walking me through my first week gives me a real next step; B just assigns a stranger."
+    },
+    {
+     "n": 5,
+     "a": "I-521",
+     "b": "I-537",
+     "winner": "I-537",
+     "reason": "Earning a cap by passing a rival is simple and feels good; A is invisible sync merging I'd never notice."
+    },
+    {
+     "n": 6,
+     "a": "I-530",
+     "b": "I-562",
+     "winner": "I-530",
+     "reason": "Sending a rung to a friend and getting a refresher is concrete and helps me remember; B is a vague wall."
+    },
+    {
+     "n": 7,
+     "a": "I-578",
+     "b": "I-566",
+     "winner": "I-578",
+     "reason": "Playing the same deals with friends on Thursday night is fun and obvious; B's stones are confusing."
+    },
+    {
+     "n": 8,
+     "a": "I-564",
+     "b": "I-515",
+     "winner": "I-564",
+     "reason": "Playing against my own old leaky self shows me what I did wrong; B's ties are statistical noise."
+    },
+    {
+     "n": 9,
+     "a": "I-509",
+     "b": "I-576",
+     "winner": "I-509",
+     "reason": "Picking the face closest to me and tweaking is easy and fun; B needs a friend's recorded hand first."
+    },
+    {
+     "n": 10,
+     "a": "I-544",
+     "b": "I-511",
+     "winner": "I-511",
+     "reason": "A card with my face and my best hand is something I'd feel proud of; A is abstract solver math."
+    },
+    {
+     "n": 11,
+     "a": "I-556",
+     "b": "I-531",
+     "winner": "I-531",
+     "reason": "Account in one name field before the first hand, no password, is frictionless; A's tape needs explaining."
+    },
+    {
+     "n": 12,
+     "a": "I-523",
+     "b": "I-561",
+     "winner": "I-523",
+     "reason": "A letter showing the exact spot a friend fixed gives me a clear thing to try today; B is abstract credentials."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-509",
+     "b": "I-578",
+     "winner": "I-578",
+     "reason": "Shared seeded deals and rooms are a multi-account foundation for friend comparison; A is a one-off picker."
+    },
+    {
+     "n": 2,
+     "a": "I-523",
+     "b": "I-531",
+     "winner": "I-531",
+     "reason": "Account creation with recovery phrase is the identity foundation every friend feature stands on; A depends on it."
+    },
+    {
+     "n": 3,
+     "a": "I-564",
+     "b": "I-511",
+     "winner": "I-564",
+     "reason": "Replaying history revisions as an opponent creates a measurable, reusable gap signal; B is a cosmetic profile card."
+    },
+    {
+     "n": 4,
+     "a": "I-540",
+     "b": "I-537",
+     "winner": "I-540",
+     "reason": "Stamped, verifiable shared records with sample size build trusted numbers and an acquisition door; B is cosmetic gear."
+    },
+    {
+     "n": 5,
+     "a": "I-525",
+     "b": "I-560",
+     "winner": "I-525",
+     "reason": "Read-only visits require cross-account state and a changed-since event model, a foundation other friend features reuse."
+    },
+    {
+     "n": 6,
+     "a": "I-530",
+     "b": "I-574",
+     "winner": "I-530",
+     "reason": "Cross-account pass events with retention scheduling create a teaching loop and reusable event routing; B is onboarding-only."
+    },
+    {
+     "n": 7,
+     "a": "I-516",
+     "b": "I-583",
+     "winner": "I-516",
+     "reason": "Visible, restorable save history strengthens data integrity underneath and opens diffing, restore and audit."
+    },
+    {
+     "n": 8,
+     "a": "I-566",
+     "b": "I-519",
+     "winner": "I-566",
+     "reason": "Stones bound to closed leaks tie friend gaps to honest, unfarmable progress and separate Table from Balanced."
+    },
+    {
+     "n": 9,
+     "a": "I-515",
+     "b": "I-576",
+     "winner": "I-515",
+     "reason": "Band-aware ranking makes friend numbers statistically honest and sets the rule for every board; B is a replay gimmick."
+    },
+    {
+     "n": 10,
+     "a": "I-521",
+     "b": "I-544",
+     "winner": "I-521",
+     "reason": "Merging offline histories with deterministic rating replay removes dropped data, the deepest integrity foundation here."
+    },
+    {
+     "n": 11,
+     "a": "I-561",
+     "b": "I-562",
+     "winner": "I-561",
+     "reason": "Signed, version-stamped exam credentials make ratings verifiable across people, a trust foundation everything social builds on."
+    },
+    {
+     "n": 12,
+     "a": "I-506",
+     "b": "I-556",
+     "winner": "I-556",
+     "reason": "Tape ties friend-visible progress to the existing leak-closure rule, honest and reversible; A's server pairing is arbitrary."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-578",
+     "b": "I-530",
+     "winner": "I-530",
+     "reason": "Teaching a cleared rung earns a \"taught\" mark only through real learning; A is a social lobby with no earned reward."
+    },
+    {
+     "n": 2,
+     "a": "I-525",
+     "b": "I-564",
+     "winner": "I-525",
+     "reason": "Visit Card is a real game home (Animal Crossing visit) with changes shown, no ranking; B is a gimmick from old data."
+    },
+    {
+     "n": 3,
+     "a": "I-540",
+     "b": "I-531",
+     "winner": "I-531",
+     "reason": "Lets a cold user create the account in one tap, fully answering his \"no one continues without a login\" ask; A is a share card."
+    },
+    {
+     "n": 4,
+     "a": "I-511",
+     "b": "I-509",
+     "winner": "I-509",
+     "reason": "Builds the face as his chosen \"starts from closest bot face, tweak traits\" avatar in the existing bot style; A is a card, not an editor."
+    },
+    {
+     "n": 5,
+     "a": "I-515",
+     "b": "I-521",
+     "winner": "I-515",
+     "reason": "Honest bands and \"too close to call\" fit his one-number-with-honest-band taste and competitive friends tracking; B is invisible plumbing."
+    },
+    {
+     "n": 6,
+     "a": "I-556",
+     "b": "I-561",
+     "winner": "I-556",
+     "reason": "Tape earned only by closing leaks, visible on the friends list as a game-like progress badge; B needs a three-year server."
+    },
+    {
+     "n": 7,
+     "a": "I-537",
+     "b": "I-516",
+     "winner": "I-516",
+     "reason": "Save Log directly answers his fear of lost progress, showing every save restorable; A is mere cosmetics."
+    },
+    {
+     "n": 8,
+     "a": "I-574",
+     "b": "I-560",
+     "winner": "I-560",
+     "reason": "Portraits repainted per passed stage are earned, in the bot-face style; A's mentor scheme depends on friends' leaks and risks misleading."
+    },
+    {
+     "n": 9,
+     "a": "I-566",
+     "b": "I-523",
+     "winner": "I-523",
+     "reason": "Leak Twin Letter points friend competition at a real decision and a try-this-spot button; A is a Go-stones handicap metaphor."
+    },
+    {
+     "n": 10,
+     "a": "I-576",
+     "b": "I-544",
+     "winner": "I-576",
+     "reason": "Mario Kart ghost chip after your own action is a game feel that compares BB honestly; B's \"ahead of solver\" stamps are abstruse."
+    },
+    {
+     "n": 11,
+     "a": "I-583",
+     "b": "I-519",
+     "winner": "I-583",
+     "reason": "Painted marks on his face for each leak closed give an earned, game-like profile with faces; B is a data match."
+    },
+    {
+     "n": 12,
+     "a": "I-506",
+     "b": "I-562",
+     "winner": "I-562",
+     "reason": "Wall is moved only by right decisions, with chosen visibility; A's server-assigned rival ladder is noisy and unfair."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-530",
+     "b": "I-525",
+     "winner": "I-525",
+     "reason": "Visit Card shows real earned progress in one tap, frictionless and honest; Sent Ahead adds a teaching loop that is thinner and slower."
+    },
+    {
+     "n": 2,
+     "a": "I-531",
+     "b": "I-516",
+     "winner": "I-531",
+     "reason": "Account in one name and one thumb tap before the first graded spot: frictionless, with the game's face; Save Log is plumbing."
+    },
+    {
+     "n": 3,
+     "a": "I-578",
+     "b": "I-556",
+     "winner": "I-556",
+     "reason": "Tape ties friends' visible status to closed leaks, earned and honest; the Room is a big multiplayer stretch."
+    },
+    {
+     "n": 4,
+     "a": "I-564",
+     "b": "I-560",
+     "winner": "I-564",
+     "reason": "Punishing your own old leaks teaches uniquely and priced in BB, vs-table only; portraits are cosmetic."
+    },
+    {
+     "n": 5,
+     "a": "I-515",
+     "b": "I-523",
+     "winner": "I-515",
+     "reason": "Overlapping-band ties keep friend comparison honest about uncertainty; Leak Twin Letter is nice but less rigorous."
+    },
+    {
+     "n": 6,
+     "a": "I-509",
+     "b": "I-540",
+     "winner": "I-540",
+     "reason": "Receipt Card shares a graded, BB-priced decision with sample size, driving cold-start invites; face-walk is cosmetic effort."
+    },
+    {
+     "n": 7,
+     "a": "I-566",
+     "b": "I-511",
+     "winner": "I-511",
+     "reason": "Best-decision card is earned, shareable and replayable in one slice; Stones needs heavy new matchmaking machinery."
+    },
+    {
+     "n": 8,
+     "a": "I-521",
+     "b": "I-561",
+     "winner": "I-561",
+     "reason": "Verifiable exam-stamped ring makes the rating mean something, adding value over solvers; Merge is invisible plumbing."
+    },
+    {
+     "n": 9,
+     "a": "I-583",
+     "b": "I-562",
+     "winner": "I-562",
+     "reason": "Group board keeps honesty (only graded decisions move it) and builds return habit; leak marks are cosmetic painting."
+    },
+    {
+     "n": 10,
+     "a": "I-574",
+     "b": "I-537",
+     "winner": "I-574",
+     "reason": "Veteran walk-in teaches from real closed leaks with earned reward; gear unlocks are only cosmetic."
+    },
+    {
+     "n": 11,
+     "a": "I-506",
+     "b": "I-576",
+     "winner": "I-576",
+     "reason": "Ghost chip compares real BB decisions on identical deals, honest and engaging; the auto-rival ladder is vague."
+    },
+    {
+     "n": 12,
+     "a": "I-519",
+     "b": "I-544",
+     "winner": "I-519",
+     "reason": "Blend turns two players' priced leaks into drills, teaching plus social; Ahead stamp is clever but obscure."
+    }
+   ]
+  }
+ ]
+}

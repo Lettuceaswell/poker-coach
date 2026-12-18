@@ -1,6 +1,6 @@
 # Taste-Team — Roster
 
-Active: 12 · Retired: 0 · Last updated: Round 05 (2026-12-17)
+Active: 12 · Retired: 0 · Last updated: Round 06 (2026-12-18)
 
 Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighter. D1 Epochs (the app grows up as he climbs), D2 The morning after (return loop), D3 Top pair, four callers (postflop at a loose table), D4 Thumb-only table feel, D5 What only we know (worth more than the priciest solver). Weight: D1 ×3, D3 ×3, D2 ×2, D4 ×1, D5 ×1, plus one contrarian across all.
 
@@ -35,6 +35,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 03 | 8 | 8 | 5 | 1 | 1 | The Mimic (pick 5, 4/4, echoed by T06 and T07); Stardew/Elden Ring details landed |
 | 04 | 8 | 7 | 1 | 1 | 1 | The Engine Pays Its Fines (pick 5); Into the Breach / Obra Dinn landed |
 | 05 | 8 | 8 | 4 | 3 | 3 | Hand Tray (4/4), Drag The Bet, Four Keys; live measurements won |
+| 06 | 8 | 6 | 2 | 1 | 1 | Pick The Closest Regular (host top-up, then pick 2) is the face builder; two items merged into the ghost and chest |
 
 ### T03 · Ada
 **Bio:** engineer who reads data models for a living and finds the feature hiding in a table nobody queries.
@@ -51,6 +52,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 02 | 8+6 | 8+5 | 4+0 | wildcard | 1 | Stickiness wildcard from E013; code-anchored leaps strongest in pool |
 | 03 | 8+6 | 7+5 | 4+2 | 2 | 2 | Which Pot Hurt (pick 1), Tell The Night Shift (pick 4); code-anchored again |
 | 04 | 8+6 | 8+6 | 5+3 | 1 | 1 | Played Out To The River (pick 6); most finalists again |
+| 06 | 8 | 8 | 4 | 2 + wildcard | 3 | Save Log, Ties Inside the Band, Merge Don't Choose (wildcard): kitchen seat is the honesty spine again |
 
 ### T04 · Priya
 **Bio:** learning designer who built opening repertoires on Chessable and decks in Anki for medical students.
@@ -97,6 +99,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 1 | 1 | 1 | Mail From the Solver won 4/4 |
 | 03 | 8 | 5 | 0 | 0 | | Two items merged into others (Shadow Levi into the Mimic); Rest next round |
+| 06 | 8 | 8 | 3 | 1 | 1 | Back from rest: The Visit Card 4/4 (pick 5); Dan's Ghost reached by 4 |
 
 ### T07 · Hal
 **Bio:** NFL video coordinator who cut Monday-morning film for a team after losses.
@@ -112,6 +115,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 01 | 8 | 7 | 1 | 0 | | Rest; echoed T06 twice |
 | 03 | 8+6 | 6+5 | 0+2 | 0 | | Second wave looked at 2 screenshots only; Refeed |
 | 05 | 8 | 7 | 2 | 1 + wildcard | 2 | Refeed worked: Park Notch (pick 2), Same Chairs (wildcard) |
+| 06 | 8+6 | 7+4 | 2+1 | 1 | 1 | The Locker Has Your Name 4/4 (pick 1, echoed by T11 and HOUSE); second wave leaps cellared |
 
 ### T08 · Juno
 **Bio:** game-feel designer who has shipped card games on phones and cares about the last 50 ms of every tap.
@@ -140,6 +144,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 2 | 0 | | Rest; Flip Line is first cellar pull |
 | 04 | 8 | 7 | 4 | 1 | 1 | Too Close To Call (pick 1, with T04 and T12 echoing); back from rest |
+| 06 | 8 | 6 | 2 | 0 | 0 | Receipt Card 3/4 cellared (invite-only for now); The Spread merged into Stones |
 
 ### T10 · Mo
 **Bio:** runs a Thursday home game and a Discord where twelve friends argue about hands.
@@ -157,6 +162,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 03 | 8 | 8 | 2 | 0 | | Second-person lane: three rounds, no menu pick; keep as contrarian, aim him elsewhere |
 | 04 | 8 | 6 | 1 | 0 | 0 | "Honesty someone can check": reached the final, cellared (Levi owns no solver) |
 | 05 | 8 | 7 | 1 | 0 | 0 | Physical second person (palm, guest) |
+| 06 | 8+6 | 5+6 | 0+2 | 0 | 0 | His lane opened but three first-wave items merged into others; second wave (ghost chip, Thursday room) made the final |
 
 ### T11 · Sora
 **Bio:** former sushi apprentice and Brazilian jiu-jitsu brown belt who thinks about slow, coach-awarded rank.
@@ -173,6 +179,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 02 | 8 | 8 | 4 | 1 | 1 | Two Boards, One Stone (pick 4); tsumego diet rich |
 | 03 | 8 | 8 | 4 | 1 + wildcard | 2 | The Loss Didn't Follow (pick 3), Lose the Least (wildcard) |
 | 04 | 8+6 | 7+6 | 3+1 | 2 | 2 | Win If Right, Cost If Wrong (4/4, pick 2); Write It, Get It Signed (4/4, pick 3) |
+| 06 | 8+6 | 7+6 | 4+1 | 1 | 1 | Tape On The Frame (pick 4); most finalists; Knife Roll cut by the Stage 1 ruling |
 
 ### T12 · Wren
 **Bio:** driving instructor turned climbing coach who thinks about the exact moment to take a support away.
@@ -205,23 +212,27 @@ T02 Kenji (first-bite, opus; + Into the Breach intents, Obra Dinn threes) · T03
 ## Round 05 lineup (focus: direction 4, "Thumb-only, one-handed"; live app at 393x852)
 T02 Kenji (first-bite, opus; + Vampire Survivors stick, Clash Royale tray, Hades buffer) · T04 Priya (regular; Hoober thumb zones, Things 3 Magic Plus, Reachability, Fitts) · T05 Dale (street; neighbors GGPoker/Stars/WSOP; + dark cockpit, HOTAS) · T07 Hal (first-bite, opus; REFEED: Alto's Odyssey, Monument Valley, park detent) · T08 Juno (first-bite; + Marvel Snap, slide-to-unlock, HD rumble) · T10 Mo (street, contrarian; + pass-and-play, couch drop-in, one-handed parenting) · T12 Wren (kitchen; REFEED: Vim, Procreate gestures, fret markers). Resting: T01, T03, T06, T09, T11.
 
+## Round 06 lineup (focus: Levi's "Your account, your face, your friends"; login before the first hand, decided)
+T02 Kenji (first-bite, opus; Mii Maker, Animal Crossing airport/passport, Pokémon League Card, Clash Royale clan) · T03 Ada (kitchen, opus; Lichess profile/crosstable, Strava follow-filtered segments, Spotify Blend, git history) · T06 Rosa (regular; back from rest: Duolingo Friend Quests/Streaks, Wordle grid, Dodo codes, clan chest) · T07 Hal (first-bite; Professor Oak's intro, Netflix profile picker, photo booth, Switch first boot) · T09 Victor (street; Strava KOM, Chess.com friends, fantasy league invite, Stars/GG avatars) · T10 Mo (street, contrarian; his lane opened: home game, Discord presence, Fortnite lobby, Stars Home Games) · T11 Sora (regular, opus; BJJ mat, nafudakake, Go handicap stones, banzuke). Resting: T01, T04, T05, T08, T12.
+
 ## Moves
 | Move | Used by | Yield by round (survived / finalists) |
 |---|---|---|
 | Deepen | T01 | R01: 13 / 1 |
-| Transplant | T02 | R01: 7 / 4 · R02: 13 / 5 · R03: 8 / 5 · R04: 7 / 1 · R05: 8 / 4 |
-| Unearth | T03 | R01: 8 / 1 · R02: 13 / 4 · R03: 12 / 6 · R04: 14 / 8 |
+| Transplant | T02 | R01: 7 / 4 · R02: 13 / 5 · R03: 8 / 5 · R04: 7 / 1 · R05: 8 / 4 · R06: 6 / 2 |
+| Unearth | T03 | R01: 8 / 1 · R02: 13 / 4 · R03: 12 / 6 · R04: 14 / 8 · R06: 8 / 4 |
 | Subtract | T04 | R01: 8 / 3 · R02: 7 / 1 · R04: 6 / 1 · R05: 6 / 1 |
 | Amplify | T05 | R01: 13 / 3 · R02: 7 / 2 · R03: 6 / 1 · R05: 6 / 3 |
-| Tend | T06 | R01: 8 / 1 · R03: 5 / 0 |
-| Host | T07 | R01: 7 / 1 · R03: 11 / 2 · R05: 7 / 2 |
+| Tend | T06 | R01: 8 / 1 · R03: 5 / 0 · R06: 8 / 3 |
+| Host | T07 | R01: 7 / 1 · R03: 11 / 2 · R05: 7 / 2 · R06: 11 / 3 |
 | Play | T08 | R01: 8 / 1 · R05: 14 / 5 |
-| Earn | T09 | R01: 8 / 2 · R04: 7 / 4 |
-| Connect | T10 | R01: 8 / 2 · R02: 13 / 2 · R03: 8 / 2 · R04: 6 / 1 · R05: 7 / 1 |
-| Look back | T11 | R01: 13 / 3 · R02: 8 / 4 · R03: 8 / 4 · R04: 13 / 4 |
+| Earn | T09 | R01: 8 / 2 · R04: 7 / 4 · R06: 6 / 2 |
+| Connect | T10 | R01: 8 / 2 · R02: 13 / 2 · R03: 8 / 2 · R04: 6 / 1 · R05: 7 / 1 · R06: 11 / 2 |
+| Look back | T11 | R01: 13 / 3 · R02: 8 / 4 · R03: 8 / 4 · R04: 13 / 4 · R06: 13 / 5 |
 | Fade | T12 | R02: 8 / 3 · R03: 7 / 1 · R04: 4 / 1 · R05: 12 / 4 |
 
 Breeder B3 (R02): 6 handed in, 6 survived, 1 finalist (Slices With Names, 3/4 in the bracket, cellared pending honest regulars).
 Breeder B4 (R03): 6 handed in, 6 survived, 3 finalists (Fog Forecast, Return The Loan, Cal Hands You The Problem), none on the menu.
 Breeder B6 (R05): 6 handed in, 5 survived, 4 finalists; I-478 The Turn Knocks Its Price on the menu; Levi yes.
+Breeder B7 (R06): 6 handed in, 6 survived, 2 finalists; I-564 Last Month's You on the menu (pick 7); Levi yes.
 Breeder B5 (R04): 6 handed in, 6 survived, 4 finalists; wildcard I-395 The Last Stage Has No Key; Levi yes.

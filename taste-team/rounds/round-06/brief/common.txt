@@ -1,0 +1,64 @@
+THE PROJECT
+Poker Coach: a phone-first no-limit hold'em coach and solver (plain-JS PWA). You play hands at a simulated ClubWPT Gold table (8-handed, loose recreational players, 5% rake); every decision is graded in big blinds (BB) against the app's answer, which comes in two kinds that are never mixed: "Balanced" (solver equilibrium) and "vs this table" (best response to a model of this loose pool). A chess-style Table Rating climbs through six stages with exams; leaks are priced in BB and trained with drills, a Ladder path, concept cards and a weekly held-out check-up. Built for Levi (plays ClubWPT Gold, weakest at postflop in loose multiway pots) and for a low-IQ player who wants to climb from losing, to crushing a loose table, to one day beating pros.
+North Star: Improve a poker coach/solver app to reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers available, be entirely dopamine maxed to ensure users return often, and be perfectly frictionless without losing any content or value.
+The grain: an honest coach with a game's face: every reward is earned by a better decision, priced in BB, against an answer the engine actually believes. It would stop being itself if it rewarded showing up instead of deciding better, mixed exploit and equilibrium grades, faked a number, or became something to use during a live hand.
+
+HOUSE RULES every idea lives under
+- Nothing for use during a live hand on the real site (it bans tools while its client is open). Before or after a session only.
+- No runtime AI and no paid services. The phone solves live; the PC solves overnight.
+- Face/feel ideas never change a grade, a number or a stored record.
+- "Balanced" and "vs this table" never mix in one grade or record.
+- No manual entry of real hands, ever. Plain poker words on his screens, no solver jargon.
+- Every item names the ROADMAP phase it moves, one of: A Truth (answers he can trust), B Measure (the rating), C Climb (steering him up the stages), D Depth (solver), E Ceiling (stages 4-5), F Face (frictionless, feel, reward). Put it at the end of "Grows from" as "(ROADMAP X: <the number it moves>)".
+
+ALREADY TAKEN (do not hand these in or reword them): read /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-06/taken.md (its last section lists what Levi already decided this round: build on those, don't re-pitch them)
+ALREADY EXISTS (do not pitch what's built): read the "What exists" section of /home/lettuceaswell/Projects/poker-coach/taste-team/essence.md
+
+HAND IN 8 ITEMS
+- At least 2 at each horizon: next = fits the project's current shape, days of work; stretch = a new surface or system, weeks; leap = changes what the project is, or who it's for.
+- At least 2 marked "Only me: yes": items that needed your exact diet and seat.
+- Your first three ideas are everyone's first three. Write them down privately, then hand in what comes after.
+- Size and difficulty are not your problem. Don't shrink an idea to make it safe.
+
+RULES
+- Write ONLY to /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-06/items/<ID>.md. Do not modify, create, or delete anything else. Do not run git. Do not start servers.
+- No critique, no fixes, no "improve the…". If you notice something broken, one line under SAW BROKEN and move on.
+- "Grows from" must name a real, specific thing in this project (a screen, a mechanic, a line of copy, a field, a file). An item that could be pasted into any project is not an item.
+- "Borrowed from" must be a real work you studied or know well, with the detail you took. If the idea is your own, write "own". Never invent a reference.
+- NEVER sign in, sign up, sync, or press anything under Gear → Your data in the live app: a real sync server with Levi's real data sits behind it. Look, don't touch. Never touch real users, accounts, or payments.
+
+RETURN (written to your items file AND returned here, in exactly this shape; keep the ### line and Pitch: line exactly, they are machine-parsed)
+STATUS: DONE | PARTIAL | BLOCKED
+WHAT I TASTED: <one line>
+THE FEELING: <one sentence: what this project feels like at its best>
+BEST TEN SECONDS: <the single moment in it that already works best>
+STOLEN DETAILS: <one line per diet work>
+ITEMS:
+### <ID>-1 · <next|stretch|leap> · <Title, 2–6 words>
+Pitch: <one sentence a stranger would understand>
+The moment: <2–3 sentences. A specific person, a specific second, what they see and feel. Write the scene, not the feature.>
+Grows from: <the specific thing in this project it builds on> (ROADMAP X: <number it moves>)
+Borrowed from: <work + the detail taken> | own
+First slice: <the smallest version that would prove the idea>
+Only me: yes | no
+<repeat to <ID>-8>
+SAW BROKEN: <one line, or "nothing">
+
+ROUND 6 FOCUS (Levi, 2026-12-18): "Your account, your face, your friends."
+Levi's words: "make every user create an account and track the data through the account, with optional backup to the device or to share to other devices, and no one continues without a login. Then you can create a profile picture: choose from a selection, or a default picture you can edit with different genders, colours, hairstyles and so on, the way other games do, in the style of the existing bot profile faces. Then you can add friends and be competitive in tracking your poker progress."
+Decided already (don't re-pitch these four; imagine what they become and how they feel):
+1. An account BEFORE the first hand, no guest play. Levi: "it's a risk to play any amount and log progress and then not create a login and not get it saved." The North Star still says perfectly frictionless, so the open question is how that first step can cost almost nothing and still feel like arriving, not a form.
+2. Progress lives with the account. An optional backup file on the device; the same account on another device brings everything along. It must keep working offline (the phone solves live; the app is a PWA).
+3. A profile picture: pick one, or build one (gender, skin, hair style, hair colour, more) in the style of the bot faces.
+4. Friends, and competing on poker progress.
+Facts to build on (true today):
+- server/sync-server.js runs on Levi's own PC: accounts (user + password, salted hash), tokens per device, one saved copy of the profile's data with a revision guard so a stale device can't overwrite, older copies kept. It allows only ONE account today and is reachable only on his private Tailscale network. js/sync.js signs in from Gear → Your data; js/backup.js does backup/restore files (named with date and hand count). No paid services allowed, so friends would reach his PC's server (free Tailscale Funnel), not a cloud.
+- The faces: every bot has a painted face, "stylized 3D cartoon character portrait, head and shoulders, smooth clay-like shading, big expressive face, plain deep navy background", drawn ONCE on Levi's PC with a local image model (tools/faces/draw.py, cast.json) and packed into a sprite sheet of 128 px cells (img/faces/table.webp, js/faces.js). The five rivals (Bea, Cal, Sam, Carl, Kim) have bigger portraits plus "beat" and silhouette versions in img/faces/. There is img/faces/you.webp. No AI on the phone at runtime, but the PC can draw hundreds of faces overnight, so a "builder" can be a picker over a pre-drawn set of trait combinations. Painted faces can't be cleanly layered like vector parts.
+- What could be compared honestly between friends: Table Rating (Glicko-2, with a ± band) and its stage, Balanced Rating, BB lost per decision in the ledger (js/ledger.js), leaks closed, spot-type ratings, check-up results, Ladder rungs, concept memory meters, streak of days with a right answer. All of it is computed on the phone.
+Rules for this round:
+- The grain holds for competition: rank or compare only on things earned by better decisions. Levi already rejected leagues, loss-framed nags, energy gates, paid or gambled multipliers, and streaks that count showing up. An item that cuts near those must say why it's different.
+- Balanced and vs-this-table never mix, also in any comparison.
+- Other people's data and faces are real people's: who sees what is part of the idea, not an afterthought.
+- Nothing for use during a live hand on the real ClubWPT site.
+Put the ROADMAP phase on every item: mostly F (Face: frictionless, feel, reward; gauge v13-face counts taps from cold open to the first graded decision, target 1) or B (Measure); COMPARISON.md's "Sync across devices" row is the scoreboard row for accounts.
+THE LIVE APP: http://127.0.0.1:8098/ is the real app, served for this round. If you have Playwright: import it from /home/lettuceaswell/Projects/poker-coach/node_modules/playwright-core/index.mjs, launch chromium (no options needed), use a 393x852 viewport with isMobile and hasTouch, a fresh profile, and walk the first minute (placement), Home (Table Road, the rival cards with faces), a few table hands (look at the faces around the felt), and Gear (look only; never touch Your data's sign-in). If you can't drive it, use the pack screenshots.

@@ -25,3 +25,4 @@ One line each, as tasters reported them. Unverified.
 - R05 T07: on All tools, tapping the Warm-up card can hit the dotted "spots" glossary word and open its definition instead.
 - R05 T05: Settings buttons are in the DOM and "visible" at table start (may sit under the table); unverified.
 - R05 note (host): T04/T07 flagged the after-act grade line on the felt as breaking "grade chips in review panels only" — that was the brief's loose wording of the green rule; the coach-on line after he acts is by design. Not a bug.
+- R06 T02, T11: placement result still reads "Table Rating −422 → 1078" (reported R01 too).

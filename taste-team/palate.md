@@ -14,6 +14,7 @@ Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/P
 
 - Approves whole menus that keep the engine honest and point every reward at a decision; a full-menu yes with no edits. (yes: I-100, I-045, I-044, I-029, I-058, I-025, I-133; R02 again whole: I-181, I-164, I-157, I-197, I-194, I-138, I-169; R03 whole: I-251, I-257, I-289, I-253, I-247, I-292; R04 whole: I-360, I-376, I-406, I-378, I-341, I-402, I-395; R05 whole: I-422, I-445, I-478, I-439, I-424, I-427, I-450)
 - One motion, no second tap: press any size chip (2.5BB or any preset) and drag it onto the felt to bet. Drag replaces the confirm tap. (I-424, his R05 comment)
+- Accounts, faces and friends (R06, his own ask): yes to the whole menu, account before the first hand because unsaved progress is a risk; the face is picked by walking pre-painted faces, progress shows on the face (tape), friends compare only inside honest bands. (yes: I-531, I-509, I-516, I-556, I-525, I-515, I-564, I-521)
 - Hands direction questions back to the judge's leans when the menu is right (R02: "You answer the questions"): warnings after he acts, not before; regulars as plain counts until they have real habits; every table button kept at Stage 1.
 
 ## Leans away from
@@ -35,4 +36,5 @@ Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/P
 - R01, on the whole menu (2026-12-17): "I approve the full menu in order"
 - R02, on the whole menu (2026-12-17): "I approve all. You answer the questions."
 - R03, on the whole menu (2026-12-17): "I approve all." (questions left at the judge's leans)
+- R06 (2026-12-18), on asking for accounts: "it's a risk to play any amount and log progress and then not create a login and not get it saved." On the whole menu: "Yes I approve all."
 - R04 + R05, on both whole menus (2026-12-18): "For dragging bets I want to be able to click the 2.5BB button and drag that onto the felt too or any other set size bet. The dragging means I don't need a second tap. I approve all." (questions left at the judge's leans)

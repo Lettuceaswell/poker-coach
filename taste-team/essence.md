@@ -3,7 +3,7 @@
 **Project:** Poker Coach
 **Type:** app (plain-JS PWA, phone-first, no build step)
 **Interaction mode:** live (static server; pack in rounds/round-NN/pack/)
-**Bootstrapped:** 2026-12-17 · **Last revised:** 2026-12-17
+**Bootstrapped:** 2026-12-17 · **Last revised:** 2026-12-18
 
 ## What it is
 A no-limit hold'em coach and solver that runs on the phone. You play hands at a simulated ClubWPT Gold table (8-handed, loose, recreational, 5% rake), every first-sight decision is graded in BB against the app's answer (two kinds, never mixed: **Balanced** = solver equilibrium, **vs this table** = best response to a stated pool model), and a Glicko-2 **Table Rating** climbs through six stages with frozen exams. Leaks are priced in BB and trained with drills, a Ladder (the stage path), concept cards with spaced repetition and a weekly held-out check-up. The PC runs overnight solves; the phone solves live. Everything is for before or after a real session, never during one.
@@ -42,7 +42,7 @@ Improve a poker coach/solver app to reach entirely "game theory optimal", teach 
 - "Depends on the table" marks (v125): 40 fragile Ladder spots carry a mark and a watch-for line, kept out of checkpoints/test-outs, graded amber.
 - Solver: river CFR+ (verified vs exact LP), 3-player river solve, node-lock Lab, rake-aware postflop, pool-aware ClubWPT flop library v2 (overnight solves), preflop pool solves, multiway value-bet trust gate.
 - Bots from 51+ real ClubWPT profile cards (station, maniac, nit, casual, reg, fish types), a 40-name returning-regular roster.
-- Backup/restore/sync, export JSON/CSV, Settings (Table / Coach / speed / auto-fold).
+- Backup/restore/sync, export JSON/CSV. Accounts today: server/sync-server.js on Levi's PC (one account only, user + password, device tokens, revision guard, old copies kept; reachable only on his Tailscale network), signed in from Gear → Your data (js/sync.js); backup files named with date and hand count (js/backup.js). Faces: painted clay-style portraits drawn once on the PC (tools/faces/draw.py) into img/faces/table.webp; img/faces/you.webp exists, Settings (Table / Coach / speed / auto-fold).
 
 ## What's stored or built but barely used
 - Per-decision ledger with cost, assisted flag, coach text (js/ledger.js) — feeds rating and leaks, rarely shown as a story.

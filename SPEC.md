@@ -613,6 +613,19 @@ Focus: thumb-only, one-handed table feel (Phase F; no grade changes). Levi: "I a
 Direction answers (judge's leans): Snap Deal's old hand is a one-line ghost at the top, a tap opens the same review panel. Back arrow and backgrounding auto-park the hand; the next Play the same day opens it Parked; it never times out into a fold.
 Rejected: none. Others in the cellar (taste-team/ledger.md).
 
+## Taste-Team round 6 (2026-12-18; taste-team/rounds/round-06/)
+Focus: Levi's "Your account, your face, your friends". Decided before the round: an account before the first hand, no guest play (Levi: "it's a risk to play any amount and log progress and then not create a login and not get it saved"); progress lives with the account, with an optional device backup file and the same account on other devices, working offline; a profile face picked or built in the bots' painted style; friends who compete on poker progress. Levi: "Yes I approve all." Build order as the head judge set it.
+1. **I-531 The Locker Has Your Name** (F; COMPARISON "Sync across devices"): first screen "What do they call you?", one name field and one button; the app hands you a recovery phrase (5 words, or rate-limited guesses) shown once on a card; account works offline and registers with the server at the first reveal. Passkeys only over HTTPS.
+2. **I-509 Pick The Closest Regular** (F): the face builder is a walk over pre-painted faces: pick the closest, then one trait per tap (gender, skin, hair style, hair colour, glasses/hat, shirt). About 12 bases x 6 one-trait neighbours painted overnight (tools/faces/draw.py) into a player sheet; no photo upload.
+3. **I-516 The Save Log** (F): Gear → Your data → History lists every kept save (time, device, what changed via backup.js summarize()); server returns summaries only, never stores; restore later.
+4. **I-556 Tape On The Frame** (F/B): 0–7 white tape bars on your face ring, one per closed leak (existing closing rule), off again if a leak reopens; drawn in code over any painted face.
+5. **I-525 The Visit Card** (F/B): tap a friend's face to see his Table Road read-only with a "since you last looked" strip (passed a rival, closed a leak, passed a checkpoint); he chooses what's shared.
+6. **I-515 Ties Inside the Band** (B): friends whose rating bands (2 x RD) overlap share one step, "too close to call"; RD > 110 shows "?" beside the board; Table and Balanced are separate boards.
+7. **I-564 Last Month's You** (B/C): one seat at the loose table plays your shape from 30 days ago (nearest bot card), graded vs this table only, with a "You, <date>" ring and the leak it carries.
+8. **I-521 Merge, Don't Choose** (wildcard, F): two devices that played offline merge (hands by id, rating rows replayed in time order through rateOne()) instead of "which copy do you keep?".
+Direction answers (judge's leans): a friend sees your face, stage ring and tape by default; rating and leaks only if you switch them on. Accounts on the PC server through the Funnel come by invite link only. Player faces come from their own painted sheet, never a bot's face.
+Rejected: none. Others in the cellar (taste-team/ledger.md).
+
 ## Learning aids audit (Levi playtest, 2026-12-17)
 All optional aids now sit together in Settings under "Learning aids (optional)". Verdicts:
 - Coach answer (Always / After I act / Off): KEEP. The core feedback loop (immediate, specific feedback).
