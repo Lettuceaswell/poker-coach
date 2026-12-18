@@ -1,0 +1,928 @@
+{
+ "files": {
+  "postflop-club-drills.json": {
+   "modelBefore": "clubwpt-c18a43c2449e8b11",
+   "modelAfter": "clubwpt-e277e09d40fdd8a0",
+   "spotsBefore": 688,
+   "spotsAfter": 683,
+   "tableModelCompared": 683,
+   "pickFlips": 79,
+   "kindFlips": 67,
+   "closeAfter": 334,
+   "dropped": 5,
+   "droppedIds": [
+    199,
+    327,
+    406,
+    534,
+    597
+   ],
+   "meanAbsMoveBB": 3.33,
+   "biggestMoves": [
+    {
+     "id": 313,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:58",
+     "newPick": "call",
+     "oldPickBB": 94.86,
+     "oldPickNowBB": 20.28,
+     "move": -74.58,
+     "regretNow": 0.67
+    },
+    {
+     "id": 308,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 43.99,
+     "oldPickNowBB": -21.94,
+     "move": -65.93,
+     "regretNow": 21.94
+    },
+    {
+     "id": 329,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 50.3,
+     "oldPickNowBB": -7.65,
+     "move": -57.95,
+     "regretNow": 7.65
+    },
+    {
+     "id": 322,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 51.51,
+     "oldPickNowBB": -4.72,
+     "move": -56.23,
+     "regretNow": 4.72
+    },
+    {
+     "id": 509,
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 52.14,
+     "oldPickNowBB": -2.67,
+     "move": -54.81,
+     "regretNow": 2.67
+    },
+    {
+     "id": 549,
+     "leak": "club-post-river-call",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 21.82,
+     "oldPickNowBB": 72,
+     "move": 50.18,
+     "regretNow": 0
+    },
+    {
+     "id": 378,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:42.5",
+     "newPick": "call",
+     "oldPickBB": 50.6,
+     "oldPickNowBB": 9.17,
+     "move": -41.43,
+     "regretNow": 5.81
+    },
+    {
+     "id": 460,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 45.05,
+     "oldPickNowBB": 4.2,
+     "move": -40.85,
+     "regretNow": 0
+    },
+    {
+     "id": 589,
+     "leak": "club-post-big-hand-check",
+     "street": "river",
+     "oldPick": "check",
+     "newPick": "check",
+     "oldPickBB": 3.3,
+     "oldPickNowBB": 43.87,
+     "move": 40.57,
+     "regretNow": 0
+    },
+    {
+     "id": 182,
+     "leak": "club-post-thin-value",
+     "street": "turn",
+     "oldPick": "check",
+     "newPick": "check",
+     "oldPickBB": 14.21,
+     "oldPickNowBB": 53.08,
+     "move": 38.87,
+     "regretNow": 0
+    }
+   ],
+   "biggestRegret": [
+    {
+     "id": 691,
+     "leak": "club-post-river-call",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 31.1
+    },
+    {
+     "id": 445,
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 27.73
+    },
+    {
+     "id": 470,
+     "leak": "club-post-light-call",
+     "street": "flop",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 26.5
+    },
+    {
+     "id": 308,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 43.99,
+     "oldPickNowBB": -21.94,
+     "move": -65.93,
+     "regretNow": 21.94
+    },
+    {
+     "id": 513,
+     "leak": "club-post-river-call",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 21.82
+    },
+    {
+     "id": 655,
+     "leak": "club-post-river-call",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 7.58,
+     "oldPickNowBB": -19.16,
+     "move": -26.74,
+     "regretNow": 19.16
+    },
+    {
+     "id": 701,
+     "leak": "club-post-river-call",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 17.38
+    },
+    {
+     "id": 662,
+     "leak": "club-post-river-call",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 15.8
+    },
+    {
+     "id": 382,
+     "leak": "club-post-light-call",
+     "street": "flop",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 14.33
+    },
+    {
+     "id": 413,
+     "leak": "club-post-over-fold",
+     "street": "turn",
+     "oldPick": "raise:38.5",
+     "newPick": "fold",
+     "oldPickBB": 3.02,
+     "oldPickNowBB": -14.11,
+     "move": -17.13,
+     "regretNow": 14.11
+    }
+   ]
+  },
+  "checkup-spots.json": {
+   "modelBefore": "clubwpt-c18a43c2449e8b11",
+   "modelAfter": "clubwpt-e277e09d40fdd8a0",
+   "spotsBefore": 382,
+   "spotsAfter": 376,
+   "tableModelCompared": 376,
+   "pickFlips": 56,
+   "kindFlips": 46,
+   "closeAfter": 164,
+   "dropped": 6,
+   "droppedIds": [
+    8,
+    20,
+    21,
+    29,
+    58,
+    91
+   ],
+   "meanAbsMoveBB": 3.85,
+   "biggestMoves": [
+    {
+     "id": 52,
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 45.16,
+     "oldPickNowBB": -8.13,
+     "move": -53.29,
+     "regretNow": 8.13
+    },
+    {
+     "id": 241,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:60",
+     "newPick": "call",
+     "oldPickBB": 40.97,
+     "oldPickNowBB": 5.38,
+     "move": -35.59,
+     "regretNow": 1.29
+    },
+    {
+     "id": 279,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:32.5",
+     "newPick": "call",
+     "oldPickBB": 29.69,
+     "oldPickNowBB": -3.32,
+     "move": -33.01,
+     "regretNow": 5.87
+    },
+    {
+     "id": 149,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:35",
+     "newPick": "call",
+     "oldPickBB": 40.98,
+     "oldPickNowBB": 8.41,
+     "move": -32.57,
+     "regretNow": 3.65
+    },
+    {
+     "id": 264,
+     "leak": "club-post-call-maniac",
+     "street": "flop",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 52.56,
+     "oldPickNowBB": 20.44,
+     "move": -32.12,
+     "regretNow": 0
+    },
+    {
+     "id": 124,
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 51.62,
+     "oldPickNowBB": 21.45,
+     "move": -30.17,
+     "regretNow": 0
+    },
+    {
+     "id": 301,
+     "leak": "club-post-thin-value",
+     "street": "river",
+     "oldPick": "bet:24.5",
+     "newPick": "bet:24.5",
+     "oldPickBB": 108.99,
+     "oldPickNowBB": 79.18,
+     "move": -29.81,
+     "regretNow": 0
+    },
+    {
+     "id": 304,
+     "leak": "club-post-over-fold",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 26.68,
+     "oldPickNowBB": 56.04,
+     "move": 29.36,
+     "regretNow": 0
+    },
+    {
+     "id": 162,
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 102.7,
+     "oldPickNowBB": 74.12,
+     "move": -28.58,
+     "regretNow": 0
+    },
+    {
+     "id": 258,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 82.06,
+     "oldPickNowBB": 109.83,
+     "move": 27.77,
+     "regretNow": 0
+    }
+   ],
+   "biggestRegret": [
+    {
+     "id": 261,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:21.3",
+     "newPick": "fold",
+     "oldPickBB": 12.24,
+     "oldPickNowBB": -9.16,
+     "move": -21.4,
+     "regretNow": 9.16
+    },
+    {
+     "id": 52,
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 45.16,
+     "oldPickNowBB": -8.13,
+     "move": -53.29,
+     "regretNow": 8.13
+    },
+    {
+     "id": 70,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:21",
+     "newPick": "fold",
+     "oldPickBB": 5.02,
+     "oldPickNowBB": -6.69,
+     "move": -11.71,
+     "regretNow": 6.69
+    },
+    {
+     "id": 99,
+     "leak": "club-post-thin-value",
+     "street": "river",
+     "oldPick": "bet:65.5",
+     "newPick": "check",
+     "oldPickBB": 61.91,
+     "oldPickNowBB": 37.58,
+     "move": -24.33,
+     "regretNow": 6.43
+    },
+    {
+     "id": 242,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 12.2,
+     "oldPickNowBB": -6.12,
+     "move": -18.32,
+     "regretNow": 6.12
+    },
+    {
+     "id": 169,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 5.2,
+     "oldPickNowBB": -5.92,
+     "move": -11.12,
+     "regretNow": 5.92
+    },
+    {
+     "id": 279,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:32.5",
+     "newPick": "call",
+     "oldPickBB": 29.69,
+     "oldPickNowBB": -3.32,
+     "move": -33.01,
+     "regretNow": 5.87
+    },
+    {
+     "id": 7,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 6.1,
+     "oldPickNowBB": -5.21,
+     "move": -11.31,
+     "regretNow": 5.21
+    },
+    {
+     "id": 119,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:20",
+     "newPick": "call",
+     "oldPickBB": 20.87,
+     "oldPickNowBB": 4.13,
+     "move": -16.74,
+     "regretNow": 4.31
+    },
+    {
+     "id": 149,
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:35",
+     "newPick": "call",
+     "oldPickBB": 40.98,
+     "oldPickNowBB": 8.41,
+     "move": -32.57,
+     "regretNow": 3.65
+    }
+   ]
+  },
+  "club-post-items.json": {
+   "modelBefore": "clubwpt-c18a43c2449e8b11",
+   "modelAfter": "clubwpt-e277e09d40fdd8a0",
+   "spotsBefore": 182,
+   "spotsAfter": 182,
+   "tableModelCompared": 114,
+   "pickFlips": 8,
+   "kindFlips": 7,
+   "closeAfter": 16,
+   "dropped": 0,
+   "droppedIds": [],
+   "meanAbsMoveBB": 1.44,
+   "biggestMoves": [
+    {
+     "id": "club-post-pot-control:pc10",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "raise:22.8",
+     "newPick": "raise:22.8",
+     "oldPickBB": 154.12,
+     "oldPickNowBB": 127.28,
+     "move": -26.84,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-call-maniac:cm5",
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:35",
+     "newPick": "raise:35",
+     "oldPickBB": 14.27,
+     "oldPickNowBB": 27.02,
+     "move": 12.75,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-call-maniac:cm4",
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 0.99,
+     "oldPickNowBB": 13.01,
+     "move": 12.02,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-call-maniac:cm1",
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "raise:82.5",
+     "newPick": "raise:82.5",
+     "oldPickBB": 30.75,
+     "oldPickNowBB": 41.5,
+     "move": 10.75,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-pot-control:pc35",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "raise:19.3",
+     "newPick": "raise:19.3",
+     "oldPickBB": 17.46,
+     "oldPickNowBB": 7.88,
+     "move": -9.58,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-pot-control:pc7",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "call",
+     "newPick": "raise:22.8",
+     "oldPickBB": 0.34,
+     "oldPickNowBB": 9.09,
+     "move": 8.75,
+     "regretNow": 9.45
+    },
+    {
+     "id": "club-post-pot-control:pc6",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "raise:35",
+     "newPick": "raise:35",
+     "oldPickBB": 83.5,
+     "oldPickNowBB": 91.89,
+     "move": 8.39,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-call-maniac:cm12",
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "raise:82.5",
+     "newPick": "raise:82.5",
+     "oldPickBB": 35.38,
+     "oldPickNowBB": 43.21,
+     "move": 7.83,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-fold-river:fr10",
+     "leak": "club-post-fold-river",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 15.41,
+     "oldPickNowBB": 22.97,
+     "move": 7.56,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-pot-control:pc2",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "raise:22.8",
+     "newPick": "raise:22.8",
+     "oldPickBB": 39,
+     "oldPickNowBB": 46.56,
+     "move": 7.56,
+     "regretNow": 0
+    }
+   ],
+   "biggestRegret": [
+    {
+     "id": "club-post-pot-control:pc8",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "call",
+     "newPick": "raise:28",
+     "oldPickBB": 4.87,
+     "oldPickNowBB": 10.37,
+     "move": 5.5,
+     "regretNow": 11.13
+    },
+    {
+     "id": "club-post-pot-control:pc7",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "call",
+     "newPick": "raise:22.8",
+     "oldPickBB": 0.34,
+     "oldPickNowBB": 9.09,
+     "move": 8.75,
+     "regretNow": 9.45
+    },
+    {
+     "id": "club-post-fold-river:fr5",
+     "leak": "club-post-fold-river",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 9.18
+    },
+    {
+     "id": "club-post-call-maniac:cm6",
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 3.81
+    },
+    {
+     "id": "club-post-fold-river:fr12",
+     "leak": "club-post-fold-river",
+     "street": "river",
+     "oldPick": "fold",
+     "newPick": "call",
+     "oldPickBB": 0,
+     "oldPickNowBB": 0,
+     "move": 0,
+     "regretNow": 1.29
+    },
+    {
+     "id": "club-post-pot-control:pct13",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "call",
+     "newPick": "fold",
+     "oldPickBB": 0.61,
+     "oldPickNowBB": -1.1,
+     "move": -1.71,
+     "regretNow": 1.1
+    },
+    {
+     "id": "club-post-fold-river:fr7",
+     "leak": "club-post-fold-river",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "raise:83.5",
+     "oldPickBB": 17.87,
+     "oldPickNowBB": 22.35,
+     "move": 4.48,
+     "regretNow": 0.22
+    },
+    {
+     "id": "club-post-pot-control:pc10",
+     "leak": "club-post-pot-control",
+     "street": "flop",
+     "oldPick": "raise:22.8",
+     "newPick": "raise:22.8",
+     "oldPickBB": 154.12,
+     "oldPickNowBB": 127.28,
+     "move": -26.84,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-call-maniac:cm5",
+     "leak": "club-post-call-maniac",
+     "street": "turn",
+     "oldPick": "raise:35",
+     "newPick": "raise:35",
+     "oldPickBB": 14.27,
+     "oldPickNowBB": 27.02,
+     "move": 12.75,
+     "regretNow": 0
+    },
+    {
+     "id": "club-post-call-maniac:cm4",
+     "leak": "club-post-call-maniac",
+     "street": "river",
+     "oldPick": "call",
+     "newPick": "call",
+     "oldPickBB": 0.99,
+     "oldPickNowBB": 13.01,
+     "move": 12.02,
+     "regretNow": 0
+    }
+   ]
+  }
+ },
+ "lessons": {
+  "club-post-fold-river": {
+   "before": [
+    2020.5,
+    195.4
+   ],
+   "after": [
+    2335.5,
+    211.3
+   ],
+   "rankBefore": 1,
+   "rankAfter": 1
+  },
+  "club-post-call-maniac": {
+   "before": [
+    -194.8,
+    640
+   ],
+   "after": [
+    754.3,
+    345.8
+   ],
+   "rankBefore": 6,
+   "rankAfter": 2
+  },
+  "club-post-no-bluff-station": {
+   "before": [
+    365.2,
+    233.9
+   ],
+   "after": [
+    523.8,
+    276.8
+   ],
+   "rankBefore": 2,
+   "rankAfter": 3
+  },
+  "club-post-pot-control": {
+   "before": [
+    -3.1,
+    256.5
+   ],
+   "after": [
+    286.8,
+    179.3
+   ],
+   "rankBefore": 5,
+   "rankAfter": 4
+  },
+  "club-post-thin-value": {
+   "before": [
+    261.4,
+    82.8
+   ],
+   "after": [
+    229.1,
+    87.7
+   ],
+   "rankBefore": 3,
+   "rankAfter": 5
+  },
+  "club-post-mw-cbet": {
+   "before": [
+    96.2,
+    58.9
+   ],
+   "after": [
+    171,
+    57.9
+   ],
+   "rankBefore": 4,
+   "rankAfter": 6
+  },
+  "iso-raise": {
+   "before": [
+    54.9,
+    50.7
+   ],
+   "after": [
+    54.9,
+    50.7
+   ]
+  },
+  "club-lessons:fold-river": {
+   "before": [
+    1663,
+    344.1
+   ],
+   "after": [
+    2376.1,
+    545.1
+   ],
+   "rankBefore": 1,
+   "rankAfter": 1
+  },
+  "club-lessons:value-3bet": {
+   "before": [
+    428.3,
+    414.8
+   ],
+   "after": [
+    631.3,
+    512.3
+   ],
+   "rankBefore": 3,
+   "rankAfter": 2
+  },
+  "club-lessons:multiway-cbet": {
+   "before": [
+    118.2,
+    137.7
+   ],
+   "after": [
+    290.5,
+    120.5
+   ],
+   "rankBefore": 5,
+   "rankAfter": 3
+  },
+  "club-lessons:fewer-bluffs": {
+   "before": [
+    607.2,
+    104.2
+   ],
+   "after": [
+    74.5,
+    478.8
+   ],
+   "rankBefore": 2,
+   "rankAfter": 4
+  },
+  "club-lessons:iso-raise": {
+   "before": [
+    -41.7,
+    172.6
+   ],
+   "after": [
+    62.9,
+    130.3
+   ],
+   "rankBefore": 6,
+   "rankAfter": 5
+  },
+  "club-lessons:thin-value": {
+   "before": [
+    325.3,
+    137.9
+   ],
+   "after": [
+    -133.3,
+    320.8
+   ],
+   "rankBefore": 4,
+   "rankAfter": 6
+  }
+ },
+ "e013": {
+  "before": {
+   "fragile": 43,
+   "sturdyPct": 62.3,
+   "jointRegretBB": 0.486,
+   "jointFlipPct": 8.1,
+   "edgeBB": 8.83,
+   "topDriver": [
+    "stick x0.7",
+    3.337,
+    35
+   ]
+  },
+  "after": {
+   "fragile": 49,
+   "sturdyPct": 57,
+   "jointRegretBB": 0.591,
+   "jointFlipPct": 8.9,
+   "edgeBB": 7.95,
+   "topDriver": [
+    "stick x0.7",
+    3.664,
+    37
+   ]
+  },
+  "newlyFragile": [
+   "club-post-call-maniac:cm11",
+   "club-post-call-maniac:cm2",
+   "club-post-call-maniac:cm6",
+   "club-post-pot-control:pc4",
+   "club-post-pot-control:pct23",
+   "club-post-fold-river:fr16",
+   "club-post-fold-river:fr12",
+   "club-post-fold-river:fr7",
+   "club-post-pot-control:pct14",
+   "club-post-fold-river:fr5"
+  ],
+  "noLongerFragile": [
+   "club-post-call-maniac:cm5",
+   "club-post-call-maniac:cm4",
+   "club-post-pot-control:pc17",
+   "club-post-mw-cbet:mc3"
+  ]
+ }
+}

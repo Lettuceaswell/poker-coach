@@ -1,6 +1,7 @@
 {
  "v": 1,
- "model": "vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurements of his table)",
+ "model": "clubwpt-e277e09d40fdd8a0",
+ "modelNote": "vs this table (tuned pool model, CLUB_MODEL_VERSION 9; assumptions, not measurements of his table)",
  "method": "Seeded paired simulation. Engine js/engine.js, 8 seats, 100 BB, 5% rake capped at 6 BB (ClubWPT default stake). Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot; same seeded deck and bot rng. bbPer100Spots = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) of paired differences; n = spots; hands = hands simulated. Stop rule: >= 150000 hands, then stop when CI half-width < 30% of the estimate, else continue to 300000.",
  "seeds": {
   "start": 9200000
@@ -11,19 +12,32 @@
    "name": "Fold medium hands to passive big river bets",
    "rule": "Fold a medium hand (25-60% against a random hand) to a big river bet or raise from a passive player",
    "mistake": "Call with it",
-   "n": 582,
-   "hands": 300000,
-   "bbPer100Spots": 2020.5,
-   "ci95": 195.4,
-   "ruleBbPer100": -1453.4,
-   "mistakeBbPer100": -3473.9,
+   "n": 505,
+   "hands": 220000,
+   "bbPer100Spots": 2335.5,
+   "ci95": 211.3,
+   "ruleBbPer100": -1645.5,
+   "mistakeBbPer100": -3981.1,
    "seeds": {
     "start": 9200000,
-    "count": 300000
+    "count": 220000
    },
    "method": "paired-sim",
    "rank": 1,
    "passes": [
+    {
+     "rule": "Fold a medium hand (25-60% against a random hand) to a big river bet or raise from a passive player",
+     "mistake": "Call with it",
+     "bbPer100Spots": 2020.5,
+     "ci95": 195.4,
+     "n": 582,
+     "hands": 300000,
+     "seeds": {
+      "start": 9200000,
+      "count": 300000
+     },
+     "note": "before the v9 re-price (vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem)"
+    },
     {
      "rule": "Fold a medium hand (25-60% against a random hand) to a big river bet or raise from a passive player",
      "mistake": "Call with it",
@@ -53,16 +67,16 @@
    ]
   },
   {
-   "id": "club-post-no-bluff-station",
-   "name": "Do not bluff stations",
-   "rule": "Heads-up on the river against a calling station who called your earlier bets, with nothing, check and give up",
-   "mistake": "Bluff 60% pot",
-   "n": 557,
+   "id": "club-post-call-maniac",
+   "name": "Call down against maniacs",
+   "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
+   "mistake": "Fold it",
+   "n": 1394,
    "hands": 300000,
-   "bbPer100Spots": 365.2,
-   "ci95": 233.9,
-   "ruleBbPer100": -1398.9,
-   "mistakeBbPer100": -1764.1,
+   "bbPer100Spots": 754.3,
+   "ci95": 345.8,
+   "ruleBbPer100": -1354.5,
+   "mistakeBbPer100": -2108.8,
    "seeds": {
     "start": 9200000,
     "count": 300000
@@ -70,6 +84,90 @@
    "method": "paired-sim",
    "rank": 2,
    "passes": [
+    {
+     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
+     "mistake": "Fold it",
+     "bbPer100Spots": -194.8,
+     "ci95": 640,
+     "n": 279,
+     "hands": 300000,
+     "seeds": {
+      "start": 9200000,
+      "count": 300000
+     },
+     "note": "before the v9 re-price (vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem)"
+    },
+    {
+     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a medium hand (35-62% against a random hand)",
+     "mistake": "Fold it",
+     "bbPer100Spots": -678.2,
+     "ci95": 276.3,
+     "n": 509,
+     "hands": 400000,
+     "seeds": {
+      "start": 9200000,
+      "count": 400000
+     }
+    },
+    {
+     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
+     "mistake": "Fold it",
+     "bbPer100Spots": -615.3,
+     "ci95": 487.3,
+     "n": 247,
+     "hands": 200000,
+     "seeds": {
+      "start": 9200000,
+      "count": 200000
+     },
+     "note": "before the HEAL W1 pool retune (CLUB_MODEL_VERSION 4, 8 BB cap)"
+    },
+    {
+     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
+     "mistake": "Fold it",
+     "bbPer100Spots": -524.1,
+     "ci95": 585.9,
+     "n": 249,
+     "hands": 300000,
+     "seeds": {
+      "start": 9200000,
+      "count": 300000
+     },
+     "note": "HEAL W1-WIRE pass (CLUB_MODEL_VERSION 6, 6 BB cap)"
+    }
+   ]
+  },
+  {
+   "id": "club-post-no-bluff-station",
+   "name": "Do not bluff stations",
+   "rule": "Heads-up on the river against a calling station who called your earlier bets, with nothing, check and give up",
+   "mistake": "Bluff 60% pot",
+   "n": 567,
+   "hands": 300000,
+   "bbPer100Spots": 523.8,
+   "ci95": 276.8,
+   "ruleBbPer100": -2037.4,
+   "mistakeBbPer100": -2561.2,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 3,
+   "passes": [
+    {
+     "rule": "Heads-up on the river against a calling station who called your earlier bets, with nothing, check and give up",
+     "mistake": "Bluff 60% pot",
+     "bbPer100Spots": 365.2,
+     "ci95": 233.9,
+     "n": 557,
+     "hands": 300000,
+     "seeds": {
+      "start": 9200000,
+      "count": 300000
+     },
+     "note": "before the v9 re-price (vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem)"
+    },
     {
      "rule": "Heads-up on the river against a calling station with nothing, check and give up",
      "mistake": "Bluff 60% pot",
@@ -111,74 +209,16 @@
    ]
   },
   {
-   "id": "club-post-thin-value",
-   "name": "Bet thin for value on the river",
-   "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
-   "mistake": "Check it back",
-   "n": 2881,
+   "id": "club-post-pot-control",
+   "name": "Weak one pair, several players: call or fold, do not raise",
+   "rule": "With one pair (40-62% against a random hand) facing a bet in a multiway flop or turn pot, call (do not raise)",
+   "mistake": "Raise to 3x the bet",
+   "n": 4772,
    "hands": 300000,
-   "bbPer100Spots": 261.4,
-   "ci95": 82.8,
-   "ruleBbPer100": 1179.8,
-   "mistakeBbPer100": 918.3,
-   "seeds": {
-    "start": 9200000,
-    "count": 300000
-   },
-   "method": "paired-sim",
-   "rank": 3,
-   "passes": [
-    {
-     "rule": "Heads-up on the river with a decent made hand (55-72% against a random hand), bet 40% pot",
-     "mistake": "Check it back",
-     "bbPer100Spots": -354.7,
-     "ci95": 99.4,
-     "n": 524,
-     "hands": 150000,
-     "seeds": {
-      "start": 9200000,
-      "count": 150000
-     }
-    },
-    {
-     "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
-     "mistake": "Check it back",
-     "bbPer100Spots": -124.8,
-     "ci95": 88.2,
-     "n": 1158,
-     "hands": 200000,
-     "seeds": {
-      "start": 9200000,
-      "count": 200000
-     },
-     "note": "before the HEAL W1 pool retune (CLUB_MODEL_VERSION 4, 8 BB cap)"
-    },
-    {
-     "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
-     "mistake": "Check it back",
-     "bbPer100Spots": 228.7,
-     "ci95": 80.1,
-     "n": 2905,
-     "hands": 300000,
-     "seeds": {
-      "start": 9200000,
-      "count": 300000
-     },
-     "note": "HEAL W1-WIRE pass (CLUB_MODEL_VERSION 6, 6 BB cap)"
-    }
-   ]
-  },
-  {
-   "id": "club-post-mw-cbet",
-   "name": "Check more flops when several players are in",
-   "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
-   "mistake": "C-bet half pot every time",
-   "n": 9010,
-   "hands": 300000,
-   "bbPer100Spots": 96.2,
-   "ci95": 58.9,
-   "ruleBbPer100": 532.9,
-   "mistakeBbPer100": 436.7,
+   "bbPer100Spots": 286.8,
+   "ci95": 179.3,
+   "ruleBbPer100": -208.3,
+   "mistakeBbPer100": -495.1,
    "seeds": {
     "start": 9200000,
     "count": 300000
@@ -187,51 +227,18 @@
    "rank": 4,
    "passes": [
     {
-     "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
-     "mistake": "C-bet half pot every time",
-     "bbPer100Spots": 44.3,
-     "ci95": 28.8,
-     "n": 15322,
-     "hands": 400000,
-     "seeds": {
-      "start": 9200000,
-      "count": 400000
-     },
-     "note": "before the HEAL W1 pool retune (CLUB_MODEL_VERSION 4, 8 BB cap)"
-    },
-    {
-     "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
-     "mistake": "C-bet half pot every time",
-     "bbPer100Spots": 87.2,
-     "ci95": 57.3,
-     "n": 9010,
+     "rule": "With one pair (40-62% against a random hand) facing a bet in a multiway flop or turn pot, call (do not raise)",
+     "mistake": "Raise to 3x the bet",
+     "bbPer100Spots": -3.1,
+     "ci95": 256.5,
+     "n": 2174,
      "hands": 300000,
      "seeds": {
       "start": 9200000,
       "count": 300000
      },
-     "note": "HEAL W1-WIRE pass (CLUB_MODEL_VERSION 6, 6 BB cap)"
-    }
-   ]
-  },
-  {
-   "id": "club-post-pot-control",
-   "name": "Weak one pair, several players: call or fold, do not raise",
-   "rule": "With one pair (40-62% against a random hand) facing a bet in a multiway flop or turn pot, call (do not raise)",
-   "mistake": "Raise to 3x the bet",
-   "n": 2174,
-   "hands": 300000,
-   "bbPer100Spots": -3.1,
-   "ci95": 256.5,
-   "ruleBbPer100": -251.9,
-   "mistakeBbPer100": -248.7,
-   "seeds": {
-    "start": 9200000,
-    "count": 300000
-   },
-   "method": "paired-sim",
-   "rank": 5,
-   "passes": [
+     "note": "before the v9 re-price (vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem)"
+    },
     {
      "rule": "With one pair in an unbet multiway flop or turn pot, check",
      "mistake": "Bet 75% pot",
@@ -285,41 +292,54 @@
    ]
   },
   {
-   "id": "club-post-call-maniac",
-   "name": "Call down against maniacs",
-   "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
-   "mistake": "Fold it",
-   "n": 279,
+   "id": "club-post-thin-value",
+   "name": "Bet thin for value on the river",
+   "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
+   "mistake": "Check it back",
+   "n": 3678,
    "hands": 300000,
-   "bbPer100Spots": -194.8,
-   "ci95": 640,
-   "ruleBbPer100": -1754.1,
-   "mistakeBbPer100": -1559.3,
+   "bbPer100Spots": 229.1,
+   "ci95": 87.7,
+   "ruleBbPer100": 736.4,
+   "mistakeBbPer100": 507.3,
    "seeds": {
     "start": 9200000,
     "count": 300000
    },
    "method": "paired-sim",
-   "rank": 6,
+   "rank": 5,
    "passes": [
     {
-     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a medium hand (35-62% against a random hand)",
-     "mistake": "Fold it",
-     "bbPer100Spots": -678.2,
-     "ci95": 276.3,
-     "n": 509,
-     "hands": 400000,
+     "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
+     "mistake": "Check it back",
+     "bbPer100Spots": 261.4,
+     "ci95": 82.8,
+     "n": 2881,
+     "hands": 300000,
      "seeds": {
       "start": 9200000,
-      "count": 400000
+      "count": 300000
+     },
+     "note": "before the v9 re-price (vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem)"
+    },
+    {
+     "rule": "Heads-up on the river with a decent made hand (55-72% against a random hand), bet 40% pot",
+     "mistake": "Check it back",
+     "bbPer100Spots": -354.7,
+     "ci95": 99.4,
+     "n": 524,
+     "hands": 150000,
+     "seeds": {
+      "start": 9200000,
+      "count": 150000
      }
     },
     {
-     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
-     "mistake": "Fold it",
-     "bbPer100Spots": -615.3,
-     "ci95": 487.3,
-     "n": 247,
+     "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
+     "mistake": "Check it back",
+     "bbPer100Spots": -124.8,
+     "ci95": 88.2,
+     "n": 1158,
      "hands": 200000,
      "seeds": {
       "start": 9200000,
@@ -328,11 +348,70 @@
      "note": "before the HEAL W1 pool retune (CLUB_MODEL_VERSION 4, 8 BB cap)"
     },
     {
-     "rule": "Heads-up on the turn or river against a maniac who bets or raises, call with a good medium hand (45-70% against a random hand)",
-     "mistake": "Fold it",
-     "bbPer100Spots": -524.1,
-     "ci95": 585.9,
-     "n": 249,
+     "rule": "Heads-up on the river with a good made hand (70-88% against a random hand), bet 40% pot",
+     "mistake": "Check it back",
+     "bbPer100Spots": 228.7,
+     "ci95": 80.1,
+     "n": 2905,
+     "hands": 300000,
+     "seeds": {
+      "start": 9200000,
+      "count": 300000
+     },
+     "note": "HEAL W1-WIRE pass (CLUB_MODEL_VERSION 6, 6 BB cap)"
+    }
+   ]
+  },
+  {
+   "id": "club-post-mw-cbet",
+   "name": "Check more flops when several players are in",
+   "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
+   "mistake": "C-bet half pot every time",
+   "n": 12531,
+   "hands": 300000,
+   "bbPer100Spots": 171,
+   "ci95": 57.9,
+   "ruleBbPer100": 361.6,
+   "mistakeBbPer100": 190.6,
+   "seeds": {
+    "start": 9200000,
+    "count": 300000
+   },
+   "method": "paired-sim",
+   "rank": 6,
+   "passes": [
+    {
+     "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
+     "mistake": "C-bet half pot every time",
+     "bbPer100Spots": 96.2,
+     "ci95": 58.9,
+     "n": 9010,
+     "hands": 300000,
+     "seeds": {
+      "start": 9200000,
+      "count": 300000
+     },
+     "note": "before the v9 re-price (vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem)"
+    },
+    {
+     "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
+     "mistake": "C-bet half pot every time",
+     "bbPer100Spots": 44.3,
+     "ci95": 28.8,
+     "n": 15322,
+     "hands": 400000,
+     "seeds": {
+      "start": 9200000,
+      "count": 400000
+     },
+     "note": "before the HEAL W1 pool retune (CLUB_MODEL_VERSION 4, 8 BB cap)"
+    },
+    {
+     "rule": "With 2+ opponents, c-bet half pot only with a strong hand and check the rest",
+     "mistake": "C-bet half pot every time",
+     "bbPer100Spots": 87.2,
+     "ci95": 57.3,
+     "n": 9010,
      "hands": 300000,
      "seeds": {
       "start": 9200000,
@@ -398,13 +477,14 @@
     "method": "inverse-variance pool of two independent 180k-hand blocks"
    },
    "clearsZero": false,
-   "decision": "dropped: pooled 95% range includes 0"
+   "decision": "dropped: pooled 95% range includes 0",
+   "pricedOn": "not re-run at v9: vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurem"
   }
  ],
  "repriced": {
-  "date": "2026-12-11",
-  "by": "HEAL A-SHIP2",
-  "file": "data/club-post-passes/heal-a-ship2.json",
-  "note": "six postflop lessons re-run on the A-RIVER river model (CLUB_MODEL_VERSION 7) at the 6 BB cap, 300k paired hands each, seeds 9200000+; earlier numbers kept in passes; iso-raise (preflop, unchanged bots) not re-run"
+  "date": "2026-12-18",
+  "by": "DECISIONS D14/D27",
+  "file": "data/club-post-passes/v9.json",
+  "note": "six postflop lessons re-run on model v9 (clubwpt-e277e09d40fdd8a0) at the 6 BB cap, same seeds as before (paired), earlier numbers kept in passes; iso-raise (dropped from the Ladder) not re-run"
  }
 }

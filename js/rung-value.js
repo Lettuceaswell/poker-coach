@@ -2,37 +2,37 @@
 // BB per 100 spots (vs this table, the pool model) and its 95% range per priced ClubWPT rung; unproven = the range reaches 0.
 // D16: RUNG_MODEL = the model stamp of that file (the Ladder hides values from another model; the home ranking keeps using these
 // until the re-price, because hiding them would drop every top leak; tools/heal/data-invariant-test.js fails on it).
-export const RUNG_MODEL = "vs this table (tuned pool model, CLUB_MODEL_VERSION 7; assumptions, not measurements of his table)";
+export const RUNG_MODEL = "clubwpt-e277e09d40fdd8a0";
 export const RUNG_VALUE = {
  "club-post-fold-river": {
-  "bb": 2020.5,
-  "ci": 195.4,
+  "bb": 2335.5,
+  "ci": 211.3,
+  "unproven": false
+ },
+ "club-post-call-maniac": {
+  "bb": 754.3,
+  "ci": 345.8,
   "unproven": false
  },
  "club-post-no-bluff-station": {
-  "bb": 365.2,
-  "ci": 233.9,
-  "unproven": false
- },
- "club-post-thin-value": {
-  "bb": 261.4,
-  "ci": 82.8,
-  "unproven": false
- },
- "club-post-mw-cbet": {
-  "bb": 96.2,
-  "ci": 58.9,
+  "bb": 523.8,
+  "ci": 276.8,
   "unproven": false
  },
  "club-post-pot-control": {
-  "bb": -3.1,
-  "ci": 256.5,
-  "unproven": true
+  "bb": 286.8,
+  "ci": 179.3,
+  "unproven": false
  },
- "club-post-call-maniac": {
-  "bb": -194.8,
-  "ci": 640,
-  "unproven": true
+ "club-post-thin-value": {
+  "bb": 229.1,
+  "ci": 87.7,
+  "unproven": false
+ },
+ "club-post-mw-cbet": {
+  "bb": 171,
+  "ci": 57.9,
+  "unproven": false
  }
 };
 export const isUnproven = (id) => !!(RUNG_VALUE[id] && RUNG_VALUE[id].unproven);
