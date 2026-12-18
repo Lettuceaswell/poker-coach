@@ -110,6 +110,11 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-18 Stamps on v8 (ROADMAP A Truth, DECISIONS D16 + D17, I-341 part 1, CACHE v130)
+- From branch `truth/v9-stamps`, without D27/v9: one `MODEL` stamp in `js/model.js` checked at load (stale baked files are shown "Not graded", priced on an older table model), library pins pool params + `decide()` (lib-test 0 fails), ledger rows tagged `a<app>:<model>`, the re-price runner `tools/reprice-all.sh`. `APP_VERSION` 130 = CACHE.
+- Stale on v8 and hidden until the v9 re-price: `data/club-post-lessons.json`, `data/club-lessons.json`, `js/rung-value.js` (data-invariant-test FAIL 3 of 2396, exactly these).
+- Tests: data-invariant (3 known), ledger-test, run7-lessons/run8-ladder/run8-drills `--part data`, run8-grade-test, postflop-test, wasm-parity (lockStrategy case agrees), home screen smoke 390x844 with no console errors.
+
 ## 2026-12-18 Coach Off hides the kept grade (Levi, CACHE v129)
 - With the coach switched Off, the last grade stayed on the table for good (coachHTML fell back to `graded.html`; the hand-end line and the desktop pane too). Off now shows no kept grade; grades are still recorded. Test: coach-off-test. table-shots ran at load 9-12 (overnight jobs): one-6p T11 15 vs 10 at quiet load, in a coach-on run this change can't reach; re-run when quiet.
 
