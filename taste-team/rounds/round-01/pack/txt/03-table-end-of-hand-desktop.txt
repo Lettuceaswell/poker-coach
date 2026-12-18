@@ -1,0 +1,129 @@
+ClubWPT
+BB
+SB
+113.2
+BB
+54.5
+UTG
+100
+UTG1
+98
+MP
+98
+HJ
+A
+♣
+7
+♠
+245.5
++245.5 BB
+CO
+160.1
+5
+♥
+3
+♣
+3
+♥
+A
+♦
+3
+♠
+HJ wins 245.5 BB · Full House, Threes over Aces
+You lost 100 BB
+Mistake: river call −52.3 BB avg
+River: MISTAKE −52.3 BB
+Next hand
+Q
+♥
+7
+♥
+swipe up to fold
+Queen high
+BTN
+0
+Table −104.0 BB
+After I act
+Analysis
+Analysis
+Poker Coach
+NLHE 5/10 · 8 players
+Table
+Drills
+Quiz
+Concepts
+Analysis
+Hands
+Progress
+Review
+Report
+Library
+Lab
+Export
+WHY YOU'RE LOSING
+No leaks yet
+Play a few hands without peeking at the coach.
+THIS SESSION
+Hands
+3
+Net
+-104.0 BB
+Accuracy
+no graded decisions yet
+Assisted
+0 of 395
+HANDS THIS SESSION
+Q♥7♥
+Pot 251.5 BB · river
+mistake
+−52.3 BB vs this table
+BTN
+-100.0
+3♥K♣
+Pot 26 BB · river
+SB
+-3.0
+Q♥8♦
+Pot 166 BB · river
+BB
+-1.0
+Home
+Settings
+Keys
+Your decision
+Always
+After I act
+Off
+MISTAKE −52.3 BB BTN · queen high
+Next time fold: no pair, queen high, facing a small river bet, 3 players
+✗✗
+Big mistake
+−52.3 BB
+You call
+→ Best fold
+0 lost
+20+ BB lost ▸
+Hand
+Q♥
+7♥
+on
+5♥
+3♣
+3♥
+A♦
+3♠
+No pair of your own (queen high; the pair is the board's)
+Spot
+HJ's small river bet · 3 players · 54.5 to call
+Odds
+Need 22%
+Win 0%
+Because
+22 points short of the price: calling loses chips over time
+NEXT TIME
+DO
+FOLD table model
+BUT IF
+you hold a pair or stronger → call
+How this is graded
+More: every option in BB, and the details

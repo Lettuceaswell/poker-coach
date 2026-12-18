@@ -1,0 +1,77 @@
+Why you're losing
+TOP LEAK · POSTFLOP · VS THIS TABLE
+You call flop and turn bets with no pair and no draw. Fold those hands.
+Mistake in 16 of 28 spots like this. Costs you about 127.6 BB per 100 hands you play vs this table (939.9 BB per 100 spots like this).
+
+Closes at 31 of your latest 35 right and beat pressing one button on all flop and turn bets (always check or fold: 8 of the same 12); you are at 4 of 12 (23 more spots to fill it).
+
+Also: 4 of 4 calls below the price when no table answer showed.
+
+Drills: calling flop and turn bets too light
+
+Drill it
+
+Your leaks may share one cause: how often a bluff must work.
+
+Five quick questions show if this is it.
+
+Find out in five questions
+WHERE IT HAPPENED
+9♠2♦
+Pot 186 BB · river
+mistake
+−25.5 BB vs this table
+UTG
+-58.5
+Q♦Q♥
+Pot 301 BB · river
+mistake
+−11.9 BB vs this table
+CO
++173.5
+8♣Q♦
+Pot 300.5 BB · river
+mistake
+−48.6 BB vs this table
+UTG1
+-100.0
+HOW YOU PLAY OVERALL
+Went to showdown
+Flops you saw and then played to the end.
+74.1%
+most winning players: 22 to 32%
+Won at showdown
+Hands you played to the end and won.
+30%
+most winning players: 46% or more
+Won after the flop
+Flops you saw where you won the pot.
+32.1%
+most winning players: 44 to 48%
+Pots won
+Hands you did not fold early, and won.
+33.7%
+Average win
+What you gain in a hand you win.
++21.3 BB
+Average loss
+What you lose in a hand you lose.
+−24.2 BB
+Bets and raises per call
+After the flop. Higher means more betting, less calling.
+0.39 per call
+most winning players: 2 to 3.5
+From hands played to the end
+What those hands won or lost you overall.
+−416.2 BB
+per 100 of all your hands
+From hands that ended early
+What hands won or lost without showing cards.
++9.9 BB
+per 100 of all your hands
+Together
+The two lines above, added up.
+−406.3 BB
+per 100 of all your hands
+
+Your last 187 ClubWPT hands · your own choices only · 178 counted · 9 older hands not counted (ending unknown)

@@ -1,0 +1,43 @@
+Today
+Stop
+
+Today item 1 of 13
+
+Turn · 3 players · pot 20.5 BB · you face a bet of 9 BB
+
+6
+♥
+4
+♠
+10
+♣
+4
+♥
+3
+♠
+5
+♠
+PREFLOP
+UTG raised to 2.5 BB, UTG+1 called, MP called, you (BTN) called, 4 folded
+FLOP
+UTG checked, UTG+1 checked, MP checked, you (BTN) checked
+TURN
+UTG checked, UTG+1 bet 9 BB, 1 folded
+OUR READ
+UTG+1 (the bettor) calling station 3 in 10 · passive 7 in 10
+UTG calling station 4 in 10 · passive 7 in 10
+
+A guess: play him as the table average (loose and passive).
+
+LOOK AT
+You have an open-ended straight draw
+To call you need 31%
+3 players: someone often has it
+
+A big bet: 78% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 9 BB
+Raise to 22.5 BB
+Raise to 31.5 BB

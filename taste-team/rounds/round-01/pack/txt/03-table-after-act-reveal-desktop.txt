@@ -1,0 +1,136 @@
+ClubWPT
+BB
+SB
+FOLD
+113.2
+BB
+RAISE
+83
+15
+30%
+UTG
+FOLD
+100
+UTG1
+FOLD
+98
+MP
+FOLD
+98
+HJ
+CALL
+83
+15
+CO
+FOLD
+160.1
+5
+♥
+3
+♣
+3
+♥
+BEST BTN · flush draw
+vs this table (our model): Call 6 (your choice)
+POT48BB
+6
+Min
+2.5x
+3x
+4x
+Pot
+All-in
+Call 9BB
+Raise 24BB
+Q
+♥
+7
+♥
+swipe up to fold
+Flush draw
+BTN
+92
+Table −4.0 BB
+After I act
+Analysis
+Poker Coach
+NLHE 5/10 · 8 players
+Table
+Drills
+Quiz
+Concepts
+Analysis
+Hands
+Progress
+Review
+Report
+Library
+Lab
+Export
+WHY YOU'RE LOSING
+No leaks yet
+Play a few hands without peeking at the coach.
+THIS SESSION
+Hands
+2
+Net
+-4.0 BB
+Accuracy
+no graded decisions yet
+Assisted
+0 of 392
+HANDS THIS SESSION
+3♥K♣
+Pot 26 BB · river
+SB
+-3.0
+Q♥8♦
+Pot 166 BB · river
+BB
+-1.0
+Home
+Settings
+Keys
+Coach
+Always
+After I act
+Off
+
+Your turn. The coach opens on this spot once you act.
+
+YOUR LAST DECISION
+
+BEST BTN · flush draw
+vs this table (our model): Call 6 (your choice)
+!!
+Great call
++7.6 BB
+vs raising to 21 BB
+You call
+· Next best raise to 21 BB
+0 lost
+20+ BB lost ▸
+Hand
+Q♥
+7♥
+on
+5♥
+3♣
+3♥
+A flush draw
+Spot
+HJ's half-pot flop bet · 6 players · 6 to call
+Read
+HJ is most likely a maniac, about 4 in 10
+Odds
+Need 25%
+Win 39%
+Because
+14 points over the price: the call earns chips over time
+NEXT TIME
+DO
+CALL table model
+BUT IF
+the bet is bigger than twice the pot → fold
+How this is graded
+More: every option in BB, and the details

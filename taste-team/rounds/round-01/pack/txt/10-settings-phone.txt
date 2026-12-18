@@ -1,0 +1,82 @@
+?
+0
+NEXT The loose table
+Your first score starts the climb
+1450
+Sam
+CASUAL
+NEW
+Bets big only with a real hand.
+Pass him: you beat casuals.
+Cal
+STATION
+NEW
+Calls everything, folds almost nothing.
+Pass him: you beat the callers.
+You
+Start here
+FIND YOUR STARTING SCORE
+15 spots, about 4 min
+Play
+ClubWPT 8‑Max
+All tools
+Amounts
+Big blinds
+Chips
+Coach
+Always
+After I act
+Off
+Stacks
+Top up
+Carry over
+Reset
+Deck
+2-color
+4-color
+Table
+Loose table
+Tight table
+Like ClubWPT Gold: 8 players who call too much. 5% rake, at most 6 BB; 100 BB stacks.
+Stakes
+Sets the rake cap (5+ players)
+0.01/0.02
+0.02/0.05 to 0.10/0.20
+0.20/0.50 up
+Players
+7
+8
+Speed
+Relaxed
+Normal
+Fast
+Sound
+On
+Off
+Orbit review
+Auto: from stage 2, as a card on home
+Auto
+On
+Off
+Calibration
+Auto: from stage 2
+Auto
+On
+Off
+My big blind
+Shows your win rate in dollars too
+Off
+$0.02
+$0.05
+$0.10
+$0.20
+$0.50
+Auto-fold
+Folds the hands the coach folds before the flop. Switching the coach off turns this off.
+On
+Off
+Turn-order highlight
+On
+Off
+Hands 187 · Net -759.7 BB · Preflop 72% (60) · Assisted 0 of 388 decisions (not counted)
+Your data New table Done

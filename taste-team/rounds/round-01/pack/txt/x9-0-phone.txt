@@ -1,0 +1,69 @@
+Ladder
+All rungs
+Know what you have
+
+Before you choose anything, name your hand with the board. Only what your own cards make counts.
+
+A monster
+Straight, flush, full house or better, made with your cards.
+A very strong hand
+Two pair using both your cards, a set, or trips with a good kicker.
+A strong hand
+Top pair with a good kicker, an overpair, or trips with a weak kicker.
+One decent pair
+Second pair, or top pair with a so-so kicker.
+A weak pair
+Third pair or lower, or a pocket pair under the board.
+A draw
+No pair yet, but one more card can complete the draw.
+Nothing yet
+High card only, or the board makes the hand and your cards add nothing.
+
+The rule: Name your hand with the board, in one of seven classes: nothing yet, a draw, a weak pair, one decent pair, a strong hand, a very strong hand, a monster.
+
+Where it works, where it stops
+How to work it out
+Find your best five cards: your two plus the board.
+Check your own cards make the hand, not just the board.
+Name the class from the list above.
+Worked example: two spots, one difference
+
+Spot 1
+
+Board K♣ 9♣ 4♣ · Your hand Q♣ 2♦
+
+What do you have, with the board?
+
+A fact: the same at every table
+
+Nothing yet
+A draw
+the answer
+A weak pair
+One decent pair
+
+Queen high + flush draw: a draw. No pair yet, but one more card can complete the draw.
+
+Spot 2
+
+Board K♣ 9♣ 4♣ · Your hand Q♦ 2♦
+
+What do you have, with the board?
+
+A fact: the same at every table
+
+Nothing yet
+the answer
+A draw
+A weak pair
+One decent pair
+
+Queen high, king-high board: nothing yet. High card only, or the board makes the hand and your cards add nothing.
+
+Tell it from its twin (same board, the other hand): one club in your hand: four clubs make a flush draw; without a club you have nothing
+
+Start the drills
+Checkpoint locked
+Test out (6 spots, pass at 5)
+
+Checkpoint: 8 spots without hints, pass at 6. It opens the next rung. After 4 drills.

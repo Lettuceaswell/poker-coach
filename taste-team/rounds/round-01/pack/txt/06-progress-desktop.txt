@@ -1,0 +1,54 @@
+Progress
+Table Rating over time
+
+Your chart starts after a few days of rated play.
+
+ClubWPT postflop · vs this table
+
+Results: −406.3 BB per 100 hands over 187 hands (could be anywhere from −787.2 to −25.3). That is −4.06 buy-ins (100 BB) per 100 hands. Results swing a lot; the decision score below is the steadier number.
+
+All time · 187 hands since Dec 2: graded spots right
+49%
+102 of 207 graded spots right · 1257.3 BB lost to mistakes, 672.4 per 100 hands played (607.4 per 100 spots).
+
+You: 102 of 207 graded spots right · one button (always check or fold): 138 of 207. Pressing one button would have done as well: no skill shown here yet.
+
+A trend shows after 3 days of graded play.
+
+A graded spot is any postflop decision you made without the coach's pick on screen, graded against the table answer that was ready before you acted (the same count as your ClubWPT leaks, plus "other spots"). Fine counts as right. 121 decisions were not graded. There is no Balanced postflop grade at the ClubWPT table; your postflop spots there are graded vs this table only.
+
+6-max table, drills and calibration · Balanced
+
+6-max only: you have no 6-max sessions yet. Your ClubWPT numbers are above.
+
+CLUBWPT POSTFLOP · VS THIS TABLE
+You check with no pair where a bet works, even with a calling station in the hand.
+Closes at 35 of your latest 40 right and beat pressing one button (always check or fold: 27 of the same 39); you are at 25 of 39 (1 more spots to fill it).
+86.1 BB lost vs this table in 59 spots: costs you about 67.2 per 100 hands you play (steadied toward your average while spots are few)
+Played right 70% → 70% (59 spots) · no clear change yet
+You check behind one pair heads-up when it is worth a bet. Loose players call with worse.
+Closes at 35 of your latest 40 right and beat pressing one button (always check or fold: 4 of the same 6); you are at 4 of 6 (34 more spots to fill it).
+78.9 BB lost vs this table in 26 spots: costs you about 53.9 per 100 hands you play (steadied toward your average while spots are few)
+Played right 18 of 26 spots · early read
+You bet the flop too often when several players see it. Someone usually has a piece, so check more.
+Closes at 37 of your latest 40 right; you have 9 of your first 20 spots; the latest spots count after them.
+26.7 BB lost vs this table in 9 spots: costs you about 14.3 per 100 hands you play
+Played right 5 of 9 spots · early read
+You check one pair against several players where a small bet is better.
+Closes at 37 of your latest 40 right; you have 13 of your first 20 spots; the latest spots count after them.
+62.9 BB lost vs this table in 13 spots: costs you about 37.4 per 100 hands you play (steadied toward your average while spots are few)
+Played right 7 of 13 spots · early read
+You call flop and turn bets with no pair and no draw. Fold those hands.
+Closes at 31 of your latest 35 right and beat pressing one button on all flop and turn bets (always check or fold: 8 of the same 12); you are at 4 of 12 (23 more spots to fill it).
+263.2 BB lost vs this table in 28 spots: costs you about 127.6 per 100 hands you play (steadied toward your average while spots are few)
+Played right 12 of 28 spots · early read
+
+Equity vs price When no table answer was shown, 4 of your 4 flop and turn calls were with hands too weak for the price.
+
+You just call flop and turn bets with hands worth a raise.
+Closes at 31 of your latest 35 right and beat pressing one button on all flop and turn bets (always check or fold: 8 of the same 12); you are at 4 of 12 (23 more spots to fill it).
+223.8 BB lost vs this table in 24 spots: costs you about 107.4 per 100 hands you play (steadied toward your average while spots are few)
+Played right 6 of 24 spots · early read
+You check your very strong hands when no one has bet. Bet them: these players call with worse.
+Closes at 31 of your latest 35 right and beat pressing one button (always check or fold: 1 of the same 1); you are at 1 of 1 (34 more spots to fill it).
+112.1 BB lost vs thi

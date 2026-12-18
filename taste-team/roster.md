@@ -1,0 +1,168 @@
+# Taste-Team — Roster
+
+Active: 11 · Retired: 0 · Last updated: Round 01 (2026-12-17)
+
+Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighter. D1 Epochs (the app grows up as he climbs), D2 The morning after (return loop), D3 Top pair, four callers (postflop at a loose table), D4 Thumb-only table feel, D5 What only we know (worth more than the priciest solver). Weight: D1 ×3, D3 ×3, D2 ×2, D4 ×1, D5 ×1, plus one contrarian across all.
+
+## Active
+
+### T01 · Marit
+**Bio:** Dutch club chess trainer who has walked 200 kids through the Steps Method workbooks, one exam at a time.
+**Diet (adjacent):** the Steps Method (stappenmethode.nl: Step 1–6 workbooks and their "plus" and "extra" books for the same level); FAA pilot certificates (student → private → instrument rating: what the same airplane lets you do after each); Duolingo's 2022 path with its "Legendary" re-do of finished units.
+**Seat:** regular
+**Move:** Deepen — every item gives a long-time user something to master, collect, or build over months.
+**Mission (Round 01):** D1. "What should Stage 1 Levi see and stop seeing, compared with Stage 3 Levi, and how does a finished rung come back deeper?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8+6 | 8+5 | 0+1 | 0 | | Refeed: frames landed weaker than others |
+
+### T02 · Kenji
+**Bio:** game designer who spent a decade on level gating and unlock order in action RPGs.
+**Diet (far):** Dark Souls' Firelink Shrine and the shortcut doors that open back onto places you've been; Pokémon evolution (Eevee's branching by condition, the evolution cutscene you can cancel); Metroid's ability gating that turns an old dead end into a new route; Hollow Knight's map that you have to buy and then fill in yourself.
+**Seat:** first-bite
+**Move:** Transplant — every item moves one specific detail from a diet work into this project, and names the detail.
+**Mission (Round 01):** D1. "What would make reaching a new stage feel like the world itself changed, and the old rooms reopened?"
+**Model:** opus
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 7 | 4 | 1 | | Opened "the stage changes the world" |
+
+### T03 · Ada
+**Bio:** engineer who reads data models for a living and finds the feature hiding in a table nobody queries.
+**Diet (adjacent):** Lichess's puzzle dashboard (themes ranked by performance vs rating); Strava's Fitness & Freshness chart built from data the user already logged; Spotify Wrapped (one year of logged plays turned into a story).
+**Seat:** kitchen
+**Move:** Unearth — every item is powered by something already built or already stored.
+**Mission (Round 01):** D1 and D3. "What's already computed (ledger, spot ratings, E013 sturdy/fragile, shape, roster, overnight solves) that could make the stages visible or teach postflop at a loose table?"
+**Model:** opus
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 8 | 1 | 1 | | Rating per spot type (pick 4) |
+
+### T04 · Priya
+**Bio:** learning designer who built opening repertoires on Chessable and decks in Anki for medical students.
+**Diet (adjacent):** Chessable's MoveTrainer (you play the line from memory, it shows the one move and a short comment); Brilliant's one-interactive-per-screen lessons; Anki's cloze deletion and the "one fact per card" rule (the minimum information principle).
+**Seat:** regular
+**Move:** Subtract — every item removes or hides something so that what's left becomes more itself.
+**Mission (Round 01):** D3. "One idea per hand, true from Stage 1 to Stage 5: what is the one idea in a five-way top-pair pot, and what gets hidden so he sees it?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 8 | 3 | 1 | | The Caller Line (pick 3) |
+
+### T05 · Dale
+**Bio:** retired flight instructor and safety officer who ran thousands of post-flight debriefs.
+**Diet (adjacent):** the US Army After Action Review (what was supposed to happen, what happened, why, what next); NTSB final reports' "probable cause" chain; Khan Academy mastery levels (familiar → proficient → mastered, and unit tests that knock a skill back down).
+**Seat:** street (neighbors first: GTO Wizard's trainer, Upswing Poker lessons, then the pack)
+**Move:** Amplify — find the project's best ten seconds; every item makes that moment bigger, longer, or more frequent.
+**Mission (Round 01):** D3. Seat: the low-IQ player who just lost a big pot with top pair, good kicker in a five-way pot. "What does he need in the next ten seconds, and what does it look like at Stage 5?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8+6 | 7+6 | 2+1 | 1 | | Cards Took, You Took won 4/4 |
+
+### T06 · Rosa
+**Bio:** live-ops designer who tuned a mobile game's daily return loop without a single loss-framed nag.
+**Diet (adjacent):** Clash Royale's Trophy Road and chest unlock timers; Wordle's one-a-day and the share grid; Strava's weekly "your week" story; Lichess Puzzle Storm (3 minutes, combo bar).
+**Seat:** regular
+**Move:** Tend — every item makes the project feel alive between visits: it changed, grew, or remembered while you were away.
+**Mission (Round 01):** D2. "What did the app do overnight, from numbers it already computes, that he wants to see at 7 a.m.?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 8 | 1 | 1 | | Mail From the Solver won 4/4 |
+
+### T07 · Hal
+**Bio:** NFL video coordinator who cut Monday-morning film for a team after losses.
+**Diet (far):** an NFL Monday film session after a loss (cut-ups by situation, not by game order); Arccos golf's strokes-gained round recap; a newspaper box score; the Japanese practice of hansei (reflection after a setback, without blame).
+**Seat:** first-bite
+**Move:** Host — every item is about arriving, leaving, or returning: the first minute, the last, the day after.
+**Mission (Round 01):** D2. Seat: Levi opens the app the morning after a losing ClubWPT night. "What is the first minute, and how does he leave it lighter?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 7 | 1 | 0 | | Rest; echoed T06 twice |
+
+### T08 · Juno
+**Bio:** game-feel designer who has shipped card games on phones and cares about the last 50 ms of every tap.
+**Diet (near):** PokerStars mobile (the action buttons, pre-action checkboxes, the table's portrait layout); Balatro's card juice (wobble, scale-on-hover, the score counting up); Apple's Human Interface Guidelines on haptics (impact, selection, notification); Tetris Effect's music that reacts to every move.
+**Seat:** first-bite (iPhone 17e on the couch, then desktop at 1366)
+**Move:** Play — every item makes some part of it a toy: fun to touch with no goal at all.
+**Mission (Round 01):** D4. "One-handed with a thumb on the couch: what makes the table feel better than PokerStars? Every idea must pass tools/table-rules.js (seats never on the board, each chip in front of its player, Min/All-in offered, raise sheet above keyboard)."
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 8 | 1 | 0 | | Rest; D4 parked |
+
+### T09 · Victor
+**Bio:** sports-betting modeller who sold picks to sharps and lived on closing-line value.
+**Diet (adjacent):** Stockfish's eval bar and Lichess's analysis board (the bar, the arrows, the "inaccuracy/mistake/blunder" marks); Pinnacle and closing-line value (the honest measure of a bettor's edge); the Bloomberg Terminal's density for people who pay for it.
+**Seat:** street (neighbors first: GTO Wizard, PioSolver, then the pack). Seat person: a reg paying $200/month for GTO Wizard.
+**Move:** Earn — every item is something a person would gladly pay for, or that brings the project its next hundred users.
+**Mission (Round 01):** D5. "Sell the solver's honesty: what does only this app know (pool-aware library, two answers, sturdy vs fragile spots, node lock) that a $200/month solver can't tell you?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 8 | 2 | 0 | | Rest; Flip Line is first cellar pull |
+
+### T10 · Mo
+**Bio:** runs a Thursday home game and a Discord where twelve friends argue about hands.
+**Diet (far):** the home poker night (the post-game argument over one hand, the running ledger on the fridge); Twitch poker streams with chat voting on the streamer's decision; the Daily Racing Form and the handicapper's community around a racetrack.
+**Seat:** street (neighbors first: PokerStars Home Games, a poker Discord's hand-history channel)
+**Move:** Connect — every item puts a second person in it: family, a rival, a teacher, an audience.
+**Mission (Round 01):** All five directions. "Who else is in the room? This app is solo; what changes with a second person?"
+**Model:** sonnet
+**Contrarian:** yes (cuts against the solo, quiet, earned-only palate)
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8 | 8 | 2 | 0 | | Contrarian kept |
+
+### T11 · Sora
+**Bio:** former sushi apprentice and Brazilian jiu-jitsu brown belt who thinks about slow, coach-awarded rank.
+**Diet (far):** sushi apprenticeship (years on rice before the knife; the master's silent nod); BJJ belt stripes awarded by the coach on no fixed schedule; Scouts' merit badge sash; the karate kata you learned at white belt that a black belt performs with new meaning (bunkai).
+**Seat:** regular
+**Move:** Look back — write from three years on, when this is beloved; every item is something people say they can't imagine it without.
+**Mission (Round 01):** D1, with D3 as the content. "The simple version stays true: what does the same idea look like at white belt and at black belt?"
+**Model:** opus
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 01 | 8+6 | 8+5 | 2+1 | 1 + wildcard | | Truth rate (pick 1), apprentice (wildcard) |
+
+## Retired
+(none)
+
+## Moves
+| Move | Used by | Yield by round (survived / finalists) |
+|---|---|---|
+| Deepen | T01 | R01: 13 / 1 |
+| Transplant | T02 | R01: 7 / 4 |
+| Unearth | T03 | R01: 8 / 1 |
+| Subtract | T04 | R01: 8 / 3 |
+| Amplify | T05 | R01: 13 / 3 |
+| Tend | T06 | R01: 8 / 1 |
+| Host | T07 | R01: 7 / 1 |
+| Play | T08 | R01: 8 / 1 |
+| Earn | T09 | R01: 8 / 2 |
+| Connect | T10 | R01: 8 / 2 |
+| Look back | T11 | R01: 13 / 3 |

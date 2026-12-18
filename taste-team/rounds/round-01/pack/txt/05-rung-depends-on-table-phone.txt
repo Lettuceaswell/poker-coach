@@ -1,0 +1,52 @@
+Ladder
+Stop
+
+Drill 2 of 8 · One pair: call small bets, fold big ones
+
+FLOP
+a casual player bets 40% of the pot, a loose player calls
+
+Flop · Board Q♦ 8♥ 3♠ · Your hand 10♠ 10♣ · Pot 18.5 BB (his bet included) · 4 BB to call · 3 players
+
+Pot = everything in the middle now, his bet included. A bet's size (like 60% of the pot) is measured against the pot before it.
+
+Hint
+Fold
+Call 4 BB
+Raise to 14 BB
+✗✗
+Big mistake
+−3.5 BB
+You fold
+→ Best call
+0 lost
+20+ BB lost ▸
+Hand
+Pocket tens (one decent pair)
+Spot
+A small flop bet · 3 players · 4 to call
+Odds
+Need 18%
+Win 41%
+Because
+23 points over the price: the call earns chips over time
+NEXT TIME
+DO
+CALL table model
+BUT IF
+the bet is bigger than twice the pot → fold
+DEPENDS ON THE TABLE
+
+Watch for: If players here call more than most, raising pays more than calling.
+
+vs this table (our model of the pool; BB per option, best-paying size shown)
+
+Fold
++0.0 BB
+Call 4 BB
++3.5 BB
+Raise to 14 BB
++1.1 BB
+Balanced: not solved for 3 players
+The method
+Next

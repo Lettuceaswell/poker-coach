@@ -1,0 +1,7 @@
+NOMINEES: I-022, I-025, I-027, I-021
+BRANCH IN ONE LINE: The climb should rebuild the app itself, so each stage he earns changes what he sees, who is in the room and which old hands open up, and his own history and choices (not a number) decide what the app turns into.
+I-001: It is the plain baseline of the branch; I-021 is the same promotion-unlocks-a-person idea, stranger and built on his own stored hands. Ripens when: it is needed as the generic "promotion opens a layer" frame that I-021 and I-027 plug into.
+I-095: Sharp (quiet as praise) but a reveal-density tweak, not a changed world; thin evidence in poker. Ripens when: measured time between decisions drops with percent right holding, or Stage 3 exists to carry it.
+I-005: Opponent mix is the table-sim lane, a difficulty knob more than a world change, and risks blurring the stated pool model. Ripens when: the pool model has a stated stage-4 tough-player profile the grade can name honestly.
+I-016: Reached by 2 people, but "the simple answer is the top layer of the deep one" is already the stated design law. Ripens when: Stage 3 reveal content (range grid, opponent peek) is stable enough to hide and show.
+I-028: Strangest and most ambitious; replaces the whole tools list on a frictionless-first app; off-map rooms need ledger clustering that doesn't exist. Ripens when: Ladder, Concepts and Drills are stable enough to be rooms and the uncovered-family signal is proven on real ledger data.

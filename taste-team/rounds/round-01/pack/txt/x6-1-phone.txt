@@ -1,0 +1,69 @@
+Placement test
+Stop
+
+Placement test 2 of 15
+
+River · 2 players · pot 49.5 BB · checked to you
+
+A
+♦
+8
+♠
+K
+♥
+8
+♣
+J
+♠
+K
+♣
+A
+♠
+PREFLOP
+MP limped, HJ raised to 2 BB, you (BTN) called, MP called, 5 folded
+FLOP
+MP bet 4 BB, HJ called, you (BTN) called
+TURN
+MP checked, HJ bet 15 BB, you (BTN) called, 1 folded
+RIVER
+HJ checked
+OUR READ
+HJ (the bettor) calling station 4 in 10 · passive 7 in 10
+
+A guess: play him as the table average (loose and passive).
+
+Your play?
+
+Check
+Bet 16.3 BB (33% pot)
+Bet 32.7 BB (66% pot)
+Bet 49.5 BB (100% pot)
+✗✗
+Big mistake
+−7.8 BB
+You check
+→ Best bet the pot
+0 lost
+20+ BB lost ▸
+Hand
+K♣
+A♠
+on
+A♦
+8♠
+K♥
+8♣
+J♠
+Two pair, aces and kings (a very strong hand)
+Spot
+No bet to you on the river · heads-up
+Because
+Worse hands still call a big bet
+NEXT TIME
+DO
+BET BIG table model
+BUT IF
+you hold only a weak pair or weaker → check
+More: every option in BB, the reads, the habit
+2 of 15 · Rating 1080 (placing)
+Next

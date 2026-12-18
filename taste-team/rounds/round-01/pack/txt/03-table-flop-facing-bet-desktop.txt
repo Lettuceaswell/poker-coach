@@ -1,0 +1,108 @@
+ClubWPT
+BB
+SB
+CHECK
+113.2
+BB
+CHECK
+98
+UTG
+FOLD
+100
+UTG1
+CHECK
+98
+MP
+CHECK
+98
+HJ
+BET
+92
+6
+50%
+CO
+FOLD
+160.1
+5
+♥
+3
+♣
+3
+♥
+Last hand: NOT GRADED SB · King High ≈ 3-way estimate, rough · equity 3% vs 25% needed
+not graded: not trusted here yet
+POT18BB
+Min
+2.5x
+3x
+4x
+Pot
+All-in
+Call 6BB
+Raise 12BB
+Q
+♥
+7
+♥
+swipe up to fold
+Flush draw
+BTN
+98
+Table −4.0 BB
+After I act
+Analysis
+Poker Coach
+NLHE 5/10 · 8 players
+Table
+Drills
+Quiz
+Concepts
+Analysis
+Hands
+Progress
+Review
+Report
+Library
+Lab
+Export
+WHY YOU'RE LOSING
+No leaks yet
+Play a few hands without peeking at the coach.
+THIS SESSION
+Hands
+2
+Net
+-4.0 BB
+Accuracy
+no graded decisions yet
+Assisted
+0 of 391
+HANDS THIS SESSION
+3♥K♣
+Pot 26 BB · river
+SB
+-3.0
+Q♥8♦
+Pot 166 BB · river
+BB
+-1.0
+Home
+Settings
+Keys
+Coach
+Always
+After I act
+Off
+
+Your turn. The coach opens on this spot once you act.
+
+YOUR LAST DECISION (LAST HAND)
+
+NOT GRADED SB · King High ≈ 3-way estimate, rough · equity 3% vs 25% needed
+not graded: not trusted here yet
+
+No table answer here. By the price: you win about 10%, you need 25%: fold.
+
+Which answer to follow: 'vs this table' at your ClubWPT games (it is a model of loose players, not your exact table); Balanced against unknown or tough players.
+
+More: every option in BB, and the details

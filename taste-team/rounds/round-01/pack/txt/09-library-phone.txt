@@ -1,0 +1,259 @@
+Spot library
+
+Balanced solver strategy by hand for 8 players: UTG · folded to you. Pre-solved offline; nothing to wait for.
+
+Spot
+UTG · folded to you
+UTG · you opened, UTG+1 3-bets
+UTG · you opened, MP 3-bets
+UTG · you opened, HJ 3-bets
+UTG · you opened, CO 3-bets
+UTG · you opened, BTN 3-bets
+UTG · you opened, SB 3-bets
+UTG · you opened, BB 3-bets
+UTG+1 · folded to you
+UTG+1 · UTG opens
+UTG+1 · you opened, MP 3-bets
+UTG+1 · you opened, HJ 3-bets
+UTG+1 · you opened, CO 3-bets
+UTG+1 · you opened, BTN 3-bets
+UTG+1 · you opened, SB 3-bets
+UTG+1 · you opened, BB 3-bets
+MP · folded to you
+MP · UTG opens
+MP · UTG+1 opens
+MP · you opened, HJ 3-bets
+MP · you opened, CO 3-bets
+MP · you opened, BTN 3-bets
+MP · you opened, SB 3-bets
+MP · you opened, BB 3-bets
+HJ · folded to you
+HJ · UTG opens
+HJ · UTG+1 opens
+HJ · MP opens
+HJ · you opened, CO 3-bets
+HJ · you opened, BTN 3-bets
+HJ · you opened, SB 3-bets
+HJ · you opened, BB 3-bets
+CO · folded to you
+CO · UTG opens
+CO · UTG+1 opens
+CO · MP opens
+CO · HJ opens
+CO · you opened, BTN 3-bets
+CO · you opened, SB 3-bets
+CO · you opened, BB 3-bets
+BTN · folded to you
+BTN · UTG opens
+BTN · UTG+1 opens
+BTN · MP opens
+BTN · HJ opens
+BTN · CO opens
+BTN · you opened, SB 3-bets
+BTN · you opened, BB 3-bets
+SB · folded to you
+SB · UTG opens
+SB · UTG+1 opens
+SB · MP opens
+SB · HJ opens
+SB · CO opens
+SB · BTN opens
+SB · you opened, BB 3-bets
+BB · UTG opens
+BB · UTG+1 opens
+BB · MP opens
+BB · HJ opens
+BB · CO opens
+BB · BTN opens
+BB · SB opens
+Table size
+3 players
+4 players
+5 players
+6 players
+7 players
+8 players
+Hand
+22
+33
+44
+55
+66
+77
+88
+99
+32o
+42o
+52o
+62o
+72o
+82o
+92o
+T2o
+J2o
+Q2o
+K2o
+A2o
+32s
+43o
+53o
+63o
+73o
+83o
+93o
+T3o
+J3o
+Q3o
+K3o
+A3o
+42s
+43s
+54o
+64o
+74o
+84o
+94o
+T4o
+J4o
+Q4o
+K4o
+A4o
+52s
+53s
+54s
+65o
+75o
+85o
+95o
+T5o
+J5o
+Q5o
+K5o
+A5o
+62s
+63s
+64s
+65s
+76o
+86o
+96o
+T6o
+J6o
+Q6o
+K6o
+A6o
+72s
+73s
+74s
+75s
+76s
+87o
+97o
+T7o
+J7o
+Q7o
+K7o
+A7o
+82s
+83s
+84s
+85s
+86s
+87s
+98o
+T8o
+J8o
+Q8o
+K8o
+A8o
+92s
+93s
+94s
+95s
+96s
+97s
+98s
+T9o
+J9o
+Q9o
+K9o
+A9o
+T2s
+T3s
+T4s
+T5s
+T6s
+T7s
+T8s
+T9s
+TT
+JTo
+QTo
+KTo
+ATo
+J2s
+J3s
+J4s
+J5s
+J6s
+J7s
+J8s
+J9s
+JTs
+JJ
+QJo
+KJo
+AJo
+Q2s
+Q3s
+Q4s
+Q5s
+Q6s
+Q7s
+Q8s
+Q9s
+QTs
+QJs
+QQ
+KQo
+AQo
+K2s
+K3s
+K4s
+K5s
+K6s
+K7s
+K8s
+K9s
+KTs
+KJs
+KQs
+KK
+AKo
+A2s
+A3s
+A4s
+A5s
+A6s
+A7s
+A8s
+A9s
+ATs
+AJs
+AQs
+AKs
+AA
+AKs Raise 100%
+AA Raise 100%
+AQo Raise 100%
+KQs Raise 100%
+JTs Fold 100%
+77 Fold 100%
+A5s Fold 100%
+98s Fold 100%
+T9o Fold 100%
+72o Fold 100%
+
+Raise sizes in this spot (big blinds): 2.5. Each line is one hand and its mix sums to 100%; a hand the solver never brings to this spot says so instead of showing a mix.
+
+Export this strategy (all 169 hands)

@@ -1,0 +1,36 @@
+Quiz
+
+Sample spot: villain bets 5 BB into a 15 BB pot. How much equity do you need to call?
+
+Short recall question. This one uses a labeled sample spot.
+
+Hint
+60 percent
+25 percent
+33 percent
+20 percent
+✗
+Not quite
+You 25 percent
+→ Answer 20 percent
+Worked
+you call 5 BB to win a final pot of 15 + 5 + 5 = 25 BB, and 5 / 25 = 20 percent.
+So
+Holding only 13 percent equity here loses about 1.8 BB per call.
+The method
+
+Required equity is the share of the time your hand must win at showdown for a call to break even, set by the price the bet offers you.
+
+Pot before the bet 15 BB. Their bet 5 BB.
+
+1. Add up the final pot if you call: the pot, their bet, and your call of the same size.
+
+2. Divide what you must pay by that final pot.
+
+3. Turn the fraction into a percent.
+
+Worked example with other numbers: a bet of 2 into 8 makes a final pot of 8 + 2 + 2 = 12, and 2 / 12 = 17 percent.
+
+Nothing due today; next review Fri
+
+Next question

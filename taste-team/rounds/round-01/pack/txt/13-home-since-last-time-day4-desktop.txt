@@ -1,0 +1,263 @@
+1093
+0
+NEXT The loose table
+357 to go
+1450
+Cal
+STATION
+NEW
+Calls everything, folds almost nothing.
+Pass him: you beat the callers.
+You
+You · 1093
+142 to pass Cal
+Bea
+MANIAC
+Passed
+CHASE CAL
+about 6 min
+Play
+ClubWPT 8‑Max
+All tools
+Poker Coach
+NLHE 5/10 · 8 players
+Play ClubWPT 8-max
+Drills
+Quiz
+Concepts
+Analysis
+Hands
+Progress
+Review
+Report
+Library
+Lab
+Export
+WHY YOU'RE LOSING
+No leaks yet
+Play a few hands without peeking at the coach.
+THIS SESSION
+Hands
+187
+Net
+-759.7 BB
+Accuracy
+72% preflop (60)
+Assisted
+0 of 388
+HANDS THIS SESSION
+3♣6♦
+Pot 21.5 BB · river
+mistake
+−5.4 BB vs this table
+BTN
+-8.5
+7♣Q♦
+Pot 54 BB · river
+SB
+-2.5
+4♠7♣
+Pot 121.5 BB · river
+mistake
+−5.2 BB vs this table
+BB
+-57.5
+9♠2♦
+Pot 186 BB · river
+mistake
+−25.5 BB vs this table
+UTG
+-58.5
+A♣10♥
+Pot 19.5 BB · turn
+UTG1
++12.1
+5♣3♠
+Pot 16.5 BB · flop
+not graded
+MP
++0.0
+Q♠6♦
+Pot 16 BB · turn
+not graded
+HJ
++0.0
+K♣K♥
+Pot 24 BB · turn
+likely mistake
+CO
++0.0
+Q♥3♥
+Pot 11 BB · turn
+not graded
+BTN
++0.0
+6♣3♠
+Pot 24 BB · river
+mistake
+−9.0 BB vs this table
+SB
+-9.0
+3♣6♦
+Pot 22.5 BB · river
+mistake
+−17.4 BB vs this table
+BB
+-6.5
+6♥2♥
+Pot 13 BB · preflop
+UTG
+-1.0
+3♦K♥
+Pot 12 BB · turn
+mistake
+−10.3 BB vs this table
+UTG1
++8.0
+J♠10♥
+Pot 46 BB · turn
+mistake
+−7.0 BB vs this table
+MP
+-2.5
+J♣6♠
+Pot 171 BB · turn
+not graded
+HJ
++0.0
+Q♦Q♥
+Pot 301 BB · river
+mistake
+−11.9 BB vs this table
+CO
++173.5
+9♦8♠
+Pot 8.5 BB · river
+BTN
++0.0
+Q♣Q♠
+Pot 27.5 BB · river
+likely mistake
+SB
+-0.5
+5♥J♠
+Pot 31 BB · flop
+not graded
+BB
+-1.0
+2♥6♣
+Pot 13.5 BB · flop
+UTG
++0.0
+8♣Q♦
+Pot 300.5 BB · river
+mistake
+−48.6 BB vs this table
+UTG1
+-100.0
+9♥7♦
+Pot 16.5 BB · turn
+not graded
+MP
++0.0
+J♥K♣
+Pot 1.5 BB · preflop
+likely mistake
+HJ
++0.0
+K♦2♦
+Pot 77.5 BB · river
+mistake
+−22.9 BB vs this table
+CO
+-35.5
+8♠6♠
+Pot 19 BB · river
+not graded
+BTN
++0.0
+10♣A♥
+Pot 6.5 BB · preflop
+likely mistake
+SB
+-0.5
+7♥10♣
+Pot 40.5 BB · river
+mistake
+−8.4 BB vs this table
+BB
+-10.0
+7♣6♣
+Pot 61.5 BB · turn
+not graded
+UTG
++0.0
+6♥8♣
+Pot 12.5 BB · turn
+not graded
+UTG1
++0.0
+2♠9♦
+Pot 6.5 BB · preflop
+MP
+-1.0
+A♠3♦
+Pot 8 BB · river
+not graded
+HJ
++0.0
+8♠5♠
+Pot 477.2 BB · river
+not graded
+CO
++0.0
+A♠J♥
+Pot 6 BB · preflop
+likely mistake
+BTN
++0.0
+2♠5♠
+Pot 13.5 BB · river
+not graded
+SB
+-0.5
+J♥Q♠
+Pot 7 BB · preflop
+not graded
+BB
+-1.0
+9♥7♠
+Pot 18 BB · turn
+not graded
+UTG
++0.0
+J♣7♥
+Pot 251.3 BB · river
+mistake
+−1.8 BB vs this table
+UTG1
++126.8
+5♠A♦
+Pot 5 BB · preflop
+MP
++0.0
+10♠A♣
+Pot 6.5 BB · preflop
+not graded
+HJ
++0.0
+5♣10♠
+Pot 76 BB · river
+mistake
+−21.3 BB vs this table
+CO
+-33.0
+Home
+Settings
+Keys
+Why you're losing
+Always
+After I act
+Off
+
+No leaks yet. Play hands without peeking at the coach: only your own decisions count.

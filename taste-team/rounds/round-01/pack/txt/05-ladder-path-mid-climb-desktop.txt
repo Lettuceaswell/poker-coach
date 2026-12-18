@@ -1,0 +1,82 @@
+Ladder
+
+The basics first, then the rungs that win money.
+
+The basics: every rung above needs them. Not priced on their own.
+
+1
+Know what you have
+Name your hand with the board first.
+Passed · best 0 of 8
+2
+Know who acts last
+After the flop, the button acts last.
+Passed · best 0 of 8
+3
+Which hands to play, by seat
+Folded to you: raise your seat's list.
+Passed · best 0 of 8
+4
+Count your outs: x2 and x4
+Outs x 2 per card to come.
+Passed · best 0 of 8
+5
+Who's who at the table
+Hands played + bets or calls = type.
+Passed · best 0 of 8
+6
+Price your flop and turn calls
+Call when you win more than the price.
+Passed · best 0 of 8
+7
+Set a stop before you sit
+Set your stop before you sit.
+Stop set
+
+Loose games: where the money is
+
+8
+Fold one pair to big river bets from passive players
+Passive player, big river bet: fold one pair.
+Wins about 20.2 BB each time it comes up, in our simulation.
+Passed · best 0 of 8
+9
+Do not bluff calling stations
+Never bluff a calling station.
+Wins about 3.7 BB each time it comes up, in our simulation.
+Passed · best 0 of 8
+10
+Bet thin for value on the river
+Checked to you: bet a decent pair.
+Wins about 2.6 BB each time it comes up, in our simulation.
+Passed · best 0 of 8
+11
+One pair: call small bets, fold big ones
+One pair: call small, fold big.
+Unproven: our simulation can't yet show it wins.
+Open: checkpoint 6 of 8 to climb
+
+Upper rungs
+
+12
+Bet size by hand strength
+Strong bets big, thin bets small.
+Not priced yet.
+Locked until the rung above is passed
+13
+With more players, bluff less
+More players: bluff less, value more.
+Not priced yet.
+Locked until the rung above is passed
+–
+Against maniacs: call down, raise your strong hands
+Off the path for now. Coming back after more spots are priced. Our simulation cannot yet show that calling down maniacs wins, so it is not taught or graded for now.
+–
+Check more flops when several players are in
+Off the path for now. Coming back after more spots are priced. Betting with several players in is not graded yet, so a checkpoint here would pass by always checking.
+
+Before the flop
+
+1
+Re-raise strong hands against fish
+Worth about +4.28 BB per spot (spots in the simulation: 1144, 95% range ±4.15) · vs this table

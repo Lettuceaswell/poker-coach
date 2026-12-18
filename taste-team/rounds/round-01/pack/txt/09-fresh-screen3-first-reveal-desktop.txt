@@ -1,0 +1,62 @@
+Placement test
+Stop
+
+Placement test 1 of 15
+
+Flop · 2 players · pot 46 BB · you face a bet of 15.5 BB
+
+K
+♠
+3
+♥
+2
+♥
+8
+♠
+8
+♥
+PREFLOP
+UTG raised to 3.5 BB, HJ called, CO raised to 11 BB, you (BTN) called, 6 folded
+FLOP
+CO bet 15.5 BB
+OUR READ
+CO (the bettor) maniac 6 in 10
+
+A medium bet: 51% of the pot before the bet. Your play?
+
+Fold
+Call 15.5 BB
+Raise to 38.8 BB
+Raise to 54.3 BB
+All-in 89 BB
+✓
+Right
++9.4 BB
+vs calling
+You fold
+· Next best call
+0 lost
+20+ BB lost ▸
+Hand
+8♠
+8♥
+on
+K♠
+3♥
+2♥
+Pocket eights (one decent pair)
+Spot
+A half-pot flop bet · heads-up · 15.5 to call
+Odds
+Need 25%
+Win 35%
+Because
+More bets are coming and this hand rarely wins them
+NEXT TIME
+DO
+FOLD table model
+BUT IF
+you hold top pair with a good kicker or stronger → call
+More: every option in BB, the reads, the habit
+1 of 15 · Rating 1666 (placing)
+Next

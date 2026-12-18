@@ -1,0 +1,360 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-029",
+     "b": "I-075",
+     "winner": "I-029",
+     "reason": "Gives my multiway weakness a real number and a \"Train 4-way flops\" button; B is a gimmick."
+    },
+    {
+     "n": 2,
+     "a": "I-037",
+     "b": "I-087",
+     "winner": "I-037",
+     "reason": "Shows plainly why top pair keeps getting run over multiway; B is about sharing with a friend."
+    },
+    {
+     "n": 3,
+     "a": "I-133",
+     "b": "I-045",
+     "winner": "I-045",
+     "reason": "Instantly splits bad luck from my mistake after every loss, in a way I'd feel right away."
+    },
+    {
+     "n": 4,
+     "a": "I-108",
+     "b": "I-022",
+     "winner": "I-022",
+     "reason": "Letting me hold off a new stage gives me control; simpler to feel than overnight answers."
+    },
+    {
+     "n": 5,
+     "a": "I-041",
+     "b": "I-061",
+     "winner": "I-041",
+     "reason": "Puts me straight into the multiway postflop pots I lose at, with no folding to wait through."
+    },
+    {
+     "n": 6,
+     "a": "I-052",
+     "b": "I-097",
+     "winner": "I-052",
+     "reason": "Twenty reruns make one lost pot feel like one sample; B is a months-long tally."
+    },
+    {
+     "n": 7,
+     "a": "I-127",
+     "b": "I-107",
+     "winner": "I-127",
+     "reason": "Shows how many times I've lost this exact spot and what it cost; B needs a ghost-of-me game."
+    },
+    {
+     "n": 8,
+     "a": "I-100",
+     "b": "I-027",
+     "winner": "I-027",
+     "reason": "Choosing a path that fits how I actually win feels personal; A's rule percentages are dry."
+    },
+    {
+     "n": 9,
+     "a": "I-023",
+     "b": "I-121",
+     "winner": "I-121",
+     "reason": "Rival notes that unlock as I learn make me want to read Cal; A's locked line is abstract."
+    },
+    {
+     "n": 10,
+     "a": "I-077",
+     "b": "I-025",
+     "winner": "I-025",
+     "reason": "Old hands reopening when I learn a new move turns my past losses into new chances."
+    },
+    {
+     "n": 11,
+     "a": "I-081",
+     "b": "I-058",
+     "winner": "I-058",
+     "reason": "Late answers to ungraded hands arrive as rewards, and rating ticks up when I open the app."
+    },
+    {
+     "n": 12,
+     "a": "I-044",
+     "b": "I-092",
+     "winner": "I-044",
+     "reason": "Drag callers off and watch bet flip to check: my exact multiway leak made visible."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-029",
+     "b": "I-037",
+     "winner": "I-029",
+     "reason": "Builds per-spot-type ratings from the existing pc-rating-v1 log and rating.js, which Table Rating needs; B is only a reveal skin."
+    },
+    {
+     "n": 2,
+     "a": "I-121",
+     "b": "I-027",
+     "winner": "I-027",
+     "reason": "Branches the six-stage climb on the two rating kinds already kept separate, opening real stage 4-5 content; A is cosmetic notes."
+    },
+    {
+     "n": 3,
+     "a": "I-058",
+     "b": "I-127",
+     "winner": "I-058",
+     "reason": "Turns the 121 ungraded decisions into late-graded ledger entries via overnight solves, a durable engine loop; B is a view."
+    },
+    {
+     "n": 4,
+     "a": "I-041",
+     "b": "I-044",
+     "winner": "I-044",
+     "reason": "Re-asks the existing multiway solver at varying caller counts, expanding trusted multiway coverage and pricing leaks; A just reshuffles existing spots."
+    },
+    {
+     "n": 5,
+     "a": "I-025",
+     "b": "I-045",
+     "winner": "I-045",
+     "reason": "Cheap split of cards versus decision using numbers already stored; A needs per-stage tagging infrastructure and delivers a smaller payoff."
+    },
+    {
+     "n": 6,
+     "a": "I-052",
+     "b": "I-022",
+     "winner": "I-052",
+     "reason": "Samples runouts from the range model and live solver, a reusable EV-sampling primitive; B only adds a hold flag."
+    },
+    {
+     "n": 7,
+     "a": "I-023",
+     "b": "I-133",
+     "winner": "I-133",
+     "reason": "Stores self-grade beside the engine grade, creating a new judgment-calibration dataset and stage gate; A is a locked text line."
+    },
+    {
+     "n": 8,
+     "a": "I-107",
+     "b": "I-077",
+     "winner": "I-077",
+     "reason": "Sweeps pool looseness through overnight solves, giving every vs-this-table answer a robustness range; A is narrower in scope."
+    },
+    {
+     "n": 9,
+     "a": "I-100",
+     "b": "I-075",
+     "winner": "I-100",
+     "reason": "Measured truth rates per rule use the robustness data and spot bank, making rules verifiable; B is a haptics gimmick."
+    },
+    {
+     "n": 10,
+     "a": "I-061",
+     "b": "I-092",
+     "winner": "I-092",
+     "reason": "Fits opponent models from imported shape numbers, extending the pool model and bot types; A is a regrouped replay."
+    },
+    {
+     "n": 11,
+     "a": "I-087",
+     "b": "I-108",
+     "winner": "I-108",
+     "reason": "Feeds uncovered spots into the overnight solve queue and grades late, growing solver coverage; A is just a share card."
+    },
+    {
+     "n": 12,
+     "a": "I-081",
+     "b": "I-097",
+     "winner": "I-081",
+     "reason": "Stores a numeric pool-knob crossing point per fragile spot from the node-lock Lab, hardening robustness data; B is a tally strip."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-052",
+     "b": "I-045",
+     "winner": "I-045",
+     "reason": "Plain answer to \"why am I losing\": cards versus his call in one glance, no data-staring."
+    },
+    {
+     "n": 2,
+     "a": "I-027",
+     "b": "I-029",
+     "winner": "I-029",
+     "reason": "Honest numbers placed on rivals with faces, plus a Train button; stones split the one climb."
+    },
+    {
+     "n": 3,
+     "a": "I-044",
+     "b": "I-058",
+     "winner": "I-058",
+     "reason": "Earned, honest reward: old ungraded decisions paying out overnight, like a chest he actually earned."
+    },
+    {
+     "n": 4,
+     "a": "I-121",
+     "b": "I-025",
+     "winner": "I-121",
+     "reason": "Rival with a face and plain \"plays like\" notes, unlocked only by earned reads."
+    },
+    {
+     "n": 5,
+     "a": "I-127",
+     "b": "I-077",
+     "winner": "I-127",
+     "reason": "Plain pattern of his own losses, cards versus calls; the bar is solver-flavoured."
+    },
+    {
+     "n": 6,
+     "a": "I-133",
+     "b": "I-037",
+     "winner": "I-037",
+     "reason": "Rivals' faces and one plain big number, no grids or odds clutter."
+    },
+    {
+     "n": 7,
+     "a": "I-022",
+     "b": "I-041",
+     "winner": "I-041",
+     "reason": "Plays his weakest area, multiway postflop, hand after hand; holding back the climb adds nothing."
+    },
+    {
+     "n": 8,
+     "a": "I-081",
+     "b": "I-100",
+     "winner": "I-081",
+     "reason": "One plain sentence naming the table habit; no solver numbers to decode."
+    },
+    {
+     "n": 9,
+     "a": "I-092",
+     "b": "I-108",
+     "winner": "I-092",
+     "reason": "Rivals with real faces and a \"plays like\" read, studied before the actual Thursday game."
+    },
+    {
+     "n": 10,
+     "a": "I-023",
+     "b": "I-061",
+     "winner": "I-061",
+     "reason": "Short film of his own repeated mistake; the pattern is the lesson, no locked puzzle."
+    },
+    {
+     "n": 11,
+     "a": "I-087",
+     "b": "I-097",
+     "winner": "I-087",
+     "reason": "Decision score separated from results, honest and simple; the tally is slower and quieter."
+    },
+    {
+     "n": 12,
+     "a": "I-075",
+     "b": "I-107",
+     "winner": "I-107",
+     "reason": "Rival-faced play with grades in BB against an honest best response; haptics is a gimmick."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-045",
+     "b": "I-029",
+     "winner": "I-045",
+     "reason": "Moves dopamine earned by better decisions and frictionless truth: separates luck from the call on every loss, instantly."
+    },
+    {
+     "n": 2,
+     "a": "I-058",
+     "b": "I-092",
+     "winner": "I-058",
+     "reason": "Turns 121 ungraded decisions into earned rewards and truer grading, advancing GTO truth and return habit; B needs friends' data."
+    },
+    {
+     "n": 3,
+     "a": "I-127",
+     "b": "I-081",
+     "winner": "I-081",
+     "reason": "Makes \"depends on the table\" answers precise, a number for vs-this-table accuracy; A is a lookup of past hands."
+    },
+    {
+     "n": 4,
+     "a": "I-041",
+     "b": "I-052",
+     "winner": "I-041",
+     "reason": "Delivers many multiway postflop reps per minute, the top priority, and a frictionless table without fold-waiting."
+    },
+    {
+     "n": 5,
+     "a": "I-037",
+     "b": "I-027",
+     "winner": "I-037",
+     "reason": "Makes multiway equity legible to a low-IQ player in one screen, teaching the core loose multiway lesson."
+    },
+    {
+     "n": 6,
+     "a": "I-044",
+     "b": "I-121",
+     "winner": "I-044",
+     "reason": "Teaches the multiway bet-to-check threshold with solver-backed answers, hitting loose multiway postflop and GTO-truth clauses."
+    },
+    {
+     "n": 7,
+     "a": "I-022",
+     "b": "I-107",
+     "winner": "I-107",
+     "reason": "Earned-BB practice against his own leak, graded by best response; A only delays progression."
+    },
+    {
+     "n": 8,
+     "a": "I-100",
+     "b": "I-025",
+     "winner": "I-100",
+     "reason": "Measured truth rates make simple rules trustworthy and teach beginner-to-expert layering; B is cosmetic."
+    },
+    {
+     "n": 9,
+     "a": "I-133",
+     "b": "I-087",
+     "winner": "I-133",
+     "reason": "Self-grading builds calibration and judgment that transfers, teaching better; B shares a card, not learning."
+    },
+    {
+     "n": 10,
+     "a": "I-108",
+     "b": "I-061",
+     "winner": "I-108",
+     "reason": "Own play sets the solver queue, so ungraded decisions become graded and rewarded: GTO coverage plus earned return."
+    },
+    {
+     "n": 11,
+     "a": "I-097",
+     "b": "I-077",
+     "winner": "I-077",
+     "reason": "Shows how robust each answer is to pool looseness, advancing solver depth and value; A is a one-spot tally."
+    },
+    {
+     "n": 12,
+     "a": "I-023",
+     "b": "I-075",
+     "winner": "I-023",
+     "reason": "Rewards earned progress by revisiting old hands and deepening simple rules; B is a gimmick."
+    }
+   ]
+  }
+ ]
+}

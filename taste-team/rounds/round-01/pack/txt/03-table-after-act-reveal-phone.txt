@@ -1,0 +1,45 @@
+ClubWPT
+BB
+UTG
+FOLD
+UTG1
+FOLD
+MP
+FOLD
+HJ
+FOLD
+CO
+FOLD
+BTN
+SB
+FOLD
+8
+♥
+K
+♠
+4
+♠
+K
+♣
+Flop: MISTAKE −1.6 BB BB · second pair
+Next time fold: one decent pair facing a big flop bet, 3 players
+POT19.5BB
+Min
+33%
+50%
+75%
+Pot
+All-in
+Check
+Bet 1BB
+8
+♦
+6
+♥
+swipe up to fold
+8s + board pair
+BB
+92
+Table −4.0 BB
+After I act
+Analysis

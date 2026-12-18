@@ -1,0 +1,72 @@
+Placement test
+Stop
+
+Placement test 4 of 15
+
+River · 2 players · pot 49 BB · checked to you
+
+3
+♦
+K
+♣
+2
+♦
+K
+♠
+7
+♣
+9
+♣
+9
+♥
+PREFLOP
+UTG limped, HJ raised to 2 BB, you (BTN) called, SB called, BB called, UTG called, 3 folded
+FLOP
+SB checked, BB checked, UTG checked, HJ checked, you (BTN) checked
+TURN
+SB bet 5 BB, BB raised to 17 BB, you (BTN) called, 3 folded
+RIVER
+BB checked
+OUR READ
+BB (the bettor) calling station 3 in 10 · passive 8 in 10
+
+A guess: play him as the table average (loose and passive).
+
+Your play?
+
+Check
+Bet 16.2 BB (33% pot)
+Bet 32.3 BB (66% pot)
+Bet 49 BB (100% pot)
+!!
+Great check
++7.1 BB
+vs betting a third of the pot
+You check
+· Next best bet a third of the pot
+0 lost
+20+ BB lost ▸
+Hand
+9♣
+9♥
+on
+3♦
+K♣
+2♦
+K♠
+7♣
+Two pair: your nines and the board's kings (plays like a strong hand)
+Spot
+No bet to you on the river · heads-up
+Odds
+Win 46%
+Because
+Worse hands rarely call a bet
+NEXT TIME
+DO
+CHECK table model
+BUT IF
+you hold two pair or stronger → bet
+More: every option in BB, the reads, the habit
+4 of 15 · Rating 1109 (placing)
+Next

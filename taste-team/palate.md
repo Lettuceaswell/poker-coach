@@ -1,0 +1,30 @@
+# Levi's palate
+
+Seeded 2026-12-17 from SPEC.md verdicts and research/home-diagnosis-2026-12-17/PLAN.md §7–8 (no Taste-Team items yet, so evidence is SPEC sections).
+
+## Leans toward
+- A game's face on an honest engine: copies real game homes exactly (Clash Royale Trophy Road, Duolingo path, Chess.com bot cards), not office-tool calm. (SPEC "Home design", "Home direction reset", "One app, one look")
+- Rewards only when earned: streak counts a day only with a right answer, quests are learning acts, pips are new spots right. (SPEC "Home direction reset"; Concepts "honest memory meters")
+- Characters with faces who are never random: one cast, the table types he actually meets, each with a "plays like" line. (SPEC "Rivals with faces"; PLAN §8 "who the heck is Sam?")
+- One number that climbs, with an honest band, plus exams frozen before anything climbs them. (SPEC "The high score", all 10 + 1 yes, "I love it. Implement it all.")
+- Recall the what, remind me the why; never start from zero, never a course. (SPEC "Concepts")
+- Play a few hands or a fun lesson-style activity and find out why he's losing; not "there to look at data". (SPEC "UI pass")
+- Sizes and numbers on the table itself (BB and % on every bet chip). (SPEC "One app, one look")
+- Bold moves when asked ("aggressive changes"), one look for the whole app.
+
+## Leans away from
+- Leagues, loss-framed nags, energy gates, paid or gambled multipliers. (SPEC "Home direction reset": still rejected)
+- Artificial clocks and engagement without a learning case (no 1-hour review step, no spot-of-the-hour). (PLAN §7.3, delegated call)
+- Rivals or numbers that would mislead ("noise dressed as a ladder"). (PLAN §8b)
+- Type-coloured rings that give away a read before he's made it; 3D tables that break seat geometry. (SPEC "One app, one look": rejected)
+- Typing in real hands. (CLAUDE.md, feedback memory)
+- Solver jargon on his screens. (feedback: plain poker words)
+
+## Depends
+- Notifications: a single daily reminder at a time he picks would stand, but it's parked until a push sender exists.
+
+## His words
+- 2026-11-28: "I'm not there to look at data. I'm there to play a few hands, or maybe a fun lesson-style activity, and find out why I'm losing."
+- 2026-12-17: "the user should not say 'who the heck is Sam?'"
+- 2026-12-17: v115 Home "doesn't look like the home page of an app I want to use".
+- 2026-12-17: "make every screen in the entire app cohesive with the home page … we don't need multiple looks anymore."

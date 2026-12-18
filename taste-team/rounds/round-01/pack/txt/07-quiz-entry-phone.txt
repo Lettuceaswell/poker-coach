@@ -1,0 +1,13 @@
+Quiz
+
+Sample spot: you bluff 7 BB into a 14 BB pot. How often must villain fold for the bluff to break even?
+
+Short recall question. This one uses a labeled sample spot.
+
+Hint
+67 percent
+33 percent
+25 percent
+50 percent
+
+0 due today

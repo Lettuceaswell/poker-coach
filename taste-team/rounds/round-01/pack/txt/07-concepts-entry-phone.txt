@@ -1,0 +1,48 @@
+Concepts
+
+Start with your chance to win and the price of a call.
+
+Each new idea is taught first: what it is, how to use it at the table, an example. Then one question to lock it in.
+
+Learn the first ideas
+One bet, four numbers
+Your ideas
+
+In the order to learn them. Memory is estimated from your answers and fades with time.
+
+Equity: your chance to win
+Not checked
+Outs: x 2 and x 4
+Not checked
+Pot odds (equity needed)
+Not checked
+Expected value (EV)
+Not checked
+Position: who acts last
+Not checked
+Player types and how to adjust
+Not checked
+Hand strength depends on the action
+Not checked
+Board texture: wet and dry
+Not checked
+Bluff break-even
+Not checked
+Fold equity (semi-bluff EV)
+Not checked
+Implied odds
+Not checked
+Later
+
+These open as you climb: they matter against good players more than at a loose table.
+
+Multiway: everyone must fold
+Equity realization
+Stack-to-pot ratio (SPR)
+Minimum defense frequency (MDF)
+Bettor's bluff share
+Ranges and combos
+Blockers (card removal)
+Range and nut advantage
+Range shapes: polarized, merged, capped
+Mixed strategies and indifference

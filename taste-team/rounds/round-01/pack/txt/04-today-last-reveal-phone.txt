@@ -1,0 +1,72 @@
+Today
+Stop
+
+Today item 13 of 13
+
+Flop · 3 players · pot 22.5 BB · you face a bet of 6 BB
+
+J
+♥
+A
+♥
+4
+♠
+10
+♦
+9
+♥
+PREFLOP
+UTG+1 raised to 3 BB, MP called, you (BTN) called, 5 folded
+FLOP
+UTG+1 bet 6 BB, MP called
+OUR READ
+UTG+1 (the bettor) maniac 4 in 10
+MP calling station 3 in 10 · passive 7 in 10
+
+A guess: play him as the table average (loose and passive).
+
+LOOK AT
+You have no pair (ten high)
+To call you need 21%
+3 players: someone often has it
+
+A medium bet: 57% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 6 BB
+Raise to 15 BB
+Raise to 21 BB
+✓
+Right
+🔥 2 right in a row · 12 right · +163 BB today
++5.7 BB
+vs calling
+You fold
+· Next best call
+0 lost
+20+ BB lost ▸
+Hand
+10♦
+9♥
+on
+J♥
+A♥
+4♠
+No pair (ten high)
+Spot
+UTG+1's small flop bet · 3 players · 6 to call
+Odds
+Need 21%
+Win 9%
+Because
+12 points short of the price: calling loses chips over time
+NEXT TIME
+DO
+FOLD table model
+BUT IF
+you hold a pair or stronger → call
+More: every option in BB, the reads, the habit
+142 to pass Cal
+13 of 13
+Finish

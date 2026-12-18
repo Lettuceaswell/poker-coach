@@ -1,0 +1,70 @@
+Today
+Stop
+
+Today item 5 of 13
+
+Turn · 2 players · pot 50.5 BB · you face a bet of 17 BB
+
+J
+♣
+2
+♦
+4
+♥
+J
+♦
+4
+♠
+K
+♥
+PREFLOP
+UTG limped, HJ raised to 5 BB, you (BTN) called, BB called, 5 folded
+FLOP
+BB bet 8.5 BB, you (BTN) called, 1 folded
+TURN
+BB bet 17 BB
+OUR READ
+BB (the bettor) maniac 7 in 10
+LOOK AT
+You have a strong hand
+To call you need 25%
+
+A medium bet: 51% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 17 BB
+Raise to 42.5 BB
+Raise to 59.5 BB
+All-in 86.5 BB
+✗✗
+Big mistake
+−50.6 BB
+You fold
+→ Best raise to 42.5 BB
+0 lost
+20+ BB lost ▸
+Hand
+4♠
+K♥
+on
+J♣
+2♦
+4♥
+J♦
+Two pair: your fours and the board's jacks (plays like a strong hand)
+Spot
+A half-pot turn bet · heads-up · 17 to call
+Odds
+Need 25%
+Win 82%
+Because
+Worse hands still pay a raise
+NEXT TIME
+DO
+RAISE table model
+BUT IF
+you hold only one decent pair or weaker → call
+More: every option in BB, the reads, the habit
+5 of 13
+Next

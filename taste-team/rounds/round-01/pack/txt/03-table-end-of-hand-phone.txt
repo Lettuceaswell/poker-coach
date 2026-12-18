@@ -1,0 +1,41 @@
+ClubWPT
+BB
+UTG
+UTG1
+MP
+HJ
+CO
+BTN
+J
+♣
+K
+♥
++18.6 BB
+SB
+8
+♥
+K
+♠
+4
+♠
+K
+♣
+5
+♣
+BTN wins 18.6 BB · Three Kings
+You lost 8 BB
+Mistake: flop call −1.6 BB avg
+River: BEST
+Next hand
+8
+♦
+6
+♥
+swipe up to fold
+8s + board pair
+BB
+92
+Table −12.0 BB
+After I act
+Analysis
+Analysis

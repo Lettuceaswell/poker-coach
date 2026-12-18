@@ -1,0 +1,68 @@
+Placement test
+Stop
+
+Placement test 3 of 15
+
+River · 2 players · pot 111.5 BB · checked to you
+
+4
+♠
+Q
+♥
+8
+♠
+9
+♠
+6
+♣
+7
+♦
+8
+♣
+PREFLOP
+UTG+1 limped, MP raised to 3 BB, HJ called, you (BTN) called, UTG+1 called, 4 folded
+FLOP
+UTG+1 bet 7 BB, MP raised to 17.5 BB, you (BTN) called, 2 folded
+TURN
+MP bet 28 BB, you (BTN) called
+RIVER
+MP checked
+OUR READ
+MP (the bettor) regular 5 in 10
+
+Your play?
+
+Check
+Bet 36.8 BB (33% pot)
+All-in 51.5 BB
+✗
+Mistake
+−1.3 BB
+You check
+→ Best bet a third of the pot
+0 lost
+20+ BB lost ▸
+Hand
+7♦
+8♣
+on
+4♠
+Q♥
+8♠
+9♠
+6♣
+Third pair (a weak pair)
+Spot
+No bet to you on the river · heads-up
+Odds
+Win 89%
+Because
+Bet small and worse hands still call
+NEXT TIME
+DO
+BET SMALL table model
+BUT IF
+you hold nothing → check
+More: every option in BB, the reads, the habit
+3 of 15 · Rating 868 (placing)
+Next

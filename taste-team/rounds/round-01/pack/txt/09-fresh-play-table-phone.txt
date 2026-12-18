@@ -1,0 +1,24 @@
+ClubWPT
+BB
+BTN
+SB
+0.5
+BB
+1
+UTG
+HJ
+Preflop
+POT1.5BB
+Fold
+Call 1BB
+Call any
+3
+♥
+J
+♣
+swipe up to fold
+Jack-3 offsuit
+CO
+100
+After I act
+Analysis

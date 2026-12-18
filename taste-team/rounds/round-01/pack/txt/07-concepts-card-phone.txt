@@ -1,0 +1,24 @@
+New idea
+
+NEW IDEA
+Equity: your chance to win
+4 left
+
+WHAT IT IS
+
+Your chance to win the pot from here if the hand went to showdown, against the hands he could have.
+
+WHAT YOU NEED FIRST
+
+Which hands he could have here (his range) and the cards still to come.
+
+USE IT AT THE TABLE
+
+Before you call, ask: out of all the hands he could have, how often do I win?
+
+Example: You hold a flush draw on the flop. It wins about 35 percent by the river against one pair: that is your equity.
+
+The rule: Your equity is your chance to win the pot from here, against the hands he could hold.
+
+Where it works, where it stops
+Now one question

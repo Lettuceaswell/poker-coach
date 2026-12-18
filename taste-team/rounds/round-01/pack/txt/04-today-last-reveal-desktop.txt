@@ -1,0 +1,74 @@
+Today
+Stop
+
+Today item 13 of 13
+
+Turn · 3 players · pot 87.5 BB · you face a bet of 24.5 BB
+
+9
+♦
+K
+♥
+5
+♥
+A
+♠
+Q
+♣
+3
+♦
+PREFLOP
+HJ raised to 3 BB, CO called, you (BTN) called, BB called, 4 folded
+FLOP
+BB bet 6.5 BB, HJ called, CO called, you (BTN) called
+TURN
+BB bet 24.5 BB, HJ called, 1 folded
+OUR READ
+BB (the bettor) maniac 5 in 10
+HJ calling station 4 in 10
+LOOK AT
+You have no pair (queen high)
+To call you need 22%
+3 players: someone often has it
+
+A big bet: 64% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 24.5 BB
+Raise to 61.3 BB
+Raise to 85.8 BB
+All-in 90.5 BB
+✓
+Right
+11 right · +154 BB today
++24.3 BB
+vs calling
+You fold
+· Next best call
+0 lost
+20+ BB lost ▸
+Hand
+Q♣
+3♦
+on
+9♦
+K♥
+5♥
+A♠
+No pair (queen high)
+Spot
+BB's small turn bet · 3 players · 24.5 to call
+Odds
+Need 22%
+Win 0%
+Because
+22 points short of the price: calling loses chips over time
+NEXT TIME
+DO
+FOLD table model
+BUT IF
+you hold a pair or stronger → call
+More: every option in BB, the reads, the habit
+13 of 13
+Finish

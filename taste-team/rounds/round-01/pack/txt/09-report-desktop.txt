@@ -1,0 +1,90 @@
+Report
+
+Your own decisions at both tables (388). vs this table and Balanced are separate records and are never added together. 121 decisions were not graded (estimate only).
+
+CLUBWPT · VS THIS TABLE
+Same count as Stats and Progress: 207 postflop graded spots in your stored hands + 38 preflop decisions graded vs this table. Fine counts as right.
+245 graded decisions, 116 mistakes; 1258.0 big blinds lost on the 105 priced (per 100 hands played: see Stats); 11 mistakes have no BB price
+SB river · 3 of 9 wrong
+116.3 BB
+MP river · 5 of 6 wrong
+102.3 BB
+BB turn · 8 of 11 wrong
+72.3 BB
+CO river · 7 of 12 wrong
+71.7 BB
+SB turn · 3 of 10 wrong
+71.2 BB
+BB river · 11 of 16 wrong
+71.1 BB
+HJ flop · 4 of 8 wrong
+68.5 BB
+BTN river · 6 of 7 wrong
+68.0 BB
+SB flop · 8 of 18 wrong
+67.9 BB
+HJ river · 3 of 5 wrong
+66.0 BB
+BTN flop · 1 of 9 wrong
+61.0 BB
+UTG1 turn · 3 of 4 wrong
+60.8 BB
+CO turn · 8 of 10 wrong
+56.5 BB
+CO flop · 6 of 15 wrong
+50.9 BB
+UTG river · 3 of 6 wrong
+47.8 BB
+HJ turn · 5 of 6 wrong
+43.7 BB
+MP flop · 5 of 8 wrong
+38.9 BB
+BB flop · 8 of 17 wrong
+38.8 BB
+UTG1 flop · 3 of 12 wrong
+24.5 BB
+UTG1 river · 1 of 4 wrong
+19.5 BB
+MP turn · 1 of 3 wrong
+17.1 BB
+UTG flop · 1 of 5 wrong
+14.0 BB
+UTG turn · 1 of 3 wrong
+5.2 BB
+BTN turn · 1 of 3 wrong
+4.0 BB
+UTG1 preflop · 3 of 5 wrong
+no BB price
+SB preflop · 2 of 3 wrong
+no BB price
+BTN preflop · 2 of 9 wrong
+no BB price
+CO preflop · 2 of 8 wrong
+no BB price
+MP preflop · 1 of 5 wrong
+no BB price
+HJ preflop · 1 of 3 wrong
+no BB price
+1 other spot: no mistake
+Total 1258.0 BB
+CLUBWPT · BALANCED
+60 graded decisions, 20 mistakes; 20 mistakes have no BB price
+UTG1 preflop · 6 of 12 wrong
+no BB price
+CO preflop · 4 of 8 wrong
+no BB price
+MP preflop · 3 of 8 wrong
+no BB price
+SB preflop · 2 of 3 wrong
+no BB price
+HJ preflop · 2 of 5 wrong
+no BB price
+BTN preflop · 2 of 9 wrong
+no BB price
+UTG preflop · 1 of 10 wrong
+no BB price
+1 other spot: no mistake
+Total no BB price
+NOT GRADED · LIKELY MISTAKES VS PRICE
+37 ungraded decisions called or raised where Balanced folds 90% or more and your equity was under half the price. Likely mistakes; no BB price is claimed and they stay out of both records above.
+Export this report

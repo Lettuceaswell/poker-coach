@@ -1,0 +1,46 @@
+ClubWPT
+BB
+UTG
+FOLD
+UTG1
+FOLD
+MP
+FOLD
+HJ
+CHECK
+CO
+FOLD
+BTN
+BET
+6
+80%
+SB
+FOLD
+8
+♥
+K
+♠
+4
+♠
+BEST BB · second pair
+vs this table (our model): Check (your choice)
+POT13.5BB
+Min
+2.5x
+3x
+4x
+Pot
+All-in
+Call 6BB
+Raise 12BB
+8
+♦
+6
+♥
+swipe up to fold
+Second pair
+BB
+98
+Table −4.0 BB
+After I act
+Analysis

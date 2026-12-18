@@ -1,0 +1,30 @@
+ClubWPT
+BB
+SB
+0.5
+BB
+1
+UTG
+FOLD
+UTG1
+RAISE
+5
+160%
+MP
+HJ
+CO
+Preflop
+POT6.5BB
+Fold
+Call 5BB
+Call any
+5
+♦
+3
+♠
+swipe up to fold
+5-3 offsuit
+BTN
+100
+After I act
+Analysis

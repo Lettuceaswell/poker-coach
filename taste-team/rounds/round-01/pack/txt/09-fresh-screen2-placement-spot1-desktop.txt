@@ -1,0 +1,31 @@
+Placement test
+Stop
+
+Placement test 1 of 15
+
+Flop · 2 players · pot 46 BB · you face a bet of 15.5 BB
+
+K
+♠
+3
+♥
+2
+♥
+8
+♠
+8
+♥
+PREFLOP
+UTG raised to 3.5 BB, HJ called, CO raised to 11 BB, you (BTN) called, 6 folded
+FLOP
+CO bet 15.5 BB
+OUR READ
+CO (the bettor) maniac 6 in 10
+
+A medium bet: 51% of the pot before the bet. Your play?
+
+Fold
+Call 15.5 BB
+Raise to 38.8 BB
+Raise to 54.3 BB
+All-in 89 BB

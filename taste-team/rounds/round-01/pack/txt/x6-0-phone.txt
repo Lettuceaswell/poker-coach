@@ -1,0 +1,67 @@
+Placement test
+Stop
+
+Placement test 1 of 15
+
+River · 2 players · pot 213.5 BB · you face a bet of 19 BB
+
+A
+♦
+6
+♠
+4
+♣
+8
+♣
+2
+♣
+Q
+♣
+A
+♠
+PREFLOP
+CO limped, you (BTN) raised to 5 BB, BB called, CO called, 5 folded
+FLOP
+BB checked, CO bet 8 BB, you (BTN) raised to 27 BB, BB called, CO called
+TURN
+BB bet 49 BB, you (BTN) called, 1 folded
+RIVER
+BB bet 19 BB
+OUR READ
+BB (the bettor) calling station 3 in 10 · passive 8 in 10
+
+A guess: play him as the table average (loose and passive).
+
+A small bet: 10% of the pot before the bet. Your play?
+
+Fold
+Call 19 BB
+✗✗
+Big mistake
+−131.7 BB
+You fold
+→ Best call
+0 lost
+20+ BB lost ▸
+Hand
+Q♣
+A♠
+on
+A♦
+6♠
+4♣
+8♣
+2♣
+Top pair, good kicker (a strong hand)
+Spot
+A small river bet · heads-up · 19 to call
+Price
+you need to win 8%
+NEXT TIME
+DO
+CALL table model
+BUT IF
+you hold nothing → fold
+More: every option in BB, the reads, the habit
+1 of 15 · Rating 1124 (placing)
+Next

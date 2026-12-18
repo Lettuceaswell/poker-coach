@@ -1,0 +1,44 @@
+Drills
+Stop
+
+Drill 1 of 12
+
+Turn · 4 players · pot 81 BB · you face a bet of 27 BB
+
+J
+♥
+6
+♥
+K
+♦
+4
+♠
+4
+♣
+2
+♠
+PREFLOP
+UTG+1 limped, MP raised to 3 BB, HJ called, you (BTN) called, SB called, BB called, UTG+1 called, 2 folded
+FLOP
+SB checked, BB bet 9 BB, UTG+1 called, HJ called, you (BTN) called, 2 folded
+TURN
+BB checked, UTG+1 checked, HJ bet 27 BB
+OUR READ
+HJ (the bettor) maniac 4 in 10
+BB calling station 3 in 10 · passive 6 in 10
+UTG+1 big fish 5 in 10 · loose and passive 7 in 10
+
+A guess: play him as the table average (loose and passive).
+
+LOOK AT
+You have a weak pair
+To call you need 25%
+4 players: someone often has it
+
+A medium bet: 50% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 27 BB
+Raise to 67.5 BB
+All-in 88 BB

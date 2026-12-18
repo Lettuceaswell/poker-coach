@@ -1,0 +1,43 @@
+Drills
+Stop
+
+Drill 1 of 12
+
+Turn · 3 players · pot 75 BB · you face a bet of 27 BB
+
+A
+♥
+5
+♦
+A
+♣
+Q
+♦
+3
+♠
+5
+♣
+PREFLOP
+UTG raised to 2.5 BB, MP called, HJ called, CO called, you (BTN) called, SB called, 2 folded
+FLOP
+SB bet 8 BB, MP called, CO called, you (BTN) called, 2 folded
+TURN
+SB checked, MP bet 27 BB, 1 folded
+OUR READ
+MP (the bettor) calling station 3 in 10 · passive 8 in 10
+SB calling station 2 in 10 · passive 6 in 10
+
+A guess: play him as the table average (loose and passive).
+
+LOOK AT
+You have one decent pair
+To call you need 26%
+3 players: someone often has it
+
+A medium bet: 56% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 27 BB
+Raise to 67.5 BB
+All-in 89.5 BB

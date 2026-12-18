@@ -1,0 +1,37 @@
+Placement test
+Stop
+
+Placement test 1 of 15
+
+River · 2 players · pot 111.5 BB · checked to you
+
+4
+♠
+Q
+♥
+8
+♠
+9
+♠
+6
+♣
+7
+♦
+8
+♣
+PREFLOP
+UTG+1 limped, MP raised to 3 BB, HJ called, you (BTN) called, UTG+1 called, 4 folded
+FLOP
+UTG+1 bet 7 BB, MP raised to 17.5 BB, you (BTN) called, 2 folded
+TURN
+MP bet 28 BB, you (BTN) called
+RIVER
+MP checked
+OUR READ
+MP (the bettor) regular 5 in 10
+
+Your play?
+
+Check
+Bet 36.8 BB (33% pot)
+All-in 51.5 BB

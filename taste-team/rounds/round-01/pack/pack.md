@@ -1,0 +1,62 @@
+# Pack index
+
+Images are in this folder; each exists as -phone.jpg (390x844) and -desktop.jpg (1366x768) unless noted. Text of each screen: txt/<name>-<size>.txt. Narrative: walkthrough.md.
+
+- 01-all-tools
+- 01-all-tools-full
+- 01-home-rated-full
+- 01-home-rated-top
+- 01-home-veteran-full
+- 01-home-veteran-top
+- 02-after-roadhero
+- 02-rival-card
+- 02-rival-card-passed
+- 03-table-after-act-reveal
+- 03-table-end-of-hand
+- 03-table-flop-facing-bet
+- 03-table-why-analysis
+- 04-today-after1
+- 04-today-item1-reveal
+- 04-today-item1-spot
+- 04-today-item6-reveal
+- 04-today-last-reveal
+- 04-today-set-end
+- 05-ladder
+- 05-ladder-path
+- 05-ladder-path-full
+- 05-ladder-path-mid-climb
+- 05-rung1-drill-reveal
+- 05-rung1-drill-spot
+- 05-rung1-lesson
+- 05-rung-depends-on-table
+- 06-leaks
+- 06-progress
+- 06-progress-from-trophy
+- 07-concepts-card
+- 07-concepts-entry
+- 07-concepts-list
+- 07-drills-entry
+- 07-quiz-answered (desktop only)
+- 07-quiz-entry
+- 08-checkup-entry-alltools
+- 08-checkup-spot1
+- 08-warmup-entry
+- 09-analysis
+- 09-fresh-first-screen
+- 09-fresh-play-table
+- 09-fresh-screen2-placement-spot1
+- 09-fresh-screen3-first-reveal
+- 09-hands
+- 09-lab
+- 09-library
+- 09-report
+- 09-review
+- 10-settings
+- 10-settings-full
+- 11-placement-spot1 (phone only)
+- 11-placement-spot1-reveal (phone only)
+- 12-placement-result (phone only)
+- 12-placement-road (phone only)
+- 13-home-after-today
+- 13-home-since-last-time-day1
+- 13-home-since-last-time-day4

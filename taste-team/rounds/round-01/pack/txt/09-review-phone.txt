@@ -1,0 +1,79 @@
+Hand review
+
+Your last 30 decisions at both tables, newest first.
+
+MISTAKES IN THESE 30, COSTLIEST FIRST · 11
+Hand 184
+ClubWPT · UTG river Full House, Twos over Sevens
+✗✗ BIG MISTAKE
+Cost 25.5 BB
+vs this table
+You call 44.5
+→ Best fold
+Hand 177
+ClubWPT · BB turn six high, board paired
+✗✗ BIG MISTAKE
+Cost 17.4 BB
+vs this table
+You call 1.5
+→ Best raise to 8.8
+Hand 178
+ClubWPT · SB turn six high, king-high board
+✗✗ BIG MISTAKE
+Cost 9.0 BB
+vs this table
+You call 6
+→ Best raise to 15
+Hand 177
+ClubWPT · BB river six high, board paired
+✗✗ BIG MISTAKE
+Cost 8.2 BB
+vs this table
+You check
+→ Best bet 14.9
+Hand 187
+ClubWPT · BTN river six high, board paired
+✗✗ BIG MISTAKE
+Cost 5.4 BB
+vs this table
+You call 5.5
+→ Best fold
+Hand 185
+ClubWPT · BB turn Two Pair, Sevens & Fours
+✗✗ BIG MISTAKE
+Cost 5.2 BB
+vs this table
+You call 16
+→ Best raise to 56
+Hand 184
+ClubWPT · UTG turn a pair of twos (two pair with the board's pair)
+✗✗ BIG MISTAKE
+Cost 5.2 BB
+vs this table
+You call 10.5
+→ Best fold
+Hand 185
+ClubWPT · BB flop Two Pair, Sevens & Fours
+✗✗ BIG MISTAKE
+Cost 4.4 BB
+vs this table
+You call 9.5
+→ Best raise to 23.8
+Hand 185
+ClubWPT · BB turn Two Pair, Sevens & Fours
+✗ CLOSE, COSTS ~2.0 BB
+Cost 2.0 BB
+vs this table
+You check
+→ Best bet 20.8
+Hand 185
+ClubWPT · BB preflop 74o
+You chose Call.
+Likely mistake vs price Not graded (no table answer was ready), but Balanced folds 100% here and your equity was 28% against a price of 16%. Likely a mistake; no BB price is claimed.
+No BB price: not graded
+Hand 180
+ClubWPT · CO preflop KK
+You chose Fold.
+Likely mistake vs price Not graded (no table answer was ready), but Balanced folds 100% here and your equity was 75% against a price of 28%. Likely a mistake; no BB price is claimed.
+No BB price: not graded
+No mistake: 19

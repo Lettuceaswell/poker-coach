@@ -1,0 +1,40 @@
+Weekly check-up
+Stop
+
+Check-up 1 of 20
+
+River · 2 players · pot 69.5 BB · checked to you
+
+A
+♥
+2
+♦
+7
+♦
+Q
+♠
+5
+♦
+3
+♦
+A
+♦
+PREFLOP
+UTG limped, MP raised to 2 BB, you (BTN) called, BB called, 5 folded
+FLOP
+BB checked, MP bet 4 BB, you (BTN) raised to 13.5 BB, MP called, 1 folded
+TURN
+MP bet 17.5 BB, you (BTN) called
+RIVER
+MP checked
+OUR READ
+MP (the bettor) calling station 4 in 10
+
+A guess: play him as the table average (loose and passive).
+
+Your play?
+
+Check
+Bet 22.9 BB (33% pot)
+Bet 45.9 BB (66% pot)
+All-in 67 BB

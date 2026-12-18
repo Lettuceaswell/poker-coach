@@ -1,0 +1,75 @@
+Today
+Stop
+
+Today item 5 of 13
+
+River · 3 players · pot 22.5 BB · checked to you
+
+5
+♠
+3
+♦
+6
+♥
+6
+♣
+4
+♥
+2
+♦
+J
+♦
+PREFLOP
+UTG+1 limped, MP limped, you (BTN) limped, SB raised to 2 BB, UTG+1 called, MP called, you (BTN) called, 4 folded
+FLOP
+SB checked, UTG+1 checked, MP checked, you (BTN) checked
+TURN
+SB checked, UTG+1 bet 4.5 BB, MP called, you (BTN) called, 1 folded
+RIVER
+UTG+1 checked, MP checked
+OUR READ
+UTG+1 (the bettor) big fish 4 in 10 · passive 9 in 10
+MP big fish 9 in 10
+
+A guess: play him as the table average (loose and passive).
+
+LOOK AT
+You have a monster
+3 players: someone often has it
+
+Your play?
+
+Hint
+Check
+Bet 7.4 BB (33% pot)
+Bet 14.9 BB (66% pot)
+Bet 22.5 BB (100% pot)
+✗
+Mistake
+−1.2 BB
+You check
+→ Best bet two thirds of the pot
+0 lost
+20+ BB lost ▸
+Hand
+2♦
+J♦
+on
+5♠
+3♦
+6♥
+6♣
+4♥
+Straight, six high (a monster)
+Spot
+No bet to you on the river · 3 players
+Because
+Worse hands still call a big bet
+NEXT TIME
+DO
+BET BIG table model
+BUT IF
+you hold only one decent pair or weaker → check
+More: every option in BB, the reads, the habit
+5 of 13
+Next

@@ -1,0 +1,23 @@
+Warm up
+What table are you sitting at?
+Loose table
+Tight table
+
+Players at the table
+
+6 players
+8 players
+9 players
+
+Stakes
+
+0.01/0.02
+0.02/0.05 to 0.10/0.20
+0.20/0.50 up
+
+How long?
+
+3 min
+5 min
+8 min
+Start

@@ -1,0 +1,71 @@
+Today
+Stop
+
+Today item 1 of 13
+
+Flop · 3 players · pot 22.5 BB · you face a bet of 9 BB
+
+10
+♠
+A
+♠
+3
+♥
+J
+♣
+6
+♦
+PREFLOP
+UTG raised to 3 BB, UTG+1 called, CO called, you (BTN) called, 4 folded
+FLOP
+UTG checked, UTG+1 bet 9 BB, 1 folded
+OUR READ
+UTG+1 (the bettor) maniac 3 in 10
+UTG calling station 4 in 10
+
+A guess: play him as the table average (loose and passive).
+
+LOOK AT
+You have no pair (jack high)
+To call you need 29%
+3 players: someone often has it
+
+A big bet: 67% of the pot before the bet. Your play?
+
+Hint
+Fold
+Call 9 BB
+Raise to 22.5 BB
+Raise to 31.5 BB
+✓
+Right
+4 right · +68 BB today
++8.3 BB
+vs calling
+You fold
+· Next best call
+0 lost
+20+ BB lost ▸
+Hand
+J♣
+6♦
+on
+10♠
+A♠
+3♥
+No pair (jack high)
+Spot
+UTG+1's half-pot flop bet · 3 players · 9 to call
+Odds
+Need 29%
+Win 5%
+Because
+24 points short of the price: calling loses chips over time
+NEXT TIME
+DO
+FOLD table model
+BUT IF
+you hold a pair or stronger → call
+More: every option in BB, the reads, the habit
+1 of 13
+Next

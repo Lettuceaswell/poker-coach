@@ -1,0 +1,77 @@
+Lab
+
+Lab: the same solver as live coaching, on spots you choose. River spots solve in about a second; the three-player solve takes a few.
+
+Custom solve
+Bet size, percent of pot
+Board (3, 4 or 5 cards)
+
+Supported boards: a river (5 cards) solves in about a second. A turn (4 cards) or a flop (3 cards) solves every card to come, so it takes a few seconds on a computer and 10-30 s on a phone; progress shows and you can cancel. Sizes 5-300 percent of the pot, pot above 0, stack 1-500 BB.
+
+OOP range
+IP range
+Pot (BB)
+Stack (BB)
+Solve
+Board Kd7c2h9s4d, bet 66 percent of pot, pot 20 BB, stack 60 BB
+OOP: Check 65% Bet 35% AllIn 0%
+78 combos in the acting range, 600 solver iterations
+Node lock, per street
+
+Pick a player and a street, say how often that player bets there, and tap Lock. That decision is held fixed, everything else is re-solved, and you see how the other player responds. Turn and river are separate: fixing one leaves the other solved. Clear lock puts a street back to the free solve. Uses the ranges, pot and stack above on a turn board.
+
+Turn board (4 cards)
+Turn
+OOP
+IP
+bets
+percent
+Lock turn
+Clear lock turn
+River
+OOP
+IP
+bets
+percent
+Lock river
+Clear lock river
+Turn board Kd7c2h9s, bet 66 percent of pot, 100 solver iterations. Turn: free solve; River: free solve.
+Free solve (no lock)
+Turn, OOP acts first: Check 77% Bet 23%
+Turn, IP facing a bet: Fold 40% Call 59% Raise 1%
+Turn, IP after a check: Check 62% Bet 38%
+River 2s after check, check: OOP acts first: Check 58% Bet 42%
+River, IP facing a bet: Fold 43% Call 45% Raise 12%
+River, IP after a check: Check 58% Bet 42%
+Multiway (3-way)
+Spot
+Spot A: K-high dry, hero AhKd
+Spot B: wet board, hero 9h8h
+Spot C: paired board, hero QcQd
+Spot A: K-high dry, hero AhKd
+3-way estimate (Monte Carlo equity vs 2 ranges, not a solve): hero equity 68% of the pot, fair share 33%
+Hero first to act, estimate: Bet 79% Check 21%
+3-way river (no guarantee)
+
+Three players on the river: seat 1 acts first, then seat 2, then seat 3. Solved live in a worker with a fixed 80 iterations (the phone budget), so the same inputs always give the same answer.
+
+Ranges
+Medium ranges (fast)
+Wider ranges (slower)
+Board (5 cards)
+Seat 1 range
+Seat 2 range
+Seat 3 range
+Pot (BB)
+Bet size, percent of pot
+Solve 3-way
+Tap Solve 3-way to solve the three-player river spot.
+Stack depth
+
+Postflop stacks: effective stack at the river start, same board, ranges and pot.
+
+100 BB
+40 BB
+25 BB
+Effective stack 100 BB, pot 20 BB (postflop stacks, river)
+OOP: Check 66% Bet 34% AllIn 0%

@@ -1,0 +1,13 @@
+Quiz
+
+Sample spot: villain bets 10 BB into a 25 BB pot. What share of your range must continue (minimum defense frequency) so that bluffing cannot profit automatically?
+
+Short recall question. This one uses a labeled sample spot.
+
+Hint
+29 percent
+71 percent
+22 percent
+56 percent
+
+0 due today

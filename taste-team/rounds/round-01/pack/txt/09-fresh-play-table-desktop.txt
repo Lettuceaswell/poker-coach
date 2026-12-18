@@ -1,0 +1,73 @@
+ClubWPT
+BB
+HJ
+100
+CO
+100
+BTN
+100
+SB
+99.5
+0.5
+BB
+99
+1
+Preflop
+POT1.5BB
+Min
+2.5x
+3x
+4x
+Pot
+All-in
+Call 1BB
+Raise 2BB
+4
+♦
+5
+♠
+swipe up to fold
+5-4 offsuit
+UTG
+100
+After I act
+Analysis
+Poker Coach
+NLHE 5/10 · 6 players
+Table
+Drills
+Quiz
+Concepts
+Analysis
+Hands
+Progress
+Review
+Report
+Library
+Lab
+Export
+WHY YOU'RE LOSING
+No leaks yet
+Play a few hands without peeking at the coach.
+THIS SESSION
+Hands
+0
+Net
++0.0 BB
+Accuracy
+no graded decisions yet
+Assisted
+0 of 0
+HANDS THIS SESSION
+
+Hands you play appear here. Click one to review it.
+
+Home
+Settings
+Keys
+Coach
+Always
+After I act
+Off
+
+Your turn. The coach opens on this spot once you act.

@@ -1,0 +1,35 @@
+Placement test
+Stop
+
+Placement test 1 of 15
+
+Turn · 3 players · pot 3.5 BB · checked to you
+
+10
+♣
+Q
+♥
+J
+♠
+8
+♠
+9
+♣
+6
+♠
+PREFLOP
+UTG+1 limped, you (BTN) limped, BB checked, 5 folded
+FLOP
+BB checked, UTG+1 checked, you (BTN) checked
+TURN
+BB checked, UTG+1 checked
+OUR READ
+BB casual player 3 in 10 · passive 9 in 10
+UTG+1 big fish 3 in 10 · loose and passive 6 in 10
+
+Your play?
+
+Check
+Bet 1.2 BB (34% pot)
+Bet 2.3 BB (66% pot)
+Bet 3.5 BB (100% pot)
