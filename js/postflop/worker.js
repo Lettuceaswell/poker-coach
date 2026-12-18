@@ -182,7 +182,7 @@ export function createWorkerHandler(post, opts) {
       const mapped = msg.acts ? mapActs(solver, msg.acts) : { path: msg.path || [], approx: false };
       const job = {
         id: msg.id, solver, input, t0, lastPost: t0, lastExploitAt: t0,
-        hands: msg.hands || [], path: mapped.path, approx: mapped.approx,
+        hands: msg.hands || [], path: mapped.path, approx: mapped.approx || !!input.carriedApprox,
         target: input.targetExploit ?? 0.3, maxMs: input.maxMs ?? 15000,
         exploit: null, exploitIter: null, exploitCost: null, iterMs: 0,
         stopped: false, finished: false,
@@ -194,7 +194,7 @@ export function createWorkerHandler(post, opts) {
       const job = jobs.get(msg.id) || finished.get(msg.id);
       if (job) {
         if (msg.hands) job.hands = msg.hands;
-        if (msg.acts) { const m = mapActs(job.solver, msg.acts); job.path = m.path; job.approx = m.approx; }
+        if (msg.acts) { const m = mapActs(job.solver, msg.acts); job.path = m.path; job.approx = m.approx || !!(job.input && job.input.carriedApprox); }
         else if (msg.path) job.path = msg.path;
         if (job.finished) post(snapshot(job, true, 'lookup'));
       }
@@ -203,8 +203,9 @@ export function createWorkerHandler(post, opts) {
       const job = jobs.get(msg.id) || finished.get(msg.id);
       if (!job) { post({ rid: msg.rid, ranges: null }); return; }
       try {
-        const { path } = mapActs(job.solver, msg.acts);
-        post({ rid: msg.rid, ranges: [job.solver.rangeAt(path, 0), job.solver.rangeAt(path, 1)] });
+        const { path, approx } = mapActs(job.solver, msg.acts);
+        // D32: a line snapped to the tree (or carried from one) stays "approx" on the next street
+        post({ rid: msg.rid, ranges: [job.solver.rangeAt(path, 0), job.solver.rangeAt(path, 1)], approx: !!approx || !!(job.input && job.input.carriedApprox) });
       } catch (e) { post({ rid: msg.rid, ranges: null, error: String(e.message || e) }); }
     } else if (msg.cmd === 'detail') {
       const job = jobs.get(msg.id) || finished.get(msg.id);

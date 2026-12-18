@@ -426,7 +426,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const great = tier === 'right' && D && !movedOther(D) && D.edgeBB != null && D.edgeBB >= BIG_MISTAKE_BB && D.kind === 'post' && famOf(D.pick.key) !== 'f' && !/assisted/i.test(state); // the coach helped: right, but no Great
   const toss = tier === 'close' && /^Too close to call/.test(String((g && g.label) || '')); // D24: the numbers can't split the two plays
   const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : toss ? { icon: '≈', word: 'Too close to call' } : TIER[tier];
-  const cost = toss ? '' : cost0;
+  const cost = toss ? '' : (tier === 'mistake' || tier === 'big') && cost0 && /at least/.test(String((g && g.label) || '')) ? `at least ${cost0}` : cost0; // D20
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
   const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`

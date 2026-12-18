@@ -334,7 +334,7 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
-      const g = BRV.gradeOptions(pk, ch), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
+      const g = BRV.gradeOptions(pk, ch, undefined, { street: sp.street }), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
       let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const stale = !!sp.stale; // D16: priced on an older table model: shown as practice, never graded or booked
       const unscored = it.review === 'missed' || stale; // B-018 (drills lane): an in-session return is practice, kept apart from the score
@@ -351,7 +351,7 @@ export function installClubLessons(ctx) {
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
       const hab = spotHabit(sp.leak, sp.pick); // HEAL A-SHIP2: the habit named from this spot's answer (a right call is never called the leak)
-      const [word, cls] = tier === 'close' && g.label ? [g.label, 'y'] : BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
+      const [word, cls] = tier === 'close' && g.label ? [g.label, 'y'] : tier === 'mistake' && g.label ? [g.label, 'r'] : BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
       // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason
       // and the next-time rule, all from the Decider (reason.js); the old lines stay as the fallback (rz is computed above, with the row)
       if (rz) br.reason.text = rz.line; // the numbers block quotes the same line (no baked canned text)

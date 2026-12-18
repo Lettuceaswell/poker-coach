@@ -1577,7 +1577,7 @@ function meter(lv) {
 
 const ESTIMATE_NOTE = '<p class="dim" data-estimate>This answer is an estimate: few solved hands reach this spot, or it only maps approximately.</p>';
 function tag(sp) {
-  if (sp.solved) { const pv = G.balancedProvenance(sp); return pv.kind === 'early' ? ' <em data-early-solve>early solve</em>' : pv.kind === 'reply' ? ' <em data-reply>best reply for your hand</em>' : ''; } // B-211, B-199
+  if (sp.solved) { const pv = G.balancedProvenance(sp); return pv.kind === 'early' ? ' <em data-early-solve>early solve</em>' : pv.kind === 'reply' ? ' <em data-reply>best reply for your hand</em>' : pv.kind === 'estimate' ? ' <em data-estimate>estimate, rough ranges</em>' : pv.label !== 'Balanced' ? ` <em data-prov-note>${pv.label.replace(/^Balanced \((.*)\)$/, '$1').toLowerCase()}</em>` : ''; } // B-211, B-199
   if (sp.estimateSpot) return ' <em data-estimate>estimate, rough</em>';
   if (sp.three) return ' <em>≈ 3-way solve</em>';
   if (sp.estimate) return ` <em>≈ ${sp.why}</em>`;
@@ -1648,7 +1648,8 @@ function grade(type, toChips) {
   if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined) && !brLive) return;
   const potBB = game.totalPot / BB;
   // HEAL W1-GRADE: one scale (js/grade.js). Balanced by EV loss when the solve gives values, frequency as the tie-break (B-255)
-  const bG = G.balancedGrade({ mix: sp.bal || sp.mix, chosen: t, values: sp.values || null, exploit: sp.live && sp.live.exploit != null ? sp.live.exploit : null, pot: potBB, unreached: sp.unreached, street: game.street });
+  let bG = G.balancedGrade({ mix: sp.bal || sp.mix, chosen: t, values: sp.values || null, exploit: sp.live && sp.live.exploit != null ? sp.live.exploit : null, pot: potBB, unreached: sp.unreached, street: game.street });
+  if (G.isRoughLive(sp.live)) bG = G.gradeLoss({ none: 'rough' }); // D29/D31: a solve on guessed ranges never grades
   let bword = bG.word, bcls = bG.cls, chip = bG.label, gWhy = bG.tier === 'none' ? bG.why : null;
   let word = bword, cls = bcls, poolRec = null, brG = null;
   // no table answer was ready: nothing to grade against yet. Acted while it was still working (B-005): a visible "Not graded" chip,
@@ -1661,7 +1662,7 @@ function grade(type, toChips) {
   if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: the chosen option graded vs the shown pick
     // one shared rule (br-view gradeBr -> grade.js, B-003/B-252): the chip, the leak record (club-post isMistake) and the review read the same tier.
     // An off-menu size is priced between the two nearest priced sizes and marked est (B-101).
-    brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB, { pot: potBB });
+    brG = BRV.gradeBr(sp.br, type, (toChips || 0) / BB, { pot: potBB, street: game.street });
     if (brG) { word = brG.word; cls = brG.cls; chip = brG.label; gWhy = null; }
   }
   if (isClub() && sp.tbl) {
@@ -1678,7 +1679,7 @@ function grade(type, toChips) {
   // B-215: the Balanced mix in words, sizes named, "how often the solver does it"
   const pv = G.balancedProvenance(sp);
   const solver = G.mixWords(sp.mix, { pot: potBB, cur: game.legal().toCall > 0 ? game.currentBet / BB : 0 });
-  const balLab = pv.kind === 'solved' || pv.kind === 'none' ? 'Balanced' : pv.label;
+  const balLab = pv.kind === 'none' ? 'Balanced' : pv.label; // D22/D30/D29/D5: the label says what kind of answer it is
   // HEAL W2-DECIDER: the Decider's lines for this choice. Preflop (B-245): the hand group + seat + table rule on every chip;
   // postflop (B-244): a graded Mistake carries its next-time rule under the chip.
   let rs = null, chipLine = '';
@@ -1742,7 +1743,7 @@ function lateGrade(job, r, spot) {
   const gated = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r, hclass: L.tg.hclass });
   const why = gated || (spot && sanityGate(spot, r));
   if (why) { rec.lateWithheld = why; if (gated && r.price) rec.wprice = r.price; H.lateGraded(rec, false); return; } // B-098: trust-gate only (a sanity-gated answer's price is not trusted)
-  const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot });
+  const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot, street: L.tg.street });
   if (!g) return;
   const word = g.word, cls = g.cls;
   rec.grade = word; rec.gcls = cls; rec.answerKind = 'table'; rec.quality = 'table'; rec.lateGraded = true;
@@ -1801,6 +1802,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (assisted) rec.assisted = true;
   if (autoPlayed) rec.auto = true; // R1 B-008 (table lane): played itself, never his choice
   if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
+  if (G.isRoughLive(sp.live)) rec.rough = true; // D29/D31: Balanced from guessed ranges, never graded (review included)
   if (sp.unreached) { rec.unreached = true; rec.estimate = true; } // B-021: placeholder mix: kept in the hand, out of every leak and chance
   if (L.toCall > 0) {
     // who bet what, so a later review can describe the spot

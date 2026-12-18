@@ -32,19 +32,32 @@ let rid = 0;
 let current = null;   // { id, key, heroSide }
 const started = new Map(); // key (hand:street) -> id
 const forcedSet = new Set(); // keys whose solve had his hand forced in (outside the range the solve plays)
+const roughSet = new Set(); // D29: keys whose solve started from guessed ranges; ranges carried from it stay guesses
 
 function ensureWorker() {
   if (worker) return worker;
   worker = new Worker(new URL('./postflop/worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = (e) => {
     const m = e.data;
-    if (m.rid !== undefined) { pendingRanges.get(m.rid)?.(m.ranges !== undefined ? m.ranges : m); pendingRanges.delete(m.rid); return; }
+    if (m.rid !== undefined) { const v = m.ranges !== undefined ? m.ranges : m; if (v && m.ranges && m.approx) v.approx = true; pendingRanges.get(m.rid)?.(v); pendingRanges.delete(m.rid); return; }
     if (current && m.id === current.id) onSolveUpdate(m, current);
   };
   return worker;
 }
 
 export function setUpdateHandler(fn) { onUpdate = fn; }
+
+// D32: zero the smallest weights while what is dropped stays within `share` of the range's total mass (in place)
+export const TAIL_SHARE = 0.001;
+export function cutTail(w, share = TAIL_SHARE) {
+  let tot = 0; const idx = [];
+  for (let i = 0; i < w.length; i++) if (w[i] > 0) { tot += w[i]; idx.push(i); }
+  if (!(tot > 0)) return w;
+  idx.sort((a, b) => w[a] - w[b]);
+  let cut = 0;
+  for (const i of idx) { if (cut + w[i] > share * tot) break; cut += w[i]; w[i] = 0; }
+  return w;
+}
 
 // B-199: for a forced-in hand, the raw average mix is withheld (probs null: the app keeps its estimate) and replaced by the best
 // reply from the option values once the solve is past its noisy start; re-asked at most every 1.5 s and once more when it finishes.
@@ -130,6 +143,7 @@ export async function request(game, heroSeat, strat) {
     });
   }
   let source = 'solver';
+  const carriedApprox = !!(ranges && ranges.approx); // D32: the previous street's line was snapped to the tree
   if (!ranges) {
     const { ranges: pre, quality } = preflopRanges(game, strat);
     source = quality === 'solver' ? (prev ? 'narrowed' : 'solver') : 'rough';
@@ -140,9 +154,12 @@ export async function request(game, heroSeat, strat) {
     });
   } else {
     ranges = ranges.map(w => Float32Array.from(w));
+    if (roughSet.has(`${game.handNo}:${prev}`)) source = 'rough'; // D29: a solve carried from guessed ranges is still a guess
   }
-  // drop near-zero weights: they barely change the answer but slow the solve a lot
-  for (const w of ranges) for (let i = 0; i < 1326; i++) if (w[i] < 0.02) w[i] = 0;
+  if (source !== 'solver') roughSet.add(key);
+  // drop near-zero weights: they barely change the answer but slow the solve a lot. D32: a relative cut that keeps 99.9% of each
+  // range's mass (an absolute 0.02 cut dropped up to 7.4% on rare river lines)
+  for (const w of ranges) cutTail(w, TAIL_SHARE);
   // the hero's own hand must be in their range for the solver to report it
   const hr = ranges[heroSide];
   if (!(hr[heroCombo] > 0.02)) { hr[heroCombo] = 0.02; forcedSet.add(key); if (current.id === id) current.forced = true; } // B-199: his hand is off the range
@@ -159,6 +176,7 @@ export async function request(game, heroSeat, strat) {
   const input = {
     board: game.board.slice(), pot, stack, ranges, sizes,
     maxMs: MAX_MS[game.street], targetExploit: 0.3,
+    ...(carriedApprox ? { carriedApprox: true } : {}),
   };
   // ClubWPT table only (game.rake set): the winner pays 5% capped by stake, floored to whole chips, as the table engine does. 6-max stays unraked.
   if (game.rake && game.rake.pct > 0) input.rake = { pct: game.rake.pct, capBB: game.rake.capBB, chipBB: 1 / bb };

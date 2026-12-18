@@ -38,6 +38,7 @@ export const WHY = {
   insane: 'the numbers failed a check',
   estimate: 'no table answer was ready',
   offmenu: 'your size is far off every size we price',
+  rough: 'rough ranges: an estimate, not a solve',
 };
 
 const bbStr = (x) => `${r1(x).toFixed(1)} BB`;
@@ -65,10 +66,12 @@ export function gradeLoss(o = {}) {
   const bb = priced ? (tier === 'best' ? 0 : r1(loss)) : null;
   const word = tier === 'mistake' && sizeOnly ? 'Mistake: size' : WORDS[tier];
   const range = tier === 'close' ? closeRange(o, loss) : null;
-  const label = tier === 'mistake' ? (priced ? `${word} −${bbStr(bb)}` : `${word} · no BB price`) : tier === 'close' ? `${word} · ${range}` : word;
+  // D20: a flop/turn table answer plays his later streets by a heuristic, so its BB is a lower bound: "at least"
+  const label = tier === 'mistake' ? (priced ? `${word} ${o.atLeast ? 'at least ' : ''}−${bbStr(bb)}` : `${word} · no BB price`) : tier === 'close' ? `${word} · ${range}` : word;
   return { tier, word, cls: CLS[tier], bb, why: tier === 'close' ? 'the two plays are too close for the numbers to split' : est ? 'estimate: your size is between two sizes we price' : null, label, sizeOnly, est, priced, ...(range ? { range } : {}) };
 }
 export const isMistakeTier = (t) => t === 'mistake';
+export const atLeastStreet = (street) => street === 'flop' || street === 'turn'; // D20
 // D24: what a Too-close-to-call step could cost, as a range ("0 to 23 BB"). o.lossLo / o.lossHi when the caller has the bands.
 function closeRange(o, loss) {
   const lo = Math.max(0, r1(o.lossLo ?? 0)), hi = Math.max(r1(o.lossHi ?? loss), r1(loss));
@@ -140,9 +143,20 @@ export const balancedIsMistake = (rec) => balancedGrade(rec).tier === 'mistake';
 // solved: a measured exploitability at or under PRICE_EXPLOIT (1% of the pot; the same bar the BB price needs).
 // early:  no measurement yet (every depth-limited flop) or above the bar. The label says so; numbers stay visible.
 // reply:  his hand is outside the range the solve plays here, so the answer is the best reply for his exact hand (B-199).
+// D22/D30/D29/D31/D5 (PROOF wording batch, 2026-12-18): the label says what kind of answer it is.
+//   rough:  a live solve on guessed ranges (limper's Chen range, off-size raise, or carried from one) is an estimate, never graded
+//   lib:    an overnight flop solve has no river betting (D7) -> "Balanced (no river betting)"; a limp/iso line is solved on the
+//           table's preflop ranges for both players (D30) -> "Solved from the table's preflop ranges"
+//   multi:  3+ players has no safe equilibrium (D5) -> "Self-play answer", never "unbeatable" or "GTO"
+export const ROUGH_LABEL = 'Estimate (rough ranges)', LIB_LABEL = 'Balanced (no river betting)', LIB_LIMP_LABEL = "Solved from the table's preflop ranges", MULTI_LABEL = 'Self-play answer';
+export const isLimpLine = (line) => /-(LMP|ISO)/.test(String(line || ''));
+export const isRoughLive = (live) => !!live && !live.lib && (live.source === 'rough' || live.source === 'narrowed');
 export function balancedProvenance(sp) {
   if (!sp) return { kind: 'none', label: 'Balanced' };
   const live = sp.live;
+  if (isRoughLive(live)) return { kind: 'estimate', label: ROUGH_LABEL, iter: live.iter ?? null, exploit: live.exploit ?? null };
+  if (live && live.lib) return { kind: 'solved', label: isLimpLine(sp.lib && sp.lib.line) ? LIB_LIMP_LABEL : LIB_LABEL, iter: live.iter ?? null, exploit: live.exploit ?? null, depthLimited: true };
+  if (sp.three) return { kind: 'multi', label: MULTI_LABEL };
   if (live && live.reply) return { kind: 'reply', label: 'Balanced (best reply for your hand)', iter: live.iter ?? null, exploit: live.exploit ?? null };
   if (live && !live.pending && !live.error && live.iter != null) {
     const solved = typeof live.exploit === 'number' && live.exploit <= PRICE_EXPLOIT;
@@ -201,9 +215,10 @@ export function recordGrade(d) {
   let table = null, balanced = null;
   if (d.br && typeof d.br.lossBB === 'number' && d.br.chosen != null) {
     const sizeOnly = /^(bet|raise):/.test(d.br.pick) && /^(bet|raise):/.test(d.br.chosen) && d.br.chosen !== d.br.pick;
-    table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close });
+    table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close, atLeast: atLeastStreet(d.street) });
   }
   if (d.unreached) balanced = gradeLoss({ none: 'unreached' });
+  else if (d.rough) balanced = gradeLoss({ none: 'rough' }); // D29/D31
   else if (d.gcls === 'n' && !d.br) balanced = gradeLoss({ none: d.early ? 'early' : d.lateWithheld ? 'untrusted' : 'estimate' });
   else if (d.mix && d.mix.length && d.chosen) balanced = balancedGrade(d);
   return { table, balanced };

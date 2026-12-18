@@ -110,6 +110,14 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-18 Say what each answer is (ROADMAP A PROOF, DECISIONS wording batch D5 D20 D22 D29 D30 D31 D32, CACHE v133)
+- **Number it moves:** answers labelled with what they really are; fewer grades from guessed ranges.
+- D22: an overnight library flop says **Balanced (no river betting)**. D30: a limp/iso library line says **Solved from the table's preflop ranges**. D5: the 3-way river chip says **Self-play answer**.
+- D29 + D31: `js/ranges.js` marks preflop ranges rough when a limper's Chen range was used or a raise is off the tree's size (coach.js's 0.6–1.6 test); `js/postflop-coach.js` keeps a solve carried from rough ranges rough. Such a live solve shows **Estimate (rough ranges)**, the Balanced grade is Not graded (`rough`), the record carries `rough` (review and Mistakes filter skip it).
+- D20: a flop/turn table grade's BB reads **at least** (chip, drills, check-up, late grade, review, Why verdict bar). Ladder rows still print the plain BB.
+- D32: the range cut is relative (`cutTail`, keeps 99.9% of mass; was an absolute 0.02 that dropped up to 7.4% on rare river lines); a snapped line's `approx` carries to the next street (worker `carriedApprox`).
+- Tests: run8-grade, r1-grading, proof-fix, r1-sessions, rating, exams, warmup, run6-leak, replay-explain, coach-test, r1-review, history, multiway-narrow, threeway, offtree, postflop --quick, run7-mode, keep-result, face-keep, review-shots, edge, coach-off pass; text-shots 5/5, 0 breaks ("Big mistake at least −3.1 BB"). run7-answers (6), limp-browser (throws), run8-small (1, gold on progress stats) fail identically on clean HEAD.
+
 ## 2026-12-18 Too close to call (ROADMAP A PROOF, DECISIONS D24, CACHE v132)
 - **Number it moves:** rated decisions graded on evidence. A wrong-looking answer whose 95% range reaches the pick's range, with a point loss over the Fine bar and under 3 BB, now grades **Too close to call** (amber, "costs 0 to N BB", "Not a miss"). It never counts as a leak mistake, a Ladder miss, or a Table Rating move (drills, Today, placement, check-up all skip it as "too close to call"). From 3 BB it stays a Mistake whatever the ranges (Levi's B-004 a, the AJ value-raise case).
 - On the shipped data: 158 of 1,608 drill wrong-answer options and 65 of 852 check-up options move from red to amber (DECISIONS counted 340 / 246 without the 3 BB cap).

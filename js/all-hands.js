@@ -73,7 +73,7 @@ function balancedBB(d) {
 export const LIKELY_TOP = 0.9, LIKELY_EQ_SHARE = 0.5;
 export function gradeOf(d) {
   let balanced = null, table = null;
-  if (d.mix && d.mix.length && !isClubPost(d) && (d.quality === 'exact' || d.quality === 'solved') && d.estimate !== true) {
+  if (d.mix && d.mix.length && !isClubPost(d) && (d.quality === 'exact' || d.quality === 'solved') && d.estimate !== true && !d.rough) { /* D29/D31: rough ranges never count */
     balanced = { word: d.grade, cls: d.gcls, mistake: d.gcls === 'r', bb: balancedBB(d) };
   }
   if (isClubPost(d) && d.br && d.answerKind === 'table' && d.estimate !== true) {

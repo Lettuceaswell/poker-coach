@@ -28,6 +28,7 @@ export function preflopRanges(game, strat) {
   for (let i = 0; i < game.players.length; i++) if (!game.players[i].out) out.set(i, new Float32Array(169).fill(1));
   let node = tree?.nodes[0];
   let rough = !strat || !tree;
+  let guessed = false; // D29 / D31: a limper's Chen range or an off-size raise read as the tree's size: an estimate, not a solve
   for (const h of game.history) {
     if (h.street !== 'preflop') break;
     if (rough || !node || node.term) { rough = true; break; }
@@ -38,13 +39,14 @@ export function preflopRanges(game, strat) {
     if (ai < 0) {
       // limp / extra caller: their range is unknown to the tree; mark rough and skip as a fold for walking
       const w = out.get(h.seat);
-      const fallback = chenRange(want === 'r' ? 9 : 6);
+      const fallback = chenRange(want === 'r' ? 9 : 6); guessed = true;
       for (let c = 0; c < 169; c++) w[c] *= fallback[c];
       ai = node.acts.findIndex(x => x.t === (want === 'r' ? 'c' : 'f'));
       if (ai < 0) { rough = true; break; }
       node = tree.nodes[node.acts[ai].next];
       continue;
     }
+    if (want === 'r' && node.acts[ai].to > 0) { const ratio = h.amount / game.bb / node.acts[ai].to; if (ratio < 0.6 || ratio > 1.6) guessed = true; } // coach.js's off-size test
     const w = out.get(h.seat);
     const off = strat.offsets[node.id], k = node.acts.length;
     for (let c = 0; c < 169; c++) {
@@ -62,7 +64,7 @@ export function preflopRanges(game, strat) {
       out.set(seat, raised ? chenRange(8) : called ? chenRange(5) : chenRange(-5));
     }
   }
-  return { ranges: out, quality: rough ? 'rough' : 'solver' };
+  return { ranges: out, quality: rough || guessed ? 'rough' : 'solver' };
 }
 
 // Expand 169-class weights to 1326 combo weights, removing dead cards.

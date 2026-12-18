@@ -82,13 +82,13 @@ export function tierLabel(tier, lossBB, sizeOnly = false, pot) {
   return [typeof lossBB === 'number' && bb > 0 ? `${w} −${bb.toFixed(1)} BB` : w, 'r'];
 }
 // grade two option rows {key, bb, lo, hi}: the pick and the chosen one. pot (BB) optional.
-export function gradeOptions(pk, ch, pot) {
+export function gradeOptions(pk, ch, pot, { street } = {}) {
   if (!pk || !ch) return null;
   const same = pk.key === ch.key, lossBB = same ? 0 : Math.max(0, pk.bb - ch.bb);
   const overlap = !same && typeof ch.hi === 'number' && typeof pk.lo === 'number' && ch.hi >= pk.lo;
   const sizeOnly = !same && keyAction(pk.key).t === 'r' && keyAction(ch.key).t === 'r';
   const lossLo = overlap ? Math.max(0, pk.lo - ch.hi) : null, lossHi = overlap && typeof ch.lo === 'number' && typeof pk.hi === 'number' ? Math.max(0, pk.hi - ch.lo) : null;
-  const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est, overlap, lossLo, lossHi });
+  const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est, overlap, lossLo, lossHi, atLeast: G.atLeastStreet(street) });
   return { tier: legacyTier(g.tier), lossBB: g.bb ?? +lossBB.toFixed(2), close: overlap, mistake: g.tier === 'mistake', word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: g.est, ...(g.range ? { range: g.range } : {}) };
 }
 // the table chip's [label, class] for a gradeBr result (one BB number per verdict: the loss vs the pick, in the label)
@@ -103,7 +103,7 @@ export function gradeBr(br, type, toBB, opts = {}) {
   const pk = pickOption(br), ch = chosenValue(br, type, toBB);
   if (!ch) return null;
   const pot = opts.pot ?? br.pot;
-  const g = gradeOptions(pk, ch, pot);
+  const g = gradeOptions(pk, ch, pot, { street: opts.street ?? br.street });
   return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: g.lossBB, close: g.close, tier: g.tier, mistake: g.mistake,
     pickLo: +pk.lo.toFixed(3), chosenHi: +ch.hi.toFixed(3), word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: !!ch.est, offTree: !!ch.offTree,
     ...(ch.offTree ? { chosenLabel: ch.label, between: ch.between } : {}), ...(pot != null ? { pot: +(+pot).toFixed(1) } : {}) };
