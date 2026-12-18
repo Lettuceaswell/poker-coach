@@ -239,7 +239,7 @@ export function installClubLessons(ctx) {
     for (const r of R) if (r.miss) { const k = r.post ? (LEAK_SHORT[r.leak] || 'Postflop') : r.lesson === 'refresher' ? 'Read the table' : r.name; by[k] = (by[k] || 0) + 1; }
     const seen = new Set(), misses = R.filter(r => r.miss || r.tier === 'close').filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
     const cardsRow = (r) => (r.board && r.board.length ? `<div class="rv-cards" data-miss-cards><div class="drill-board">${r.board.map(cardH).join('')}</div><div class="drill-cards">${(r.hand || []).map(cardH).join('')}</div></div>` : '');
-    const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? 'Too close to call' : 'Miss'}</span> ${esc(r.head || r.what)}${r.tier === 'close' && r.range ? ` <span class="rv-cost small dim">${esc(r.range)}</span>` : r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
+    const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? (r.dep ? 'Depends on the table' : 'Too close to call') : 'Miss'}</span> ${esc(r.head || r.what)}${r.tier === 'close' && r.range ? ` <span class="rv-cost small dim">${esc(r.range)}</span>` : r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
       ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p>${r.next ? `<p class="small why-next" data-next>${esc(r.next)}</p>` : ''}</details>`).join('');
     const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
     const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
@@ -334,7 +334,10 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
-      const g = BRV.gradeOptions(pk, ch, undefined, { street: sp.street }), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
+      const g0 = BRV.gradeOptions(pk, ch, undefined, { street: sp.street });
+      // D21 (as the Ladder's E013 marks): on a "depends on the table" spot the play its read names is amber, never red: a read, not a firm answer
+      const td = sp.tableDep, fk = (k) => String(k).split(':')[0], readPlay = !!td && g0.mistake && fk(ch.key) !== fk(pk.key) && (fk(ch.key) === td.alt || (!td.firm && fk(ch.key) === td.from));
+      const g = readPlay ? { ...g0, tier: 'close', mistake: false, cls: 'y', label: 'Depends on the table', range: null } : g0, tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
       let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const stale = !!sp.stale; // D16: priced on an older table model: shown as practice, never graded or booked
       const unscored = it.review === 'missed' || stale; // B-018 (drills lane): an in-session return is practice, kept apart from the score
@@ -343,7 +346,7 @@ export function installClubLessons(ctx) {
       const out = stale ? { first: false, fixed: null, retired: false } : S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, close: tier === 'close', lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
         : PD.answerSlot(S.sess, it, { key: ch.key, mistake, close: tier === 'close', loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
       if (sure && !stale) PD.noteSure(sure, !mistake);
-      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
+      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), ...(readPlay ? { dep: true } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
       (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (mistake) x.classList.add('chosen-wrong'); } if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
@@ -364,7 +367,7 @@ export function installClubLessons(ctx) {
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
       if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
-      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
+      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? sp.watch || '' : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
       // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
       const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;

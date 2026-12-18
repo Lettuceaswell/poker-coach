@@ -417,13 +417,14 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
   let fixed = out.fixed || null;
   if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && (!mi.offered || mi.offered.includes(String(a.key).split(':')[0])) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
+  if (a.close) fixed = null; // D21/D24: an amber answer (too close to call, or the table read's play) is not a miss, but not "played it right" either
   // the rating moves only on a first-sight answer to a rated spot (drill spots are trust-gated at build; a hint shows the method,
   // never the answer, so it still counts, as on Lichess)
   // v9 gauge (2026-12-14): only policy-balanced sets move it; focused drills and the warm-up are practice
   const rkind = slot.rkind || S.rkind || 'drill';
   // a close spot (any answer within the noise) says nothing about skill: graded and scheduled, never rated (v9 gauge, 2026-12-14)
   // D24: an answer too close to call (the pick's range reaches it) is neither right nor wrong for the rating
-  const rating = RATED_KINDS.includes(rkind) && !sp.close && !a.close ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: sp.close ? 'close spot' : a.close ? 'too close to call' : 'practice set' };
+  const rating = RATED_KINDS.includes(rkind) && !sp.close && !sp.tableDep && !a.close ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: sp.close ? 'close spot' : sp.tableDep ? 'depends on the table' : a.close ? 'too close to call' : 'practice set' }; // D21
   return { ok, first, fixed, retired: !!out.retired, rating };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the

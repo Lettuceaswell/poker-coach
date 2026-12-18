@@ -111,6 +111,13 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 The browser tools use playwright-core with `/usr/bin/chromium`. Long solves run under `systemd-run --user`; sessions kill background shells.
 
+## 2026-12-18 Depends on the table, rated sets (ROADMAP A PROOF, DECISIONS D21, CACHE v137)
+- **Number it moves:** rated decisions that are firm across the plausible pool. `node tools/mark-rated-dep.mjs [--jobs 12] [--check]` runs the E015 engine check (poolbr `depCheck`, tight/loose pools) over data/postflop-club-drills.json and data/checkup-spots.json (about 4 min on 12 cores, cache + summary in research/optimal/experiments/e018-rated-dep/). Marked: **238 of 679 drill spots, 122 of 375 check-up spots** (`tableDep` + `watch`, the Ladder's shape, `src: 'engine'`).
+- Marked spots leave the rated sets: `rating-ui.js usable()` (placement + weekly check-up never draw them), `club-post-drills.js answerSlot` skips the rating ("depends on the table"). In drills the read's play grades amber **Depends on the table** with the watch line; the session list says the same.
+- Fix (D21 + D24): an amber answer no longer earns "Fixed it … this time you played it right".
+- js/model.js APP_VERSION had lagged at 131 behind sw.js CACHE (v132–v136); bumped both to 137 (data-invariant-test D5).
+- Tests: rating-ui, rating, exams, edge, r1-sessions, warmup, road, run8-grade, r1-grading, proof-fix, history, chase, keep-result, run6-reward, run8-drills --part data pass. reads-test (1, six reason/read mismatches) fails identically on clean HEAD. Phone + desktop drill reveal shots checked.
+
 ## 2026-12-18 Say what each answer is (ROADMAP A PROOF, DECISIONS wording batch D5 D20 D22 D29 D30 D31 D32, CACHE v133)
 - **Number it moves:** answers labelled with what they really are; fewer grades from guessed ranges.
 - D22: an overnight library flop says **Balanced (no river betting)**. D30: a limp/iso library line says **Solved from the table's preflop ranges**. D5: the 3-way river chip says **Self-play answer**.
