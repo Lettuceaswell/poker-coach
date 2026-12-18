@@ -588,3 +588,35 @@ Focus: the morning after a losing ClubWPT night. Levi: "I approve all." Build or
 6. **I-292 Lose the Least** (wildcard, C): spots where every play loses get a header and reworded reveal; EV counted from the start of the hand so fold shows chips already in. Grades unchanged.
 Direction answers (judge's leans, Levi approved the page with them as defaults): the pot pictures are optional after "Lost"; the Mimic shows the fix's worth before any raw BB per 100.
 Rejected: none. 67 others in the cellar (taste-team/ledger.md).
+
+## Taste-Team round 4 (2026-12-18; taste-team/rounds/round-04/)
+Focus: what only we know, worth more than the priciest solver. Levi: "I approve all." Build order as the head judge set it.
+1. **I-360 Too Close To Call** (A): on library-backed reveals, after he acts, two overlapping EV bars and "too close to call", sized from that file's own stamped % of pot; no stamp, no band.
+2. **I-376 Win If Right, Cost If Wrong** (A, vs this table): on the 40 "depends on the table" Ladder spots, one after-act line with two BB numbers from E013 (pool as modelled vs tightest pool tested); never compared with the Balanced answer.
+3. **I-406 Write It, Then Get It Signed** (A, C): three-dropdown rule writer at set end, checked nightly across the 24 pool versions; outcomes include "Not enough solved spots to sign"; "My signed rules" on Progress; out of the Table Rating.
+4. **I-378 The Doubt Has An Address** (A, F): the Why card re-cut into five fixed rows (board, betting, who's in, Balanced, this table), each with a sure / lean / unsure dot; Balanced and vs-this-table never share a dot.
+5. **I-341 The Engine Pays Its Fines** (A): version stamp on every ledger row ships first (time-critical); later a monthly page listing answers that changed after he was graded, priced through noise.js.
+6. **I-402 Played Out To The River** (D, A): spare nights re-solve 30 stamped BTN-BB-SRP flops at full depth; "Played out: held / changed"; changes go through accept.js, old version kept.
+7. **I-395 The Last Stage Has No Key** (wildcard, E): top-stage exam on 12 frozen spots nobody has solved yet, graded next morning out of the spots that settled.
+Direction answers (judge's leans): near-ties inside the engine's error count as Fine for live grades; frozen exams unchanged until their next freeze. Wrong old answers are listed and priced; old grades and the rating stand.
+Rejected: none. Others in the cellar (taste-team/ledger.md).
+
+## Taste-Team round 5 (2026-12-18; taste-team/rounds/round-05/)
+Focus: thumb-only, one-handed table feel (Phase F; no grade changes). Levi: "I approve all." Build order as the head judge set it.
+1. **I-422 The Hand Tray Never Moves** (F): every study screen's answer row in one bottom tray at the same y, above the safe area; Stop moves to a bottom corner; table row only with 0 table-shots breaks.
+2. **I-445 The Park Notch** (F): pull down past 120 px on the felt (Space-hold on desktop) parks the hand face down; pull up resumes; ledger writes unchanged.
+3. **I-478 The Turn Knocks Its Price** (F): a knock / light clicks / stack drop keyed to the call price, only when his buttons light; edge glow + one tick in silent mode (with I-440).
+4. **I-439 Snap Deal** (F): after a swipe-fold the next hand deals at once; the old hand plays out in memory and stays as a one-line ghost at the top that opens the same review panel.
+5. **I-424 Drag The Bet Onto The Felt** (F, with I-430): **Levi: press any size chip (2.5BB or any preset, and Raise itself) and drag it onto the felt; release commits that size in one motion, no second tap.** Drag back cancels; one tick per size stop; ghost chip obeys table rules T2–T4; plain tap keeps today's raise sheet; 0 table-shots breaks.
+6. **I-427 Four Keys, Every Room** (F): keys 1–4 and gamepad face buttons map to the tray's four slots everywhere; "more" opens sizes as four slots so Min and All-in stay reachable. Ships after I-422.
+7. **I-450 Same Chairs When You Come Back** (wildcard, F): the same faces in the same chairs on return.
+Direction answers (judge's leans): Snap Deal's old hand is a one-line ghost at the top, a tap opens the same review panel. Back arrow and backgrounding auto-park the hand; the next Play the same day opens it Parked; it never times out into a fold.
+Rejected: none. Others in the cellar (taste-team/ledger.md).
+
+## Learning aids audit (Levi playtest, 2026-12-17)
+All optional aids now sit together in Settings under "Learning aids (optional)". Verdicts:
+- Coach answer (Always / After I act / Off): KEEP. The core feedback loop (immediate, specific feedback).
+- Orbit review: KEEP, FIXED. It never fired at the loose table (closeOrbitIfDue skipped ClubWPT hands). On = opens between hands after his BB hand; Auto = a home card from stage 2.
+- Calibration: KEEP, inside the orbit review only (calibration training); no table interruption.
+- Read the table: OPT-IN, Off by default. A modal every 3 orbits interrupted play to train a side skill; his priority is postflop decisions. Comes back on only by his choice.
+- Auto-fold, Turn-order highlight: KEEP as convenience aids, unchanged.

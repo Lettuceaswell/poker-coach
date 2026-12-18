@@ -7843,8 +7843,10 @@
     "T10"
    ],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Direction answer (judge's lean, 2026-12-18): wrong old answers are listed and priced; old grades and the rating stand. Ledger version stamp ships early."
+   ],
    "finalRound": 4
   },
   {
@@ -8294,8 +8296,10 @@
     "T12"
    ],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Direction answer (judge's lean, 2026-12-18): inside the engine's error counts as Fine for live grades; frozen exams unchanged until their next freeze."
+   ],
    "finalRound": 4
   },
   {
@@ -8663,7 +8667,7 @@
    "branch": "Depends on who's there",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 4
   },
@@ -8708,7 +8712,7 @@
    "branch": "Where the answer comes from",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 4
   },
@@ -9093,7 +9097,7 @@
    "branch": "Judging the trust yourself",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 4
   },
@@ -9255,7 +9259,7 @@
    "branch": "Solved again overnight",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 4
   },
@@ -9346,7 +9350,7 @@
    "branch": "Judging the trust yourself",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 4
   },
@@ -9703,7 +9707,7 @@
    "branch": "The buttons come to the thumb",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 5
   },
@@ -9751,8 +9755,10 @@
     "T07"
    ],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Levi (2026-12-18): \"For dragging bets I want to be able to click the 2.5BB button and drag that onto the felt too or any other set size bet. The dragging means I don't need a second tap.\" So: press any size chip (2.5BB, 3x, Pot…) and drag it onto the felt = bet that size in one motion, no Raise/confirm tap."
+   ],
    "finalRound": 5
   },
   {
@@ -9821,7 +9827,7 @@
    "branch": "Bigger screens",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 5
   },
@@ -10096,8 +10102,10 @@
     "HOUSE"
    ],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Direction answer (judge's lean, 2026-12-18): old hand becomes a one-line ghost at the top; a tap opens the same review panel."
+   ],
    "finalRound": 5
   },
   {
@@ -10235,8 +10243,10 @@
     "T10"
    ],
    "mergedInto": null,
-   "status": "menu",
-   "notes": [],
+   "status": "yes",
+   "notes": [
+    "Direction answer (judge's lean, 2026-12-18): Back arrow and backgrounding auto-park the hand; next Play the same day opens it Parked; never times out into a fold."
+   ],
    "finalRound": 5
   },
   {
@@ -10349,7 +10359,7 @@
    "branch": "Leaving and coming back",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 5
   },
@@ -11002,7 +11012,7 @@
    "branch": "A quiet table",
    "echoes": [],
    "mergedInto": null,
-   "status": "menu",
+   "status": "yes",
    "notes": [],
    "finalRound": 5
   },
