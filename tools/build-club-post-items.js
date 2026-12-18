@@ -334,9 +334,10 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   const spots = [], t0 = Date.now(), log = (s) => console.log(s.id.padEnd(34), (s.want || '').padEnd(6), s.pick.padEnd(10), s.close ? 'close' : 'clear', s.opts.map(o => `${o.key}:${o.bb}`).join(' '));
   // --add (HEAL W1-LADDER): keep every spot of the current file byte for byte and run only the ITEMS whose id it does not hold yet
   const addOnly = process.argv.includes('--add');
-  if (addOnly) { const cur = JSON.parse(fs.readFileSync(out, 'utf8')); const have = new Set(cur.spots.map(x => x.id)); spots.push(...cur.spots.filter(x => x.src !== 'equity'));
+  let keptModel = null; // D16: kept table-model items keep the stamp they were priced on (only a full re-price stamps MODEL)
+  if (addOnly) { const cur = JSON.parse(fs.readFileSync(out, 'utf8')); keptModel = cur.model; const have = new Set(cur.spots.map(x => x.id)); spots.push(...cur.spots.filter(x => x.src !== 'equity'));
     for (const it of ITEMS) { if (have.has(it.id) || (only && it.rung !== only)) continue; const s = runItem(it); spots.push(s); log(s); } }
-  else if (eqOnly) { const cur = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('--from', 'data/club-post-items.json')), 'utf8')); spots.push(...cur.spots.filter(x => x.src !== 'equity')); }
+  else if (eqOnly) { const cur = JSON.parse(fs.readFileSync(path.resolve(ROOT, arg('--from', 'data/club-post-items.json')), 'utf8')); keptModel = cur.model; spots.push(...cur.spots.filter(x => x.src !== 'equity')); }
   else for (const it of ITEMS) { if (only && it.rung !== only) continue; const s = runItem(it); spots.push(s); log(s); }
   for (const it of EQ_ITEMS) { if (only && it.rung !== only) continue; const s = runEquityItem(it); if (it.twinOf) Object.assign(s, { twinOf: it.twinOf, cue: it.cue }); spots.push(s); log(s); }
   for (const it of CHECKED_ITEMS) { if (only && it.rung !== only) continue; const s = runCheckedItem(it); spots.push(s); log(s); }
@@ -347,6 +348,6 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   // E013: the "depends on the table" marks (ids from the frozen E013 run; re-run E013 when the picks are re-priced); a spot
   // E013 never ran is marked from the engine's own check (engineDep, E015)
   console.log(`depends on the table: ${(await import('./mark-table-dep.mjs')).markTableDep(spots)}`);
-  fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');
+  fs.writeFileSync(out, JSON.stringify({ v: 1, model: keptModel && keptModel !== MODEL ? keptModel : MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');
   console.log(`wrote ${out} (${spots.length} items) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }

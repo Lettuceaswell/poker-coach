@@ -22,7 +22,7 @@ if (part === 'all' || part === 'data') {
   ok(data.lessons.length === 6 && CL.IDS.length === 5 && CL.IDS.every(id => data.lessons.some(l => l.id === id)) && !!data.lessons.find(l => l.id === 'iso-raise').dropped, 'six priced in the file, five taught (iso-raise dropped in run 8, recorded in the file)');
   ok(data.lessons.every(l => Number.isFinite(l.bbPer100) && l.ci95 > 0 && l.n > 30 && l.seeds && l.seeds.start && l.seeds.count && l.rule && l.mistake), 'each has BB/100, CI, n, seeds, rule and mistake');
   ok(data.lessons.every((l, i, a) => i === 0 || a[i - 1].bbPer100 >= l.bbPer100), 'ranked by BB, highest first');
-  ok(/paired/i.test(data.method) && /vs this table/.test(data.model), 'method and model stated');
+  ok(/paired/i.test(data.method) && /vs this table/.test(data.modelNote || data.model), 'method and model stated'); /* D16: model = the MODEL stamp, the words in modelNote */
   const a = '/tmp/cl-a.json', b = '/tmp/cl-b.json';
   for (const f of [a, b]) execFileSync('node', ['tools/club-lessons.js', '--hands', '400', '--only', 'thin-value', '--out', f], { stdio: 'pipe' });
   ok(fs.readFileSync(a, 'utf8') === fs.readFileSync(b, 'utf8'), 'same seeds -> identical output (reproducible)');

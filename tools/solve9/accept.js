@@ -13,7 +13,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { decideSource } from '../../js/model.js';
 import { canonicalFlop, parseCard, decodeNode, comboCardsOf } from '../../js/flop-lib.js';
 import { scoreHands } from '../../js/postflop/eval7.js';
 import { lineRanges, solverRanges } from './lines8.js';
@@ -29,7 +31,29 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 // Files that decide a solve's numbers: must be byte-identical from the stamped commit to HEAD.
 export const FROZEN = ['SOLVE-SPEC.md', 'js/postflop/solver.js', 'js/postflop/eval7.js', 'js/postflop/wasm-loader.js', 'wasm/kernels.wasm',
   'js/preflop-tree.js', 'data/preflop-8.bin.gz', 'tools/solve9/lines8.js', 'tools/solve9/run.js',
-  'data/preflop-8-pool.bin.gz', 'js/preflop-pool.js', 'js/preflop-limp.js', 'tools/pool-lock.js', 'js/bots.js'];
+  'data/preflop-8-pool.bin.gz', 'js/preflop-pool.js', 'js/preflop-limp.js', 'tools/pool-lock.js'];
+// D17 (2026-12-18): js/bots.js is not frozen as a file (a comment or a new 6-max persona moved no library number, yet rejected
+// every file). The library pins what it reads from it: the pool parameters (js/model.js paramsHashOf: archetypes, seat mix, open
+// sizes) and decide()'s source. The postflop model version and the pricing code are not read by a flop solve, so a v9 bots change
+// (flop/turn bluff sizes) leaves the library accepted.
+export const BOTS = 'js/bots.js';
+const botsTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'accept-bots-'));
+process.on('exit', () => { try { fs.rmSync(botsTmp, { recursive: true, force: true }); } catch { /* tmp */ } });
+/** -> null when the library-relevant part of js/bots.js is the same at commit and head, else the reason. */
+export function botsDrift(commit, headRef, read = (ref) => gitBuf('show', `${ref}:${BOTS}`).toString('utf8')) {
+  const at = (ref) => {
+    const src = read(ref), f = path.join(botsTmp, ref.replace(/[^\w]/g, '_') + '.mjs');
+    fs.writeFileSync(f, src.replace(/^import \{[^}]*\} from '\.\/cards\.js';$/m, 'const chen = null, equity = null;'));
+    const hash = execFileSync(process.execPath, ['--input-type=module', '-e',
+      `import * as m from ${JSON.stringify(pathToFileURL(f).href)}; import { paramsHashOf } from ${JSON.stringify(pathToFileURL(path.join(ROOT, 'js/model.js')).href)}; process.stdout.write(paramsHashOf(m));`], { encoding: 'utf8' });
+    return { hash, decide: decideSource(src) };
+  };
+  const a = at(commit), b = at(headRef);
+  const why = [];
+  if (a.hash !== b.hash) why.push(`pool parameters (model paramsHash ${a.hash} -> ${b.hash})`);
+  if (a.decide == null || a.decide !== b.decide) why.push('decide() source');
+  return why.length ? 'js/bots.js changed since the stamped commit: ' + why.join(', ') : null;
+}
 
 /** The live flop sizes object literal in js/postflop-coach.js (text at HEAD). */
 export function liveFlopSizes(src) {
@@ -59,6 +83,8 @@ export function checkFile(rel, body, { bar, head, headSpecSha }) {
     if (bad.length) why.push('stamped input sha != file at stamped commit: ' + bad.join(','));
     const moved = once('frozen:' + S.commit, () => FROZEN.filter(f => { try { git('diff', '--quiet', S.commit, head, '--', f); return false; } catch { return true; } }));
     if (moved.length) why.push('solve files changed since the stamped commit: ' + moved.join(','));
+    const drift = once('bots:' + S.commit, () => botsDrift(S.commit, head));
+    if (drift) why.push(drift);
   }
   const live = once('live:' + head, () => liveFlopSizes(git('show', `${head}:js/postflop-coach.js`)));
   if (!live || JSON.stringify(live) !== JSON.stringify(S.sizes)) why.push('tree sizes != live flop tree in js/postflop-coach.js');

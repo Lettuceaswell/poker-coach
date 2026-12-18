@@ -3,6 +3,7 @@
 // Every drill answer is "vs this table" (the lesson rule, a best response to the pool model); "Balanced" sits beside it
 // where a balanced answer is stated (from general solver theory, NOT a computed 8-seat solve: marked "approximate").
 // Progress store pc-club-ladder-v1 is separate from the 6-max ladder (pc-ladder-v1) and rides along in "Back up my play".
+import { checkModel } from './model.js'; // D16: values only from a file priced on the model this app runs
 export const KEY = 'pc-club-ladder-v1';
 
 // drill: {spot, hand, opts, table (index), balanced (index or null), balancedNote, why}
@@ -70,9 +71,11 @@ export const rungId = (id) => 'club-' + id;
 // ---------- ranking ----------
 // data: parsed data/club-lessons.json. Ranked by BB per 100 spots (highest first); lessons with no data go last in the
 // built-in order. Returns [{id, name, bb, ci, n}]
+// D16: a file priced on another table model (js/model.js MODEL) gives no values: every row is unpriced and marked stale.
 export function rank(data) {
-  const by = {}; for (const r of (data && data.lessons) || []) by[r.id] = r;
-  return IDS.map((id, i) => ({ id, name: LESSONS[id].name, bb: by[id] ? by[id].bbPer100 : null, ci: by[id] ? by[id].ci95 : null, n: by[id] ? by[id].n : 0, i }))
+  const stale = !!data && !checkModel(data, 'lesson values');
+  const by = {}; if (!stale) for (const r of (data && data.lessons) || []) by[r.id] = r;
+  return IDS.map((id, i) => ({ id, name: LESSONS[id].name, bb: by[id] ? by[id].bbPer100 : null, ci: by[id] ? by[id].ci95 : null, n: by[id] ? by[id].n : 0, i, ...(stale ? { stale: true } : {}) }))
     .sort((a, b) => (b.bb ?? -1e9) - (a.bb ?? -1e9) || a.i - b.i);
 }
 

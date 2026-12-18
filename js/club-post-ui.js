@@ -11,6 +11,7 @@ import { tierLabel } from './br-view.js';
 import { readsHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
 import { loadRules, ruleBoxHTML } from './rules.js';
 import { getStage } from './stage.js';
+import { checkModel, staleNoteHTML } from './model.js'; // D16
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let LES = null, ITM = null, DRL = null, loading = null, CHANCES = null;
@@ -21,7 +22,10 @@ function loadData() {
   const get = async (f) => { try { return await (await fetch(new URL('../data/' + f, import.meta.url))).json(); } catch { return null; } };
   loading = (async () => {
     const [les, post, floor, drl] = await Promise.all([get('club-post-lessons.json'), get('club-post-items.json'), get('floor-items.json'), get('postflop-club-drills.json'), loadRules()]);
-    LES = les; DRL = drl; ITM = P.mergeItems(post, floor);
+    // D16: table-model answers priced on another table model are left out of every graded set (drills, checkpoint, test-out);
+    // counted items (src "equity") and the floor are the same at every table and stay. The list says so (staleNoteHTML).
+    const postOk = !post || checkModel(post, 'Ladder items'), drlOk = !drl || checkModel(drl, 'drills');
+    LES = les; DRL = drlOk ? drl : null; ITM = P.mergeItems(postOk ? post : { ...post, spots: (post.spots || []).filter(s => s.src === 'equity') }, floor);
     if (DRL && Array.isArray(DRL.spots)) DRL.spots = DRL.spots.filter(keepSpot);
     ITM.spots = ITM.spots.filter(P.ladderKeep); // trust gate (counted and choice items keep: their answer is not the table model's)
     try { const CP = await import('./club-post.js'); CHANCES = CP.chances; } catch { CHANCES = null; }

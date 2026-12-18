@@ -104,6 +104,14 @@ const rows = AH.clubPostLeaks(); bad = rows.filter(r => r.n !== A.leaks[r.id].n 
 ok(rows.length && !bad.length, `the Leaks list rows match the ledger (${rows.length} rows)` + (bad.length ? ' — ' + bad.join(',') : ''));
 const ranked = CP.rankedLeaks();
 ok(ranked.length && ranked.every(r => r.n === (r.led ? CP.data().ids[r.id].habits[r.habit].n : A.leaks[r.id].n)) /* v11-leaks: a habit-led row carries the habit's own count */ && CP.topLeak().id === ranked[0].id, `home card leak = first ranked leak (${CP.topLeak() && CP.topLeak().id}), same counts`);
+// I-341 part 1: every row written now carries the app + table model version; retired days keep the tags they absorbed
+{ const M = await import('../../js/model.js');
+  ok(LEDGER.STAMP === M.STAMP_TAG && !!M.tagOf(LEDGER.STAMP) && M.tagOf(LEDGER.STAMP).model === M.MODEL_HASH && M.tagOf(LEDGER.STAMP).app === M.APP_VERSION, 'stamp = a<app>:<model hash> ' + LEDGER.STAMP);
+  const stored = H.allHands();
+  ok(stored.length > 0 && stored.every(h => h.v === LEDGER.STAMP), `every stored hand row carries the stamp (${stored.filter(h => h.v === LEDGER.STAMP).length} of ${stored.length})`);
+  const ret = JSON.parse(localStorage.getItem(LEDGER.KEY) || '{}').retired || {}, rd = Object.values(ret).flatMap(x => Object.values(x));
+  ok(rd.length > 0 && rd.every(d => Array.isArray(d.vs) && d.vs.includes(LEDGER.STAMP)), `retired day totals keep the tags they absorbed (${rd.length} days)`);
+  const old = { t: 1, no: 1, v: 'a1:0000000000000000' }; LEDGER.stampRow(old); ok(old.v === 'a1:0000000000000000', 'a row with a stamp is never re-tagged'); }
 // ---- Progress and Analysis read the same numbers ----
 const pg = PG.clubSessionHTML();
 const m1 = pg.match(/data-club-headline data-n="(\d+)" data-ok="(\d+)"/);

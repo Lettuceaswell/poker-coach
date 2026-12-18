@@ -6,11 +6,16 @@
 //   3. The drill and item model hash equals the live model (poolbr MODEL = clubwpt-<CLUB_PERSONAS hash>).
 //   4. No spot is served graded with a pick the trust gate withholds (bluff into a station, multiway bet, river call): drills drop
 //      them, items carry `withheld` (trust-gate keepSpot / club-post-ladder ladderKeep skip both).
-// Files: data/postflop-club-drills.json, data/club-post-items.json. Usage: node tools/heal/data-invariant-test.js [--verbose]
+//   5. D16 (2026-12-18): EVERY baked "vs this table" file carries model = MODEL (js/model.js): drills, check-up, Ladder items,
+//      Ladder values (club-post-lessons.json and the generated js/rung-value.js), lesson values (club-lessons.json), pool-check.json
+//      (hash = MODEL_HASH); js/model.js APP_VERSION = sw.js CACHE. The flop library is pinned by tools/solve9/accept.js (D17).
+// Files: data/postflop-club-drills.json, data/club-post-items.json (+ 5.). Usage: node tools/heal/data-invariant-test.js [--verbose]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODEL } from '../../js/postflop/poolbr.js';
+import { MODEL as MODEL1, MODEL_HASH, APP_VERSION } from '../../js/model.js';
+import { RUNG_MODEL } from '../../js/rung-value.js';
 import { untrustedPick, keepSpot } from '../../js/trust-gate.js';
 import { ladderKeep } from '../../js/club-post-ladder.js';
 import { decide } from '../../js/decider.js';
@@ -59,6 +64,15 @@ function checkReason(s, where) {
   }
   return claims;
 }
+
+// ---- D16: every baked file is priced on the model the app runs ----
+ok(MODEL === MODEL1, 'poolbr MODEL is js/model.js MODEL');
+for (const f of ['data/postflop-club-drills.json', 'data/checkup-spots.json', 'data/club-post-items.json', 'data/club-post-lessons.json', 'data/club-lessons.json']) {
+  const m = load(f).model; ok(m === MODEL, `${f} model ${String(m).slice(0, 48)} = live ${MODEL}${/^clubwpt-/.test(String(m)) ? '' : ' (no model stamp)'}`);
+}
+ok(RUNG_MODEL === MODEL, `js/rung-value.js RUNG_MODEL ${String(RUNG_MODEL).slice(0, 48)} = live (rebuild: node tools/build-rung-value.js)`);
+ok(load('data/pool-check.json').hash === MODEL_HASH, `data/pool-check.json hash ${load('data/pool-check.json').hash} = live ${MODEL_HASH}`);
+{ const c = /const CACHE = 'poker-coach-v(\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')); ok(c && +c[1] === APP_VERSION, `js/model.js APP_VERSION ${APP_VERSION} = sw.js CACHE v${c && c[1]} (bump both together)`); }
 
 // ---- drills ----
 const D = load('data/postflop-club-drills.json');

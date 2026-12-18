@@ -29,6 +29,7 @@ import { barText } from './leakstate.js';
 import { isMistake as postMistake, RECORD_IDS, BOOK_IDS, OTHER, policiesOf, policyRight, POLICIES } from './club-post-leaks.js';
 import { leakSentence, dropThinPairs } from './leak-words.js';
 import { dayOf } from './schedule.js';
+import { STAMP_TAG } from './model.js';
 
 export const KEY = 'pc-ledger-v1';
 const DAY = 864e5;
@@ -87,6 +88,15 @@ function add(A, B) {
   return A;
 }
 
+// ---- I-341 part 1 (Taste-Team round 4, 2026-12-18): the version stamp on every row written from now on ----
+// row.v = 'a<app version>:<model hash>' (js/model.js STAMP_TAG): the app and the table model that graded it, so a later check can
+// list the answers that changed after he was graded. Set once when the row is written; rows written before carry none and are
+// never re-tagged. Rows: every hand (both scopes, history.js beginHand; its decisions are graded under the hand's stamp), every
+// drill schedule item (club-post-drills.js record), and the retired day totals keep the set of tags they absorbed (vs).
+export const STAMP = STAMP_TAG;
+export function stampRow(row) { if (row && typeof row === 'object' && !row.v) row.v = STAMP_TAG; return row; }
+H.setStamp(stampRow);
+
 // ---- retire: a hand leaving the 400-hand store (history.js capStore) ----
 export function retire(h, scope) {
   const s = load(), R = s.retired[scope] || (s.retired[scope] = {}), day = dayOf(h.t || 0);
@@ -94,6 +104,7 @@ export function retire(h, scope) {
   add(D, T);
   D.leaks = Object.fromEntries(Object.entries(D.leaks).map(([k, v]) => [k, [v[0], v[1], +v[2].toFixed(3)]]));
   D.net = +D.net.toFixed(3); D.net2 = +D.net2.toFixed(3); D.bb = +D.bb.toFixed(3);
+  if (h.v && !(D.vs || []).includes(h.v)) D.vs = [...(D.vs || []), h.v]; // I-341: which versions graded the hands in this day's totals
   s.first = s.first || {}; if (!s.first[scope] || (h.t || 0) < s.first[scope]) s.first[scope] = h.t || 0;
   save();
 }

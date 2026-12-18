@@ -22,6 +22,7 @@ import { getStage } from './stage.js';
 import * as RT from './rating.js';
 import * as ROAD from './road.js'; // ROADMAP F.2: the after-session moment (F)
 import * as EX from './exams.js';
+import { checkModel, STALE_NOTE, staleNoteHTML } from './model.js'; // D16: a file priced on another table model is served ungraded and says so
 import * as RU from './rating-ui.js'; // PHASE-B W2: the rating moment, the spot line, placement and check-up
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,7 +35,7 @@ function loadData() {
 let POST = null, postLoading = null;
 function loadPost() {
   if (postLoading) return postLoading;
-  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); if (d && Array.isArray(d.spots)) d.spots = d.spots.filter(keepSpot); try { PD.setSpotRatings((await (await fetch(new URL('../data/spot-ratings.json', import.meta.url))).json()).sets); } catch { /* unrated: the rating waits */ } POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
+  postLoading = (async () => { try { const d = await (await fetch(new URL('../data/postflop-club-drills.json', import.meta.url))).json(); if (d && Array.isArray(d.spots)) d.spots = d.spots.filter(keepSpot); if (d && Array.isArray(d.spots) && !checkModel(d, 'drills')) d.spots.forEach(s => { s.stale = true; }); /* D16 */ try { PD.setSpotRatings((await (await fetch(new URL('../data/spot-ratings.json', import.meta.url))).json()).sets); } catch { /* unrated: the rating waits */ } POST = d && Array.isArray(d.spots) && d.spots.length ? d : null; } catch { POST = null; } })();
   return postLoading;
 }
 const SG = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' }, SI = { s: 0, h: 1, d: 2, c: 3 };
@@ -52,7 +53,7 @@ export const TODAY_SEC = 300;
 // W1-WARM: the measured pace only (null until he has timed sets), so the warm-up can use its own default
 export function measuredPace() { const xs = CL.load().sessions.filter(x => x.items && x.items.n >= 5); return xs.length ? paceSec() : null; }
 const SUPERSEDED = new Set(['fold-river', 'fewer-bluffs', 'thin-value', 'multiway-cbet']); // now the club-post-* rungs (real postflop spots)
-const bbText = (r) => r.bb == null ? 'not priced yet' : `${r.bb >= 0 ? '+' : ''}${(r.bb / 100).toFixed(2)} BB per spot`;
+const bbText = (r) => r.bb == null ? (r.stale ? 'unknown (priced on an older table model)' : 'not priced yet') : `${r.bb >= 0 ? '+' : ''}${(r.bb / 100).toFixed(2)} BB per spot`;
 const SEC_PER_ITEM = 24;
 
 export function installClubLessons(ctx) {
@@ -66,7 +67,7 @@ export function installClubLessons(ctx) {
     const rows = CL.rank(DATA).filter(r => !SUPERSEDED.has(r.id)).map((r, i) => `<button class="rung" data-rung-id="${CL.rungId(r.id)}" data-bb="${r.bb ?? ''}" data-rung-rank="${i + 1}">
       <span class="rung-n">${i + 1}</span><span class="rung-body"><span class="rung-name">${esc(r.name)}</span>
       <span class="rung-sub small dim">Worth about ${esc(bbText(r))}${r.bb == null ? '' : ` (spots in the simulation: ${r.n}, 95% range ±${(r.ci / 100).toFixed(2)})${Math.abs(r.bb) <= r.ci ? ', not clearly different from zero yet' : ''}`} · vs this table</span></span></button>`).join('');
-    return `<div class="ladder" data-club-ladder="1"><p class="ladder-place" data-ladder-intro="1">The basics first, then the rungs that win money.</p>
+    return `<div class="ladder" data-club-ladder="1"><p class="ladder-place" data-ladder-intro="1">The basics first, then the rungs that win money.</p>${staleNoteHTML()}
       <div class="rung-list" data-post-rungs="1">${PU.rowsHTML()}</div>
       <p class="small dim">Before the flop</p><div class="rung-list">${rows}</div></div>`;
   }
@@ -335,12 +336,13 @@ export function installClubLessons(ctx) {
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
       const g = BRV.gradeOptions(pk, ch), tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
       let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
-      const unscored = it.review === 'missed'; // B-018 (drills lane): an in-session return is practice, kept apart from the score
+      const stale = !!sp.stale; // D16: priced on an older table model: shown as practice, never graded or booked
+      const unscored = it.review === 'missed' || stale; // B-018 (drills lane): an in-session return is practice, kept apart from the score
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
       // the check-up never touches the drill schedule (its spots are not drills, and their ids are their own): the rating and pc-checkup-v1 only
-      const out = S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
+      const out = stale ? { first: false, fixed: null, retired: false } : S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
         : PD.answerSlot(S.sess, it, { key: ch.key, mistake, loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
-      if (sure) PD.noteSure(sure, !mistake);
+      if (sure && !stale) PD.noteSure(sure, !mistake);
       const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
       (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
@@ -371,7 +373,7 @@ export function installClubLessons(ctx) {
       // the set's progress on every reveal (Duolingo's lesson bar), with a run of right answers named
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
       const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${rateHTML ? ` · ${rateHTML}` : ''}</span></div>`;
-      v.querySelector('.drill-out').innerHTML = `${head}${fixedHTML}${sureHTML}
+      v.querySelector('.drill-out').innerHTML = `${stale ? `<p class="small dim" data-stale-model="1">${STALE_NOTE}</p>` : ''}${head}${fixedHTML}${sureHTML}
         <details class="sc-extra rv-more-all" data-rv-more><summary>More: every option in BB, the reads, the habit</summary>
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
@@ -466,7 +468,7 @@ export function installClubLessons(ctx) {
   const runWarm = (spots, o = {}) => runSet(spots, { ...o, kind: 'warm' });
   // the check-up spots (data/checkup-spots.json), tagged set 'checkup' so spotRating reads sets.checkup. Never loaded by a drill path.
   let CHECK = null;
-  const checkupSpots = async () => { if (CHECK) return CHECK; await loadPost(); try { const d = await (await fetch(new URL('../data/checkup-spots.json', import.meta.url))).json(); CHECK = (d.spots || []).filter(keepSpot).map(s => ({ ...s, set: 'checkup' })); } catch { CHECK = []; } return CHECK; };
+  const checkupSpots = async () => { if (CHECK) return CHECK; await loadPost(); try { const d = await (await fetch(new URL('../data/checkup-spots.json', import.meta.url))).json(); const st = !checkModel(d, 'check-up'); CHECK = (d.spots || []).filter(keepSpot).map(s => ({ ...s, set: 'checkup', ...(st ? { stale: true } : {}) })); /* D16 */ } catch { CHECK = []; } return CHECK; };
   const warmSpots = async () => { await loadPost(); return POST ? POST.spots : []; };
   return { runWarm, runSet, checkupSpots, warmSpots, openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
 }

@@ -58,6 +58,7 @@ export function beginHand(game, mode) {
     // stack before the blinds went in, so blind hands show their real result
     start: game.players[heroI].stack + game.players[heroI].totalIn, bb: game.bb, decisions: [],
   };
+  if (stampFn) stampFn(cur); // I-341: cur.v = app + model version
   if (club) {
     cur.mode = 'clubwpt';
     const prev = CLUB.hands().at(-1);
@@ -155,6 +156,9 @@ export function endHand(game) {
 export const PIN_MAX = 60;
 let retireFn = null;
 export function setRetire(fn) { retireFn = fn; }
+// I-341 part 1: ledger.js stampRow tags every hand row with the app + table model version when it is begun (setStamp from ledger.js)
+let stampFn = null;
+export function setStamp(fn) { stampFn = fn; }
 function capStore(S, hands, scope) {
   const drop = hands.slice(0, hands.length - MAX_HANDS), keep = hands.slice(-MAX_HANDS);
   if (retireFn) for (const h of drop) retireFn(h, scope);

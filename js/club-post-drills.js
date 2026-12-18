@@ -17,7 +17,7 @@ import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
 import { gradeOptions } from './br-view.js';
 import * as RT from './rating.js';
 import { STRATA, stratumOf, strataTargets } from './strata.js';
-import { itemPolicies } from './ledger.js';
+import { itemPolicies, stampRow } from './ledger.js';
 
 export const KEY = 'pc-club-post-sched-v1';
 export const STEPS = [1, 3, 7, 16];
@@ -64,7 +64,7 @@ export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, 
   const out = { item: null, fixed: null, retired: false };
   if (!scored) {
     if (ok) { out.item = e || null; record.last = out; save(o); return out.item; }
-    o.items[id] = { id, leak, step: 0, due: day + STEPS[0], last: day, seen: (o.items[id] ? o.items[id].seen : 0) + 1, streak: 0, cost: Math.max(loss || 0, (o.items[id] || {}).cost || 0), miss: { ck: chose, loss: +(loss || 0).toFixed(2), day } };
+    o.items[id] = { id, leak, step: 0, due: day + STEPS[0], last: day, seen: (o.items[id] ? o.items[id].seen : 0) + 1, streak: 0, cost: Math.max(loss || 0, (o.items[id] || {}).cost || 0), miss: { ck: chose, loss: +(loss || 0).toFixed(2), day } }; stampRow(o.items[id]); /* I-341: version of this answer */
     save(o); out.item = o.items[id]; record.last = out; return out.item;
   }
   const step = !ok ? 0 : !e ? 1 : Math.min(e.step + 1, STEPS.length - 1);
@@ -80,7 +80,7 @@ export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, 
   if (ok) it.rd = day;
   if (!ok) it.miss = { ck: chose, loss: +(loss || 0).toFixed(2), day, ...(offered ? { offered } : {}) }; // what he chose, what it cost: "fixed it" is judged against this
   if (ok && streak >= 2) { it.retired = 1; it.due = RETIRED; out.retired = true; } // right on two different days since the last miss
-  o.items[key] = it;
+  o.items[key] = stampRow(it); /* I-341: the app + model version of the answer that wrote this row */
   o.stats.n++; if (ok) o.stats.ok++;
   const L = o.leaks[leak] || (o.leaks[leak] = { n: 0, ok: 0 }); L.n++; if (ok) L.ok++;
   const A = hint ? (L.hint || (L.hint = { n: 0, ok: 0 })) : (L.un || (L.un = { n: 0, ok: 0 })); A.n++; if (ok) A.ok++; // B-163

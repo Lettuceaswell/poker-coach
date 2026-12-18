@@ -29,7 +29,7 @@ if (part === 'all' || part === 'data') {
   ok(post.every(l => Number.isFinite(l.bbPer100Spots) && l.ci95 > 0 && l.n > 30 && l.hands >= 100000 && l.seeds && l.seeds.start >= 9200000 && l.method && l.rule && l.mistake), 'each: bbPer100Spots, ci95, n, hands, seeds >= 9200000, method, rule, mistake');
   ok(post.every(l => l.hands >= 150000 || l.ci95 < 0.3 * Math.abs(l.bbPer100Spots)), `stop rule: >= 150k hands or CI < 30% of the estimate (${post.map(l => Math.round(l.hands / 1000) + 'k').join(' ')})`);
   ok(post.every((l, i, a) => i === 0 || a[i - 1].bbPer100Spots >= l.bbPer100Spots), 'lessons sorted by BB desc');
-  ok(/paired/i.test(les.method) && /vs this table/.test(les.model), 'method and model stated');
+  ok(/paired/i.test(les.method) && /vs this table/.test(les.modelNote || les.model), 'method and model stated'); /* D16: model = the MODEL stamp, the words in modelNote */
   const iso = les.lessons.find(l => l.id === 'iso-raise');
   ok(iso && iso.blocks && iso.blocks.length === 2 && iso.blocks.every(b => b.hands >= 180000 && b.n > 1000), `iso-raise re-priced: two independent blocks of >= 180000 hands (run 7: 60000), n=${iso && iso.blocks.map(b => b.n)}, ${iso && iso.blocks.map(b => b.bbPer100Spots + ' +-' + b.ci95)}`);
   ok(iso.blocks[0].seeds.start !== iso.blocks[1].seeds.start && iso.pooled.hands >= 360000, `blocks use different seeds (${iso.blocks.map(b => b.seeds.start)}), pooled ${iso.pooled.bbPer100Spots} +-${iso.pooled.ci95} over ${iso.pooled.hands} hands`);

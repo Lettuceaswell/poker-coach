@@ -1,6 +1,6 @@
 {
  "v": 1,
- "model": "clubwpt-277b9be92b298bb9",
+ "model": "clubwpt-c18a43c2449e8b11",
  "built": "build-time (tools/build-club-post-items.js), seeded BR runs; src \"equity\" items priced by counting hands",
  "spots": [
   {

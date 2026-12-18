@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { Game } from '../js/engine.js';
 import { decide, makeBot, CLUB_PERSONAS, CLUB_WEIGHTS } from '../js/bots.js';
+import { MODEL } from '../js/model.js';
 import { chen, equity } from '../js/cards.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -136,8 +137,8 @@ if (!isMainThread) {
   const rows = results.filter(Boolean).map((r, i) => ({ ...LESSONS.find(l => l.id === r.id), ...r }));
   rows.sort((a, b) => b.bbPer100 - a.bbPer100);
   rows.forEach((r, i) => { r.rank = i + 1; });
-  const doc = { v: 1, method: 'Seeded paired simulation. Engine: js/engine.js, 8 seats, 100 BB, 5% rake capped at 8 BB. Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot, same seeded deck and bot random stream. bbPer100 = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) on the paired differences; n = spots.',
-    model: 'vs this table (pool model, tools/score/v7/POOL.md); the pool bots are assumptions, not measurements of his table', handsPerLesson: hands, lessons: rows };
+  const doc = { v: 1, method: 'Seeded paired simulation. Engine: js/engine.js, 8 seats, 100 BB, 5% rake capped at ' + RAKE.capBB + ' BB. Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot, same seeded deck and bot random stream. bbPer100 = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) on the paired differences; n = spots.',
+    model: MODEL, modelNote: 'vs this table (pool model, tools/score/v7/POOL.md); the pool bots are assumptions, not measurements of his table', handsPerLesson: hands, lessons: rows };
   fs.writeFileSync(out, JSON.stringify(doc, null, 1) + '\n');
   for (const r of rows) console.log(`${r.rank}. ${r.id.padEnd(14)} ${String(r.bbPer100).padStart(7)} BB/100 ±${r.ci95} (n=${r.n}) rule ${r.ruleBbPer100} mistake ${r.mistakeBbPer100}`);
   console.log(`wrote ${out} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);

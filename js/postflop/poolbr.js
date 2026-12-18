@@ -29,7 +29,8 @@
 //  * Intervals: 95% from the per-world sample variance (normal approx, batches of 64 worlds);
 //    exact enumeration reports a numerical half-width of one chip (1/bb BB: the engine floors rake to whole chips).
 import { evalHand, chen } from '../cards.js';
-import { CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION, callExp, bluffOf, raiseBluffOf, bluffSizedLikeValue } from '../bots.js';
+import { hash64, MODEL, MODEL_HASH } from '../model.js';
+import { CLUB_PERSONAS, CLUB_WEIGHTS, callExp, bluffOf, raiseBluffOf, bluffSizedLikeValue } from '../bots.js';
 import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
 import { reasonFor } from '../reason.js';
@@ -93,17 +94,9 @@ export function paramsFor(pool) {
   return alt ? alt.personas : Object.fromEntries(ARCH.map(a => [a, { ...CLUB_PERSONAS[a] }]));
 }
 function priorFor(pool) { return (ALT_POOLS[pool] || { weights: CLUB_WEIGHTS }).weights; }
-function hash64(str) { // pure-JS 64-bit FNV-1a style, two 32-bit lanes -> 16 hex
-  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0xdeadbeef;
-  for (let i = 0; i < str.length; i++) {
-    const c = str.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
-    h2 = Math.imul(h2 ^ c, 0x85ebca6b) >>> 0; h2 = (h2 ^ (h2 >>> 13)) >>> 0;
-  }
-  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
-}
-export const PERSONA_HASH = hash64(JSON.stringify(CLUB_PERSONAS) + JSON.stringify(CLUB_WEIGHTS) + 'v' + CLUB_MODEL_VERSION);
-export const MODEL = 'clubwpt-' + PERSONA_HASH;
+// D17 (2026-12-18): the one model stamp lives in js/model.js (personas, weights, open sizes, model + pricing versions).
+// PERSONA_HASH keeps its old name for pool-check.json and the tools; it is MODEL_HASH now.
+export { MODEL, MODEL_HASH as PERSONA_HASH };
 
 // ---------------------------------------------------------------- small utils
 function mulberry(seed) {

@@ -10,6 +10,7 @@
 // Pure module (no DOM). Progress lives in the store pc-club-ladder-v1 under the additive key `post`
 // ({done:[{id,at,score,n,testOut?}], tries, best, drills:{id:{n,ok}}, sets:{id:n}, failSet:{id:n}, seen:{id:[itemId]}, pledge, checkins}).
 import { load, save } from './club-lessons.js';
+import { checkModel, STALE_WORDS } from './model.js';
 import { gradeOptions } from './br-view.js';
 import { keepSpot } from './trust-gate.js';
 import { classify, STRENGTHS } from './handclass.js';
@@ -158,9 +159,11 @@ export function mergeItems(...files) {
   return { ...base, spots, chart: (files.find(f => f && f.chart) || {}).chart };
 }
 // lessons: data/club-post-lessons.json. Rows in dependency (path) order with the simulated value where a rung is priced.
+// D16: lessons priced on another table model (js/model.js MODEL) give no values: rows unpriced and marked stale.
 export function rank(lessons, ids = ALL_IDS) {
-  const by = {}; for (const r of (lessons && lessons.lessons) || []) by[r.id] = r;
-  return ids.map((id, i) => ({ id, name: RUNGS[id].name, tier: TIER[id], kind: RUNGS[id].kind, bb: by[id] ? by[id].bbPer100Spots : null, ci: by[id] ? by[id].ci95 : null, n: by[id] ? by[id].n : 0, hands: by[id] ? by[id].hands : 0, i }));
+  const stale = !!lessons && !!lessons.lessons && !checkModel(lessons, 'Ladder values');
+  const by = {}; if (!stale) for (const r of (lessons && lessons.lessons) || []) by[r.id] = r;
+  return ids.map((id, i) => ({ id, name: RUNGS[id].name, tier: TIER[id], kind: RUNGS[id].kind, bb: by[id] ? by[id].bbPer100Spots : null, ci: by[id] ? by[id].ci95 : null, n: by[id] ? by[id].n : 0, hands: by[id] ? by[id].hands : 0, i, ...(stale ? { stale: true } : {}) }));
 }
 export const itemsOf = (items, id) => ((items && items.spots) || []).filter(s => s.rung === id);
 export const pickFam = (it) => fam(it.pick);
@@ -281,9 +284,11 @@ export const PATH_IDS = ALL_IDS.filter(id => !OFF_PATH[id]);
 // an on-path rung whose 95% range still reaches 0 or below is shown as unproven (B-243: never sold as a proven win)
 export const unproven = (r) => r && r.bb != null && r.ci != null && r.bb - r.ci <= 0;
 export const UNPROVEN_WORDS = "Unproven: our simulation can't yet show it wins.";
+export const STALE_VALUE_WORDS = `No value shown: ${STALE_WORDS}.`; // D16
 // B-221: the value in plain words; the statistics go under "More"
 export function valueWords(r) {
   if (!r) return '';
+  if (r.bb == null && r.stale && r.tier !== 'floor') return STALE_VALUE_WORDS; // D16
   if (r.bb == null) return r.tier === 'floor' ? '' : 'Not priced yet.'; // floor: said once in the section header
   if (unproven(r)) return UNPROVEN_WORDS;
   return `Wins about ${(r.bb / 100).toFixed(1)} BB each time it comes up, in our simulation.`;

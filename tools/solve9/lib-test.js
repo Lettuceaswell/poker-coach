@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import * as FL from '../../js/flop-lib.js';
 import { Game } from '../../js/engine.js';
 import { treeFor } from '../../js/coach.js';
-import { checkFile, liveFlopSizes, REACH_MIN } from './accept.js';
+import { checkFile, liveFlopSizes, REACH_MIN, botsDrift, FROZEN } from './accept.js';
 import { quantRow } from './run.js';
 import { preflopRanges, toCombos, COMBOS } from '../../js/ranges.js';
 import { comboIndex } from '../../js/postflop/solver.js';
@@ -39,6 +39,17 @@ for (let t = 0; t < 500; t++) {
   ok(A.key === B.key, 'canonical key invariant under suit perms');
   ok(b.map(c => FL.cardStr(FL.permCard(A.perm, c))).sort().join() === A.key.match(/../g).sort().join(), 'perm maps the board onto the key');
 }
+
+// 2b. D17: the library pins the pool parameters + decide()'s source, not the whole js/bots.js file
+{ const src = fs.readFileSync(path.join(ROOT, 'js/bots.js'), 'utf8'), one = (from, to) => { ok(src.split(from).length === 2, `bots.js has "${from}" once`); return src.replace(from, to); };
+  const drift = (other) => botsDrift('A', 'B', (ref) => (ref === 'A' ? src : other));
+  ok(!FROZEN.includes('js/bots.js'), 'js/bots.js is not frozen as a whole file');
+  ok(drift(src) === null, 'same bots.js: no drift');
+  ok(drift(src + '\n// a comment\n') === null, 'a comment: no drift');
+  ok(drift(one('export const CLUB_MODEL_VERSION = ', 'export const CLUB_MODEL_VERSION = 1 + ')) === null, 'a postflop model version bump: no drift (the library never reads it)');
+  ok(/pool parameters/.test(drift(one('reg: { play: 5.5,', 'reg: { play: 5.6,')) || ''), 'an archetype value: drift');
+  ok(/pool parameters/.test(drift(one('export const CLUB_OPEN_SIZES = [[2, 0.29]', 'export const CLUB_OPEN_SIZES = [[2, 0.28]')) || ''), 'an open size: drift');
+  ok(/decide\(\) source/.test(drift(one("if (fromBtn === 0 || fromBtn === n - 1) s += 1;", "if (fromBtn === 0 || fromBtn === n - 1) s += 2;")) || ''), 'decide() body: drift'); }
 
 // 3. accept check on real files + tampered copies
 // --manifest <file>: test another manifest file instead of data/club-flop-lib/manifest.json

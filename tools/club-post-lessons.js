@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { Game } from '../js/engine.js';
 import { decide, makeBot, CLUB_PERSONAS, CLUB_WEIGHTS, CLUB_MODEL_VERSION } from '../js/bots.js';
+import { MODEL } from '../js/model.js';
 import { chen, equity, evalHand, category, rankOf } from '../js/cards.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,7 +176,7 @@ if (!isMainThread) {
   const all = ALL.filter(l => by[l.id]).map(l => by[l.id]);
   const post = all.filter(r => r.id !== 'iso-raise').sort((a, b) => b.bbPer100Spots - a.bbPer100Spots);
   post.forEach((r, i) => { r.rank = i + 1; });
-  const doc = { v: 1, model: 'vs this table (tuned pool model, CLUB_MODEL_VERSION ' + CLUB_MODEL_VERSION + '; assumptions, not measurements of his table)',
+  const doc = { v: 1, model: MODEL, modelNote: 'vs this table (tuned pool model, CLUB_MODEL_VERSION ' + CLUB_MODEL_VERSION + '; assumptions, not measurements of his table)',
     method: 'Seeded paired simulation. Engine js/engine.js, 8 seats, 100 BB, 5% rake capped at 6 BB (ClubWPT default stake). Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot; same seeded deck and bot rng. bbPer100Spots = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) of paired differences; n = spots; hands = hands simulated. Stop rule: >= ' + minHands + ' hands, then stop when CI half-width < 30% of the estimate, else continue to ' + maxHands + '.',
     seeds: { start: 9200000 }, lessons: [...post, ...all.filter(r => r.id === 'iso-raise')], examples: prev && prev.examples || undefined };
   fs.writeFileSync(out, JSON.stringify(doc, null, 1) + '\n');
