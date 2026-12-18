@@ -144,6 +144,8 @@ export function installPostLadder(ctx) {
       ${it.close ? '<p class="small dim" data-close="1">Close: the top options are within half a BB.</p>' : ''}</div>
       <div data-answer="balanced" class="small">${esc(bal)}</div>`;
   }
+  // E013: a "depends on the table" item says so and names the read to watch for (tools/mark-table-dep.mjs)
+  const tdHTML = (it, chip = true) => it.tableDep && it.watch ? `<div class="td-mark" data-table-dep="${it.tableDep.firm ? 'read' : 'not-firm'}">${chip ? '<span class="grade y">Depends on the table</span>' : ''}<p class="small td-watch"><b>Watch for:</b> ${esc(it.watch)}</p></div>` : '';
   const cueHTML = (it) => it.pairCue ? `<p class="pair-cue" data-pair-cue="1"><b>Tell it from its twin</b> (same board, the other hand): ${esc(it.pairCue)}</p>` : '';
   function exampleHTML(pair) {
     const one = (it, k) => `<div class="rung-ex-half" data-example-item="${esc(it.id)}">${pair.length === 2 ? `<p class="small"><b>Spot ${k + 1}</b></p>` : ''}${spotLine(it)}${answerHTML(it)}${it.kind === 'choice' ? '' : `<p class="small">${esc(exWhy(it))}</p>`}</div>`;
@@ -170,18 +172,19 @@ export function installPostLadder(ctx) {
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const o = it.opts[+b.dataset.i], j = P.judge(it, o.key);
-      S.res.push(j.ok); if (!j.ok) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
-      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) { x.classList.add('chosen'); if (!j.ok) x.classList.add('chosen-wrong'); } if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
-      const [word, gc] = it.kind === 'choice' ? (j.ok ? ['Right', 'g-best'] : ['Not this one', 'g-mistake']) : tierLabel(j.tier || 'mistake', j.lossBB);
+      S.res.push(j.ok); if (!j.ok && !j.tableDep) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } // E013: the read's play is not a miss if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
+      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) { x.classList.add('chosen'); if (!j.ok && !j.tableDep) x.classList.add('chosen-wrong'); } if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
+      const [word, gc] = it.kind === 'choice' ? (j.ok ? ['Right', 'g-best'] : ['Not this one', 'g-mistake']) : j.tableDep ? ['Depends on the table', 'y'] : tierLabel(j.tier || 'mistake', j.lossBB);
       let rz = null; try { rz = it.kind === 'choice' || it.src === 'equity' ? null : reasonFor({ ...it, answer: 'table' }, { chosen: o.key, tier: j.tier === 'good' || j.tier === 'close' ? 'fine' : j.tier || 'mistake' }); } catch (e) { rz = null; } // HEAL W2-DECIDER B-207/B-208/B-244
       const line = it.kind === 'choice' ? (j.ok ? '' : `The answer: ${esc(it.opts.find(x => x.key === it.pick).label)}.`)
-        : rz && rz.verdict ? rz.verdict : j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the pick.` : j.tier === 'close' ? `Close, but the pick pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
+        : j.tableDep ? `Against our model of this table the pick pays about ${j.lossBB.toFixed(1)} BB more, but this one turns on how your table plays.` : rz && rz.verdict ? rz.verdict : j.tier === 'best' ? 'That is the play against this table.' : j.ok ? `Fine here: about ${j.lossBB.toFixed(1)} BB from the pick.` : j.tier === 'close' ? `Close, but the pick pays about ${j.lossBB.toFixed(1)} BB more against this table.` : `That costs about ${j.lossBB.toFixed(1)} BB here.`;
       // READING.md Wave 2: the spot card (verdict bar, you vs best, why rows, IF/DO/UNLESS); the method sits one tap away (R11)
       const gcls = /best|good|fine|^g$/.test(gc) ? 'g' : /mistake|^r$/.test(gc) ? 'r' : gc;
+      if (j.tableDep) rz = null; // the Decider's verdict would call it a mistake; the read is the lesson here
       const head = rz ? `<div class="rv-card" data-tier="${j.tier || ''}">${headHTML(rz, { g: { label: word, cls: gcls }, follow: false, whyAttrs: 'data-why' })}</div>`
         : `<p><span class="grade ${gc}" data-tier="${j.tier || ''}">${esc(word)}</span> ${line}</p>`;
       const method = it.kind === 'choice' ? '' : rz ? `<details class="sc-extra" data-method><summary>The method</summary><p class="small">${esc(exWhy(it))}</p></details>` : `<p class="small">${esc(exWhy(it))}</p>`;
-      v.querySelector('.drill-out').innerHTML = `${head}${cueHTML(it)}${answerHTML(it)}${method}`;
+      v.querySelector('.drill-out').innerHTML = `${head}${tdHTML(it, !j.tableDep)}${cueHTML(it)}${answerHTML(it)}${method}`;
       const bar = document.createElement('div'); bar.className = 'drill-next-bar';
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);

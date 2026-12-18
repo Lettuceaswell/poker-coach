@@ -182,6 +182,9 @@ export function judge(it, chosenKey) {
   const pick = it.opts.find(o => o.key === it.pick), ch = it.opts.find(o => o.key === chosenKey) || it.opts.find(o => fam(o.key) === fam(chosenKey));
   if (!pick || !ch) return { ok: false, tier: null, mistake: false, close: false, lossBB: 0 };
   const g = gradeOptions(pick, ch);
+  // E013: on a "depends on the table" item the play its read names (or the newer count's pick) is amber, never red: a read, not a firm answer
+  const td = it.tableDep, rd = !!td && g.mistake && fam(ch.key) !== fam(pick.key) && (fam(ch.key) === td.alt || (!td.firm && fam(ch.key) === td.from));
+  if (rd) return { ok: false, tier: 'close', mistake: false, close: true, lossBB: g.lossBB, tableDep: true };
   return { ok: g.tier === 'best' || g.tier === 'good', tier: g.tier, mistake: g.mistake, close: g.close, lossBB: g.lossBB };
 }
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0; };
@@ -250,10 +253,13 @@ export function pools(items, id, drills = null) {
   const singles = [...own.filter(s => !inPair.has(s.id)).map(s => (s.pair ? { ...s, pair: undefined, pairCue: undefined } : s)), ...libOf(drills, id).filter(s => fits(id, s))];
   const cp = [], drill = [];
   // pairs in a fixed hash order alternate drill, checkpoint, drill ... so both pools get half (the builders' `pool` marks are defaults)
-  pairs.sort((a, b) => hash('pool:' + a.id) - hash('pool:' + b.id)).forEach((p, i) => ((i % 2) && p.items.every(one) ? cp : drill).push(...p.items));
+  // E013: a pair holding a "depends on the table" item (tableDep) is practice only, never a checkpoint
+  const firm = (p) => p.items.every(x => !x.tableDep);
+  pairs.filter(p => !firm(p)).forEach(p => drill.push(...p.items));
+  pairs.filter(firm).sort((a, b) => hash('pool:' + a.id) - hash('pool:' + b.id)).forEach((p, i) => ((i % 2) && p.items.every(one) ? cp : drill).push(...p.items));
   const sh = (a) => a.map(x => [hash('split:' + x.id), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const eqCp = singles.filter(s => (s.src === 'equity' || s.src === 'counted') && s.pool === 'cp' && !s.close && one(s)), rest = singles.filter(s => !eqCp.includes(s));
-  const yes = sh(rest.filter(s => !s.close && one(s) && isRule(id, s) && !(s.src === 'equity' && s.pool === 'drill'))), no = sh(rest.filter(s => !s.close && one(s) && !isRule(id, s) && !(s.src === 'equity' && s.pool === 'drill')));
+  const yes = sh(rest.filter(s => !s.close && !s.tableDep && one(s) && isRule(id, s) && !(s.src === 'equity' && s.pool === 'drill'))), no = sh(rest.filter(s => !s.close && !s.tableDep && one(s) && !isRule(id, s) && !(s.src === 'equity' && s.pool === 'drill')));
   const take = (a, have, cap) => a.slice(0, Math.max(0, Math.min(cap - have, Math.ceil(a.length / 2))));
   const cpYes = take(yes, eqCp.filter(s => isRule(id, s)).length, CP_RULE), cpNo = take(no, eqCp.filter(s => !isRule(id, s)).length, CP_NO);
   cp.push(...eqCp, ...cpYes, ...cpNo);
@@ -353,7 +359,7 @@ export function compose(pool, id, seed, n, { avoid = null, actMin = 0, bar = con
 // the worked example (B-108: the one item whose answer he sees before answering never comes back in a set): the first clear
 // contrast pair of the drill pool, shown side by side with its cue; for rungs without one, a clear drill item
 export function examplePair(items, id, drills = null) {
-  const d = pools(items, id, drills).drill, prs = pairsIn(d.filter(x => !x.close));
+  const d = pools(items, id, drills).drill.filter(x => !x.tableDep), prs = pairsIn(d.filter(x => !x.close));
   const p = prs.sort((a, b) => hash('ex:' + a.id) - hash('ex:' + b.id))[0];
   if (p) { const rule = p.items.find(x => isRule(id, x)) || p.items[0]; return [rule, p.items.find(x => x !== rule)]; }
   const one1 = d.find(x => !x.close && isRule(id, x)) || d[0]; return one1 ? [one1] : [];
@@ -361,7 +367,7 @@ export function examplePair(items, id, drills = null) {
 export const exampleOf = (items, id, drills = null) => examplePair(items, id, drills)[0] || null;
 const exIds = (items, id, drills) => new Set(examplePair(items, id, drills).map(x => x.id));
 // items usable in a checkpoint: clear and held out of the drills
-export const checkpointPool = (items, id, drills = null) => pools(items, id, drills).cp.filter(s => !s.close);
+export const checkpointPool = (items, id, drills = null) => pools(items, id, drills).cp.filter(s => !s.close && !s.tableDep);
 // Ladder drill items: never a checkpoint item, never the worked example
 export const drillPool = (items, id, drills = null) => { const ex = exIds(items, id, drills); return pools(items, id, drills).drill.filter(s => !ex.has(s.id)); };
 // 8 items, deterministic per (rung, attempt); `seen` (item ids from earlier checkpoints) go last so a retry swaps in unseen siblings

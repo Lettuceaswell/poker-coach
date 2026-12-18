@@ -1614,6 +1614,8 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rule-box summary, .rung-more summary { cursor: pointer; color: var(--dim); font-size: 14px; }
 .rung-more { display: inline; }
 .pair-cue { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
+.td-mark { background: #1a2a4a; border-radius: 12px; box-shadow: 0 4px 0 var(--edge); padding: 8px 12px; margin: 10px 0; }
+.td-mark .td-watch { margin: 6px 0 0; } .td-mark .td-watch:first-child { margin: 0; }
 .rung-ex-half { padding: 6px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .misses { margin: 10px 0; } .miss-row { margin: 4px 0; }
 .pledge select { font: inherit; padding: 4px 8px; border-radius: 8px; }

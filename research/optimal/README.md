@@ -121,7 +121,7 @@ Not experiments, because the maths already answers them: "is there one GTO answe
 
 **So the method that equips him is:**
 1. **Teach the sturdy plays first and as rules** (bet your good hands for value, don't bluff the callers, bet multiway only with real hands). They're right across the whole range of plausible pools.
-2. **Mark the fragile plays "depends on the table"** and teach them as reads, not rules: the answer plus the one thing to watch ("if this table folds to big bets, don't make this call").
+2. *(Built 2026-12-17, CACHE v125.)* **Mark the fragile plays "depends on the table"** and teach them as reads, not rules: the answer plus the one thing to watch ("if this table folds to big bets, don't make this call").
 3. **Measure the one number that matters** on real tables (E014), then re-run E013. Each measurement turns fragile spots into sturdy ones.
 4. **Keep Balanced as the floor heads-up.** When a spot is fragile and there's no read, the Balanced answer loses the least if the model is wrong (true heads-up; multiway has no such floor).
 5. **Prove it on results last.** His Table Rating says he plays the model's best reply. Only real-hand results can say the model is right; with swings near 90 BB per 100 hands that takes tens of thousands of hands, so the measured pool numbers in step 3 are the faster proof.

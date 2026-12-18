@@ -51,7 +51,16 @@
    "win": {
     "eq": 0.083,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 1.4,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "id": "club-post-fold-river:fr2",
@@ -101,7 +110,16 @@
    "win": {
     "eq": 0.254,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 10.1,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "id": "club-post-fold-river:fr3",
@@ -251,7 +269,16 @@
    "win": {
     "eq": 0.256,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bluff more than most",
+    "alt": "call",
+    "from": "fold",
+    "firm": true,
+    "bb": 3.3,
+    "model": "bluff x1.3"
+   },
+   "watch": "If players here bluff more than most, calling pays more than folding."
   },
   {
    "id": "club-post-fold-river:fr6",
@@ -301,7 +328,16 @@
    "win": {
     "eq": 0.115,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 19.5,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "id": "club-post-fold-river:fr7",
@@ -349,7 +385,16 @@
    "win": {
     "eq": 0.574,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 14.3,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than calling."
   },
   {
    "withheld": "raising a river bet",
@@ -495,7 +540,16 @@
    "win": {
     "eq": 0.495,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 16.9,
+    "model": "foldbar x1.3"
+   },
+   "watch": "If players here fold more than most, raising pays more than calling."
   },
   {
    "id": "club-post-fold-river:fr11",
@@ -593,7 +647,16 @@
    "win": {
     "eq": 0.244,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bluff less than most",
+    "alt": "fold",
+    "from": "call",
+    "firm": false,
+    "bb": 9.3,
+    "model": "bluff x0.7"
+   },
+   "watch": "Not firm: a newer count picks calling here. If players here bluff less than most, folding pays more."
   },
   {
    "id": "club-post-fold-river:fr13",
@@ -741,7 +804,16 @@
    "win": {
     "eq": 0.484,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 18.6,
+    "model": "foldbar x1.3"
+   },
+   "watch": "If players here fold more than most, raising pays more than calling."
   },
   {
    "id": "club-post-fold-river:fr16",
@@ -791,7 +863,16 @@
    "win": {
     "eq": 0.133,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 0.5,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "withheld": "betting or raising a weak hand into a player who calls too much",
@@ -1256,7 +1337,16 @@
    "win": {
     "eq": 0.41,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "check",
+    "from": "bet",
+    "firm": false,
+    "bb": 5.7,
+    "model": "foldbar x0.7"
+   },
+   "watch": "Not firm: a newer count picks betting here. If players here call more than most, checking pays more."
   },
   {
    "id": "club-post-no-bluff-station:nb12",
@@ -1420,7 +1510,16 @@
    "win": {
     "eq": 0.677,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": true,
+    "bb": 2.7,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, betting pays more than checking."
   },
   {
    "id": "club-post-thin-value:tv4",
@@ -1955,7 +2054,16 @@
    "win": {
     "eq": 0.745,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "check",
+    "from": "bet",
+    "firm": true,
+    "bb": 3.8,
+    "model": "foldbar x1.3"
+   },
+   "watch": "If players here fold more than most, checking pays more than betting."
   },
   {
    "withheld": "betting or raising a weak hand into a player who calls too much",
@@ -2040,7 +2148,16 @@
    "win": {
     "eq": 0.193,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": true,
+    "bb": 0,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, betting pays more than checking."
   },
   {
    "withheld": "betting or raising a weak hand into a player who calls too much",
@@ -2083,7 +2200,16 @@
    "win": {
     "eq": 0.294,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": false,
+    "bb": 1,
+    "model": "stick x0.7"
+   },
+   "watch": "Not firm: a newer count picks checking here. If players here fold more than most, betting pays more."
   },
   {
    "withheld": "betting the flop with three or more players",
@@ -2290,7 +2416,16 @@
    "win": {
     "eq": 0.588,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bet and raise more than most",
+    "alt": "check",
+    "from": "bet",
+    "firm": true,
+    "bb": 0,
+    "model": "aggr x1.3"
+   },
+   "watch": "If players here bet and raise more than most, checking pays more than betting."
   },
   {
    "withheld": "raising a river bet",
@@ -2339,7 +2474,16 @@
    "win": {
     "eq": 0.63,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": false,
+    "bb": 16.9,
+    "model": "foldbar x1.3"
+   },
+   "watch": "Not firm: a newer count picks calling here. If players here fold more than most, raising pays more."
   },
   {
    "id": "club-post-call-maniac:cm2",
@@ -2484,7 +2628,16 @@
    "win": {
     "eq": 0.356,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": false,
+    "bb": 1.1,
+    "model": "stick x0.7"
+   },
+   "watch": "Not firm: a newer count picks folding here. If players here fold more than most, raising pays more."
   },
   {
    "id": "club-post-call-maniac:cm5",
@@ -2532,7 +2685,16 @@
    "win": {
     "eq": 0.583,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bet and raise less than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 3.3,
+    "model": "aggr x0.7"
+   },
+   "watch": "If players here bet and raise less than most, raising pays more than calling."
   },
   {
    "id": "club-post-call-maniac:cm6",
@@ -2580,7 +2742,16 @@
    "win": {
     "eq": 0.172,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 2.9,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "id": "club-post-call-maniac:cm7",
@@ -2724,7 +2895,16 @@
    "win": {
     "eq": 0.08,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 0.2,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "withheld": "raising a river bet",
@@ -2821,7 +3001,16 @@
    "win": {
     "eq": 0.022,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 0,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding."
   },
   {
    "withheld": "raising a river bet",
@@ -3065,7 +3254,16 @@
    "win": {
     "eq": 0.242,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "fold",
+    "from": "call",
+    "firm": true,
+    "bb": 3.5,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, folding pays more than calling."
   },
   {
    "withheld": "raising the flop with three or more players",
@@ -3212,7 +3410,16 @@
    "win": {
     "eq": 0.36,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bet and raise more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": false,
+    "bb": 13.2,
+    "model": "aggr x1.3"
+   },
+   "watch": "Not firm: a newer count picks calling here. If players here bet and raise more than most, raising pays more."
   },
   {
    "id": "club-post-pot-control:pc8",
@@ -3598,7 +3805,16 @@
    "win": {
     "eq": 0.29,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 4.3,
+    "model": "stick x1.3"
+   },
+   "watch": "If players here call more than most, raising pays more than calling."
   },
   {
    "id": "club-post-pot-control:pc16",
@@ -3648,7 +3864,16 @@
    "win": {
     "eq": 0.346,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": false,
+    "bb": 12.3,
+    "model": "stick x1.3"
+   },
+   "watch": "Not firm: a newer count picks folding here. If players here call more than most, raising pays more."
   },
   {
    "id": "club-post-pot-control:pc17",
@@ -3696,7 +3921,16 @@
    "win": {
     "eq": 0.38,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 15.2,
+    "model": "stick x1.3"
+   },
+   "watch": "If players here call more than most, raising pays more than folding."
   },
   {
    "id": "club-post-pot-control:pc18",
@@ -3744,7 +3978,16 @@
    "win": {
     "eq": 0.325,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bet and raise less than most",
+    "alt": "call",
+    "from": "fold",
+    "firm": true,
+    "bb": 3.2,
+    "model": "aggr x0.7"
+   },
+   "watch": "If players here bet and raise less than most, calling pays more than folding."
   },
   {
    "id": "club-post-pot-control:pc19",
@@ -3840,7 +4083,16 @@
    "win": {
     "eq": 0.274,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "bet and raise more than most",
+    "alt": "fold",
+    "from": "call",
+    "firm": false,
+    "bb": 3.7,
+    "model": "aggr x1.3"
+   },
+   "watch": "Not firm: a newer count picks calling here. If players here bet and raise more than most, folding pays more."
   },
   {
    "id": "club-post-pot-control:pc21",
@@ -3936,7 +4188,16 @@
    "win": {
     "eq": 0.265,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "play closer to their cards than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": false,
+    "bb": 7,
+    "model": "noise x0.7"
+   },
+   "watch": "Not firm: a newer count picks raising here. If players here play closer to their cards than most, calling pays more."
   },
   {
    "id": "club-post-pot-control:pc23",
@@ -3984,7 +4245,16 @@
    "win": {
     "eq": 0.412,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 10,
+    "model": "stick x1.3"
+   },
+   "watch": "If players here call more than most, raising pays more than calling."
   },
   {
    "id": "club-post-pot-control:pc24",
@@ -4081,7 +4351,16 @@
    "win": {
     "eq": 0.409,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": true,
+    "bb": 0,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, calling pays more than raising."
   },
   {
    "id": "club-post-pot-control:pc26",
@@ -4226,7 +4505,16 @@
    "win": {
     "eq": 0.347,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "fold",
+    "from": "raise",
+    "firm": true,
+    "bb": 4.3,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, folding pays more than raising."
   },
   {
    "id": "club-post-pot-control:pc29",
@@ -4322,7 +4610,16 @@
    "win": {
     "eq": 0.472,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": false,
+    "bb": 0,
+    "model": "stick x0.7"
+   },
+   "watch": "Not firm: a newer count picks raising here. If players here fold more than most, calling pays more."
   },
   {
    "id": "club-post-pot-control:pc31",
@@ -4419,7 +4716,16 @@
    "win": {
     "eq": 0.31,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "fold",
+    "from": "raise",
+    "firm": true,
+    "bb": 19.3,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, folding pays more than raising."
   },
   {
    "id": "club-post-pot-control:pc33",
@@ -4515,7 +4821,16 @@
    "win": {
     "eq": 0.385,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": false,
+    "bb": 11.7,
+    "model": "stick x0.7"
+   },
+   "watch": "Not firm: a newer count picks raising here. If players here fold more than most, calling pays more."
   },
   {
    "withheld": "raising the flop with three or more players",
@@ -4564,7 +4879,16 @@
    "win": {
     "eq": 0.489,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": true,
+    "bb": 5,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, calling pays more than raising."
   },
   {
    "id": "club-post-pot-control:pc36",
@@ -4762,7 +5086,16 @@
    "win": {
     "eq": 0.31,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "call",
+    "from": "fold",
+    "firm": false,
+    "bb": 12.8,
+    "model": "stick x1.3"
+   },
+   "watch": "Not firm: a newer count picks folding here. If players here call more than most, calling pays more."
   },
   {
    "id": "club-post-pot-control:pct16",
@@ -4964,7 +5297,16 @@
    "win": {
     "eq": 0.268,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "play more at random than most",
+    "alt": "fold",
+    "from": "call",
+    "firm": true,
+    "bb": 3.9,
+    "model": "noise x1.3"
+   },
+   "watch": "If players here play more at random than most, folding pays more than calling."
   },
   {
    "withheld": "raising the flop with three or more players",
@@ -5015,7 +5357,16 @@
    "win": {
     "eq": 0.33,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "fold",
+    "from": "raise",
+    "firm": true,
+    "bb": 24.6,
+    "model": "stick x0.7"
+   },
+   "watch": "If players here fold more than most, folding pays more than raising."
   },
   {
    "withheld": "raising the flop with three or more players",
@@ -5066,7 +5417,16 @@
    "win": {
     "eq": 0.445,
     "n": 400
-   }
+   },
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": true,
+    "bb": 4,
+    "model": "foldbar x1.3"
+   },
+   "watch": "If players here fold more than most, calling pays more than raising."
   },
   {
    "withheld": "raising the flop with three or more players",

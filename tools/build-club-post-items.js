@@ -339,6 +339,8 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   const itemBy = Object.fromEntries(ITEMS.map(x => [x.id, x]));
   for (const s of spots) { const it = itemBy[s.id]; if (it && it.twinOf) Object.assign(s, { twinOf: it.twinOf, cue: it.cue }); }
   annotatePairs(spots);
+  // E013: the "depends on the table" marks (ids from the frozen E013 run; re-run E013 when the picks are re-priced)
+  console.log(`depends on the table: ${(await import('./mark-table-dep.mjs')).markTableDep(spots)}`);
   fs.writeFileSync(out, JSON.stringify({ v: 1, model: MODEL, built: 'build-time (tools/build-club-post-items.js), seeded BR runs; src "equity" items priced by counting hands', spots }, null, 1) + '\n');
   console.log(`wrote ${out} (${spots.length} items) in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
