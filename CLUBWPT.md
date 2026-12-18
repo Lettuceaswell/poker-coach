@@ -70,7 +70,7 @@ The table's rake cap is a setting keyed by stake (Settings > Stakes, shown at th
 
 | Stakes | Cap | Setting |
 |---|---|---|
-| 0.01/0.02 | 8 BB | `micro` |
+| 0.01/0.02 | 20 BB (0.40; was 8 BB until 2026-12-18, DECISIONS D12) | `micro` |
 | 0.02/0.05 to 0.10/0.20 | 6 BB | `low` (default) |
 | 0.20/0.50 and up | 4 BB | `mid` |
 

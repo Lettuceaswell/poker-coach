@@ -4,6 +4,10 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-18 Micro rake cap 20 BB (ROADMAP A Truth, DECISIONS D12)
+- `js/app.js` `RAKE_CAP_BB.micro` 8 -> 20 BB (ClubWPT's 0.40 cap at 0.01/0.02, S01). The table note and every live "vs this table" answer at the micro setting follow it; CLUBWPT.md's table matches. Baked files stay priced at the default stake's 6 BB (unchanged). Only pots over 160 BB move (at most 0.6 BB more rake per pot at 0.01/0.02).
+- Tests: run7-table-test (its rake-cap regex updated; "bots: pool only at clubwpt" fails identically on a clean HEAD worktree), rake-test all passed, data-invariant.
+
 ## How to check things
 
 | Command | What it checks |

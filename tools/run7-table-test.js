@@ -113,7 +113,7 @@ const play = (g, script, deck) => { g.startHand(deck); for (const [t, to] of scr
   const src = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   ok(/isClub = \(\) => settings\.table === 'clubwpt'/.test(src), 'isClub gate present');
   ok(/isClub\(\) \? \{ sb: SB, bb: BB, rake: \{ pct: 0\.05, capBB: rakeCapBB\(\) \} \} : \{ sb: SB, bb: BB \}/.test(src), 'club rake only in clubwpt newGame (cap by stake)');
-  ok(/RAKE_CAP_BB = \{ micro: 8, low: 6, mid: 4 \}/.test(src) && /RAKE_CAP_BB\[settings\.stake\] \?\? RAKE_CAP_BB\.low/.test(src), 'HEAL W1-WIRE: rake cap by stake, default 6 BB (CLUBWPT.md)');
+  ok(/RAKE_CAP_BB = \{ micro: 20, low: 6, mid: 4 \}/.test(src) && /RAKE_CAP_BB\[settings\.stake\] \?\? RAKE_CAP_BB\.low/.test(src), 'HEAL W1-WIRE: rake cap by stake, default 6 BB (CLUBWPT.md)');
   ok(/isClub\(\) \? makeBot\(taken, Math\.random, \{ pool: 'clubwpt' \}\) : makeBot\(taken\)/.test(src), 'bots: pool only at clubwpt');
 }
 

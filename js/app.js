@@ -109,7 +109,7 @@ function save() {
 // ClubWPT table preset (opt-in): 8 seats, 5% rake from pots that see a flop, capped by stake (CLUBWPT.md, 5+ players). Absent = 6-max.
 // HEAL W1-WIRE (the W1-POOL hand-off): the cap is a setting keyed by stake, default 6 BB (0.02/0.05 to 0.10/0.20).
 const isClub = () => settings.table === 'clubwpt';
-const RAKE_CAP_BB = { micro: 8, low: 6, mid: 4 }; // 0.01/0.02 · 0.02/0.05-0.10/0.20 · 0.20/0.50 and up
+const RAKE_CAP_BB = { micro: 20, low: 6, mid: 4 }; /* D12 (2026-12-18): micro 0.40 cap at 0.01/0.02 = 20 BB (S01, worldpokerdeals 2026-11-13) */ // 0.01/0.02 · 0.02/0.05-0.10/0.20 · 0.20/0.50 and up
 const rakeCapBB = () => RAKE_CAP_BB[settings.stake] ?? RAKE_CAP_BB.low;
 const newGame = () => new Game(isClub() ? { sb: SB, bb: BB, rake: { pct: 0.05, capBB: rakeCapBB() } } : { sb: SB, bb: BB });
 const botFor = (taken) => (isClub() ? clubSeat(taken) : makeBot(taken)); // ClubWPT: returning regulars (js/roster.js)
