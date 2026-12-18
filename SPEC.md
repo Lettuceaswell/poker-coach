@@ -565,3 +565,15 @@ Levi: "I approve the full menu in order." Build order as the head judge set it; 
 7. **I-133 The apprentice tastes first** (wildcard, C/E): the coach fades as he climbs; he grades himself before the reveal, stored beside the engine grade and never changing it.
 Direction questions, judge's leans standing (Levi approved the menu with them as defaults): (1) rules deepen and old hands reopen now, the fading coach as the Stage 4–5 gate, no per-stage world change; (2) a late overnight answer moves the Table Rating, marked "arrived overnight", exams stay frozen; (3) a rule's truth rate counts against vs this table through Stage 3, Balanced from Stage 4.
 Rejected: none. The other 122 ideas sit in the cellar with "ripens when" notes (taste-team/ledger.md); first pull: I-081 Flip Line.
+
+## Taste-Team round 2 (2026-12-17; taste-team/rounds/round-02/)
+Focus: top pair, four callers, at every stage. Levi: "I approve all. You answer the questions." Build order as the head judge set it; each names the round-1 yes it builds on.
+1. **I-181 Freeze Before The Call** (F, on I-045): end-of-hand "Back to the flop" when "your call took" is over 1 BB; reopens that decision, grades a "second try" stamp that never changes the first record.
+2. **I-164 Three Telegraphs** (C, on I-100): every multiway decision tagged telegraph 1 (a passive caller raises), 2 (a lead into the field), 3 (the quiet player bets big on the river) or none; "3 telegraphs, 2 read" on the session line; telegraph 1's counter card shown once on the reveal, after he acts.
+3. **I-157 The Price, Turned Around** (C, on I-100/I-044): on multiway value-bet reveals, one Need/Win bar per caller from the range peek; grades unchanged.
+4. **I-197 Two Boards, One Stone** (C, on I-044): 10 library flop pairs that differ by one thing, answered both before either reveal, changed card ringed; practice, not scored.
+5. **I-194 Cast The Pot** (D, on I-044/I-058): one stored flop, casts of callers he picks; only solved casts offered, the rest "solving tonight".
+6. **I-138 The solo endorsement** (C, on I-133): one top-pair four-caller hand with no chips or hints, graded at the end, dated entry on Progress; unlocks after I-133 self-grading passes on three sessions.
+7. **I-169 How Sticky, Not How Many** (wildcard, C/A): Stage 3 concept card from E013 (stickiness changed 28 answers, caller count 4); the Caller Line's Stage 3 layer adds stickiness.
+Direction answers (Levi delegated; the judge's leans): danger shows only after he acts (I-158's pre-action flash stays in the cellar); regulars show "what you've seen from Cal" as a plain hand count with no answer change until they get real personal habits (I-172, I-207 wait); Stage 1 keeps every table button and simplifies only the coach's words (I-163 stays cellared).
+Rejected: none. 71 others in the cellar with notes (taste-team/ledger.md).

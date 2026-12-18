@@ -1,18 +1,6 @@
 # Taste-Team ledger
 
-212 items · menu 7 · yes 7 · built 0 · later 0 · finalist 0 · pool 0 · cellar 192 · no 6
-
-## On the menu, awaiting Levi
-
-| ID | R | Branch | Horizon | Title | Pitch | By | Notes |
-|---|---|---|---|---|---|---|---|
-| I-138 | 2 | The coach steps back | stretch | The solo endorsement | His first solo on top pair, four callers is a hand with no chips, no reads, no hint and no reveal until the pot ends, and passing it writes a dated entry in a logbook. | T12 |  |
-| I-157 | 2 | The price he sets | next | The Price, Turned Around | At Stage 3, when he bets top pair into four callers, the reveal shows the same "Need X% / Win Y%" bar he learned as a caller, but now four times, once per caller, because now he is the one setting their price. | T02, T10 |  |
-| I-164 | 2 | Danger signs | leap | Three Telegraphs | Postflop at a loose table, from Stage 1 to Stage 3, is re-cut as reading three telegraphs a passive pool gives when one pair is beaten (a caller raises, someone leads into the field, the quiet player bets big on the river), each with one counter, so the app becomes a telegraph reader, not a spot grader. | T02 |  |
-| I-169 | 2 | The people in the pot | next | How Sticky, Not How Many | At Stage 3, the top-pair four-caller lesson shows that the answer depends on how sticky the callers are far more than on how many there are. | T03 |  |
-| I-181 | 2 | The lost-pot debrief | next | Freeze Before The Call | After a five-way pot goes wrong, one button puts the table back at the exact second before his costly call, with the same cards and the same four callers, and lets him act again. | T05, HOUSE |  |
-| I-194 | 2 | The people in the pot | stretch | Cast The Pot | He picks which four people are in the pot, from the roster, and sees the same top-pair flop change its answer as the cast changes. | T10 |  |
-| I-197 | 2 | One form, read deeper | next | Two Boards, One Stone | The five-way top-pair spot is dealt twice in a row, identical except for one thing, and he answers both before seeing either answer. | T11, T05 |  |
+212 items · menu 0 · yes 14 · built 0 · later 0 · finalist 0 · pool 0 · cellar 192 · no 6
 
 ## Levi said yes
 
@@ -25,6 +13,13 @@
 | I-058 | 1 | The morning after | leap | Mail From the Solver | A decision he made when the app had no trusted answer goes into an "awaiting" tray, and when the overnight solve produces that answer, it is graded late and moves the rating with a visible "arrived overnight" mark. | T06 | Levi R01 (2026-12-17): "I approve the full menu in order" |
 | I-100 | 1 | Deeper readings | leap | Every simple rule wears its truth rate | Every white-belt rule is written backward from the deep answer and carries a measured number, "matches the full answer in 91 of 100 spots like this at your table", and at black belt you finally get shown the other 9. | T11 | Levi R01 (2026-12-17): "I approve the full menu in order" |
 | I-133 | 1 | Proof of the climb | leap | The apprentice tastes first | Before the coach grades a decision, he grades it himself (sure, unsure, or I think that was wrong), and the higher stages are earned by how closely his own judgment matches the coach's. | T11w | Head judge wildcard: the coach fades as he climbs; self-grade stored beside the engine grade, never changes it.; Levi R01 (2026-12-17): "I approve the full menu in order" |
+| I-138 | 2 | The coach steps back | stretch | The solo endorsement | His first solo on top pair, four callers is a hand with no chips, no reads, no hint and no reveal until the pot ends, and passing it writes a dated entry in a logbook. | T12 |  |
+| I-157 | 2 | The price he sets | next | The Price, Turned Around | At Stage 3, when he bets top pair into four callers, the reveal shows the same "Need X% / Win Y%" bar he learned as a caller, but now four times, once per caller, because now he is the one setting their price. | T02, T10 |  |
+| I-164 | 2 | Danger signs | leap | Three Telegraphs | Postflop at a loose table, from Stage 1 to Stage 3, is re-cut as reading three telegraphs a passive pool gives when one pair is beaten (a caller raises, someone leads into the field, the quiet player bets big on the river), each with one counter, so the app becomes a telegraph reader, not a spot grader. | T02 |  |
+| I-169 | 2 | The people in the pot | next | How Sticky, Not How Many | At Stage 3, the top-pair four-caller lesson shows that the answer depends on how sticky the callers are far more than on how many there are. | T03 |  |
+| I-181 | 2 | The lost-pot debrief | next | Freeze Before The Call | After a five-way pot goes wrong, one button puts the table back at the exact second before his costly call, with the same cards and the same four callers, and lets him act again. | T05, HOUSE |  |
+| I-194 | 2 | The people in the pot | stretch | Cast The Pot | He picks which four people are in the pot, from the roster, and sees the same top-pair flop change its answer as the cast changes. | T10 |  |
+| I-197 | 2 | One form, read deeper | next | Two Boards, One Stone | The five-way top-pair spot is dealt twice in a row, identical except for one thing, and he answers both before seeing either answer. | T11, T05 |  |
 
 ## Cellar
 
