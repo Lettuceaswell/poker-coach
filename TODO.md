@@ -2,6 +2,10 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
+## Now, console lane: Taste-Team round 7 (Levi approved all, 2026-12-18; SPEC.md; gauge tools/score/v17-console)
+- ~~Slice 1: I-683 frame (Grid/Flag/Debrief) + I-608 Ticker Tape~~: v145. C1 16/10/7% (bar 25), C2 5/5/5 (bar 4), **C3 7/6/7 (bar 8, open)**.
+- Next swing on C3 (one change per swing): cut density (one big number per tile, detail on hover/click), no duplicate tile questions, ticker lead number per 100 hands (per 100 spots as the small line) so the top leak and the drill agree, a win signal next to the losses (rank gaps closing, best play). Then I-682 Box Box table slides in, I-663 Undercut Call, I-639 Neta Case, I-641 Pick Your Table, I-602 Giant Kills, I-629 Make The Book, I-671 Leak Chains. L1: ask Levi his 1-10.
+
 ## Now, accounts lane: Taste-Team round 6 (Levi approved all 8, 2026-12-18; SPEC.md)
 1. ~~I-531 account before the first hand~~: shipped 2026-12-18, CACHE v134 (see LOG).
 2. ~~I-516 Save Log~~: shipped 2026-12-18, CACHE v135. ~~I-556 Tape On The Frame~~ shipped 2026-12-18, CACHE v136. I-509 face picker code shipped 2026-12-18 (v141), hidden until faces pass review. **Next session:** when `pc-player-faces2` is done (`systemctl --user is-active`), run `python3 tools/faces/players.py --sheet`, check each face against all six labels by eye, list the true ones in `tools/faces/players-ok.json`, repaint misses with a new seed, then `--pack`, run face-pick-test, ship.

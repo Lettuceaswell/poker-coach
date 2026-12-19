@@ -4,6 +4,12 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-18 Desktop management console, slice 1 (ROADMAP F, SPEC Taste-Team R7 I-683 + I-608, CACHE v145)
+- **What:** at >= 1000x600 the desktop Home is now one fixed console (`js/console.js`, css "v17-console" block): phase badge (Before you play / Just played / Morning after) with a hero tile per phase (game plan / the session scored / morning review of the 3 priciest mistakes + the drill that fixes them), Table Rating + history, rival ladder, Results (real chips, no grade words), Your decisions, Practice, Today's move (the one gold next step + Play), and the Ticker Tape of the 8 leaks priced per 100 spots and per 100 hands with gold ▼ / red ▲ vs last visit. One name per leak everywhere. The table mode is unchanged (docked coach, keys). Phone unchanged (pixel-identical home).
+- **Fixed on the way:** desktop rail and pane said "No leaks yet" with 7 priced leaks; the rail's hand rows overlapped.
+- **Measured** (frozen gauge `tools/score/v17-console`, LEDGER.md): empty screen 67/56/49% -> 16/10/7%; five questions from one shot 2/5 -> 5/5 at every size; "hustler running a poker business" 3 -> 7/6/7 (bar 8, not met yet: too dense, duplicate tile questions, jargon numbers).
+- Tests: v17-console check (all mechanical rows), v13-face H rows, table-shots 8p 0 / 8p-after 3 (baseline), road, chase, keep-result, coach-off, review-shots, concepts (edited for the new nav). run6-ladder-test fails identically on a clean 67cec06c worktree.
+
 ## 2026-12-18 Micro rake cap 20 BB (ROADMAP A Truth, DECISIONS D12)
 - `js/app.js` `RAKE_CAP_BB.micro` 8 -> 20 BB (ClubWPT's 0.40 cap at 0.01/0.02, S01). The table note and every live "vs this table" answer at the micro setting follow it; CLUBWPT.md's table matches. Baked files stay priced at the default stake's 6 BB (unchanged). Only pots over 160 BB move (at most 0.6 BB more rake per pot at 0.01/0.02).
 - Tests: run7-table-test (its rake-cap regex updated; "bots: pool only at clubwpt" fails identically on a clean HEAD worktree), rake-test all passed, data-invariant.
@@ -20,6 +26,7 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
 | Command | What it checks |
 |---|---|
+| `node tools/score/v17-console/check.mjs --label <name> [--quick]` | Desktop console gauge (frozen): empty screen, taps, green, tracks, phases, ticker reconciles, table mode + phone guards; C2/C3 via reviewer-prompt.md |
 | `node tools/winrate-test.mjs` | Gauge v16-winrate W2-W6: Am I winning? card words/order, unmeasured range, monotone, hidden while the model file is pending |
 | `node tools/score/v16-winrate/check.mjs` | Gauge v16-winrate W1: phone estimate vs the direct Mimic sim on 12 random copies (needs `tools/winrate/mimic.js check`) |
 | `node tools/proof-fix-test.mjs` | DECISIONS D18 (thin preflop estimate never counts) and D25 (at the ClubWPT table the table grade alone marks a hand red and prices it) |
