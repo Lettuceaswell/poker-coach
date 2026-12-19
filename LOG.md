@@ -4,6 +4,9 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-18 Console swing 3: content truth (ROADMAP F, v148)
+- "Am I getting better?" answers in words first ("Not yet: down 4 over your last 5 spots, and 229 below your start"; gold "Climbing" when it rises). Results = "Chips at the table"; Decisions = "What your mistakes cost" + "Not the same as chips: those include luck". Ticker tags unproven leaks ("only 7 spots yet") and marks the drill leak "proven". Gauge v17-console: C2 4/5/5 -> 5/5/5 (Q5 fixed), C3 7/7/6.
+
 ## 2026-12-18 Console swing 2: declutter (ROADMAP F, v147)
 - One question per tile, one big number per tile (detail on hover/click), ticker leads with BB per 100 hands (per 100 spots small; the drill's leak tagged DRILL), early reads dimmed "only N spots so far", a gold "Your wins" tile (real counts only). Gauge v17-console: C3 1440 6 -> 7, 1920/1366 flat at 7; C2 4/5/5 (Q5: the rating chart reads as a recovery while the last 5 sessions fall). All mechanical rows pass.
 
