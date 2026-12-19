@@ -1,0 +1,804 @@
+{
+ "label": "v149-main",
+ "date": "2026-12-19T04:27:23.194Z",
+ "rows": [
+  {
+   "id": "C1",
+   "where": "1920x1080",
+   "val": "22.4% empty",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "C1",
+   "where": "1440x900",
+   "val": "14.5% empty",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "C1",
+   "where": "1366x768",
+   "val": "10.0% empty",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "where": "1440x900",
+   "val": 1,
+   "pass": true,
+   "note": "CHASE SAM Drill: Call less with weak hands: 20 spots, about  -> drill spot: 2 answers"
+  },
+  {
+   "id": "C5",
+   "where": "1920x1080",
+   "val": 0,
+   "pass": true,
+   "note": "green pixels 0.00% (reported, images included)"
+  },
+  {
+   "id": "C5",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": "green pixels 0.00% (reported, images included)"
+  },
+  {
+   "id": "C5",
+   "where": "1366x768",
+   "val": 0,
+   "pass": true,
+   "note": "green pixels 0.00% (reported, images included)"
+  },
+  {
+   "id": "C6",
+   "where": "1920x1080",
+   "val": 0,
+   "pass": true,
+   "note": "9 tiles; "
+  },
+  {
+   "id": "C6",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": "9 tiles; "
+  },
+  {
+   "id": "C6",
+   "where": "1366x768",
+   "val": 0,
+   "pass": true,
+   "note": "9 tiles; "
+  },
+  {
+   "id": "C7",
+   "where": "1440x900",
+   "val": "3 distinct",
+   "pass": true,
+   "note": "badges flag:flag\"JUST PLAYED\" debrief:debrief\"MORNING AFTER\" grid:grid\"BEFORE YOU PLAY\"; hero flag:session debrief:review grid:plan"
+  },
+  {
+   "id": "C8",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "where": "1920x1080",
+   "val": {
+    "font": 100,
+    "dark": 0,
+    "lav": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "where": "1440x900",
+   "val": {
+    "font": 100,
+    "dark": 0,
+    "lav": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "where": "1366x768",
+   "val": {
+    "font": 100,
+    "dark": 0,
+    "lav": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G2",
+   "where": "all",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G3",
+   "where": "1440x900",
+   "val": {
+    "flop": true,
+    "dockedCoach": true,
+    "key": "C",
+    "keyWorks": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G4",
+   "where": "1440x900",
+   "val": {
+    "tiles": 0,
+    "consoleH": 0,
+    "stripH": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "where": "1920x1080",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "where": "1366x768",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G6",
+   "where": "1920x1080",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G6",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G6",
+   "where": "1366x768",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "where": "1920x1080",
+   "val": "13px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "where": "1440x900",
+   "val": "11.7px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "where": "1366x768",
+   "val": "11px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G8",
+   "where": "390x844",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "notes": [
+  "console present ([data-console])"
+ ],
+ "errs": [],
+ "key": {
+  "winning": {
+   "hands": 43,
+   "net": -312.7,
+   "winrate": {
+    "n": 43,
+    "per100": -727.2,
+    "lo": -1664.2,
+    "hi": 209.7,
+    "buyins": -7.27,
+    "buyinsLo": -16.64,
+    "buyinsHi": 2.1,
+    "sure": "not yet"
+   },
+   "graded": 51,
+   "right": 37,
+   "mistakes": 14,
+   "bbLost": 333,
+   "per100Hands": 774.4
+  },
+  "topLeaks": [
+   {
+    "id": "club-post-light-call",
+    "words": "You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+    "bbPer100Hands": 195.5,
+    "perSpot": 862.7,
+    "n": 11,
+    "m": 2,
+    "early": false
+   },
+   {
+    "id": "club-post-over-fold",
+    "words": "You fold to flop and turn bets too often. When the price is small for your hand, call.",
+    "bbPer100Hands": 347.7,
+    "perSpot": 2135.7,
+    "n": 7,
+    "m": 2,
+    "early": true
+   },
+   {
+    "id": "club-post-big-hand-check",
+    "words": "You bet your very strong hands at the wrong size.",
+    "bbPer100Hands": 130,
+    "perSpot": 798.6,
+    "n": 7,
+    "m": 4,
+    "early": true
+   },
+   {
+    "id": "club-post-thin-value",
+    "words": "You bet the wrong size with one pair heads-up. Bet small so worse hands call.",
+    "bbPer100Hands": 47,
+    "perSpot": 288.6,
+    "n": 7,
+    "m": 3,
+    "early": true
+   },
+   {
+    "id": "club-post-no-bluff-station",
+    "words": "You bluff when a calling station is in the hand. They call too often for a bluff to work.",
+    "bbPer100Hands": 14.7,
+    "perSpot": 78.8,
+    "n": 8,
+    "m": 3,
+    "early": true
+   }
+  ],
+  "nextTime": "fix for the top leak: You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+  "rating": {
+   "track": "table (vs this table)",
+   "now": 1271,
+   "band": 83,
+   "entries": 37,
+   "start": 1500,
+   "peak": 1733,
+   "last5": [
+    1309,
+    1282,
+    1297,
+    1287,
+    1271
+   ],
+   "balanced": null
+  },
+  "checkups": [
+   {
+    "wk": "2026-W51",
+    "n": 20,
+    "ok": 9,
+    "lossBB": 277.5
+   }
+  ],
+  "daysPlayed": [
+   "2026-12-17"
+  ],
+  "nextStepOnScreen": [
+   "CHASE SAM Drill: Call less with weak hands: 20 spots, about 6 min",
+   "Chase Samabout 6 min"
+  ]
+ },
+ "c8": {
+  "v1": {
+   "items": [
+    {
+     "id": "club-post-light-call",
+     "n": "11",
+     "price": "862.7",
+     "text": "Call less with weak hands 195.5 DRILL 862.7 per 100 spots 11 spots: proven",
+     "arrows": []
+    },
+    {
+     "id": "club-post-over-fold",
+     "n": "7",
+     "price": "2135.7",
+     "text": "Fold less to flop and turn bets 347.7 not proven 2135.7 per 100 spots only 7 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-thin-value",
+     "n": "7",
+     "price": "288.6",
+     "text": "Bet small with one pair 47.0 not proven 288.6 per 100 spots only 7 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-no-bluff-station",
+     "n": "8",
+     "price": "78.8",
+     "text": "Stop bluffing calling stations 14.7 not proven 78.8 per 100 spots only 8 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-mw-cbet",
+     "n": "4",
+     "price": "0",
+     "text": "Bet less into many players 0.0 nothing lost only 4 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-call-maniac",
+     "n": "1",
+     "price": "0",
+     "text": "Call maniacs more 0.0 nothing lost only 1 spot yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-pot-control",
+     "n": "1",
+     "price": "0",
+     "text": "Keep one-pair pots small 0.0 nothing lost only 1 spot yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-fold-river",
+     "n": "0",
+     "text": "Fold more to big river bets not played yet",
+     "arrows": []
+    }
+   ],
+   "raw": {
+    "club-post-big-hand-check": {
+     "n": 7,
+     "loss": 55.9
+    },
+    "club-post-over-fold": {
+     "n": 7,
+     "loss": 149.5
+    },
+    "club-post-other": {
+     "n": 4,
+     "loss": 7.5
+    },
+    "club-post-light-call": {
+     "n": 11,
+     "loss": 94.9
+    },
+    "club-post-mw-cbet": {
+     "n": 4,
+     "loss": 0
+    },
+    "club-post-no-bluff-station": {
+     "n": 8,
+     "loss": 6.3
+    },
+    "club-post-thin-value": {
+     "n": 7,
+     "loss": 20.2
+    },
+    "club-post-call-maniac": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-river-call": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-pot-control": {
+     "n": 1,
+     "loss": 0
+    }
+   }
+  },
+  "v2": {
+   "items": [
+    {
+     "id": "club-post-light-call",
+     "n": "11",
+     "price": "1135.5",
+     "text": "Call less with weak hands 229.6 ▲ DRILL 1135.5 per 100 spots 11 spots: proven",
+     "arrows": [
+      {
+       "dir": "up",
+       "color": "rgb(255, 111, 97)"
+      }
+     ]
+    },
+    {
+     "id": "club-post-over-fold",
+     "n": "7",
+     "price": "1564.3",
+     "text": "Fold less to flop and turn bets 254.7 ▼ not proven 1564.3 per 100 spots only 7 spots yet",
+     "arrows": [
+      {
+       "dir": "down",
+       "color": "rgb(255, 215, 94)"
+      }
+     ]
+    },
+    {
+     "id": "club-post-thin-value",
+     "n": "7",
+     "price": "288.6",
+     "text": "Bet small with one pair 47.0 not proven 288.6 per 100 spots only 7 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-no-bluff-station",
+     "n": "8",
+     "price": "78.8",
+     "text": "Stop bluffing calling stations 14.7 not proven 78.8 per 100 spots only 8 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-mw-cbet",
+     "n": "4",
+     "price": "0",
+     "text": "Bet less into many players 0.0 nothing lost only 4 spots yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-call-maniac",
+     "n": "1",
+     "price": "0",
+     "text": "Call maniacs more 0.0 nothing lost only 1 spot yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-pot-control",
+     "n": "1",
+     "price": "0",
+     "text": "Keep one-pair pots small 0.0 nothing lost only 1 spot yet",
+     "arrows": []
+    },
+    {
+     "id": "club-post-fold-river",
+     "n": "0",
+     "text": "Fold more to big river bets not played yet",
+     "arrows": []
+    }
+   ],
+   "raw": {
+    "club-post-big-hand-check": {
+     "n": 7,
+     "loss": 55.9
+    },
+    "club-post-over-fold": {
+     "n": 7,
+     "loss": 109.5
+    },
+    "club-post-other": {
+     "n": 4,
+     "loss": 7.5
+    },
+    "club-post-light-call": {
+     "n": 11,
+     "loss": 124.9
+    },
+    "club-post-mw-cbet": {
+     "n": 4,
+     "loss": 0
+    },
+    "club-post-no-bluff-station": {
+     "n": 8,
+     "loss": 6.3
+    },
+    "club-post-thin-value": {
+     "n": 7,
+     "loss": 20.2
+    },
+    "club-post-call-maniac": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-river-call": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-pot-control": {
+     "n": 1,
+     "loss": 0
+    }
+   }
+  },
+  "m1": {
+   "club-post-fold-river": null,
+   "club-post-no-bluff-station": 78.8,
+   "club-post-thin-value": 288.6,
+   "club-post-mw-cbet": 0,
+   "club-post-call-maniac": 0,
+   "club-post-pot-control": 0,
+   "club-post-light-call": 862.7,
+   "club-post-over-fold": 2135.7
+  },
+  "m2": {
+   "club-post-fold-river": null,
+   "club-post-no-bluff-station": 78.8,
+   "club-post-thin-value": 288.6,
+   "club-post-mw-cbet": 0,
+   "club-post-call-maniac": 0,
+   "club-post-pot-control": 0,
+   "club-post-light-call": 1135.5,
+   "club-post-over-fold": 1564.3
+  },
+  "modAgree": true
+ },
+ "home": {
+  "1920x1080": {
+   "console": true,
+   "greens": [],
+   "fontShare": 1,
+   "badFont": [],
+   "lav": 0,
+   "minPx": 13,
+   "minAt": "Arrows start next visit",
+   "pageScroll": 0,
+   "clipped": [],
+   "scrollers": [],
+   "c6": {
+    "tiles": 9,
+    "viol": []
+   },
+   "phase": {
+    "attr": "grid",
+    "text": "BEFORE YOU PLAY\nPlan the session"
+   },
+   "hero": {
+    "tile": "plan",
+    "text": "WHAT SHOULD I DO TODAY? vs this table Today's game plan 1 Fix: Call less with weak hands Your priciest leak. It costs you this much every 100 hands you play. 11 spots, 2 mistakes 195.5 BB lost per 100 hands 2 Chase Sam: 76 points ahead Don't pay off his big bets. Cal 1235 You 1271 Sam 1347 3 Then play the loose table Bring the fix to the felt: fold when your hand cannot win often enough for the pr"
+   },
+   "cells": {
+    "bottom": [
+     747,
+     21,
+     270,
+     28
+    ],
+    "ticker": [
+     19,
+     70,
+     1883,
+     136
+    ],
+    "rating": [
+     19,
+     219,
+     405,
+     287
+    ],
+    "rivals": [
+     1497,
+     219,
+     405,
+     586
+    ],
+    "results": [
+     19,
+     518,
+     405,
+     287
+    ],
+    "record": [
+     19,
+     817,
+     405,
+     247
+    ],
+    "move": [
+     436,
+     817,
+     1048,
+     247
+    ],
+    "practice": [
+     1497,
+     817,
+     405,
+     247
+    ]
+   },
+   "nextSteps": [
+    "CHASE SAM Drill: Call less with weak hands: 20 spots, about "
+   ],
+   "space": 0.22419753086419753,
+   "dark": 0,
+   "greenPx": 0
+  },
+  "1440x900": {
+   "console": true,
+   "greens": [],
+   "fontShare": 1,
+   "badFont": [],
+   "lav": 0,
+   "minPx": 11.7,
+   "minAt": "Your ClubWPT 8-max opera",
+   "pageScroll": 0,
+   "clipped": [],
+   "scrollers": [],
+   "c6": {
+    "tiles": 9,
+    "viol": []
+   },
+   "phase": {
+    "attr": "grid",
+    "text": "BEFORE YOU PLAY"
+   },
+   "hero": {
+    "tile": "plan",
+    "text": "WHAT SHOULD I DO TODAY? vs this table Today's game plan 1 Fix: Call less with weak hands Your priciest leak. It costs you this much every 100 hands you play. 11 spots, 2 mistakes 195.5 BB lost per 100 hands 2 Chase Sam: 76 points ahead Don't pay off his big bets. Cal 1235 You 1271 Sam 1347 3 Then play the loose table Bring the fix to the felt: fold when your hand cannot win often enough for the pr"
+   },
+   "cells": {
+    "bottom": [
+     529,
+     17,
+     229,
+     25
+    ],
+    "ticker": [
+     16,
+     58,
+     1409,
+     113
+    ],
+    "rating": [
+     16,
+     182,
+     302,
+     239
+    ],
+    "rivals": [
+     1122,
+     182,
+     302,
+     488
+    ],
+    "results": [
+     16,
+     432,
+     302,
+     239
+    ],
+    "record": [
+     16,
+     681,
+     302,
+     206
+    ],
+    "move": [
+     328,
+     681,
+     784,
+     206
+    ],
+    "practice": [
+     1122,
+     681,
+     302,
+     206
+    ]
+   },
+   "nextSteps": [
+    "CHASE SAM Drill: Call less with weak hands: 20 spots, about "
+   ],
+   "space": 0.14508641975308642,
+   "dark": 0,
+   "greenPx": 0
+  },
+  "1366x768": {
+   "console": true,
+   "greens": [],
+   "fontShare": 1,
+   "badFont": [],
+   "lav": 0,
+   "minPx": 11,
+   "minAt": "Your ClubWPT 8-max opera",
+   "pageScroll": 0,
+   "clipped": [],
+   "scrollers": [],
+   "c6": {
+    "tiles": 9,
+    "viol": []
+   },
+   "phase": {
+    "attr": "grid",
+    "text": "BEFORE YOU PLAY"
+   },
+   "hero": {
+    "tile": "plan",
+    "text": "WHAT SHOULD I DO TODAY? vs this table Today's game plan 1 Fix: Call less with weak hands Your priciest leak. It costs you this much every 100 hands you play. 11 spots, 2 mistakes 195.5 BB lost per 100 hands 2 Chase Sam: 76 points ahead Don't pay off his big bets. Cal 1235 You 1271 Sam 1347 3 Then play the loose table Bring the fix to the felt: fold when your hand cannot win often enough for the pr"
+   },
+   "cells": {
+    "bottom": [
+     529,
+     14,
+     206,
+     23
+    ],
+    "ticker": [
+     13,
+     51,
+     1340,
+     101
+    ],
+    "rating": [
+     13,
+     161,
+     288,
+     202
+    ],
+    "rivals": [
+     1065,
+     161,
+     288,
+     413
+    ],
+    "results": [
+     13,
+     372,
+     288,
+     202
+    ],
+    "record": [
+     13,
+     583,
+     288,
+     174
+    ],
+    "move": [
+     310,
+     583,
+     746,
+     174
+    ],
+    "practice": [
+     1065,
+     583,
+     288,
+     174
+    ]
+   },
+   "nextSteps": [
+    "CHASE SAM Drill: Call less with weak hands: 20 spots, about "
+   ],
+   "space": 0.09992679355783309,
+   "dark": 0,
+   "greenPx": 0
+  }
+ }
+}

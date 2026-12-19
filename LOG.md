@@ -4,6 +4,9 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-18 Console swing 4: the business view (ROADMAP F, v149)
+- "Am I winning?" tile is now Profit and loss (all-time chips, last session / this week when they differ, the v146 expected rate once 3 spots are measured); weekly bottom line in the top bar ("Down 312.7 BB in chips this week"); dollars when Settings > My big blind is set (off in the seed); no hourly rate until hands/hour at his real table is known. Rating goal = the next rung above him (fixes "Goal 1450" at 1653). Gauge: C2 5/5/5, C3 7/7/7. Measurement check (runs/measure-winning): a winning store also scores 7, so the ceiling is the design.
+
 ## 2026-12-18 Console swing 3: content truth (ROADMAP F, v148)
 - "Am I getting better?" answers in words first ("Not yet: down 4 over your last 5 spots, and 229 below your start"; gold "Climbing" when it rises). Results = "Chips at the table"; Decisions = "What your mistakes cost" + "Not the same as chips: those include luck". Ticker tags unproven leaks ("only 7 spots yet") and marks the drill leak "proven". Gauge v17-console: C2 4/5/5 -> 5/5/5 (Q5 fixed), C3 7/7/6.
 
