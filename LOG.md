@@ -1267,3 +1267,11 @@ Tests: `node tools/face-pick-test.mjs` (plan: 72/72 one-trait taps; hidden while
 Levi couldn't sign in: the `/poker-sync` route had vanished from `tailscale serve`, so his first device never reached the server (the account waited on that device) and every login elsewhere failed. Route restored; `server/keep-route.sh` re-publishes it on every server start and every 15 min (`poker-sync-route.timer`).
 Levi's ruling: a normal username + own password, open to everyone. The gate is now one screen (name, password with Show, "Sit down"; straight into placement when the server has it; a plain "saved on this device for now" screen when it doesn't). The password stays on the device only until the server has the account, then it's cleared; "Show my key" is gone. Accounts made with the old five-word key still sign in, typed any way (even without spaces). Server: open sign-up (`POKER_SYNC_SIGNUP=1`) plus limits for the open internet (see sync-limits-test). **Funnel waits for one click by Levi** on the Tailscale page that enables Funnel for the tailnet; the keeper turns it on within 15 min after that. Until then only Tailscale devices reach the server.
 Tests: account-test all passed (password flow, offline then registers, old key typed without spaces), sync-limits-test all passed, sync-test all passed.
+
+## 2026-12-19: PROOF night, river and bet sizes ruled (v152)
+- E005 (D8 FIX): a 33/66/125% flop menu gains IP 0.74% of pot [0.69, 0.80], OOP 0.83% in limped pots. The run crashed once on Node's default heap (scheduler interval was unref'd); fixed and relaunched.
+- E018 (D34 FIX): the lite river (one 66% river bet, no raise; new opt-in `sizes.byBoard`) leaks 0.25% of pot in the full game vs 1.73% for the depth-limited flop.
+- E019 (`proof/mvleaf`): opt-in `mvLeaf` multi-valued leaf, 0.46% on 4 small spots; E019b runs all 12.
+- Solver: trees past 2 GB used to throw (wasm32 arena offsets). `createArena` caps below 2^31, shared scratch is taken before node arrays, nodes past the cap run on JS buffers. No answer moves: all three options are opt-in and the default path is unchanged.
+- Next recipe: `research/optimal/LIBRARY-V3.md`. Cost probe: `research/optimal/experiments/resolve-cost/`.
+- Tests: postflop-test, wasm-parity-test, rake-test, e019 mv-test all pass on the merge.
