@@ -16,6 +16,7 @@ export const SPECS = {
   liteAllin: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, byBoard: { 5: { bet: [0.66], raise: [], allin: true, maxBets: 1 } } } },
   liteRaise: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, byBoard: { 5: { bet: [0.66], raise: [3], allin: false, maxBets: 2 } } } },
   liteIPmenu: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, betBy: [[0.66], MENU], betByBoards: [3], byBoard: { 5: { bet: [0.66], raise: [], allin: false, maxBets: 1 } } } },
+  liteBothMenu: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, betBy: [MENU, MENU], betByBoards: [3], byBoard: { 5: { bet: [0.66], raise: [], allin: false, maxBets: 1 } } } },
   dlIPmenu: { depthLimited: true, sizes: { ...LIVE_FLOP_SIZES, betBy: [[0.66], MENU], betByBoards: [3] } },
 };
 const LINES = { 'BTN-BB-SRP': 'f,f,f,f,f,r,f,c', 'SB-BB-LMP': 'f,f,f,f,f,f,c,c', 'CO-BB-SRP': 'f,f,f,f,r,f,f,c' };
@@ -25,7 +26,7 @@ function input(spec, acts, flop) {
   const board = [0, 2, 4].map(i => parseCard(flop.slice(i, i + 2)));
   return { board, pot: lr.pot, stack: lr.stack, ranges: solverRanges(lr, board), rake: RAKE, maxMemoryBytes: 30e9, ...SPECS[spec] };
 }
-const [cmd, ...a] = process.argv.slice(2);
+const [cmd, ...a] = process.argv[1].endsWith("probe.mjs") ? process.argv.slice(2) : [];
 if (cmd === 'est') {
   for (const [ln, acts] of Object.entries(LINES)) for (const f of FLOPS) for (const sp of Object.keys(SPECS)) {
     const e = estimateSolve(input(sp, acts, f));
