@@ -4,6 +4,9 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-18 Console swing 2: declutter (ROADMAP F, v147)
+- One question per tile, one big number per tile (detail on hover/click), ticker leads with BB per 100 hands (per 100 spots small; the drill's leak tagged DRILL), early reads dimmed "only N spots so far", a gold "Your wins" tile (real counts only). Gauge v17-console: C3 1440 6 -> 7, 1920/1366 flat at 7; C2 4/5/5 (Q5: the rating chart reads as a recovery while the last 5 sessions fall). All mechanical rows pass.
+
 ## 2026-12-18 Desktop management console, slice 1 (ROADMAP F, SPEC Taste-Team R7 I-683 + I-608, CACHE v145)
 - **What:** at >= 1000x600 the desktop Home is now one fixed console (`js/console.js`, css "v17-console" block): phase badge (Before you play / Just played / Morning after) with a hero tile per phase (game plan / the session scored / morning review of the 3 priciest mistakes + the drill that fixes them), Table Rating + history, rival ladder, Results (real chips, no grade words), Your decisions, Practice, Today's move (the one gold next step + Play), and the Ticker Tape of the 8 leaks priced per 100 spots and per 100 hands with gold ▼ / red ▲ vs last visit. One name per leak everywhere. The table mode is unchanged (docked coach, keys). Phone unchanged (pixel-identical home).
 - **Fixed on the way:** desktop rail and pane said "No leaks yet" with 7 priced leaks; the rail's hand rows overlapped.

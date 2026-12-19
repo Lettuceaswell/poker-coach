@@ -1,0 +1,100 @@
+{
+ "winning": {
+  "hands": 43,
+  "net": -312.7,
+  "winrate": {
+   "n": 43,
+   "per100": -727.2,
+   "lo": -1664.2,
+   "hi": 209.7,
+   "buyins": -7.27,
+   "buyinsLo": -16.64,
+   "buyinsHi": 2.1,
+   "sure": "not yet"
+  },
+  "graded": 51,
+  "right": 37,
+  "mistakes": 14,
+  "bbLost": 333,
+  "per100Hands": 774.4
+ },
+ "topLeaks": [
+  {
+   "id": "club-post-light-call",
+   "words": "You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+   "bbPer100Hands": 195.5,
+   "perSpot": 862.7,
+   "n": 11,
+   "m": 2,
+   "early": false
+  },
+  {
+   "id": "club-post-over-fold",
+   "words": "You fold to flop and turn bets too often. When the price is small for your hand, call.",
+   "bbPer100Hands": 347.7,
+   "perSpot": 2135.7,
+   "n": 7,
+   "m": 2,
+   "early": true
+  },
+  {
+   "id": "club-post-big-hand-check",
+   "words": "You bet your very strong hands at the wrong size.",
+   "bbPer100Hands": 130,
+   "perSpot": 798.6,
+   "n": 7,
+   "m": 4,
+   "early": true
+  },
+  {
+   "id": "club-post-thin-value",
+   "words": "You bet the wrong size with one pair heads-up. Bet small so worse hands call.",
+   "bbPer100Hands": 47,
+   "perSpot": 288.6,
+   "n": 7,
+   "m": 3,
+   "early": true
+  },
+  {
+   "id": "club-post-no-bluff-station",
+   "words": "You bluff when a calling station is in the hand. They call too often for a bluff to work.",
+   "bbPer100Hands": 14.7,
+   "perSpot": 78.8,
+   "n": 8,
+   "m": 3,
+   "early": true
+  }
+ ],
+ "nextTime": "fix for the top leak: You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+ "rating": {
+  "track": "table (vs this table)",
+  "now": 1271,
+  "band": 83,
+  "entries": 37,
+  "start": 1500,
+  "peak": 1733,
+  "last5": [
+   1309,
+   1282,
+   1297,
+   1287,
+   1271
+  ],
+  "balanced": null
+ },
+ "checkups": [
+  {
+   "wk": "2026-W51",
+   "n": 20,
+   "ok": 9,
+   "lossBB": 277.5
+  }
+ ],
+ "daysPlayed": [
+  "2026-12-17"
+ ],
+ "nextStepOnScreen": [
+  "CHASE SAM Drill: Call less with weak hands: 20 spots, about 6 min",
+  "Chase Samabout 6 min"
+ ]
+}
