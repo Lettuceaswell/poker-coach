@@ -346,7 +346,7 @@ input[type=range] { width: 100%; margin: 0 0 22px; accent-color: #f2f2f2; height
   display: flex; flex-direction: column; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .panel.on { transform: none; }
 .panel-head { flex: none; display: flex; align-items: center; gap: 8px; max-width: 480px; width: 100%; margin: 0 auto;
-  padding: max(env(safe-area-inset-top), 10px) 14px 6px; font-size: 17px; font-weight: 800; }
+  padding: max(calc(env(safe-area-inset-top) + 10px), 10px) 14px 6px; font-size: 17px; font-weight: 800; }
 .panel-head #panelTitle { flex: 1; }
 .panel-head #panelAside { font-size: 15px; font-variant-numeric: tabular-nums; }
 .panel-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; max-width: 480px; width: 100%; margin: 0 auto;
@@ -703,7 +703,7 @@ body.no-ripple .pos.btn-pos { border-color: #f2f2f2; }
 .mixfoot .mixbar { margin-top: 0; flex: 0 0 160px; }
 
 /* Analysis (w-pt-analysis): one button, one panel with tabs. No green here. */
-.an-btn { position: fixed; z-index: 20; top: max(env(safe-area-inset-top), 10px); left: 50px; height: 44px; min-width: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 800; color: #eef2fa; background: var(--bg); }
+.an-btn { position: fixed; z-index: 20; top: max(calc(env(safe-area-inset-top) + 10px), 10px); left: 50px; height: 44px; min-width: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 800; color: #eef2fa; background: var(--bg); }
 .menu-analysis { height: 52px; font-size: 17px; }
 .an-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 10px; }
 .an-tabs button { flex: none; height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--dim); border: 1.5px solid var(--line); }
@@ -767,7 +767,7 @@ html { background: var(--bg); }
 #menu.on ~ .an-btn { display: none; }
 .top { position: relative; }
 .blinds { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
-.an-btn { left: 62px; height: 40px; top: calc(max(env(safe-area-inset-top), 10px) + 2px); font-size: 14px; color: #cfd8ea; }
+.an-btn { left: 62px; height: 40px; top: calc(max(calc(env(safe-area-inset-top) + 10px), 10px) + 2px); font-size: 14px; color: #cfd8ea; }
 
 /* Why you're losing */
 .why-lose .wl-top { border: 2px solid var(--line); border-radius: 24px; padding: 18px 18px 16px; margin: 4px 0 18px; }
@@ -821,7 +821,7 @@ html { background: var(--bg); }
 /* Analysis: 8 tabs as an even 4 x 2 grid (no sideways scroll, nothing clipped) */
 .an-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: visible; margin: 0; padding: 2px 0 12px; }
 .an-tabs button { padding: 0 4px; min-width: 0; }
-.an-btn { height: 44px; top: max(env(safe-area-inset-top), 10px); }
+.an-btn { height: 44px; top: max(calc(env(safe-area-inset-top) + 10px), 10px); }
 #menuReview { order: 1; } #menuReport { order: 2; } #menuLibrary { order: 3; } #menuLab { order: 4; } #menuExport { order: 5; }
 /* seat: circle + pinned backs, then one line: last action beside the stack */
 .seat-line { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: 20px; max-width: 112px; white-space: nowrap; }
@@ -1969,7 +1969,7 @@ html:has(#menu.on) { background: var(--bg); }
 #menu.menu {
   background: radial-gradient(120% 50% at 50% 0%, rgba(120,150,255,.16), transparent 60%), linear-gradient(#1b2b4a, #0e1626 60%) fixed; }
 #menu.menu:not(.all) .home-face { gap: 14px; }
-#homeFace .rd-top { position: absolute; right: max(env(safe-area-inset-right), 8px); top: max(env(safe-area-inset-top), 12px); height: 48px; margin: 0; z-index: 2; }
+#homeFace .rd-top { position: absolute; right: max(env(safe-area-inset-right), 8px); top: max(calc(env(safe-area-inset-top) + 10px), 12px); height: 48px; margin: 0; z-index: 2; }
 #homeFace { position: relative; } #homeFace .menu-gear { color: #c9d3ea; }
 .rj-top { display: flex; align-items: center; gap: 14px; height: 48px; padding-right: 48px; }
 .rj-hero { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: #fff; min-height: 44px; }
