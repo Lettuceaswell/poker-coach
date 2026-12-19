@@ -1,0 +1,388 @@
+{
+ "heats": [
+  {
+   "heat": 1,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-675",
+     "b": "I-613",
+     "winner": "I-675",
+     "reason": "Seeing a streak against Cal in ten dots is a quick hustler's read I'd use before every session."
+    },
+    {
+     "n": 2,
+     "a": "I-605",
+     "b": "I-685",
+     "winner": "I-605",
+     "reason": "Showing which leak earns the most per study hour tells me where to put tonight's 30 minutes."
+    },
+    {
+     "n": 3,
+     "a": "I-603",
+     "b": "I-654",
+     "winner": "I-603",
+     "reason": "Shows where I beat autopilot and where a robot beats me, so I feel the edge and get a target."
+    },
+    {
+     "n": 4,
+     "a": "I-655",
+     "b": "I-683",
+     "winner": "I-655",
+     "reason": "Seeing my fattest leak as a wedge I click and drill makes the cost of my losses obvious."
+    },
+    {
+     "n": 5,
+     "a": "I-641",
+     "b": "I-612",
+     "winner": "I-641",
+     "reason": "Picking which table beats me before logging in is exactly what a hustler does."
+    },
+    {
+     "n": 6,
+     "a": "I-622",
+     "b": "I-645",
+     "winner": "I-645",
+     "reason": "Seeing what a move up would earn me is an owner's call, even if it sits years away."
+    },
+    {
+     "n": 7,
+     "a": "I-658",
+     "b": "I-659",
+     "winner": "I-658",
+     "reason": "Scrubbing my rating line and seeing the exact decision that moved it makes every hit feel earned."
+    },
+    {
+     "n": 8,
+     "a": "I-691",
+     "b": "I-679",
+     "winner": "I-679",
+     "reason": "A monthly page I can show someone proving I'm improving makes me feel like a pro."
+    },
+    {
+     "n": 9,
+     "a": "I-608",
+     "b": "I-602",
+     "winner": "I-608",
+     "reason": "A leak ticker I check every session shows what to chase and I'd miss it gone."
+    },
+    {
+     "n": 10,
+     "a": "I-666",
+     "b": "I-629",
+     "winner": "I-629",
+     "reason": "Quoting how the pool plays and being graded against the real numbers feels like a sharp's skill."
+    },
+    {
+     "n": 11,
+     "a": "I-607",
+     "b": "I-639",
+     "winner": "I-639",
+     "reason": "Seeing last night's solved flops tagged with what those spots cost me tells me what to study."
+    },
+    {
+     "n": 12,
+     "a": "I-671",
+     "b": "I-663",
+     "winner": "I-671",
+     "reason": "Seeing my own tilt spiral counted finally names the postflop pattern that costs me most."
+    },
+    {
+     "n": 13,
+     "a": "I-682",
+     "b": "I-623",
+     "winner": "I-682",
+     "reason": "Having the console fold into a strip beside the table and fly numbers back feels like a war room."
+    }
+   ]
+  },
+  {
+   "heat": 2,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-639",
+     "b": "I-655",
+     "winner": "I-639",
+     "reason": "Overnight solves get surfaced and joined to his ledger; a new input pipeline that compounds, where B only re-slices existing costs."
+    },
+    {
+     "n": 2,
+     "a": "I-658",
+     "b": "I-645",
+     "winner": "I-645",
+     "reason": "Extends the Mimic band and per-stake pool into a measured foundation, where A only re-draws stored rating history."
+    },
+    {
+     "n": 3,
+     "a": "I-679",
+     "b": "I-603",
+     "winner": "I-603",
+     "reason": "Decodes stored leakstate letters into a reusable margin-versus-best-button measure with bands; A only formats existing numbers."
+    },
+    {
+     "n": 4,
+     "a": "I-605",
+     "b": "I-671",
+     "winner": "I-605",
+     "reason": "Joins drill time to priced leak change, creating a new tracked return-per-hour metric that guides future work."
+    },
+    {
+     "n": 5,
+     "a": "I-682",
+     "b": "I-641",
+     "winner": "I-641",
+     "reason": "Runs the Mimic across line-ups to produce a new stored measurement; A is only layout and animation."
+    },
+    {
+     "n": 6,
+     "a": "I-675",
+     "b": "I-608",
+     "winner": "I-608",
+     "reason": "Leak prices tracked per window with stored previous values give a reusable metric; A is a thin per-regular view."
+    },
+    {
+     "n": 7,
+     "a": "I-629",
+     "b": "I-685",
+     "winner": "I-629",
+     "reason": "Quote grading against the closing line creates a new skill signal and a feedback loop into the pool model."
+    },
+    {
+     "n": 8,
+     "a": "I-683",
+     "b": "I-666",
+     "winner": "I-666",
+     "reason": "Adds a verification layer on closed leaks using spaced intervals, which makes stored truth trustworthy; A only swaps tiles."
+    },
+    {
+     "n": 9,
+     "a": "I-663",
+     "b": "I-607",
+     "winner": "I-663",
+     "reason": "Counterfactual leak-to-rating pricing reuses ledger and road data into a new derived number; B only displays solve logs."
+    },
+    {
+     "n": 10,
+     "a": "I-622",
+     "b": "I-623",
+     "winner": "I-623",
+     "reason": "A shared selection layer across panels is reusable infrastructure for every later view; A is a novelty sonification."
+    },
+    {
+     "n": 11,
+     "a": "I-654",
+     "b": "I-659",
+     "winner": "I-659",
+     "reason": "Per-opponent decision pricing from the ledger is a new measured dimension and feeds pool modelling; A needs a coach-account layer."
+    },
+    {
+     "n": 12,
+     "a": "I-613",
+     "b": "I-691",
+     "winner": "I-691",
+     "reason": "Restatement versions grades without overwriting, giving auditable provenance and trust; A only replays existing numbers."
+    },
+    {
+     "n": 13,
+     "a": "I-612",
+     "b": "I-602",
+     "winner": "I-602",
+     "reason": "A reusable ranked-by-difficulty record from the existing rating log, extensible for other shelves; A is a presentation shell."
+    }
+   ]
+  },
+  {
+   "heat": 3,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-605",
+     "b": "I-639",
+     "winner": "I-639",
+     "reason": "Overnight flops tagged with his own BB cost are honest, concrete and clickable into play. A's return-per-hour risks noise dressed as a number."
+    },
+    {
+     "n": 2,
+     "a": "I-603",
+     "b": "I-608",
+     "winner": "I-608",
+     "reason": "Plain price-and-arrow ticker is instantly legible and hustler-feeling, and decisions alone move it. A's \"beat the button\" framing is jargon."
+    },
+    {
+     "n": 3,
+     "a": "I-629",
+     "b": "I-645",
+     "winner": "I-629",
+     "reason": "Dated quotes graded against real profile-card data give an honest, earned skill number. B shows \"no pool measured\" for years."
+    },
+    {
+     "n": 4,
+     "a": "I-623",
+     "b": "I-641",
+     "winner": "I-641",
+     "reason": "One plain card picks tonight's game by line-up and gives a hustler feeling at a glance. A is a data-terminal panel tool."
+    },
+    {
+     "n": 5,
+     "a": "I-682",
+     "b": "I-663",
+     "winner": "I-663",
+     "reason": "Names the one leak whose closing passes a rival faster, pointing a reward at a decision. A is only layout."
+    },
+    {
+     "n": 6,
+     "a": "I-691",
+     "b": "I-659",
+     "winner": "I-659",
+     "reason": "Rival faces ranked by BB won or lost against each, answering \"who is Cal?\". A is accountancy jargon."
+    },
+    {
+     "n": 7,
+     "a": "I-658",
+     "b": "I-671",
+     "winner": "I-658",
+     "reason": "Rating line he scrubs, with the earned decision named and clickable, is a game-face climb with an honest cause."
+    },
+    {
+     "n": 8,
+     "a": "I-666",
+     "b": "I-655",
+     "winner": "I-666",
+     "reason": "Unlabelled audit hand makes closing a leak stay earned, retrieval-based, and rewards only right decisions. B is passive data."
+    },
+    {
+     "n": 9,
+     "a": "I-675",
+     "b": "I-679",
+     "winner": "I-675",
+     "reason": "Faces with ten grade dots are glanceable, character-driven and decision-only, matching his rivals-with-faces palate. B is a printed report."
+    },
+    {
+     "n": 10,
+     "a": "I-602",
+     "b": "I-613",
+     "winner": "I-602",
+     "reason": "Trophy shelf of hardest spots beaten on first sight is a game-style reward pointing at a better decision. B is a recomputed archive."
+    },
+    {
+     "n": 11,
+     "a": "I-607",
+     "b": "I-622",
+     "winner": "I-607",
+     "reason": "Clash Royale chest slots on real solves copy a real game home and open into a cold-play decision."
+    },
+    {
+     "n": 12,
+     "a": "I-685",
+     "b": "I-683",
+     "winner": "I-685",
+     "reason": "Factorio-style line shows where his process stalls and gives one big button, the bold optimizer move he asked for."
+    },
+    {
+     "n": 13,
+     "a": "I-654",
+     "b": "I-612",
+     "winner": "I-612",
+     "reason": "A fixed daily front page with an honest headline is legible and decision-driven. A serves other players, off his own palate."
+    }
+   ]
+  },
+  {
+   "heat": 4,
+   "matches": [
+    {
+     "n": 1,
+     "a": "I-608",
+     "b": "I-629",
+     "winner": "I-608",
+     "reason": "Prices every leak in BB with arrows that only his decisions can move: a daily-return hook with no typing."
+    },
+    {
+     "n": 2,
+     "a": "I-641",
+     "b": "I-639",
+     "winner": "I-641",
+     "reason": "Predicts BB/100 by line-up from his own copy, which a commercial solver can't sell him; it also makes him pick his game."
+    },
+    {
+     "n": 3,
+     "a": "I-605",
+     "b": "I-675",
+     "winner": "I-605",
+     "reason": "Returns per study hour turns teaching into optimisation: a Duolingo-beating, solver-beating idea."
+    },
+    {
+     "n": 4,
+     "a": "I-659",
+     "b": "I-663",
+     "winner": "I-663",
+     "reason": "Names the single leak that shortens the climb to the next rival, so the next step is one click."
+    },
+    {
+     "n": 5,
+     "a": "I-666",
+     "b": "I-602",
+     "winner": "I-666",
+     "reason": "Spaced, unlabelled audits test whether a closed leak stays closed: real retention teaching."
+    },
+    {
+     "n": 6,
+     "a": "I-645",
+     "b": "I-603",
+     "winner": "I-603",
+     "reason": "Splits his leaks into where he beats autopilot and where a robot beats him, from data already stored. Move-Up Desk is blocked on pool data he doesn't have."
+    },
+    {
+     "n": 7,
+     "a": "I-658",
+     "b": "I-682",
+     "winner": "I-682",
+     "reason": "Folds the console into the table and back without a page load: the frictionless, PokerStars-feel move."
+    },
+    {
+     "n": 8,
+     "a": "I-685",
+     "b": "I-623",
+     "winner": "I-685",
+     "reason": "Shows where his own training pipeline stalls and puts one button on it, so legibility and action are the same screen."
+    },
+    {
+     "n": 9,
+     "a": "I-612",
+     "b": "I-679",
+     "winner": "I-612",
+     "reason": "A fixed daily edition with one headline gives him a reason to return every day."
+    },
+    {
+     "n": 10,
+     "a": "I-691",
+     "b": "I-655",
+     "winner": "I-691",
+     "reason": "Showing when a new solve changes an old grade builds trust in the GTO answers."
+    },
+    {
+     "n": 11,
+     "a": "I-607",
+     "b": "I-671",
+     "winner": "I-607",
+     "reason": "Makes the overnight solver visible and playable with a countdown: brings him back and teaches cold."
+    },
+    {
+     "n": 12,
+     "a": "I-683",
+     "b": "I-613",
+     "winner": "I-683",
+     "reason": "A phase-aware hero tile answers one question per moment and adds no clutter."
+    },
+    {
+     "n": 13,
+     "a": "I-654",
+     "b": "I-622",
+     "winner": "I-654",
+     "reason": "Coach and players widens the audience and the app's value well past one user."
+    }
+   ]
+  }
+ ]
+}

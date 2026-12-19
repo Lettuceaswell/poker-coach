@@ -3,7 +3,7 @@
 **Project:** Poker Coach
 **Type:** app (plain-JS PWA, phone-first, no build step)
 **Interaction mode:** live (static server; pack in rounds/round-NN/pack/)
-**Bootstrapped:** 2026-12-17 · **Last revised:** 2026-12-18
+**Bootstrapped:** 2026-12-17 · **Last revised:** 2026-12-18 (R07)
 
 ## What it is
 A no-limit hold'em coach and solver that runs on the phone. You play hands at a simulated ClubWPT Gold table (8-handed, loose, recreational, 5% rake), every first-sight decision is graded in BB against the app's answer (two kinds, never mixed: **Balanced** = solver equilibrium, **vs this table** = best response to a stated pool model), and a Glicko-2 **Table Rating** climbs through six stages with frozen exams. Leaks are priced in BB and trained with drills, a Ladder (the stage path), concept cards with spaced repetition and a weekly held-out check-up. The PC runs overnight solves; the phone solves live. Everything is for before or after a real session, never during one.
@@ -19,7 +19,7 @@ Improve a poker coach/solver app to reach entirely "game theory optimal", teach 
 ## The grain
 **At its best it is:** an honest coach with a game's face: every reward is earned by a better decision, priced in BB, against an answer the engine actually believes.
 **It would stop being itself if:** it rewarded showing up instead of deciding better, mixed exploit and equilibrium grades, faked a number, or became something to use during a live hand.
-**Best ten seconds:** Today's set end: "+16, 1078 → 1093" over "Fixed it: 2 returns you missed before, now right (+7.2 BB)" — a number that moved because of decisions he can name (8 of 13 tasters, Round 1). Round 2: the Today reveal, "Right +8.3 BB", the Need 29% / Win 5% bar, then NEXT TIME DO FOLD, BUT IF you hold a pair or stronger — one rule, one price, one exception (4 of 7 tasters). Round 4 (seen by solver-owning regs): the gold "DEPENDS ON THE TABLE / Watch for…" box on the Ladder reveal, the engine saying out loud what its answer leans on (4 of 7). Round 5 (one thumb, live app): swipe-to-fold, the cards following the thumb and flying off (3 tasters).
+**Best ten seconds:** Today's set end: "+16, 1078 → 1093" over "Fixed it: 2 returns you missed before, now right (+7.2 BB)" — a number that moved because of decisions he can name (8 of 13 tasters, Round 1). Round 2: the Today reveal, "Right +8.3 BB", the Need 29% / Win 5% bar, then NEXT TIME DO FOLD, BUT IF you hold a pair or stronger — one rule, one price, one exception (4 of 7 tasters). Round 4 (seen by solver-owning regs): the gold "DEPENDS ON THE TABLE / Watch for…" box on the Ladder reveal, the engine saying out loud what its answer leans on (4 of 7). Round 5 (one thumb, live app): swipe-to-fold, the cards following the thumb and flying off (3 tasters). Round 7 (desktop at 1920/1440): the docked coach beside the felt ("Coach's pick: Bet a third of the pot, +0.2 BB vs checking" over IF / DO / UNLESS) and the hand result ("You lost 17 BB" + NEXT TIME), 4 + 4 of 8: the only desktop states where the width earns its place.
 
 ## Rules every idea lives under (from CLAUDE.md / ROADMAP)
 - Nothing for use during a live hand (the site bans it). No runtime AI, no paid services; phone solves live, PC solves overnight.

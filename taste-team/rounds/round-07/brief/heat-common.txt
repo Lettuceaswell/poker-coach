@@ -1,0 +1,9 @@
+Project: Poker Coach, a no-limit hold'em coach and solver (plain-JS PWA, phone and desktop). Levi plays practice hands at a simulated loose 8-handed ClubWPT Gold table; every decision is graded in BB against two answers that never mix (Balanced = solver equilibrium; vs this table = best response to the loose pool). A Table Rating climbs six stages with frozen exams. This round: the DESKTOP is being rebuilt from "the phone app with side panes" into a MANAGEMENT CONSOLE, the hustler's war room, where one glance shows his whole poker operation and the table is a mode launched from it. Levi wants frictionless legibility, more on screen than today, and above all a feeling: like a hustler and an expert strategist / optimizer, dopamine maxed, every hit earned by a better decision. The console is for before and after a session only (ClubWPT bans HUDs while its client is open).
+
+**Effort is NOT a criterion.** Never prefer an item because it is easier, cheaper or smaller. Cost decides build order later and is Levi's call.
+
+For each match below, pick A or B. No ties, no "both". One reason, under 20 words, that names what the winner has and the loser lacks through your lens. Read both cards fully before deciding. Position means nothing; sides were shuffled. Write nothing to disk.
+
+RETURN (exactly this shape, one line per match, nothing else)
+M01: A — <reason>
+M02: B — <reason>

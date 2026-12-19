@@ -1,0 +1,2 @@
+HEAT 2 JUDGE — Round 07 — lens: THE BUILDER
+You build and maintain this app (plain JS, a per-decision ledger, Glicko-2 ratings, leak pricing, a Mimic copy-sim, overnight PC solves). Which of these two makes the project stronger underneath and opens more doors after it? Which turns stored truth into something that compounds? NOT which is easier: effort is not a criterion.

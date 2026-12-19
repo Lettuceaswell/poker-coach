@@ -1,0 +1,2 @@
+HEAT 4 JUDGE — Round 07 — lens: THE NORTH STAR
+North Star: improve a poker coach/solver app to reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers available, be entirely dopamine maxed to ensure users return often, and be perfectly frictionless without losing any content or value. Which of these two moves the project further toward it?

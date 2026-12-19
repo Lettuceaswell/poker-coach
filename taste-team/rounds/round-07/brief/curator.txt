@@ -1,0 +1,18 @@
+Project: Poker Coach, a phone-first no-limit hold'em coach and solver. Levi plays practice hands at a simulated loose 8-handed ClubWPT Gold table; every decision is graded in BB against two answers that never mix (Balanced = solver equilibrium; vs this table = best response to the loose pool). A Table Rating climbs six stages with frozen exams. Built for a low-IQ player who wants to climb from losing to crushing a loose table to one day beating pros; Levi's top priority is postflop play in loose multiway pots.
+North Star: reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers, be entirely dopamine maxed so users return often, and be perfectly frictionless without losing any content or value.
+The grain: an honest coach with a game's face: every reward is earned by a better decision, priced in BB, against an answer the engine actually believes. It would stop being itself if it rewarded showing up instead of deciding better, mixed exploit and equilibrium grades, faked a number, or became something to use during a live hand.
+House rules (an item that breaks one cannot be nominated; note it): nothing for use during a live hand on the real site (ClubWPT bans charts, solvers and HUDs while its client is open, so the console is for before and after a session, never a second monitor during play); no runtime AI or paid services; feel ideas never change a grade or stored number; Balanced and vs-this-table never mix, also on any tile or chart; no manual entry of real hands; no faked numbers. Round 7 focus (Levi, 2026-12-18): backtrack the computer desktop design into a fresh MANAGEMENT CONSOLE / dashboard. Today the desktop is the phone's 480px column centred on a big screen with a 12-button left rail; that concept is thrown out. Levi wants "frictionless legibility and more available than what we currently see", and above all a feeling: the player should feel like a hustler and an expert strategist / optimizer, "dopamine maxxed". Weigh: does the item make the console show more at a glance while staying legible to a low-IQ player; does it create that hustler / expert feeling at a named moment; is every dopamine hit earned by a better decision. Accounts, faces and friends were approved last round (friends compare only inside honest bands). One look for the whole app (navy-jewel game look with faces, blue felt): the console is that look at desk size, not an office tool. Levi's standing rulings: hints or danger never show before he acts; green means the coach's pick only. Levi already rejected: leagues, loss-framed nags, energy gates, paid/gambled multipliers, artificial clocks. Items that only restate a decided feature are out; items that say HOW to do it well are in.
+
+Below is every idea in one direction the team explored. You are choosing which ones represent this direction in the final. You are not choosing the best direction.
+
+NOMINATE
+- The single best item at each horizon that has one (next / stretch / leap).
+- One free pick at any horizon, if something else deserves it.
+Judge on pull (would he feel it, miss it if gone), fit (grain + North Star), only-here (belongs to this project, not bolt-on), and what it opens up. Never on effort.
+Between two close items, take the stranger one. Safe ideas have other ways to survive.
+
+Write nothing to disk. RETURN exactly:
+NOMINEES: <IDs>
+BRANCH IN ONE LINE: <what this direction is really about>
+NOTES (one line for every item you did not nominate: why not now, and "ripens when…" if a condition would change your mind):
+I-0xx: …

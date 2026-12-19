@@ -1,6 +1,6 @@
 # Taste-Team — Roster
 
-Active: 12 · Retired: 0 · Last updated: Round 06 (2026-12-18)
+Active: 14 · Retired: 0 · Last updated: Round 07 (2026-12-18)
 
 Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighter. D1 Epochs (the app grows up as he climbs), D2 The morning after (return loop), D3 Top pair, four callers (postflop at a loose table), D4 Thumb-only table feel, D5 What only we know (worth more than the priciest solver). Weight: D1 ×3, D3 ×3, D2 ×2, D4 ×1, D5 ×1, plus one contrarian across all.
 
@@ -53,6 +53,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 03 | 8+6 | 7+5 | 4+2 | 2 | 2 | Which Pot Hurt (pick 1), Tell The Night Shift (pick 4); code-anchored again |
 | 04 | 8+6 | 8+6 | 5+3 | 1 | 1 | Played Out To The River (pick 6); most finalists again |
 | 06 | 8 | 8 | 4 | 2 + wildcard | 3 | Save Log, Ties Inside the Band, Merge Don't Choose (wildcard): kitchen seat is the honesty spine again |
+| 07 | 8+6 | 8+6 | 2+1 | 1 + wildcard | | Giant Kills (pick 6), Leak Chains (wildcard, wave 2); kitchen seat again reads real stores |
 
 ### T04 · Priya
 **Bio:** learning designer who built opening repertoires on Chessable and decks in Anki for medical students.
@@ -100,6 +101,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 01 | 8 | 8 | 1 | 1 | 1 | Mail From the Solver won 4/4 |
 | 03 | 8 | 5 | 0 | 0 | | Two items merged into others (Shadow Levi into the Mimic); Rest next round |
 | 06 | 8 | 8 | 3 | 1 | 1 | Back from rest: The Visit Card 4/4 (pick 5); Dan's Ghost reached by 4 |
+| 07 | 8 | 8 | 4 | 1 | | Ticker Tape (pick 2, 4/4); all four of her finalists from one seat |
 
 ### T07 · Hal
 **Bio:** NFL video coordinator who cut Monday-morning film for a team after losses.
@@ -130,6 +132,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 |---|---|---|---|---|---|---|
 | 01 | 8 | 8 | 1 | 0 | | Rest; D4 parked |
 | 05 | 8+6 | 8+6 | 4+1 | 0 | 0 | Strong, but vibration-pattern items can't run on iPhone |
+| 07 | 8 | 6 | 1 | 0 | | Refeed: toys (rope, hum, song) cut for no decision value; next time the toy must be powered by a graded decision |
 
 ### T09 · Victor
 **Bio:** sports-betting modeller who sold picks to sharps and lived on closing-line value.
@@ -145,6 +148,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 01 | 8 | 8 | 2 | 0 | | Rest; Flip Line is first cellar pull |
 | 04 | 8 | 7 | 4 | 1 | 1 | Too Close To Call (pick 1, with T04 and T12 echoing); back from rest |
 | 06 | 8 | 6 | 2 | 0 | 0 | Receipt Card 3/4 cellared (invite-only for now); The Spread merged into Stones |
+| 07 | 8 | 5 | 2 | 1 | | Make The Book (pick 7, top tiebreak); three items merged into others |
 
 ### T10 · Mo
 **Bio:** runs a Thursday home game and a Discord where twelve friends argue about hands.
@@ -163,6 +167,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 04 | 8 | 6 | 1 | 0 | 0 | "Honesty someone can check": reached the final, cellared (Levi owns no solver) |
 | 05 | 8 | 7 | 1 | 0 | 0 | Physical second person (palm, guest) |
 | 06 | 8+6 | 5+6 | 0+2 | 0 | 0 | His lane opened but three first-wave items merged into others; second wave (ghost chip, Thursday room) made the final |
+| 07 | 8+6 | 7+6 | 0+2 | 0 | | Drove the live app (refeed done); wave-2 next items (Past Performances, Backer's Letter) reached the final |
 
 ### T11 · Sora
 **Bio:** former sushi apprentice and Brazilian jiu-jitsu brown belt who thinks about slow, coach-awarded rank.
@@ -180,6 +185,7 @@ Round 01 focus (Levi): five directions, order 1 → 3 → 2, with 4 and 5 lighte
 | 03 | 8 | 8 | 4 | 1 + wildcard | 2 | The Loss Didn't Follow (pick 3), Lose the Least (wildcard) |
 | 04 | 8+6 | 7+6 | 3+1 | 2 | 2 | Win If Right, Cost If Wrong (4/4, pick 2); Write It, Get It Signed (4/4, pick 3) |
 | 06 | 8+6 | 7+6 | 4+1 | 1 | 1 | Tape On The Frame (pick 4); most finalists; Knife Roll cut by the Stage 1 ruling |
+| 07 | 8 | 7 | 3 | 2 | | Neta Case (pick 4), Pick Your Table First (pick 5, 4/4); Look back keeps landing |
 
 ### T12 · Wren
 **Bio:** driving instructor turned climbing coach who thinks about the exact moment to take a support away.
@@ -236,3 +242,29 @@ Breeder B4 (R03): 6 handed in, 6 survived, 3 finalists (Fog Forecast, Return The
 Breeder B6 (R05): 6 handed in, 5 survived, 4 finalists; I-478 The Turn Knocks Its Price on the menu; Levi yes.
 Breeder B7 (R06): 6 handed in, 6 survived, 2 finalists; I-564 Last Month's You on the menu (pick 7); Levi yes.
 Breeder B5 (R04): 6 handed in, 6 survived, 4 finalists; wildcard I-395 The Last Stage Has No Key; Levi yes.
+
+### T13 · Enzo
+**Bio:** F1 race engineer turned sim-racing telemetry designer; lives on the pit wall and reads a car's whole race off one screen.
+**Diet (far):** the F1 pit-wall timing screen (purple / green / yellow sector colours, the gap-to-car-ahead column); Football Manager's Data Hub and the assistant manager's report card ("strengths / concerns / suggestion"); Factorio's production statistics window (every resource's rate over 5 min / 1 h / 10 h); StarCraft II's post-game graphs (income and army value over time, both players on one chart).
+**Seat:** regular
+**Move:** Instrument (new, R07): every item turns a number the app already has into a readout a strategist acts on, and names the decision that readout changes.
+**Mission (Round 07):** the desktop console. "On a 1920 screen, what does his pit wall show, and which readout makes him change what he does tonight?"
+**Model:** opus
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 07 | 8+6 | 7+6 | 1+3 | 1 | | New. Grid, Flag, Debrief (pick 1, the frame); wave 2 wrote every whole-console layout in the final |
+
+### T14 · Dez
+**Bio:** ex-online grinder who multi-tabled for a living, now builds tracker dashboards for coaching stables.
+**Diet (adjacent):** Hold'em Manager 3 / PokerTracker 4's results graph (the won line against the all-in EV line, red and green); Balatro's cash-out screen (each source of money counted up one line at a time); AdVenture Capitalist's managers and the angel-investor reset; the original Robinhood portfolio line that turns green or red with the day.
+**Seat:** street (neighbors first: GTO Wizard's desktop dashboard and study stats, Hold'em Manager 3's reports, then the pack)
+**Move:** Swagger (new, R07): every item is one specific second where he feels like a hustler or an expert, earned by a real decision; name the second.
+**Mission (Round 07):** the desktop console. "Sit down at the computer after a session: which second makes him feel like he runs a business that beats the table?"
+**Model:** sonnet
+**Contrarian:** no
+**Track record:**
+| Round | Handed in | Survived | Finalists | On menu | Levi yes | Note |
+|---|---|---|---|---|---|---|
+| 07 | 8+6 | 6+5 | 3+1 | 0 | | New. 4 finalists (Wedge, Scrub, Book Of Business, Restated Earnings), none on the menu; green-line items hit the green rule |

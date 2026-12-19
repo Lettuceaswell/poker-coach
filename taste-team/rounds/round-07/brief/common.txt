@@ -1,0 +1,68 @@
+THE PROJECT
+Poker Coach: a phone-first no-limit hold'em coach and solver (plain-JS PWA). You play hands at a simulated ClubWPT Gold table (8-handed, loose recreational players, 5% rake); every decision is graded in big blinds (BB) against the app's answer, which comes in two kinds that are never mixed: "Balanced" (solver equilibrium) and "vs this table" (best response to a model of this loose pool). A chess-style Table Rating climbs through six stages with exams; leaks are priced in BB and trained with drills, a Ladder path, concept cards and a weekly held-out check-up. Built for Levi (plays ClubWPT Gold, weakest at postflop in loose multiway pots) and for a low-IQ player who wants to climb from losing, to crushing a loose table, to one day beating pros.
+North Star: Improve a poker coach/solver app to reach entirely "game theory optimal", teach better than Duolingo, feel better to play than PokerStars on mobile and desktop, be worth more money than the most expensive solvers available, be entirely dopamine maxed to ensure users return often, and be perfectly frictionless without losing any content or value.
+The grain: an honest coach with a game's face: every reward is earned by a better decision, priced in BB, against an answer the engine actually believes. It would stop being itself if it rewarded showing up instead of deciding better, mixed exploit and equilibrium grades, faked a number, or became something to use during a live hand.
+
+HOUSE RULES every idea lives under
+- Nothing for use during a live hand on the real site (it bans tools while its client is open). Before or after a session only.
+- No runtime AI and no paid services. The phone solves live; the PC solves overnight.
+- Face/feel ideas never change a grade, a number or a stored record.
+- "Balanced" and "vs this table" never mix in one grade or record.
+- No manual entry of real hands, ever. Plain poker words on his screens, no solver jargon.
+- Every item names the ROADMAP phase it moves, one of: A Truth (answers he can trust), B Measure (the rating), C Climb (steering him up the stages), D Depth (solver), E Ceiling (stages 4-5), F Face (frictionless, feel, reward). Put it at the end of "Grows from" as "(ROADMAP X: <the number it moves>)".
+
+ALREADY TAKEN (do not hand these in or reword them): read /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-07/taken.md
+ALREADY EXISTS (do not pitch what's built): read the "What exists" section of /home/lettuceaswell/Projects/poker-coach/taste-team/essence.md
+
+HAND IN 8 ITEMS
+- At least 2 at each horizon: next = fits the project's current shape, days of work; stretch = a new surface or system, weeks; leap = changes what the project is, or who it's for.
+- At least 2 marked "Only me: yes": items that needed your exact diet and seat.
+- Your first three ideas are everyone's first three. Write them down privately, then hand in what comes after.
+- Size and difficulty are not your problem. Don't shrink an idea to make it safe.
+
+RULES
+- Write ONLY to /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-07/items/<ID>.md. Do not modify, create, or delete anything else. Do not run git. Do not start servers.
+- No critique, no fixes, no "improve the…". If you notice something broken, one line under SAW BROKEN and move on.
+- "Grows from" must name a real, specific thing in this project (a screen, a mechanic, a line of copy, a field, a file). An item that could be pasted into any project is not an item.
+- "Borrowed from" must be a real work you studied or know well, with the detail you took. If the idea is your own, write "own". Never invent a reference.
+- NEVER sign in, sign up, sync, or press anything under Gear → Your data in the live app: a real sync server with Levi's real data sits behind it. Look, don't touch. Never touch real users, accounts, or payments.
+
+RETURN (written to your items file AND returned here, in exactly this shape; keep the ### line and Pitch: line exactly, they are machine-parsed)
+STATUS: DONE | PARTIAL | BLOCKED
+WHAT I TASTED: <one line>
+THE FEELING: <one sentence: what this project feels like at its best>
+BEST TEN SECONDS: <the single moment in it that already works best>
+STOLEN DETAILS: <one line per diet work>
+ITEMS:
+### <ID>-1 · <next|stretch|leap> · <Title, 2–6 words>
+Pitch: <one sentence a stranger would understand>
+The moment: <2–3 sentences. A specific person, a specific second, what they see and feel. Write the scene, not the feature.>
+Grows from: <the specific thing in this project it builds on> (ROADMAP X: <number it moves>)
+Borrowed from: <work + the detail taken> | own
+First slice: <the smallest version that would prove the idea>
+Only me: yes | no
+<repeat to <ID>-8>
+SAW BROKEN: <one line, or "nothing">
+
+ROUND 7 FOCUS (Levi, 2026-12-18): "Backtrack our computer desktop design for a new fresh take on a management console / dashboard."
+Levi's words: "The hope is for it to better support the North Star by having frictionless legibility and have more available than what we currently see. I want the team to have a big focus on the way that our dashboard causes the player to feel. They should feel like a hustler and an expert strategist or optimizer. It should be dopamine maxxed."
+The backtrack (read /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-07/BACKTRACK.md first): today, on a computer, the app is the phone's 480px column centred on a big screen, a left rail of 12 buttons, and a right pane that mostly says "No leaks yet". The old concept ("desktop = phone app + side panes") is thrown out. The new job: the desktop is a MANAGEMENT CONSOLE, the hustler's war room. One glance shows his whole poker operation; the table is a mode you launch from it. The phone keeps its one-step path.
+What you're imagining: what that console holds, how it's laid out at 1920x1080 / 1440x900 / 1366x768, and above all HOW IT MAKES HIM FEEL: like a hustler running a business that beats the table, and an expert strategist / optimizer reading his own operation. Dopamine maxed, but every hit earned by a better decision (the grain).
+Facts to build on (true today; the console may show any of it, none of it is on the desktop yet):
+- Table Rating + Balanced Rating (Glicko-2 with ± band), rating history per week (js/rating.js, js/rating-ui.js), stage + frozen exams (js/stage.js, js/exams.js), weekly held-out check-up.
+- "Am I winning?": BB/100 estimate with a band, data/winrate.json and the Mimic copy-sim (v140, js/progress.js).
+- Per-decision ledger with BB cost, assisted flag, coach text (js/ledger.js); leaks priced in BB, 8 types + habits, "Why you're losing" (js/club-post-leaks.js, js/shape.js: "you play like the station").
+- Spot ratings for every spot (difficulty), spot-type ratings, E013 sturdy-vs-fragile robustness on 114 Ladder spots.
+- The 40-regular roster with types and per-player history (js/roster.js); five rivals with faces on Table Road (js/road.js); 78 painted faces.
+- Overnight solves on his PC (tools/solve9/, data/club-flop-lib/): new solved flops arrive each morning, invisible to him today. ClubWPT flop library, preflop pool solves, the Lab node lock.
+- Calibration hit rate (orbit review), Ladder rungs, concept memory meters, Quiz schedule, streak of days with a right answer, the keyboard (js/keys.js: rebindable keys per screen).
+Rules for this round:
+- THE BIG ONE: ClubWPT bans charts, solvers and HUDs while its client is open. The console is for before and after a session, never a second monitor during live play. An item that would be useful mid-hand at the real site is out.
+- The grain holds: dopamine only from things earned by better decisions. Levi already rejected leagues, loss-framed nags, energy gates, paid or gambled multipliers, and streaks that count showing up. An item near those must say why it's different.
+- Balanced and vs-this-table never mix, also on any chart or tile.
+- One look for the whole app (Levi 2026-12-17): the navy-jewel game look with faces, blue felt. The console is that look at desk size, not an office tool and not a second style.
+- Every number shown already exists or names how it's computed honestly. No faked numbers.
+- Legible to a low-IQ player at a glance: plain poker words, every tile answers one of his questions (Am I winning? What did I do wrong? What do I do next time? What should I do today? Am I getting better?).
+Put the ROADMAP phase on every item: mostly F (Face) and C (Climb); B if it changes what's measured.
+THE LIVE APP: http://127.0.0.1:8792/ is the real app. If you have Playwright: import { chromium } from '/home/lettuceaswell/Projects/poker-coach/node_modules/playwright-core/index.mjs', launch chromium (no options needed; if it can't find a browser, pass executablePath: '/opt/pw-browsers/chromium' or skip to the pack), use a 1920x1080 or 1440x900 viewport, a fresh profile, and walk Home, the table, a few hands, the right pane, and the left rail's tools (Analysis, Progress, Hands, Report). NEVER press anything under Gear → Your data or sign in. If you can't drive it, use the pack.
+THE PACK: /home/lettuceaswell/Projects/poker-coach/taste-team/rounds/round-07/pack/ holds today's desktop at 1366x680, 1440x900, 1920x1080: home, preflop and flop with the coach Always and After I act, a drill, a hand result. Open at least four of them with your Read tool.

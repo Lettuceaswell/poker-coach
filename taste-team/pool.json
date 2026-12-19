@@ -1,5 +1,5 @@
 {
- "nextId": 587,
+ "nextId": 693,
  "items": [
   {
    "id": "I-001",
@@ -13523,6 +13523,2452 @@
    "status": "cellar",
    "notes": [
     "Curator: Cold light dark for everyone until Stages 4-5. Ripens when Stages 4-5 are reachable."
+   ]
+  },
+  {
+   "id": "I-587",
+   "raw": "HOUSE-1",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "next",
+   "title": "Live Bankroll in Big Blinds",
+   "pitch": "A bankroll chart that reads in BB, with each session as a step up or down and a running total in the corner.",
+   "fields": {
+    "The moment": "You open the console and see your roll climb in BB, with the last session's jump lit up in green.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "One BB-denominated line chart of session results on the home screen, reading from the existing session log.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Generic bankroll line; practice-table sessions are the least honest thing to chart. Ripens when the Wedge exists to sit beside it."
+   ]
+  },
+  {
+   "id": "I-588",
+   "raw": "HOUSE-2",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Rating Ladder With Stage Badges",
+   "pitch": "A chess-style rating panel that shows your current rating, your stage, and the points needed for the next stage.",
+   "fields": {
+    "The moment": "A stage badge flips to a new rank and the rating number ticks up with a short sound.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A static rating card with the current stage badge and a \"points to next stage\" line.",
+    "Only me": "no"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Restates the decided rating and stage badges. Ripens if it adds a legible points-to-stage-pass number tied to the exam."
+   ]
+  },
+  {
+   "id": "I-589",
+   "raw": "HOUSE-3",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Opponent Cast Roster Board",
+   "pitch": "A board of the opponent types you face, each with a card showing how often you meet them and how you fare against them.",
+   "fields": {
+    "The moment": "You click a villain type and get a short profile card with your win rate and the spot you struggle with most.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A grid of opponent-type cards pulled from existing opponent data, each showing hand count and net BB.",
+    "Only me": "no"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Generic type cards; I-659 does it better. Ripens only if folded into I-659 as a type-level view."
+   ]
+  },
+  {
+   "id": "I-590",
+   "raw": "HOUSE-4",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "next",
+   "title": "Leak Board Priced in BB",
+   "pitch": "A ranked list of your leaks, each priced in BB lost, so the costliest habit sits at the top.",
+   "fields": {
+    "The moment": "The top leak shows a number like \"−14 BB this month\" and a one-click link to drill it.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A sorted table of leak names and their BB totals, with the top row highlighted.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-608",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-591",
+   "raw": "HOUSE-5",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Daily Drill Queue With Streak",
+   "pitch": "A queue of today's drills with a visible streak counter that rewards coming back each day.",
+   "fields": {
+    "The moment": "You finish the last drill of the queue and the streak number jumps with a small burst of color.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A list of today's drills with a checkbox each and a streak number that increments on full completion.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Streak rewards showing up. Ripens when the streak counts only drills passed on spaced unhinted hands (I-666 does it better)."
+   ]
+  },
+  {
+   "id": "I-592",
+   "raw": "HOUSE-6",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Session Recap Scorecard",
+   "pitch": "After each session, a one-screen scorecard with grades, BB won or lost, and the single best decision of the night.",
+   "fields": {
+    "The moment": "The recap pops up with your best hand circled and a grade of A on it.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A recap panel that lists session BB total, average decision grade, and the top-graded hand.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Generic recap. Ripens when the best decision is priced in BB against its own table."
+   ]
+  },
+  {
+   "id": "I-593",
+   "raw": "HOUSE-7",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "next",
+   "title": "Decision Grade Heatmap",
+   "pitch": "A grid of your decisions by street and position, colored by average grade, so strong and weak zones show at a glance.",
+   "fields": {
+    "The moment": "A cold red cell in the river column catches your eye and tells you where to look first.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A 4-by-6 colored grid of average grades by street and position.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Plain heatmap, no moment. Ripens when the console needs a spatial drill-picker under the ticker."
+   ]
+  },
+  {
+   "id": "I-594",
+   "raw": "HOUSE-8",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Hand Replay With Grade Overlay",
+   "pitch": "Play back any hand street by street with each decision graded on the screen as it happens.",
+   "fields": {
+    "The moment": "You step through the hand and each action lands with its grade and BB cost in a small badge.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A step-through view of one saved hand with a grade badge on each action.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Generic, decided replay. Ripens as the destination of a click from I-623."
+   ]
+  },
+  {
+   "id": "I-595",
+   "raw": "HOUSE-9",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Weekly Quests From Your Leaks",
+   "pitch": "Turn the top leaks into a weekly quest list with targets, progress bars, and a reward at the end.",
+   "fields": {
+    "The moment": "A quest bar fills to full and a small banner announces that the week's quest is complete.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "Three quest cards built from the top leaks, each with a target number and a progress bar.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Pays for hitting a number. Ripens when a quest is a measured leak-close."
+   ]
+  },
+  {
+   "id": "I-596",
+   "raw": "HOUSE-10",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "next",
+   "title": "Achievement Wall",
+   "pitch": "A wall of earned badges for milestones like first 1000 hands, first stage cleared, and a full drill week.",
+   "fields": {
+    "The moment": "A new badge slides onto the wall and its name is shown in bold for a few seconds.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A grid of six badges, lit or dim, driven by a fixed list of milestone checks.",
+    "Only me": "no"
+   },
+   "branch": "Trophies and toys",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Milestones reward volume and showing up; every app has one. Ripens when each badge is tied to a graded improvement (a leak closed, a stage cleared)."
+   ]
+  },
+  {
+   "id": "I-597",
+   "raw": "HOUSE-11",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Solver Spot Library Browser",
+   "pitch": "A browsable library of solved spots, filterable by position and board, that you can open straight into a drill.",
+   "fields": {
+    "The moment": "You filter to the button on a dry flop and a spot card appears ready to train.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A filterable list of solved spots with position and board columns and an \"open\" button per row.",
+    "Only me": "no"
+   },
+   "branch": "The night shift",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Plain filterable list, no moment. Ripens when the library is large enough (hundreds of flops) that finding a spot becomes its own need."
+   ]
+  },
+  {
+   "id": "I-598",
+   "raw": "HOUSE-12",
+   "taster": "HOUSE",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Command Palette and Hotkeys",
+   "pitch": "A keyboard command palette that jumps to any screen, drill, or opponent, so the console feels fast and expert.",
+   "fields": {
+    "The moment": "You press a key, type three letters, and land on the exact drill you wanted without touching the mouse.",
+    "Grows from": "the desktop home screen (ROADMAP F: desktop legibility)",
+    "Borrowed from": "own",
+    "First slice": "A single keypress that opens a search box listing the main screens and drills by name.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Bolt-on. Ripens when the console has enough tiles that a keyboard jump saves time."
+   ]
+  },
+  {
+   "id": "I-599",
+   "raw": "T03-1",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Sitting Clock",
+   "pitch": "A console chart shows how good his decisions are at each minute into a sitting, after allowing for how hard each spot was, so he knows how long his sharp stretch lasts before he books a night.",
+   "fields": {
+    "The moment": "It's 6:40 pm and Levi has the console up before he opens the ClubWPT client. Along the bottom of the war room runs one line across a 0–120 minute axis, shaded in three bands: \"Sharp\" to 64 min, \"Holding\" to 88, \"Fading\" after that, with a small tag reading \"from 41 sittings, 1,180 graded spots\". He sets a 60-minute timer on his phone and feels like a pro who knows where his edge runs out, not a guy hoping tonight is different.",
+    "Grows from": "history.js already stamps hand.sit (start of the sitting, SIT_GAP 30 min) and rec.ms. why.js liveRating() turns any stored decision into a spot difficulty, and its \"fade\" split (LATE_MIN 90) already judges lateness against his own baseline. Today that only comes out as a one-word why tag on a leak. The curve is the same maths in one-minute buckets with Wilson bands, and a zone is drawn only where its band clears zero. (ROADMAP F: v13-face persona median at 1366x768, \"Am I getting better?\" answered unprompted)",
+    "Borrowed from": "Strava Fitness & Freshness, the Form line shaded into named zones so you read a state, not a number.",
+    "First slice": "A node script over his stored ClubWPT hands prints right-minus-expected per 10-minute bucket with bands. If any bucket's band clears zero, it gets a single tile on the 1920 console.",
+    "Only me": "yes"
+   },
+   "branch": "Running the operation",
+   "echoes": [
+    "T13"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (free pick)"
+   ]
+  },
+  {
+   "id": "I-600",
+   "raw": "T03-2",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Seven-Line P&L",
+   "pitch": "The \"Am I winning?\" estimate is laid out like a profit-and-loss statement: what a steady regular wins at this table, then one line per priced spot showing what his mistakes there cost, ending at his own number.",
+   "fields": {
+    "The moment": "The top-right tile of the console reads like a ledger page. \"Steady regular at your table: +40.4 BB/100.\" Under it, seven red lines step down: \"Multiway c-bets −3.1, Pot control −2.4, River folds −1.9 …\", each with its \"could be ±\" in small grey, and a bold bottom line: \"You: +29.8 (+21 to +38) · vs this table\". He sees the 3.1 line and thinks like an owner: that's the department to fix this week.",
+    "Grows from": "js/winrate.js already computes estimate = w0 − Σ p[id]·cost[id] from data/winrate.json (w0 40.39 ±2.52, seven cost rows with ci95, 4,000,000 Mimic hands) and his measured miss rate p per spot. cardHTML shows only the verdict line and \"Your biggest fix\", so the other six terms of a sum the app already does never reach a screen. Unmeasured spots appear as a grey \"not measured yet (p = 0.5, whole range)\" line, exactly as the maths treats them. (ROADMAP F: v13-face, \"What did I do wrong?\" and \"Am I winning?\" answered at a glance on desktop)",
+    "Borrowed from": "own (an accountant's income statement, top line minus costs to bottom line)",
+    "First slice": "Render estimate()'s per-id terms as a waterfall in the existing Progress card on desktop only, every line labelled \"vs this table\".",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Strong \"how to\" for the Am I winning tile, mostly surfaces an existing sum. Ripens when the BB/100 tile is laid out and needs its itemized form."
+   ]
+  },
+  {
+   "id": "I-601",
+   "raw": "T03-3",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "next",
+   "title": "Where Your Rating Lives",
+   "pitch": "Beside his Table Rating, the console shows three performance ratings, one each for practice, the held-out check-up and live table play, so he can see whether his skill survives the trip from drills to a real hand.",
+   "fields": {
+    "The moment": "Under the big \"1312 ±84\", three small chips sit in a row: \"Today spots: plays like 1460 · Check-up: 1390 · At the table: 1240\". Levi sees a 220-point drop between practice and play, and it lands harder than any leak name because it's his own number in three rooms. A week later the gap is down to 120 and he feels it as proof the work is crossing over.",
+    "Grows from": "every pc-rating-v1 log row already stores kind ('today' | 'placement' | 'checkup'), ok and sr (the spot's rating), so a performance rating per kind is a direct Glicko inverse over existing rows. For table play, why.js liveRating() already gives every stored ClubWPT decision a spot rating from its stored options. Nothing new is graded, the Table Rating doesn't move, and all three chips are vs this table (the Balanced track gets its own row when it has a rated set). (ROADMAP C: the \"knows it, loses it at the table\" gap the why tag measures, shown for the whole game, not one leak)",
+    "Borrowed from": "Lichess puzzle dashboard, a performance rating per slice shown next to your overall rating, over a chosen window.",
+    "First slice": "Compute the three performance numbers over the last 30 days in a test script, then put one chip row under the rating on the 1440 console, each chip hidden until it has 30 rated rows.",
+    "Only me": "yes"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Strong and honest (practice vs check-up vs table gap), but mostly a data readout. Ripens when the table-play rating has enough rated rows to hold 30 per chip; revive as a chip row on the scrubbed line."
+   ]
+  },
+  {
+   "id": "I-602",
+   "raw": "T03-4",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "next",
+   "title": "Giant Kills",
+   "pitch": "A trophy shelf on the console lists the hardest spots he ever got right on first sight, each with the spot's rating, his rating that day, and how many points it gave him.",
+   "fields": {
+    "The moment": "Down the console's left edge hang five small framed cards, the top one reading \"Turn fold vs a min-raise, spot 1655, you were 1180, +31\". Levi clicks it and the spot re-deals in read-only replay. Nobody handed him this trophy for logging in: he beat a problem rated 475 points above him, and the card shows the gap.",
+    "Grows from": "the pc-rating-v1 log keeps every rated first-sight decision with sr, r0, r1 and ok (up to 3,000 rows), and rating.since() already finds \"biggest\" for the after-set moment, then forgets it. The shelf is a sort of rows already kept: ok = true, ordered by sr − r0, top five, and a new entry only pushes in by beating the fifth. It lives on the vs-this-table track, with a separate shelf when Balanced has rated rows. (ROADMAP F: dopamine-audit read, \"every reward points at a better decision\")",
+    "Borrowed from": "own",
+    "First slice": "A five-card shelf built from the existing log on the 1920 console, each card opening the existing replay for that spot id.",
+    "Only me": "no"
+   },
+   "branch": "Trophies and toys",
+   "echoes": [
+    "T14"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-603",
+   "raw": "T03-5",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Strengths Against The Button",
+   "pitch": "Every leak spot is sorted into two console columns, \"Where you beat the button\" and \"Where the button beats you\", by comparing his right-answer rate with the best result from pressing fold, call or bet every time in those same spots.",
+   "fields": {
+    "The moment": "Two columns of navy cards fill the middle of the war room. On the left, green margins: \"River folds: you 78%, best button 61%, you beat autopilot by 17\". On the right, one card in amber: \"Multiway c-bet: you 52%, always-check 58%. A robot beats you here.\" Levi feels like a strategist reading his own desk. The left column is what his edge is made of, and the right column is the one place a robot would do better, so that's where tonight's drill goes.",
+    "Grows from": "pc-leakstate-v1 stores one letter per ClubWPT chance where bit 0 = he was right and bits 1–3 = whether the fold / call / bet one-button policy was right on that same spot. The ledger also keeps pol {fold, call, bet} and polN per hand, and exams.js stamps the best one-button score on each check-up. Stage 3's \"positive skill line on 2 families\" is computed from this, but he never sees the margins. (ROADMAP C: leak families with a positive skill line, the stage 3 gate)",
+    "Borrowed from": "Lichess puzzle dashboard, its two columns, \"Strengths\" and \"Improvement areas\", sorted from the same per-theme numbers.",
+    "First slice": "Decode the letter strings for his open and closed spots into margin-vs-best-button with Wilson bands, then render the two columns on desktop, hiding any spot under 20 chances.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: strong and already stored, but it covers the same ground as the ticker, and \"beat the button\" is jargon to fix. Its green margins also break the green rule · ripens when the ticker is live and he wants to know where his edge sits, with the columns in gold/red."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-604",
+   "raw": "T03-6",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Your Habit Code",
+   "pitch": "The console gives him a short type code that says which beginner habit his table mistakes come from most: the strength rule, the passive button, always-call or the smallest bet.",
+   "fields": {
+    "The moment": "After his 200th graded ClubWPT spot, a card flips over on the console: \"Your code: PC, Passive + Caller.\" Under it are two plain lines: \"41% of your misses were the check/fold button. 27% were calling when the bet was right.\" Levi laughs, because that's exactly how he plays when he's tired. Three weeks later the card flips to \"PS\" and the share bars show the passive habit shrinking, and he can see himself changing.",
+    "Grows from": "tools/rate-spots.js rates every spot by four named beginner habits (hand-strength rule 35%, passive button 35%, always call/check 15%, smallest bet 15%), and why.js liveRating() rebuilds those four habit picks for any stored table decision from rec.br.opts and rec.hclass. A stored mistake whose chosen action equals a habit's pick gets that habit's letter. This is about his habits, not the pool-type shape in shape.js (\"you play like the station\"), and it's vs this table only. (ROADMAP C: which drill family Today serves; F: \"What did I do wrong?\" answered in one look)",
+    "Borrowed from": "Spotify Wrapped, the Listening Personality card: a letter code built only from your own play, one plain sentence per letter.",
+    "First slice": "A script tags his stored mistakes by habit and prints the shares. If one habit holds 30% or more of 50+ misses, a single code card goes on the console.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Label more than readout; I-673 covers the habits with more substance. Ripens when accounts need a shareable identity."
+   ]
+  },
+  {
+   "id": "I-605",
+   "raw": "T03-7",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Study Desk Returns",
+   "pitch": "The console works like an investment desk for his study time: for each leak it shows how much win rate each hour of drilling has actually bought back, so he spends tonight's 30 minutes where the return is highest.",
+   "fields": {
+    "The moment": "A column of tickers sits on the right of the war room: \"River folds: 2h 10m drilled → +1.9 BB/100 bought back (≈ +0.9 per hour)\", \"Multiway c-bets: 1h 40m → +0.3 (≈ +0.2 per hour)\". The pot-control row is lit gold, \"best return next: +1.4 per hour, est.\". Levi moves his half hour there like a fund manager moving money, and next week the console shows whether the call paid.",
+    "Grows from": "the stores already hold both sides. Time: club-lessons-ui.js saves itemSecs per drill item and acc seconds per run, and drill items keep leak and day. Return: winrate.js prices each leak as p × cost[id] BB/100 from data/winrate.json, and pc-leakstate-v1 keeps his before and now windows per spot. Return per hour = the change in p × cost across the drilled window ÷ hours drilled, with its band, vs this table only. It changes the app from \"here is your leak\" to \"here is where your next hour earns most\". (ROADMAP C: BB/100 estimate gained per study hour; B if the return per hour becomes a tracked number)",
+    "Borrowed from": "Strava Fitness & Freshness, every logged activity turned into one effort number that feeds a running curve. Here every drilled minute feeds a running return.",
+    "First slice": "For his single most-drilled leak, compute minutes drilled vs the change in p × cost over the same days in a script. If the band clears zero, show one ticker row.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [
+    "T09",
+    "T11"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: three tasters reached it alone, so the pull is real, but return per study hour is noisy early and could show a made-up number · ripens when the ticker has stored several weeks of windows per leak and the band clears zero for at least one leak."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-606",
+   "raw": "T03-8",
+   "taster": "T03",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Spots Rated By The Players",
+   "pitch": "Spot ratings stop being guesses from simulated learners: every first-sight answer from every player using the app moves that spot's own rating, and his console shows which spots the crowd finds hardest and how his answers moved them.",
+   "fields": {
+    "The moment": "A new panel on the console reads \"Your 212 answers moved 31 spot ratings this month\". Beside it, a ticker: \"Turn check-raise vs a station: was 1345 (simulated), now 1512 from 1,140 real tries. You got it right at 1290.\" Levi realises the hard spots he beats are hard for real people, not hard by a formula, and every giant kill on his shelf now carries a crowd number behind it.",
+    "Grows from": "data/spot-ratings.json is labelled \"method: simulated learners … ASSUMPTION until real misses exist\", and rating.js keeps spot ratings fixed on the phone because \"one player can't calibrate a spot\". The Glicko update in rating.js already runs both ways. Pooling first-sight answers across players (through the existing sync server, or a later multi-player home) lets each spot play its own rating, the way it's already defined. This changes the app from a one-man coach to a measured population, and every rating he holds gets a real yardstick. Table and Balanced stay two separate spot ratings. (ROADMAP B: spot rating rd, which today is 90–159 from a model, and the honesty of the Table Rating band)",
+    "Borrowed from": "Lichess puzzles, where every puzzle carries its own Glicko rating that moves with each player's attempt. That's the same maths this app already runs, pointed the other way.",
+    "First slice": "Run a second app profile through 50 Today spots, feed both profiles' first-sight results into a spot-rating update offline, and show the before/after table for those 50 spots.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Needs a real population. Ripens when more than one profile feeds the sync server."
+   ]
+  },
+  {
+   "id": "I-607",
+   "raw": "T06-1",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Solve Slots",
+   "pitch": "The console has four \"solve slots\" for the overnight solver, each showing a real flop cooking with a real countdown, and a finished one waits to be opened by playing that flop.",
+   "fields": {
+    "The moment": "He sits down at 7 a.m. and slot two is lit gold: \"K-7-2 rainbow, 4 callers, solved, 0.8% off\". Slot three still shows a bar sinking toward the 1% line with \"about 40 min left\". He taps the gold one, the flop drops onto a small table, he picks his play cold, and only then does the solve's answer open with its BB price.",
+    "Grows from": "tools/solve9 (the overnight plan and its logs), data/club-flop-lib/ (the stamped flops), and the \"Fog that your hands clear\" / \"Mail from the Solver\" ideas, which this does not repeat: this is the visible production line, not the grading. Slot time left comes from the solve's own log; a slot opens only when the accept step stamped it. (ROADMAP D: ClubWPT flops solved and stamped; also F)",
+    "Borrowed from": "Clash Royale chest slots: a fixed few slots, each with a countdown that runs while you are away, and a tap-to-open ready state.",
+    "First slice": "Read the last night's solve log and accept list into a four-card strip on the desktop Home with the real flop, status (solving, solved, thrown out) and time left, and let the solved ones open into one cold-play spot.",
+    "Only me": "yes"
+   },
+   "branch": "The night shift",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: a lovely Clash Royale copy, but it's the same night shift as the Neta Case and only one fits now · ripens once the Neta Case is live and solves run on a dependable nightly schedule with real time left."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-608",
+   "raw": "T06-2",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Ticker Tape",
+   "pitch": "A strip across the top of the console lists each of his leaks like a stock, with its price in BB per 100 decisions and how it moved since he last sat down.",
+   "fields": {
+    "The moment": "The strip reads \"CALL FLOP NO PAIR 3.1 ▼0.6 · RIVER OVERFOLD 1.4 ▲0.1 · BIG POT SIZING 0.9 ▬\". The first one is green and a little taller than the rest, because he fixed it on the phone on Tuesday. He feels like a trader whose position just came in, and the one red tick tells him what to chase today.",
+    "Grows from": "the leak pricing and eight leak types in js/club-post-leaks.js and js/shape.js, and the per-decision BB cost in js/ledger.js. Price is his average BB given up on that leak's spots over his latest 100 decisions of that type, and the move compares it with the same window at his previous visit, so only decisions can move it. (ROADMAP F: Why-you're-losing total in BB; also C)",
+    "Borrowed from": "own; the shape is a market ticker, and the moves-since-last-time arrows are Strava's \"vs last week\" deltas.",
+    "First slice": "One row of eight tickers on the desktop Home computed from the ledger window, with the previous visit's value stored beside each, arrow and colour only.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [
+    "T09",
+    "HOUSE"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-609",
+   "raw": "T06-3",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "next",
+   "title": "Daily Candles",
+   "pitch": "His Table Rating history is drawn as one candle per day, the body running from the day's first rating to its last, with the plus-or-minus band as the wick.",
+   "fields": {
+    "The moment": "He opens the console and the last two weeks of candles fill the big middle tile. Tuesday is a tall teal body, Thursday a tiny one with a long wick, and today's candle is still open, glowing, waiting for him. He reads the band at a glance and knows how sure the number is.",
+    "Grows from": "the Table Rating with its ± band and the weekly rating history in js/rating.js and js/rating-ui.js (the chart that shows only week by week today). (ROADMAP B: Table Rating band, made readable)",
+    "Borrowed from": "own, from the trading candle; the open-and-close-of-the-day framing echoes Wordle's one-per-day rhythm.",
+    "First slice": "Group the existing rating history by day and draw body and wick as SVG on desktop Home for the last 30 days, with no new numbers.",
+    "Only me": "no"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Candles re-skin the same rating history; I-658's scrub does the job with a named decision per day. Ripens if daily history is dense enough that the band reads clearly as a wick."
+   ]
+  },
+  {
+   "id": "I-610",
+   "raw": "T06-4",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Field Reports",
+   "pitch": "Whatever he played on the phone away from the desk arrives on the console as a dispatch from the field: the hands, the one best decision, and what it did to the numbers.",
+   "fields": {
+    "The moment": "He sits down and the top-left tile says \"From the phone, 3 sittings, 41 decisions.\" The best call is lifted out in a card with its +BB and the board, and the leak ticker already moved because of it. The desk feels like head office and the phone like an agent who reports in.",
+    "Grows from": "the sync server and the per-decision ledger (js/ledger.js) that already carry phone sessions to the PC, plus the phone's one-step path in BACKTRACK.md. The dispatch is a grouping of ledger rows by device and sitting; nothing new is graded. (ROADMAP F: reward is the best graded decision, shown the next time he sits down)",
+    "Borrowed from": "Strava's weekly story: the best single effort pulled out as the headline of a stretch of activity.",
+    "First slice": "On desktop Home, group ledger rows since his last desktop visit by device and gap of over an hour, and show count plus the single best decision by BB.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Re-display of data. Ripens when phone-to-desk sync is how he mostly plays."
+   ]
+  },
+  {
+   "id": "I-611",
+   "raw": "T06-5",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Regulars Sharpen",
+   "pitch": "Each of the 40 regulars on the roster carries a read that gets more certain as he meets them, and the console shows which reads firmed up since his last visit.",
+   "fields": {
+    "The moment": "A narrow board on the right says \"Mara: station, now sure (31 hands)\" and \"Tom: looked like a nit, now unsure\". He clicks Mara and sees the one line the app will now grade by when she sits at his table. He has the feeling of a working file full of people he knows.",
+    "Grows from": "the 40-name roster and per-player history in js/roster.js, the five rivals with faces on Table Road in js/road.js, and the 78 painted faces. A read firms up only from the real hands he has played against that name in the app; the type is the roster's own, never invented. (ROADMAP F: sureness count of each read)",
+    "Borrowed from": "Clash Royale's trophy road: a long path whose places keep changing state; here the places are people.",
+    "First slice": "A list on desktop Home of regulars whose hand count against him crossed 10, 20 or 30 since last visit, face and the one-line read, sorted by newest.",
+    "Only me": "no"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Mostly restates per-player history that I-675 and I-659 show. Ripens when I-659 ships and a changing read needs its own surface."
+   ]
+  },
+  {
+   "id": "I-612",
+   "raw": "T06-6",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Morning Edition",
+   "pitch": "The console opens on one front page each day, the same shape every day, with a numbered edition and a single headline picked from the biggest honest change in his operation.",
+   "fields": {
+    "The moment": "At 7 a.m. the page reads \"Edition 212: THE RIVER LEAK GOT CHEAPER\", with a tall column of what changed under it: rating settled, three flops solved, Mara firmed up, one bill down. He reads it like a boss reading the overnight report, and the shape is identical to yesterday so he sees at a glance what moved. Past editions stack in a drawer to flip through.",
+    "Grows from": "all the existing numbers (js/rating.js, js/club-post-leaks.js, data/winrate.json, js/roster.js, data/club-flop-lib/) with the ledger as the source; the headline is chosen by a fixed rule on the biggest decision-driven change, and a day with no change says so. (ROADMAP F: legibility of the whole operation in one look; also C)",
+    "Borrowed from": "Wordle's one fixed edition per day, and Strava's weekly story where the app picks the biggest change and makes it the headline.",
+    "First slice": "One static page generated from today's tiles with a fixed five-slot layout, a headline rule over three change types, and the edition number stored in a list.",
+    "Only me": "yes"
+   },
+   "branch": "The night shift",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: an honest daily headline, but it's the Debrief phase in other clothes · ripens as the Debrief hero's headline rule once three or more change types are on the console."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-613",
+   "raw": "T06-7",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Time Machine",
+   "pitch": "A scrubber under the console lets him drag back to any day and see the whole console exactly as it stood then, tiles, leaks, roster reads and library size.",
+   "fields": {
+    "The moment": "He drags the thumb back to October and the rating candles shrink, the ticker prices swell, the library count falls to 40 flops and his own face looks younger. He drags forward and watches each number settle into today's. After a year, the whole operation is a thing with a past he can walk through.",
+    "Grows from": "the per-decision ledger (js/ledger.js) and rating history, which are enough to replay every number up to any date, and the Morning Edition archive. Every number at a past date is recomputed from stored decisions, never stored again. (ROADMAP B: rating history and band at any past date; also F)",
+    "Borrowed from": "Strava's weekly story: your week is told against your previous weeks, and this makes the same comparison scrubbable across the whole console.",
+    "First slice": "A date slider that re-runs only the leak ticker and candles for that date from ledger rows up to it.",
+    "Only me": "no"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: needs a whole console to scrub through · ripens when four or more tiles can be rebuilt from the ledger at any past date."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-614",
+   "raw": "T06-8",
+   "taster": "T06",
+   "round": 7,
+   "horizon": "next",
+   "title": "Last Week's Ghost Line",
+   "pitch": "A line shows the BB he has given up across this week's decisions, with last week's line drawn behind it as a pale ghost to beat.",
+   "fields": {
+    "The moment": "By Wednesday his line is already running below the ghost, and the gap shows as a small green sliver. He sits at the table and the line moves a hair with every graded decision, so he feels each good decision pulling it down.",
+    "Grows from": "the ledger's per-decision BB cost (js/ledger.js) and the weekly check-up rhythm (js/progress.js). Both lines are cumulative BB given up per decision, so quiet days cannot beat the ghost. (ROADMAP F: BB given up per decision, this week vs last)",
+    "Borrowed from": "Lichess Puzzle Storm's combo bar and its personal-best marker, and Strava's this-week-so-far overlay on last week.",
+    "First slice": "A two-line chart on desktop Home from ledger rows grouped by calendar week.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Familiar ghost overlay. Ripens when the Wedge is built and a time-compare toggle is wanted."
+   ]
+  },
+  {
+   "id": "I-615",
+   "raw": "T08-1",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "next",
+   "title": "Rating Rope",
+   "pitch": "On the console, the Table Rating history is a taut rope you can grab and pluck with the mouse, and how it rings depends on how sure the rating is.",
+   "fields": {
+    "The moment": "It is Saturday after a night at the real site; Levi sits down at the 1920 screen and the weekly rating line is drawn as a rope across the top of the war room. He drags a point on it with the mouse and lets go; it twangs and rings down. He notices the loose weeks jiggle long and the weeks with a tight band snap quiet, and he keeps plucking just to hear which weeks were solid.",
+    "Grows from": "The rating history per week and the ± band (js/rating-ui.js, js/rating.js). Rope looseness is the band width for that week, one rating drawn at a time (Table or Balanced, a switch, never blended). Nothing here changes a number. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "Apple HIG motion: springs that keep gesture velocity and can be grabbed mid-motion, used as the damping model for the string.",
+    "First slice": "One SVG line of the last 8 weeks of Table Rating; mouse-down on it pulls the nearest point, release runs a damped spring, damping set by that week's ± band (wide band rings longer). No sound yet.",
+    "Only me": "yes"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Fun feel idea, no decision meaning, ring length hard to read. Ripens when the face score needs a toy."
+   ]
+  },
+  {
+   "id": "I-616",
+   "raw": "T08-2",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "next",
+   "title": "Riffle the Leaks",
+   "pitch": "Each priced leak on the console is a short stack of chips, tall for a costly leak, and running the cursor across the stacks riffles them up like a thumb across a deck.",
+   "fields": {
+    "The moment": "Levi drags the mouse slowly left to right over his eight leak stacks. Each chip in a stack lifts and drops a few ms after the one before it, a little clatter that gets lower in pitch where the leak costs more BB. The tallest stack is the one that gets the longest, deepest riffle, and he can feel \"that one is big\" before he reads a number.",
+    "Grows from": "The 8 leak types priced in BB (js/club-post-leaks.js) and \"Why you're losing\" in the right pane that today says \"No leaks yet\". Chip count is the BB price rounded to the nearest whole BB; a closed leak is an empty felt ring. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "Balatro: the hover lift and settle wobble on every card, applied to each chip with a staggered delay.",
+    "First slice": "Render the leak list as stacks (1 chip = 1 BB, max 12 shown with a \"+\" cap), hover triggers a staggered translateY and a short tick from the sound library, pitched down by cost.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Pure feel. Ripens once I-608 or I-603 exist to wear it."
+   ]
+  },
+  {
+   "id": "I-617",
+   "raw": "T08-3",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "next",
+   "title": "Standing Orders",
+   "pitch": "Before launching the table, a rack of tick-boxes on the console lets him arm tonight's session, and one key fires the whole chain in order.",
+   "fields": {
+    "The moment": "Levi ticks \"Warm-up first\", \"Loose table\", \"Review my worst hand after\". Each box snaps with a crisp click and stays lit, and the big Launch button fills up gold one segment per tick, like a bar charging. He presses Space; the warm-up deals, then the table, then the review, all without a menu between.",
+    "Grows from": "The Warm-up (pre-session, fills in the table he's about to play), the Play ClubWPT 8-max button, Today, and the 4-row session box on the left rail. The ticks are only a before-session plan and never appear on the live table. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "PokerStars pre-action checkboxes: a tick stays lit and fires by itself when its turn comes.",
+    "First slice": "Three tick-boxes on Home that set a stored order for the existing Warm-up, table and Report screens; Space on Home walks them in sequence.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-649",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-618",
+   "raw": "T08-4",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Floor Hums",
+   "pitch": "The console has a quiet slow pulse under it, and every hover, click and key lands on the beat with a note from one scale, so moving the mouse around plays music.",
+   "fields": {
+    "The moment": "Levi sweeps the pointer over the tile row and each tile sounds a note a hair after he touches it, snapped to the next pulse, so a messy sweep comes out as a clean little phrase. He starts doing it on purpose, riding the pulse, while the Next hand tile glows and waits. Press M and it is gone; it is a toy with a mute.",
+    "Grows from": "The sound and haptics layer for earned beats (v118, v121) and the console tiles; pulse is a fixed 72 beats a minute, not tied to anything he did, so it can never reward showing up. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "Tetris Effect: every input is quantized to the beat and answered by a note in the track's key.",
+    "First slice": "A WebAudio scheduler at fixed tempo; each of 6 tiles is one pentatonic note; pointerenter queues that note on the next beat. Off by default, one key to start.",
+    "Only me": "yes"
+   },
+   "branch": "Trophies and toys",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (toy, no decision value)"
+   ]
+  },
+  {
+   "id": "I-619",
+   "raw": "T08-5",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Flap Board",
+   "pitch": "The big console numbers (rating, BB/100, leak cost) are split-flap cards, and he can grab one and drag sideways to flip back through its own history.",
+   "fields": {
+    "The moment": "Levi clicks the BB/100 card and drags left; the digits clatter through last week, the week before, and the number slows and stops where his hand stops. A fast flick spins several weeks past with the flaps still going after he lets go. He releases on a week he remembers and the card keeps that week's figure until he lets it spring back to now.",
+    "Grows from": "The BB/100 estimate with its band (data/winrate.json, js/progress.js), Table Rating history per week, the per-decision ledger. Only values already stored are on the flaps; a week with no data shows a blank card, not a guess. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "Apple HIG motion: flick velocity carries on after release and the spring settles back to the resting value.",
+    "First slice": "One split-flap component on the rating number; drag maps x to the week index, velocity decays after release, 8 stored weeks.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-658",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-620",
+   "raw": "T08-6",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Seat the Lobby",
+   "pitch": "The console's middle is a card-room lobby of tables, and he can drag faces from the 40-name regular roster into seats to build a table just to see what it feels like.",
+   "fields": {
+    "The moment": "Levi picks up Cal from a shelf of faces; the seat dots at a table tile pulse where Cal can sit. He drops Cal, Bea and Sam in, and the felt takes on a color while a plain line reads \"this table calls too much, folds too little\", worked out from the players' stored types. He swaps Bea for Carl and watches the line change.",
+    "Grows from": "The 40-regular roster with types and history (js/roster.js), 78 painted faces, Table Road's five rivals (js/road.js), and the table choice on Home (loose 8-max, tight 6-max). The caption is computed from the faces' own stored types, with no new stats. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "PokerStars lobby: each table row shows filled and empty seat dots and a player count before you sit.",
+    "First slice": "One 6-seat tile, a strip of 12 roster faces, drag-to-seat, and a one-line caption from counting types.",
+    "Only me": "no"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Most distinctive picture, nothing earned; caption is a count. Ripens when a seated table can be played or priced in BB."
+   ]
+  },
+  {
+   "id": "I-621",
+   "raw": "T08-7",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Morning Deck",
+   "pitch": "Every flop the PC solved overnight arrives on the console as a card in a physical deck that grows each morning, which he can riffle, fan and flick.",
+   "fields": {
+    "The moment": "Levi sits down and the deck on the desk is thicker than it was last night, with a gold edge on the new cards. He holds the mouse button and drags across it, fanning it out; the cards rise and tilt toward the cursor; he flicks one off the top and it spins to a stop face up, showing a flop and one plain word. Nothing is asked of him; he fans it again.",
+    "Grows from": "The overnight solves (tools/solve9/, data/club-flop-lib/), which arrive each morning and are invisible to him today. Each card is one real solved flop; the deck count is the number of solved flops in the file. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "Balatro: the deck view, where cards fan out, lift and tilt toward the cursor, and the deck's thickness shows what you have.",
+    "First slice": "Read the flop library file, draw the flops as stacked cards with the last night's batch edged gold, add a hold-drag fan. No answers on the faces yet.",
+    "Only me": "yes"
+   },
+   "branch": "The night shift",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: The fan-and-flick deck asks nothing of him, rewards showing up. Ripens when each card carries a priced own-hand tag and a decision opens it."
+   ]
+  },
+  {
+   "id": "I-622",
+   "raw": "T08-8",
+   "taster": "T08",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Your Week As A Song",
+   "pitch": "One key plays his week back as a short piece of music, one note per graded decision, so a night of better decisions sounds different from a bad one.",
+   "fields": {
+    "The moment": "Levi hits P on Saturday morning. A pulse ticks and the week plays in a minute: each right decision is a note in the key, each costly one a note a half step off, and the leak he closed on Wednesday suddenly turns into a chord that resolves. He plays it twice, nodding, before he opens the Leaks tile.",
+    "Grows from": "The per-decision ledger with BB cost and the weekly check-up dots (js/ledger.js), the leak-closed moment. Pitch comes only from the stored grade and BB cost of each decision; days with no play are silence, never a filler note. (ROADMAP F: face score P1, currently 4.0)",
+    "Borrowed from": "Tetris Effect: the soundtrack is built out of the player's own moves, in the key of the track.",
+    "First slice": "Take the last 7 days of ledger entries, map each decision to one pentatonic note (right = in key, costly = off), play them at a fixed tempo in a day-by-day sweep.",
+    "Only me": "yes"
+   },
+   "branch": "Trophies and toys",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: charming, no decision value yet · ripens when the face needs a toy and the console has a sound pass."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-623",
+   "raw": "T09-1",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "next",
+   "title": "Colour-Linked Panels",
+   "pitch": "Every panel on the desktop console belongs to a colour group, and tapping a spot family, a regular or a leak in one panel instantly re-aims every panel in that colour.",
+   "fields": {
+    "The moment": "He is at the console Sunday morning and clicks \"Cal\" in the roster panel. The leak list drops to what he lost against Cal, the hand strip shows only his hands against Cal, and the rating chart pins the dots where Cal beat him. One click, five panels move together, and he feels like a trader who just switched tickers. A second colour group stays on \"river\" so he can compare two things side by side.",
+    "Grows from": "js/roster.js (40 regulars), js/ledger.js (per-decision cost), js/shape.js (leak types) and the Hands list, all of which exist and are shown nowhere together on the desktop. (ROADMAP F: the number of questions he can answer in one glance without leaving the console)",
+    "Borrowed from": "Bloomberg Terminal colour-coded panel groups (red/green/yellow/blue): changing the security in one panel changes every panel in that group.",
+    "First slice": "Two panels (Leaks and Hands), one colour group, click a leak type and the Hands panel filters to it with a count and the BB total in its header.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [
+    "T14"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: good plumbing for the future, no moment yet · ripens when the grid holds three or more filterable panels (leaks, hands, people)."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-624",
+   "raw": "T09-2",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Session Tape",
+   "pitch": "A Lichess-style advantage graph for a whole session, one point per graded decision, with mistakes as coloured dots, hover to scrub and click to open that hand.",
+   "fields": {
+    "The moment": "After a bad Saturday he opens the console and sees one long line drifting down from the left, with three red dots. Two sit close together at the 22nd and 23rd decisions, the same spot family, back to back. He hovers the first, the hand appears as a small felt in the corner with his line and the coach's, and he sees the pattern in four seconds that a list would have hidden. The graph shows cost in BB, not chips won, so a lucky night with two red dots still shows two red dots.",
+    "Grows from": "js/ledger.js per-decision BB cost and assisted flag, the Hands this session box and the Hand review screen. (ROADMAP F: decisions he can see priced at one glance)",
+    "Borrowed from": "Lichess analysis board: the advantage graph under the board with mistake dots, hover scrub and click-to-jump. Also Stockfish eval bar: the scale is squashed so small swings near even are visible.",
+    "First slice": "One session's ledger as a line plus dots at three plain sizes (small slip, mistake, big mistake) with BB thresholds written on the legend; hover shows hand, click opens the existing Hand review.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Graph of what Hand review holds. Ripens when the console needs a \"what happened Saturday\" view."
+   ]
+  },
+  {
+   "id": "I-625",
+   "raw": "T09-3",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Vig Line",
+   "pitch": "On the \"Am I winning?\" chart, the rake is drawn as a hurdle line so he sees how many BB per 100 he must out-decide the table by before he earns anything.",
+   "fields": {
+    "The moment": "His BB/100 band floats at +1.8 and the console shows a grey bar under it labelled \"Rake takes 4.1\". He reads it plainly: he beats the table by 5.9, the house keeps 4.1, he keeps 1.8. Next week a fixed leak lifts the gross bar and the kept slice visibly widens, and he knows what each fix is worth in money kept, not just in grades.",
+    "Grows from": "the v140 BB/100 estimate and data/winrate.json with the Mimic copy-sim, plus the 5% rake and caps in CLUBWPT.md that the table already applies. (ROADMAP B: the BB/100 estimate shown gross and net of rake)",
+    "Borrowed from": "Pinnacle's no-vig closing price: take the bookmaker's margin out first, then judge the edge. Sharps also quote break-even win rate at -110 (52.4%) so every bettor knows the hurdle before the first bet.",
+    "First slice": "Rerun the same simulated hands with rake counted both ways (both are computed by the table engine), and draw gross, rake and net as three bars with the existing band on the net.",
+    "Only me": "yes"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Honest rake hurdle, one extra bar. Ripens when the BB/100 estimate ships gross and net of rake."
+   ]
+  },
+  {
+   "id": "I-626",
+   "raw": "T09-4",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Wire",
+   "pitch": "A ticker at the top of the console that reads out what the overnight solves changed, each line plain and ranked by how many of his own spots it touches.",
+   "fields": {
+    "The moment": "Monday 7:05 a.m. the wire shows: \"Flop A♠7♦3♣, 3 callers: new answer, bet a third (was check). You get this spot 6 times a week. Your last 4 answers: 3 checks.\" He did not ask; the night shift worked for him and the news is his, sorted by what he has riding on it. Quiet days show the quiet. He feels like an operator whose desk ran while he slept.",
+    "Grows from": "tools/solve9/ and data/club-flop-lib/ (new solved flops each morning, invisible today) against js/ledger.js (which spots he actually plays and how often). (ROADMAP A: share of the answers he sees that the engine has re-checked)",
+    "Borrowed from": "Bloomberg's news wire (headlines ranked to your holdings) and Pinnacle line moves (what moved and by how much, shown against your own bets).",
+    "First slice": "Read accept.js output from the last night, match arrivals against his ledger's spot families, and print the top five lines with his count per week.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-639",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-627",
+   "raw": "T09-5",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Study Stake",
+   "pitch": "Before he starts, the console shows his study time as a bankroll, with measured BB recovered per study minute for each kind of drill from his own past, and sizes tonight's thirty minutes accordingly.",
+   "fields": {
+    "The moment": "Tuesday he has thirty minutes. The console shows three bars: river calls, 0.9 BB/100 recovered per ten minutes last month; flop sizing, 0.2; preflop 3-bets, 0.5. It says \"Spend 20 on river calls, 10 on 3-bets, none on sizing.\" The numbers are his own, and he sees why. He plays like a sharp who sizes a stake by edge, not a student who does whatever is first in the menu.",
+    "Grows from": "leaks priced in BB (js/club-post-leaks.js), drill results, the Quiz schedule and today's \"What should I do today?\" question, plus the ledger's before/after cost per leak. (ROADMAP C: BB per leak closed per week of study)",
+    "Borrowed from": "own (a sharp's staking plan sizing a bet by edge and bankroll, applied to minutes).",
+    "First slice": "Log minutes per drill kind, and compute each leak's cost change in the ledger across the 14 days after drill sessions, shown only once there are at least eight sessions, with its band.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-605",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-628",
+   "raw": "T09-6",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Wall",
+   "pitch": "A fullscreen \"board\" mode for the desktop: his spot families as rows on a Vegas sportsbook wall, each with a split-flap number for his BB edge there, flipping when a number really moves.",
+   "fields": {
+    "The moment": "Between sessions he leaves the Wall on the second monitor, and from across the room he sees one row flip from -2.1 to -1.4 with a soft tick and a green frame. That is the leak he fixed last night, now showing in the numbers. Nothing flips because he logged in. Only decisions that moved a measured number move the board, and a quiet board is a true board.",
+    "Grows from": "the spot-type ratings, the ledger and the Table Rating history that no desktop screen shows today; the navy-jewel look with faces for the row headers (Cal's face on the station row). (ROADMAP F: reward shown for decisions that moved a measured number)",
+    "Borrowed from": "the Las Vegas sportsbook board and its split-flap departure-board numbers; Bloomberg density, with one row per question.",
+    "First slice": "Eight rows from existing spot-type ratings, a flip animation on a row only when the stored number changes, and no animation otherwise.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-608",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-629",
+   "raw": "T09-7",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Make The Book",
+   "pitch": "He quotes numbers for how the pool plays, how often the station folds to a river bet and how wide the maniac opens, and gets graded when new profile cards arrive, the way a sharp is graded by the closing line.",
+   "fields": {
+    "The moment": "Saturday he types his quote for \"Cal folds to a flop bet: 22%\" and \"Bea opens 41%\". Three weeks later a new batch of ClubWPT profile cards lands and the console shows \"your quote 22, the close 27: 5 off, and the model that sets your table answers moved with it.\" Over months a line plots how close his quotes sit to the close. He is a market maker reading a pool, and the skill is readable the way CLV is.",
+    "Grows from": "the 51 real ClubWPT profile cards and the intake page (research/clubwpt-profiles.*), the pool model behind \"vs this table\", and the roster of 40 regulars with types. (ROADMAP B: a second rating, how well he reads a pool)",
+    "Borrowed from": "Pinnacle's closing line as the honest judge of a quote, with CLV as a record of judgement and not of luck.",
+    "First slice": "One quote (the station's river fold rate) with a plain band, stored dated; when the next batch of cards arrives, the stored number is shown against the measured one with the gap in points.",
+    "Only me": "yes"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-630",
+   "raw": "T09-8",
+   "taster": "T09",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Fade The Public",
+   "pitch": "Each spot shows what share of all players picked each action, and the console lists the spots where the crowd is most wrong, so a sharp's edge is where the public misses.",
+   "fields": {
+    "The moment": "He opens the console and sees \"76% of players call here. The engine says fold. Your record here: 5 for 5.\" Against that row sits another where everyone is right and his record is 2 for 6. He learns which spots are crowded and safe, and which are contrarian and pay. A hundred strangers can read the same board, and each has a reason to come back and a reason to tell a friend.",
+    "Grows from": "spot ratings (difficulty from miss rates, shown as one line on reveal today) and the per-spot \"this spot 1350, you 1240\". (ROADMAP F: reach, the next hundred users, plus B for the spot ratings it sharpens)",
+    "Borrowed from": "sportsbook \"public betting percentages\" and the sharp rule of fading the public, treating a crowded side as a signal.",
+    "First slice": "Aggregate the existing miss rates per action for Levi's own account and the people he invites; show \"share who picked each answer\" with a minimum sample of 30 on each row, and say plainly when it is below that.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Same population problem. Ripens when I-606's pooled data exists."
+   ]
+  },
+  {
+   "id": "I-631",
+   "raw": "T10-1",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "next",
+   "title": "Bullet Work",
+   "pitch": "The console lists every drill and rung he finished this week as a racing \"workout line\", puts a bullet dot on his best at each length, and a named rival at the rail clocks each one.",
+   "fields": {
+    "The moment": "Thursday 6 p.m., he opens the console with coffee and the Works board reads like the Form: \"Tue · 10 spots · 3:12 · 9 right ●\". The black dot is his own best ten-spot set, and Kim's face at the rail says \"Clocked you: fastest and cleanest yet.\" It is the same tile a stranger would read in two seconds, and it makes a quiet Tuesday drill feel like a horse that worked the morning of the race.",
+    "Grows from": "the Drills/Quiz result lines and the Ladder checkpoint scores (js/ledger.js decision records), the five rival faces in js/road.js, the right pane that says \"No leaks yet\" on desktop today (ROADMAP F: the Face score, desktop legibility)",
+    "Borrowed from": "Daily Racing Form workout lines: distance, time, rank, and the bullet dot for the day's best at that distance",
+    "First slice": "One desktop tile of the last 10 sets, each a line of length, time, right count, and a dot on the best per length; the rival clock line is a fixed template per face, no new numbers.",
+    "Only me": "yes"
+   },
+   "branch": "Trophies and toys",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (free pick)"
+   ]
+  },
+  {
+   "id": "I-632",
+   "raw": "T10-2",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "next",
+   "title": "Against The Coach",
+   "pitch": "A console tile counts the times he went against the coach's pick and prices each one honestly, so overruling the coach becomes a record he can win.",
+   "fields": {
+    "The moment": "He sees \"Went against the coach: 14 times. 11 cost under 0.3 BB. 3 cost 6.2 BB. Your gut earned its keep on river calls.\" The coach face tips its hat; the three costly ones are one click away. He feels like a handicapper who knows exactly when to trust his own read, and the number only ever rises when his decision was better.",
+    "Grows from": "the per-decision ledger with BB cost and coach pick (js/ledger.js), the Right / grade chip on the result panel (ROADMAP B: Measure, the share of overrules that held)",
+    "Borrowed from": "Twitch chat voting on the streamer's decision: the running \"chat was right N of last 10\" tally, and the streamer's announced \"going against chat\"",
+    "First slice": "Over the last 200 graded decisions, count picks different from the coach's best, split by BB cost under 0.3 vs over, and show two numbers with the grade kind (Balanced or vs this table) named, never mixed.",
+    "Only me": "yes"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (free pick)"
+   ]
+  },
+  {
+   "id": "I-633",
+   "raw": "T10-3",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Interrupt Key",
+   "pitch": "A friend sits beside him at the desk, the console replays his worst night's hand street by street, and the friend hits one key to stop it where they would have done something different.",
+   "fields": {
+    "The moment": "Saturday morning, a Thursday-game friend leans in. Levi replays the 46 BB river call aloud as the board deals; at the turn the friend taps the spacebar and says \"right there, I'm out.\" The console freezes and, after the hand, says where the money really left: \"Your friend stopped it at the turn. The first costly decision was the turn: 3.4 BB.\" Levi grins like a man whose pal was right and he knows it.",
+    "Grows from": "the Hands list and hand replay (js/replay), the per-decision BB cost in js/ledger.js, rebindable keys per screen in js/keys.js (ROADMAP F: the Face score, a desk-only two-person mode)",
+    "Borrowed from": "the home game's post-game argument: the loser retells the hand and the table interrupts at the street where they disagree",
+    "First slice": "Replay one in-app hand with a single \"stop here\" key; on stop, show whether that street holds the hand's first costly decision (yes or no, with its BB). No scoring of the friend.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (I-679 and I-654 carry the branch)"
+   ]
+  },
+  {
+   "id": "I-634",
+   "raw": "T10-4",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Tout Sheet",
+   "pitch": "A friend writes three plain tips for his next ClubWPT night, and after the session the console cashes each tip against his in-app practice and keeps the friend's record.",
+   "fields": {
+    "The moment": "Before sitting, the console shows \"Dan's sheet: 1. Don't call the maniac's third bet with a pair. 2. Bet your top pair big into Cal types. 3. Fold the limp-raise.\" Next morning each line is stamped \"held\" or \"missed\" from his own practice decisions in those spot families, and the board says \"Dan's tips: 8 of 12 held.\" Dan gets bragging rights only when Levi actually decided better, and Levi gets to feel like a man with a sharp man in his corner.",
+    "Grows from": "the 8 leak types and \"Why you're losing\" (js/club-post-leaks.js, js/shape.js), the Warm-up that fills in the table he's about to play (ROADMAP C: the Climb, leak tags closed per week)",
+    "Borrowed from": "the handicapper community around a racetrack: tipsters whose win-pick records are kept and compared in the open",
+    "First slice": "One friend picks up to three tips from a fixed menu of the 8 leak families; the console scores each as \"held\" if his decisions in that family cost less than the week before.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Crediting a friend's tip on noisy weekly costs risks crediting variance. Ripens when leak-family costs have a stable band."
+   ]
+  },
+  {
+   "id": "I-635",
+   "raw": "T10-5",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Host's Seating Chart",
+   "pitch": "Before a session the console lays out the 40 regulars as a seating chart so he can pick who he expects to see tonight and read his record against each.",
+   "fields": {
+    "The moment": "He drags Bea to seat 3, Cal to seat 5 and Kim next to him, like a host choosing who sits where. Each face shows a Form-style line: \"vs Cal: 41 hands, +6.1 BB band ±4.\" The ones with too little data read \"not enough hands yet\" in grey. He feels like the man who set the table, not the one who sat down at it.",
+    "Grows from": "the 40-regular roster with types and per-player history (js/roster.js, pc-roster-v1), the Warm-up fill-in for tonight's table, five rival faces with painted portraits (img/faces) (ROADMAP C: the Climb, steering which player type to beat next)",
+    "Borrowed from": "the home game host: picks who sits where and keeps the running tally of how each guy does against whom; also the DRF past-performance line, same columns for every runner",
+    "First slice": "A 1920-wide grid of 8 seats with the roster's faces and each regular's line of hands and BB with a band from js/roster.js; no new stats.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-659",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-636",
+   "raw": "T10-6",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Other Chair",
+   "pitch": "The console has a guest seat: a non-poker person sits at the desk after a session and runs a printed-style review of his night by asking him the prompts on their screen.",
+   "fields": {
+    "The moment": "Sunday night, his wife sits in the second chair. Her half of the screen reads \"Ask him: which hand cost the most? What did he think the bettor had?\" and when he answers, a button reveals the coach's version. At the end the console shows her one line: \"He found 2 of 3.\" She never learned poker, and he feels like a trainer briefing his partner, with every number from his own ledger.",
+    "Grows from": "the Review and Report screens in the left rail, the \"Why you're losing\" card, the one-hero-one-button set end (ROADMAP F: the Face score, a two-person desk surface)",
+    "Borrowed from": "the home game's post-game argument, where whoever did not play the hand asks \"what did you put him on?\" and the answer is the lesson",
+    "First slice": "A \"guest view\" page built from the last session: three prompts from the costliest decisions, a reveal button, and a plain tally line; no account for the guest.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Guest is scored, nothing he decides better is rewarded; I-633 covers the second person. Ripens when Review has a reusable prompt format."
+   ]
+  },
+  {
+   "id": "I-637",
+   "raw": "T10-7",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Clip That",
+   "pitch": "Friends who follow his console can clip any of his right decisions onto a wall with their name on it, so his best plays are noticed by someone else.",
+   "fields": {
+    "The moment": "At 8 a.m. the Wall has a new card: the river fold with the nut flush on board, \"+7.8 BB, clipped by Dan, 'nice fold'\". It is the same hand he barely noticed last night. A strip of friend-clipped cards sits beside his rating band, and he feels watched in the good way, like a streamer whose clip got picked.",
+    "Grows from": "accounts and friends inside honest rating bands (approved round 6), the result panel's Right +BB chip, the sync server and read-only revisions (server/sync-server.js) (ROADMAP F: the Face score, earned reward from a second person)",
+    "Borrowed from": "Twitch clips: a viewer, not the streamer, captures the moment and it carries the clipper's name",
+    "First slice": "A \"clip\" button on a friend's view of one right decision, stored with the friend's name next to it; losing decisions cannot be clipped.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Needs friends live. Ripens when friends exist and the honest-band comparison ships."
+   ]
+  },
+  {
+   "id": "I-638",
+   "raw": "T10-8",
+   "taster": "T10",
+   "round": 7,
+   "horizon": "next",
+   "title": "Initials On The Fridge",
+   "pitch": "When he sets a personal best, a second person at the desk presses their own labelled key to witness it, and the record carries their initials in gold pen.",
+   "fields": {
+    "The moment": "He finishes his best-ever set and the console asks nothing. His daughter's key (labelled \"E\") glows at the bottom of the screen. She presses it and an \"E\" is inked beside the record, like a signature on the fridge ledger. A best with no initials stays grey until someone signs it, and he'll wait for her.",
+    "Grows from": "personal bests in the Progress screen and streak or day pips, rebindable keys (js/keys.js) (ROADMAP F: the Face score, a human witness on earned records)",
+    "Borrowed from": "the home game's fridge ledger: every settled line gets initials from the people it touches",
+    "First slice": "One witness key per named person for personal bests only, writing initials next to the record as a display mark, never touching a grade or a stored number.",
+    "Only me": "no"
+   },
+   "branch": "Trophies and toys",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Holds a record grey until a second person signs it: friction, reward tied to presence. Ripens if the unsigned record stays fully counted and initials are only a bonus mark."
+   ]
+  },
+  {
+   "id": "I-639",
+   "raw": "T11-1",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Neta Case",
+   "pitch": "The top strip of the desktop console is a lit glass case holding the flops his PC solved overnight, each tagged with what his own past hands on that kind of flop cost or won him, so he picks the morning's study the way a sushi chef picks the day's fish.",
+   "fields": {
+    "The moment": "7:10 on a Saturday, coffee in hand, Levi wakes the 1920 screen. Six new flops sit in the case. One of them, K-7-2 with two of a suit, glows brightest: \"you've played 31 hands on flops like this, −44 BB vs this table.\" He clicks it and the felt opens on that flop. Three years on, regulars say a console with no case would be a shop with no fish: the morning's catch is the reason they sit down.",
+    "Grows from": "tools/solve9 morning accept.js and data/club-flop-lib/ (new solved flops each morning, invisible to him today), joined to the per-decision cost in js/ledger.js (ROADMAP F: share of overnight-solved flops he opens within a day, 0 today because he can't see them)",
+    "Borrowed from": "Sushi apprenticeship: the counter's glass neta case, restocked each dawn from the market, where the chef points the guest to what's best today",
+    "First slice": "A strip at the top of the desktop Home that lists last night's accepted flops. Each shows the count of his ledger decisions on that flop family and their summed BB cost, labelled vs this table. Clicking one deals a hand on that flop.",
+    "Only me": "yes"
+   },
+   "branch": "The night shift",
+   "echoes": [
+    "T09"
+   ],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-640",
+   "raw": "T11-2",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "next",
+   "title": "Hang The Noren",
+   "pitch": "The console has a shop curtain. When he hangs it to go play on ClubWPT, every chart and answer closes and the screen shows only a session clock and the three rules from his warm-up; when he takes it down, the debrief opens.",
+   "fields": {
+    "The moment": "8:55 PM. Levi finishes the warm-up and presses \"Going to the tables.\" A navy curtain with the blue felt woven in drops over the whole 1440 screen, leaving only \"Open since 8:55\" and his three IF/DO lines, which he reads once before he opens the ClubWPT client. At 11:20 he lifts it and the console opens on the after-session screen. Three years on, players say the curtain is how they know they run a shop with opening hours: study is the prep kitchen, the real table is service, and the two never touch.",
+    "Grows from": "the house rule that nothing is used during a live hand, the Warm-up (\"fills in the table he's about to play\") and the desk rail's THIS SESSION box (Hands / Net / Accuracy / Assisted) (ROADMAP F: share of real nights with a warm-up before and a debrief after, not measured today)",
+    "Borrowed from": "Sushi apprenticeship: the noren hung out at opening and taken in at close, with the prep (shikomi) all done before it goes up",
+    "First slice": "One \"Going to the tables\" button on the desktop Home that blanks the console to a clock plus the warm-up's rules, and one \"Back\" that opens the after-session moment. It stores nothing and grades nothing.",
+    "Only me": "yes"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Strangest and honest about the live-hand rule, but grades and teaches nothing; a ritual. Ripens when the warm-up-before / debrief-after share is measured."
+   ]
+  },
+  {
+   "id": "I-641",
+   "raw": "T11-3",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "next",
+   "title": "Pick Your Table First",
+   "pitch": "Before he opens ClubWPT, the console tells him which kind of table his current game beats and which kind beats him, from his own copy (the Mimic) played overnight against different line-ups of the regulars.",
+   "fields": {
+    "The moment": "Levi reads one card on the 1366 laptop before he logs in: \"Your game beats tables with two or more Cals: about +9 BB/100 (could be 2 to 16). It loses with two Kims: about −6.\" That night he skips a table full of tight regulars without a second thought. Three years on, players say this card made them feel like hustlers for the first time, because a hustler picks his game before he plays it.",
+    "Grows from": "the Mimic copy-sim and BB/100 band (v140, js/progress.js, data/winrate.json), with the 40-regular roster types (js/roster.js) as the line-ups (ROADMAP C: BB/100 estimate, by line-up, for the line-up he chooses)",
+    "Borrowed from": "own",
+    "First slice": "Run the existing Mimic overnight against three fixed line-ups (station-heavy, mixed, reg-heavy). Show the three BB/100 bands on one vs-this-table card that he reads before a session and that is gone once the curtain is hung.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-642",
+   "raw": "T11-4",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Embusen",
+   "pitch": "The middle of the console is the 8-max table seen from above, with all his graded decisions drawn as footprints by seat and street, laid over the faint footprint pattern of a player who passes the Stage-3 exam, so he sees where his walk leaves the line.",
+   "fields": {
+    "The moment": "A year in, with 4,000 decisions behind him, Levi glances at the 1920 console. His footprints follow the faint gold pattern everywhere except one patch: from the big blind, on the turn, they wander far off it in red. He doesn't read a word; the shape tells him. Three years on, players say they read their whole game like a karate teacher reads feet, before anyone looks at the hands.",
+    "Grows from": "the per-decision ledger (seat, street, BB cost) in js/ledger.js and the shape numbers in js/shape.js, with the target pattern taken from gauge v9's simulated improver who passes exam 3. One view is vs this table and one is Balanced, never on the same floor (ROADMAP C: leak types closed toward Stage 3's \"all 7 closed\")",
+    "Borrowed from": "Karate kata: the embusen, the fixed floor line each kata traces (Heian Shodan's I-shape), which the teacher checks a student's footwork against",
+    "First slice": "A seats-by-streets grid of his BB lost per 100 decisions, vs this table only, drawn as footprints on the felt, with the passing improver's same grid drawn in faint gold underneath.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Strangest and most beautiful; needs ~1,000 decisions and a trusted improver target. Ripens then."
+   ]
+  },
+  {
+   "id": "I-643",
+   "raw": "T11-5",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Return On The Hour",
+   "pitch": "Each leak he has closed keeps a receipt (the hours he spent drilling it against the BB per 100 it stopped costing), and the console ranks his open leaks by the return his own receipts say an hour will buy.",
+   "fields": {
+    "The moment": "Sunday, Levi has 90 minutes. The right column of the console reads: \"Calling turn bets with no pair: your past fixes like this paid about 11 BB/100 per hour. Overplaying ace high: about 3.\" He spends the hour on the first one, the way an owner puts money where it earns. Three years on, players say this is when poker study stopped feeling like homework and started feeling like running a book.",
+    "Grows from": "leaks priced in BB per 100 hands (js/club-post-leaks.js, \"Costs you about 128 BB per 100 hands\") and the leak-closed moment, with drill time drawn from the ledger timestamps (ROADMAP C: BB per 100 closed per hour drilled)",
+    "Borrowed from": "BJJ stripes: the coach never promotes on mat hours, so time on the mat only ever appears as the price paid, never as credit",
+    "First slice": "For every leak already closed, show hours drilled next to the drop in BB/100 as a receipt, vs this table only. Open leaks show \"no receipt yet\" until he has two closed leaks of the same kind.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-605",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-644",
+   "raw": "T11-6",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Front Of House, Back Kitchen",
+   "pitch": "The console is split by a curtain: the front of house (vs this table: the money, the regulars, the BB/100) takes the wide side, and the back kitchen (Balanced: the craft, the Balanced rating, the Lab) is a narrower room behind it, and no tile ever spans both.",
+   "fields": {
+    "The moment": "At 1920, two-thirds of the screen is the shop floor: winnings band, rivals, leaks in BB. Behind a thin navy curtain on the right sits the kitchen, quiet, with the Balanced rating and its ± band. At 1366 the curtain becomes two tabs. The day Levi passes into Stage 4, the curtain slides left and the kitchen gets as wide as the floor. Three years on, players say the split is why they never once confused \"beating Cal\" with \"playing perfectly\".",
+    "Grows from": "the never-mix rule and the two ratings in js/rating.js (Table Rating, plus a Balanced Rating with no rated set yet), Stage 4's exam \"Balanced rating ≥ Stage-4 bar\" (ROADMAP F: tiles mixing Balanced and vs-this-table numbers, held at 0)",
+    "Borrowed from": "Sushi apprenticeship: the counter facing the guests versus the back kitchen where the apprentice cooks rice for years before he's let out front",
+    "First slice": "A console frame with two fixed regions and a divider. Every existing tile is assigned to exactly one side, with a test that fails if a tile reads from both tracks.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Strongest never-mix guard, but a constraint not a layout. Ripens when the Balanced rating has a rated set."
+   ]
+  },
+  {
+   "id": "I-645",
+   "raw": "T11-7",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Move-Up Desk",
+   "pitch": "Once he's crushing his stake, the console turns into a career desk that tells him, from his own measured game and the measured pool and rake at the next ClubWPT stake, whether moving up would make or lose money.",
+   "fields": {
+    "The moment": "Two years in, Levi opens the desk: \"At 5/10: about +7 BB/100 (3 to 11). At the next stake: about +1 (−5 to 7); the pool there calls less on the river.\" He decides to stay and close one more river leak first, and that feels like an owner's call, not a gamble. Three years on, players say this desk is what turned the app from a teacher into the place they manage a poker career.",
+    "Grows from": "the Mimic copy-sim BB/100 band (v140), the stake-keyed rake caps in CLUBWPT.md and ClubWPT profile intake, which would need a measured pool per stake. Until that pool exists, the desk says \"no pool measured here\" and shows no number (ROADMAP E: stakes with a measured pool and an honest BB/100 estimate, 1 today)",
+    "Borrowed from": "own",
+    "First slice": "For the one stake measured today, show the Mimic band with rake split out. Add a second stake only once enough profile cards from that stake have been taken in.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: blocked on pool data from a second stake · ripens when profile cards from a second stake give it a measured pool."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-646",
+   "raw": "T11-8",
+   "taster": "T11",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Hang Your Name Over A Door",
+   "pitch": "When a player passes the Stage-3 exam, his frozen game can become a named \"shop\" on newcomers' Table Road (his face, his stage, the way he plays), and his console counts the newcomers who learned to beat it.",
+   "fields": {
+    "The moment": "Three years on, Levi's console shows a small sign with his painted face: \"Levi's table, Stage 3. 212 players have sat here; 41 passed you this month.\" He clicks one newcomer's pass and sees the hand where they caught his old habit of calling turn bets too light. Players say the sign is what made the top of the climb feel like owning something, because the master's name now hangs over another door.",
+    "Grows from": "Table Road's rivals with faces (js/road.js, Bea 921 to Kim 1683), the Mimic copy of his decisions, the frozen exam proof in js/exams.js, and the sync server on his PC (ROADMAP F: graduates whose game stays playable as a rival after Stage 3)",
+    "Borrowed from": "Sushi apprenticeship: noren-wake, the master granting a finished apprentice the right to hang the shop's name over his own door. Also Scouts: the merit badge counselor, the person who earned the skill and is listed as the one a younger scout goes to.",
+    "First slice": "On Levi's own install, freeze a Mimic of his current game as a sixth rival on a fresh profile's Table Road and count how many hands a newcomer takes to pass it.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Years-out payoff. Ripens when a second profile reaches Stage 3."
+   ]
+  },
+  {
+   "id": "I-647",
+   "raw": "T13-1",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Sector Board",
+   "pitch": "The console's centre tile is an F1 timing board where each row is a kind of poker spot and each cell is coloured purple, green or yellow by how his last session compared with his own record there.",
+   "fields": {
+    "The moment": "Thursday, 6:40 pm, Levi sits at the 1920 screen before logging into ClubWPT. Twelve rows (preflop open, flop multiway facing a bet, turn barrel, river call...) and one row, \"Turn: facing a bet, 3+ players\", glows yellow at 41 BB lost per 100 spots against his green 22. He doesn't need to read anything else. Tonight's warm-up is that row.",
+    "Grows from": "The per-decision ledger with BB cost (js/ledger.js) grouped by the spot types that already carry spot-type ratings, shown \"vs this table\" only, with a separate Balanced board one key away and never merged. Purple = beat his own best 100-decision stretch in that family, green = better than his 30-day median, yellow = worse than it by more than the band. (ROADMAP F: decisions graded per visit on the weakest family, via the warm-up he picks)",
+    "Borrowed from": "F1 timing screen, per-sector purple / green / yellow, so one slow sector shows even when the lap time looks fine.",
+    "First slice": "A static board of the 8 leak types x last session, coloured against his 30-day median, with the yellow row's \"Warm up this\" button.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Close call; purple/green/yellow breaks \"green = coach's pick only\". Ripens if colours are redone off green."
+   ]
+  },
+  {
+   "id": "I-648",
+   "raw": "T13-2",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Interval Column",
+   "pitch": "Beside each rival on the Table Road, the console shows the rating gap to the one directly ahead and whether that gap closed or opened over his last five sessions, like an F1 interval column.",
+   "fields": {
+    "The moment": "Levi sees \"Cal +157 ▼ closing 22 a session, about 7 sessions\" in white, then \"Bea +410 ▲ opening\" in amber. He stops chasing Bea in his head and books tonight for Cal's spots. On the wall it feels like calling a pit stop: you aren't racing the leader, you're racing the car in front.",
+    "Grows from": "Table Road's \"157 to pass Cal\" line (js/road.js) and the weekly rating history (js/rating.js). \"Sessions to catch\" = gap / his mean rating gain per session, shown only when the ± band leaves the sign clear, otherwise \"too close to call\". (ROADMAP C: rival passes per month)",
+    "Borrowed from": "F1 timing screen, the Interval column (gap to the car ahead) and the engineer's \"closing three tenths a lap\" read.",
+    "First slice": "One column on the existing rival list: gap, an arrow for the last 5 sessions, and the plain \"about N sessions\" estimate.",
+    "Only me": "yes"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Base for I-663 (its first slice). Ripens only if I-663 is cut."
+   ]
+  },
+  {
+   "id": "I-649",
+   "raw": "T13-3",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "next",
+   "title": "Assistant's Pre-Session Report",
+   "pitch": "Before each session the console shows one three-box card (Strength, Concern, Suggestion), where the Suggestion is a real setting he accepts with one click.",
+   "fields": {
+    "The moment": "The card reads: Strength \"river value bets, 9 right in a row, +31 BB banked\"; Concern \"flop calls with nothing, back up to 118 BB per 100\"; Suggestion \"Coach on After I act for flop calls tonight, 10-spot warm-up first\". He clicks Accept. It feels like his assistant manager has already done the scouting, and he only has to sign it.",
+    "Grows from": "\"Why you're losing\" (js/club-post-leaks.js) for the Concern, the closed-leak streaks for the Strength, and the existing coach modes (Always / After I act / Off) plus the warm-up as the Suggestion's levers. The Suggestion never changes a grade. (ROADMAP C: share of sessions that start with the warm-up on the top leak)",
+    "Borrowed from": "Football Manager, the assistant's report card, where each concern comes with \"I suggest we...\" and an accept button.",
+    "First slice": "The card with three fixed rules (best streak, costliest rising leak, then the warm-up it implies) and one Accept that queues the warm-up.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [
+    "T08"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Restates existing pieces with an accept button. Ripens when the Suggestion can be a table choice (I-641) or study-hour choice (I-605)."
+   ]
+  },
+  {
+   "id": "I-650",
+   "raw": "T13-4",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Timescale Buttons",
+   "pitch": "Every rate on the console (BB lost per 100 decisions, right-answer rate, calibration hit rate) gets the same row of window buttons, last 50 / 500 / 4,000 decisions, so he can see whether a change is real or one night's noise.",
+   "fields": {
+    "The moment": "After a bad night Levi clicks 50 and his flop line is ugly. He clicks 500 and it's flat. He clicks 4,000 and it's still sloping down. He sits down that evening with a normal plan instead of a repair plan, and he feels like he read the data better than his mood did.",
+    "Grows from": "The ledger's 4,000 graded decisions and the BB/100 band in js/progress.js. Each window draws its own ± band, and a short window only turns amber when it sits outside the long window's band. Next to it is a split like Factorio's: BB earned vs the one-button baseline on the left, BB given up to mistakes on the right. (ROADMAP B: sessions where the plan follows a real change instead of a noisy one)",
+    "Borrowed from": "Factorio production statistics, the same chart with 5m / 1h / 10h / 1000h buttons and produced vs consumed side by side.",
+    "First slice": "The three window buttons on one tile, BB lost per 100 decisions with bands, plus an \"outside the band\" amber flag.",
+    "Only me": "yes"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (free pick, biggest branches first)"
+   ]
+  },
+  {
+   "id": "I-651",
+   "raw": "T13-5",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Stint Cliff",
+   "pitch": "The console finds the hand count where his decisions get worse inside a session (his tyre cliff) and sets tonight's session length or break from it.",
+   "fields": {
+    "The moment": "The tile shows a curve: BB lost per decision by hand number, averaged over 60 sessions. It's flat to hand 140, then climbs. The readout says \"Your cliff: about hand 140 (around 75 min). Plan a break at 70 min.\" Levi sets a phone timer before opening the site. It feels like an engineer calling the stop two laps before the tyres go.",
+    "Grows from": "The ledger's per-decision BB cost plus each decision's hand index within its in-app session (THIS SESSION hands count). The cliff is only stated once the curve's rise is outside the band, otherwise \"no cliff found yet\". It's set before the session, never used during one. (ROADMAP C: BB lost per 100 decisions in the back half of sessions)",
+    "Borrowed from": "F1 race strategy, the tyre degradation curve and the \"cliff\" lap that sets the pit window.",
+    "First slice": "One chart of median BB lost per decision in 20-hand buckets across all his sessions, with the first bucket that breaks the band marked.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-599",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-652",
+   "raw": "T13-6",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Telemetry Trace",
+   "pitch": "His decision cost is laid out like a lap trace, with pot size along the bottom instead of track distance, and his best month's trace overlaid, so he sees which part of the \"track\" he loses time on.",
+   "fields": {
+    "The moment": "Two lines on navy: last week's in white, his best month's in green. They match until pots pass 40 BB, then white climbs off the green. The readout says \"You lose 2.1 BB per decision in big pots that your best month didn't.\" Tonight's drill filter becomes \"pots over 40 BB\". It feels like reading a sim-racing delta: braking too early into turn 9, and you know exactly where.",
+    "Grows from": "The ledger's BB cost per decision plus the pot size recorded on every graded spot (the \"Pot 186 BB · river\" line in the hand list), vs this table only. The drill picker already filters by spot, and this adds a pot-size band. (ROADMAP C: BB lost per decision in big multiway pots)",
+    "Borrowed from": "Sim-racing telemetry (MoTeC-style), the delta trace against a reference lap plotted by track distance.",
+    "First slice": "A static two-line chart (last 7 days vs his best 30-day window), bucketed by pot size, with a \"Drill this band\" button on the widest gap.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: One slice others route to. Ripens if pot size proves the dominant leak axis."
+   ]
+  },
+  {
+   "id": "I-653",
+   "raw": "T13-7",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Strategy Predictor",
+   "pitch": "Before a training week the console races two or three plans against each other overnight (close leak A first, or B, or both at half pace) and shows each plan's projected BB/100 at the loose table, like a one-stop vs two-stop race prediction.",
+   "fields": {
+    "The moment": "Sunday night Levi sees three lines on one chart, the way SC2 draws both players' income. \"Fix flop calls first\" crosses above \"fix river bluffs first\" around day 9 and ends 14 BB/100 ahead. He picks it, and the week's Today queue rearranges. He feels like he chose the strategy instead of just grinding whatever came up.",
+    "Grows from": "The Mimic copy-sim and data/winrate.json (js/progress.js, v140), each leak's BB price, and his own measured rate of closing a leak per drill set. Each plan runs the Mimic with that leak patched at his historical close speed, on the PC overnight, and every line carries its band. (ROADMAP C: projected weeks to Stage 3, and whether the chosen plan beats the default order)",
+    "Borrowed from": "F1 race strategy software, predicted race time for each stop plan with the crossover lap shown; StarCraft II post-game, all lines on one axis so the crossing is visible.",
+    "First slice": "Two plans only (top leak first vs second leak first), Mimic runs overnight, one chart in the morning, one \"Use this plan\" button.",
+    "Only me": "yes"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Bands too wide at first; a confident crossover would fake a number. Ripens when I-605 has measured his close speed per leak."
+   ]
+  },
+  {
+   "id": "I-654",
+   "raw": "T13-8",
+   "taster": "T13",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Team Principal's Wall",
+   "pitch": "The console can run a stable of players: a coach (Levi for a friend, or later for his kid) sees each player's sector board side by side and sets their next session plan, which arrives on that player's phone.",
+   "fields": {
+    "The moment": "Levi has three columns on his 1920 screen: himself, a friend from the home game, a newer player. The friend's flop row is yellow three weeks running. Levi sets \"flop calls warm-up, coach After I act\" in that column. The friend's phone opens on it the next evening, and Levi feels the console has turned him from a player into the one running the team.",
+    "Grows from": "The Sector Board (T13-1), the Pre-Session Report's Suggestion (T13-3), and the existing account / sync layer that already moves a ledger between devices. The coach only sets plans, never grades, and each player's numbers stay their own. (ROADMAP C: players reaching Stage 2; the app's audience grows from one player to coach plus players)",
+    "Borrowed from": "Football Manager, setting each player's individual training focus from the squad screen and reading the result in the next report.",
+    "First slice": "A read-only second column showing a shared export's sector board next to his own, plus a \"send this plan\" link the other phone opens.",
+    "Only me": "no"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: needs a second player · ripens when a friend has an account and a stable sector board."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-655",
+   "raw": "T14-1",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Wedge",
+   "pitch": "A Home chart draws his decisions priced in BB against the coach's pick on the same hands, and the gap between the two lines is cut into coloured slices, one per leak.",
+   "fields": {
+    "The moment": "He opens the console after a session and sees two lines that start together and drift apart: the coach line climbing, his line trailing. The gap is a wedge in eight colours, the fattest slice labelled \"calling rivers with bottom pair, 41 BB\". He clicks that slice and the drill for it starts. Next week the wedge's newest stretch is visibly thinner at the edge, and he knows the thinning is his.",
+    "Grows from": "js/ledger.js (per-decision BB cost), js/club-post-leaks.js (the 8 leak types), the empty \"Why you're losing\" right pane; the wedge is drawn from costs the ledger already stores, no chip results (ROADMAP F: Home pane shows the price of leaks at a glance; B: no number changes)",
+    "Borrowed from": "HM3/PT4 results graph, the shaded area between the won line and the all-in EV line",
+    "First slice": "One chart on the existing desktop right pane: cumulative BB for his graded decisions vs the same decisions at the coach's pick, one wedge colour per leak type, tooltip on hover.",
+    "Only me": "yes"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: a familiar, honest chart, but the ticker says the same thing in less room · ripens when the ticker is live and he wants the trend over time behind it."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-656",
+   "raw": "T14-2",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "next",
+   "title": "Dividends",
+   "pitch": "Every leak he has closed pays a small dividend line each session, the BB per 100 decisions he no longer gives away.",
+   "fields": {
+    "The moment": "After a session he hits \"Cash out\" on the console and lines appear one at a time with dotted leaders: \"Folding top pair to a raise ... +0.6 BB\". The lines tick up on a count, and the last line is \"Held for 3 weeks ... +0.4\". He hits the total and thinks: I own these. A closed leak keeps paying only while his play keeps it closed.",
+    "Grows from": "js/shape.js and club-post-leaks.js (a leak's old price vs his current rate), the leak-closed moment, the session box (Hands / Net / Accuracy / Assisted) in the left rail (ROADMAP F: reward wording counts up, never grades)",
+    "Borrowed from": "Balatro cash-out screen, each source counted on its own line, plus the interest line paid on what is already banked",
+    "First slice": "A cash-out card at the end of a session: one line per closed leak, old price minus current price times how often the spot came up this session, summed. No line appears if the leak reopened.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Lovely cash-out ritual; needs stable leak-closed baselines. Ripens when leak-closed tracking is stable and session end needs a payoff screen."
+   ]
+  },
+  {
+   "id": "I-657",
+   "raw": "T14-3",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Hire A Manager",
+   "pitch": "When a leak stays closed through enough unhinted decisions, he \"hires a manager\" for it: the drill queue stops serving it, and the console hands back the minutes.",
+   "fields": {
+    "The moment": "He drills \"calling stations' river bets\" until the console shows 20 unhinted rights in a row, then a plain card: \"Hire a manager for this leak? Your daily plan drops from 24 to 19 minutes.\" He clicks Hire, the unit on the board goes quiet, and the freed five minutes slide to the next-priciest leak with a small whoosh. He is no longer a student, he is the owner running a floor of eight businesses, and the one on the board still amber is the one he works today.",
+    "Grows from": "the 8 drill-backed leak types and leak-closed moment, Today / Warm-up / Quiz schedule, the leak card in the left rail; minutes are counted from his own drill time per answer (ROADMAP C: Climb, the minutes he is told to study each day fall as leaks close)",
+    "Borrowed from": "AdVenture Capitalist managers, hired once so a business runs without tapping and the player's time goes to the next one",
+    "First slice": "A \"board\" of the 8 leak types on the desktop Home, each showing worked, closed, or managed; one Hire button that appears after a fixed run of unhinted rights and trims Today's minutes by that drill's average.",
+    "Only me": "yes"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Base for I-666; ships as its first slice."
+   ]
+  },
+  {
+   "id": "I-658",
+   "raw": "T14-4",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "next",
+   "title": "Scrub The Climb",
+   "pitch": "He drags the mouse along his Table Rating line and a number rolls, with the one decision that moved it that day shown under the cursor.",
+   "fields": {
+    "The moment": "Hovering across the line he sees the rating roll 1384 ... 1391 ... 1420, and a ribbon beneath marks \"leak closed\", \"exam passed\", \"check-up\". At the jump he parks the cursor and the readout names the decision: \"Folded K-K-9 to a turn raise from Cal, saved 12 BB.\" He clicks it and the hand opens. The line is green over the week he climbed and the console frame holds a faint green edge, red if he slid.",
+    "Grows from": "js/rating.js and rating-ui.js (rating history per week), exam flags and check-up dots (the \"built but barely used\" list in essence.md), the ledger (ROADMAP F: Home's rating panel; B: no number changes, only a view)",
+    "Borrowed from": "Robinhood portfolio line, the line and screen taking the sign colour and the scrubbing number that rolls with the finger",
+    "First slice": "Rating history drawn at desktop width with a hover readout that rolls digits and a one-line \"biggest decision that day\" from the ledger, plus an event ribbon underneath.",
+    "Only me": "no"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [
+    "T08"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: strong, and two tasters reached it, but its green line breaks the green rule and it's a view of data he already has · ripens as the Flag-phase rating tile once the frame exists, with gold/red edges."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-659",
+   "raw": "T14-5",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Book Of Business",
+   "pitch": "A table of the regulars he plays, each face with how his decisions priced against that player, sorted by who he out-decides and who out-decides him.",
+   "fields": {
+    "The moment": "He sorts the roster by \"BB per 100 decisions vs this player\" and Cal sits on top: \"Cal: you take 3.1\". He clicks Cal's row and sees his rule against the station, three of his last five calls, and a tag \"keep doing it\". At the bottom sits Kim in red: \"Kim: you give up 2.4, 31 decisions.\" He thinks: that is where my next dollar is, and he drills against her type.",
+    "Grows from": "js/roster.js (the 40 regulars and per-player history), the bots from profile cards (type tags STATION / CASUAL), the Table Road rival faces (ROADMAP C: Climb, picks the opponent type to work on)",
+    "Borrowed from": "HM3 reports, the per-opponent row table you sort and drill into to find who you beat and who beats you",
+    "First slice": "One sortable table on desktop Home: face, type, hands together, decision BB per 100 when this player was in the pot, with n shown and rows under a threshold greyed.",
+    "Only me": "yes"
+   },
+   "branch": "The people in the book",
+   "echoes": [
+    "T10",
+    "T14w"
+   ],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: three tasters reached it alone, real pull · ripens when enough regulars have 30+ graded decisions against them to show a price that isn't noise. Build I-675's dots first."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-660",
+   "raw": "T14-6",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Second Location",
+   "pitch": "Passing a stage opens a second storefront on the console, the tight 6-max table, with its own rating and its own books, never merged with the first.",
+   "fields": {
+    "The moment": "He passes \"Crushing the loose table\" and the console splits: the left half is the loose table business he runs, the right half is a dark storefront with a lock and a plain rule, \"Open when the loose table holds through three check-ups.\" Three weeks later the door opens and his face is on a new, empty ledger at Rating 1200. A stage 1 rival stands in the window. He is the owner of two shops and the second starts from nothing by design.",
+    "Grows from": "the existing \"Tight table\" 6-max mode, Table Rating plus Balanced Rating shown separately, weekly held-out check-up (ROADMAP C: Climb, a second ladder opened by a held first one)",
+    "Borrowed from": "AdVenture Capitalist angel reset, a second planet where you start over with what you've learned, instead of grinding the first forever",
+    "First slice": "Console tiles per table type, each with its own rating and check-up dots; the second tile is locked until the first has three clean check-ups.",
+    "Only me": "no"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Depends on a rated 6-max track; risks loose-table-first. Ripens when 6-max has its own rating and Levi has held three check-ups."
+   ]
+  },
+  {
+   "id": "I-661",
+   "raw": "T14-7",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Hard Money",
+   "pitch": "The session cash-out has a line for each spot he got right that was rated above his own rating, priced against how often a player at his level misses it.",
+   "fields": {
+    "The moment": "Right after the session, lines count up on the console one at a time. The last gold line says \"Hard spots right: 4 of 4 rated above you ... +3.3 BB over what your level gives away.\" The total slows and holds. He doesn't read it as luck: every row names the spot and its rating, and he can click each to replay the hand.",
+    "Grows from": "spot ratings for every spot (shown on reveal as \"this spot 1350, you 1240\"), the rating moments after a set (\"+18 → 1258\"), the Hands list (ROADMAP F: Home's after-session panel; B: no number changes)",
+    "Borrowed from": "Balatro cash-out, each bonus its own line, held for a beat before the total lands",
+    "First slice": "One extra cash-out line: count of his graded right answers on spots rated above him this session, times that spot type's miss rate for his rating, shown with each hand linkable.",
+    "Only me": "no"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-602",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-662",
+   "raw": "T14-8",
+   "taster": "T14",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Filter Bar",
+   "pitch": "Along the top of the console a row of plain-word filters (\"on the river\", \"3+ callers\", \"vs Cal\") redraws every tile on the page at once.",
+   "fields": {
+    "The moment": "He clicks \"3+ callers\" and the wedge, the leak board and the roster table all re-cut in a second: his money leaks there, a number he can name. He adds \"river\" and the single slice left is the whole story. He types nothing but picks words, and a plain sentence under the bar reads the filter back: \"Your river decisions with 3 or more callers: 32 BB given up, 14 hands.\"",
+    "Grows from": "js/ledger.js (street, pot size, caller count, opponent type stored on each decision), the Analysis tab's eight tools (ROADMAP F: the console's filter row; B: no number changes, only a view)",
+    "Borrowed from": "HM3 filters, one filter bar re-cutting every report at once",
+    "First slice": "Three filter chips (street, number of callers, opponent type) that re-cut the wedge from T14-1 and the one table from T14-5, with a plain sentence that reads the filter back.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-623",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-663",
+   "raw": "B1-1",
+   "taster": "B1",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Undercut Call",
+   "pitch": "The Interval column stops at \"about 7 sessions to Cal\" and then names the one leak that, closed, cuts it to 4, so he picks tonight's work like a pit wall calling an undercut.",
+   "fields": {
+    "The moment": "Levi opens the console and sees \"Cal +157, about 7 sessions\" with a thin second line under it: \"close river-bottom-pair calls (41 BB) → about 4.\" He clicks it, the drill starts, and he feels like a strategist who just found the cheaper way past the car ahead. A week later the line reads \"about 2\", and the 2 came from decisions he made.",
+    "Grows from": "Table Road's \"157 to pass Cal\" (js/road.js), weekly rating history (js/rating.js), per-leak BB cost in js/ledger.js and the 8 leak types in js/club-post-leaks.js; the shorter estimate is gap / (mean gain + that leak's priced cost turned into rating), vs this table only, and it shows only when the ± band keeps the order clear (ROADMAP C: rival passes per month)",
+    "Borrowed from": "I-648 + I-655 (CROSS)",
+    "First slice": "Under the top rival in the existing list, one line: the priciest leak by BB and the sessions-to-pass estimate if its cost went to zero, or \"too close to call.\"",
+    "Only me": "no"
+   },
+   "branch": "The climb on the wall",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-664",
+   "raw": "B1-2",
+   "taster": "B1",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Scout The Mark",
+   "pitch": "Before he chases a rival on the Table Road he must put his own number on the one habit of that rival the pass plan hinges on, and the next batch of profile cards grades his scouting.",
+   "fields": {
+    "The moment": "The road says Cal is next; the console asks one thing: \"Cal folds to a river bet: your number?\" He types 30, the engine's model says 34, and the pass plan loads. Three weeks later new cards land: \"You 30, close 27, model 34. You read Cal better than the model did.\" He is the hustler who sized up the mark before sitting down, and he was right.",
+    "Grows from": "the 51 ClubWPT profile cards and intake page (research/clubwpt-profiles.*), the roster of 40 regulars (js/roster.js), the pool model behind \"vs this table\", and Table Road (js/road.js); his quote never changes the model or any grade, it is scored only against measured cards (ROADMAP B: a second rating, how well he reads a pool)",
+    "Borrowed from": "I-629 + I-648 (CROSS)",
+    "First slice": "One quote box on the next rival's road card for one stat, stored dated; when that player's newer card arrives, show his number, the model's and the close side by side with the gap in points.",
+    "Only me": "no"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Same mechanism as I-629, tied to Table Road. Ripens when I-629's first slice ships."
+   ]
+  },
+  {
+   "id": "I-665",
+   "raw": "B1-3",
+   "taster": "B1",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Two Mastheads",
+   "pitch": "The Morning Edition prints two front pages split by the curtain, The Floor (vs this table) and The Kitchen (Balanced), each with its own headline, and no headline may ever quote the other paper.",
+   "fields": {
+    "The moment": "Saturday at 7 the Floor reads \"RIVER LEAK DOWN TO 29 BB\" and, behind the curtain, the Kitchen reads quietly \"Balanced: no change this week.\" He gets that pang of a man with two businesses, one booming and one he's been neglecting, and he books a Lab session. The day the Kitchen's headline is bigger than the Floor's, it lands like a promotion.",
+    "Grows from": "the never-mix rule and the two ratings in js/rating.js, the Morning Edition headline rule over ledger changes, the front-of-house / back-kitchen frame; each paper reads only its own track and a test fails if one does not (ROADMAP F: tiles mixing Balanced and vs-this-table numbers, held at 0)",
+    "Borrowed from": "I-644 + I-612 (CROSS)",
+    "First slice": "Two headline strips on desktop Home, left from the vs-this-table ledger and right from Balanced grades, each picking its biggest change by one fixed rule, with \"no change\" printed honestly.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Depends on I-644. Ripens when the Balanced track has real weekly changes."
+   ]
+  },
+  {
+   "id": "I-666",
+   "raw": "B1-4",
+   "taster": "B1",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Surprise Audit",
+   "pitch": "A leak with a hired manager gets audited without warning: one spaced hand from that leak turns up in a normal drill, and if he misses it the manager is fired and the minutes come back.",
+   "fields": {
+    "The moment": "Two weeks after hiring a manager for river stations, a hand slides into his warm-up unlabelled. He folds correctly and a stamp lands on the board: \"Audit passed. Manager kept. 5 minutes stay yours.\" He feels like an owner whose floor runs without him. The one time he misses, the unit goes amber again and the plan says 24 minutes, and he knows exactly why.",
+    "Grows from": "the 8 drill-backed leak types and the leak-closed moment, Today / Warm-up schedule, the hire-a-manager board; audit spacing follows the existing spaced-repetition intervals and the verdict is one graded decision, never a streak for showing up (ROADMAP C: Climb, daily minutes fall as leaks close and stay closed)",
+    "Borrowed from": "I-657 (PUSH)",
+    "First slice": "For each closed leak, insert one unlabelled hand of that type into Warm-up at 3, 7 and 21 days; a miss reopens the leak and adds its minutes back to Today.",
+    "Only me": "no"
+   },
+   "branch": "Running the operation",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: excellent retention teaching, and it went 3 for 4 · ripens when the hire-a-manager board exists. Should be early in a later round."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-667",
+   "raw": "B1-5",
+   "taster": "B1",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Clawback Line",
+   "pitch": "The Wedge gains a gold band for every BB he has won back from the coach's line and a dotted tip that says the date each slice reaches zero at his current pace.",
+   "fields": {
+    "The moment": "After Thursday's session the wedge's river slice is thinner, the gold band under it reads \"18 BB clawed back this month,\" and the dotted tip says \"gone by Jan 9.\" He drills twice on Friday and the date jumps to Jan 4. He has a deadline he set himself and is beating, the strategist's feeling of a plan running ahead of schedule.",
+    "Grows from": "js/ledger.js per-decision BB cost and js/club-post-leaks.js leak types behind The Wedge; clawback = drop in each slice's cost per 100 decisions, the date is a straight-line fit shown only when its band is under a week, else \"not enough hands yet\" (ROADMAP F: Home pane shows the price of leaks at a glance)",
+    "Borrowed from": "I-655 (PUSH)",
+    "First slice": "On the wedge chart, hover a slice to see BB clawed back over 30 days and a projected zero date, or \"not enough hands yet.\"",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Projection layer on the Wedge. Ripens when the Wedge is live and the fit is stable."
+   ]
+  },
+  {
+   "id": "I-668",
+   "raw": "B1-6",
+   "taster": "B1",
+   "round": 7,
+   "horizon": "next",
+   "title": "Since You Left",
+   "pitch": "The Morning Edition cut down to one headline line across the top of desktop Home, written from the biggest priced change in the ledger since he last opened the console.",
+   "fields": {
+    "The moment": "He opens the console on Wednesday and the top line reads \"Since Monday: calling rivers with bottom pair, 41 → 29 BB.\" Nothing else moved and nothing else is in the line. He feels like the boss checking the overnight number before the staff speak, and he clicks it to see the hands.",
+    "Grows from": "js/ledger.js BB cost per leak and the existing Home tiles; one fixed rule (largest drop or rise in any leak's BB per 100 decisions since last open, vs this table only), and \"No change since Monday\" when nothing moved (ROADMAP F: legibility of the whole operation in one look)",
+    "Borrowed from": "I-612 (SHRINK)",
+    "First slice": "Store the last-open timestamp, diff each leak's cost since then, print the largest change as one line with the session count as its edition number.",
+    "Only me": "no"
+   },
+   "branch": "The night shift",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Shrink of I-612; fold it in as the headline rule. Ripens if I-612 is judged too heavy and Levi wants only the single line."
+   ]
+  },
+  {
+   "id": "I-669",
+   "raw": "T03w-1",
+   "taster": "T03w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Normal For Your Rating",
+   "pitch": "Every leak on the console is labelled either \"every 1250 player does this\" or \"only you do this\", by checking his misses against the 4,000 simulated learners the app already uses to rate spots.",
+   "fields": {
+    "The moment": "Levi opens the console on a Sunday and sees his eight leaks split down the middle. On the left, in grey: \"River overfold: most players at 1250 miss this too. It fades as you climb.\" On the right, one card in amber with his face on it: \"Multiway c-bet with no pair: players at your rating get this right 64% of the time, you 31%. This one is yours.\" For the first time a leak isn't proof that he's bad. It's a fingerprint, and he knows which one to hunt.",
+    "Grows from": "tools/rate-spots.js already simulates a learner population: a learner rated R knows a spot with p = 1/(1+10^(-(R-1800)/400)), and otherwise answers with one of the four named beginner habits. That gives an expected right rate for every spot at every rating. Put his Table Rating (pc-rating-v1) and his per-leak ledger counts (js/ledger.js leaks{}) beside it and each leak gets an expected-vs-actual gap with a Wilson band (shape.js wilson). This is vs this table only, with the Balanced view on its own board. It changes what a leak is: from \"anything you miss\" to \"what you miss more than your level predicts\", so the drill queue goes to his own leaks first and the stage-typical ones get fixed by climbing. The labels say plainly that the crowd is simulated until real players exist. (ROADMAP C: which leak family Today serves; B: leak priced against expected-at-rating)",
+    "Borrowed from": "Lichess puzzle dashboard, which compares performance per theme against your own rating instead of in absolute terms. Spotify Wrapped's \"you vs other listeners\" population framing.",
+    "First slice": "A script reads his stored ClubWPT graded spots, replays the simulated learner at his current rating on those same spots, and prints expected vs actual right rate per leak type. Any leak more than its band below expected gets the amber \"only you\" card on the console.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Rests on a simulated crowd. Ripens when real players exist or the simulated fit is validated."
+   ]
+  },
+  {
+   "id": "I-670",
+   "raw": "T03w-2",
+   "taster": "T03w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Where It Breaks",
+   "pitch": "Leaks stop being \"open\" or \"closed\": each spot family shows the exact spot difficulty where his play breaks, like a load test, and closing a leak means pushing that break point higher.",
+   "fields": {
+    "The moment": "The console's middle wall is eight vertical gauges, one per spot family, all on the same 800–2200 spot-rating scale. Each has a white tick where he still gets half the spots right and a red crack above it. \"Thin value bets: holds to 1460, breaks at 1520.\" After a week of drills he comes back, the tick has moved up 70 points, and the old crack mark stays on the gauge as a faint scar. He feels like an engineer reading a stress test on his own game.",
+    "Grows from": "every pc-rating-v1 log row stores ok and sr (the spot's rating from data/spot-ratings.json), and the spot id maps to a family through leakOfPost in js/club-post-leaks.js. Fitting the same Elo curve rate-spots.js uses (P(right) = 1/(1+10^((D−R)/400))) to his rows in each family gives the difficulty D50 where he's right half the time, with a band from the Fisher information. That's a different kind of number from a per-family rating: it's a ceiling on the difficulty axis, and it never \"closes\". It replaces the binary leak-closed moment with a break point that keeps rising all the way to Stage 5. vs this table and Balanced have separate walls. (ROADMAP B: leak strength measured as a break point; C: stage 3 \"leak families closed\")",
+    "Borrowed from": "Lichess puzzle dashboard (per-theme performance on the rating scale). Engineering load testing: the yield point marked on a stress–strain curve.",
+    "First slice": "Compute D50 ± band per family from his rating log, hiding families with under 30 rows, and draw eight static gauges with the tick and band on the desktop.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (second leap in Leaks as readouts)"
+   ]
+  },
+  {
+   "id": "I-671",
+   "raw": "T03w-3",
+   "taster": "T03w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Leak Chains",
+   "pitch": "The console reads the order of his mistakes, which leak tends to follow which within the next few decisions, and draws his tilt as a chain diagram, so he learns his own spiral before he sits down.",
+   "fields": {
+    "The moment": "Saturday morning Levi sees a diagram of eight leak nodes with arrows between them, and one fat red arrow: \"After a big river call that lost, your next 10 decisions overfold the turn 2.3x as often. 14 times in 30 days.\" He has felt that spiral for years and never seen it counted. He writes one rule on the pre-session card (\"after a lost river call, sit out one orbit\") and the next week the arrow is thinner, because the cost really did fall.",
+    "Grows from": "js/ledger.js already holds every graded ClubWPT decision in order, with its time, leak type (leakOfPost), mistake flag and lossBB, and the hand result is stored with each hand. A conditional rate (P(leak B in the next k decisions | event A) vs his base rate of B, with a Wilson band) needs no new data, just a join nobody has run. It's shown only after a session, never as a live prompt. It changes the project from grading single decisions to reading a session's dynamics. vs this table only. (ROADMAP C: BB lost per decision in the families that follow a trigger)",
+    "Borrowed from": "own",
+    "First slice": "A script prints the top three \"A then B\" pairs from his ledger where B's rate after A is above its base rate by more than the band, and shows the strongest one as a single arrow card on the console.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-672",
+   "raw": "T03w-4",
+   "taster": "T03w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Your Dot On The Pool Map",
+   "pitch": "The console draws the whole ClubWPT pool as a map, the 40 regulars and five rivals placed by how they play, and Levi is one more dot with a trail of where he was each week, so he can watch himself leave the station corner and walk toward the regs.",
+   "fields": {
+    "The moment": "A navy map with soft regions: STATION bottom left, MANIAC top right, NIT bottom right, REG in the middle, and 45 small painted faces scattered through them. His own face sits in the station region with a dotted trail behind it that starts deep in the corner from his first week. This week's dot has just crossed the border, and Cal's face is now behind him. He's no longer the student being graded. He's a player in the same pool, read by the same instruments he uses to read them.",
+    "Grows from": "js/shape.js already measures his whole-game shape against the pool types (\"you play like the station\"), the pool types carry action mixes (tools/rivals-rate.json: fold/bet/check/call/raise per type, each with a rating), and js/roster.js gives the 40 regulars a type and history. Place every type and regular by the same two shape axes (how often they put chips in, how often they fold to a bet). He gets a weekly point from the ledger window \"days 7\", and the trail is the stored weekly points. Only real computed shapes are used, and it's vs this table only. (ROADMAP C: shape distance to the \"reg\" type, a Stage 3 proxy)",
+    "Borrowed from": "own",
+    "First slice": "A static scatter of the six pool types plus his current shape on the two axes, with his last four weeks as a trail, faces as markers.",
+    "Only me": "no"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Moves identity, not a priced decision. Ripens when faces/accounts are built."
+   ]
+  },
+  {
+   "id": "I-673",
+   "raw": "T03w-5",
+   "taster": "T03w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Plumbing",
+   "pitch": "The console draws where his BB actually leaves, as a flow diagram from the four beginner habits through the eight leak types to the total, so he fixes the pipe and not the drips.",
+   "fields": {
+    "The moment": "Thick bands run from left to right across the 1920 screen. \"Passive button\" on the left splits into three leaks (thin value, multiway c-bet, pot control) and carries 11.2 of his 19 BB lost per 100 decisions. \"Always call\" feeds just one. Levi sees that three of his \"leaks\" are one habit wearing three hats, presses Drill The Pipe, and the next set mixes all three spots with one rule. A week later the whole left band has thinned, and three leak prices dropped at once.",
+    "Grows from": "js/club-post-leaks.js already gives each stored mistake both a leak (leakOfPost) and a habit (habitOf / spotHabit, the same four habits rate-spots.js uses), and the ledger prices each one in BB. The flow is just those two labels counted and weighted by lossBB. The leap is changing the training unit: drills stop being picked per leak and get picked per habit, interleaved across the leaks it feeds, so one fix can move several prices. I-604 (the Habit Code) is a type card. This is the console's map of money and a new unit of training. vs this table only. (ROADMAP C: BB lost per 100 decisions across the habit's leaks; F: \"What did I do wrong?\" in one look)",
+    "Borrowed from": "Charles Minard's 1869 map of Napoleon's Russian campaign, where the band's width is the quantity, and you watch it thin as it goes.",
+    "First slice": "A static two-column flow (four habits → eight leaks) sized by his BB lost, plus a \"Drill the pipe\" button that serves the existing drills of the biggest habit's leaks, interleaved.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Strong leap, depends on trusted habit labels. First alternate if I-670 drops; ripens after I-608 shows whether leaks cluster by habit."
+   ]
+  },
+  {
+   "id": "I-674",
+   "raw": "T03w-6",
+   "taster": "T03w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "Taper For The Exam",
+   "pitch": "Stage exams and the weekly check-up stop being something he just shows up for: the console shows each leak's form (long-term fitness minus recent fatigue) and tells him the day his form peaks, so he books the exam like a race and tapers into it.",
+   "fields": {
+    "The moment": "Wednesday night the console's form chart shows two lines per family, a slow blue \"fitness\" and a fast pink \"fatigue\" from last weekend's grind, and the gap between them is climbing toward zero. A small flag reads \"Form peaks Friday. Book the Stage 3 exam then; drill lightly until.\" He books it, does two short sets, and on Friday sits the frozen exam feeling like an athlete on race day, not a kid cramming.",
+    "Grows from": "pc-rating-v1's log gives a time-stamped right/wrong stream per family, and Strava's model (42-day and 7-day exponential averages of the error cost per decision in BB, form = fitness − fatigue) runs on it as is. The exams are frozen in js/exams.js and the check-up is held-out, so nothing about the grade changes. Only when he chooses to take them changes, and the console then checks whether the predicted form matched his exam result, so the model is graded too. vs this table only. (ROADMAP C: exam pass rate at first attempt; B: form forecast vs exam result)",
+    "Borrowed from": "Strava Fitness & Freshness: fitness and fatigue as two moving averages of training load, form as their difference, and the taper before a race.",
+    "First slice": "Compute 42-day and 7-day averages of his BB lost per decision across all families, draw the two lines and their gap, and flag the next day the gap is forecast to turn positive if he drills lightly.",
+    "Only me": "yes"
+   },
+   "branch": "Leaks as readouts",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Close to the rejected artificial-clock territory. Ripens only if exam timing becomes a real lever."
+   ]
+  },
+  {
+   "id": "I-675",
+   "raw": "T10w-1",
+   "taster": "T10w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Past Performances",
+   "pitch": "Each regular gets a Racing Form style line on the console: a face, his type, and the last ten hands he played against that name drawn as ten small dots, green where his decision was right and red where it cost him.",
+   "fields": {
+    "The moment": "Thursday night is tomorrow. Levi scans a strip of seven faces and sees Cal's line: six green dots in a row, then two reds. He reads it the way a handicapper reads a horse: Cal is a station, and Levi is on a streak of calling him right, but the last two reds were both thin river bets. He clicks the second red and lands on that hand.",
+    "Grows from": "the 40-regular roster and per-player history in js/roster.js, per-decision right/wrong with BB cost in js/ledger.js, painted faces. Dots show his decision grade only, never the cards' result, and under ten hands the line is shorter, never padded. (ROADMAP F: face score, a person-shaped read he can parse in one glance)",
+    "Borrowed from": "Daily Racing Form past performances, one fixed-shape row per runner of its last starts, read in a second.",
+    "First slice": "One strip on desktop Home: faces of the regulars he has met, each with up to ten dots from his last graded decisions in hands where that name was in the pot.",
+    "Only me": "yes"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: cheap, faces, glanceable, very much his taste · ripens as the first people tile in the frame, with gold/red dots and not green. First in line if a pick drops."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-676",
+   "raw": "T10w-2",
+   "taster": "T10w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Name That Player",
+   "pitch": "Before a session the console shows a regular's face and three things he did in a past hand, and asks Levi to name his type, then shows the roster's type and a plain one-line why.",
+   "fields": {
+    "The moment": "Face of Bea, three lines: \"Limped under the gun. Called a raise with J-8 offsuit. Folded to the river bet with two pair.\" Levi taps STATION. The card flips: \"Right. Bea is a station.\" Next card: a face with two lines, tap, wrong, and the console says what the third line would have told him. Ten cards, a short score, and he goes to the table seeing names, not seat numbers.",
+    "Grows from": "the 40-regular roster types and stored hand history in js/roster.js and the five Table Road rivals in js/road.js, scored only against the roster's own types. The three lines are quoted from real hands in the app. Never used mid-hand; it is a before-session warm-up. (ROADMAP C: a one-to-one read skill that carries to the Warm-up)",
+    "Borrowed from": "The home game's argument \"what did you put him on?\", turned into a quiz with the answer on the back, like the Twitch chat guessing the villain's range before the streamer flips the cards.",
+    "First slice": "Ten cards drawn from stored hands for five roster faces, one tap for type, a flip with the roster's type and the line that gave it away.",
+    "Only me": "no"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Quiz scored only against the roster's own labels, overlaps I-677. Ripens when type labels are checked against the 51 measured profile cards."
+   ]
+  },
+  {
+   "id": "I-677",
+   "raw": "T10w-3",
+   "taster": "T10w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Over Or Under",
+   "pitch": "One tap on a pool number: \"Do loose players fold to a flop bet more than 40% of the time?\" He taps Over or Under, and the console reveals the number the pool model actually uses.",
+   "fields": {
+    "The moment": "Saturday coffee. The console puts a face and a card: \"Cal folds to a flop bet.\" A slider-free choice, OVER 40 or UNDER 40. He taps UNDER, and the reveal says \"The table model has Cal at 31. You were right.\" The streak counts only taps he got right on a given number. Tomorrow's line is a different player and number, and each right call sharpens how he plays the table he sits at that night.",
+    "Grows from": "the pool model behind \"vs this table\" and the 40 regular types in js/roster.js, the table caption on Home. Numbers come from the model as it already stands, never invented; the reveal says which model version it is. (ROADMAP C: knowing the pool, the Climb for a loose-table crusher)",
+    "Borrowed from": "Handicappers posting an over/under against the morning line: the number is the track's, the skill is leaning the right side of it.",
+    "First slice": "One daily line from a fixed list of ten pool facts, tap Over or Under, reveal with the model's number and the face of the player it describes.",
+    "Only me": "yes"
+   },
+   "branch": "The people in the book",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (free pick)"
+   ]
+  },
+  {
+   "id": "I-678",
+   "raw": "T10w-4",
+   "taster": "T10w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Chat Votes",
+   "pitch": "Levi can put one practice spot on the desk and let whoever is in the room vote by show of hands before he reveals; he taps the tally, then the engine's answer shows the room's score.",
+   "fields": {
+    "The moment": "Thursday after the game, four friends crowd behind his chair. Spot on screen: top pair, three callers, the bet comes. \"Call or fold, hands up.\" Three hands up for call. He taps 3 on CALL, 1 on FOLD, and hits Reveal. The engine says fold, and the console says \"The room went 3 to 1 for the wrong answer. The one fold was right.\" The man who folded gets the groan and the grin. Nothing is stored about the friends.",
+    "Grows from": "the Today and Ladder spots with reveal and \"Next time\" rule cards, the one-hero-one-button screen, rebindable keys in js/keys.js for the tally keys. The tally is a desk scoreboard, not a rating and not stored on any friend. (ROADMAP F: face score, a room's reaction to a graded reveal)",
+    "Borrowed from": "Twitch poker chat votes: the streamer holds the reveal, chat votes, and the reaction when chat is wrong is the show.",
+    "First slice": "A \"Ask the room\" button on the reveal screen of one spot: two big tally buttons (Call and Fold), then the reveal shows the room's share beside the engine's answer.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "cut at trim (free pick)"
+   ]
+  },
+  {
+   "id": "I-679",
+   "raw": "T10w-5",
+   "taster": "T10w",
+   "round": 7,
+   "horizon": "next",
+   "title": "The Backer's Letter",
+   "pitch": "Once a month the console writes one plain page a backer could read: what Levi studied, what he fixed, what his rating did, and what it cost him per 100 hands before and after, with every number from his own ledger.",
+   "fields": {
+    "The moment": "End of the month, his brother, who staked him in a home game years ago, asks \"so is it working?\" Levi presses one button and the page opens: his rating moved, three leaks closed with their BB price, the BB/100 band, and one hand he used to lose and now wins. It reads like a makeup statement from a staking deal, and he feels like a pro with a backer to answer to. He reads it aloud; no number there came from showing up.",
+    "Grows from": "the rating history (js/rating.js, js/rating-ui.js), the leak ledger priced in BB (js/ledger.js, js/club-post-leaks.js), and the BB/100 estimate with its band from data/winrate.json (js/progress.js). It shows only measured moves and states a band when one is wide. (ROADMAP B: the BB/100 estimate and rating band shown as a monthly statement)",
+    "Borrowed from": "Poker staking makeup statements, where a backer receives a plain sheet of the player's results against the deal; and a racing syndicate's monthly report to owners.",
+    "First slice": "One printable page for the last 30 days: rating start and end with band, leaks closed with BB, one hand turned from wrong to right, and the BB/100 band; no sharing, no account.",
+    "Only me": "no"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: makes him feel like a pro, but it's monthly and outward-facing · ripens when there's a month of console history and a ranged win-rate estimate to quote."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-680",
+   "raw": "T10w-6",
+   "taster": "T10w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Two Keys, One Spot",
+   "pitch": "Two people sit at one desk and each locks an answer with their own key on the same spot; the console reveals both against the engine's answer and keeps a plain score between them for the night.",
+   "fields": {
+    "The moment": "Levi and his friend Sam, on the Thursday fridge-ledger night, sit side by side. A spot appears. Levi hits his key, Sam hits his; neither sees the other's pick. Reveal: \"Levi: fold. Sam: call. Engine: fold. Levi +1.\" The score line says Levi 6, Sam 4, and Sam slams the key harder on the next one. The real feeling is a rivalry at the felt, with the engine as referee.",
+    "Grows from": "the one-hero-one-button spot screen and rebindable keys per screen in js/keys.js, the Ladder and Today spots with their reveal. Only the engine's grade scores a point; the duel score is a desk tally, never a rating, never stored against Sam. (ROADMAP F: face score, a second person on the same earned reveal)",
+    "Borrowed from": "The Thursday home game's side bets on a hand; and the arcade two-player screen where each side has its own button and the machine is the judge.",
+    "First slice": "A \"two players\" toggle on a Today session: two rebindable keys lock answers, one reveal for both, a running tally on screen.",
+    "Only me": "yes"
+   },
+   "branch": "Beyond one player",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Overlaps I-678; the room watching is the show. Ripens when I-678 ships and head-to-head is the next ask."
+   ]
+  },
+  {
+   "id": "I-681",
+   "raw": "T13w-1",
+   "taster": "T13w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Purple Is Rare",
+   "pitch": "One colour rule covers the whole console: at most one purple on the screen (an all-time personal best), at most three \"improved\" marks, one red for the single costliest leak, and everything else quiet navy, so his eye goes to what he earned before he reads a word.",
+   "fields": {
+    "The moment": "Thursday after work Levi sits at the 1920 console. Out of 30 numbers, 29 are calm navy-white. One cell glows purple: \"River calls vs stations: 0.9 BB per 100, your best ever.\" His eye lands there before he's found the Table Rating. Red appears once on the whole wall, on \"Big bets with one pair −6.1 BB/100\", so tonight's job is already decided. A purple screen happens maybe twice a month, so it feels like a fastest lap.",
+    "Grows from": "the CLAUDE.md colour rule (green = the coach's pick, grade chips and +BB results, which stay as they are), the leaks priced in BB (js/club-post-leaks.js) and the per-decision ledger (js/ledger.js), which give the \"your best ever\" comparisons. Purple and red are counted across every tile on screen, so no tile can add its own (ROADMAP F: glance-to-first-fixation on an earned result, and highlight count per screen held at ≤5)",
+    "Borrowed from": "the F1 pit-wall timing screen. Purple means overall best only, green a personal improvement, and almost everything else stays plain white, which is why purple carries so much.",
+    "First slice": "a highlight counter run by every console tile. The single \"best ever\" comparison (lowest BB per 100 for any leak type over its trailing 200 decisions) gets the one purple, and a test fails if any screen shows more than 1 purple or more than 1 red.",
+    "Only me": "yes"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: A discipline, not a composition. Ripens when the tiles exist, as the highlight counter and test; fold into I-683 or I-685."
+   ]
+  },
+  {
+   "id": "I-682",
+   "raw": "T13w-2",
+   "taster": "T13w",
+   "round": 7,
+   "horizon": "next",
+   "title": "Box Box: Table Slides In",
+   "pitch": "Launching the in-app table doesn't leave the console: the console folds into a 260px pit-wall strip on the left, the table takes the rest of the screen, and when he ends the session the strip's numbers fly back into their home tiles.",
+   "fields": {
+    "The moment": "At 1920 he presses P. The console slides left and narrows to a 260px column with four readouts: tonight's one target leak (\"Big bets with one pair: 0 of 3 right tonight, cost 4.2 BB\"), hands, net BB, and rating change. The table plus its docked coach fill the other 1660px, the same layout that already works. At 1366 the strip turns into a 44px bar across the top. When he presses Esc, the four numbers fly to their tiles on the console and that tile's \"after\" line lights up, so the walk from the table back to his books is one animation. The target-leak readout answers one question: is tonight's drilling sticking at the table, or should he stop playing and run five drill spots on it?",
+    "Grows from": "the docked coach beside the table (BACKTRACK \"What survives\"), the THIS SESSION box (Hands / Net / Accuracy / Assisted) in today's left rail, rebindable keys in js/keys.js. This is only the practice table in the app, never ClubWPT. (ROADMAP F: screens he passes through between the console and his first graded decision, and back, 0 page loads)",
+    "Borrowed from": "the Football Manager match-day screen. The pitch is the mode, the widgets you chose stay around its edge, and at full time the same screen turns into the match report without a page change.",
+    "First slice": "one CSS state on the console root (console / table) with the 260px strip holding only the four readouts, plus the fly-home animation for the net BB number on Esc.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: Table Slides In: the right move for \"table as a mode\" · ripens the moment the grid exists. Build it as the frame's second slice.",
+    "head judge: the right move for \"table as a mode\" · ripens the moment the grid exists. Build it as the frame's second slice."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-683",
+   "raw": "T13w-3",
+   "taster": "T13w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Grid, Flag, Debrief",
+   "pitch": "The console keeps one fixed 12-cell grid but has three phases, \"before a session\" (the Grid), \"just after\" (the Flag) and \"the morning after\" (the Debrief), and each phase moves a different tile into the 2x2 hero slot top-centre, while every tile keeps its own home cell.",
+   "fields": {
+    "The moment": "At 1920 the grid is 4 columns × 3 rows of 440×300 tiles, and the 2x2 hero slot is top-centre at 900×620. Before he plays (the Grid), the hero is the target leak plus the warm-up button. Rivals and the rating stay in their cells, at small size. Within an hour of his last graded decision (the Flag), the hero is the session tape for tonight, with the night's best decision pinned on it and the rating move \"+18 → 1258\". The next time he opens it after 5 a.m. (the Debrief), the hero is what the overnight solves changed: \"Your PC solved 6 new flops; 2 of your old answers got re-priced.\" A thin phase badge sits in the corner like a race-control message: GRID / FLAG / DEBRIEF. At 1440 the grid drops to 3 columns and the third-row tiles become chips. At 1366 it's 3×2 plus the hero, and nothing else. Whichever tile is in the hero slot answers the question of that moment. Nothing on it is general.",
+    "Grows from": "the after-session moment on Home (v114), Warm-up (pre-session), tools/solve9 morning arrivals, the per-decision ledger timestamps that tell the console which phase it's in. Tiles placed: Session Tape, Assistant's Pre-Session Report, The Sector Board from other cards (ROADMAP F: questions answered by the hero tile per phase, one each, and clicks to the phase's one action, ≤1)",
+    "Borrowed from": "F1 race weekend's fixed phases (grid, chequered flag, parc fermé debrief) and FM's match-day screen changing from pre-match team talk to match to match report on the same frame.",
+    "First slice": "phase detection from the ledger's last-decision time plus the clock, and only the hero slot swapping between three existing tiles. The other cells stay static.",
+    "Only me": "yes"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "menu",
+   "notes": [],
+   "finalRound": 7
+  },
+  {
+   "id": "I-684",
+   "raw": "T13w-4",
+   "taster": "T13w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Drawers, Never Pages",
+   "pitch": "Nothing on the console ever navigates away. Clicking a tile pulls a full-height drawer in from the right over 60% of the screen, topped with one plain verdict sentence, and the tiles stay visible and dimmed on the left, so he never loses his place in his operation.",
+   "fields": {
+    "The moment": "He clicks the leaks tile. A 1150px drawer slides in at 1920 (full width minus a 300px peek at 1366). Its first line, in big type, reads like an assistant: \"You pay most when you bet big with one pair into 3+ players. It cost 6.1 BB per 100 decisions this week, down from 7.4.\" Below that sit what used to be the Analysis tabs, Hands, Progress and Report for that leak, as stacked sections. To his left, the console is dimmed but alive, and the leak tile he clicked has a bright edge pointing into the drawer. Esc closes it. He never sees \"the Analysis screen\" again, only his operation and a drawer on it.",
+    "Grows from": "the 8 left-rail tools (Analysis with its 8 tabs, Hands, Progress, Review, Report, Library, Lab, Export) that today each replace the centre column, and AUDIT #24 (63 modules, 8 tabs). Each drawer's verdict line is built from ledger numbers, never written freehand. (ROADMAP F: page navigations from the console, held at 0, and the verdict line legible at the bottom of the stages)",
+    "Borrowed from": "the Football Manager Data Hub. Each section opens with the analyst's one-line summary card above the charts, and you drill from a summary into detail inside the hub.",
+    "First slice": "one drawer, Leaks, built from today's \"Why you're losing\" content plus the Hands list filtered to that leak, with the verdict sentence on top.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Neat way to retire the 8-tool rail, but a navigation pattern. Ripens when the frame is settled, as how each tile opens."
+   ]
+  },
+  {
+   "id": "I-685",
+   "raw": "T13w-5",
+   "taster": "T13w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Production Line",
+   "pitch": "The whole console becomes his poker operation drawn as a factory line running left to right: decisions in, leaks found and priced, leaks worked in drills, leaks closed, rating out. Each belt shows what it made and what it used this week, and the slow belt lights up as today's job.",
+   "fields": {
+    "The moment": "At 1920 the screen holds five stations, each 340px wide, joined by belts: GRADED (412 decisions this week) → FOUND (3 leaks priced, 11.8 BB/100) → WORKED (38 drill spots on them) → CLOSED (1 leak, \"0.9 BB/100 back\") → RATING (1258 ±60, stage 2). Each belt carries two thin lines, made and used, Factorio-style. This week the FOUND → WORKED belt is backed up: 3 leaks found, only 38 spots drilled. That belt pulses amber, and the one big button under it says \"Work the pile: 12 spots on Big bets with one pair.\" A fifth input feeds in from above: the overnight solves (\"6 flops solved, 31 more spots can now be graded\"). He looks at it like a man running a shop, sees where his own process stalls, and clears it. At 1366 the line wraps to two rows, and the stalled belt always stays on screen.",
+    "Grows from": "the ledger (graded decisions), js/club-post-leaks.js and js/shape.js (leaks found and priced), drills and Ladder rungs (worked), the leak-closed moment (closed), js/rating.js (output), and tools/solve9 plus the trust gate (the input that adds gradable spots). Every number already exists, and only their arrangement as flows is new. (ROADMAP C: days a found leak sits undrilled, and leaks closed per week)",
+    "Borrowed from": "Factorio's production statistics window. Each item has produced and consumed lines over switchable time windows, and the bottleneck is wherever consumption falls behind production.",
+    "First slice": "three stations (GRADED → FOUND → WORKED) with this week's counts and one amber belt where drilled spots per found leak fall below a fixed bar. Its button starts that drill.",
+    "Only me": "yes"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: the boldest optimizer picture, but as a whole screen it hides the other tiles · ripens as a Grid-phase hero once tiles exist and \"leaks found but not drilled\" is a tracked count."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-686",
+   "raw": "T13w-6",
+   "taster": "T13w",
+   "round": 7,
+   "horizon": "leap",
+   "title": "The Director's Slots",
+   "pitch": "The console stops being a fixed wall of tiles and becomes a broadcast of his operation: four graphic slots that never move (a tower down the left edge, a battle box top-right, a lower third, and one centre feature), and each slot fills only when his own numbers give it something worth showing.",
+   "fields": {
+    "The moment": "At 1920 the tower is a 300px column down the left, ranking his five rivals and him by rating. Across the bottom runs a 120px lower third, and the top-right is a 420×220 battle box. The centre is the world feed: his Table Road and the one big button. Most days only the tower and the feed are on, and the screen is calm. On the day Carl's 1503 comes within 25 points of his rating, the battle box slides in: his face against Carl's, \"25 points. Carl folds too much to river bets: 8 spots today could pass him.\" On the morning a leak closes, the lower third rolls \"LEAK CLOSED: river calls vs stations, +2.3 BB per 100 back\" and then clears. The slots never move, so the layout stays the same place every time. Only what's showing changes, and every graphic was set off by a decision he made better.",
+    "Grows from": "the five rivals with faces on Table Road (js/road.js: Bea 921, Cal 1235, Sam 1347, Carl 1503, Kim 1683), rival cards, the leak-closed moment, rating moments (\"+18 → 1258\"), and Home's \"same place every time\" rule (ROADMAP F.2). Tiles from other cards (The Interval Column, Giant Kills, Dividends) become slot graphics, not permanent tiles. (ROADMAP F: on-screen items on a normal day, held at ≤6, with every graphic tied to a ledger event)",
+    "Borrowed from": "the FOM F1 broadcast graphics package. Fixed slots (timing tower, battle graphic when the gap drops under a second, lower-third banners), filled by event triggers so the clean feed stays the default.",
+    "First slice": "the tower plus one triggered slot, the battle box, set off when a rival's rating is within the rating ± band of his, with a plain line on what beats that rival.",
+    "Only me": "no"
+   },
+   "branch": "The console's frame",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Slots mostly empty on a normal day, against \"more at a glance\". Ripens when rival and leak events fire often, as a layer on I-685."
+   ]
+  },
+  {
+   "id": "I-687",
+   "raw": "T14w-1",
+   "taster": "T14w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Luck Line",
+   "pitch": "A console chart draws his table results in BB beside the line his decisions alone would have earned, and labels the gap \"luck\".",
+   "fields": {
+    "The moment": "Levi finishes a night at the practice table down 38 BB and opens the console expecting a bad feeling. The red \"what the cards did\" line is deep underwater, but a steady blue \"what your decisions earned\" line sits above zero, and the gap between them is shaded and stamped \"Luck: -41 BB\". He leans back like a grinder who just read the all-in EV line and knows the variance, not his play, took the money.",
+    "Grows from": "the practice-table hand results (the \"-17.0 BB\" Net in the left rail's This Session box and the result panel) and the per-decision BB cost in js/ledger.js; \"decisions earned\" is plain arithmetic: BB cost of each graded decision summed against the best pick on that same hand, labelled Balanced or vs this table and never mixed, and hands with no BB price are drawn as a grey gap, not guessed (ROADMAP F: Home shows \"Am I winning?\" and \"What did I do wrong?\" at a glance on desktop)",
+    "Borrowed from": "Hold'em Manager 3 / PokerTracker 4 results graph: the won line against the all-in EV line, with the shaded area between them read as luck",
+    "First slice": "On the desktop console, one two-line chart over the last 500 graded hands (actual net BB vs net BB minus ledger costs), the gap shaded and totalled, graded-kind named in the corner.",
+    "Only me": "yes"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: True hustler moment, needs reliably priced hand results. Ripens when practice-table results carry a trustworthy BB price on every hand."
+   ]
+  },
+  {
+   "id": "I-688",
+   "raw": "T14w-2",
+   "taster": "T14w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Show Me The Receipts",
+   "pitch": "Every number on the console is clickable and opens the exact list of hands that add up to it, the way an accountant drills from a total to the invoices.",
+   "fields": {
+    "The moment": "Levi sees \"Multiway c-bets: -3.1 BB/100\" in the red and, instead of arguing with it, he clicks. A drawer slides out with the 23 hands in a ledger, each with its BB cost, and the last line reads \"Total -3.1, and it adds up\". He feels like the person in the room who can prove every figure, and he can't be bluffed by his own dashboard.",
+    "Grows from": "js/ledger.js rows (BB cost, assisted flag, coach text) and the \"Why you're losing\" right pane, which today only says \"No leaks yet\"; every console tile would carry the ledger query that produced it, and a tile whose rows do not sum to its number shows a red \"does not reconcile\" instead of a number (ROADMAP A: every figure shown can be reproduced from stored records)",
+    "Borrowed from": "QuickBooks and Excel pivot drill-down: double-click a total and you land on the transactions beneath it, and the footer tells you if they reconcile",
+    "First slice": "Make the three Home tiles (Net BB, leak price, BB per 100) clickable, each opening a side drawer listing the ledger rows behind it with a reconcile line.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Most trust-building, but infrastructure under every tile. Ripens when the first three tiles exist."
+   ]
+  },
+  {
+   "id": "I-689",
+   "raw": "T14w-3",
+   "taster": "T14w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Leak Budget, Variance Report",
+   "pitch": "Each Sunday he sets a budget for how many BB he will let one leak cost this week, and the console runs a plain budget-versus-actual report on it.",
+   "fields": {
+    "The moment": "On Sunday Levi drags a slider: \"River folds: allowed to cost 1.0 BB per 100 decisions.\" By Thursday the row is green, \"0.6 used, under budget\", and a bar shows what he saved. He did not just practise, he managed a line item and beat it, and it feels like a manager's win, not a streak.",
+    "Grows from": "the leak prices in js/club-post-leaks.js and js/shape.js, the weekly check-up rhythm in js/progress.js, and the empty right pane; the budget is only a target on a number the ledger already measures, and a week with too few graded decisions shows \"not enough hands to judge\", not a green tick (ROADMAP C: steering him to the one leak worth fixing this week)",
+    "Borrowed from": "budget-versus-actual variance reports in small-business accounting (YNAB's category target and \"left to spend\" bar is the version most people know)",
+    "First slice": "A one-slider budget on the biggest priced leak only, and a bar on Home showing the week's cost against it, read from existing ledger rows grouped by week.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Budget slider adds a chore, drifts toward nag. Ripens when he proves he'll set goals voluntarily."
+   ]
+  },
+  {
+   "id": "I-690",
+   "raw": "T14w-4",
+   "taster": "T14w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Where The Money Comes From",
+   "pitch": "The console splits his practice-table winnings and losses by opponent type, so he can see which kind of player is his best customer and which one bills him.",
+   "fields": {
+    "The moment": "Levi opens the console and sees a revenue-by-customer bar: \"Stations +14.2 BB/100, Casuals +6.1, The one regular who raises you: -3.8.\" He didn't know the regular with the quiet 3-bet was costing him; he feels like a grinder who just ran a HUD report on his own results and picked his target seat. It is after the session, never during one.",
+    "Grows from": "the 40-regular roster with types and per-player history (js/roster.js), the five faces on Table Road (js/road.js, Sam \"Casual\", Cal \"Station\"), and the hand log; the split uses hands played against each type only, shows the hands behind it, and says \"too few hands\" under a floor (ROADMAP B: BB/100 by opponent type, measured, not estimated)",
+    "Borrowed from": "PokerTracker 4 / HM3 \"stats by opponent\" and position reports, plus a sales dashboard's revenue-by-customer-segment chart",
+    "First slice": "A single bar chart on Home of net BB per 100 hands per roster type, drawn from the practice-table hand log with the hand count printed under each bar.",
+    "Only me": "yes"
+   },
+   "branch": null,
+   "echoes": [],
+   "mergedInto": "I-659",
+   "status": "pool",
+   "notes": []
+  },
+  {
+   "id": "I-691",
+   "raw": "T14w-5",
+   "taster": "T14w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "Restated Earnings",
+   "pitch": "When an overnight solve arrives and re-prices a spot he already played, the console shows the old and new price as a restatement, and the net moves with the news.",
+   "fields": {
+    "The moment": "Levi opens the console at 7 AM and sees a quiet ticker: \"Overnight solve landed: K-7-2 three-way. 6 of your old hands re-priced. Net +2.3 BB restated.\" One of those spots flips from \"mistake\" to \"you were right all along\" and he sees the line step up. He reads it like a trader whose position got a better price overnight, and he trusts the grades more because they admit when they change.",
+    "Grows from": "tools/solve9/ and data/club-flop-lib/ (new solved flops arrive each morning, invisible to him today) and the stored per-decision BB cost; the original grade is never overwritten, and the restatement is a second column with its solve date, so nothing he earned is faked (ROADMAP A: answers he can trust, and the app owning its own corrections)",
+    "Borrowed from": "company earnings restatements: a filing shows \"as originally reported\" next to \"as restated\", and the change is the story",
+    "First slice": "After each morning's accept.js, list ledger decisions in the newly solved spots, show old and new BB cost side by side with the net change, and keep the old value untouched in the record.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "head judge: builds trust · ripens once the Neta Case is live and re-priced old spots show up often enough to matter."
+   ],
+   "finalRound": 7
+  },
+  {
+   "id": "I-692",
+   "raw": "T14w-6",
+   "taster": "T14w",
+   "round": 7,
+   "horizon": "stretch",
+   "title": "The Balance Sheet",
+   "pitch": "His poker skill is laid out like a balance sheet: spots he owns for sure on one side, spots that are only fragile luck on the other, and net worth in the middle.",
+   "fields": {
+    "The moment": "Levi sees \"Sturdy: 61 spots. Fragile: 23. Open leaks: 4. Skill net worth: up 7 since last week\", and the fragile column has one row glowing: a spot he got right three times but would not survive a changed board. He drills it and the row slides across to Sturdy with a clink and the total ticks up. He feels like an owner turning a shaky asset into a solid one.",
+    "Grows from": "E013 sturdy-versus-fragile robustness on 114 Ladder spots, Ladder rungs and concept memory meters, and the priced open leaks in js/club-post-leaks.js; net worth is a count of spots by status, never a made-up score, and nothing moves unless a measured result moved it (ROADMAP B: how many Ladder spots he holds sturdily)",
+    "Borrowed from": "AdVenture Capitalist and its angel reset screen: a banked total you can see grow, with the one decision that compounds it called out",
+    "First slice": "One Home card with three counts (sturdy, fragile, open leaks) from existing robustness and ledger data, and a \"weakest fragile spot\" row that links to its drill.",
+    "Only me": "no"
+   },
+   "branch": "The books",
+   "echoes": [],
+   "mergedInto": null,
+   "status": "cellar",
+   "notes": [
+    "curator: Sturdy/fragile covers only 114 spots. Ripens when robustness data covers far more spots."
    ]
   }
  ]
