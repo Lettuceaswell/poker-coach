@@ -79,7 +79,10 @@ exploitability, EVs and best responses walk every river exactly.
 
 Per CFR pass, a leaf costs K_opp x 5 O(n) passes per sampled river instead of 1, plus K x n to combine: about 20x the
 leaf work at K = 4. Measured on thinned E004 ranges (66 combos a side, SRP Qs8s3s): **4.9x slower per pass** than
-today's depth-limited flop. Real ranges: see section 5 (cost probe).
+today's depth-limited flop. Real ranges (`cost.mjs time`, CO-BB-SRP 7s6s3h, 469 x 335 combos, rake off, one process on
+the shared machine, 150 s each): today 32 ms per pass, 0.089% of pot of its own game after 150 s; mv leaf **292 ms per
+pass (9x)**, 0.83% after 160 s; one exact exploitability check 0.6 s vs 8.8 s. RSS 0.33 vs 0.37 GB. The mv game is a
+different (bigger) game, so the two exploitability numbers are each in their own game.
 
 Memory: regrets + sums for both players at every turn close, 2 x K x (n_oop + n_ip) floats, plus per-river class bytes
 (2 x K x n per river board, not in the estimate, a few tens of MB on the largest line). `estimateSolve`, real ClubWPT line
@@ -99,7 +102,7 @@ leaf is one to two orders of magnitude smaller.
 ## 4. Phone
 
 Memory fits: 0.09-0.30 GB estimated against the ~650 MB WASM budget, about 1.5x today's live flop. Speed is the
-problem: ~5x slower per pass, and the leaf loop runs in plain JS (the WASM kernels cover the showdown walks and fold
+problem: 5-9x slower per pass, and the leaf loop runs in plain JS (the WASM kernels cover the showdown walks and fold
 passes it calls, not the masking and combining around them). A phone flop that takes 20-40 s today would take minutes
 unless (a) the combine loop goes into a WASM kernel, (b) K drops to 2-3 for the phone, or (c) fewer passes are needed.
 So: **phone-feasible on memory, not yet on speed**; a kernel port is the obvious next step if E019 passes.
