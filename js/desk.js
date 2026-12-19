@@ -46,7 +46,7 @@ export function installDesk(ctx) {
     const g = ctx.game(), s = ctx.session, H = ctx.H;
     const menuOn = $('#menu.on'), panelOn = $('#panel.on');
     const drill = panelOn && $('#panelBody .drill-acts, #panelBody .quiz-acts');
-    const lk = H.topLeaks(1)[0];
+    const lk = H.topLeaks(1)[0], ct = ctx.clubTop && ctx.clubTop(); /* v17-console: the rail names the priced ClubWPT leak (it said "No leaks yet" over 7 priced ones) */
     const net = s.net / 10;
     const as = AH.assistedCount({ mode: ctx.settings.table === 'clubwpt' ? 'clubwpt' : 'six' }); // R1: this table's store, like the gear footer (B-009, B-013)
     const acc = s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% preflop (${s.pfN})` : 'no graded decisions yet';
@@ -59,9 +59,9 @@ export function installDesk(ctx) {
         <button data-go="concepts">Concepts</button>
       </nav>
       <div class="dk-tools">${NAV.map(([t, id]) => `<button data-click="${id}">${t}${t === 'Analysis' ? kbd('analysis') : ''}</button>`).join('')}</div>
-      <button class="dk-leak${lk ? ' has' : ''}" data-click="menuLeaks"><span class="dk-k">Why you're losing</span>
-        <b>${lk ? esc(ctx.leakSentence(lk)) : 'No leaks yet'}</b>
-        <em>${lk ? esc(ctx.leakCost(lk)) : 'Play a few hands without peeking at the coach.'}</em></button>
+      <button class="dk-leak${lk || ct ? ' has' : ''}" data-click="menuLeaks"><span class="dk-k">Why you're losing</span>
+        <b>${ct ? esc(ct.words) : lk ? esc(ctx.leakSentence(lk)) : 'No leaks yet'}</b>
+        <em>${ct ? esc(ct.early ? `Early read: ${ct.m} of ${ct.n} spots · vs this table` : `Costs you about ${Math.round(ct.bb)} BB per 100 hands · vs this table`) : lk ? esc(ctx.leakCost(lk)) : 'Play a few hands without peeking at the coach.'}</em></button>
       <div class="dk-stats"><div class="dk-k">This session</div>
         <div class="dk-row"><span>Hands</span><b>${s.hands}</b></div>
         <div class="dk-row"><span>Net</span><b class="${net >= 0 ? 'up' : 'down'}">${net >= 0 ? '+' : ''}${net.toFixed(1)} BB</b></div>
@@ -101,8 +101,9 @@ export function installDesk(ctx) {
   const note = (t) => `<p class="dk-note">${t}</p>`;
 
   function overview() {
-    const H = ctx.H, leaks = H.topLeaks(6);
-    const rows = leaks.length ? leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(ctx.leakSentence(l))}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')
+    const H = ctx.H, club = ctx.clubRanked ? ctx.clubRanked().slice(0, 6) : [], leaks = club.length ? club : H.topLeaks(6); /* v17-console: ClubWPT's priced leaks, vs this table */
+    const rows = club.length ? club.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(l.words)}</span><em>${l.early ? `${l.m} of ${l.n}` : `${Math.round(l.bb)} BB/100`}</em></div>`).join('') + '<p class="small dim">BB lost per 100 hands you play · vs this table</p>'
+      : leaks.length ? leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(ctx.leakSentence(l))}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')
       : '<p class="dim">No leaks yet. Play hands without peeking at the coach: only your own decisions count.</p>';
     return head('Why you\'re losing') + body(`<div class="leaks">${rows}</div>${leaks.length ? '<button class="btn wide f-btn" data-go="drills">Drill the top leak</button>' : ''}${ctx.bbTrend()}${ctx.progressMini()}`);
   }
@@ -158,7 +159,7 @@ export function installDesk(ctx) {
   function syncRight() {
     const menuOn = $('#menu.on'), drill = $('#panel.on') && $('#panelBody .drill-acts, #panelBody .quiz-acts');
     let r;
-    if (menuOn || drill) r = { sig: 'ov:' + ctx.session.hands + ':' + ctx.H.history.hands.length + ':' + ctx.settings.coach + ':' + ctx.H.topLeaks(1).length, html: null, ov: true };
+    if (menuOn || drill) r = { sig: 'ov:' + ctx.session.hands + ':' + ctx.H.history.hands.length + ':' + ctx.settings.coach + ':' + ctx.H.topLeaks(1).length + ':' + (ctx.clubRanked ? ctx.clubRanked().length : 0), html: null, ov: true };
     else if (view != null && (r = reviewOf(view))) r = { sig: 'rv:' + view + ':' + ctx.settings.coach, html: r };
     else r = live();
     if (r.sig === rSig) return;

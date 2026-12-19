@@ -132,8 +132,8 @@ if (!process.argv.includes('--no-browser')) {
   ok(!/^Start/.test(await p.textContent('#conceptSub')), 'home line updates after the first ideas');
   // desktop nav
   const d = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const dp = await d.newPage(); dp.on('pageerror', x => errs.push(x.message));
-  await dp.goto(srv.origin + '/'); await dp.waitForSelector('#modeConcepts'); await sleep(500);
-  const nav = await dp.$('[data-go="concepts"]'); ok(!!nav, 'desktop nav has Concepts');
+  await dp.goto(srv.origin + '/'); await dp.waitForSelector('#modeConcepts', { state: 'attached' }); await sleep(800);
+  const nav = await dp.$('#console [data-click="modeConcepts"]') || await dp.$('[data-go="concepts"]'); ok(!!nav, 'desktop nav has Concepts'); /* v17-console: the console's tool row (the old rail is gone on Home) */
   if (nav) { await nav.click(); await sleep(400); ok(/Concepts/.test(await dp.textContent('#panelTitle')), 'desktop nav opens Concepts'); }
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
   await browser.close(); srv.close();

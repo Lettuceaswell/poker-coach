@@ -62,6 +62,7 @@ import * as AH from './all-hands.js';
 import { leakSentence, leakCost, leakHands, dropThinPairs, leakRank } from './leak-words.js';
 import { installKeys, openKeys } from './keys.js';
 import { installDesk, deskSpots } from './desk.js';
+import { installConsole } from './console.js'; /* ROADMAP F: the desktop management console (I-683, I-608) */
 import * as RT from './rating.js';
 import * as EX from './exams.js';
 import * as RU from './rating-ui.js';
@@ -3007,6 +3008,7 @@ function showMenu() {
   $('menu').classList.add('on');
   placeYou();
   desk.sync();
+  cons.paint();
 }
 // ROADMAP B.1 (AUDIT #1) home notice retired (playtest 2026-12-16 #5): it repeated a choice he made on purpose, every visit. The coach-on
 // toast (coachOnNote, 'Coach on: not counted') says it once, at the moment he turns the coach on; assisted decisions still never count.
@@ -3026,6 +3028,7 @@ $('menuSettings').addEventListener('click', () => { applySettings(); $('settings
 
 // ---------- desktop shell (js/desk.js): docked panes at >= 1000x600, inert below ----------
 let desk = { sync() {}, decided() {} };
+let cons = { paint() {}, toggle() {} };
 function setCoachMode(v) { const b = document.querySelector(`#settingsSheet .seg[data-key="coach"] button[data-v="${v}"]`); if (b) b.click(); }
 // ---------- boot ----------
 seatTable(saved.table);
@@ -3111,8 +3114,16 @@ installKeys(keysApi);
 desk = installDesk({
   game: () => game, settings, session, H, heroTurn: () => heroTurn, cs: () => cs, lastHand: () => lastHandRec,
   replayHTML, handRows, coachDetail: deskCoachDetail, mixRows, setCoachMode, bbTxt, progressMini, bbTrend, leakSentence, leakCost,
+  clubTop: () => (isClub() ? CP.topLeak() : null), clubRanked: () => (isClub() ? CP.rankedLeaks() : []),
 });
 desk.sync();
+cons = installConsole({
+  now: nowMs, road: roadNow, step: roadStep, goalName, isoWeek: RU.isoWeek, streak: () => streakDays(), lit: () => practicedToday(),
+  today: () => (isClub() ? clubTodayState() : null), tableName: () => (isClub() ? `ClubWPT ${settings.seats}-max` : `${settings.seats}-max cash`),
+  go: (st) => { markClubMoments(); closePanel(); st.go(); },
+  openRival, openProgress: () => openProgress(), openLeaks: () => openLeaks(),
+});
+cons.paint();
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());
 // sign-in + sync (Gear → Your data); never waits on the network, does nothing until he signs in
 /* I-531 The Locker Has Your Name: an account before the first hand. Sync loads lazily; the gate needs it only on a tap. */
