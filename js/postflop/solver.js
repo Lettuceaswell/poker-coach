@@ -94,12 +94,19 @@ export const DEFAULT_SIZES = Object.freeze({
   // remaining stack becomes all-in
 });
 
-const ACT = 0, FOLD = 1, SHOW = 2, CHANCE = 3, EQ = 4;
+const ACT = 0, FOLD = 1, SHOW = 2, CHANCE = 3, EQ = 4, MV = 5; // MV: multi-valued turn leaf (input.mvLeaf, opt-in)
 const ALPHA = 1.5, BETA = 0, GAMMA = 2; // DCFR parameters (Brown & Sandholm 2019, 'Solving Imperfect-Information Games via Discounted Regret Minimization')
 // Depth-limited flops (sampled-runout leaves) converge ~2x faster in iterations with beta = 0.5 (negative regrets forgotten
 // less aggressively, which helps the noisy sampled leaves); river/turn/full-depth solves keep beta 0 bit-for-bit.
 // The discount reaches the WASM kernels only through k1/k2 (passed per iteration), so JS/WASM parity is unaffected.
 const BETA_DL_FLOP = 0.5;
+// mvLeaf's default continuation menu (E019), shares of the player's own input range on the river board.
+const DEFAULT_MV_POLICIES = Object.freeze([
+  { bet: [0, 0], call: 0.5 }, // passive: never bets, calls the top half
+  { bet: [0.2, 0], call: 0.35 }, // value: bets the top 20%, calls tight
+  { bet: [0.25, 0.12], call: 0.45 }, // polar: top 25% plus the bottom 12% as bluffs
+  { bet: [0.35, 0.2], call: 0.65 }, // aggressive and sticky
+]);
 const EPS = 1e-9;
 const CHUNK_FLOATS = 4 << 20; // 16 MB Float32 chunks (iOS dislikes huge buffers)
 
@@ -159,7 +166,18 @@ class Node {
  *   isomorphism? (default true), maxMemoryBytes? (default 500 MB, counting
  *   exploitMemoryBytes),
  *   leafSamples? (default 1), allinSamples? (default 4), sampleChance?,
- *   lockStrategy? }
+ *   lockStrategy?, mvLeaf? }
+ * mvLeaf (opt-in, PROOF E019; depth-limited flops only, unraked): true or
+ * { betFrac, policies: [{ bet: [topFrac, bottomFrac], call: topFrac }] }.
+ * A turn close stops being a plain showdown-equity leaf: both players choose,
+ * simultaneously and per combo, one of K river continuations (Brown,
+ * Sandholm & Amos 2018; Pluribus's k = 4 leaf). Continuation k on a river
+ * card: as first bettor (OOP first, IP when checked to) bet betFrac of the
+ * pot with the top `bet[0]` and bottom `bet[1]` share of the player's own
+ * input range on that 5-card board; facing a bet, call with the top `call`
+ * share; no raises. Policy 0 of the default menu never bets, so if both
+ * pick it the leaf equals today's showdown leaf. See
+ * research/optimal/experiments/e019-mv-leaf/DESIGN.md.
  * lockStrategy (opt-in, PROOF run 4): { [pathKey]: Float32Array(1326 * k) }.
  * pathKey is a walk() path (action indices and dealt cards) joined by '.'
  * ('' = root); the table is combo-major like strategyTable (probs[combo * k
@@ -286,6 +304,15 @@ function setup(input, countOnly) {
     if (!(pct < 1) || !(cap >= 0) || !(chip >= 0)) throw new Error('bad rake');
     ctx.rake = { pct, cap, chip };
   }
+  // Multi-valued leaf (opt-in, see createSolver). Absent: no code path changes.
+  ctx.mv = null;
+  if (input.mvLeaf && depthLimited) {
+    if (ctx.rake) throw new Error('mvLeaf: rake not supported');
+    const o = input.mvLeaf === true ? {} : input.mvLeaf;
+    const policies = (o.policies || DEFAULT_MV_POLICIES).map(q => ({ top: +q.bet[0], bot: +q.bet[1], call: +q.call }));
+    if (policies.length < 1 || policies.length > 8 || policies.some(q => !(q.top >= 0 && q.bot >= 0 && q.top + q.bot <= 1 && q.call >= 0 && q.call <= 1))) throw new Error('bad mvLeaf policies');
+    ctx.mv = { K: policies.length, policies, betFrac: o.betFrac == null ? 0.66 : +o.betFrac };
+  }
   // Node-lock: input.locks = [{ player, street: 'flop'|'turn'|'river', bet: 0..1 }].
   // At that player's first decision of the street that offers check/bet, every
   // combo plays Bet with total probability `bet` (split evenly over the bet
@@ -408,6 +435,12 @@ function closeStreet(ctx, board, P, stack, matched, depth) {
     const t = new Node(SHOW); t.amt = P2 / 2; t.board = board;
     if (ctx.rake) setTermRake(ctx, t, P2);
     if (!ctx.countOnly) t.sd = getShowdown(ctx, board);
+    return t;
+  }
+  if (ctx.mv && board.length === 4 && s2 > EPS) { // multi-valued leaf (opt-in): river continuations, see evalMV
+    const t = new Node(MV); t.amt = P2 / 2; t.board = board;
+    t.bet = Math.min(ctx.mv.betFrac * P2, s2);
+    if (!ctx.countOnly) t.plan = runoutPlan(ctx, board);
     return t;
   }
   if (s2 <= EPS || (ctx.depthLimited && board.length === 4)) {
@@ -575,6 +608,8 @@ function countStats(ctx) {
       actNodes += mult; actions += mult * node.actions.length;
       floats += mult * node.actions.length * ctx.n[node.player];
       for (const k of node.kids) walk(k, mult);
+    } else if (node.t === MV) {
+      terminals += mult; floats += mult * ctx.mv.K * (ctx.n[0] + ctx.n[1]);
     } else if (node.t === CHANCE) {
       chanceNodes += mult;
       for (const k of node.kids) walk(k, mult * node.mult);
@@ -645,6 +680,7 @@ function arenaBytes(ctx) {
   let regsum = 0;
   const walk = node => {
     if (node.t === ACT) regsum += 2 * node.actions.length * ctx.n[node.player] * 4 + 32;
+    if (node.t === MV) regsum += 2 * ctx.mv.K * (ctx.n[0] + ctx.n[1]) * 4 + 64;
     if (node.kids) for (const k of node.kids) walk(k);
   };
   walk(ctx.root);
@@ -655,7 +691,8 @@ function arenaBytes(ctx) {
   const lists = (n0 + n1) * 48 + 4096;
   const scratch = maxN * 8 * 4 + 8192 + 54 * 8 + (2 * maxN + 53) * 8;
   const sdB = ctx.rake ? Math.ceil(ctx.stats.sdBytes * 46 / 42) : ctx.stats.sdBytes; // rake: one more i32 per showdown entry (q.same)
-  return regsum + pools + lists + scratch + sdB + sdCount * 2048 + 65536;
+  const mvScratch = ctx.mv ? (ctx.mv.K + 12) * maxN * 8 + 256 : 0;
+  return regsum + pools + lists + scratch + sdB + sdCount * 2048 + 65536 + mvScratch;
 }
 
 function relocList(W, L) {
@@ -712,6 +749,12 @@ function allocate(ctx) {
         for (let a = 0; a < node.lock.length; a++) node.sum.fill(node.lock[a], a * n, (a + 1) * n);
       }
     }
+    if (node.t === MV) { // both players' regrets and strategy sums over the K continuations
+      const K = ctx.mv.K;
+      node.reg = [take(K * ctx.n[0]), take(K * ctx.n[1])];
+      node.sum = [take(K * ctx.n[0]), take(K * ctx.n[1])];
+      node.lastT = [-1, -1];
+    }
     if (node.kids) for (const k of node.kids) walk(k);
   };
   walk(ctx.root);
@@ -735,6 +778,13 @@ function allocate(ctx) {
   ctx.TP = f64(maxN + 1);
   ctx.PC = f64(2 * maxN + 53);
   ctx.rootOut = f64(maxN);
+  if (ctx.mv) { // evalMV scratch: K per-continuation values, 5 masked reaches, 5 partial values, 2 normalisers
+    const K = ctx.mv.K;
+    ctx.mvV = Array.from({ length: K }, () => f64(maxN));
+    ctx.mvR = Array.from({ length: 5 }, () => f64(maxN));
+    ctx.mvX = Array.from({ length: 5 }, () => f64(maxN));
+    ctx.mvRb = f64(maxN); ctx.mvINV = f64(maxN); ctx.mvFLAG = f64(maxN);
+  }
   // Kernels run only if every shared scratch array made it into the arena.
   if (W && ![ctx.CS, ctx.TP, ctx.PC, ctx.rootOut, ...ctx.poolS, ...ctx.poolR, ...ctx.poolT, ...ctx.poolI, ...ctx.poolF].every(a => W.has(a)) ||
       W && !ctx.poolV.every(vs => W.has(vs[0]))) ctx.W = null;
@@ -756,6 +806,7 @@ function traverse(ctx, node, p, reach, out, depth, mode) {
     case FOLD: return evalFold(ctx, node, p, reach, out);
     case SHOW: return evalShowdown(ctx, node, p, reach, out);
     case EQ: return evalMatrix(ctx, node, p, reach, out, mode);
+    case MV: return evalMV(ctx, node, p, reach, out, mode);
     case CHANCE: return evalChance(ctx, node, p, reach, out, depth, mode);
     default: return evalAct(ctx, node, p, reach, out, depth, mode);
   }
@@ -1251,6 +1302,146 @@ function evalRunoutWalk(ctx, node, p, reach, out) {
   for (let i = 0; i < sds.length; i++) showdownWalk(ctx, sds[i], p, reach, out, v, rk);
 }
 
+// ------------------------------------------------- multi-valued leaf (E019) ---
+
+// Per river board, each player's continuation class per combo and policy:
+// bit 1 = bets as first bettor, bit 2 = calls a bet; 255 = blocked by the
+// board. Shares are weighted midranks of hand strength in the player's own
+// input range (L.w) among combos live on this board.
+function mvClasses(ctx, sd) {
+  if (sd.mvCls) return sd.mvCls;
+  const { K, policies } = ctx.mv;
+  sd.mvCls = [0, 1].map(p => {
+    const L = ctx.lists[p], s = sd[p], n = L.n, cls = new Uint8Array(K * n).fill(255);
+    let tot = 0;
+    for (let i = 0; i < s.len; i++) tot += L.w[s.idx[i]];
+    let below = 0;
+    for (let i = 0; i < s.len;) {
+      let j = i, tie = 0;
+      while (j < s.len && s.str[j] === s.str[i]) tie += L.w[s.idx[j++]];
+      const q = (below + tie / 2) / tot; // share of own range weaker (ties half)
+      for (let m = i; m < j; m++) {
+        const h = s.idx[m];
+        for (let k = 0; k < K; k++) {
+          const P = policies[k];
+          cls[k * n + h] = (q >= 1 - P.top || q < P.bot ? 1 : 0) | (q >= 1 - P.call ? 2 : 0);
+        }
+      }
+      below += tie; i = j;
+    }
+    return cls;
+  });
+  return sd.mvCls;
+}
+
+// Leaf values on one river board for traverser p against opponent reach Rb
+// (already weighted by the opponent's chance of continuation b), added to
+// ctx.mvV[a] for every own continuation a. Five masked reaches, three
+// showdown walks and two fold passes; H = half the pot, B = the river bet.
+// p = 0 (OOP) vs IP: X1 sd(calls, H+B), X2 fold(not calls, +H) -> OOP bets;
+//   Y1 sd(bets, H+B), Y2 fold(bets, -H), Y3 sd(checks, H) -> OOP checks, then calls (Y1) or folds (Y2).
+// p = 1 (IP) vs OOP: X1 sd(OOP bets, H+B) call, X2 fold(OOP bets, -H) fold;
+//   Y1 sd(checks then calls, H+B), Y2 fold(checks then folds, +H) -> IP bets; Y3 sd(checks, H) -> IP checks.
+function mvRiver(ctx, sd, card, p, Rb, b, H, B, sc) {
+  const o = 1 - p, nO = ctx.n[o], nP = ctx.n[p], K = ctx.mv.K;
+  const cls = mvClasses(ctx, sd), cO = cls[o], cP = cls[p], baseO = b * nO;
+  const [r0, r1, r2, r3, r4] = ctx.mvR, [X1, X2, Y1, Y2, Y3] = ctx.mvX;
+  for (let j = 0; j < nO; j++) {
+    const c = cO[baseO + j], r = c === 255 ? 0 : Rb[j];
+    const bet = c & 1, call = c & 2;
+    if (p === 0) { r0[j] = call ? r : 0; r1[j] = call ? 0 : r; r2[j] = bet ? r : 0; r3[j] = bet ? 0 : r; }
+    else { r0[j] = bet ? r : 0; r2[j] = !bet && call ? r : 0; r3[j] = bet ? 0 : r; r4[j] = !bet && !call ? r : 0; }
+  }
+  for (const X of ctx.mvX) X.fill(0, 0, nP);
+  if (p === 0) {
+    showdownWalk(ctx, sd, 0, r0, X1, (H + B) * sc); foldPass(ctx, 0, r1, X2, H * sc);
+    showdownWalk(ctx, sd, 0, r2, Y1, (H + B) * sc); foldPass(ctx, 0, r2, Y2, -H * sc);
+    showdownWalk(ctx, sd, 0, r3, Y3, H * sc);
+  } else {
+    showdownWalk(ctx, sd, 1, r0, X1, (H + B) * sc); foldPass(ctx, 1, r0, X2, -H * sc);
+    showdownWalk(ctx, sd, 1, r2, Y1, (H + B) * sc); foldPass(ctx, 1, r4, Y2, H * sc);
+    showdownWalk(ctx, sd, 1, r3, Y3, H * sc);
+  }
+  for (let a = 0; a < K; a++) {
+    const V = ctx.mvV[a], base = a * nP;
+    for (let h = 0; h < nP; h++) {
+      const c = cP[base + h];
+      if (c === 255) continue; // holds a board card: no value on this river
+      const bet = c & 1, call = c & 2;
+      V[h] += p === 0
+        ? (bet ? X1[h] + X2[h] : (call ? Y1[h] : Y2[h]) + Y3[h])
+        : (call ? X1[h] : X2[h]) + (bet ? Y1[h] + Y2[h] : Y3[h]);
+    }
+  }
+}
+
+// Multi-valued leaf: a simultaneous per-combo choice of a river continuation
+// by both players (CFR regrets and strategy sums for each), valued on the
+// river cards (a rotating sample of orbits in CFR passes, as the sampled
+// leaves; every river otherwise).
+function evalMV(ctx, node, p, reach, out, mode) {
+  const K = ctx.mv.K, o = 1 - p, nP = ctx.n[p], nO = ctx.n[o];
+  const plan = node.plan, R = plan.groups.length;
+  if (!plan.mv) { // per orbit: [showdown tables, river cards]
+    plan.mv = plan.groups.map(grp => { const sds = [], cs = []; for (let q = 0; q < grp.length; q++) { cs.push(grp[q]); sds.push(getShowdown(ctx, [...node.board, grp[q]])); } return { sds, cs }; });
+  }
+  const V = 52 - node.board.length - 4;
+  const sampled = mode === CFR && ctx.leafK > 0, Ks = sampled ? Math.min(ctx.leafK, R) : R;
+  const sc = sampled ? R / (Ks * V) : 1 / V;
+  for (let a = 0; a < K; a++) ctx.mvV[a].fill(0, 0, nP);
+  const INV = ctx.mvINV, FLAG = ctx.mvFLAG, Rb = ctx.mvRb;
+  // opponent's continuation probabilities: current (CFR) or average strategy
+  const regO = node.reg[o], sumO = node.sum[o];
+  if (mode === CFR) regretTotals(regO, K, nO, INV, FLAG, null);
+  else { INV.fill(0, 0, nO); for (let b = 0; b < K; b++) for (let j = 0; j < nO; j++) INV[j] += sumO[b * nO + j]; }
+  const wT = ctx.stratWeight;
+  for (let b = 0; b < K; b++) {
+    const base = b * nO;
+    let any = 0;
+    for (let j = 0; j < nO; j++) {
+      let s;
+      if (mode === CFR) { const r = regO[base + j]; s = (r + Math.abs(r)) * INV[j] + FLAG[j]; }
+      else s = INV[j] > 0 ? sumO[base + j] / INV[j] : 1 / K;
+      const x = reach[j] * s; Rb[j] = x; any += x;
+      if (mode === CFR) sumO[base + j] += wT * x;
+    }
+    if (any <= 0) continue;
+    for (let i = 0; i < Ks; i++) {
+      const g = plan.mv[sampled ? (ctx.iter * Ks + i) % R : i];
+      for (let q = 0; q < g.sds.length; q++) mvRiver(ctx, g.sds[q], g.cs[q], p, Rb, b, node.amt, node.bet, sc);
+    }
+  }
+  const Vs = ctx.mvV, reg = node.reg[p], sum = node.sum[p];
+  if (mode === BEST) {
+    for (let h = 0; h < nP; h++) { let m = Vs[0][h]; for (let a = 1; a < K; a++) if (Vs[a][h] > m) m = Vs[a][h]; out[h] += m; }
+    return;
+  }
+  if (mode !== CFR) {
+    for (let h = 0; h < nP; h++) {
+      let tot = 0, v = 0;
+      for (let a = 0; a < K; a++) tot += sum[a * nP + h];
+      for (let a = 0; a < K; a++) v += (tot > 0 ? sum[a * nP + h] / tot : 1 / K) * Vs[a][h];
+      out[h] += v;
+    }
+    return;
+  }
+  // CFR: regret matching and the DCFR update, as evalActCfr (JS path).
+  regretTotals(reg, K, nP, INV, FLAG, null);
+  let k1 = ctx.k1, k2 = ctx.k2;
+  const t = ctx.iter, last = node.lastT[p];
+  if (last !== t - 1 && last >= 0) {
+    const dPos = Math.exp(ctx.logAlpha[t] - ctx.logAlpha[last]), dNeg = Math.pow(0.5, t - last);
+    k1 = (dPos + dNeg) / 2; k2 = (dPos - dNeg) / 2;
+  }
+  node.lastT[p] = t;
+  for (let h = 0; h < nP; h++) {
+    let val = 0;
+    for (let a = 0; a < K; a++) { const r = reg[a * nP + h]; val += ((r + Math.abs(r)) * INV[h] + FLAG[h]) * Vs[a][h]; }
+    out[h] += val;
+    for (let a = 0; a < K; a++) { const i = a * nP + h, r = reg[i]; reg[i] = k1 * r + k2 * Math.abs(r) + Vs[a][h] - val; }
+  }
+}
+
 function chooseSamples(ctx, t) {
   const K = ctx.sampleK;
   if (!K) { ctx.sampleOn = false; return; }
@@ -1364,7 +1555,7 @@ function makeApi(ctx) {
 
   function nodeInfo(path) {
     const { node, dealt } = walk(path);
-    const type = ['action', 'fold', 'showdown', 'chance', 'runout'][node.t];
+    const type = ['action', 'fold', 'showdown', 'chance', 'runout', 'leaf'][node.t];
     const info = { type, board: [...ctx.board, ...dealt] };
     if (node.t === ACT) Object.assign(info, { player: node.player, pot: node.pot, stack: node.stack, bets: node.puts.slice() });
     if (node.t === CHANCE) info.cards = Array.from({ length: 52 }, (_, c) => c).filter(c => !info.board.includes(c));
@@ -1660,4 +1851,6 @@ export const __test = {
     for (let h = 0; h < out.length; h++) out[h] /= R;
     return out;
   },
+  // Exact (every river) value of an mvLeaf node for player p against opponent reach, average strategies.
+  mvLeafValues(solver, node, p, reach, out) { evalMV(solver._ctx, node, p, reach, out, AVG); return out; },
 };
