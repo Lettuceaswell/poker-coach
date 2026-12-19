@@ -3119,7 +3119,7 @@ desk = installDesk({
 desk.sync();
 cons = installConsole({
   now: nowMs, road: roadNow, step: roadStep, goalName, isoWeek: RU.isoWeek, streak: () => streakDays(), lit: () => practicedToday(),
-  today: () => (isClub() ? clubTodayState() : null), tableName: () => (isClub() ? `ClubWPT ${settings.seats}-max` : `${settings.seats}-max cash`),
+  today: () => (isClub() ? clubTodayState() : null), usd: () => settings.stakeUsd || null, tableName: () => (isClub() ? `ClubWPT ${settings.seats}-max` : `${settings.seats}-max cash`),
   go: (st) => { markClubMoments(); closePanel(); st.go(); },
   openRival, openProgress: () => openProgress(), openLeaks: () => openLeaks(),
 });

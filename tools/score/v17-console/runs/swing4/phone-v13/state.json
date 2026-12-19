@@ -1,0 +1,32 @@
+{
+ "stage": {
+  "stage": 1,
+  "name": "Learning",
+  "inp": {
+   "scope": "clubwpt",
+   "hands": 43,
+   "exams": 1,
+   "graded": 51,
+   "wr": {
+    "n": 43,
+    "per100": -727.2,
+    "lo": -1664.2,
+    "hi": 209.7,
+    "buyins": -7.27,
+    "buyinsLo": -16.64,
+    "buyinsHi": 2.1,
+    "sure": "not yet"
+   },
+   "closed": 0,
+   "skillFams": 0,
+   "aimHigher": false
+  },
+  "next": {
+   "stage": 2,
+   "need": "257 more hands, not losing big",
+   "opens": "Balanced answers and orbit reviews"
+  },
+  "forced": false
+ },
+ "homeText": "1271 1 NEXT The loose table 179 to go 1450 Sam CASUAL NEW Bets big only with a real hand. Pass him: you beat casuals. You You · 1271 76 to pass Sam Cal STATION Passed Bea MANIAC Passed CHASE SAM about 6 min Play ClubWPT 8‑Max All tools"
+}

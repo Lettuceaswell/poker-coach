@@ -18,6 +18,7 @@ import * as CP from './club-post.js';
 import * as RT from './rating.js';
 import * as ROAD from './road.js';
 import * as AH from './all-hands.js';
+import * as WR from './winrate.js';
 import { STAGE_IDS, isMistake } from './club-post-leaks.js';
 
 export const KEY = 'pc-console-v1';
@@ -138,7 +139,9 @@ function ratingTile(x) {
   const r = Math.round(p.r), start = log.length ? log[0].r0 : null, peak = log.length ? Math.round(Math.max(...log.map(e => e.r1))) : r;
   const vals = log.length ? [log[0].r0, ...log.map(e => e.r1)] : [r];
   const since = start != null ? r - Math.round(start) : 0;
-  const ar = x.road.m.arena, toGo = x.road.m.toArena;
+  const ar = x.road.m.arena, nx = x.road.m.nextRival;
+  /* the goal is the next rung above him (next rival or the next stage mark), never one already passed */
+  const goal = [nx && nx.r > r && { r: nx.r, name: nx.short, to: `pass ${nx.short}` }, ar && ar.mark > r && { r: ar.mark, name: ar.name, to: ar.name.toLowerCase() }].filter(Boolean).sort((a, b) => a.r - b.r)[0] || null;
   const today = log.filter(e => e.day === log.at(-1).day), dToday = today.length ? Math.round(today.at(-1).r1 - today[0].r0) : 0;
   const low = log.length ? Math.round(Math.min(...vals)) : r;
   const more = `Give or take ${Math.round(p.rd)}. Start ${start != null ? Math.round(start) : '?'}. Lowest ${low}. Last day ${sgn(dToday, 0)}. Click for your full progress.`;
@@ -152,8 +155,8 @@ function ratingTile(x) {
   return tile('rating', 'table', 'Am I getting better?', `<span class="${cls}">${verdict}</span>`, `
     <p class="cn-say">${esc(say)}</p>
     <div class="cn-big-row"><b class="cn-big cn-big-s" data-rating="${r}"${x.prev && x.prev.r != null && x.prev.r !== r ? ` data-count-from="${x.prev.r}"` : ''}>${r}</b><span class="cn-band">Table Rating</span></div>
-    <div class="cn-chart">${lineSVG(vals, { w: 320, h: 90, mark: ar.mark, cls: 'rt' })}<span class="cn-goal">Goal ${ar.mark}</span></div>
-    ${facts([x.prev && x.prev.r != null && x.prev.r < r ? `<b class="up">+${r - x.prev.r}</b> since ${esc(x.prevDate)}` : '', `Best <b>${peak}</b>${toGo != null ? ` · <b>${toGo}</b> to the goal` : ''}`].filter(Boolean))}`, tip(more));
+    <div class="cn-chart">${lineSVG(vals, { w: 320, h: 90, mark: goal ? goal.r : null, cls: 'rt' })}${goal ? `<span class="cn-goal">Next: ${esc(goal.name)} ${Math.round(goal.r)}</span>` : ''}</div>
+    ${facts([x.prev && x.prev.r != null && x.prev.r < r ? `<b class="up">+${r - x.prev.r}</b> since ${esc(x.prevDate)}` : '', `Best <b>${peak}</b>${goal ? ` · <b>${Math.round(goal.r) - r}</b> to ${esc(goal.to)}` : ''}`].filter(Boolean))}`, tip(more));
 }
 
 function rivalsTile(x) {
@@ -178,15 +181,24 @@ function rivalsTile(x) {
   return tile('rivals', 'table', 'Your rival', 'The rival ladder', `<div class="cn-big-row">${head}</div><ol class="cn-ladder">${li}</ol>`);
 }
 
+// the operation's P&L (results track: real chips, no grade words). Dollars only when he set his big blind (Settings); no hourly rate:
+// hands per hour at his real table is not known, so every rate is per 100 hands.
+const money = (bb, usd) => usd ? `${bb < 0 ? MINUS : bb > 0 ? '+' : ''}$${Math.abs(bb * usd).toFixed(2)}` : `${sgn(bb)} BB`;
 function resultsTile(x) {
-  const s = x.life, w = s.winrate;
-  if (!s.hands) return tile('results', 'results', 'Am I winning?', 'Results', '<p class="cn-empty">No hands yet. Your chips won and given up show here after your first table.</p>');
-  const sess = x.session;
-  const more = w ? `Per 100 hands: ${sgn(w.per100)} BB${w.n >= 30 ? ` (could be ${sgn(w.lo, 0)} to ${sgn(w.hi, 0)})` : ''}. Click for every hand.` : 'Click for every hand.';
-  return tile('results', 'results', 'Am I winning?', 'Chips at the table', `
-    <div class="cn-big-row"><b class="cn-big ${s.net >= 0 ? 'up' : 'dn'}">${sgn(s.net)}</b><span class="cn-band">BB in chips, ${plural(s.hands, 'hand')}</span></div>
+  const s = x.life, usd = x.usd, e = x.wr;
+  if (!s.hands) return tile('results', 'results', 'Am I winning?', 'Profit and loss', '<p class="cn-empty">No hands yet. Your chips won and given up show here after your first table.</p>');
+  const sess = x.session, w = s.winrate;
+  const rows = [];
+  if (sess.hands && sess.hands < s.hands) rows.push(['Last session', sess.net, plural(sess.hands, 'hand')]);
+  if (x.weekHands && x.weekHands < s.hands && x.weekHands !== sess.hands) rows.push(['This week', x.weekNet, plural(x.weekHands, 'hand')]);
+  const est = e && e.measured >= 3 ? `<div><dt>Expected rate</dt><dd class="${e.est >= 0 ? 'up' : 'dn'}">${money(e.est, usd)}</dd><small>per 100 hands, could be ${money(e.lo, usd)} to ${money(e.hi, usd)}</small></div>`
+    : e ? `<div><dt>Expected rate</dt><dd class="cn-none">soon</dd><small>per 100 hands · ${e.measured} of ${e.spots} spots measured</small></div>` : '';
+  const more = `${w ? `Your chips per 100 hands so far: ${sgn(w.per100)} BB${w.n >= 30 ? ` (could be ${sgn(w.lo, 0)} to ${sgn(w.hi, 0)})` : ''}. ` : ''}${e ? `Expected rate: a model of your play at this table; it shows once 3 spots have 10 tries each (${e.measured} of ${e.spots} measured). ` : ''}No hourly rate: hands per hour at your real table aren't known. Click for every hand.`;
+  return tile('results', 'results', 'Am I winning?', 'Profit and loss', `
+    <div class="cn-big-row"><b class="cn-big ${s.net >= 0 ? 'up' : 'dn'}">${usd ? money(s.net, usd) : sgn(s.net)}</b><span class="cn-band">${usd ? `${sgn(s.net)} BB · ` : 'BB '}all time, ${plural(s.hands, 'hand')}</span></div>
     <div class="cn-chart">${lineSVG(x.lifeTrack, { w: 320, h: 80, zero: true, cls: 'res' })}</div>
-    ${facts([sess.bestHand && sess.bestHand.v > 0 ? `Best hand <b class="up">${sgn(sess.bestHand.v)}</b>` : '', w && w.n < 200 ? 'Too few hands to be sure yet' : ''].filter(Boolean))}`, tip(more));
+    <dl class="cn-pl">${rows.map(([k, v, n]) => `<div><dt>${k}</dt><dd class="${v >= 0 ? 'up' : 'dn'}">${money(v, usd)}</dd><small>${n}</small></div>`).join('')}${est}</dl>
+    ${usd ? '' : '<button type="button" class="cn-link" data-click="menuSettings">Set your big blind to see dollars</button>'}`, tip(more));
 }
 
 function recordTile(x) {
@@ -199,7 +211,7 @@ function recordTile(x) {
     <div class="cn-big-row"><b class="cn-big cn-big-s dn">${s.m}</b><span class="cn-band">mistakes, <b class="up">${s.ok}</b> right</span></div>
     <p class="cn-say">What your mistakes cost: <b class="dn">${MINUS}${f1(s.bb)} BB</b></p>
     <div class="cn-dots" aria-hidden="true">${dots}</div>
-    ${facts([top ? `Biggest: <b>${esc(x.nameOf(top.id))}</b>` : '', 'Not the same as chips: those include luck.'].filter(Boolean))}`, tip(more));
+    ${facts([top ? `Biggest: <b>${esc(x.nameOf(top.id))}</b>` : '', x.life.net > 0 && s.bb > 0 ? 'You still won chips: those include luck.' : 'Not the same as chips: those include luck.'].filter(Boolean))}`, tip(more));
 }
 
 // the win tile: only real wins, counted up (practice spots right, rivals passed, the best play of the last session). No green.
@@ -209,11 +221,11 @@ function winsTile(x) {
   const ahead = r == null ? [] : ROAD.RIVALS.filter(v => v.r < r).sort((p, q) => q.r - p.r).map(v => v.short);
   const fs = [];
   if (log.length >= 10 && bOk / b.length > aOk / a.length) fs.push(`Latest ${b.length} spots: <b>${bOk} right</b> (first ${a.length}: ${aOk})`);
-  if (ahead.length) fs.push(`Ahead of <b>${esc(ahead.join(' and '))}</b> on the ladder`);
+  if (ahead.length) fs.push(ahead.length > 2 ? `Ahead of <b>${ahead.length} rivals</b> on the ladder` : `Ahead of <b>${esc(ahead.join(' and '))}</b> on the ladder`);
   if (best) fs.push(`Best play last session: <b>+${f1(best.gain)} BB</b>`);
   const wk = x.week, streak = x.streak;
   const more = `${wk ? `This week's test: ${wk.ok} right${wk.n < 20 ? `, ${20 - wk.n} to go` : ''}.` : 'Weekly test not started.'} ${streak ? `${plural(streak, 'day')} in a row.` : ''} Click for your full progress.`;
-  const pips = Array.from({ length: Math.min(right, 40) }, () => '<i class="up"></i>').join('');
+  const pips = Array.from({ length: Math.min(right, 16) }, () => '<i class="up"></i>').join('');
   const grew = x.prev && x.prev.prac != null && x.prev.prac < right;
   return tile('practice', 'table', 'Going right', 'Your wins', `
     <div class="cn-big-row"><b class="cn-big up"${grew ? ` data-count-from="${x.prev.prac}"` : ''}>${right}</b><span class="cn-band">right in practice${grew ? `, <b class="up">+${right - x.prev.prac}</b> since ${esc(x.prevDate)}` : ''}</span>
@@ -321,7 +333,8 @@ export function installConsole(ctx) {
   const mq = matchMedia('(min-width: 1000px) and (min-height: 600px)');
   const root = document.createElement('div'); root.id = 'console'; root.className = 'cn'; root.setAttribute('data-console', ''); root.setAttribute('data-no-gl', '');
   document.body.prepend(root); /* first in the DOM: its [data-next-step] is the first match; below 1000x600 it stays empty */
-  let painted = false, step = null;
+  let painted = false, step = null, wrDoc = null;
+  fetch('data/winrate.json').then(r => r.json()).then(d => { wrDoc = d; if (painted && on()) paint(); }).catch(() => { /* no model file: no expected line */ });
   const on = () => mq.matches && document.getElementById('menu').classList.contains('on') && !document.body.classList.contains('desk-drill');
   function toggle() { const v = on(); document.body.classList.toggle('console-on', v); if (v && !painted) paint(); }
   function paint() {
@@ -346,7 +359,12 @@ export function installConsole(ctx) {
     const top = CP.topLeak(), ranked = CP.rankedLeaks();
     const nameOf = (id) => { const l = ranked.find(r => r.id === id); return cap(ROAD.plainLabel(ctx.goalName(id, l ? l.words : CP.wordsOf(id)))); };
     const costOf = (id) => { const l = ranked.find(r => r.id === id); if (l) return l.bb; const p = CP.priceOf(id); return p ? p.per100Hands : null; }; /* the same per-100-hands number the hero's chart shows */
+    const wk0 = (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
+    const weekHs = hs.filter(h => (h.t || 0) >= wk0), weekNet = r1(weekHs.reduce((a, h) => a + (h.bb ? (h.net || 0) / h.bb : 0), 0));
+    let wr = null; try { wr = wrDoc ? WR.estimate(wrDoc, (CP.data() || {}).ids || {}) : null; } catch { /* no model: no line */ }
+    const usd = ctx.usd ? ctx.usd() : null;
     const x = {
+      weekHands: weekHs.length, weekNet, wr, usd,
       nameOf, costOf,
       now, phase, rating: rp, log, road, step, top, ranked, goalName: ctx.goalName, prev, prevDate: prev ? new Date(prev.day + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
       life, lifeTrack, lifeDecs, session: sessionModel(sessHands),
@@ -360,9 +378,9 @@ export function installConsole(ctx) {
     root.dataset.phase = phase;
     cashHome();
     root.innerHTML = `<header class="cn-top">
-        <div class="cn-brand"><b>Poker Coach</b><span>${esc(x.tableName)} · your operation</span></div>
+        <div class="cn-brand"><b>Poker Coach</b><span>Your ${esc(x.tableName)} operation · ${esc(date)}</span></div>
         <div class="cn-phase" data-phase-badge data-phase="${phase}"><i class="cn-dot"></i><b>${BADGE[0]}</b><span>${BADGE[1]}</span></div>
-        <span class="cn-date">${esc(date)}</span>
+${weekHs.length ? `<span class="cn-bottom ${weekNet >= 0 ? 'up' : 'dn'}" data-tile="bottom" data-track="results">${weekNet >= 0 ? 'Up' : 'Down'} ${usd ? `${money(Math.abs(weekNet), usd).replace('+', '')} this week` : `${f1(Math.abs(weekNet))} BB in chips this week`}</span>` : ''}
         <nav class="cn-tools">${TOOLS.map(([t, id]) => `<button type="button" data-click="${id}">${t}</button>`).join('')}<button type="button" class="cn-gear" data-click="menuSettings" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></nav>
       </header>
       ${tickerTile(tk, x)}
