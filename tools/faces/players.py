@@ -53,6 +53,7 @@ def prompt(t):
     return f"Portrait of {who}, {skin}, {hair(t)}{EXTRA[t['extra']]}, wearing {TOPS[t['top']]}, a friendly confident smile."
 key = lambda t: '-'.join(t[k] for k in TRAITS)
 faces = {}
+RESEED = json.load(open(HERE / 'players-reseed.json')) if (HERE / 'players-reseed.json').exists() else {}  # faces that failed the eye review, repainted on a new seed
 for bi, b in enumerate(BASES):
     base = dict(zip(TRAITS, b))
     for k in [None] + TRAITS:
@@ -61,7 +62,7 @@ for bi, b in enumerate(BASES):
             vs = VALUES[k]; t[k] = vs[(vs.index(t[k]) + 1) % len(vs)]
         fid = key(t)
         if fid in faces: continue
-        faces[fid] = {'t': t, 'base': bi, 'seed': 200 + bi, 'prompt': prompt(t)}
+        faces[fid] = {'t': t, 'base': bi, 'seed': RESEED.get(fid, 200 + bi), 'prompt': prompt(t)}
 json.dump({k: v['prompt'] for k, v in faces.items()}, open(HERE / 'players.json', 'w'), indent=0)
 json.dump({k: v['seed'] for k, v in faces.items()}, open(HERE / 'players-seeds.json', 'w'), indent=0)
 import sys
