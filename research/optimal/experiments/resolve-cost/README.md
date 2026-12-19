@@ -10,4 +10,4 @@
 | CO-BB-SRP 7s6s3h | 0.06 | 2.56 | 1.05 | 1.87 |
 
 Estimates; measured RSS is about 2x. `full` on CO-BB-SRP 7s6s3h fails to build: `RangeError: Start offset -2147480928` (Int32 offsets past 2 GB).
-Timed (CO-BB-SRP 7s6s3h, one process, shared machine): v2 reaches 0.05% in about 4 min; lite reaches 0.58% after 215 s (120 passes).
+Timed (CO-BB-SRP 7s6s3h, one process, shared machine): v2 reaches 0.05% in about 4 min; lite reaches 0.58% after 215 s and 0.32% after 289 s (160 passes), under D4's 0.5% bar in about 4 min.
