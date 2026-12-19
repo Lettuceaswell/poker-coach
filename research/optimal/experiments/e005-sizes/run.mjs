@@ -85,13 +85,13 @@ async function sched(work, maxW = 8, budgetGB = 3.8) {
      1 GB of cold pages to go to swap (2 GB when nothing of ours runs, so the largest spot can always start alone),
      one start per 90 s so the last job's memory shows up first, and our own total within the budget */
   const availGB = () => +(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576;
-  setInterval(() => pump(), 60e3).unref();
+  const tick = setInterval(() => pump(), 60e3); /* not unref'd: a failed job with others still queued must not let the loop drain (2026-12-18 19:55 crash) */
   let pump;
   const log = m => console.log(`${new Date().toISOString()} ${m}`);
   log(`${jobs.length} jobs to run, budget ${budgetGB} GB, ${maxW} workers`);
   await new Promise(resolve => {
     pump = () => {
-      if (!jobs.length && !running.length) return resolve();
+      if (!jobs.length && !running.length) { clearInterval(tick); return resolve(); }
       for (let i = 0; i < jobs.length && running.length < maxW; i++) {
         const j = jobs[i];
         if (j.needsDl && !dlDone.has(`${j.l}|${j.f}`)) continue;
@@ -101,7 +101,7 @@ async function sched(work, maxW = 8, budgetGB = 3.8) {
         lastStart = Date.now();
         jobs.splice(i--, 1); usedGB += j.gb; running.push(j);
         log(`start ${j.kind} ${j.l} ${j.f} (~${j.gb.toFixed(1)} GB, ${usedGB.toFixed(1)} GB ours, ${availGB().toFixed(1)} GB available)`);
-        const ch = spawn(process.execPath, [fileURLToPath(import.meta.url), 'job', work, j.kind, j.l, j.f], { stdio: ['ignore', 'pipe', 'inherit'] });
+        const ch = spawn(process.execPath, ['--max-old-space-size=12288', fileURLToPath(import.meta.url), 'job', work, j.kind, j.l, j.f], { stdio: ['ignore', 'pipe', 'inherit'] });
         let out = '';
         ch.stdout.on('data', d => { out += d; });
         ch.on('close', code => {
