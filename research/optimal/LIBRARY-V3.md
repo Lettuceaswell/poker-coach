@@ -19,7 +19,24 @@ Turn: 66% bet, 3x raise, all-in, 3 bets (as v2). Rake on (ClubWPT, as v2).
 
 - Estimates; RSS measured about 1.05x for lite BTN-BB As7d2c (2.94 GB).
 - Before 2026-12-19 any tree past 2 GB crashed (wasm32 arena offsets). Fixed on `proof/riverlite`: the arena is capped below 2 GB, shared scratch is taken first, and nodes past the cap run on JS buffers (slower).
-- Time: lite CO-BB-SRP 7s6s3h reaches 0.32% in 289 s on one core. The big lines are not timed yet (next step).
+- Time (one process each, shared machine, 2026-12-19):
+
+| Spot (real ranges, rake) | Recipe | To 0.5% of pot | Passes | RSS |
+|---|---|---|---|---|
+| CO-BB-SRP 7s6s3h | lite | 0.32% at 289 s | 160 | about 2 GB |
+| BTN-BB-SRP As7d2c | lite + IP menu | **0.49% at 1,346 s (22 min)** | 140 | 6.0 GB |
+| SB-BB-LMP 7s6s3h | lite + both menus | **not reached: 0.75% at 90 min** (about 2 h projected) | 230 | 10.6 GB |
+| BTN-BB-SRP As7d2c | lite + IP menu, turn cards sampled (`sampleChance: 8`) | 0.74% at 1,366 s, stopped: 7x faster passes, but it stalls near the end | 750 | about 6 GB |
+
+## Flops per night, plainly
+With about 20 GB free for 8 hours: three SRP-sized jobs at a time (6 GB, about 22 min each) make **about 65 flops a night**; a limped line runs one at a time (10.6 GB, about 2 h) for **about 4 a night**. 65 BTN-BB-SRP flops cover about 4% of that line's flops, which is **about 0.13% of his heads-up flops per night** (v2 covers 10.4%). **That is too few to matter.** v3 can't be a library yet; it is the right recipe at the wrong speed.
+
+## The levers, cheapest first
+1. **Turn-card sampling: tried, no help** (row above).
+2. **Use the other cores on one solve.** Memory, not CPU, caps how many solves run at once, so 13 of 16 cores sit idle. Splitting a solve's turn cards across worker threads sharing one memory (SharedArrayBuffer) is the structural fix: up to about 5x if it scales. A build, not a setting.
+3. **Smaller menus where they earn least:** E005 found OOP gains about 0 with a menu in single-raised pots (already left out) and IP gains most in limped pots. A 2-size IP menu (33/125) is about 20% less memory; measure its cost in the E005 harness first.
+4. **A long single night on the top 50 flops of BTN-BB-SRP** to check the pipeline end to end and stamp the first v3 files, while lever 2 is built.
+
 
 ## What it means for a night
 v2 solved about 12,000 flops a night on 14 cores at 0.1 GB each. v3 needs 2-15 GB a flop, so memory, not cores, sets the pace: with ~20 GB free, 3-6 jobs at a time. Expect hundreds of flops a night, not thousands. So v3 is solved **in line-share order** (`tools/solve9/plan.json` shares) and the v2 files stay as the fallback where v3 has no file yet, each answer saying which recipe it came from.

@@ -17,6 +17,7 @@ export const SPECS = {
   liteRaise: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, byBoard: { 5: { bet: [0.66], raise: [3], allin: false, maxBets: 2 } } } },
   liteIPmenu: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, betBy: [[0.66], MENU], betByBoards: [3], byBoard: { 5: { bet: [0.66], raise: [], allin: false, maxBets: 1 } } } },
   liteBothMenu: { depthLimited: false, sizes: { ...LIVE_FLOP_SIZES, betBy: [MENU, MENU], betByBoards: [3], byBoard: { 5: { bet: [0.66], raise: [], allin: false, maxBets: 1 } } } },
+  liteIPmenuS8: { depthLimited: false, sampleChance: 8, sizes: { ...LIVE_FLOP_SIZES, betBy: [[0.66], MENU], betByBoards: [3], byBoard: { 5: { bet: [0.66], raise: [], allin: false, maxBets: 1 } } } },
   dlIPmenu: { depthLimited: true, sizes: { ...LIVE_FLOP_SIZES, betBy: [[0.66], MENU], betByBoards: [3] } },
 };
 const LINES = { 'BTN-BB-SRP': 'f,f,f,f,f,r,f,c', 'SB-BB-LMP': 'f,f,f,f,f,f,c,c', 'CO-BB-SRP': 'f,f,f,f,r,f,f,c' };
@@ -38,7 +39,7 @@ if (cmd === 'est') {
   const t0 = Date.now(), trace = []; let it = 0, last = t0;
   while (Date.now() - t0 < +secs * 1000) {
     s.step(5); it += 5;
-    if (Date.now() - last > 30e3) { last = Date.now(); trace.push([Math.round((last - t0) / 1000), it, +s.exploitability().toFixed(3)]); console.error(JSON.stringify(trace.at(-1))); }
+    if (Date.now() - last > 60e3) { last = Date.now(); trace.push([Math.round((last - t0) / 1000), it, +s.exploitability().toFixed(3)]); console.error(JSON.stringify(trace.at(-1))); if (trace.at(-1)[2] <= 0.5) break; } /* stops at the v3 accept bar (D4) */
   }
   console.log(JSON.stringify({ spec: sp, acts, flop, secs: (Date.now() - t0) / 1000, it, exploit: +s.exploitability().toFixed(4), rssGB: +(process.memoryUsage().rss / 1e9).toFixed(2), trace }));
 }
