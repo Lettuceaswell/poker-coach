@@ -140,12 +140,20 @@ function ratingTile(x) {
   const since = start != null ? r - Math.round(start) : 0;
   const ar = x.road.m.arena, toGo = x.road.m.toArena;
   const today = log.filter(e => e.day === log.at(-1).day), dToday = today.length ? Math.round(today.at(-1).r1 - today[0].r0) : 0;
-  const more = `Give or take ${Math.round(p.rd)}. Start ${start != null ? Math.round(start) : '?'}. Last day ${sgn(dToday, 0)}. Click for your full progress.`;
-  return tile('rating', 'table', 'Am I getting better?', 'Table Rating', `
-    <div class="cn-big-row"><b class="cn-big" data-rating="${r}"${x.prev && x.prev.r != null && x.prev.r !== r ? ` data-count-from="${x.prev.r}"` : ''}>${r}</b>
-      <span class="cn-chg ${since >= 0 ? 'up' : 'dn'}">${since >= 0 ? '▲' : '▼'} ${Math.abs(since)} <small>since you started</small></span></div>
+  const low = log.length ? Math.round(Math.min(...vals)) : r;
+  const more = `Give or take ${Math.round(p.rd)}. Start ${start != null ? Math.round(start) : '?'}. Lowest ${low}. Last day ${sgn(dToday, 0)}. Click for your full progress.`;
+  /* the answer in words first (swing 3): the last k rated spots (k <= 5), from the rating before the first of them to now */
+  const k = Math.min(5, log.length), recent = k ? r - Math.round(log[log.length - k].r0) : 0, spots = plural(k, 'spot');
+  const below = since < 0 ? `${-since} below your start` : `${since} above your start`;
+  const [verdict, say, cls] = !k ? ['Too early', 'Play rated spots to see a trend.', ''] :
+    recent > 0 ? [since >= 0 ? 'Yes' : 'Climbing', `Up ${recent} over your last ${spots}. ${cap(below)}.`, 'up'] :
+    recent < 0 ? [since >= 0 ? 'Slipping' : 'Not yet', `Down ${-recent} over your last ${spots}, and ${below}.`, 'dn'] :
+    [since >= 0 ? 'Holding' : 'Not yet', `No change over your last ${spots}, and ${below}.`, since >= 0 ? '' : 'dn'];
+  return tile('rating', 'table', 'Am I getting better?', `<span class="${cls}">${verdict}</span>`, `
+    <p class="cn-say">${esc(say)}</p>
+    <div class="cn-big-row"><b class="cn-big cn-big-s" data-rating="${r}"${x.prev && x.prev.r != null && x.prev.r !== r ? ` data-count-from="${x.prev.r}"` : ''}>${r}</b><span class="cn-band">Table Rating</span></div>
     <div class="cn-chart">${lineSVG(vals, { w: 320, h: 90, mark: ar.mark, cls: 'rt' })}<span class="cn-goal">Goal ${ar.mark}</span></div>
-    ${facts([x.prev && x.prev.r != null && x.prev.r < r ? `<b class="up">+${r - x.prev.r}</b> since ${esc(x.prevDate)}` : '', `Best <b>${peak}</b>`, toGo != null ? `<b>${toGo}</b> to the goal` : ''].filter(Boolean))}`, tip(more));
+    ${facts([x.prev && x.prev.r != null && x.prev.r < r ? `<b class="up">+${r - x.prev.r}</b> since ${esc(x.prevDate)}` : '', `Best <b>${peak}</b>${toGo != null ? ` · <b>${toGo}</b> to the goal` : ''}`].filter(Boolean))}`, tip(more));
 }
 
 function rivalsTile(x) {
@@ -175,8 +183,8 @@ function resultsTile(x) {
   if (!s.hands) return tile('results', 'results', 'Am I winning?', 'Results', '<p class="cn-empty">No hands yet. Your chips won and given up show here after your first table.</p>');
   const sess = x.session;
   const more = w ? `Per 100 hands: ${sgn(w.per100)} BB${w.n >= 30 ? ` (could be ${sgn(w.lo, 0)} to ${sgn(w.hi, 0)})` : ''}. Click for every hand.` : 'Click for every hand.';
-  return tile('results', 'results', 'Am I winning?', 'Results', `
-    <div class="cn-big-row"><b class="cn-big ${s.net >= 0 ? 'up' : 'dn'}">${sgn(s.net)}</b><span class="cn-band">BB over ${plural(s.hands, 'hand')}</span></div>
+  return tile('results', 'results', 'Am I winning?', 'Chips at the table', `
+    <div class="cn-big-row"><b class="cn-big ${s.net >= 0 ? 'up' : 'dn'}">${sgn(s.net)}</b><span class="cn-band">BB in chips, ${plural(s.hands, 'hand')}</span></div>
     <div class="cn-chart">${lineSVG(x.lifeTrack, { w: 320, h: 80, zero: true, cls: 'res' })}</div>
     ${facts([sess.bestHand && sess.bestHand.v > 0 ? `Best hand <b class="up">${sgn(sess.bestHand.v)}</b>` : '', w && w.n < 200 ? 'Too few hands to be sure yet' : ''].filter(Boolean))}`, tip(more));
 }
@@ -184,13 +192,14 @@ function resultsTile(x) {
 function recordTile(x) {
   const s = x.life;
   if (!s.n) return tile('record', 'table', 'What did I do wrong?', 'Your decisions', '<p class="cn-empty">No graded decisions yet. Play a table without the coach: every flop, turn and river choice gets graded.</p>');
-  const dots = x.lifeDecs.slice(-40).map(d => `<i class="${d.bad ? 'dn' : 'up'}"></i>`).join('');
+  const dots = x.lifeDecs.slice(-26).map(d => `<i class="${d.bad ? 'dn' : 'up'}"></i>`).join('');
   const pre = s.pre.table, top = x.top;
   const more = `${plural(s.n, 'graded decision')} after the flop${pre.n ? `; before it: ${pre.n - pre.m} right, ${pre.m} mistakes` : ''}. Click for every leak.`;
   return tile('record', 'table', 'What did I do wrong?', 'Your decisions', `
-    <div class="cn-big-row"><b class="cn-big cn-big-s dn">${s.m}</b><span class="cn-band">mistakes</span><span class="cn-chg dn">${MINUS}${f1(s.bb)} <small>BB given up</small></span></div>
+    <div class="cn-big-row"><b class="cn-big cn-big-s dn">${s.m}</b><span class="cn-band">mistakes, <b class="up">${s.ok}</b> right</span></div>
+    <p class="cn-say">What your mistakes cost: <b class="dn">${MINUS}${f1(s.bb)} BB</b></p>
     <div class="cn-dots" aria-hidden="true">${dots}</div>
-    ${facts([`<b class="up">${s.ok}</b> right`, top ? `Biggest: <b>${esc(x.nameOf(top.id))}</b>` : ''].filter(Boolean))}`, tip(more));
+    ${facts([top ? `Biggest: <b>${esc(x.nameOf(top.id))}</b>` : '', 'Not the same as chips: those include luck.'].filter(Boolean))}`, tip(more));
 }
 
 // the win tile: only real wins, counted up (practice spots right, rivals passed, the best play of the last session). No green.
@@ -242,9 +251,9 @@ function tickerTile(tk, x) {
     const arrow = it.dir === 'up' ? `<i class="cn-ar dn" title="Costs more${when}">▲</i>` : it.dir === 'down' ? `<i class="cn-ar up" title="Costs less${when}">▼</i>` : '';
     const lead = !has ? '<b class="cn-px cn-none">not played yet</b>' : `<b class="cn-px">${f1(hands != null ? Math.abs(hands) : 0)}</b>`;
     const l1 = !has ? '' : it.price === 0 ? 'nothing lost' : `${f1(Math.abs(it.price))} per 100 spots`;
-    const l2 = !has ? '' : early ? `only ${plural(it.n, 'spot')} so far` : plural(it.n, 'spot');
+    const l2 = !has ? '' : drill ? `${plural(it.n, 'spot')}: proven` : early ? `only ${plural(it.n, 'spot')} yet` : plural(it.n, 'spot');
     return `<li class="cn-tk${it.dir ? ' ' + it.dir : ''}${has && it.price > 0 ? '' : ' calm'}${early ? ' early' : ''}${drill ? ' drill' : ''}" data-leak="${it.id}" data-n="${it.n}"${has ? ` data-price="${it.price}"` : ''} title="${esc(CP.wordsOf(it.id))}">
-      <span class="cn-tn">${esc(nm)}</span><span class="cn-tv">${lead}${arrow}${drill ? '<em class="cn-dr">drill</em>' : ''}</span><span class="cn-ts">${l1}</span><span class="cn-ts">${l2}</span></li>`;
+      <span class="cn-tn">${esc(nm)}</span><span class="cn-tv">${lead}${arrow}${drill ? '<em class="cn-dr">drill</em>' : early && it.price > 0 ? '<em class="cn-np">not proven</em>' : ''}</span><span class="cn-ts">${l1}</span><span class="cn-ts">${l2}</span></li>`;
   }).join('');
   const since = tk.prevDay ? `Arrows: since ${new Date(tk.prevDay + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Arrows start next visit';
   return `<section class="cn-tile cn-tape" data-tile="ticker" data-track="table"><header class="cn-tape-h"><span class="cn-q">Money leaks</span><b>BB lost every 100 hands you play</b><em class="cn-lab" data-track-label>${TRACK}</em><small>${esc(since)}</small></header>
