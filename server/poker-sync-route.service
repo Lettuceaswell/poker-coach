@@ -1,0 +1,6 @@
+[Unit]
+Description=Keep the Poker Coach sync route published (server/keep-route.sh)
+
+[Service]
+Type=oneshot
+ExecStart=/home/lettuceaswell/Projects/poker-coach/server/keep-route.sh

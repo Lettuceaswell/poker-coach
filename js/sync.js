@@ -128,7 +128,7 @@ async function doRegister({ timeout = 15000 } = {}) {
     if (l.ok) r = l;
     else if (r.status === 409) { setState({ lastError: 'taken' }); emit(); return { status: 'taken' }; }
   }
-  if (r.ok) { setState({ token: r.token, user: r.user, pendingSignup: false, localOnly: false, baseRev: null, baseHash: '', lastError: '', registered: new Date().toISOString() }); emit(); return { status: 'ok' }; }
+  if (r.ok) { setState({ token: r.token, user: r.user, pass: '', pendingSignup: false, localOnly: false, baseRev: null, baseHash: '', lastError: '', registered: new Date().toISOString() }); emit(); return { status: 'ok' }; } // the server has it: forget the password here
   if (r.status === 403) { setState({ lastError: 'closed' }); emit(); return { status: 'closed' }; }
   setState({ lastError: r.status === 0 ? 'offline' : (r.error || 'Sync failed.') }); emit();
   return { status: r.status === 0 ? 'offline' : 'error' };
@@ -196,7 +196,7 @@ export async function useProfile() {
 export async function signIn(user, pass, { create = false, srv } = {}) {
   const base = (srv || server()).replace(/\/+$/, '');
   const r = await api('POST', create ? '/api/signup' : '/api/login', { user, pass, device: deviceName() }, { srv: base, token: '' });
-  if (!r.ok) return { ok: false, error: r.status === 0 ? `Can't reach your server. Is BigOma on, and is Tailscale on for this device?` : r.status === 401 ? 'Wrong name or key.' : (r.error || 'Sign-in failed.') };
+  if (!r.ok) return { ok: false, error: r.status === 0 ? `Can't reach your server. Is BigOma on, and is Tailscale on for this device?` : r.status === 401 ? 'Wrong name or password.' : (r.error || 'Sign-in failed.') };
   setState({ server: base === DEFAULT_SERVER ? '' : base, token: r.token, user: r.user, baseRev: null, baseHash: '', lastError: '', pendingSignup: false, localOnly: false });
   const res = await syncNow({ mayReload: true });
   return { ok: true, result: res };
@@ -269,7 +269,6 @@ export function renderProfile(box) {
       ${err ? `<div class="f-line bad">${err}</div>` : ''}
       ${choice}
       <button class="btn wide f-btn" data-s="now">Sync now</button>
-      ${st.pass ? '<button class="btn wide f-btn" data-s="key">Show my key</button><div data-s-keybox></div>' : ''}
       <div data-s-history></div>
       <button class="btn wide f-btn" data-s="out">Sign out</button></div>`;
     const on = (k, f) => box.querySelector(`[data-s=${k}]`)?.addEventListener('click', f);
@@ -278,12 +277,7 @@ export function renderProfile(box) {
     on('profile', () => useProfile());
     on('device', async () => { await keepThisDevice(); paint(); });
     on('out', async () => { await signOut(); paint(); });
-    on('key', () => showKey(st));
     paintHistory(box.querySelector('[data-s-history]'));
-  };
-  const showKey = (st) => {
-    const kb = box.querySelector('[data-s-keybox]'); if (!kb) return;
-    import('./account.js').then(A => { kb.innerHTML = A.keyCardHTML(st.user, st.pass); box.querySelector('[data-s=key]')?.remove(); });
   };
   // I-516 Save Log: every copy your server keeps, newest first, with what changed since the one before. Read-only.
   const paintHistory = async (el) => {
@@ -297,14 +291,13 @@ export function renderProfile(box) {
   const paintLocal = (st) => {
     const why = st.lastError === 'taken' ? 'Someone on your server already has this name. Sign out and pick another.'
       : st.localOnly || st.lastError === 'closed' ? 'Your server takes new players by invite only, so your play stays on this device for now.'
-        : `Not on your server yet: this device can't reach it right now. Your play is saved here and goes up the first time it can.`;
+        : `Not on the server yet: this device can't reach it right now. Your play is saved here and goes up by itself the first time it can.`;
     box.innerHTML = `<div class="sync-box" data-sync-state="local">
       <div class="f-line"><b>Your account: ${esc(st.user)}</b></div>
       <div class="f-line dim">${why}</div>
       ${st.localOnly ? '' : '<button class="btn wide f-btn" data-s="try">Try now</button>'}
-      ${st.pass ? '<button class="btn wide f-btn" data-s="key">Show my key</button><div data-s-keybox></div>' : ''}</div>`;
+</div>`;
     box.querySelector('[data-s=try]')?.addEventListener('click', async () => { await syncNow({ mayReload: false }); paint(); });
-    box.querySelector('[data-s=key]')?.addEventListener('click', () => showKey(st));
   };
   const paintSignedOut = async () => {
     const st = getState();

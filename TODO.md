@@ -5,7 +5,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 ## Now, accounts lane: Taste-Team round 6 (Levi approved all 8, 2026-12-18; SPEC.md)
 1. ~~I-531 account before the first hand~~: shipped 2026-12-18, CACHE v134 (see LOG).
 2. ~~I-516 Save Log~~: shipped 2026-12-18, CACHE v135. ~~I-556 Tape On The Frame~~ shipped 2026-12-18, CACHE v136. I-509 face picker code shipped 2026-12-18 (v141), hidden until faces pass review. **Next session:** when `pc-player-faces2` is done (`systemctl --user is-active`), run `python3 tools/faces/players.py --sheet`, check each face against all six labels by eye, list the true ones in `tools/faces/players-ok.json`, repaint misses with a new seed, then `--pack`, run face-pick-test, ship.
-3. Waiting on Levi: Funnel (HTTPS) for passkeys, invite links and friends (I-525).
+3. ~~Account for everyone~~: name + own password, open sign-up, server limits, route keeper (2026-12-18). **Waiting on Levi:** one click to enable Funnel on the tailnet (link in LOG/session report); then check https://bigoma.tailc050cc.ts.net/poker-sync/api/health from a phone off Tailscale. Then friends (I-525).
 
 ## Now, table-feel lane: Taste-Team round 5 (Levi approved whole, 2026-12-18; SPEC.md)
 1. I-422 Hand Tray: slice 1 shipped 2026-12-18, CACHE v142 (study screens' answers pinned to the floor). Left: Stop to a bottom corner; non-ClubWPT drills/ladder; the table action row (needs a quiet machine for table-shots).

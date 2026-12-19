@@ -26,7 +26,14 @@ const DIR = process.env.POKER_SYNC_DIR || path.join(os.homedir(), '.local/share/
 const SIGNUP_OPEN = process.env.POKER_SYNC_SIGNUP === '1';
 const KEEP = +(process.env.POKER_SYNC_KEEP || 30); // newest revs kept per profile; older revs thin to the last one of each day
 const KEEP_DAYS = 90, KEEP_STASH = 100; // stashes (a device's dropped copy) have their own cap, never pushed out by revs
-const MAX_BODY = 40 * 1024 * 1024;
+const MAX_BODY = +(process.env.POKER_SYNC_MAX_BODY || 15 * 1024 * 1024);
+// Public limits (2026-12-18, Funnel: anyone on the internet can reach this). All tunable by env for tests.
+const MAX_ACCOUNTS = +(process.env.POKER_SYNC_MAX_ACCOUNTS || 300);
+const SIGNUPS_PER_IP_DAY = +(process.env.POKER_SYNC_SIGNUPS_PER_IP || 5), SIGNUPS_PER_HOUR = +(process.env.POKER_SYNC_SIGNUPS_PER_HOUR || 30);
+const REQS_PER_IP_10MIN = +(process.env.POKER_SYNC_REQS_PER_IP || 900); // one device syncs ~30 times in 10 min
+const QUOTA = +(process.env.POKER_SYNC_QUOTA_MB || 300) * 1024 * 1024; // per profile, history included
+const MIN_FREE = +(process.env.POKER_SYNC_MIN_FREE_GB || 5) * 1024 ** 3; // refuse writes before the disk fills
+const MAX_TOKENS = 20; // devices signed in per account; the oldest drops off
 const ORIGINS = (process.env.POKER_SYNC_ORIGINS || 'https://lettuceaswell.github.io').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // tests and local dev
 
@@ -51,11 +58,31 @@ const fails = new Map();
 const blocked = (k) => { const f = fails.get(k); return f && f.n >= 8 && Date.now() - f.t < 10 * 60e3; };
 const fail = (k) => { const f = fails.get(k) || { n: 0, t: 0 }; if (Date.now() - f.t > 10 * 60e3) f.n = 0; f.n++; f.t = Date.now(); fails.set(k, f); };
 
+// rolling counters: key -> [times]
+const hits = new Map();
+function over(key, max, windowMs) {
+  const now = Date.now(), a = (hits.get(key) || []).filter(t => now - t < windowMs);
+  if (a.length >= max) { hits.set(key, a); return true; }
+  a.push(now); hits.set(key, a); return false;
+}
+setInterval(() => { const now = Date.now(); for (const [k, a] of hits) if (!a.length || now - a[a.length - 1] > 864e5) hits.delete(k); }, 36e5).unref();
+const dirBytes = (d) => { let n = 0; try { for (const e of fs.readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirBytes(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size; } catch (e) { /* none */ } return n; };
+function diskFull() { try { const st = fs.statfsSync(DIR); return st.bavail * st.bsize < MIN_FREE; } catch (e) { return false; } }
+// keep a profile under its quota: drop its oldest history copies (current.json is never dropped)
+function enforceQuota(u) {
+  const hd = path.join(profileDir(u), 'history');
+  let total = dirBytes(profileDir(u)); if (total <= QUOTA) return true;
+  let files = []; try { files = fs.readdirSync(hd).sort(); } catch (e) { return total <= QUOTA; }
+  for (const f of files) { if (total <= QUOTA) break; const fp = path.join(hd, f); try { total -= fs.statSync(fp).size; fs.rmSync(fp, { force: true }); sumCache.delete(fp); } catch (e) { /* gone */ } }
+  return total <= QUOTA;
+}
+
 function newToken(u, device) {
   const token = crypto.randomBytes(32).toString('base64url');
   const rec = accounts.users[u];
   rec.tokens = rec.tokens || {};
   rec.tokens[sha(token)] = { device: String(device || '').slice(0, 60), t: new Date().toISOString() };
+  const ks = Object.keys(rec.tokens); if (ks.length > MAX_TOKENS) for (const k of ks.sort((a, b) => String(rec.tokens[a].t).localeCompare(String(rec.tokens[b].t))).slice(0, ks.length - MAX_TOKENS)) delete rec.tokens[k];
   saveAccounts();
   return token;
 }
@@ -85,6 +112,7 @@ function writeSnapshot(u, stores, device, kind) {
   const tag = kind === 'current' ? `rev${String(meta.rev).padStart(6, '0')}` : `stash-${kind}`;
   writeJSON(path.join(d, 'history', `${now.replace(/[:.]/g, '-')}-${tag}.json`), { ...body, rev: meta.rev, kind });
   pruneHistory(path.join(d, 'history'));
+  enforceQuota(u);
   return meta;
 }
 
@@ -126,7 +154,7 @@ function cors(req, res) {
     if (req.headers['access-control-request-private-network']) res.setHeader('Access-Control-Allow-Private-Network', 'true');
   }
 }
-const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }); res.end(JSON.stringify(obj)); };
 function body(req) {
   return new Promise((resolve, reject) => {
     let n = 0; const chunks = [];
@@ -141,7 +169,9 @@ async function handle(req, res) {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const url = new URL(req.url, 'http://x');
   const p = url.pathname.replace(/^\/poker-sync/, '').replace(/\/+$/, '');
-  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+  // behind tailscale serve/funnel the socket is local; the client is the first X-Forwarded-For entry
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  if (over('r:' + ip, REQS_PER_IP_10MIN, 10 * 60e3)) return send(res, 429, { error: 'Too many requests. Wait a few minutes.' });
 
   if (p === '/api/health' && req.method === 'GET') {
     const has = Object.keys(accounts.users).length > 0;
@@ -156,6 +186,9 @@ async function handle(req, res) {
       if (!(SIGNUP_OPEN || !Object.keys(accounts.users).length)) return send(res, 403, { error: 'This server already has a profile. Sign in instead.' });
       if (accounts.users[u]) return send(res, 409, { error: 'That name is taken. Sign in instead.' });
       if (pass.length < 8) return send(res, 400, { error: 'Use a password of at least 8 characters.' });
+      if (pass.length > 200) return send(res, 400, { error: 'That password is too long.' });
+      if (Object.keys(accounts.users).length >= MAX_ACCOUNTS) return send(res, 403, { error: 'The server is full right now. Your play is saved on this device.' });
+      if (over('s:' + ip, SIGNUPS_PER_IP_DAY, 864e5) || over('s:all', SIGNUPS_PER_HOUR, 36e5)) return send(res, 429, { error: 'Too many new accounts right now. Try again later.' });
       const salt = crypto.randomBytes(16).toString('hex');
       accounts.users[u] = { salt, hash: await hashPass(pass, salt), tokens: {}, created: new Date().toISOString() };
       saveAccounts();
@@ -190,12 +223,14 @@ async function handle(req, res) {
     if (!validStores(b.stores)) return send(res, 400, { error: 'Damaged data, not saved.' });
     const meta = metaOf(u);
     if (b.baseRev !== meta.rev) return send(res, 409, { error: 'The profile changed on another device.', rev: meta.rev });
+    if (diskFull()) return send(res, 507, { error: 'The server is out of room. Your play is saved on this device.' });
     const m = writeSnapshot(u, b.stores, b.device, 'current');
     return send(res, 200, { rev: m.rev, updatedAt: m.updatedAt });
   }
   if (p === '/api/history' && req.method === 'GET') return send(res, 200, { items: historyOf(u) });
   if (p === '/api/stash' && req.method === 'POST') {
     const b = await body(req);
+    if (diskFull()) return send(res, 507, { error: 'The server is out of room.' });
     if (!validStores(b.stores)) return send(res, 400, { error: 'Damaged data, not saved.' });
     writeSnapshot(u, b.stores, b.device, String(b.why || 'replaced').replace(/[^a-z0-9-]/gi, '').slice(0, 30) || 'replaced');
     return send(res, 200, { ok: true });

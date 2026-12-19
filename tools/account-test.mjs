@@ -13,6 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + 
 ok(new Set(WORDS).size === WORDS.length && WORDS.length >= 256, `wordlist: ${WORDS.length} unique words (5 words >= 40 bits)`);
 { const k = makeKey(); ok(k.split(' ').length === 5 && k.split(' ').every(w => WORDS.includes(w)), 'key: five list words'); }
 ok(normKey('  Ace,  Bear-bell\tBEAN  barn ') === 'ace bear bell bean barn', 'key typed loosely still matches');
+{ const k = makeKey(); ok(normKey(k.replace(/ /g, '')) === k && normKey(k.toUpperCase().replace(/ /g, '-')) === k, `key typed with no spaces still matches (${k.replace(/ /g, '')})`); }
 ok(nameOk('levi') && nameOk('a.b_c-1') && !nameOk('l') && !nameOk('le vi'), 'name rules match the server');
 ok(!hasAccount({}) && hasAccount({ user: 'a', token: 't' }) && hasAccount({ user: 'a', pendingSignup: true }) && hasAccount({ user: 'a', localOnly: true }) && !hasAccount({ user: 'a' }), 'hasAccount');
 ok(gateNeeded({}, { navigator: {}, location: { search: '' } }) && !gateNeeded({}, { navigator: { webdriver: true }, location: { search: '' } }) && gateNeeded({}, { navigator: { webdriver: true }, location: { search: '?gate' } }), 'gate: real browsers always; test runs only with ?gate');
@@ -45,60 +46,60 @@ const mk = async (vp, srv, seed) => {
 const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('pc-sync-v1') || '{}'));
 const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
 
-// 1. new player: name -> key -> placement
+// 1. new player: name + own password -> straight into placement
+const PW = 'my own pass 9';
 const a = await mk(PHONE, SRV);
 ok(await a.locator('#acctGate').isVisible() && await a.evaluate(() => document.documentElement.classList.contains('acct-open')), 'gate covers Home on first open');
+ok(await a.$('#acctName') && (await a.getAttribute('#acctPass', 'autocomplete')) === 'new-password', 'one screen: name + password (password managers offer to save it)');
 await a.screenshot({ path: path.join(shots, 'gate-name-phone.png') });
-await a.fill('#acctName', 'x'); await a.click('#acctGate .acct-go'); await sleep(200);
+await a.fill('#acctName', 'x'); await a.fill('#acctPass', PW); await a.click('#acctGate .acct-go'); await sleep(200);
 ok(/2 to 32/.test(await a.textContent('#acctGate .acct-msg')), 'a one-letter name is refused in plain words');
-await a.fill('#acctName', '  Levi '); await a.click('#acctGate .acct-go');
-await a.waitForSelector('[data-acct="key"]');
-const s1 = await st(a), words = await a.$$eval('.acct-key-words span', els => els.map(e => e.textContent));
-ok(s1.user === 'levi' && s1.token && !s1.pendingSignup && words.join(' ') === s1.pass && words.length === 5, 'account made on the server; key shown is the stored key');
-ok(await a.getAttribute('[data-acct-where]', 'data-acct-where') === 'ok', 'says it is saved on the server');
-await a.screenshot({ path: path.join(shots, 'gate-key-phone.png') });
-await a.click('#acctGate .acct-go'); await sleep(800);
-ok(!(await a.$('#acctGate')) && !(await a.evaluate(() => document.documentElement.classList.contains('acct-open'))), 'Deal me in closes the gate');
+await a.fill('#acctName', 'levi'); await a.fill('#acctPass', 'short'); await a.click('#acctGate .acct-go'); await sleep(200);
+ok(/at least 8/.test(await a.textContent('#acctGate .acct-msg')), 'a short password is refused in plain words');
+await a.click('[data-acct-eye]'); ok((await a.getAttribute('#acctPass', 'type')) === 'text', 'Show reveals the password');
+await a.fill('#acctName', '  Levi '); await a.fill('#acctPass', PW); await a.click('#acctGate .acct-go'); await sleep(1200);
+const s1 = await st(a);
+ok(s1.user === 'levi' && s1.token && !s1.pendingSignup && !s1.pass, 'account made on the server; the password is not kept on the device');
+ok(!(await a.$('#acctGate')) && !(await a.evaluate(() => document.documentElement.classList.contains('acct-open'))), 'Sit down closes the gate when the server has it');
 ok(await a.evaluate(() => document.querySelector('#panel.on') && /Placement/i.test(document.querySelector('#panel').textContent)), 'a new player goes straight into placement');
-await a.screenshot({ path: path.join(shots, 'after-deal-me-in-phone.png') });
+await a.screenshot({ path: path.join(shots, 'after-sit-down-phone.png') });
 await a.reload(); await sleep(800);
 ok(!(await a.$('#acctGate')), 'reload: no gate once the account exists');
 
 // 2. same name on another device -> taken
 const b = await mk(DESK, SRV);
 await b.screenshot({ path: path.join(shots, 'gate-name-desktop.png') });
-await b.fill('#acctName', 'levi'); await b.click('#acctGate .acct-go'); await sleep(1500);
+await b.fill('#acctName', 'levi'); await b.fill('#acctPass', 'another one 1'); await b.click('#acctGate .acct-go'); await sleep(1500);
 ok(/taken/.test(await b.textContent('#acctGate .acct-msg')) && !(await st(b)).user, 'a taken name is refused and nothing is kept');
 
-// 3. "I already have an account" with the key typed loosely
+// 3. "I already have an account" with his own password
 await b.click('[data-acct-have]');
-await b.fill('#acctName', 'Levi'); await b.fill('#acctKey', 'wrong words here now ok'); await b.click('#acctGate .acct-go'); await sleep(1200);
-ok(/Wrong name or key/.test(await b.textContent('#acctGate .acct-msg')), 'wrong key: plain message');
-await b.fill('#acctName', 'Levi'); await b.fill('#acctKey', words.map(w => w.toUpperCase()).join(', '));
+await b.fill('#acctName', 'Levi'); await b.fill('#acctKey', 'not it at all'); await b.click('#acctGate .acct-go'); await sleep(1200);
+ok(/Wrong name or password/.test(await b.textContent('#acctGate .acct-msg')), 'wrong password: plain message that says what to do');
 await b.screenshot({ path: path.join(shots, 'gate-have-desktop.png') });
-await b.click('#acctGate .acct-go'); await sleep(2500);
+await b.fill('#acctName', 'Levi'); await b.fill('#acctKey', PW); await b.click('#acctGate .acct-go'); await sleep(2500);
 const s2 = await st(b);
-ok(s2.user === 'levi' && s2.token && s2.pass === words.join(' '), 'signs in on a second device with the five words');
+ok(s2.user === 'levi' && s2.token && !s2.pass, 'signs in on a second device with his password');
 ok(!(await b.$('#acctGate')), 'gate gone after sign-in');
 
 // 4. offline: account kept locally, registers when the server is back
 const c = await mk(PHONE, DEAD);
-await c.fill('#acctName', 'road.trip'); await c.click('#acctGate .acct-go'); await c.waitForSelector('[data-acct="key"]', { timeout: 15000 });
-ok(await c.getAttribute('[data-acct-where]', 'data-acct-where') === 'offline' && (await st(c)).pendingSignup === true, 'offline: key shown, account waits on the device');
-await c.screenshot({ path: path.join(shots, 'gate-key-offline-phone.png') });
+await c.fill('#acctName', 'road.trip'); await c.fill('#acctPass', 'roadtrip99'); await c.click('#acctGate .acct-go'); await c.waitForSelector('[data-acct="saved"]', { timeout: 15000 });
+ok(await c.getAttribute('[data-acct-where]', 'data-acct-where') === 'offline' && (await st(c)).pendingSignup === true, 'offline: says plainly it is only on this device, account waits');
+await c.screenshot({ path: path.join(shots, 'gate-saved-offline-phone.png') });
 await c.click('#acctGate .acct-go'); await sleep(500);
 await c.evaluate((s) => { const o = JSON.parse(localStorage.getItem('pc-sync-v1')); o.server = s; localStorage.setItem('pc-sync-v1', JSON.stringify(o)); }, SRV);
 await c.evaluate(() => window.__pokerSync.syncNow({ mayReload: false })); await sleep(500);
 const s3 = await st(c);
-ok(s3.token && !s3.pendingSignup && s3.user === 'road.trip', 'pending account registers on the next sync');
+ok(s3.token && !s3.pendingSignup && s3.user === 'road.trip' && !s3.pass, 'pending account registers on the next sync, then forgets the password');
 ok((await (await fetch(SRV + '/api/meta', { headers: { Authorization: 'Bearer ' + s3.token } })).json()).rev >= 1, 'its play went up after registering');
+// 4b. an account made with the old five-word key (v134-v141) still signs in, typed with no spaces
+{ const k = makeKey(); const r = await fetch(SRV + '/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: 'oldkey', pass: k, device: 't' }) });
+  const d = await mk(PHONE, SRV); await d.click('[data-acct-have]'); await d.fill('#acctName', 'oldkey'); await d.fill('#acctKey', k.replace(/ /g, '').toUpperCase()); await d.click('#acctGate .acct-go'); await sleep(2000);
+  ok(r.ok && (await st(d)).token && !(await d.$('#acctGate')), 'an old five-word key still signs in, however it is typed'); }
 
-// 5. Your data shows the key
+// 5. Save Log
 await c.click('#panelBack').catch(() => {}); await sleep(400);
-await c.click('#menuSettings'); await sleep(400); await c.click('#menuData'); await c.waitForSelector('#syncBox .sync-box'); await sleep(400);
-await c.click('#syncBox [data-s=key]'); await sleep(400);
-ok((await c.$$eval('#syncBox .acct-key-words span', els => els.map(e => e.textContent).join(' '))) === s3.pass, 'Gear -> Your data -> Show my key');
-await c.screenshot({ path: path.join(shots, 'yourdata-key-phone.png') });
 await c.evaluate(() => { const j = JSON.parse(localStorage.getItem('pc-club-v1') || '{"v":1,"hands":[],"leaks":{}}'); j.hands = (j.hands || []).concat(Array.from({ length: 7 }, (_, i) => ({ no: 900 + i, mode: 'clubwpt', decisions: [] }))); localStorage.setItem('pc-club-v1', JSON.stringify(j)); });
 await c.evaluate(() => window.__pokerSync.syncNow({ mayReload: false })); await sleep(400);
 await c.click('#panelBack').catch(() => {}); await sleep(300);
