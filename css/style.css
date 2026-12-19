@@ -2592,3 +2592,7 @@ html.acct-open, html.acct-open body { overflow: hidden; }
   #console .cn-dots { gap: 3px; } #console .cn-dots i { width: 9px; height: 9px; border-radius: 3px; }
   #console .cn-hero .cn-t { font-size: calc(var(--f) * 1.7); }
 }
+/* 2026-12-19 iPhone 17e: two-row answer trays (grid/wide) lost their bottom row under the screen edge on the phone (not in
+   emulation). Two-row trays ride the page instead of pinning, with room below, so every answer can always be scrolled into reach. */
+.drill-acts.acts-grid:not([data-done]), .drill-acts.acts-wide:not([data-done]) { position: static; }
+.panel-body:has(.drill-acts.acts-grid:not([data-done]), .drill-acts.acts-wide:not([data-done])) { padding-bottom: 160px !important; }
