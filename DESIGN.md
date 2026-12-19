@@ -79,3 +79,11 @@ No pure black anywhere (gauge O2: at most 8% near-black pixels on any screen). N
 1. `node tools/score/v15-one/check.mjs` (exit 0).
 2. `node tools/table-shots.js` for any table or sizing change: 0 breaks.
 3. Screenshots at 390x844 and 1366x768, judged against this file.
+
+## 8. App icon (official, Levi, 2026-12-19)
+Two raised off-white cards, an **A♠** and a **K♠** (Lilita One ranks and navy `#1a2a4a` suits, a 3-4 px blue-grey bottom edge on each card), fanned and tilted on the canvas gradient (`--bg2` to `--bg`). No gold, no ring, no frame: the cards are the mark. It was the pick of 15 takes (`icons/options-v2/`, `icons/options-v3/`, option a1).
+- **Master**: `icons/master-1024.png` (full-bleed square, no rounded corners; iOS and Android apply their own mask). Source: `icons/options-v3/icons.html` (card `a1`); regenerate with `icons/options-v3/final.cjs`.
+- **Maskable**: `icons/maskable-1024.png` is the same art at 74% on the same background, so an Android circle or squircle mask never clips the cards.
+- **Shipped sizes** (`icons/`): `icon-512`, `icon-192` (manifest "any"), `icon-maskable-512`, `icon-180` / `167` / `152` / `120` (iPhone and iPad apple-touch-icon), `icon-32` / `16` and `favicon.ico` (16/32/48) for browser tabs and the desktop web app. `manifest.webmanifest` and `index.html` link them; `sw.js` precaches them.
+- `theme_color` and `background_color` are `#0e1626` (the canvas), so the splash and the status bar match the icon.
+- Don't redraw it with a new look or logo; to change it, make options, get Levi's pick, then update this section.

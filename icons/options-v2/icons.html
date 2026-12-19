@@ -1,0 +1,72 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Lilita;src:url("../../fonts/LilitaOne-latin.woff2")}
+body{margin:0;background:#222}
+.ic{width:1024px;height:1024px;position:relative;overflow:hidden;font-family:Lilita}
+svg{position:absolute;inset:0}
+.bg{background:radial-gradient(120% 90% at 50% 0%,#2c4476,#1b2b4a 45%,#0e1626 100%)}
+</style>
+<defs></defs>
+<svg width=0 height=0><defs>
+<linearGradient id=g x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#ffe27a"/><stop offset=1 stop-color="#f2b21f"/></linearGradient>
+<linearGradient id=n x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#2b4170"/><stop offset=1 stop-color="#1a2a4a"/></linearGradient>
+<radialGradient id=f cx=.5 cy=.4 r=.7><stop offset=0 stop-color="#2560bd"/><stop offset=.55 stop-color="#1d56a8"/><stop offset=1 stop-color="#0f2c62"/></radialGradient>
+<path id=spade d="M512 150C440 270 250 380 250 560C250 680 340 740 430 710C455 702 470 690 480 678C478 740 458 800 410 850L614 850C566 800 546 740 544 678C554 690 569 702 594 710C684 740 774 680 774 560C774 380 584 270 512 150Z"/>
+<path id=heart d="M512 800C300 640 210 520 210 400C210 310 280 250 360 250C430 250 480 290 512 350C544 290 594 250 664 250C744 250 814 310 814 400C814 520 724 640 512 800Z"/>
+</defs></svg>
+
+<!-- 1 Gold spade -->
+<div class="ic bg" id=i1><svg viewBox="0 0 1024 1024">
+
+<use href="#spade" y=26 fill="#b38a1c"/><use href="#spade" y=26 fill="#8a6410" transform="translate(0 14)" opacity=.0 />
+<use href="#spade" fill="url(#g)" stroke="#ffeaa0" stroke-width=0 />
+<ellipse cx=430 cy=400 rx=60 ry=100 fill="#fff" opacity=.28 transform="rotate(28 430 400)"/>
+</svg></div>
+
+<!-- 2 Chip -->
+<div class="ic bg" id=i2><svg viewBox="0 0 1024 1024">
+<circle cx=512 cy=560 r=400 fill="#0a1120"/>
+<circle cx=512 cy=530 r=400 fill="#22345a"/>
+<g transform="translate(512 530)">
+ <circle r=400 fill="#f4f6fb"/>
+ <rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(0)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(45)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(90)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(135)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(180)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(225)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(270)"/><rect x="-45" y="-400" width="90" height="120" rx="14" fill="#2b4170" transform="rotate(315)"/>
+ <circle r=300 fill="url(#n)" stroke="url(#g)" stroke-width=22 />
+ <circle r=255 fill="none" stroke="#ffd75e" stroke-width=5 stroke-dasharray="3 22" stroke-linecap=round />
+ <g transform="translate(-512 -530) translate(512 540) scale(.72) translate(-512 -520)"><use href="#spade" y=26 fill="#b38a1c"/><use href="#spade" fill="url(#g)"/></g>
+</g>
+
+</svg></div>
+
+<!-- 3 AK cards -->
+<div class="ic bg" id=i3><svg viewBox="0 0 1024 1024">
+
+<g transform="rotate(-14 400 600)">
+ <rect x=170 y=190 width=420 height=600 rx=44 fill="#8fa0c4" transform="translate(0 16)"/>
+ <rect x=170 y=190 width=420 height=600 rx=44 fill="#f4f6fb"/>
+ <text x=380 y=570 font-size=420 text-anchor=middle fill="#1a2a4a">A</text>
+ </g>
+<g transform="rotate(12 640 600)">
+ <rect x=440 y=230 width=420 height=600 rx=44 fill="#8fa0c4" transform="translate(0 16)"/>
+ <rect x=440 y=230 width=420 height=600 rx=44 fill="#f4f6fb"/>
+ <text x=650 y=610 font-size=420 text-anchor=middle fill="#c7334a">K</text>
+ </g>
+</svg></div>
+
+<!-- 4 Felt table + gold hole spade -->
+<div class="ic" id=i4 style="background:#0b1730"><svg viewBox="0 0 1024 1024">
+<rect width=1024 height=1024 fill="url(#f)"/>
+<rect x=90 y=90 width=844 height=844 rx=380 fill="none" stroke="#ffd75e" stroke-width=8 opacity=.8 />
+<circle cx=512 cy=500 r=330 fill="#0b1730"/>
+<circle cx=512 cy=480 r=330 fill="#16233f" stroke="url(#g)" stroke-width=18 />
+<g transform="translate(512 480) scale(.62) translate(-512 -500)"><use href="#spade" y=30 fill="#b38a1c"/><use href="#spade" fill="url(#g)"/></g>
+</svg></div>
+
+<!-- 5 Coach face -->
+<div class="ic bg" id=i5><svg viewBox="0 0 1024 1024">
+<circle cx=512 cy=555 r=400 fill="#0a1120"/>
+<circle cx=512 cy=525 r=400 fill="#e9eefb"/>
+<clipPath id=cc><circle cx=512 cy=525 r=368 /></clipPath>
+<image href="../../img/faces/you.webp" x=144 y=157 width=736 height=736 clip-path="url(#cc)"/>
+<g transform="translate(790 790)"><circle r=135 cy=14 fill="#b38a1c"/><circle r=135 fill="url(#g)" stroke="#241a00" stroke-opacity=0 />
+<g transform="scale(.2) translate(-512 -500)"><use href="#spade" fill="#241a00"/></g></g>
+</svg></div>

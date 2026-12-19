@@ -1,0 +1,84 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Lilita;src:url("../../fonts/LilitaOne-latin.woff2")}
+body{margin:0;background:#222}
+.ic{width:1024px;height:1024px;position:relative;overflow:hidden;font-family:Lilita}
+.ic svg{position:absolute;inset:0}
+.bg{background:radial-gradient(120% 90% at 50% 0%,#2c4476,#1b2b4a 45%,#0e1626 100%)}
+</style>
+<svg width=0 height=0><defs>
+<linearGradient id=g x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#ffe27a"/><stop offset=1 stop-color="#f2b21f"/></linearGradient>
+<linearGradient id=n x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#2f4678"/><stop offset=1 stop-color="#1a2a4a"/></linearGradient>
+<radialGradient id=f cx=.5 cy=.4 r=.75><stop offset=0 stop-color="#2560bd"/><stop offset=.55 stop-color="#1d56a8"/><stop offset=1 stop-color="#0f2c62"/></radialGradient>
+<radialGradient id=sheen cx=.3 cy=.2 r=.9><stop offset=0 stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id=glow cx=.5 cy=.5 r=.5><stop offset=0 stop-color="#ffd75e" stop-opacity=".45"/><stop offset="1" stop-color="#ffd75e" stop-opacity="0"/></radialGradient>
+<path id=spade d="M512 150C440 270 250 380 250 560C250 680 340 740 430 710C455 702 470 690 480 678C478 740 458 800 410 850L614 850C566 800 546 740 544 678C554 690 569 702 594 710C684 740 774 680 774 560C774 380 584 270 512 150Z"/>
+<path id=heart d="M512 800C300 640 210 520 210 400C210 310 280 250 360 250C430 250 480 290 512 350C544 290 594 250 664 250C744 250 814 310 814 400C814 520 724 640 512 800Z"/>
+</defs></svg>
+<div id=root></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const sp=(x,y,s,fill,extra='')=>`<g transform="translate(${x} ${y}) scale(${s}) translate(-512 -500)" ${extra}><use href="#spade" fill="${fill}"/></g>`;
+const ht=(x,y,s,fill)=>`<g transform="translate(${x} ${y}) scale(${s}) translate(-512 -525)"><use href="#heart" fill="${fill}"/></g>`;
+const shade=(c,k)=>{const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(r)},${f(g)},${f(b)})`};
+// face-on chip
+function chip(cx,cy,R,body,ring,mark,notch='#f4f6fb'){
+ let s=`<circle cx=${cx} cy=${cy+R*.07} r=${R} fill="#0a1120"/><g transform="translate(${cx} ${cy})"><circle r=${R} fill="${notch}"/>`;
+ for(let a=0;a<8;a++)s+=`<rect x=${-R*.11} y=${-R} width=${R*.22} height=${R*.3} rx=${R*.03} fill="${body}" transform="rotate(${a*45})"/>`;
+ s+=`<circle r=${R} fill="none" stroke="#fff" stroke-opacity=.25 stroke-width=${R*.02} />`;
+ s+=`<circle r=${R*.75} fill="${body}" stroke="${ring}" stroke-width=${R*.055} /><circle r=${R*.64} fill="none" stroke="${ring}" stroke-opacity=.7 stroke-width=${R*.012} stroke-dasharray="${R*.01} ${R*.055}" stroke-linecap=round /></g>`;
+ s+=mark(cx,cy,R);
+ s+=`<circle cx=${cx} cy=${cy} r=${R} fill="url(#sheen)"/>`;
+ return s;}
+// 3/4 stack. colors bottom->top
+function stack(cx,baseY,rx,ry,th,cols,topMark){
+ let s='';const n=cols.length;
+ s+=`<ellipse cx=${cx} cy=${baseY+ry*.35} rx=${rx*1.12} ry=${ry*1.1} fill="#0a1120" opacity=.6 />`;
+ cols.forEach((c,i)=>{const yb=baseY-i*th, yt=yb-th;
+  s+=`<path d="M${cx-rx} ${yt} L${cx-rx} ${yb} A${rx} ${ry} 0 0 0 ${cx+rx} ${yb} L${cx+rx} ${yt} Z" fill="${shade(c,.78)}"/>`;
+  const N=9;for(let k=0;k<N;k++){const a0=Math.PI*(k+.28)/N,a1=Math.PI*(k+.72)/N;
+   const p=(a,y)=>`${cx-rx*Math.cos(a)} ${y+ry*Math.sin(a)}`;
+   s+=`<path d="M${p(a0,yt)} L${p(a1,yt)} L${p(a1,yb)} L${p(a0,yb)} Z" fill="#f4f6fb"/>`;}
+  if(i<n-1) s+=`<ellipse cx=${cx} cy=${yt} rx=${rx} ry=${ry} fill="${c}" />`;
+ });
+ const yt=baseY-(n-1)*th-th,c=cols[n-1];
+ s+=`<ellipse cx=${cx} cy=${yt} rx=${rx} ry=${ry} fill="${c}"/><ellipse cx=${cx} cy=${yt} rx=${rx*.82} ry=${ry*.82} fill="none" stroke="#f4f6fb" stroke-width=${rx*.03} />`;
+ s+=`<ellipse cx=${cx-rx*.25} cy=${yt-ry*.3} rx=${rx*.5} ry=${ry*.25} fill="#fff" opacity=.18 />`;
+ if(topMark)s+=topMark(cx,yt,rx,ry);
+ return s;}
+// card
+function card(x,y,w,h,rot,rank,suit,col,opt={}){
+ const r=w*.1,edge=opt.edge||'#8fa0c4',cr=opt.rim;
+ let s=`<g transform="rotate(${rot} ${x+w/2} ${y+h/2})">`;
+ s+=`<rect x=${x} y=${y+w*.04} width=${w} height=${h} rx=${r} fill="${edge}"/><rect x=${x} y=${y} width=${w} height=${h} rx=${r} fill="${opt.face||'#f4f6fb'}" ${cr?`stroke="${cr}" stroke-width=${w*.03}`:''} />`;
+ s+=`<text x=${x+w*.5} y=${y+h*.6} font-size=${w*.7} text-anchor=middle fill="${col}">${rank}</text>`;
+ s+=`<text x=${x+w*.13} y=${y+h*.18} font-size=${w*.2} fill="${col}">${rank}</text>`;
+ s+=suit(x+w*.5,y+h*.8,w*.0011,col);
+ return s+'</g>';}
+const S_=(x,y,k,c)=>sp(x,y,k*.55,c), H_=(x,y,k,c)=>ht(x,y,k*.55,c);
+const NAVY='#1a2a4a',RED='#c7334a';
+const spadeMark=(c)=>(x,y,R)=>sp(x,y+R*.03,R/1000*1.05*1,c);
+const goldSpadeMark=(x,y,R)=>sp(x,y+R*.04,R/950,'#b38a1c')+sp(x,y-R*.02,R/950,'url(#g)');
+const navySpadeMark=(x,y,R)=>sp(x,y,R/950,NAVY);
+const D=[];
+// ---- chips ----
+D.push(['c1','bg',chip(512,520,400,'url(#n)','url(#g)',goldSpadeMark)]);
+D.push(['c2','bg',`<circle cx=512 cy=520 r=470 fill="url(#glow)"/>`+chip(512,520,390,'url(#g)','#fff4c4',navySpadeMark,'#1a2a4a')]);
+D.push(['c3','bg',chip(512,520,400,RED,'#f4f6fb',(x,y,R)=>sp(x,y+R*.04,R/950,'#8c1f33')+sp(x,y-R*.02,R/950,'#f4f6fb'))]);
+D.push(['c4','bg',stack(512,820,300,92,64,['#2b4170','#c7334a','#6d3fe0','#2b4170','#0f7f78','#c7334a','#6d3fe0','#2b4170','#c7334a','#ffd75e','#1a2a4a'],(x,y,rx,ry)=>`<g transform="translate(${x} ${y}) scale(1 .31)">`+sp(0,0,rx/1100,'#ffd75e')+`</g>`)]);
+const s5=(x,b,cols,m)=>stack(x,b,170,54,40,cols);
+D.push(['c5','bg','<g transform="translate(512 470) scale(1.12) translate(-512 -470)">'+
+ stack(250,790,150,48,36,['#2b4170','#2b4170','#2b4170','#2b4170'])+
+ stack(512,860,170,54,38,['#c7334a','#c7334a','#c7334a','#c7334a','#c7334a','#c7334a','#c7334a'])+
+ stack(774,790,150,48,36,['#6d3fe0','#6d3fe0','#6d3fe0'])+
+ stack(400,930,140,44,34,['#ffd75e','#ffd75e','#ffd75e','#ffd75e','#ffd75e'])+'</g>'
+]);
+// ---- AK ----
+D.push(['a1','bg',card(100,200,430,610,-13,'A',S_,NAVY)+card(480,230,430,610,11,'K',S_,NAVY)]);
+D.push(['a2','felt',`<rect width=1024 height=1024 fill="url(#f)"/><rect x=70 y=70 width=884 height=884 rx=400 fill="none" stroke="#ffd75e" stroke-width=8 opacity=.7 />`+card(150,200,420,600,-12,'A',S_,NAVY)+card(450,230,420,600,10,'K',H_,RED)]);
+D.push(['a3','bg',`<circle cx=512 cy=520 r=470 fill="url(#glow)"/>`+card(100,200,430,610,-13,'A',S_,NAVY,{rim:'#ffd75e',edge:'#b38a1c'})+card(480,230,430,610,11,'K',S_,NAVY,{rim:'#ffd75e',edge:'#b38a1c'})]);
+D.push(['a4','bg',card(240,150,540,740,-8,'AK',S_,NAVY,{face:'url(#g)',edge:'#b38a1c'}).replace('font-size="'+(540*.7)+'"','font-size="'+(540*.58)+'"')]);
+D.push(['a5','bg',card(110,170,400,560,-15,'A',H_,RED)+card(400,150,400,560,5,'K',H_,RED)+chip(700,740,210,'url(#n)','url(#g)',goldSpadeMark)]);
+const root=document.getElementById('root');
+D.forEach(([id,cls,svg])=>{const d=document.createElement('div');d.className='ic '+(cls=='bg'?'bg':'');d.id=id;d.innerHTML=`<svg viewBox="0 0 1024 1024">${svg}</svg>`;root.appendChild(d);});
+</script>

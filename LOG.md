@@ -4,6 +4,9 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-19 App icon (v153)
+- New official app icon: A♠ K♠ cards on navy (DESIGN.md section 8). All sizes regenerated in `icons/` (512/192/maskable-512, apple-touch 180/167/152/120, favicon 16/32 + .ico), manifest + index.html + sw.js precache updated, theme-color `#0e1626`. Old black/gold icons replaced. iPhone home-screen icons only refresh on re-add; Android and desktop on next install/update. Omarchy desktop web app: reinstall with `omarchy-webapp-install` (see below) to pick up the new icon.
+
 ## 2026-12-19 Dollars at his stake
 - Levi plays 0.01/0.02 on ClubWPT. `bbUsd()` in js/app.js: My big blind if set, else $0.02 when Stakes = 0.01/0.02 (micro). Console P&L reads "-$6.25 · -312.7 BB", top bar "Down $6.25 this week" (shot via tools/score/v17-console/runs/micro-shot.mjs). v17-console quick 28/28, winrate-test 18/18, road-test ok.
 
