@@ -75,3 +75,6 @@ The table's rake cap is a setting keyed by stake (Settings > Stakes, shown at th
 | 0.20/0.50 and up | 4 BB | `mid` |
 
 `js/app.js` `RAKE_CAP_BB` / `rakeCapBB()`; the table engine and poolbr read the cap from the game (`spot.rake`), so every live "vs this table" answer follows it. The baked drills, items and lessons are priced at the default 6 BB (`tools/build-club-drills.js`, `build-club-post-items.js`, `club-post-lessons.js`, `club-lessons.js`). The preflop pool solves and the pool gauges (`tools/score/v7/pool-config.js`, `pool-sim.js`) still use 8 BB: the cap only touches pots past 120 BB, and those solves are not rebuilt in this lane.
+
+## His stake (Levi, 2026-12-19)
+He plays **0.01/0.02** on ClubWPT for now. The app's `micro` stake (Settings > Stakes) is this game: rake cap 20 BB, and the console shows dollars at $0.02 a big blind unless Settings > My big blind says otherwise.

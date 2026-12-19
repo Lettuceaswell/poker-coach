@@ -113,6 +113,7 @@ function save() {
 const isClub = () => settings.table === 'clubwpt';
 const RAKE_CAP_BB = { micro: 20, low: 6, mid: 4 }; /* D12 (2026-12-18): micro 0.40 cap at 0.01/0.02 = 20 BB (S01, worldpokerdeals 2026-11-13) */ // 0.01/0.02 · 0.02/0.05-0.10/0.20 · 0.20/0.50 and up
 const rakeCapBB = () => RAKE_CAP_BB[settings.stake] ?? RAKE_CAP_BB.low;
+const bbUsd = () => settings.stakeUsd || (settings.stake === 'micro' ? 0.02 : null); /* Levi 2026-12-19: he plays 0.01/0.02 on ClubWPT; dollars follow the stake unless My big blind is set */
 const newGame = () => new Game(isClub() ? { sb: SB, bb: BB, rake: { pct: 0.05, capBB: rakeCapBB() } } : { sb: SB, bb: BB });
 const botFor = (taken) => (isClub() ? clubSeat(taken) : makeBot(taken)); // ClubWPT: returning regulars (js/roster.js)
 let game = newGame();
@@ -2969,7 +2970,7 @@ function paintLeakCard(wr) {
 function paintPlayTile(scope) {
   $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}‑Max` : settings.seats === 6 ? '6‑Max Cash' : `${settings.seats}‑Handed Cash`; // R1 B-066: non-breaking hyphen
   const sess = LEDGER.summary({ scope, window: 'session', since: session.t0 }), all = LEDGER.summary({ scope });
-  const res = resultsText(all.winrate, settings.stakeUsd || null), recap = recapText(sess);
+  const res = resultsText(all.winrate, bbUsd()), recap = recapText(sess);
   const sub = $('modeSub');
   sub.innerHTML = '';
   const line = (cls, txt, attr) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; if (attr) s.setAttribute(attr, ''); sub.appendChild(s); };
@@ -3119,7 +3120,7 @@ desk = installDesk({
 desk.sync();
 cons = installConsole({
   now: nowMs, road: roadNow, step: roadStep, goalName, isoWeek: RU.isoWeek, streak: () => streakDays(), lit: () => practicedToday(),
-  today: () => (isClub() ? clubTodayState() : null), usd: () => settings.stakeUsd || null, tableName: () => (isClub() ? `ClubWPT ${settings.seats}-max` : `${settings.seats}-max cash`),
+  today: () => (isClub() ? clubTodayState() : null), usd: () => bbUsd(), tableName: () => (isClub() ? `ClubWPT ${settings.seats}-max` : `${settings.seats}-max cash`),
   go: (st) => { markClubMoments(); closePanel(); st.go(); },
   openRival, openProgress: () => openProgress(), openLeaks: () => openLeaks(),
 });

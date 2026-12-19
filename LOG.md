@@ -4,6 +4,9 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-19 Dollars at his stake
+- Levi plays 0.01/0.02 on ClubWPT. `bbUsd()` in js/app.js: My big blind if set, else $0.02 when Stakes = 0.01/0.02 (micro). Console P&L reads "-$6.25 · -312.7 BB", top bar "Down $6.25 this week" (shot via tools/score/v17-console/runs/micro-shot.mjs). v17-console quick 28/28, winrate-test 18/18, road-test ok.
+
 ## 2026-12-18 Console swing 4: the business view (ROADMAP F, v149)
 - "Am I winning?" tile is now Profit and loss (all-time chips, last session / this week when they differ, the v146 expected rate once 3 spots are measured); weekly bottom line in the top bar ("Down 312.7 BB in chips this week"); dollars when Settings > My big blind is set (off in the seed); no hourly rate until hands/hour at his real table is known. Rating goal = the next rung above him (fixes "Goal 1450" at 1653). Gauge: C2 5/5/5, C3 7/7/7. Measurement check (runs/measure-winning): a winning store also scores 7, so the ceiling is the design.
 
