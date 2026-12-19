@@ -1,0 +1,531 @@
+{
+ "label": "v142-baseline",
+ "date": "2026-12-19T01:57:57.680Z",
+ "rows": [
+  {
+   "id": "C1",
+   "where": "1920x1080",
+   "val": "67.1% empty",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "C1",
+   "where": "1440x900",
+   "val": "56.0% empty",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "C1",
+   "where": "1366x768",
+   "val": "49.0% empty",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "where": "1440x900",
+   "val": 1,
+   "pass": true,
+   "note": "CHASE SAM about 6 min -> drill spot: 2 answers"
+  },
+  {
+   "id": "C5",
+   "where": "1920x1080",
+   "val": 0,
+   "pass": true,
+   "note": "green pixels 0.05% (reported, images included)"
+  },
+  {
+   "id": "C5",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": "green pixels 0.08% (reported, images included)"
+  },
+  {
+   "id": "C5",
+   "where": "1366x768",
+   "val": 0,
+   "pass": true,
+   "note": "green pixels 0.10% (reported, images included)"
+  },
+  {
+   "id": "C6",
+   "where": "1920x1080",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "C6",
+   "where": "1440x900",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "C6",
+   "where": "1366x768",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "C7",
+   "where": "1440x900",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "C8",
+   "where": "1440x900",
+   "val": "n/a",
+   "pass": null,
+   "note": "no [data-ticker]; pricing module agrees with the raw store: true"
+  },
+  {
+   "id": "G1",
+   "where": "1920x1080",
+   "val": {
+    "font": 100,
+    "dark": 0,
+    "lav": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "where": "1440x900",
+   "val": {
+    "font": 100,
+    "dark": 0,
+    "lav": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "where": "1366x768",
+   "val": {
+    "font": 100,
+    "dark": 0,
+    "lav": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G2",
+   "where": "all",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G3",
+   "where": "1440x900",
+   "val": {
+    "flop": true,
+    "dockedCoach": true,
+    "key": "C",
+    "keyWorks": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G4",
+   "where": "1440x900",
+   "val": {
+    "tiles": 0,
+    "consoleH": 0,
+    "stripH": 0
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "where": "1920x1080",
+   "val": 0,
+   "pass": true,
+   "note": "#dk-hands 844/411"
+  },
+  {
+   "id": "G5",
+   "where": "1440x900",
+   "val": 0,
+   "pass": true,
+   "note": "#dk-hands 844/231"
+  },
+  {
+   "id": "G5",
+   "where": "1366x768",
+   "val": 0,
+   "pass": true,
+   "note": "#dk-hands 844/99"
+  },
+  {
+   "id": "G6",
+   "where": "1920x1080",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "G6",
+   "where": "1440x900",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "G6",
+   "where": "1366x768",
+   "val": "n/a",
+   "pass": null,
+   "note": "no console"
+  },
+  {
+   "id": "G7",
+   "where": "1920x1080",
+   "val": "11px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "where": "1440x900",
+   "val": "11px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "where": "1366x768",
+   "val": "11px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G8",
+   "where": "390x844",
+   "val": 0,
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "G9a",
+   "where": "v13-face H",
+   "val": "0 H fails",
+   "pass": true,
+   "note": " (bar: <= 0, the v142 baseline)"
+  },
+  {
+   "id": "G9b",
+   "where": "table-shots",
+   "val": {
+    "8p": 0,
+    "8p-after": 3,
+    "6p": 15
+   },
+   "pass": true,
+   "note": "bar 8p <= 0, 8p-after <= 3; load 0.76"
+  }
+ ],
+ "notes": [
+  "no [data-console]: measured the current desktop home"
+ ],
+ "errs": [],
+ "key": {
+  "winning": {
+   "hands": 43,
+   "net": -312.7,
+   "winrate": {
+    "n": 43,
+    "per100": -727.2,
+    "lo": -1664.2,
+    "hi": 209.7,
+    "buyins": -7.27,
+    "buyinsLo": -16.64,
+    "buyinsHi": 2.1,
+    "sure": "not yet"
+   },
+   "graded": 51,
+   "right": 37,
+   "mistakes": 14,
+   "bbLost": 333,
+   "per100Hands": 774.4
+  },
+  "topLeaks": [
+   {
+    "id": "club-post-light-call",
+    "words": "You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+    "bbPer100Hands": 195.5,
+    "perSpot": 862.7,
+    "n": 11,
+    "m": 2,
+    "early": false
+   },
+   {
+    "id": "club-post-over-fold",
+    "words": "You fold to flop and turn bets too often. When the price is small for your hand, call.",
+    "bbPer100Hands": 347.7,
+    "perSpot": 2135.7,
+    "n": 7,
+    "m": 2,
+    "early": true
+   },
+   {
+    "id": "club-post-big-hand-check",
+    "words": "You bet your very strong hands at the wrong size.",
+    "bbPer100Hands": 130,
+    "perSpot": 798.6,
+    "n": 7,
+    "m": 4,
+    "early": true
+   },
+   {
+    "id": "club-post-thin-value",
+    "words": "You bet the wrong size with one pair heads-up. Bet small so worse hands call.",
+    "bbPer100Hands": 47,
+    "perSpot": 288.6,
+    "n": 7,
+    "m": 3,
+    "early": true
+   },
+   {
+    "id": "club-post-no-bluff-station",
+    "words": "You bluff when a calling station is in the hand. They call too often for a bluff to work.",
+    "bbPer100Hands": 14.7,
+    "perSpot": 78.8,
+    "n": 8,
+    "m": 3,
+    "early": true
+   }
+  ],
+  "nextTime": "fix for the top leak: You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+  "rating": {
+   "track": "table (vs this table)",
+   "now": 1271,
+   "band": 83,
+   "entries": 37,
+   "start": 1500,
+   "peak": 1733,
+   "last5": [
+    1309,
+    1282,
+    1297,
+    1287,
+    1271
+   ],
+   "balanced": null
+  },
+  "checkups": [
+   {
+    "wk": "2026-W51",
+    "n": 20,
+    "ok": 9,
+    "lossBB": 277.5
+   }
+  ],
+  "daysPlayed": [
+   "2026-12-17"
+  ],
+  "nextStepOnScreen": [
+   "CHASE SAM about 6 min"
+  ]
+ },
+ "c8": {
+  "v1": {
+   "items": null,
+   "raw": {
+    "club-post-big-hand-check": {
+     "n": 7,
+     "loss": 55.9
+    },
+    "club-post-over-fold": {
+     "n": 7,
+     "loss": 149.5
+    },
+    "club-post-other": {
+     "n": 4,
+     "loss": 7.5
+    },
+    "club-post-light-call": {
+     "n": 11,
+     "loss": 94.9
+    },
+    "club-post-mw-cbet": {
+     "n": 4,
+     "loss": 0
+    },
+    "club-post-no-bluff-station": {
+     "n": 8,
+     "loss": 6.3
+    },
+    "club-post-thin-value": {
+     "n": 7,
+     "loss": 20.2
+    },
+    "club-post-call-maniac": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-river-call": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-pot-control": {
+     "n": 1,
+     "loss": 0
+    }
+   }
+  },
+  "v2": {
+   "items": null,
+   "raw": {
+    "club-post-big-hand-check": {
+     "n": 7,
+     "loss": 55.9
+    },
+    "club-post-over-fold": {
+     "n": 7,
+     "loss": 109.5
+    },
+    "club-post-other": {
+     "n": 4,
+     "loss": 7.5
+    },
+    "club-post-light-call": {
+     "n": 11,
+     "loss": 124.9
+    },
+    "club-post-mw-cbet": {
+     "n": 4,
+     "loss": 0
+    },
+    "club-post-no-bluff-station": {
+     "n": 8,
+     "loss": 6.3
+    },
+    "club-post-thin-value": {
+     "n": 7,
+     "loss": 20.2
+    },
+    "club-post-call-maniac": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-river-call": {
+     "n": 1,
+     "loss": 0
+    },
+    "club-post-pot-control": {
+     "n": 1,
+     "loss": 0
+    }
+   }
+  },
+  "m1": {
+   "club-post-fold-river": null,
+   "club-post-no-bluff-station": 78.8,
+   "club-post-thin-value": 288.6,
+   "club-post-mw-cbet": 0,
+   "club-post-call-maniac": 0,
+   "club-post-pot-control": 0,
+   "club-post-light-call": 862.7,
+   "club-post-over-fold": 2135.7
+  },
+  "m2": {
+   "club-post-fold-river": null,
+   "club-post-no-bluff-station": 78.8,
+   "club-post-thin-value": 288.6,
+   "club-post-mw-cbet": 0,
+   "club-post-call-maniac": 0,
+   "club-post-pot-control": 0,
+   "club-post-light-call": 1135.5,
+   "club-post-over-fold": 1564.3
+  },
+  "modAgree": true
+ },
+ "home": {
+  "1920x1080": {
+   "console": false,
+   "greens": [],
+   "fontShare": 1,
+   "badFont": [],
+   "lav": 0,
+   "minPx": 11,
+   "minAt": "New",
+   "pageScroll": 0,
+   "clipped": null,
+   "scrollers": [
+    "#dk-hands 844/411"
+   ],
+   "c6": null,
+   "phase": null,
+   "hero": null,
+   "cells": null,
+   "nextSteps": [
+    "CHASE SAM about 6 min"
+   ],
+   "space": 0.6707407407407407,
+   "dark": 0.000041956018518518515,
+   "greenPx": 0.0005150462962962963
+  },
+  "1440x900": {
+   "console": false,
+   "greens": [],
+   "fontShare": 1,
+   "badFont": [],
+   "lav": 0,
+   "minPx": 11,
+   "minAt": "New",
+   "pageScroll": 0,
+   "clipped": null,
+   "scrollers": [
+    "#dk-hands 844/231"
+   ],
+   "c6": null,
+   "phase": null,
+   "hero": null,
+   "cells": null,
+   "nextSteps": [
+    "CHASE SAM about 6 min"
+   ],
+   "space": 0.5604938271604938,
+   "dark": 0.00006404320987654321,
+   "greenPx": 0.0008233024691358025
+  },
+  "1366x768": {
+   "console": false,
+   "greens": [],
+   "fontShare": 1,
+   "badFont": [],
+   "lav": 0,
+   "minPx": 11,
+   "minAt": "New",
+   "pageScroll": 0,
+   "clipped": null,
+   "scrollers": [
+    "#dk-hands 844/99"
+   ],
+   "c6": null,
+   "phase": null,
+   "hero": null,
+   "cells": null,
+   "nextSteps": [
+    "CHASE SAM about 6 min"
+   ],
+   "space": 0.4904221571498292,
+   "dark": 0.00007720991947291362,
+   "greenPx": 0.0010485297706198146
+  }
+ }
+}
