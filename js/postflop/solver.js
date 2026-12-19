@@ -332,7 +332,7 @@ function setup(input, countOnly) {
 // ------------------------------------------------------------ tree build ---
 
 function genActions(ctx, P, stack, puts, me, nBets, nBoard = 0) {
-  const S = ctx.sizes;
+  const S0 = ctx.sizes, S = (S0.byBoard && S0.byBoard[nBoard]) ? { ...S0, ...S0.byBoard[nBoard] } : S0; /* E018: sizes.byBoard = { [boardLen]: partial sizes } (opt-in per-street menu, e.g. a lighter river) */
   const my = puts[me], opp = puts[1 - me];
   const remaining = stack - my;
   const acts = [];
