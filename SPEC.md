@@ -626,6 +626,20 @@ Focus: Levi's "Your account, your face, your friends". Decided before the round:
 Direction answers (judge's leans): a friend sees your face, stage ring and tape by default; rating and leaks only if you switch them on. Accounts on the PC server through the Funnel come by invite link only. Player faces come from their own painted sheet, never a bot's face.
 Rejected: none. Others in the cellar (taste-team/ledger.md).
 
+## Taste-Team round 7 (2026-12-18; taste-team/rounds/round-07/)
+Focus: Levi's desktop backtrack: "a new fresh take on a Management console/dashboard ... frictionless legibility and have more available than what we currently see ... They should feel like a hustler and an expert strategist or optimizer. It should be dopamine maxxed." Backtrack point (taste-team/rounds/round-07/BACKTRACK.md): the desktop concept "phone app + side panes" (desk.js, fd57457c) is thrown out; old state at tag pre-console-backtrack-2026-12-18. Levi: backtrack go, and "I approve all, I'm in support of ambition here." Build order as the head judge set it.
+1. **I-683 Grid, Flag, Debrief** (F): the console frame. One fixed grid at >=1000x600 (4x3 at 1920, 3x2 + hero at 1366) with a hero slot top-centre; the phase comes from the last graded decision's time plus the clock: GRID (before a session), FLAG (within an hour after), DEBRIEF (first open after 5 a.m.). Only the hero swaps; every tile keeps its own cell. No "during" phase. I-682 (the table slides in, console folds to a strip, numbers fly home on Esc) is its second slice.
+2. **I-608 The Ticker Tape** (F/C): a strip of the 8 leak types across the top, each priced in BB per 100 of that leak's decisions, with the last visit's value stored beside it; cheaper = gold ▼, pricier = red ▲; labelled "vs this table".
+3. **I-663 The Undercut Call** (C): under the next rival: sessions to pass, and the same with the priciest leak closed; "too close to call" when the band blurs it; one click starts that drill.
+4. **I-639 The Neta Case** (F/D): last night's accepted flops (tools/solve9 accept.js), each with his graded decisions on that flop family and their BB cost; a flop with no hands says so; one click deals a hand on it.
+5. **I-641 Pick Your Table First** (C/B): the Mimic run overnight against three line-ups (station-heavy, mixed, reg-heavy); three BB/100 ranges on a Grid-phase card; overlapping ranges say "no clear edge between these".
+6. **I-602 Giant Kills** (F): five framed cards from the rating log: right on first sight, ranked by spot rating minus his rating; a newcomer enters only by beating the fifth; each opens the replay.
+7. **I-629 Make The Book** (B): he drags a marker under a regular's face to call one pool number (first: the station's river fold rate); stored with its date; graded when the next profile-card batch arrives.
+8. **I-671 Leak Chains** (wildcard, C): "after A, B follows at N x your normal rate" pairs from the ledger, shown only when the pattern clears its band; a single arrow card in the Debrief phase.
+Direction answers (judge's leans): the frame is Grid / Flag / Debrief; Make The Book asks only when a new profile-card batch is due.
+Console colours: up = gold, down = red; green stays the coach's pick only.
+Rejected: none. Others in the cellar (taste-team/ledger.md); I-682 Box Box ripens as the frame's second slice.
+
 ## Learning aids audit (Levi playtest, 2026-12-17)
 All optional aids now sit together in Settings under "Learning aids (optional)". Verdicts:
 - Coach answer (Always / After I act / Off): KEEP. The core feedback loop (immediate, specific feedback).
