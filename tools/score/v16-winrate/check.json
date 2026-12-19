@@ -1,0 +1,244 @@
+{
+ "hands": 400000,
+ "rows": [
+  {
+   "p": {},
+   "abs": {
+    "bb100": 34.77,
+    "ci95": 7.93
+   },
+   "diffVsPerfect": {
+    "bb100": 0,
+    "ci95": 0
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.659,
+    "club-post-no-bluff-station": 0.629,
+    "club-post-thin-value": 0.087,
+    "club-post-mw-cbet": 0.772,
+    "club-post-call-maniac": 0.031,
+    "club-post-pot-control": 0.356,
+    "iso-raise": 0.029
+   },
+   "abs": {
+    "bb100": 20.92,
+    "ci95": 8.13
+   },
+   "diffVsPerfect": {
+    "bb100": -13.86,
+    "ci95": 2.48
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.973,
+    "club-post-no-bluff-station": 0.463,
+    "club-post-thin-value": 0.591,
+    "club-post-mw-cbet": 0.355,
+    "club-post-call-maniac": 0.294,
+    "club-post-pot-control": 0.515,
+    "iso-raise": 0.918
+   },
+   "abs": {
+    "bb100": 17.87,
+    "ci95": 7.99
+   },
+   "diffVsPerfect": {
+    "bb100": -16.91,
+    "ci95": 2.65
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.79,
+    "club-post-no-bluff-station": 0.877,
+    "club-post-thin-value": 0.298,
+    "club-post-mw-cbet": 0.429,
+    "club-post-call-maniac": 0.787,
+    "club-post-pot-control": 0.924,
+    "iso-raise": 0.897
+   },
+   "abs": {
+    "bb100": 14.33,
+    "ci95": 8.06
+   },
+   "diffVsPerfect": {
+    "bb100": -20.45,
+    "ci95": 3.14
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.963,
+    "club-post-no-bluff-station": 0.285,
+    "club-post-thin-value": 0.716,
+    "club-post-mw-cbet": 0.658,
+    "club-post-call-maniac": 0.371,
+    "club-post-pot-control": 0.859,
+    "iso-raise": 0.953
+   },
+   "abs": {
+    "bb100": 12.26,
+    "ci95": 8.09
+   },
+   "diffVsPerfect": {
+    "bb100": -22.51,
+    "ci95": 3.2
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.497,
+    "club-post-no-bluff-station": 0.96,
+    "club-post-thin-value": 0.862,
+    "club-post-mw-cbet": 0.027,
+    "club-post-call-maniac": 0.554,
+    "club-post-pot-control": 0.599,
+    "iso-raise": 0.047
+   },
+   "abs": {
+    "bb100": 20.98,
+    "ci95": 7.95
+   },
+   "diffVsPerfect": {
+    "bb100": -13.8,
+    "ci95": 2.45
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.892,
+    "club-post-no-bluff-station": 0.86,
+    "club-post-thin-value": 0.294,
+    "club-post-mw-cbet": 0.986,
+    "club-post-call-maniac": 0.228,
+    "club-post-pot-control": 0.133,
+    "iso-raise": 0.957
+   },
+   "abs": {
+    "bb100": 16.16,
+    "ci95": 8.02
+   },
+   "diffVsPerfect": {
+    "bb100": -18.61,
+    "ci95": 2.73
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.59,
+    "club-post-no-bluff-station": 0.872,
+    "club-post-thin-value": 0.102,
+    "club-post-mw-cbet": 0.696,
+    "club-post-call-maniac": 0.278,
+    "club-post-pot-control": 0.543,
+    "iso-raise": 0.673
+   },
+   "abs": {
+    "bb100": 18.2,
+    "ci95": 8.1
+   },
+   "diffVsPerfect": {
+    "bb100": -16.57,
+    "ci95": 2.84
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.493,
+    "club-post-no-bluff-station": 0.624,
+    "club-post-thin-value": 0.454,
+    "club-post-mw-cbet": 0.636,
+    "club-post-call-maniac": 0.974,
+    "club-post-pot-control": 0.12,
+    "iso-raise": 0.036
+   },
+   "abs": {
+    "bb100": 19.73,
+    "ci95": 7.91
+   },
+   "diffVsPerfect": {
+    "bb100": -15.04,
+    "ci95": 2.51
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.236,
+    "club-post-no-bluff-station": 0.285,
+    "club-post-thin-value": 0.414,
+    "club-post-mw-cbet": 0.805,
+    "club-post-call-maniac": 0.314,
+    "club-post-pot-control": 0.99,
+    "iso-raise": 0.583
+   },
+   "abs": {
+    "bb100": 15.32,
+    "ci95": 8.15
+   },
+   "diffVsPerfect": {
+    "bb100": -19.46,
+    "ci95": 3.23
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.027,
+    "club-post-no-bluff-station": 0.33,
+    "club-post-thin-value": 0.302,
+    "club-post-mw-cbet": 0.552,
+    "club-post-call-maniac": 0.074,
+    "club-post-pot-control": 0.306,
+    "iso-raise": 0.672
+   },
+   "abs": {
+    "bb100": 25.87,
+    "ci95": 8
+   },
+   "diffVsPerfect": {
+    "bb100": -8.9,
+    "ci95": 2.34
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.841,
+    "club-post-no-bluff-station": 0.687,
+    "club-post-thin-value": 0.262,
+    "club-post-mw-cbet": 0.289,
+    "club-post-call-maniac": 0.095,
+    "club-post-pot-control": 0.015,
+    "iso-raise": 0.29
+   },
+   "abs": {
+    "bb100": 25.66,
+    "ci95": 7.96
+   },
+   "diffVsPerfect": {
+    "bb100": -9.12,
+    "ci95": 1.62
+   }
+  },
+  {
+   "p": {
+    "club-post-fold-river": 0.618,
+    "club-post-no-bluff-station": 0.289,
+    "club-post-thin-value": 0.932,
+    "club-post-mw-cbet": 0.868,
+    "club-post-call-maniac": 0.262,
+    "club-post-pot-control": 0.227,
+    "iso-raise": 0.914
+   },
+   "abs": {
+    "bb100": 16.4,
+    "ci95": 7.95
+   },
+   "diffVsPerfect": {
+    "bb100": -18.37,
+    "ci95": 2.79
+   }
+  }
+ ]
+}

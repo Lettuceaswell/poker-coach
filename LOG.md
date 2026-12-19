@@ -22,6 +22,11 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 - **Not yet (next slices):** Stop to a bottom corner; same tray for the old (non-ClubWPT) drills and ladder; the table's own action row only with 0 table-shots breaks (machine load over 20 today).
 - Tests: r1-sessions, run7-mode, rating-ui, warmup, review-shots, keep-result, face-keep, text-shots (5/5, 0 breaks) pass; run6-today 11 fails = the known pre-existing 11.
 
+## 2026-12-18 Am I winning? numbers land (ROADMAP B #9, SPEC I-247, gauge v16-winrate, CACHE v146)
+- The overnight Mimic finished: 4M hands x 8 paired arms + a 400k x 13-arm check. W1 12 of 12 predictions inside the sim (bar 11). W2 missed by 0.02 (2.52 vs 2.5), so the bar stayed put and W0 got 400k more hands on fresh seeds (`tools/winrate/topup-w0.mjs`, pooled 4.4M): 2.40, pass. winrate-test 18/18. Ledger: `tools/score/v16-winrate/LEDGER.md`.
+- `data/winrate.json` now real (with plain `names`), so the Progress card turns on: a fresh account reads "Winning: about +25.6 BB per 100 hands (could be anywhere from +17.7 to +33.5) ... 0 of 7 measured". Each spot he plays 10 times narrows it and names his biggest fix.
+- Steady regular at the model table: +40.65 BB/100. Costliest spot at a 100% miss rate: multiway c-bet 8.41 BB/100.
+
 ## How to check things
 
 | Command | What it checks |

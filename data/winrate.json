@@ -1,6 +1,60 @@
 {
  "v": 1,
- "pending": true,
- "hands": 0,
- "note": "Placeholder until tools/winrate/mimic.js base finishes (gauge v16-winrate). The Progress card stays hidden while hands < 1,000,000."
+ "model": "clubwpt-5759af6b8db0d7cb",
+ "clubModel": 9,
+ "built": "2026-12-19",
+ "hands": 4000000,
+ "note": "vs this table (pool model). The copy plays like a steady regular everywhere except the seven priced spots.",
+ "w0": {
+  "bb100": 40.65,
+  "ci95": 2.4,
+  "hands": 4400000
+ },
+ "cost": {
+  "club-post-fold-river": {
+   "bb100": 5.61,
+   "ci95": 0.17
+  },
+  "club-post-no-bluff-station": {
+   "bb100": 0.55,
+   "ci95": 0.15
+  },
+  "club-post-thin-value": {
+   "bb100": 3.05,
+   "ci95": 0.3
+  },
+  "club-post-mw-cbet": {
+   "bb100": 8.41,
+   "ci95": 0.67
+  },
+  "club-post-call-maniac": {
+   "bb100": 4.37,
+   "ci95": 0.48
+  },
+  "club-post-pot-control": {
+   "bb100": 6.65,
+   "ci95": 0.79
+  },
+  "iso-raise": {
+   "bb100": 1.48,
+   "ci95": 0.35
+  }
+ },
+ "names": {
+  "club-post-fold-river": "Fold medium hands to passive big river bets",
+  "club-post-call-maniac": "Call down against maniacs",
+  "club-post-no-bluff-station": "Do not bluff stations",
+  "club-post-thin-value": "Bet thin for value on the river",
+  "club-post-pot-control": "Weak one pair, several players: call or fold, do not raise",
+  "club-post-mw-cbet": "Check more flops when several players are in",
+  "iso-raise": "Raise bigger against limpers"
+ },
+ "topup": {
+  "hands": 400000,
+  "seeds": "SEED0+4000000..+4399999",
+  "before": {
+   "bb100": 40.39,
+   "ci95": 2.52
+  }
+ }
 }

@@ -62,7 +62,7 @@ Charter, register, ledger, queue: `research/optimal/README.md`. Number it moves:
 2. ~~Feature Swipe + Wave 1-2~~: shipped 2026-12-14 (CACHE v67): Table Rating on Home, placement test, weekly check-up (held-out pool, 63 clear bet answers so no button wins), rating moments, spot rating on reveal, warm-up.
 3. ~~Stage exams~~: shipped 2026-12-15 (CACHE v68), marks frozen in js/exams.js.
 4. ~~Edge serving (#5), rating history (#10)~~: shipped 2026-12-15 (CACHE v69). Left: "Am I winning?" BB/100 estimate (#9): needs an honest model from decision cost to BB/100 hands, with a range.
-4b. **"Am I winning?" (#9) + I-247 The Mimic: code shipped v140** (card hidden until the overnight run lands; finish steps in LOG 2026-12-18). Then the Mimic reads his synced ledger on the PC once he signs in.
+4b. ~~"Am I winning?" (#9) + I-247 The Mimic~~: code v140, numbers live v146 (gauge v16-winrate all bars pass, LEDGER.md). Then the Mimic reads his synced ledger on the PC once he signs in.
 5. Real-phone check: bench.html + 3 screenshots on the iPhone 17e (about 10 min of Levi's time; the only Levi step).
 
 ## Later (one line each; detail in the archive or COMPARISON.md)
