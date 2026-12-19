@@ -1,0 +1,103 @@
+{
+ "winning": {
+  "hands": 43,
+  "net": 102.1,
+  "winrate": {
+   "n": 43,
+   "per100": 237.4,
+   "lo": -329.6,
+   "hi": 804.4,
+   "buyins": 2.37,
+   "buyinsLo": -3.3,
+   "buyinsHi": 8.04,
+   "sure": "not yet"
+  },
+  "graded": 51,
+  "right": 40,
+  "mistakes": 11,
+  "bbLost": 109.6,
+  "per100Hands": 254.9
+ },
+ "topLeaks": [
+  {
+   "id": "club-post-light-call",
+   "words": "You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+   "bbPer100Hands": 62.5,
+   "perSpot": 269.1,
+   "n": 11,
+   "m": 1,
+   "early": false
+  },
+  {
+   "id": "club-post-big-hand-check",
+   "words": "You check your very strong hands when no one has bet. Bet them: these players call with worse.",
+   "bbPer100Hands": 86.5,
+   "perSpot": 531.4,
+   "n": 7,
+   "m": 3,
+   "early": true
+  },
+  {
+   "id": "club-post-thin-value",
+   "words": "You bet the wrong size with one pair heads-up. Bet small so worse hands call.",
+   "bbPer100Hands": 47,
+   "perSpot": 288.6,
+   "n": 7,
+   "m": 3,
+   "early": true
+  },
+  {
+   "id": "club-post-over-fold",
+   "words": "You just call flop and turn bets with hands worth a raise.",
+   "bbPer100Hands": 23.5,
+   "perSpot": 144.3,
+   "n": 7,
+   "m": 1,
+   "early": true
+  },
+  {
+   "id": "club-post-no-bluff-station",
+   "words": "You bluff when a calling station is in the hand. They call too often for a bluff to work.",
+   "bbPer100Hands": 14.7,
+   "perSpot": 78.8,
+   "n": 8,
+   "m": 3,
+   "early": true
+  }
+ ],
+ "nextTime": "fix for the top leak: You call or raise flop and turn bets with too little. Fold when your hand cannot win often enough for the price.",
+ "rating": {
+  "track": "table (vs this table)",
+  "now": 1653,
+  "band": 80,
+  "entries": 37,
+  "start": 1500,
+  "peak": 1653,
+  "last5": [
+   1631,
+   1634,
+   1637,
+   1648,
+   1653
+  ],
+  "balanced": null
+ },
+ "checkups": [
+  {
+   "wk": "2026-W51",
+   "n": 20,
+   "ok": 16,
+   "lossBB": 97.6
+  }
+ ],
+ "daysPlayed": [
+  "2026-12-17"
+ ],
+ "nextStepOnScreen": [
+  "CHASE KIM Drill: Call less with weak hands: 20 spots, about 6 min",
+  "Chase Kimabout 6 min"
+ ],
+ "ledgerVsRaw": [
+  "club-post-no-bluff-station: ledger 8/2/5 raw 8/3/6.3"
+ ]
+}
