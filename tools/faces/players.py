@@ -74,7 +74,7 @@ OK = set(json.load(open(HERE / 'players-ok.json'))) if (HERE / 'players-ok.json'
 if '--pack' in sys.argv:
     have = lambda fid: fid in OK and (SRC / f"{fid}_{faces[fid]['seed']}.png").exists()
     ids = [i for i in ids if have(i)]
-    bases = [b for bi, b in enumerate(bases) if all(have(i) for i, f in faces.items() if f['base'] == bi)]
+    bases = [b for bi, b in enumerate(bases) if have(b) and sum(not have(i) for i, f in faces.items() if f['base'] == bi) <= 1]  # a base ships with at most one neighbour missing; its tap falls back to the nearest face (face-pick.js step)
 js = ('// I-509 Pick The Closest Regular: the painted player faces (tools/faces/players.py; one file each, img/faces/p/<id>.webp).\n'
       '// Each id is its traits in TRAITS order. BASES are the first screen of the picker. Generated: do not edit by hand.\n'
       f'export const TRAITS = {json.dumps(TRAITS)};\n'

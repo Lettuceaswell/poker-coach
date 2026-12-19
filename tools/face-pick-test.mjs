@@ -18,7 +18,8 @@ const OKS = JSON.parse(fs.readFileSync(path.join(root, 'tools/faces/players-ok.j
 ok(FACES.every(f => OKS.includes(f)), 'no face ships without the eye review');
 // the walk, on the full planned set (tools/faces/players.json; the first id of each seed is its base)
 const SEEDS = JSON.parse(fs.readFileSync(path.join(root, 'tools/faces/players-seeds.json'), 'utf8')), ALL = Object.keys(SEEDS);
-const PB = ALL.filter((id, i) => ALL.findIndex(x => SEEDS[x] === SEEDS[id]) === i);
+const RESEED = fs.existsSync(path.join(root, 'tools/faces/players-reseed.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'tools/faces/players-reseed.json'), 'utf8')) : {}; /* repainted faces carry their own seed, so they never name a base */
+const ORIG = ALL.filter(id => !(id in RESEED)), PB = ORIG.filter((id, i) => ORIG.findIndex(x => SEEDS[x] === SEEDS[id]) === i);
 ok(PB.length === 12 && ALL.length >= 80, `plan: ${PB.length} bases, ${ALL.length} faces`);
 const d = (a, b) => TRAITS.filter(k => traitsOf(a)[k] !== traitsOf(b)[k]);
 let oneTap = 0;
@@ -58,7 +59,7 @@ ok(await p.evaluate((i) => [...document.querySelectorAll('.rj-yf img')].some(im 
 ok((await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--you-face'))).includes(id), 'the table seat reads his face');
 await p.screenshot({ path: path.join(shots, 'home-with-face-phone.png') });
 const dp = await (await br.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-await dp.goto(web.origin + '/'); await dp.waitForSelector('#menuSettings'); await dp.click('#menuSettings'); await sleep(400); await dp.click('#menuData');
+await dp.goto(web.origin + '/'); await dp.waitForSelector('.cn-gear'); await dp.click('.cn-gear'); await sleep(400); await dp.click('#menuData'); /* desktop: the console's gear (v145) stands in for #menuSettings */
 await dp.waitForSelector('#faceBox [data-fp-open]'); await dp.click('#faceBox [data-fp-open]'); await dp.waitForSelector('[data-fp-base]'); await sleep(600);
 await dp.screenshot({ path: path.join(shots, 'pick-grid-desktop.png') });
 ok(!errs.length, 'no page errors ' + errs.join(' | '));
