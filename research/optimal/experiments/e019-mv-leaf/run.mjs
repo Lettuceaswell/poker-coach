@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createSolver } from '../../../../js/postflop/solver.js';
-import { spot } from '../e004-missing-river/spots.mjs';
+import { spot, ALL } from '../e004-missing-river/spots.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS = process.env.E019_RESULTS || path.join(HERE, 'results.jsonl');
@@ -22,7 +22,7 @@ const SMOKE = !!process.env.E019_SMOKE;
 const MV_TARGET = 0.05, MV_CAP = SMOKE ? 200 : 40000, MV_HOURS = 2;
 const FULL_TARGET = 0.03, FULL_CAP = SMOKE ? 100 : 2500, FULL_HOURS = 3;
 /* the four smallest E004 spots by full-tree memory (E004 RSS 0.6-1.3 GB) */
-export const SPOTS = [['SRP', 'Qs8s3s'], ['LMP', 'Qs8s3s'], ['SRP', 'Kh9h4c'], ['SRP', '7s6s3h']];
+export const SPOTS = process.env.E019_ALL ? ALL.filter(([, f]) => !['9h8c6d', 'KdQcJh'].includes(f)) /* E019b: E004's 12 spots */ : [['SRP', 'Qs8s3s'], ['LMP', 'Qs8s3s'], ['SRP', 'Kh9h4c'], ['SRP', '7s6s3h']];
 const spec = s => ({ board: s.board, pot: s.pot, stack: s.stack, ranges: s.ranges, sizes: s.sizes, maxMemoryBytes: 8e9 });
 const pct = (s, bb) => 100 * bb / s.pot;
 
