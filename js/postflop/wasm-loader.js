@@ -52,7 +52,7 @@ const BASE = 64; // keep address 0 free
 export function createArena(bytes) {
   if (wasmState.backend !== 'wasm-simd') return null;
   try {
-    const pages = Math.ceil((bytes + BASE + 65536) / 65536);
+    const pages = Math.min(32767, Math.ceil((bytes + BASE + 65536) / 65536)); /* wasm32 pointers are signed i32: an arena past 2 GB overflows (-2147479888, 2026-12-19). Past the cap, take() returns null and the rest falls back to JS buffers. */
     const memory = new WebAssembly.Memory({ initial: pages });
     const inst = new WebAssembly.Instance(wasmState.module, { env: { memory } });
     const buf = memory.buffer, size = buf.byteLength;

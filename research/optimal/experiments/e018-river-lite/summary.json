@@ -1,0 +1,317 @@
+{
+ "spots": 12,
+ "rows": [
+  {
+   "line": "SRP",
+   "flop": "As7d2c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.149,
+   "lo": 0.1118,
+   "hi": 0.2206,
+   "dlGainPct": 1.9751,
+   "lockExploit": 0.026696108402202157
+  },
+  {
+   "line": "SRP",
+   "flop": "As7d2c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": -0.0005,
+   "lo": -0.0426,
+   "hi": 0.0708,
+   "dlGainPct": 0.9488,
+   "lockExploit": 0.02896017867385056
+  },
+  {
+   "line": "SRP",
+   "flop": "Kh9h4c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.0797,
+   "lo": 0.0443,
+   "hi": 0.1457,
+   "dlGainPct": 1.652,
+   "lockExploit": 0.02433209624312321
+  },
+  {
+   "line": "SRP",
+   "flop": "Kh9h4c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0047,
+   "lo": -0.0472,
+   "hi": 0.0563,
+   "dlGainPct": 0.0021,
+   "lockExploit": 0.02541284736450726
+  },
+  {
+   "line": "SRP",
+   "flop": "5c4d2h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.4677,
+   "lo": 0.4224,
+   "hi": 0.5379,
+   "dlGainPct": 2.7691,
+   "lockExploit": 0.028409079284123784
+  },
+  {
+   "line": "SRP",
+   "flop": "5c4d2h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.3626,
+   "lo": 0.3155,
+   "hi": 0.4333,
+   "dlGainPct": 1.3239,
+   "lockExploit": 0.02956268552957694
+  },
+  {
+   "line": "SRP",
+   "flop": "TcTd4s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.4234,
+   "lo": 0.3712,
+   "hi": 0.4832,
+   "dlGainPct": 0.968,
+   "lockExploit": 0.028019143375644023
+  },
+  {
+   "line": "SRP",
+   "flop": "TcTd4s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.5318,
+   "lo": 0.4921,
+   "hi": 0.6055,
+   "dlGainPct": 0.6534,
+   "lockExploit": 0.02874674339805493
+  },
+  {
+   "line": "SRP",
+   "flop": "Qs8s3s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.2439,
+   "lo": 0.1997,
+   "hi": 0.3115,
+   "dlGainPct": 1.5843,
+   "lockExploit": 0.029971795944410736
+  },
+  {
+   "line": "SRP",
+   "flop": "Qs8s3s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.004,
+   "lo": -0.0416,
+   "hi": 0.0638,
+   "dlGainPct": 0.0884,
+   "lockExploit": 0.026761665895813636
+  },
+  {
+   "line": "SRP",
+   "flop": "7s6s3h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.2836,
+   "lo": 0.2612,
+   "hi": 0.3722,
+   "dlGainPct": 1.4743,
+   "lockExploit": 0.027190021622248605
+  },
+  {
+   "line": "SRP",
+   "flop": "7s6s3h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.8791,
+   "lo": 0.8296,
+   "hi": 0.9416,
+   "dlGainPct": 1.2929,
+   "lockExploit": 0.02771400395191243
+  },
+  {
+   "line": "LMP",
+   "flop": "As7d2c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.2259,
+   "lo": 0.1885,
+   "hi": 0.3006,
+   "dlGainPct": 0.3236,
+   "lockExploit": 0.027770844652077468
+  },
+  {
+   "line": "LMP",
+   "flop": "As7d2c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.004,
+   "lo": -0.0442,
+   "hi": 0.0691,
+   "dlGainPct": -0.0032,
+   "lockExploit": 0.028365797932461412
+  },
+  {
+   "line": "LMP",
+   "flop": "Kh9h4c",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.0496,
+   "lo": 0.0022,
+   "hi": 0.1055,
+   "dlGainPct": 0.0818,
+   "lockExploit": 0.02423460725279547
+  },
+  {
+   "line": "LMP",
+   "flop": "Kh9h4c",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0616,
+   "lo": 0.0319,
+   "hi": 0.1436,
+   "dlGainPct": 0.0794,
+   "lockExploit": 0.028417841866779092
+  },
+  {
+   "line": "LMP",
+   "flop": "5c4d2h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.117,
+   "lo": 0.0933,
+   "hi": 0.2081,
+   "dlGainPct": 1.1077,
+   "lockExploit": 0.029658818833189216
+  },
+  {
+   "line": "LMP",
+   "flop": "5c4d2h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0257,
+   "lo": -0.0142,
+   "hi": 0.0972,
+   "dlGainPct": 0,
+   "lockExploit": 0.02798077016592959
+  },
+  {
+   "line": "LMP",
+   "flop": "TcTd4s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.0373,
+   "lo": 0.0001,
+   "hi": 0.1128,
+   "dlGainPct": 1.9011,
+   "lockExploit": 0.0284862428881727
+  },
+  {
+   "line": "LMP",
+   "flop": "TcTd4s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.0003,
+   "lo": -0.0526,
+   "hi": 0.0595,
+   "dlGainPct": -0.0005,
+   "lockExploit": 0.02816879651412529
+  },
+  {
+   "line": "LMP",
+   "flop": "Qs8s3s",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.3895,
+   "lo": 0.3376,
+   "hi": 0.4542,
+   "dlGainPct": 0.7252,
+   "lockExploit": 0.029030088432824286
+  },
+  {
+   "line": "LMP",
+   "flop": "Qs8s3s",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.6258,
+   "lo": 0.581,
+   "hi": 0.6992,
+   "dlGainPct": 0.8334,
+   "lockExploit": 0.02985176639731968
+  },
+  {
+   "line": "LMP",
+   "flop": "7s6s3h",
+   "locked": "OOP",
+   "gainer": "IP",
+   "gainPct": 0.5782,
+   "lo": 0.5378,
+   "hi": 0.6526,
+   "dlGainPct": 6.2514,
+   "lockExploit": 0.028367105487656637
+  },
+  {
+   "line": "LMP",
+   "flop": "7s6s3h",
+   "locked": "IP",
+   "gainer": "OOP",
+   "gainPct": 0.1011,
+   "lo": 0.0471,
+   "hi": 0.1651,
+   "dlGainPct": 0.8329,
+   "lockExploit": 0.02998371239730013
+  }
+ ],
+ "summary": {
+  "OOP": {
+   "n": 12,
+   "meanGainPct": 0.2167,
+   "meanLo": 0.1712,
+   "meanHi": 0.2838,
+   "dlMeanGainPct": 0.5043,
+   "worst": {
+    "line": "SRP",
+    "flop": "7s6s3h",
+    "locked": "IP",
+    "gainer": "OOP",
+    "gainPct": 0.8791,
+    "lo": 0.8296,
+    "hi": 0.9416,
+    "dlGainPct": 1.2929,
+    "lockExploit": 0.02771400395191243
+   }
+  },
+  "IP": {
+   "n": 12,
+   "meanGainPct": 0.2537,
+   "meanLo": 0.2142,
+   "meanHi": 0.3254,
+   "dlMeanGainPct": 1.7345,
+   "worst": {
+    "line": "LMP",
+    "flop": "7s6s3h",
+    "locked": "OOP",
+    "gainer": "IP",
+    "gainPct": 0.5782,
+    "lo": 0.5378,
+    "hi": 0.6526,
+    "dlGainPct": 6.2514,
+    "lockExploit": 0.028367105487656637
+   }
+  },
+  "decision": {
+   "player": "IP",
+   "meanGainPct": 0.2537,
+   "interval": [
+    0.2142,
+    0.3254
+   ],
+   "complete": true,
+   "verdict": "PASS (lite river is the library spec)"
+  }
+ }
+}

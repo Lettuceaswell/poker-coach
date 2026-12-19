@@ -51,7 +51,7 @@ Bar for rung 4 unless stated: total measured loss ≤ 0.5% of the pot (commercia
 | Heads-up river, raked (ClubWPT live) | **2** (E001) | meaning of the raked answer (A4) | E003 |
 | Heads-up turn (live re-solve), unraked | **3** (E002, E002b; small ranges) | ranges from the flop solve (A8), tree sizes (A6) | E012, E005 |
 | Heads-up turn, raked (ClubWPT live) | **2** (E002) | meaning of the raked answer (A4) | E003 |
-| Heads-up flop, live and library v2 | **2**, in a *different game* (E002: exact for the game without river betting) | river betting removed (A5): **E004 measured it, the other player gains 1.7% of pot in the real game** (bar 0.5%, D7 FIX) | library re-solve with river betting (D7, D4) |
+| Heads-up flop, live and library v2 | **2**, in a *different game* (E002: exact for the game without river betting) | river betting removed (A5): **E004 measured it, the other player gains 1.7% of pot in the real game** (bar 0.5%, D7 FIX) | library re-solve with the lite river (D34 FIX, E018 2026-12-19: 0.25% of pot in the real game), D4's 0.5% bar and the flop menu D8 decides; the phone's live flop keeps the depth-limited leaf until a leaf it can hold passes (E019b) |
 | Preflop Balanced, 2 players | 1, in a *made-up game* | flat realization factor (P1) | E006 |
 | Preflop Balanced, 3–8 players | 0–1 | P1, plus no multiway guarantee (P4) | E006, E008 |
 | Preflop vs this table | 1 | pool model, P1 | E006 |

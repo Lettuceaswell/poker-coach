@@ -332,7 +332,7 @@ function setup(input, countOnly) {
 // ------------------------------------------------------------ tree build ---
 
 function genActions(ctx, P, stack, puts, me, nBets, nBoard = 0) {
-  const S = ctx.sizes;
+  const S0 = ctx.sizes, S = (S0.byBoard && S0.byBoard[nBoard]) ? { ...S0, ...S0.byBoard[nBoard] } : S0; /* E018: sizes.byBoard = { [boardLen]: partial sizes } (opt-in per-street menu, e.g. a lighter river) */
   const my = puts[me], opp = puts[1 - me];
   const remaining = stack - my;
   const acts = [];
@@ -714,8 +714,8 @@ function allocate(ctx) {
     }
     if (node.kids) for (const k of node.kids) walk(k);
   };
-  walk(ctx.root);
-  // Per-depth scratch buffers (stride maxN), so traversal never allocates.
+  // Per-depth scratch buffers (stride maxN), so traversal never allocates. Taken before the nodes' regret/sum arrays so a
+  // capped arena (2 GB, wasm-loader.js) always holds them; nodes past the cap fall back to JS buffers (inW false).
   const maxN = Math.max(ctx.n[0], ctx.n[1]);
   ctx.maxN = maxN;
   const D = ctx.maxDepth + 2;
@@ -735,9 +735,14 @@ function allocate(ctx) {
   ctx.TP = f64(maxN + 1);
   ctx.PC = f64(2 * maxN + 53);
   ctx.rootOut = f64(maxN);
+  walk(ctx.root);
   // Kernels run only if every shared scratch array made it into the arena.
   if (W && ![ctx.CS, ctx.TP, ctx.PC, ctx.rootOut, ...ctx.poolS, ...ctx.poolR, ...ctx.poolT, ...ctx.poolI, ...ctx.poolF].every(a => W.has(a)) ||
-      W && !ctx.poolV.every(vs => W.has(vs[0]))) ctx.W = null;
+      W && !ctx.poolV.every(vs => W.has(vs[0]))) {
+    ctx.W = null;
+    const off = node => { if (node.t === ACT) node.inW = false; if (node.kids) for (const k of node.kids) off(k); };
+    off(ctx.root);
+  }
 }
 
 // ------------------------------------------------------------- traversal ---
