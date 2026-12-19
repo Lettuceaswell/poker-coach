@@ -2375,7 +2375,7 @@ html.acct-open, html.acct-open body { overflow: hidden; }
   body.desk.console-on #console { display: grid; }
   #console {
     --g: clamp(8px, 1.15vh, 14px); --f: max(12px, 1.5vh); --fs: max(11px, 1.3vh); --up: var(--gold); --dn: #ff6f61; --hl: #8fb8ff;
-    position: fixed; inset: 0; z-index: 25; grid-template-rows: calc(var(--f) * 2.8) calc(var(--f) * 6.2) minmax(0, 1fr); gap: var(--g); padding: var(--g) calc(var(--g) * 1.5) calc(var(--g) * 1.3);
+    position: fixed; inset: 0; z-index: 25; grid-template-rows: calc(var(--f) * 2.8) calc(var(--f) * 8.1) minmax(0, 1fr); gap: var(--g); padding: var(--g) calc(var(--g) * 1.5) calc(var(--g) * 1.3);
     background: radial-gradient(120% 60% at 50% 0%, #22365e 0%, rgba(27, 43, 74, 0) 60%), linear-gradient(180deg, var(--bg2) 0%, var(--bg) 62%);
     color: var(--text); font: 700 var(--f) / 1.3 var(--font); user-select: none; overflow: hidden;
   }
@@ -2469,11 +2469,12 @@ html.acct-open, html.acct-open body { overflow: hidden; }
   .cn-tape-h .cn-lab { margin: 0; align-self: flex-start; line-height: 1.25; }
   .cn-tape-h small { font-size: var(--fs); color: var(--dim); font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cn-tape-l { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-  .cn-tk { display: flex; flex-direction: column; gap: 2px; padding: 6px 9px 7px; border-radius: 12px; background: #13203a; border-top: 3px solid #3a4f80; min-width: 0; }
+  .cn-tk { display: flex; flex-direction: column; gap: 1px; padding: 5px 9px 6px; border-radius: 12px; background: #13203a; border-top: 3px solid #3a4f80; min-width: 0; }
   .cn-tk.up { border-top-color: var(--dn); } .cn-tk.down { border-top-color: var(--gold); }
-  .cn-tn { font-size: var(--fs); font-weight: 900; color: #dfe6f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cn-tn { font-size: var(--fs); font-weight: 900; color: #dfe6f5; line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cn-th { color: #cfd8ea; }
   .cn-tv { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-  .cn-px { font: calc(var(--f) * 1.7) / 1 var(--disp); color: #ffb0a6; white-space: nowrap; }
+  .cn-px { font: calc(var(--f) * 1.55) / 1 var(--disp); color: #ffb0a6; white-space: nowrap; }
   .cn-tk.calm .cn-px { color: #e9eefb; }
   .cn-px.cn-none { font: 800 var(--fs) / 1.6 var(--font); color: var(--dim); }
   .cn-ar { font-style: normal; font-size: var(--fs); font-weight: 900; white-space: nowrap; }
@@ -2549,6 +2550,7 @@ html.acct-open, html.acct-open body { overflow: hidden; }
   #console .cn-rv { padding: 2px 8px; } #console .cn-rv .cn-rn small { display: none; }
   #console .cn-big { font-size: calc(var(--f) * 2.6); } #console .cn-big-s { font-size: calc(var(--f) * 1.9); }
   #console .cn-record .cn-big-s { font-size: calc(var(--f) * 1.6); } #console .cn-record .cn-band { margin-right: 2px; }
+  #console .cn-chart { min-height: 20px; } #console .cn-kv dd { font-size: var(--f); }
   #console .cn-dots { gap: 3px; } #console .cn-dots i { width: 9px; height: 9px; border-radius: 3px; }
   #console .cn-hero .cn-t { font-size: calc(var(--f) * 1.7); }
 }

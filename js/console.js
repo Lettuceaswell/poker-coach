@@ -31,17 +31,6 @@ const sgn = (x, d = 1) => `${x > 0 ? '+' : x < 0 ? MINUS : ''}${Math.abs(x).toFi
 const plural = (n, w, ws = w + 's') => `${n} ${n === 1 ? w : ws}`;
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
-// the eight tape names (short, plain; the full sentence is the leak's own words, in the title)
-export const TAPE_NAMES = {
-  'club-post-fold-river': 'Big river bets',
-  'club-post-no-bluff-station': 'Bluffing stations',
-  'club-post-thin-value': 'One pair, no bet',
-  'club-post-mw-cbet': 'Multiway flops',
-  'club-post-call-maniac': 'Maniac bets',
-  'club-post-pot-control': 'One pair multiway',
-  'club-post-light-call': 'Calling too light',
-  'club-post-over-fold': 'Folding too much',
-};
 
 // ---------------- store ----------------
 function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) return o; } catch { /* fresh */ } return { v: 1 }; }
@@ -219,7 +208,7 @@ function moveTile(x) {
   const plan = x.today && x.today.plan ? x.today.plan : null;
   const what = st.kind === 'placement' ? 'Find your starting score: 15 spots, about 4 min'
     : st.kind === 'checkup' ? 'This week\'s test: 20 spots, no hints'
-    : top ? `Drill: ${esc(cap(ROAD.plainLabel(x.goalName(top.id, top.words))))}${plan ? `: ${plan.n || plan.drills || ''} spots, about ${plan.min} min` : ''}` : 'Mixed spots to find your level';
+    : top ? `Drill: ${esc(x.nameOf(top.id))}${plan ? `: ${plan.n || plan.drills || ''} spots, about ${plan.min} min` : ''}` : 'Mixed spots to find your level';
   const label = nx && ['today', 'resume', 'more'].includes(st.kind) ? `Chase ${esc(nx.short)}` : esc(ROAD.stepText(st).t);
   return tile('move', 'table', 'What should I do today?', 'Today\'s move', `
     <div class="cn-mv">
@@ -231,17 +220,18 @@ function moveTile(x) {
 // the "do this instead" half of a leak sentence (its second sentence when it has one)
 const fixOf = (w) => { const p = String(w || '').split(/(?<=\.)\s+/); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
 
-function tickerTile(tk) {
+function tickerTile(tk, x) {
   const li = tk.items.map(it => {
-    const has = it.price != null, nm = TAPE_NAMES[it.id] || it.id;
+    const has = it.price != null, nm = x.nameOf(it.id), hands = x.costOf(it.id); /* one name per leak across the console (the hero's plain goal name) */
     const arrow = it.dir === 'up' ? `<i class="cn-ar dn">▲ ${f1(it.price - it.was)}</i>` : it.dir === 'down' ? `<i class="cn-ar up">▼ ${f1(it.was - it.price)}</i>` : '';
-    const val = has ? `<b class="cn-px">${f1(Math.abs(it.price))}</b>` : '<b class="cn-px cn-none">no spots</b>';
-    const sub = !has ? 'not played yet' : it.price === 0 ? `nothing lost · ${plural(it.n, 'spot')}` : `${it.price < 0 ? 'won ' : ''}${f1(Math.abs(it.price) / 100)} a spot · ${plural(it.n, 'spot')}`;
+    const val = has ? `<b class="cn-px">${f1(Math.abs(it.price))}</b>` : '<b class="cn-px cn-none">not played yet</b>';
+    const unit = has ? `<span class="cn-ts" title="${plural(it.n, 'spot')} so far">per 100 spots (${it.n})</span>` : '';
+    const sub = !has ? '' : it.price === 0 ? 'nothing lost' : hands != null ? `${f1(hands)} per 100 hands` : '';
     return `<li class="cn-tk${it.dir ? ' ' + it.dir : ''}${has && it.price > 0 ? '' : ' calm'}" data-leak="${it.id}" data-n="${it.n}"${has ? ` data-price="${it.price}"` : ''} title="${esc(CP.wordsOf(it.id))}">
-      <span class="cn-tn">${esc(nm)}</span><span class="cn-tv">${val}${arrow}</span><span class="cn-ts">${sub}</span></li>`;
+      <span class="cn-tn">${esc(nm)}</span><span class="cn-tv">${val}${arrow}</span>${unit}<span class="cn-ts cn-th">${sub}</span></li>`;
   }).join('');
   const since = tk.prevDay ? `Moves since ${new Date(tk.prevDay + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Moves start next visit';
-  return `<section class="cn-tile cn-tape" data-tile="ticker" data-track="table"><header class="cn-tape-h"><span class="cn-q">Money leaks</span><b>BB lost per 100 spots</b><em class="cn-lab" data-track-label>${TRACK}</em><small>${esc(since)}</small></header>
+  return `<section class="cn-tile cn-tape" data-tile="ticker" data-track="table"><header class="cn-tape-h"><span class="cn-q">Money leaks</span><b>BB lost per 100 times each spot came up</b><em class="cn-lab" data-track-label>${TRACK}</em><small>${esc(since)}</small></header>
     <ol class="cn-tape-l" data-ticker>${li}</ol></section>`;
 }
 
@@ -253,7 +243,7 @@ const nextLine = (x) => { const n = x.d.rs && x.d.rs.next; return n ? esc(n.repl
 function heroGrid(x) {
   const ranked = x.ranked.slice(0, 5), top = x.top, nx = x.road.m.nextRival, r = x.road.m.r;
   const mx = Math.max(1, ...ranked.map(l => l.bb || 0));
-  const bars = ranked.map((l, i) => `<li${i === 0 ? ' class="top"' : ''}><span>${esc(cap(ROAD.plainLabel(x.goalName(l.id, l.words))))}</span><u><i style="width:${(100 * (l.bb || 0) / mx).toFixed(1)}%"></i></u><b>${f1(l.bb || 0)}</b><small>${l.early ? 'early read' : `${l.m} of ${l.n}`}</small></li>`).join('');
+  const bars = ranked.map((l, i) => `<li${i === 0 ? ' class="top"' : ''}><span>${esc(x.nameOf(l.id))}</span><u><i style="width:${(100 * (l.bb || 0) / mx).toFixed(1)}%"></i></u><b>${f1(l.bb || 0)}</b><small>${l.early ? 'early read' : `${l.m} of ${l.n}`}</small></li>`).join('');
   const steps = [
     top ? `<li><em>1</em><div><b>Fix the priciest leak first</b><p>${esc(top.words)}</p><p class="cn-cost">About <strong>${f1(top.bb)} BB</strong> every 100 hands you play.</p></div></li>` : '<li><em>1</em><div><b>Find your first leak</b><p>Play a table without the coach. Your priciest mistake shows here.</p></div></li>',
     nx && r != null ? `<li><em>2</em><div><b>Chase ${esc(nx.short)}: ${Math.round(nx.r - r)} points ahead</b><p>${esc(nx.line)} ${esc(nx.beat)}</p></div>${ROAD.faceHTML(nx, 56)}</li>` : '',
@@ -278,13 +268,13 @@ function heroFlag(x) {
       <div class="cn-two">
         <div class="cn-card dn"><p class="cn-sub">Worst spot</p>${w ? `<b>${MINUS}${f1(w.loss)} BB</b><p>${spotLine(w)}.</p>${nextLine(w) ? `<p class="cn-next">Next time: ${nextLine(w)}</p>` : ''}` : '<p>No mistakes graded this session.</p>'}</div>
         <div class="cn-card up"><p class="cn-sub">Best play</p>${s.best ? `<b>+${f1(s.best.gain)} BB</b><p>${cap(s.best.d.street)}, ${esc(s.best.d.hand || '')}: you ${esc(String((s.best.d.br || {}).chosenLabel || '').toLowerCase())}: ${f1(s.best.gain)} BB more than the next-best choice (${esc(String(s.best.alt.l || '').toLowerCase())}).</p>` : '<p>No standout right play this session.</p>'}
-          ${lk ? `<p class="cn-sub">Leak that cost the most</p><p><b class="cn-inl">${MINUS}${f1(lk.loss)} BB</b> ${esc(ROAD.plainLabel(x.goalName(lk.id, CP.wordsOf(lk.id))))} (${lk.m} of ${lk.n} spots)</p>` : ''}</div>
+          ${lk ? `<p class="cn-sub">Leak that cost the most</p><p><b class="cn-inl">${MINUS}${f1(lk.loss)} BB</b> ${esc(x.nameOf(lk.id))} (${lk.m} of ${lk.n} spots)</p>` : ''}</div>
       </div></div>`);
 }
 
 function heroDebrief(x) {
   const s = x.session, top3 = s.worst.slice(0, 3), when = s.t1 ? new Date(s.t1).toLocaleDateString(undefined, { weekday: 'long' }) : '';
-  const lk = s.leakMost, top = x.top, drill = top ? ROAD.plainLabel(x.goalName(top.id, top.words)) : null, lkName = lk ? ROAD.plainLabel(x.goalName(lk.id, CP.wordsOf(lk.id))) : '';
+  const lk = s.leakMost, top = x.top, drill = top ? x.nameOf(top.id) : null, lkName = lk ? x.nameOf(lk.id) : '';
   const lkSame = lk && top && lk.id === top.id, lkEarly = lk && lk.n < CP.PRICED_MIN;
   const rows = top3.map((w, i) => `<li><em>${i + 1}</em><div><p>${spotLine(w)}.</p>${nextLine(w) ? `<p class="cn-next">Next time: ${nextLine(w)}</p>` : ''}</div><b>${MINUS}${f1(w.loss)} BB</b></li>`).join('');
   return tile('review', 'table', 'What did I do wrong?', `Morning review${when ? ` <small>${esc(when)}'s session</small>` : ''}`, `
@@ -326,9 +316,12 @@ export function installConsole(ctx) {
     let run = 0; const lifeTrack = hs.map(h => (run += h.bb ? (h.net || 0) / h.bb : 0));
     const lifeDecs = []; for (const h of hs) for (const d of h.decisions || []) if (!d.assisted && LEDGER.isClubGraded(d)) lifeDecs.push({ bad: isMistake(d) });
     const ck = road.ck || { weeks: {} }, wk = ck.weeks && ck.weeks[ctx.isoWeek(now)];
-    const top = CP.topLeak();
+    const top = CP.topLeak(), ranked = CP.rankedLeaks();
+    const nameOf = (id) => { const l = ranked.find(r => r.id === id); return cap(ROAD.plainLabel(ctx.goalName(id, l ? l.words : CP.wordsOf(id)))); };
+    const costOf = (id) => { const l = ranked.find(r => r.id === id); if (l) return l.bb; const p = CP.priceOf(id); return p ? p.per100Hands : null; }; /* the same per-100-hands number the hero's chart shows */
     const x = {
-      now, phase, rating: rp, log, road, step, top, ranked: CP.rankedLeaks(), goalName: ctx.goalName, prev, prevDate: prev ? new Date(prev.day + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
+      nameOf, costOf,
+      now, phase, rating: rp, log, road, step, top, ranked, goalName: ctx.goalName, prev, prevDate: prev ? new Date(prev.day + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
       life, lifeTrack, lifeDecs, session: sessionModel(sessHands),
       week: wk ? { n: (wk.answers || []).length, ok: (wk.answers || []).filter(a => a.ok).length } : null,
       streak: ctx.streak(), lit: ctx.lit(), today: ctx.today(), plan: (ctx.today() || {}).plan, tableName: ctx.tableName(),
@@ -345,7 +338,7 @@ export function installConsole(ctx) {
         <span class="cn-date">${esc(date)}</span>
         <nav class="cn-tools">${TOOLS.map(([t, id]) => `<button type="button" data-click="${id}">${t}</button>`).join('')}<button type="button" class="cn-gear" data-click="menuSettings" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></nav>
       </header>
-      ${tickerTile(tk)}
+      ${tickerTile(tk, x)}
       <div class="cn-grid">
         <div class="cn-cell" style="grid-area:rating">${ratingTile(x)}</div>
         <div class="cn-cell cn-hero" style="grid-area:hero" data-hero>${hero}</div>
