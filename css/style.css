@@ -1735,9 +1735,12 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .menu::before { content: ""; display: block; position: sticky; top: 0; z-index: 6; height: env(safe-area-inset-top, 0px);
   margin-bottom: calc(-1 * env(safe-area-inset-top, 0px)); background: var(--bg); }
 /* full-screen layers reach under the home indicator even when the viewport stops above it */
-html.ios-pwa .menu, html.ios-pwa .panel, html.ios-pwa .sheet-bg { bottom: -80px; }
+html.ios-pwa .menu, html.ios-pwa .sheet-bg { bottom: -80px; }
 html.ios-pwa .menu-inner { padding-bottom: calc(max(env(safe-area-inset-bottom), 24px) + 80px); }
-html.ios-pwa .panel-body { padding-bottom: 80px; }
+/* 2026-12-19 Levi, iPhone 17e home-screen app: the panel used to reach 80px under the screen too, and the study screens' answer
+   row (pinned to the panel's bottom) landed there: Fold / Call showed as a sliver and snapped back off screen. The panel box now
+   ends at the screen's bottom; only its paint reaches under the home bar. tools/tray-reach-test.mjs guards it. */
+html.ios-pwa .panel::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: inherit; pointer-events: none; }
 html.ios-pwa .sheet { bottom: -80px; padding-bottom: calc(max(env(safe-area-inset-bottom), 20px) + 80px); }
 html.ios-pwa #settingsSheet { max-height: calc(100% - 24px + 80px); }
 html.ios-pwa #app { height: calc(100dvh + 0px); }

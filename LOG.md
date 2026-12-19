@@ -29,6 +29,12 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 - `js/app.js` `RAKE_CAP_BB.micro` 8 -> 20 BB (ClubWPT's 0.40 cap at 0.01/0.02, S01). The table note and every live "vs this table" answer at the micro setting follow it; CLUBWPT.md's table matches. Baked files stay priced at the default stake's 6 BB (unchanged). Only pots over 160 BB move (at most 0.6 BB more rake per pot at 0.01/0.02).
 - Tests: run7-table-test (its rake-cap regex updated; "bots: pool only at clubwpt" fails identically on a clean HEAD worktree), rake-test all passed, data-invariant.
 
+## 2026-12-19 Answer row under the screen edge on the iPhone home-screen app (CACHE v154)
+- **Bug (Levi, iPhone 17e):** on Chase Carl → Today drills, Fold / Call showed as a sliver at the bottom; pulling up revealed them, letting go snapped them back off screen.
+- **Cause:** `html.ios-pwa .panel { bottom: -80px }` made the panel reach 80px under the screen, and the I-422 tray layout pins the answer row (and the sticky Next bar) to the panel's bottom, so both landed under the edge. Chromium never gets the `ios-pwa` class, so every earlier browser check (and the v143/v144 fixes) missed it.
+- **Fix:** the panel box ends at the screen bottom; a `::after` paints its background 80px under the home bar. Measured at 390x844 with ios-pwa: buttons 828–890 → 748–810 (home bar starts at 810).
+- **Guard:** `node tools/tray-reach-test.mjs` (home-screen app + browser tab, 6 drill items each): every answer above the home bar and tappable. Fails on the old CSS, passes now.
+
 ## 2026-12-18 The Hand Tray Never Moves, slice 1 (ROADMAP F frictionless face, SPEC Taste-Team R5 I-422, CACHE v142)
 - **What:** on every study screen (Drills, Today, placement, check-up, Ladder rungs) the answer row is pinned to the bottom of the screen, above the safe area, and the Hint rides just above it. Short spots put the empty space above the buttons, not below. Before, the Ladder's answers floated mid-screen (top y 230 on a 430x932 phone) while Drills sat at 767: the thumb had to hunt.
 - **How:** CSS only (`css/style.css`, after `.drill-acts[data-done]`): while a `.club-item > .drill > .drill-acts` is unanswered, the view, item and drill become flex columns that fill the panel, the tray takes `margin-top: auto`, and the panel's bottom padding drops so a short spot and a long (sticky) spot land on the same floor. After the tap the tray goes static as before and Next lands in the same thumb spot.
