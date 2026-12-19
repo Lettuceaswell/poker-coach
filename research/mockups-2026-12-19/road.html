@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Note 3: every rival on the road (2026-12-19)</title>
+<link rel="stylesheet" href="research/mockups-2026-12-19/app-style.css">
+<link rel="stylesheet" href="research/mockups-2026-12-19/mock.css">
+<style>
+  :root { --jg: #f6c23e; --jg1: #ffd75e; --jg2: #f2b21f; --jgd: #b38a1c; --jge: #8a6410; --jt: #b9c4dc; --jy: #ffe39a; }
+  .ahead .rj-face img, .ahead.rj-face img { filter: grayscale(1) brightness(.62) contrast(.9); }
+  .ahead .rj-face, .rj-face.ahead { box-shadow: 0 0 0 3px #56637f, 0 5px 0 rgba(0,0,0,.45) !important; }
+  .lk { position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; background: #0e1626; color: #c9d3ea; display: grid; place-items: center; z-index: 2; border: 2px solid #56637f; }
+  .ckb { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--jg); color: #241a00; display: grid; place-items: center; z-index: 2; border: 2.5px solid #0e1626; }
+  .gap { font: 400 14px var(--disp); color: var(--jy); background: #241a00; border: 2px solid rgba(246,194,62,.7); border-radius: 9px; padding: 0 6px; white-space: nowrap; }
+  .gap.dn { color: #c9d3ea; background: #1a2a4a; border-color: #2e4170; }
+  .nxt { font: 900 10.5px var(--font); letter-spacing: .1em; text-transform: uppercase; color: #241a00; background: var(--jg); border-radius: 5px; padding: 2px 5px; }
+  .fw { position: relative; display: inline-block; flex: none; }
+  .glow .rj-face { box-shadow: 0 0 0 4px var(--jg), 0 0 22px rgba(246,194,62,.55), 0 5px 0 rgba(0,0,0,.45) !important; }
+  .glow .rj-face img { filter: grayscale(.35) brightness(.85); }
+  /* R1 Trophy Road */
+  .t-wrap { position: relative; flex: 1; min-height: 0; }
+  .t-track { position: absolute; left: 50%; margin-left: -7px; width: 14px; top: 14px; bottom: 0; border-radius: 7px; background: #2b3a57; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
+  .t-track i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 7px; background: linear-gradient(var(--jg1), var(--jg2)); }
+  .t-gate { position: absolute; left: calc(50% + 16px); right: 4px; height: 44px; margin-top: -22px; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.05; border-radius: 10px; background: linear-gradient(#3a2a6a, #26184a); border: 2px solid var(--jg); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font: 400 15px var(--disp); color: #fff; z-index: 1; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+  .t-gate small { font: 900 11px var(--font); color: var(--jy); letter-spacing: .06em; text-transform: uppercase; }
+  .t-gate span:last-child { display: flex; align-items: center; gap: 4px; color: var(--jy); font: 900 11.5px var(--font); letter-spacing: .04em; }
+  .t-tick { position: absolute; left: calc(50% - 16px); width: 32px; height: 4px; margin-top: -2px; background: var(--jg); border-radius: 2px; z-index: 1; }
+  .t-gate .rj-trophy { width: 15px; height: 15px; color: var(--jg); }
+  .t-node { position: absolute; display: flex; align-items: center; gap: 8px; transform: translateY(-50%); z-index: 2; }
+  .t-node.L { right: calc(50% + 18px); flex-direction: row-reverse; text-align: right; } .t-node.R { left: calc(50% + 18px); }
+  .t-node b { font: 400 18px/1 var(--disp); color: #fff; display: block; } .t-node.ahead b { color: #c9d3ea; }
+  .t-node small { font: 800 12.5px var(--font); color: var(--jt); display: flex; gap: 5px; align-items: center; margin-top: 3px; }
+  .t-node.L small { justify-content: flex-end; }
+  .t-node small { flex-wrap: wrap; max-width: 170px; row-gap: 4px; }
+  .t-you { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 3; }
+  .t-you .rj-face { box-shadow: 0 0 0 4px #fff, 0 6px 0 rgba(0,0,0,.45) !important; }
+  .t-you i { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); background: #fff; color: #0e1626; font: 400 12px var(--disp); padding: 1px 6px; border-radius: 6px; white-space: nowrap; font-style: normal; }
+  .t-youl { position: absolute; right: calc(50% + 40px); transform: translateY(-50%); text-align: right; z-index: 3; }
+  .t-youl b { font: 400 22px var(--disp); color: #fff; display: block; } .t-youl small { font: 800 13px var(--font); color: var(--jy); }
+  .t-break { position: absolute; left: 50%; transform: translate(-50%, -50%); font: 900 11px var(--font); color: var(--dim); background: var(--bg); padding: 2px 6px; z-index: 2; letter-spacing: .06em; }
+  /* R2 Duolingo path */
+  .p-wrap { position: relative; flex: 1; min-height: 0; }
+  .p-wrap svg.p-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .p-node { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
+  .p-lab { position: absolute; transform: translateY(-50%); z-index: 2; white-space: nowrap; }
+  .p-lab b { font: 400 18px/1 var(--disp); color: #fff; display: flex; gap: 6px; align-items: center; } .p-lab.ahead b { color: #b9c4dc; }
+  .p-lab small { display: flex; gap: 5px; align-items: center; margin-top: 3px; font: 800 12.5px var(--font); color: var(--jt); }
+  .p-lab.l { text-align: right; } .p-lab.l b, .p-lab.l small { justify-content: flex-end; }
+  .p-chest { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(#3a2a6a, #26184a); border: 3px solid var(--jg); box-shadow: 0 5px 0 var(--jge); }
+  .p-chest.ahead { border-color: #56637f; box-shadow: 0 5px 0 #0a1120; filter: saturate(.3); }
+  .p-chest .rj-trophy { width: 28px; height: 28px; color: var(--jg); filter: none; }
+  .p-bub { position: absolute; transform: translate(-50%, -100%); background: #fff; color: #18223a; border-radius: 12px; padding: 5px 10px; font: 800 14px var(--font); white-space: nowrap; z-index: 4; box-shadow: 0 3px 0 rgba(0,0,0,.35); animation: bob 1.4s ease-in-out infinite; }
+  .p-bub::after { content: ""; position: absolute; left: 50%; margin-left: -8px; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+  .p-bub b { font: 400 15px var(--disp); }
+  @keyframes bob { 50% { transform: translate(-50%, calc(-100% - 4px)); } }
+  .only .p-bub { animation: none; }
+  /* R3 League table */
+  .lg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; justify-content: center; }
+  .lg li { display: flex; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 16px; background: linear-gradient(#22345a, #1a2847); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 rgba(0,0,0,.4); min-height: 58px; }
+  .lg li.ahead { background: linear-gradient(#1b2843, #16223a); }
+  .lg li.me { background: linear-gradient(#fff3c4, #ffe08a); color: #241a00; box-shadow: 0 4px 0 var(--jgd); }
+  .lg .rk { width: 20px; font: 400 17px var(--disp); color: var(--dim); text-align: center; } .lg li.me .rk { color: #8a6410; }
+  .lg .nt { flex: 1; min-width: 0; } .lg .nt b { font: 400 19px/1.1 var(--disp); color: #fff; display: flex; gap: 7px; align-items: center; } .lg li.ahead .nt b { color: #c9d3ea; }
+  .lg li.me .nt b { color: #241a00; } .lg .nt small { font: 800 12.5px var(--font); color: var(--jt); } .lg li.me .nt small { color: #6b5210; }
+  .lg .rr { text-align: right; font: 400 19px var(--disp); color: #fff; } .lg li.ahead .rr { color: #c9d3ea; } .lg li.me .rr { color: #241a00; }
+  .lg .rr small { display: block; margin-top: 2px; }
+  .lg .line { background: none; box-shadow: none; min-height: 0; padding: 0 4px; gap: 8px; font: 900 12px var(--font); color: var(--jy); letter-spacing: .04em; text-transform: uppercase; }
+  .lg .line::before, .lg .line::after { content: ""; flex: 1; border-top: 2px dashed rgba(246,194,62,.65); }
+  .lg .line .rj-trophy { width: 15px; height: 15px; color: var(--jg); }
+  /* R4 the table is the road */
+  .s-table { position: relative; height: 410px; border-radius: 22px; overflow: hidden; border: 2.5px solid var(--jg); box-shadow: 0 6px 0 var(--jge); background: #22184a url("img/faces/arena.webp") center 62% / cover; flex: none; }
+  .s-table::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,14,50,.62), rgba(20,14,50,0) 30%, rgba(20,14,50,.05) 60%, rgba(20,14,50,.55)); }
+  .s-h { position: absolute; left: 14px; top: 10px; font: 400 24px var(--disp); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); z-index: 1; }
+  .s-h small { font: 900 12px var(--font); letter-spacing: .1em; color: var(--jy); text-transform: uppercase; margin-right: 4px; }
+  .s-seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 1; }
+  .s-seat .gap { font-size: 13px; }
+  .s-seat em { font: 400 14px var(--disp); color: #fff; font-style: normal; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+  .s-rail { position: relative; height: 128px; flex: none; margin: 0 6px; }
+  .s-rail .ln { position: absolute; left: 0; right: 0; top: 62px; height: 12px; border-radius: 6px; background: #2b3a57; box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+  .s-rail .ln i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(var(--jg1), var(--jg2)); }
+  .s-pin { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .s-pin.up { bottom: 70px; } .s-pin.dn { top: 78px; flex-direction: column-reverse; }
+  .s-pin small { font: 400 12.5px var(--disp); color: var(--jt); }
+  .s-mark { position: absolute; top: 52px; height: 32px; width: 3px; margin-left: -1.5px; background: var(--jg); border-radius: 2px; }
+  .s-mark small { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); font: 400 12px var(--disp); color: var(--jy); white-space: nowrap; }
+  .s-you { position: absolute; top: 47px; transform: translateX(-50%); z-index: 2; }
+  .s-you .rj-face { box-shadow: 0 0 0 3px #fff, 0 4px 0 rgba(0,0,0,.45) !important; }
+</style></head>
+<body>
+<h1 class="page-h">Note 3: every rival on the road</h1>
+<p class="page-sub">Levi's state (repro/home.mjs, rating 1420, weekly test not passed): the road draws <b>no one ahead</b> (Carl at 1503 is above the loose-table mark of 1450, so he is hidden)
+and only the <b>two nearest passed</b> rivals (Sam, Cal), so Bea, the maniac he sits with at the table, is cut by <code>slice(0, 2)</code>. Every option below puts all five rivals and him on one road:
+ahead = greyed (the way a folded seat greys at the table) with a lock and the rating gap, the next one lit, passed = in colour with a check. The gold button is left as shipped so only the road changes.</p>
+<div id="opts"></div>
+<p class="legend"><b>Scores</b> are three cold reads (median): in one glance, does a new player see who is above him, who is next and how far, who he has passed, and where the next goal is?
+<b>Stolen from:</b> Clash Royale Trophy Road (R1), Duolingo's 2022 path and its START bubble (R2), Duolingo leagues and Chess.com's leaderboards with a promotion line (R3), the table itself plus a Lichess-style rating number line (R4). Details in PICK.md.</p>
+<script type="module">
+import { ROAD, RIV, STATE, model, homeShell, mount, LOCK, CHECK, TROPHY, esc } from './research/mockups-2026-12-19/kit.js';
+const m = model(), r = STATE.r, RV = [...ROAD.RIVALS].sort((a, b) => b.r - a.r), next = m.nextRival;
+const home0 = ROAD.homeHTML(m, STATE.step, { streak: 0 });
+const topOf = home0.match(/<div class="rj-top">[\s\S]*?<\/div>/)[0];
+const arenaOf = home0.match(/<button class="rj-arena"[\s\S]*?<\/button>/)[0];
+const goOf = home0.match(/<button id="roadStep"[\s\S]*?<\/button>/)[0];
+const ahead = (x) => x.r > r, isNext = (x) => next && x.id === next.id;
+const face = (x, s) => `<span class="fw${ahead(x) ? (isNext(x) ? ' glow' : ' ahead') : ''}">${ROAD.faceHTML(x, s)}${ahead(x) ? `<i class="lk">${LOCK}</i>` : `<i class="ckb">${CHECK}</i>`}</span>`;
+const arenaSeen = arenaOf.replace(/<span class="rj-sil"[^>]*><img src="img\/faces\/(\w+)-sil\.webp"[^>]*><i>[\s\S]*?<\/i><\/span>/g, (_, id) => face(ROAD.RIVALS.find(x => x.face === id), 44)); /* R3: the arena shows the same greyed faces as the list, not silhouettes */
+const you = (s) => ROAD.faceHTML({ face: 'you', type: '' }, s);
+const gapTxt = (x) => (ahead(x) ? `<span class="gap">${Math.round(x.r - r)} to go</span>` : `<span class="gap dn">Passed</span>`);
+const road = (mid) => homeShell(topOf + mid + goOf);
+// ---- R1: Trophy Road. Ahead on a true rating scale; passed ones stacked below a fold ----
+function trophy() {
+  const H = 620, youY = 430, top = 40, hi = 1700, k = (youY - top) / (hi - r), yOf = (v) => youY - (v - r) * k;
+  const passed = RV.filter(x => !ahead(x));
+  const items = [];
+  RV.filter(ahead).forEach((x, i) => items.push(`<div class="t-node ${i % 2 ? 'L' : 'R'}${isNext(x) ? '' : ' ahead'}" style="top:${yOf(x.r).toFixed(0)}px">${face(x, isNext(x) ? 58 : 50)}<span><b>${esc(x.name)} ${isNext(x) ? '<span class="nxt">Next</span>' : ''}</b><small>${ROAD.badgeHTML(x)} ${gapTxt(x)}</small></span></div>`));
+  ROAD.ARENAS.filter(a => a.mark !== 1683).forEach(a => items.push(`<i class="t-tick" style="top:${yOf(a.mark).toFixed(0)}px"></i><div class="t-gate" style="top:${yOf(a.mark).toFixed(0)}px"><span>${esc(a.name)}</span><span>${TROPHY}${a.mark}${a.exam ? ' · WEEKLY TEST' : ''}</span></div>`));
+  passed.forEach((x, i) => items.push(`<div class="t-node ${i % 2 ? 'L' : 'R'}" style="top:${youY + 64 + i * 54}px">${face(x, 46)}<span><b>${esc(x.name)}</b><small>${ROAD.badgeHTML(x)} ${gapTxt(x)}</small></span></div>`));
+  return `<div class="t-wrap" style="height:${H}px;flex:none"><div class="t-track"><i style="height:${H - youY}px"></i></div>${items.join('')}
+    <span class="t-you" style="top:${youY}px">${you(54)}<i>You</i></span><div class="t-youl" style="top:${youY}px"><b>You · ${r}</b><small>${Math.round(next.r - r)} to pass ${esc(next.short)}</small></div></div>`;
+}
+// ---- R2: Duolingo path. One winding path, one node per rival and gate; the START bubble sits on him ----
+function path() {
+  const seq = [RIV.kim, { gate: ROAD.ARENAS[1] }, RIV.carl, { gate: ROAD.ARENAS[0] }, { you: 1 }, RIV.sam, RIV.al, RIV.bea];
+  const X = [34, 58, 72, 60, 40, 26, 36, 56], step = 70, y0 = 44;
+  let svgA = '', svgB = '';
+  const pts = seq.map((s, i) => [X[i] * 4.3, y0 + i * step]);
+  const youI = 4;
+  for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], d = `M${a[0]},${a[1]} C${a[0]},${(a[1] + b[1]) / 2} ${b[0]},${(a[1] + b[1]) / 2} ${b[0]},${b[1]}`; (i < youI ? (svgA += `<path d="${d}"/>`) : (svgB += `<path d="${d}"/>`)); }
+  const nodes = seq.map((s, i) => {
+    const [x, y] = pts[i], left = X[i] > 50, lab = (h) => `<div class="p-lab${left ? ' l' : ''}${s.r && ahead(s) && !isNext(s) ? ' ahead' : ''}" style="top:${y}px;${left ? `right:${430 - x + 44}px` : `left:${x + 44}px`}">${h}</div>`;
+    if (s.you) return `<div class="p-node" style="left:${x}px;top:${y}px">${you(70)}</div>` + lab(`<b>You · ${r}</b><small>${Math.round(next.r - r)} to pass Carl</small>`);
+    if (s.gate) { const a = s.gate; return `<div class="p-node" style="left:${x}px;top:${y}px"><span class="p-chest${r < a.mark ? ' ahead' : ''}">${TROPHY}</span></div>` + lab(`<b>${esc(a.name)}</b><small>${a.mark} · ${a.exam ? 'weekly test opens it' : 'the next goal'}</small>`); }
+    return `<div class="p-node" style="left:${x}px;top:${y}px">${face(s, isNext(s) ? 62 : 52)}</div>${isNext(s) ? `<div class="p-bub" style="left:${x}px;top:${y - 40}px">Catch me: <b>${Math.round(s.r - r)}</b></div>` : ''}` + lab(`<b>${esc(s.name)} ${isNext(s) ? '<span class="nxt">Next</span>' : ''}</b><small>${ROAD.badgeHTML(s)} ${gapTxt(s)}</small>`);
+  }).join('');
+  return `<div class="p-wrap" style="height:600px;flex:none"><svg class="p-line" viewBox="0 0 430 600" preserveAspectRatio="none"><g fill="none" stroke="#2b3a57" stroke-width="14" stroke-linecap="round">${svgA}</g><g fill="none" stroke="#f6c23e" stroke-width="14" stroke-linecap="round">${svgB}</g></svg>${nodes}</div>`;
+}
+// ---- R3: league table with a promotion line ----
+function league() {
+  const rows = []; let rank = 1;
+  const row = (x) => `<li class="${ahead(x) ? 'ahead' : ''}"><span class="rk">${rank++}</span>${face(x, 42)}<span class="nt"><b>${esc(x.name)} ${ROAD.badgeHTML(x)}${isNext(x) ? ' <span class="nxt">Next</span>' : ''}</b><small>${esc(x.plays)}</small></span><span class="rr">${x.r}<small>${gapTxt(x)}</small></span></li>`;
+  const line = (a) => `<li class="line">${TROPHY}${a.mark} · ${esc(a.name)}${a.exam ? ' · weekly test' : ''}</li>`;
+  const ar = ROAD.ARENAS.slice(0, 2);
+  for (const x of RV) {
+    for (const a of ar) if (a.mark > x.r && !rows.some(z => z.includes(`${a.mark} ·`)) && a.mark <= (RV[RV.indexOf(x) - 1] || { r: 9999 }).r) rows.push(line(a));
+    if (x.r < r && !rows.some(z => z.includes('class="me"'))) { if (ar[0].mark > r && !rows.some(z => z.includes(`${ar[0].mark} ·`))) rows.push(line(ar[0])); rows.push(`<li class="me"><span class="rk">${rank++}</span>${you(42)}<span class="nt"><b>You</b><small>${Math.round(next.r - r)} to pass ${esc(next.short)}</small></span><span class="rr">${r}</span></li>`); }
+    rows.push(row(x));
+  }
+  return `<ol class="lg">${rows.join('')}</ol>`;
+}
+// ---- R4: the table is the road, plus a true-distance number line ----
+function seats() {
+  const P = { kim: [50, 24], carl: [80, 42], sam: [20, 44], al: [17, 69], bea: [83, 69] }, order = [...RV].reverse();
+  const st = order.map((x, i) => `<div class="s-seat" style="left:${P[x.id][0]}%;top:${P[x.id][1]}%">${face(x, isNext(x) ? 60 : 52)}<em>${esc(x.short)}</em>${gapTxt(x)}</div>`).join('');
+  const table = `<div class="s-table"><span class="s-h"><small>Your table</small> Everyone you climb past</span>${st}<div class="s-seat" style="left:50%;top:82%">${you(62)}<em>You · ${r}</em></div></div>`;
+  const lo = 880, hi = 1720, pc = (v) => (100 * (v - lo) / (hi - lo)).toFixed(1);
+  const pins = RV.map((x, i) => `<span class="s-pin ${x.r > r ? 'up' : 'dn'}" style="left:${pc(x.r)}%">${face(x, 30)}<small>${x.r}</small></span>`).join('');
+  const marks = ROAD.ARENAS.slice(0, 2).map(a => `<span class="s-mark" style="left:${pc(a.mark)}%"><small>${TROPHY.replace('rj-trophy', 'rj-trophy" style="width:12px;height:12px;vertical-align:-1px')}${a.mark}</small></span>`).join('');
+  return `${table}<div class="s-rail"><span class="ln"><i style="width:${pc(r)}%"></i></span>${marks}${pins}<span class="s-you" style="left:${pc(r)}%">${you(34)}</span></div>`;
+}
+const opts = [
+  { id: 'Now', now: true, name: 'Shipped (v149)', line: 'No one ahead (Carl is hidden above the 1450 mark); two passed (Bea cut). Only the gold button says anyone is up there.', phone: { html: homeShell(home0) } },
+  { id: 'R1', name: 'Trophy Road', line: 'Clash Royale: one vertical road on a true rating scale. Gates (1450, 1575) cross it as banners; rivals sit on alternating sides, greyed and locked ahead, checked behind; the road is gold up to him.', phone: { html: road(trophy()) } },
+  { id: 'R2', name: 'The path', line: 'Duolingo: one winding path, one stop per rival and per gate, in order. He is the big node with the bubble; everything above is grey, everything below is gold and checked.', phone: { html: road(path()) } },
+  { id: 'R3', name: 'The standings', line: 'Duolingo leagues / Chess.com: keep the arena card, turn the road into a ranked list of all six with ratings, gaps and a gold promotion line at 1450.', phone: { html: road(arenaSeen + league()) } },
+  { id: 'R4', name: 'The table is the road', line: 'The arena becomes his table: every rival in a seat (grey ahead, checked behind, gap under each face), and a number line below with true distances and the two marks.', phone: { html: road(seats()) } },
+];
+const SC = { Now: 3, R1: 7, R2: 7, R3: 8, R4: 6 };
+opts.forEach(o => { o.score = SC[o.id]; o.pick = o.id === 'R3'; });
+mount('road', opts);
+</script>
+</body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Note 1: what the Chase button says (2026-12-19)</title>
+<link rel="stylesheet" href="research/mockups-2026-12-19/app-style.css">
+<link rel="stylesheet" href="research/mockups-2026-12-19/mock.css">
+<style>
+  /* option styles: only the button and its subline change; everything else is the shipped Home (v149) */
+  .rj-go .rj-gt small { font-size: 15px; line-height: 1.25; opacity: .85; }
+  .c-kick { font: 900 12px var(--font); letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+  .rj-go.c-long .rj-gt b { font-size: 24px; }
+  .rj-go.c-xl .rj-gt b { font-size: 22px; line-height: 1.05; }
+  .c-gap { position: absolute; left: 44px; top: 50px; z-index: 2; background: #241a00; color: var(--gold); border: 2px solid var(--gold); border-radius: 10px; font: 400 14px var(--disp); padding: 1px 6px; }
+  .c-mini { display: flex; align-items: center; gap: 6px; margin-top: 5px; font: 900 12px var(--font); }
+  .c-mini u { flex: 1; height: 8px; border-radius: 4px; background: rgba(36,26,0,.25); position: relative; overflow: hidden; }
+  .c-mini u i { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; background: #241a00; border-radius: 4px; }
+  .c-bub { position: relative; align-self: flex-start; margin: 0 0 -4px 6px; background: #fff; color: #18223a; border-radius: 14px; padding: 7px 12px; font: 800 15px var(--font); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .c-bub::after { content: ""; position: absolute; left: 34px; bottom: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+  .c-bub b { font: 400 16px var(--disp); }
+</style></head>
+<body>
+<h1 class="page-h">Note 1: "Chase Carl" doesn't say what it does</h1>
+<p class="page-sub">Levi's state when he saw it (repro/home.mjs): rating 1420, between Sam (1347, passed) and the loose-table mark (1450), weekly test not passed.
+The road shows nobody ahead; the gold button says only <b>CHASE CARL · about 6 min</b>. Carl's own card (reachable only once he is on the road) says just <b>CHASE CARL</b>.
+The tap starts today's practice: about 12 new spots on his top leak, about 6 minutes; new spots he gets right raise his rating toward Carl's 1503.
+Each option changes only the words on both buttons. Left phone = Home, right phone = Carl's card.</p>
+<div id="opts"></div>
+<p class="legend"><b>Scores</b> are my three cold reads (median), each asking one thing: does a new player know, in one glance, what the tap does and why it is called chasing?</p>
+<script type="module">
+import { ROAD, RIV, STATE, model, homeShell, mount, PLAY, esc } from './research/mockups-2026-12-19/kit.js';
+const m = model(), carl = RIV.carl, gap = Math.round(carl.r - STATE.r), n = STATE.step.n, min = STATE.step.min, leak = 'Call less with weak hands';
+const face = (s = 56) => ROAD.faceHTML(carl, s);
+const home0 = ROAD.homeHTML(m, STATE.step, { streak: 0 });
+const card0 = ROAD.rivalCardHTML(carl, m, ['Pete', 'Mo']);
+const btn = (inner, cls = '', extra = '') => `<button class="rj-go ${cls}" type="button">${inner}<span class="rj-gp">${PLAY}</span></button>${extra}`;
+const gt = (t, sub, kick = '') => `<span class="rj-gt">${kick ? `<span class="c-kick">${kick}</span>` : ''}<b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
+const home = (b, before = '') => homeShell(home0.replace(/<button id="roadStep"[\s\S]*?<\/button>/, before + b));
+const card = (b) => homeShell(home0) + card0.replace(/<button class="rj-go" type="button" data-card-chase>[\s\S]*?<\/button>/, b);
+const opts = [
+  { id: 'Now', now: true, name: 'Shipped (v149)', line: 'Home: CHASE CARL + "about 6 min". Card: CHASE CARL, no subline. Neither says what the tap starts.',
+    phones: [{ view: 'home', html: homeShell(home0) }, { view: 'card', html: homeShell(home0) + card0 }] },
+  { id: 'C1', name: 'The drill is the title', line: 'Title says the thing he will do ("Practice 12 spots"); the subline says the leak, the time, and that it chases Carl.',
+    phones: [{ view: 'home', html: home(btn(face() + gt(`Practice ${n} spots`, `${leak} · ${min} min<br>Right answers chase Carl down`), 'c-long')) },
+             { view: 'card', html: card(btn(face() + gt(`Practice ${n} spots`, `${min} min · right answers close the ${gap}`), 'c-long')) }] },
+  { id: 'C2', name: 'Chase, explained', line: 'Keeps CHASE CARL as the title; the subline spells out what chasing means: 12 practice spots, 6 min, each right one closes the gap.',
+    phones: [{ view: 'home', html: home(btn(face() + gt('Chase Carl', `Practice ${n} spots · ${min} min.<br>Each right one closes the ${gap}.`))) },
+             { view: 'card', html: card(btn(face() + gt('Chase Carl', `Practice ${n} spots · ${min} min.<br>Each right one closes the ${gap}.`))) }] },
+  { id: 'C3', name: "Today's drills", line: 'Plain title "Start today\'s drills" with a small kicker; Carl moves to the subline as the reason ("…to catch Carl, 83 to go").',
+    phones: [{ view: 'home', html: home(btn(face() + gt("Start today's drills", `${n} spots · ${min} min · to catch Carl (${gap} to go)`, leak), 'c-xl')) },
+             { view: 'card', html: card(btn(face() + gt("Start today's drills", `${n} spots · ${min} min · that's how you catch ${carl.short}`), 'c-xl')) }] },
+  { id: 'C4', name: 'The gap on the button', line: 'Title "Close the gap"; a mini bar inside the button runs from You 1420 to Carl 1503, with "12 practice spots · 6 min" under it.',
+    phones: [{ view: 'home', html: home(btn(`<span style="position:relative">${face()}<b class="c-gap">${gap}</b></span>` + gt('Close the gap', `Practice ${n} spots · ${min} min<span class="c-mini">You <u><i></i></u> Carl</span>`))) },
+             { view: 'card', html: card(btn(`<span style="position:relative">${face()}<b class="c-gap">${gap}</b></span>` + gt('Close the gap', `Practice ${n} spots · ${min} min<span class="c-mini">You <u><i></i></u> Carl</span>`))) }] },
+  { id: 'C5', name: 'Carl talks, button acts', line: 'Duolingo\'s START bubble: Carl says "Catch me: 83 to go" above the button; the button itself only says the action, "Practice · 6 min".',
+    phones: [{ view: 'home', html: home(btn(face() + gt(`Practice · ${min} min`, `${n} spots: ${leak.toLowerCase()}`)), `<p class="c-bub">Catch me: <b>${gap}</b> to go</p>`) },
+             { view: 'card', html: card(btn(face() + gt(`Practice · ${min} min`, `${n} spots · right answers move you toward ${carl.short}`))) }] },
+];
+// cold-read scores (median of 3) and the pick, filled after the reads (PICK.md)
+const SC = { Now: 3, C1: 8, C2: 7, C3: 7, C4: 6, C5: 6 };
+opts.forEach(o => { o.score = SC[o.id]; o.pick = o.id === 'C1'; });
+mount('chase', opts);
+</script>
+</body></html>

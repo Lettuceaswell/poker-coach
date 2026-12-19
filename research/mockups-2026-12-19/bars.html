@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Note 2: bars that say which move is better (2026-12-19)</title>
+<link rel="stylesheet" href="research/mockups-2026-12-19/app-style.css">
+<link rel="stylesheet" href="research/mockups-2026-12-19/mock.css">
+<style>
+  .phone .panel-body { padding-bottom: 20px; }
+  .mk-h { font: 400 15px var(--disp); color: var(--dim); text-transform: uppercase; letter-spacing: .02em; margin: 14px 0 8px; }
+  .mk-card { background: #1a2a4a; border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 4px 0 var(--edge); }
+  .mk-tag { font: 900 11px var(--font); letter-spacing: .08em; text-transform: uppercase; border-radius: 6px; padding: 2px 6px; vertical-align: 2px; margin-left: 6px; }
+  .mk-tag.you { background: #e9eefb; color: #0e1626; } .mk-tag.best { background: var(--go); color: #062b1c; }
+  .mk-l { font: 800 16px var(--font); } .mk-l small { color: var(--dim); font-weight: 800; margin-left: 4px; }
+  .bad { color: #ff7a6e; } .ok { color: var(--go); } .dimc { color: var(--dim); }
+  /* A: best = the full bar; a move is shorter by what it gives up (fixed 20 BB scale); the missing piece is outlined and labelled */
+  .a-row { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 7px 0; }
+  .a-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .a-bar { position: relative; height: 18px; border-radius: 9px; display: flex; }
+  .a-bar b { height: 100%; border-radius: 9px 0 0 9px; background: #8e9bbb; }
+  .a-bar u { height: 100%; border-radius: 0 9px 9px 0; border: 2px dashed rgba(169,181,207,.55); border-left: 0; text-decoration: none; display: grid; place-items: center; font: 900 12px var(--font); color: var(--dim); box-sizing: border-box; }
+  .a-row.best .a-bar b { background: var(--go); border-radius: 9px; }
+  .a-row.mine .a-bar b { background: #e9eefb; } .a-row.mine.mist .a-bar u { border-color: #ff7a6e; color: #ff7a6e; background: rgba(255,122,110,.12); }
+  .a-row.mine.best .a-bar b { background: var(--go); }
+  /* B: his move is the centre line; every other move sits left (worse) or right (better) by its BB */
+  .b-axis { display: flex; justify-content: space-between; font: 900 12px var(--font); color: var(--dim); margin: 2px 0 4px 118px; }
+  .b-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; min-height: 40px; }
+  .b-lane { position: relative; height: 34px; }
+  .b-lane::before { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: rgba(255,255,255,.12); }
+  .b-lane::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #e9eefb; opacity: .55; }
+  .b-dot { position: absolute; top: 7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #8e9bbb; z-index: 1; }
+  .b-dot.best { background: var(--go); } .b-dot.you { background: #e9eefb; box-shadow: 0 0 0 4px rgba(233,238,251,.25); }
+  .b-dot em { position: absolute; top: 0; white-space: nowrap; font: 900 13px var(--font); font-style: normal; }
+  .b-dot em.r { left: 26px; } .b-dot em.l { right: 26px; } .b-dot em.l.up { right: -4px; top: -17px; }
+  .b-link { position: absolute; top: 16px; height: 2px; background: currentColor; }
+  /* C: cost ladder. Top rung = gives up nothing; each move hangs lower by what it gives up; chips = BB lost */
+  .c-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed rgba(255,255,255,.08); }
+  .c-row:first-child { border-top: 0; }
+  .c-rung { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 400 14px var(--disp); background: #22345a; color: var(--dim); }
+  .c-row.best .c-rung { background: var(--go); color: #062b1c; }
+  .c-chips { display: flex; flex-wrap: wrap; gap: 2px; max-width: 150px; justify-content: flex-end; }
+  .c-chips i { width: 11px; height: 11px; border-radius: 50%; background: #56637f; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+  .c-row.mist .c-chips i { background: #ff7a6e; }
+  .c-v { font: 400 16px var(--disp); text-align: right; min-width: 70px; }
+  .c-zero { font: 900 13px var(--font); color: var(--go); }
+  /* D: Chess.com-style words: every move gets a grade word and an icon, no bar */
+  .d-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; }
+  .d-ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 400 17px var(--disp); background: #2b4170; color: #c9d3ea; }
+  .d-row.best .d-ic { background: var(--go); color: #062b1c; } .d-row.mist .d-ic { background: #ff7a6e; color: #2a0a06; }
+  .d-w { font: 400 18px var(--disp); } .d-row .d-w { color: #c9d3ea; } .d-row.best .d-w { color: var(--go); } .d-row.mist .d-w { color: #ff7a6e; }
+  .d-bb { font: 800 14px var(--font); color: var(--dim); text-align: right; } .d-row.mist .d-bb { color: #ff7a6e; }
+  .sc-vsbars.mk-flat { margin: 6px 0 4px; }
+</style></head>
+<body>
+<h1 class="page-h">Note 2: the move bars read backwards</h1>
+<p class="page-sub"><b>Reproduced (repro/bars.mjs, phones/now-*.png).</b> The bars he described are the verdict's <b>You / Best</b> loss bars (js/reason.js vsBarsHTML, "swing 7"):
+fill = BB <i>lost</i>, so the best move is an <b>empty</b> bar with a dot, and the axis runs "0 lost … 20+ BB lost". They sit on the Why sheet and on every hand-review step.
+On the same review step, "Every size, scored" (size-lesson.js) fills the other way (fuller = better), and the Why sheet's "More" list (br-view.js evBar) is fuller = better again but starts at the lowest move, not zero, with a range band behind it.
+Three conventions on one screen. Every option below uses one convention for both the You/Best line and the full list, on the same river spot (ten high, he checked; the coach's pick was Bet 20).
+The lower block in each phone is the same screen when he plays it right: only green.</p>
+<div id="opts"></div>
+<p class="legend"><b>Scores</b> are three cold reads (median), each asking: with no legend, does a new player know in one glance which move was best, which was his, and how much his cost?</p>
+<script type="module">
+import { mount, esc } from './research/mockups-2026-12-19/kit.js';
+const MOVES = [{ k: 'b20', l: 'Bet 20', s: '⅓ pot', bb: 14.5 }, { k: 'b40', l: 'Bet 40', s: '⅔ pot', bb: 10.8 }, { k: 'b60', l: 'Bet 60', s: 'pot', bb: 5.3 }, { k: 'x', l: 'Check', s: '', bb: 3.8 }, { k: 'ai', l: 'All-in', s: '75', bb: 2.7 }];
+const BEST = 14.5, cost = (m) => +(BEST - m.bb).toFixed(1), f1 = (x) => x.toFixed(1);
+const head = (title) => `<div class="panel on"><div class="panel-head"><button class="icon-btn" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></button><span id="panelTitle">${title}</span><button class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div><div class="panel-body"><div class="pview">`;
+const verdict = (mist) => mist
+  ? `<div class="sc-verdict t-big grade r"><span class="sc-icon">✗✗</span><span class="sc-tier">Big mistake</span><span class="sc-cost">−10.7 BB</span></div>`
+  : `<div class="sc-verdict t-right grade g"><span class="sc-icon">✓</span><span class="sc-tier">Right</span><span class="sc-cost">+3.7 BB<small>vs the next best</small></span></div>`;
+const rows = `<div class="sc-why why-reason"><div class="sc-row"><span class="sc-k">Hand</span><span class="sc-v"><span class="kw-hand">Ten high</span> <span class="dim">(no pair)</span></span></div><div class="sc-row"><span class="sc-k">Spot</span><span class="sc-v">No bet to you on the river · heads-up</span></div></div>`;
+const page = (cmp, all, cmpR, allR) => `${head('BB · Ten high')}<section class="why-head sc">${verdict(true)}${cmp}${rows}</section><p class="mk-h">Every move here</p><div class="mk-card">${all}</div>
+  <p class="state-tag">Same screen when he plays it right</p><section class="why-head sc">${verdict(false)}${cmpR}</section>${allR ? `<div class="mk-card">${allR}</div>` : ''}</div></div></div>`;
+// ---- Now: the shipped bars (vsBarsHTML + sizeLessonHTML), copied markup ----
+const vsNow = (youW, youCls, other, otherCls, otherW, otherWord) => `<div class="sc-vs sc-vsbars"><div class="vb-row ${youCls}"><span class="vb-k">You <strong>${youW[0]}</strong></span><i class="vb-bar${youW[1] ? '' : ' vb-zero'}"><b style="width:${youW[1]}%"></b></i></div><div class="vb-row ${otherCls}"><span class="vb-k"><span class="sc-arrow">${otherWord === 'Best' ? '→' : '·'}</span> ${otherWord} <strong${otherCls === 'vb-pick' ? ' class="kw-pick"' : ''}>${other}</strong></span><i class="vb-bar${otherW ? '' : ' vb-zero'}"><b style="width:${otherW}%"></b></i></div><div class="vb-axis"><span>0 lost</span><span>20+ BB lost ▸</span></div></div>`;
+const slNow = (you) => { const max = Math.max(...MOVES.map(m => m.bb)), min = Math.min(0, ...MOVES.map(m => m.bb)); return `<div class="sl-rows">${MOVES.map(m => { const p = m.k === 'b20', y = m.k === you; return `<div class="sl-row${p ? ' pick' : ''}${y ? ' mine' : ''}"><span class="sl-l">${m.l}${m.s && m.k !== 'x' ? ` <small>${m.s}</small>` : ''}</span><span class="sl-bar"><i style="width:${Math.max(3, Math.round(100 * (m.bb - min) / (max - min)))}%"></i></span><span class="sl-v">+${f1(m.bb)} BB</span><span class="sl-tag">${p ? 'pick' : ''}${y ? (p ? ' · you' : 'you') : ''}</span></div>`; }).join('')}</div>`; };
+const now = page(vsNow(['check', 54], 'vb-bad', 'bet small', 'vb-pick', 0, 'Best'), slNow('x'), vsNow(['bet small', 0], 'vb-pick', 'bet ⅔ pot', 'vb-alt', 19, 'Next best'), '');
+// ---- A: best = full bar ----
+const SCALE = 20;
+const aRow = (m, you) => { const c = cost(m), best = c === 0, mine = m.k === you, mist = mine && !best; const w = Math.max(6, 100 * (1 - Math.min(1, c / SCALE)));
+  return `<div class="a-row${best ? ' best' : ''}${mine ? ' mine' : ''}${mist ? ' mist' : ''}"><div class="a-top"><span class="mk-l">${m.l}${m.s ? `<small>${m.s}</small>` : ''}${mine ? '<span class="mk-tag you">You</span>' : ''}${best ? '<span class="mk-tag best">Best</span>' : ''}</span></div><div class="a-bar"><b style="width:${w.toFixed(1)}%"></b>${best ? '' : `<u style="width:${(100 - w).toFixed(1)}%">−${f1(c)}</u>`}</div></div>`; };
+const aCmp = (you) => `<div class="mk-flat">${[MOVES.find(m => m.k === you), ...(you === 'b20' ? [MOVES[1]] : [MOVES[0]])].map(m => aRow(m, you)).join('')}</div>`;
+const A = page(aCmp('x'), MOVES.map(m => aRow(m, 'x')).join(''), aCmp('b20'), '');
+// ---- B: his move is the centre line ----
+const RANGE = 12;
+const bRow = (m, you) => { const youM = MOVES.find(x => x.k === you), d = m.bb - youM.bb, best = cost(m) === 0, isYou = m.k === you;
+  const pos = 50 + 50 * Math.max(-1, Math.min(1, d / RANGE)), col = isYou ? '#e9eefb' : best ? 'var(--go)' : '#8e9bbb';
+  const lab = isYou ? '' : `<em class="${d < 0 ? 'l' : pos < 78 ? 'r' : 'l up'}" style="color:${best ? 'var(--go)' : 'var(--dim)'}">${d >= 0 ? '+' : '−'}${f1(Math.abs(d))}</em>`;
+  const link = isYou ? '' : `<i class="b-link" style="left:${Math.min(50, pos)}%;width:${Math.abs(pos - 50)}%;color:${best ? 'var(--go)' : 'rgba(142,155,187,.6)'}"></i>`;
+  return `<div class="b-row"><span class="mk-l">${m.l}${isYou ? '<span class="mk-tag you">You</span>' : ''}${best && !isYou ? '<span class="mk-tag best">Best</span>' : ''}${best && isYou ? '<span class="mk-tag best">Best</span>' : ''}</span><span class="b-lane">${link}<span class="b-dot${isYou ? ' you' : best ? ' best' : ''}" style="left:${pos.toFixed(1)}%">${lab}</span></span></div>`; };
+const bAxis = '<div class="b-axis"><span>◂ worse</span><span>your move</span><span>better ▸</span></div>';
+const bCmp = (you) => `<div class="mk-flat">${bAxis}${[MOVES.find(m => m.k === you), you === 'b20' ? MOVES[1] : MOVES[0]].map(m => bRow(m, you)).join('')}</div>`;
+const B = page(bCmp('x'), bAxis + MOVES.map(m => bRow(m, 'x')).join(''), bCmp('b20'), '');
+// ---- C: cost ladder ----
+const cRow = (m, you) => { const c = cost(m), best = c === 0, mine = m.k === you, mist = mine && !best;
+  return `<div class="c-row${best ? ' best' : ''}${mist ? ' mist' : ''}"><span class="c-rung">${best ? '★' : ''}</span><span class="mk-l">${m.l}${m.s ? `<small>${m.s}</small>` : ''}${mine ? '<span class="mk-tag you">You</span>' : ''}</span><span style="display:flex;align-items:center;gap:8px">${best ? '<span class="c-zero">gives up nothing</span>' : `<span class="c-chips">${'<i></i>'.repeat(Math.round(c))}</span><span class="c-v ${mist ? 'bad' : 'dimc'}">−${f1(c)} BB</span>`}</span></div>`; };
+const ladder = (you) => [...MOVES].sort((a, b) => cost(a) - cost(b)).map(m => cRow(m, you)).join('');
+const cCmp = (you) => `<div class="mk-flat">${[...(you === 'b20' ? [MOVES[0], MOVES[1]] : [MOVES[0], MOVES[3]])].map(m => cRow(m, you)).join('')}</div>`;
+const C = page(cCmp('x'), ladder('x'), cCmp('b20'), '');
+// ---- D: chess.com words ----
+const word = (c) => (c === 0 ? ['★', 'Best'] : c < 1 ? ['≈', 'Fine'] : c < 5 ? ['?', 'Mistake'] : ['??', 'Big mistake']);
+const dRow = (m, you) => { const c = cost(m), best = c === 0, mine = m.k === you, mist = mine && !best, [ic, w] = word(c);
+  return `<div class="d-row${best ? ' best' : ''}${mist ? ' mist' : ''}"><span class="d-ic">${ic}</span><span><span class="mk-l">${m.l}${m.s ? `<small>${m.s}</small>` : ''}${mine ? '<span class="mk-tag you">You</span>' : ''}</span><br><span class="d-w">${w}</span></span><span class="d-bb">${best ? '' : `−${f1(c)} BB`}</span></div>`; };
+const dCmp = (you) => `<div class="mk-flat">${[...(you === 'b20' ? [MOVES[0], MOVES[1]] : [MOVES[3], MOVES[0]])].map(m => dRow(m, you)).join('')}</div>`;
+const D = page(dCmp('x'), MOVES.map(m => dRow(m, 'x')).join(''), dCmp('b20'), '');
+const opts = [
+  { id: 'Now', now: true, name: 'Shipped (v149)', line: 'Top: You/Best loss bars, best = empty bar + dot, "0 lost … 20+ BB lost". Below (review step): sizes, fuller = better. Two directions on one screen.', phone: { html: now } },
+  { id: 'A', name: "Levi's seed A: best = full bar", line: 'Best move is the full green bar. Every other move is shorter by what it gives up; the missing piece is outlined and says "−10.7". Red only on his own miss.', phone: { html: A } },
+  { id: 'B', name: "Levi's seed B: your move in the middle", line: 'His move is the centre line. Each other move is a dot left (worse) or right (better) by that many BB. The best is the green dot furthest right.', phone: { html: B } },
+  { id: 'C', name: 'Cost ladder', line: 'Moves stacked best-first: the top rung gives up nothing (★). Each lower rung shows the BB it gives up as a row of chips. His miss is red chips.', phone: { html: C } },
+  { id: 'D', name: 'Chess.com words, no bars', line: 'No bars at all: every move gets a grade word and icon (★ Best, ? Mistake, ?? Big mistake) and its BB. Words do the work.', phone: { html: D } },
+];
+const SC = { Now: 3, A: 8, B: 6, C: 7, D: 6 };
+opts.forEach(o => { o.score = SC[o.id]; o.pick = o.id === 'A'; });
+mount('bars', opts);
+</script>
+</body></html>

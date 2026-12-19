@@ -1,0 +1,33 @@
+/* Mockup frame for the 2026-12-19 round. The app's own look comes from app-style.css (a snapshot of css/style.css, v149). */
+html, body { height: auto; overflow: visible; user-select: auto; }
+body { background: #070c18; color: var(--text); padding: 28px 28px 40px; }
+body.only { padding: 0; background: var(--bg); }
+.page-h { font: 400 34px var(--disp); margin: 0 0 4px; }
+.page-sub { font: 700 16px/1.45 var(--font); color: var(--dim); margin: 0 0 22px; max-width: 1500px; }
+.only .page-h, .only .page-sub, .only .legend { display: none; }
+#opts { display: flex; flex-wrap: wrap; gap: 26px 22px; align-items: flex-start; }
+.only #opts { display: block; }
+.opt { margin: 0; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.opt figcaption { width: 0; min-width: 100%; min-height: 96px; font: 700 13.5px/1.35 var(--font); color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
+.opt figcaption b { font: 400 20px/1.1 var(--disp); color: var(--text); }
+.cap-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.opt figcaption .pk {  font: 900 11px var(--font); letter-spacing: .08em; text-transform: uppercase; background: var(--go); color: #062b1c; border-radius: 6px; padding: 3px 7px; font-style: normal; }
+.opt figcaption .sc {  font: 400 17px var(--disp); color: var(--gold); font-style: normal; }
+.opt figcaption .sc::after { content: "/10"; font-size: 11px; color: var(--dim); margin-left: 1px; }
+.opt.now figcaption b { color: #ff9b8a; }
+.phones { display: flex; gap: 22px; } .ph { display: flex; flex-direction: column; gap: 8px; }
+.opt .view { font: 800 12px var(--font); color: var(--dim); text-transform: uppercase; letter-spacing: .08em; text-align: center; }
+.phone { width: 430px; height: 932px; position: relative; overflow: hidden; transform: translateZ(0); background: var(--bg); border-radius: 0; }
+body:not(.only) .pw { width: 258px; height: 559px; border-radius: 27px; overflow: hidden; box-shadow: 0 0 0 6px #1f2433, 0 18px 40px rgba(0,0,0,.5); }
+body:not(.only) .pw img { display: block; }
+body:not(.only) .pw .phone { transform: scale(.6); transform-origin: 0 0; }
+body:not(.only) .opt.pick .pw { box-shadow: 0 0 0 6px var(--go), 0 18px 40px rgba(0,0,0,.5); }
+.desk .phone { width: 1366px; height: 768px; }
+/* fixed layers inside a phone are contained by the transform; drop the viewport-fixed canvas */
+.phone #menu.menu { background-attachment: scroll; position: absolute; }
+.phone .rj-card, .phone .panel { position: absolute; }
+.phone .panel { transform: none; display: flex; flex-direction: column; }
+/* a state label inside a phone (a second state of the same screen, never part of the design) */
+.state-tag { display: inline-block; font: 900 11px var(--font); letter-spacing: .1em; text-transform: uppercase; color: #0e1626; background: #c9d3ea; border-radius: 6px; padding: 3px 8px; margin: 10px 0 8px; }
+.legend { font: 700 14px/1.5 var(--font); color: var(--dim); margin: 26px 0 0; max-width: 1500px; }
+.legend b { color: var(--text); }
