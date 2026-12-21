@@ -13,7 +13,7 @@ import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { habitLine } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
-import { reasonFor, headHTML, lookAtHTML, timelineHTML, ledgerHTML, decidesOf, actPhrase, gerund } from './reason.js';
+import { reasonFor, headHTML, lookAtHTML, timelineHTML, ledgerHTML, decidesOf, actPhrase, gerund, classNoun } from './reason.js';
 import { famOf, potBeforeBet, betWords, condOf } from './decider.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
@@ -363,7 +363,7 @@ export function installClubLessons(ctx) {
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
       // B-266: the habit line from this spot's play and what decided it (no per-tag moral, no pool slogan)
       const dcs = rz && rz.decider && rz.decider.facts ? decidesOf(rz.decider) : null;
-      const habText = habitLine(sp.leak, { pick: rz && rz.decider ? actPhrase(rz.decider, rz.decider.pick) : pk.label.toLowerCase(), decides: dcs && dcs.kind === 'decides' ? dcs.noun.toLowerCase() : null })
+      const habText = habitLine(sp.leak, { pick: rz && rz.decider ? actPhrase(rz.decider, rz.decider.pick) : pk.label.toLowerCase(), decides: dcs && dcs.kind === 'decides' ? dcs.noun.toLowerCase() : null, cls: rz && rz.decider && rz.decider.hand && /^(veryStrong|monster)$/.test(rz.decider.hand.strength) ? classNoun(rz.decider.hand.strength) : null })
         .replace(/\bmedium hands\b/g, (m) => (rz && rz.decider && rz.decider.hand && rz.decider.hand.strength === 'weak' ? 'weak pairs' : m)).replace(/\ba medium hand\b/g, (m) => (rz && rz.decider && rz.decider.hand && rz.decider.hand.strength === 'weak' ? 'a weak pair' : m)); /* L4 (E19): bottom pair is a weak pair, not a medium hand */
       const [word, cls] = tier === 'close' && g.label ? [g.label, 'y'] : tier === 'mistake' && g.label ? [g.label, 'r'] : BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
       // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason

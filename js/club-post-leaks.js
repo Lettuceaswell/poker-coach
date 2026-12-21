@@ -172,8 +172,8 @@ const HABIT_FLIP = {
 // B-266 (Reasons v2): the habit line on a drill reveal is built from THIS spot, never a per-tag moral (one tag carried opposite morals,
 // and pool claims the Decider never checked): the spot type in plain words, this spot's play, and what decided it when the engine
 // found it. pick: the play in words ("fold", "bet a third of the pot"); decides: the deciding input in words, or null.
-export function habitLine(id, { pick = '', decides = null } = {}) {
-  const t = SPOT_WORDS[id];
+export function habitLine(id, { pick = '', decides = null, cls = null } = {}) {
+  const t = id === BIG_CHECK && cls ? `${cls}, no bet to face` : SPOT_WORDS[id]; /* L4 (s26, E21/E27): the spot's own hand class, one label per spot */
   if (!t || id === OTHER) return `The habit this spot tests: none of your named leaks (a general spot).${pick ? ` Here the play is ${pick}.` : ''}`;
   return `The habit this spot tests: ${t.replace(/^./, (c) => c.toLowerCase())}. Here the play is ${pick || 'the coach\'s pick'}${decides ? `, and it turns on ${decides}` : ''}.`;
 }
