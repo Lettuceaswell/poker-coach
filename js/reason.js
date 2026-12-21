@@ -250,10 +250,11 @@ export function rowWords(D, x) {
     }
     case 'hand': {
       const cls = (/:\s*([^:]+)$/.exec(now) || [])[1], c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|\w+ classes) (?:up|down))?$/.exec(cf);
-      if (cls) nowW = `you hold ${cls}`;
+      const bad = cls && dangerOf(D) && /monster|very strong/.test(cls); /* L4 (s35, lead C): the board beats it here, so the class word is qualified */
+      if (cls) nowW = `you hold ${cls}${bad ? ' on most boards, but not on this one' : ''}`;
       if (c) { const parts = c[2].split(/:\s*/), k = parts[parts.length - 1], nm0 = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, '').trim(), dr = nm0.split(' + ')[1], mk = nm0.split(' + ')[0], art = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w, nm = dr ? (/high\b/.test(mk) ? dr : mk) : /high\b/.test(nm0) ? '' : nm0; /* no article on a draw: "a flush" would read as a made flush */ /* L4 (E02): K-J with a gutshot is top pair first */ cfW = `you hold ${k} like ${pc2(c[1])}${nm ? ` for ${nm}` : ''}`; /* L4 (E7): the example says what it makes (7♠K♥ here is three kings) */ lead = `With ${k} (like ${pc2(c[1])})`; }
       { const stronger = /class(?:es)? up$/.test(cf), pA = actOf(D.pick.key, D.facing); // the textbook direction only: a stronger hand plays bigger, a weaker one smaller
-        const C = cap(cls ? cls.replace(/^nothing( yet)?$/, 'no pair') : ''), big = /strong|monster/.test(cls || ''), w2 = otherPush(D, x);
+        const C = bad ? 'Your hand' : cap(cls ? cls.replace(/^nothing( yet)?$/, 'no pair') : ''), big = /strong|monster/.test(cls || ''), w2 = otherPush(D, x);
         const pf0 = famOf(D.pick.key);
         if (cls && toA && stronger && up && D.facing && pf0 === 'c') why = `${C} is strong enough to call here, not to raise${w2 ? `, with ${w2}` : ''}.`; /* L4 (lead E): facing a bet the question is call or fold */
         else if (cls && toA && stronger && up && D.facing && pf0 === 'f') why = D.win != null && D.need != null && D.win >= D.need && laterWords(D) ? `${C} is too weak to call: ${laterWords(D).replace(/^but /, '')}.` : `${C} is too weak to call at this price${w2 ? `, with ${w2}` : ''}.`; /* L4 (lead s21-2, E24): win over need, so the price is not why */
