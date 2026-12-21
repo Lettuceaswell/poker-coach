@@ -19,7 +19,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 2. Then I-445 Park Notch → I-478 Turn Knocks (+ I-440 silent glow) → I-439 Snap Deal → I-424/I-430 Drag the Bet → I-427 Four Keys; I-450 Same Chairs is the wildcard.
 
 ## Now: Phase A, Truth: Reasons v2 (research/reasons-v2/SPEC.md, gauge tools/score/v18-reasons)
-1. L0-L4 integrated on `worktree-agent-a6586deafaf1e092b` (CACHE v165, not on main yet): A, B, C, G1 at the bar; D 70.7% (84% on non-close pairs) vs 90 after the 3-seed noise filter and the full hand ladder (research/reasons-v2/CLIMB.md). E/F items 1-8 worked in s6-s10. Next: E and F reviewers re-run on runs/l4-s10-final packets, then ship, then Tester Swarm Round 05.
+1. L0-L4 integrated on `worktree-agent-a6586deafaf1e092b` (CACHE v166, not on main yet): A, B, C, G1 at the bar; D 70.7% (84% on non-close pairs) vs 90 after the 3-seed noise filter and the full hand ladder (research/reasons-v2/CLIMB.md). E/F items 1-8 worked in s6-s10. Next: E and F reviewers re-run on runs/l4-s10-final packets, then ship, then Tester Swarm Round 05.
 
 ## Now: Phase A, Truth (HEAL)
 Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.

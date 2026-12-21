@@ -47,7 +47,7 @@ for (const sp of fxSpots) {
     ok(!/BUT IF|UNLESS|\bDO\b/.test(strip(headHTML(r, { g: { label: 'Best', cls: 'g' } }))), 'close', `${L}: close card shows DO/BUT IF`);
     ok(!/worth about [\d.]+ BB more/.test(r.line), 'close', `${L}: close line repeats the edge: ${r.line}`);
   } else if (realFlip) {
-    ok(/It turns on/.test(r.line) && r.line.includes(rowWords(D, D.facts.tipped).then.replace(/\.$/, '')) && /data-tipped[^>]*data-input="|data-input="[^"]*"[^>]*data-tipped/.test(headHTML(r, {})) && /data-but-if[^>]*data-input="|data-input="[^"]*"[^>]*data-but-if/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
+    ok(/It flips if/.test(r.line) && !/turns on|biggest factor/.test(r.line) && r.line.includes(rowWords(D, D.facts.tipped).cfW.replace(/^the stacks were [\d.]+ BB, (.*) deep$/, "the stacks were $1 deep")) && /data-tipped[^>]*data-input="|data-input="[^"]*"[^>]*data-tipped/.test(headHTML(r, {})) && /data-but-if[^>]*data-input="|data-input="[^"]*"[^>]*data-but-if/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
     ok(P && P.unless === condOf(t) && famOf(P.then) === famOf(t.pickCF), 'tipped', `${L}: BUT IF is not the tipped flip: ${r.next}`);
   } else {
     ok(/Nothing nearby changes this/.test(r.line) && (!P || !P.unless), 'tipped', `${L}: no real flip but: ${r.line} | ${r.next}`);

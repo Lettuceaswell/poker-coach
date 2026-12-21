@@ -375,13 +375,25 @@ function nearWords(D) {
   /* L4 (s39, lead D): the nearest change of any kind (card, read, stacks, bet size) with its number */
   return N.cfMargin >= 0.3 ? `The closest: if ${w.cfW}, ${P} still leads, by only ${b1(N.cfMargin)} BB.` : `The closest: if ${w.cfW}, it is about even (${P} ahead on some re-solves, not on others).`;
 }
+// L4 (s40, lead ruling): the decider stays the first flip in the frozen order; when another input also flips the pick with a bigger
+// shrink of its lead (weight = lead now - lead there, as in weightsOf), it is named after the decider with its number
+const wFlip = (D, r, lead) => { const w = r.cfMargin != null ? lead - r.cfMargin : r.swingBB; return w == null ? null : Math.max(w, lead); };
+export function alsoFlips(D) {
+  const F = D && D.facts, t = F && F.tipped; if (!F || !F.real || !t || !Array.isArray(F.inputs)) return null;
+  const lead = F.edgeBB != null ? F.edgeBB : D.edgeBB; if (lead == null) return null;
+  const ok = (r) => r.id !== 'street' && r.real !== false && r.flips && r.pickCF && famOf(r.pickCF) !== famOf(D.pick.key) && wFlip(D, r, lead) != null && !(D.potBB && wFlip(D, r, lead) > D.potBB);
+  const tr = F.inputs.find(r => r.id === t.id) || t, wt = wFlip(D, tr, lead);
+  const b = F.inputs.filter(r => r.id !== t.id && ok(r) && wFlip(D, r, lead) > (wt == null ? -Infinity : wt) + 0.05).sort((x, y) => wFlip(D, y, lead) - wFlip(D, x, lead))[0];
+  return b ? { id: b.id, cfW: rowWords(D, b).cfW, w: wFlip(D, b, lead) } : null;
+}
+export function alsoWords(D) { const a = alsoFlips(D); return a ? ` (also flips: if ${a.cfW}, by ${b1(a.w)} BB)` : ''; }
 // what tipped it (2), the close words (4), or "nothing nearby" (3). kind: 'close' | 'decides' | 'none'
 export function decidesShort(D, dc = decidesOf(D)) {
   const F = D.facts || {};
   if (dc.kind === 'close') { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D).replace(/\s*\([^)]*\)\.$/, '.'); return `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}.${tip && tip !== 'Nothing nearby tips it either way.' ? ` ${tip}` : ''}`; }
   if (dc.kind === 'none') return 'Nothing nearby changes this.';
   const t = F.tipped; if (!t || !t.pickCF) return dc.card;
-  return `If ${rowWords(D, t).cfW}: ${actOf(t.pickCF, D.facing)}.`;
+  return `Flips if ${rowWords(D, t).cfW}: ${actOf(t.pickCF, D.facing)}${alsoWords(D)}.`; /* L4 (s40): the decides line says flips if */
 }
 export function decidesOf(D) {
   const F = D.facts; if (!F) return null;
@@ -422,7 +434,8 @@ function factsLine(D) {
   const ctx = D.facing ? `vs ${betDesc(D)}` : `with no bet to you on the ${st}`;
   const mw = D.players >= 3 ? `, ${D.players} players` : '';
   const nums = numbersWords(D), dc = decidesOf(D);
-  const dw = dc.kind === 'decides' ? ` It turns on ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : ` ${dc.kind === 'close' ? `Close: ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : dc.text}`;
+  const tw = dc.kind === 'decides' && D.facts.tipped && D.facts.tipped.pickCF ? rowWords(D, D.facts.tipped) : null; /* L4 (s40): flips if <tipped>, never 'turns on'; the also-flips note stays on the card and in More (one BB number per line) */
+  const dw = dc.kind === 'decides' ? (tw && tw.cfW ? ` It flips if ${tw.cfW.replace(/^the stacks were [\d.]+ BB, (.*) deep$/, 'the stacks were $1 deep')}: then ${GER[actOf(D.facts.tipped.pickCF, D.facing)] || actOf(D.facts.tipped.pickCF, D.facing)} wins.${tw.why ? ' ' + tw.why : ''}` : ` ${dc.text}`) : ` ${dc.kind === 'close' ? `Close: ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : dc.text}`;
   return `${H} ${ctx}${mw}: ${nums ? nums + ': ' : ''}${actPhrase(D, D.pick)}.${dw}`;
 }
 // the next-time / rule line with facts: close spots carry no DO rule and no BUT IF (4)
@@ -471,8 +484,7 @@ export function weightsOf(D) {
   const rows = F.inputs.filter(r => r.id !== 'street' && r.cf && r.swingBB != null && !(r.flips && r.real === false));
   const fits = rows.filter(r => !(D.potBB && Math.abs(r.swingBB) > D.potBB));
   const wOf = (r) => (r.cfMargin != null ? lead - r.cfMargin : r.swingBB); /* the lead now minus the lead there, on the same scale as the lead shown */
-  const top = fits.filter(r => Math.abs(wOf(r)) >= 0.3 && !(D.potBB && Math.abs(wOf(r)) > D.potBB)).sort((a, b) => Math.abs(wOf(b)) - Math.abs(wOf(a))).slice(0, 3)
-    .map(r => ({ id: r.id, w: r.flips ? Math.max(wOf(r), lead) : Math.min(wOf(r), lead), after: r.flips ? r.cfMargin : Math.max(0, r.cfMargin != null ? r.cfMargin : lead - r.swingBB), cfW: rowWords(D, r).cfW, flips: !!r.flips, pickCF: r.pickCF })); /* a flip shrinks it past zero; a non-flip at most to zero */
+  const top = fits.filter(r => Math.abs(wOf(r)) >= 0.3 && !(D.potBB && Math.abs(wOf(r)) > D.potBB)).map(r => ({ id: r.id, w: r.flips ? Math.max(wOf(r), lead) : Math.min(wOf(r), lead), after: r.flips ? r.cfMargin : Math.max(0, r.cfMargin != null ? r.cfMargin : lead - r.swingBB), cfW: rowWords(D, r).cfW, flips: !!r.flips, pickCF: r.pickCF })).sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).slice(0, 3); /* a flip shrinks it past zero; a non-flip at most to zero */ /* L4 (s40): sorted by the weight shown, largest first */
   const flat = rows.filter(r => Math.abs(r.swingBB) < 0.05).map(r => inputNoun(D, r.id));
   return { lead, top, flat };
 }
@@ -509,7 +521,7 @@ export function ledgerHTML(r) {
     return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}${dg ? ` ${escH(cap(dg))}.` : ''}</span></span></div>`;
   };
   const rw = readFactsWords(D), wl = weightsLine(D);
-  const dcf = decidesOf(D), full = dcf.kind === 'decides' ? `${dcf.noun}. ${dcf.card}` : dcf.kind === 'none' ? dcf.card : dcf.text;
+  const dcf = decidesOf(D), full = dcf.kind === 'decides' ? `${dcf.noun}. ${decidesShort(D, dcf)} ${dcf.card}` : dcf.kind === 'none' ? dcf.card : dcf.text;
   return `<div class="sc-why sc-ledger" data-ledger><p class="small" data-decides-full><b>Why, in full:</b> ${escH(full)}</p>${wl ? `<p class="small" data-weights>${escH(wl)}</p>` : ''}<p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${sizeWhy(D) ? `<p class="small" data-size-why>${escH(sizeWhy(D))}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;
 }
 
@@ -861,7 +873,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
   const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
     + `<span class="sc-tier">__TIER__</span>${cost ? costHTML(cost) : ''}</div>`
-    + (dep ? `<p class="sc-note" data-table-dep>${D && D.facts ? `Not a miss: ${escH(g.note || 'the read decides this one')}.` : `Not a miss: this one turns on how your table plays.${g.note ? ' ' + escH(g.note) : ''}`}</p>` : '')
+    + (dep ? `<p class="sc-note" data-table-dep>${D && D.facts ? `Not a miss: ${escH(g.note || 'the read decides this one')}.` : `Not a miss: this one depends on how your table plays.${g.note ? ' ' + escH(g.note) : ''}`}</p>` : '')
     + (!dep && !toss && g && g.choice ? `<p class="sc-note" data-choice>${escH(g.choice)}</p>` : '')
     + (toss ? `<p class="sc-note" data-toss>Not a miss: the best play might be worth more (it ${escH(String(g.label).split('· ')[1] || 'costs a little')}), but the numbers can't prove it.</p>` : '');
   // slot 2: his answer beside the right one (R5), only when they differ
