@@ -230,14 +230,15 @@ export function landReveal(out) {
   const card = el.closest('.rv-card, .sc, .why-head') || el;
   // swing 3: a run of right answers named beside the verdict on every drill screen (the lessons screen counts its own)
   const sec = el.closest('[data-why-head]'), own = !!(sec && sec.hasAttribute('data-streak-own'));
-  const t = el.dataset.tier || '', right = t === 'right' || t === 'fine' || (!t && el.classList.contains('g'));
+  const unscoredRet = !!(out.closest && out.closest('[data-unscored]')); // B-279: an unscored practice return adds to no right counter, run or streak
+  const t = el.dataset.tier || '', right = !unscoredRet && (t === 'right' || t === 'fine' || (!t && el.classList.contains('g')));
   // swing 5: today's tally (Duolingo's lesson count) on every right answer, beside the run
   const costEl = el.querySelector('.sc-cost'), m = costEl && /^\+([\d.]+) BB/.exec(costEl.textContent.trim());
-  const tally = noteTally(right, m ? +m[1] : 0);
+  const tally = unscoredRet ? { r: 0, n: 0, bb: 0 } : noteTally(right, m ? +m[1] : 0);
   if (right) { notePractice(); SFX.play('right'); } /* v118 sound on a right answer; v117: the streak is earned (SPEC 2026-12-17): a day counts only with a spot right */
   const tierEl = el.querySelector('.sc-tier');
   const put = (h) => tierEl ? tierEl.insertAdjacentHTML('beforeend', h) : el.insertAdjacentHTML('afterend', `<p class="sc-run-line">${h}</p>`); // old verdict chips keep their own text
-  if (!card.querySelector('.sc-streak') && !own) {
+  if (!card.querySelector('.sc-streak') && !own && !unscoredRet) {
     let n = 0; try { n = right ? (+sessionStorage.getItem(RUN_KEY) || 0) + 1 : 0; sessionStorage.setItem(RUN_KEY, String(n)); } catch { /* none */ }
     if (n >= 2) put(streakChip(n));
   }

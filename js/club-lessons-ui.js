@@ -109,7 +109,7 @@ export function installClubLessons(ctx) {
   // B-137: the set is saved after every answer; a reload or a later visit picks it up
   function persist() {
     if (!S || !S.sess || S.kind === 'rung' || SET_KINDS.has(S.kind)) return;
-    PD.saveRun({ day: dayOf(), kind: S.kind, runId: S.runId, topLeak: S.topLeak, focusLesson: S.focusLesson, focusLabel: S.focusLabel, i0: S.i0, snap: S.sess.snapshot(), total0: total0(),
+    PD.saveRun({ day: dayOf(), kind: S.kind, runId: S.runId, topLeak: S.topLeak, focusLesson: S.focusLesson, focusLabel: S.focusLabel, i0: S.i0, snap: S.sess.snapshot(!!(S.cur && !S.answered && !S.finished)), total0: total0(),
       scoredDone: S.results.length, results: S.results.map(lean), returns: (S.returns || []).map(lean), acc: Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), itemSecs: S.itemSecs || [], limit: S.limit || 0 });
   }
   const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
@@ -157,6 +157,7 @@ export function installClubLessons(ctx) {
     S.shownAt = Date.now();
     const it = S.sess ? S.sess.next() : S.items[S.i];
     S.cur = it; S.answered = false;
+    if (it && it.kind === 'post' && S.sess) persist(); // B-281: the dealt item is saved the moment it shows, so a reopen serves the same spot
     if (it && it.kind === 'post') return showPost(it);
     // B-028: the lesson slot is a preflop lesson (the postflop text lessons are superseded by the real postflop spots it sits among)
     if (it && it.kind === 'lesson') { const id = SUPERSEDED.has(S.focusLesson) ? (CL.rank(DATA).find(r => !SUPERSEDED.has(r.id)) || { id: S.focusLesson }).id : S.focusLesson; const fi = CL.planItems(id, 1, DATA)[0]; S.items[S.i] = Object.assign(it, fi, { focus: false }); }
@@ -238,7 +239,7 @@ export function installClubLessons(ctx) {
     // misses by habit (labelled "misses"), then the tappable list itself (B-143: with the board and his cards)
     const by = {};
     for (const r of R) if (r.miss) { const k = r.post ? (LEAK_SHORT[r.leak] || 'Postflop') : r.lesson === 'refresher' ? 'Read the table' : r.name; by[k] = (by[k] || 0) + 1; }
-    const seen = new Set(), misses = R.filter(r => r.miss || r.tier === 'close').filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
+    const seen = new Set(), misses = R.filter(r => r.miss) /* B-277: a Not-a-miss (close) grade is never listed under WHAT YOU MISSED */.filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
     const cardsRow = (r) => (r.board && r.board.length ? `<div class="rv-cards" data-miss-cards><div class="drill-board">${r.board.map(cardH).join('')}</div><div class="drill-cards">${(r.hand || []).map(cardH).join('')}</div></div>` : '');
     const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? (r.dep ? 'Depends on the table' : 'Too close to call') : 'Miss'}</span> ${esc(r.head || r.what)}${r.tier === 'close' && r.range ? ` <span class="rv-cost small dim">${esc(r.range)}</span>` : r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
       ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p>${r.next ? `<p class="small why-next" data-next>${esc(r.next)}</p>` : ''}</details>`).join('');
@@ -343,13 +344,14 @@ export function installClubLessons(ctx) {
       const depRow = sp.facts ? depFlipOf(sp.facts, pk.key, ch.key) : null;
       const readPlay = sp.facts ? !!depRow && g0.mistake : !!td && g0.mistake && fk(ch.key) !== fk(pk.key) && (fk(ch.key) === td.alt || (!td.firm && fk(ch.key) === td.from));
       const g = readPlay ? { ...g0, tier: 'close', mistake: false, cls: 'y', label: 'Depends on the table', range: null } : g0, tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
-      let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
+      let rz = null; try { rz = reasonFor({ ...sp, answer: 'table', lossBB: loss }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const stale = !!sp.stale; // D16: priced on an older table model: shown as practice, never graded or booked
       const unscored = it.review === 'missed' || stale; // B-018 (drills lane): an in-session return is practice, kept apart from the score
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
       // the check-up never touches the drill schedule (its spots are not drills, and their ids are their own): the rating and pc-checkup-v1 only
       const out = stale ? { first: false, fixed: null, retired: false } : S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, close: tier === 'close', lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
         : PD.answerSlot(S.sess, it, { key: ch.key, mistake, close: tier === 'close', loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
+      if (out.fixed) out.fixed = { ...out.fixed, bb: rz && rz.decider && rz.decider.rival && rz.decider.edgeBB >= 0.05 ? +rz.decider.edgeBB : 0 }; // B-278: the Fixed-it BB is this reveal's own edge, never the old miss's cost
       if (sure && !stale) PD.noteSure(sure, !mistake);
       const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), ...(readPlay ? { dep: true } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js

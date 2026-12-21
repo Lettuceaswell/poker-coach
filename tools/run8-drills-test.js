@@ -137,6 +137,30 @@ if (part === 'all' || part === 'plan') {
   const cat = (x) => `${x.spot.leak === LEAK_IDS[0]}|${x.spot.nPlayers >= 3}`;
   { const se = PD.makeSession(plan, LEAK_IDS[0]), got = []; let x, i = 0; while ((x = se.next())) { if (!x.review) got.push(x.spot ? x.spot.id : 'L'); if (x.kind === 'post') se.answer(x.spot, i++ % 2 === 1); }
     ok(JSON.stringify(got) === JSON.stringify(plan.slots.map(y => (y.spot ? y.spot.id : 'L'))), 'returns are extra, unscored items: the scored items are exactly the plan (its quotas hold)'); }
+  { // B-268: "Fixed it" only on a return that retests the miss (street, player-count bucket, bettor type, price within 8 points)
+    const L = LEAK_IDS[0], d = SCH.dayOf() + 40;
+    const mk = (id, o = {}) => ({ id, leak: L, street: 'river', nPlayers: 2, pot: 40, toCall: 20, line: 'Turn: UTG bet 10. River: UTG bet 20.', reads: [{ pos: 'UTG', arch: 'fish' }], pick: 'fold', close: false,
+      opts: [{ key: 'fold', label: 'Fold', bb: 0, lo: 0, hi: 0 }, { key: 'call', label: 'Call', bb: -3, lo: -4, hi: -2 }], ...o });
+    const A = mk(9001), good = mk(9002, { toCall: 22 }), maniac = mk(9003, { reads: [{ pos: 'UTG', arch: 'maniac' }] }), price = mk(9004, { toCall: 4 }), mway = mk(9005, { nPlayers: 3 }), flop = mk(9006, { street: 'flop' });
+    ok(PD.retests(A, good) && !PD.retests(A, maniac) && !PD.retests(A, price) && !PD.retests(A, mway) && !PD.retests(A, flop), 'B-268 retests(): same street, player-count bucket, bettor type and price within 8 points; any other change is not a retest');
+    const fixedFor = (tw, id) => { PD.record(id, L, false, d, { chose: 'call', loss: 3, offered: ['fold', 'call'] }); const S2 = { pool: [A, tw, { ...A, id }], answer() {}, missInfo: {}, rkind: 'drill' };
+      return PD.answerSlot(S2, { kind: 'post', spot: tw, review: 'due', of: id }, { key: 'fold', mistake: false, loss: 0 }, d + 1).fixed; };
+    A.id = 9001; const f1 = fixedFor(good, 9001);
+    ok(!!f1, 'B-268: a twin with the same bettor type and price earns Fixed it');
+    ok(!fixedFor(maniac, 9001) && !fixedFor(price, 9001) && !fixedFor(mway, 9001), 'B-268: a maniac, a 3% price or a multiway twin earns no Fixed it (still booked as practice)');
+    // B-281: a reload mid-item serves the same dealt sibling (not a new random one)
+    const rngA = mul(5), planB = PD.planSession(spots, { topLeak: L, n: 16, rng: mul(9) }), se = PD.makeSession(planB, L, { rng: rngA });
+    const f0 = se.next(); se.answer(f0.spot, false, { ck: 'call', loss: 3 }); let x, ret = null; while ((x = se.next())) { if (x.review === 'missed') { ret = x; break; } se.answer(x.spot, true); }
+    const snap = JSON.parse(JSON.stringify(se.snapshot(true))), back = PD.restoreSession(snap, spots, L, { rng: mul(777) }), again = back.next();
+    ok(ret && again && again.spot.id === ret.spot.id && again.review === 'missed' && again.of === ret.of, `B-281: reopening mid-session serves the same practice return (spot ${ret && ret.spot.id} then ${again && again.spot.id})`);
+  }
+  { // B-280: the words use the gate's own number (reasonFor lossBB), and the one pick/chosen pair
+    const { reasonFor } = await import('../js/reason.js');
+    const sp = D.spots.find(x => x.nPlayers < 3 && x.opts && x.opts.length >= 3 && x.opts.some(o => o.key !== x.pick));
+    const pk = sp.opts.find(o => o.key === sp.pick), ch = sp.opts.find(o => o.key !== sp.pick), gate = Math.max(0, pk.bb - ch.bb);
+    const rz = reasonFor({ ...sp, answer: 'table', lossBB: gate }, { chosen: ch.key, tier: 'fine' });
+    ok(rz.decider.chosen.key === ch.key && Math.abs(rz.decider.lossBB - gate) < 1e-9, 'B-280: the reason prices the option he chose with the gate\'s own gap (' + gate.toFixed(2) + ')');
+  }
   // cross-day store
   const before = JSON.stringify(SCH.dump());
   const d0 = SCH.dayOf();
@@ -192,7 +216,7 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
       const rv = await pg.evaluate(() => { const o = document.querySelector('.drill-out'); const t = o.querySelector('[data-answer=table]'), b = o.querySelector('[data-answer=balanced]');
         const bar = document.querySelector('.drill-next-bar'), body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight;
-        return { bad: !!o.querySelector('.grade.r'), wordsAfter: (o.querySelector('[data-leak-words]') || {}).textContent || '', table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
+        const fx = o.querySelector('[data-fixed]'), cm = /^\+([\d.]+) BB/.exec(((o.querySelector('.sc-cost') || {}).textContent || '').trim()); return { fixedBb: fx ? fx.dataset.fixedBb : null, edge: cm ? cm[1] : null, tallyChip: !!o.querySelector('.sc-tally, .sc-streak'), bad: !!o.querySelector('.grade.r'), wordsAfter: (o.querySelector('[data-leak-words]') || {}).textContent || '', table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
       rows.push({ ...m, ...rv, spot: sp });
       if (perItem) await pg.evaluate((x) => { window.__off += x; }, perItem);
       await pg.click('.drill-next-bar button');
@@ -236,9 +260,16 @@ if (part === 'all' || part === 'browser') {
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       const stepOk = [...missed].every(id => st.items[id] && st.items[id].step === 0);
       ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: every missed item (returns included) is due next day (step 0); a right sibling return does not move it; pc-sched-v1 not written ` + JSON.stringify({ missed: [...missed], steps: Object.fromEntries([...missed].map(id => [id, st.items[id] && st.items[id].step])) }));
+      { // B-278: every Fixed-it banner carries the reveal's own edge; B-279: an unscored return shows no right-count / streak chip
+        const fx = rows.filter(r => r.fixedBb != null && r.fixedBb !== '0.0');
+        ok(fx.every(r => r.edge === r.fixedBb), `B-278: Fixed it BB equals the same reveal's edge (${fx.length} banner(s): ${fx.map(r => r.fixedBb + '/' + r.edge).join(' ')})`);
+        const un = rows.filter(r => r.rev === '1' && r.leak && r.table);
+        ok(un.length >= 1 && un.every(r => !r.tallyChip), `B-279: ${un.length} unscored return reveal(s) add no right-count or streak chip`);
+      }
       const doneN = await pg.evaluate(() => +(document.querySelector('[data-club-part=done]')?.dataset.clubDone || -1));
       const scored = rows.filter(r => r.rev !== '1').length;
       ok(doneN === scored, `summary scores only first tries: data-club-done ${doneN} = ${scored} (${rows.length} items shown, ${back.length} unscored returns)`);
+      ok(await pg.evaluate(() => !document.querySelector('[data-miss][data-tier=close]') && !/Too close to call|Depends on the table/.test((document.querySelector('.rv-misses') || {}).innerText || '')), 'B-277: the end summary lists no Too-close/Depends-on-the-table grade under WHAT YOU MISSED');
       await closeP(pg);
       const tile = await pg.evaluate(() => { return { due: document.querySelector('#dueSub')?.textContent, today: document.querySelector('#todayDue')?.textContent }; });
       console.log('  tiles day 0:', JSON.stringify(tile));
