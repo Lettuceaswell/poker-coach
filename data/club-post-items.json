@@ -46,9 +46,9 @@
     "bb": 30.3,
     "pool": "tight"
    },
-   "reason": "Second pair (one decent pair) vs a big river bet: you need 31%: fold. Folding is worth about 7.9 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a river bet of three quarters of the pot: you need 31%: fold. Folding is worth about 7.9 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a river bet of three quarters of the pot, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -107,9 +107,9 @@
     "bb": 29.4,
     "pool": "tight"
    },
-   "reason": "Second pair (one decent pair) vs a big river bet: you need 32%: fold. Folding is worth about 1.6 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a pot-size river bet: you need 32%: fold. Folding is worth about 1.6 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -162,9 +162,9 @@
    "close": false,
    "gap": 28.73,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sevens (a weak pair) vs a big river bet: you need 33%: fold. Folding is worth about 28.7 BB more than calling, on average.",
+   "reason": "Pocket sevens (a weak pair) vs a pot-size river bet: you need 33%: fold. Folding is worth about 28.7 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -214,9 +214,9 @@
     "bb": 25.8,
     "pool": "tight"
    },
-   "reason": "No pair (ten high) vs a big river bet: you need 30%: fold. Folding is worth about 24.9 BB more than calling, on average.",
+   "reason": "No pair (ten high) vs a river bet of three quarters of the pot: you need 30%: fold. Folding is worth about 24.9 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: no pair, ten high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, ten high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -269,9 +269,9 @@
    "close": false,
    "gap": 9.13,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, medium kicker (one decent pair) vs a big river bet: you need 31%: call. Calling is worth about 9.1 BB more than folding, on average.",
+   "reason": "Top pair, medium kicker (one decent pair) vs a river bet of three quarters of the pot: you need 31%: call. Calling is worth about 9.1 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a big river bet, heads-up → call, unless you hold a weak pair or weaker (then fold).",
+   "next": "Next time: one decent pair facing a river bet of three quarters of the pot, heads-up → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ],
@@ -328,9 +328,9 @@
     "bb": 27,
     "pool": "tight"
    },
-   "reason": "No pair (ace high) vs a big river bet: you need 31%: fold. Folding is worth about 19.1 BB more than calling, on average.",
+   "reason": "No pair (ace high) vs a river bet of three quarters of the pot: you need 31%: fold. Folding is worth about 19.1 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: no pair, ace high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, ace high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -390,9 +390,9 @@
     "bb": 3.2,
     "pool": "tight"
    },
-   "reason": "Two pair: your kings and the board's nines (plays like a strong hand) vs a big river bet: you need 31%, and worse hands still pay a raise: go all-in. Going all-in is worth about 0.4 BB more than calling, on average.",
+   "reason": "Two pair: your kings and the board's nines (plays like a strong hand) vs a river bet of three quarters of the pot: you need 31%, and worse hands still pay a raise: go all-in. Going all-in is worth about 0.4 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a big river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a river bet of three quarters of the pot, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -444,9 +444,9 @@
    "close": false,
    "gap": 34.98,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Three eights (a very strong hand) vs a big river bet: you need 31%, and worse hands still pay a raise: go all-in. Going all-in is worth about 35.0 BB more than calling, on average.",
+   "reason": "Three eights (a very strong hand) vs a river bet of three quarters of the pot: you need 31%, and worse hands still pay a raise: go all-in. Going all-in is worth about 35.0 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a very strong hand facing a big river bet, heads-up → go all-in, unless you hold only top pair or weaker (then call).",
+   "next": "Next time: a very strong hand facing a river bet of three quarters of the pot, heads-up → go all-in, unless you hold only top pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -489,9 +489,9 @@
    "close": false,
    "gap": 22.9,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 25%, and worse hands still pay a raise: go all-in. Going all-in is worth about 22.9 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a river bet of half the pot: you need 25%, and worse hands still pay a raise: go all-in. Going all-in is worth about 22.9 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a river bet of half the pot, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -533,9 +533,9 @@
    "close": false,
    "gap": 5.96,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, medium kicker (one decent pair) vs a big river bet: you need 32%: call. Calling is worth about 6.0 BB more than raising to 77.5 BB, on average.",
+   "reason": "Top pair, medium kicker (one decent pair) vs a pot-size river bet: you need 32%: call. Calling is worth about 6.0 BB more than raising to 77.5 BB, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a big river bet, heads-up → call, unless you hold a weak pair or weaker (then fold).",
+   "next": "Next time: one decent pair facing a pot-size river bet, heads-up → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ],
@@ -592,9 +592,9 @@
     "bb": 21.7,
     "pool": "tight"
    },
-   "reason": "Pocket sixes (a weak pair) vs a big river bet: you need 30%: fold. Folding is worth about 12.2 BB more than calling, on average.",
+   "reason": "Pocket sixes (a weak pair) vs a river bet of three quarters of the pot: you need 30%: fold. Folding is worth about 12.2 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a river bet of three quarters of the pot, heads-up → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -647,9 +647,9 @@
    "close": false,
    "gap": 1.34,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Two pair: your tens and the board's fives (plays like one decent pair) vs a big river bet: you need 32%: call. Calling is worth about 1.3 BB more than folding, on average.",
+   "reason": "Two pair: your tens and the board's fives (plays like one decent pair) vs a pot-size river bet: you need 32%: call. Calling is worth about 1.3 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a big river bet, heads-up → call, unless you hold a weak pair or weaker (then fold).",
+   "next": "Next time: one decent pair facing a pot-size river bet, heads-up → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ],
@@ -706,9 +706,9 @@
     "bb": 20.9,
     "pool": "tight"
    },
-   "reason": "No pair (ace high) vs a big river bet: you need 31%: fold. Folding is worth about 21.0 BB more than calling, on average.",
+   "reason": "No pair (ace high) vs a river bet of three quarters of the pot: you need 31%: fold. Folding is worth about 21.0 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: no pair, ace high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, ace high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -761,9 +761,9 @@
    "close": false,
    "gap": 24.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fives (a weak pair) vs a big river bet: you need 32%: fold. Folding is worth about 24.7 BB more than calling, on average.",
+   "reason": "Pocket fives (a weak pair) vs a pot-size river bet: you need 32%: fold. Folding is worth about 24.7 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -813,9 +813,9 @@
     "bb": 20.3,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a big river bet: you need 32%: call. Calling is worth about 5.1 BB more than raising to 73.8 BB, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a pot-size river bet: you need 32%: call. Calling is worth about 5.1 BB more than raising to 73.8 BB, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a big river bet, heads-up → call, unless you hold one decent pair or weaker (then fold).",
+   "next": "Next time: a strong hand facing a pot-size river bet, heads-up → call, unless you hold one decent pair or weaker (then fold).",
    "rules": [
     "price.call"
    ],
@@ -866,9 +866,9 @@
    "close": false,
    "gap": 1.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a big river bet: you need 31%: fold. Folding is worth about 1.7 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a river bet of three quarters of the pot: you need 31%: fold. Folding is worth about 1.7 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a river bet of three quarters of the pot, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -918,7 +918,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "No pair (ten high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 14.8 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, ten high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, ten high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ],
@@ -966,7 +966,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "No pair (jack high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 15.1 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, jack high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, jack high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ]
@@ -1011,7 +1011,7 @@
    },
    "reason": "No pair (seven high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 13.4 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, seven high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, seven high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ],
@@ -1059,7 +1059,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "No pair (five high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 12.9 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, five high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, five high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ]
@@ -1096,7 +1096,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Overpair (a strong hand) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 13.7 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1135,7 +1135,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "No pair (jack high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 10.4 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, jack high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, jack high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ]
@@ -1172,7 +1172,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 6.9 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1211,7 +1211,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "No pair (six high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 10.6 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, six high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, six high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ]
@@ -1248,7 +1248,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 8.8 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1293,7 +1293,7 @@
    },
    "reason": "No pair (king high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 8.1 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, king high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, king high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ],
@@ -1397,7 +1397,7 @@
    },
    "reason": "Pocket queens (one decent pair) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 7.7 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ],
@@ -1443,7 +1443,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, medium kicker (one decent pair) with no bet to you on the river: worse hands still call a big bet: bet two thirds of the pot. Betting two thirds of the pot is worth about 0.5 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet two thirds of the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1480,7 +1480,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, weak kicker (one decent pair) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.5 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1569,7 +1569,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, medium kicker (one decent pair) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.9 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1606,7 +1606,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, weak kicker (one decent pair) with no bet to you on the river: bet small and worse hands still call: bet a third of the pot. Betting a third of the pot is worth about 0.2 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet small, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet a third of the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1649,7 +1649,7 @@
    },
    "reason": "Top pair, medium kicker (one decent pair) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 0.7 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ],
@@ -1747,7 +1747,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "No pair (ace high) with no bet to you on the river: the bet must make them fold 25% of the time, and they fold that often: bet a third of the pot. Betting a third of the pot is worth about 3.1 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: no pair, ace high, with no bet to you on the river, heads-up → bet small, unless he is a calling station or three or more players are in (then check).",
+   "next": "Next time: no pair, ace high, with no bet to you on the river, heads-up → bet a third of the pot, unless he is a calling station or three or more players are in (then check).",
    "rules": [
     "bluff.folders"
    ]
@@ -1784,7 +1784,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.8 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1821,7 +1821,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.9 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -1864,7 +1864,7 @@
    },
    "reason": "Pocket sevens (a weak pair) with no bet to you on the river: the bet must make them fold 50% of the time, and they fold that often: bet the pot. Betting the pot is worth about 2.4 BB more than checking, on average.",
    "want": "check",
-   "next": "Next time: a weak pair with no bet to you on the river, heads-up → bet big, unless you hold nothing (then check).",
+   "next": "Next time: a weak pair with no bet to you on the river, heads-up → bet the pot, unless you hold nothing (then check).",
    "rules": [
     "bluff.folders"
    ],
@@ -1910,7 +1910,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, medium kicker (one decent pair) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.1 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "next": "Next time: one decent pair with no bet to you on the river, heads-up → bet the pot, unless you hold only a weak pair or weaker (then check).",
    "rules": [
     "size.by-strength"
    ]
@@ -2000,7 +2000,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Top pair, good kicker (a strong hand) with no bet to you on the flop, 3 players: worse hands still call a big bet: bet the pot. Betting the pot is worth about 10.3 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet big, unless you hold only one decent pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet the pot, unless you hold only one decent pair or weaker (then check).",
    "rules": [
     "multiway.strong-only"
    ]
@@ -2081,7 +2081,7 @@
    },
    "reason": "Two pair: your aces and the board's queens (plays like a strong hand) with no bet to you on the flop, 3 players: worse hands still call a big bet: bet the pot. Betting the pot is worth about 10.9 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet big, unless you hold only one decent pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet the pot, unless you hold only one decent pair or weaker (then check).",
    "rules": [
     "multiway.strong-only"
    ],
@@ -2129,7 +2129,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "An open-ended straight draw with no bet to you on the flop, 3 players: the bet can win the pot now or when you hit: bet the pot. Betting the pot is worth about 3.9 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a draw with no bet to you on the flop, 3 players → bet big, unless you hold nothing (then check).",
+   "next": "Next time: a draw with no bet to you on the flop, 3 players → bet the pot, unless three or more players are in and your draw is small (then check).",
    "rules": [
     "price.later",
     "draw.semi-bluff"
@@ -2266,7 +2266,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "Overpair (a strong hand) with no bet to you on the flop, 3 players: worse hands still call a big bet: bet the pot. Betting the pot is worth about 11.3 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet big, unless you hold only one decent pair or weaker (then check).",
+   "next": "Next time: a strong hand with no bet to you on the flop, 3 players → bet the pot, unless you hold only one decent pair or weaker (then check).",
    "rules": [
     "multiway.strong-only"
    ]
@@ -2357,7 +2357,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "An open-ended straight draw with no bet to you on the flop, 3 players: the bet can win the pot now or when you hit: bet a third of the pot. Betting a third of the pot is worth about 1.1 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a draw with no bet to you on the flop, 3 players → bet small, unless you hold nothing (then check).",
+   "next": "Next time: a draw with no bet to you on the flop, 3 players → bet a third of the pot, unless three or more players are in and your draw is small (then check).",
    "rules": [
     "price.later",
     "draw.semi-bluff"
@@ -2433,7 +2433,7 @@
    "sizeNote": "bet and raise rows show the best-paying size",
    "reason": "A nut flush draw with no bet to you on the flop, 3 players: the bet can win the pot now or when you hit: bet the pot. Betting the pot is worth about 3.6 BB more than checking, on average.",
    "want": "bet",
-   "next": "Next time: a draw with no bet to you on the flop, 3 players → bet big, unless you hold nothing (then check).",
+   "next": "Next time: a draw with no bet to you on the flop, 3 players → bet the pot, unless three or more players are in and your draw is small (then check).",
    "rules": [
     "price.later",
     "draw.semi-bluff"
@@ -2477,9 +2477,9 @@
    "close": false,
    "gap": 3.54,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, medium kicker (one decent pair) vs a half-pot river bet: you need 29%, so the bet must make them fold 33% of the time, and they fold that often: go all-in. Going all-in is worth about 3.5 BB more than calling, on average.",
+   "reason": "Top pair, medium kicker (one decent pair) vs a river bet of two thirds of the pot: you need 29%, so the bet must make them fold 33% of the time, and they fold that often: go all-in. Going all-in is worth about 3.5 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: one decent pair facing a half-pot river bet, heads-up → go all-in, unless you hold only a weak pair or weaker (then call).",
+   "next": "Next time: one decent pair facing a river bet of two thirds of the pot, heads-up → go all-in, unless you hold only a weak pair or weaker (then call).",
    "rules": [
     "bluff.folders"
    ],
@@ -2530,9 +2530,9 @@
    "close": false,
    "gap": 10.97,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "No pair (ace high) vs a big river bet: you need 30%: fold. Folding is worth about 11.0 BB more than calling, on average.",
+   "reason": "No pair (ace high) vs a river bet of three quarters of the pot: you need 30%: fold. Folding is worth about 11.0 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: no pair, ace high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, ace high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -2584,9 +2584,9 @@
    "close": false,
    "gap": 7.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 29%, and worse hands still pay a raise: go all-in. Going all-in is worth about 7.6 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a river bet of two thirds of the pot: you need 29%, and worse hands still pay a raise: go all-in. Going all-in is worth about 7.6 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a river bet of two thirds of the pot, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -2628,9 +2628,9 @@
    "close": false,
    "gap": 12.99,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket nines (one decent pair) vs a half-pot river bet: you need 29%: call. Calling is worth about 13.0 BB more than folding, on average.",
+   "reason": "Pocket nines (one decent pair) vs a river bet of two thirds of the pot: you need 29%: call. Calling is worth about 13.0 BB more than folding, on average.",
    "want": "call",
-   "next": "Next time: one decent pair facing a half-pot river bet, heads-up → call, unless you hold a weak pair or weaker (then fold).",
+   "next": "Next time: one decent pair facing a river bet of two thirds of the pot, heads-up → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ]
@@ -2672,9 +2672,9 @@
    "close": false,
    "gap": 14.16,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot turn bet: you need 27%, and worse hands still pay a raise: raise to 35 BB. Raising to 35 BB is worth about 14.2 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a turn bet of two thirds of the pot: you need 27%, and worse hands still pay a raise: raise to 35 BB. Raising to 35 BB is worth about 14.2 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot turn bet, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a turn bet of two thirds of the pot, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -2722,9 +2722,9 @@
     "bb": 2.7,
     "pool": "tight"
    },
-   "reason": "No pair (ace high) vs a half-pot river bet: you need 29%: call. Calling is worth about 3.8 BB more than folding, on average.",
+   "reason": "No pair (ace high) vs a river bet of two thirds of the pot: you need 29%: call. Calling is worth about 3.8 BB more than folding, on average.",
    "want": "call",
-   "next": "Next time: no pair, ace high, facing a half-pot river bet, heads-up → call, unless you win less often than the price asks (then fold).",
+   "next": "Next time: no pair, ace high, facing a river bet of two thirds of the pot, heads-up → call, unless you win less often than the price asks (then fold).",
    "rules": [
     "price.call"
    ],
@@ -2775,9 +2775,9 @@
    "close": false,
    "gap": 25.07,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "No pair (seven high) vs a big river bet: you need 30%: fold. Folding is worth about 25.1 BB more than calling, on average.",
+   "reason": "No pair (seven high) vs a river bet of three quarters of the pot: you need 30%: fold. Folding is worth about 25.1 BB more than calling, on average.",
    "want": "fold",
-   "next": "Next time: no pair, seven high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, seven high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -2819,9 +2819,9 @@
    "close": false,
    "gap": 28.35,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "No pair (five high) vs a big river bet: you need 31%: fold. Folding is worth about 28.4 BB more than calling, on average.",
+   "reason": "No pair (five high) vs a river bet of three quarters of the pot: you need 31%: fold. Folding is worth about 28.4 BB more than calling, on average.",
    "want": "fold",
-   "next": "Next time: no pair, five high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, five high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -2863,9 +2863,9 @@
    "close": false,
    "gap": 21.44,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "No pair (ten high) vs a big river bet: you need 30%: fold. Folding is worth about 21.4 BB more than calling, on average.",
+   "reason": "No pair (ten high) vs a river bet of three quarters of the pot: you need 30%: fold. Folding is worth about 21.4 BB more than calling, on average.",
    "want": "fold",
-   "next": "Next time: no pair, ten high, facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: no pair, ten high, facing a river bet of three quarters of the pot, heads-up → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -2908,9 +2908,9 @@
    "close": false,
    "gap": 16.85,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 27%, and worse hands still pay a raise: raise to 77 BB. Raising to 77 BB is worth about 16.9 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a river bet of two thirds of the pot: you need 27%, and worse hands still pay a raise: raise to 77 BB. Raising to 77 BB is worth about 16.9 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a river bet of two thirds of the pot, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -2952,9 +2952,9 @@
    "close": false,
    "gap": 2.06,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fours (a weak pair) vs a half-pot river bet: you need 29%: fold. Folding is worth about 2.1 BB more than calling, on average.",
+   "reason": "Pocket fours (a weak pair) vs a river bet of two thirds of the pot: you need 29%: fold. Folding is worth about 2.1 BB more than calling, on average.",
    "want": "fold",
-   "next": "Next time: a weak pair facing a half-pot river bet, heads-up → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a river bet of two thirds of the pot, heads-up → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -3006,9 +3006,9 @@
    "close": false,
    "gap": 6.69,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot river bet: you need 29%, and worse hands still pay a raise: go all-in. Going all-in is worth about 6.7 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a river bet of two thirds of the pot: you need 29%, and worse hands still pay a raise: go all-in. Going all-in is worth about 6.7 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot river bet, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a river bet of two thirds of the pot, heads-up → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3051,9 +3051,9 @@
    "close": false,
    "gap": 20.2,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 20.2 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 20.2 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3102,9 +3102,9 @@
     "bb": 6,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 17.5 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 17.5 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -3156,9 +3156,9 @@
    "close": false,
    "gap": 22.45,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 22.4 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 22.4 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3206,9 +3206,9 @@
     "bb": 23.2,
     "pool": "loose"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 22%: call. Calling is worth about 0.1 BB more than folding, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%: call. Calling is worth about 0.1 BB more than folding, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ],
@@ -3260,9 +3260,9 @@
    "close": false,
    "gap": 23.3,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Overpair (a strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 23.3 BB more than calling, on average.",
+   "reason": "Overpair (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 23.3 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3305,9 +3305,9 @@
    "close": false,
    "gap": 22.95,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 4 players: you need 19%, and worse hands still pay a raise: raise to 35 BB. Raising to 35 BB is worth about 22.9 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of three quarters of the pot, 4 players: you need 19%, and worse hands still pay a raise: raise to 35 BB. Raising to 35 BB is worth about 22.9 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of three quarters of the pot, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3356,9 +3356,9 @@
     "bb": 10.2,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 7.8 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 7.8 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -3416,9 +3416,9 @@
     "bb": 13.3,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot flop bet, 3 players: you need 23%, and worse hands still pay a raise: raise to 28 BB. Raising to 28 BB is worth about 11.4 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of three quarters of the pot, 3 players: you need 23%, and worse hands still pay a raise: raise to 28 BB. Raising to 28 BB is worth about 11.4 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a half-pot flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of three quarters of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -3475,9 +3475,9 @@
     "bb": 1.4,
     "pool": "tight"
    },
-   "reason": "Pocket sevens (a weak pair) vs a half-pot flop bet, 3 players: you need 23%: fold. Folding is worth about 5.6 BB more than calling, on average.",
+   "reason": "Pocket sevens (a weak pair) vs a flop bet of three quarters of the pot, 3 players: you need 23%: fold. Folding is worth about 5.6 BB more than calling, on average.",
    "want": "fold",
-   "next": "Next time: a weak pair facing a half-pot flop bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a flop bet of three quarters of the pot, 3 players → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -3520,9 +3520,9 @@
    "close": false,
    "gap": 27.85,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Three kings (a very strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 27.8 BB more than calling, on average.",
+   "reason": "Three kings (a very strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 27.8 BB more than calling, on average.",
    "want": "raise",
-   "next": "Next time: a very strong hand facing a small flop bet, 3 players → raise, unless you hold only top pair or weaker (then call).",
+   "next": "Next time: a very strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only top pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3564,9 +3564,9 @@
    "close": false,
    "gap": 1.67,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a half-pot flop bet, 3 players: you need 23%: call. Calling is worth about 1.7 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of three quarters of the pot, 3 players: you need 23%: call. Calling is worth about 1.7 BB more than folding, on average.",
    "want": "fold",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of three quarters of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -3609,9 +3609,9 @@
    "close": false,
    "gap": 17.89,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 17.9 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of two thirds of the pot, 3 players: you need 22%, and worse hands still pay a raise: raise to 22.8 BB. Raising to 22.8 BB is worth about 17.9 BB more than calling, on average.",
    "want": "call",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of two thirds of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -3653,9 +3653,9 @@
    "close": false,
    "gap": 3.56,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 17%: call. Calling is worth about 3.6 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 17%: call. Calling is worth about 3.6 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -3697,9 +3697,9 @@
    "close": false,
    "gap": 3.29,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sixes (a weak pair) vs a small flop bet, 3 players: you need 17%: call. Calling is worth about 3.3 BB more than folding, on average.",
+   "reason": "Pocket sixes (a weak pair) vs a flop bet of a third of the pot, 3 players: you need 17%: call. Calling is worth about 3.3 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: a weak pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -3741,9 +3741,9 @@
    "close": false,
    "gap": 4.21,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 18%: call. Calling is worth about 4.2 BB more than raising to 10 BB, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 18%: call. Calling is worth about 4.2 BB more than raising to 10 BB, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -3785,9 +3785,9 @@
    "close": false,
    "gap": 3.02,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 3.0 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 3.0 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -3829,9 +3829,9 @@
    "close": false,
    "gap": 2.84,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket eights (one decent pair) vs a small flop bet, 3 players: you need 20%: fold. Folding is worth about 2.8 BB more than calling, on average.",
+   "reason": "Pocket eights (one decent pair) vs a flop bet of half the pot, 3 players: you need 20%: fold. Folding is worth about 2.8 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of half the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -3873,9 +3873,9 @@
    "close": false,
    "gap": 1.45,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 1.5 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 1.5 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -3917,9 +3917,9 @@
    "close": false,
    "gap": 2.4,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fives (a weak pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 2.4 BB more than calling, on average.",
+   "reason": "Pocket fives (a weak pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 2.4 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -3967,9 +3967,9 @@
     "bb": 1.5,
     "pool": "tight"
    },
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 18%: fold. Folding is worth about 1.4 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 18%: fold. Folding is worth about 1.4 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -4011,9 +4011,9 @@
    "close": false,
    "gap": 4.87,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Bottom pair (a weak pair) vs a small flop bet, 3 players: you need 17%: call. Calling is worth about 4.9 BB more than raising to 8.8 BB, on average.",
+   "reason": "Bottom pair (a weak pair) vs a flop bet of a third of the pot, 3 players: you need 17%: call. Calling is worth about 4.9 BB more than raising to 8.8 BB, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: a weak pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -4055,9 +4055,9 @@
    "close": false,
    "gap": 3.41,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 18%: call. Calling is worth about 3.4 BB more than raising to 10 BB, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 18%: call. Calling is worth about 3.4 BB more than raising to 10 BB, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -4105,9 +4105,9 @@
     "bb": 7.7,
     "pool": "loose"
    },
-   "reason": "Pocket tens (one decent pair) vs a small flop bet, 3 players: you need 18%: call. Calling is worth about 1.6 BB more than folding, on average.",
+   "reason": "Pocket tens (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 18%: call. Calling is worth about 1.6 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ],
@@ -4164,9 +4164,9 @@
     "bb": 0.6,
     "pool": "loose"
    },
-   "reason": "Pocket nines (one decent pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 1.1 BB more than calling, on average.",
+   "reason": "Pocket nines (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 1.1 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -4215,9 +4215,9 @@
     "bb": 1.1,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 4 players: you need 14%, and worse hands still pay a raise: raise to 15.8 BB. Raising to 15.8 BB is worth about 13.8 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of a third of the pot, 4 players: you need 14%, and worse hands still pay a raise: raise to 15.8 BB. Raising to 15.8 BB is worth about 13.8 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of a third of the pot, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ]
@@ -4259,9 +4259,9 @@
    "close": true,
    "gap": 0.3,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket eights (one decent pair) vs a small flop bet, 4 players: you need 14%: call. Calling is worth about 0.3 BB more than folding, on average.",
+   "reason": "Pocket eights (one decent pair) vs a flop bet of a third of the pot, 4 players: you need 14%: call. Calling is worth about 0.3 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 4 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 4 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ],
@@ -4312,9 +4312,9 @@
    "close": false,
    "gap": 5.08,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Bottom pair (a weak pair) vs a small flop bet, 4 players: you need 14%: call. Calling is worth about 5.1 BB more than raising to 11.3 BB, on average.",
+   "reason": "Bottom pair (a weak pair) vs a flop bet of a third of the pot, 4 players: you need 14%: call. Calling is worth about 5.1 BB more than raising to 11.3 BB, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 4 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: a weak pair facing a flop bet of a third of the pot, 4 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -4363,9 +4363,9 @@
     "bb": 5.2,
     "pool": "loose"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 4 players: you need 15%, and worse hands still pay a raise: raise to 19.3 BB. Raising to 19.3 BB is worth about 2.4 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of a third of the pot, 4 players: you need 15%, and worse hands still pay a raise: raise to 19.3 BB. Raising to 19.3 BB is worth about 2.4 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of a third of the pot, 4 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -4416,9 +4416,9 @@
    "close": false,
    "gap": 4.24,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket nines (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: fold. Folding is worth about 4.2 BB more than calling, on average.",
+   "reason": "Pocket nines (one decent pair) vs a flop bet of three quarters of the pot, 3 players: you need 24%: fold. Folding is worth about 4.2 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of three quarters of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -4467,9 +4467,9 @@
     "bb": 16.3,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a half-pot flop bet, 3 players: you need 24%, and worse hands still pay a raise: raise to 33.3 BB. Raising to 33.3 BB is worth about 9.7 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a pot-size flop bet, 3 players: you need 24%, and worse hands still pay a raise: raise to 33.3 BB. Raising to 33.3 BB is worth about 9.7 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a half-pot flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a pot-size flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -4526,9 +4526,9 @@
     "bb": 4.1,
     "pool": "loose"
    },
-   "reason": "Pocket sevens (a weak pair) vs a small flop bet, 4 players: you need 19%: fold. Folding is worth about 7.7 BB more than calling, on average.",
+   "reason": "Pocket sevens (a weak pair) vs a flop bet of three quarters of the pot, 4 players: you need 19%: fold. Folding is worth about 7.7 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 4 players → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a flop bet of three quarters of the pot, 4 players → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -4578,9 +4578,9 @@
     "bb": 4.8,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 4 players: you need 20%, and worse hands still pay a raise: go all-in. Going all-in is worth about 19.6 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a pot-size flop bet, 4 players: you need 20%, and worse hands still pay a raise: go all-in. Going all-in is worth about 19.6 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → go all-in, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a pot-size flop bet, 4 players → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -4631,9 +4631,9 @@
    "close": true,
    "gap": 0.95,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fours under the board (a weak pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 1.0 BB more than calling, on average.",
+   "reason": "Pocket fours under the board (a weak pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 1.0 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -4675,9 +4675,9 @@
    "close": false,
    "gap": 1.54,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 20%: call. Calling is worth about 1.5 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of half the pot, 3 players: you need 20%: call. Calling is worth about 1.5 BB more than folding, on average.",
    "want": "",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of half the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -4726,9 +4726,9 @@
     "bb": 5.8,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 20%, and worse hands still pay a raise: raise to 19.3 BB. Raising to 19.3 BB is worth about 3.1 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of half the pot, 3 players: you need 20%, and worse hands still pay a raise: raise to 19.3 BB. Raising to 19.3 BB is worth about 3.1 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of half the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -4779,9 +4779,9 @@
    "close": false,
    "gap": 1.08,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket threes under the board (a weak pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 1.1 BB more than calling, on average.",
+   "reason": "Pocket threes under the board (a weak pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 1.1 BB more than calling, on average.",
    "want": "",
-   "next": "Next time: a weak pair facing a small flop bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -4823,11 +4823,11 @@
    "close": true,
    "gap": 0.41,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: call. Calling is worth about 0.4 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of three quarters of the pot, 3 players: you need 24%: call. Calling is worth about 0.4 BB more than folding, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc13",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of three quarters of the pot, 3 players → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ],
@@ -4878,11 +4878,11 @@
    "close": false,
    "gap": 1.64,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sixes (a weak pair) vs a half-pot flop bet, 3 players: you need 24%: call. Calling is worth about 1.6 BB more than folding, on average.",
+   "reason": "Pocket sixes (a weak pair) vs a flop bet of three quarters of the pot, 3 players: you need 24%: call. Calling is worth about 1.6 BB more than folding, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc14",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: a weak pair facing a half-pot flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: a weak pair facing a flop bet of three quarters of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ],
@@ -4939,11 +4939,11 @@
     "bb": 1.7,
     "pool": "loose"
    },
-   "reason": "Second pair (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: call. Calling is worth about 6.5 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a pot-size flop bet, 3 players: you need 24%: call. Calling is worth about 6.5 BB more than folding, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc15",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a pot-size flop bet, 3 players → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ]
@@ -4985,11 +4985,11 @@
    "close": false,
    "gap": 6.93,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: fold. Folding is worth about 6.9 BB more than calling, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of three quarters of the pot, 3 players: you need 24%: fold. Folding is worth about 6.9 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc16",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of three quarters of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -5031,11 +5031,11 @@
    "close": false,
    "gap": 6.52,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket eights (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: fold. Folding is worth about 6.5 BB more than calling, on average.",
+   "reason": "Pocket eights (one decent pair) vs a pot-size flop bet, 3 players: you need 24%: fold. Folding is worth about 6.5 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc17",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a pot-size flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -5083,11 +5083,11 @@
     "bb": 6.7,
     "pool": "tight"
    },
-   "reason": "Second pair (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: call. Calling is worth about 3.2 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a pot-size flop bet, 3 players: you need 24%: call. Calling is worth about 3.2 BB more than folding, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc22",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a pot-size flop bet, 3 players → call, unless you hold a weak pair or weaker (then fold).",
    "rules": [
     "price.call"
    ],
@@ -5144,11 +5144,11 @@
     "bb": 15.2,
     "pool": "loose"
    },
-   "reason": "Pocket tens (one decent pair) vs a half-pot flop bet, 3 players: you need 24%: fold. Folding is worth about 0.2 BB more than calling, on average.",
+   "reason": "Pocket tens (one decent pair) vs a flop bet of three quarters of the pot, 3 players: you need 24%: fold. Folding is worth about 0.2 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc23",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of three quarters of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ],
@@ -5206,11 +5206,11 @@
     "bb": 22.9,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 4 players: you need 20%, and worse hands still pay a raise: go all-in. Going all-in is worth about 15.3 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a pot-size flop bet, 4 players: you need 20%, and worse hands still pay a raise: go all-in. Going all-in is worth about 15.3 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc28",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: a strong hand facing a small flop bet, 4 players → go all-in, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a pot-size flop bet, 4 players → go all-in, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -5267,11 +5267,11 @@
     "bb": 10.9,
     "pool": "loose"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 17%: call. Calling is worth about 1.5 BB more than raising to 12.3 BB, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of a third of the pot, 3 players: you need 17%: call. Calling is worth about 1.5 BB more than raising to 12.3 BB, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc4",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: a strong hand facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ],
@@ -5329,11 +5329,11 @@
     "bb": 8.3,
     "pool": "tight"
    },
-   "reason": "Top pair, good kicker (a strong hand) vs a small flop bet, 3 players: you need 17%, and worse hands still pay a raise: raise to 12.3 BB. Raising to 12.3 BB is worth about 6.1 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a flop bet of a third of the pot, 3 players: you need 17%, and worse hands still pay a raise: raise to 12.3 BB. Raising to 12.3 BB is worth about 6.1 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc8",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: a strong hand facing a small flop bet, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
+   "next": "Next time: a strong hand facing a flop bet of a third of the pot, 3 players → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [
     "raise.value"
    ],
@@ -5384,11 +5384,11 @@
    "close": false,
    "gap": 4.71,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Second pair (one decent pair) vs a small flop bet, 3 players: you need 17%: call. Calling is worth about 4.7 BB more than folding, on average.",
+   "reason": "Second pair (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 17%: call. Calling is worth about 4.7 BB more than folding, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc11",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → call, unless you hold nothing (then fold).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → call, unless you hold nothing (then fold).",
    "rules": [
     "price.call"
    ]
@@ -5430,11 +5430,11 @@
    "close": true,
    "gap": 0.77,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket nines (one decent pair) vs a small flop bet, 3 players: you need 17%: fold. Folding is worth about 0.8 BB more than calling, on average.",
+   "reason": "Pocket nines (one decent pair) vs a flop bet of a third of the pot, 3 players: you need 17%: fold. Folding is worth about 0.8 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc29",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a small flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a flop bet of a third of the pot, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -5476,11 +5476,11 @@
    "close": false,
    "gap": 5.83,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket eights (one decent pair) vs a small flop bet, 4 players: you need 20%: fold. Folding is worth about 5.8 BB more than calling, on average.",
+   "reason": "Pocket eights (one decent pair) vs a pot-size flop bet, 4 players: you need 20%: fold. Folding is worth about 5.8 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc26",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: one decent pair facing a small flop bet, 4 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: one decent pair facing a pot-size flop bet, 4 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -5522,11 +5522,11 @@
    "close": false,
    "gap": 7.83,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fives (a weak pair) vs a half-pot flop bet, 3 players: you need 24%: fold. Folding is worth about 7.8 BB more than calling, on average.",
+   "reason": "Pocket fives (a weak pair) vs a pot-size flop bet, 3 players: you need 24%: fold. Folding is worth about 7.8 BB more than calling, on average.",
    "want": "",
    "twinOf": "club-post-pot-control:pc19",
    "cue": "the price: the same pair against the same players; a small bet is worth a call, a big bet is not",
-   "next": "Next time: a weak pair facing a half-pot flop bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size flop bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
    "rules": [
     "price.fold"
    ]
@@ -5568,14 +5568,14 @@
    "close": false,
    "gap": 28.29,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sixes (a weak pair) vs a big river bet: you need 33%: fold. Folding is worth about 28.3 BB more than calling, on average.",
+   "reason": "Pocket sixes (a weak pair) vs a pot-size river bet: you need 33%: fold. Folding is worth about 28.3 BB more than calling, on average.",
    "want": "",
-   "pair": "club-post-fold-river:fr17|club-post-fold-river:frt17",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
-   ]
+   ],
+   "pair": "club-post-fold-river:fr17|club-post-fold-river:frt17",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr18",
@@ -5614,14 +5614,14 @@
    "close": false,
    "gap": 25.94,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket fours (a weak pair) vs a big river bet: you need 32%: fold. Folding is worth about 25.9 BB more than calling, on average.",
+   "reason": "Pocket fours (a weak pair) vs a pot-size river bet: you need 32%: fold. Folding is worth about 25.9 BB more than calling, on average.",
    "want": "",
-   "pair": "club-post-fold-river:fr18|club-post-fold-river:frt18",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
-   ]
+   ],
+   "pair": "club-post-fold-river:fr18|club-post-fold-river:frt18",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr19",
@@ -5660,14 +5660,14 @@
    "close": false,
    "gap": 29.65,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket eights (a weak pair) vs a big river bet: you need 33%: fold. Folding is worth about 29.7 BB more than calling, on average.",
+   "reason": "Pocket eights (a weak pair) vs a pot-size river bet: you need 33%: fold. Folding is worth about 29.7 BB more than calling, on average.",
    "want": "",
-   "pair": "club-post-fold-river:fr19|club-post-fold-river:frt19",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
-   ]
+   ],
+   "pair": "club-post-fold-river:fr19|club-post-fold-river:frt19",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fr20",
@@ -5706,14 +5706,14 @@
    "close": false,
    "gap": 22.66,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Pocket sevens (a weak pair) vs a big river bet: you need 32%: fold. Folding is worth about 22.7 BB more than calling, on average.",
+   "reason": "Pocket sevens (a weak pair) vs a pot-size river bet: you need 32%: fold. Folding is worth about 22.7 BB more than calling, on average.",
    "want": "",
-   "pair": "club-post-fold-river:fr20|club-post-fold-river:frt20",
-   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not",
-   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "next": "Next time: a weak pair facing a pot-size river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
    "rules": [
     "price.fold"
-   ]
+   ],
+   "pair": "club-post-fold-river:fr20|club-post-fold-river:frt20",
+   "pairCue": "your hand: a set beats the top pairs he bets big with; one pair (or less) does not"
   },
   {
    "id": "club-post-fold-river:fre1",
