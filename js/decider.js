@@ -263,7 +263,7 @@ function applyFacts(s, D) {
   const tipped = F.tipped ? rows.find(r => r.id === F.tipped) || null : null;
   const close = !!F.close;
   D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better } : null,
-    edgeBB: num(F.edgeBB), close, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null };
+    edgeBB: num(F.edgeBB), close, later: F.later || null, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null };
   if (D.facts.win != null) D.win = D.facts.win;
   if (D.facing && D.facts.need != null) D.need = D.facts.need;
   D.close = close;

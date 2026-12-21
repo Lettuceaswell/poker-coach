@@ -8,7 +8,7 @@ const files = process.argv.slice(2).length ? process.argv.slice(2) : ['data/post
 for (const f of files) {
   const file = path.resolve(ROOT, f), txt = fs.readFileSync(file, 'utf8'), d = JSON.parse(txt);
   let n = 0, moved = 0;
-  for (const s of d.spots) { if (!s.facts) continue; n++; const b = JSON.stringify(s.facts); factsRules(s.facts, s.opts, s.pick); if (JSON.stringify(s.facts) !== b) moved++; }
+  for (const s of d.spots) { if (!s.facts) continue; n++; const b = JSON.stringify(s.facts); factsRules(s.facts, s.opts, s.pick, { potBB: s.pot, toCallBB: s.toCall }); if (JSON.stringify(s.facts) !== b) moved++; }
   fs.writeFileSync(file, txt.startsWith('{\n') ? JSON.stringify(d, null, 1) + '\n' : JSON.stringify(d));
   console.log(`${f}: ${n} spots with facts, ${moved} changed`);
 }

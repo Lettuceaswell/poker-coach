@@ -209,11 +209,21 @@ export function rowWords(D, x) {
   return { nowW, cfW, lead, why, then: toA ? `${lead}, ${ger} wins.` : '' };
 }
 // the numbers that matter (1): facing a bet, his win chance vs the price; checked to him, who calls a bet (or his win chance)
+// L4 (E item 1): the price alone ignores what happens after the call. When the price and the pick disagree (or tie), say why from the
+// stored later-street effect (facts.later: the engine's call value minus the one-street pot-odds value). '' when they agree.
+export function laterWords(D) {
+  const L = D.facts && D.facts.later; if (!D.facing || !L || D.win == null || D.need == null) return '';
+  const pf = famOf(D.pick.key), tie = pc(D.win) === pc(D.need), priceCall = D.win >= D.need;
+  if (pf === 'c' && (tie || !priceCall) && L.laterBB > 0) return D.street === 'river' ? 'but the pot pays more than the bare price shows' : 'but the money you win on later streets makes the call worth it';
+  if (pf === 'f' && (tie || priceCall) && L.laterBB < 0) return D.street === 'river' ? (D.players >= 3 ? 'but raises behind you cost more than you win' : 'but counted against the hands that bet like this, calling still loses on average') : D.players >= 3 ? 'but players behind you and later bets cost you more than you win' : 'but later bets cost you more than you win';
+  return '';
+}
 export function numbersWords(D) {
   const F = D.facts || {};
   if (D.facing && D.win != null && D.need != null) { // the meter's own numbers: a tie in whole percents shows one decimal; never "almost never" without the number
     const tie = pc(D.win) === pc(D.need) && Math.abs(D.win - D.need) >= 0.0005; // whole percents (the gauge's and the meter's words); a tie says which side
-    return `${D.win < 0.005 ? 'you win 0% (under 1 in 100)' : `you win about ${pc(D.win)}%`}, you need ${pc(D.need)}%${tie ? (D.win < D.need ? ' (just short)' : ' (just over)') : ''}`;
+    const lw = laterWords(D);
+    return `${D.win < 0.005 ? 'you win 0% (under 1 in 100)' : `you win about ${pc(D.win)}%`}, you need ${pc(D.need)}%${tie ? (D.win < D.need ? ' (just short)' : ' (just over)') : ''}${lw ? `, ${lw}` : ''}`;
   }
   if (D.facing && D.need != null) return `you need ${pc(D.need)}%`;
   if (F.vsCall) return `of the hands that call a bet, you beat ${pc(F.vsCall.worse)}% and lose to ${pc(F.vsCall.better)}%`;
@@ -583,7 +593,7 @@ function factsRows(D, out) {
   const rr = D.readRow, tid = D.facts.real && D.facts.tipped ? D.facts.tipped.id : null;
   void rr; void tid; // L4 (first screen within ~60px of before): the read waits behind More (ledger) unless it is the Decides row
   const F = D.facts;
-  if (D.facing && D.need != null && D.win != null) out.push(row('Odds', oddsLine(D.win, D.need)));
+  if (D.facing && D.need != null && D.win != null) { const lw = laterWords(D); out.push(row('Odds', oddsLine(D.win, D.need) + (lw ? `<br><span class="sc-later" data-later>${escH(cap(lw.replace(/^but /, '')))}.</span>` : ''))); }
   else if (D.facing && D.need != null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
   else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>`));
   else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));

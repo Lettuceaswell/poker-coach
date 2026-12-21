@@ -1604,20 +1604,21 @@ function vsCallInfo(ctx, spot, seed, pick) {
   if (!opts.length) return null;
   const bo = opts.find(o => o.key === pick) || opts.reduce((a, o) => (Math.abs(o.to - 0.66 * totalPot(st)) < Math.abs(a.to - 0.66 * totalPot(st)) ? o : a));
   const st2 = actAt(st, st.h, 'raise', bo.to), rng = mulberry(seed ^ 0x7a11ca11);
-  let wB = 0, wL = 0;
+  let wB = 0, wL = 0, nW = 0, fW = 0, nL = 0, rL = 0; // L4 (E item 2): what the bet runs into: worse hands that fold, better hands that raise
   for (let k = 0; k < 400; k++) {
     const w = sampleWorld(ctx, rng); if (!w) continue;
     const b = ctx.board0.concat(w.runout), mine = evalHand([spot.hero[0], spot.hero[1], ...b]);
     for (let j = 0; j < st2.m; j++) {
       if (j === st2.h || !canActAt(st2, j)) continue;
-      const dist = worldDist(ctx, st2, j, w, legalAt(st2, j)), f = dist.get('fold');
-      const pc = 1 - (f ? f.p : 0); if (!(pc > 0)) continue;
-      const v = evalHand([w.c1[j], w.c2[j], ...b]);
+      const dist = worldDist(ctx, st2, j, w, legalAt(st2, j)), f = dist.get('fold'), c = dist.get('call');
+      const pf = f ? f.p : 0, pr = Math.max(0, 1 - pf - (c ? c.p : 0)), v = evalHand([w.c1[j], w.c2[j], ...b]);
+      if (mine > v) { nW++; fW += pf; } else if (mine < v) { nL++; rL += pr; }
+      const pc = 1 - pf; if (!(pc > 0)) continue;
       if (mine > v) wB += pc; else if (mine < v) wL += pc; else { wB += pc / 2; wL += pc / 2; }
     }
   }
   const t = wB + wL; if (!(t > 0)) return null;
-  return { worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key };
+  return { worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key, worseFold: nW ? +(fW / nW).toFixed(3) : null, betterRaise: nL ? +(rL / nL).toFixed(3) : null };
 }
 function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT_SAMPLES } = {}) {
   const bb = spot.bb, potBB = spot.pot / bb, fam = famOf(pick), sd = seedFor(spot, seed != null ? { seed } : {}, pool);
@@ -1663,13 +1664,14 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
     vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick), edgeBB: null, close: null, inputs: rows, tipped: null,
-    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null }, options, pick);
+    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null, later: null }, options, pick, { potBB, toCallBB: spot.toCall / bb });
 }
 // the SPEC's rules over the stored option table and the rows (also used to re-apply them to stored facts without re-solving):
 // edgeBB = pick minus the rival (best option of another kind); close = edge < 1, or the rival's band reaches the pick's and edge < 2;
 // a row's pickCF is of another kind exactly when it flips; tipped = null when close, else the first flipping row in TIPPED_ORDER,
 // else (no flip) the row with the largest |swingBB| (street excluded).
-export function factsRules(f, options, pick) {
+export function factsRules(f, options, pick, price = null) {
+  if (price) f.later = laterOf(f, price.potBB, price.toCallBB, options);
   const fam = famOf(pick), pk = options.find(o => o.key === pick);
   const rv = options.filter(o => famOf(o.key) !== fam).sort((a, b) => b.bb - a.bb)[0] || null;
   f.edgeBB = pk && rv ? +(pk.bb - rv.bb).toFixed(2) : null;
@@ -1680,6 +1682,15 @@ export function factsRules(f, options, pick) {
   f.tipped = f.close ? null : flipping.length ? (TIPPED_ORDER.find(id => flipping.some(r => r.id === id)) || flipping[0].id)
     : (f.inputs.filter(r => r.id !== 'street').sort((a, b) => Math.abs(b.swingBB || 0) - Math.abs(a.swingBB || 0))[0] || {}).id || null;
   return f;
+}
+// L4 (E item 1): the later-street effect of a call, from stored numbers only: the engine's call value (call minus fold, BB) minus the
+// one-street pot-odds value (win x (pot + call) - call). Positive: what he wins after the call (later bets, implied odds) is worth more
+// than the bare price shows; negative: raises behind him and later bets cost more. null when not facing a bet or no call is offered.
+export function laterOf(f, potBB, toCallBB, options) {
+  if (!(toCallBB > 0) || f.win == null) return null;
+  const call = options.find(o => o.key === 'call'), fold = options.find(o => o.key === 'fold'); if (!call) return null;
+  const po = f.win * (potBB + toCallBB) - toCallBB, eng = call.bb - (fold ? fold.bb : 0);
+  return { potOddsBB: +po.toFixed(2), callBB: +eng.toFixed(2), laterBB: +(eng - po).toFixed(2) };
 }
 export function factsFor(spot, opts) { const g = factsGen(spot, opts); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 
