@@ -42,7 +42,7 @@ data (cards, action line, option table) and its stored `facts` (SPEC data contra
 | B5 | The habit line (or its idea line) argues for another kind of play than the pick | 0 |
 | B6 | "Someone often has it" (or usually has you beat) on a bet or raise pick | 0 |
 | B7 | "(the bettor)" on a seat that did not make the bet he is answering; checked to him, nobody bet this street, so any tag counts | 0 |
-| B8 | Read evidence ("mostly from ...") citing an action on the current street | 0 |
+| B8 | Read evidence ("mostly from ...") citing the bet being answered: the bettor's own bet or raise on this street (SPEC / B-276). Any current-street citation is reported as info only (an earlier action on the same street is fair evidence) | 0 |
 | C1 | Every facing-a-bet reveal prints his win % and the need % | 100% |
 | C2 | Every non-close spot prints what decided it, or "nothing nearby changes this" | 100% |
 | C3 | Close spots (SPEC: edge under 1 BB, or bands overlap and edge under 2 BB) print no DO / BUT IF rule | 0 |
@@ -85,7 +85,7 @@ data (cards, action line, option table) and its stored `facts` (SPEC data contra
 | B5 habit argues the other action | 19 | 0 | ~250 (see deviations) |
 | B6 "someone often has it" on a bet | 84 | 0 | 87 (3 are flat, not served) |
 | B7 "(the bettor)" on the wrong seat | 316 (all checked-to spots; facing 0) | 0 | ? |
-| B8 current-street read evidence | 482 of 1,020 whys (the bettor's own bet: 141) | 0 | 520 of 1,044 |
+| B8 read evidence citing the bet answered | 141 (info: 482 of 1,020 whys cite anything on the current street) | 0 | 520 of 1,044 (broad) |
 | C1 win % + need % facing | 0% (0/307) | 100% | 0% |
 | C2 tipped line on non-close | 0% (0/508) | 100% | 0% |
 | C3 close spots with a DO / BUT IF | 153 of 153 (SPEC close rule; old close flag: 314) | 0 | 331 |
@@ -106,9 +106,7 @@ data (cards, action line, option table) and its stored `facts` (SPEC data contra
   and passive") shows the same fallback on 72 more spots; it is on the screen, so it counts. The read line alone is 228 (= T18).
 - **B7 counts every tag on a checked-to spot** (nobody bet this street, so "the bettor" names an earlier street's bettor). B-273's
   fix (use the Decider's bettor seat) clears it.
-- **B8 uses the current street** (T18's 520 measure; 482 here because T18's substring match also counted "preflop" as "flop", and
-  flat spots are out). The narrower "the bettor's own bet on this street" (141) is reported beside it. Bar 0 on the broad count:
-  read evidence must come from earlier streets.
+- **B8 is the narrow count** (coordinator ruling, 2026-12-20, before any build was scored): a read "why" that cites the bettor's own bet or raise on the current street, i.e. the bet being answered (141). T18's broad measure (any current-street action: 482 here, 520 in T18 because its substring match also counted "preflop" as "flop", and flat spots are out) stays in the row as info only.
 - **D counts only backed claims.** Literally "names an input whose value differs" would credit the hand-class ladder BUT IF (47.4%
   today) though T18 shows it is a template; D therefore counts a claim only when A1 backs it, and a hand threshold must also put the
   twin on its far side with the twin's pick in the "then" family. The on-screen-only figure is reported beside it.

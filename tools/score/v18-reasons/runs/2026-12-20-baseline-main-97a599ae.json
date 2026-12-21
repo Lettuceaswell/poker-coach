@@ -1,9 +1,9 @@
 {
  "gauge": "v18-reasons",
  "label": "2026-12-20-baseline-main-97a599ae",
- "sha": "97a599ae",
+ "sha": "c9ec7af9",
  "dirty": false,
- "at": "2026-12-21T04:33:13.722Z",
+ "at": "2026-12-21T04:42:18.012Z",
  "model": "clubwpt-5759af6b8db0d7cb",
  "spots": 679,
  "rows": [
@@ -126,12 +126,12 @@
   {
    "fam": "B",
    "key": "B8",
-   "name": "read evidence from the current street (read whys)",
-   "value": 482,
+   "name": "read evidence citing the bet being answered (the bettor's own bet/raise this street)",
+   "value": 141,
    "bar": 0,
    "ok": false,
-   "base": 520,
-   "n": "of 1020 whys; the bettor's own bet: 141"
+   "base": "520 broad",
+   "n": "info only: 482 of 1020 whys cite anything on the current street"
   },
   {
    "fam": "C",

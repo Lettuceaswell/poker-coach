@@ -285,7 +285,7 @@ export function scoreFamilies({ exp, data, truth, picksBase, pickLog = null }) {
     { fam: 'B', key: 'B5', name: 'habit line argues for the other action', value: B.b5.length, bar: 0, ok: !B.b5.length, base: '~250', n: `${habitUnclassified.size} habit texts unclassified` },
     { fam: 'B', key: 'B6', name: '"someone often has it" on a bet/raise pick', value: B.b6.length, bar: 0, ok: !B.b6.length, base: 87 },
     { fam: 'B', key: 'B7', name: '"(the bettor)" on a seat that did not make the bet answered', value: B.b7.length, bar: 0, ok: !B.b7.length, base: '?', n: `facing ${B.b7face.length}, checked-to ${B.b7check.length}` },
-    { fam: 'B', key: 'B8', name: 'read evidence from the current street (read whys)', value: B.b8.length, bar: 0, ok: !B.b8.length, base: 520, n: `of ${readWhys} whys; the bettor's own bet: ${B.b8narrow.length}` },
+    { fam: 'B', key: 'B8', name: 'read evidence citing the bet being answered (the bettor\'s own bet/raise this street)', value: B.b8narrow.length, bar: 0, ok: !B.b8narrow.length, base: '520 broad', n: `info only: ${B.b8.length} of ${readWhys} whys cite anything on the current street` },
     { fam: 'C', key: 'C1', name: 'win % and need % on every facing spot', value: P100(C.facingOk, C.facing), unit: '%', bar: 100, ok: C.facingOk === C.facing, n: `${C.facingOk}/${C.facing}` },
     { fam: 'C', key: 'C2', name: 'tipped line (or "nothing nearby changes this") on every non-close spot', value: P100(C.tippedOk, C.nonClose), unit: '%', bar: 100, ok: C.tippedOk === C.nonClose, n: `${C.tippedOk}/${C.nonClose}` },
     { fam: 'C', key: 'C3', name: 'close spots that still print a DO / BUT IF rule', value: C.closeHard, bar: 0, ok: !C.closeHard, n: `of ${C.close} close (SPEC rule); old close flag: ${C.closeHardOld}` },
