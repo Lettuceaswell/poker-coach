@@ -207,7 +207,9 @@ function decidePost(s) {
   if (facing && f === 'f' && read && PASSIVE.has(read.arch) && s.street === 'river' && faceFrac >= 0.5 && (strength === 'weak' || strength === 'medium')) R.push('fold.passive-big-bet');
   if (facing && f !== 'f' && read && read.arch === 'maniac' && read.sure) R.push('call.maniac');
   if (readDecides) R.push('read.flips');
-  if (read && !read.sure && !(read.group && read.group.p >= READ_SURE)) R.push('read.unsure');
+  // B-270: the unsure rule's default ("play him like the table average: loose and passive") is quoted only over a read that IS
+  // a loose, passive type; over a maniac, a regular or a nit it argued with the read on screen
+  if (read && !read.sure && !(read.group && read.group.p >= READ_SURE) && PASSIVE.has(read.arch) && read.arch !== 'nit') R.push('read.unsure');
 
   // ---- the flip factor: the one cue that would change the answer. Engine re-asks first (poolbr res.flips), then rule thresholds.
   D.flip = pickFlip(s, D, { readFlip, sensFlip, need, win, faceFrac, f, strength, before });
