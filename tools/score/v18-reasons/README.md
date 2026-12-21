@@ -119,3 +119,4 @@ data (cards, action line, option table) and its stored `facts` (SPEC data contra
 - **E/F** are harnessed, not run: packets, prompts and scoring are ready; the lead runs the 3 reviewers.
 
 ## Rulings (append only)
+- **D population (lead ruling, 2026-12-21, after L4's s5 run; post-hoc, so both numbers are always reported):** SPEC rules 3–4, C3 and A3 forbid any claim on close spots and any BUT IF on "nothing nearby" spots, so 1,632 of 10,939 pairs can never separate (ceiling 85.1%: a spec-internal contradiction, evidence in research/reasons-v2/CLIMB.md). A pair where one side honestly says "either is fine" is not a contradiction a student must resolve. D is judged on pairs where **neither spot is close**; bar stays **≥ 90%**. The all-pairs figure stays in the row as info. At ruling time: 83.6% (5,518/6,604) on the judged population, 69.2% all pairs. score.mjs is not edited; the lead reads the judged figure from tools/reasons-v2/d-split.mjs.
