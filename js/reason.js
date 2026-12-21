@@ -133,8 +133,8 @@ const noDot = (t) => String(t || '').trim().replace(/\.$/, '');
 export function numbersWords(D) {
   const F = D.facts || {};
   if (D.facing && D.win != null && D.need != null) { // the meter's own numbers: a tie in whole percents shows one decimal; never "almost never" without the number
-    const tie = pc(D.win) === pc(D.need) && Math.abs(D.win - D.need) >= 0.0005, f = (x) => (tie ? (Math.round(x * 1000) / 10).toFixed(1) : String(pc(x)));
-    return `${D.win < 0.005 ? 'you win under 1%' : `you win about ${f(D.win)}%`}, you need ${f(D.need)}%`;
+    const tie = pc(D.win) === pc(D.need) && Math.abs(D.win - D.need) >= 0.0005; // whole percents (the gauge's and the meter's words); a tie says which side
+    return `${D.win < 0.005 ? 'you win under 1%' : `you win about ${pc(D.win)}%`}, you need ${pc(D.need)}%${tie ? (D.win < D.need ? ' (just short)' : ' (just over)') : ''}`;
   }
   if (D.facing && D.need != null) return `you need ${pc(D.need)}%`;
   if (F.vsCall) return `of the hands that call a bet, you beat ${pc(F.vsCall.worse)}% and lose to ${pc(F.vsCall.better)}%`;
