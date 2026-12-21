@@ -234,7 +234,7 @@
       "id": "hand",
       "now": "ten high + flush draw: a draw",
       "cf": "9sTh: ten high: nothing yet, one class down",
-      "pickCF": "fold",
+      "pickCF": "raise:12.3",
       "flips": false,
       "swingBB": 1.17,
       "dir": "pick"
@@ -1262,7 +1262,7 @@
       "id": "hand",
       "now": "a pair of jacks, plus the queens on the board (two pair): one decent pair",
       "cf": "TcJc: a pair of jacks, plus the queens on the board (two pair): a strong hand, one class up",
-      "pickCF": "call",
+      "pickCF": "fold",
       "flips": false,
       "swingBB": 6.29,
       "dir": "pick"
@@ -2102,7 +2102,7 @@
       "id": "fold",
       "now": "players facing a bet fold as read",
       "cf": "everyone facing a bet folds 10 in 100 more often",
-      "pickCF": "bet:1.7",
+      "pickCF": "check",
       "flips": false,
       "swingBB": 0.51,
       "dir": "pick"
@@ -2935,7 +2935,7 @@
       "dir": "pick"
      }
     ],
-    "tipped": "reg",
+    "tipped": "read",
     "bettor": null
    },
    "strata": {
@@ -4706,7 +4706,7 @@
       "id": "fold",
       "now": "players facing a bet fold as read",
       "cf": "everyone facing a bet folds 10 in 100 more often",
-      "pickCF": "raise:11.3",
+      "pickCF": "call",
       "flips": false,
       "swingBB": 0.41,
       "dir": "pick"
@@ -5608,7 +5608,7 @@
       "id": "hand",
       "now": "a pair of aces, plus the eights on the board (two pair): a strong hand",
       "cf": "QhQd: a pair of queens, plus the eights on the board (two pair): one decent pair, one class down",
-      "pickCF": "check",
+      "pickCF": "bet:77.5",
       "flips": false,
       "swingBB": 16.18,
       "dir": "pick"
@@ -6925,7 +6925,7 @@
       "id": "read",
       "now": "SB read as a calling station (3 in 10)",
       "cf": "SB as a maniac",
-      "pickCF": "bet:20.6",
+      "pickCF": "check",
       "flips": false,
       "swingBB": 3.18,
       "dir": "pick"
@@ -7819,7 +7819,7 @@
       "id": "size",
       "now": "UTG's bet: 43 BB to call into 112.5 BB (62% of the pot before it)",
       "cf": "UTG bets 21.5 BB to call instead (31% of the pot before it)",
-      "pickCF": "call",
+      "pickCF": "fold",
       "flips": false,
       "swingBB": 12.16,
       "dir": "pick"
@@ -8508,7 +8508,7 @@
       "dir": "none"
      }
     ],
-    "tipped": "hand",
+    "tipped": "size",
     "bettor": {
      "seat": 5,
      "pos": "MP"
@@ -8823,7 +8823,7 @@
       "dir": "other"
      }
     ],
-    "tipped": "board",
+    "tipped": "size",
     "bettor": {
      "seat": 6,
      "pos": "HJ"

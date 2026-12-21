@@ -1,0 +1,20 @@
+[
+ {
+  "id": 15,
+  "before": "bet:11.2",
+  "after": "check",
+  "why": "re-price noise: old and new pick within 0.1 BB (20.4 vs 20.3), bands overlap; close before and after"
+ },
+ {
+  "id": 381,
+  "before": "raise:12.3",
+  "after": "raise:8.8",
+  "why": "re-price noise, same kind (raise size): rows within 0.1 BB, bands overlap; close before and after"
+ },
+ {
+  "id": 424,
+  "before": "bet:23.9",
+  "after": "bet:47.9",
+  "why": "re-price noise, same kind (bet size): rows within 0.3 BB, bands overlap; close before and after"
+ }
+]

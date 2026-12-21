@@ -1628,18 +1628,15 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   const reads = readsFor(spot, main.ctx), bettor = bettorOf(spot), facing = spot.toCall > 0;
   const win = winInfo(main.ctx, spot, sd);
   // the stored edge (multi-seed values): pick minus the best option of another kind; close = under 1 BB, or bands overlap and under 2
-  const pk = options.find(o => o.key === pick), oth = options.filter(o => famOf(o.key) !== fam);
-  const rv = oth.length ? oth.reduce((a, o) => (o.bb > a.bb ? o : a)) : null;
-  const edgeBB = pk && rv ? +(pk.bb - rv.bb).toFixed(2) : null;
-  const overlap = pk && oth.length ? pk.lo <= Math.max(...oth.map(o => o.hi)) : false;
-  const close = edgeBB != null && (edgeBB < 1 || (overlap && edgeBB < 2));
   const bar = flipBar(potBB), eps = bar / 2, rows = [];
   const ask = function* (sp2, extra = {}, pl = pool) {
     const r = yield* core(sp2, { ...opt, ...extra }, pl, 1);
     const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
     if (!mm || !m0) return null;
     const flips = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
-    return { pickCF: best.key, flips, swingBB: +(m0.m - mm.m).toFixed(2) };
+    // no flip (another kind ahead by less than the bar is noise): the pick's kind holds, so pickCF names it (pick key when offered)
+    const pickCF = flips || famOf(best.key) === fam ? best.key : r.out.some(o => o.key === pick) ? pick : mm.p.key;
+    return { pickCF, flips, swingBB: +(m0.m - mm.m).toFixed(2) };
   };
   const row = (id, now, cf, r) => { const dir = r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, dir }; };
   // two-sided inputs: keep the side that flips, else the larger swing
@@ -1663,14 +1660,25 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)]);
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
-  let tipped = null;
-  if (!close) {
-    for (const id of TIPPED_ORDER) { const x = rows.find(r => r.id === id && r.flips); if (x) { tipped = id; break; } }
-    if (!tipped) { const hold = rows.filter(r => r.swingBB != null && r.dir === 'pick').sort((a, b) => Math.abs(b.swingBB) - Math.abs(a.swingBB)); if (hold.length) tipped = hold[0].id; }
-  }
-  return { v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
-    vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick), edgeBB, close, inputs: rows, tipped,
-    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null };
+  return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
+    vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick), edgeBB: null, close: null, inputs: rows, tipped: null,
+    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null }, options, pick);
+}
+// the SPEC's rules over the stored option table and the rows (also used to re-apply them to stored facts without re-solving):
+// edgeBB = pick minus the rival (best option of another kind); close = edge < 1, or the rival's band reaches the pick's and edge < 2;
+// a row's pickCF is of another kind exactly when it flips; tipped = null when close, else the first flipping row in TIPPED_ORDER,
+// else (no flip) the row with the largest |swingBB| (street excluded).
+export function factsRules(f, options, pick) {
+  const fam = famOf(pick), pk = options.find(o => o.key === pick);
+  const rv = options.filter(o => famOf(o.key) !== fam).sort((a, b) => b.bb - a.bb)[0] || null;
+  f.edgeBB = pk && rv ? +(pk.bb - rv.bb).toFixed(2) : null;
+  const overlap = !!(pk && rv && rv.hi != null && pk.lo != null && rv.hi >= pk.lo);
+  f.close = f.edgeBB != null && (f.edgeBB < 1 || (overlap && f.edgeBB < 2));
+  for (const r of f.inputs) if (r.pickCF && !r.flips && famOf(r.pickCF) !== fam) r.pickCF = pick;
+  const flipping = f.inputs.filter(r => r.flips);
+  f.tipped = f.close ? null : flipping.length ? (TIPPED_ORDER.find(id => flipping.some(r => r.id === id)) || flipping[0].id)
+    : (f.inputs.filter(r => r.id !== 'street').sort((a, b) => Math.abs(b.swingBB || 0) - Math.abs(a.swingBB || 0))[0] || {}).id || null;
+  return f;
 }
 export function factsFor(spot, opts) { const g = factsGen(spot, opts); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 

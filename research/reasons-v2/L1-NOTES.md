@@ -6,8 +6,8 @@ Sample: `research/reasons-v2/sample-facts.json` (30 drill spots as stored + `fac
 
 ## How the numbers are made
 - `win`: `winInfo` (400 posterior worlds, the spot's seed). `need`: toCall / (pot + toCall), facing only.
-- `edgeBB`, `close`: from the STORED (multi-seed) options: pick minus the best option of another kind; close = edge < 1, or the pick's
-  band reaches the best other-kind `hi` and edge < 2.
+- `edgeBB`, `close`: from the STORED (multi-seed) options: pick minus the rival (best option of another kind); close = edge < 1, or the
+  rival's `hi` reaches the pick's `lo` and edge < 2.
 - Every counterfactual is a `core()` re-ask with one change, the spot's own seed and a fixed 256 worlds (rivers enumerate when they
   can), compared with a base re-ask on the same seed and worlds. So `swingBB` measures the change, not seed noise.
 - margin = best option of the pick's kind (fold / check-call / bet-raise) minus the best option of any other kind. `swingBB` = margin
@@ -18,9 +18,12 @@ Sample: `research/reasons-v2/sample-facts.json` (30 drill spots as stored + `fac
 ## Contract changes / readings L2 should know
 1. `vsCall` carries an extra key `bet` (the bet option it was measured for: the pick when it's a bet, else the one nearest 2/3 pot).
    Each opponent is asked as if he faces that bet first; continue = call or raise; "beats" = at showdown on the sampled runout.
-2. `tipped`: priority `players > board > stack > size > read > fold > hand`, then `reg` (not in the SPEC list; added last).
-   With no flip it is the row with the largest swing toward the pick (dir 'pick'), else null. **So `tipped` != null does not mean a
-   flip: read the row's `flips`.** No flip row → that is the "nothing nearby changes this" case. Close spots: `tipped` = null.
+2. `tipped` (matches the frozen v18-reasons A3 check): null when close; else the first flipping row in `players > board > stack >
+   size > read > fold > hand` (then `reg`, not in the SPEC list); with no flip, the row with the largest |swingBB| (street excluded),
+   whatever its direction. **So `tipped` != null does not mean a flip: read the row's `flips`.** No flipping row = the "nothing nearby
+   changes this" case. A row's `pickCF` is of another kind exactly when `flips` is true (another kind ahead by less than the bar is
+   noise; then `pickCF` is the pick). Rules live in `factsRules()` (poolbr), re-applied to stored facts by
+   `tools/reasons-v2/apply-facts-rules.mjs`.
 3. `street` row: `pickCF: null, swingBB: null, dir: 'none'`, `cf: ''`.
 4. `players` on a checked-to multiway spot (no bettor): kept seat = the Decider's focus read (`focusRead`, the loosest player).
    Removed opponents' posterior is unchanged for the kept seat (the posterior is read from the full spot; `opts.postSpot`).
