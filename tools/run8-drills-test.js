@@ -216,7 +216,7 @@ if (part === 'all' || part === 'browser') {
       await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
       const rv = await pg.evaluate(() => { const o = document.querySelector('.drill-out'); const t = o.querySelector('[data-answer=table]'), b = o.querySelector('[data-answer=balanced]');
         const bar = document.querySelector('.drill-next-bar'), body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight;
-        return { bad: !!o.querySelector('.grade.r'), wordsAfter: (o.querySelector('[data-leak-words]') || {}).textContent || '', table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
+        const fx = o.querySelector('[data-fixed]'), cm = /^\+([\d.]+) BB/.exec(((o.querySelector('.sc-cost') || {}).textContent || '').trim()); return { fixedBb: fx ? fx.dataset.fixedBb : null, edge: cm ? cm[1] : null, tallyChip: !!o.querySelector('.sc-tally, .sc-streak'), bad: !!o.querySelector('.grade.r'), wordsAfter: (o.querySelector('[data-leak-words]') || {}).textContent || '', table: t.textContent, balanced: b ? b.textContent : '', picks: t.querySelectorAll('.mixrow.pick').length, opts: t.querySelectorAll('[data-opt][data-bb]').length, closeAttr: !!t.querySelector('[data-close]') || t.hasAttribute('data-close'), green: [...o.querySelectorAll('[data-answer=balanced] *')].some(e => /^rgb\(\s*(6\d|7\d),\s*(1[6-9]\d|2\d\d)/.test(getComputedStyle(e).color)) }; });
       rows.push({ ...m, ...rv, spot: sp });
       if (perItem) await pg.evaluate((x) => { window.__off += x; }, perItem);
       await pg.click('.drill-next-bar button');
@@ -260,6 +260,12 @@ if (part === 'all' || part === 'browser') {
       const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-club-post-sched-v1')));
       const stepOk = [...missed].every(id => st.items[id] && st.items[id].step === 0);
       ok(stepOk && !(await pg.evaluate(() => localStorage.getItem('pc-sched-v1'))), `schedule store: every missed item (returns included) is due next day (step 0); a right sibling return does not move it; pc-sched-v1 not written ` + JSON.stringify({ missed: [...missed], steps: Object.fromEntries([...missed].map(id => [id, st.items[id] && st.items[id].step])) }));
+      { // B-278: every Fixed-it banner carries the reveal's own edge; B-279: an unscored return shows no right-count / streak chip
+        const fx = rows.filter(r => r.fixedBb != null && r.fixedBb !== '0.0');
+        ok(fx.every(r => r.edge === r.fixedBb), `B-278: Fixed it BB equals the same reveal's edge (${fx.length} banner(s): ${fx.map(r => r.fixedBb + '/' + r.edge).join(' ')})`);
+        const un = rows.filter(r => r.rev === '1' && r.leak && r.table);
+        ok(un.length >= 1 && un.every(r => !r.tallyChip), `B-279: ${un.length} unscored return reveal(s) add no right-count or streak chip`);
+      }
       const doneN = await pg.evaluate(() => +(document.querySelector('[data-club-part=done]')?.dataset.clubDone || -1));
       const scored = rows.filter(r => r.rev !== '1').length;
       ok(doneN === scored, `summary scores only first tries: data-club-done ${doneN} = ${scored} (${rows.length} items shown, ${back.length} unscored returns)`);
