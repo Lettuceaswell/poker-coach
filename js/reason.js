@@ -303,6 +303,13 @@ function stackNote(D, x) {
   const m = /effective stack ([\d.]+) BB/.exec(String(x.now)); if (!m || !(D.heroStack > +m[1] * 1.2)) return '';
   return ` You have ${b1(D.heroStack)} BB, but only ${m[1]} BB can still go in: the other stack is that short.`;
 }
+// L4 (lead E2): on a call pick the first question is call vs fold: what makes the call worth it, and what would make it a fold
+function callVsFold(D, t) {
+  const F = D.facts; if (!D.facing || famOf(D.pick.key) !== 'c' || D.win == null || D.need == null || !t || famOf(t.pickCF) !== 'r') return '';
+  const fr = (F.inputs || []).find(r => r.real && r.id !== t.id && r.pickCF && famOf(r.pickCF) === 'f');
+  const lw = laterWords(D);
+  return `Call, not fold: you win ${pc(D.win)}%, the price asks ${pc(D.need)}%${lw ? `, ${lw}` : ''}.${fr ? ` It would be a fold if ${rowWords(D, fr).cfW}.` : ''} Raise or call:`;
+}
 // L4 (lead E1): a clear spot shows how far the hand can move and the answer still holds (the engine's farthest re-ask, row.reach)
 function evenWords(D) {
   const h = D.facts && (D.facts.inputs || []).find(r => r.id === 'hand'); if (!h || !h.reach) return '';
@@ -326,7 +333,8 @@ export function decidesOf(D) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
     const w = rowWords(D, t), card = w.why || `Now ${w.nowW}.`; // the card says why; the BUT IF right under it carries the change (no repeat)
     void sw; /* the swing's BB lives in the ledger (one BB number per line) */
-    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then}` };
+    const cvf = callVsFold(D, t);
+    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: cvf ? `${cvf} ${card}` : card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then}` };
   }
   const f = famOf(D.pick.key);
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'
@@ -709,6 +717,14 @@ function factsRows(D, out) {
   out.push(row(dc.head, dv, `sc-decides sc-${dc.kind}`).replace('class="sc-row', `data-decides="${dc.kind}"${dc.kind === 'decides' ? ` data-tipped data-input="${escH(dc.id)}"` : ''} class="sc-row`));
 }
 const ruleCtx = (r) => { const D = r && r.decider; return D && D.street ? { street: D.street, draw: !!(D.hand && D.hand.draws && D.hand.draws.length) } : null; };
+// L4 (lead F8): a learner sees the rule before he answers, so the card teaches up to two neighbours from different inputs he can see
+// (board, players, read, hand, bet size): the Decides flip above, and the next real one here (backed by its stored flip)
+function secondFlipHTML(D) {
+  const F = D && D.facts; if (!F || F.close || !F.real || !F.tipped) return '';
+  const order = ['board', 'players', 'read', 'hand', 'size'];
+  const x = order.map(id => F.inputs.find(r => r.id === id && r.real && r.id !== F.tipped.id)).find(Boolean); if (!x) return '';
+  return `<span class="sc-unless" data-but-if data-input="${escH(x.id)}"><b>OR IF</b><span>${escH(condOf(x))} <span class="dim">→ ${escH(actOf(x.pickCF, D.facing))}</span></span></span>`;
+}
 function ruleCardHTML(r, acted, prov = '') {
   const P = ruleParts(r.next), head = acted ? 'Next time' : 'The rule';
   const fx = r.decider && r.decider.flip && r.decider.flip.fact ? ` data-but-if data-input="${escH(r.decider.flip.cue)}"` : '';
@@ -719,6 +735,7 @@ function ruleCardHTML(r, acted, prov = '') {
     + (acted ? '' : `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`)
     + `<span class="sc-do"><b>DO</b><span><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong>${prov ? ` <em class="prov-tag" data-prov>${escH(prov)}</em>` : ''}</span></span>`
     + (P.unless ? `<span class="sc-unless"${fx}><b>${acted ? 'BUT IF' : /^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
+    + (P.unless ? secondFlipHTML(r.decider) : '')
     + `</summary>${ruleBodyHTML(r.rules, ruleCtx(r))}</details>`;
 }
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
