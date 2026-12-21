@@ -51,7 +51,10 @@ export function lineFits(t, ctx) {
 // L4 (s33, E06): off the river, a line that opens "On the river, or ..." keeps only the part that applies to this street
 export function lineFor(t, ctx) {
   const s = String(t || ''); if (!ctx || !ctx.street || ctx.street === 'river') return s;
-  const m = /^On the river, or (with|when) (.*)$/i.exec(s); return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}` : s;
+  const m = /^On the river, or (with|when) (.*)$/i.exec(s); if (m) return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}`;
+  /* L4 (s36, H01): a weak-pair cushion line on a call that has the cushion says so, so it does not argue against the pick */
+  if (/weak pairs need a cushion above it/.test(s) && ctx.pick === 'c' && ctx.win != null && ctx.need != null && ctx.win - ctx.need >= 0.1) return s.replace(/\.$/, '') + ` (here ${Math.round(ctx.win * 100)}% against ${Math.round(ctx.need * 100)}%: a clear cushion).`;
+  return s;
 }
 export function ruleBodyHTML(ids, ctx = null) {
   const list = (ids || []).map(rule).filter(Boolean);

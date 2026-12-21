@@ -256,7 +256,8 @@ export function rowWords(D, x) {
       { const stronger = /class(?:es)? up$/.test(cf), pA = actOf(D.pick.key, D.facing); // the textbook direction only: a stronger hand plays bigger, a weaker one smaller
         const C = bad ? 'Your hand' : cap(cls ? cls.replace(/^nothing( yet)?$/, 'no pair') : ''), big = /strong|monster/.test(cls || ''), w2 = otherPush(D, x);
         const pf0 = famOf(D.pick.key);
-        if (cls && toA && stronger && up && D.facing && pf0 === 'c') why = `${C} is strong enough to call here, not to raise${w2 ? `, with ${w2}` : ''}.`; /* L4 (lead E): facing a bet the question is call or fold */
+        const cush = D.facing && /weak|nothing|no pair|draw/.test(cls || '') && D.win != null && D.need != null && D.win > D.need ? ` (${D.players >= 3 ? `${D.players}-way` : 'heads-up'} on the ${STREET_W[D.street] || D.street}, ${pc(D.win)}% against the ${pc(D.need)}% asked)` : ''; /* L4 (s36, H01): what lets this weak hand call */
+        if (cls && toA && stronger && up && D.facing && pf0 === 'c') why = `${C} is strong enough to call here${cush}, not to raise${w2 && !cush ? `, with ${w2}` : ''}.`; /* L4 (lead E): facing a bet the question is call or fold */
         else if (cls && toA && stronger && up && D.facing && pf0 === 'f') why = D.win != null && D.need != null && D.win >= D.need && laterWords(D) ? `${C} is too weak to call: ${laterWords(D).replace(/^but /, '')}.` : `${C} is too weak to call at this price${w2 ? `, with ${w2}` : ''}.`; /* L4 (lead s21-2, E24): win over need, so the price is not why */
         else if (cls && toA && stronger && up) why = `${C} is ${big ? 'not enough' : 'too weak'} to ${toA} here${w2 ? `, with ${w2}` : ''}.`;
         else if (cls && toA && /class(?:es)? down$/.test(cf) && !up) why = `${C} is strong enough to ${pA} here${w2 ? `, with ${w2}` : ''}.`; }
@@ -328,8 +329,8 @@ function stackNote(D, x) {
 function raiseWords(D, bb = true) {
   const V = D.facts && D.facts.vsRaise; if (!D.facing || !V || V.gapBB == null) return '';
   const pf = famOf(D.pick.key);
-  if (pf === 'c') return `a raise gets called by hands that beat you ${pc(V.better)}% of the time${V.worseFold != null ? ` and folds out ${pc(V.worseFold)}% of the worse ones` : ''}, so it is worth ${bb ? `about ${b1(Math.max(0, V.gapBB))} BB ` : ''}less than calling`;
-  if (pf === 'r') return `${pc(V.worse)}% of the hands that call a raise are worse, so the raise gets paid${bb ? `: about ${b1(Math.max(0, -V.gapBB))} BB more than calling` : ''}`;
+  if (pf === 'c') return `a raise pays only when clearly more of the hands that call it are worse; here ${pc(V.worse)}% are worse and ${pc(V.better)}% beat you${V.worseFold != null ? `, and it folds out ${pc(V.worseFold)}% of the worse ones` : ''}, so it is worth ${bb ? `about ${b1(Math.max(0, V.gapBB))} BB ` : ''}less than calling`; /* L4 (s36, H16): the threshold in words */
+  if (pf === 'r') return `a raise pays when clearly more of the hands that call it are worse; here ${pc(V.worse)}% are, so it gets paid${bb ? `: about ${b1(Math.max(0, -V.gapBB))} BB more than calling` : ''}`;
   return '';
 }
 // L4 (s30, E08/E10): a check where a bet would be a bluff: the fold rate the bet needs, the fold rate it gets (stored vsCall.foldAll),
@@ -803,7 +804,7 @@ function factsRows(D, out) {
   if (dc.kind === 'decides' && D.flip && D.facts.real) return; /* L4 (s32): the rule card's BUT IF is the deciding change (hooked as the tipped line there) */
   out.push(row(dc.head, dv, `sc-decides sc-${dc.kind}`).replace('class="sc-row', `data-decides="${dc.kind}"${dc.kind === 'decides' ? ` data-tipped data-input="${escH(dc.id)}"` : ''} class="sc-row`));
 }
-const ruleCtx = (r) => { const D = r && r.decider; return D && D.street ? { street: D.street, draw: !!(D.hand && D.hand.draws && D.hand.draws.length) } : null; };
+const ruleCtx = (r) => { const D = r && r.decider; return D && D.street ? { street: D.street, draw: !!(D.hand && D.hand.draws && D.hand.draws.length), win: D.win, need: D.need, pick: D.pick ? famOf(D.pick.key) : null } : null; };
 // L4 (lead F8): a learner sees the rule before he answers, so the card teaches up to two neighbours from different inputs he can see
 // (board, players, read, hand, bet size): the Decides flip above, and the next real one here (backed by its stored flip)
 function secondFlipHTML(D) {
