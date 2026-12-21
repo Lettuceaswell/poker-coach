@@ -175,7 +175,7 @@ const HABIT_FLIP = {
 export function habitLine(id, { pick = '', decides = null } = {}) {
   const t = SPOT_WORDS[id];
   if (!t || id === OTHER) return `The habit this spot tests: none of your named leaks (a general spot).${pick ? ` Here the play is ${pick}.` : ''}`;
-  return `The habit this spot tests: ${t.replace(/^./, (c) => c.toLowerCase())}. Here the play is ${pick || 'the coach\'s pick'}${decides ? `, and ${decides} decides it` : ''}.`;
+  return `The habit this spot tests: ${t.replace(/^./, (c) => c.toLowerCase())}. Here the play is ${pick || 'the coach\'s pick'}${decides ? `, and it turns on ${decides}` : ''}.`;
 }
 export function spotHabit(id, pickKey) {
   const fam = String(pickKey || '').split(':')[0];

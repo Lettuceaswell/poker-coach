@@ -144,8 +144,10 @@ export function numbersWords(D) {
 export function decidesOf(D) {
   const F = D.facts; if (!F) return null;
   const P = gerund(D, D.pick), Rv = D.rival ? gerund(D, D.rival) : 'the other play';
-  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB; return { kind: 'close', head: 'Close', text: `${cap(P)} and ${Rv} are about even${e != null ? ` (${b1(e)} BB apart)` : ''}: either is fine.` }; }
+  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB; return { kind: 'close', head: 'Close', text: `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}: ${P} and ${Rv} are about even.` }; }
   const t = F.tipped;
+  if (t && !F.real && t.flips && t.pickCF && famOf(t.pickCF) !== famOf(D.pick.key) && t.id === 'hand') // B-274: the engine's hand flip argues with the hand held as a rule; name it, no boundary
+    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
   if (t && F.real) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
     const turn = `if ${condOf(t)}, the play is ${actOf(t.pickCF, D.facing)}`;
@@ -163,7 +165,7 @@ function factsLine(D) {
   const ctx = D.facing ? `vs ${betDesc(D)}` : `with no bet to you on the ${st}`;
   const mw = D.players >= 3 ? `, ${D.players} players` : '';
   const nums = numbersWords(D), dc = decidesOf(D);
-  const dw = dc.kind === 'decides' ? ` What decides it: ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : ` ${dc.kind === 'close' ? `Close: ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : dc.text}`;
+  const dw = dc.kind === 'decides' ? ` It turns on ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : ` ${dc.kind === 'close' ? `Close: ${dc.text.replace(/^./, (c) => c.toLowerCase())}` : dc.text}`;
   return `${H} ${ctx}${mw}: ${nums ? nums + ': ' : ''}${actPhrase(D, D.pick)}.${dw}`;
 }
 // the next-time / rule line with facts: close spots carry no DO rule and no BUT IF (4)
@@ -191,14 +193,14 @@ export function ledgerHTML(r) {
   const dec = F.real && F.tipped ? F.tipped.id : null;
   const li = (x) => {
     const arrow = x.dir === 'pick' ? `↑ toward ${pickA}` : x.dir === 'other' ? `↓ toward ${otherA}` : '· no push';
-    const sw = x.swingBB != null && Math.abs(x.swingBB) >= 0.05 ? `, ${b1(x.swingBB)} BB` : '';
+    const sw = x.swingBB != null ? `, ${b1(x.swingBB)} BB` : '';
     const flip = x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key);
     const cf = x.cf ? ` If ${escH(condOf(x))}: <b>${escH(actOf(x.pickCF || D.pick.key, D.facing))}</b>${flip ? ' (the answer flips)' : ''}.` : ' A fact, not re-solved.';
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
-    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir">${arrow}${sw}</strong><br><span class="dim">Now ${escH(prettyCards(noDot(x.now)))}.${cf}</span></span></div>`;
+    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}${sw}</strong><br><span class="dim">Now ${escH(prettyCards(noDot(x.now)))}.${cf}</span></span></div>`;
   };
   const rw = readFactsWords(D);
-  return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ decides it)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;
+  return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;
 }
 
 // ---- the next-time line (B-244)
@@ -494,17 +496,18 @@ function factsRows(D, out) {
   else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
   const dc = decidesOf(D);
   const dv = dc.kind === 'none' ? escH(dc.card) : dc.kind === 'decides' ? `<strong>${escH(dc.noun)}.</strong> ${escH(dc.card)}` : escH(dc.text);
-  out.push(row(dc.head, dv, `sc-decides sc-${dc.kind}`).replace('class="sc-row', `data-decides="${dc.kind}" class="sc-row`));
+  out.push(row(dc.head, dv, `sc-decides sc-${dc.kind}`).replace('class="sc-row', `data-decides="${dc.kind}"${dc.kind === 'decides' ? ` data-tipped data-input="${escH(dc.id)}"` : ''} class="sc-row`));
 }
 function ruleCardHTML(r, acted, prov = '') {
   const P = ruleParts(r.next), head = acted ? 'Next time' : 'The rule';
+  const fx = r.decider && r.decider.flip && r.decider.flip.fact ? ` data-but-if data-input="${escH(r.decider.flip.cue)}"` : '';
   const label = `<span class="sc-rule-h">${head}</span>`;
   if (!P) return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}<span class="sc-rule-txt">${escH(r.next.replace(/^(Next time|The rule here):\s*/, ''))}</span></summary>${ruleBodyHTML(r.rules)}</details>`;
   return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}`
     // v101: after he acts the IF only repeated the Hand and Spot rows right above it (all 3 reviewers); the full rule stays one tap away
     + (acted ? '' : `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`)
     + `<span class="sc-do"><b>DO</b><span><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong>${prov ? ` <em class="prov-tag" data-prov>${escH(prov)}</em>` : ''}</span></span>`
-    + (P.unless ? `<span class="sc-unless"><b>${acted ? 'BUT IF' : /^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
+    + (P.unless ? `<span class="sc-unless"${fx}><b>${acted ? 'BUT IF' : /^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
     + `</summary>${ruleBodyHTML(r.rules)}</details>`;
 }
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar

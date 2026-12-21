@@ -245,6 +245,7 @@ export function condOf(row, readPos = null) {
   if (row.id === 'read') { const m = /^(\S+) (?:as|is|read as) (.*)$/.exec(t); if (m) return `${m[1]} is ${m[2]}`; }
   if (row.id === 'players') t = t.replace(/,\s*pot unchanged/, '').replace(/\(pot unchanged\)/, '').trim();
   if (row.id === 'stack') t = t.replace(/^effective stack(s?) /, 'the stacks are ');
+  if (row.id === 'size') t = t.replace(/\s*\(\d+% of the pot before it\)/, ''); // the share named is this bet's, not the changed one's (one scale on screen)
   if (row.id === 'reg' && /^a table of /.test(t)) t = `it is ${t}`;
   return prettyCards(t);
 }

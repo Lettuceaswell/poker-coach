@@ -43,11 +43,11 @@ for (const sp of fxSpots) {
   const realFlip = t && t.flips && famOf(t.pickCF) !== famOf(sp.pick) && D.flip;
   if (F.close) {
     ok(!P, 'close', `${L}: a close spot prints a DO rule: ${r.next}`);
-    ok(/^Close:/.test(r.next) && /either is fine/.test(r.line) && !/unless/.test(r.next), 'close', `${L}: close words missing: ${r.line} | ${r.next}`);
+    ok(/^Close:/.test(r.next) && /either is fine \([\d.]+ BB\)/.test(r.line) && !/unless/.test(r.next), 'close', `${L}: close words missing: ${r.line} | ${r.next}`);
     ok(!/BUT IF|UNLESS|\bDO\b/.test(strip(headHTML(r, { g: { label: 'Best', cls: 'g' } }))), 'close', `${L}: close card shows DO/BUT IF`);
     ok(!/worth about [\d.]+ BB more/.test(r.line), 'close', `${L}: close line repeats the edge: ${r.line}`);
   } else if (realFlip) {
-    ok(/What decides it/.test(r.line) && r.line.includes(condOf(t)), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
+    ok(/It turns on/.test(r.line) && r.line.includes(condOf(t)) && /data-tipped data-input="/.test(headHTML(r, {})) && /data-but-if data-input="/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
     ok(P && P.unless === condOf(t) && famOf(P.then) === famOf(t.pickCF), 'tipped', `${L}: BUT IF is not the tipped flip: ${r.next}`);
   } else {
     ok(/Nothing nearby changes this/.test(r.line) && (!P || !P.unless), 'tipped', `${L}: no real flip but: ${r.line} | ${r.next}`);
@@ -56,8 +56,9 @@ for (const sp of fxSpots) {
   if (P && P.unless) ok((F.inputs || []).some(x => x.flips && condOf(x) === P.unless), 'tipped', `${L}: BUT IF "${P.unless}" is backed by no flip row`);
   // 5 the ledger: every input, an arrow each, the decider marked
   for (const x of F.inputs || []) ok(led.includes(prettyCards(String(x.now).replace(/\.$/, ''))), 'ledger', `${L}: ledger misses ${x.id}`);
-  ok((ledgerHTML(r).match(/data-input=/g) || []).length === (F.inputs || []).length, 'ledger', `${L}: ledger row count`);
   ok(realFlip ? (ledgerHTML(r).match(/data-decider/g) || []).length === 1 : !/data-decider/.test(ledgerHTML(r)), 'ledger', `${L}: decider mark`);
+  ok(!/decides? it|decided it|tipped it/i.test(`${r.line} ${led} ${habitLine(sp.leak, { pick: 'x', decides: 'y' })}`), 'hooks', `${L}: an unhooked "decides it" phrase`);
+  ok((ledgerHTML(r).match(/data-ledger-row data-input=/g) || []).length === (F.inputs || []).length, 'hooks', `${L}: ledger row hooks`);
   // 6 no template clause on a facts reveal
   ok(!/worse hands (rarely|still) (call|pay)|someone usually has you beat|gets called by stronger hands too|loose and passive\)|someone often has it/.test(all), 'template', `${L}: a template sentence survived: ${all.slice(0, 300)}`);
   // B-273 the bettor named is the engine's
