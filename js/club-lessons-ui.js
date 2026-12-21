@@ -521,6 +521,7 @@ export function choiceNote(D, chosenKey) {
   const order = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'reg'], tid = F.tipped && F.tipped.id;
   const rows = F.inputs.filter(r => r.real && r.pickCF && famOf(r.pickCF) === fam).sort((a, b) => (a.id === tid ? -1 : b.id === tid ? 1 : order.indexOf(a.id) - order.indexOf(b.id)));
   const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  if (rows.length && rows[0].id === tid && F.real) return ''; /* the Decides row and its BUT IF already show this flip */
   return rows.length ? `${cap1(ger)} would be the play if ${condOf(rows[0])}.` : `No change we tried makes ${ger} the play here.`;
 }
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };

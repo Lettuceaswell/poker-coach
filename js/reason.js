@@ -165,11 +165,11 @@ const READ_WHY = {
 };
 const READ_WHY_BET = { maniac: 'calls and raises with lots of worse hands, so a bet gets paid', fish: 'calls with worse hands, so a bet gets paid', bigfish: 'calls with almost anything, so a bet gets paid' }; // L4 (E23): no bet to you, so his calls pay, not his bluffs
 // L4 (lead F, H17): the other input pushing hardest toward the pick right now, named beside a hand-class verdict
-function otherPush(D, x) {
+function otherPush(D, x, skip = []) {
   const F = D.facts; if (!F || !Array.isArray(F.inputs)) return '';
-  const o = F.inputs.filter(r => r !== x && r.dir === 'pick' && r.swingBB != null && !['hand', 'street', 'fold', 'read'].includes(r.id)).sort((a, b) => Math.abs(b.swingBB) - Math.abs(a.swingBB))[0];
+  const o = F.inputs.filter(r => r !== x && r.dir === 'pick' && r.swingBB != null && !['hand', 'street', 'fold', 'read', ...skip].includes(r.id)).sort((a, b) => Math.abs(b.swingBB) - Math.abs(a.swingBB))[0];
   if (!o || Math.abs(o.swingBB) < 0.3) return '';
-  const w = rowWords(D, o).nowW;
+  const w = rowWords(D, o).nowW.replace(/\s*\([^)]*\)$/, ''); /* one short phrase: "93.5 BB deep" */
   return o.id === 'reg' ? 'this loose table' : w;
 }
 const TYPE_OF = Object.fromEntries(Object.entries(NAMES).map(([k, v]) => [v, k]));
@@ -216,7 +216,7 @@ export function rowWords(D, x) {
     case 'read': {
       const a = /^(\S+)(?: \(the bettor\))? read as (an? [\w ]+?) \((\d+) in 10\)$/.exec(now), b = /^(\S+) as (an? [\w ]+)$/.exec(cf);
       if (a) nowW = `${a[1]} read as ${a[2]} (${a[3]} in 10)`;
-      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const ty = TYPE_OF[b[2]], t = READ_WHY[ty]; if (t && toA) why = `${cap(b[2])} ${up && !D.facing && READ_WHY_BET[ty] ? READ_WHY_BET[ty] : t[up ? 0 : 1]}.`; }
+      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const ty = TYPE_OF[b[2]], t = READ_WHY[ty]; if (t && toA) { const w2 = otherPush(D, x, ['reg']); why = `${cap(b[2])} ${up && !D.facing && READ_WHY_BET[ty] ? READ_WHY_BET[ty] : t[up ? 0 : 1]}${w2 ? `; here, ${w2}` : ''}.`; } /* L4 (lead item 10): the same read can flip opposite ways on look-alike spots; name what else is pushing here */ }
       break;
     }
     case 'fold': {
@@ -394,7 +394,7 @@ export function ledgerHTML(r) {
     return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}</span></span></div>`;
   };
   const rw = readFactsWords(D);
-  return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;
+  return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${sizeWhy(D) ? `<p class="small" data-size-why>${escH(sizeWhy(D))}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;
 }
 
 // ---- the next-time line (B-244)
@@ -693,7 +693,7 @@ function factsRows(D, out) {
   const F = D.facts;
   if (D.facing && D.need != null && D.win != null) { const lw = laterWords(D); out.push(row('Odds', oddsLine(D.win, D.need) + (lw ? `<br><span class="sc-later" data-later>${escH(cap(lw.replace(/^but /, '')))}${D.facts.later && Math.abs(D.facts.later.laterBB) >= 0.1 ? ` (about ${b1(Math.abs(D.facts.later.laterBB))} BB ${D.facts.later.laterBB > 0 ? 'more' : 'less'} than the bare price)` : ''}.</span>` : ''))); }
   else if (D.facing && D.need != null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
-  else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>${sizeWhy(D) ? `<br><span class="sc-later" data-size-why>${escH(sizeWhy(D))}.</span>` : ''}${betWhy(D) ? `<br><span class="sc-later" data-bet-why>${escH(cap(betWhy(D).replace(/^but /, '').replace(/ times in 10$/, ' in 10').replace(/ of the hands you beat fold to a bet$/, ' worse hands fold')))}.</span>` : ''}`));
+  else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>${betWhy(D) ? `<br><span class="sc-later" data-bet-why>${escH(cap(betWhy(D).replace(/^but /, '').replace(/ times in 10$/, ' in 10').replace(/ of the hands you beat fold to a bet$/, ' worse hands fold')))}.</span>` : ''}`));
   else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
   const dc = decidesOf(D);
   const dv = dc.kind === 'none' ? escH(dc.card) : dc.kind === 'decides' ? `<strong>${escH(dc.noun)}.</strong> ${escH(dc.card)}` : escH(dc.text);
