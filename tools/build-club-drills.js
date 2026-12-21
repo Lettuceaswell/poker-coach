@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs'; import path from 'node:path';
 import { Game } from '../js/engine.js';
 import { makeBot, decide } from '../js/bots.js';
-import { spotFromGame, brAnswer, MODEL, PERSONA_HASH } from '../js/postflop/poolbr.js';
+import { spotFromGame, brAnswer, factsFor, MODEL, PERSONA_HASH } from '../js/postflop/poolbr.js';
 import { leakOfPost, handClassOf, LEAK_IDS } from '../js/club-post-leaks.js';
 import { untrustedPick } from '../js/trust-gate.js';
 
@@ -132,12 +132,17 @@ function price(c) {
   const opp = c.spot.live.filter(s => s !== c.spot.heroSeat);
   const ag = [...g.history].reverse().find(h => h.street === g.street && h.type === 'raise' && h.seat !== c.spot.heroSeat);
   const leak = leakOfPost({ street: c.spot.street, facing: c.spot.toCall > 0, need: c.spot.toCall > 0 ? c.spot.toCall / (c.spot.pot + c.spot.toCall) : null, players: opp.length + 1, hero: c.spot.hero, board: c.spot.board, pot: c.spot.pot / c.spot.bb, br: { pick: res.pick, posterior: res.posterior, bettor: ag ? ag.seat : null, live: opp } });
-  return { res, leak };
+  // Reasons v2 (lane L1): the counterfactual facts behind the reveal, keyed to the stored (multi-seed) pick and option values
+  const facts = factsFor(c.spot, { options: res.options, pick: res.pick, seed: c.seed });
+  return { res, leak, facts };
 }
+// --facts / --merge: facts for a stored spot from its stored options and pick (no re-pricing)
+const factsOfStored = (s) => factsFor(s._spot, { options: s.opts, pick: s.pick, seed: s.seed });
 
 if (!isMainThread) {
   if (workerData.phase === 'A') parentPort.postMessage(harvest(workerData.seed0, workerData.hands, workerData.caps, workerData.forceRiver, workerData.minPlayers));
-  else parentPort.postMessage(workerData.items.map(c => { const { res, leak } = price(c); return { key: c.key, res, leak }; }));
+  else if (workerData.phase === 'F') parentPort.postMessage(workerData.items.map(s => ({ id: s.id, facts: factsOfStored(s) })));
+  else parentPort.postMessage(workerData.items.map(c => { const { res, leak, facts } = price(c); return { key: c.key, res, leak, facts }; }));
 } else {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
   const run = (workerDataObj) => new Promise((res, rej) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: workerDataObj }); w.on('message', res); w.on('error', rej); });
@@ -151,6 +156,21 @@ if (!isMainThread) {
     console.log(JSON.stringify({ id: s.id, pickStored: s.pick, pickNow: res.pick, nonOverlapping: bad.map(o => o.key) })); process.exit(bad.length ? 1 : 0);
   }
   const t0 = Date.now();
+  // facts for stored spots (no re-pricing): --facts fills every spot, --facts missing only spots without them; also run after --merge
+  const fillFacts = async (spotsIn, all) => {
+    const todo = spotsIn.filter(s => s._spot && s.opts && s.pick && (all || !s.facts));
+    if (!todo.length) return 0;
+    const per = Array.from({ length: W }, () => []); todo.forEach((s, i) => per[i % W].push({ id: s.id, _spot: s._spot, opts: s.opts, pick: s.pick, seed: s.seed }));
+    const got = (await Promise.all(per.map(items => run({ phase: 'F', items })))).flat(), byId = new Map(got.map(x => [x.id, x.facts]));
+    for (const s of todo) s.facts = byId.get(s.id);
+    return todo.length;
+  };
+  const factsArg = process.argv.includes('--facts') ? (arg('--facts', 'all') === 'missing' ? 'missing' : 'all') : null;
+  if (factsArg) {
+    const d = JSON.parse(fs.readFileSync(out)), n = await fillFacts(d.spots, factsArg === 'all');
+    fs.writeFileSync(out, JSON.stringify(d));
+    console.error(`facts: ${n} of ${d.spots.length} spots in ${((Date.now() - t0) / 1000).toFixed(0)}s`); process.exit(0);
+  }
   const SHARE0 = { 'club-post-fold-river': 0.22, 'club-post-thin-value': 0.18, 'club-post-no-bluff-station': 0.16, 'club-post-mw-cbet': 0.14, 'club-post-call-maniac': 0.16, 'club-post-pot-control': 0.14, 'club-post-light-call': 0.12, 'club-post-over-fold': 0.12, 'club-post-big-hand-check': 0.1, 'club-post-river-call': 0.1 };
   const reprice = process.argv.includes('--reprice'), only = arg('--only', null), forceRiver = process.argv.includes('--force-river'), mergeFrom = arg('--merge', null);
   const caps = Object.fromEntries(LEAK_IDS.map(id => [id, only && !only.split(',').includes(id) ? 0 : Math.max(4, Math.ceil(target * 1.5 * (only ? 1 / only.split(',').length : SHARE0[id]) / W))]));
@@ -202,9 +222,9 @@ if (!isMainThread) {
     }
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak || (VALUE ? 'club-post-other' : p.leak),
       opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close,
-      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, ...(r.robust && r.robust.softened ? { safer: { top: r.robust.top, note: r.robust.note } } : {}), ...(reprice ? { id: c.id } : {}), _spot: sp }); // safer: the labelled softened pick (B-197)
+      reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, facts: p.facts, ...(r.robust && r.robust.softened ? { safer: { top: r.robust.top, note: r.robust.note } } : {}), ...(reprice ? { id: c.id } : {}), _spot: sp }); // safer: the labelled softened pick (B-197)
   }
-  let prev = null; if (mergeFrom) { prev = JSON.parse(fs.readFileSync(path.resolve(ROOT, mergeFrom))); spots = prev.spots.concat(spots); }
+  let prev = null; if (mergeFrom) { prev = JSON.parse(fs.readFileSync(path.resolve(ROOT, mergeFrom))); await fillFacts(prev.spots, false); spots = prev.spots.concat(spots); }
   spots.sort((a, b) => a.seed - b.seed || (a.street < b.street ? -1 : 1));
   // ids (W1-WIRE): --reprice keeps every surviving spot's id; --merge keeps the previous file's ids and numbers the new spots after
   // its highest id; a fresh build numbers from 0

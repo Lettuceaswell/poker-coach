@@ -28,13 +28,14 @@
 //    numbers across options.
 //  * Intervals: 95% from the per-world sample variance (normal approx, batches of 64 worlds);
 //    exact enumeration reports a numerical half-width of one chip (1/bb BB: the engine floors rake to whole chips).
-import { evalHand, chen } from '../cards.js';
+import { evalHand, chen, RANKS, SUITS } from '../cards.js';
 import { hash64, MODEL, MODEL_HASH } from '../model.js';
 import { CLUB_PERSONAS, CLUB_WEIGHTS, callExp, bluffOf, raiseBluffOf, bluffSizedLikeValue } from '../bots.js';
 import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
 import { reasonFor } from '../reason.js';
-import { focusRead, ALT_READ } from '../decider.js';
+import { focusRead, ALT_READ, NAMES } from '../decider.js';
+import { classify, STRENGTH_KEYS, strengthLabel } from '../handclass.js';
 
 export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac', 'nit']; // same order as bots.js CLUB_PERSONAS (nit: real-pool retune 2026-12-11)
 const SIMS = 160; // decide()'s equity sample count
@@ -1103,7 +1104,9 @@ function prepare(spot, opts, pool) {
   const params = paramsFor(pool), prior = priorFor(pool);
   const st = buildState(spot);
   const dead = new Set([...spot.hero, ...spot.board]);
-  const { post, marg, trace } = makePosterior(spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
+  // opts.postSpot (Reasons v2 facts, the 'players' counterfactual): the posterior is read from the full spot, so removing the other
+  // callers leaves the bettor's read and hands exactly as they were; only the betting state uses spot.live
+  const { post, marg, trace } = makePosterior(opts.postSpot || spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
   const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation };
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
@@ -1238,21 +1241,41 @@ function actionPhrases(spot, s) {
   }
   return out;
 }
-// the one action that raised the named type's share most (null when no action moved it by 5 points or more)
+// the index (in actionPhrases order) of the bet hero is answering, when seat s made it: the last raise on this street, by s, with
+// hero facing a bet. B-276: read evidence never cites it (the read is used to answer that bet, so the bet can't also be its proof).
+function answeredIdx(spot, s) {
+  if (!(spot.toCall > 0)) return -1;
+  const H = spot.history || [], cur = H.filter(a => a.street === spot.street && a.type === 'raise');
+  const last = cur[cur.length - 1]; if (!last || last.seat !== s || last.seat === spot.heroSeat) return -1;
+  const havePre = spot.button != null && spot.nSeats;
+  let k = havePre ? H.filter(a => a.street === 'preflop' && a.seat === s).length : 0;
+  for (const a of H) if (a.street !== 'preflop' && a.seat === s) { if (a === last) return k; k++; }
+  return -1;
+}
+// the one action that raised the named type's share most (null when no action moved it by 5 points or more). B-276: the bet being
+// answered is skipped; the earlier action that moved the read most is named instead, and when only that bet moved it the answer
+// is { only: true } (the read rests on this bet alone).
 function keyAction(spot, s, trace, ai) {
   const acc = trace && trace[s]; if (!acc || acc.length < 2) return null;
   const share = acc.map(r => { const t = r.reduce((a, x) => a + x, 0); return t > 0 ? r[ai] / t : 0; });
   const ph = actionPhrases(spot, s); if (ph.length !== acc.length - 1) return null;
-  let bk = -1, bd = 0.05;
-  for (let k = 1; k < share.length; k++) if (share[k] - share[k - 1] > bd) { bd = share[k] - share[k - 1]; bk = k - 1; }
-  return bk < 0 ? null : ph[bk];
+  const skip = answeredIdx(spot, s);
+  let bk = -1, bd = 0.05, hitSkip = false;
+  for (let k = 1; k < share.length; k++) {
+    const d = share[k] - share[k - 1];
+    if (k - 1 === skip) { if (d > 0.05) hitSkip = true; continue; }
+    if (d > bd) { bd = d; bk = k - 1; }
+  }
+  return bk >= 0 ? ph[bk] : hitSkip ? { only: true } : null;
 }
 export function readsFor(spot, ctx) {
   const marg = ctx.marg;
   return spot.live.filter(s => s !== spot.heroSeat).map(s => {
     const m = marg[s] || {}, ks = ARCH.slice().sort((a, b) => (m[b] || 0) - (m[a] || 0));
     const r = { seat: s, pos: seatPos(spot, s), arch: ks[0], p: +(m[ks[0]] || 0).toFixed(2) };
-    const why = keyAction(spot, s, ctx.trace, ARCH.indexOf(ks[0])); if (why) r.why = why;
+    const why = keyAction(spot, s, ctx.trace, ARCH.indexOf(ks[0]));
+    if (why && why.only) r.whyOnly = 'this bet'; // B-276: the read comes only from the bet being answered (no earlier action moved it)
+    else if (why) r.why = why;
     if ((m[ks[1]] || 0) >= READ_SECOND) { r.arch2 = ks[1]; r.p2 = +m[ks[1]].toFixed(2); }
     // the group a reason may name instead of a single type (buildReason subj): shown when it is sure and the single type is not
     if (r.p < READ_SURE) {
@@ -1270,7 +1293,7 @@ export function deciderInput(spot, res, flips) {
   const bb = spot.bb, H = (spot.history || []).filter(a => a.street === spot.street && a.type === 'raise' && a.seat !== spot.heroSeat);
   return { street: spot.street, hero: spot.hero, board: spot.board, pot: spot.pot / bb, toCall: spot.toCall / bb, nPlayers: spot.live.length,
     options: res.options, pick: res.pick, reads: res.reads || [], bettor: H.length ? H[H.length - 1].seat : null, win: res.win || null, price: res.price || null,
-    flips: flips || null, readSensitive: !!res.readSensitive, provenance: res.provenance || 'model', answer: 'table' };
+    flips: flips || null, facts: res.facts || null, readSensitive: !!res.readSensitive, provenance: res.provenance || 'model', answer: 'table' };
 }
 function reasonOf(spot, res, flips) {
   const r = reasonFor(deciderInput(spot, res, flips));
@@ -1457,14 +1480,200 @@ export async function brAnswerAsync(spot, opts = {}) {
 
 // Rewrites the reason (and reads, win chance) of a stored spot from its stored option values, without re-pricing (tools/add-drill-reads.mjs).
 // options: [{key,label,bb,lo,hi}], pick: key. No engine flips here (no re-ask): the flip factor falls back to rule thresholds.
-export function reasonFromStored(spot, options, pick, close, { pool = 'clubwpt', seed = null } = {}) {
+// facts (Reasons v2): the stored counterfactual facts (factsFor) are handed to the Decider untouched; this never re-asks.
+export function reasonFromStored(spot, options, pick, close, { pool = 'clubwpt', seed = null, facts = null } = {}) {
   const ctx = prepare(spot, {}, pool);
   const sd = seedFor(spot, seed != null ? { seed } : {}, pool);
   seedCtx(ctx, spot, sd);
   const reads = readsFor(spot, ctx), win = winInfo(ctx, spot, sd);
-  const res = { options, pick, reads, win, price: priceInfo(win, spot), provenance: 'model' };
+  const res = { options, pick, reads, win, price: priceInfo(win, spot), provenance: 'model', facts };
   return { reason: reasonOf(spot, res, null), reads, win, price: res.price };
 }
+// ---------------------------------------------------------------- Reasons v2 facts (lane L1, research/reasons-v2/SPEC.md "Data contract")
+// BUILD-TIME ONLY (tools/build-club-drills.js): the live table never calls this, so its 450 ms budget is untouched.
+// factsFor(spot, { options, pick, seed }) -> the `facts` object: win / need / vsCall, the stored edge and closeness, and one
+// counterfactual row per input that applies to this spot. Each counterfactual is a re-ask via core() with ONE change, the spot's own
+// seed and a fixed sample count (common random numbers with a same-seed base re-ask), so swingBB measures the change, not the noise
+// of a new seed. Every `now` / `cf` string is built from engine values (seats, read types and their N in 10, BB, %, cards).
+export const FACTS_V = 1;
+export const FACT_SAMPLES = 256; // flop/turn worlds per re-ask (the flips' cap); rivers enumerate when they can
+export const TIPPED_ORDER = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'reg'];
+const SUIT_NAME = ['spade', 'heart', 'diamond', 'club'];
+const cs = (c) => RANKS[c >> 2] + SUITS[c & 3];
+const r1 = (x) => Math.round(x * 10) / 10;
+const pct = (x) => Math.round(100 * x);
+const n10 = (p) => Math.max(1, Math.round((p || 0) * 10));
+const STREET_LEFT = { flop: 'flop: two cards to come', turn: 'turn: one card to come', river: 'river: no more cards to come' };
+// the pick's kind vs the best other kind on one option list: m = best of the pick's kind minus best of any other kind (BB)
+function famMargin(out, fam) {
+  let p = null, r = null;
+  for (const o of out) { if (famOf(o.key) === fam) { if (!p || o.bb > p.bb) p = o; } else if (!r || o.bb > r.bb) r = o; }
+  return p && r ? { m: p.bb - r.bb, p, r } : null;
+}
+const bettorOf = (spot) => { const H = (spot.history || []).filter(a => a.street === spot.street && a.type === 'raise' && a.seat !== spot.heroSeat); return H.length ? H[H.length - 1].seat : null; };
+const effStack = (spot, live = spot.live) => { const st = spot.stacks || {}, me = +st[spot.heroSeat] || 0; const opp = live.filter(s => s !== spot.heroSeat).map(s => +st[s] || 0); return Math.min(me, Math.max(0, ...opp)); };
+// ---- counterfactual spots (each returns { spot, now, cf, extra } or null when the input doesn't apply)
+function cfPlayers(spot, keep) {
+  if (spot.live.length < 3 || keep == null) return null;
+  const live = spot.live.filter(s => s === spot.heroSeat || s === keep);
+  const gone = spot.live.filter(s => s !== spot.heroSeat && s !== keep).map(s => seatPos(spot, s));
+  const isB = bettorOf(spot) === keep;
+  const and = (L) => (L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]);
+  return { spot: { ...spot, live }, extra: { postSpot: spot },
+    now: `${spot.live.length} players: you, ${and([seatPos(spot, keep) + (isB ? ' (the bettor)' : ''), ...gone])}`,
+    cf: `heads-up vs ${seatPos(spot, keep)} alone (${and(gone)} out, pot unchanged)` };
+}
+function cfStack(spot, f) {
+  const toCallBB = spot.toCall / spot.bb, stacks = {};
+  for (const [k, v] of Object.entries(spot.stacks || {})) stacks[k] = +k === spot.heroSeat ? Math.max(toCallBB, v * f) : v * f;
+  const sp2 = { ...spot, stacks }, potBB = spot.pot / spot.bb, e0 = effStack(spot), e1 = effStack(sp2);
+  if (Math.abs(e1 - e0) < 0.5) return null;
+  return { spot: sp2, now: `effective stack ${r1(e0)} BB (${r1(e0 / potBB)} times the pot)`, cf: `effective stack ${r1(e1)} BB (${r1(e1 / potBB)} times the pot)` };
+}
+function cfSize(spot, f) {
+  if (!(spot.toCall > 0)) return null;
+  const H = spot.history || [], cur = H.filter(a => a.street === spot.street);
+  const ri = cur.map(a => a.type === 'raise').lastIndexOf(true); if (ri < 0) return null;
+  const R = cur[ri]; if (R.seat === spot.heroSeat) return null;
+  const heroBet = spot.currentBet - spot.toCall, bb = spot.bb, stacks = { ...spot.stacks };
+  let d = heroBet + Math.round(spot.toCall * f) - R.amount;
+  d = Math.min(d, Math.round((+stacks[R.seat] || 0) * bb)); // the bettor can't bet more than he has
+  if (d === 0) return null;
+  const X = R.amount, X2 = X + d, hist = H.map(a => ({ ...a }));
+  const curIdx = hist.map((a, i) => (a.street === spot.street ? i : -1)).filter(i => i >= 0), rIdx = curIdx[ri];
+  hist[rIdx].amount = X2; stacks[R.seat] = (+stacks[R.seat] || 0) - d / bb;
+  let callers = 0;
+  for (const i of curIdx) if (i > rIdx && hist[i].type === 'call' && hist[i].amount === X && hist[i].seat !== spot.heroSeat && (+stacks[hist[i].seat] || 0) * bb >= d) { hist[i].amount = X2; stacks[hist[i].seat] -= d / bb; callers++; }
+  const toCall = Math.min(X2 - heroBet, Math.round((+spot.stacks[spot.heroSeat] || 0) * bb));
+  const sp2 = { ...spot, history: hist, stacks, pot: spot.pot + d * (1 + callers), currentBet: X2, toCall };
+  const before = Math.max(1, spot.pot - spot.toCall * (1 + callers)); // the pot before the bet: his bet and the calls of it taken out
+  const pos = seatPos(spot, R.seat);
+  return { spot: sp2, now: `${pos}'s bet: ${r1(spot.toCall / bb)} BB to call into ${r1(spot.pot / bb)} BB (${pct(spot.toCall / before)}% of the pot before it)`,
+    cf: `${pos} bets ${r1(toCall / bb)} BB to call instead (${pct(toCall / before)}% of the pot before it)` };
+}
+function cfBoard(spot) {
+  const b = spot.board, dead = new Set([...spot.hero, ...b]), hs = new Set(spot.hero.map(c => c & 3));
+  const sc = [0, 0, 0, 0]; for (const c of b) sc[c & 3]++;
+  const STW = ['flop', 'flop', 'flop', 'turn', 'river'];
+  for (let s = 0; s < 4; s++) if (sc[s] >= 3 && !hs.has(s)) {
+    let i = -1; for (let k = b.length - 1; k >= 0; k--) if ((b[k] & 3) === s) { i = k; break; }
+    const r = b[i] >> 2;
+    const alt = [0, 1, 2, 3].filter(t => t !== s && !dead.has(r * 4 + t)).sort((x, y) => sc[x] - sc[y] || x - y);
+    if (!alt.length) return null;
+    const nc = r * 4 + alt[0], board = b.slice(); board[i] = nc;
+    return { spot: { ...spot, board }, now: `the ${STW[i]} ${cs(b[i])} makes ${sc[s]} ${SUIT_NAME[s]}s on the board (you hold none)`, cf: `the ${STW[i]} is ${cs(nc)} instead (${sc[s] - 1} ${SUIT_NAME[s]}s)` };
+  }
+  // four to a straight: some 5-rank window (ace plays low too) holds 4 distinct board ranks
+  const four = (bd) => { const R = new Set(); for (const c of bd) { R.add(c >> 2); if ((c >> 2) === 12) R.add(-1); } for (let lo = -1; lo <= 8; lo++) { let n = 0; for (let r = lo; r < lo + 5; r++) if (R.has(r)) n++; if (n >= 4) return true; } return false; };
+  if (!four(b)) return null;
+  // the card that completes it: the latest board card whose removal leaves no four-straight
+  for (let i = b.length - 1; i >= 0; i--) {
+    const rest = b.filter((_, k) => k !== i); if (four(rest)) continue;
+    const r0 = b[i] >> 2, ranks = new Set(b.map(c => c >> 2));
+    const cand = [];
+    for (let r = 0; r < 13; r++) if (r !== r0 && !ranks.has(r)) for (const t of [b[i] & 3, 0, 1, 2, 3]) { const c = r * 4 + t; if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c; if (four(bd)) continue; const sc2 = [0, 0, 0, 0]; for (const x of bd) sc2[x & 3]++; if (sc2.some((n, si) => n >= 3 && n > sc[si])) continue; cand.push({ c, d: Math.abs(r - r0) * 10 + (t === (b[i] & 3) ? 0 : 1) }); break; }
+    cand.sort((x, y) => x.d - y.d || x.c - y.c);
+    if (!cand.length) return null;
+    const board = b.slice(); board[i] = cand[0].c;
+    return { spot: { ...spot, board }, now: `the ${STW[i]} ${cs(b[i])} puts four to a straight on the board`, cf: `the ${STW[i]} is ${cs(cand[0].c)} instead (no four to a straight)` };
+  }
+  return null;
+}
+// hero's hand one class up / down: the closest real combo on this board (keeps one of his cards when it can, then the nearest ranks)
+function cfHand(spot, dir) {
+  const h0 = classify(spot.hero, spot.board); if (!h0 || !h0.strength) return null;
+  const si = STRENGTH_KEYS.indexOf(h0.strength), want = STRENGTH_KEYS[si + dir]; if (!want) return null;
+  const bset = new Set(spot.board), [a0, b0] = spot.hero;
+  let best = null, bs = Infinity;
+  const dist = (x, y) => Math.abs((x >> 2) - (y >> 2)) + ((x & 3) === (y & 3) ? 0 : 0.25);
+  for (let x = 0; x < 52; x++) { if (bset.has(x)) continue; for (let y = x + 1; y < 52; y++) {
+    if (bset.has(y)) continue;
+    const keep = x === a0 || x === b0 || y === a0 || y === b0;
+    const d = Math.min(dist(x, a0) + dist(y, b0), dist(x, b0) + dist(y, a0)) + (keep ? 0 : 20);
+    if (d >= bs) continue;
+    const c = classify([x, y], spot.board); if (!c || c.strength !== want) continue;
+    bs = d; best = { cards: [x, y], c };
+  } }
+  if (!best) return null;
+  return { spot: { ...spot, hero: best.cards }, now: `${h0.name}: ${strengthLabel(h0.strength)}`,
+    cf: `${cs(best.cards[0])}${cs(best.cards[1])}: ${best.c.name}: ${strengthLabel(want)}, one class ${dir > 0 ? "up" : "down"}` };
+}
+// checked to: of the hands that continue vs a bet (call or raise, each opponent as if facing it first), the share hero beats by the river
+function vsCallInfo(ctx, spot, seed, pick) {
+  const st = ctx.st, opts = rootOptions(st, spot).filter(o => o.type === 'raise');
+  if (!opts.length) return null;
+  const bo = opts.find(o => o.key === pick) || opts.reduce((a, o) => (Math.abs(o.to - 0.66 * totalPot(st)) < Math.abs(a.to - 0.66 * totalPot(st)) ? o : a));
+  const st2 = actAt(st, st.h, 'raise', bo.to), rng = mulberry(seed ^ 0x7a11ca11);
+  let wB = 0, wL = 0;
+  for (let k = 0; k < 400; k++) {
+    const w = sampleWorld(ctx, rng); if (!w) continue;
+    const b = ctx.board0.concat(w.runout), mine = evalHand([spot.hero[0], spot.hero[1], ...b]);
+    for (let j = 0; j < st2.m; j++) {
+      if (j === st2.h || !canActAt(st2, j)) continue;
+      const dist = worldDist(ctx, st2, j, w, legalAt(st2, j)), f = dist.get('fold');
+      const pc = 1 - (f ? f.p : 0); if (!(pc > 0)) continue;
+      const v = evalHand([w.c1[j], w.c2[j], ...b]);
+      if (mine > v) wB += pc; else if (mine < v) wL += pc; else { wB += pc / 2; wL += pc / 2; }
+    }
+  }
+  const t = wB + wL; if (!(t > 0)) return null;
+  return { worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key };
+}
+function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT_SAMPLES } = {}) {
+  const bb = spot.bb, potBB = spot.pot / bb, fam = famOf(pick), sd = seedFor(spot, seed != null ? { seed } : {}, pool);
+  const base = { seed: sd, samples, robust: false, sensitivity: false, flips: false };
+  const main = yield* core(spot, base, pool, 1);
+  const cut = !!main.ctx.cut, opt = { ...base, forceCut: cut || undefined };
+  const m0 = famMargin(main.out, fam);
+  const reads = readsFor(spot, main.ctx), bettor = bettorOf(spot), facing = spot.toCall > 0;
+  const win = winInfo(main.ctx, spot, sd);
+  // the stored edge (multi-seed values): pick minus the best option of another kind; close = under 1 BB, or bands overlap and under 2
+  const pk = options.find(o => o.key === pick), oth = options.filter(o => famOf(o.key) !== fam);
+  const rv = oth.length ? oth.reduce((a, o) => (o.bb > a.bb ? o : a)) : null;
+  const edgeBB = pk && rv ? +(pk.bb - rv.bb).toFixed(2) : null;
+  const overlap = pk && oth.length ? pk.lo <= Math.max(...oth.map(o => o.hi)) : false;
+  const close = edgeBB != null && (edgeBB < 1 || (overlap && edgeBB < 2));
+  const bar = flipBar(potBB), eps = bar / 2, rows = [];
+  const ask = function* (sp2, extra = {}, pl = pool) {
+    const r = yield* core(sp2, { ...opt, ...extra }, pl, 1);
+    const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
+    if (!mm || !m0) return null;
+    const flips = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
+    return { pickCF: best.key, flips, swingBB: +(m0.m - mm.m).toFixed(2) };
+  };
+  const row = (id, now, cf, r) => { const dir = r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, dir }; };
+  // two-sided inputs: keep the side that flips, else the larger swing
+  const two = function* (id, cfs) {
+    let keep = null;
+    for (const c of cfs) { if (!c) continue; const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row(id, c.now, c.cf, r); if (!keep || (x.flips && !keep.flips) || (x.flips === keep.flips && Math.abs(x.swingBB) > Math.abs(keep.swingBB))) keep = x; }
+    if (keep) rows.push(keep);
+  };
+  const fr = focusRead({ reads, bettor, toCall: spot.toCall });
+  yield* two('players', [cfPlayers(spot, bettor != null ? bettor : fr ? fr.seat : null)]);
+  yield* two('board', [cfBoard(spot)]);
+  yield* two('stack', [cfStack(spot, 2), cfStack(spot, 0.5)]);
+  yield* two('size', [cfSize(spot, 0.5), cfSize(spot, 1.5)]);
+  if (fr && ALT_READ[fr.arch]) {
+    const to = ALT_READ[fr.arch];
+    const sp2 = { ...spot, reads: { ...(spot.reads || {}), [fr.seat]: { archetype: to, conf: 1 } } };
+    yield* two('read', [{ spot: sp2, now: `${fr.pos}${fr.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[fr.arch]} (${n10(fr.p)} in 10)`, cf: `${fr.pos} as ${NAMES[to]}` }]);
+  }
+  const fw = (d) => `everyone facing a bet folds ${Math.round(READ_SHIFT * 100)} in 100 ${d > 0 ? 'more' : 'less'} often`;
+  yield* two('fold', [READ_SHIFT, -READ_SHIFT].map(d => ({ spot, extra: { foldShift: d }, now: 'players facing a bet fold as read', cf: fw(d) })));
+  yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)]);
+  rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
+  { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
+  let tipped = null;
+  if (!close) {
+    for (const id of TIPPED_ORDER) { const x = rows.find(r => r.id === id && r.flips); if (x) { tipped = id; break; } }
+    if (!tipped) { const hold = rows.filter(r => r.swingBB != null && r.dir === 'pick').sort((a, b) => Math.abs(b.swingBB) - Math.abs(a.swingBB)); if (hold.length) tipped = hold[0].id; }
+  }
+  return { v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
+    vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick), edgeBB, close, inputs: rows, tipped,
+    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null };
+}
+export function factsFor(spot, opts) { const g = factsGen(spot, opts); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+
 // Test/diagnostic helper: posterior marginals per villain seat plus the posterior-weighted mean strength
 // (equity vs one random hand) of the hands they could hold.
 export function posteriorSummary(spot, { pool = 'clubwpt' } = {}) {

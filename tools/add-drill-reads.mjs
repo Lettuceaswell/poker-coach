@@ -11,7 +11,7 @@ for (const f0 of files) {
   let n = 0, changed = 0;
   for (const s of d.spots) {
     if (!s._spot || !Array.isArray(s.opts) || !s.pick) continue;
-    const r = reasonFromStored(s._spot, s.opts, s.pick, s.close);
+    const r = reasonFromStored(s._spot, s.opts, s.pick, s.close, { facts: s.facts || null }); // Reasons v2: stored facts go to the Decider; s.facts itself is never touched
     if (r.reason.text !== s.reason) changed++;
     s.reason = r.reason.text; s.reads = r.reads; n++;
   }
