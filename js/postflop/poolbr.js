@@ -1556,6 +1556,13 @@ function cfBoard(spot) {
   const b = spot.board, dead = new Set([...spot.hero, ...b]), hs = new Set(spot.hero.map(c => c & 3));
   const sc = [0, 0, 0, 0]; for (const c of b) sc[c & 3]++;
   const STW = ['flop', 'flop', 'flop', 'turn', 'river'];
+  // L4 (lead F, H12/H15): four of a suit on board with one in his hand: re-ask without the card that made the fourth
+  for (let s = 0; s < 4; s++) if (sc[s] >= 4 && spot.hero.filter(c => (c & 3) === s).length === 1) {
+    let i = -1; for (let k = b.length - 1; k >= 0; k--) if ((b[k] & 3) === s) { i = k; break; }
+    const r = b[i] >> 2, alt = [0, 1, 2, 3].filter(t => t !== s && !dead.has(r * 4 + t)).sort((x, y) => sc[x] - sc[y] || x - y);
+    if (alt.length) { const nc = r * 4 + alt[0], board = b.slice(); board[i] = nc;
+      return { spot: { ...spot, board }, now: `the ${STW[i]} ${cs(b[i])} makes ${sc[s]} ${SUIT_NAME[s]}s on the board (you hold one)`, cf: `the ${STW[i]} is ${cs(nc)} instead (${sc[s] - 1} ${SUIT_NAME[s]}s)` }; }
+  }
   for (let s = 0; s < 4; s++) if (sc[s] >= 3 && !hs.has(s)) {
     let i = -1; for (let k = b.length - 1; k >= 0; k--) if ((b[k] & 3) === s) { i = k; break; }
     const r = b[i] >> 2;
@@ -1643,23 +1650,23 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   const m0s = [m0];
   for (const s2 of seeds.slice(1)) { const b2 = yield* core(spot, { ...opt, seed: s2 }, pool, 1); m0s.push(famMargin(b2.out, fam)); }
   const ask = function* (sp2, extra = {}, pl = pool) {
-    let first = null, all = true; const sw = [];
+    let first = null, all = true; const sw = [], cfm = [];
     for (let k = 0; k < seeds.length; k++) {
       const r = yield* core(sp2, { ...opt, ...extra, seed: seeds[k] }, pl, 1);
       const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
       if (!mm || !m0s[k]) return null;
       const fl = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
       if (!fl) all = false;
-      sw.push(m0s[k].m - mm.m);
+      sw.push(m0s[k].m - mm.m); cfm.push(mm.m);
       if (k === 0) first = { r, mm, best };
     }
     const flips = all, { r, mm, best } = first;
     // no flip (another kind ahead by less than the bar is noise): the pick's kind holds, so pickCF names it (pick key when offered)
     const pickCF = flips ? best.key : famOf(best.key) === fam ? best.key : r.out.some(o => o.key === pick) ? pick : mm.p.key;
     const mean = sw.reduce((a, x) => a + x, 0) / sw.length;
-    return { pickCF, flips, swingBB: +mean.toFixed(2), band: [+Math.min(...sw).toFixed(2), +Math.max(...sw).toFixed(2)] };
+    return { pickCF, flips, swingBB: +mean.toFixed(2), band: [+Math.min(...sw).toFixed(2), +Math.max(...sw).toFixed(2)], cfMargin: +(cfm.reduce((a, x) => a + x, 0) / cfm.length).toFixed(2), cfRival: (flips ? mm.p : mm.r).key }; /* L4 (lead E3): the pick's margin inside the changed spot, not a delta of deltas */
   };
-  const row = (id, now, cf, r) => { const cross = r.band && r.band[0] < 0 && r.band[1] > 0; const dir = cross ? 'none' : r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, band: r.band, dir }; };
+  const row = (id, now, cf, r) => { const cross = r.band && r.band[0] < 0 && r.band[1] > 0; const dir = cross ? 'none' : r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, band: r.band, cfMargin: r.cfMargin, cfRival: r.cfRival, dir }; };
   // two-sided inputs: keep the side that flips, else the larger swing
   const two = function* (id, cfs, far = []) {
     let keep = null;

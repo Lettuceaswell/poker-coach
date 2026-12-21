@@ -186,7 +186,12 @@ export function rowWords(D, x) {
       break;
     }
     case 'board': {
-      if ((m = /^the (flop|turn|river) (\S+) makes (\d) (\w+?)s on the board \(you hold none\)$/.exec(now))) {
+      if ((m = /^the (flop|turn|river) (\S+) makes (\d) (\w+?)s on the board \(you hold one\)$/.exec(now))) { /* L4 (H12/H15): his one-card flush on a four-flush board */
+        const [, st, , n, suit] = m, c2 = /^the \w+ is (\S+) instead \((\d) \w+\)$/.exec(cf);
+        nowW = `${NUMW[+n] || n} ${suit}s on the board, one in your hand`;
+        if (c2) { cfW = `the ${st} were ${pc2(c2[1])}, only ${NUMW[+c2[2]] || c2[2]} ${suit}s`; lead = `With only ${NUMW[+c2[2]] || c2[2]} ${suit}s (${pc2(c2[1])} on the ${st})`; }
+        why = `${cap(NUMW[+n] || n)} ${suit}s: any ${suit.replace(/s$/, '')} makes a flush, and higher ones beat yours.`;
+      } else if ((m = /^the (flop|turn|river) (\S+) makes (\d) (\w+?)s on the board \(you hold none\)$/.exec(now))) {
         const [, st, , n, suit] = m, c2 = /^the \w+ is (\S+) instead \((\d) \w+\)$/.exec(cf);
         nowW = `${NUMW[+n] || n} ${suit}s on the board, none in your hand`;
         if (c2) { cfW = `the ${st} were ${pc2(c2[1])}, only ${NUMW[+c2[2]] || c2[2]} ${suit}s`; lead = `With only ${NUMW[+c2[2]] || c2[2]} ${suit}s (${pc2(c2[1])} on the ${st})`; }
@@ -382,14 +387,15 @@ export function ledgerHTML(r) {
     const arrow = !x.cf ? '· a fact' : flipRow ? `→ ${escH(actOf(x.pickCF, D.facing))}` : '· holds'; /* L4 (lead E2): no direction arrow on a row that does not flip (an arrow toward check beside "still bet" read as a contradiction) */
     const flip = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips), real = flip && x.real !== false;
     const w = rowWords(D, x), toA = escH(actOf(x.pickCF || D.pick.key, D.facing));
-    const left = F.edgeBB != null && x.swingBB != null ? F.edgeBB - x.swingBB : null; // the pick's lead after the change
+    // L4 (lead E3): the pick's margin inside the changed spot (engine cfMargin, mean over seeds); no number when it is bigger than the pot
+    const left0 = x.cfMargin != null ? x.cfMargin : null, left = left0 != null && D.potBB && Math.abs(left0) > D.potBB ? null : left0;
     const by = (v) => (v != null && v >= 0.3 ? `, by about ${b1(v)} BB` : '');
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
-      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}${D.potBB ? `, in a ${b1(D.potBB)} BB pot` : ''}.` : ''}${stackNote(D, x)}`
+      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}.` : ''}${stackNote(D, x)}`
         : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
-            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${F.edgeBB != null && left != null && Math.abs(left - F.edgeBB) >= 0.3 && !(Array.isArray(x.band) && x.band[0] < 0 && x.band[1] > 0) ? `, by ${left > F.edgeBB ? 'more' : 'less'} (about ${b1(left)} BB over ${escH(GER[otherA] || otherA)})` : ''}.${stackNote(D, x)}`;
+            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
     return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}</span></span></div>`;
   };
