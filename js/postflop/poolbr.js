@@ -1496,13 +1496,14 @@ export function reasonFromStored(spot, options, pick, close, { pool = 'clubwpt',
 // seed and a fixed sample count (common random numbers with a same-seed base re-ask), so swingBB measures the change, not the noise
 // of a new seed. Every `now` / `cf` string is built from engine values (seats, read types and their N in 10, BB, %, cards).
 export const FACTS_V = 1;
-export const FACT_SAMPLES = 256; // flop/turn worlds per re-ask (the flips' cap); rivers enumerate when they can
+export const FACT_SAMPLES = 256;
+export const NOISE_SEEDS = 3; // L4: re-asks per counterfactual (a flip must hold on all) // flop/turn worlds per re-ask (the flips' cap); rivers enumerate when they can
 export const TIPPED_ORDER = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'reg'];
 const SUIT_NAME = ['spade', 'heart', 'diamond', 'club'];
 const cs = (c) => RANKS[c >> 2] + SUITS[c & 3];
 const r1 = (x) => Math.round(x * 10) / 10;
 const pct = (x) => Math.round(100 * x);
-const n10 = (p) => Math.max(1, Math.round((p || 0) * 10));
+const n10 = (p) => Math.max(1, Math.min(9, Math.round((p || 0) * 10))); // L4 (E7): the same 1..9 as the reveal's other lines
 const STREET_LEFT = { flop: 'flop: two cards to come', turn: 'turn: one card to come', river: 'river: no more cards to come' };
 // the pick's kind vs the best other kind on one option list: m = best of the pick's kind minus best of any other kind (BB)
 function famMargin(out, fam) {
@@ -1566,12 +1567,13 @@ function cfBoard(spot) {
   // four to a straight: some 5-rank window (ace plays low too) holds 4 distinct board ranks
   const four = (bd) => { const R = new Set(); for (const c of bd) { R.add(c >> 2); if ((c >> 2) === 12) R.add(-1); } for (let lo = -1; lo <= 8; lo++) { let n = 0; for (let r = lo; r < lo + 5; r++) if (R.has(r)) n++; if (n >= 4) return true; } return false; };
   if (!four(b)) return null;
+  const keepCls = (classify(spot.hero, b) || {}).strength || null;
   // the card that completes it: the latest board card whose removal leaves no four-straight
   for (let i = b.length - 1; i >= 0; i--) {
     const rest = b.filter((_, k) => k !== i); if (four(rest)) continue;
     const r0 = b[i] >> 2, ranks = new Set(b.map(c => c >> 2));
     const cand = [];
-    for (let r = 0; r < 13; r++) if (r !== r0 && !ranks.has(r)) for (const t of [b[i] & 3, 0, 1, 2, 3]) { const c = r * 4 + t; if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c; if (four(bd)) continue; const sc2 = [0, 0, 0, 0]; for (const x of bd) sc2[x & 3]++; if (sc2.some((n, si) => n >= 3 && n > sc[si])) continue; cand.push({ c, d: Math.abs(r - r0) * 10 + (t === (b[i] & 3) ? 0 : 1) }); break; }
+    for (let r = 0; r < 13; r++) if (r !== r0 && !ranks.has(r)) for (const t of [b[i] & 3, 0, 1, 2, 3]) { const c = r * 4 + t; if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c; if (four(bd)) continue; if (keepCls && (classify(spot.hero, bd) || {}).strength !== keepCls) continue; /* L4 (E21): the swap keeps his own made hand */ const sc2 = [0, 0, 0, 0]; for (const x of bd) sc2[x & 3]++; if (sc2.some((n, si) => n >= 3 && n > sc[si])) continue; cand.push({ c, d: Math.abs(r - r0) * 10 + (t === (b[i] & 3) ? 0 : 1) }); break; }
     cand.sort((x, y) => x.d - y.d || x.c - y.c);
     if (!cand.length) return null;
     const board = b.slice(); board[i] = cand[0].c;
@@ -1582,7 +1584,9 @@ function cfBoard(spot) {
 // hero's hand one class up / down: the closest real combo on this board (keeps one of his cards when it can, then the nearest ranks)
 function cfHand(spot, dir) {
   const h0 = classify(spot.hero, spot.board); if (!h0 || !h0.strength) return null;
-  const si = STRENGTH_KEYS.indexOf(h0.strength), want = STRENGTH_KEYS[si + dir]; if (!want) return null;
+  const si = STRENGTH_KEYS.indexOf(h0.strength); let want = STRENGTH_KEYS[si + dir];
+  if (want === 'draw' && h0.draws && h0.draws.length) want = STRENGTH_KEYS[si + dir + Math.sign(dir)]; // L4 (E23): never 'you hold a draw' when he already holds one
+  if (!want) return null;
   const bset = new Set(spot.board), [a0, b0] = spot.hero;
   let best = null, bs = Infinity;
   const dist = (x, y) => Math.abs((x >> 2) - (y >> 2)) + ((x & 3) === (y & 3) ? 0 : 0.25);
@@ -1630,16 +1634,29 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   const win = winInfo(main.ctx, spot, sd);
   // the stored edge (multi-seed values): pick minus the best option of another kind; close = under 1 BB, or bands overlap and under 2
   const bar = flipBar(potBB), eps = bar / 2, rows = [];
+  // L4 (lead E3, flip noise): every re-ask runs on NOISE_SEEDS seeds (each against a same-seed base). A flip counts only when it flips
+  // on every seed; the swing is the mean, its band the min..max, and a band that crosses zero is "no clear push" (dir 'none')
+  const seeds = [sd, ...Array.from({ length: NOISE_SEEDS - 1 }, (_, k) => (sd ^ (0x51ed + 0x9e37 * (k + 1))) >>> 0)];
+  const m0s = [m0];
+  for (const s2 of seeds.slice(1)) { const b2 = yield* core(spot, { ...opt, seed: s2 }, pool, 1); m0s.push(famMargin(b2.out, fam)); }
   const ask = function* (sp2, extra = {}, pl = pool) {
-    const r = yield* core(sp2, { ...opt, ...extra }, pl, 1);
-    const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
-    if (!mm || !m0) return null;
-    const flips = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
+    let first = null, all = true; const sw = [];
+    for (let k = 0; k < seeds.length; k++) {
+      const r = yield* core(sp2, { ...opt, ...extra, seed: seeds[k] }, pl, 1);
+      const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
+      if (!mm || !m0s[k]) return null;
+      const fl = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
+      if (!fl) all = false;
+      sw.push(m0s[k].m - mm.m);
+      if (k === 0) first = { r, mm, best };
+    }
+    const flips = all, { r, mm, best } = first;
     // no flip (another kind ahead by less than the bar is noise): the pick's kind holds, so pickCF names it (pick key when offered)
-    const pickCF = flips || famOf(best.key) === fam ? best.key : r.out.some(o => o.key === pick) ? pick : mm.p.key;
-    return { pickCF, flips, swingBB: +(m0.m - mm.m).toFixed(2) };
+    const pickCF = flips ? best.key : famOf(best.key) === fam ? best.key : r.out.some(o => o.key === pick) ? pick : mm.p.key;
+    const mean = sw.reduce((a, x) => a + x, 0) / sw.length;
+    return { pickCF, flips, swingBB: +mean.toFixed(2), band: [+Math.min(...sw).toFixed(2), +Math.max(...sw).toFixed(2)] };
   };
-  const row = (id, now, cf, r) => { const dir = r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, dir }; };
+  const row = (id, now, cf, r) => { const cross = r.band && r.band[0] < 0 && r.band[1] > 0; const dir = cross ? 'none' : r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, band: r.band, dir }; };
   // two-sided inputs: keep the side that flips, else the larger swing
   const two = function* (id, cfs, far = []) {
     let keep = null;
