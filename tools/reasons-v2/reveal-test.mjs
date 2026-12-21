@@ -5,7 +5,7 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { loadRules } from '../../js/rules.js';
 await loadRules();
-const { reasonFor, headHTML, ledgerHTML, lookAtHTML, ruleParts, decidesOf } = await import('../../js/reason.js');
+const { reasonFor, headHTML, ledgerHTML, lookAtHTML, ruleParts, decidesOf, rowWords } = await import('../../js/reason.js');
 const { famOf, potBeforeBet, fracWords, handBackwards, hasDraw, condOf, prettyCards } = await import('../../js/decider.js');
 const { readsLines, readsChipsHTML, bettorPos, bettorOf } = await import('../../js/drill-reads.js');
 const { habitLine } = await import('../../js/club-post-leaks.js');
@@ -31,7 +31,7 @@ for (const sp of fxSpots) {
   // 1 the numbers that matter (B-262)
   if (sp.toCall > 0 && F.win != null && F.need != null) {
     const p1 = (x) => [`${pc(x)}%`, `${(Math.round(x * 1000) / 10).toFixed(1)}%`];
-    ok((F.win < 0.005 ? r.line.includes('you win under 1%') : p1(F.win).some(w => r.line.includes(`you win about ${w}`))) && p1(F.need).some(w => r.line.includes(`you need ${w}`)), 'numbers', `${L}: win/need not both in the line: ${r.line}`);
+    ok((F.win < 0.005 ? r.line.includes('you win 0% (under 1 in 100)') : p1(F.win).some(w => r.line.includes(`you win about ${w}`))) && p1(F.need).some(w => r.line.includes(`you need ${w}`)), 'numbers', `${L}: win/need not both in the line: ${r.line}`);
     ok(/data-meter/.test(headHTML(r, {})) && p1(F.win).some(w => head.includes(w) || F.win < 0.005) && p1(F.need).some(w => head.includes(w)), 'numbers', `${L}: the meter misses win or need`);
   }
   if (!(sp.toCall > 0) && F.vsCall) ok(r.line.includes(`you beat ${pc(F.vsCall.worse)}%`) && head.includes(`${pc(F.vsCall.better)}%`), 'numbers', `${L}: vsCall not shown: ${r.line}`);
@@ -47,7 +47,7 @@ for (const sp of fxSpots) {
     ok(!/BUT IF|UNLESS|\bDO\b/.test(strip(headHTML(r, { g: { label: 'Best', cls: 'g' } }))), 'close', `${L}: close card shows DO/BUT IF`);
     ok(!/worth about [\d.]+ BB more/.test(r.line), 'close', `${L}: close line repeats the edge: ${r.line}`);
   } else if (realFlip) {
-    ok(/It turns on/.test(r.line) && r.line.includes(condOf(t)) && /data-tipped data-input="/.test(headHTML(r, {})) && /data-but-if data-input="/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
+    ok(/It turns on/.test(r.line) && r.line.includes(rowWords(D, D.facts.tipped).then.replace(/\.$/, '')) && /data-tipped data-input="/.test(headHTML(r, {})) && /data-but-if data-input="/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
     ok(P && P.unless === condOf(t) && famOf(P.then) === famOf(t.pickCF), 'tipped', `${L}: BUT IF is not the tipped flip: ${r.next}`);
   } else {
     ok(/Nothing nearby changes this/.test(r.line) && (!P || !P.unless), 'tipped', `${L}: no real flip but: ${r.line} | ${r.next}`);
@@ -55,7 +55,7 @@ for (const sp of fxSpots) {
   // BUT IF never from an input that did not flip
   if (P && P.unless) ok((F.inputs || []).some(x => x.flips && condOf(x) === P.unless), 'tipped', `${L}: BUT IF "${P.unless}" is backed by no flip row`);
   // 5 the ledger: every input, an arrow each, the decider marked
-  for (const x of F.inputs || []) ok(led.includes(prettyCards(String(x.now).replace(/\.$/, ''))), 'ledger', `${L}: ledger misses ${x.id}`);
+  for (const x of F.inputs || []) ok(ledgerHTML(r).includes(`data-input="${x.id}"`) && led.includes(rowWords(D, x).nowW.slice(1)), 'ledger', `${L}: ledger misses ${x.id}`); /* L4: one plain line per input (its now words) */
   ok(realFlip ? (ledgerHTML(r).match(/data-decider/g) || []).length === 1 : !/data-decider/.test(ledgerHTML(r)), 'ledger', `${L}: decider mark`);
   ok(!/decides? it|decided it|tipped it/i.test(`${r.line} ${led} ${habitLine(sp.leak, { pick: 'x', decides: 'y' })}`), 'hooks', `${L}: an unhooked "decides it" phrase`);
   ok((ledgerHTML(r).match(/data-ledger-row data-input=/g) || []).length === (F.inputs || []).length, 'hooks', `${L}: ledger row hooks`);
@@ -93,7 +93,7 @@ for (const sp of drills) {
   if (sp.toCall > 0) {
     const q = U.neutralPrompt(sp), m = /^A (bet of .+?|pot-size bet): (\d+)% of the pot before the bet/.exec(q);
     const w = m && (m[1] === 'pot-size bet' ? 'pot-size' : m[1]);
-    if (m) { sizeChecked++; ok(r.line.includes(w) && r.next.includes(w), 'B-272', `${L}: question "${m[1]}" vs reason: ${r.line} | ${r.next}`); ok(Math.abs(+m[2] - Math.round(100 * D.faceFrac)) <= 1, 'B-271', `${L}: question ${m[2]}% vs decider ${Math.round(100 * D.faceFrac)}%`); }
+    if (m) { sizeChecked++; ok(r.line.includes(w) && (D.facts && D.facts.close ? !/→/.test(r.next) : r.next.includes(w)), 'B-272', `${L}: question "${m[1]}" vs reason: ${r.line} | ${r.next}`); ok(Math.abs(+m[2] - Math.round(100 * D.faceFrac)) <= 1, 'B-271', `${L}: question ${m[2]}% vs decider ${Math.round(100 * D.faceFrac)}%`); }
     const H = (sp._spot && sp._spot.history || []).filter(a => a.street === sp.street), li = H.map(a => a.type).lastIndexOf('raise');
     if (li >= 0 && H.slice(li + 1).some(a => a.type === 'call') && H.slice(0, li).every(a => a.type !== 'raise')) {
       const before = sp.pot - sp.toCall * (1 + H.slice(li + 1).filter(a => a.type === 'call').length);

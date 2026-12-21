@@ -129,12 +129,88 @@ function edgeSentence(D) {
 export const INPUT_NOUN = { players: 'who else is in', board: 'the board', stack: 'the stack sizes', size: 'the bet size', read: 'the read', fold: 'how often players here fold', hand: 'your hand', street: 'the street', reg: 'the kind of players at the table' };
 const inputNoun = (D, id) => (id === 'read' && D.read && D.read.pos ? `the read on ${D.read.pos}` : INPUT_NOUN[id] || id);
 const noDot = (t) => String(t || '').trim().replace(/\.$/, '');
+// L4 (lead's screenshot review): each input in table words, from the stored row's own now / cf strings (no new numbers).
+// nowW: the input as it is now; cfW: the change, with no brackets (it sits inside "unless ... (then call)"); lead: the change as the
+// start of "..., calling wins"; why: what the input does to the hand in plain poker words, only where the direction is the textbook one.
+const AGGR = { f: 0, c: 1, r: 2 }, NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const TRAIT = { maniac: 'bets and raises lots of worse hands', fish: 'calls with worse hands and seldom bluffs', bigfish: 'plays too many hands and calls too much', nit: 'bets and raises only strong hands', reg: 'plays close to balanced', casual: 'plays a simple, honest game' };
+const TYPE_OF = Object.fromEntries(Object.entries(NAMES).map(([k, v]) => [v, k]));
+export function rowWords(D, x) {
+  const now = noDot(x.now), cf = noDot(x.cf), pc2 = prettyCards;
+  const toA = x.pickCF ? actOf(x.pickCF, D.facing) : null, ger = toA ? GER[toA] || toA : '';
+  const up = x.pickCF ? AGGR[famOf(x.pickCF)] > AGGR[famOf(D.pick.key)] : false; // the change makes the play more aggressive
+  let m, nowW = pc2(now), cfW = pc2(cf), lead = cap(pc2(cf)), why = '';
+  switch (x.id) {
+    case 'players': {
+      const n = (/^(\d+) players/.exec(now) || [])[1], v = (/^heads-up vs (\S+) alone/.exec(cf) || [])[1];
+      nowW = n ? `${n} players in` : nowW; if (v) { cfW = `it were heads-up vs ${v} alone`; lead = `Heads-up vs ${v} alone`; }
+      if (up && n) why = `With ${n} players in, someone more often holds a hand that beats you.`;
+      break;
+    }
+    case 'board': {
+      if ((m = /^the (flop|turn|river) (\S+) makes (\d) (\w+?)s on the board \(you hold none\)$/.exec(now))) {
+        const [, st, , n, suit] = m, c2 = /^the \w+ is (\S+) instead \((\d) \w+\)$/.exec(cf);
+        nowW = `${NUMW[+n] || n} ${suit}s on the board, none in your hand`;
+        if (c2) { cfW = `the ${st} were ${pc2(c2[1])}, only ${NUMW[+c2[2]] || c2[2]} ${suit}s`; lead = `With only ${NUMW[+c2[2]] || c2[2]} ${suit}s (${pc2(c2[1])} on the ${st})`; }
+        why = up ? `${cap(NUMW[+n] || n)} ${suit}s on the board and you hold none: a flush beats you.` : `${cap(NUMW[+n] || n)} ${suit}s on the board and you hold none.`;
+      } else if ((m = /^the (flop|turn|river) (\S+) puts four to a straight on the board$/.exec(now))) {
+        const c2 = /^the \w+ is (\S+) instead/.exec(cf);
+        nowW = 'four to a straight on the board';
+        if (c2) { cfW = `the ${m[1]} were ${pc2(c2[1])}, no four to a straight`; lead = `With ${pc2(c2[1])} on the ${m[1]} (no four to a straight)`; }
+        why = up ? 'Four to a straight on the board: a straight beats you.' : 'Four to a straight on the board.';
+      }
+      break;
+    }
+    case 'stack': {
+      const a = /^effective stack ([\d.]+) BB \(([\d.]+) times the pot\)$/.exec(now), b = /^effective stack ([\d.]+) BB \(([\d.]+) times the pot\)$/.exec(cf);
+      const pots = (n) => `${n} pot${+n === 1 ? '' : 's'}`;
+      if (a) nowW = `${a[1]} BB deep (${pots(a[2])})`;
+      if (b) { cfW = `the stacks were ${b[1]} BB, ${pots(b[2])} deep`; lead = `At ${b[1]} BB deep (${pots(b[2])})`; }
+      break;
+    }
+    case 'size': {
+      const a = /^(\S+)'s bet: ([\d.]+) BB to call/.exec(now), b = /^(\S+) bets ([\d.]+) BB to call instead/.exec(cf);
+      if (a) nowW = `${a[2]} BB to call`;
+      if (b) { const q = a ? +b[2] / +a[2] : 0, much = Math.abs(q - 0.5) < 0.08 ? 'half as much' : Math.abs(q - 1.5) < 0.12 ? 'half again as much' : q && q < 1 ? 'less' : 'more'; cfW = `${b[1]} bet ${much}, ${b[2]} BB to call`; lead = `If ${b[1]} bets ${much} (${b[2]} BB to call)`; }
+      if (a && b) { const smaller = +b[2] < +a[2]; why = smaller && up ? 'The bet is too much for your hand.' : !smaller && !up ? 'Your hand can pay this bet, not a bigger one.' : ''; }
+      break;
+    }
+    case 'read': {
+      const a = /^(\S+)(?: \(the bettor\))? read as (an? [\w ]+?) \((\d+) in 10\)$/.exec(now), b = /^(\S+) as (an? [\w ]+)$/.exec(cf);
+      if (a) nowW = `${a[1]} read as ${a[2]} (${a[3]} in 10)`;
+      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const t = TRAIT[TYPE_OF[b[2]]]; if (t) why = `${cap(b[2])} ${t}.`; }
+      break;
+    }
+    case 'fold': {
+      const b = /^everyone facing a bet folds (\d+) in 100 (more|less) often$/.exec(cf);
+      nowW = 'folds as we read them';
+      if (b) { cfW = `everyone folded ${b[1]} in 100 ${b[2]} often`; lead = `If everyone folds ${b[1]} in 100 ${b[2]} often`;
+        why = up && b[2] === 'more' ? 'More folds mean a bet takes the pot more often.' : up ? 'Fewer folds mean more worse hands pay a bet.' : ''; }
+      break;
+    }
+    case 'hand': {
+      const cls = (/:\s*([^:]+)$/.exec(now) || [])[1], c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|two classes) (?:up|down))?$/.exec(cf);
+      if (cls) nowW = `you hold ${cls}`;
+      if (c) { const parts = c[2].split(/:\s*/), k = parts[parts.length - 1]; cfW = `you hold ${k} like ${pc2(c[1])}`; lead = `With ${k} (like ${pc2(c[1])})`; }
+      break;
+    }
+    case 'reg': {
+      nowW = 'this loose table'; cfW = 'it were a table of regulars'; lead = 'Against a table of regulars';
+      why = famOf(D.pick.key) !== 'r' && up ? 'Loose players here call too often for a bet to work; regulars fold more.'
+        : !up && famOf(D.pick.key) === 'r' ? 'Loose players here pay your bet with worse hands; regulars do not.'
+          : !up && D.facing ? 'Loose players here bet worse hands; regulars bet strong ones.' : '';
+      break;
+    }
+    default: break;
+  }
+  return { nowW, cfW, lead, why, then: toA ? `${lead}, ${ger} wins.` : '' };
+}
 // the numbers that matter (1): facing a bet, his win chance vs the price; checked to him, who calls a bet (or his win chance)
 export function numbersWords(D) {
   const F = D.facts || {};
   if (D.facing && D.win != null && D.need != null) { // the meter's own numbers: a tie in whole percents shows one decimal; never "almost never" without the number
     const tie = pc(D.win) === pc(D.need) && Math.abs(D.win - D.need) >= 0.0005; // whole percents (the gauge's and the meter's words); a tie says which side
-    return `${D.win < 0.005 ? 'you win under 1%' : `you win about ${pc(D.win)}%`}, you need ${pc(D.need)}%${tie ? (D.win < D.need ? ' (just short)' : ' (just over)') : ''}`;
+    return `${D.win < 0.005 ? 'you win 0% (under 1 in 100)' : `you win about ${pc(D.win)}%`}, you need ${pc(D.need)}%${tie ? (D.win < D.need ? ' (just short)' : ' (just over)') : ''}`;
   }
   if (D.facing && D.need != null) return `you need ${pc(D.need)}%`;
   if (F.vsCall) return `of the hands that call a bet, you beat ${pc(F.vsCall.worse)}% and lose to ${pc(F.vsCall.better)}%`;
@@ -150,8 +226,8 @@ export function decidesOf(D) {
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
   if (t && F.real) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
-    const turn = `if ${condOf(t)}, the play is ${actOf(t.pickCF, D.facing)}`;
-    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: `${cap(turn)}.`, text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; ${turn}${sw}.` };
+    const w = rowWords(D, t), card = `${w.why ? w.why + ' ' : ''}${w.then}`;
+    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then.replace(/\.$/, '')}${sw}.` };
   }
   const f = famOf(D.pick.key);
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'
@@ -191,13 +267,19 @@ export function ledgerHTML(r) {
   const D = r && r.decider; if (!D || !D.facts || !D.facts.inputs.length) return '';
   const F = D.facts, pickA = actOf(D.pick.key, D.facing), otherA = D.rival ? actOf(D.rival.key, D.facing) : 'the other play';
   const dec = F.real && F.tipped ? F.tipped.id : null;
+  // one plain line per input (lead's review): its name, the arrow and BB, then now -> the change -> the play. A real flip on a spot
+  // that is not close reads "unless ... (then call)" (the engine's flip, hooked as a BUT IF); on a close spot a flip is only reported
   const li = (x) => {
-    const arrow = x.dir === 'pick' ? `↑ toward ${pickA}` : x.dir === 'other' ? `↓ toward ${otherA}` : '· no push';
-    const sw = x.swingBB != null ? `, ${b1(x.swingBB)} BB` : '';
-    const flip = x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key);
-    const cf = x.cf ? ` If ${escH(condOf(x))}: <b>${escH(actOf(x.pickCF || D.pick.key, D.facing))}</b>${flip ? ' (the answer flips)' : ''}.` : ' A fact, not re-solved.';
+    const arrow = x.dir === 'pick' ? `↑ ${pickA}` : x.dir === 'other' ? `↓ ${otherA}` : '· no push';
+    const sw = x.swingBB != null ? ` · ${b1(x.swingBB)} BB` : '';
+    const flip = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips), real = flip && x.real !== false;
+    const w = rowWords(D, x), toA = escH(actOf(x.pickCF || D.pick.key, D.facing));
+    const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
+      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>`
+        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips).`
+          : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}.`;
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
-    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}${sw}</strong><br><span class="dim">Now ${escH(prettyCards(noDot(x.now)))}.${cf}</span></span></div>`;
+    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}${sw}</strong> <span class="dim">${line}</span></span></div>`;
   };
   const rw = readFactsWords(D);
   return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;

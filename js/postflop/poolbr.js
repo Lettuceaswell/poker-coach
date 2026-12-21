@@ -1596,7 +1596,7 @@ function cfHand(spot, dir) {
   } }
   if (!best) return null;
   return { spot: { ...spot, hero: best.cards }, now: `${h0.name}: ${strengthLabel(h0.strength)}`,
-    cf: `${cs(best.cards[0])}${cs(best.cards[1])}: ${best.c.name}: ${strengthLabel(want)}, one class ${dir > 0 ? "up" : "down"}` };
+    cf: `${cs(best.cards[0])}${cs(best.cards[1])}: ${best.c.name}: ${strengthLabel(want)}, ${Math.abs(dir) === 1 ? "one class" : "two classes"} ${dir > 0 ? "up" : "down"}` };
 }
 // checked to: of the hands that continue vs a bet (call or raise, each opponent as if facing it first), the share hero beats by the river
 function vsCallInfo(ctx, spot, seed, pick) {
@@ -1640,9 +1640,11 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   };
   const row = (id, now, cf, r) => { const dir = r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, dir }; };
   // two-sided inputs: keep the side that flips, else the larger swing
-  const two = function* (id, cfs) {
+  const two = function* (id, cfs, far = []) {
     let keep = null;
     for (const c of cfs) { if (!c) continue; const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row(id, c.now, c.cf, r); if (!keep || (x.flips && !keep.flips) || (x.flips === keep.flips && Math.abs(x.swingBB) > Math.abs(keep.swingBB))) keep = x; }
+    // L4 (Reasons v2 climb): when the near change holds, a farther one (the next rung) is tried; its first flip becomes the row
+    if (keep && !keep.flips) for (const c of far) { if (!c) continue; const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row(id, c.now, c.cf, r); if (x.flips) { keep = x; break; } }
     if (keep) rows.push(keep);
   };
   const fr = focusRead({ reads, bettor, toCall: spot.toCall });
@@ -1651,13 +1653,12 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   yield* two('stack', [cfStack(spot, 2), cfStack(spot, 0.5)]);
   yield* two('size', [cfSize(spot, 0.5), cfSize(spot, 1.5)]);
   if (fr && ALT_READ[fr.arch]) {
-    const to = ALT_READ[fr.arch];
-    const sp2 = { ...spot, reads: { ...(spot.reads || {}), [fr.seat]: { archetype: to, conf: 1 } } };
-    yield* two('read', [{ spot: sp2, now: `${fr.pos}${fr.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[fr.arch]} (${n10(fr.p)} in 10)`, cf: `${fr.pos} as ${NAMES[to]}` }]);
+    const to = ALT_READ[fr.arch], rd = (a) => ({ spot: { ...spot, reads: { ...(spot.reads || {}), [fr.seat]: { archetype: a, conf: 1 } } }, now: `${fr.pos}${fr.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[fr.arch]} (${n10(fr.p)} in 10)`, cf: `${fr.pos} as ${NAMES[a]}` });
+    yield* two('read', [rd(to)], [...new Set([fr.arch2, 'fish', 'maniac', 'nit', 'reg', 'bigfish', 'casual'])].filter(a => a && NAMES[a] && a !== to && a !== fr.arch).map(rd)); /* the read's own second guess first, then every other type */
   }
-  const fw = (d) => `everyone facing a bet folds ${Math.round(READ_SHIFT * 100)} in 100 ${d > 0 ? 'more' : 'less'} often`;
+  const fw = (d) => `everyone facing a bet folds ${Math.round(Math.abs(d) * 100)} in 100 ${d > 0 ? 'more' : 'less'} often`;
   yield* two('fold', [READ_SHIFT, -READ_SHIFT].map(d => ({ spot, extra: { foldShift: d }, now: 'players facing a bet fold as read', cf: fw(d) })));
-  yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)]);
+  yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)], [cfHand(spot, 2), cfHand(spot, -2)]);
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,

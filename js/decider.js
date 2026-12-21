@@ -240,11 +240,12 @@ export function condOf(row, readPos = null) {
   if (!row) return '';
   let t = String(row.cf || '').trim().replace(/\.$/, '');
   if (row.id === 'hand') {
-    const m = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*one class (?:up|down))?$/.exec(t);
+    const m = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|two classes) (?:up|down))?$/.exec(t);
     if (m) { const parts = m[2].split(/:\s*/), cls = parts[parts.length - 1], desc = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, ''); return `you hold ${cls} (like ${prettyCards(m[1])}${desc ? `: ${desc}` : ''})`; }
     return /^you /.test(t) ? t : `you hold ${t}`;
   }
   if (row.id === 'read') { const m = /^(\S+) (?:as|is|read as) (.*)$/.exec(t); if (m) return `${m[1]} is ${m[2]}`; }
+  if (row.id === 'board') t = t.replace(/ instead \((\d) (\w+)\)$/, ', only $1 $2').replace(/ instead \(no four to a straight\)$/, ', no four to a straight'); // L4: no bracket inside "unless ... (then X)"
   if (row.id === 'players') t = t.replace(/,\s*pot unchanged/, '').replace(/\(pot unchanged\)/, '').trim();
   if (row.id === 'stack') t = t.replace(/^effective stack(s?) /, 'the stacks are ');
   if (row.id === 'size') t = t.replace(/\s*\(\d+% of the pot before it\)/, ''); // the share named is this bet's, not the changed one's (one scale on screen)
@@ -258,6 +259,7 @@ function applyFacts(s, D) {
   const real = (r) => !!(r && r.flips && r.pickCF && famOf(r.pickCF) !== fam && r.id !== 'street'
     && !(r.id === 'hand' && r.cls && handBackwards({ cls: r.cls, toKey: r.pickCF }, D))
     && !(r.id === 'hand' && /\b(nothing|no pair)\b/.test(String(r.cf)) && hasDraw(D.hand))); // B-274 on the engine's own rows too
+  for (const r of rows) r.real = real(r); // L4: the ledger names a row's flip as a BUT IF only when it passes the same filters
   const tipped = F.tipped ? rows.find(r => r.id === F.tipped) || null : null;
   const close = !!F.close;
   D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better } : null,
