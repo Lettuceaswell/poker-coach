@@ -13,7 +13,7 @@ import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { habitLine } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
-import { reasonFor, headHTML, lookAtHTML, timelineHTML, ledgerHTML, decidesOf, actPhrase } from './reason.js';
+import { reasonFor, headHTML, lookAtHTML, timelineHTML, ledgerHTML, decidesOf, actPhrase, gerund } from './reason.js';
 import { famOf, potBeforeBet, betWords, condOf } from './decider.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
@@ -505,7 +505,7 @@ export function depFlipOf(facts, pickKey, chosenKey) {
   return facts.inputs.find(r => r && (r.id === 'read' || r.id === 'fold' || r.id === 'reg') && r.flips && r.pickCF && famOf(r.pickCF) === cf) || null;
 }
 export function depNote(row, D) { // B-269: the flip that makes his play a read call, in the Decides row's own words
-  const to = row.pickCF && D ? actPhrase(D, { key: row.pickCF, label: '' }) : 'the other play';
+  const to = row.pickCF && D ? gerund(D, { key: row.pickCF, label: '' }) : 'the other play';
   return `if ${condOf(row)}, ${to} is the play`;
 }
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
