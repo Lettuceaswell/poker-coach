@@ -48,10 +48,15 @@ export function lineFits(t, ctx) {
   if (/more streets to come|cards to come|On the flop and turn/i.test(s) && river) return false;
   return true;
 }
+// L4 (s33, E06): off the river, a line that opens "On the river, or ..." keeps only the part that applies to this street
+export function lineFor(t, ctx) {
+  const s = String(t || ''); if (!ctx || !ctx.street || ctx.street === 'river') return s;
+  const m = /^On the river, or (with|when) (.*)$/i.exec(s); return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}` : s;
+}
 export function ruleBodyHTML(ids, ctx = null) {
   const list = (ids || []).map(rule).filter(Boolean);
   if (!list.length) return '';
-  return list.map(r => `<div class="rule-body" data-rule="${esc(r.id)}"><p><b>${esc(r.says)}</b></p>${lineFits(r.worksWhen, ctx) ? `<p class="small">Works when: ${esc(r.worksWhen)}</p>` : ''}${lineFits(r.stopsWhen, ctx) ? `<p class="small">Stops when: ${esc(r.stopsWhen)}</p>` : ''}${r.proof && r.proof.value != null ? `<p class="small dim">Tested: about ${Math.round(r.proof.value)} BB per 100 spots like this${r.proof.ci95 != null ? `, give or take ${Math.round(r.proof.ci95)}` : ''}${r.proof.proven ? '' : ' (not proven yet)'}.</p>` : ''}${nextCardHTML(r)}</div>`).join('');
+  return list.map(r => `<div class="rule-body" data-rule="${esc(r.id)}"><p><b>${esc(r.says)}</b></p>${lineFits(r.worksWhen, ctx) ? `<p class="small">Works when: ${esc(lineFor(r.worksWhen, ctx))}</p>` : ''}${lineFits(r.stopsWhen, ctx) ? `<p class="small">Stops when: ${esc(lineFor(r.stopsWhen, ctx))}</p>` : ''}${r.proof && r.proof.value != null ? `<p class="small dim">Tested: about ${Math.round(r.proof.value)} BB per 100 spots like this${r.proof.ci95 != null ? `, give or take ${Math.round(r.proof.ci95)}` : ''}${r.proof.proven ? '' : ' (not proven yet)'}.</p>` : ''}${nextCardHTML(r)}</div>`).join('');
 }
 // a rule "has a boundary" when it says where it holds, where it stops, what comes next, and how we know
 export const hasBoundary = (r) => !!(r && r.says && r.worksWhen && r.stopsWhen && r.nextLayer && r.proof && r.proof.kind && r.proof.basis);
