@@ -26,6 +26,8 @@ export const getStage = () => { try { const v = +stageSource(); return Number.is
 export const setStageSource = (fn) => { if (typeof fn === 'function') stageSource = fn; };
 
 const pc = (x) => Math.round(x * 100);
+/* L4 (s41, E22): worse and better split the callers, so the two shares printed add to 100 */
+const pcB = (V) => (V && V.worse != null && V.better != null && Math.abs(V.worse + V.better - 1) < 0.03 ? 100 - pc(V.worse) : pc(V.better));
 const b1 = (x) => (Math.round(Math.abs(x) * 10) / 10).toFixed(1);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const STREET_W = { flop: 'flop', turn: 'turn', river: 'river' };
@@ -268,7 +270,8 @@ export function rowWords(D, x) {
     }
     case 'reg': {
       nowW = 'this loose table'; cfW = 'it were a table of regulars'; lead = 'Against a table of regulars';
-      why = D.facing && up ? 'Regulars fold to a raise more often; loose players here call it.' /* L4 (s19, E13/E14) */
+      why = up && x.foldReg != null && x.foldNow != null && x.foldReg > x.foldNow ? `Regulars fold to ${D.facing ? 'a raise' : 'a bet'} ${pc(x.foldReg)}% of the time; loose players here fold ${pc(x.foldNow)}%.` /* L4 (s41, E13/E14): the stored fold rates */
+        : D.facing && up ? 'Regulars fold to a raise more often; loose players here call it.' /* L4 (s19, E13/E14) */
         : famOf(D.pick.key) !== 'r' && up ? (D.facts && D.facts.vsCall && D.facts.vsCall.worse < 0.5 ? 'Regulars fold to a bet more often; loose players here call it, mostly with hands that beat you.' : 'Loose players here call too often for a bet to work; regulars fold more.')
         : !up && famOf(D.pick.key) === 'r' ? 'Loose players here pay your bet with worse hands; regulars do not.'
           : !up && D.facing ? 'Loose players here bet worse hands; regulars bet strong ones.' : '';
@@ -296,7 +299,7 @@ export function numbersWords(D) {
     return `${D.win < 0.005 ? 'you win 0% (under 1 in 100)' : `you win about ${pc(D.win)}%`}, you need ${pc(D.need)}%${tie ? (D.win < D.need ? ' (just short)' : ' (just over)') : ''}${lw ? `, ${lw}` : ''}`;
   }
   if (D.facing && D.need != null) return `you need ${pc(D.need)}%`;
-  if (F.vsCall) { const bw = betWhy(D); return `of the hands that call a bet, you beat ${pc(F.vsCall.worse)}% and lose to ${pc(F.vsCall.better)}%${bw ? `, ${bw}` : ''}`; }
+  if (F.vsCall) { const bw = betWhy(D); return `of the hands that call a bet, you beat ${pc(F.vsCall.worse)}% and lose to ${pcB(F.vsCall)}%${bw ? `, ${bw}` : ''}`; }
   return D.win != null ? winWords(D.win) : '';
 }
 // L4 (lead E item 2): a check while beating most callers says what the bet runs into, from the stored shares (engine vsCallInfo):
@@ -332,7 +335,8 @@ function stackNote(D, x) {
 function raiseWords(D, bb = true) {
   const V = D.facts && D.facts.vsRaise; if (!D.facing || !V || V.gapBB == null) return '';
   const pf = famOf(D.pick.key);
-  if (pf === 'c') return `a raise pays only when well over half of the hands that call it are worse; here ${pc(V.worse)}% are worse and ${pc(V.better)}% beat you${V.worseFold != null ? `, and it folds out ${pc(V.worseFold)}% of the worse ones` : ''}, so it is worth ${bb ? `about ${b1(Math.max(0, V.gapBB))} BB ` : ''}less than calling`; /* L4 (s36, H16): the threshold in words */
+  const pl = pf === 'c' && D.hand && /plays like/.test(handPhrase(D.hand, D) || '') ? `your two pair uses the board's pair, so it plays like ${classNoun(D.hand.strength)} and the hands that call a raise beat it more often; ` : ''; /* L4 (s41, H16): name what drags the share down */
+  if (pf === 'c') return `${pl}a raise pays only when well over half of the hands that call it are worse; here ${pc(V.worse)}% are worse and ${pcB(V)}% beat you${V.worseFold != null ? `, and it folds out ${pc(V.worseFold)}% of the worse ones` : ''}, so it is worth ${bb ? `about ${b1(Math.max(0, V.gapBB))} BB ` : ''}less than calling`; /* L4 (s36, H16): the threshold in words */
   if (pf === 'r') return `a raise pays when well over half of the hands that call it are worse; here ${pc(V.worse)}% are, so it gets paid${bb ? `: about ${b1(Math.max(0, -V.gapBB))} BB more than calling` : ''}`;
   return '';
 }
@@ -342,13 +346,13 @@ function bluffWords(D) {
   const V = D.facts && D.facts.vsCall; if (D.facing || !V || V.foldAll == null || famOf(D.pick.key) !== 'c' || !(V.worse < 0.35)) return '';
   const B = +(String(V.bet || '').split(':')[1]), P = D.potBB; if (!(B > 0) || !(P > 0)) return '';
   const need = B / (P + B), keep = D.pick.bb != null ? D.pick.bb / P : null;
-  return `as a bluff, a bet of ${fracWords(B / P)} needs everyone to fold ${pc(need)}% of the time; here they fold ${pc(V.foldAll)}%${V.foldAll >= need && keep != null && keep > 0.3 ? `, but checking already keeps about ${pc(keep)}% of the pot on average, and the hands that call beat you ${pc(V.better)}%` : V.foldAll < need ? ', so the bluff loses' : ''}`;
+  return `as a bluff, a bet of ${fracWords(B / P)} needs everyone to fold ${pc(need)}% of the time; here they fold ${pc(V.foldAll)}%${V.foldAll >= need && keep != null && keep > 0.3 ? `, but checking already keeps about ${pc(keep)}% of the pot on average, and the hands that call beat you ${pcB(V)}%` : V.foldAll < need ? ', so the bluff loses' : ''}`;
 }
 function closeWhy(D, Rv) {
   const F = D.facts || {}, V = F.vsCall;
   if (!D.facing && V) { const fo = V.worseFold != null && famOf(D.pick.key) === 'c' ? '' : ''; void fo;
     { const bw = bluffWords(D); if (bw) return bw; }
-    return famOf(D.pick.key) === 'c' ? `a bet would win the pot sometimes, but the hands that call beat you ${pc(V.better)}% of the time, so it gains about nothing` : `checking gives up little: you beat ${pc(V.worse)}% of the hands that call, so a bet gains only a little`; }
+    return famOf(D.pick.key) === 'c' ? `a bet would win the pot sometimes, but the hands that call beat you ${pcB(V)}% of the time, so it gains about nothing` : `checking gives up little: you beat ${pc(V.worse)}% of the hands that call, so a bet gains only a little`; }
   if (D.facing && D.win != null && D.need != null) {
     const pf = famOf(D.pick.key), rf = D.rival ? famOf(D.rival.key) : null;
     if (rf === 'f' || pf === 'f') { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, L = F.later; /* L4 (lead s21-2): the words match the edge */
@@ -422,7 +426,7 @@ export function decidesOf(D) {
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'
     : D.facing && f === 'c' && D.win != null && D.need != null && D.win >= D.need && D.rival && famOf(D.rival.key) === 'r' ? `you win more often than the price asks${raiseWords(D, false) ? `; ${raiseWords(D, false)}` : `, and no change we tried makes ${GER[actOf(D.rival.key, D.facing)] || 'raising'} beat calling`}` /* L4 (E8): a call names its look-alike */
     : D.facing && f !== 'f' && D.win != null && D.need != null && D.win >= D.need ? `${D.players >= 3 ? `${D.players}-way, ${classNoun(D.hand.strength)} still wins` : 'you win'} more often than the price asks${weakerFolds(D)}`
-      : !D.facing && F.vsCall && f === 'c' ? (bluffWords(D) || `a bet gets called by hands that beat you ${pc(F.vsCall.better)}% of the time`) /* L4 (F note b): name what separates it from a look-alike */
+      : !D.facing && F.vsCall && f === 'c' ? (bluffWords(D) || `a bet gets called by hands that beat you ${pcB(F.vsCall)}% of the time`) /* L4 (F note b): name what separates it from a look-alike */
         : !D.facing && F.vsCall && f === 'r' ? `you beat ${pc(F.vsCall.worse)}% of the hands that call your bet`
           : `every change we tried kept ${P} on top`;
   const lean = t && t.now ? ` It leans most on ${inputNoun(D, t.id)} (${prettyCards(noDot(t.now))}).` : '';
@@ -481,7 +485,8 @@ export function weightsLine(D) {
 export function weightsOf(D) {
   const F = D.facts; if (!F || !Array.isArray(F.inputs)) return null;
   const lead = F.edgeBB != null ? F.edgeBB : D.edgeBB; if (lead == null) return null;
-  const rows = F.inputs.filter(r => r.id !== 'street' && r.cf && r.swingBB != null && !(r.flips && r.real === false));
+  const rv = D.rival ? famOf(D.rival.key) : null;
+  const rows = F.inputs.filter(r => r.id !== 'street' && r.cf && r.swingBB != null && !(r.flips && r.real === false) && !(!r.flips && rv && r.cfRival && famOf(r.cfRival) !== rv)); /* L4 (s41, E09): a lead measured against a different next-best play can't be checked; skipped */
   const fits = rows.filter(r => !(D.potBB && Math.abs(r.swingBB) > D.potBB));
   const wOf = (r) => (r.cfMargin != null ? lead - r.cfMargin : r.swingBB); /* the lead now minus the lead there, on the same scale as the lead shown */
   const top = fits.filter(r => Math.abs(wOf(r)) >= 0.3 && !(D.potBB && Math.abs(wOf(r)) > D.potBB)).map(r => ({ id: r.id, w: r.flips ? Math.max(wOf(r), lead) : Math.min(wOf(r), lead), after: r.flips ? r.cfMargin : Math.max(0, r.cfMargin != null ? r.cfMargin : lead - r.swingBB), cfW: rowWords(D, r).cfW, flips: !!r.flips, pickCF: r.pickCF })).sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).slice(0, 3); /* a flip shrinks it past zero; a non-flip at most to zero */ /* L4 (s40): sorted by the weight shown, largest first */
@@ -506,14 +511,14 @@ export function ledgerHTML(r) {
     const left00 = x.cfMargin != null ? x.cfMargin : null, left0 = left00, left1 = left0 != null && D.potBB && Math.abs(left0) > D.potBB ? null : left0;
     // L4 (s24, E08): a different player type changes what both plays are worth; a gap bigger than this spot's pot minus the pick's value
     // (the most a bet could add here) would read as impossible, so it is not printed and the line says why
-    const wide = ['read', 'reg', 'fold'].includes(x.id) && left1 != null && left1 < 0 && D.pick && D.pick.bb != null && D.potBB && -left1 > Math.max(0, D.potBB - D.pick.bb) + 0.5;
+    const wide = false; /* L4 (s41, E08/E23): the gap is printed whenever it fits the pot (the weights line shows it too); no 'no BB gap is shown' beside a stated gap */
     const left = wide ? null : left1;
     const by = (v) => (v != null && v >= 0.3 ? `, by about ${b1(v)} BB` : '');
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
       : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}.` : ''}${stackNote(D, x)}`
         : flip && !real ? `${escH(cap(w.nowW))}.` /* L4 (lead s21-1): a flip the filters reject names only the fact, no change and no verdict (the gauge's ledger keeps one row per input) */
-        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${wide ? '; that player type changes what every play is worth, so no BB gap is shown' : by(left != null ? -left : null)}).${whyF}`
+        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
             : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 && x.id !== 'size' && !(x.swingBB != null && Math.abs(x.swingBB) < 0.05) ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;
     const dg = x.id === 'hand' ? dangerOf(D) : ''; /* L4 (s19, H15): the hand row says the board danger that drives his share */

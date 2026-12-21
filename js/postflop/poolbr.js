@@ -1529,6 +1529,7 @@ function cfStack(spot, f) {
   for (const [k, v] of Object.entries(spot.stacks || {})) stacks[k] = +k === spot.heroSeat ? Math.max(toCallBB, v * f) : v * f;
   const sp2 = { ...spot, stacks }, potBB = spot.pot / spot.bb, e0 = effStack(spot), e1 = effStack(sp2);
   if (Math.abs(e1 - e0) < 0.5) return null;
+  if (toCallBB > 0 && e1 < toCallBB) return null; /* L4 (s41, E09): a neighbour's stacks are at least the bet he faces */
   return { spot: sp2, now: `effective stack ${r1(e0)} BB (${r1(e0 / potBB)} times the pot)`, cf: `effective stack ${r1(e1)} BB (${r1(e1 / potBB)} times the pot)` };
 }
 function cfSize(spot, f) {
@@ -1546,8 +1547,10 @@ function cfSize(spot, f) {
   let callers = 0;
   for (const i of curIdx) if (i > rIdx && hist[i].type === 'call' && hist[i].amount === X && hist[i].seat !== spot.heroSeat && (+stacks[hist[i].seat] || 0) * bb >= d) { hist[i].amount = X2; stacks[hist[i].seat] -= d / bb; callers++; }
   const toCall = Math.min(X2 - heroBet, Math.round((+spot.stacks[spot.heroSeat] || 0) * bb));
+  if (toCall < X2 - heroBet || stacks[R.seat] < 0.5) return null; /* L4 (s41, E09): no neighbour that puts him or the bettor all-in (the raise leaves the menu, the lead can't be compared) */
   const sp2 = { ...spot, history: hist, stacks, pot: spot.pot + d * (1 + callers), currentBet: X2, toCall };
   const before = Math.max(1, spot.pot - spot.toCall * (1 + callers)); // the pot before the bet: his bet and the calls of it taken out
+  if (toCall > before * 1.0001 && toCall > spot.toCall) return null; /* L4 (s41, E09): a bigger bet neighbour is at most the pot */
   const pos = seatPos(spot, R.seat);
   return { spot: sp2, now: `${pos}'s bet: ${r1(spot.toCall / bb)} BB to call into ${r1(spot.pot / bb)} BB (${pct(spot.toCall / before)}% of the pot before it)`,
     cf: `${pos} bets ${r1(toCall / bb)} BB to call instead (${pct(toCall / before)}% of the pot before it)` };
@@ -1611,8 +1614,10 @@ export function wideDesc(spot, i, c) {
   else if (f0.run >= 4 && f1.run < 4) d = 'no four to a straight';
   else if (f0.run >= 3 && f1.run < 3) d = 'no straight possible';
   else if (f0.paired && !f1.paired) d = 'the board unpaired';
+  else if (bd.length < 5 && f1.m === 2 && f0.m < 2) d = `two ${SUIT_NAME[f1.su]}s on the board, a flush draw`; /* L4 (s41, E03): a card that adds a draw is not a blank */
+  else if (bd.length < 5 && f1.run > f0.run && f1.run >= 2) d = 'a straight draw on the board';
   else if ((c >> 2) > Math.max(...oth) && (b[i] >> 2) <= Math.max(...oth)) d = `${/^[ae]/.test(RANKW[c >> 2]) ? 'an' : 'a'} ${RANKW[c >> 2]} overcard`;
-  const moved = si1 !== si0;
+  const moved = si1 !== si0 || String(h0.name || '') !== String(h1.name || ''); /* L4 (s41, E25): his hand stays the same hand, not only the same class */
   if (!d && moved) { const nm = String(h1.name || '').split(' + ')[0].replace(/\s*\([^)]*\)/g, '').trim(); d = nm ? `you would hold ${/^(straight|flush|full house|royal)/.test(nm) ? 'a ' : ''}${nm}` : si1 > si0 ? 'your hand improves' : 'your hand gets weaker'; }
   return { d, moved };
 }
@@ -1707,7 +1712,7 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
     // no flip (another kind ahead by less than the bar is noise): the pick's kind holds, so pickCF names it (pick key when offered)
     const pickCF = flips ? best.key : famOf(best.key) === fam ? best.key : r.out.some(o => o.key === pick) ? pick : mm.p.key;
     const mean = sw.reduce((a, x) => a + x, 0) / sw.length;
-    return { pickCF, flips, swingBB: +mean.toFixed(2), band: [+Math.min(...sw).toFixed(2), +Math.max(...sw).toFixed(2)], cfMargin: +(cfm.reduce((a, x) => a + x, 0) / cfm.length).toFixed(2), cfRival: (flips ? mm.p : mm.r).key }; /* L4 (lead E3): the pick's margin inside the changed spot, not a delta of deltas */
+    return { pickCF, flips, swingBB: +mean.toFixed(2), band: [+Math.min(...sw).toFixed(2), +Math.max(...sw).toFixed(2)], cfMargin: +(cfm.reduce((a, x) => a + x, 0) / cfm.length).toFixed(2), cfRival: (flips ? mm.p : mm.r).key, ctx: r.ctx }; /* L4 (lead E3): the pick's margin inside the changed spot, not a delta of deltas */
   };
   const row = (id, now, cf, r) => { const cross = r.band && r.band[0] < 0 && r.band[1] > 0; const dir = cross ? 'none' : r.swingBB > eps ? 'pick' : r.swingBB < -eps ? 'other' : 'none'; return { id, now, cf, pickCF: r.pickCF, flips: r.flips, swingBB: r.swingBB, band: r.band, cfMargin: r.cfMargin, cfRival: r.cfRival, dir }; };
   // two-sided inputs: keep the side that flips, else the larger swing
@@ -1763,7 +1768,10 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
     if (!rows.some(r => r.flips) && near) { const r = yield* ask(near.c.spot, near.c.extra || {}); if (r) nearest = { id: near.c.id || 'board', now: near.c.now, cf: near.c.cf, pickCF: r.pickCF, cfMargin: r.cfMargin, band: r.band }; }
   }
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
-  { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
+  { const r = yield* ask(spot, {}, 'reg'); if (r) { const x = row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r);
+    /* L4 (s41, E13/E14): how often everyone folds to the bet or raise, at this table and at a table of regulars (the reason on the line) */
+    if (r.ctx && (fam === 'r' || famOf(r.pickCF || '') === 'r')) { const k = fam === 'r' ? pick : r.pickCF; const a = vsCallInfo(main.ctx, spot, sd, k, true), b2 = vsCallInfo(r.ctx, spot, sd, k, true); if (a && b2 && a.foldAll != null && b2.foldAll != null) { x.foldNow = a.foldAll; x.foldReg = b2.foldAll; } }
+    rows.push(x); } }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
     vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick),
     vsRaise: facing && fam !== 'f' ? (() => { const rr = fam === 'r' ? options.find(o => o.key === pick) : options.filter(o => famOf(o.key) === 'r').sort((a, b) => b.bb - a.bb)[0]; const cl = options.find(o => o.key === 'call'); const v = rr ? vsCallInfo(main.ctx, spot, sd, rr.key, true) : null; return v ? { ...v, gapBB: cl ? +(cl.bb - rr.bb).toFixed(2) : null } : null; })() : null, /* L4 (s28, H16/L17): facing a bet, what the raise runs into (the pick's raise, or the best raise on a call pick) and calling minus raising */ edgeBB: null, close: null, inputs: rows, tipped: null,

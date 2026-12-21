@@ -37,7 +37,7 @@ for (const sp of fxSpots) {
   if (!(sp.toCall > 0) && F.vsCall) ok(r.line.includes(`you beat ${pc(F.vsCall.worse)}%`) && (head.includes(`${pc(F.vsCall.better)}%`) || head.includes(`${pc(F.vsCall.worse)}%`)), 'numbers', `${L}: vsCall not shown: ${r.line}`);
   // every percent printed in the line is a stored fact
   const factText = (F.inputs || []).map(x => `${x.now} ${x.cf}`).join(' ');
-  for (const m of r.line.matchAll(/(\d+(?:\.\d)?)%/g)) ok([F.win, F.need, F.vsCall && F.vsCall.worse, F.vsCall && F.vsCall.better].filter(x => x != null).flatMap(x => [pc(x), Math.round(x * 1000) / 10]).includes(+m[1]) || factText.includes(`${m[1]}%`) || +m[1] === 1, 'numbers', `${L}: ${m[1]}% is not a stored fact: ${r.line}`);
+  for (const m of r.line.matchAll(/(\d+(?:\.\d)?)%/g)) ok([F.win, F.need, F.vsCall && F.vsCall.worse, F.vsCall && F.vsCall.better, F.vsRaise && F.vsRaise.worse, F.vsRaise && F.vsRaise.better].filter(x => x != null).flatMap(x => [pc(x), Math.round(x * 1000) / 10]).concat([F.vsCall, F.vsRaise].filter(V => V && V.worse != null).map(V => 100 - pc(V.worse))).includes(+m[1]) /* L4 (s41): the better share prints as 100 minus the worse */ || factText.includes(`${m[1]}%`) || +m[1] === 1, 'numbers', `${L}: ${m[1]}% is not a stored fact: ${r.line}`);
   // 2/3 what decided it, and BUT IF only from the real flip
   const t = F.close ? null : (F.inputs || []).find(x => x.id === F.tipped), P = ruleParts(r.next);
   const realFlip = t && t.flips && famOf(t.pickCF) !== famOf(sp.pick) && D.flip;
