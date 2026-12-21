@@ -112,7 +112,7 @@ export const ALT_READ = { fish: 'maniac', bigfish: 'maniac', casual: 'maniac', m
 
 // ---- bet size words (B-226: "medium" is for hands only). B-272 (Reasons v2): ONE scale for every screen (the question before he
 // answers, the reason, the rule, the NEXT TIME line, his own bets): a share of the pot BEFORE the bet, named by SIZE_BANDS.
-export const SIZE_BANDS = [[0.2, 'a fifth of the pot'], [0.3, 'a quarter of the pot'], [0.42, 'a third of the pot'], [0.58, 'half the pot'], [0.71, 'two thirds of the pot'], [0.85, 'three quarters of the pot'], [1.1, 'the pot'], [1.6, 'one and a half pots'], [Infinity, 'twice the pot']];
+export const SIZE_BANDS = [[0.2, 'a fifth of the pot'], [0.3, 'a quarter of the pot'], [0.42, 'a third of the pot'], [0.58, 'half the pot'], [0.71, 'two thirds of the pot'], [0.85, 'three quarters of the pot'], [1.1, 'the pot'], [1.35, 'a bit over the pot'], [1.6, 'one and a half pots'], [Infinity, 'twice the pot']];
 export function fracWords(f) { for (const [c, w] of SIZE_BANDS) if (f <= c) return w; return SIZE_BANDS[SIZE_BANDS.length - 1][1]; }
 export function sizeWord(frac) { return frac > 0 ? fracWords(frac) : ''; } // kept for old callers: the same scale
 // a faced bet on the one scale, as a noun phrase: "river bet of half the pot", "pot-size river bet" (street optional)
@@ -262,7 +262,7 @@ function applyFacts(s, D) {
   for (const r of rows) r.real = real(r); // L4: the ledger names a row's flip as a BUT IF only when it passes the same filters
   const tipped = F.tipped ? rows.find(r => r.id === F.tipped) || null : null;
   const close = !!F.close;
-  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better } : null,
+  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better, worseFold: num(F.vsCall.worseFold), betterRaise: num(F.vsCall.betterRaise) } : null,
     edgeBB: num(F.edgeBB), close, later: F.later || null, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null };
   if (D.facts.win != null) D.win = D.facts.win;
   if (D.facing && D.facts.need != null) D.need = D.facts.need;
