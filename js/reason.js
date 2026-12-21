@@ -39,8 +39,27 @@ export const winWords = (w) => (w < 0.01 ? 'you almost never win' : w > 0.99 ? '
 // ---- hand words (B-196 / B-239: the one class list from handclass.js)
 const CLASS_NOUN = { nothing: 'no pair', draw: 'a draw', weak: 'a weak pair', medium: 'one decent pair', strong: 'a strong hand', veryStrong: 'a very strong hand', monster: 'a monster' };
 export const classNoun = (k) => CLASS_NOUN[k] || strengthLabel(k) || 'your hand';
-export function handPhrase(h) {
+const SUIT_W = { h: 'heart', d: 'diamond', c: 'club', s: 'spade' };
+const RK = '23456789TJQKA';
+// L4 (lead item 8, H12/H15/E21/E27): a made monster on a board that makes it weak names the danger, not "a monster"
+export function dangerOf(D) {
+  const b = D && D.board, h = D && D.hand; if (!Array.isArray(b) || !h || h.strength !== 'monster') return '';
+  const F = D.facts || {}, share = D.facing ? D.win : F.vsCall ? F.vsCall.worse : null; if (share == null || share >= 0.65) return '';
+  const cd = (c) => (typeof c === 'number' ? { r: RK[c >> 2], s: 'shdc'[c & 3] } : { r: String(c).slice(0, -1).replace('10', 'T'), s: String(c).slice(-1) });
+  const bb = b.map(cd), n = String(h.name || '').toLowerCase(), sc = {}; for (const c of bb) sc[c.s] = (sc[c.s] || 0) + 1;
+  const [su, cnt] = Object.entries(sc).sort((x, y) => y[1] - x[1])[0] || [];
+  const rv = new Set(); for (const c of bb) { const r = RK.indexOf(c.r); rv.add(r + 1); if (r === 12) rv.add(0); } /* ace plays low too */
+  let four = false; for (let lo = 0; lo <= 9; lo++) { let k = 0; for (let i = 0; i < 5; i++) if (rv.has(lo + i)) k++; if (k >= 4) four = true; }
+  const paired = new Set(bb.map(c => c.r)).size < bb.length;
+  if (/flush/.test(n) && cnt >= 4) return `four ${SUIT_W[su]}s on board: one ${SUIT_W[su]} makes a flush, and higher ones beat yours`;
+  if (/flush|straight/.test(n) && paired) return 'the paired board makes full houses that beat it';
+  if (/straight/.test(n) && cnt >= 3) return `${cnt === 3 ? 'three' : 'four'} ${SUIT_W[su]}s on board: a flush beats it`;
+  if (/straight/.test(n) && four) return 'four to a straight on board: a higher straight beats it';
+  return '';
+}
+export function handPhrase(h, D = null) {
   if (!h || !h.strength) return 'Your hand';
+  { const dg = dangerOf(D); if (dg) return `${cap(String(h.name || '').replace(/\s*\([^)]*\)$/, ''))} (${dg})`; }
   const n = String(h.name || '');
   // a board pair he only kickers: his high card still counts, so never "the board plays" (that means none of his cards do)
   if (h.strength === 'nothing') { const hi = (/^(\w+ high)/i.exec(n) || [])[1]; return h.plays ? `No pair of your own (${hi ? hi.toLowerCase() + '; ' : ''}the pair is the board's)` : `No pair (${n.split(',')[0]})`; }
@@ -106,7 +125,7 @@ function clauseOf(D) {
 }
 function postLine(D) {
   if (D.facts) return factsLine(D);
-  const H = handPhrase(D.hand), st = STREET_W[D.street] || D.street;
+  const H = handPhrase(D.hand, D), st = STREET_W[D.street] || D.street;
   const ctx = D.facing ? `vs ${betDesc(D)}` : `with no bet to you on the ${st}`;
   const mw = D.players >= 3 ? `, ${D.players} players` : '';
   const nums = [];
@@ -265,6 +284,13 @@ export function sizeWhy(D) {
   return V.worse >= sm.worse - 0.05 ? `Bigger than ${g}: about as many worse hands still call (${pc(V.worse)}% vs ${pc(sm.worse)}%), so each call pays more`
     : `Bigger than ${g}: fewer worse hands call (${pc(V.worse)}% vs ${pc(sm.worse)}%), but the ones that do pay enough more`;
 }
+// L4 (lead H04): what a weaker hand does here, from the stored hand row (a real flip to fold one or more classes down)
+function weakerFolds(D) {
+  const h = D.facts && (D.facts.inputs || []).find(r => r.id === 'hand' && r.real && r.pickCF && famOf(r.pickCF) === 'f' && /class(?:es)? down$/.test(String(r.cf)));
+  if (!h) return '';
+  const k = String(h.cf).replace(/,\s*(?:one class|\w+ classes) down$/, '').split(/:\s*/).pop().replace(/^nothing( yet)?$/, 'no pair');
+  return `; with ${k} it would fold`;
+}
 // L4 (lead E1): a clear spot shows how far the hand can move and the answer still holds (the engine's farthest re-ask, row.reach)
 function evenWords(D) {
   const h = D.facts && (D.facts.inputs || []).find(r => r.id === 'hand'); if (!h || !h.reach) return '';
@@ -292,7 +318,7 @@ export function decidesOf(D) {
   const f = famOf(D.pick.key);
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'
     : D.facing && f === 'c' && D.win != null && D.need != null && D.win >= D.need && D.rival && famOf(D.rival.key) === 'r' ? `you win more often than the price asks, and no change we tried makes ${GER[actOf(D.rival.key, D.facing)] || 'raising'} beat calling` /* L4 (E8): a call names its look-alike */
-    : D.facing && f !== 'f' && D.win != null && D.need != null && D.win >= D.need ? 'you win more often than the price asks'
+    : D.facing && f !== 'f' && D.win != null && D.need != null && D.win >= D.need ? `${D.players >= 3 ? `${D.players}-way, ${classNoun(D.hand.strength)} still wins` : 'you win'} more often than the price asks${weakerFolds(D)}`
       : !D.facing && F.vsCall && f === 'c' ? `a bet gets called by hands that beat you ${pc(F.vsCall.better)}% of the time` /* L4 (F note b): name what separates it from a look-alike */
         : !D.facing && F.vsCall && f === 'r' ? `you beat ${pc(F.vsCall.worse)}% of the hands that call your bet`
           : `every change we tried kept ${P} on top`;
@@ -301,7 +327,7 @@ export function decidesOf(D) {
   return { kind: 'none', head: 'Why', card: `Nothing nearby changes this: ${why}.${tail}`, text: `Nothing nearby changes this: ${why}.${tail}`, lean };
 }
 function factsLine(D) {
-  const H = handPhrase(D.hand), st = STREET_W[D.street] || D.street;
+  const H = handPhrase(D.hand, D), st = STREET_W[D.street] || D.street;
   const ctx = D.facing ? `vs ${betDesc(D)}` : `with no bet to you on the ${st}`;
   const mw = D.players >= 3 ? `, ${D.players} players` : '';
   const nums = numbersWords(D), dc = decidesOf(D);
@@ -633,7 +659,7 @@ function whyRows(D, r, cards = null) {
     const tail = preTail(D); if (tail) out.push(row('Because', escH(cap(tail.replace(/, so \w[\w-]*$/, '')))));
     if (D.freq != null && D.freq < 0.85) out.push(row('Close', 'the other play is about as good'));
   } else {
-    out.push(row('Hand', `${cc}<span class="kw-hand">${escH(handPhrase(D.hand))}</span>`));
+    out.push(row('Hand', `${cc}<span class="kw-hand">${escH(handPhrase(D.hand, D))}</span>`));
     const st = STREET_W[D.street] || D.street;
     const spot = D.facing ? cap(betDesc(D)) : `No bet to you on the ${st}`;
     // the call's size in BB, so a big cost on a "half-pot" bet adds up (a pot grown by callers makes half-pot a lot of chips)
@@ -659,7 +685,7 @@ function factsRows(D, out) {
   const rr = D.readRow, tid = D.facts.real && D.facts.tipped ? D.facts.tipped.id : null;
   void rr; void tid; // L4 (first screen within ~60px of before): the read waits behind More (ledger) unless it is the Decides row
   const F = D.facts;
-  if (D.facing && D.need != null && D.win != null) { const lw = laterWords(D); out.push(row('Odds', oddsLine(D.win, D.need) + (lw ? `<br><span class="sc-later" data-later>${escH(cap(lw.replace(/^but /, '')))}.</span>` : ''))); }
+  if (D.facing && D.need != null && D.win != null) { const lw = laterWords(D); out.push(row('Odds', oddsLine(D.win, D.need) + (lw ? `<br><span class="sc-later" data-later>${escH(cap(lw.replace(/^but /, '')))}${D.facts.later && Math.abs(D.facts.later.laterBB) >= 0.1 ? ` (about ${b1(Math.abs(D.facts.later.laterBB))} BB ${D.facts.later.laterBB > 0 ? 'more' : 'less'} than the bare price)` : ''}.</span>` : ''))); }
   else if (D.facing && D.need != null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
   else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>${sizeWhy(D) ? `<br><span class="sc-later" data-size-why>${escH(sizeWhy(D))}.</span>` : ''}${betWhy(D) ? `<br><span class="sc-later" data-bet-why>${escH(cap(betWhy(D).replace(/^but /, '').replace(/ times in 10$/, ' in 10').replace(/ of the hands you beat fold to a bet$/, ' worse hands fold')))}.</span>` : ''}`));
   else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
@@ -760,7 +786,7 @@ export function lookAtHTML(sp) {
   if (!D || D.kind !== 'post') return '';
   const chips = [];
   const hi = D.hand.strength === 'nothing' ? (/^(\w+ high)/i.exec(String(D.hand.name || '')) || [])[1] : null;
-  const hw = hi ? `no pair (${hi.toLowerCase()})` : D.hand.strength === 'draw' ? handPhrase(D.hand).toLowerCase() : classNoun(D.hand.strength);
+  const hw = hi ? `no pair (${hi.toLowerCase()})` : D.hand.strength === 'draw' ? handPhrase(D.hand, D).toLowerCase() : classNoun(D.hand.strength);
   chips.push(`<span class="la-chip" data-la="hand"><small>You have</small> <b class="kw-hand">${escH(hw)}</b></span>`);
   if (D.facing && D.need != null) chips.push(`<span class="la-chip" data-la="price"><small>To call you need</small> <b>${pc(D.need)}%</b></span>`);
   // B-275: the count only. "someone often has it" argued against every bet pick multiway; what the count does here is in the reveal

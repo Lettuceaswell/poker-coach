@@ -172,7 +172,7 @@ function decidePost(s) {
   const readDecides = !!(readFlip || s.readSensitive || sensFlip);
   const strength = hand.strength;
   const si = STRENGTH_KEYS.indexOf(strength);
-  const D = { kind: 'post', answer: s.answer || 'table', street: s.street, hand, win, need, faceFrac, toCall: facing ? s.toCall : null, betFrac, mustWork, read, players: s.nPlayers, facing,
+  const D = { kind: 'post', answer: s.answer || 'table', street: s.street, board: Array.isArray(s.board) ? s.board : null, hand, win, need, faceFrac, toCall: facing ? s.toCall : null, betFrac, mustWork, read, players: s.nPlayers, facing,
     pick: { key: pk.key, act: pickAct, label: pk.label, bb: pk.bb },
     rival: rival ? { key: rival.key, act: actOf(rival.key, facing), label: rival.label, bb: rival.bb } : null,
     edgeBB: rival ? pk.bb - rival.bb : null, // unrounded: one rounding, at the words
@@ -274,6 +274,13 @@ function applyFacts(s, D) {
   D.readShown = D.readDecides;
   D.readRow = rows.find(r => r.id === 'read') || null;
   D.rules = D.rules.filter(id => /^price\./.test(id)); // the only rule tags that are arithmetic on this spot's numbers
+  // L4 (lead E3): the habit card agrees with the numbers line: the plain price rule only when the price alone gives the pick;
+  // when later streets decide (win and need on the other side, or a tie in whole percents), the later-streets rule
+  if (D.facing && D.win != null && D.need != null && D.rules.length) {
+    const pw = Math.round(D.win * 100), pn = Math.round(D.need * 100), pf = famOf(D.pick.key);
+    const plain = pf === 'f' ? pw < pn : pf === 'c' ? pw > pn : true;
+    if (pf !== 'r') D.rules = [plain ? (pf === 'f' ? 'price.fold' : 'price.call') : 'price.later'];
+  }
 }
 
 function flipCandidates(s, D, x) { // every boundary in order of preference; pickFlip keeps the first teachable one
