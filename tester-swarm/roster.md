@@ -126,7 +126,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 | 01 | 5 | major | 1 | yes | Fed 6 of 9 pinned items; light-call leak slot missing (B-058) |
 | 02 | 5 | major | 0 | yes | Promoted: fed 7 pinned items (light-call closes by folding, close unreachable, moving before, orbit review absent at ClubWPT) |
 | 03 | 1 | major | 0 | yes | Fish rules stated as laws; Ladder ends at "call maniacs"; no Balanced postflop record at ClubWPT |
-
+| 04 | 2 | major | 0 | yes | Contradiction hunter on real profile; stack-depth flip (B-267) |
 
 ### T10 · Nate, 31 · Competent · Enthusiastic (domain: ClubWPT Gold grinder)
 **Bio:** Plays ClubWPT Gold 8-handed loose tables most nights, wins preflop, bleeds postflop against calling stations and maniacs. Wants this app to fix that.
@@ -140,7 +140,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 | 01 | 2 | major | 0 | yes | Close-grade bug, bluffing stations pick, multiway turns ungraded |
 | 02 | 5 | major | 0 | yes | Promoted: bot turn-fold wall (40k-hand sim, B-096), uncounted mistakes (B-099), Progress headline |
 | 03 | 2 | major | 0 | yes | Closed-leak rule fined on a draw (implied odds); "Both agree" at different sizes; no win rate |
-
+| 04 | 2 | major | 0 | yes | Fixed-it on non-twins (B-268); reached day +8 |
 
 ### T11 · Dr. Okafor, 47 · Competent · Methodical (domain: learning scientist)
 **Bio:** Cognitive psychologist who studies skill acquisition; plays poker as a hobby; knows retrieval practice, spacing, interleaving, calibration, feedback timing.
@@ -194,6 +194,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 **Track record:**
 | Round | Unique | Top severity | False pos | In character | Note |
 |---|---|---|---|---|---|
+| 04 | 2 | major | 1 partial | yes | Read % never used; back-solved win % |
 
 ### T18 · Dmitri, 39 · Field veteran · Skeptical (domain: ex-solver engineer turned product lead) — added Round 03 (Levi's request)
 **Bio:** Years on the engine team of a commercial solver (game trees, CFR, abstraction, bet-size menus), then its product side, watching which outputs users learned from and which they misread.
@@ -205,7 +206,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 | Round | Unique | Top severity | False pos | In character | Note |
 |---|---|---|---|---|---|
 | 03 | 10 | major | 0 | yes | Provenance map; Balanced grades by frequency not cost; one-size Balanced tree; labels over-claim |
-
+| 04 | 6 | major | 0 | yes | RC1: engine facts dropped at build-club-drills.js:205 |
 
 ### T15 · Duane, 45 · Novice · Impatient (the core user: low-IQ losing rec) — added Round 03
 **Bio:** Knows the rules, plays $0.05/0.10 on ClubWPT Gold most nights and loses. Reads at about a 6th-grade level, no pot-odds math, plays on feel, calls too much.
@@ -228,6 +229,7 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 | Round | Unique | Top severity | False pos | In character | Note |
 |---|---|---|---|---|---|
 | 03 | 2 | major | 0 | yes | Depth table; floor never taught (B-232); sizing taught three ways; MDF vs rung 1 |
+| 04 | 4 | major | 0 | yes | Takeaway catalogue; deciding-input map |
 
 ### T16 · Bea, 55 · Competent · Methodical (domain: adult-literacy teacher and plain-language editor) — added Round 03
 **Bio:** Teaches adults who read at a 4th–6th-grade level and edits government forms into plain language.
@@ -240,6 +242,24 @@ Round 02: 22 persona runs + 2 probes (T00-T idle timing, T00-R regression sweep)
 |---|---|---|---|---|---|
 | 03 | 8 | major | 0 | yes | Wave-2: words with two jobs (range, close, lost); question coverage table; 35-word list |
 
+
+### T19 · Jess, 30 · Competent · Methodical (domain: solver-vibes learner, Levi's mirror) — added Round 04
+**Bio:** 50NL online reg, about break-even; two years of GTO Wizard; can often guess the solver's answer but can't say why.
+**Lens:** Rule transfer: does the rule from one reveal survive the next spot, and does the app say why when it breaks?
+**Mission (Round 05):** Re-run the rule-transfer test on the rebuilt reasons; baseline R4 = 16/21 held, 3 silent breaks.
+**Model:** opus
+| Round | Unique | Top severity | False pos | In character | Note |
+|---|---|---|---|---|---|
+| 04 | 3 | major | 0 | yes | Rulebook scorecard; 22/22 BUT IFs name only hand class |
+
+### T20 · Hal, 46 · Field veteran · Methodical (domain: strategy author, factor ledger) — added Round 04
+**Bio:** Former mid/high-stakes pro, now writes and coaches by breaking solver decisions into their drivers.
+**Lens:** Factor ledger per spot; can a student rebuild the decision from the reason alone (0–5)?
+**Mission (Round 05):** Same ledger and 0–5 grade on the rebuilt reasons; baseline R4 mean 1.8 (2.4 facing, 1.0 checked-to).
+**Model:** opus
+| Round | Unique | Top severity | False pos | In character | Note |
+|---|---|---|---|---|---|
+| 04 | 4 | major | 0 | yes | Nut gutshot ignored; four-flush; ledger idea → B-263 |
 
 ## Retired
 (none)

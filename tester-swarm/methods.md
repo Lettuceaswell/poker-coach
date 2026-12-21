@@ -1,6 +1,6 @@
 # Tester Swarm — Methods
 
-**Interaction mode:** live · **Last updated:** Round 03 retro (2026-12-09)
+**Interaction mode:** live · **Last updated:** Round 04 retro (2026-12-20)
 
 ## Setup checklist (lead, every test round, in this order)
 1. Start the server once: `python3 -m http.server 8765 --bind 127.0.0.1` from the project root, in the background. Check `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/` returns 200.
@@ -45,6 +45,9 @@ Screen map: `node tester-swarm/kit/map.mjs <dir>`.
 | **Wave-2 log mining** (new R3) | analysts (opus, no browser) | Experts read every wave-1 think-aloud log + screenshots for wrong takeaways and unanswered questions | R3: T16 8 and T11 root causes; highest unique counts |
 | **Frozen snapshot on own port** (new R3) | lead | `git worktree add --detach ../poker-swarmN <live sha>`, copy data/*.bin *.vis, serve on its own port via systemd-run, `KIT_ORIGIN=` in every command | R3: no clash with a live editing session |
 | **Pre-declared headline gaps** (new R3) | lead | Name the known headline gaps in the brief so testers file moments, not the headline | R3: 1 repeat in 212 |
+| **Real-profile copy** (new R4) | all live | Copy Levi's synced profile (`~/.local/share/poker-sync/profiles/<user>/current.json` → its `stores`, values stringified, minus debug keys) into each tester's work dir; `startDays: 1` for a fresh Today | R4: every finding was on his own drills |
+| **Reason log + rule transfer** (new R4) | live | Verbatim reason per spot, teach-back, inputs ledger; predict the next spot from collected rules only | R4: Jess 16/21 held, 3 silent breaks |
+| **Corpus via the app's own code** (new R4) | analysts | Dump the baked drill pool to corpus.jsonl and re-run the app's reason code on every spot; count contradiction classes | R4: T18 RC table, root cause in one pass |
 
 ## Dropped
 | Method | Dropped | Why |

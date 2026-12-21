@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tester Swarm Round 04: are the reasons clear?</title>
+<style>
+:root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#78716c;--border:#e7e5e4;--accent:#2563eb;--good:#16a34a;--warn:#d97706;--bad:#dc2626;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0a09;--surface:#1c1917;--text:#f5f5f4;--muted:#a8a29e;--border:#292524;--accent:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1100px;margin:0 auto;padding:32px 20px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0;border-left:2px solid transparent;padding-left:10px}
+nav.toc a.active,nav.toc a:hover{color:var(--accent);border-color:var(--accent)}
+main{max-width:760px}
+@media (max-width:800px){.layout{grid-template-columns:1fr;gap:16px}nav.toc{position:static}}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:32px}
+.hero .date{color:var(--muted);font-size:14px}
+.hero h1{margin:4px 0 12px;font-size:30px;line-height:1.2}
+.bottom-line{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:20px}
+.stat{border:1px solid var(--border);border-radius:10px;padding:14px}
+.stat .v{font-size:26px;font-weight:700}
+.stat .l{color:var(--muted);font-size:13px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+section{margin:40px 0;scroll-margin-top:20px}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 6px}
+.callout{border-left:4px solid var(--accent);background:var(--surface);padding:14px 18px;border-radius:8px;margin:16px 0}
+.callout.risk{border-color:var(--bad)}.callout.decision{border-color:var(--warn)}
+.callout b:first-child{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{cursor:pointer;user-select:none;color:var(--muted);font-weight:600}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.chart{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin:12px 0}
+.chart-title{font-weight:600;font-size:14px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:14px 0;border-bottom:1px solid var(--border)}
+.row .what{flex:1 1 260px}
+.row .what small{color:var(--muted);display:block}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg label{padding:8px 12px;cursor:pointer;font-size:14px;min-height:40px;display:flex;align-items:center;border-right:1px solid var(--border)}
+.seg label:last-child{border-right:0}
+.seg input{display:none}.seg label:has(input:checked){background:var(--accent);color:#fff}
+textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.respond{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--border);padding:12px 0;display:flex;gap:12px;align-items:center}
+.respond button{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+.respond .hint{color:var(--muted);font-size:13px}
+blockquote{margin:12px 0;padding:10px 16px;border-left:3px solid var(--border);color:var(--text);background:var(--surface);border-radius:6px}
+blockquote cite{display:block;color:var(--muted);font-size:13px;font-style:normal;margin-top:4px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc"></nav>
+<main>
+
+<header class="hero">
+  <div class="date">2026-12-20 · Tester Swarm Round 04 · Read + Decide</div>
+  <h1>Are the reasons clear? Not yet, and now we know exactly why.</h1>
+  <p class="bottom-line">Seven experienced players went through your own Today drills (a copy of your phone's data). Every spot has a reason, but the reasons often contradict each other and almost never name the thing that decided the spot. <b>One cause explains most of it.</b> Below: 10 calls for you, each with my pick already set. Change what you disagree with, then hit Copy.</p>
+  <div class="stats">
+    <div class="stat"><div class="v bad">1.8 / 5</div><div class="l">Could a student rebuild the decision from the reason? (Hal, 16 spots)</div></div>
+    <div class="stat"><div class="v warn">3 of 21</div><div class="l">Rules that broke with no word why (Jess's rule test)</div></div>
+    <div class="stat"><div class="v bad">0 of 679</div><div class="l">Drill reasons that tell you your winning chance</div></div>
+    <div class="stat"><div class="v">10</div><div class="l">Calls for you · 11 clear bugs queued · 0 fixed</div></div>
+  </div>
+</header>
+
+<section id="verdict">
+  <h2>The verdict</h2>
+  <p><b>Is the reason always there?</b> <span class="good">Yes.</span> Every spot shows a reason, the price, a NEXT TIME rule and the BB for each play. All seven testers liked the option table.</p>
+  <p><b>Do the reasons contradict each other?</b> <span class="bad">Yes, and the same ones every time.</span> All five players found these independently:</p>
+  <ol>
+    <li>The read says <i>calling station</i>, and the reason right below says <i>"worse hands rarely call a bet"</i>. That pairing appears on 36 spots in the pool.</li>
+    <li>The BUT IF line moves. In the same kind of spot it says "top pair good kicker → call" one time and "one decent pair → call" the next. It even moves between a spot you missed and the review spot that's supposed to retest it.</li>
+    <li>Back-to-back habit lines say opposite things: "loose players bet <i>real</i> hands" and then "loose players bet <i>weak</i> hands".</li>
+    <li>The same pair against the same maniac is a call heads-up and a fold three-handed. Neither reason mentions the player who called in between, and that player is what flipped it.</li>
+  </ol>
+  <p><b>Do they mislead?</b> <span class="bad">Yes.</span> Jess kept a rulebook from the reveals. 16 of her 21 predictions held and 5 broke, 3 of them with no explanation. All 22 BUT IF lines named only her hand strength. What actually flipped the answer each time was the number of players, the street, the board or the bettor's style.</p>
+
+  <div class="callout risk"><b>The one cause</b>
+  For every drill spot, the engine already works out your winning chance, what happens if the player is a different type, and what happens if the table folds more. <b>The drill builder throws all of that away</b> and keeps only the finished sentence. Every reason you see is then rebuilt from two things: your hand strength and the price. That's why the "because" just repeats the answer, and why the BUT IF is always "a hand one step stronger or weaker than yours". The four inputs that actually decide the spot (an overcaller, the street, stack depth, a four-flush board) never reach the words. Your "inputs 1 to 9 vs input 10" idea can't appear because the inputs aren't there.
+  <br><small class="pill">tools/build-club-drills.js:205 · js/postflop/poolbr.js:1459 · js/decider.js:139, 161-172, 229-253: checked by me</small></div>
+</section>
+
+<section id="inputs">
+  <h2>What actually decides spots vs what the app says</h2>
+  <p>Coach Ortiz mapped which inputs flip the answer in your drill pool. After hand strength, in order:</p>
+  <div class="table-wrap"><table class="sortable">
+    <thead><tr><th>Input</th><th>How much it decides</th><th>Named in reasons</th></tr></thead>
+    <tbody>
+      <tr><td>Hand strength</td><td>Most</td><td class="good">Every spot</td></tr>
+      <tr><td>Number of players / someone calling in front of you</td><td>Strong. Multiway river one pair: 45 of 45 fold</td><td class="warn">Only as a hint chip, often in the wrong place</td></tr>
+      <tr><td>Bet size</td><td>Strong</td><td class="warn">Yes, but in 4 different size scales that disagree</td></tr>
+      <tr><td>Street</td><td>Strong. A weak pair at the same price folds the river but calls the flop</td><td class="bad">Never as the reason</td></tr>
+      <tr><td>Stack depth (stack vs pot)</td><td>Decides many checked-to-you rivers. 213 spots are very shallow</td><td class="bad">0 times</td></tr>
+      <tr><td>Who bet, and whether he's passive</td><td>A passive player leading is strength</td><td class="bad">Never; he gets the "maniac" story</td></tr>
+      <tr><td>Four-flush board</td><td>Decides 23 river spots, and all 24 monster checks</td><td class="bad">0 times</td></tr>
+      <tr><td>Price ("you need 23%")</td><td>Weakest: prices bunch at 20–34%</td><td class="good">Every time</td></tr>
+      <tr><td>Your winning chance</td><td>Price only means something next to it</td><td class="bad">0 times</td></tr>
+    </tbody></table></div>
+
+  <div class="chart"><div class="chart-title">Contradictions across all 679 drill spots (spots affected)</div>
+  <div data-bar='{"labels":["Same spot, different BUT IF","Unsure read says \"loose & passive\" over a maniac/regular read","Fold cheaper, call dearer, same hand (pairs)","Station read under \"rarely call\"","Bet size word one class too small","BUT IF names a weaker hand than yours"],"values":[404,228,199,36,35,24]}'></div></div>
+</section>
+
+<section id="decide">
+  <h2>Your calls (10)</h2>
+  <p>My pick is pre-selected. Touch only what you disagree with.</p>
+
+  <div class="row"><div class="what"><b>1 · Keep the engine's work with every drill</b> <span class="pill">B-261</span><small>Store your winning chance, the "if he's a different type" result and the "if they fold more" result with each spot. This needs one overnight re-price of the pool. Every other fix below depends on it.</small></div>
+  <div class="seg"><label><input type="radio" name="d1" data-key="B-261" value="yes" checked>Yes, next re-price</label><label><input type="radio" name="d1" data-key="B-261" value="win-only">Winning chance only</label><label><input type="radio" name="d1" data-key="B-261" value="no">No</label></div></div>
+
+  <div class="row"><div class="what"><b>2 · Show your winning chance next to the price</b> <span class="pill">B-262</span><small>"You need 23%, you have about 15%: fold." Ray had to work this out backwards from the BB.</small></div>
+  <div class="seg"><label><input type="radio" name="d2" data-key="B-262" value="always" checked>Always</label><label><input type="radio" name="d2" data-key="B-262" value="more">Behind More</label><label><input type="radio" name="d2" data-key="B-262" value="no">No</label></div></div>
+
+  <div class="row"><div class="what"><b>3 · How the reason says what tipped it (your core ask)</b> <span class="pill">B-263</span><small>
+  A: one line naming the deciding input, e.g. "the caller behind you turns this into a fold", with the full list of inputs behind More.<br>
+  B: the full list up front: 6–8 inputs, an arrow for each, one marked "this tipped it".<br>
+  C: compare with the look-alike spot: "vs the spot it looks like, the difference is the four-flush".</small></div>
+  <div class="seg"><label><input type="radio" name="d3" data-key="B-263" value="A" checked>A</label><label><input type="radio" name="d3" data-key="B-263" value="B">B</label><label><input type="radio" name="d3" data-key="B-263" value="C">C</label><label><input type="radio" name="d3" data-key="B-263" value="A+C">A + C</label></div></div>
+
+  <div class="row"><div class="what"><b>4 · Where the BUT IF line comes from</b> <span class="pill">B-264</span><small>Mine: only the real flip the engine found, on any input (players, street, stack, board, read). If nothing flips it, show no BUT IF. Today it's a hand one step from yours, which is why it keeps moving.</small></div>
+  <div class="seg"><label><input type="radio" name="d4" data-key="B-264" value="real-flip" checked>Real flip only</label><label><input type="radio" name="d4" data-key="B-264" value="fix-ladder">Keep hand ladder, make it consistent</label><label><input type="radio" name="d4" data-key="B-264" value="drop">Drop BUT IF</label></div></div>
+
+  <div class="row"><div class="what"><b>5 · Coin-flip spots stop teaching hard rules</b> <span class="pill">B-265</span><small>A +0.1 BB call is shown as "DO CALL, call 100%". Mine: under about 1 BB, say "either is fine, tiny edge" with no DO or BUT IF. Ortiz found coin flips cause most of the contradictions.</small></div>
+  <div class="seg"><label><input type="radio" name="d5" data-key="B-265" value="no-rule" checked>No rule when tiny</label><label><input type="radio" name="d5" data-key="B-265" value="label">Keep rule, add "close"</label><label><input type="radio" name="d5" data-key="B-265" value="asis">As now</label></div></div>
+
+  <div class="row"><div class="what"><b>6 · Habit lines and hint slogans</b> <span class="pill">B-266</span><small>They're written once per leak type, so opposite morals land under the same tag. Mine: build them from this spot's answer and its real cause.</small></div>
+  <div class="seg"><label><input type="radio" name="d6" data-key="B-266" value="from-spot" checked>From this spot</label><label><input type="radio" name="d6" data-key="B-266" value="delete">Delete them</label><label><input type="radio" name="d6" data-key="B-266" value="trim">Keep, drop the opposite ones</label></div></div>
+
+  <div class="row"><div class="what"><b>7 · Which inputs the reasons must be able to name</b> <span class="pill">B-267</span><small>Ortiz's list: players and overcallers, bet size, street, stack depth, who bet and whether he's passive, flush and straight boards, draws.</small></div>
+  <div class="seg"><label><input type="radio" name="d7" data-key="B-267" value="full" checked>Full list</label><label><input type="radio" name="d7" data-key="B-267" value="first3">Players + street + stack first</label><label><input type="radio" name="d7" data-key="B-267" value="via-263">Let #3 decide</label></div></div>
+
+  <div class="row"><div class="what"><b>8 · "Fixed it" only on a real retest</b> <span class="pill">B-268</span><small>Nate got "Fixed it" when a passive player's lead came back as a maniac's, and when a 3% price came back as 21%. Mine: the review spot must match the street, player count, bettor type and price range, or there's no "Fixed it".</small></div>
+  <div class="seg"><label><input type="radio" name="d8" data-key="B-268" value="strict" checked>Strict twin</label><label><input type="radio" name="d8" data-key="B-268" value="label">Same leak + "similar" label</label></div></div>
+
+  <div class="row"><div class="what"><b>9 · "Depends on the table" vs the reason</b> <span class="pill">B-269</span><small>On 238 spots the amber "depends on the table" says the read matters while the reason acts as if it doesn't. It also bends the grade words: an 8 BB gap is "not a miss" and a 4.6 BB gap is a "big mistake". Mine: amber only when the engine shows the read really flips it, and the amber line says why.</small></div>
+  <div class="seg"><label><input type="radio" name="d9" data-key="B-269" value="one-source" checked>Amber only on real read flips</label><label><input type="radio" name="d9" data-key="B-269" value="drop">Drop that layer</label><label><input type="radio" name="d9" data-key="B-269" value="asis">As now</label></div></div>
+
+  <div class="row"><div class="what"><b>10 · What an unsure read says</b> <span class="pill">B-270</span><small>"A guess: play him as the table average (loose and passive)" shows up under maniac and regular reads (228 spots). Mine: "Not sure yet: maniac 4 in 10, regular 3 in 10. The answer holds either way" (or "flips if he's a regular").</small></div>
+  <div class="seg"><label><input type="radio" name="d10" data-key="B-270" value="split" checked>Show the split</label><label><input type="radio" name="d10" data-key="B-270" value="drop">Just drop the line</label></div></div>
+
+  <p style="margin-top:16px"><textarea data-key="notes" rows="3" placeholder="Anything else? e.g. 'fix the 11 clear bugs too', or a different idea for #3"></textarea></p>
+</section>
+
+<section id="bugs">
+  <h2>11 clear bugs, queued (not fixed)</h2>
+  <p>No judgment needed on these. They sit in the backlog for a fix session.</p>
+  <div class="table-wrap"><table class="sortable">
+    <thead><tr><th>ID</th><th>Bug</th><th>Testers</th></tr></thead>
+    <tbody>
+    <tr><td>B-271</td><td>The bet you face is measured as if the callers' chips were already in the pot, so a 76% bet reads "half-pot" (35 spots)</td><td>4</td></tr>
+    <tr><td>B-272</td><td>Four different size scales: "big" in the question, "half-pot" in the reason, "bet big" in NEXT TIME</td><td>4</td></tr>
+    <tr><td>B-273</td><td>"(the bettor)" tag on a player who never bet</td><td>4</td></tr>
+    <tr><td>B-274</td><td>BUT IF names a hand weaker than yours (24); "you hold nothing → fold" on a pair plus flush draw (16)</td><td>4</td></tr>
+    <tr><td>B-275</td><td>"3 players: someone often has it" shown on bet answers and full houses (87 spots)</td><td>4</td></tr>
+    <tr><td>B-276</td><td>The read's evidence is the very bet you're answering ("maniac, mostly from betting the river")</td><td>5</td></tr>
+    <tr><td>B-277</td><td>The end screen lists a "Not a miss" under WHAT YOU MISSED</td><td>3</td></tr>
+    <tr><td>B-278</td><td>"Fixed it (+X BB)" doesn't match the spot's own BB</td><td>3</td></tr>
+    <tr><td>B-279</td><td>An unscored practice return still adds to the "right" counter</td><td>1</td></tr>
+    <tr><td>B-280</td><td>"Fine, within 0.5 BB" next to a 0.6 BB gap</td><td>1</td></tr>
+    <tr><td>B-281</td><td>Reopening the app mid-session deals a different spot for a practice return</td><td>2</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="voices">
+  <h2>In their words</h2>
+  <blockquote>"It tells you what to do and roughly how much it's worth every time, but the BUT IF rules move from spot to spot and never name the thing that actually flipped it. I came out with five rules that broke without warning, which is the same 'learning by vibes' I came in with."<cite>Jess, solver-vibes learner (your mirror)</cite></blockquote>
+  <blockquote>"Same maniac, same hand, same three bets. Item 1 says 'even a maniac has a real hand', item 2 says 'a maniac bets with many weak hands'. What decided item 1 was the calling station behind me, and nobody said so. The only way I learned anything was working out my winning chance from the BB."<cite>Ray, stats grinder</cite></blockquote>
+  <blockquote>"It's honest about prices and the option table is great, but the words are canned per hand type. Near-identical spots with opposite answers get opposite lessons, and the thing that flipped it (an overcall, the stack, the street, his checked range) is almost never said."<cite>Vic, veteran coach</cite></blockquote>
+  <blockquote>"A four-flush board is never mentioned. I folded top pair weak kicker on the turn, and the BUT IF told me to call with a good kicker. The next day the same hand strength on a four-flush river is a call. Neither reason names the flush."<cite>Hal, strategy author</cite></blockquote>
+  <blockquote>"The engine does the real work, and the drill pipeline drops all of it. The 'because' and the BUT IF just restate the answer instead of saying what decided it."<cite>Dmitri, ex-solver engineer</cite></blockquote>
+</section>
+
+<section id="appendix">
+  <h2>Round details</h2>
+  <details><summary>Who went, and what each found</summary>
+  <div class="table-wrap"><table class="sortable">
+    <thead><tr><th>Tester</th><th>Role</th><th>Spots</th><th>Findings</th><th>Signature find</th></tr></thead>
+    <tbody>
+    <tr><td>Vic</td><td>Skeptical veteran coach</td><td>17</td><td>16</td><td>Stack depth flips "check" to "jam" and is never named</td></tr>
+    <tr><td>Nate</td><td>ClubWPT Gold grinder</td><td>36 (4 days)</td><td>19</td><td>"Fixed it" on spots that don't retest the miss</td></tr>
+    <tr><td>Ray</td><td>Stats grinder</td><td>19</td><td>23</td><td>The read's 7-in-10 never changes the words</td></tr>
+    <tr><td>Jess (new)</td><td>Solver-vibes learner</td><td>23</td><td>20</td><td>Rule test: 16/21 held, 3 silent breaks</td></tr>
+    <tr><td>Hal (new)</td><td>Strategy author</td><td>16</td><td>23</td><td>Rebuild-from-reason grade 1.8/5</td></tr>
+    <tr><td>Dmitri</td><td>Ex-solver engineer (analyst)</td><td>679 (pool)</td><td>12</td><td>The engine's work is thrown away before the reason is written</td></tr>
+    <tr><td>Ortiz</td><td>Coach (analyst)</td><td>679 (pool)</td><td>17</td><td>30 takeaways, 12 opposite-rule pairs, the deciding-input map</td></tr>
+    </tbody></table></div></details>
+  <details><summary>Method and cost</summary>
+  <p>Frozen copy of the live app (396585d3) on its own port. Each player loaded a copy of your synced profile, so Today served your top leak, your rating band and your review spots. Your file was never touched. Days +1 to +8 by moving the clock. 127 findings (66 major, 42 minor, 19 idea) plus 137 "other observations" lines, deduped into 21 backlog items. All 7 testers ran on Opus. About 316 tool calls. Nothing in the app was changed.</p>
+  <p>Files: <code>tester-swarm/rounds/round-04/</code> (triage.md, retro.md, findings/, corpus.jsonl) and <code>tester-swarm/backlog.md</code> (B-261…B-282).</p></details>
+  <details><summary>Next round</summary><p>Once #1, #3 and #4 ship, re-run this exact round on your real profile. The before numbers to beat are Jess's 16/21 with 3 silent breaks, Hal's 1.8/5, and Dmitri's contradiction counts over the 679 spots.</p></details>
+</section>
+
+<div class="respond"><button id="respondBtn">Copy my response</button><span class="hint">Paste it back into the chat.</span></div>
+</main>
+</div>
+<script>
+try{const toc=document.getElementById('toc'),secs=[...document.querySelectorAll('main section[id]')];
+  secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.querySelector('h2').textContent;toc.appendChild(a)});
+  const links=[...toc.querySelectorAll('a')];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('active',l.hash==='#'+e.target.id))}),{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(s=>io.observe(s));}catch(e){}
+try{document.querySelectorAll('table.sortable th').forEach((th,i)=>th.addEventListener('click',()=>{
+    const tb=th.closest('table').tBodies[0],rows=[...tb.rows],asc=th.dataset.asc!=='1';th.dataset.asc=asc?'1':'0';
+    rows.sort((a,b)=>{const x=a.cells[i].textContent.trim(),y=b.cells[i].textContent.trim(),nx=parseFloat(x),ny=parseFloat(y);
+      const c=(!isNaN(nx)&&!isNaN(ny))?nx-ny:x.localeCompare(y);return asc?c:-c});rows.forEach(r=>tb.appendChild(r));}));}catch(e){}
+try{document.querySelectorAll('[data-bar]').forEach(el=>{const d=JSON.parse(el.dataset.bar),m=Math.max(...d.values),h=26,g=10,w=0;
+    el.innerHTML=`<svg viewBox="0 0 400 ${d.values.length*(h*2+g)}" width="100%" role="img">`+d.values.map((v,i)=>{const y=i*(h*2+g);
+    return `<text x="0" y="${y+16}" font-size="12" fill="currentColor">${d.labels[i]}</text><rect x="0" y="${y+22}" width="${(v/m)*330}" height="${h-6}" rx="4" fill="var(--accent)"/><text x="${(v/m)*330+6}" y="${y+37}" font-size="12" fill="currentColor">${v}</text>`}).join('')+'</svg>';});}catch(e){}
+try{document.getElementById('respondBtn').addEventListener('click',e=>{
+    const out={};document.querySelectorAll('[data-key]').forEach(el=>{if(el.type==='radio'&&!el.checked)return;out[el.dataset.key]=el.value;});
+    const summary=Object.entries(out).filter(([k,v])=>v).map(([k,v])=>k+': '+v).join(' | ');
+    const text='RESPONSE to "'+document.title+'"\n'+summary+'\n\n'+JSON.stringify(out,null,2);
+    navigator.clipboard.writeText(text).then(()=>{e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy my response',1500)});});}catch(e){}
+</script>
+</body>
+</html>
