@@ -435,13 +435,17 @@ export function ledgerHTML(r) {
     const flip = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips), real = flip && x.real !== false;
     const w = rowWords(D, x), toA = escH(actOf(x.pickCF || D.pick.key, D.facing));
     // L4 (lead E3): the pick's margin inside the changed spot (engine cfMargin, mean over seeds); no number when it is bigger than the pot
-    const left0 = x.cfMargin != null ? x.cfMargin : null, left = left0 != null && D.potBB && Math.abs(left0) > D.potBB ? null : left0;
+    const left00 = x.cfMargin != null ? x.cfMargin : null, left0 = left00, left1 = left0 != null && D.potBB && Math.abs(left0) > D.potBB ? null : left0;
+    // L4 (s24, E08): a different player type changes what both plays are worth; a gap bigger than this spot's pot minus the pick's value
+    // (the most a bet could add here) would read as impossible, so it is not printed and the line says why
+    const wide = ['read', 'reg', 'fold'].includes(x.id) && left1 != null && left1 < 0 && D.pick && D.pick.bb != null && D.potBB && -left1 > Math.max(0, D.potBB - D.pick.bb) + 0.5;
+    const left = wide ? null : left1;
     const by = (v) => (v != null && v >= 0.3 ? `, by about ${b1(v)} BB` : '');
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
       : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}.` : ''}${stackNote(D, x)}`
         : flip && !real ? `${escH(cap(w.nowW))}.` /* L4 (lead s21-1): a flip the filters reject names only the fact, no change and no verdict (the gauge's ledger keeps one row per input) */
-        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
+        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${wide ? '; that player type changes what every play is worth, so no BB gap is shown' : by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
             : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 && x.id !== 'size' ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;
     const dg = x.id === 'hand' ? dangerOf(D) : ''; /* L4 (s19, H15): the hand row says the board danger that drives his share */
