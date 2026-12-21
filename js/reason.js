@@ -230,7 +230,8 @@ export function decidesOf(D) {
   if (t && F.real) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
     const w = rowWords(D, t), card = w.why || `Now ${w.nowW}.`; // the card says why; the BUT IF right under it carries the change (no repeat)
-    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then.replace(/\.$/, '')}${sw}.` };
+    void sw; /* the swing's BB lives in the ledger (one BB number per line) */
+    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then}` };
   }
   const f = famOf(D.pick.key);
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'

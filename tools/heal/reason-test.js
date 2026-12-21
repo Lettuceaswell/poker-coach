@@ -47,6 +47,9 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   // 1b archetypes: only the read's own words
   const allowed = new Set();
   if (D.read) for (const w of [D.read.noun, D.read.words, NAMES[D.read.arch], NAMES[D.read.arch2]]) for (const m of String(w || '').matchAll(ARCH_RE)) allowed.add(m[1].toLowerCase());
+  // Reasons v2 (L4): with the engine's facts, the read row's counterfactual type is named as a change ("if UTG is a maniac"), never as the read
+  if (D.facts && D.readRow && D.readRow.cf) for (const m of String(D.readRow.cf).matchAll(ARCH_RE)) allowed.add(m[1].toLowerCase());
+  if (D.facts && D.facts.real && D.facts.tipped && D.facts.tipped.id === 'reg') { allowed.add('regular'); allowed.add('loose player'); } // the table-of-regulars change, against this loose table
   for (const m of line.matchAll(ARCH_RE)) ok(allowed.has(m[1].toLowerCase()), 'archetype', `${label}: names "${m[1]}" but the read is ${D.read ? D.read.arch : 'none'}: ${line}`);
   // 1c action word agrees with the pick
   const act = /:\s([^:]+)\.$/.exec(first); const want = actPhrase(D, D.pick);
@@ -58,7 +61,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   const opts = sd.options || sd.opts || [], row = (k) => opts.find(o => (o.key || o.k) === k);
   const m = /worth about ([\d.]+) BB more than/.exec(line);
   if (m) ok(D.rival && Math.abs(+m[1] - Math.abs(row(D.pick.key).bb - row(D.rival.key).bb)) < 0.06, 'bb', `${label}: line says ${m[1]} BB, rows ${row(D.pick.key).bb} - ${D.rival && row(D.rival.key).bb}: ${line}`);
-  ok((line.match(/\d BB/g) || []).length <= 1 || /raising to [\d.]+ BB|raise to [\d.]+ BB/.test(line), 'bb', `${label}: more than one BB number: ${line}`);
+  ok((line.replace(/[\d.]+ BB (deep|to call)/g, '').match(/\d BB/g) || []).length <= 1 || /raising to [\d.]+ BB|raise to [\d.]+ BB/.test(line), 'bb', `${label}: more than one BB number: ${line}`);
   if (chosenAll) for (const o of opts) { // the verdict for every choice he could make
     const k = o.key || o.k, v = reasonFor(sd, { chosen: k }).verdict;
     const loss = row(D.pick.key).bb - o.bb, vm = /about ([\d.]+) BB/.exec(v);
@@ -70,18 +73,24 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   // 4 next-time line: pick, then the flip with a different action
   const nx = /→ ([^,.]+)(?:, unless (.+) \(then (\w[\w -]*)\)|, else (\w+))?\.$/.exec(r.next);
   const cond = /only if you have seen him fold, else check\.$/.test(r.next); // B-238: a bluff into a station carries its condition instead of a flip
-  ok(nx && (nx[1].split(' ')[0] === actOf(D.pick.key, D.facing) || (nx[1] === 'go all-in' && /all-in/i.test(D.pick.label || '') && /^(bet|raise)$/.test(actOf(D.pick.key, D.facing)))), 'next', `${label}: next "${r.next}" vs pick ${D.pick.key}`);
+  if (D.facts && D.facts.close) ok(/^Close: either play is fine/.test(r.next) && !/→| unless /.test(r.next), 'next', `${label}: close spot with a rule: ${r.next}`); /* SPEC 4: no DO, no BUT IF */
+  else ok(nx && (nx[1].split(' ')[0] === actOf(D.pick.key, D.facing) || (nx[1] === 'go all-in' && /all-in/i.test(D.pick.label || '') && /^(bet|raise)$/.test(actOf(D.pick.key, D.facing)))), 'next', `${label}: next "${r.next}" vs pick ${D.pick.key}`);
   // a no-pair rule names the high card, board pair or not, so it never reads as "any no-pair hand"
-  if (D.kind !== 'pre' && D.hand && D.hand.strength === 'nothing' && /^\w+ high/i.test(D.hand.name || '')) ok(/ high,/.test(r.next), 'next', `${label}: no-pair rule without the high card: ${r.next}`);
+  if (D.kind !== 'pre' && !(D.facts && D.facts.close) && D.hand && D.hand.strength === 'nothing' && /^\w+ high/i.test(D.hand.name || '')) ok(/ high,/.test(r.next), 'next', `${label}: no-pair rule without the high card: ${r.next}`);
   // the river has no later street; a multiway check's "then bet" boundary is a strong hand (rule multiway.strong-only)
   if (D.kind !== 'pre' && D.street === 'river') ok(!/pay you later|later bets/.test(line), 'river', `${label}: river reason talks about later streets: ${line}`);
-  if (D.kind !== 'pre' && !D.facing && D.players >= 3 && famOf(D.pick.key) === 'c' && D.flip && D.flip.cue === 'hand') ok(/top pair with a good kicker|two pair|straight|stronger hand/.test(D.flip.when) || ['strong', 'veryStrong', 'monster'].includes(D.flip.cls), 'next', `${label}: multiway check boundary below a strong hand: ${r.next}`);
+  if (D.kind !== 'pre' && !D.facts && !D.facing && D.players >= 3 && famOf(D.pick.key) === 'c' && D.flip && D.flip.cue === 'hand') ok( /* with facts the engine's own hand flip is checked as backed below (a semi-bluff draw can be its flip) */ /top pair with a good kicker|two pair|straight|stronger hand/.test(D.flip.when) || ['strong', 'veryStrong', 'monster'].includes(D.flip.cls), 'next', `${label}: multiway check boundary below a strong hand: ${r.next}`);
   // the boundary must be true as a rule (overseer 2026-12-09; decider.js teachableFlip). cls = the hand the boundary talks about.
   if (D.kind !== 'pre') {
     // Reasons v2 (B-264/B-274): no BUT IF is right when no boundary survives the filter (a boundary that argues with the hand held,
     // e.g. a monster told "unless top pair or stronger (then bet)", is worse than none). Only then: D.flip is null.
     ok(cond || / unless .+ \(then /.test(r.next) || (!D.flip && !/ unless /.test(r.next)), 'boundary', `${label}: next-time rule without a boundary: ${r.next}`);
-    if (D.flip && !cond) {
+    // Reasons v2 (SPEC 3, L4): with facts the BUT IF is the engine's own flip on any input, so it is checked as BACKED (a stored row
+    // that flips, to the family it names) instead of by the HEAL rule-of-thumb filters, which only apply to guessed boundaries
+    if (D.flip && !cond && D.facts) {
+      const fr = D.facts.inputs.find(x => x.id === D.flip.cue);
+      ok(!!(fr && fr.flips && famOf(fr.pickCF) === famOf(D.flip.toKey || D.flip.to)), 'boundary', `${label}: BUT IF not backed by a stored flip: ${r.next}`);
+    } else if (D.flip && !cond) {
       const cls = D.flip.cls || D.hand.strength, toR = /^(bet|raise)/.test(D.flip.to), pl = D.flip.cue === 'players' ? 3 : D.players;
       ok(!(toR && pl >= 3 && (cls === 'nothing' || (cls === 'draw' && !realDraw(D.hand)))), 'boundary', `${label}: no pair / small draw told to bet with 3+ players: ${r.next}`);
       ok(!(famOf(D.pick.key) === 'r' && /^(check|call)$/.test(D.flip.to) && (cls === 'veryStrong' || cls === 'monster')), 'boundary', `${label}: two pair / set or better told to check or call: ${r.next}`);

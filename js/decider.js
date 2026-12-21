@@ -255,7 +255,7 @@ export function condOf(row, readPos = null) {
 export const FACT_INPUTS = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'street', 'reg'];
 function applyFacts(s, D) {
   const F = s.facts, fam = famOf(D.pick.key);
-  const rows = (Array.isArray(F.inputs) ? F.inputs : []).filter(r => r && FACT_INPUTS.includes(r.id)).map(r => ({ ...r, swingBB: num(r.swingBB), cls: r.cls || (r.id === 'hand' ? classOfWords(r.cf) : null) }));
+  const rows = (Array.isArray(F.inputs) ? F.inputs : []).filter(r => r && FACT_INPUTS.includes(r.id)).map(r => ({ ...r, swingBB: num(r.swingBB), cls: r.cls || (r.id === 'hand' ? classOfWords(String(r.cf || '').replace(/,\s*(?:one class|two classes) (?:up|down)$/, '').split(/:\s*/).pop()) || classOfWords(r.cf) : null) })); /* L4: the class label after the last colon, not the hand's name */
   const real = (r) => !!(r && r.flips && r.pickCF && famOf(r.pickCF) !== fam && r.id !== 'street'
     && !(r.id === 'hand' && r.cls && handBackwards({ cls: r.cls, toKey: r.pickCF }, D))
     && !(r.id === 'hand' && /\b(nothing|no pair)\b/.test(String(r.cf)) && hasDraw(D.hand))); // B-274 on the engine's own rows too
@@ -268,7 +268,7 @@ function applyFacts(s, D) {
   if (D.facing && D.facts.need != null) D.need = D.facts.need;
   D.close = close;
   const fr = D.facts.real ? tipped : null;
-  D.flip = fr ? { cue: fr.id, when: condOf(fr), to: actOf(fr.pickCF, D.facing), toKey: fr.pickCF, source: 'engine', swingBB: fr.swingBB, fact: true } : null;
+  D.flip = fr ? { cue: fr.id, when: condOf(fr), to: actOf(fr.pickCF, D.facing), toKey: fr.pickCF, source: 'engine', swingBB: fr.swingBB, fact: true, ...(fr.cls ? { cls: fr.cls } : {}) } : null;
   D.flipRejected = []; D.flipFiltered = false;
   D.readDecides = !!(fr && fr.id === 'read');
   D.readShown = D.readDecides;

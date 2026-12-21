@@ -14,6 +14,9 @@ const bad = [], mism = [];
 for (const s of D.spots) {
   const r = s.reason.toLowerCase();
   for (const [a, n] of Object.entries(READ_NAMES)) if (new RegExp('\\b' + n + '\\b').test(r)) {
+    // Reasons v2 (L4): a type named only as the engine's counterfactual ("if UTG is a maniac", "against a table of regulars") is a change, not the read
+    const cfTypes = ((s.facts && s.facts.inputs) || []).filter(x => (x.id === 'read' || x.id === 'reg') && x.flips).map(x => String(x.cf).toLowerCase()).join(' ');
+    if (new RegExp('\\b' + n + 's?\\b').test(cfTypes)) continue;
     if (!(s.reads || []).some(x => x.arch === a && x.p >= READ_SURE)) bad.push(s.id);
     const m = new RegExp(n + ',? who (probably )?([a-z ]+)').exec(r); if (m && !m[2].startsWith(TRAIT[a])) mism.push(s.id);
   }

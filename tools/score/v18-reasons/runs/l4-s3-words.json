@@ -1,0 +1,1462 @@
+{
+ "gauge": "v18-reasons",
+ "label": "l4-s3-words",
+ "sha": "c0cd42b0",
+ "dirty": false,
+ "at": "2026-12-21T05:59:32.639Z",
+ "model": "clubwpt-5759af6b8db0d7cb",
+ "spots": 679,
+ "rows": [
+  {
+   "fam": "AG",
+   "key": "AG",
+   "name": "anti-gaming: 40-spot real-UI capture = export, byte for byte (80 screens)",
+   "value": 80,
+   "bar": 80,
+   "ok": true,
+   "n": "0 mismatched"
+  },
+  {
+   "fam": "AG",
+   "key": "X",
+   "name": "export complete (every served spot, both variants) and frozen files intact",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "n": "failed 0, frozen files changed 0; not served by Drills (flat): 19"
+  },
+  {
+   "fam": "A",
+   "key": "A1",
+   "name": "decides / BUT IF / nothing-nearby lines backed by a stored flip",
+   "value": 100,
+   "unit": "%",
+   "bar": 100,
+   "ok": true,
+   "n": "1531/1531"
+  },
+  {
+   "fam": "A",
+   "key": "A2",
+   "name": "numbers printed = stored facts (win, need, edge, close edge, ledger swings)",
+   "value": 100,
+   "unit": "%",
+   "bar": 100,
+   "ok": true,
+   "n": "5280/5280"
+  },
+  {
+   "fam": "A",
+   "key": "A3",
+   "name": "stored facts agree with the option table and SPEC rules",
+   "value": 100,
+   "unit": "%",
+   "bar": 100,
+   "ok": true,
+   "n": "7966/7966 rows on 660/660 spots with facts"
+  },
+  {
+   "fam": "B",
+   "key": "B1",
+   "name": "station/fish read + \"worse hands rarely call\"",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": 36
+  },
+  {
+   "fam": "B",
+   "key": "B2",
+   "name": "BUT IF at/below the hand held, or \"nothing\" on a draw",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": 40,
+   "n": "self 0 + draw 0"
+  },
+  {
+   "fam": "B",
+   "key": "B3",
+   "name": "faced-bet size word wrong / two size scales / own-bet word off",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": "35+",
+   "n": "wrong 0, mixed 0, own 0"
+  },
+  {
+   "fam": "B",
+   "key": "B4",
+   "name": "\"loose and passive\" fallback over a maniac/regular/nit read",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": 228,
+   "n": "the read line's \"A guess\" 0, only in the opened rule card 0"
+  },
+  {
+   "fam": "B",
+   "key": "B5",
+   "name": "habit line argues for the other action",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": "~250",
+   "n": "154 habit texts unclassified"
+  },
+  {
+   "fam": "B",
+   "key": "B6",
+   "name": "\"someone often has it\" on a bet/raise pick",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": 87
+  },
+  {
+   "fam": "B",
+   "key": "B7",
+   "name": "\"(the bettor)\" on a seat that did not make the bet answered",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": "?",
+   "n": "facing 0, checked-to 0"
+  },
+  {
+   "fam": "B",
+   "key": "B8",
+   "name": "read evidence citing the bet being answered (the bettor's own bet/raise this street)",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "base": "520 broad",
+   "n": "info only: 339 of 1007 whys cite anything on the current street"
+  },
+  {
+   "fam": "C",
+   "key": "C1",
+   "name": "win % and need % on every facing spot",
+   "value": 100,
+   "unit": "%",
+   "bar": 100,
+   "ok": true,
+   "n": "307/307"
+  },
+  {
+   "fam": "C",
+   "key": "C2",
+   "name": "tipped line (or \"nothing nearby changes this\") on every non-close spot",
+   "value": 100,
+   "unit": "%",
+   "bar": 100,
+   "ok": true,
+   "n": "507/507"
+  },
+  {
+   "fam": "C",
+   "key": "C3",
+   "name": "close spots that still print a DO / BUT IF rule",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "n": "of 153 close (SPEC rule); old close flag: 192"
+  },
+  {
+   "fam": "C",
+   "key": "C4",
+   "name": "input ledger (data-ledger + rows) in the reveal on every spot",
+   "value": 100,
+   "unit": "%",
+   "bar": 100,
+   "ok": true,
+   "n": "660/660"
+  },
+  {
+   "fam": "D",
+   "key": "D",
+   "name": "twin pairs where a reveal names a (backed) input that differs",
+   "value": 68.7,
+   "unit": "%",
+   "bar": 90,
+   "ok": false,
+   "n": "7517/10939 pairs by backed claims; by any claim on screen 68.7%"
+  },
+  {
+   "fam": "G",
+   "key": "G1",
+   "name": "picks changed without a log entry",
+   "value": 0,
+   "bar": 0,
+   "ok": true,
+   "n": "changed 3, missing spots 0"
+  },
+  {
+   "fam": "E",
+   "key": "E",
+   "name": "reviewers (Hal 0-5, 30 frozen spots, median of 3 then mean)",
+   "value": "pending",
+   "bar": 4,
+   "ok": null,
+   "n": "packet ready: runs/l4-s3-words/packets/E-packet.md"
+  },
+  {
+   "fam": "F",
+   "key": "F1",
+   "name": "rule transfer: held-out picks predicted from the learn reveals",
+   "value": "pending",
+   "unit": "",
+   "bar": 90,
+   "ok": null,
+   "n": "packets ready: F-stage1.md, F-stage2.md"
+  },
+  {
+   "fam": "F",
+   "key": "F2",
+   "name": "rule transfer: silent breaks (wrong and the reveal does not say why)",
+   "value": "pending",
+   "bar": 0,
+   "ok": null,
+   "n": ""
+  },
+  {
+   "fam": "G",
+   "key": "G2",
+   "name": "LOG.md tests for touched files + table-shots (the lead runs them)",
+   "value": "lead",
+   "bar": "all pass",
+   "ok": null,
+   "n": "not run by this gauge"
+  }
+ ],
+ "detail": {
+  "A": [],
+  "Acount": 0,
+  "B": {
+   "b1": [],
+   "b2": [],
+   "b2self": [],
+   "b2draw": [],
+   "b3": [],
+   "b3face": [],
+   "b3mixed": [],
+   "b3own": [],
+   "b4": [],
+   "b4guess": [],
+   "b4rule": [],
+   "b5": [],
+   "b6": [],
+   "b7": [],
+   "b7face": [],
+   "b7check": [],
+   "b8": [
+    "0:UTG",
+    "16:UTG",
+    "19:BB",
+    "19:UTG",
+    "19:CO",
+    "22:BB",
+    "22:UTG",
+    "23:UTG",
+    "27:BB",
+    "35:UTG",
+    "38:BB",
+    "39:UTG",
+    "39:MP",
+    "41:SB",
+    "41:HJ",
+    "44:SB",
+    "47:SB",
+    "47:UTG+1",
+    "51:BB",
+    "53:MP",
+    "53:CO",
+    "54:BB",
+    "54:UTG+1",
+    "54:MP",
+    "54:CO",
+    "59:HJ",
+    "59:CO",
+    "62:BB",
+    "62:UTG+1",
+    "62:CO",
+    "75:UTG",
+    "80:BB",
+    "80:MP",
+    "81:CO",
+    "87:SB",
+    "88:BB",
+    "91:SB",
+    "95:UTG",
+    "95:MP",
+    "97:SB",
+    "97:BB",
+    "97:UTG+1",
+    "100:UTG",
+    "102:MP",
+    "105:UTG+1",
+    "108:SB",
+    "108:UTG+1",
+    "108:CO",
+    "116:UTG+1",
+    "116:HJ",
+    "116:CO",
+    "119:UTG+1",
+    "119:HJ",
+    "119:CO",
+    "122:BB",
+    "126:UTG",
+    "126:HJ",
+    "127:SB",
+    "128:SB",
+    "128:UTG+1",
+    "129:UTG",
+    "129:UTG+1",
+    "133:BB",
+    "134:BB",
+    "134:UTG",
+    "134:MP",
+    "134:CO",
+    "135:UTG+1",
+    "135:MP",
+    "142:BB",
+    "145:SB",
+    "145:UTG+1",
+    "148:SB",
+    "152:UTG+1",
+    "153:SB",
+    "153:UTG+1",
+    "159:BB",
+    "159:UTG",
+    "164:BB",
+    "164:UTG",
+    "164:HJ",
+    "166:MP",
+    "166:CO",
+    "168:BB",
+    "168:UTG+1",
+    "168:CO",
+    "173:BB",
+    "175:SB",
+    "178:MP",
+    "178:HJ",
+    "179:MP",
+    "180:UTG",
+    "180:UTG+1",
+    "193:UTG+1",
+    "198:MP",
+    "201:UTG",
+    "201:CO",
+    "203:SB",
+    "203:MP",
+    "207:MP",
+    "220:UTG",
+    "235:UTG",
+    "258:BB",
+    "258:UTG+1",
+    "259:BB",
+    "260:BB",
+    "260:HJ",
+    "261:UTG+1",
+    "262:UTG",
+    "262:MP",
+    "262:CO",
+    "271:UTG",
+    "271:MP",
+    "273:SB",
+    "274:UTG",
+    "275:CO",
+    "278:SB",
+    "278:CO",
+    "280:SB",
+    "280:UTG",
+    "285:UTG+1",
+    "285:MP",
+    "286:BB",
+    "286:UTG",
+    "288:MP",
+    "291:BB",
+    "292:UTG+1",
+    "293:SB",
+    "294:SB",
+    "294:CO",
+    "295:HJ",
+    "299:SB",
+    "299:HJ",
+    "300:CO",
+    "301:UTG+1",
+    "302:BB",
+    "304:HJ",
+    "305:BB",
+    "314:HJ",
+    "321:UTG",
+    "324:SB",
+    "326:SB",
+    "326:UTG+1",
+    "328:SB",
+    "330:UTG+1",
+    "332:SB",
+    "333:BB",
+    "343:MP",
+    "344:SB",
+    "345:BB",
+    "346:SB",
+    "346:BB",
+    "346:CO",
+    "347:BB",
+    "347:MP",
+    "348:BB",
+    "349:BB",
+    "350:CO",
+    "352:SB",
+    "352:BB",
+    "352:UTG+1",
+    "352:CO",
+    "353:CO",
+    "354:CO",
+    "356:SB",
+    "357:MP",
+    "359:CO",
+    "364:SB",
+    "364:UTG",
+    "364:UTG+1",
+    "364:CO",
+    "366:UTG+1",
+    "366:HJ",
+    "367:HJ",
+    "367:CO",
+    "370:MP",
+    "371:SB",
+    "373:MP",
+    "375:UTG+1",
+    "377:MP",
+    "379:BB",
+    "379:UTG",
+    "380:BB",
+    "380:UTG",
+    "380:MP",
+    "382:CO",
+    "387:SB",
+    "389:MP",
+    "392:MP",
+    "402:SB",
+    "410:SB",
+    "412:BB",
+    "419:UTG+1",
+    "422:SB",
+    "432:CO",
+    "433:SB",
+    "433:MP",
+    "434:CO",
+    "437:UTG",
+    "442:MP",
+    "451:BB",
+    "451:MP",
+    "456:CO",
+    "458:HJ",
+    "464:UTG",
+    "467:SB",
+    "470:UTG+1",
+    "471:HJ",
+    "477:BB",
+    "480:SB",
+    "481:BB",
+    "488:HJ",
+    "489:CO",
+    "490:CO",
+    "491:UTG+1",
+    "492:BB",
+    "499:SB",
+    "502:MP",
+    "503:CO",
+    "512:MP",
+    "517:MP",
+    "518:SB",
+    "522:UTG+1",
+    "524:SB",
+    "525:UTG+1",
+    "532:SB",
+    "536:MP",
+    "539:HJ",
+    "540:MP",
+    "543:CO",
+    "558:HJ",
+    "559:BB",
+    "559:CO",
+    "572:SB",
+    "573:BB",
+    "586:CO",
+    "587:SB",
+    "588:HJ",
+    "590:UTG",
+    "600:UTG",
+    "604:BB",
+    "608:SB",
+    "612:UTG+1",
+    "615:UTG",
+    "617:SB",
+    "626:SB",
+    "629:UTG+1",
+    "632:BB",
+    "632:UTG",
+    "633:CO",
+    "703:MP",
+    "706:HJ",
+    "706:CO",
+    "707:CO",
+    "708:UTG+1",
+    "710:BB",
+    "710:UTG+1",
+    "713:BB",
+    "713:UTG",
+    "715:BB",
+    "716:MP",
+    "718:SB",
+    "719:SB",
+    "719:CO",
+    "731:BB",
+    "732:SB",
+    "732:CO",
+    "734:CO",
+    "736:UTG+1",
+    "737:BB",
+    "737:UTG",
+    "738:SB",
+    "738:BB",
+    "739:BB",
+    "739:UTG",
+    "740:BB",
+    "740:UTG",
+    "740:UTG+1",
+    "742:BB",
+    "742:HJ",
+    "743:UTG",
+    "743:MP",
+    "745:BB",
+    "745:UTG+1",
+    "746:SB",
+    "746:BB",
+    "748:UTG+1",
+    "751:UTG",
+    "751:HJ",
+    "752:BB",
+    "754:BB",
+    "754:HJ",
+    "754:CO",
+    "757:CO",
+    "760:BB",
+    "760:UTG",
+    "760:CO",
+    "763:CO",
+    "764:CO",
+    "767:BB",
+    "768:BB",
+    "768:CO",
+    "769:SB",
+    "769:HJ",
+    "770:BB",
+    "770:UTG+1",
+    "776:BB",
+    "777:BB",
+    "778:BB",
+    "780:SB",
+    "780:CO",
+    "782:SB",
+    "782:MP",
+    "783:MP",
+    "783:HJ",
+    "784:HJ",
+    "789:SB",
+    "789:UTG",
+    "790:SB",
+    "791:UTG",
+    "793:UTG+1",
+    "793:HJ",
+    "794:UTG+1",
+    "794:HJ",
+    "800:BB",
+    "800:CO",
+    "801:CO",
+    "802:HJ",
+    "805:SB",
+    "805:UTG+1",
+    "808:BB",
+    "810:BB",
+    "810:UTG+1",
+    "812:UTG+1",
+    "813:SB",
+    "813:UTG+1",
+    "814:CO",
+    "816:UTG",
+    "816:UTG+1"
+   ],
+   "b8narrow": []
+  },
+  "readWhys": 1007,
+  "habitUnclassified": [
+   {
+    "n": 38,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check, and it turns on how often players here fold."
+   },
+   {
+    "n": 30,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on your hand."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check."
+   },
+   {
+    "n": 42,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check."
+   },
+   {
+    "n": 42,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot."
+   },
+   {
+    "n": 16,
+    "t": "The habit this spot tests: the flop against several players, no bet to face, without a strong hand. Here the play is check, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: the flop against several players, no bet to face, without a strong hand. Here the play is check, and it turns on the read on bb."
+   },
+   {
+    "n": 12,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on your hand."
+   },
+   {
+    "n": 16,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet a third of the pot."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is fold, and it turns on the board."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on who else is in."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on the stack sizes."
+   },
+   {
+    "n": 32,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check."
+   },
+   {
+    "n": 10,
+    "t": "The habit this spot tests: one pair against several players. Here the play is fold, and it turns on who else is in."
+   },
+   {
+    "n": 16,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check, and it turns on your hand."
+   },
+   {
+    "n": 36,
+    "t": "The habit this spot tests: the flop against several players, no bet to face, without a strong hand. Here the play is check."
+   },
+   {
+    "n": 22,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold, and it turns on your hand."
+   },
+   {
+    "n": 10,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check, and it turns on your hand."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: one pair against several players. Here the play is fold."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is fold, and it turns on the read on utg."
+   },
+   {
+    "n": 28,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is go all-in, and it turns on your hand."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check, and it turns on the read on utg+1."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on the read on sb."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on the read on bb."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on the read on mp."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on your hand."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check, and it turns on the read on mp."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold, and it turns on the read on utg."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold, and it turns on the board."
+   },
+   {
+    "n": 8,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold, and it turns on the read on bb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold, and it turns on the read on sb."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on the kind of players at the table."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: one pair against several players. Here the play is fold, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check, and it turns on how often players here fold."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on the read on sb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check, and it turns on who else is in."
+   },
+   {
+    "n": 36,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold, and it turns on who else is in."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair against several players. Here the play is fold, and it turns on the read on co."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check, and it turns on the read on utg."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on the read on co."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is bet the pot."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair against several players. Here the play is check, and it turns on the board."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on how often players here fold."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is raise to 68.8 BB."
+   },
+   {
+    "n": 8,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check, and it turns on the read on bb."
+   },
+   {
+    "n": 12,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold."
+   },
+   {
+    "n": 8,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold, and it turns on the bet size."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold, and it turns on the read on utg."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet two thirds of the pot, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on the read on mp."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet a third of the pot, and it turns on the read on mp."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on who else is in."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet a third of the pot, and it turns on the read on bb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: no pair, no bet to face, a calling station in the hand. Here the play is check, and it turns on the read on utg."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is raise to 38.5 BB, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 28 BB, and it turns on the read on mp."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is call, and it turns on the read on mp."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is call, and it turns on the stack sizes."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 8.8 BB."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the stack sizes."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 12.3 BB, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the board."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the read on hj."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on the bet size."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the read on sb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 42 BB, and it turns on the read on bb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 66.3 BB."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 42 BB."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the read on utg."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 3.5 BB, and it turns on your hand."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the read on mp."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is go all-in, and it turns on the board."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on the stack sizes."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet two thirds of the pot, and it turns on the read on utg."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check, and it turns on the read on sb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 24.5 BB, and it turns on the read on hj."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is call, and it turns on your hand."
+   },
+   {
+    "n": 8,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is check, and it turns on the read on co."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is go all-in, and it turns on your hand."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is go all-in."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 12.5 BB."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold, and it turns on the board."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is call, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet a third of the pot, and it turns on the read on co."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 5.3 BB, and it turns on the read on bb."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 42 BB, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 19.3 BB, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is call, and it turns on the bet size."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is fold, and it turns on the read on bb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is raise to 37.5 BB, and it turns on the read on bb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on the read on mp."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet two thirds of the pot, and it turns on the read on hj."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where folding is right. Here the play is fold, and it turns on the read on utg."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: one pair heads-up, no bet to face. Here the play is bet the pot, and it turns on the read on co."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: flop and turn bets where calling or raising is right. Here the play is raise to 32.5 BB, and it turns on the read on co."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is call, and it turns on the read on co."
+   },
+   {
+    "n": 112,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot."
+   },
+   {
+    "n": 10,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is go all-in, and it turns on your hand."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on utg+1."
+   },
+   {
+    "n": 12,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on utg."
+   },
+   {
+    "n": 16,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on sb."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on mp."
+   },
+   {
+    "n": 22,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the board."
+   },
+   {
+    "n": 10,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on co."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on your hand."
+   },
+   {
+    "n": 64,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check."
+   },
+   {
+    "n": 12,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet a third of the pot."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on bb."
+   },
+   {
+    "n": 48,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on your hand."
+   },
+   {
+    "n": 22,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on your hand."
+   },
+   {
+    "n": 22,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on bb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on the read on mp."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on utg+1."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on the board."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the read on mp."
+   },
+   {
+    "n": 8,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on utg."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on mp."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the read on bb."
+   },
+   {
+    "n": 8,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on co."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet two thirds of the pot, and it turns on the read on sb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the read on hj."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on how often players here fold."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the read on utg."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on sb."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet a third of the pot, and it turns on the read on sb."
+   },
+   {
+    "n": 14,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on who else is in."
+   },
+   {
+    "n": 10,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the read on hj."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet a third of the pot, and it turns on the stack sizes."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet a third of the pot, and it turns on the read on utg."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is call, and it turns on the read on hj."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the bet size."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a maniac bets into your pair. Here the play is call, and it turns on the read on hj."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a river bet into your pair. Here the play is fold, and it turns on the board."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is call, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: big river bets from passive players, with a medium hand. Here the play is fold, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on the kind of players at the table."
+   },
+   {
+    "n": 16,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is go all-in."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is go all-in, and it turns on the board."
+   },
+   {
+    "n": 6,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on the read on hj."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet two thirds of the pot, and it turns on your hand."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on the stack sizes."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet the pot, and it turns on the read on utg+1."
+   },
+   {
+    "n": 2,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the read on sb."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is check, and it turns on the kind of players at the table."
+   },
+   {
+    "n": 4,
+    "t": "The habit this spot tests: a very strong hand, no bet to face. Here the play is bet two thirds of the pot."
+   }
+  ],
+  "C": {
+   "facing": 307,
+   "facingOk": 307,
+   "nonClose": 507,
+   "tippedOk": 507,
+   "close": 153,
+   "closeHard": 0,
+   "closeHardOld": 192,
+   "ledgerOk": 660,
+   "n": 660,
+   "miss": {
+    "win": [],
+    "tipped": [],
+    "hard": [],
+    "ledger": []
+   }
+  },
+  "D": {
+   "pairs": 10939,
+   "sep": 7517,
+   "sepText": 7517,
+   "namedCounts": {
+    "players": 40,
+    "stack": 10,
+    "size": 17,
+    "board": 27,
+    "read": 189,
+    "fold": 15,
+    "hand": 298,
+    "street": 0,
+    "reg": 95
+   },
+   "unsepSample": [
+    [
+     "0",
+     "331"
+    ],
+    [
+     "0",
+     "387"
+    ],
+    [
+     "0",
+     "392"
+    ],
+    [
+     "0",
+     "397"
+    ],
+    [
+     "0",
+     "410"
+    ],
+    [
+     "0",
+     "436"
+    ],
+    [
+     "0",
+     "451"
+    ],
+    [
+     "0",
+     "472"
+    ],
+    [
+     "3",
+     "28"
+    ],
+    [
+     "3",
+     "44"
+    ],
+    [
+     "3",
+     "161"
+    ],
+    [
+     "3",
+     "291"
+    ],
+    [
+     "3",
+     "358"
+    ],
+    [
+     "3",
+     "448"
+    ],
+    [
+     "3",
+     "450"
+    ],
+    [
+     "3",
+     "477"
+    ],
+    [
+     "3",
+     "483"
+    ],
+    [
+     "3",
+     "507"
+    ],
+    [
+     "10",
+     "380"
+    ],
+    [
+     "10",
+     "395"
+    ],
+    [
+     "10",
+     "398"
+    ],
+    [
+     "10",
+     "419"
+    ],
+    [
+     "11",
+     "414"
+    ],
+    [
+     "11",
+     "438"
+    ],
+    [
+     "13",
+     "28"
+    ],
+    [
+     "13",
+     "44"
+    ],
+    [
+     "13",
+     "161"
+    ],
+    [
+     "13",
+     "291"
+    ],
+    [
+     "13",
+     "358"
+    ],
+    [
+     "13",
+     "450"
+    ],
+    [
+     "13",
+     "477"
+    ],
+    [
+     "13",
+     "483"
+    ],
+    [
+     "13",
+     "507"
+    ],
+    [
+     "15",
+     "16"
+    ],
+    [
+     "15",
+     "51"
+    ],
+    [
+     "15",
+     "156"
+    ],
+    [
+     "15",
+     "179"
+    ],
+    [
+     "15",
+     "186"
+    ],
+    [
+     "15",
+     "345"
+    ],
+    [
+     "15",
+     "350"
+    ],
+    [
+     "15",
+     "476"
+    ],
+    [
+     "16",
+     "75"
+    ],
+    [
+     "16",
+     "105"
+    ],
+    [
+     "16",
+     "128"
+    ],
+    [
+     "16",
+     "164"
+    ],
+    [
+     "16",
+     "201"
+    ],
+    [
+     "16",
+     "301"
+    ],
+    [
+     "16",
+     "458"
+    ],
+    [
+     "16",
+     "588"
+    ],
+    [
+     "17",
+     "71"
+    ]
+   ]
+  },
+  "G": {
+   "changed": [
+    "15",
+    "381",
+    "424"
+   ],
+   "unlogged": [],
+   "missing": []
+  },
+  "AG": [],
+  "E": null,
+  "F": null
+ }
+}
