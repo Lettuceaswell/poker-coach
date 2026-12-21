@@ -1623,7 +1623,7 @@ function wideCards(spot) {
     if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c;
     const { d, moved } = wideDesc(spot, i, c);
     const whole = i < 3; /* a flop card: the whole flop is named, so the swap is visible */
-    out.push({ spot: { ...spot, board: bd }, nat: (moved ? 0 : 2) + (d ? 1 : 0) + (i === b.length - 1 ? 0.5 : 0),
+    out.push({ moved, spot: { ...spot, board: bd }, nat: (moved ? 0 : 2) + (d ? 1 : 0) + (i === b.length - 1 ? 0.5 : 0),
       now: whole ? `the flop is ${b.slice(0, 3).map(cs).join('')}` : `the ${STW[i]} is ${cs(b[i])}`,
       cf: whole ? `the flop is ${bd.slice(0, 3).map(cs).join('')} instead (${d || 'a blank'})` : `the ${STW[i]} is ${cs(c)} instead (${d || 'a blank'})` });
   }
@@ -1656,24 +1656,26 @@ function vsCallInfo(ctx, spot, seed, pick, opt2 = false) {
   if (!opts.length) return null;
   const bo = opts.find(o => o.key === pick) || opts.reduce((a, o) => (Math.abs(o.to - 0.66 * totalPot(st)) < Math.abs(a.to - 0.66 * totalPot(st)) ? o : a));
   const st2 = actAt(st, st.h, 'raise', bo.to), rng = mulberry(seed ^ 0x7a11ca11);
-  let wB = 0, wL = 0, nW = 0, fW = 0, nL = 0, rL = 0; // L4 (E item 2): what the bet runs into: worse hands that fold, better hands that raise
+  let wB = 0, wL = 0, nW = 0, fW = 0, nL = 0, rL = 0, fa = 0, nw = 0; /* fa: the chance everyone folds (L4 s30, bluffs) */ // L4 (E item 2): what the bet runs into: worse hands that fold, better hands that raise
   for (let k = 0; k < 400; k++) {
     const w = sampleWorld(ctx, rng); if (!w) continue;
     const b = ctx.board0.concat(w.runout), mine = evalHand([spot.hero[0], spot.hero[1], ...b]);
+    let all = 1; nw++;
     for (let j = 0; j < st2.m; j++) {
       if (j === st2.h || !canActAt(st2, j)) continue;
       const dist = worldDist(ctx, st2, j, w, legalAt(st2, j)), f = dist.get('fold'), c = dist.get('call');
-      const pf = f ? f.p : 0, pr = Math.max(0, 1 - pf - (c ? c.p : 0)), v = evalHand([w.c1[j], w.c2[j], ...b]);
+      const pf = f ? f.p : 0, pr = Math.max(0, 1 - pf - (c ? c.p : 0)), v = evalHand([w.c1[j], w.c2[j], ...b]); all *= pf;
       if (mine > v) { nW++; fW += pf; } else if (mine < v) { nL++; rL += pr; }
       const pc = 1 - pf; if (!(pc > 0)) continue;
       if (mine > v) wB += pc; else if (mine < v) wL += pc; else { wB += pc / 2; wL += pc / 2; }
     }
+    fa += all;
   }
   const t = wB + wL; if (!(t > 0)) return null;
   // L4 (lead E1): when the pick is a bet, the next smaller size's share too (why the bigger bet earns more, or not)
   let smaller = null;
   if (!opt2 && pick && opts.some(o => o.key === pick)) { const sm = opts.filter(o => o.to < bo.to).sort((a, b) => b.to - a.to)[0]; if (sm) { const r2 = vsCallInfo(ctx, spot, seed, sm.key, true); if (r2) smaller = { key: sm.key, worse: r2.worse, worseFold: r2.worseFold }; } }
-  return { smaller, worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key, worseFold: nW ? +(fW / nW).toFixed(3) : null, betterRaise: nL ? +(rL / nL).toFixed(3) : null };
+  return { smaller, worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key, worseFold: nW ? +(fW / nW).toFixed(3) : null, betterRaise: nL ? +(rL / nL).toFixed(3) : null, foldAll: nw ? +(fa / nw).toFixed(3) : null, betTo: bo.to };
 }
 function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT_SAMPLES } = {}) {
   const bb = spot.bb, potBB = spot.pot / bb, fam = famOf(pick), sd = seedFor(spot, seed != null ? { seed } : {}, pool);
@@ -1739,7 +1741,7 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   let nearest = null;
   if (clear0 && !rows.some(r => r.flips)) {
     let best = null, near = null;
-    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (r && !r.flips && r.m0 != null && (!near || r.m0 < near.m0)) near = { m0: r.m0, c }; if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
+    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (r && !r.flips && r.m0 != null && !c.moved && (!near || r.m0 < near.m0)) near = { m0: r.m0, c }; /* L4 (s27): the nearest keeps his own hand class */ if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
       if (!best || c.nat > best.nat || (c.nat === best.nat && Math.abs(x.swingBB) > Math.abs(best.x.swingBB))) best = { nat: c.nat, x }; }
     if (best) { const i = rows.findIndex(q => q.id === 'board'); if (i >= 0) rows.splice(i, 1, best.x); else rows.splice(Math.min(1, rows.length), 0, best.x); }
     else for (const rd0 of reads) { let hit = null;
@@ -1753,7 +1755,8 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
-    vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick), edgeBB: null, close: null, inputs: rows, tipped: null,
+    vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick),
+    vsRaise: facing && fam !== 'f' ? (() => { const rr = fam === 'r' ? options.find(o => o.key === pick) : options.filter(o => famOf(o.key) === 'r').sort((a, b) => b.bb - a.bb)[0]; const cl = options.find(o => o.key === 'call'); const v = rr ? vsCallInfo(main.ctx, spot, sd, rr.key, true) : null; return v ? { ...v, gapBB: cl ? +(cl.bb - rr.bb).toFixed(2) : null } : null; })() : null, /* L4 (s28, H16/L17): facing a bet, what the raise runs into (the pick's raise, or the best raise on a call pick) and calling minus raising */ edgeBB: null, close: null, inputs: rows, tipped: null,
     bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null, later: null, ...(nearest ? { nearest } : {}) }, options, pick, { potBB, toCallBB: spot.toCall / bb });
 }
 // the SPEC's rules over the stored option table and the rows (also used to re-apply them to stored facts without re-solving):

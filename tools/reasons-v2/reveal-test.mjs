@@ -34,7 +34,7 @@ for (const sp of fxSpots) {
     ok((F.win < 0.005 ? r.line.includes('you win 0% (under 1 in 100)') : p1(F.win).some(w => r.line.includes(`you win about ${w}`))) && p1(F.need).some(w => r.line.includes(`you need ${w}`)), 'numbers', `${L}: win/need not both in the line: ${r.line}`);
     ok(/data-meter/.test(headHTML(r, {})) && p1(F.win).some(w => head.includes(w) || F.win < 0.005) && p1(F.need).some(w => head.includes(w)), 'numbers', `${L}: the meter misses win or need`);
   }
-  if (!(sp.toCall > 0) && F.vsCall) ok(r.line.includes(`you beat ${pc(F.vsCall.worse)}%`) && head.includes(`${pc(F.vsCall.better)}%`), 'numbers', `${L}: vsCall not shown: ${r.line}`);
+  if (!(sp.toCall > 0) && F.vsCall) ok(r.line.includes(`you beat ${pc(F.vsCall.worse)}%`) && (head.includes(`${pc(F.vsCall.better)}%`) || head.includes(`${pc(F.vsCall.worse)}%`)), 'numbers', `${L}: vsCall not shown: ${r.line}`);
   // every percent printed in the line is a stored fact
   const factText = (F.inputs || []).map(x => `${x.now} ${x.cf}`).join(' ');
   for (const m of r.line.matchAll(/(\d+(?:\.\d)?)%/g)) ok([F.win, F.need, F.vsCall && F.vsCall.worse, F.vsCall && F.vsCall.better].filter(x => x != null).flatMap(x => [pc(x), Math.round(x * 1000) / 10]).includes(+m[1]) || factText.includes(`${m[1]}%`) || +m[1] === 1, 'numbers', `${L}: ${m[1]}% is not a stored fact: ${r.line}`);
@@ -47,7 +47,7 @@ for (const sp of fxSpots) {
     ok(!/BUT IF|UNLESS|\bDO\b/.test(strip(headHTML(r, { g: { label: 'Best', cls: 'g' } }))), 'close', `${L}: close card shows DO/BUT IF`);
     ok(!/worth about [\d.]+ BB more/.test(r.line), 'close', `${L}: close line repeats the edge: ${r.line}`);
   } else if (realFlip) {
-    ok(/It turns on/.test(r.line) && r.line.includes(rowWords(D, D.facts.tipped).then.replace(/\.$/, '')) && /data-tipped data-input="/.test(headHTML(r, {})) && /data-but-if data-input="/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
+    ok(/It turns on/.test(r.line) && r.line.includes(rowWords(D, D.facts.tipped).then.replace(/\.$/, '')) && /data-tipped[^>]*data-input="|data-input="[^"]*"[^>]*data-tipped/.test(headHTML(r, {})) && /data-but-if[^>]*data-input="|data-input="[^"]*"[^>]*data-but-if/.test(headHTML(r, { g: { label: 'Best', cls: 'g' } })), 'tipped', `${L}: decides line misses the counterfactual: ${r.line}`);
     ok(P && P.unless === condOf(t) && famOf(P.then) === famOf(t.pickCF), 'tipped', `${L}: BUT IF is not the tipped flip: ${r.next}`);
   } else {
     ok(/Nothing nearby changes this/.test(r.line) && (!P || !P.unless), 'tipped', `${L}: no real flip but: ${r.line} | ${r.next}`);

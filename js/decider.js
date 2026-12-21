@@ -263,8 +263,8 @@ function applyFacts(s, D) {
   for (const r of rows) r.real = real(r); // L4: the ledger names a row's flip as a BUT IF only when it passes the same filters
   const tipped = F.tipped ? rows.find(r => r.id === F.tipped) || null : null;
   const close = !!F.close;
-  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better, worseFold: num(F.vsCall.worseFold), betterRaise: num(F.vsCall.betterRaise), bet: F.vsCall.bet || null, smaller: F.vsCall.smaller && Number.isFinite(+F.vsCall.smaller.worse) ? { key: F.vsCall.smaller.key, worse: +F.vsCall.smaller.worse } : null } : null,
-    edgeBB: num(F.edgeBB), close, later: F.later || null, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null, nearest: F.nearest || null }; /* L4 (s22): the wide search's nearest card */
+  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better, worseFold: num(F.vsCall.worseFold), betterRaise: num(F.vsCall.betterRaise), foldAll: num(F.vsCall.foldAll), bet: F.vsCall.bet || null, smaller: F.vsCall.smaller && Number.isFinite(+F.vsCall.smaller.worse) ? { key: F.vsCall.smaller.key, worse: +F.vsCall.smaller.worse } : null } : null,
+    edgeBB: num(F.edgeBB), close, later: F.later || null, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null, nearest: F.nearest || null, vsRaise: F.vsRaise || null }; /* L4 (s22): the wide search's nearest card */
   if (D.facts.win != null) D.win = D.facts.win;
   if (D.facing && D.facts.need != null) D.need = D.facts.need;
   D.close = close;
