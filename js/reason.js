@@ -208,7 +208,7 @@ export function rowWords(D, x) {
     case 'stack': {
       const a = /^effective stack ([\d.]+) BB \(([\d.]+) times the pot\)$/.exec(now), b = /^effective stack ([\d.]+) BB \(([\d.]+) times the pot\)$/.exec(cf);
       const pots = (n) => `${n} pot${+n === 1 ? '' : 's'}`;
-      if (a) nowW = `${a[1]} BB deep (${pots(a[2])})`;
+      if (a) nowW = D.facing ? `${a[1]} BB still behind after this bet (${pots(a[2])})` : `${a[1]} BB deep (${pots(a[2])})`; /* L4 (s19, E09/E19): the effective stack is what is left behind, not the call */
       if (b) { cfW = `the stacks were ${b[1]} BB, ${pots(b[2])} deep`; lead = `At ${b[1]} BB deep (${pots(b[2])})`; }
       break;
     }
@@ -244,7 +244,8 @@ export function rowWords(D, x) {
     }
     case 'reg': {
       nowW = 'this loose table'; cfW = 'it were a table of regulars'; lead = 'Against a table of regulars';
-      why = famOf(D.pick.key) !== 'r' && up ? (D.facts && D.facts.vsCall && D.facts.vsCall.worse < 0.5 ? 'Loose players here call with too many hands that beat you; regulars fold more of them.' : 'Loose players here call too often for a bet to work; regulars fold more.')
+      why = D.facing && up ? 'Regulars fold to a raise more often; loose players here call it.' /* L4 (s19, E13/E14) */
+        : famOf(D.pick.key) !== 'r' && up ? (D.facts && D.facts.vsCall && D.facts.vsCall.worse < 0.5 ? 'Loose players here call with too many hands that beat you; regulars fold more of them.' : 'Loose players here call too often for a bet to work; regulars fold more.')
         : !up && famOf(D.pick.key) === 'r' ? 'Loose players here pay your bet with worse hands; regulars do not.'
           : !up && D.facing ? 'Loose players here bet worse hands; regulars bet strong ones.' : '';
       break;
@@ -300,8 +301,7 @@ function weakerFolds(D) {
 // L4 (lead E09/E19): the stack row says when his own stack is bigger than what can still go in (the all-in button shows his stack)
 function stackNote(D, x) {
   if (x.id !== 'stack' || !(D.heroStack > 0)) return '';
-  const m = /effective stack ([\d.]+) BB/.exec(String(x.now)); if (!m || !(D.heroStack > +m[1] * 1.2)) return '';
-  return ` You have ${b1(D.heroStack)} BB, but only ${m[1]} BB can still go in: the other stack is that short.`;
+  return ''; /* L4 (s19): dropped: it contradicted the call and all-in amounts on the buttons */
 }
 // L4 (lead E2): on a call pick the first question is call vs fold: what makes the call worth it, and what would make it a fold
 function callVsFold(D, t) {
@@ -331,10 +331,12 @@ export function decidesOf(D) {
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
   if (t && F.real) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
-    const w = rowWords(D, t), card = w.why || `Now ${w.nowW}.`; // the card says why; the BUT IF right under it carries the change (no repeat)
+    const w = rowWords(D, t), nums = numbersWords(D), pA0 = actOf(D.pick.key, D.facing);
+    const here = nums ? `${cap(w.nowW)}: ${nums}, so ${pA0}.` : `Now ${w.nowW}, so ${pA0}.`; /* L4 (s19, E13/E14/E26): first why the pick wins against this player here */
+    const card = !w.why ? here : ['read', 'reg', 'fold'].includes(t.id) ? `${here} If ${w.cfW}: ${w.why.replace(/^./, (c) => c.toLowerCase())}` : `${here} ${w.why}`; /* read/table/fold whys describe the change; the others describe this spot */
     void sw; /* the swing's BB lives in the ledger (one BB number per line) */
     const cvf = callVsFold(D, t);
-    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: cvf ? `${cvf} ${card}` : card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then}` };
+    return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: cvf ? `${cvf} ${w.why || ''}`.trim() : card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then}` };
   }
   const f = famOf(D.pick.key);
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'
@@ -403,12 +405,13 @@ export function ledgerHTML(r) {
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
       : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}.` : ''}${stackNote(D, x)}`
-        : flip && !real ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: the numbers tip to ${toA}, with no reason we can name, so it is not a rule to learn.` /* L4 (lead E5): counter-intuitive flips are not taught */
+        : flip && !real ? `${escH(cap(w.nowW))}.` /* L4 (lead, s19): a flip the filters reject is not shown at all */
         : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
-            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;
+            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 && x.id !== 'size' ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;
+    const dg = x.id === 'hand' ? dangerOf(D) : ''; /* L4 (s19, H15): the hand row says the board danger that drives his share */
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
-    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}</span></span></div>`;
+    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}${dg ? ` ${escH(cap(dg))}.` : ''}</span></span></div>`;
   };
   const rw = readFactsWords(D);
   return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${sizeWhy(D) ? `<p class="small" data-size-why>${escH(sizeWhy(D))}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;

@@ -66,7 +66,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   const opts = sd.options || sd.opts || [], row = (k) => opts.find(o => (o.key || o.k) === k);
   const m = /worth about ([\d.]+) BB more than/.exec(line);
   if (m) ok(D.rival && Math.abs(+m[1] - Math.abs(row(D.pick.key).bb - row(D.rival.key).bb)) < 0.06, 'bb', `${label}: line says ${m[1]} BB, rows ${row(D.pick.key).bb} - ${D.rival && row(D.rival.key).bb}: ${line}`);
-  ok((line.replace(/[\d.]+ BB (deep|to call)/g, '').match(/\d BB/g) || []).length <= 1 || /raising to [\d.]+ BB|raise to [\d.]+ BB/.test(line), 'bb', `${label}: more than one BB number: ${line}`);
+  ok((line.replace(/[\d.]+ BB (deep|to call|still behind)/g, '').match(/\d BB/g) || []).length <= 1 || /raising to [\d.]+ BB|raise to [\d.]+ BB/.test(line), 'bb', `${label}: more than one BB number: ${line}`);
   if (chosenAll) for (const o of opts) { // the verdict for every choice he could make
     const k = o.key || o.k, v = reasonFor(sd, { chosen: k }).verdict;
     const loss = row(D.pick.key).bb - o.bb, vm = /about ([\d.]+) BB/.exec(v);
