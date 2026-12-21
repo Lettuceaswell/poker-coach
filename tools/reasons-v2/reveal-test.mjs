@@ -55,10 +55,11 @@ for (const sp of fxSpots) {
   // BUT IF never from an input that did not flip
   if (P && P.unless) ok((F.inputs || []).some(x => x.flips && condOf(x) === P.unless), 'tipped', `${L}: BUT IF "${P.unless}" is backed by no flip row`);
   // 5 the ledger: every input, an arrow each, the decider marked
-  for (const x of F.inputs || []) ok(ledgerHTML(r).includes(`data-input="${x.id}"`) && led.includes(rowWords(D, x).nowW.slice(1)), 'ledger', `${L}: ledger misses ${x.id}`); /* L4: one plain line per input (its now words) */
+  const shown = D.facts.inputs || [];
+  for (const x of shown) ok(ledgerHTML(r).includes(`data-input="${x.id}"`) && led.includes(rowWords(D, x).nowW.slice(1)), 'ledger', `${L}: ledger misses ${x.id}`); /* L4: one plain line per input (its now words) */
   ok(realFlip ? (ledgerHTML(r).match(/data-decider/g) || []).length === 1 : !/data-decider/.test(ledgerHTML(r)), 'ledger', `${L}: decider mark`);
   ok(!/decides? it|decided it|tipped it/i.test(`${r.line} ${led} ${habitLine(sp.leak, { pick: 'x', decides: 'y' })}`), 'hooks', `${L}: an unhooked "decides it" phrase`);
-  ok((ledgerHTML(r).match(/data-ledger-row data-input=/g) || []).length === (F.inputs || []).length, 'hooks', `${L}: ledger row hooks`);
+  ok((ledgerHTML(r).match(/data-ledger-row data-input=/g) || []).length === shown.length, 'hooks', `${L}: ledger row hooks`);
   // 6 no template clause on a facts reveal
   ok(!/worse hands (rarely|still) (call|pay)|someone usually has you beat|gets called by stronger hands too|loose and passive\)|someone often has it/.test(all), 'template', `${L}: a template sentence survived: ${all.slice(0, 300)}`);
   // B-273 the bettor named is the engine's

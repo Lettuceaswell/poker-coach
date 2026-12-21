@@ -1588,17 +1588,44 @@ function cfBoard(spot) {
   }
   return null;
 }
-// L4 (lead A): the last board card swapped for up to 6 texture changes (a fourth/third suited card, a board pair, four to a straight),
-// keeping cards dead to hero and the board out; the words name the texture so he can see it before answering
-function cfRunouts(spot) {
-  const b = spot.board, i = b.length - 1, dead = new Set([...spot.hero, ...b]), STW = ['flop', 'flop', 'flop', 'turn', 'river'], out = [], seen = new Set();
-  const four = (bd) => { const R = new Set(); for (const c of bd) { R.add(c >> 2); if ((c >> 2) === 12) R.add(-1); } for (let lo = -1; lo <= 8; lo++) { let n = 0; for (let r = lo; r < lo + 5; r++) if (R.has(r)) n++; if (n >= 4) return true; } return false; };
-  const feat = (bd) => { const sc = [0, 0, 0, 0]; for (const c of bd) sc[c & 3]++; const m = Math.max(...sc), su = sc.indexOf(m), paired = new Set(bd.map(c => c >> 2)).size < bd.length;
-    return m >= 4 ? `four ${SUIT_NAME[su]}s on the board` : m === 3 && bd.length >= 3 ? `three ${SUIT_NAME[su]}s on the board` : four(bd) ? 'four to a straight on the board' : paired ? 'the board paired' : null; };
-  const base = feat(b);
-  for (let c = 51; c >= 0 && out.length < 6; c--) {
-    if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c; const f = feat(bd); if (!f || f === base || seen.has(f)) continue; seen.add(f);
-    out.push({ spot: { ...spot, board: bd }, now: `the ${STW[i]} is ${cs(b[i])}`, cf: `the ${STW[i]} is ${cs(c)} instead (${f})` });
+// L4 (lead 6): the wide flip search. Every possible card in the last board slot (and the turn slot on a river), each named by
+// what it changes on the board (gained first, then lost), with whether his own hand class moves
+const NUMW_ = ['no', 'one', 'two', 'three', 'four', 'five'], RANKW = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king', 'ace'];
+function boardFeat(bd) {
+  const sc = [0, 0, 0, 0]; for (const c of bd) sc[c & 3]++; const m = Math.max(...sc), su = sc.indexOf(m);
+  const R = new Set(); for (const c of bd) { R.add(c >> 2); if ((c >> 2) === 12) R.add(-1); }
+  let best = 0; for (let lo = -1; lo <= 8; lo++) { let n = 0; for (let r = lo; r < lo + 5; r++) if (R.has(r)) n++; best = Math.max(best, n); }
+  return { m, su, run: best, paired: new Set(bd.map(c => c >> 2)).size < bd.length };
+}
+// what one card in board slot i changes, in table words: the board texture first; his own hand only when the board shows nothing
+export function wideDesc(spot, i, c) {
+  const b = spot.board, bd = b.slice(); bd[i] = c;
+  const f0 = boardFeat(b), f1 = boardFeat(bd), h0 = classify(spot.hero, b) || {}, h1 = classify(spot.hero, bd) || {};
+  const si0 = STRENGTH_KEYS.indexOf(h0.strength), si1 = STRENGTH_KEYS.indexOf(h1.strength), oth = bd.filter((_, k) => k !== i).map(x => x >> 2);
+  let d = null;
+  if (f1.m >= 3 && f1.m > f0.m) d = `${NUMW_[f1.m]} ${SUIT_NAME[f1.su]}s on the board`;
+  else if (f1.run >= 4 && f0.run < 4) d = 'four to a straight on the board';
+  else if (f1.run >= 3 && f0.run < 3) d = 'a straight possible';
+  else if (f1.paired && !f0.paired) d = 'the board paired';
+  else if (f0.m >= 3 && f1.m < 3) d = `only ${NUMW_[f1.m]} ${SUIT_NAME[f1.su]}s`;
+  else if (f0.run >= 4 && f1.run < 4) d = 'no four to a straight';
+  else if (f0.run >= 3 && f1.run < 3) d = 'no straight possible';
+  else if (f0.paired && !f1.paired) d = 'the board unpaired';
+  else if ((c >> 2) > Math.max(...oth) && (b[i] >> 2) <= Math.max(...oth)) d = `${/^[ae]/.test(RANKW[c >> 2]) ? 'an' : 'a'} ${RANKW[c >> 2]} overcard`;
+  const moved = si1 !== si0;
+  if (!d && moved) { const nm = String(h1.name || '').split(' + ')[0].replace(/\s*\([^)]*\)/g, '').trim(); d = nm ? `you would hold ${/^(straight|flush|full house|royal)/.test(nm) ? 'a ' : ''}${nm}` : si1 > si0 ? 'your hand improves' : 'your hand gets weaker'; }
+  return { d, moved };
+}
+function wideCards(spot) {
+  const b = spot.board, dead = new Set([...spot.hero, ...b]), out = [], STW = ['flop', 'flop', 'flop', 'turn', 'river'];
+  const slots = b.length === 5 ? [4, 3] : [b.length - 1];
+  for (const i of slots) for (let c = 51; c >= 0; c--) {
+    if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c;
+    const { d, moved } = wideDesc(spot, i, c);
+    const whole = i < 3; /* a flop card: the whole flop is named, so the swap is visible */
+    out.push({ spot: { ...spot, board: bd }, nat: (moved ? 0 : 2) + (d ? 1 : 0) + (i === b.length - 1 ? 0.5 : 0),
+      now: whole ? `the flop is ${b.slice(0, 3).map(cs).join('')}` : `the ${STW[i]} is ${cs(b[i])}`,
+      cf: whole ? `the flop is ${bd.slice(0, 3).map(cs).join('')} instead (${d || 'a blank'})` : `the ${STW[i]} is ${cs(c)} instead (${d || 'a blank'})` });
   }
   return out;
 }
@@ -1666,11 +1693,11 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   const ask = function* (sp2, extra = {}, pl = pool) {
     let first = null, all = true; const sw = [], cfm = [];
     for (let k = 0; k < seeds.length; k++) {
-      const r = yield* core(sp2, { ...opt, ...extra, seed: seeds[k] }, pl, 1);
+      const { __early, ...ex } = extra; const r = yield* core(sp2, { ...opt, ...ex, seed: seeds[k] }, pl, 1);
       const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
       if (!mm || !m0s[k]) return null;
       const fl = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
-      if (!fl) all = false;
+      if (!fl) { all = false; if (extra.__early) return null; }
       sw.push(m0s[k].m - mm.m); cfm.push(mm.m);
       if (k === 0) first = { r, mm, best };
     }
@@ -1704,7 +1731,22 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)], [2, -2, 3, -3, 4, -4, 5, -5, 6, -6].map(k => cfHand(spot, k))); /* L4 (lead E1): a clear spot names the smallest hand change that flips it, however far */
   // L4 (lead A): a clear spot (no flip anywhere) tries the last board card swapped for cards that change the texture; the first
   // that flips on every seed replaces the board row, so anchor 4 has a real neighbour he can see
-  if (!rows.some(r => r.flips)) for (const c of cfRunouts(spot)) { const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row('board', c.now, c.cf, r); if (x.flips) { const i = rows.findIndex(q => q.id === 'board'); if (i >= 0) rows.splice(i, 1, x); else rows.splice(Math.min(1, rows.length), 0, x); break; } }
+  // L4 (lead 6): a clear spot with no flip anywhere searches wide: every card in the last board slot (and the turn on a river), then
+  // every other read type for every opponent. Each candidate stops at the first seed that does not flip; of the flips on all seeds
+  // the most natural is kept (his hand class unchanged, a named board change, the last card), then the biggest swing
+  const pk0 = options.find(o => o.key === pick), rv0 = options.filter(o => famOf(o.key) !== fam).sort((a, b) => b.bb - a.bb)[0];
+  const clear0 = pk0 && rv0 && pk0.bb - rv0.bb >= 1;
+  if (clear0 && !rows.some(r => r.flips)) {
+    let best = null;
+    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
+      if (!best || c.nat > best.nat || (c.nat === best.nat && Math.abs(x.swingBB) > Math.abs(best.x.swingBB))) best = { nat: c.nat, x }; }
+    if (best) { const i = rows.findIndex(q => q.id === 'board'); if (i >= 0) rows.splice(i, 1, best.x); else rows.splice(Math.min(1, rows.length), 0, best.x); }
+    else for (const rd0 of reads) { let hit = null;
+      for (const a of ['nit', 'reg', 'casual', 'fish', 'bigfish', 'maniac']) { if (a === rd0.arch || !NAMES[a]) continue;
+        const sp2 = { ...spot, reads: { ...(spot.reads || {}), [rd0.seat]: { archetype: a, conf: 1 } } }, r = yield* ask(sp2, { __early: true }); if (!r || !r.flips) continue;
+        hit = row('read', `${rd0.pos}${rd0.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[rd0.arch]} (${n10(rd0.p)} in 10)`, `${rd0.pos} as ${NAMES[a]}`, r); break; }
+      if (hit) { const i = rows.findIndex(q => q.id === 'read'); if (i >= 0) rows.splice(i, 1, hit); else rows.push(hit); break; } }
+  }
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,

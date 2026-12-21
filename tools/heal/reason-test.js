@@ -41,7 +41,7 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   const r = reasonFor(sd), D = r.decider, line = r.line, first = line.split(/(?<=\.)\s(?=[A-Z])/)[0];
   // 1a hand class
   const st = D.hand.strength;
-  const danger = (st === 'monster' || st === 'veryStrong') && /\((?:four|three) \w+s on board: |\(the paired board makes full houses|\(four to a straight on board: |\(strong on most boards, but here /.test(line); // L4: a weak monster names its board danger
+  const danger = (st === 'monster' || st === 'veryStrong') && /\((?:four|three) \w+s on board: |\(the paired board makes full houses|\(four to a straight on board: |\(strong on most boards, but here |\((?:any [\w ]+|[\dAKQJ, -]+) makes? a straight/.test(line); // L4: a weak monster names its board danger
   const named = danger || (st === 'nothing' ? /^No pair/.test(line) : st === 'draw' ? /draw|gutshot|ender/i.test(first) : (line.includes(`(${classNoun(st)})`) || line.includes(`(plays like ${classNoun(st)})`))); // a board-paired two pair says how it plays
   ok(named, 'hand-class', `${label}: ${st}: ${line}`);
   ok(!/the board plays/.test(line), 'hand-class', `${label}: "the board plays" while his high card counts: ${line}`);
