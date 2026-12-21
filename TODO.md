@@ -18,6 +18,9 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 1. I-422 Hand Tray: slice 1 shipped 2026-12-18, CACHE v142 (study screens' answers pinned to the floor). Left: Stop to a bottom corner; non-ClubWPT drills/ladder; the table action row (needs a quiet machine for table-shots).
 2. Then I-445 Park Notch → I-478 Turn Knocks (+ I-440 silent glow) → I-439 Snap Deal → I-424/I-430 Drag the Bet → I-427 Four Keys; I-450 Same Chairs is the wildcard.
 
+## Now: Phase A, Truth: Reasons v2 (research/reasons-v2/SPEC.md, gauge tools/score/v18-reasons)
+1. L0-L4 integrated on `worktree-agent-a6586deafaf1e092b` (CACHE v155, not on main yet): A, B, C, G1 at the bar; D 68.7% vs 90 (the lead rules on D's close/"nothing nearby" pairs, research/reasons-v2/CLIMB.md). Next: E and F reviewers (3 opus each) on the last run's packets, then ship, then Tester Swarm Round 05.
+
 ## Now: Phase A, Truth (HEAL)
 Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
 1. ~~W2-DECIDER sendback, W2-WIRE Phase B, ship Wave 2~~: shipped 2026-12-11 as CACHE v56 (see LOG).

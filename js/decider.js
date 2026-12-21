@@ -248,7 +248,7 @@ export function condOf(row, readPos = null) {
   if (row.id === 'board') t = t.replace(/ instead \((\d) (\w+)\)$/, ', only $1 $2').replace(/ instead \(no four to a straight\)$/, ', no four to a straight'); // L4: no bracket inside "unless ... (then X)"
   if (row.id === 'players') t = t.replace(/\s*\([^)]*\)/, '').trim(); // L4: "heads-up vs MP alone" (who drops out is in More)
   if (row.id === 'stack') t = t.replace(/^effective stack(s?) /, 'the stacks are ');
-  if (row.id === 'size') t = t.replace(/\s*\(\d+% of the pot before it\)/, ''); // the share named is this bet's, not the changed one's (one scale on screen)
+  if (row.id === 'size') t = t.replace(/\s*\(\d+% of the pot before it\)/, '').replace(/ BB to call instead$/, ' BB instead'); // L4: one line on the phone // the share named is this bet's, not the changed one's (one scale on screen)
   if (row.id === 'reg' && /^a table of /.test(t)) t = `it is ${t}`;
   return prettyCards(t);
 }
