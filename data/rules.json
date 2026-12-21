@@ -62,7 +62,7 @@
     },
     {
       "id": "price.later-pays",
-      "says": "The price is not the whole story: the money you win later, or what the pot really pays, can make a call worth it below the price.",
+      "says": "Money you win later can make a call worth it below the price.",
       "worksWhen": "With bets still to come, or when the hands that bet like this are weaker than the price assumes.",
       "stopsWhen": "When the hands that bet like this are strong and no more money goes in, the plain price decides.",
       "unless": {"c": {"when": "no more money goes in and you win less often than the price asks", "to": "fold"}},
@@ -72,7 +72,7 @@
     },
     {
       "id": "price.later-costs",
-      "says": "The price is not the whole story: later bets, or the hands that bet like this, can make a call lose even above the price.",
+      "says": "Later bets, or strong hands betting, can make a call lose above the price.",
       "worksWhen": "With more bets to come, against players who bet their strong hands.",
       "stopsWhen": "When no more bets are likely and the bettor bluffs often, the plain price decides.",
       "unless": {"f": {"when": "no more bets are likely and you win more often than the price asks", "to": "call"}},
