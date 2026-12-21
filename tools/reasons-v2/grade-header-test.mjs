@@ -21,13 +21,13 @@ for (const f of ['data/postflop-club-drills.json', 'data/checkup-spots.json']) {
       if (!rz) continue;
       const head = headHTML(rz, { g, follow: false }), ht = (/data-tier="(\w+)"/.exec(head) || [])[1];
       const sk = rateSkip(sp, { close: g.tier === 'close', mistake: g.mistake }), rated = sk ? 'skip' : g.mistake ? 'miss' : 'ok';
-      if (sk === 'close spot' && g.mistake) closeMiss++;
-      const want = ht === 'mistake' || ht === 'big' ? 'miss' : ht === 'close' ? 'skip' : rated === 'skip' ? 'skip' : 'ok'; /* a green header on a close spot is not rated: no contradiction */
+      if (sp.facts.close && sk && ht !== 'close') closeMiss++; /* a close spot's green or red answer left unrated */
+      const want = ht === 'mistake' || ht === 'big' ? 'miss' : ht === 'close' ? 'skip' : 'ok'; /* s22b: the update's sign matches the header on every spot, close ones too (green = hit, red = miss, amber = no update) */
       const marginOk = !other || sp.facts.close ? true : g.tier !== 'close';
       if (rated !== want || !marginOk) { bad++; if (ex.length < 8) ex.push(`${f.slice(5, 9)} #${sp.id} ${ch.key}: header ${ht}, rating ${rated}, facts.close ${sp.facts.close}`); }
     }
   }
 }
-console.log(ex.join('\n')); console.log('close-spot mistakes (header Mistake, rating skipped):', closeMiss);
+console.log(ex.join('\n')); console.log('close-spot answers with a green or red header left unrated:', closeMiss);
 console.log(`grade-header-test: ${n - bad}/${n} options agree (header = rating = stored margin); the bands-only rule disagreed on ${oldBad}`);
 process.exit(bad ? 1 : 0);
