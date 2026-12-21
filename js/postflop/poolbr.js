@@ -1588,6 +1588,20 @@ function cfBoard(spot) {
   }
   return null;
 }
+// L4 (lead A): the last board card swapped for up to 6 texture changes (a fourth/third suited card, a board pair, four to a straight),
+// keeping cards dead to hero and the board out; the words name the texture so he can see it before answering
+function cfRunouts(spot) {
+  const b = spot.board, i = b.length - 1, dead = new Set([...spot.hero, ...b]), STW = ['flop', 'flop', 'flop', 'turn', 'river'], out = [], seen = new Set();
+  const four = (bd) => { const R = new Set(); for (const c of bd) { R.add(c >> 2); if ((c >> 2) === 12) R.add(-1); } for (let lo = -1; lo <= 8; lo++) { let n = 0; for (let r = lo; r < lo + 5; r++) if (R.has(r)) n++; if (n >= 4) return true; } return false; };
+  const feat = (bd) => { const sc = [0, 0, 0, 0]; for (const c of bd) sc[c & 3]++; const m = Math.max(...sc), su = sc.indexOf(m), paired = new Set(bd.map(c => c >> 2)).size < bd.length;
+    return m >= 4 ? `four ${SUIT_NAME[su]}s on the board` : m === 3 && bd.length >= 3 ? `three ${SUIT_NAME[su]}s on the board` : four(bd) ? 'four to a straight on the board' : paired ? 'the board paired' : null; };
+  const base = feat(b);
+  for (let c = 51; c >= 0 && out.length < 6; c--) {
+    if (dead.has(c)) continue; const bd = b.slice(); bd[i] = c; const f = feat(bd); if (!f || f === base || seen.has(f)) continue; seen.add(f);
+    out.push({ spot: { ...spot, board: bd }, now: `the ${STW[i]} is ${cs(b[i])}`, cf: `the ${STW[i]} is ${cs(c)} instead (${f})` });
+  }
+  return out;
+}
 // hero's hand one class up / down: the closest real combo on this board (keeps one of his cards when it can, then the nearest ranks)
 function cfHand(spot, dir) {
   const h0 = classify(spot.hero, spot.board); if (!h0 || !h0.strength) return null;
@@ -1688,6 +1702,9 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   const fw = (d) => `everyone facing a bet folds ${Math.round(Math.abs(d) * 100)} in 100 ${d > 0 ? 'more' : 'less'} often`;
   yield* two('fold', [READ_SHIFT, -READ_SHIFT].map(d => ({ spot, extra: { foldShift: d }, now: 'players facing a bet fold as read', cf: fw(d) })));
   yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)], [2, -2, 3, -3, 4, -4, 5, -5, 6, -6].map(k => cfHand(spot, k))); /* L4 (lead E1): a clear spot names the smallest hand change that flips it, however far */
+  // L4 (lead A): a clear spot (no flip anywhere) tries the last board card swapped for cards that change the texture; the first
+  // that flips on every seed replaces the board row, so anchor 4 has a real neighbour he can see
+  if (!rows.some(r => r.flips)) for (const c of cfRunouts(spot)) { const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row('board', c.now, c.cf, r); if (x.flips) { const i = rows.findIndex(q => q.id === 'board'); if (i >= 0) rows.splice(i, 1, x); else rows.splice(Math.min(1, rows.length), 0, x); break; } }
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,

@@ -55,7 +55,9 @@ export function dangerOf(D) {
   if (/flush|straight/.test(n) && paired) return 'the paired board makes full houses that beat it';
   if (/straight/.test(n) && cnt >= 3) return `${cnt === 3 ? 'three' : 'four'} ${SUIT_W[su]}s on board: a flush beats it`;
   if (/straight/.test(n) && four) return 'four to a straight on board: a higher straight beats it';
-  return '';
+  if (!/flush|straight|full/.test(n) && cnt >= 3) return `${cnt === 3 ? 'three' : 'four'} ${SUIT_W[su]}s on board: a flush beats it`; /* L4 (lead G): two pair and sets too */
+  if (!/flush|straight|full/.test(n) && four) return 'four to a straight on board: a straight beats it';
+  return `strong on most boards, but here the hands that call beat it ${Math.round((1 - share) * 100)}% of the time`;
 }
 export function handPhrase(h, D = null) {
   if (!h || !h.strength) return 'Your hand';
@@ -163,6 +165,7 @@ const READ_WHY = {
   reg: ['folds more than this table, so a bet works more often', 'bets and calls with stronger hands than this table'],
   casual: ['calls with fair hands, so betting gets paid', 'mostly bets when he has it'],
 };
+const BET_NOW = { fish: 'bets big mostly with strong hands', bigfish: 'bets big mostly with strong hands', casual: 'bets mostly when he has it', nit: 'bets only strong hands', reg: 'bets for value more often than he bluffs', maniac: 'bets and bluffs a lot' };
 const READ_WHY_RAISE = { maniac: 'keeps betting and calls a raise with lots of worse hands, so raising gets paid', fish: 'calls a raise with worse hands, so raising gets paid', bigfish: 'calls a raise with almost anything, so raising gets paid' }; // L4 (E24): facing a bet, the raise is paid by his calls
 const READ_WHY_BET = { maniac: 'calls and raises with lots of worse hands, so a bet gets paid', fish: 'calls with worse hands, so a bet gets paid', bigfish: 'calls with almost anything, so a bet gets paid' }; // L4 (E23): no bet to you, so his calls pay, not his bluffs
 // L4 (lead F, H17): the other input pushing hardest toward the pick right now, named beside a hand-class verdict
@@ -187,7 +190,11 @@ export function rowWords(D, x) {
       break;
     }
     case 'board': {
-      if ((m = /^the (flop|turn|river) (\S+) makes (\d) (\w+?)s on the board \(you hold one\)$/.exec(now))) { /* L4 (H12/H15): his one-card flush on a four-flush board */
+      if ((m = /^the (flop|turn|river) is (\S+)$/.exec(now)) && /^the \w+ is \S+ instead \(.*\)$/.test(cf)) { /* L4 (lead A): a runout row */
+        const [, st, c0] = m, c2 = /^the \w+ is (\S+) instead \((.*)\)$/.exec(cf);
+        nowW = `the ${st} is ${pc2(c0)}`; cfW = `the ${st} were ${pc2(c2[1])}, ${c2[2]}`; lead = `If the ${st} were ${pc2(c2[1])} (${c2[2]})`;
+        why = up ? `${cap(c2[2])}: fewer of the hands that call beat you.` : `${cap(c2[2])}: more of the hands that call beat you.`;
+      } else if ((m = /^the (flop|turn|river) (\S+) makes (\d) (\w+?)s on the board \(you hold one\)$/.exec(now))) { /* L4 (H12/H15): his one-card flush on a four-flush board */
         const [, st, , n, suit] = m, c2 = /^the \w+ is (\S+) instead \((\d) \w+\)$/.exec(cf);
         nowW = `${NUMW[+n] || n} ${suit}s on the board, one in your hand`;
         if (c2) { cfW = `the ${st} were ${pc2(c2[1])}, only ${NUMW[+c2[2]] || c2[2]} ${suit}s`; lead = `With only ${NUMW[+c2[2]] || c2[2]} ${suit}s (${pc2(c2[1])} on the ${st})`; }
@@ -238,14 +245,17 @@ export function rowWords(D, x) {
       if (c) { const parts = c[2].split(/:\s*/), k = parts[parts.length - 1], nm0 = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, '').trim(), dr = nm0.split(' + ')[1], mk = nm0.split(' + ')[0], art = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w, nm = dr ? (/high\b/.test(mk) ? dr : mk) : /high\b/.test(nm0) ? '' : nm0; /* no article on a draw: "a flush" would read as a made flush */ /* L4 (E02): K-J with a gutshot is top pair first */ cfW = `you hold ${k} like ${pc2(c[1])}${nm ? ` for ${nm}` : ''}`; /* L4 (E7): the example says what it makes (7♠K♥ here is three kings) */ lead = `With ${k} (like ${pc2(c[1])})`; }
       { const stronger = /class(?:es)? up$/.test(cf), pA = actOf(D.pick.key, D.facing); // the textbook direction only: a stronger hand plays bigger, a weaker one smaller
         const C = cap(cls ? cls.replace(/^nothing( yet)?$/, 'no pair') : ''), big = /strong|monster/.test(cls || ''), w2 = otherPush(D, x);
-        if (cls && toA && stronger && up) why = `${C} is ${big ? 'not enough' : 'too weak'} to ${toA} here${w2 ? `, with ${w2}` : ''}.`;
+        const pf0 = famOf(D.pick.key);
+        if (cls && toA && stronger && up && D.facing && pf0 === 'c') why = `${C} is strong enough to call here, not to raise${w2 ? `, with ${w2}` : ''}.`; /* L4 (lead E): facing a bet the question is call or fold */
+        else if (cls && toA && stronger && up && D.facing && pf0 === 'f') why = `${C} is too weak to call at this price${w2 ? `, with ${w2}` : ''}.`;
+        else if (cls && toA && stronger && up) why = `${C} is ${big ? 'not enough' : 'too weak'} to ${toA} here${w2 ? `, with ${w2}` : ''}.`;
         else if (cls && toA && /class(?:es)? down$/.test(cf) && !up) why = `${C} is strong enough to ${pA} here${w2 ? `, with ${w2}` : ''}.`; }
       break;
     }
     case 'reg': {
       nowW = 'this loose table'; cfW = 'it were a table of regulars'; lead = 'Against a table of regulars';
       why = D.facing && up ? 'Regulars fold to a raise more often; loose players here call it.' /* L4 (s19, E13/E14) */
-        : famOf(D.pick.key) !== 'r' && up ? (D.facts && D.facts.vsCall && D.facts.vsCall.worse < 0.5 ? 'Loose players here call with too many hands that beat you; regulars fold more of them.' : 'Loose players here call too often for a bet to work; regulars fold more.')
+        : famOf(D.pick.key) !== 'r' && up ? (D.facts && D.facts.vsCall && D.facts.vsCall.worse < 0.5 ? 'Regulars fold to a bet more often; loose players here call it, mostly with hands that beat you.' : 'Loose players here call too often for a bet to work; regulars fold more.')
         : !up && famOf(D.pick.key) === 'r' ? 'Loose players here pay your bet with worse hands; regulars do not.'
           : !up && D.facing ? 'Loose players here bet worse hands; regulars bet strong ones.' : '';
       break;
@@ -303,6 +313,18 @@ function stackNote(D, x) {
   if (x.id !== 'stack' || !(D.heroStack > 0)) return '';
   return ''; /* L4 (s19): dropped: it contradicted the call and all-in amounts on the buttons */
 }
+// L4 (lead C): why the runner-up is nearly as good, from the stored numbers
+function closeWhy(D, Rv) {
+  const F = D.facts || {}, V = F.vsCall;
+  if (!D.facing && V) { const fo = V.worseFold != null && famOf(D.pick.key) === 'c' ? '' : ''; void fo;
+    return famOf(D.pick.key) === 'c' ? `a bet would win the pot sometimes, but the hands that call beat you ${pc(V.better)}% of the time, so it gains about nothing` : `checking gives up little: you beat ${pc(V.worse)}% of the hands that call, so a bet gains only a little`; }
+  if (D.facing && D.win != null && D.need != null) {
+    const pf = famOf(D.pick.key), rf = D.rival ? famOf(D.rival.key) : null;
+    if (rf === 'f' || pf === 'f') return `you win ${pc(D.win)}% and the price asks ${pc(D.need)}%, so calling and folding come out about the same`;
+    return `you win ${pc(D.win)}% for a price of ${pc(D.need)}%: calling already wins, and a raise adds about as much as it risks`;
+  }
+  return `${Rv} is about as good here`;
+}
 // L4 (lead E2): on a call pick the first question is call vs fold: what makes the call worth it, and what would make it a fold
 function callVsFold(D, t) {
   const F = D.facts; if (!D.facing || famOf(D.pick.key) !== 'c' || D.win == null || D.need == null || !t || famOf(t.pickCF) !== 'r') return '';
@@ -325,14 +347,15 @@ function evenWords(D) {
 export function decidesOf(D) {
   const F = D.facts; if (!F) return null;
   const P = gerund(D, D.pick), Rv = D.rival ? gerund(D, D.rival) : 'the other play';
-  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D); return { kind: 'close', head: 'Close', text: tip && tip !== 'Nothing nearby tips it either way.' ? `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}. ${tip}` : `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}: ${P} and ${Rv} are about even.` }; } /* L4: with a tip the header already names both plays; one line less */
+  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D); return { kind: 'close', head: 'Close', text: `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}: ${closeWhy(D, Rv)}.${tip && tip !== 'Nothing nearby tips it either way.' ? ` ${tip}` : ''}` }; } /* L4: with a tip the header already names both plays; one line less */
   const t = F.tipped;
   if (t && !F.real && t.flips && t.pickCF && famOf(t.pickCF) !== famOf(D.pick.key) && t.id === 'hand') // B-274: the engine's hand flip argues with the hand held as a rule; name it, no boundary
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
   if (t && F.real) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
     const w = rowWords(D, t), nums = numbersWords(D), pA0 = actOf(D.pick.key, D.facing);
-    const here = nums ? `${cap(w.nowW)}: ${nums}, so ${pA0}.` : `Now ${w.nowW}, so ${pA0}.`; /* L4 (s19, E13/E14/E26): first why the pick wins against this player here */
+    const bn = t.id === 'read' && D.facing && D.read && BET_NOW[D.read.arch] ? `, who ${BET_NOW[D.read.arch]}` : ''; /* L4 (lead F): what his bet means for the type he is now */
+    const here = nums ? `${cap(w.nowW)}${bn}: ${nums}, so ${pA0}.` : `Now ${w.nowW}${bn}, so ${pA0}.`; /* L4 (s19, E13/E14/E26): first why the pick wins against this player here */
     const card = !w.why ? here : ['read', 'reg', 'fold'].includes(t.id) ? `${here} If ${w.cfW}: ${w.why.replace(/^./, (c) => c.toLowerCase())}` : `${here} ${w.why}`; /* read/table/fold whys describe the change; the others describe this spot */
     void sw; /* the swing's BB lives in the ledger (one BB number per line) */
     const cvf = callVsFold(D, t);
@@ -396,7 +419,7 @@ export function ledgerHTML(r) {
     // L4 (E4): the hook shows the direction only; the line says what the change does in plain words ("still fold, by about 3 BB" /
     // "calling then wins by about 6 BB"), from the stored edge minus the swing. swingBB stays in the data
     const flipRow = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips);
-    const arrow = !x.cf ? '· a fact' : flipRow ? `→ ${escH(actOf(x.pickCF, D.facing))}` : '· holds'; /* L4 (lead E2): no direction arrow on a row that does not flip (an arrow toward check beside "still bet" read as a contradiction) */
+    const arrow = !x.cf ? '· a fact' : flipRow && x.real !== false ? `→ ${escH(actOf(x.pickCF, D.facing))}` : '· holds'; /* L4 (lead E2): no direction arrow on a row that does not flip (an arrow toward check beside "still bet" read as a contradiction) */
     const flip = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips), real = flip && x.real !== false;
     const w = rowWords(D, x), toA = escH(actOf(x.pickCF || D.pick.key, D.facing));
     // L4 (lead E3): the pick's margin inside the changed spot (engine cfMargin, mean over seeds); no number when it is bigger than the pot
@@ -405,7 +428,7 @@ export function ledgerHTML(r) {
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
       : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}.` : ''}${stackNote(D, x)}`
-        : flip && !real ? `${escH(cap(w.nowW))}.` /* L4 (lead, s19): a flip the filters reject is not shown at all */
+        : flip && !real ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: no clear change.` /* L4 (lead B): a flip the filters reject gets no arrow and no verdict */
         : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
             : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 && x.id !== 'size' ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;

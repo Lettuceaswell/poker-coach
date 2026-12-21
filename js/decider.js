@@ -246,7 +246,7 @@ export function condOf(row, readPos = null) {
     return /^you /.test(t) ? t : `you hold ${t}`;
   }
   if (row.id === 'read') { const m = /^(\S+) (?:as|is|read as) (.*)$/.exec(t); if (m) return `${m[1]} is ${m[2]}`; }
-  if (row.id === 'board') t = t.replace(/ instead \((\d) (\w+)\)$/, ', only $1 $2').replace(/ instead \(no four to a straight\)$/, ', no four to a straight'); // L4: no bracket inside "unless ... (then X)"
+  if (row.id === 'board') t = t.replace(/ instead \((\d) (\w+)\)$/, ', only $1 $2').replace(/ instead \(no four to a straight\)$/, ', no four to a straight').replace(/ instead \(([^)]*)\)$/, ', $1'); /* L4 (lead A): runout rows */ // L4: no bracket inside "unless ... (then X)"
   if (row.id === 'players') t = t.replace(/\s*\([^)]*\)/, '').trim(); // L4: "heads-up vs MP alone" (who drops out is in More)
   if (row.id === 'stack') t = t.replace(/^effective stack(s?) /, 'the stacks are ');
   if (row.id === 'size') t = t.replace(/\s*\(\d+% of the pot before it\)/, '').replace(/ BB to call instead$/, ' BB instead'); // L4: one line on the phone // the share named is this bet's, not the changed one's (one scale on screen)
@@ -280,7 +280,8 @@ function applyFacts(s, D) {
   if (D.facing && D.win != null && D.need != null && D.rules.length) {
     const pw = Math.round(D.win * 100), pn = Math.round(D.need * 100), pf = famOf(D.pick.key);
     const plain = pf === 'f' ? pw < pn : pf === 'c' ? pw > pn : true;
-    if (pf !== 'r') D.rules = [plain ? (pf === 'f' ? 'price.fold' : 'price.call') : 'price.later'];
+    const lb = D.facts.later && D.facts.later.laterBB; /* L4 (lead D): the later-streets card by the sign of the stored effect */
+    if (pf !== 'r') D.rules = [plain ? (pf === 'f' ? 'price.fold' : 'price.call') : lb > 0 ? 'price.later-pays' : lb < 0 ? 'price.later-costs' : 'price.later'];
   }
 }
 
