@@ -1741,16 +1741,26 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   let nearest = null;
   if (clear0 && !rows.some(r => r.flips)) {
     let best = null, near = null;
-    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (r && !r.flips && r.m0 != null && !c.moved && (!near || r.m0 < near.m0)) near = { m0: r.m0, c }; /* L4 (s27): the nearest keeps his own hand class */ if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
+    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (r && !r.flips && r.m0 != null && !c.moved && (!near || r.m0 < near.m0)) near = { m0: r.m0, c: { ...c, id: 'board' } }; /* L4 (s27): the nearest keeps his own hand class */ if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
       if (!best || c.nat > best.nat || (c.nat === best.nat && Math.abs(x.swingBB) > Math.abs(best.x.swingBB))) best = { nat: c.nat, x }; }
     if (best) { const i = rows.findIndex(q => q.id === 'board'); if (i >= 0) rows.splice(i, 1, best.x); else rows.splice(Math.min(1, rows.length), 0, best.x); }
     else for (const rd0 of reads) { let hit = null;
       for (const a of ['nit', 'reg', 'casual', 'fish', 'bigfish', 'maniac']) { if (a === rd0.arch || !NAMES[a]) continue;
-        const sp2 = { ...spot, reads: { ...(spot.reads || {}), [rd0.seat]: { archetype: a, conf: 1 } } }, r = yield* ask(sp2, { __early: true }); if (!r || !r.flips) continue;
+        const sp2 = { ...spot, reads: { ...(spot.reads || {}), [rd0.seat]: { archetype: a, conf: 1 } } }, r = yield* ask(sp2, { __early: true });
+        const rn = `${rd0.pos}${rd0.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[rd0.arch]} (${n10(rd0.p)} in 10)`;
+        if (r && !r.flips && r.m0 != null && (!near || r.m0 < near.m0)) near = { m0: r.m0, c: { id: 'read', spot: sp2, now: rn, cf: `${rd0.pos} as ${NAMES[a]}` } };
+        if (!r || !r.flips) continue;
         hit = row('read', `${rd0.pos}${rd0.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[rd0.arch]} (${n10(rd0.p)} in 10)`, `${rd0.pos} as ${NAMES[a]}`, r); break; }
       if (hit) { const i = rows.findIndex(q => q.id === 'read'); if (i >= 0) rows.splice(i, 1, hit); else rows.push(hit); break; } }
+    // L4 (s33, lead D): still nothing: the stacks four times and a quarter as deep, the bet twice and a third as big
+    if (!rows.some(r => r.flips)) for (const [id, c] of [['stack', cfStack(spot, 4)], ['stack', cfStack(spot, 0.25)], ['size', cfSize(spot, 2)], ['size', cfSize(spot, 0.33)]]) {
+      if (!c) continue; const r = yield* ask(c.spot, { ...(c.extra || {}), __early: true });
+      if (r && !r.flips && r.m0 != null && (!near || r.m0 < near.m0)) near = { m0: r.m0, c: { ...c, id } };
+      if (!r || !r.flips) continue;
+      const x = row(id, c.now, c.cf, r), i = rows.findIndex(q => q.id === id); if (i >= 0) rows.splice(i, 1, x); else rows.push(x); break;
+    }
     // L4 (lead s22): nothing flips: the single card that came closest (first seed), re-asked on every seed, is stored as the nearest
-    if (!rows.some(r => r.flips) && near) { const r = yield* ask(near.c.spot); if (r) nearest = { now: near.c.now, cf: near.c.cf, pickCF: r.pickCF, cfMargin: r.cfMargin, band: r.band }; }
+    if (!rows.some(r => r.flips) && near) { const r = yield* ask(near.c.spot, near.c.extra || {}); if (r) nearest = { id: near.c.id || 'board', now: near.c.now, cf: near.c.cf, pickCF: r.pickCF, cfMargin: r.cfMargin, band: r.band }; }
   }
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }

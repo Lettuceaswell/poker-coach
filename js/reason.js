@@ -59,12 +59,15 @@ export function dangerOf(D) {
   const one = []; for (let r = 0; r < 13; r++) if (!br.has(r) && str(new Set([...br, r]))) one.push(r);
   const two = []; if (!one.length) for (let a = 12; a >= 0; a--) for (let c = a - 1; c >= 0; c--) if (!br.has(a) && !br.has(c) && str(new Set([...br, a, c]))) two.push(`${RS(a)}-${RS(c)}`);
   const made = /flush|straight|full|quads|four of a kind/.test(n), D2 = [];
-  if (/flush/.test(n) && cnt >= 4) D2.push(`four ${SUIT_W[su]}s on board: one ${SUIT_W[su]} makes a flush, and higher ones beat yours`);
-  if (/flush|straight/.test(n) && paired) D2.push('the paired board makes full houses that beat it');
-  if (!/flush|full/.test(n) && cnt >= 3) D2.push(`${cnt === 3 ? 'three' : 'four'} ${SUIT_W[su]}s on board: a flush beats it`);
-  if (/straight/.test(n) && four) D2.push('four to a straight on board: a higher straight beats it');
-  if (!made && one.length) D2.push(`any ${one.map(RW).sort().filter((x, k, a) => a.indexOf(x) === k).join(' or ')} makes a straight`);
-  else if (!made && two.length && two.length <= 4) D2.push(`${two.slice(0, 3).join(', ')} make${two.length === 1 ? 's' : ''} a straight`);
+  /* L4 (s37, H11/H12/H15): the board rule in general words, then this spot's number */
+  const mk = /full/.test(n) ? 'full house' : /flush/.test(n) ? 'flush' : /straight/.test(n) ? 'straight' : /set|three|trips/.test(n) ? 'three of a kind' : /two pair|both|, plus/.test(n) || h.made === 'two pair' ? 'two pair' : (h.made || 'hand');
+  const NW = ['no', 'one', 'two', 'three', 'four', 'five'];
+  if (/flush/.test(n) && cnt >= 4) D2.push(`${NW[cnt]} of one suit on the board: your flush loses to higher ones`);
+  if (/flush|straight/.test(n) && paired) D2.push(`a paired board: full houses beat your ${mk}`);
+  if (!/flush|full/.test(n) && cnt >= 3) D2.push(`${NW[cnt]} of one suit on the board: a flush beats your ${mk}`);
+  if (/straight/.test(n) && four) D2.push('four to a straight on the board: a higher straight beats yours');
+  if (!made && one.length) D2.push(`any ${one.map(RW).sort().filter((x, k, a) => a.indexOf(x) === k).join(' or ')} makes a straight, which beats your ${mk}`);
+  else if (!made && two.length && two.length <= 4) D2.push(`${two.slice(0, 3).join(', ')} make${two.length === 1 ? 's' : ''} a straight, which beats your ${mk}`);
   if (D2.length) return `${D2.join('; ')}; here ${D.facing ? `you win only ${pc(share)}%` : `the hands that call beat it ${pc(1 - share)}%`}`; /* L4 (s29, H11/H12/H15): the board rule with this spot's own number */
   return `strong on most boards, but here the hands that call beat it ${Math.round((1 - share) * 100)}% of the time`;
 }
@@ -329,8 +332,8 @@ function stackNote(D, x) {
 function raiseWords(D, bb = true) {
   const V = D.facts && D.facts.vsRaise; if (!D.facing || !V || V.gapBB == null) return '';
   const pf = famOf(D.pick.key);
-  if (pf === 'c') return `a raise pays only when clearly more of the hands that call it are worse; here ${pc(V.worse)}% are worse and ${pc(V.better)}% beat you${V.worseFold != null ? `, and it folds out ${pc(V.worseFold)}% of the worse ones` : ''}, so it is worth ${bb ? `about ${b1(Math.max(0, V.gapBB))} BB ` : ''}less than calling`; /* L4 (s36, H16): the threshold in words */
-  if (pf === 'r') return `a raise pays when clearly more of the hands that call it are worse; here ${pc(V.worse)}% are, so it gets paid${bb ? `: about ${b1(Math.max(0, -V.gapBB))} BB more than calling` : ''}`;
+  if (pf === 'c') return `a raise pays only when well over half of the hands that call it are worse; here ${pc(V.worse)}% are worse and ${pc(V.better)}% beat you${V.worseFold != null ? `, and it folds out ${pc(V.worseFold)}% of the worse ones` : ''}, so it is worth ${bb ? `about ${b1(Math.max(0, V.gapBB))} BB ` : ''}less than calling`; /* L4 (s36, H16): the threshold in words */
+  if (pf === 'r') return `a raise pays when well over half of the hands that call it are worse; here ${pc(V.worse)}% are, so it gets paid${bb ? `: about ${b1(Math.max(0, -V.gapBB))} BB more than calling` : ''}`;
   return '';
 }
 // L4 (s30, E08/E10): a check where a bet would be a bluff: the fold rate the bet needs, the fold rate it gets (stored vsCall.foldAll),
@@ -367,10 +370,10 @@ function callVsFold(D, t) {
 // L4 (lead s22): a clear spot where nothing flips names the single card that came closest (stored facts.nearest, every seed), only
 // when it brings the margin under half the edge; nothing is printed when the search found nothing close
 function nearWords(D) {
-  const F = D.facts || {}, N = F.nearest, e = F.edgeBB != null ? F.edgeBB : D.edgeBB; if (!N || N.cfMargin == null || e == null || !(N.cfMargin < e / 2)) return '';
-  const w = rowWords(D, { id: 'board', now: N.now, cf: N.cf, pickCF: N.pickCF }), pA = actOf(D.pick.key, D.facing);
-  const c = w.lead.replace(/^If/, 'if');
-  return Math.abs(N.cfMargin) < 0.6 ? `The closest: ${c}, it gets about even.` : `The closest: ${c}, it is still ${pA}, by a smaller margin.`;
+  const F = D.facts || {}, N = F.nearest, e = F.edgeBB != null ? F.edgeBB : D.edgeBB; if (!N || N.cfMargin == null || e == null || !(N.cfMargin < e)) return ''; /* any change that narrows the lead */
+  const w = rowWords(D, { id: N.id || 'board', now: N.now, cf: N.cf, pickCF: N.pickCF }), P = GER[actOf(D.pick.key, D.facing)] || actOf(D.pick.key, D.facing);
+  /* L4 (s39, lead D): the nearest change of any kind (card, read, stacks, bet size) with its number */
+  return N.cfMargin >= 0.3 ? `The closest: if ${w.cfW}, ${P} still leads, by only ${b1(N.cfMargin)} BB.` : `The closest: if ${w.cfW}, it is about even (${P} ahead on some re-solves, not on others).`;
 }
 // what tipped it (2), the close words (4), or "nothing nearby" (3). kind: 'close' | 'decides' | 'none'
 export function decidesShort(D, dc = decidesOf(D)) {
@@ -412,7 +415,7 @@ export function decidesOf(D) {
           : `every change we tried kept ${P} on top`;
   const lean = t && t.now ? ` It leans most on ${inputNoun(D, t.id)} (${prettyCards(noDot(t.now))}).` : '';
   const ev = nearWords(D), tail = ev ? ` ${ev}` : ''; /* L4 (lead s22): the wide search's nearest card, not the hand ladder's 'even as a bluff' */
-  return { kind: 'none', head: 'Why', card: `Nothing nearby changes this: ${why}.${tail}`, text: `Nothing nearby changes this: ${why}.${tail}`, lean };
+  return { kind: 'none', head: 'Why', card: `No single change we tried flips it: ${why}.${tail}`, text: `Nothing nearby changes this: ${why}.`, lean }; /* L4 (s39): the nearest change waits in More, never under 'nothing nearby' */
 }
 function factsLine(D) {
   const H = handPhrase(D.hand, D), st = STREET_W[D.street] || D.street;
@@ -453,15 +456,25 @@ export function readFactsWords(D) {
 // L4 (s31, lead 7): the top movers in one line, from the stored re-asks' swings ("pushes toward fold by 9.9 BB"); the inputs whose
 // re-ask moved nothing are named once ("none of these move it") instead of each repeating the same margin
 export function weightsLine(D) {
-  const F = D.facts; if (!F || !Array.isArray(F.inputs)) return '';
-  const pickA = actOf(D.pick.key, D.facing), otherA = D.rival ? actOf(D.rival.key, D.facing) : 'the other play';
-  const rows = F.inputs.filter(r => r.id !== 'street' && r.cf && r.swingBB != null);
-  const room = D.pick && D.pick.bb != null && D.potBB ? Math.max(0, D.potBB - D.pick.bb) + 0.5 : Infinity; /* s24 rule: a player-type swing bigger than the spot can hold is not a weight */
-  const top = rows.filter(r => r.dir !== 'none' && Math.abs(r.swingBB) >= 0.3 && !(['read', 'reg', 'fold'].includes(r.id) && Math.abs(r.swingBB) > room)).sort((a, b) => Math.abs(b.swingBB) - Math.abs(a.swingBB)).slice(0, 3);
-  const flat = rows.filter(r => Math.abs(r.swingBB) < 0.05);
-  const parts = top.map(r => `${inputNoun(D, r.id)} pushes toward ${r.swingBB > 0 ? pickA : otherA} ${D.potBB && Math.abs(r.swingBB) > D.potBB ? 'by more than the pot' : `by ${b1(Math.abs(r.swingBB))} BB`}`);
-  const none = flat.length >= 2 ? `None of these move it: ${flat.map(r => inputNoun(D, r.id)).join(', ')}.` : '';
-  return `${parts.length ? `What weighs most now: ${parts.join('; ')}.` : ''}${parts.length && none ? ' ' : ''}${none}`;
+  const W = weightsOf(D); if (!W) return '';
+  const P = GER[actOf(D.pick.key, D.facing)] || actOf(D.pick.key, D.facing);
+  const parts = W.top.map(x => `if ${x.cfW}, it ${x.w > 0 ? 'shrinks' : 'grows'} by ${b1(Math.abs(x.w))} BB${x.flips ? `, and ${GER[actOf(x.pickCF, D.facing)] || 'the other play'} leads instead` : x.after < 0.3 ? ', to about even' : ''}`);
+  const none = W.flat.length >= 2 ? `None of these move it: ${W.flat.join(', ')}.` : '';
+  return `${parts.length ? `${cap(P)} leads the next best play by ${b1(W.lead)} BB. ${cap(parts.join('; '))}.` : ''}${parts.length && none ? ' ' : ''}${none}`;
+}
+// L4 (s38, lead A): an input's weight is how much the pick's lead over the next best play changes when that input moves to its
+// nearest real neighbour (the stored re-ask, mean over seeds): swingBB = lead now - lead there, so > 0 shrinks the lead. Weights
+// bigger than the pot are never shown; the top three by size are
+export function weightsOf(D) {
+  const F = D.facts; if (!F || !Array.isArray(F.inputs)) return null;
+  const lead = F.edgeBB != null ? F.edgeBB : D.edgeBB; if (lead == null) return null;
+  const rows = F.inputs.filter(r => r.id !== 'street' && r.cf && r.swingBB != null && !(r.flips && r.real === false));
+  const fits = rows.filter(r => !(D.potBB && Math.abs(r.swingBB) > D.potBB));
+  const wOf = (r) => (r.cfMargin != null ? lead - r.cfMargin : r.swingBB); /* the lead now minus the lead there, on the same scale as the lead shown */
+  const top = fits.filter(r => Math.abs(wOf(r)) >= 0.3 && !(D.potBB && Math.abs(wOf(r)) > D.potBB)).sort((a, b) => Math.abs(wOf(b)) - Math.abs(wOf(a))).slice(0, 3)
+    .map(r => ({ id: r.id, w: r.flips ? Math.max(wOf(r), lead) : Math.min(wOf(r), lead), after: r.flips ? r.cfMargin : Math.max(0, r.cfMargin != null ? r.cfMargin : lead - r.swingBB), cfW: rowWords(D, r).cfW, flips: !!r.flips, pickCF: r.pickCF })); /* a flip shrinks it past zero; a non-flip at most to zero */
+  const flat = rows.filter(r => Math.abs(r.swingBB) < 0.05).map(r => inputNoun(D, r.id));
+  return { lead, top, flat };
 }
 // the ledger behind More (5): every input checked, its arrow and BB swing, the decider marked
 export function ledgerHTML(r) {
