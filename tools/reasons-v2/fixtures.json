@@ -1,0 +1,47 @@
+{
+  "note": "Lane L2 hand-made facts (contract v1, research/reasons-v2/SPEC.md) on real drill spots, for building and testing the reveal before L1's sample lands. Numbers are plausible, not engine output.",
+  "spots": [
+    { "id": 0, "facts": { "v": 1, "win": 0.152, "need": 0.232, "vsCall": null, "edgeBB": 2.04, "close": false,
+      "inputs": [
+        { "id": "players", "now": "SB bet and UTG called: 3 players", "cf": "heads-up against SB alone", "pickCF": "call", "flips": true, "swingBB": 3.1, "dir": "pick" },
+        { "id": "read", "now": "SB read as a maniac (4 in 10)", "cf": "SB as a calling station", "pickCF": "fold", "flips": false, "swingBB": 0.8, "dir": "pick" },
+        { "id": "size", "now": "6.5 BB into 8.5 BB", "cf": "a bet half as big", "pickCF": "fold", "flips": false, "swingBB": -0.9, "dir": "other" },
+        { "id": "hand", "now": "two pair with the board's queens", "cf": "top pair with a good kicker", "pickCF": "call", "flips": true, "swingBB": 2.5, "dir": "pick" },
+        { "id": "street", "now": "flop: two cards to come", "cf": "", "pickCF": "fold", "flips": false, "swingBB": 0, "dir": "none" }
+      ], "tipped": "players", "bettor": { "seat": 1, "pos": "SB" } } },
+    { "id": 567, "facts": { "v": 1, "win": 0.62, "need": 0.082, "vsCall": null, "edgeBB": 108.61, "close": false,
+      "inputs": [
+        { "id": "read", "now": "BB read as a calling station (3 in 10)", "cf": "BB as a maniac", "pickCF": "call", "flips": false, "swingBB": 4.0, "dir": "pick" },
+        { "id": "size", "now": "19 BB into 194.5 BB", "cf": "a bet one and a half times as big", "pickCF": "call", "flips": false, "swingBB": 20.2, "dir": "pick" },
+        { "id": "hand", "now": "top pair, good kicker", "cf": "one decent pair", "pickCF": "call", "flips": false, "swingBB": 12.0, "dir": "pick" },
+        { "id": "street", "now": "river: no more cards to come", "cf": "", "pickCF": "call", "flips": false, "swingBB": 0, "dir": "none" }
+      ], "tipped": "size", "bettor": { "seat": 2, "pos": "BB" } } },
+    { "id": 27, "facts": { "v": 1, "win": 0.58, "need": null, "vsCall": { "worse": 0.47, "better": 0.53 }, "edgeBB": 0.77, "close": true,
+      "inputs": [
+        { "id": "read", "now": "BB read as a calling station (3 in 10)", "cf": "BB as a maniac", "pickCF": "check", "flips": false, "swingBB": 0.3, "dir": "pick" },
+        { "id": "hand", "now": "bottom pair", "cf": "one decent pair", "pickCF": "bet:6.8", "flips": true, "swingBB": 1.4, "dir": "other" },
+        { "id": "street", "now": "turn: one card to come", "cf": "", "pickCF": "check", "flips": false, "swingBB": 0, "dir": "none" }
+      ], "tipped": null, "bettor": null } },
+    { "id": 349, "facts": { "v": 1, "win": 0.91, "need": null, "vsCall": { "worse": 0.72, "better": 0.28 }, "edgeBB": 2.05, "close": false,
+      "inputs": [
+        { "id": "read", "now": "BB read as a big fish (3 in 10) or a calling station (3 in 10)", "cf": "BB as a maniac", "pickCF": "check", "flips": true, "swingBB": 2.6, "dir": "pick" },
+        { "id": "hand", "now": "trips, kings", "cf": "one decent pair", "pickCF": "check", "flips": true, "swingBB": 3.0, "dir": "pick" },
+        { "id": "board", "now": "three hearts on the board, you hold none", "cf": "a blank instead of the 3h", "pickCF": "bet:29.7", "flips": false, "swingBB": -0.6, "dir": "other" },
+        { "id": "street", "now": "river: no more cards to come", "cf": "", "pickCF": "bet:29.7", "flips": false, "swingBB": 0, "dir": "none" }
+      ], "tipped": "read", "bettor": null } },
+    { "id": 519, "facts": { "v": 1, "win": 0.27, "need": 0.303, "vsCall": null, "edgeBB": 2.21, "close": false,
+      "inputs": [
+        { "id": "read", "now": "BB read as a maniac (7 in 10)", "cf": "BB as a calling station", "pickCF": "fold", "flips": false, "swingBB": 1.5, "dir": "pick" },
+        { "id": "size", "now": "40 BB into 52 BB", "cf": "a bet half as big", "pickCF": "call", "flips": true, "swingBB": 3.4, "dir": "pick" },
+        { "id": "hand", "now": "a weak pair (fours)", "cf": "no pair", "pickCF": "call", "flips": true, "swingBB": 1.1, "dir": "other" },
+        { "id": "street", "now": "river: no more cards to come", "cf": "", "pickCF": "fold", "flips": false, "swingBB": 0, "dir": "none" }
+      ], "tipped": "size", "bettor": { "seat": 2, "pos": "BB" } } },
+    { "id": 400, "facts": { "v": 1, "win": 0.36, "need": 0.25, "vsCall": null, "edgeBB": 1.38, "close": false,
+      "inputs": [
+        { "id": "stack", "now": "about 95 BB behind (6 times the pot)", "cf": "stacks half as deep", "pickCF": "raise:16.3", "flips": true, "swingBB": 1.9, "dir": "other" },
+        { "id": "read", "now": "CO read as a maniac (4 in 10)", "cf": "CO as a calling station", "pickCF": "call", "flips": false, "swingBB": 0.4, "dir": "pick" },
+        { "id": "hand", "now": "a flush draw", "cf": "nothing", "pickCF": "fold", "flips": true, "swingBB": 6.0, "dir": "pick" },
+        { "id": "street", "now": "flop: two cards to come", "cf": "", "pickCF": "call", "flips": false, "swingBB": 0, "dir": "none" }
+      ], "tipped": "stack", "bettor": { "seat": 7, "pos": "CO" } } }
+  ]
+}

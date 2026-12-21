@@ -1,7 +1,7 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
 import { landReveal, sessionTilesHTML } from './drill-coach.js';
-import { readsHTML, readsWhyHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
+import { readsHTML, readsWhyHTML, readsChipsHTML, bettorPos } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
 // Learning design as the 6-max ladder: one idea, a worked example, then retrieval practice with immediate feedback
@@ -11,9 +11,10 @@ import { installPostLadder } from './club-post-ui.js';
 import { ruleBoxHTML } from './rules.js'; // W2-CURRICULUM R4: a lesson quotes its registry rule
 import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
-import { spotHabit, OTHER as LEAK_OTHER } from './club-post-leaks.js';
+import { habitLine } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
-import { reasonFor, headHTML, lookAtHTML, timelineHTML } from './reason.js';
+import { reasonFor, headHTML, lookAtHTML, timelineHTML, ledgerHTML, decidesOf, actPhrase, gerund } from './reason.js';
+import { famOf, potBeforeBet, betWords, condOf } from './decider.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
 import { DEF_SEC_DRILL } from './today.js';
@@ -314,7 +315,7 @@ export function installClubLessons(ctx) {
       <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
       <div class="drill-hand" data-drill-hand><div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div></div>${/* v123 (Levi 2026-12-17: the set opened scrolled down): the cards come first, so the screen opens at the top */ ''}
       ${timelineHTML(sp.line)}${sp.reads && sp.reads.length ? `
-      ${readsChipsHTML(sp.reads, esc, { bettor: bettorOf(sp.line) })}` : ''}
+      ${readsChipsHTML(sp.reads, esc, { bettor: bettorPos(sp) })}` : ''}
       ${S.noHint ? '' : lookAtHTML(sp)}<p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
       ${S.noHint ? '' : hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="${actsClass(sp.opts.map(o => o.label))}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
@@ -335,8 +336,12 @@ export function installClubLessons(ctx) {
       acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
       const g0 = BRV.gradeOptions(pk, ch, undefined, { street: sp.street });
-      // D21 (as the Ladder's E013 marks): on a "depends on the table" spot the play its read names is amber, never red: a read, not a firm answer
-      const td = sp.tableDep, fk = (k) => String(k).split(':')[0], readPlay = !!td && g0.mistake && fk(ch.key) !== fk(pk.key) && (fk(ch.key) === td.alt || (!td.firm && fk(ch.key) === td.from));
+      // D21 (as the Ladder's E013 marks): on a "depends on the table" spot the play its read names is amber, never red: a read, not a firm answer.
+      // B-269 (Reasons v2): with the engine's facts, amber only when the read or fold re-ask really flips the answer to the play he chose,
+      // and the note says what flips it; the separate tight/loose mark alone no longer greys a miss the Decider calls firm
+      const td = sp.tableDep, fk = (k) => String(k).split(':')[0];
+      const depRow = sp.facts ? depFlipOf(sp.facts, pk.key, ch.key) : null;
+      const readPlay = sp.facts ? !!depRow && g0.mistake : !!td && g0.mistake && fk(ch.key) !== fk(pk.key) && (fk(ch.key) === td.alt || (!td.firm && fk(ch.key) === td.from));
       const g = readPlay ? { ...g0, tier: 'close', mistake: false, cls: 'y', label: 'Depends on the table', range: null } : g0, tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
       let rz = null; try { rz = reasonFor({ ...sp, answer: 'table' }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const stale = !!sp.stale; // D16: priced on an older table model: shown as practice, never graded or booked
@@ -353,7 +358,9 @@ export function installClubLessons(ctx) {
       const br = { options: sp.opts, pick: sp.pick, close: sp.close, reason: { text: reason }, reads: sp.reads, continuation: sp.continuation || '' };
       // B-034: Balanced only where there is something to say (multiway: not solved); no empty heads-up block
       const bal = sp.nPlayers >= 3 ? balancedPanelHTML({ way: sp.nPlayers }, () => '') : '';
-      const hab = spotHabit(sp.leak, sp.pick); // HEAL A-SHIP2: the habit named from this spot's answer (a right call is never called the leak)
+      // B-266: the habit line from this spot's play and what decided it (no per-tag moral, no pool slogan)
+      const dcs = rz && rz.decider && rz.decider.facts ? decidesOf(rz.decider) : null;
+      const habText = habitLine(sp.leak, { pick: rz && rz.decider ? actPhrase(rz.decider, rz.decider.pick) : pk.label.toLowerCase(), decides: dcs && dcs.kind === 'decides' ? dcs.noun.toLowerCase() : null });
       const [word, cls] = tier === 'close' && g.label ? [g.label, 'y'] : tier === 'mistake' && g.label ? [g.label, 'r'] : BRV.tierLabel(tier, loss, BRV.keyAction(ch.key).t === 'r' && BRV.keyAction(pk.key).t === 'r' && ch.key !== pk.key);
       // HEAL W2-DECIDER (B-207/B-208/B-203/B-244): the verdict names his move and the right one with BB on average, then the reason
       // and the next-time rule, all from the Decider (reason.js); the old lines stay as the fallback (rz is computed above, with the row)
@@ -367,7 +374,7 @@ export function installClubLessons(ctx) {
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
       if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
-      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? sp.watch || '' : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
+      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? (depRow ? depNote(depRow, rz.decider) : sp.watch || '') : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
       // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
       const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;
@@ -377,12 +384,12 @@ export function installClubLessons(ctx) {
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
       const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${rateHTML ? ` · ${rateHTML}` : ''}</span></div>`;
       v.querySelector('.drill-out').innerHTML = `${head}${stale ? `<p class="small" data-stale-model="1"><b>Not graded.</b> ${STALE_NOTE}</p>` : ''}${fixedHTML}${sureHTML}
-        <details class="sc-extra rv-more-all" data-rv-more><summary>More: every option in BB, the reads, the habit</summary>
+        <details class="sc-extra rv-more-all" data-rv-more><summary>More: what we changed, every option in BB, the reads, the habit</summary>
+        ${rz ? ledgerHTML(rz) : ''}
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
-        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>The habit this spot tests: ${sp.leak === LEAK_OTHER ? 'none of your named leaks (a general spot)' : esc(hab.words)}${top ? ' (your top ClubWPT leak)' : ''}</p>
-        ${hab.own ? `<p class="dim">${esc((PD.HINTS[sp.leak] || {}).idea || '')}</p>` : ''}</div></details>`;
+        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>${esc(habText)}${top ? ' (your top ClubWPT leak)' : ''}</p></div></details>`;
       wireNumbers(v);
       nextBar(v);
       // swing 7: the set's progress and the rating move ride in the Next bar (Duolingo's always-visible lesson bar); under the card they hid behind Next
@@ -490,6 +497,17 @@ export const LEAK_SHORT = {
 // the reveal's own verdict and the numbers' close note say it now, so it is dropped at render time
 // HEAL W2-DECIDER: the reason line from the Decider (reason.js); the baked string is the fallback only
 export const reasonOf = (sp) => { try { if (sp && (sp.opts || sp.options) && sp.pick) return reasonFor({ ...sp, answer: 'table' }).line; } catch (e) { /* fall back */ } return String(sp.reason || '').replace(/^Close:.*?(either|any of them) is fine\.\s*/, ''); };
+// B-269: the fact row that makes his play a read call, not a miss: the read (or fold) re-ask flips the answer to his play's family
+export function depFlipOf(facts, pickKey, chosenKey) {
+  if (!facts || facts.close || !Array.isArray(facts.inputs)) return null;
+  const cf = famOf(chosenKey);
+  if (cf === famOf(pickKey)) return null;
+  return facts.inputs.find(r => r && (r.id === 'read' || r.id === 'fold' || r.id === 'reg') && r.flips && r.pickCF && famOf(r.pickCF) === cf) || null;
+}
+export function depNote(row, D) { // B-269: the flip that makes his play a read call, in the Decides row's own words
+  const to = row.pickCF && D ? gerund(D, { key: row.pickCF, label: '' }) : 'the other play';
+  return `if ${condOf(row)}, ${to} is the play`;
+}
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
 // B-010: the question under the spot line names the bet size, never the habit or the play
 // B-133 / B-214 (W2-CURRICULUM): a faced bet is sized against the pot BEFORE the bet and before any later callers. The action line
@@ -497,16 +515,12 @@ export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(
 // otherwise the prompt gives the bet in BB only.
 export function neutralPrompt(sp) {
   if (!(sp.toCall > 0)) return 'Your play?';
-  const line = String(sp.line || ''), m = [...line.matchAll(/bets (?:about )?(\d+)% of the pot/g)].pop();
-  let f = m ? +m[1] / 100 : null;
-  if (f == null) { // "Turn: X bet 6 BB, Y called, 1 folded." -> the pot before = pot - bet x (1 + callers after it); a raise: BB only
-    const last = line.split(/(?:Preflop|Flop|Turn|River):/).pop(), b = last.match(/\bbets? (\d+(?:\.\d+)?) BB/);
-    if (b && !/raised|raises/.test(last)) { const after = last.slice(b.index), n = (after.match(/\bcall(?:s|ed)\b/g) || []).length, before = sp.pot - +b[1] * (1 + n); f = before > 0 ? +b[1] / before : null; }
-    else if (!last.trim()) { const before = sp.pot - sp.toCall; f = before > 0 ? sp.toCall / before : null; }
-  }
+  // B-271 / B-272 (Reasons v2): the Decider's own pot-before-the-bet (history first, then the line) and the one size scale
+  const line = String(sp.line || ''), last = line.split(/(?:Preflop|Flop|Turn|River):/).pop();
+  const raise = /raised|raises/.test(last) && !(sp._spot && Array.isArray(sp._spot.history));
+  const before = raise ? null : potBeforeBet(sp), f = before > 0 ? sp.toCall / before : null;
   if (f == null) return `A ${+(+sp.toCall).toFixed(1)} BB bet to you. Your play?`;
-  const size = f >= 0.6 ? 'A big bet' : f >= 0.4 ? 'A medium bet' : 'A small bet';
-  return `${size}: ${Math.round(f * 100)}% of the pot before the bet. Your play?`;
+  return `A ${betWords(f)}: ${Math.round(f * 100)}% of the pot before the bet. Your play?`;
 }
 // B-010: hints ask and never state the play. Built at render time from club-post-drills HINTS: sentences or steps that tell
 // him what to do (check, bet small, call, keep the pot small...) are dropped, and every level ends on a question.
