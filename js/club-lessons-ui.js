@@ -376,7 +376,7 @@ export function installClubLessons(ctx) {
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
       if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
-      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? (depRow ? depNote(depRow, rz.decider) : sp.watch || '') : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
+      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? (depRow ? depNote(depRow, rz.decider) : sp.watch || '') : '', choice: !readPlay && rz && rz.decider && g0.mistake ? choiceNote(rz.decider, ch.key) : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
       // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
       const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;
@@ -508,7 +508,19 @@ export function depFlipOf(facts, pickKey, chosenKey) {
 }
 export function depNote(row, D) { // B-269: the flip that makes his play a read call, in the Decides row's own words
   const to = row.pickCF && D ? gerund(D, { key: row.pickCF, label: '' }) : 'the other play';
-  return `if ${condOf(row)}, ${to} is the play`;
+  // L4 (lead E6): when the Decides row names another input that flips to the same play, the headline names it too
+  const F = D && D.facts, t = F && F.real && F.tipped ? (F.inputs || []).find(r => r.id === F.tipped.id) : null;
+  const use = t && t.id !== row.id && t.real && t.pickCF && famOf(t.pickCF) === famOf(row.pickCF) ? t : row; /* one input per claim: the Decides row's own, when it flips to his play */
+  return `if ${condOf(use)}, ${to} is the play`;
+}
+// L4 (lead E7): a miss shows the stored flip between the pick and HIS play (the Decides row may cover a third option)
+export function choiceNote(D, chosenKey) {
+  const F = D && D.facts; if (!F || !Array.isArray(F.inputs) || famOf(chosenKey) === famOf(D.pick.key)) return '';
+  const fam = famOf(chosenKey), ger = gerund(D, { key: chosenKey, label: '' });
+  const order = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'reg'], tid = F.tipped && F.tipped.id;
+  const rows = F.inputs.filter(r => r.real && r.pickCF && famOf(r.pickCF) === fam).sort((a, b) => (a.id === tid ? -1 : b.id === tid ? 1 : order.indexOf(a.id) - order.indexOf(b.id)));
+  const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  return rows.length ? `${cap1(ger)} would be the play if ${condOf(rows[0])}.` : `No change we tried makes ${ger} the play here.`;
 }
 export const firstSentence = (t) => { const m = /^(.+?[.!?])(\s|$)/.exec(String(t || '')); return m ? m[1] : String(t || ''); };
 // B-010: the question under the spot line names the bet size, never the habit or the play

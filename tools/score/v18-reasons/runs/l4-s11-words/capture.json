@@ -1,0 +1,806 @@
+{
+ "n": 80,
+ "bad": 0,
+ "rows": [
+  {
+   "id": "397",
+   "v": "pick",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "397",
+   "v": "miss",
+   "chose": "raise:10",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "484",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "484",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "476",
+   "v": "pick",
+   "chose": "bet:2.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "476",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "292",
+   "v": "pick",
+   "chose": "bet:7.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "292",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "135",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "135",
+   "v": "miss",
+   "chose": "bet:1.8",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "108",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "108",
+   "v": "miss",
+   "chose": "bet:2",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "126",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "126",
+   "v": "miss",
+   "chose": "bet:3",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "467",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "467",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "793",
+   "v": "pick",
+   "chose": "bet:11.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "793",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "652",
+   "v": "pick",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "652",
+   "v": "miss",
+   "chose": "raise:13.8",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "645",
+   "v": "pick",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "645",
+   "v": "miss",
+   "chose": "raise:72.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "590",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "590",
+   "v": "miss",
+   "chose": "bet:20.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "678",
+   "v": "pick",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "678",
+   "v": "miss",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "520",
+   "v": "pick",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "520",
+   "v": "miss",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "657",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "657",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "663",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "663",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "248",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "248",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "696",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "696",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "555",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "555",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "679",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "679",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "276",
+   "v": "pick",
+   "chose": "bet:39.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "276",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "131",
+   "v": "pick",
+   "chose": "bet:11.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "131",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "726",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "726",
+   "v": "miss",
+   "chose": "bet:8.9",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "361",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "361",
+   "v": "miss",
+   "chose": "bet:9.1",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "320",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "320",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "321",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "321",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "267",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "267",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "705",
+   "v": "pick",
+   "chose": "bet:3.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "705",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "790",
+   "v": "pick",
+   "chose": "bet:27.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "790",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "474",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "474",
+   "v": "miss",
+   "chose": "bet:4.8",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "560",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "560",
+   "v": "miss",
+   "chose": "bet:2.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "176",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "176",
+   "v": "miss",
+   "chose": "bet:6.4",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "465",
+   "v": "pick",
+   "chose": "raise:19.3",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "465",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "498",
+   "v": "pick",
+   "chose": "raise:42",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "498",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "161",
+   "v": "pick",
+   "chose": "bet:6.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "161",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "747",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "747",
+   "v": "miss",
+   "chose": "bet:9.9",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "760",
+   "v": "pick",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "760",
+   "v": "miss",
+   "chose": "bet:9.9",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "508",
+   "v": "pick",
+   "chose": "fold",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "508",
+   "v": "miss",
+   "chose": "call",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "722",
+   "v": "pick",
+   "chose": "bet:32",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "722",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "729",
+   "v": "pick",
+   "chose": "bet:9.5",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  },
+  {
+   "id": "729",
+   "v": "miss",
+   "chose": "check",
+   "ok": true,
+   "textOk": true,
+   "hooksOk": true,
+   "err": null,
+   "diff": null
+  }
+ ]
+}

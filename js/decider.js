@@ -240,7 +240,7 @@ export function condOf(row, readPos = null) {
   if (!row) return '';
   let t = String(row.cf || '').trim().replace(/\.$/, '');
   if (row.id === 'hand') {
-    const m = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|two classes) (?:up|down))?$/.exec(t);
+    const m = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|\w+ classes) (?:up|down))?$/.exec(t);
     if (m) { const parts = m[2].split(/:\s*/), cls = parts[parts.length - 1], desc = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, ''); return `you hold ${cls} (like ${prettyCards(m[1])}${desc ? `: ${desc}` : ''})`; }
     return /^you /.test(t) ? t : `you hold ${t}`;
   }
@@ -255,14 +255,14 @@ export function condOf(row, readPos = null) {
 export const FACT_INPUTS = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'street', 'reg'];
 function applyFacts(s, D) {
   const F = s.facts, fam = famOf(D.pick.key);
-  const rows = (Array.isArray(F.inputs) ? F.inputs : []).filter(r => r && FACT_INPUTS.includes(r.id)).map(r => ({ ...r, swingBB: num(r.swingBB), cls: r.cls || (r.id === 'hand' ? classOfWords(String(r.cf || '').replace(/,\s*(?:one class|two classes) (?:up|down)$/, '').split(/:\s*/).pop()) || classOfWords(r.cf) : null) })); /* L4: the class label after the last colon, not the hand's name */
+  const rows = (Array.isArray(F.inputs) ? F.inputs : []).filter(r => r && FACT_INPUTS.includes(r.id)).map(r => ({ ...r, swingBB: num(r.swingBB), cls: r.cls || (r.id === 'hand' ? classOfWords(String(r.cf || '').replace(/,\s*(?:one class|\w+ classes) (?:up|down)$/, '').split(/:\s*/).pop()) || classOfWords(r.cf) : null) })); /* L4: the class label after the last colon, not the hand's name */
   const real = (r) => !!(r && r.flips && r.pickCF && famOf(r.pickCF) !== fam && r.id !== 'street'
     && !(r.id === 'hand' && r.cls && handBackwards({ cls: r.cls, toKey: r.pickCF }, D))
     && !(r.id === 'hand' && /\b(nothing|no pair)\b/.test(String(r.cf)) && hasDraw(D.hand))); // B-274 on the engine's own rows too
   for (const r of rows) r.real = real(r); // L4: the ledger names a row's flip as a BUT IF only when it passes the same filters
   const tipped = F.tipped ? rows.find(r => r.id === F.tipped) || null : null;
   const close = !!F.close;
-  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better, worseFold: num(F.vsCall.worseFold), betterRaise: num(F.vsCall.betterRaise) } : null,
+  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better, worseFold: num(F.vsCall.worseFold), betterRaise: num(F.vsCall.betterRaise), bet: F.vsCall.bet || null, smaller: F.vsCall.smaller && Number.isFinite(+F.vsCall.smaller.worse) ? { key: F.vsCall.smaller.key, worse: +F.vsCall.smaller.worse } : null } : null,
     edgeBB: num(F.edgeBB), close, later: F.later || null, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null };
   if (D.facts.win != null) D.win = D.facts.win;
   if (D.facing && D.facts.need != null) D.need = D.facts.need;

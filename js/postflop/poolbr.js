@@ -1600,10 +1600,10 @@ function cfHand(spot, dir) {
   } }
   if (!best) return null;
   return { spot: { ...spot, hero: best.cards }, now: `${h0.name}: ${strengthLabel(h0.strength)}`,
-    cf: `${cs(best.cards[0])}${cs(best.cards[1])}: ${best.c.name}: ${strengthLabel(want)}, ${Math.abs(dir) === 1 ? "one class" : "two classes"} ${dir > 0 ? "up" : "down"}` };
+    cf: `${cs(best.cards[0])}${cs(best.cards[1])}: ${best.c.name}: ${strengthLabel(want)}, ${["", "one class", "two classes", "three classes", "four classes", "five classes", "six classes"][Math.abs(dir)]} ${dir > 0 ? "up" : "down"}` };
 }
 // checked to: of the hands that continue vs a bet (call or raise, each opponent as if facing it first), the share hero beats by the river
-function vsCallInfo(ctx, spot, seed, pick) {
+function vsCallInfo(ctx, spot, seed, pick, opt2 = false) {
   const st = ctx.st, opts = rootOptions(st, spot).filter(o => o.type === 'raise');
   if (!opts.length) return null;
   const bo = opts.find(o => o.key === pick) || opts.reduce((a, o) => (Math.abs(o.to - 0.66 * totalPot(st)) < Math.abs(a.to - 0.66 * totalPot(st)) ? o : a));
@@ -1622,7 +1622,10 @@ function vsCallInfo(ctx, spot, seed, pick) {
     }
   }
   const t = wB + wL; if (!(t > 0)) return null;
-  return { worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key, worseFold: nW ? +(fW / nW).toFixed(3) : null, betterRaise: nL ? +(rL / nL).toFixed(3) : null };
+  // L4 (lead E1): when the pick is a bet, the next smaller size's share too (why the bigger bet earns more, or not)
+  let smaller = null;
+  if (!opt2 && pick && opts.some(o => o.key === pick)) { const sm = opts.filter(o => o.to < bo.to).sort((a, b) => b.to - a.to)[0]; if (sm) { const r2 = vsCallInfo(ctx, spot, seed, sm.key, true); if (r2) smaller = { key: sm.key, worse: r2.worse, worseFold: r2.worseFold }; } }
+  return { smaller, worse: +(wB / t).toFixed(3), better: +(wL / t).toFixed(3), bet: bo.key, worseFold: nW ? +(fW / nW).toFixed(3) : null, betterRaise: nL ? +(rL / nL).toFixed(3) : null };
 }
 function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT_SAMPLES } = {}) {
   const bb = spot.bb, potBB = spot.pot / bb, fam = famOf(pick), sd = seedFor(spot, seed != null ? { seed } : {}, pool);
@@ -1662,7 +1665,8 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
     let keep = null;
     for (const c of cfs) { if (!c) continue; const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row(id, c.now, c.cf, r); if (!keep || (x.flips && !keep.flips) || (x.flips === keep.flips && Math.abs(x.swingBB) > Math.abs(keep.swingBB))) keep = x; }
     // L4 (Reasons v2 climb): when the near change holds, a farther one (the next rung) is tried; its first flip becomes the row
-    if (keep && !keep.flips) for (const c of far) { if (!c) continue; const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row(id, c.now, c.cf, r); if (x.flips) { keep = x; break; } }
+    if (keep && !keep.flips) { let last = null; for (const c of far) { if (!c) continue; const r = yield* ask(c.spot, c.extra); if (!r) continue; const x = row(id, c.now, c.cf, r); if (x.flips) { keep = x; last = null; break; } last = x; }
+      if (last && !keep.flips && id === 'hand') keep.reach = last.cf; } /* L4 (lead E1): the farthest hand change tried that still holds, for "even with X" */
     if (keep) rows.push(keep);
   };
   const fr = focusRead({ reads, bettor, toCall: spot.toCall });
@@ -1676,7 +1680,7 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   }
   const fw = (d) => `everyone facing a bet folds ${Math.round(Math.abs(d) * 100)} in 100 ${d > 0 ? 'more' : 'less'} often`;
   yield* two('fold', [READ_SHIFT, -READ_SHIFT].map(d => ({ spot, extra: { foldShift: d }, now: 'players facing a bet fold as read', cf: fw(d) })));
-  yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)], [cfHand(spot, 2), cfHand(spot, -2)]);
+  yield* two('hand', [cfHand(spot, 1), cfHand(spot, -1)], [2, -2, 3, -3, 4, -4, 5, -5, 6, -6].map(k => cfHand(spot, k))); /* L4 (lead E1): a clear spot names the smallest hand change that flips it, however far */
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,

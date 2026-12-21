@@ -144,6 +144,15 @@ const READ_WHY = {
   reg: ['folds more than this table, so a bet works more often', 'bets and calls with stronger hands than this table'],
   casual: ['calls with fair hands, so betting gets paid', 'mostly bets when he has it'],
 };
+const READ_WHY_BET = { maniac: 'calls and raises with lots of worse hands, so a bet gets paid', fish: 'calls with worse hands, so a bet gets paid', bigfish: 'calls with almost anything, so a bet gets paid' }; // L4 (E23): no bet to you, so his calls pay, not his bluffs
+// L4 (lead F, H17): the other input pushing hardest toward the pick right now, named beside a hand-class verdict
+function otherPush(D, x) {
+  const F = D.facts; if (!F || !Array.isArray(F.inputs)) return '';
+  const o = F.inputs.filter(r => r !== x && r.dir === 'pick' && r.swingBB != null && !['hand', 'street', 'fold', 'read'].includes(r.id)).sort((a, b) => Math.abs(b.swingBB) - Math.abs(a.swingBB))[0];
+  if (!o || Math.abs(o.swingBB) < 0.3) return '';
+  const w = rowWords(D, o).nowW;
+  return o.id === 'reg' ? 'this loose table' : w;
+}
 const TYPE_OF = Object.fromEntries(Object.entries(NAMES).map(([k, v]) => [v, k]));
 export function rowWords(D, x) {
   const now = noDot(x.now), cf = noDot(x.cf), pc2 = prettyCards;
@@ -188,7 +197,7 @@ export function rowWords(D, x) {
     case 'read': {
       const a = /^(\S+)(?: \(the bettor\))? read as (an? [\w ]+?) \((\d+) in 10\)$/.exec(now), b = /^(\S+) as (an? [\w ]+)$/.exec(cf);
       if (a) nowW = `${a[1]} read as ${a[2]} (${a[3]} in 10)`;
-      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const t = READ_WHY[TYPE_OF[b[2]]]; if (t && toA) why = `${cap(b[2])} ${t[up ? 0 : 1]}.`; }
+      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const ty = TYPE_OF[b[2]], t = READ_WHY[ty]; if (t && toA) why = `${cap(b[2])} ${up && !D.facing && READ_WHY_BET[ty] ? READ_WHY_BET[ty] : t[up ? 0 : 1]}.`; }
       break;
     }
     case 'fold': {
@@ -199,17 +208,18 @@ export function rowWords(D, x) {
       break;
     }
     case 'hand': {
-      const cls = (/:\s*([^:]+)$/.exec(now) || [])[1], c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|two classes) (?:up|down))?$/.exec(cf);
+      const cls = (/:\s*([^:]+)$/.exec(now) || [])[1], c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|\w+ classes) (?:up|down))?$/.exec(cf);
       if (cls) nowW = `you hold ${cls}`;
-      if (c) { const parts = c[2].split(/:\s*/), k = parts[parts.length - 1], nm0 = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, '').trim(), nm = / \+ /.test(nm0) ? (/^[aeiou]/.test(nm0.split(' + ').pop()) ? 'an ' : 'a ') + nm0.split(' + ').pop() : /high\b/.test(nm0) ? '' : nm0; cfW = `you hold ${k} like ${pc2(c[1])}${nm ? ` for ${nm}` : ''}`; /* L4 (E7): the example says what it makes (7♠K♥ here is three kings) */ lead = `With ${k} (like ${pc2(c[1])})`; }
+      if (c) { const parts = c[2].split(/:\s*/), k = parts[parts.length - 1], nm0 = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, '').trim(), dr = nm0.split(' + ')[1], mk = nm0.split(' + ')[0], art = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w, nm = dr ? (/high\b/.test(mk) ? dr : mk) : /high\b/.test(nm0) ? '' : nm0; /* no article on a draw: "a flush" would read as a made flush */ /* L4 (E02): K-J with a gutshot is top pair first */ cfW = `you hold ${k} like ${pc2(c[1])}${nm ? ` for ${nm}` : ''}`; /* L4 (E7): the example says what it makes (7♠K♥ here is three kings) */ lead = `With ${k} (like ${pc2(c[1])})`; }
       { const stronger = /class(?:es)? up$/.test(cf), pA = actOf(D.pick.key, D.facing); // the textbook direction only: a stronger hand plays bigger, a weaker one smaller
-        if (cls && toA && stronger && up) why = `${cap(cls.replace(/^nothing( yet)?$/, "no pair"))} is too weak to ${toA} here.`;
-        else if (cls && toA && /class(?:es)? down$/.test(cf) && !up) why = `${cap(cls.replace(/^nothing( yet)?$/, "no pair"))} is strong enough to ${pA}.`; }
+        const C = cap(cls ? cls.replace(/^nothing( yet)?$/, 'no pair') : ''), big = /strong|monster/.test(cls || ''), w2 = otherPush(D, x);
+        if (cls && toA && stronger && up) why = `${C} is ${big ? 'not enough' : 'too weak'} to ${toA} here${w2 ? `, with ${w2}` : ''}.`;
+        else if (cls && toA && /class(?:es)? down$/.test(cf) && !up) why = `${C} is strong enough to ${pA} here${w2 ? `, with ${w2}` : ''}.`; }
       break;
     }
     case 'reg': {
       nowW = 'this loose table'; cfW = 'it were a table of regulars'; lead = 'Against a table of regulars';
-      why = famOf(D.pick.key) !== 'r' && up ? 'Loose players here call too often for a bet to work; regulars fold more.'
+      why = famOf(D.pick.key) !== 'r' && up ? (D.facts && D.facts.vsCall && D.facts.vsCall.worse < 0.5 ? 'Loose players here call with too many hands that beat you; regulars fold more of them.' : 'Loose players here call too often for a bet to work; regulars fold more.')
         : !up && famOf(D.pick.key) === 'r' ? 'Loose players here pay your bet with worse hands; regulars do not.'
           : !up && D.facing ? 'Loose players here bet worse hands; regulars bet strong ones.' : '';
       break;
@@ -248,6 +258,23 @@ export function betWhy(D) {
   if (V.betterRaise != null && V.betterRaise >= 0.25) return `but the hands that beat you raise ${in10(V.betterRaise)} times in 10`;
   return '';
 }
+// L4 (lead E1): a bet pick says why its size beats the next smaller one, from the stored shares of both sizes
+export function sizeWhy(D) {
+  const V = D.facts && D.facts.vsCall, sm = V && V.smaller; if (!sm || D.facing || famOf(D.pick.key) !== 'r' || V.bet !== D.pick.key) return '';
+  const g = gerund(D, { key: sm.key, label: '' });
+  return V.worse >= sm.worse - 0.05 ? `Bigger than ${g}: about as many worse hands still call (${pc(V.worse)}% vs ${pc(sm.worse)}%), so each call pays more`
+    : `Bigger than ${g}: fewer worse hands call (${pc(V.worse)}% vs ${pc(sm.worse)}%), but the ones that do pay enough more`;
+}
+// L4 (lead E1): a clear spot shows how far the hand can move and the answer still holds (the engine's farthest re-ask, row.reach)
+function evenWords(D) {
+  const h = D.facts && (D.facts.inputs || []).find(r => r.id === 'hand'); if (!h || !h.reach) return '';
+  const c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?),\s*(?:one class|\w+ classes) (up|down)$/.exec(noDot(h.reach)); if (!c) return '';
+  const pf = famOf(D.pick.key), down = c[3] === 'down';
+  if (down !== (pf === 'r' || (D.facing && pf === 'c'))) return ''; /* only the direction that argues for the other play */
+  const parts = c[2].split(/:\s*/), k = parts[parts.length - 1].replace(/^nothing( yet)?$/, 'no pair');
+  const a = actOf(D.pick.key, D.facing);
+  return `Even with ${k} (like ${prettyCards(c[1])}), ${GER[a] || a} stays the play.`;
+}
 // what tipped it (2), the close words (4), or "nothing nearby" (3). kind: 'close' | 'decides' | 'none'
 export function decidesOf(D) {
   const F = D.facts; if (!F) return null;
@@ -270,7 +297,8 @@ export function decidesOf(D) {
         : !D.facing && F.vsCall && f === 'r' ? `you beat ${pc(F.vsCall.worse)}% of the hands that call your bet`
           : `every change we tried kept ${P} on top`;
   const lean = t && t.now ? ` It leans most on ${inputNoun(D, t.id)} (${prettyCards(noDot(t.now))}).` : '';
-  return { kind: 'none', head: 'Why', card: `Nothing nearby changes this: ${why}.`, text: `Nothing nearby changes this: ${why}.`, lean };
+  const ev = evenWords(D), tail = ev ? ` ${ev}` : '';
+  return { kind: 'none', head: 'Why', card: `Nothing nearby changes this: ${why}.${tail}`, text: `Nothing nearby changes this: ${why}.${tail}`, lean };
 }
 function factsLine(D) {
   const H = handPhrase(D.hand), st = STREET_W[D.street] || D.street;
@@ -318,7 +346,8 @@ export function ledgerHTML(r) {
   const li = (x) => {
     // L4 (E4): the hook shows the direction only; the line says what the change does in plain words ("still fold, by about 3 BB" /
     // "calling then wins by about 6 BB"), from the stored edge minus the swing. swingBB stays in the data
-    const arrow = x.dir === 'pick' ? `↑ ${pickA}` : x.dir === 'other' ? `↓ ${otherA}` : x.swingBB != null ? '· no clear push' : '· a fact';
+    const flipRow = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips);
+    const arrow = !x.cf ? '· a fact' : flipRow ? `→ ${escH(actOf(x.pickCF, D.facing))}` : '· holds'; /* L4 (lead E2): no direction arrow on a row that does not flip (an arrow toward check beside "still bet" read as a contradiction) */
     const flip = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips), real = flip && x.real !== false;
     const w = rowWords(D, x), toA = escH(actOf(x.pickCF || D.pick.key, D.facing));
     const left = F.edgeBB != null && x.swingBB != null ? F.edgeBB - x.swingBB : null; // the pick's lead after the change
@@ -328,7 +357,7 @@ export function ledgerHTML(r) {
       : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)}.` : ''}`
         : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
-            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${by(left)}.`;
+            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${F.edgeBB != null && left != null && Math.abs(left - F.edgeBB) >= 0.3 ? `, by ${left > F.edgeBB ? 'more' : 'less'} (about ${b1(left)} BB)` : ''}.`;
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
     return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}</span></span></div>`;
   };
@@ -632,7 +661,7 @@ function factsRows(D, out) {
   const F = D.facts;
   if (D.facing && D.need != null && D.win != null) { const lw = laterWords(D); out.push(row('Odds', oddsLine(D.win, D.need) + (lw ? `<br><span class="sc-later" data-later>${escH(cap(lw.replace(/^but /, '')))}.</span>` : ''))); }
   else if (D.facing && D.need != null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
-  else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>${betWhy(D) ? `<br><span class="sc-later" data-bet-why>${escH(cap(betWhy(D).replace(/^but /, '').replace(/ times in 10$/, ' in 10').replace(/ of the hands you beat fold to a bet$/, ' worse hands fold')))}.</span>` : ''}`));
+  else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>${sizeWhy(D) ? `<br><span class="sc-later" data-size-why>${escH(sizeWhy(D))}.</span>` : ''}${betWhy(D) ? `<br><span class="sc-later" data-bet-why>${escH(cap(betWhy(D).replace(/^but /, '').replace(/ times in 10$/, ' in 10').replace(/ of the hands you beat fold to a bet$/, ' worse hands fold')))}.</span>` : ''}`));
   else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));
   const dc = decidesOf(D);
   const dv = dc.kind === 'none' ? escH(dc.card) : dc.kind === 'decides' ? `<strong>${escH(dc.noun)}.</strong> ${escH(dc.card)}` : escH(dc.text);
@@ -673,6 +702,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
     + `<span class="sc-tier">__TIER__</span>${cost ? costHTML(cost) : ''}</div>`
     + (dep ? `<p class="sc-note" data-table-dep>${D && D.facts ? `Not a miss: ${escH(g.note || 'the read decides this one')}.` : `Not a miss: this one turns on how your table plays.${g.note ? ' ' + escH(g.note) : ''}`}</p>` : '')
+    + (!dep && !toss && g && g.choice ? `<p class="sc-note" data-choice>${escH(g.choice)}</p>` : '')
     + (toss ? `<p class="sc-note" data-toss>Not a miss: the best play might be worth more (it ${escH(String(g.label).split('· ')[1] || 'costs a little')}), but the numbers can't prove it.</p>` : '');
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
