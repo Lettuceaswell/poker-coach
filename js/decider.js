@@ -69,7 +69,8 @@ export function normalize(sd) {
   s.nPlayers = +(sd.nPlayers || sd.players || ((sd.reads && sd.reads.length) ? sd.reads.length + 1 : 2));
   s.answer = sd.answer || (s.street === 'preflop' && !sd.options ? (sd.tbl ? 'table' : 'balanced') : 'table');
   s.reads = Array.isArray(sd.reads) ? sd.reads : [];
-  if (sd.bettor == null && sd._spot && Array.isArray(sd._spot.history)) { // the last raise on this street by someone else
+  if (sd.facts && sd.facts.bettor && sd.facts.bettor.seat != null && sd.bettor == null) s.bettor = sd.facts.bettor.seat; // B-273: the engine's bettor
+  else if (sd.bettor == null && sd._spot && Array.isArray(sd._spot.history)) { // the last raise on this street by someone else
     const H = sd._spot.history.filter(a => a.street === s.street && a.type === 'raise' && a.seat !== sd._spot.heroSeat);
     s.bettor = H.length ? H[H.length - 1].seat : null;
   } else s.bettor = sd.bettor ?? null;
@@ -109,13 +110,35 @@ function pickRead(s) {
 // the opposite read the engine is re-asked with (poolbr flips.read uses the same map)
 export const ALT_READ = { fish: 'maniac', bigfish: 'maniac', casual: 'maniac', maniac: 'fish', reg: 'fish', nit: 'maniac' };
 
-// ---- bet size words (B-226: "medium" is for hands only)
-export function sizeWord(frac) {
-  if (!(frac > 0)) return '';
-  if (frac <= 0.4) return 'small';
-  if (frac <= 0.75) return 'half-pot';
-  if (frac <= 1.1) return 'big';
-  return 'huge';
+// ---- bet size words (B-226: "medium" is for hands only). B-272 (Reasons v2): ONE scale for every screen (the question before he
+// answers, the reason, the rule, the NEXT TIME line, his own bets): a share of the pot BEFORE the bet, named by SIZE_BANDS.
+export const SIZE_BANDS = [[0.2, 'a fifth of the pot'], [0.3, 'a quarter of the pot'], [0.42, 'a third of the pot'], [0.58, 'half the pot'], [0.71, 'two thirds of the pot'], [0.85, 'three quarters of the pot'], [1.1, 'the pot'], [1.6, 'one and a half pots'], [Infinity, 'twice the pot']];
+export function fracWords(f) { for (const [c, w] of SIZE_BANDS) if (f <= c) return w; return SIZE_BANDS[SIZE_BANDS.length - 1][1]; }
+export function sizeWord(frac) { return frac > 0 ? fracWords(frac) : ''; } // kept for old callers: the same scale
+// a faced bet on the one scale, as a noun phrase: "river bet of half the pot", "pot-size river bet" (street optional)
+export function betWords(frac, street = '') { const w = frac > 0 ? fracWords(frac) : '', st = street ? `${street} ` : ''; return !w ? `${st}bet` : w === 'the pot' ? `pot-size ${st}bet` : `${st}bet of ${w}`; }
+// B-271: the pot before the bet he faces. Callers AFTER the bet are not pot before it (a 6.5 BB bet into 8.5 with one caller is
+// three quarters of the pot, not "half" of 15). Read from the spot's own history when it is there (amounts are street totals in
+// chips), else from the action line, else pot - toCall (true only when nobody called after the bet).
+export function potBeforeBet(sd) {
+  const pot = +(sd.pot ?? sd.potBB ?? 0), toCall = +(sd.toCall ?? sd.toCallBB ?? 0);
+  if (!(toCall > 0)) return null;
+  const sp = sd._spot, nBoard = Array.isArray(sd.board) ? sd.board.length : typeof sd.board === 'string' ? sd.board.split(/\s+/).filter(Boolean).length : 0;
+  const street = sd.street || ['flop', 'turn', 'river'][nBoard - 3];
+  if (sp && Array.isArray(sp.history) && sp.bb > 0 && street) {
+    const H = sp.history.filter(a => a.street === street);
+    let li = -1; H.forEach((a, i) => { if (a.type === 'raise' && a.seat !== sp.heroSeat) li = i; });
+    if (li >= 0) {
+      const put = {}; for (let i = 0; i < li; i++) put[H[i].seat] = Math.max(put[H[i].seat] || 0, +H[i].amount || 0);
+      let inc = 0; for (let i = li; i < H.length; i++) { const a = H[i]; if (a.type === 'fold') continue; const to = +a.amount || 0; inc += Math.max(0, to - (put[a.seat] || 0)); put[a.seat] = Math.max(put[a.seat] || 0, to); }
+      const before = pot - inc / sp.bb; if (before > 0.25) return before;
+    }
+  }
+  const line = String(sd.line || ''), last = line.split(/(?:Preflop|Flop|Turn|River):/).pop();
+  const pct = [...last.matchAll(/bets (?:about )?(\d+)% of the pot/g)].pop(); if (pct) return toCall / (+pct[1] / 100);
+  const b = last.match(/\bbets? (\d+(?:\.\d+)?) BB/);
+  if (b && !/raised|raises/.test(last)) { const n = (last.slice(b.index).match(/\bcall(?:s|ed)\b/g) || []).length, before = pot - +b[1] * (1 + n); if (before > 0.25) return before; }
+  return Math.max(0.5, pot - toCall);
 }
 export function sizeOfKey(key, potBB) { // a bet option's share of the pot
   const m = /^(?:bet|raise):([\d.]+)$/.exec(key); if (!m || !(potBB > 0)) return null;
@@ -138,7 +161,7 @@ function decidePost(s) {
   const ch = s.chosen ? O.find(o => o.key === s.chosen) || (s.chosenRow && s.chosenRow.key === s.chosen ? { ...s.chosenRow, bb: +s.chosenRow.bb } : null) : null;
   const win = s.win && Number.isFinite(s.win.eq) ? s.win.eq : s.price && Number.isFinite(s.price.eq) ? s.price.eq : Number.isFinite(s.eq) ? s.eq : null;
   const need = facing ? s.toCall / (s.pot + s.toCall) : null;
-  const before = Math.max(0.5, s.pot - s.toCall); // the pot before the bet he faces
+  const before = facing ? potBeforeBet(s) : null; // the pot before the bet he faces (B-271: later callers are not pot before it)
   const faceFrac = facing ? s.toCall / before : null;
   const betFrac = !facing && famOf(pk.key) === 'r' ? sizeOfKey(pk.key, s.pot) : null;
   const mustWork = betFrac ? betFrac / (1 + betFrac) : null; // a pure bluff's break-even fold share
@@ -188,7 +211,64 @@ function decidePost(s) {
 
   // ---- the flip factor: the one cue that would change the answer. Engine re-asks first (poolbr res.flips), then rule thresholds.
   D.flip = pickFlip(s, D, { readFlip, sensFlip, need, win, faceFrac, f, strength, before });
+  if (s.facts && s.facts.v) applyFacts(s, D);
   return D;
+}
+
+// ---- Reasons v2 (research/reasons-v2/SPEC.md): the engine's stored facts for this spot replace every guessed part. With facts:
+// win / need are the engine's; the BUT IF is ONLY the decisive input's real flip (any input), none when nothing flips or when it is
+// close; the read is named only when it decides; the rule ids keep only the price arithmetic. Without facts nothing here runs.
+const num = (x) => (Number.isFinite(+x) && x !== null && x !== '' ? +x : null);
+// a hand row's class, from its plain words (L1 may also store cls): used only to refuse a boundary that argues with the hand held
+export function classOfWords(t) {
+  const w = String(t || '').toLowerCase();
+  if (/\b(straight|flush|full house|quads|four of a kind|monster)\b/.test(w) && !/draw/.test(w)) return 'monster';
+  if (/\b(two pair|a set|set of|trips|very strong)\b/.test(w)) return 'veryStrong';
+  if (/top pair with a good kicker|top pair, good kicker|overpair|strong hand/.test(w)) return 'strong';
+  if (/decent pair|top pair|middle pair|second pair/.test(w)) return 'medium';
+  if (/weak pair|bottom pair|small pair|underpair|a pair\b/.test(w)) return 'weak';
+  if (/draw|gutshot|open-ended/.test(w)) return 'draw';
+  if (/no pair|nothing|\w+ high\b/.test(w)) return 'nothing';
+  return null;
+}
+// a fact row's change as an IF phrase (the BUT IF and "What decides it"): "SB is a calling station", "you hold a weak pair (like 5♠5♣)"
+const SUITS = { s: '♠', h: '♥', d: '♦', c: '♣' };
+export const prettyCards = (t) => String(t || '').replace(/\b(?:[2-9TJQKA][shdc])+\b/g, (m) => m.match(/../g).map(c => `${c[0] === 'T' ? '10' : c[0]}${SUITS[c[1]]}`).join(''));
+export function condOf(row, readPos = null) {
+  if (!row) return '';
+  let t = String(row.cf || '').trim().replace(/\.$/, '');
+  if (row.id === 'hand') {
+    const m = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*one class (?:up|down))?$/.exec(t);
+    if (m) { const parts = m[2].split(/:\s*/), cls = parts[parts.length - 1], desc = parts.slice(0, -1).join(', ').replace(/\s*\([^)]*\)/g, ''); return `you hold ${cls} (like ${prettyCards(m[1])}${desc ? `: ${desc}` : ''})`; }
+    return /^you /.test(t) ? t : `you hold ${t}`;
+  }
+  if (row.id === 'read') { const m = /^(\S+) (?:as|is|read as) (.*)$/.exec(t); if (m) return `${m[1]} is ${m[2]}`; }
+  if (row.id === 'players') t = t.replace(/,\s*pot unchanged/, '').replace(/\(pot unchanged\)/, '').trim();
+  if (row.id === 'stack') t = t.replace(/^effective stack(s?) /, 'the stacks are ');
+  if (row.id === 'reg' && /^a table of /.test(t)) t = `it is ${t}`;
+  return prettyCards(t);
+}
+export const FACT_INPUTS = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'street', 'reg'];
+function applyFacts(s, D) {
+  const F = s.facts, fam = famOf(D.pick.key);
+  const rows = (Array.isArray(F.inputs) ? F.inputs : []).filter(r => r && FACT_INPUTS.includes(r.id)).map(r => ({ ...r, swingBB: num(r.swingBB), cls: r.cls || (r.id === 'hand' ? classOfWords(r.cf) : null) }));
+  const real = (r) => !!(r && r.flips && r.pickCF && famOf(r.pickCF) !== fam && r.id !== 'street'
+    && !(r.id === 'hand' && r.cls && handBackwards({ cls: r.cls, toKey: r.pickCF }, D))
+    && !(r.id === 'hand' && /\b(nothing|no pair)\b/.test(String(r.cf)) && hasDraw(D.hand))); // B-274 on the engine's own rows too
+  const tipped = F.tipped ? rows.find(r => r.id === F.tipped) || null : null;
+  const close = !!F.close;
+  D.facts = { v: F.v, win: num(F.win), need: num(F.need), vsCall: F.vsCall && Number.isFinite(+F.vsCall.worse) ? { worse: +F.vsCall.worse, better: +F.vsCall.better } : null,
+    edgeBB: num(F.edgeBB), close, inputs: rows, tipped: close ? null : tipped, real: !close && real(tipped), bettor: F.bettor || null };
+  if (D.facts.win != null) D.win = D.facts.win;
+  if (D.facing && D.facts.need != null) D.need = D.facts.need;
+  D.close = close;
+  const fr = D.facts.real ? tipped : null;
+  D.flip = fr ? { cue: fr.id, when: condOf(fr), to: actOf(fr.pickCF, D.facing), toKey: fr.pickCF, source: 'engine', swingBB: fr.swingBB, fact: true } : null;
+  D.flipRejected = []; D.flipFiltered = false;
+  D.readDecides = !!(fr && fr.id === 'read');
+  D.readShown = D.readDecides;
+  D.readRow = rows.find(r => r.id === 'read') || null;
+  D.rules = D.rules.filter(id => /^price\./.test(id)); // the only rule tags that are arithmetic on this spot's numbers
 }
 
 function flipCandidates(s, D, x) { // every boundary in order of preference; pickFlip keeps the first teachable one
@@ -230,10 +310,10 @@ function flipCandidates(s, D, x) { // every boundary in order of preference; pic
   if (st) {
     // facing a bet: the class where calling starts, by street and bet size (the pool rule: passive players' big river bets are strong;
     // rules fold.passive-big-bet / price.call), so "fold no pair unless you hold a pair" never teaches calling big river bets with any pair
-    const sw = sizeWord(x.faceFrac), big = sw === 'big' || sw === 'huge' || sw === 'over-bet' || x.faceFrac > 0.75;
+    const big = x.faceFrac > 0.75, halfPot = x.faceFrac > 0.4 && !big; // B-272: numeric bands (the words come from SIZE_BANDS)
     // the weakest hand that calls this bet. Multiway, a big flop or turn bet asks one class more, a huge one two (capped at top pair: someone else may hold a hand too)
-    const floor0 = D.street === 'river' ? (big ? 'strong' : sw === 'half-pot' ? 'medium' : 'weak') : D.street === 'turn' ? (big ? 'medium' : 'weak') : 'weak';
-    const up1 = (k) => (k === 'strong' || k === 'veryStrong' ? 'strong' : nextStronger[k]), huge = sw === 'huge' || sw === 'over-bet';
+    const floor0 = D.street === 'river' ? (big ? 'strong' : halfPot ? 'medium' : 'weak') : D.street === 'turn' ? (big ? 'medium' : 'weak') : 'weak';
+    const up1 = (k) => (k === 'strong' || k === 'veryStrong' ? 'strong' : nextStronger[k]), huge = x.faceFrac > 1.1;
     const callFloor = D.street !== 'river' && big && D.players >= 3 ? (huge ? up1(up1(floor0)) : up1(floor0)) : floor0;
     const SI = (k) => STRENGTH_KEYS.indexOf(k);
     if (x.f === 'f' && facing && st !== 'draw') { const up = SI(st) < SI(callFloor) ? callFloor : nextStronger[st]; if (up) C.push({ cue: 'hand', when: `you hold ${CLASS_FLOOR_WORDS[up]}`, to: 'call', toKey: 'call', source: 'rule', cls: up }); }
@@ -276,7 +356,20 @@ export function flipFault(f, D, s) { // 0 = teachable, else the number of the ca
   if (f.cue === 'read' && !considered(D.read, f.arch) && !typeTrue(f, D)) return 4;
   if (f.cue === 'reg' && !(s.reads || []).some(r => considered(r, 'reg'))) return 4;
   if (D.street === 'river' && /draw/.test(f.when)) return 5;
+  if (handBackwards(f, D)) return 6;
+  if (/\byou hold nothing\b/.test(String(f.when || '')) && hasDraw(D.hand)) return 7;
   return 0;
+}
+// B-274 (Reasons v2): a hand boundary must point the right way from the hand he holds. "Unless you hold X or stronger (then bet)"
+// needs X above his class (a flush is never told "unless you hold top pair or stronger"); "unless you hold only X (then check)" needs
+// X below it. Case 7: "you hold nothing" is never the boundary of a hand with a draw (a draw is not nothing).
+const AGG = { f: 0, c: 1, r: 2 };
+export const hasDraw = (h) => !!(h && (h.strength === 'draw' || (h.draws && h.draws.length)));
+export function handBackwards(f, D) {
+  if (!f || !f.cls || !D || !D.hand || !D.hand.strength) return false;
+  const held = SI_(D.hand.strength), at = SI_(f.cls), toA = AGG[famOf(f.toKey || f.to)], pA = AGG[famOf(D.pick.key)];
+  if (held < 0 || at < 0 || toA == null || pA == null || toA === pA) return false;
+  return toA > pA ? at <= held : at >= held;
 }
 export const teachableFlip = (f, D, s) => flipFault(f, D, s) === 0;
 // case 4, loosened (overseer 2026-12-10, heal/W2-DECIDER/dropped-sample.md): a type the read did not consider is still taught when the
@@ -307,11 +400,13 @@ export function typeTrue(f, D) {
 function ruleFlip(D, s) {
   const f = famOf(D.pick.key), key = f === 'r' && D.facing ? 'rf' : f;
   for (const id of D.rules) { const r = rule(id), u = r && r.unless && r.unless[key]; const c = u && { cue: 'rule', when: u.when, to: u.to, toKey: u.to.split(' ')[0], source: 'rule', rule: id, ...(u.cls ? { cls: u.cls } : {}) }; if (c && teachableFlip(c, D, s)) return c; }
-  // registry not loaded yet (first spots of a session): the same boundary in plain words
-  return f === 'r' ? { cue: 'rule', when: 'a scary card lands (a flush or straight completes)', to: D.facing ? 'call' : 'check', toKey: D.facing ? 'call' : 'check', source: 'rule' }
-    : f === 'c' && !D.facing ? { cue: 'rule', when: 'you hold top pair with a good kicker or stronger', to: 'bet', toKey: 'bet', source: 'rule' }
+  // registry not loaded yet (first spots of a session): the same boundary in plain words. B-274: it passes the same filter, else
+  // no BUT IF at all (a boundary that argues with his own hand is worse than none)
+  const c = f === 'r' ? { cue: 'rule', when: 'a scary card lands (a flush or straight completes)', to: D.facing ? 'call' : 'check', toKey: D.facing ? 'call' : 'check', source: 'rule' }
+    : f === 'c' && !D.facing ? { cue: 'rule', when: 'you hold top pair with a good kicker or stronger', to: 'bet', toKey: 'bet', source: 'rule', cls: 'strong' }
     : f === 'c' ? { cue: 'rule', when: 'you win less often than the price asks', to: 'fold', toKey: 'fold', source: 'rule' }
     : { cue: 'rule', when: 'you win more often than the price asks', to: 'call', toKey: 'call', source: 'rule' };
+  return teachableFlip(c, D, s) ? c : null;
 }
 function pickFlip(s, D, x) {
   const C = flipCandidates(s, D, x);
@@ -319,16 +414,6 @@ function pickFlip(s, D, x) {
   D.flipRejected = C.map((c, i) => ({ ...c, fault: faults[i] })).filter(c => c.fault); // for the audit (heal/W2-DECIDER/dropped-sample.md)
   D.flipFiltered = C.length ? C[0] !== ok : true; // the boundary differs from the old first-candidate one (or there was none)
   return ok || ruleFlip(D, s);
-}
-export function fracWords(f) {
-  if (f <= 0.2) return 'a fifth of the pot';
-  if (f <= 0.3) return 'a quarter of the pot';
-  if (f <= 0.4) return 'a third of the pot';
-  if (f <= 0.58) return 'half the pot';
-  if (f <= 0.8) return 'two thirds of the pot';
-  if (f <= 1.1) return 'the pot';
-  if (f <= 1.6) return 'one and a half pots';
-  return 'twice the pot';
 }
 
 // ---------------------------------------------------------------- preflop (B-245)

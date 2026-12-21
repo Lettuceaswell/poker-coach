@@ -78,7 +78,9 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   if (D.kind !== 'pre' && !D.facing && D.players >= 3 && famOf(D.pick.key) === 'c' && D.flip && D.flip.cue === 'hand') ok(/top pair with a good kicker|two pair|straight|stronger hand/.test(D.flip.when) || ['strong', 'veryStrong', 'monster'].includes(D.flip.cls), 'next', `${label}: multiway check boundary below a strong hand: ${r.next}`);
   // the boundary must be true as a rule (overseer 2026-12-09; decider.js teachableFlip). cls = the hand the boundary talks about.
   if (D.kind !== 'pre') {
-    ok(cond || / unless .+ \(then /.test(r.next), 'boundary', `${label}: next-time rule without a boundary: ${r.next}`);
+    // Reasons v2 (B-264/B-274): no BUT IF is right when no boundary survives the filter (a boundary that argues with the hand held,
+    // e.g. a monster told "unless top pair or stronger (then bet)", is worse than none). Only then: D.flip is null.
+    ok(cond || / unless .+ \(then /.test(r.next) || (!D.flip && !/ unless /.test(r.next)), 'boundary', `${label}: next-time rule without a boundary: ${r.next}`);
     if (D.flip && !cond) {
       const cls = D.flip.cls || D.hand.strength, toR = /^(bet|raise)/.test(D.flip.to), pl = D.flip.cue === 'players' ? 3 : D.players;
       ok(!(toR && pl >= 3 && (cls === 'nothing' || (cls === 'draw' && !realDraw(D.hand)))), 'boundary', `${label}: no pair / small draw told to bet with 3+ players: ${r.next}`);
