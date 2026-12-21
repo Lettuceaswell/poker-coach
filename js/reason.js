@@ -396,7 +396,9 @@ export function decidesOf(D) {
     void sw; /* the swing's BB lives in the ledger (one BB number per line) */
     const cvf = callVsFold(D, t);
     const rw = raiseWords(D), rwS = rw ? ` ${cap(rw)}.` : '';
-    const mw = D.facing && D.players >= 3 && D.win != null && D.need != null && famOf(D.pick.key) !== 'r' && (D.win >= D.need) === (famOf(D.pick.key) === 'c') ? ` ${D.players}-way, call only when you win more often than the price asks.` : ''; /* L4 (s29, H04): the multiway price rule, from this spot's numbers */
+    const lw0 = laterWords(D), mwOn = D.facing && D.players >= 3 && D.win != null && D.need != null && famOf(D.pick.key) !== 'r';
+    const mw = mwOn && !lw0 && (D.win >= D.need) === (famOf(D.pick.key) === 'c') ? ` ${D.players}-way, call only when you win more often than the price asks.`
+      : mwOn && lw0 && famOf(D.pick.key) === 'c' ? ` ${D.players}-way, call ${pc(D.win) === pc(D.need) ? 'at even odds' : 'below the price'} only because the later bets pay you.` : ''; /* L4 (s34, E04): the price rule only where the price decides */ /* L4 (s29, H04): the multiway price rule, from this spot's numbers */
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: cvf ? `${cvf} ${rw ? cap(rw) + '.' : w.why || ''}`.trim() + mw : card + mw, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then}` };
   }
   const f = famOf(D.pick.key);
