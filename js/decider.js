@@ -176,6 +176,7 @@ function decidePost(s) {
     pick: { key: pk.key, act: pickAct, label: pk.label, bb: pk.bb },
     rival: rival ? { key: rival.key, act: actOf(rival.key, facing), label: rival.label, bb: rival.bb } : null,
     edgeBB: rival ? pk.bb - rival.bb : null, // unrounded: one rounding, at the words
+    potBB: Number.isFinite(+s.pot) ? +s.pot : null, heroStack: s._spot && s._spot.stacks && Number.isFinite(+s._spot.stacks[s._spot.heroSeat]) ? +s._spot.stacks[s._spot.heroSeat] : null, /* L4 (E06/E09): the ledger says what a swing compares and whose stack caps it */
     chosen: ch ? { key: ch.key, act: actOf(ch.key, facing), label: ch.label, bb: ch.bb } : (s.chosen ? { key: s.chosen, act: actOf(s.chosen, facing), label: s.chosen, bb: null } : null),
     lossBB: s.lossBB != null && ch ? +s.lossBB : ch && ch.bb != null ? pk.bb - ch.bb : null, // unrounded (one rounding, at the words); negative = his row pays more on our read; s.lossBB = the chip's own number
     readDecides, provenance: s.provenance || (s.answer === 'balanced' ? 'solved' : 'model'), readSensitive: !!s.readSensitive, rules: [] };

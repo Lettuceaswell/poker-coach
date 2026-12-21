@@ -291,6 +291,12 @@ function weakerFolds(D) {
   const k = String(h.cf).replace(/,\s*(?:one class|\w+ classes) down$/, '').split(/:\s*/).pop().replace(/^nothing( yet)?$/, 'no pair');
   return `; with ${k} it would fold`;
 }
+// L4 (lead E09/E19): the stack row says when his own stack is bigger than what can still go in (the all-in button shows his stack)
+function stackNote(D, x) {
+  if (x.id !== 'stack' || !(D.heroStack > 0)) return '';
+  const m = /effective stack ([\d.]+) BB/.exec(String(x.now)); if (!m || !(D.heroStack > +m[1] * 1.2)) return '';
+  return ` You have ${b1(D.heroStack)} BB, but only ${m[1]} BB can still go in: the other stack is that short.`;
+}
 // L4 (lead E1): a clear spot shows how far the hand can move and the answer still holds (the engine's farthest re-ask, row.reach)
 function evenWords(D) {
   const h = D.facts && (D.facts.inputs || []).find(r => r.id === 'hand'); if (!h || !h.reach) return '';
@@ -380,10 +386,10 @@ export function ledgerHTML(r) {
     const by = (v) => (v != null && v >= 0.3 ? `, by about ${b1(v)} BB` : '');
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
-      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)}.` : ''}`
+      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}${D.potBB ? `, in a ${b1(D.potBB)} BB pot` : ''}.` : ''}${stackNote(D, x)}`
         : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
-            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${F.edgeBB != null && left != null && Math.abs(left - F.edgeBB) >= 0.3 ? `, by ${left > F.edgeBB ? 'more' : 'less'} (about ${b1(left)} BB)` : ''}.`;
+            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${F.edgeBB != null && left != null && Math.abs(left - F.edgeBB) >= 0.3 && !(Array.isArray(x.band) && x.band[0] < 0 && x.band[1] > 0) ? `, by ${left > F.edgeBB ? 'more' : 'less'} (about ${b1(left)} BB over ${escH(GER[otherA] || otherA)})` : ''}.${stackNote(D, x)}`;
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
     return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}</span></span></div>`;
   };
