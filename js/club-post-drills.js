@@ -12,6 +12,7 @@
 //   * Hints fade with drill accuracy through drill-coach.js fadeLevel (Renkl & Atkinson 2003; Kalyuga et al. 2003).
 //   * Drill results are kept per leak as drill chances. They never count toward "leak closed" (that reads live hands only).
 import { fadeLevel } from './drill-coach.js';
+import { bettorOf } from './drill-reads.js';
 import { dayOf } from './schedule.js';
 import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
 import { gradeOptions } from './br-view.js';
@@ -292,8 +293,8 @@ export function makeSession(plan, topLeak, { rng = Math.random } = {}) {
     S.queue.push({ spot, due: S.pos - 1 + GAPS[0][0] + Math.floor(rng() * (GAPS[0][1] - GAPS[0][0] + 1)) });
   };
   // B-137: what a reload needs (spots by id; the plan's pool comes back from the library)
-  S.snapshot = () => ({ slots: S.slots.map(x => (x.kind === 'post' ? { k: 'post', id: x.spot.id, review: x.review || null, of: x.of != null ? x.of : null, exact: x.exact ? 1 : 0 } : { k: 'lesson', item: x.lesson != null ? { lesson: x.lesson, drill: x.drill, focus: x.focus } : null })), pos: S.pos,
-    queue: S.queue.map(q => ({ id: q.spot.id, due: q.due })), returned: [...S.returned], retN: S.retN, maxRet: S.maxRet, missInfo: S.missInfo, total0: S.total0, served: S.served.length });
+  S.snapshot = (pending = false) => ({ slots: S.slots.map(x => (x.kind === 'post' ? { k: 'post', id: x.spot.id, review: x.review || null, of: x.of != null ? x.of : null, exact: x.exact ? 1 : 0 } : { k: 'lesson', item: x.lesson != null ? { lesson: x.lesson, drill: x.drill, focus: x.focus } : null })), pos: pending ? S.pos - 1 : S.pos, // B-281: pending = the item on screen is not answered yet; its dealt slot (a return's sibling included) is saved and served again as is
+    queue: S.queue.map(q => ({ id: q.spot.id, due: q.due })), returned: [...S.returned], retN: S.retN, maxRet: S.maxRet, missInfo: S.missInfo, total0: S.total0, served: S.served.length - (pending ? 1 : 0) });
   return S;
 }
 // a session back from its snapshot; spots: the library's spots
@@ -313,6 +314,16 @@ export function restoreSession(snap, spots, topLeak, { rng = Math.random } = {})
 // ---- the day's set (B-130, B-219, B-144) ----
 // A sibling for a spot that is due: the SAME leak and kind of decision (facing a bet or not), the same answer class (the same pick, else
 // the same pick family) and other cards. Spots that are scheduled or were shown lately are not used while another exists. null: no sibling.
+// B-268: a return spot RETESTS a miss only when it asks the same question: same street, heads-up vs multiway, same bettor type and a price
+// within PRICE_BAND points. Anything else can still be practice, but it never earns "Fixed it".
+export const PRICE_BAND = 8;
+export const bettorArch = (sp) => { const b = bettorOf(sp.line), r = (sp.reads || []).find(x => x.pos === b); return b && r ? r.arch : b ? '?' : null; };
+export const pricePct = (sp) => (sp.toCall > 0 && sp.pot >= 0 ? (100 * sp.toCall) / (+sp.pot + +sp.toCall) : 0);
+export function retests(orig, sp) {
+  if (!orig || !sp) return true;
+  if (orig.id === sp.id) return true;
+  return orig.street === sp.street && (orig.nPlayers >= 3) === (sp.nPlayers >= 3) && bettorArch(orig) === bettorArch(sp) && Math.abs(pricePct(orig) - pricePct(sp)) <= PRICE_BAND;
+}
 export function twinOf(spot, pool, { used = new Set(), items = {}, shown = {}, day = dayOf(), rng = Math.random } = {}) {
   const base = pool.filter(s => s.leak === spot.leak && s.id !== spot.id && !used.has(s.id));
   const strict = base.filter(s => facingOf(s) === facingOf(spot) && famOf(s) === famOf(spot));
@@ -417,6 +428,7 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
   let fixed = out.fixed || null;
   if (unscored && ok) { const mi = S.missInfo[slot.of]; if (mi && (sp.opts || []).some(o => String(o.key).split(':')[0] === String(mi.ck).split(':')[0]) && (!mi.offered || mi.offered.includes(String(a.key).split(':')[0])) && !sameClass(String(mi.ck).split(':')[0], a.key)) fixed = { bb: mi.loss || 0, inSession: true }; } // a sibling is another spot: its sizes don't compare, only the action
+  if (fixed && slot.of != null && slot.of !== sp.id && !retests((S.pool || []).find(x => x.id === slot.of), sp)) fixed = null; // B-268: a different question is practice, not "Fixed it"
   if (a.close) fixed = null; // D21/D24: an amber answer (too close to call, or the table read's play) is not a miss, but not "played it right" either
   // the rating moves only on a first-sight answer to a rated spot (drill spots are trust-gated at build; a hint shows the method,
   // never the answer, so it still counts, as on Lichess)
