@@ -365,9 +365,7 @@ export function decidesOf(D) {
     const w = rowWords(D, t), nums = numbersWords(D), pA0 = actOf(D.pick.key, D.facing);
     const bn = t.id === 'read' && D.facing && D.read && BET_NOW[D.read.arch] ? `, who ${BET_NOW[D.read.arch]}` : ''; /* L4 (lead F): what his bet means for the type he is now */
     const here = nums ? `${cap(w.nowW)}${bn}: ${nums}, so ${pA0}.` : `Now ${w.nowW}${bn}, so ${pA0}.`; /* L4 (s19, E13/E14/E26): first why the pick wins against this player here */
-    const gap = D.facing && D.win != null && D.need != null && ['read', 'reg', 'fold'].includes(t.id) && Math.abs(D.win - D.need) >= 0.15 && (D.win < D.need) === (famOf(D.pick.key) === 'f');
-    if (gap) { const toA = actOf(t.pickCF, D.facing); /* L4 (lead s21-5, E14): the price decides; the read is the change that would move it */
-      return { kind: 'decides', head: 'Decides it', id: t.id, noun: 'The price', card: `You win ${pc(D.win)}%, the price asks ${pc(D.need)}%, so ${pA0}. OR IF ${w.cfW}: ${toA}${w.why ? ` (${w.why.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())})` : ''}.`, text: `The price. You win ${pc(D.win)}%, the price asks ${pc(D.need)}%. ${w.then}` }; }
+    /* L4 (s25, E14): Decides names the input that flips the pick (the price never does); the price numbers lead its line */
     const card = !w.why ? here : (['read', 'reg', 'fold'].includes(t.id) || (t.id === 'board' && / instead \(/.test(String(t.cf)) && /^the \w+ is \S+$/.test(noDot(t.now)))) ? `${here} If ${w.cfW}: ${(t.id === 'board' ? w.why.replace(/^[^:]*:\s*/, '') : w.why).replace(/^./, (c) => c.toLowerCase())}` : `${here} ${w.why}`; /* read/table/fold whys describe the change; the others describe this spot */
     void sw; /* the swing's BB lives in the ledger (one BB number per line) */
     const cvf = callVsFold(D, t);
