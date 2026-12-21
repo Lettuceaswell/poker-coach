@@ -342,7 +342,8 @@ export function installClubLessons(ctx) {
       // and the note says what flips it; the separate tight/loose mark alone no longer greys a miss the Decider calls firm
       const td = sp.tableDep, fk = (k) => String(k).split(':')[0];
       const depRow = sp.facts ? depFlipOf(sp.facts, pk.key, ch.key) : null;
-      const readPlay = sp.facts ? !!depRow && g0.mistake : !!td && g0.mistake && fk(ch.key) !== fk(pk.key) && (fk(ch.key) === td.alt || (!td.firm && fk(ch.key) === td.from));
+      const tipNotTable = !!(sp.facts && sp.facts.tipped && !['read', 'fold', 'reg'].includes(sp.facts.tipped.id)); /* L4 (lead E7): the split is about the bet size or a card, not the table */
+      const readPlay = sp.facts ? !!depRow && g0.mistake && !tipNotTable : !!td && g0.mistake && fk(ch.key) !== fk(pk.key) && (fk(ch.key) === td.alt || (!td.firm && fk(ch.key) === td.from));
       const g = readPlay ? { ...g0, tier: 'close', mistake: false, cls: 'y', label: 'Depends on the table', range: null } : g0, tier = g.tier, loss = g.lossBB, mistake = tier === 'mistake', top = sp.leak === S.topLeak;
       let rz = null; try { rz = reasonFor({ ...sp, answer: 'table', lossBB: loss }, { chosen: ch.key, tier: tier === 'good' || tier === 'close' ? 'fine' : tier }); } catch (e) { rz = null; } // HEAL W2-WIRE: one Decider reason for the row and the reveal
       const stale = !!sp.stale; // D16: priced on an older table model: shown as practice, never graded or booked

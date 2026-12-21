@@ -43,8 +43,8 @@ const SUIT_W = { h: 'heart', d: 'diamond', c: 'club', s: 'spade' };
 const RK = '23456789TJQKA';
 // L4 (lead item 8, H12/H15/E21/E27): a made monster on a board that makes it weak names the danger, not "a monster"
 export function dangerOf(D) {
-  const b = D && D.board, h = D && D.hand; if (!Array.isArray(b) || !h || h.strength !== 'monster') return '';
-  const F = D.facts || {}, share = D.facing ? D.win : F.vsCall ? F.vsCall.worse : null; if (share == null || share >= 0.65) return '';
+  const b = D && D.board, h = D && D.hand; if (!Array.isArray(b) || !h || !(h.strength === 'monster' || h.strength === 'veryStrong')) return '';
+  const F = D.facts || {}, share = D.facing ? D.win : F.vsCall ? F.vsCall.worse : null; if (share == null || share >= (h.strength === 'monster' ? 0.65 : 0.5)) return '';
   const cd = (c) => (typeof c === 'number' ? { r: RK[c >> 2], s: 'shdc'[c & 3] } : { r: String(c).slice(0, -1).replace('10', 'T'), s: String(c).slice(-1) });
   const bb = b.map(cd), n = String(h.name || '').toLowerCase(), sc = {}; for (const c of bb) sc[c.s] = (sc[c.s] || 0) + 1;
   const [su, cnt] = Object.entries(sc).sort((x, y) => y[1] - x[1])[0] || [];
@@ -163,6 +163,7 @@ const READ_WHY = {
   reg: ['folds more than this table, so a bet works more often', 'bets and calls with stronger hands than this table'],
   casual: ['calls with fair hands, so betting gets paid', 'mostly bets when he has it'],
 };
+const READ_WHY_RAISE = { maniac: 'keeps betting and calls a raise with lots of worse hands, so raising gets paid', fish: 'calls a raise with worse hands, so raising gets paid', bigfish: 'calls a raise with almost anything, so raising gets paid' }; // L4 (E24): facing a bet, the raise is paid by his calls
 const READ_WHY_BET = { maniac: 'calls and raises with lots of worse hands, so a bet gets paid', fish: 'calls with worse hands, so a bet gets paid', bigfish: 'calls with almost anything, so a bet gets paid' }; // L4 (E23): no bet to you, so his calls pay, not his bluffs
 // L4 (lead F, H17): the other input pushing hardest toward the pick right now, named beside a hand-class verdict
 function otherPush(D, x, skip = []) {
@@ -221,7 +222,7 @@ export function rowWords(D, x) {
     case 'read': {
       const a = /^(\S+)(?: \(the bettor\))? read as (an? [\w ]+?) \((\d+) in 10\)$/.exec(now), b = /^(\S+) as (an? [\w ]+)$/.exec(cf);
       if (a) nowW = `${a[1]} read as ${a[2]} (${a[3]} in 10)`;
-      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const ty = TYPE_OF[b[2]], t = READ_WHY[ty]; if (t && toA) { const w2 = otherPush(D, x, ['reg']); why = `${cap(b[2])} ${up && !D.facing && READ_WHY_BET[ty] ? READ_WHY_BET[ty] : t[up ? 0 : 1]}${w2 ? `; here, ${w2}` : ''}.`; } /* L4 (lead item 10): the same read can flip opposite ways on look-alike spots; name what else is pushing here */ }
+      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const ty = TYPE_OF[b[2]], t = READ_WHY[ty]; if (t && toA) { const w2 = otherPush(D, x, ['reg']); why = `${cap(b[2])} ${up && !D.facing && READ_WHY_BET[ty] ? READ_WHY_BET[ty] : up && D.facing && toA === 'raise' && READ_WHY_RAISE[ty] ? READ_WHY_RAISE[ty] : t[up ? 0 : 1]}${w2 ? `; here, ${w2}` : ''}.`; } /* L4 (lead item 10): the same read can flip opposite ways on look-alike spots; name what else is pushing here */ }
       break;
     }
     case 'fold': {
@@ -278,7 +279,7 @@ export function numbersWords(D) {
 const in10 = (x) => Math.max(1, Math.min(9, Math.round(x * 10)));
 export function betWhy(D) {
   const V = D.facts && D.facts.vsCall; if (!V || D.facing || famOf(D.pick.key) !== 'c' || !(V.worse >= 0.5)) return '';
-  if (V.worseFold != null && V.worseFold >= 0.5) return `but ${in10(V.worseFold)} in 10 of the hands you beat fold to a bet`;
+  if (V.worseFold != null && V.worseFold >= 0.5 && !(D.read && (D.read.arch === 'fish' || D.read.arch === 'bigfish'))) return `but ${in10(V.worseFold)} in 10 of the hands you beat fold to a bet`;
   if (V.betterRaise != null && V.betterRaise >= 0.25) return `but the hands that beat you raise ${in10(V.betterRaise)} times in 10`;
   return '';
 }
@@ -310,7 +311,8 @@ function evenWords(D) {
   if (down !== (pf === 'r' || (D.facing && pf === 'c'))) return ''; /* only the direction that argues for the other play */
   const parts = c[2].split(/:\s*/), k = parts[parts.length - 1].replace(/^nothing( yet)?$/, 'no pair');
   const a = actOf(D.pick.key, D.facing);
-  return `Even with ${k} (like ${prettyCards(c[1])}), ${GER[a] || a} stays the play.`;
+  const air = /no pair|draw/.test(k) && pf === 'r' && !D.facing;
+  return air ? `Even with ${k} (like ${prettyCards(c[1])}) it is still a ${a}, but then as a bluff: it wins when they fold.` : `Even with ${k} (like ${prettyCards(c[1])}), ${GER[a] || a} stays the play.`; /* L4 (lead E1): the reason changes down the ladder */
 }
 // what tipped it (2), the close words (4), or "nothing nearby" (3). kind: 'close' | 'decides' | 'none'
 export function decidesOf(D) {
@@ -393,6 +395,7 @@ export function ledgerHTML(r) {
     const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
       : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)} over ${escH(GER[pickA] || pickA)}.` : ''}${stackNote(D, x)}`
+        : flip && !real ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: the numbers tip to ${toA}, with no reason we can name, so it is not a rule to learn.` /* L4 (lead E5): counter-intuitive flips are not taught */
         : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
           : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
             : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${left != null && left >= 0.3 ? `, by about ${b1(left)} BB over ${escH((x.cfRival ? GER[actOf(x.cfRival, D.facing)] : null) || GER[otherA] || otherA)}` : ''}.${stackNote(D, x)}`;
@@ -705,17 +708,18 @@ function factsRows(D, out) {
   const dv = dc.kind === 'none' ? escH(dc.card) : dc.kind === 'decides' ? `<strong>${escH(dc.noun)}.</strong> ${escH(dc.card)}` : escH(dc.text);
   out.push(row(dc.head, dv, `sc-decides sc-${dc.kind}`).replace('class="sc-row', `data-decides="${dc.kind}"${dc.kind === 'decides' ? ` data-tipped data-input="${escH(dc.id)}"` : ''} class="sc-row`));
 }
+const ruleCtx = (r) => { const D = r && r.decider; return D && D.street ? { street: D.street, draw: !!(D.hand && D.hand.draws && D.hand.draws.length) } : null; };
 function ruleCardHTML(r, acted, prov = '') {
   const P = ruleParts(r.next), head = acted ? 'Next time' : 'The rule';
   const fx = r.decider && r.decider.flip && r.decider.flip.fact ? ` data-but-if data-input="${escH(r.decider.flip.cue)}"` : '';
   const label = `<span class="sc-rule-h">${head}</span>`;
-  if (!P) return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}<span class="sc-rule-txt">${escH(r.next.replace(/^(Next time|The rule here):\s*/, ''))}</span></summary>${ruleBodyHTML(r.rules)}</details>`;
+  if (!P) return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}<span class="sc-rule-txt">${escH(r.next.replace(/^(Next time|The rule here):\s*/, ''))}</span></summary>${ruleBodyHTML(r.rules, ruleCtx(r))}</details>`;
   return `<details class="rule-tap sc-rule" data-rule-tap data-rules="${escH(r.rules.join(','))}"><summary class="why-next" data-next>${label}`
     // v101: after he acts the IF only repeated the Hand and Spot rows right above it (all 3 reviewers); the full rule stays one tap away
     + (acted ? '' : `<span class="sc-if"><b>IF</b><span>${escH(P.cond)}</span></span>`)
     + `<span class="sc-do"><b>DO</b><span><strong class="kw-pick">${escH(P.act.toUpperCase())}</strong>${prov ? ` <em class="prov-tag" data-prov>${escH(prov)}</em>` : ''}</span></span>`
     + (P.unless ? `<span class="sc-unless"${fx}><b>${acted ? 'BUT IF' : /^you hold /.test(P.unless) ? 'OR IF' : 'UNLESS'}</b><span>${escH(P.unless)} <span class="dim">→ ${escH(P.then)}</span></span></span>` : '')
-    + `</summary>${ruleBodyHTML(r.rules)}</details>`;
+    + `</summary>${ruleBodyHTML(r.rules, ruleCtx(r))}</details>`;
 }
 // the number big, its "vs ..." small under it, so a long comparison never overflows the bar
 const costHTML = (cost) => { const m = /^(\S+ BB|within \S+ BB)\s*(.*)$/.exec(cost); return m && m[2] ? `<span class="sc-cost">${escH(m[1])}<small>${escH(m[2])}</small></span>` : `<span class="sc-cost">${escH(cost)}</span>`; };

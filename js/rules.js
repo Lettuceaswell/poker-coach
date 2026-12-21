@@ -37,10 +37,21 @@ export const setCardNames = (m) => { CARD_NAMES = m || {}; };
 export const cardLinkHTML = (id) => CARD_NAMES[id] ? `<button class="concept-link" type="button" data-concept="${esc(id)}">${esc(CARD_NAMES[id])}</button>` : '';
 const nextCardHTML = (r) => { const n = r.nextLayer || '', l = n.startsWith('card:') ? cardLinkHTML(n.slice(5)) : ''; return l ? `<p class="small" data-learn>Learn the idea: ${l}</p>` : ''; };
 // the tap-open body under a stated rule: what it says, where it works, where it stops, and what proves it
-export function ruleBodyHTML(ids) {
+// L4 (lead E6): with a spot, a Works/Stops line shows only when its condition can hold here
+export function lineFits(t, ctx) {
+  if (!ctx || !ctx.street) return true;
+  const river = ctx.street === 'river', s = String(t || '');
+  if (/^On the river, or with a hand that does not improve/i.test(s) && !river && ctx.draw) return false;
+  if (/^On the river, or when no more big bets/i.test(s) && !river) return false;
+  if (/^On the river\b/i.test(s) && !river && !/\bor\b/i.test(s)) return false;
+  if (/big draw|draws can call/i.test(s) && (river || !ctx.draw) && !/weak pairs/i.test(s)) return false;
+  if (/more streets to come|cards to come|On the flop and turn/i.test(s) && river) return false;
+  return true;
+}
+export function ruleBodyHTML(ids, ctx = null) {
   const list = (ids || []).map(rule).filter(Boolean);
   if (!list.length) return '';
-  return list.map(r => `<div class="rule-body" data-rule="${esc(r.id)}"><p><b>${esc(r.says)}</b></p><p class="small">Works when: ${esc(r.worksWhen)}</p><p class="small">Stops when: ${esc(r.stopsWhen)}</p>${r.proof && r.proof.value != null ? `<p class="small dim">Tested: about ${Math.round(r.proof.value)} BB per 100 spots like this${r.proof.ci95 != null ? `, give or take ${Math.round(r.proof.ci95)}` : ''}${r.proof.proven ? '' : ' (not proven yet)'}.</p>` : ''}${nextCardHTML(r)}</div>`).join('');
+  return list.map(r => `<div class="rule-body" data-rule="${esc(r.id)}"><p><b>${esc(r.says)}</b></p>${lineFits(r.worksWhen, ctx) ? `<p class="small">Works when: ${esc(r.worksWhen)}</p>` : ''}${lineFits(r.stopsWhen, ctx) ? `<p class="small">Stops when: ${esc(r.stopsWhen)}</p>` : ''}${r.proof && r.proof.value != null ? `<p class="small dim">Tested: about ${Math.round(r.proof.value)} BB per 100 spots like this${r.proof.ci95 != null ? `, give or take ${Math.round(r.proof.ci95)}` : ''}${r.proof.proven ? '' : ' (not proven yet)'}.</p>` : ''}${nextCardHTML(r)}</div>`).join('');
 }
 // a rule "has a boundary" when it says where it holds, where it stops, what comes next, and how we know
 export const hasBoundary = (r) => !!(r && r.says && r.worksWhen && r.stopsWhen && r.nextLayer && r.proof && r.proof.kind && r.proof.basis);
