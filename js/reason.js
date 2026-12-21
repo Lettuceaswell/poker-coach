@@ -144,7 +144,7 @@ export function rowWords(D, x) {
     case 'players': {
       const n = (/^(\d+) players/.exec(now) || [])[1], v = (/^heads-up vs (\S+) alone/.exec(cf) || [])[1];
       nowW = n ? `${n} players in` : nowW; if (v) { cfW = `it were heads-up vs ${v} alone`; lead = `Heads-up vs ${v} alone`; }
-      if (up && n) why = `With ${n} players in, someone more often holds a hand that beats you.`;
+      if (up && n) why = `${n}-way, someone more often has you beat.`;
       break;
     }
     case 'board': {
@@ -152,12 +152,12 @@ export function rowWords(D, x) {
         const [, st, , n, suit] = m, c2 = /^the \w+ is (\S+) instead \((\d) \w+\)$/.exec(cf);
         nowW = `${NUMW[+n] || n} ${suit}s on the board, none in your hand`;
         if (c2) { cfW = `the ${st} were ${pc2(c2[1])}, only ${NUMW[+c2[2]] || c2[2]} ${suit}s`; lead = `With only ${NUMW[+c2[2]] || c2[2]} ${suit}s (${pc2(c2[1])} on the ${st})`; }
-        why = up ? `${cap(NUMW[+n] || n)} ${suit}s on the board and you hold none: a flush beats you.` : `${cap(NUMW[+n] || n)} ${suit}s on the board and you hold none.`;
+        why = up ? `${cap(NUMW[+n] || n)} ${suit}s, none yours: a flush beats you.` : `${cap(NUMW[+n] || n)} ${suit}s on board, none yours.`;
       } else if ((m = /^the (flop|turn|river) (\S+) puts four to a straight on the board$/.exec(now))) {
         const c2 = /^the \w+ is (\S+) instead/.exec(cf);
         nowW = 'four to a straight on the board';
         if (c2) { cfW = `the ${m[1]} were ${pc2(c2[1])}, no four to a straight`; lead = `With ${pc2(c2[1])} on the ${m[1]} (no four to a straight)`; }
-        why = up ? 'Four to a straight on the board: a straight beats you.' : 'Four to a straight on the board.';
+        why = up ? 'Four to a straight on board: a straight beats you.' : 'Four to a straight on board.';
       }
       break;
     }
@@ -192,6 +192,9 @@ export function rowWords(D, x) {
       const cls = (/:\s*([^:]+)$/.exec(now) || [])[1], c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?)(?:,\s*(?:one class|two classes) (?:up|down))?$/.exec(cf);
       if (cls) nowW = `you hold ${cls}`;
       if (c) { const parts = c[2].split(/:\s*/), k = parts[parts.length - 1]; cfW = `you hold ${k} like ${pc2(c[1])}`; lead = `With ${k} (like ${pc2(c[1])})`; }
+      { const stronger = /class(?:es)? up$/.test(cf), pA = actOf(D.pick.key, D.facing); // the textbook direction only: a stronger hand plays bigger, a weaker one smaller
+        if (cls && toA && stronger && up) why = `${cap(cls.replace(/^nothing( yet)?$/, "no pair"))} is too weak to ${toA} here.`;
+        else if (cls && toA && /class(?:es)? down$/.test(cf) && !up) why = `${cap(cls.replace(/^nothing( yet)?$/, "no pair"))} is strong enough to ${pA}.`; }
       break;
     }
     case 'reg': {
@@ -226,7 +229,7 @@ export function decidesOf(D) {
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
   if (t && F.real) {
     const sw = t.swingBB != null && Math.abs(t.swingBB) >= 0.05 ? ` (a ${b1(t.swingBB)} BB swing)` : '';
-    const w = rowWords(D, t), card = `${w.why ? w.why + ' ' : ''}${w.then}`;
+    const w = rowWords(D, t), card = w.why || `Now ${w.nowW}.`; // the card says why; the BUT IF right under it carries the change (no repeat)
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card, text: `${cap(inputNoun(D, t.id))}. ${w.why ? w.why + ' ' : `Now ${w.nowW}. `}${w.then.replace(/\.$/, '')}${sw}.` };
   }
   const f = famOf(D.pick.key);
@@ -510,6 +513,13 @@ function meterHTML(win, need, needWord = 'Need') {
     + `<div class="sc-bar"><i style="width:${w}%"></i>${n != null ? `<b style="left:${n}%"></b>` : ''}</div>`
     + `<div class="sc-meter-t"><span>Win <strong>${w === 0 && win > 0 ? '&lt;1' : w}%</strong></span></div></div>`; // v101: a live hand never reads 0%
 }
+// one line instead of the two-line meter (L4: the first screen stays within ~60px of before): the meter's own numbers and tie rule
+function oddsLine(win, need) {
+  const tie = pc(win) === pc(need) && Math.abs(win - need) >= 0.0005;
+  const fx = (x) => tie ? Math.max(0, Math.min(100, Math.round(x * 1000) / 10)) : Math.max(0, Math.min(100, pc(x)));
+  const w = fx(win), n = fx(need);
+  return `<span class="sc-odds" data-meter data-win="${w}" data-need="${n}">Win <strong class="${w >= n ? 'kw-ok' : 'kw-short'}">${w === 0 && win > 0 ? '&lt;1' : w}%</strong> · need <strong>${n}%</strong></span>`;
+}
 const row = (k, v, cls = '') => `<div class="sc-row${cls ? ' ' + cls : ''}"><span class="sc-k">${k}</span><span class="sc-v">${v}</span></div>`;
 // READING-GAUGE A: his cards on the card (Chess.com keeps the board beside the verdict). cards = { hand: ['Ks','8h'], board: [...] }
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
@@ -570,9 +580,9 @@ function whyRows(D, r, cards = null) {
 function factsRows(D, out) {
   // the read on the card only when it flips the answer and is not already the Decides row; else it waits behind More (ledger)
   const rr = D.readRow, tid = D.facts.real && D.facts.tipped ? D.facts.tipped.id : null;
-  const rw = rr && rr.flips && tid !== 'read' ? readFactsWords(D) : ''; if (rw) out.push(row('Read', `<span class="kw-read">${escH(rw)}</span>`));
+  void rr; void tid; // L4 (first screen within ~60px of before): the read waits behind More (ledger) unless it is the Decides row
   const F = D.facts;
-  if (D.facing && D.need != null && D.win != null) out.push(row('Odds', meterHTML(D.win, D.need)));
+  if (D.facing && D.need != null && D.win != null) out.push(row('Odds', oddsLine(D.win, D.need)));
   else if (D.facing && D.need != null) out.push(row('Price', `you need to win <strong>${pc(D.need)}%</strong>`));
   else if (F.vsCall) out.push(row('If you bet', `of the hands that call, you beat <strong>${pc(F.vsCall.worse)}%</strong> and lose to <strong>${pc(F.vsCall.better)}%</strong>`));
   else if (D.win != null) out.push(row('Odds', meterHTML(D.win, null)));

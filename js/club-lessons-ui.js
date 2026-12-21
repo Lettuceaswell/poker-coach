@@ -386,7 +386,7 @@ export function installClubLessons(ctx) {
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
       const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${rateHTML ? ` · ${rateHTML}` : ''}</span></div>`;
       v.querySelector('.drill-out').innerHTML = `${head}${stale ? `<p class="small" data-stale-model="1"><b>Not graded.</b> ${STALE_NOTE}</p>` : ''}${fixedHTML}${sureHTML}
-        <details class="sc-extra rv-more-all" data-rv-more><summary>More: what we changed, every option in BB, the reads, the habit</summary>
+        <details class="sc-extra rv-more-all" data-rv-more><summary>More: what we changed, every option, the habit</summary>
         ${rz ? ledgerHTML(rz) : ''}
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
