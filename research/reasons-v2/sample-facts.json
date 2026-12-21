@@ -1,0 +1,8838 @@
+{
+ "v": 1,
+ "note": "Reasons v2 L1 sample: drill spots as stored plus `facts` (SPEC Data contract) and B-276 reads. Facts from stored options/pick (no re-pricing).",
+ "model": "clubwpt-5759af6b8db0d7cb",
+ "built": "2026-12-21",
+ "stats": {
+  "n": 30,
+  "flop": 8,
+  "turn": 11,
+  "river": 11,
+  "multiway": 16,
+  "facing": 18,
+  "close": 8,
+  "fourFlush": 3,
+  "sprLE1_5": 9,
+  "tipped": 22
+ },
+ "spots": [
+  {
+   "street": "flop",
+   "nPlayers": 2,
+   "board": [
+    "2h",
+    "7h",
+    "3c"
+   ],
+   "hand": [
+    "Th",
+    "9h"
+   ],
+   "pot": 10.5,
+   "toCall": 3.5,
+   "line": "Preflop: you (BTN) limped, SB raised to 3 BB, you (BTN) called, 6 folded. Flop: SB bet 3.5 BB.",
+   "leak": "club-post-over-fold",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 11072
+    },
+    {
+     "key": "call",
+     "label": "Call 3.5 BB",
+     "bb": 7.07,
+     "lo": 3.8,
+     "hi": 10.34,
+     "n": 11072
+    },
+    {
+     "key": "raise:8.8",
+     "label": "Raise to 8.8 BB",
+     "bb": 8.23,
+     "lo": 4.51,
+     "hi": 11.95,
+     "n": 11072
+    },
+    {
+     "key": "raise:12.3",
+     "label": "Raise to 12.3 BB",
+     "bb": 8.28,
+     "lo": 4.34,
+     "hi": 12.21,
+     "n": 11072
+    }
+   ],
+   "pick": "raise:12.3",
+   "close": true,
+   "reason": "A flush draw vs a half-pot flop bet: you need 25%, and the bet can win the pot now or when you hit: raise to 12.3 BB. Raising to 12.3 BB is worth about 1.2 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9900008,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "maniac",
+     "p": 0.39,
+     "why": "raising preflop",
+     "arch2": "reg",
+     "p2": 0.32
+    }
+   ],
+   "id": 381,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     1,
+     21,
+     7
+    ],
+    "heroSeat": 0,
+    "hero": [
+     33,
+     29
+    ],
+    "pot": 105,
+    "toCall": 35,
+    "currentBet": 35,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "1": 93.5
+    },
+    "live": [
+     1,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 35
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a draw facing a half-pot flop bet, heads-up → raise, unless you hold only nothing (then call).",
+   "rules": [
+    "price.later",
+    "draw.semi-bluff",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.578,
+    "need": 0.25,
+    "vsCall": null,
+    "edgeBB": 1.21,
+    "close": true,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 93.5 BB (8.9 times the pot)",
+      "cf": "effective stack 46.8 BB (4.5 times the pot)",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 1.81,
+      "dir": "pick"
+     },
+     {
+      "id": "size",
+      "now": "SB's bet: 3.5 BB to call into 10.5 BB (50% of the pot before it)",
+      "cf": "SB bets 1.8 BB to call instead (26% of the pot before it)",
+      "pickCF": "raise:4.5",
+      "flips": false,
+      "swingBB": -1.23,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "SB (the bettor) read as a maniac (4 in 10)",
+      "cf": "SB as a calling station",
+      "pickCF": "raise:12.3",
+      "flips": false,
+      "swingBB": -2.79,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "raise:8.8",
+      "flips": false,
+      "swingBB": -1.13,
+      "dir": "other"
+     },
+     {
+      "id": "hand",
+      "now": "ten high + flush draw: a draw",
+      "cf": "9sTh: ten high: nothing yet, one class down",
+      "pickCF": "raise:12.3",
+      "flips": false,
+      "swingBB": 1.17,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "raise:12.3",
+      "flips": false,
+      "swingBB": -0.53,
+      "dir": "other"
+     }
+    ],
+    "tipped": null,
+    "bettor": {
+     "seat": 1,
+     "pos": "SB"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 8.9
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 2,
+   "board": [
+    "2c",
+    "Ac",
+    "Kh"
+   ],
+   "hand": [
+    "5h",
+    "Jc"
+   ],
+   "pot": 20.5,
+   "toCall": 9.5,
+   "line": "Preflop: UTG+1 raised to 2.5 BB, MP called, you (BTN) called, SB called, 4 folded. Flop: SB bet 9.5 BB, 2 folded.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 832
+    },
+    {
+     "key": "call",
+     "label": "Call 9.5 BB",
+     "bb": -7.84,
+     "lo": -10.45,
+     "hi": -5.23,
+     "n": 832
+    },
+    {
+     "key": "raise:23.8",
+     "label": "Raise to 23.8 BB",
+     "bb": -13.01,
+     "lo": -16.28,
+     "hi": -9.75,
+     "n": 832
+    },
+    {
+     "key": "raise:33.3",
+     "label": "Raise to 33.3 BB",
+     "bb": -17.93,
+     "lo": -21.84,
+     "hi": -14.02,
+     "n": 832
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "No pair (jack high) vs a big flop bet: you need 32%: fold. Folding is worth about 7.8 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9108430,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "maniac",
+     "p": 0.37,
+     "why": "calling a raise preflop"
+    }
+   ],
+   "id": 195,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     3,
+     51,
+     45
+    ],
+    "heroSeat": 0,
+    "hero": [
+     13,
+     39
+    ],
+    "pot": 205,
+    "toCall": 95,
+    "currentBet": 95,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97.5,
+     "1": 88
+    },
+    "live": [
+     1,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 95
+     },
+     {
+      "street": "flop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: no pair, jack high, facing a big flop bet, heads-up → fold, unless you hold a pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.254,
+    "need": 0.317,
+    "vsCall": null,
+    "edgeBB": 7.84,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 88 BB (4.3 times the pot)",
+      "cf": "effective stack 44 BB (2.1 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 1.12,
+      "dir": "pick"
+     },
+     {
+      "id": "size",
+      "now": "SB's bet: 9.5 BB to call into 20.5 BB (86% of the pot before it)",
+      "cf": "SB bets 14.3 BB to call instead (130% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -5.51,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "SB (the bettor) read as a maniac (4 in 10)",
+      "cf": "SB as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 4.62,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.26,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "jack high, ace-high board: nothing yet",
+      "cf": "5cJc: jack high + flush draw: a draw, one class up",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 16.95,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.83,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": {
+     "seat": 1,
+     "pos": "SB"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 4.29
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 2,
+   "board": [
+    "3s",
+    "Kh",
+    "6d"
+   ],
+   "hand": [
+    "Kc",
+    "5c"
+   ],
+   "pot": 34,
+   "toCall": 0,
+   "line": "Preflop: UTG limped, UTG+1 raised to 4.5 BB, CO raised to 13.5 BB, you (BTN) called, 6 folded. Flop: CO checked.",
+   "leak": "club-post-thin-value",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 20.35,
+     "lo": 15.32,
+     "hi": 25.39,
+     "n": 20000
+    },
+    {
+     "key": "bet:11.2",
+     "label": "Bet 11.2 BB (33% pot)",
+     "bb": 20.48,
+     "lo": 15.76,
+     "hi": 25.21,
+     "n": 20000
+    },
+    {
+     "key": "bet:22.4",
+     "label": "Bet 22.4 BB (66% pot)",
+     "bb": 20.37,
+     "lo": 15.05,
+     "hi": 25.69,
+     "n": 20000
+    },
+    {
+     "key": "bet:34",
+     "label": "Bet 34 BB (100% pot)",
+     "bb": 18.81,
+     "lo": 13.95,
+     "hi": 23.67,
+     "n": 20000
+    }
+   ],
+   "pick": "bet:11.2",
+   "close": true,
+   "reason": "Top pair, weak kicker (one decent pair) with no bet to you on the flop: bet small and worse hands still call: bet a third of the pot. Betting a third of the pot is worth about 0.1 BB more than checking, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9100019,
+   "reads": [
+    {
+     "seat": 7,
+     "pos": "CO",
+     "arch": "maniac",
+     "p": 0.27,
+     "why": "re-raising preflop"
+    }
+   ],
+   "id": 15,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     4,
+     45,
+     18
+    ],
+    "heroSeat": 0,
+    "hero": [
+     47,
+     15
+    ],
+    "pot": 340,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 86.5,
+     "7": 86.5
+    },
+    "live": [
+     7,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 45
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "raise",
+      "amount": 135
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 135
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 45
+     },
+     {
+      "street": "flop",
+      "seat": 7,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair with no bet to you on the flop, heads-up → bet small, unless you hold only a weak pair or weaker (then check).",
+   "rules": [
+    "size.by-strength",
+    "read.unsure"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "check",
+    "from": "bet",
+    "firm": true,
+    "bb": 9.55,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, checking pays more than betting.",
+   "facts": {
+    "v": 1,
+    "win": 0.568,
+    "need": null,
+    "vsCall": {
+     "worse": 0.534,
+     "better": 0.466,
+     "bet": "bet:11.2"
+    },
+    "edgeBB": 0.13,
+    "close": true,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 86.5 BB (2.5 times the pot)",
+      "cf": "effective stack 173 BB (5.1 times the pot)",
+      "pickCF": "check",
+      "flips": true,
+      "swingBB": 8.35,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "CO read as a maniac (3 in 10)",
+      "cf": "CO as a calling station",
+      "pickCF": "check",
+      "flips": true,
+      "swingBB": 10.47,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "check",
+      "flips": true,
+      "swingBB": -0.41,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, weak kicker (5): one decent pair",
+      "cf": "5s5c: pocket fives (third pair): a weak pair, one class down",
+      "pickCF": "check",
+      "flips": true,
+      "swingBB": 6.6,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:22.4",
+      "flips": false,
+      "swingBB": -2.69,
+      "dir": "other"
+     }
+    ],
+    "tipped": null,
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 2.54
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 2,
+   "board": [
+    "Ac",
+    "6h",
+    "Qh"
+   ],
+   "hand": [
+    "Kd",
+    "Ad"
+   ],
+   "pot": 12.5,
+   "toCall": 0,
+   "line": "Preflop: HJ limped, CO limped, you (BTN) raised to 5 BB, CO called, 6 folded. Flop: CO checked.",
+   "leak": "club-post-thin-value",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 17.5,
+     "lo": 16.71,
+     "hi": 18.28,
+     "n": 9216
+    },
+    {
+     "key": "bet:4.1",
+     "label": "Bet 4.1 BB (33% pot)",
+     "bb": 22.69,
+     "lo": 21.68,
+     "hi": 23.7,
+     "n": 9216
+    },
+    {
+     "key": "bet:8.3",
+     "label": "Bet 8.3 BB (66% pot)",
+     "bb": 27.64,
+     "lo": 26.36,
+     "hi": 28.92,
+     "n": 9216
+    },
+    {
+     "key": "bet:12.5",
+     "label": "Bet 12.5 BB (100% pot)",
+     "bb": 32.09,
+     "lo": 30.57,
+     "hi": 33.61,
+     "n": 9216
+    }
+   ],
+   "pick": "bet:12.5",
+   "close": false,
+   "reason": "Top pair, good kicker (a strong hand) with no bet to you on the flop: worse hands still call a big bet: bet the pot. Betting the pot is worth about 14.6 BB more than checking, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "strong",
+   "seed": 9107533,
+   "reads": [
+    {
+     "seat": 7,
+     "pos": "CO",
+     "arch": "bigfish",
+     "p": 0.89,
+     "why": "calling a raise preflop"
+    }
+   ],
+   "id": 186,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     51,
+     17,
+     41
+    ],
+    "heroSeat": 0,
+    "hero": [
+     46,
+     50
+    ],
+    "pot": 125,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 1,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 95,
+     "7": 95
+    },
+    "live": [
+     7,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "raise",
+      "amount": 50
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "call",
+      "amount": 50
+     },
+     {
+      "street": "flop",
+      "seat": 7,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a strong hand with no bet to you on the flop, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "rules": [
+    "size.by-strength"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.843,
+    "need": null,
+    "vsCall": {
+     "worse": 0.819,
+     "better": 0.181,
+     "bet": "bet:12.5"
+    },
+    "edgeBB": 14.59,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 95 BB (7.6 times the pot)",
+      "cf": "effective stack 47.5 BB (3.8 times the pot)",
+      "pickCF": "bet:12.5",
+      "flips": false,
+      "swingBB": 6.94,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "CO read as a big fish (9 in 10)",
+      "cf": "CO as a maniac",
+      "pickCF": "bet:12.5",
+      "flips": false,
+      "swingBB": -2.22,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "bet:12.5",
+      "flips": false,
+      "swingBB": 3.32,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, good kicker (K): a strong hand",
+      "cf": "KsKd: pocket kings (second pair): one decent pair, one class down",
+      "pickCF": "bet:12.5",
+      "flips": false,
+      "swingBB": 8.54,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:12.5",
+      "flips": false,
+      "swingBB": 6.83,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 7.6
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 3,
+   "board": [
+    "Qh",
+    "Jh",
+    "Qc"
+   ],
+   "hand": [
+    "9c",
+    "Jc"
+   ],
+   "pot": 21.5,
+   "toCall": 6.5,
+   "line": "Preflop: UTG raised to 2.5 BB, you (BTN) called, SB called, 5 folded. Flop: SB bet 6.5 BB, UTG called.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 5248
+    },
+    {
+     "key": "call",
+     "label": "Call 6.5 BB",
+     "bb": -2.04,
+     "lo": -10.13,
+     "hi": 6.06,
+     "n": 5248
+    },
+    {
+     "key": "raise:16.3",
+     "label": "Raise to 16.3 BB",
+     "bb": -9.01,
+     "lo": -21.88,
+     "hi": 3.86,
+     "n": 5248
+    },
+    {
+     "key": "raise:22.8",
+     "label": "Raise to 22.8 BB",
+     "bb": -13.75,
+     "lo": -28.14,
+     "hi": 0.64,
+     "n": 5248
+    }
+   ],
+   "pick": "fold",
+   "close": true,
+   "reason": "Two pair: your jacks and the board's queens (plays like one decent pair) vs SB's half-pot flop bet, 3 players: you need 23%: fold. Folding is worth about 2.0 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9100001,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "maniac",
+     "p": 0.39,
+     "why": "calling a raise preflop"
+    },
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.37,
+     "why": "calling on the flop"
+    }
+   ],
+   "id": 0,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     41,
+     37,
+     43
+    ],
+    "heroSeat": 0,
+    "hero": [
+     31,
+     39
+    ],
+    "pot": 215,
+    "toCall": 65,
+    "currentBet": 65,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97.5,
+     "1": 91,
+     "3": 91
+    },
+    "live": [
+     1,
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 65
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "call",
+      "amount": 65
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair facing a half-pot flop bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.217,
+    "need": 0.232,
+    "vsCall": null,
+    "edgeBB": 2.04,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, SB (the bettor) and UTG",
+      "cf": "heads-up vs SB alone (UTG out, pot unchanged)",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 12.16,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 91 BB (4.2 times the pot)",
+      "cf": "effective stack 45.5 BB (2.1 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.21,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "SB's bet: 6.5 BB to call into 21.5 BB (76% of the pot before it)",
+      "cf": "SB bets 9.8 BB to call instead (115% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -2.63,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "SB (the bettor) read as a maniac (4 in 10)",
+      "cf": "SB as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.45,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.26,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "a pair of jacks, plus the queens on the board (two pair): one decent pair",
+      "cf": "TcJc: a pair of jacks, plus the queens on the board (two pair): a strong hand, one class up",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 6.29,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.44,
+      "dir": "other"
+     }
+    ],
+    "tipped": "players",
+    "bettor": {
+     "seat": 1,
+     "pos": "SB"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 4.23
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 3,
+   "board": [
+    "Jh",
+    "Ah",
+    "4s"
+   ],
+   "hand": [
+    "Td",
+    "9h"
+   ],
+   "pot": 22.5,
+   "toCall": 6,
+   "line": "Preflop: UTG+1 raised to 3 BB, MP called, you (BTN) called, 5 folded. Flop: UTG+1 bet 6 BB, MP called.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 1088
+    },
+    {
+     "key": "call",
+     "label": "Call 6 BB",
+     "bb": -5.41,
+     "lo": -7.68,
+     "hi": -3.13,
+     "n": 1088
+    },
+    {
+     "key": "raise:15",
+     "label": "Raise to 15 BB",
+     "bb": -14.43,
+     "lo": -15.56,
+     "hi": -13.29,
+     "n": 1088
+    },
+    {
+     "key": "raise:21",
+     "label": "Raise to 21 BB",
+     "bb": -19.89,
+     "lo": -21.39,
+     "hi": -18.39,
+     "n": 1088
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "No pair (ten high) vs UTG+1's small flop bet, 3 players: you need 21%: fold. Folding is worth about 5.4 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9100013,
+   "reads": [
+    {
+     "seat": 4,
+     "pos": "UTG+1",
+     "arch": "maniac",
+     "p": 0.38,
+     "why": "raising preflop",
+     "arch2": "reg",
+     "p2": 0.3
+    },
+    {
+     "seat": 5,
+     "pos": "MP",
+     "arch": "fish",
+     "p": 0.28,
+     "group": {
+      "name": "passive",
+      "p": 0.7
+     }
+    }
+   ],
+   "id": 11,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     37,
+     49,
+     8
+    ],
+    "heroSeat": 0,
+    "hero": [
+     34,
+     29
+    ],
+    "pot": 225,
+    "toCall": 60,
+    "currentBet": 60,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "4": 91,
+     "5": 91
+    },
+    "live": [
+     4,
+     5,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 60
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "call",
+      "amount": 60
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: no pair, ten high, facing a small flop bet, 3 players → fold, unless you hold a pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.087,
+    "need": 0.211,
+    "vsCall": null,
+    "edgeBB": 5.41,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, UTG+1 (the bettor) and MP",
+      "cf": "heads-up vs UTG+1 alone (MP out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 1.76,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 91 BB (4 times the pot)",
+      "cf": "effective stack 182 BB (8.1 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "UTG+1's bet: 6 BB to call into 22.5 BB (57% of the pot before it)",
+      "cf": "UTG+1 bets 3 BB to call instead (29% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 2.75,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "UTG+1 (the bettor) read as a maniac (4 in 10)",
+      "cf": "UTG+1 as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.6,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.24,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "ten high, ace-high board: nothing yet",
+      "cf": "9hTh: ten high + flush draw: a draw, one class up",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 25.05,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.23,
+      "dir": "none"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": {
+     "seat": 4,
+     "pos": "UTG+1"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 4.04
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 3,
+   "board": [
+    "3c",
+    "7c",
+    "8h"
+   ],
+   "hand": [
+    "3h",
+    "Ac"
+   ],
+   "pot": 8.5,
+   "toCall": 0,
+   "line": "Preflop: UTG raised to 2.5 BB, you (BTN) called, SB called, 5 folded. Flop: SB checked, UTG checked.",
+   "leak": "club-post-mw-cbet",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 4.06,
+     "lo": 2.12,
+     "hi": 5.99,
+     "n": 9472
+    },
+    {
+     "key": "bet:2.8",
+     "label": "Bet 2.8 BB (33% pot)",
+     "bb": 3.84,
+     "lo": 1.16,
+     "hi": 6.53,
+     "n": 9472
+    },
+    {
+     "key": "bet:5.6",
+     "label": "Bet 5.6 BB (66% pot)",
+     "bb": 3.34,
+     "lo": 0.05,
+     "hi": 6.63,
+     "n": 9472
+    },
+    {
+     "key": "bet:8.5",
+     "label": "Bet 8.5 BB (100% pot)",
+     "bb": 2.36,
+     "lo": -1.19,
+     "hi": 5.9,
+     "n": 9472
+    }
+   ],
+   "pick": "check",
+   "close": true,
+   "reason": "Bottom pair (a weak pair) with no bet to you on the flop, 3 players: with several players someone usually has you beat: check. Checking is worth about 0.2 BB more than betting a third of the pot, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9100007,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.3,
+     "why": "checking the flop",
+     "group": {
+      "name": "passive",
+      "p": 0.75
+     }
+    },
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.34,
+     "why": "checking the flop",
+     "arch2": "reg",
+     "p2": 0.32
+    }
+   ],
+   "id": 7,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     7,
+     23,
+     25
+    ],
+    "heroSeat": 0,
+    "hero": [
+     5,
+     51
+    ],
+    "pot": 85,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 1,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97.5,
+     "1": 97.5,
+     "3": 97.5
+    },
+    "live": [
+     1,
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair with no bet to you on the flop, 3 players → check, unless you hold top pair with a good kicker or stronger (then bet).",
+   "rules": [
+    "multiway.strong-only"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": true,
+    "bb": 1.45,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, betting pays more than checking.",
+   "facts": {
+    "v": 1,
+    "win": 0.412,
+    "need": null,
+    "vsCall": {
+     "worse": 0.42,
+     "better": 0.58,
+     "bet": "bet:5.6"
+    },
+    "edgeBB": 0.22,
+    "close": true,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, SB and UTG",
+      "cf": "heads-up vs SB alone (UTG out, pot unchanged)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.84,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 97.5 BB (11.5 times the pot)",
+      "cf": "effective stack 48.8 BB (5.7 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.21,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "SB read as a calling station (3 in 10)",
+      "cf": "SB as a maniac",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -3.93,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.68,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "bottom pair: a weak pair",
+      "cf": "2cAc: ace high + nut flush draw: a draw, one class down",
+      "pickCF": "bet:8.5",
+      "flips": true,
+      "swingBB": 6.5,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.45,
+      "dir": "pick"
+     }
+    ],
+    "tipped": null,
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 11.47
+   }
+  },
+  {
+   "street": "flop",
+   "nPlayers": 5,
+   "board": [
+    "8h",
+    "2s",
+    "4d"
+   ],
+   "hand": [
+    "3c",
+    "9h"
+   ],
+   "pot": 5,
+   "toCall": 0,
+   "line": "Preflop: UTG limped, HJ limped, you (BTN) limped, SB limped, BB checked, 3 folded. Flop: SB checked, BB checked, UTG checked, HJ checked.",
+   "leak": "club-post-no-bluff-station",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.14,
+     "lo": -0.14,
+     "hi": 0.41,
+     "n": 1280
+    },
+    {
+     "key": "bet:1.7",
+     "label": "Bet 1.7 BB (34% pot)",
+     "bb": -1.05,
+     "lo": -1.69,
+     "hi": -0.4,
+     "n": 1280
+    },
+    {
+     "key": "bet:3.3",
+     "label": "Bet 3.3 BB (66% pot)",
+     "bb": -2.53,
+     "lo": -3.43,
+     "hi": -1.64,
+     "n": 1280
+    },
+    {
+     "key": "bet:5",
+     "label": "Bet 5 BB (100% pot)",
+     "bb": -3.78,
+     "lo": -4.92,
+     "hi": -2.65,
+     "n": 1280
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "reason": "No pair (nine high) with no bet to you on the flop, 5 players: with several players someone usually has you beat: check. Checking is worth about 1.2 BB more than betting a third of the pot, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9101249,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "bigfish",
+     "p": 0.84,
+     "why": "checking the flop"
+    },
+    {
+     "seat": 2,
+     "pos": "BB",
+     "arch": "casual",
+     "p": 0.26,
+     "why": "checking preflop",
+     "group": {
+      "name": "passive",
+      "p": 0.81
+     }
+    },
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "bigfish",
+     "p": 0.3,
+     "why": "limping",
+     "arch2": "fish",
+     "p2": 0.28,
+     "group": {
+      "name": "passive",
+      "p": 0.89
+     }
+    },
+    {
+     "seat": 6,
+     "pos": "HJ",
+     "arch": "bigfish",
+     "p": 0.84,
+     "why": "checking the flop"
+    }
+   ],
+   "id": 41,
+   "_spot": {
+    "street": "flop",
+    "board": [
+     25,
+     0,
+     10
+    ],
+    "heroSeat": 0,
+    "hero": [
+     7,
+     29
+    ],
+    "pot": 50,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 0,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 99,
+     "1": 99,
+     "2": 99,
+     "3": 99,
+     "6": 99
+    },
+    "live": [
+     1,
+     2,
+     3,
+     6,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "check",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: no pair, nine high, with no bet to you on the flop, 5 players → check, unless you hold top pair with a good kicker or stronger (then bet).",
+   "rules": [
+    "multiway.strong-only"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.112,
+    "need": null,
+    "vsCall": {
+     "worse": 0.271,
+     "better": 0.729,
+     "bet": "bet:3.3"
+    },
+    "edgeBB": 1.19,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "5 players: you, SB, BB, UTG and HJ",
+      "cf": "heads-up vs SB alone (BB, UTG and HJ out, pot unchanged)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.34,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 99 BB (19.8 times the pot)",
+      "cf": "effective stack 49.5 BB (9.9 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.01,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "SB read as a big fish (8 in 10)",
+      "cf": "SB as a maniac",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.84,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.51,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "nine high: nothing yet",
+      "cf": "3c6h: six high + gutshot: a draw, one class up",
+      "pickCF": "bet:1.7",
+      "flips": true,
+      "swingBB": 2.78,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "flop: two cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.27,
+      "dir": "other"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 19.8
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 2,
+   "board": [
+    "Qh",
+    "6h",
+    "Js",
+    "As"
+   ],
+   "hand": [
+    "7d",
+    "Ac"
+   ],
+   "pot": 82.5,
+   "toCall": 27.5,
+   "line": "Preflop: UTG+1 raised to 3.5 BB, HJ raised to 11 BB, you (BTN) called, 6 folded. Flop: HJ bet 14 BB, you (BTN) called. Turn: HJ bet 27.5 BB.",
+   "leak": "club-post-call-maniac",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 20000
+    },
+    {
+     "key": "call",
+     "label": "Call 27.5 BB",
+     "bb": 16,
+     "lo": 0.48,
+     "hi": 31.52,
+     "n": 20000
+    },
+    {
+     "key": "raise:68.8",
+     "label": "Raise to 68.8 BB",
+     "bb": 16.37,
+     "lo": 14.36,
+     "hi": 18.39,
+     "n": 20000
+    },
+    {
+     "key": "raise:75",
+     "label": "All-in 75 BB",
+     "bb": 15.97,
+     "lo": 13.77,
+     "hi": 18.18,
+     "n": 20000
+    }
+   ],
+   "pick": "raise:68.8",
+   "close": true,
+   "reason": "Top pair, weak kicker (one decent pair) vs a half-pot turn bet: you need 25%, so the bet must make them fold 33% of the time, and they fold that often: raise to 68.8 BB. Raising to 68.8 BB is worth about 0.4 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9311769,
+   "reads": [
+    {
+     "seat": 6,
+     "pos": "HJ",
+     "arch": "maniac",
+     "p": 0.56,
+     "why": "re-raising preflop"
+    }
+   ],
+   "id": 289,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     41,
+     17,
+     36,
+     48
+    ],
+    "heroSeat": 0,
+    "hero": [
+     22,
+     51
+    ],
+    "pot": 825,
+    "toCall": 275,
+    "currentBet": 275,
+    "raiseCount": 4,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 75,
+     "6": 47.5
+    },
+    "live": [
+     6,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 35
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "raise",
+      "amount": 110
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 110
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 35
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "raise",
+      "amount": 140
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 140
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "raise",
+      "amount": 275
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair facing a half-pot turn bet, heads-up → raise, unless you hold only a weak pair or weaker (then call).",
+   "rules": [
+    "bluff.folders",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.486,
+    "need": 0.25,
+    "vsCall": null,
+    "edgeBB": 0.37,
+    "close": true,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 47.5 BB (0.6 times the pot)",
+      "cf": "effective stack 95 BB (1.2 times the pot)",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": -1.4,
+      "dir": "other"
+     },
+     {
+      "id": "size",
+      "now": "HJ's bet: 27.5 BB to call into 82.5 BB (50% of the pot before it)",
+      "cf": "HJ bets 13.8 BB to call instead (25% of the pot before it)",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": -2.98,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "HJ (the bettor) read as a maniac (6 in 10)",
+      "cf": "HJ as a calling station",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 0.81,
+      "dir": "none"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, weak kicker (7): one decent pair",
+      "cf": "7dJc: third pair: a weak pair, one class down",
+      "pickCF": "fold",
+      "flips": true,
+      "swingBB": 40.59,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": -1.55,
+      "dir": "other"
+     }
+    ],
+    "tipped": null,
+    "bettor": {
+     "seat": 6,
+     "pos": "HJ"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 0.58
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 2,
+   "board": [
+    "7c",
+    "Js",
+    "4h",
+    "9h"
+   ],
+   "hand": [
+    "Jd",
+    "As"
+   ],
+   "pot": 52.5,
+   "toCall": 16.5,
+   "line": "Preflop: you (BTN) raised to 2.5 BB, SB raised to 8 BB, you (BTN) called, 6 folded. Flop: SB bet 9.5 BB, you (BTN) called. Turn: SB bet 16.5 BB.",
+   "leak": "club-post-call-maniac",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 1856
+    },
+    {
+     "key": "call",
+     "label": "Call 16.5 BB",
+     "bb": -5.98,
+     "lo": -10.7,
+     "hi": -1.25,
+     "n": 1856
+    },
+    {
+     "key": "raise:41.3",
+     "label": "Raise to 41.3 BB",
+     "bb": -23.13,
+     "lo": -30.65,
+     "hi": -15.6,
+     "n": 1856
+    },
+    {
+     "key": "raise:57.8",
+     "label": "Raise to 57.8 BB",
+     "bb": -31.66,
+     "lo": -38,
+     "hi": -25.33,
+     "n": 1856
+    },
+    {
+     "key": "raise:82.5",
+     "label": "All-in 82.5 BB",
+     "bb": -37.33,
+     "lo": -43.95,
+     "hi": -30.71,
+     "n": 1856
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Top pair, good kicker (a strong hand) vs a half-pot turn bet: you need 24%: fold. Folding is worth about 6.0 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "strong",
+   "seed": 9405215,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "maniac",
+     "p": 0.51,
+     "why": "re-raising preflop"
+    }
+   ],
+   "id": 307,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     23,
+     36,
+     9,
+     29
+    ],
+    "heroSeat": 0,
+    "hero": [
+     38,
+     48
+    ],
+    "pot": 525,
+    "toCall": 165,
+    "currentBet": 165,
+    "raiseCount": 4,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 82.5,
+     "1": 66
+    },
+    "live": [
+     1,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 80
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 80
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 95
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 95
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "raise",
+      "amount": 165
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a strong hand facing a half-pot turn bet, heads-up → fold, unless you hold two pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 8.23,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding.",
+   "facts": {
+    "v": 1,
+    "win": 0.235,
+    "need": 0.239,
+    "vsCall": null,
+    "edgeBB": 5.98,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 66 BB (1.3 times the pot)",
+      "cf": "effective stack 33 BB (0.6 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.32,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "SB's bet: 16.5 BB to call into 52.5 BB (46% of the pot before it)",
+      "cf": "SB bets 24.8 BB to call instead (69% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -5.44,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "SB (the bettor) read as a maniac (5 in 10)",
+      "cf": "SB as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -1.89,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.17,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, good kicker (A): a strong hand",
+      "cf": "JhJd: three jacks (a set): a very strong hand, one class up",
+      "pickCF": "raise:41.3",
+      "flips": true,
+      "swingBB": 104.07,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -1.11,
+      "dir": "other"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": {
+     "seat": 1,
+     "pos": "SB"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 1.26
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 2,
+   "board": [
+    "6s",
+    "Qc",
+    "7d",
+    "4c"
+   ],
+   "hand": [
+    "Qs",
+    "Tc"
+   ],
+   "pot": 7.5,
+   "toCall": 0,
+   "line": "Preflop: UTG raised to 3 BB, you (BTN) called, 6 folded. Flop: UTG checked, you (BTN) checked. Turn: UTG checked.",
+   "leak": "club-post-thin-value",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 6.08,
+     "lo": 5.89,
+     "hi": 6.26,
+     "n": 20000
+    },
+    {
+     "key": "bet:2.5",
+     "label": "Bet 2.5 BB (33% pot)",
+     "bb": 6.66,
+     "lo": 6.41,
+     "hi": 6.91,
+     "n": 20000
+    },
+    {
+     "key": "bet:5",
+     "label": "Bet 5 BB (67% pot)",
+     "bb": 6.98,
+     "lo": 6.62,
+     "hi": 7.34,
+     "n": 20000
+    },
+    {
+     "key": "bet:7.5",
+     "label": "Bet 7.5 BB (100% pot)",
+     "bb": 7.3,
+     "lo": 6.84,
+     "hi": 7.75,
+     "n": 20000
+    }
+   ],
+   "pick": "bet:7.5",
+   "close": true,
+   "reason": "Top pair, good kicker (a strong hand) with no bet to you on the turn: worse hands still call a big bet: bet the pot. Betting the pot is worth about 1.2 BB more than checking, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "strong",
+   "seed": 9100026,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.4,
+     "why": "checking the flop",
+     "arch2": "reg",
+     "p2": 0.3,
+     "group": {
+      "name": "passive",
+      "p": 0.65
+     }
+    }
+   ],
+   "id": 18,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     16,
+     43,
+     22,
+     11
+    ],
+    "heroSeat": 0,
+    "hero": [
+     40,
+     35
+    ],
+    "pot": 75,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 1,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "3": 97
+    },
+    "live": [
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a strong hand with no bet to you on the turn, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "rules": [
+    "size.by-strength"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.816,
+    "need": null,
+    "vsCall": {
+     "worse": 0.655,
+     "better": 0.345,
+     "bet": "bet:7.5"
+    },
+    "edgeBB": 1.22,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 97 BB (12.9 times the pot)",
+      "cf": "effective stack 48.5 BB (6.5 times the pot)",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": 0.31,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "UTG read as a calling station (4 in 10)",
+      "cf": "UTG as a maniac",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": -3.93,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": -0.29,
+      "dir": "other"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, good kicker (10): a strong hand",
+      "cf": "QsQh: three queens (a set): a very strong hand, one class up",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": -3.48,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": 0.61,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "read",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 12.93
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 2,
+   "board": [
+    "Kh",
+    "Tc",
+    "6s",
+    "3d"
+   ],
+   "hand": [
+    "3h",
+    "7c"
+   ],
+   "pot": 16.5,
+   "toCall": 0,
+   "line": "Preflop: UTG+1 raised to 2.5 BB, you (BTN) called, 6 folded. Flop: UTG+1 bet 5 BB, you (BTN) called. Turn: UTG+1 checked.",
+   "leak": "club-post-thin-value",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 6.15,
+     "lo": 5.79,
+     "hi": 6.51,
+     "n": 11872
+    },
+    {
+     "key": "bet:5.4",
+     "label": "Bet 5.4 BB (33% pot)",
+     "bb": 4.84,
+     "lo": 4.22,
+     "hi": 5.47,
+     "n": 11872
+    },
+    {
+     "key": "bet:10.9",
+     "label": "Bet 10.9 BB (66% pot)",
+     "bb": 3.28,
+     "lo": 2.17,
+     "hi": 4.38,
+     "n": 11872
+    },
+    {
+     "key": "bet:16.5",
+     "label": "Bet 16.5 BB (100% pot)",
+     "bb": 2.14,
+     "lo": 1.11,
+     "hi": 3.17,
+     "n": 11872
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "reason": "Bottom pair (a weak pair) with no bet to you on the turn: worse hands rarely call a bet: check. Checking is worth about 1.3 BB more than betting a third of the pot, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9100004,
+   "reads": [
+    {
+     "seat": 4,
+     "pos": "UTG+1",
+     "arch": "reg",
+     "p": 0.33,
+     "why": "raising preflop",
+     "arch2": "fish",
+     "p2": 0.29
+    }
+   ],
+   "id": 3,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     45,
+     35,
+     16,
+     6
+    ],
+    "heroSeat": 0,
+    "hero": [
+     5,
+     23
+    ],
+    "pot": 165,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 92.5,
+     "4": 92.5
+    },
+    "live": [
+     4,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 50
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 50
+     },
+     {
+      "street": "turn",
+      "seat": 4,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair with no bet to you on the turn, heads-up → check, unless you hold one decent pair or stronger (then bet).",
+   "rules": [
+    "check.weak",
+    "read.unsure"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": true,
+    "bb": 2.89,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, betting pays more than checking.",
+   "facts": {
+    "v": 1,
+    "win": 0.458,
+    "need": null,
+    "vsCall": {
+     "worse": 0.204,
+     "better": 0.796,
+     "bet": "bet:10.9"
+    },
+    "edgeBB": 1.31,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 92.5 BB (5.6 times the pot)",
+      "cf": "effective stack 185 BB (11.2 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "UTG+1 read as a regular (3 in 10)",
+      "cf": "UTG+1 as a calling station",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.8,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "bet:5.4",
+      "flips": true,
+      "swingBB": 1.31,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "bottom pair: a weak pair",
+      "cf": "7cTh: second pair: one decent pair, one class up",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -1.61,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:16.5",
+      "flips": true,
+      "swingBB": 1.07,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "fold",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 5.61
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 3,
+   "board": [
+    "6h",
+    "4s",
+    "Tc",
+    "4h"
+   ],
+   "hand": [
+    "3s",
+    "5s"
+   ],
+   "pot": 20.5,
+   "toCall": 9,
+   "line": "Preflop: UTG raised to 2.5 BB, UTG+1 called, MP called, you (BTN) called, 4 folded. Flop: UTG checked, UTG+1 checked, MP checked, you (BTN) checked. Turn: UTG checked, UTG+1 bet 9 BB, 1 folded.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 12032
+    },
+    {
+     "key": "call",
+     "label": "Call 9 BB",
+     "bb": -2.25,
+     "lo": -4.79,
+     "hi": 0.3,
+     "n": 12032
+    },
+    {
+     "key": "raise:22.5",
+     "label": "Raise to 22.5 BB",
+     "bb": -1.68,
+     "lo": -5.16,
+     "hi": 1.8,
+     "n": 12032
+    },
+    {
+     "key": "raise:31.5",
+     "label": "Raise to 31.5 BB",
+     "bb": -3.93,
+     "lo": -9.22,
+     "hi": 1.36,
+     "n": 12032
+    }
+   ],
+   "pick": "fold",
+   "close": true,
+   "reason": "An open-ended straight draw vs UTG+1's big turn bet, 3 players: you need 31%: fold. Folding is worth about 1.7 BB more than raising to 22.5 BB, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9102419,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.39,
+     "why": "checking the flop",
+     "arch2": "reg",
+     "p2": 0.28,
+     "group": {
+      "name": "passive",
+      "p": 0.67
+     }
+    },
+    {
+     "seat": 4,
+     "pos": "UTG+1",
+     "arch": "fish",
+     "p": 0.25,
+     "why": "checking the flop",
+     "group": {
+      "name": "passive",
+      "p": 0.63
+     }
+    }
+   ],
+   "id": 64,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     17,
+     8,
+     35,
+     9
+    ],
+    "heroSeat": 0,
+    "hero": [
+     4,
+     12
+    ],
+    "pot": 205,
+    "toCall": 90,
+    "currentBet": 90,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97.5,
+     "3": 97.5,
+     "4": 88.5
+    },
+    "live": [
+     3,
+     4,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 4,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 4,
+      "type": "raise",
+      "amount": 90
+     },
+     {
+      "street": "turn",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a draw facing a big turn bet, 3 players → fold, unless you hold a pair or stronger (then call).",
+   "rules": [
+    "price.fold"
+   ],
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "call",
+    "from": "raise",
+    "firm": false,
+    "bb": 4.7,
+    "src": "engine"
+   },
+   "watch": "Not firm: a newer count picks raising here. If players here call more than most, calling pays more.",
+   "facts": {
+    "v": 1,
+    "win": 0.227,
+    "need": 0.305,
+    "vsCall": null,
+    "edgeBB": 1.68,
+    "close": true,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, UTG+1 (the bettor) and UTG",
+      "cf": "heads-up vs UTG+1 alone (UTG out, pot unchanged)",
+      "pickCF": "raise:22.5",
+      "flips": true,
+      "swingBB": 2.45,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 97.5 BB (4.8 times the pot)",
+      "cf": "effective stack 48.8 BB (2.4 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.61,
+      "dir": "other"
+     },
+     {
+      "id": "size",
+      "now": "UTG+1's bet: 9 BB to call into 20.5 BB (78% of the pot before it)",
+      "cf": "UTG+1 bets 4.5 BB to call instead (39% of the pot before it)",
+      "pickCF": "raise:11.3",
+      "flips": true,
+      "swingBB": 1.44,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "UTG+1 (the bettor) read as a calling station (3 in 10)",
+      "cf": "UTG+1 as a maniac",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.33,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.56,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "five high, board paired + open-ended straight draw: a draw",
+      "cf": "3s8s: eight high, board paired: nothing yet, one class down",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -7.14,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "raise:31.5",
+      "flips": true,
+      "swingBB": 7.59,
+      "dir": "pick"
+     }
+    ],
+    "tipped": null,
+    "bettor": {
+     "seat": 4,
+     "pos": "UTG+1"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 4.76
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 3,
+   "board": [
+    "2c",
+    "3c",
+    "8s",
+    "Kh"
+   ],
+   "hand": [
+    "Ts",
+    "6c"
+   ],
+   "pot": 44,
+   "toCall": 23.5,
+   "line": "Preflop: UTG raised to 3 BB, MP called, CO called, you (BTN) called, 4 folded. Flop: UTG checked, MP checked, CO checked, you (BTN) checked. Turn: UTG bet 7 BB, MP raised to 23.5 BB, 1 folded.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 960
+    },
+    {
+     "key": "call",
+     "label": "Call 23.5 BB",
+     "bb": -22.77,
+     "lo": -23.73,
+     "hi": -21.82,
+     "n": 960
+    },
+    {
+     "key": "raise:58.8",
+     "label": "Raise to 58.8 BB",
+     "bb": -51.12,
+     "lo": -53.6,
+     "hi": -48.64,
+     "n": 960
+    },
+    {
+     "key": "raise:82.3",
+     "label": "Raise to 82.3 BB",
+     "bb": -72,
+     "lo": -75.2,
+     "hi": -68.81,
+     "n": 960
+    },
+    {
+     "key": "raise:97",
+     "label": "All-in 97 BB",
+     "bb": -83.71,
+     "lo": -87.41,
+     "hi": -80.01,
+     "n": 960
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "No pair (ten high) vs MP's huge turn bet, 3 players: you need 35%: fold. Folding is worth about 22.8 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9100012,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "reg",
+     "p": 0.34,
+     "why": "raising preflop",
+     "arch2": "fish",
+     "p2": 0.27
+    },
+    {
+     "seat": 5,
+     "pos": "MP",
+     "arch": "reg",
+     "p": 0.25,
+     "whyOnly": "this bet"
+    }
+   ],
+   "id": 10,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     3,
+     7,
+     24,
+     45
+    ],
+    "heroSeat": 0,
+    "hero": [
+     32,
+     19
+    ],
+    "pot": 440,
+    "toCall": 235,
+    "currentBet": 235,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "3": 90,
+     "5": 73.5
+    },
+    "live": [
+     3,
+     5,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 7,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "raise",
+      "amount": 70
+     },
+     {
+      "street": "turn",
+      "seat": 5,
+      "type": "raise",
+      "amount": 235
+     },
+     {
+      "street": "turn",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: no pair, ten high, facing a huge turn bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.005,
+    "need": 0.348,
+    "vsCall": null,
+    "edgeBB": 22.77,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, MP (the bettor) and UTG",
+      "cf": "heads-up vs MP alone (UTG out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.27,
+      "dir": "none"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 90 BB (2 times the pot)",
+      "cf": "effective stack 45 BB (1 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.52,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "MP's bet: 23.5 BB to call into 44 BB (115% of the pot before it)",
+      "cf": "MP bets 11.8 BB to call instead (58% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 13.15,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "MP (the bettor) read as a regular (3 in 10)",
+      "cf": "MP as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.25,
+      "dir": "none"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.1,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "ten high, king-high board: nothing yet",
+      "cf": "6cTc: ten high + flush draw: a draw, one class up",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 20.49,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.48,
+      "dir": "none"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": {
+     "seat": 5,
+     "pos": "MP"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 2.05
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 4,
+   "board": [
+    "7h",
+    "8c",
+    "6d",
+    "Jh"
+   ],
+   "hand": [
+    "7d",
+    "3d"
+   ],
+   "pot": 13,
+   "toCall": 0,
+   "line": "Preflop: UTG raised to 3 BB, HJ called, you (BTN) called, SB called, 4 folded. Flop: SB checked, UTG checked, HJ checked, you (BTN) checked. Turn: SB checked, UTG checked, HJ checked.",
+   "leak": "club-post-pot-control",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 2.76,
+     "lo": 2.02,
+     "hi": 3.49,
+     "n": 4736
+    },
+    {
+     "key": "bet:4.3",
+     "label": "Bet 4.3 BB (33% pot)",
+     "bb": 0.87,
+     "lo": -0.35,
+     "hi": 2.1,
+     "n": 4736
+    },
+    {
+     "key": "bet:8.6",
+     "label": "Bet 8.6 BB (66% pot)",
+     "bb": -0.49,
+     "lo": -2.21,
+     "hi": 1.23,
+     "n": 4736
+    },
+    {
+     "key": "bet:13",
+     "label": "Bet 13 BB (100% pot)",
+     "bb": -2.61,
+     "lo": -5.87,
+     "hi": 0.65,
+     "n": 4736
+    }
+   ],
+   "pick": "check",
+   "close": true,
+   "reason": "Third pair (a weak pair) with no bet to you on the turn, 4 players: with several players someone usually has you beat: check. Checking is worth about 1.9 BB more than betting a third of the pot, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9100016,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.32,
+     "why": "checking the flop",
+     "arch2": "casual",
+     "p2": 0.26,
+     "group": {
+      "name": "passive",
+      "p": 0.84
+     }
+    },
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.38,
+     "why": "checking the flop",
+     "arch2": "reg",
+     "p2": 0.27,
+     "group": {
+      "name": "passive",
+      "p": 0.68
+     }
+    },
+    {
+     "seat": 6,
+     "pos": "HJ",
+     "arch": "fish",
+     "p": 0.32,
+     "why": "checking the flop",
+     "arch2": "casual",
+     "p2": 0.27,
+     "group": {
+      "name": "passive",
+      "p": 0.84
+     }
+    }
+   ],
+   "id": 13,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     21,
+     27,
+     18,
+     37
+    ],
+    "heroSeat": 0,
+    "hero": [
+     22,
+     6
+    ],
+    "pot": 130,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 1,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "1": 97,
+     "3": 97,
+     "6": 97
+    },
+    "live": [
+     1,
+     3,
+     6,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair with no bet to you on the turn, 4 players → check, unless you hold top pair with a good kicker or stronger (then bet).",
+   "rules": [
+    "multiway.strong-only"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": true,
+    "bb": 3.14,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, betting pays more than checking.",
+   "facts": {
+    "v": 1,
+    "win": 0.203,
+    "need": null,
+    "vsCall": {
+     "worse": 0.313,
+     "better": 0.687,
+     "bet": "bet:8.6"
+    },
+    "edgeBB": 1.89,
+    "close": true,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "4 players: you, SB, UTG and HJ",
+      "cf": "heads-up vs SB alone (UTG and HJ out, pot unchanged)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 1.78,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 97 BB (7.5 times the pot)",
+      "cf": "effective stack 48.5 BB (3.7 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.01,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "SB read as a calling station (3 in 10)",
+      "cf": "SB as a maniac",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.65,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.81,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "third pair: a weak pair",
+      "cf": "3d5d: five high + open-ended straight draw: a draw, one class down",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.75,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -1.55,
+      "dir": "other"
+     }
+    ],
+    "tipped": null,
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 7.46
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 3,
+   "board": [
+    "Jc",
+    "Qh",
+    "Ts",
+    "6c"
+   ],
+   "hand": [
+    "Jh",
+    "Kh"
+   ],
+   "pot": 26.5,
+   "toCall": 0,
+   "line": "Preflop: UTG+1 raised to 2.5 BB, you (BTN) called, SB called, 5 folded. Flop: SB bet 6 BB, UTG+1 called, you (BTN) called. Turn: SB checked, UTG+1 checked.",
+   "leak": "club-post-pot-control",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 7.35,
+     "lo": 6,
+     "hi": 8.7,
+     "n": 1728
+    },
+    {
+     "key": "bet:8.7",
+     "label": "Bet 8.7 BB (33% pot)",
+     "bb": 0.4,
+     "lo": -2.93,
+     "hi": 3.73,
+     "n": 1728
+    },
+    {
+     "key": "bet:17.5",
+     "label": "Bet 17.5 BB (66% pot)",
+     "bb": -6.14,
+     "lo": -11.66,
+     "hi": -0.61,
+     "n": 1728
+    },
+    {
+     "key": "bet:26.5",
+     "label": "Bet 26.5 BB (100% pot)",
+     "bb": -11.65,
+     "lo": -17.41,
+     "hi": -5.9,
+     "n": 1728
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "reason": "Second pair + open-ended straight draw (one decent pair) with no bet to you on the turn, 3 players: with several players someone usually has you beat: check. Checking is worth about 7.0 BB more than betting a third of the pot, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9101266,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.26,
+     "why": "checking the turn",
+     "group": {
+      "name": "passive",
+      "p": 0.66
+     }
+    },
+    {
+     "seat": 4,
+     "pos": "UTG+1",
+     "arch": "fish",
+     "p": 0.44,
+     "why": "checking the turn",
+     "group": {
+      "name": "passive",
+      "p": 0.72
+     }
+    }
+   ],
+   "id": 47,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     39,
+     41,
+     32,
+     19
+    ],
+    "heroSeat": 0,
+    "hero": [
+     37,
+     45
+    ],
+    "pot": 265,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 91.5,
+     "1": 91.5,
+     "4": 91.5
+    },
+    "live": [
+     1,
+     4,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 60
+     },
+     {
+      "street": "flop",
+      "seat": 4,
+      "type": "call",
+      "amount": 60
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 60
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 4,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair with no bet to you on the turn, 3 players → check, unless you hold top pair with a good kicker or stronger (then bet).",
+   "rules": [
+    "multiway.strong-only"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.367,
+    "need": null,
+    "vsCall": {
+     "worse": 0.392,
+     "better": 0.608,
+     "bet": "bet:17.5"
+    },
+    "edgeBB": 6.95,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, UTG+1 and SB",
+      "cf": "heads-up vs UTG+1 alone (SB out, pot unchanged)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 2.68,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 91.5 BB (3.5 times the pot)",
+      "cf": "effective stack 45.8 BB (1.7 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -0.98,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "UTG+1 read as a calling station (4 in 10)",
+      "cf": "UTG+1 as a maniac",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 7.31,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.72,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "second pair + open-ended straight draw: one decent pair",
+      "cf": "QsKh: top pair, good kicker (K) + open-ended straight draw: a strong hand, one class up",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 4.19,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -2.64,
+      "dir": "other"
+     }
+    ],
+    "tipped": "read",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 3.45
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 2,
+   "board": [
+    "7s",
+    "6s",
+    "Ts",
+    "2d",
+    "3c"
+   ],
+   "hand": [
+    "4d",
+    "4c"
+   ],
+   "pot": 12,
+   "toCall": 4.5,
+   "line": "Preflop: MP limped, you (BTN) limped, BB raised to 3 BB, you (BTN) called, 6 folded. Flop: BB checked, you (BTN) checked. Turn: BB checked, you (BTN) checked. River: BB bet 4.5 BB.",
+   "leak": "club-post-river-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1,
+     "n": 4097
+    },
+    {
+     "key": "call",
+     "label": "Call 4.5 BB",
+     "bb": 0.19,
+     "lo": 0.09,
+     "hi": 0.29,
+     "n": 4097
+    },
+    {
+     "key": "raise:11.3",
+     "label": "Raise to 11.3 BB",
+     "bb": -0.91,
+     "lo": -1.01,
+     "hi": -0.81,
+     "n": 4097
+    },
+    {
+     "key": "raise:15.8",
+     "label": "Raise to 15.8 BB",
+     "bb": -1.75,
+     "lo": -1.85,
+     "hi": -1.65,
+     "n": 4097
+    }
+   ],
+   "pick": "call",
+   "close": true,
+   "reason": "Pocket fours (a weak pair) vs a half-pot river bet: you need 27%: call. Calling is worth about 0.2 BB more than folding, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9946060,
+   "reads": [
+    {
+     "seat": 2,
+     "pos": "BB",
+     "arch": "reg",
+     "p": 0.4,
+     "why": "raising preflop",
+     "arch2": "fish",
+     "p2": 0.28
+    }
+   ],
+   "id": 672,
+   "_spot": {
+    "street": "river",
+    "board": [
+     20,
+     16,
+     32,
+     2,
+     7
+    ],
+    "heroSeat": 0,
+    "hero": [
+     10,
+     11
+    ],
+    "pot": 120,
+    "toCall": 45,
+    "currentBet": 45,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "2": 92.5
+    },
+    "live": [
+     2,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 2,
+      "type": "raise",
+      "amount": 45
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair facing a half-pot river bet, heads-up → call, unless you hold nothing (then fold).",
+   "rules": [
+    "price.call",
+    "read.unsure"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "call",
+    "firm": true,
+    "bb": 5.28,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, raising pays more than calling.",
+   "facts": {
+    "v": 1,
+    "win": 0.309,
+    "need": 0.273,
+    "vsCall": null,
+    "edgeBB": 0.19,
+    "close": true,
+    "inputs": [
+     {
+      "id": "board",
+      "now": "the flop Ts makes 3 spades on the board (you hold none)",
+      "cf": "the flop is Th instead (2 spades)",
+      "pickCF": "call",
+      "flips": false,
+      "swingBB": -1.29,
+      "dir": "other"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 92.5 BB (7.7 times the pot)",
+      "cf": "effective stack 185 BB (15.4 times the pot)",
+      "pickCF": "call",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "BB's bet: 4.5 BB to call into 12 BB (60% of the pot before it)",
+      "cf": "BB bets 6.8 BB to call instead (91% of the pot before it)",
+      "pickCF": "fold",
+      "flips": true,
+      "swingBB": 0.94,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "BB (the bettor) read as a regular (4 in 10)",
+      "cf": "BB as a calling station",
+      "pickCF": "fold",
+      "flips": true,
+      "swingBB": 3.18,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "call",
+      "flips": false,
+      "swingBB": 0.41,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "pocket fours (fourth pair): a weak pair",
+      "cf": "4d7c: second pair: one decent pair, one class up",
+      "pickCF": "call",
+      "flips": false,
+      "swingBB": -1.47,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "raise:15.8",
+      "flips": true,
+      "swingBB": 4.9,
+      "dir": "pick"
+     }
+    ],
+    "tipped": null,
+    "bettor": {
+     "seat": 2,
+     "pos": "BB"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 7.71
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 2,
+   "board": [
+    "2h",
+    "Jh",
+    "2s",
+    "Td",
+    "Qh"
+   ],
+   "hand": [
+    "Th",
+    "Ks"
+   ],
+   "pot": 50,
+   "toCall": 25.5,
+   "line": "Preflop: UTG limped, UTG+1 limped, MP limped, HJ limped, you (BTN) raised to 7 BB, UTG called, MP called, 5 folded. Flop: UTG checked, MP checked, you (BTN) checked. Turn: UTG checked, MP checked, you (BTN) checked. River: UTG bet 25.5 BB, 1 folded.",
+   "leak": "club-post-fold-river",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1,
+     "n": 2365
+    },
+    {
+     "key": "call",
+     "label": "Call 25.5 BB",
+     "bb": -10.66,
+     "lo": -10.76,
+     "hi": -10.56,
+     "n": 2365
+    },
+    {
+     "key": "raise:63.8",
+     "label": "Raise to 63.8 BB",
+     "bb": -39.73,
+     "lo": -39.83,
+     "hi": -39.63,
+     "n": 2365
+    },
+    {
+     "key": "raise:89.3",
+     "label": "Raise to 89.3 BB",
+     "bb": -58.55,
+     "lo": -58.65,
+     "hi": -58.45,
+     "n": 2365
+    },
+    {
+     "key": "raise:93",
+     "label": "All-in 93 BB",
+     "bb": -61.21,
+     "lo": -61.31,
+     "hi": -61.11,
+     "n": 2365
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Two pair: your tens and the board's twos (plays like a weak pair) vs a big river bet: you need 34%: fold. Folding is worth about 10.7 BB more than calling, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9200495,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "bigfish",
+     "p": 0.42,
+     "why": "limping",
+     "arch2": "casual",
+     "p2": 0.29,
+     "group": {
+      "name": "passive",
+      "p": 0.85
+     }
+    }
+   ],
+   "id": 215,
+   "_spot": {
+    "street": "river",
+    "board": [
+     1,
+     37,
+     0,
+     34,
+     41
+    ],
+    "heroSeat": 0,
+    "hero": [
+     33,
+     44
+    ],
+    "pot": 500,
+    "toCall": 255,
+    "currentBet": 255,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 93,
+     "3": 67.5
+    },
+    "live": [
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "raise",
+      "amount": 70
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "call",
+      "amount": 70
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "call",
+      "amount": 70
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 3,
+      "type": "raise",
+      "amount": 255
+     },
+     {
+      "street": "river",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "fold.passive-big-bet"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.203,
+    "need": 0.338,
+    "vsCall": null,
+    "edgeBB": 10.66,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 67.5 BB (1.4 times the pot)",
+      "cf": "effective stack 135 BB (2.7 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "UTG's bet: 25.5 BB to call into 50 BB (104% of the pot before it)",
+      "cf": "UTG bets 38.3 BB to call instead (156% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -7.77,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "UTG (the bettor) read as a big fish (4 in 10)",
+      "cf": "UTG as a maniac",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 41.57,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "a pair of tens, plus the twos on the board (two pair): a weak pair",
+      "cf": "JsKs: a pair of jacks, plus the twos on the board (two pair): one decent pair, one class up",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.78,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 6.35,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "read",
+    "bettor": {
+     "seat": 3,
+     "pos": "UTG"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 1.35
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 2,
+   "board": [
+    "6s",
+    "Qc",
+    "7d",
+    "4c",
+    "Jd"
+   ],
+   "hand": [
+    "Qs",
+    "Tc"
+   ],
+   "pot": 7.5,
+   "toCall": 0,
+   "line": "Preflop: UTG raised to 3 BB, you (BTN) called, 6 folded. Flop: UTG checked, you (BTN) checked. Turn: UTG checked, you (BTN) checked. River: UTG checked.",
+   "leak": "club-post-thin-value",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 6.69,
+     "lo": 6.59,
+     "hi": 6.79,
+     "n": 4968
+    },
+    {
+     "key": "bet:2.5",
+     "label": "Bet 2.5 BB (33% pot)",
+     "bb": 7.07,
+     "lo": 6.97,
+     "hi": 7.17,
+     "n": 4968
+    },
+    {
+     "key": "bet:5",
+     "label": "Bet 5 BB (67% pot)",
+     "bb": 7.25,
+     "lo": 7.15,
+     "hi": 7.35,
+     "n": 4968
+    },
+    {
+     "key": "bet:7.5",
+     "label": "Bet 7.5 BB (100% pot)",
+     "bb": 7.44,
+     "lo": 7.34,
+     "hi": 7.54,
+     "n": 4968
+    }
+   ],
+   "pick": "bet:7.5",
+   "close": true,
+   "reason": "Top pair, good kicker (a strong hand) with no bet to you on the river: worse hands still call a big bet: bet the pot. Betting the pot is worth about 0.8 BB more than checking, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "strong",
+   "seed": 9100026,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.46,
+     "why": "checking the flop",
+     "arch2": "reg",
+     "p2": 0.26,
+     "group": {
+      "name": "passive",
+      "p": 0.73
+     }
+    }
+   ],
+   "id": 17,
+   "_spot": {
+    "street": "river",
+    "board": [
+     16,
+     43,
+     22,
+     11,
+     38
+    ],
+    "heroSeat": 0,
+    "hero": [
+     40,
+     35
+    ],
+    "pot": 75,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 1,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97,
+     "3": 97
+    },
+    "live": [
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → bet big, unless you hold only a weak pair or weaker (then check).",
+   "rules": [
+    "size.by-strength"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.938,
+    "need": null,
+    "vsCall": {
+     "worse": 0.709,
+     "better": 0.291,
+     "bet": "bet:7.5"
+    },
+    "edgeBB": 0.75,
+    "close": true,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 97 BB (12.9 times the pot)",
+      "cf": "effective stack 194 BB (25.9 times the pot)",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "UTG read as a calling station (5 in 10)",
+      "cf": "UTG as a maniac",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": -2.08,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": -0.55,
+      "dir": "other"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, good kicker (10): a strong hand",
+      "cf": "JcQs: two pair, queens and jacks: a very strong hand, one class up",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": -0.63,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:7.5",
+      "flips": false,
+      "swingBB": 0.11,
+      "dir": "none"
+     }
+    ],
+    "tipped": null,
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 12.93
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 2,
+   "board": [
+    "Ad",
+    "4h",
+    "Th",
+    "8c",
+    "8d"
+   ],
+   "hand": [
+    "Ah",
+    "Qd"
+   ],
+   "pot": 55,
+   "toCall": 0,
+   "line": "Preflop: UTG raised to 3 BB, HJ called, you (BTN) called, 5 folded. Flop: UTG checked, HJ bet 5.5 BB, you (BTN) called, UTG called. Turn: UTG bet 14 BB, you (BTN) called, 1 folded. River: UTG checked.",
+   "leak": "club-post-thin-value",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 45.78,
+     "lo": 45.68,
+     "hi": 45.88,
+     "n": 3023
+    },
+    {
+     "key": "bet:18.2",
+     "label": "Bet 18.2 BB (33% pot)",
+     "bb": 51.91,
+     "lo": 51.81,
+     "hi": 52.01,
+     "n": 3023
+    },
+    {
+     "key": "bet:36.3",
+     "label": "Bet 36.3 BB (66% pot)",
+     "bb": 54.81,
+     "lo": 54.71,
+     "hi": 54.91,
+     "n": 3023
+    },
+    {
+     "key": "bet:55",
+     "label": "Bet 55 BB (100% pot)",
+     "bb": 58.01,
+     "lo": 57.91,
+     "hi": 58.11,
+     "n": 3023
+    },
+    {
+     "key": "bet:77.5",
+     "label": "All-in 77.5 BB",
+     "bb": 61.94,
+     "lo": 61.84,
+     "hi": 62.04,
+     "n": 3023
+    }
+   ],
+   "pick": "bet:77.5",
+   "close": false,
+   "reason": "Two pair: your aces and the board's eights (plays like a strong hand) with no bet to you on the river: worse hands still call your last chips: go all-in. Going all-in is worth about 16.2 BB more than checking, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "strong",
+   "seed": 9103641,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.44,
+     "why": "checking the river",
+     "group": {
+      "name": "passive",
+      "p": 0.71
+     }
+    }
+   ],
+   "id": 100,
+   "_spot": {
+    "street": "river",
+    "board": [
+     50,
+     9,
+     33,
+     27,
+     26
+    ],
+    "heroSeat": 0,
+    "hero": [
+     49,
+     42
+    ],
+    "pot": 550,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 77.5,
+     "3": 77.5
+    },
+    "live": [
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "raise",
+      "amount": 55
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 55
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "call",
+      "amount": 55
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "raise",
+      "amount": 140
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "call",
+      "amount": 140
+     },
+     {
+      "street": "river",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a strong hand with no bet to you on the river, heads-up → go all-in, unless you hold only a weak pair or weaker (then check).",
+   "rules": [
+    "size.by-strength"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.881,
+    "need": null,
+    "vsCall": {
+     "worse": 0.749,
+     "better": 0.251,
+     "bet": "bet:77.5"
+    },
+    "edgeBB": 16.16,
+    "close": false,
+    "inputs": [
+     {
+      "id": "stack",
+      "now": "effective stack 77.5 BB (1.4 times the pot)",
+      "cf": "effective stack 38.8 BB (0.7 times the pot)",
+      "pickCF": "bet:38.8",
+      "flips": false,
+      "swingBB": 6.69,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "UTG read as a calling station (4 in 10)",
+      "cf": "UTG as a maniac",
+      "pickCF": "bet:77.5",
+      "flips": false,
+      "swingBB": -4.31,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "bet:77.5",
+      "flips": false,
+      "swingBB": -4.64,
+      "dir": "other"
+     },
+     {
+      "id": "hand",
+      "now": "a pair of aces, plus the eights on the board (two pair): a strong hand",
+      "cf": "QhQd: a pair of queens, plus the eights on the board (two pair): one decent pair, one class down",
+      "pickCF": "bet:77.5",
+      "flips": false,
+      "swingBB": 16.18,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:18.2",
+      "flips": false,
+      "swingBB": 12.76,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "hand",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 1.41
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 3,
+   "board": [
+    "3h",
+    "2h",
+    "6c",
+    "6h",
+    "9d"
+   ],
+   "hand": [
+    "9s",
+    "As"
+   ],
+   "pot": 44,
+   "toCall": 19,
+   "line": "Preflop: UTG raised to 3 BB, you (BTN) called, SB called, 5 folded. Flop: SB bet 5 BB, UTG called, you (BTN) called. Turn: SB checked, UTG checked, you (BTN) checked. River: SB checked, UTG bet 19 BB.",
+   "leak": "club-post-pot-control",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 1100
+    },
+    {
+     "key": "call",
+     "label": "Call 19 BB",
+     "bb": -7.89,
+     "lo": -9.88,
+     "hi": -5.9,
+     "n": 1100
+    },
+    {
+     "key": "raise:47.5",
+     "label": "Raise to 47.5 BB",
+     "bb": -24.34,
+     "lo": -27.92,
+     "hi": -20.76,
+     "n": 1100
+    },
+    {
+     "key": "raise:66.5",
+     "label": "Raise to 66.5 BB",
+     "bb": -29.21,
+     "lo": -33.91,
+     "hi": -24.52,
+     "n": 1100
+    },
+    {
+     "key": "raise:92",
+     "label": "All-in 92 BB",
+     "bb": -37.79,
+     "lo": -44.1,
+     "hi": -31.48,
+     "n": 1100
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Two pair: your nines and the board's sixes (plays like a strong hand) vs UTG's big river bet, 3 players: you need 30%: fold. Folding is worth about 7.9 BB more than calling, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "strong",
+   "seed": 9101201,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.3,
+     "why": "checking the turn",
+     "arch2": "casual",
+     "p2": 0.25,
+     "group": {
+      "name": "passive",
+      "p": 0.77
+     }
+    },
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.31,
+     "why": "checking the turn"
+    }
+   ],
+   "id": 34,
+   "_spot": {
+    "street": "river",
+    "board": [
+     5,
+     1,
+     19,
+     17,
+     30
+    ],
+    "heroSeat": 0,
+    "hero": [
+     28,
+     48
+    ],
+    "pot": 440,
+    "toCall": 190,
+    "currentBet": 190,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 92,
+     "1": 92,
+     "3": 73
+    },
+    "live": [
+     1,
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 50
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "call",
+      "amount": 50
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 50
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 3,
+      "type": "raise",
+      "amount": 190
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a strong hand facing a big river bet, 3 players → fold, unless you hold two pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "tableDep": {
+    "if": "call more than most",
+    "alt": "call",
+    "from": "fold",
+    "firm": true,
+    "bb": 4.98,
+    "src": "engine"
+   },
+   "watch": "If players here call more than most, calling pays more than folding.",
+   "facts": {
+    "v": 1,
+    "win": 0.165,
+    "need": 0.302,
+    "vsCall": null,
+    "edgeBB": 7.89,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, UTG (the bettor) and SB",
+      "cf": "heads-up vs UTG alone (SB out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.66,
+      "dir": "pick"
+     },
+     {
+      "id": "board",
+      "now": "the turn 6h makes 3 hearts on the board (you hold none)",
+      "cf": "the turn is 6s instead (2 hearts)",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 15.37,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 92 BB (2.1 times the pot)",
+      "cf": "effective stack 46 BB (1 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.02,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "UTG's bet: 19 BB to call into 44 BB (76% of the pot before it)",
+      "cf": "UTG bets 9.5 BB to call instead (38% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 6.39,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "UTG (the bettor) read as a calling station (3 in 10)",
+      "cf": "UTG as a maniac",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 18.97,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 less often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.27,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "a pair of nines, plus the sixes on the board (two pair): a strong hand",
+      "cf": "6sAs: three sixes (trips, good kicker): a very strong hand, one class up",
+      "pickCF": "raise:47.5",
+      "flips": true,
+      "swingBB": 29.7,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 2.5,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "board",
+    "bettor": {
+     "seat": 3,
+     "pos": "UTG"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 2.09
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 3,
+   "board": [
+    "Jc",
+    "Qh",
+    "Ts",
+    "6c",
+    "4d"
+   ],
+   "hand": [
+    "Jh",
+    "Kh"
+   ],
+   "pot": 54.5,
+   "toCall": 14,
+   "line": "Preflop: UTG+1 raised to 2.5 BB, you (BTN) called, SB called, 5 folded. Flop: SB bet 6 BB, UTG+1 called, you (BTN) called. Turn: SB checked, UTG+1 checked, you (BTN) checked. River: SB bet 14 BB, UTG+1 called.",
+   "leak": "club-post-pot-control",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 1100
+    },
+    {
+     "key": "call",
+     "label": "Call 14 BB",
+     "bb": -6.75,
+     "lo": -8.4,
+     "hi": -5.1,
+     "n": 1100
+    },
+    {
+     "key": "raise:35",
+     "label": "Raise to 35 BB",
+     "bb": -22.14,
+     "lo": -24.97,
+     "hi": -19.31,
+     "n": 1100
+    },
+    {
+     "key": "raise:49",
+     "label": "Raise to 49 BB",
+     "bb": -31.47,
+     "lo": -35.08,
+     "hi": -27.87,
+     "n": 1100
+    },
+    {
+     "key": "raise:91.5",
+     "label": "All-in 91.5 BB",
+     "bb": -55.27,
+     "lo": -61.43,
+     "hi": -49.12,
+     "n": 1100
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Second pair (one decent pair) vs SB's small river bet, 3 players: you need 20%: fold. Folding is worth about 6.8 BB more than calling, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9101266,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "maniac",
+     "p": 0.4,
+     "why": "betting the flop into the preflop raiser (UTG+1)"
+    },
+    {
+     "seat": 4,
+     "pos": "UTG+1",
+     "arch": "fish",
+     "p": 0.49,
+     "why": "checking the turn",
+     "group": {
+      "name": "passive",
+      "p": 0.82
+     }
+    }
+   ],
+   "id": 46,
+   "_spot": {
+    "street": "river",
+    "board": [
+     39,
+     41,
+     32,
+     19,
+     10
+    ],
+    "heroSeat": 0,
+    "hero": [
+     37,
+     45
+    ],
+    "pot": 545,
+    "toCall": 140,
+    "currentBet": 140,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 91.5,
+     "1": 77.5,
+     "4": 77.5
+    },
+    "live": [
+     1,
+     4,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 60
+     },
+     {
+      "street": "flop",
+      "seat": 4,
+      "type": "call",
+      "amount": 60
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 60
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 4,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 1,
+      "type": "raise",
+      "amount": 140
+     },
+     {
+      "street": "river",
+      "seat": 4,
+      "type": "call",
+      "amount": 140
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair facing a small river bet, 3 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.104,
+    "need": 0.204,
+    "vsCall": null,
+    "edgeBB": 6.75,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, SB (the bettor) and UTG+1",
+      "cf": "heads-up vs SB alone (UTG+1 out, pot unchanged)",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 22.82,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 77.5 BB (1.4 times the pot)",
+      "cf": "effective stack 155 BB (2.8 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "SB's bet: 14 BB to call into 54.5 BB (53% of the pot before it)",
+      "cf": "SB bets 21 BB to call instead (79% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -7.47,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "SB (the bettor) read as a maniac (4 in 10)",
+      "cf": "SB as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -4.78,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "second pair: one decent pair",
+      "cf": "QsKh: top pair, good kicker (K): a strong hand, one class up",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 13.63,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -7.19,
+      "dir": "other"
+     }
+    ],
+    "tipped": "players",
+    "bettor": {
+     "seat": 1,
+     "pos": "SB"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 1.42
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 3,
+   "board": [
+    "6s",
+    "3s",
+    "Qh",
+    "Ts",
+    "9d"
+   ],
+   "hand": [
+    "Th",
+    "Jc"
+   ],
+   "pot": 50,
+   "toCall": 0,
+   "line": "Preflop: MP raised to 2.5 BB, you (BTN) called, BB called, 5 folded. Flop: BB checked, MP bet 5.5 BB, you (BTN) called, BB raised to 14 BB, MP called, you (BTN) called. Turn: BB checked, MP checked, you (BTN) checked. River: BB checked, MP checked.",
+   "leak": "club-post-pot-control",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 23.22,
+     "lo": 21.04,
+     "hi": 25.4,
+     "n": 1100
+    },
+    {
+     "key": "bet:16.5",
+     "label": "Bet 16.5 BB (33% pot)",
+     "bb": 19.44,
+     "lo": 16.06,
+     "hi": 22.81,
+     "n": 1100
+    },
+    {
+     "key": "bet:33",
+     "label": "Bet 33 BB (66% pot)",
+     "bb": 15.64,
+     "lo": 11.31,
+     "hi": 19.97,
+     "n": 1100
+    },
+    {
+     "key": "bet:50",
+     "label": "Bet 50 BB (100% pot)",
+     "bb": 10.65,
+     "lo": 5.33,
+     "hi": 15.96,
+     "n": 1100
+    }
+   ],
+   "pick": "check",
+   "close": true,
+   "reason": "Second pair (one decent pair) with no bet to you on the river, 3 players: with several players someone usually has you beat: check. Checking is worth about 3.8 BB more than betting a third of the pot, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9108440,
+   "reads": [
+    {
+     "seat": 2,
+     "pos": "BB",
+     "arch": "fish",
+     "p": 0.34,
+     "why": "checking the turn",
+     "arch2": "casual",
+     "p2": 0.31,
+     "group": {
+      "name": "passive",
+      "p": 0.8
+     }
+    },
+    {
+     "seat": 5,
+     "pos": "MP",
+     "arch": "fish",
+     "p": 0.44,
+     "why": "checking the river",
+     "group": {
+      "name": "passive",
+      "p": 0.72
+     }
+    }
+   ],
+   "id": 198,
+   "_spot": {
+    "street": "river",
+    "board": [
+     16,
+     4,
+     41,
+     32,
+     30
+    ],
+    "heroSeat": 0,
+    "hero": [
+     33,
+     39
+    ],
+    "pot": 500,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 83.5,
+     "2": 83.5,
+     "5": 83.5
+    },
+    "live": [
+     2,
+     5,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "raise",
+      "amount": 55
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 55
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "raise",
+      "amount": 140
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "call",
+      "amount": 140
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 140
+     },
+     {
+      "street": "turn",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair with no bet to you on the river, 3 players → check, unless you hold top pair with a good kicker or stronger (then bet).",
+   "rules": [
+    "multiway.strong-only"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "bet",
+    "from": "check",
+    "firm": true,
+    "bb": 9.75,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, betting pays more than checking.",
+   "facts": {
+    "v": 1,
+    "win": 0.501,
+    "need": null,
+    "vsCall": {
+     "worse": 0.113,
+     "better": 0.887,
+     "bet": "bet:33"
+    },
+    "edgeBB": 3.78,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, MP and BB",
+      "cf": "heads-up vs MP alone (BB out, pot unchanged)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0.67,
+      "dir": "none"
+     },
+     {
+      "id": "board",
+      "now": "the turn Ts makes 3 spades on the board (you hold none)",
+      "cf": "the turn is Tc instead (2 spades)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 2.87,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 83.5 BB (1.7 times the pot)",
+      "cf": "effective stack 167 BB (3.3 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "MP read as a calling station (4 in 10)",
+      "cf": "MP as a maniac",
+      "pickCF": "bet:16.5",
+      "flips": true,
+      "swingBB": 6,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 2.84,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "second pair: one decent pair",
+      "cf": "JcQs: top pair, good kicker (J): a strong hand, one class up",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 1.83,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:50",
+      "flips": true,
+      "swingBB": 8.04,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "read",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 1.67
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 3,
+   "board": [
+    "2s",
+    "Qc",
+    "5c",
+    "3s",
+    "Qs"
+   ],
+   "hand": [
+    "Kh",
+    "6c"
+   ],
+   "pot": 62.5,
+   "toCall": 0,
+   "line": "Preflop: UTG raised to 3 BB, you (BTN) called, SB called, 5 folded. Flop: SB checked, UTG checked, you (BTN) checked. Turn: SB bet 7 BB, UTG raised to 17.5 BB, you (BTN) called, SB called. River: SB checked, UTG checked.",
+   "leak": "club-post-no-bluff-station",
+   "opts": [
+    {
+     "key": "check",
+     "label": "Check",
+     "bb": 0.7,
+     "lo": 0.01,
+     "hi": 1.39,
+     "n": 1100
+    },
+    {
+     "key": "bet:20.6",
+     "label": "Bet 20.6 BB (33% pot)",
+     "bb": -3.15,
+     "lo": -6.14,
+     "hi": -0.16,
+     "n": 1100
+    },
+    {
+     "key": "bet:41.3",
+     "label": "Bet 41.3 BB (66% pot)",
+     "bb": -10.9,
+     "lo": -14.75,
+     "hi": -7.06,
+     "n": 1100
+    },
+    {
+     "key": "bet:62.5",
+     "label": "Bet 62.5 BB (100% pot)",
+     "bb": -18.77,
+     "lo": -23.45,
+     "hi": -14.09,
+     "n": 1100
+    },
+    {
+     "key": "bet:79.5",
+     "label": "All-in 79.5 BB",
+     "bb": -26.31,
+     "lo": -31.65,
+     "hi": -20.97,
+     "n": 1100
+    }
+   ],
+   "pick": "check",
+   "close": false,
+   "reason": "No pair of your own (king high; the pair is the board's) with no bet to you on the river, 3 players: with several players someone usually has you beat: check. Checking is worth about 3.9 BB more than betting a third of the pot, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "air",
+   "seed": 9300027,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.33,
+     "why": "checking the flop",
+     "arch2": "bigfish",
+     "p2": 0.32,
+     "group": {
+      "name": "loose and passive",
+      "p": 0.65
+     }
+    },
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "reg",
+     "p": 0.43,
+     "why": "raising the turn",
+     "arch2": "fish",
+     "p2": 0.33
+    }
+   ],
+   "id": 263,
+   "_spot": {
+    "street": "river",
+    "board": [
+     0,
+     43,
+     15,
+     4,
+     40
+    ],
+    "heroSeat": 0,
+    "hero": [
+     45,
+     19
+    ],
+    "pot": 625,
+    "toCall": 0,
+    "currentBet": 0,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 79.5,
+     "1": 79.5,
+     "3": 79.5
+    },
+    "live": [
+     1,
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "raise",
+      "amount": 70
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "raise",
+      "amount": 175
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "call",
+      "amount": 175
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "call",
+      "amount": 175
+     },
+     {
+      "street": "river",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: no pair of your own, king high, with no bet to you on the river, 3 players → check, unless you hold top pair with a good kicker or stronger (then bet).",
+   "rules": [
+    "multiway.strong-only"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.01,
+    "need": null,
+    "vsCall": {
+     "worse": 0,
+     "better": 1,
+     "bet": "bet:41.3"
+    },
+    "edgeBB": 3.85,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, SB and UTG",
+      "cf": "heads-up vs SB alone (UTG out, pot unchanged)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": -8.33,
+      "dir": "other"
+     },
+     {
+      "id": "board",
+      "now": "the river Qs makes 3 spades on the board (you hold none)",
+      "cf": "the river is Qh instead (2 spades)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 2.33,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 79.5 BB (1.3 times the pot)",
+      "cf": "effective stack 159 BB (2.5 times the pot)",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "read",
+      "now": "SB read as a calling station (3 in 10)",
+      "cf": "SB as a maniac",
+      "pickCF": "check",
+      "flips": false,
+      "swingBB": 3.18,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "bet:20.6",
+      "flips": true,
+      "swingBB": 6.25,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "bet:79.5",
+      "flips": true,
+      "swingBB": 47.07,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "fold",
+    "bettor": null
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 1.27
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 2,
+   "board": [
+    "Qh",
+    "9c",
+    "2h",
+    "7h",
+    "Jh"
+   ],
+   "hand": [
+    "7s",
+    "Ks"
+   ],
+   "pot": 11.5,
+   "toCall": 6,
+   "line": "Preflop: you (BTN) raised to 2.5 BB, BB called, 6 folded. Flop: BB checked, you (BTN) checked. Turn: BB checked, you (BTN) checked. River: BB bet 6 BB.",
+   "leak": "club-post-fold-river",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1,
+     "n": 4400
+    },
+    {
+     "key": "call",
+     "label": "Call 6 BB",
+     "bb": -3.91,
+     "lo": -4.01,
+     "hi": -3.81,
+     "n": 4400
+    },
+    {
+     "key": "raise:15",
+     "label": "Raise to 15 BB",
+     "bb": -8.61,
+     "lo": -8.71,
+     "hi": -8.51,
+     "n": 4400
+    },
+    {
+     "key": "raise:21",
+     "label": "Raise to 21 BB",
+     "bb": -12.28,
+     "lo": -12.38,
+     "hi": -12.18,
+     "n": 4400
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Third pair (a weak pair) vs a big river bet: you need 34%: fold. Folding is worth about 3.9 BB more than calling, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9202921,
+   "reads": [
+    {
+     "seat": 2,
+     "pos": "BB",
+     "arch": "fish",
+     "p": 0.28,
+     "why": "checking the flop",
+     "group": {
+      "name": "passive",
+      "p": 0.71
+     }
+    }
+   ],
+   "id": 230,
+   "_spot": {
+    "street": "river",
+    "board": [
+     41,
+     31,
+     1,
+     21,
+     37
+    ],
+    "heroSeat": 0,
+    "hero": [
+     20,
+     44
+    ],
+    "pot": 115,
+    "toCall": 60,
+    "currentBet": 60,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97.5,
+     "2": 91.5
+    },
+    "live": [
+     2,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 2,
+      "type": "raise",
+      "amount": 60
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair facing a big river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "fold.passive-big-bet"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.102,
+    "need": 0.343,
+    "vsCall": null,
+    "edgeBB": 3.91,
+    "close": false,
+    "inputs": [
+     {
+      "id": "board",
+      "now": "the river Jh makes 4 hearts on the board (you hold none)",
+      "cf": "the river is Js instead (3 hearts)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.46,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 91.5 BB (8 times the pot)",
+      "cf": "effective stack 183 BB (15.9 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "BB's bet: 6 BB to call into 11.5 BB (109% of the pot before it)",
+      "cf": "BB bets 9 BB to call instead (164% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -2.28,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "BB (the bettor) read as a calling station (3 in 10)",
+      "cf": "BB as a maniac",
+      "pickCF": "call",
+      "flips": true,
+      "swingBB": 5.1,
+      "dir": "pick"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "third pair: a weak pair",
+      "cf": "JsKs: second pair: one decent pair, one class up",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.86,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 3.82,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "read",
+    "bettor": {
+     "seat": 2,
+     "pos": "BB"
+    }
+   },
+   "strata": {
+    "fourFlush": true,
+    "spr": 7.96
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 3,
+   "board": [
+    "9h",
+    "2h",
+    "4h",
+    "5h",
+    "Ad"
+   ],
+   "hand": [
+    "7s",
+    "5d"
+   ],
+   "pot": 238.5,
+   "toCall": 41.5,
+   "line": "Preflop: UTG raised to 2.5 BB, HJ called, you (BTN) called, SB called, BB called, 3 folded. Flop: SB bet 6.5 BB, BB raised to 16.5 BB, HJ called, you (BTN) called, SB called, 1 folded. Turn: SB bet 39.5 BB, HJ called, you (BTN) called, 1 folded. River: SB checked, HJ bet 41.5 BB.",
+   "leak": "club-post-pot-control",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 220
+    },
+    {
+     "key": "call",
+     "label": "Call 41.5 BB",
+     "bb": -41.5,
+     "lo": -41.5,
+     "hi": -41.5,
+     "n": 220
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Third pair (a weak pair) vs HJ's small river bet, 3 players: you need 15%: fold. Folding is worth about 41.5 BB more than calling, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9303338,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.24,
+     "why": "checking the river",
+     "group": {
+      "name": "passive",
+      "p": 0.62
+     }
+    },
+    {
+     "seat": 6,
+     "pos": "HJ",
+     "arch": "maniac",
+     "p": 0.3,
+     "why": "calling a raise preflop",
+     "arch2": "fish",
+     "p2": 0.28
+    }
+   ],
+   "id": 273,
+   "_spot": {
+    "street": "river",
+    "board": [
+     29,
+     1,
+     9,
+     13,
+     50
+    ],
+    "heroSeat": 0,
+    "hero": [
+     20,
+     14
+    ],
+    "pot": 2385,
+    "toCall": 415,
+    "currentBet": 415,
+    "raiseCount": 5,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 41.5,
+     "1": 41.5,
+     "6": 0
+    },
+    "live": [
+     1,
+     6,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "raise",
+      "amount": 65
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "raise",
+      "amount": 165
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "call",
+      "amount": 165
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 165
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "call",
+      "amount": 165
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "raise",
+      "amount": 395
+     },
+     {
+      "street": "turn",
+      "seat": 2,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "call",
+      "amount": 395
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "call",
+      "amount": 395
+     },
+     {
+      "street": "river",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "river",
+      "seat": 6,
+      "type": "raise",
+      "amount": 415
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair facing a small river bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0,
+    "need": 0.148,
+    "vsCall": null,
+    "edgeBB": 41.5,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, HJ (the bettor) and SB",
+      "cf": "heads-up vs HJ alone (SB out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "board",
+      "now": "the turn 5h makes 4 hearts on the board (you hold none)",
+      "cf": "the turn is 5s instead (3 hearts)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 3.24,
+      "dir": "none"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 41.5 BB (0.2 times the pot)",
+      "cf": "effective stack 83 BB (0.3 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "HJ's bet: 41.5 BB to call into 238.5 BB (21% of the pot before it)",
+      "cf": "HJ bets 20.8 BB to call instead (11% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 20.7,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "HJ (the bettor) read as a maniac (3 in 10)",
+      "cf": "HJ as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "third pair: a weak pair",
+      "cf": "7s9d: second pair: one decent pair, one class up",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     }
+    ],
+    "tipped": "size",
+    "bettor": {
+     "seat": 6,
+     "pos": "HJ"
+    }
+   },
+   "strata": {
+    "fourFlush": true,
+    "spr": 0.17
+   }
+  },
+  {
+   "street": "river",
+   "nPlayers": 2,
+   "board": [
+    "Qh",
+    "Ah",
+    "Kc",
+    "5h",
+    "Th"
+   ],
+   "hand": [
+    "2s",
+    "Ad"
+   ],
+   "pot": 112.5,
+   "toCall": 43,
+   "line": "Preflop: UTG raised to 3 BB, HJ called, CO called, you (BTN) called, 4 folded. Flop: UTG bet 7 BB, HJ called, you (BTN) called, 1 folded. Turn: UTG bet 17.5 BB, you (BTN) called, 1 folded. River: UTG bet 43 BB.",
+   "leak": "club-post-call-maniac",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": -0.1,
+     "hi": 0.1,
+     "n": 3063
+    },
+    {
+     "key": "call",
+     "label": "Call 43 BB",
+     "bb": -10.24,
+     "lo": -10.34,
+     "hi": -10.14,
+     "n": 3063
+    },
+    {
+     "key": "raise:72.5",
+     "label": "All-in 72.5 BB",
+     "bb": -13.39,
+     "lo": -13.49,
+     "hi": -13.29,
+     "n": 3063
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Top pair, weak kicker (one decent pair) vs a half-pot river bet: you need 28%: fold. Folding is worth about 10.2 BB more than calling, on average.",
+   "continuation": "On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.",
+   "hclass": "medium",
+   "seed": 9602044,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "maniac",
+     "p": 0.7,
+     "why": "raising preflop"
+    }
+   ],
+   "id": 325,
+   "_spot": {
+    "street": "river",
+    "board": [
+     41,
+     49,
+     47,
+     13,
+     33
+    ],
+    "heroSeat": 0,
+    "hero": [
+     0,
+     50
+    ],
+    "pot": 1125,
+    "toCall": 430,
+    "currentBet": 430,
+    "raiseCount": 4,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 72.5,
+     "3": 29.5
+    },
+    "live": [
+     3,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 70
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "call",
+      "amount": 70
+     },
+     {
+      "street": "flop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 70
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "raise",
+      "amount": 175
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 0,
+      "type": "call",
+      "amount": 175
+     },
+     {
+      "street": "river",
+      "seat": 3,
+      "type": "raise",
+      "amount": 430
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: one decent pair facing a half-pot river bet, heads-up → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold"
+   ],
+   "tableDep": {
+    "if": "fold more than most",
+    "alt": "raise",
+    "from": "fold",
+    "firm": true,
+    "bb": 33.78,
+    "src": "engine"
+   },
+   "watch": "If players here fold more than most, raising pays more than folding.",
+   "facts": {
+    "v": 1,
+    "win": 0.251,
+    "need": 0.277,
+    "vsCall": null,
+    "edgeBB": 10.24,
+    "close": false,
+    "inputs": [
+     {
+      "id": "board",
+      "now": "the river Th makes 4 hearts on the board (you hold none)",
+      "cf": "the river is Ts instead (3 hearts)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 3.98,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 29.5 BB (0.3 times the pot)",
+      "cf": "effective stack 59 BB (0.5 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "UTG's bet: 43 BB to call into 112.5 BB (62% of the pot before it)",
+      "cf": "UTG bets 21.5 BB to call instead (31% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 12.16,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "UTG (the bettor) read as a maniac (7 in 10)",
+      "cf": "UTG as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -30.06,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 9.95,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "top pair, weak kicker (2): one decent pair",
+      "cf": "2sQd: third pair: a weak pair, one class down",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -6.84,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "river: no more cards to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "raise:72.5",
+      "flips": true,
+      "swingBB": 22.4,
+      "dir": "pick"
+     }
+    ],
+    "tipped": "reg",
+    "bettor": {
+     "seat": 3,
+     "pos": "UTG"
+    }
+   },
+   "strata": {
+    "fourFlush": true,
+    "spr": 0.26
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 3,
+   "board": [
+    "Ts",
+    "Ah",
+    "5h",
+    "9c"
+   ],
+   "hand": [
+    "Jd",
+    "9h"
+   ],
+   "pot": 163.5,
+   "toCall": 69,
+   "line": "Preflop: UTG raised to 3 BB, CO called, you (BTN) called, 5 folded. Flop: UTG checked, CO bet 8 BB, you (BTN) called, UTG raised to 28 BB, CO called, you (BTN) called. Turn: UTG checked, CO bet 69 BB.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 960
+    },
+    {
+     "key": "call",
+     "label": "Call 69 BB",
+     "bb": -45.24,
+     "lo": -52.31,
+     "hi": -38.17,
+     "n": 960
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Third pair (a weak pair) vs CO's half-pot turn bet, 3 players: you need 30%: fold. Folding is worth about 45.2 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9101209,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.34,
+     "why": "checking the flop",
+     "arch2": "reg",
+     "p2": 0.31,
+     "group": {
+      "name": "passive",
+      "p": 0.62
+     }
+    },
+    {
+     "seat": 7,
+     "pos": "CO",
+     "arch": "maniac",
+     "p": 0.35,
+     "why": "betting the flop into the preflop raiser (UTG)"
+    }
+   ],
+   "id": 36,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     32,
+     49,
+     13,
+     31
+    ],
+    "heroSeat": 0,
+    "hero": [
+     38,
+     29
+    ],
+    "pot": 1635,
+    "toCall": 690,
+    "currentBet": 690,
+    "raiseCount": 4,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 69,
+     "3": 69,
+     "7": 0
+    },
+    "live": [
+     3,
+     7,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 7,
+      "type": "raise",
+      "amount": 80
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 80
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 280
+     },
+     {
+      "street": "flop",
+      "seat": 7,
+      "type": "call",
+      "amount": 280
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 280
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 7,
+      "type": "raise",
+      "amount": 690
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair facing a half-pot turn bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.075,
+    "need": 0.297,
+    "vsCall": null,
+    "edgeBB": 45.24,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, CO (the bettor) and UTG",
+      "cf": "heads-up vs CO alone (UTG out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 27.59,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 69 BB (0.4 times the pot)",
+      "cf": "effective stack 34.5 BB (0.2 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 7.61,
+      "dir": "pick"
+     },
+     {
+      "id": "size",
+      "now": "CO's bet: 69 BB to call into 163.5 BB (73% of the pot before it)",
+      "cf": "CO bets 34.5 BB to call instead (37% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 28.15,
+      "dir": "pick"
+     },
+     {
+      "id": "read",
+      "now": "CO (the bettor) read as a maniac (4 in 10)",
+      "cf": "CO as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.31,
+      "dir": "none"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 6.19,
+      "dir": "pick"
+     },
+     {
+      "id": "hand",
+      "now": "third pair: a weak pair",
+      "cf": "8hJd: jack high + open-ended straight draw: a draw, one class down",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 19.62,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -9.5,
+      "dir": "other"
+     }
+    ],
+    "tipped": "size",
+    "bettor": {
+     "seat": 7,
+     "pos": "CO"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 0.42
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 4,
+   "board": [
+    "7c",
+    "Qs",
+    "Qc",
+    "9c"
+   ],
+   "hand": [
+    "4s",
+    "Js"
+   ],
+   "pot": 23,
+   "toCall": 10.5,
+   "line": "Preflop: MP raised to 2.5 BB, HJ called, you (BTN) called, SB called, BB called, 3 folded. Flop: SB checked, BB checked, MP checked, HJ checked, you (BTN) checked. Turn: SB checked, BB checked, MP bet 10.5 BB, 1 folded.",
+   "leak": "club-post-light-call",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 960
+    },
+    {
+     "key": "call",
+     "label": "Call 10.5 BB",
+     "bb": -9.22,
+     "lo": -9.91,
+     "hi": -8.52,
+     "n": 960
+    },
+    {
+     "key": "raise:26.3",
+     "label": "Raise to 26.3 BB",
+     "bb": -17.42,
+     "lo": -19.24,
+     "hi": -15.59,
+     "n": 960
+    },
+    {
+     "key": "raise:36.8",
+     "label": "Raise to 36.8 BB",
+     "bb": -23.45,
+     "lo": -26.32,
+     "hi": -20.58,
+     "n": 960
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "No pair of your own (jack high; the pair is the board's) vs MP's big turn bet, 4 players: you need 31%: fold. Folding is worth about 9.2 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "air",
+   "seed": 9101259,
+   "reads": [
+    {
+     "seat": 1,
+     "pos": "SB",
+     "arch": "fish",
+     "p": 0.33,
+     "why": "checking the flop",
+     "arch2": "casual",
+     "p2": 0.26,
+     "group": {
+      "name": "passive",
+      "p": 0.85
+     }
+    },
+    {
+     "seat": 2,
+     "pos": "BB",
+     "arch": "fish",
+     "p": 0.33,
+     "why": "checking the flop",
+     "group": {
+      "name": "passive",
+      "p": 0.84
+     }
+    },
+    {
+     "seat": 5,
+     "pos": "MP",
+     "arch": "reg",
+     "p": 0.34,
+     "why": "raising preflop",
+     "arch2": "fish",
+     "p2": 0.27
+    }
+   ],
+   "id": 43,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     23,
+     40,
+     43,
+     31
+    ],
+    "heroSeat": 0,
+    "hero": [
+     8,
+     36
+    ],
+    "pot": 230,
+    "toCall": 105,
+    "currentBet": 105,
+    "raiseCount": 2,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 97.5,
+     "1": 97.5,
+     "2": 97.5,
+     "5": 87
+    },
+    "live": [
+     1,
+     2,
+     5,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "raise",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "call",
+      "amount": 25
+     },
+     {
+      "street": "flop",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 5,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 1,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 2,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 5,
+      "type": "raise",
+      "amount": 105
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "fold",
+      "amount": 0
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: no pair of your own, jack high, facing a big turn bet, 4 players → fold, unless you hold top pair with a good kicker or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.029,
+    "need": 0.313,
+    "vsCall": null,
+    "edgeBB": 9.22,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "4 players: you, MP (the bettor), SB and BB",
+      "cf": "heads-up vs MP alone (SB and BB out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 1.57,
+      "dir": "pick"
+     },
+     {
+      "id": "board",
+      "now": "the turn 9c makes 3 clubs on the board (you hold none)",
+      "cf": "the turn is 9h instead (2 clubs)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.01,
+      "dir": "none"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 97.5 BB (4.2 times the pot)",
+      "cf": "effective stack 195 BB (8.5 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "MP's bet: 10.5 BB to call into 23 BB (84% of the pot before it)",
+      "cf": "MP bets 15.8 BB to call instead (126% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -5.52,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "MP (the bettor) read as a regular (3 in 10)",
+      "cf": "MP as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -1.36,
+      "dir": "other"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.28,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "jack high, board paired: nothing yet",
+      "cf": "4sJc: jack high, board paired + flush draw: a draw, one class up",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 1.85,
+      "dir": "pick"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.24,
+      "dir": "none"
+     }
+    ],
+    "tipped": "size",
+    "bettor": {
+     "seat": 5,
+     "pos": "MP"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 4.24
+   }
+  },
+  {
+   "street": "turn",
+   "nPlayers": 3,
+   "board": [
+    "3c",
+    "Ac",
+    "4c",
+    "Qs"
+   ],
+   "hand": [
+    "8d",
+    "3s"
+   ],
+   "pot": 40.5,
+   "toCall": 13.5,
+   "line": "Preflop: UTG raised to 3 BB, HJ called, you (BTN) called, 5 folded. Flop: UTG checked, HJ bet 5.5 BB, you (BTN) called, UTG called. Turn: UTG checked, HJ bet 13.5 BB.",
+   "leak": "club-post-call-maniac",
+   "opts": [
+    {
+     "key": "fold",
+     "label": "Fold",
+     "bb": 0,
+     "lo": 0,
+     "hi": 0,
+     "n": 832
+    },
+    {
+     "key": "call",
+     "label": "Call 13.5 BB",
+     "bb": -7.98,
+     "lo": -10.71,
+     "hi": -5.25,
+     "n": 832
+    },
+    {
+     "key": "raise:33.8",
+     "label": "Raise to 33.8 BB",
+     "bb": -21.22,
+     "lo": -28.13,
+     "hi": -14.31,
+     "n": 832
+    },
+    {
+     "key": "raise:47.3",
+     "label": "Raise to 47.3 BB",
+     "bb": -31.42,
+     "lo": -37.59,
+     "hi": -25.25,
+     "n": 832
+    },
+    {
+     "key": "raise:91.5",
+     "label": "All-in 91.5 BB",
+     "bb": -52.26,
+     "lo": -59.54,
+     "hi": -44.98,
+     "n": 832
+    }
+   ],
+   "pick": "fold",
+   "close": false,
+   "reason": "Bottom pair (a weak pair) vs HJ's half-pot turn bet, 3 players: you need 25%: fold. Folding is worth about 8.0 BB more than calling, on average.",
+   "continuation": "After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.",
+   "hclass": "medium",
+   "seed": 9102289,
+   "reads": [
+    {
+     "seat": 3,
+     "pos": "UTG",
+     "arch": "fish",
+     "p": 0.45,
+     "why": "checking the flop",
+     "group": {
+      "name": "passive",
+      "p": 0.75
+     }
+    },
+    {
+     "seat": 6,
+     "pos": "HJ",
+     "arch": "maniac",
+     "p": 0.51,
+     "why": "betting the flop into the preflop raiser (UTG)"
+    }
+   ],
+   "id": 56,
+   "_spot": {
+    "street": "turn",
+    "board": [
+     7,
+     51,
+     11,
+     40
+    ],
+    "heroSeat": 0,
+    "hero": [
+     26,
+     4
+    ],
+    "pot": 405,
+    "toCall": 135,
+    "currentBet": 135,
+    "raiseCount": 3,
+    "bb": 10,
+    "sb": 5,
+    "rake": {
+     "pct": 0.05,
+     "capBB": 6
+    },
+    "stacks": {
+     "0": 91.5,
+     "3": 91.5,
+     "6": 78
+    },
+    "live": [
+     3,
+     6,
+     0
+    ],
+    "history": [
+     {
+      "street": "preflop",
+      "seat": 3,
+      "type": "raise",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 4,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 5,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 6,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 7,
+      "type": "fold",
+      "amount": 0
+     },
+     {
+      "street": "preflop",
+      "seat": 0,
+      "type": "call",
+      "amount": 30
+     },
+     {
+      "street": "preflop",
+      "seat": 1,
+      "type": "fold",
+      "amount": 5
+     },
+     {
+      "street": "preflop",
+      "seat": 2,
+      "type": "fold",
+      "amount": 10
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "flop",
+      "seat": 6,
+      "type": "raise",
+      "amount": 55
+     },
+     {
+      "street": "flop",
+      "seat": 0,
+      "type": "call",
+      "amount": 55
+     },
+     {
+      "street": "flop",
+      "seat": 3,
+      "type": "call",
+      "amount": 55
+     },
+     {
+      "street": "turn",
+      "seat": 3,
+      "type": "check",
+      "amount": 0
+     },
+     {
+      "street": "turn",
+      "seat": 6,
+      "type": "raise",
+      "amount": 135
+     }
+    ],
+    "reads": {},
+    "button": 0,
+    "nSeats": 8
+   },
+   "next": "Next time: a weak pair facing a half-pot turn bet, 3 players → fold, unless you hold one decent pair or stronger (then call).",
+   "rules": [
+    "price.fold",
+    "read.unsure"
+   ],
+   "facts": {
+    "v": 1,
+    "win": 0.11,
+    "need": 0.25,
+    "vsCall": null,
+    "edgeBB": 7.98,
+    "close": false,
+    "inputs": [
+     {
+      "id": "players",
+      "now": "3 players: you, HJ (the bettor) and UTG",
+      "cf": "heads-up vs HJ alone (UTG out, pot unchanged)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 2.52,
+      "dir": "pick"
+     },
+     {
+      "id": "board",
+      "now": "the flop 4c makes 3 clubs on the board (you hold none)",
+      "cf": "the flop is 4h instead (2 clubs)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 2.99,
+      "dir": "pick"
+     },
+     {
+      "id": "stack",
+      "now": "effective stack 91.5 BB (2.3 times the pot)",
+      "cf": "effective stack 45.8 BB (1.1 times the pot)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -0.51,
+      "dir": "none"
+     },
+     {
+      "id": "size",
+      "now": "HJ's bet: 13.5 BB to call into 40.5 BB (50% of the pot before it)",
+      "cf": "HJ bets 20.3 BB to call instead (75% of the pot before it)",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -4.87,
+      "dir": "other"
+     },
+     {
+      "id": "read",
+      "now": "HJ (the bettor) read as a maniac (5 in 10)",
+      "cf": "HJ as a calling station",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.03,
+      "dir": "none"
+     },
+     {
+      "id": "fold",
+      "now": "players facing a bet fold as read",
+      "cf": "everyone facing a bet folds 10 in 100 more often",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": 0.29,
+      "dir": "none"
+     },
+     {
+      "id": "hand",
+      "now": "bottom pair: a weak pair",
+      "cf": "2s8d: eight high + gutshot: a draw, one class down",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -3.93,
+      "dir": "other"
+     },
+     {
+      "id": "street",
+      "now": "turn: one card to come",
+      "cf": "",
+      "pickCF": null,
+      "flips": false,
+      "swingBB": null,
+      "dir": "none"
+     },
+     {
+      "id": "reg",
+      "now": "the table as read (loose ClubWPT players)",
+      "cf": "a table of regulars",
+      "pickCF": "fold",
+      "flips": false,
+      "swingBB": -1.42,
+      "dir": "other"
+     }
+    ],
+    "tipped": "size",
+    "bettor": {
+     "seat": 6,
+     "pos": "HJ"
+    }
+   },
+   "strata": {
+    "fourFlush": false,
+    "spr": 2.26
+   }
+  }
+ ]
+}
