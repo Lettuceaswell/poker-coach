@@ -857,7 +857,7 @@ export function lookAtHTML(sp) {
   if (!D || D.kind !== 'post') return '';
   const chips = [];
   const hi = D.hand.strength === 'nothing' ? (/^(\w+ high)/i.exec(String(D.hand.name || '')) || [])[1] : null;
-  const dg0 = dangerOf(D), hw = hi ? `no pair (${hi.toLowerCase()})` : D.hand.strength === 'draw' ? handPhrase(D.hand, D).toLowerCase() : dg0 && D.hand.made ? `${D.hand.made}, but the board beats it often` : classNoun(D.hand.strength); /* L4 (lead s21-7): no 'very strong' when the callers beat it */
+  const hw = hi ? `no pair (${hi.toLowerCase()})` : D.hand.strength === 'draw' ? handPhrase(D.hand, D).toLowerCase() : classNoun(D.hand.strength); /* L4 (lead s23): the plain class before he answers; the board danger (engine-derived) waits for the reveal */
   chips.push(`<span class="la-chip" data-la="hand"><small>You have</small> <b class="kw-hand">${escH(hw)}</b></span>`);
   if (D.facing && D.need != null) chips.push(`<span class="la-chip" data-la="price"><small>To call you need</small> <b>${pc(D.need)}%</b></span>`);
   // B-275: the count only. "someone often has it" argued against every bet pick multiway; what the count does here is in the reveal
