@@ -134,6 +134,16 @@ const noDot = (t) => String(t || '').trim().replace(/\.$/, '');
 // start of "..., calling wins"; why: what the input does to the hand in plain poker words, only where the direction is the textbook one.
 const AGGR = { f: 0, c: 1, r: 2 }, NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 const TRAIT = { maniac: 'bets and raises lots of worse hands', fish: 'calls with worse hands and seldom bluffs', bigfish: 'plays too many hands and calls too much', nit: 'bets and raises only strong hands', reg: 'plays close to balanced', casual: 'plays a simple, honest game' };
+// a read flip's reason by its direction: [0] the change makes the play more aggressive, [1] more passive (lead's F note: opposite read
+// flips on look-alike spots must each say why, so they never read as a contradiction)
+const READ_WHY = {
+  maniac: ['bets and bluffs with lots of worse hands, so you get paid by them', 'raises a lot, so the pot gets too big for your hand'],
+  fish: ['calls with worse hands, so betting gets paid', 'seldom bluffs, so his bets are strong and he never folds to yours'],
+  bigfish: ['calls with almost anything, so betting gets paid', 'never folds, so a bluff into him loses'],
+  nit: ['folds everything but strong hands, so a bet takes the pot', 'only continues with strong hands, so you are behind when he does'],
+  reg: ['folds more than this table, so a bet works more often', 'bets and calls with stronger hands than this table'],
+  casual: ['calls with fair hands, so betting gets paid', 'mostly bets when he has it'],
+};
 const TYPE_OF = Object.fromEntries(Object.entries(NAMES).map(([k, v]) => [v, k]));
 export function rowWords(D, x) {
   const now = noDot(x.now), cf = noDot(x.cf), pc2 = prettyCards;
@@ -178,7 +188,7 @@ export function rowWords(D, x) {
     case 'read': {
       const a = /^(\S+)(?: \(the bettor\))? read as (an? [\w ]+?) \((\d+) in 10\)$/.exec(now), b = /^(\S+) as (an? [\w ]+)$/.exec(cf);
       if (a) nowW = `${a[1]} read as ${a[2]} (${a[3]} in 10)`;
-      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const t = TRAIT[TYPE_OF[b[2]]]; if (t) why = `${cap(b[2])} ${t}.`; }
+      if (b) { cfW = `${b[1]} were ${b[2]}`; lead = `If ${b[1]} is ${b[2]}`; const t = READ_WHY[TYPE_OF[b[2]]]; if (t && toA) why = `${cap(b[2])} ${t[up ? 0 : 1]}.`; }
       break;
     }
     case 'fold': {
@@ -233,7 +243,7 @@ export function numbersWords(D) {
 export function decidesOf(D) {
   const F = D.facts; if (!F) return null;
   const P = gerund(D, D.pick), Rv = D.rival ? gerund(D, D.rival) : 'the other play';
-  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB; return { kind: 'close', head: 'Close', text: `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}: ${P} and ${Rv} are about even.` }; }
+  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D); return { kind: 'close', head: 'Close', text: `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}: ${P} and ${Rv} are about even.${tip ? ' ' + tip : ''}` }; }
   const t = F.tipped;
   if (t && !F.real && t.flips && t.pickCF && famOf(t.pickCF) !== famOf(D.pick.key) && t.id === 'hand') // B-274: the engine's hand flip argues with the hand held as a rule; name it, no boundary
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
@@ -246,7 +256,9 @@ export function decidesOf(D) {
   const f = famOf(D.pick.key);
   const why = D.facing && f === 'f' && D.win != null && D.need != null && D.win < D.need ? 'your hand wins too rarely for the price'
     : D.facing && f !== 'f' && D.win != null && D.need != null && D.win >= D.need ? 'you win more often than the price asks'
-      : `every change we tried kept ${P} on top`;
+      : !D.facing && F.vsCall && f === 'c' ? `a bet gets called by hands that beat you ${pc(F.vsCall.better)}% of the time` /* L4 (F note b): name what separates it from a look-alike */
+        : !D.facing && F.vsCall && f === 'r' ? `you beat ${pc(F.vsCall.worse)}% of the hands that call your bet`
+          : `every change we tried kept ${P} on top`;
   const lean = t && t.now ? ` It leans most on ${inputNoun(D, t.id)} (${prettyCards(noDot(t.now))}).` : '';
   return { kind: 'none', head: 'Why', card: `Nothing nearby changes this: ${why}.`, text: `Nothing nearby changes this: ${why}.`, lean };
 }
@@ -259,8 +271,18 @@ function factsLine(D) {
   return `${H} ${ctx}${mw}: ${nums ? nums + ': ' : ''}${actPhrase(D, D.pick)}.${dw}`;
 }
 // the next-time / rule line with facts: close spots carry no DO rule and no BUT IF (4)
+// L4 (lead E5 / F silent misses): a close spot still says what would tip it, from its own stored flip (the first real one in the
+// SPEC's input order), in plain words and with no rule form (SPEC 4: no DO, no BUT IF on a close spot)
+export function closeTip(D) {
+  const F = D.facts; if (!F || !F.close) return '';
+  const order = ['players', 'board', 'stack', 'size', 'read', 'fold', 'hand', 'reg'];
+  const x = order.map(id => F.inputs.find(r => r.id === id && r.real)).find(Boolean); if (!x) return 'Nothing nearby tips it either way.';
+  const w = rowWords(D, x), toA = actOf(x.pickCF, D.facing), cfW = w.cfW.replace(/^the stacks were ([\d.]+) BB, .* deep$/, 'the stacks were $1 BB deep'); /* one BB number per line */
+  const why = x.id === 'board' && !/:/.test(w.why || '') ? '' : w.why; /* a board fact with no reason in it restates the board */
+  return `It tips to ${toA} if ${cfW}${why ? ` (${why.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())})` : ''}.`;
+}
 function factsNext(D) {
-  if (D.facts.close) return 'Close: either play is fine in this spot, so there is no rule to learn from it.';
+  if (D.facts.close) { const t = closeTip(D); return `Close: either play is fine here.${t ? ' ' + t : ''}`; }
   return postNext(D);
 }
 // the read in words with facts (B-270): an unsure read shows its split and whether the answer holds or flips on it
@@ -284,16 +306,21 @@ export function ledgerHTML(r) {
   // one plain line per input (lead's review): its name, the arrow and BB, then now -> the change -> the play. A real flip on a spot
   // that is not close reads "unless ... (then call)" (the engine's flip, hooked as a BUT IF); on a close spot a flip is only reported
   const li = (x) => {
-    const arrow = x.dir === 'pick' ? `↑ ${pickA}` : x.dir === 'other' ? `↓ ${otherA}` : '· no push';
-    const sw = x.swingBB != null ? ` · ${b1(x.swingBB)} BB` : '';
+    // L4 (E4): the hook shows the direction only; the line says what the change does in plain words ("still fold, by about 3 BB" /
+    // "calling then wins by about 6 BB"), from the stored edge minus the swing. swingBB stays in the data
+    const arrow = x.dir === 'pick' ? `↑ ${pickA}` : x.dir === 'other' ? `↓ ${otherA}` : x.swingBB != null ? '· no clear push' : '· a fact';
     const flip = !!(x.pickCF && famOf(x.pickCF) !== famOf(D.pick.key) && x.flips), real = flip && x.real !== false;
     const w = rowWords(D, x), toA = escH(actOf(x.pickCF || D.pick.key, D.facing));
+    const left = F.edgeBB != null && x.swingBB != null ? F.edgeBB - x.swingBB : null; // the pick's lead after the change
+    const by = (v) => (v != null && v >= 0.3 ? `, by about ${b1(v)} BB` : '');
+    const whyF = real && w.why ? ` ${escH(w.why)}` : '';
     const line = !x.cf ? `${escH(cap(w.nowW))}: a fact, not re-solved.`
-      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>`
-        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips).`
-          : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}.`;
+      : real && !F.close ? `<span data-but-if data-input="${escH(x.id)}">${escH(cap(w.nowW))}: ${escH(pickA)}, unless ${escH(w.cfW)} (then <b>${toA}</b>).</span>${whyF}${left != null && -left >= 0.3 ? ` ${escH(cap(GER[actOf(x.pickCF, D.facing)] || toA))} then wins${by(-left)}.` : ''}`
+        : flip ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: <b>${toA}</b> (the answer flips${by(left != null ? -left : null)}).${whyF}`
+          : left != null && left < 0.3 ? `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: about even.`
+            : `${escH(cap(w.nowW))}; if ${escH(w.cfW)}: still ${escH(pickA)}${by(left)}.`;
     const k = `${x.id === dec ? '★ ' : ''}${escH(cap(inputNoun(D, x.id)))}`;
-    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}${sw}</strong> <span class="dim">${line}</span></span></div>`;
+    return `<div class="sc-row lg-row${x.id === dec ? ' lg-dec' : ''}" data-input="${escH(x.id)}" data-dir="${escH(x.dir || 'none')}"${x.id === dec ? ' data-decider' : ''}><span class="sc-k">${k}</span><span class="sc-v"><strong class="lg-dir" data-ledger-row data-input="${escH(x.id)}">${arrow}</strong> <span class="dim">${line}</span></span></div>`;
   };
   const rw = readFactsWords(D);
   return `<div class="sc-why sc-ledger" data-ledger><p class="small"><b>What we changed, one thing at a time</b>${dec ? ' (★ the change that flips the answer)' : ''}</p>${rw ? `<p class="small kw-read" data-ledger-read>${escH(rw)}.</p>` : ''}${F.inputs.map(li).join('')}</div>`;

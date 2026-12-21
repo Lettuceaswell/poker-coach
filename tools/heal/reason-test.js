@@ -50,6 +50,10 @@ function checkReason(sd, label, { chosenAll = true } = {}) {
   // Reasons v2 (L4): with the engine's facts, the read row's counterfactual type is named as a change ("if UTG is a maniac"), never as the read
   if (D.facts && D.readRow && D.readRow.cf) for (const m of String(D.readRow.cf).matchAll(ARCH_RE)) allowed.add(m[1].toLowerCase());
   if (D.facts && D.facts.real && D.facts.tipped && D.facts.tipped.id === 'reg') { allowed.add('regular'); allowed.add('loose player'); } // the table-of-regulars change, against this loose table
+  if (D.facts && D.facts.close) for (const x of D.facts.inputs) if (x.real) { /* a close spot's tip names its stored change */
+    if (x.id === 'reg') { allowed.add('regular'); allowed.add('loose player'); }
+    if (x.id === 'read') for (const m of String(x.cf || '').matchAll(ARCH_RE)) allowed.add(m[1].toLowerCase());
+  }
   for (const m of line.matchAll(ARCH_RE)) ok(allowed.has(m[1].toLowerCase()), 'archetype', `${label}: names "${m[1]}" but the read is ${D.read ? D.read.arch : 'none'}: ${line}`);
   // 1c action word agrees with the pick
   const act = /:\s([^:]+)\.$/.exec(first); const want = actPhrase(D, D.pick);
