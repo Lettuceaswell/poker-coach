@@ -1,5 +1,5 @@
 // Network-first so pushes show up right away; cache keeps it playable offline.
-const CACHE = 'poker-coach-v161';
+const CACHE = 'poker-coach-v162';
 const FILES = ['./', 'index.html', 'css/style.css', 'fonts/Inter-latin.woff2', 'fonts/Nunito-latin.woff2', 'js/sfx.js', 'fonts/LilitaOne-latin.woff2', 'img/faces/arena.webp', 'img/faces/you.webp', 'img/faces/table.webp', 'js/faces.js', 'js/account.js', 'js/face-pick.js', 'js/player-faces.js', ...['bea', 'cal', 'sam', 'carl', 'kim'].flatMap(k => [`img/faces/${k}.webp`, `img/faces/${k}-beat.webp`, `img/faces/${k}-sil.webp`]), 'js/app.js', 'js/desk.js', 'js/console.js', 'js/engine.js', 'js/bots.js', 'js/model.js', 'js/roster.js', 'js/cards.js', 'js/coach.js', 'js/preflop-tree.js', 'js/preflop-limp.js', 'js/limp-worker.js', 'js/coverage.js', 'js/reads.js', 'js/ranges.js', 'js/postflop-coach.js', 'js/flop-lib.js',
   'js/postflop/solver.js', 'js/postflop/gain.js', 'js/postflop/wasm-loader.js', 'wasm/kernels.wasm', 'js/postflop/eval7.js', 'js/postflop/poolbr.js', 'data/pool-check.json', 'js/postflop/poolbr-worker.js', 'js/br-view.js', 'js/grade.js', 'js/size-lesson.js', 'js/br-client.js', 'js/postflop/worker.js', 'js/postflop/offtree.js', 'js/postflop/solver3.js', 'js/postflop/worker3.js',
   'js/all-hands.js', 'js/mix-util.js', 'js/safe-boot.js', 'js/preflop-pool.js',

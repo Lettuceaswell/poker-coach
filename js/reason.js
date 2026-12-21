@@ -344,16 +344,13 @@ function callVsFold(D, t) {
   const L = F.later, nf = !fr && lw && L && L.laterBB > 0 && L.potOddsBB < 0.05 ? (L.potOddsBB <= -0.05 ? ` With no money to come later it would be a fold: the price alone loses about ${b1(-L.potOddsBB)} BB.` : ' With no money to come later it would no longer be a call: the price alone only breaks even.') : ''; /* L4 (lead s21-3): what makes it a fold, from the stored price split */
   return `Call, not fold: you win ${pc(D.win)}%, the price asks ${pc(D.need)}%${lw ? `, ${lw}` : ''}.${fr ? ` It would be a fold if ${rowWords(D, fr).cfW}.` : nf} Raise or call:`;
 }
-// L4 (lead E1): a clear spot shows how far the hand can move and the answer still holds (the engine's farthest re-ask, row.reach)
-function evenWords(D) {
-  const h = D.facts && (D.facts.inputs || []).find(r => r.id === 'hand'); if (!h || !h.reach) return '';
-  const c = /^((?:[2-9TJQKA][shdc]){2}):\s*(.*?),\s*(?:one class|\w+ classes) (up|down)$/.exec(noDot(h.reach)); if (!c) return '';
-  const pf = famOf(D.pick.key), down = c[3] === 'down';
-  if (down !== (pf === 'r' || (D.facing && pf === 'c'))) return ''; /* only the direction that argues for the other play */
-  const parts = c[2].split(/:\s*/), k = parts[parts.length - 1].replace(/^nothing( yet)?$/, 'no pair');
-  const a = actOf(D.pick.key, D.facing);
-  const air = /no pair|draw/.test(k) && pf === 'r' && !D.facing;
-  return air ? `Even with ${k} (like ${prettyCards(c[1])}) it is still a ${a}, but then as a bluff: it wins when they fold.` : `Even with ${k} (like ${prettyCards(c[1])}), ${GER[a] || a} stays the play.`; /* L4 (lead E1): the reason changes down the ladder */
+// L4 (lead s22): a clear spot where nothing flips names the single card that came closest (stored facts.nearest, every seed), only
+// when it brings the margin under half the edge; nothing is printed when the search found nothing close
+function nearWords(D) {
+  const F = D.facts || {}, N = F.nearest, e = F.edgeBB != null ? F.edgeBB : D.edgeBB; if (!N || N.cfMargin == null || e == null || !(N.cfMargin < e / 2)) return '';
+  const w = rowWords(D, { id: 'board', now: N.now, cf: N.cf, pickCF: N.pickCF }), pA = actOf(D.pick.key, D.facing);
+  const c = w.lead.replace(/^If/, 'if');
+  return Math.abs(N.cfMargin) < 0.6 ? `The closest: ${c}, it gets about even.` : `The closest: ${c}, it is still ${pA}, by a smaller margin.`;
 }
 // what tipped it (2), the close words (4), or "nothing nearby" (3). kind: 'close' | 'decides' | 'none'
 export function decidesOf(D) {
@@ -384,7 +381,7 @@ export function decidesOf(D) {
         : !D.facing && F.vsCall && f === 'r' ? `you beat ${pc(F.vsCall.worse)}% of the hands that call your bet`
           : `every change we tried kept ${P} on top`;
   const lean = t && t.now ? ` It leans most on ${inputNoun(D, t.id)} (${prettyCards(noDot(t.now))}).` : '';
-  const ev = evenWords(D), tail = ev ? ` ${ev}` : '';
+  const ev = nearWords(D), tail = ev ? ` ${ev}` : ''; /* L4 (lead s22): the wide search's nearest card, not the hand ladder's 'even as a bluff' */
   return { kind: 'none', head: 'Why', card: `Nothing nearby changes this: ${why}.${tail}`, text: `Nothing nearby changes this: ${why}.${tail}`, lean };
 }
 function factsLine(D) {
@@ -787,8 +784,7 @@ export const streakChip = (n) => `<small class="sc-streak" data-streak="${n}"><s
 export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '', cards = null, streak = null } = {}) {
   if (!r) return '';
   const D = r.decider || null;
-  const firm = !!(acted && D && D.facts && D.facts.close === false && D.chosen && famOf(D.chosen.key) !== famOf(D.pick.key) && /^Too close to call/.test(String((g && g.label) || ''))); /* L4 (lead s21-4, E16): the header comes from the stored margin */
-  const tier = firm ? 'mistake' : acted ? tierOf(g, D) : 'pick';
+  const tier = acted ? tierOf(g, D) : 'pick'; /* L4 (s22): the header follows the grade; the grade follows the stored margin (br-view gradeOptions facts) */
   const cost0 = costText(D, tier);
   // slot 1: the verdict bar (R2, R3, R4). Before he acts it names the coach's pick instead.
   const pickWord = D ? (D.kind === 'pre' ? cap(D.pick.act || 'fold') : cap(actPhrase(D, D.pick))) : '';
@@ -799,7 +795,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   const T = great ? { icon: '!!', word: `Great ${(pickWord.split(' ')[0] || 'play').toLowerCase()}` } : toss ? { icon: '≈', word: 'Too close to call' } : dep ? { icon: '≈', word: 'Depends on the table' } : TIER[tier];
   const cost = toss || dep ? '' : (tier === 'mistake' || tier === 'big') && cost0 && /at least/.test(String((g && g.label) || '')) ? `at least ${cost0}` : cost0; // D20
   // the grade chip's classes ride on the bar: every gauge and test finds a verdict by .grade.g / .grade.r
-  const gradeCls = acted && g && g.cls ? ` grade ${escH(firm ? 'r' : g.cls)}` : '';
+  const gradeCls = acted && g && g.cls ? ` grade ${escH(g.cls)}` : '';
   const bar = `<div class="sc-verdict t-${tier}${great ? ' t-great' : ''}${gradeCls}" data-no-gl data-verdict data-tier="${tier}"><span class="sc-icon" aria-hidden="true">${T.icon}</span>`
     + `<span class="sc-tier">__TIER__</span>${cost ? costHTML(cost) : ''}</div>`
     + (dep ? `<p class="sc-note" data-table-dep>${D && D.facts ? `Not a miss: ${escH(g.note || 'the read decides this one')}.` : `Not a miss: this one turns on how your table plays.${g.note ? ' ' + escH(g.note) : ''}`}</p>` : '')

@@ -422,6 +422,12 @@ let SPOT_R = null;
 export function setSpotRatings(sets) { SPOT_R = sets || null; }
 export const spotRatingSets = () => SPOT_R;
 export const spotRating = (sp) => (SPOT_R && SPOT_R[sp.set || 'drills'] && SPOT_R[sp.set || 'drills'][sp.id]) || null;
+// why a rated answer is not rated ('' = it is). L4 (lead s22): with the engine's stored facts the spot's close flag is the stored
+// margin's (facts.close), the same one the header and the Decides row use; the old build-time close / table flags apply without facts
+export function rateSkip(sp, a) {
+  const close = sp.facts ? !!sp.facts.close : !!sp.close, dep = sp.facts ? false : !!sp.tableDep;
+  return close && !(a && a.mistake) ? 'close spot' : /* a Mistake header on a close spot is a miss the rating counts: the pick and its runner-up are close, this answer was not */ dep ? 'depends on the table' : a && a.close ? 'too close to call' : '';
+}
 export function answerSlot(S, slot, a, day = dayOf()) {
   a = { ...a, key: classOf(slot.spot, a.key) };
   const sp = slot.spot, ok = !a.mistake, unscored = slot.review === 'missed', o0 = load();
@@ -439,7 +445,8 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   const rkind = slot.rkind || S.rkind || 'drill';
   // a close spot (any answer within the noise) says nothing about skill: graded and scheduled, never rated (v9 gauge, 2026-12-14)
   // D24: an answer too close to call (the pick's range reaches it) is neither right nor wrong for the rating
-  const rating = RATED_KINDS.includes(rkind) && !sp.close && !sp.tableDep && !a.close ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: sp.close ? 'close spot' : sp.tableDep ? 'depends on the table' : a.close ? 'too close to call' : 'practice set' }; // D21
+  const skip = RATED_KINDS.includes(rkind) ? rateSkip(sp, a) : 'practice set';
+  const rating = !skip ? RT.rateDecision({ track: 'table', id: sp.id, spot: spotRating(sp), ok, kind: rkind, first: first && !unscored, day }) : { skipped: skip }; // D21
   return { ok, first, fixed, retired: !!out.retired, rating };
 }
 // "better than last time": counted on spots he had never seen only, enough of them in both sets, a real step up, and only while he beats the

@@ -1697,7 +1697,7 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
       const mm = famMargin(r.out, fam), best = r.out[pickOf(r.out)];
       if (!mm || !m0s[k]) return null;
       const fl = famOf(best.key) !== fam && best.bb > mm.p.bb + bar;
-      if (!fl) { all = false; if (extra.__early) return null; }
+      if (!fl) { all = false; if (extra.__early) return { flips: false, m0: mm.m }; }
       sw.push(m0s[k].m - mm.m); cfm.push(mm.m);
       if (k === 0) first = { r, mm, best };
     }
@@ -1736,9 +1736,10 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
   // the most natural is kept (his hand class unchanged, a named board change, the last card), then the biggest swing
   const pk0 = options.find(o => o.key === pick), rv0 = options.filter(o => famOf(o.key) !== fam).sort((a, b) => b.bb - a.bb)[0];
   const clear0 = pk0 && rv0 && pk0.bb - rv0.bb >= 1;
+  let nearest = null;
   if (clear0 && !rows.some(r => r.flips)) {
-    let best = null;
-    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
+    let best = null, near = null;
+    for (const c of wideCards(spot)) { if (best && c.nat < best.nat) continue; const r = yield* ask(c.spot, { __early: true }); if (r && !r.flips && r.m0 != null && (!near || r.m0 < near.m0)) near = { m0: r.m0, c }; if (!r || !r.flips) continue; const x = row('board', c.now, c.cf, r);
       if (!best || c.nat > best.nat || (c.nat === best.nat && Math.abs(x.swingBB) > Math.abs(best.x.swingBB))) best = { nat: c.nat, x }; }
     if (best) { const i = rows.findIndex(q => q.id === 'board'); if (i >= 0) rows.splice(i, 1, best.x); else rows.splice(Math.min(1, rows.length), 0, best.x); }
     else for (const rd0 of reads) { let hit = null;
@@ -1746,12 +1747,14 @@ function* factsGen(spot, { options, pick, seed, pool = 'clubwpt', samples = FACT
         const sp2 = { ...spot, reads: { ...(spot.reads || {}), [rd0.seat]: { archetype: a, conf: 1 } } }, r = yield* ask(sp2, { __early: true }); if (!r || !r.flips) continue;
         hit = row('read', `${rd0.pos}${rd0.seat === bettor ? ' (the bettor)' : ''} read as ${NAMES[rd0.arch]} (${n10(rd0.p)} in 10)`, `${rd0.pos} as ${NAMES[a]}`, r); break; }
       if (hit) { const i = rows.findIndex(q => q.id === 'read'); if (i >= 0) rows.splice(i, 1, hit); else rows.push(hit); break; } }
+    // L4 (lead s22): nothing flips: the single card that came closest (first seed), re-asked on every seed, is stored as the nearest
+    if (!rows.some(r => r.flips) && near) { const r = yield* ask(near.c.spot); if (r) nearest = { now: near.c.now, cf: near.c.cf, pickCF: r.pickCF, cfMargin: r.cfMargin, band: r.band }; }
   }
   rows.push({ id: 'street', now: STREET_LEFT[spot.street] || spot.street, cf: '', pickCF: null, flips: false, swingBB: null, dir: 'none' });
   { const r = yield* ask(spot, {}, 'reg'); if (r) rows.push(row('reg', 'the table as read (loose ClubWPT players)', 'a table of regulars', r)); }
   return factsRules({ v: FACTS_V, win: win ? win.eq : null, need: facing ? +(spot.toCall / (spot.pot + spot.toCall)).toFixed(3) : null,
     vsCall: facing ? null : vsCallInfo(main.ctx, spot, sd, pick), edgeBB: null, close: null, inputs: rows, tipped: null,
-    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null, later: null }, options, pick, { potBB, toCallBB: spot.toCall / bb });
+    bettor: bettor != null ? { seat: bettor, pos: seatPos(spot, bettor) } : null, later: null, ...(nearest ? { nearest } : {}) }, options, pick, { potBB, toCallBB: spot.toCall / bb });
 }
 // the SPEC's rules over the stored option table and the rows (also used to re-apply them to stored facts without re-solving):
 // edgeBB = pick minus the rival (best option of another kind); close = edge < 1, or the rival's band reaches the pick's and edge < 2;

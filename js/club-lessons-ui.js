@@ -336,7 +336,7 @@ export function installClubLessons(ctx) {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
       acts.dataset.done = '1'; S.answered = true;
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
-      const g0 = BRV.gradeOptions(pk, ch, undefined, { street: sp.street });
+      const g0 = BRV.gradeOptions(pk, ch, undefined, { street: sp.street, facts: sp.facts || null }); /* L4 (s22): one close rule for header, Decides and rating */
       // D21 (as the Ladder's E013 marks): on a "depends on the table" spot the play its read names is amber, never red: a read, not a firm answer.
       // B-269 (Reasons v2): with the engine's facts, amber only when the read or fold re-ask really flips the answer to the play he chose,
       // and the note says what flips it; the separate tight/loose mark alone no longer greys a miss the Decider calls firm

@@ -82,10 +82,14 @@ export function tierLabel(tier, lossBB, sizeOnly = false, pot) {
   return [typeof lossBB === 'number' && bb > 0 ? `${w} −${bb.toFixed(1)} BB` : w, 'r'];
 }
 // grade two option rows {key, bb, lo, hi}: the pick and the chosen one. pot (BB) optional.
-export function gradeOptions(pk, ch, pot, { street } = {}) {
+export function gradeOptions(pk, ch, pot, { street, facts = null } = {}) {
   if (!pk || !ch) return null;
   const same = pk.key === ch.key, lossBB = same ? 0 : Math.max(0, pk.bb - ch.bb);
-  const overlap = !same && typeof ch.hi === 'number' && typeof pk.lo === 'number' && ch.hi >= pk.lo;
+  let overlap = !same && typeof ch.hi === 'number' && typeof pk.lo === 'number' && ch.hi >= pk.lo;
+  // L4 (lead s22): with the engine's stored facts, a play of another kind is "too close to call" exactly when the stored margin is
+  // close (SPEC: edge under 1 BB, or the bands overlap and under 2), so the header, the Decides row and the rating say the same thing
+  const fm = (k) => { const t = String(k).split(':')[0]; return t === 'check' || t === 'call' ? 'c' : t === 'fold' ? 'f' : 'r'; };
+  if (!same && facts && typeof facts.close === 'boolean' && fm(ch.key) !== fm(pk.key)) overlap = facts.close;
   const sizeOnly = !same && keyAction(pk.key).t === 'r' && keyAction(ch.key).t === 'r';
   const lossLo = overlap ? Math.max(0, pk.lo - ch.hi) : null, lossHi = overlap && typeof ch.lo === 'number' && typeof pk.hi === 'number' ? Math.max(0, pk.hi - ch.lo) : null;
   const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est, overlap, lossLo, lossHi, atLeast: G.atLeastStreet(street) });
