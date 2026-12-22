@@ -4,6 +4,9 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-22 Auto-fold obeys both charts (v170)
+**2026-12-22, CACHE v170: auto-fold obeys both charts (Phase A, Truth).** At the ClubWPT table the fold-on-the-deal shortcut checked only the Balanced chart, so in the cutoff it could throw away hands the vs-this-table chart opens (K6o, Q9o, 76s; up to 20% of hands). Now every seat that shows the table answer first in (UTG..CO, and the SB) needs both charts to fold; if the table file is not loaded yet it waits for his turn. Test: `node tools/autofold-club-test.mjs [root] [hands] [seed]` (3 seeds: v169 4 wrong of 46 deal folds, v170 0 of 54). `autofold-test.js` has the same 2 failures as before (history record count 0/0).
+
 ## 2026-12-22 The coach checked on his own hands; live grades stop guessing (ROADMAP A Truth, gauge v19-realhands; CACHE v169)
 - **His record syncs to this PC** (`~/.local/share/poker-sync/profiles/`, read only, never copy it into this public repo). They are practice hands against the app's bots, not ClubWPT hands.
 - `tools/score/v19-realhands/`: `claims.md` (frozen first), `rebuild.mjs` (stored decision -> engine spot; 151 of 174 rebuilt, reads match to 0.00), `audit.mjs` (5 seeds live pool, 3 each on tight / loose / reg / honest), `noise.mjs` + `noise-report.mjs`, `holdout.mjs`, `also-test.mjs`. Outputs live in `~/.local/share/poker-coach-audit/`.
@@ -1330,5 +1333,3 @@ Tests: account-test all passed (password flow, offline then registers, old key t
 ## 2026-12-21: passed rivals unlock (v168, Phase F)
 Levi at 1531 had passed Carl (1503), who stayed "???". Cause: `locked()` compared the rival with the arena mark (1450), and the arena only moves when the weekly test is passed, so rating never unlocked Carl or Kim. Now `ROAD.locked` (shared with the desktop ladder) opens a rival once passed (`RT.peak`, best settled rating, so a drop never re-locks), or when he is next. Home always draws the next rival; locked rows say "Pass Carl to unlock"; passing someone shows "Next up: Kim, 152 to pass her".
 Tests: road-test (5 new checks), chase-test, rating-test, rating-ui-test, account-test, face-pick-test, tray-reach-test.
-
-**2026-12-22, CACHE v170: auto-fold obeys both charts (Phase A, Truth).** At the ClubWPT table the fold-on-the-deal shortcut checked only the Balanced chart, so in the cutoff it could throw away hands the vs-this-table chart opens (K6o, Q9o, 76s; up to 20% of hands). Now every seat that shows the table answer first in (UTG..CO, and the SB) needs both charts to fold; if the table file is not loaded yet it waits for his turn. Test: `node tools/autofold-club-test.mjs [root] [hands] [seed]` (3 seeds: v169 4 wrong of 46 deal folds, v170 0 of 54). `autofold-test.js` has the same 2 failures as before (history record count 0/0).
