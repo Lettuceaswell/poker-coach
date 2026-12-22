@@ -4,6 +4,12 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-22 Preflop charts re-solved on measured values: held, not shipped (Phase A Truth, D6, gauge v20-preflop)
+- `tools/pfreal/`: 3,960 flop solves over six rounds replace the flat after-the-flop guess, and a C solver re-solves the 8-seat tree in 8 minutes. The flat guess is off by about 11% of the pot, the measured values by about 5%.
+- Balanced candidate passes P1-P5: button opens 34% (shipped file 46%), small blind raises 41% and limps 9% (7% and 54%), big blind folds 51% to a button open (39%).
+- vs-this-table candidate FAILS C1. It opened tighter than the shipped file from UTG to HJ. Played out against the bots (`tools/pfreal/playout.mjs`, 22,400 deals), the 28 hands it folds are worth +1.68 BB each to open (2 se 0.33). Heads-up values from tight ranges do not carry over to a loose table.
+- Nothing in the app changed. Candidates and value table: `/home/lettuceaswell/.local/share/poker-coach-audit/pfreal/` (`balanced.*`, `club1.*`, `club2.*`, `t5m.json`). Test: `node tools/pfreal/playout.mjs --pool data/preflop-8-pool.bin --spots UTG:KQo --hands 400`.
+
 ## 2026-12-22 Auto-fold obeys both charts (v170)
 **2026-12-22, CACHE v170: auto-fold obeys both charts (Phase A, Truth).** At the ClubWPT table the fold-on-the-deal shortcut checked only the Balanced chart, so in the cutoff it could throw away hands the vs-this-table chart opens (K6o, Q9o, 76s; up to 20% of hands). Now every seat that shows the table answer first in (UTG..CO, and the SB) needs both charts to fold; if the table file is not loaded yet it waits for his turn. Test: `node tools/autofold-club-test.mjs [root] [hands] [seed]` (3 seeds: v169 4 wrong of 46 deal folds, v170 0 of 54). `autofold-test.js` has the same 2 failures as before (history record count 0/0).
 

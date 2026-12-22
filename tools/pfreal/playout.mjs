@@ -1,0 +1,26 @@
+// What is opening this hand worth at the ClubWPT table, played out? Folded to him, he raises to 2.5 BB vs the app's bots, answers re-raises with the given
+// vs-this-table file, and plays every later street with the coach's own live picks (js/postflop/poolbr.js). Folding first in is worth 0.
+//   node tools/pfreal/playout.mjs --pool <pool.bin> --spots UTG:KQo,UTG:ATo,... [--hands 400 per spot] [--workers 13] [--seed 1] [--ms 120] [--out f.json]
+import fs from 'fs'; import { Worker, isMainThread, parentPort, workerData } from 'worker_threads'; import { fileURLToPath } from 'url';
+import { Game } from '../../js/engine.js'; import { decide, makeBot } from '../../js/bots.js'; import { brAnswer, spotFromGame } from '../../js/postflop/poolbr.js'; import * as PA from '../../js/pool-answer.js'; import { handClass, className } from '../../js/coach.js'; import { mulberry32 } from '../score/pool-sim.js';
+const opt = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const combos = (name) => { const o = []; for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) if (className(handClass([a, b])) === name) o.push([a, b]); return o; };
+function playOne(seat, name, seed, ms, stat) {
+  const rng = mulberry32(seed), g = new Game({ sb: 5, bb: 10, rng, rake: { pct: .05, capBB: 6 } }), taken = new Set(); for (let i = 0; i < 8; i++) g.addPlayer({ ...makeBot(taken, rng, { pool: 'clubwpt' }), stack: 1000 });
+  const cs = combos(name), mine = cs[Math.floor(rng() * cs.length)]; g.startHand(); const H = g.positions().indexOf(seat);
+  // give him the hand: swap his two cards with wherever those cards are now
+  mine.forEach((c, k) => { const old = g.players[H].cards[k]; if (old === c) return; const swap = (arr) => { const i = arr.indexOf(c); if (i < 0) return false; arr[i] = old; return true; }; if (!swap(g.deck)) for (const p of g.players) if (swap(p.cards)) break; g.players[H].cards[k] = c; });
+  if (g.players[H].cards.slice().sort().join() !== mine.slice().sort().join()) throw new Error('deal'); let opened = false, n = 0;
+  while (!g.handOver) { const s = g.toAct, L = g.legal(); let d;
+    if (s !== H) d = opened ? decide(g, s, rng) : { type: 'fold' };
+    else if (!opened) { d = { type: 'raise', to: 25 }; opened = true; }
+    else if (g.street === 'preflop') { const m = PA.poolMixAt(g, H); stat.pf++; if (!m) { stat.pfMiss++; d = { type: 'fold' }; } else { let u = rng(), a = m.acts[0]; for (const x of m.acts) { a = x; if ((u -= x.f) <= 0) break; } d = a.t === 'f' ? { type: 'fold' } : a.t === 'c' ? { type: L.canCheck ? 'check' : 'call' } : { type: 'raise', to: Math.max(L.minTo, Math.min(L.maxTo, Math.round(a.to * 10))) }; if (d.type === 'raise' && !L.canRaise) d = { type: 'call' }; } }
+    else { const r = brAnswer(spotFromGame(g, H), { pool: 'clubwpt', seed: seed + 31 * ++n, timeBudgetMs: ms, robust: false, sensitivity: false, flips: false }); stat.post++; const [t, to] = String(r.pick || '').split(':'); if (!t) { stat.noPick++; d = { type: L.canCheck ? 'check' : 'fold' }; } else d = t === 'fold' || t === 'check' || t === 'call' ? { type: t } : { type: 'raise', to: Math.max(L.minTo, Math.min(L.maxTo, +to || L.maxTo)) }; }
+    if (d.type === 'fold' && L.canCheck) d = { type: 'check' }; g.act(d.type, d.to); }
+  return (g.players[H].stack - 1000) / 10; }
+if (!isMainThread) { const { pool, ms } = workerData; await PA.loadPool(8, async p => new Uint8Array(fs.readFileSync(p)), { poolPath: pool, visPath: pool.replace(/bin$/, 'vis') });
+  parentPort.on('message', ({ spot, from, n }) => { const [seat, name] = spot.split(':'), stat = { pf: 0, pfMiss: 0, post: 0, noPick: 0 }; let s = 0, q = 0; for (let i = 0; i < n; i++) { const x = playOne(seat, name, from + i, ms, stat); s += x; q += x * x; } parentPort.postMessage({ spot, n, s, q, stat }); }); parentPort.postMessage({ ready: 1 }); }
+else { const spots = opt('spots').split(','), N = +opt('hands', 400), B = 20, W = +opt('workers', 13), seed = +opt('seed', 1) * 1e7, jobs = []; for (let k = 0; k < N; k += B) spots.forEach((spot, i) => jobs.push({ spot, from: seed + i * 1e5 + k, n: B }));
+  const R = {}, T = { pf: 0, pfMiss: 0, post: 0, noPick: 0 }, t0 = Date.now(); let j = 0, live = W; await new Promise((res, rej) => { for (let w = 0; w < W; w++) { const k = new Worker(fileURLToPath(import.meta.url), { workerData: { pool: opt('pool'), ms: +opt('ms', 120) } }); k.on('error', rej); k.on('message', m => { if (!m.ready) { const r = R[m.spot] ||= { n: 0, s: 0, q: 0 }; r.n += m.n; r.s += m.s; r.q += m.q; for (const x in T) T[x] += m.stat[x]; } if (j < jobs.length) k.postMessage(jobs[j++]); else { k.terminate(); if (!--live) res(); } }); } });
+  let A = 0, V = 0, C = 0; for (const s of spots) { const r = R[s], w = combos(s.split(':')[1]).length, m = r.s / r.n, v = (r.q / r.n - m * m) / r.n; A += w * m; V += w * w * v; C += w; console.log(s.padEnd(10), 'open worth', m.toFixed(2).padStart(6), '+-', (2 * Math.sqrt(v)).toFixed(2), 'BB (2 se)', 'n', r.n); }
+  console.log('ALL, by how often dealt:', (A / C).toFixed(3), '+-', (2 * Math.sqrt(V) / C).toFixed(3), 'BB (2 se)', JSON.stringify(T), ((Date.now() - t0) / 1000).toFixed(0) + ' s'); if (opt('out')) fs.writeFileSync(opt('out'), JSON.stringify(R)); }
