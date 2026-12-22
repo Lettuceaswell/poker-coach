@@ -949,7 +949,8 @@ function autoFoldOnDeal() {
   const cls = handClass(h.cards);
   const foldOf = (strat) => { const row = strat && strategyAt(strat, node, cls); if (!row) return null; return node.acts.reduce((a, act, i) => a + (act.t === 'f' ? row[i] : 0), 0); };
   const fb = foldOf(S.strat); if (fb === null || fb < 0.98) return false;
-  if (isClub() && S.pool && pos === 'SB') { const ft = foldOf(S.pool.strat); if (ft !== null && ft < 0.98) return false; }
+  // ClubWPT: at every seat where he is shown the table answer first in (and the SB), that answer must fold too; not loaded yet = wait for his turn
+  if (isClub() && (POOL_FIRSTIN_OK.has(pos) || pos === 'SB')) { const ft = S.pool ? foldOf(S.pool.strat) : null; if (ft === null || ft < 0.98) return false; }
   if (!fastFold()) return false;
   preAuto = true; autoFoldNote({ hand: className(cls) });
   return true;
