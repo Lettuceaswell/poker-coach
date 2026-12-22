@@ -48,7 +48,8 @@ import * as WU from './warmup.js';
 import { LEAK_IDS as CLUB_LEAK_IDS, STAGE_IDS as CLUB_STAGE_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
-import { spotFromGame, sanityGate, deciderInput } from './postflop/poolbr.js';
+import { spotFromGame, sanityGate, deciderInput, LIVE_DRAWS } from './postflop/poolbr.js';
+import { alsoBigHands } from './club-post-leaks.js';
 import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time / verdict line
 import { loadRules } from './rules.js';
 loadRules(); // HEAL W2-DECIDER: the rules registry (data/rules.json) for the Why sheet's tap-open rule body
@@ -1493,7 +1494,7 @@ function startBrJob() {
   try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
   job.spot = spot; // HEAL W2-DECIDER: the Decider reads the same spot the engine priced
   const tg = job.tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length, hclass: clubHandClass(game.players[heroI].cards, game.board) }; // hclass: the gate shows a multiway value bet only with a very strong hand (v10-mw)
-  brClient.start(spot, { pool: 'clubwpt' }, {
+  brClient.start(spot, { pool: 'clubwpt', draws: LIVE_DRAWS }, {
     onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
     onResult: (r) => {
       if (job.late) lateGrade(job, r, spot); // he already acted: write the grade back into his record (B-005)
@@ -2513,8 +2514,9 @@ function openClubLeaks() {
   CP.evaluate();
   const top = CP.topLeak(), aim = drillAim(), pre = openLeakList(8).filter(l => (l.n || 0) >= 5);
   const ex = top ? LEDGER.leakHands(top.id, 3) : [];
+  const also = top && top.id === 'club-post-over-fold' ? alsoBigHands(AH.hands({ mode: 'clubwpt', live: false }).flatMap(h => h.decisions || [])) : null;
   const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
-  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })))}
+  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })))}${also ? `<p class="small" data-leak-also>${esc(also.words)}</p>` : ''}
       ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p><button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.id)}">Drill it</button>` : ''}</div>` : '<p class="dim">No postflop leak yet. Play some hands at the ClubWPT table without the coach on: only your own choices count.</p>';
   const html = `<div class="why-lose">${head}${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}</div>`;
   const done = openPanel(topIsLosing() ? "Why you're losing" : 'What to fix first', html);

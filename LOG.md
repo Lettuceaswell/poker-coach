@@ -4,6 +4,17 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-22 The coach checked on his own hands; live grades stop guessing (ROADMAP A Truth, gauge v19-realhands; CACHE v169)
+- **His record syncs to this PC** (`~/.local/share/poker-sync/profiles/`, read only, never copy it into this public repo). They are practice hands against the app's bots, not ClubWPT hands.
+- `tools/score/v19-realhands/`: `claims.md` (frozen first), `rebuild.mjs` (stored decision -> engine spot; 151 of 174 rebuilt, reads match to 0.00), `audit.mjs` (5 seeds live pool, 3 each on tight / loose / reg / honest), `noise.mjs` + `noise-report.mjs`, `holdout.mjs`, `also-test.mjs`. Outputs live in `~/.local/share/poker-coach-audit/`.
+- Audit: of 42 mistakes he made without help (285 BB), 18 HOLD (164 BB, 58%), 6 depend on the players (28 BB), 18 are not proven (92.5 BB). R3 missed its bar (5.3% of pot vs 5%): the stored values were noisy, not the rebuild.
+- Cause: a live flop/turn answer was one random draw, and its interval could not see that. On his decisions 27% of red grades were wrong.
+- Fix: `opts.draws` in `js/postflop/poolbr.js` (`pooledCore`, `LIVE_DRAWS` 6): the live answer pools six draws and widens its interval by their spread. Only app.js passes it; baked data, tools and rivers are unchanged. Held-out (200 spots, bots' hands): wrongly red 6.8% -> 2.4%, real mistakes missed 15.8% -> 14.8%, pick off 6.5% -> 3.0%, 0.80 s -> 1.10 s. N1-N4 pass.
+- Leak screen: "Also here: you play very strong hands too small (N times)" under the over-fold leak (`alsoBigHands`, display only). Today already aims at over-fold, the leak with the most HOLDS BB, so no aim change.
+- Old grades in his record are not re-graded. APP_VERSION and CACHE are equal again (v168 had missed APP_VERSION).
+- Full suite run; every failure was also run on a clean copy of v168 and fails there too (naming-test's five misses are byte-identical; see TODO).
+- Test: `node tools/score/v19-realhands/also-test.mjs`, `node tools/score/v19-realhands/holdout.mjs 200` (about 2 min).
+
 ## 2026-12-21 Reasons v2 integrated + climbed (lane L4, ROADMAP A Truth, gauge v18-reasons; v167, not on main yet)
 - Merged L0 gauge, L1 engine facts, L2 reveal, L3 session bugs (LOG.md was the only conflict; L3's lossBB-in-reasonFor and Fixed-it BB from `rz.decider.edgeBB` kept). Re-baked: add-drill-reads, bake-reasons, rebuild-all-data --check PASS.
 - Climb (research/reasons-v2/CLIMB.md, runs in tools/score/v18-reasons/runs/l4-*.json): A1/A2/A3 100%, B1-B8 0, C1 100 (a win under 0.5% now prints "you win 0% (under 1 in 100)"), C2 100, C3 0, C4 100, G1 0 (3 logged re-price changes), AG 80/80. D 51.0 -> 69.2%: each real flip in the More ledger is a backed "now: fold, unless X (then call)" line; the engine's read and hand counterfactuals climb one rung when the near change holds (read: its second guess, then every type; hand: two classes), facts re-filled with `build-club-drills --facts all` (picks untouched). D's 90% bar is out of reach under the SPEC (14.9% of twin pairs have a close or "nothing nearby" spot on both sides, where no claim is allowed): case in CLIMB.md for the lead.

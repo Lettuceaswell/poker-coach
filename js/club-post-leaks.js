@@ -404,6 +404,18 @@ export function namedHabit(id, L) {
   }
   return null;
 }
+// v19-realhands: "folds too much" also holds the bets he should raise. When he played very strong hands too small there (just called a
+// raise, or raised to less than the pick) in ALSO_MIN or more mistakes, the leak screen says so under the main sentence. Display only: no
+// record, close rule or drill aim reads it. decs = his own graded decisions -> { n, words } or null
+export const ALSO_MIN = 3;
+export function alsoBigHands(decs) {
+  const to = (k) => +String(k || '').split(':')[1] || 0;
+  const xs = (decs || []).filter(d => d && !d.assisted && d.postLeak === OVER_FOLD && d.br && optKind(d.br.pick) === 'raise' && isMistake(d)
+    && ['ft-big-hand'].includes(habitOf(d)));
+  const small = xs.filter(d => d.br.chosen === 'call' || (optKind(d.br.chosen) === 'raise' && to(d.br.chosen) < to(d.br.pick)));
+  if (small.length < ALSO_MIN || small.length * 2 <= xs.length) return null;
+  return { n: small.length, words: `Also here: you play very strong hands too small (${small.length} times). Raise them, and raise bigger.` };
+}
 // the sentence of habit h under id for the action he most often gets wrong there, or null when that action has none
 export function habitSentence(id, h, H) {
   const own = ((HABIT_WORDS[h] || {}).open || {})[id] || {};

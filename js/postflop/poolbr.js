@@ -1344,6 +1344,29 @@ export function winChance(spot, { pool = 'clubwpt', seed = null } = {}) {
 // a flip counts when, under the changed read, the new best kind of play beats the pick by at least this much (BB): half a BB or 3% of
 // the pot, so Monte Carlo noise on a near tie never becomes a "Next time ... unless" rule
 export const flipBar = (potBB) => Math.max(0.5, 0.03 * potBB);
+// Several independent draws for one live answer (gauge v19-realhands, 2026-12-22). One draw fixes 40 pseudo hands and one turn-card pool
+// for every world, so its error is shared by all worlds and the per-world interval cannot see it (27% of his red flop/turn grades were
+// wrong). opts.draws = K splits DRAWS_TIME x the budget over K seeds: the value is their mean, the interval comes from their spread
+// (t, K-1 df), never narrower than the pooled within-draw error. River answers (enumerated) and tools without opts.draws are unchanged.
+export const LIVE_DRAWS = 6;
+const DRAWS_TIME = 2, DRAWS_T = { 1: 12.71, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262 };
+function* pooledCore(spot, opts, pool, frac) {
+  const K = Math.min(10, opts.draws | 0);
+  if (K < 2 || spot.street === 'river' || opts.villainRanges) return yield* core(spot, opts, pool, frac);
+  const s0 = seedFor(spot, opts, pool), budget = (opts.timeBudgetMs || 450) * DRAWS_TIME / K, runs = [];
+  for (let k = 0; k < K; k++) {
+    const g = core(spot, { ...opts, seed: (s0 + Math.imul(k, 1000003)) >>> 0, timeBudgetMs: budget }, pool, frac);
+    for (;;) { const r = g.next(); if (r.done) { runs.push(r.value); break; } yield (k + r.value) / K; }
+  }
+  const out = runs[0].out.map((o, i) => {
+    const m = runs.map(r => r.out[i].bb), mean = m.reduce((a, b) => a + b, 0) / K;
+    const between = m.reduce((a, b) => a + (b - mean) ** 2, 0) / (K - 1) / K;
+    const within = runs.reduce((a, r) => a + ((r.out[i].hi - r.out[i].lo) / 2 / Z95) ** 2, 0) / K / K;
+    const hw = DRAWS_T[K - 1] * Math.sqrt(Math.max(between, within));
+    return { ...o, bb: mean, lo: mean - hw, hi: mean + hw, n: runs.reduce((a, r) => a + r.out[i].n, 0) };
+  });
+  return { ...runs[0], out, n: runs.reduce((a, r) => a + r.n, 0) };
+}
 function* answerGen(spot, opts) {
   const t0 = Date.now();
   const pool = opts.pool || 'clubwpt';
@@ -1352,7 +1375,7 @@ function* answerGen(spot, opts) {
   const doSens = !toy && opts.sensitivity !== false && !ALT_POOLS[pool];
   const doFlips = !toy && opts.flips !== false && !ALT_POOLS[pool] && pool === 'clubwpt';
   const frac = doRobust ? 0.6 : 1;
-  const main = yield* core(spot, opts, pool, frac);
+  const main = yield* pooledCore(spot, opts, pool, frac);
   const { out, ctx } = main;
   const cut = !!ctx.cut;
   let pi = pickOf(out);

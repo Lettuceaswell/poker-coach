@@ -102,7 +102,7 @@ multiway, misreads what a big bet means, ...), each with a question that isolate
 - **River raises** (very strong hands facing a river bet; calling a passive player's river raise): behind the trust gate until
   the river model passes its claims (TODO phase A items C6, C8; `research/bot-plans-2026-12-15.md` section 2). This is the
   11.9% of money still unnamed.
-- **Levi's real hands.** His play is only on his phone (the sync folder on this PC is empty). When a "Back up my play" export
+- **Levi's real hands.** (2026-12-22: his record now syncs to this PC; see tools/score/v19-realhands.) Before that his play was only on his phone. When a "Back up my play" export
   or a sync exists, run the coverage tally on it (adapt `tools/score/v11-leaks/coverage.mjs` to read stored decisions) and
   re-cut the habits where his money actually goes. This needs Levi; ask once, don't block on it.
 - **More leak types from the library** (research section 2, priority A rows not yet built): flop call with no turn plan and
