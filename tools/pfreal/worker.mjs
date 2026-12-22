@@ -36,11 +36,12 @@ function equities(board, wO, nRun, seed) {
 parentPort.on('message', t => {
   const t0 = Date.now();
   try {
-    const vec = r => Float32Array.from({ length: 1326 }, (_, i) => { const c = CLS[i]; return r[c] >= 0.02 ? r[c] : FLOORED[c] || t.floorAll ? Math.max(t.floor, r[c]) : 0; });
+    const step = t.full ? 5 : 20, sizes = t.maxBets ? { ...LIVE_FLOP_SIZES, maxBets: t.maxBets } : LIVE_FLOP_SIZES;
+    const vec = r => Float32Array.from({ length: 1326 }, (_, i) => { const c = CLS[i]; return r[c] >= 0.02 ? r[c] : !t.nofloor && (FLOORED[c] || t.floorAll) ? Math.max(t.floor, r[c]) : 0; });
     const w = [vec(t.oop), vec(t.ip)];
-    const s = createSolver({ board: t.board, pot: t.pot, stack: t.stack, ranges: w, sizes: LIVE_FLOP_SIZES, rake: { pct: 0.05, capBB: 6, chipBB: 0.1 }, maxMemoryBytes: 900e6, depthLimited: t.full ? false : true });
+    const s = createSolver({ board: t.board, pot: t.pot, stack: t.stack, ranges: w, sizes, rake: { pct: 0.05, capBB: 6, chipBB: 0.1 }, maxMemoryBytes: t.full ? 7e9 : 900e6, depthLimited: t.full ? false : true });
     let ex = Infinity;
-    while (Date.now() - t0 < t.ms) { s.step(20); if (s.iterations % 100 === 0) { ex = s.exploitability(); if (ex < t.target) break; } }
+    while (Date.now() - t0 < t.ms) { s.step(step); if (s.iterations % (t.full ? 25 : 100) === 0) { ex = s.exploitability(); if (ex < t.target) break; } }
     ex = s.exploitability();
     const out = { id: t.id, key: t.key, board: t.board, iters: s.iterations, ex, roles: [] };
     for (const p of [0, 1]) {
