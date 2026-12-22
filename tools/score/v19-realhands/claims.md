@@ -24,3 +24,16 @@ Also counted: decisions the app passed (best or fine) that come out as HOLDS mis
 - If under 80% of his mistake BB is HOLDS, the grade itself gets a fix (DEPENDS and NOT PROVEN must not be charged like HOLDS).
 - A leak name is wrong for a decision when his action isn't the one the name describes. If over 20% of a leak's decisions are, it is split.
 - Today aims at the leak with the most HOLDS BB.
+
+## Addendum 2026-12-22: the live-noise fix (frozen after the audit and noise.mjs, before the fix was run on anything)
+What the audit found: the rebuild is exact (reads match to 0.00), R3 misses its bar (5.3% vs 5%) because the *stored* value is noisy:
+the live answer is one random draw (40 pseudo hands, one turn-card pool), and its interval cannot see that. On his flop/turn
+decisions 27.3% of red grades are wrong against the deep answer; the pick itself is off by more than the Fine bar 8.3% of the time.
+
+Fix under test: the live answer splits its time over several independent draws and widens its interval by their spread.
+Judged on HELD-OUT spots (hero spots from seeded bot games, `holdout.mjs`, never his hands), truth = 8 seeds pooled at 1.5 s each,
+every option graded as if he had played it, baseline and fix in the same run:
+- N1 wrongly red: at least halved against the one-draw answer, and at most 6%.
+- N2 real mistakes missed: no more than 5 points worse than the one-draw answer.
+- N3 pick off by more than the Fine bar: at least halved.
+- N4 time per answer: at most 1.6x the one-draw answer on this PC.

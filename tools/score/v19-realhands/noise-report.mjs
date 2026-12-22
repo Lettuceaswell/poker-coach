@@ -1,0 +1,20 @@
+import fs from 'fs'; import { loadHands, rebuild } from './rebuild.mjs'; import { gradeOptions, chosenValue } from '../../../js/br-view.js'; import { fineBar } from '../../../js/grade.js';
+const dir = process.argv[2], rd = (f) => fs.readFileSync(dir + '/' + f, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
+const J = loadHands().flatMap(h => rebuild(h).spots.filter(s => s.ok)), deep = Object.fromEntries(rd('results.jsonl').map(r => [r.i, r])), N = rd('noise.jsonl');
+const med = (a) => a.length ? +a.slice().sort((x, y) => x - y)[a.length >> 1].toFixed(3) : null, best = (o) => o.reduce((a, b) => b.bb > a.bb ? b : a);
+const V9 = Date.parse('2026-12-18T14:00:00-06:00');
+const T = { 2: 4.303, 4: 2.776, 5: 2.571 };
+const pool = (runs) => { const K = runs.length; return runs[0].opts.map((o, i) => { const m = runs.map(r => r.opts[i].bb), mean = m.reduce((a, b) => a + b) / K; if (K < 2) return { ...o, key: o.k }; const bt = m.reduce((a, b) => a + (b - mean) ** 2, 0) / (K - 1) / K, wi = runs.reduce((a, r) => a + ((r.opts[i].hi - r.opts[i].lo) / 3.92) ** 2, 0) / K / K, hw = T[K - 1] * Math.sqrt(Math.max(bt, wi)); return { k: o.k, key: o.k, bb: mean, lo: mean - hw, hi: mean + hw }; }); };
+const v = (opts, key) => { const [t, to] = key.split(':'); return chosenValue({ options: opts.map(o => ({ ...o, key: o.k, label: o.k })) }, t === 'bet' ? 'raise' : t, +to || 0); };
+// rebuild check, split by model version; is the stored value inside what six fresh phone runs give?
+const cut = {}; for (const r of N) { const j = J[r.i], d = j.d, k = (j.t < V9 ? 'before v9 ' : 'v9 on ') + d.street; const c = cut[k] ||= { n: 0, stored: [], phone: [], post: [] }; const D = v(deep[r.i].live.opts, d.br.pick); if (!D) continue; c.n++; c.stored.push(Math.abs(D.bb - d.br.bestBB) / d.pot); c.phone.push(Math.abs(v(r.runs[0].opts, d.br.pick).bb - D.bb) / d.pot);
+  if (d.br.posterior && r.post) { let mx = 0; for (const s in d.br.posterior) for (const a in d.br.posterior[s]) { const q = (r.post[s]?.archetypes ?? r.post[s]?.arch ?? r.post[s] ?? {})[a]; if (q != null) mx = Math.max(mx, Math.abs(q - d.br.posterior[s][a])); } c.post.push(mx); } }
+for (const k in cut) console.log(k, 'n', cut[k].n, '| stored vs deep', med(cut[k].stored), '| fresh phone run vs deep', med(cut[k].phone), '| read mismatch', med(cut[k].post));
+// grading rules on EVERY option as if he had played it (flop/turn), truth = deep pooled 5 seeds
+const TR = J.map(j => fineBar(j.d.pot)); const rules = { 'today (1 run)': 1, '3 runs pooled': 3, '5 runs pooled': 5 };
+for (const [name, K] of Object.entries(rules)) for (const only of ['all', 'his']) { let red = 0, wrong = 0, wrongBB = 0, miss = 0, real = 0, pickOff = 0, n = 0, err = [];
+  for (const r of N) { const j = J[r.i], d = j.d; if (d.street === 'river') continue; const D = deep[r.i].live.opts, db = best(D); const sets = K === 1 ? r.runs.map(x => [x]) : K === 3 ? [r.runs.slice(0, 3), r.runs.slice(3, 6)] : [r.runs.slice(0, 5)];
+    for (const S of sets) { const P = pool(S), pk = K === 1 ? P.find(o => o.k === S[0].pick) : best(P); n++; if (db.bb - v(D, pk.k).bb > TR[r.i]) pickOff++;
+      for (const key of only === 'all' ? P.map(o => o.k) : [d.br.chosen]) { const c = only === 'all' ? P.find(o => o.k === key) : v(P, key), dc = v(D, key); if (!c || !dc) continue; const g = gradeOptions(pk, c, d.pot, { street: d.street }), truth = db.bb - dc.bb > TR[r.i]; if (g.tier === 'mistake') { red++; err.push(Math.abs(g.lossBB - (db.bb - dc.bb))); if (!truth) { wrong++; wrongBB += g.lossBB; } } if (truth) { real++; if (g.tier !== 'mistake') miss++; } } } }
+  console.log(name.padEnd(15), only, '| red', red, 'wrongly red', (100 * wrong / red).toFixed(1) + '%', '| real mistakes missed', (100 * miss / real).toFixed(1) + '%', '| pick itself off', (100 * pickOff / n).toFixed(1) + '%', '| BB error median', med(err)); }
+const ms = N.filter(r => J[r.i].d.street !== 'river').flatMap(r => r.runs.map(x => x.ms)).sort((a, b) => a - b); console.log('ms per phone-style run here: median', ms[ms.length >> 1], 'p90', ms[Math.floor(ms.length * .9)]);
