@@ -1315,3 +1315,7 @@ Tests: account-test all passed (password flow, offline then registers, old key t
 - Solver: trees past 2 GB used to throw (wasm32 arena offsets). `createArena` caps below 2^31, shared scratch is taken before node arrays, nodes past the cap run on JS buffers. No answer moves: all three options are opt-in and the default path is unchanged.
 - Next recipe: `research/optimal/LIBRARY-V3.md`. Cost probe: `research/optimal/experiments/resolve-cost/`.
 - Tests: postflop-test, wasm-parity-test, rake-test, e019 mv-test all pass on the merge.
+
+## 2026-12-21: passed rivals unlock (v168, Phase F)
+Levi at 1531 had passed Carl (1503), who stayed "???". Cause: `locked()` compared the rival with the arena mark (1450), and the arena only moves when the weekly test is passed, so rating never unlocked Carl or Kim. Now `ROAD.locked` (shared with the desktop ladder) opens a rival once passed (`RT.peak`, best settled rating, so a drop never re-locks), or when he is next. Home always draws the next rival; locked rows say "Pass Carl to unlock"; passing someone shows "Next up: Kim, 152 to pass her".
+Tests: road-test (5 new checks), chase-test, rating-test, rating-ui-test, account-test, face-pick-test, tray-reach-test.

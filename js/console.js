@@ -167,7 +167,7 @@ function rivalsTile(x) {
   const nx = m.nextRival;
   const lo = Math.min(...rows.map(v => v.r)), hi = Math.max(...rows.map(v => v.r));
   const li = rows.map(v => {
-    const locked = !v.you && v.r >= m.arena.mark && (r == null || v.r > r) && v !== nx && !(nx && v.id === nx.id);
+    const locked = !v.you && ROAD.locked(v, m);
     const face = v.you ? ROAD.faceHTML({ face: 'you', type: '' }, 34) : locked ? `<span class="rj-face cn-sil" style="--s:34px"><img src="img/faces/${v.face}-sil.webp" alt="" width="34" height="34"></span>` : ROAD.faceHTML(v, 34);
     const isNext = nx && v.id === nx.id, passed = !v.you && r != null && v.r < r;
     const tag = isNext ? '<small class="cn-nx">next</small>' : passed ? '<small class="cn-pass">passed</small>' : '';

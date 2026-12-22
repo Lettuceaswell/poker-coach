@@ -85,4 +85,6 @@ export function since(i0, track = 'table') {
 export const logLength = () => load().log.length;
 // shown as "1240 ±80": RD as a ~95% band is 2 RD; Lichess shows the number as provisional while RD > 110
 export const band = (p) => (p ? Math.round(2 * p.rd) : null);
+// the best settled rating so far (never the 1500 seed or a placement swing); the road uses it so a passed rival stays unlocked
+export function peak(track = 'table') { const p = get(track); return p ? load().log.reduce((a, x) => (x.track === track && x.rd <= 110 ? Math.max(a, x.r1) : a), p.r) : null; }
 export const provisional = (p) => !p || p.rd > 110;

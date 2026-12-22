@@ -2862,7 +2862,7 @@ function roadNow() {
   let fixed = [];
   if (isClub()) { try { CP.evaluate(); fixed = STAGE.families().filter(f => f.closed).map(f => { const id = f.ids.find(i => CP.closed().includes(i)); return { id, name: goalName(id, '') }; }); } catch { fixed = []; } }
   let stage = ''; try { const g = STAGE.getStage(); stage = g && STAGE.NAMES[g.stage] ? `Stage: ${STAGE.NAMES[g.stage]}` : ''; } catch { stage = ''; }
-  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, provisional: RT.provisional(p), examsAt: at, fixed, stage, fixedOf: isClub() ? STAGE.families().length : 0 }) };
+  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, peak: RT.peak('table'), provisional: RT.provisional(p), examsAt: at, fixed, stage, fixedOf: isClub() ? STAGE.families().length : 0 }) };
 }
 // today's one step, in order: a number first, then today's practice (or its rest), then the weekly test, then a quick set
 function roadStep(p, ck) {

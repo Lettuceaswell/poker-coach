@@ -66,6 +66,16 @@ ok(/Got it/.test(text(R.rivalCardHTML(R.RIVALS.find(x => x.id === 'bea'), R.road
 const regs = R.regularsHTML(m);
 ok((regs.match(/data-open-rival=/g) || []).length === 3 && (regs.match(/disabled/g) || []).length === 2 && /\?\?\?/.test(text(regs)), 'the regulars: three open, two hidden (above the loose table)');
 
+// Levi 2026-12-21: passed Carl (1531 > 1503) with the weekly test still open, and Carl stayed locked
+const mc = R.roadModel({ r: 1531, examsAt: { 1: 'w' } }), rc = R.regularsHTML(mc), hc = R.homeHTML(mc, { kind: 'today' });
+ok(mc.arena.mark === 1450 && /carl\.webp/.test(rc) && /kim\.webp/.test(rc) && !/disabled/.test(rc) && !/\?\?\?/.test(rc), 'past Carl without the weekly test: Carl unlocked, Kim shown as the one to chase');
+ok(/data-stone="kim"/.test(hc) && /data-stone="carl"/.test(hc) && !/rj-sil/.test(hc), 'Home at 1531: Kim is on the road ahead, Carl passed behind, nobody hidden at the table');
+const md = R.roadModel({ r: 1440, peak: 1531, examsAt: { 1: 'w' } }), rdp = R.regularsHTML(md);
+ok(/carl\.webp/.test(rdp) && /kim-sil/.test(rdp) && (rdp.match(/rj-ck/g) || []).length === 3 && /Pass Carl to unlock/.test(text(rdp)), 'a drop below Carl: he stays unlocked (no check), Kim says what unlocks her');
+ok(/Pass Sam to unlock/.test(text(regs)) && /Pass the nit to unlock/.test(text(regs)), 'a locked rival says what unlocks him, without naming a hidden one');
+const mu = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'q', r0: 1490, r1: 1531 }], 0), mc, () => '');
+ok(/data-passed-rival="carl"/.test(mu) && /data-next-up="kim"/.test(mu) && /152 to pass her/.test(text(mu)), 'passing Carl reveals the next rival: Kim, 152 to pass');
+
 // the moment: crossings, honest sign, no celebration colour on a drop
 ok(R.crossed(1300, 1360).up.map(x => x.id).join() === 'sam', 'crossing 1347 going up passes Sam');
 ok(R.crossed(1360, 1300).down.map(x => x.id).join() === 'sam', 'dropping under 1347 lets Sam back ahead');
