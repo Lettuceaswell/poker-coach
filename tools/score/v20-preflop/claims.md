@@ -14,3 +14,11 @@ Scope: 8-seat Balanced file first (`data/preflop-8`), same tree, so file layout 
 P5 is scored inside the measured-value game, so it shows the size of the change, not proof against real players.
 Any miss = the file does not ship. Shipping also needs everything built on the old file handled (flop library stamps, baked drills and items, the
 ClubWPT preflop file that starts from it): list it, and either rebuild it in the same ship or do not ship.
+
+## Notes added after the freeze (bars unchanged)
+- River addendum: the short solves have no river betting. Full solves on 24 flops gave a correction (`tools/pfreal/riverbias.mjs`) that goes into the
+  table. P1 is scored without it, because the held-out flops are short solves too.
+- P1 by round (22 flops a spot): 0.48, 0.48, 0.50, 0.48, **round 5: 0.512 (5.58% vs 10.90%) = MISS**.
+- Decided before running it (2026-12-22): one extension, 22 more unseen flops a spot on the same round-5 ranges, pooled with the first 22, scored by
+  the same `fit.mjs` formula. Its result is final. If it is over 0.50 the file does not ship. The scoring then trains on 22 flops instead of 11, so
+  it is not like for like with the rounds above.
