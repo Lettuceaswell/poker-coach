@@ -47,7 +47,7 @@ import * as PD from './club-post-drills.js';
 import * as WU from './warmup.js';
 import { LEAK_IDS as CLUB_LEAK_IDS, STAGE_IDS as CLUB_STAGE_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
-import { untrustedPick } from './trust-gate.js';
+import { untrustedPick, sideJudge } from './trust-gate.js';
 import { spotFromGame, sanityGate, deciderInput, LIVE_DRAWS } from './postflop/poolbr.js';
 import { alsoBigHands } from './club-post-leaks.js';
 import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time / verdict line
@@ -438,16 +438,11 @@ function render() {
     const dn = heroStart != null && !hero().out ? hero().stack - heroStart : null;
     const u = settings.unit === 'bb' ? ' BB' : '';
     const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
-    const rc = dn == null ? null : R.handRecap(handSteps.filter(x => !x.rec || !x.rec.assisted), dn / BB); // B-257: which choices cost it
-    const recap = rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : '';
+    handEnd = { steps: handSteps, net: dn, hand: game.handNo };
+    const recap = `<span data-recap-slot>${recapLineHTML()}</span>`;
     $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}${graded && settings.coach !== 'off' ? `<br><span class="prev-chip" data-kept-grade>${prevGradeHTML(false)}</span>` : ''}`;
   } else if (coachHTML()) {
-    const html = coachHTML();
-    // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's
-    const mine = graded && html === graded.html;
-    const old = mine && (graded.hand !== game.handNo || (graded.street && graded.street !== game.street));
-    /* coach 'always' on the phone: the live answer owns the line on his turn (table rule T11, no room for a second line); his result returns as he acts. Desktop keeps both. */
-    $('status').innerHTML = old ? `<span class="prev-grade">${prevGradeHTML(true)}</span>` : html;
+    $('status').innerHTML = keptLineHTML(coachHTML());
   } else {
     const st = game.street ? game.street[0].toUpperCase() + game.street.slice(1) : '';
     $('status').textContent = heroTurn && settings.coach !== 'always' && lastSizeLabel ? `${st} · ${lastSizeLabel} is ${lastSizeMine ? 'your last size here' : 'the standard size here'}` : st;
@@ -1038,7 +1033,10 @@ function whyState(g) {
   const rec = g && g.rec;
   if (!rec) return 'This decision is not in your record.';
   if (rec.assisted) return 'You opened the coach before acting, so this decision is marked Assisted.';
-  if (rec.early && !rec.lateGraded) return rec.lateWithheld || rec.lateFailed ? 'Not graded: the table answer was not trusted here, so this decision does not count.' : 'Not graded yet: you acted before the table answer finished; it will be graded when it lands.';
+  if (rec.side) return `${R.sideLine(rec.side)} The full table answer is not trusted here, so this does not count in your record.`;
+  if (G.roughRecord(rec)) return 'We only have a rough guess here, so this decision is not graded and does not count.';
+  if (rec.plain) return 'This spot is only a rough match, but every answer we have rules that play out. It does not count toward your record.';
+  if (rec.early && !rec.lateGraded) return rec.lateWithheld || rec.lateFailed || !latePending.has(rec) ? 'Not graded: the table answer was not trusted here, so this decision does not count.' : 'Not graded yet: you acted before the table answer finished; it will be graded when it lands.';
   if (rec.unreached || rec.gcls === 'n') return 'Not graded: there was no trusted answer here, so this decision does not count toward your record.';
   if (rec.estimate) return 'Graded against a rough estimate (few solved hands reach this spot), so it does not count toward your record.';
   return 'Graded and counted in your record.';
@@ -1345,7 +1343,25 @@ onLoadStage(() => { if (stageT) return; stageT = setTimeout(() => { stageT = 0; 
 
 let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
-let handSteps = [];  // HEAL W2-DECIDER B-257: this hand's graded steps, for the hand-end recap
+let handSteps = [];  // HEAL W2-DECIDER B-257: this hand's own choices, for the hand-end recap: {street, act, rec} (rec null = the coach has no answer there)
+let handEnd = null;  // the finished hand the recap line talks about: {steps, net (chips), hand}; late answers still reach it
+const latePending = new Set(); // records whose table answer is still being worked out (watchLate -> lateDone)
+const recapOf = (e) => (!e || e.net == null ? null : R.handRecap(e.steps.filter(x => !(x.rec ? x.rec.assisted : x.assisted)).map(x => (x.rec ? AH.recapStep(x.rec, latePending.has(x.rec)) : { street: x.street, act: x.act, state: 'none', tier: null })), e.net / BB)); // B-257: which choices cost it
+function recapLineHTML() { const rc = recapOf(handEnd); return rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : ''; }
+// a choice the coach has no answer for at all: kept in the hand so the recap never calls it graded
+function noteGap(type) {
+  if (settings.coach === 'off' || autoPlayed) return;
+  const act = type === 'call' && game.legal().toCall === 0 ? 'check' : type === 'raise' && game.street !== 'preflop' && game.legal().toCall === 0 ? 'bet' : type;
+  handSteps.push({ street: game.street, act, rec: null, assisted }); if (!assisted) H.noteUngraded({ street: game.street, act });
+}
+// a late answer landed: redraw what is on screen about it, in place (the end-of-hand line, his kept grade, the desktop pane)
+function refreshLate() {
+  const st = $('status'); if (!st) return;
+  const slot = st.querySelector('[data-recap-slot]'), kept = st.querySelector('[data-kept-grade]');
+  if (slot && handEnd && handEnd.hand === game.handNo) slot.innerHTML = recapLineHTML();
+  if (kept) kept.innerHTML = prevGradeHTML(false);
+  if (!slot && graded && st.querySelector('.prev-grade, [data-early]') && coachHTML()) st.innerHTML = keptLineHTML(coachHTML());
+}
 let autoPlayed = false; // R1 B-008: this decision played itself (armed pre-action, auto-fold): logged with auto:true and assisted
 let assisted = false; // the solver's pick was visible before he acted on this decision (coach 'always', Why?/Coach, Analysis reveal)
 let pendingAssist = false; // solver view opened mid-hand before his turn: counts for his next decision
@@ -1384,6 +1400,9 @@ function readSpot(force) {
     label: a.t === 'f' ? 'Fold' : a.t === 'c' ? (cur > h.bet / BB ? 'Call' : 'Check') : a.to >= STACK ? 'All-in' : `Raise ${num(iso(a) * BB)}`,
   }));
   const rare = S.vis[m.node.id] < RARE_VIS;
+  { const row = isClub() && S.pool ? strategyAt(S.pool.strat, m.node, cls) : null, by = (pr) => m.node.acts.map((a, i) => ({ t: a.t, freq: pr[i] })); // every chart for this row, trusted or not: only grade.js plainWrong reads them
+    { const hs = game.history.filter(h => h.street === 'preflop'); base.extraIn = m.path.some((x, i) => hs[i] && hs[i].type === 'call' && m.tree.nodes[x.id].acts[x.ai].t === 'f'); } // callers the chart leaves out: the pot pays a call better than the chart thinks
+    base.charts = base.unreached ? null : isClub() ? (row && !isUnreached(row) ? [by(probs), by(row)] : null) : [by(probs)]; }
   // ClubWPT: the vs-this-table row at the same node (base node ids are shared with the pool tree). Limped pots map to a base node
   // that ignores the limpers, so they get no table answer here (fallback label).
   const mkMix = (pr) => m.node.acts.map((a, i) => ({
@@ -1478,7 +1497,29 @@ function postflopSpot() {
 }
 
 // ---- ClubWPT postflop: the pool best response (run 8). One worker job per hero decision; buttons never wait.
-let brClient = createBrClient(), lateClient = createBrClient(); // lateClient: finishes a job he acted before (B-005), at most one at a time
+let brClient = createBrClient();
+// Answers he acted before (B-005) finish in the background. None is dropped (2026-12-22: a second quick choice used to cancel the first
+// one's answer, half of his fast postflop choices): up to LATE_MAX run at once, the rest wait their turn; a failed one is tried once more.
+const LATE_MAX = 2, lateRun = new Map(), lateQ = [], idleClients = []; // lateRun: job -> client
+const lateOpts = { pool: 'clubwpt', draws: LIVE_DRAWS };
+function pumpLate() {
+  while (lateQ.length && lateRun.size < LATE_MAX) {
+    const job = lateQ.shift(), c = idleClients.pop() || createBrClient({ timeoutMs: 30000 });
+    c.timeoutMs = 30000; c.force = brClient.force; lateRun.set(job, c);
+    c.start(job.spot, lateOpts, { onResult: (r) => { try { lateGrade(job, r, job.spot); } finally { lateDone(job); } }, onError: () => lateFail(job) });
+  }
+}
+function lateDone(job) {
+  if (job.rec) latePending.delete(job.rec);
+  const c = lateRun.get(job); if (c) { lateRun.delete(job); if (c !== brClient && idleClients.length < LATE_MAX) idleClients.push(c); }
+  pumpLate(); if (graded && graded.rec && graded.rec === job.rec) desk.regraded(graded.html);
+  refreshLate();
+}
+function lateFail(job) {
+  if (job.late && !job.retried) { job.retried = true; const c = lateRun.get(job); if (c) { lateRun.delete(job); if (c !== brClient && idleClients.length < LATE_MAX) idleClients.push(c); } lateQ.push(job); pumpLate(); return; }
+  if (job.late) { job.late.rec.lateFailed = true; H.lateGraded(job.late.rec, false); job.late = null; }
+  lateDone(job);
+}
 let brJob = null; // {key, state:'working'|'ready'|'estimate', result, progress, ms}
 const pageStart = Date.now();
 function readsForSpot() { // reads Levi made this session: seat -> {archetype, conf}
@@ -1495,31 +1536,33 @@ function startBrJob() {
   try { spot = spotFromGame(game, heroI, { reads: readsForSpot() }); } catch (e) { job.state = 'estimate'; job.err = String(e); return job; }
   job.spot = spot; // HEAL W2-DECIDER: the Decider reads the same spot the engine priced
   const tg = job.tg = { street: game.street, toCall: game.legal().toCall, n: game.players.filter(p => !p.folded && !p.out).length, hclass: clubHandClass(game.players[heroI].cards, game.board) }; // hclass: the gate shows a multiway value bet only with a very strong hand (v10-mw)
-  brClient.start(spot, { pool: 'clubwpt', draws: LIVE_DRAWS }, {
+  brClient.start(spot, lateOpts, {
     onProgress: (f) => { if (brJob !== job) return; job.progress = f; document.querySelectorAll('[data-br-progress]').forEach(el => { el.textContent = el.textContent.replace(/\d+%/, Math.round(f * 100) + '%'); }); },
     onResult: (r) => {
-      if (job.late) lateGrade(job, r, spot); // he already acted: write the grade back into his record (B-005)
+      if (job.late) { try { lateGrade(job, r, spot); } finally { lateDone(job); } } // he already acted: write the grade back into his record (B-005)
       if (brJob !== job) return; job.ms = Date.now() - job.t0;
       const why = untrustedPick({ street: tg.street, toCall: tg.toCall, nPlayers: tg.n, pick: r && r.pick, answer: r, hclass: tg.hclass }); // HEAL B-098/B-238: answer carries bluffVsStation
       const insane = why ? null : sanityGate(spot, r); // B-057: an option value that is impossible from here withholds the answer
-      if (why) { job.state = 'estimate'; job.withheld = why; job.price = r && r.price; } // trust gate (js/trust-gate.js); job.price feeds gradeWithheld (B-098)
+      if (why) { job.state = 'estimate'; job.withheld = why; job.price = r && r.price; job.raw = sanityGate(spot, r) ? null : r; /* the side judgement reads it, no screen shows it */ } // trust gate (js/trust-gate.js); job.price feeds gradeWithheld (B-098)
       else if (insane) { job.state = 'estimate'; job.insane = insane; CP.noteGate(insane); }
       else { job.state = 'ready'; job.result = r; }
       onBrUpdate();
     },
-    onError: (e) => { if (job.late) { job.late.rec.lateFailed = true; job.late = null; } if (brJob !== job) return; job.state = 'estimate'; job.err = String(e); job.ms = Date.now() - job.t0; onBrUpdate(); },
+    onError: (e) => { if (job.late) lateFail(job); if (brJob !== job) return; job.state = 'estimate'; job.err = String(e); job.ms = Date.now() - job.t0; onBrUpdate(); },
   });
   return job;
 }
-// after his decision: stop the table answer, unless he acted before it landed (B-005): then it finishes on lateClient for the late grade
+// after his decision: stop the table answer, unless he acted before it landed (B-005): then it finishes in the background for the late grade
 function releaseBr() {
-  if (brJob && brJob.late && brClient.busy()) { lateClient.cancel(); const c = lateClient; lateClient = brClient; brClient = c; brClient.force = lateClient.force; }
-  else brClient.cancel();
+  if (!(brJob && brJob.late && brClient.busy())) { brClient.cancel(); return; }
+  if (lateRun.size >= LATE_MAX) { brClient.cancel(); lateQ.push(brJob); return; }
+  const force = brClient.force; lateRun.set(brJob, brClient);
+  brClient = idleClients.pop() || createBrClient(); brClient.timeoutMs = 12000; brClient.force = force;
 }
 function attachBr(sp) {
   const job = startBrJob();
   sp.toCallBB = game.legal().toCall / BB; // B-205: a withheld note says what the price asks
-  sp.brKey = job.key; sp.brSpot = job.spot || null; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brPrice = job.withheld ? job.price || null : null; sp.brInsane = job.insane || null;
+  sp.brKey = job.key; sp.brSpot = job.spot || null; sp.brState = job.state; sp.br = job.result; sp.brProgress = job.progress; sp.brWithheld = job.withheld || null; sp.brPrice = job.withheld ? job.price || null : null; sp.brInsane = job.insane || null; sp.brRaw = job.withheld ? job.raw || null : null; sp.brTg = job.tg || null;
   if (job.state === 'ready') { sp.mix = BRV.brMix(job.result); sp.provenance = job.result.provenance || 'model'; withRoll(sp); }
   return sp;
 }
@@ -1618,9 +1661,20 @@ function prevGradeHTML(full) {
   const when = graded.hand !== game.handNo ? 'Last hand' : graded.street ? graded.street[0].toUpperCase() + graded.street.slice(1) : '';
   const lbl = when ? `<em class="prev-st">${when}:</em> ` : '';
   const rv = graded.handRec && !heroTurn ? ' <button class="last-review" data-last-review aria-label="Review that hand">Review</button>' : '';
+  // a late answer named a mistake after that hand was over and this chip is about another choice: the mistake takes the chip
+  if (graded.hand !== game.handNo && handEnd && handEnd.hand === graded.hand && handEnd.late && graded.cls !== 'r') {
+    const rc = recapOf(handEnd);
+    if (rc && /^Mistake/.test(rc.short)) return `<span class="coach">${lbl}<span class="grade r">${rc.short}</span>${rv}</span>`;
+  }
   if (full) return graded.html.replace('<span class="grade', `${lbl}<span class="grade`) + rv;
   const m = graded.html.match(/<span class="grade [a-z]">[^<]*<\/span>/);
   return m ? lbl + m[0] + rv : '';
+}
+// R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's.
+// coach 'always' on the phone: the live answer owns the line on his turn (table rule T11); his result returns as he acts. Desktop keeps both.
+function keptLineHTML(html) {
+  const old = graded && html === graded.html && (graded.hand !== game.handNo || (graded.street && graded.street !== game.street));
+  return old ? `<span class="prev-grade">${prevGradeHTML(true)}</span>` : html;
 }
 function coachHTML() {
   if (heroTurn && cs && settings.coach === 'always') {
@@ -1646,12 +1700,12 @@ function coachHTML() {
 
 function grade(type, toChips) {
   const sp = cs;
-  if (!sp || sp.loading || sp.off || !sp.mix) return;
+  if (!sp || sp.loading || sp.off || !sp.mix) { noteGap(type); return; }
   const t = type === 'fold' ? 'f' : type === 'raise' ? 'r' : 'c';
   const byT = {};
   for (const m of (sp.bal || sp.mix)) byT[m.t] = (byT[m.t] || 0) + m.freq;
   const brLive = isClub() && sp.brKey && game.street !== 'preflop'; // ClubWPT postflop: always logged (table answer or labelled estimate)
-  if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined) && !brLive) return;
+  if (byT[t] === undefined && !(t === 'f' && byT.c !== undefined) && !brLive) { noteGap(type); return; }
   const potBB = game.totalPot / BB;
   // HEAL W1-GRADE: one scale (js/grade.js). Balanced by EV loss when the solve gives values, frequency as the tie-break (B-255)
   let bG = G.balancedGrade({ mix: sp.bal || sp.mix, chosen: t, values: sp.values || null, exploit: sp.live && sp.live.exploit != null ? sp.live.exploit : null, pot: potBB, unreached: sp.unreached, street: game.street });
@@ -1665,6 +1719,9 @@ function grade(type, toChips) {
     const ng = G.gradeLoss({ none: early ? 'early' : sp.brWithheld ? 'untrusted' : sp.brInsane ? 'insane' : 'estimate' });
     [word, cls, chip, gWhy] = [ng.word, ng.cls, ng.label, ng.why];
   }
+  // withheld: what the price (or the part of the answer we do trust) still says, labelled as its own kind and kept out of the record
+  const side = brLive && sp.brWithheld && sp.brRaw ? sideJudge({ street: game.street, toCall: game.legal().toCall, nPlayers: sp.brTg.n, answer: sp.brRaw, chosen: sideKey(type), pot: potBB, hclass: sp.brTg.hclass }) : null;
+  if (side) { chip = R.sideLabel(side); cls = sideCls(side); }
   if (isClub() && sp.brKey && sp.brState === 'ready' && sp.br) { // pool best response ready at decision time: the chosen option graded vs the shown pick
     // one shared rule (br-view gradeBr -> grade.js, B-003/B-252): the chip, the leak record (club-post isMistake) and the review read the same tier.
     // An off-menu size is priced between the two nearest priced sizes and marked est (B-101).
@@ -1678,7 +1735,14 @@ function grade(type, toChips) {
     const tp = [...sp.tbl].sort((a, b) => b.freq - a.freq)[0];
     poolRec = { grade: word, gcls: cls, pick: tp ? tp.label : null, mix: sp.tbl.map(m => ({ t: m.t, label: m.label, freq: +m.freq.toFixed(3) })) };
   }
-  if (sp.quality === 'exact' && !sp.rare && !assisted && !sp.unreached) {
+  // a rough preflop / 6-max answer never stamps Mistake or Best (grade.js roughSpot), unless every chart rules his choice out
+  const roughA = !brLive && G.roughSpot(sp, game.street), plain = roughA && !!sp.charts && !(t === 'c' && sp.extraIn) && G.plainWrong(sp.charts, t);
+  if (roughA && !plain && bG.tier !== 'none') {
+    const rg = G.roughGrade(sp.tbl || sp.bal || sp.mix, game.legal().toCall > 0);
+    [word, cls, chip] = [rg.word, rg.cls, rg.label]; [bword, bcls] = [rg.word, rg.cls];
+    if (poolRec) { poolRec.grade = rg.word; poolRec.gcls = rg.cls; }
+  }
+  if (sp.quality === 'exact' && !sp.rare && !roughA && !assisted && !sp.unreached) {
     session.pfN++;
     if (cls === 'g') session.pfGood++;
   }
@@ -1699,15 +1763,17 @@ function grade(type, toChips) {
     if (rs && brG.tier === 'mistake') chipLine = `<span class="chip-next" data-chip-next>${R.chipNext(rs)}${assisted ? " · Assisted" : ""}</span>`;
   }
   graded = {
-    hand: game.handNo, street: game.street, brG, rs, tier: brG ? brG.tier : bG.tier, chip, cls,
-    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG ? '' : tag(sp)}<br>${chipLine || `<span class="dim">${sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && (sp.tbl || balLab === 'Balanced') ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span>`}</span>`,
+    hand: game.handNo, street: game.street, brG, rs, tier: brG ? brG.tier : roughA && !plain ? 'none' : bG.tier, chip, cls, side,
+    html: `<span class="coach"${early ? ' data-early="1"' : ''}><span class="grade ${cls}">${chip}</span> ${sp.pos} · ${lineHand(sp.hand)}${brG || side ? '' : plain ? ' <em>every answer agrees</em>' : roughA && /^Rough/.test(chip) ? '' : tag(sp)}<br>${chipLine || `<span class="dim">${side ? R.sideLine(side) : sp.unreached && !sp.tbl ? 'not reached with ' + sp.hand + ': not graded' : brG ? brDetail(sp.br, brG) : gWhy ? 'not graded: ' + gWhy : (isClub() ? (sp.tbl ? 'vs this table: ' : NO_TABLE_LABEL + ': ') : '') + (isClub() && (sp.tbl || balLab === 'Balanced') ? '' : balLab + ' ') + solver}${assisted ? ' · Assisted' : ''}</span>`}</span>`,
   };
   if (!autoPlayed && settings.coach !== 'off') desk.decided(deskCoachDetail(), graded.html); /* auto actions keep his last manual result in the pane */
   const rec = logHeroDecision(sp, t, brLive ? word : bword, brLive ? cls : bcls, poolRec, brG, toChips);
   graded.chip = chip; graded.cls = cls;
   graded.rec = rec;
+  if (rec && side) rec.side = side;
+  if (rec && plain) rec.plain = true;
   if (rec && rs) rec.rs = { line: rs.line, next: rs.next, verdict: rs.verdict, rules: rs.rules, prov: rs.prov }; // replay + orbit review read these (B-244)
-  if (rec) handSteps.push({ street: game.street, act: type === 'raise' ? (game.legal().toCall > 0 || game.street === 'preflop' ? 'raise' : 'bet') : type === 'call' && game.legal().toCall === 0 ? 'check' : type, tier: brG ? (brG.tier === 'good' ? 'fine' : brG.tier) : null, lossBB: brG ? brG.lossBB : null, rec });
+  if (rec) handSteps.push({ street: game.street, act: type === 'raise' ? (game.legal().toCall > 0 || game.street === 'preflop' ? 'raise' : 'bet') : type === 'call' && game.legal().toCall === 0 ? 'check' : type, rec });
   if (early && rec && brJob && sp.brKey === brJob.key) watchLate(brJob, rec, sp, type, toChips);
 }
 // the chip's second line for a graded table answer: the pick and one BB number (his loss vs the pick)
@@ -1738,9 +1804,12 @@ function enrichCtx() {
 }
 // B-005 (b): he acted before the table answer. Keep the job running; when it lands, grade the stored decision with the same rule
 // (trust gate and sanity gate included) and write the grade back into the hand record and the club-post chances, once.
+const sideKey = (type, toCall = game.legal().toCall) => (type === 'raise' ? (toCall > 0 ? 'raise' : 'bet') : type === 'call' && !(toCall > 0) ? 'check' : type);
+const sideCls = (side) => (side.verdict === 'miss' ? 'y' : 'n'); // never the red of a graded Mistake
 function watchLate(job, rec, sp, type, toChips) {
   rec.early = true; CP.noteEarly();
-  job.late = { rec, type, toBB: (toChips || 0) / BB, pot: game.totalPot / BB, ctx: enrichCtx(), estimateSpot: !!sp.estimateSpot, tg: job.tg };
+  latePending.add(rec); job.rec = rec;
+  job.late = { rec, type, steps: handSteps, toBB: (toChips || 0) / BB, pot: game.totalPot / BB, ctx: enrichCtx(), estimateSpot: !!sp.estimateSpot, tg: job.tg };
 }
 function lateGrade(job, r, spot) {
   const L = job.late; job.late = null;
@@ -1748,7 +1817,17 @@ function lateGrade(job, r, spot) {
   const rec = L.rec;
   const gated = untrustedPick({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, pick: r.pick, answer: r, hclass: L.tg.hclass });
   const why = gated || (spot && sanityGate(spot, r));
-  if (why) { rec.lateWithheld = why; if (gated && r.price) rec.wprice = r.price; H.lateGraded(rec, false); return; } // B-098: trust-gate only (a sanity-gated answer's price is not trusted)
+  if (why) {
+    rec.lateWithheld = why; if (gated && r.price) rec.wprice = r.price;
+    const side = gated && spot && !sanityGate(spot, r) ? sideJudge({ street: L.tg.street, toCall: L.tg.toCall, nPlayers: L.tg.n, answer: r, chosen: sideKey(L.type, L.tg.toCall), pot: L.pot, hclass: L.tg.hclass }) : null;
+    if (side) rec.side = side;
+    H.lateGraded(rec, false);
+    if (graded && graded.rec === rec) {
+      graded.side = side; if (side) { graded.chip = R.sideLabel(side); graded.cls = sideCls(side); }
+      graded.html = `<span class="coach" data-late="1"><span class="grade ${side ? sideCls(side) : 'n'}">${side ? R.sideLabel(side) : G.WORDS.none}</span> ${rec.pos} · ${lineHand(rec.hand)}<br><span class="dim">${side ? R.sideLine(side) : 'not graded: ' + G.WHY.untrusted}${rec.assisted ? ' · Assisted' : ''}</span></span>`;
+    }
+    return;
+  } // B-098: trust-gate only (a sanity-gated answer's price is not trusted)
   const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot, street: L.tg.street });
   if (!g) return;
   const word = g.word, cls = g.cls;
@@ -1757,13 +1836,13 @@ function lateGrade(job, r, spot) {
   rec.br = brRecord(r, g); rec.pick = rec.br.pickLabel;
   if (spot) { try { const sd = deciderInput(spot, r, r.flips); if (!r.options.some(o => o.key === g.chosen)) sd.chosenRow = { key: g.chosen, label: g.chosenLabel || g.chosen, bb: g.chosenBB };
     sd.lossBB = g.lossBB; const x = R.reasonFor(sd, { chosen: g.chosen, tier: g.tier === 'good' ? 'fine' : g.tier }); rec.rs = { line: x.line, next: x.next, verdict: x.verdict, rules: x.rules, prov: x.prov }; } catch (e) { /* best-effort */ } }
-  { const st = handSteps.find(x => x.rec === rec); if (st) { st.tier = g.tier === 'good' ? 'fine' : g.tier; st.lossBB = g.lossBB; } }
+  if (handEnd && handEnd.steps === L.steps) handEnd.late = true; // the hand is over: his kept chip may have to name this one
   CP.enrich(rec, r, L.ctx);
   H.lateGraded(rec, true);
   CP.noteLate();
   if (graded && graded.rec === rec) { // still on screen: swap the "Not graded" chip for the real one
     graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${g.label}</span> ${rec.pos} · ${lineHand(rec.hand)}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
-    const st = $('status'); if (st && st.querySelector('[data-early]')) st.innerHTML = graded.html;
+    graded.chip = g.label; graded.cls = cls; graded.tier = g.tier;
   }
 }
 
@@ -1802,12 +1881,12 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; if (sp.brWithheld && sp.brPrice) { rec.withheld = sp.brWithheld; rec.wprice = sp.brPrice; } } // B-098: a withheld answer's price, graded two-sided (club-post-leaks withheldGrade) // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
+    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; if (sp.brWithheld) rec.gate = sp.brWithheld; /* why, for counting; rec.withheld only with its price */ if (sp.brWithheld && sp.brPrice) { rec.withheld = sp.brWithheld; rec.wprice = sp.brPrice; } if (sp.brInsane) rec.insane = sp.brInsane; } // B-098: a withheld answer's price, graded two-sided (club-post-leaks withheldGrade) // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
     if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;
   if (autoPlayed) rec.auto = true; // R1 B-008 (table lane): played itself, never his choice
-  if (sp.estimateSpot) rec.estimate = true; // ClubWPT thin/approximate spot: not an exact record
+  if (sp.estimateSpot || (pre && G.roughSpot(sp, 'preflop'))) rec.estimate = true; // thin/approximate spot: not an exact record (the one rough rule, grade.js)
   if (G.isRoughLive(sp.live)) rec.rough = true; // D29/D31: Balanced from guessed ranges, never graded (review included)
   if (sp.unreached) { rec.unreached = true; rec.estimate = true; } // B-021: placeholder mix: kept in the hand, out of every leak and chance
   if (L.toCall > 0) {
@@ -1837,7 +1916,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
         // align values to the coach mix (same action order as the solver)
         // B-255: with real option values (and a measured exploit) the Balanced grade is re-read by EV loss on the one scale
         const bg = G.balancedGrade(rec);
-        if (bg.tier !== 'none' && (bg.word !== rec.grade || bg.cls !== rec.gcls)) {
+        if (bg.tier !== 'none' && !G.roughRecord(rec) && (bg.word !== rec.grade || bg.cls !== rec.gcls)) {
           rec.grade = bg.word; rec.gcls = bg.cls;
           if (graded && graded.rec === rec) {
             const was = graded.html;
@@ -2180,6 +2259,8 @@ function gradeChipsHTML(d) {
   const balChip = (lab) => bal ? chip(bal.label, bal.cls, lab) : chip(...fromWord(d.grade, d.gcls), lab);
   if (d.mode !== 'clubwpt') return balChip(''); // 6-max: one answer (the solver), nothing to tell apart
   if (d.br) return tbl ? chip(tbl.label, tbl.cls, 'vs this table') : chip(...fromWord(d.grade, d.gcls), 'vs this table');
+  if (G.roughRecord(d) && bal) return balChip('not counted');
+  if (d.side) return chip(R.sideLabel(d.side), sideCls(d.side), 'not in your record');
   if (d.pool) {
     const pw = fromWord(d.pool.grade, d.pool.gcls || d.gcls);
     const same = bal && pw[0] === bal.word;
@@ -2204,7 +2285,6 @@ function replayAnswersHTML(d) {
     + `<p class="why-diff" data-why-diff data-dir="same" data-no-table>No table answer here, so this step is graded against ${how}.</p>`;
 }
 // HEAL W2-DECIDER B-244: every replay step says what to do next time (verdict -> reason -> next-time), from the record
-const stepAct = (d) => (d.chosen === 'f' ? 'fold' : d.chosen === 'r' ? (d.facing || d.street === 'preflop' ? 'raise' : 'bet') : d.facing ? 'call' : 'check');
 function stepReasonHTML(d, h) {
   const rs = d.br ? R.recordReason(d, h.cards) : d.rs; // READING: rebuilt from the kept options so the step gets the full card
   if (!rs || !rs.line) return '';
@@ -2217,9 +2297,13 @@ function stepReasonHTML(d, h) {
   }
   return `<div class="why-head replay-why" data-step-reason>${rs.verdict ? `<p class="why-verdict small" data-verdict>${esc(rs.verdict)}</p>` : ''}<p class="why-reason small" data-step-line>${esc(rs.line)}</p>${R.ruleMiniHTML(rs.next)}</div>`;
 }
+// choices of his this orbit with no grade: said out loud, never folded into "no mistakes"
+function orbitGaps(hs) {
+  const st = hs.flatMap(h => AH.recapSteps(h, (d) => latePending.has(d))), miss = st.filter(s => s.state === 'none' && s.side && s.side.verdict === 'miss'), n = st.filter(s => s.state !== 'graded').length;
+  return `${miss.length ? ` By the price: ${miss.slice(0, 2).map(s => `${s.street} ${s.act}. ${R.sideLine(s.side)}`).join(' ')}` : ''}${n ? ` ${n} choice${n > 1 ? 's' : ''} had no trusted answer.` : ''}`;
+}
 function handRecapHTML(h) { // B-257: which choices cost this hand
-  const steps = (h.decisions || []).filter(d => !d.assisted && !d.auto).map(d => ({ street: d.street, act: stepAct(d), tier: d.br ? (d.br.tier === 'good' ? 'fine' : d.br.tier === 'close' ? 'fine' : d.br.tier) : (G.recordGrade(d).balanced || {}).cls === 'r' || d.gcls === 'r' ? 'mistake' : null, lossBB: d.br ? d.br.lossBB : null }));
-  const rc = R.handRecap(steps, h.net / h.bb);
+  const rc = R.handRecap(AH.recapSteps(h, (d) => latePending.has(d)), h.net / h.bb); // the same rule as the live end-of-hand line
   return rc.long ? `<p class="small recap-line" data-recap>${rc.long}</p>` : '';
 }
 const unreachedHTML = (d) => `<p class="unreached" data-unreached>${d.hand ? UNREACHED_WORDS.replace('this hand', d.hand) : UNREACHED_WORDS}</p>`;
@@ -2266,7 +2350,7 @@ function replayHTML(h) {
       </div></div>`;
   }).join('') || '<p class="dim">No decisions logged for this hand.</p>';
   const shown = (h.shown || []).map(x => `<span>${x.pos || 'Opponent'} ${cardsTxt(x.cards)}</span>`).join(' · ');
-  const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : AH.handMistake(h) ? 'down' : 'cards'}"${h.net < 0 && !AH.handMistake(h) ? ' title="The cards, not a mistake"' : ''}>${bbTxt(h.net / h.bb)} BB</span></div>
+  const head = `<div class="rp-head"><span class="rp-cards">${cardsTxt(h.cards)}</span><span>${h.pos}</span><span class="rp-net ${h.net >= 0 ? 'up' : AH.handMistake(h) ? 'down' : 'cards'}"${h.net < 0 && AH.allCards(h) ? ' title="The cards, not a mistake"' : ''}>${bbTxt(h.net / h.bb)} BB</span></div>
     ${h.board && h.board.length ? `<div class="rp-board">${cardsTxt(h.board)}</div>` : ''}${shown ? `<p class="dim small">Shown: ${shown}</p>` : ''}${handRecapHTML(h)}`;
   return head + `<div class="rsteps">${steps}</div>`;
 }
@@ -2436,7 +2520,7 @@ async function openOrbitReview(hands, opts = {}) {
         : `<p class="spot-line"><span class="grade r">Mistake −${G.r1(W.loss)} BB</span> <b>${W.d.street[0].toUpperCase() + W.d.street.slice(1)}</b> · ${W.h.pos} · ${cardsTxt(W.h.cards)}${W.d.board && W.d.board.length ? ' · board ' + cardsTxt(W.d.board) : ''}</p>
       ${wRs && wRs.verdict ? `<p class="small" data-verdict>${wRs.verdict}</p>` : ''}${wRs && wRs.next ? R.ruleMiniHTML(wRs.next) : ''}`}
       <button class="btn wide spot-replay" data-hand="${H.handKey(W.h)}">Replay this hand</button></section>`
-    : `<section class="orbit-worst" data-orbit-worst><p class="small dim">No priced mistakes this orbit: every graded postflop choice was Best or Fine.</p></section>`;
+    : `<section class="orbit-worst" data-orbit-worst><p class="small dim">No priced mistakes this orbit in the choices we could grade.${orbitGaps(hands)}</p></section>`;
   const html = `${worstHTML}<section><h4>${oLabel}, strongest hand first</h4><div class="hrows">${handRows(ranked)}</div></section>
     ${d0 ? `<section class="cal-sec">${calInner()}</section>` : ''}`;
   const done = openPanel(oLabel, html, `<span class="${net >= 0 ? 'up' : 'down'}">${bbTxt(net)} BB</span>`);
@@ -3057,7 +3141,7 @@ installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: t
     } finally { busy = false; } };
   new MutationObserver(() => { if (!busy && !t) t = setTimeout(run, 30); }).observe($('panelBody'), { childList: true, subtree: true });
 }
-window.__poker = { stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateRun.size + lateQ.length > 0 }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });

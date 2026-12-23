@@ -70,6 +70,29 @@ export function gradeLoss(o = {}) {
   const label = tier === 'mistake' ? (priced ? `${word} ${o.atLeast ? 'at least ' : ''}−${bbStr(bb)}` : `${word} · no BB price`) : tier === 'close' ? `${word} · ${range}` : word;
   return { tier, word, cls: CLS[tier], bb, why: tier === 'close' ? 'the two plays are too close for the numbers to split' : est ? 'estimate: your size is between two sizes we price' : null, label, sizeOnly, est, priced, ...(range ? { range } : {}) };
 }
+// ---- ROUGH: the one rule for "this answer is a guess, not a solve" (2026-12-22). A rough answer never prints the word Mistake (nor Best):
+// the chip is the neutral "Rough guess: raise". Live spot: a preflop spot labelled estimate / approximate / thin (coverage.js), a postflop
+// first estimate, a solve on guessed ranges or one that has not settled (D19). Stored record: the same facts as logged.
+// Exception, plain(): a choice every chart we have rules out (each plays one other action at least PLAIN_FREQ of the time) is wrong by any answer.
+export const PLAIN_FREQ = 0.99;
+export function roughSpot(sp, street) {
+  if (!sp || sp.unreached) return false;
+  if (street === 'preflop') return !!(sp.estimateSpot || sp.rare || (sp.quality && sp.quality !== 'exact'));
+  if (isRoughLive(sp.live) || (sp.estimate && !sp.solved) || sp.estimateSpot) return true;
+  return !sp.three && !!sp.solved && !!sp.live && balancedProvenance(sp).kind === 'early';
+}
+export const roughRecord = (d) => !!d && !d.unreached && !d.br && !d.plain && !(d.mode === 'clubwpt' && d.street && d.street !== 'preflop')
+  && (!!d.rough || d.estimate === true || d.quality === 'approx' || d.quality === 'estimate');
+export function plainWrong(charts, t) {
+  if (!charts || !charts.length || charts.some(c => !c)) return false;
+  const tops = charts.map(c => { const k = topT(c); return freqOf(c, k) >= PLAIN_FREQ ? k : null; });
+  return !!tops[0] && tops[0] !== t && tops.every(k => k === tops[0]);
+}
+const ROUGH_VERB = { f: 'fold', r: 'raise' };
+export function roughGrade(mix, facing = true) {
+  const t = topT(mix), w = ROUGH_VERB[t] || (facing ? 'call' : 'check');
+  return { ...gradeLoss({ none: 'rough' }), word: 'Rough guess', label: `Rough guess: ${w === 'raise' && !facing ? 'bet' : w}`, why: 'a guess, not a solve' };
+}
 export const isMistakeTier = (t) => t === 'mistake';
 export const atLeastStreet = (street) => street === 'flop' || street === 'turn'; // D20
 // D24: what a Too-close-to-call step could cost, as a range ("0 to 23 BB"). o.lossLo / o.lossHi when the caller has the bands.
@@ -218,7 +241,8 @@ export function recordGrade(d) {
     table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close, atLeast: atLeastStreet(d.street) });
   }
   if (d.unreached) balanced = gradeLoss({ none: 'unreached' });
-  else if (d.rough) balanced = gradeLoss({ none: 'rough' }); // D29/D31
+  else if (d.street === 'preflop' && roughRecord(d) && d.mix && d.mix.length) balanced = roughGrade(d.mix);
+  else if (d.rough || (roughRecord(d) && d.gcls === 'r')) balanced = gradeLoss({ none: 'rough' }); // D29/D31
   else if (d.gcls === 'n' && !d.br) balanced = gradeLoss({ none: d.early ? 'early' : d.lateWithheld ? 'untrusted' : 'estimate' });
   else if (d.mix && d.mix.length && d.chosen) balanced = balancedGrade(d);
   return { table, balanced };
