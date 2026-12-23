@@ -648,3 +648,11 @@ All optional aids now sit together in Settings under "Learning aids (optional)".
 - Calibration: KEEP, inside the orbit review only (calibration training); no table interruption.
 - Read the table: OPT-IN, Off by default. A modal every 3 orbits interrupted play to train a side skill; his priority is postflop decisions. Comes back on only by his choice.
 - Auto-fold, Turn-order highlight: KEEP as convenience aids, unchanged.
+
+## Swarm round 5 verdicts (Levi 2026-12-22; ROADMAP F + A; shipped v171)
+- Decision (Levi): **practice spots play as a hand at a table**, with a back button through the earlier action and the important information visible from the start. Rivals sit in the seats their type fits.
+- Decision (Levi: "must fix"): **the coach says one thing.** One sentence about his play against the best play; no second line may argue with it.
+- Decision (Levi): **old screens out, or converted.** Four doors. Do not add a tile to Home or More: add a row inside a door.
+- Decision (Levi: "maybe we could have a quote from the better rival"): **the rival he is chasing says his leak** above the gold button; the button itself stays short.
+- Decision (Levi: "it lets you off when it shouldn't"): never say "the cards" unless every choice was graded; judge by the price when the full answer is withheld, labelled and outside his record.
+- KEEP: sign-up stays first (I-531). The swarm asked for it later; Levi did not take that up.

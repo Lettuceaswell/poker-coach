@@ -2,6 +2,11 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
+## Now: after v171 (swarm round 5 fixes, 2026-12-22)
+- Next for "it lets him off": (1) price multiway bets and raises the gate still withholds (6 of the 9 ungraded in the 80-hand run); (2) grade open limps from the table chart's limp column.
+- B-300: 61% of facing-a-bet drills read the bettor as a maniac. Needs pool data before any change.
+- Next swarm round: replay the daily on the felt with T09, T12, T22 and check "what did I do wrong?" in one read.
+
 ## Now: Phase A, Truth: his own hands (gauge tools/score/v19-realhands, 2026-12-22, v169)
 - ~~Audit his synced hands; pool the live answer over six draws~~: shipped (LOG).
 - Next, biggest first: (1) re-grade his stored flop/turn mistakes on the phone with the pooled answer (18 of 42 were not proven, and they still count in his leaks); (2) show DEPENDS mistakes (6 of 42) as "depends on who you play" instead of red; (3) missed real mistakes are still about 15% (the "too close" zone); (4) the faster flop solver, LIBRARY-V3.md lever 2.

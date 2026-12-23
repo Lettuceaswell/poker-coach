@@ -88,6 +88,7 @@ The North Star now asks for *frictionless*, *dopamine maxed*, *teaches better th
 - **Done when:** every screen scores at least 8 of 10 on the persona median, Home's first screen offers one next step, and Levi has picked Home's design from compared mockups.
 
 ~~Leave alone: the table and its Looks (Levi, 2026-12-16).~~ Reversed by Levi 2026-12-17: "make every screen in the entire app cohesive with the home page … we don't need multiple looks anymore."
+7. **Spots feel like poker** (swarm round 5, v171, 2026-12-22). Every practice spot is a hand on the felt, the coach says one sentence, and Home + More went from 40 buttons to 11 (`deletion-log.md`). *Moves: v13-face choices on Home; next swarm's "what did I do wrong?" answered in one read.*
 6. **One app, one look** (backtrack, 2026-12-17). The design system itself was the root: DESIGN.md was Linear and Home alone was a game. Now the navy jewel is the app: one look, a blue felt table, a face for every player, BB and % on every bet. *Moves: gauge v15-one (`tools/score/v15-one/`): screens a blind reviewer calls "the same app as Home" (baseline: Home alone).* **Shipped 2026-12-17 (v120).** Phase A stays the critical path for truth; F never changes a grade, a number or a store.
 
 ## 3. How work gets picked (Shape Up, not a backlog)

@@ -59,7 +59,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | Leaks priced in BB, top-leak focus | yes | GTO score per hand *(unverified detail)* | no | some | Ahead | — | leak closed count |
 | Proof a leak is closed | yes (Wilson bound) | no | no | no | **Ahead** | — | — |
 | Concepts recall (EV, MDF, blockers…) | yes | articles/courses | no | courses | Even | — | concepts-test |
-| Daily session ("Today"), Ladder | yes | ranked play *(different aim)* | no | — | Ahead | — | — |
+| Daily session ("Today"), Ladder | yes; every spot replays as a hand at the table, step back through the action (v171, 2026-12-22) | ranked play *(different aim)* | no | — | Ahead | — | — |
 | Hand history import / review | none (ClubWPT has no export; manual entry ruled out) | yes | yes | trackers | Far behind (by constraint) | — | — |
 | Sizing lessons | per-decision sizing lesson in review | partial *(unverified)* | no | — | Ahead | — | — |
 

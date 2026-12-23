@@ -65,6 +65,8 @@ No pure black anywhere (gauge O2: at most 8% near-black pixels on any screen). N
 - The table layout rules (`tools/table-rules.js`) are unchanged: seats never on the board or each other, each chip in front of
   its own player, Min/All-in always offered, the raise sheet above the keyboard. `node tools/table-shots.js` checks them.
 
+**The practice table** (`.fs`, js/felt.js, v171): the same felt for every drill, check-up and placement spot. Top bar, felt, street strip, question, buttons; nothing scrolls. After he answers, the coach's card takes the place of the strip and buttons and the felt stays put. A table shorter than 395px uses the compact form (`@container`). `tools/felt-shots.mjs` checks it: run it after any change here.
+
 ## 5. Motion and sound
 - Reward moments as on Home (v117/v118): count-ups, the rival beat card, the road marker. Raised things press down 3 px.
 - `prefers-reduced-motion`: everything stops.
