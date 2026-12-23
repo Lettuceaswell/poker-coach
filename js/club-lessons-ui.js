@@ -1,7 +1,9 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
 import { landReveal, sessionTilesHTML } from './drill-coach.js';
-import { readsHTML, readsWhyHTML, readsChipsHTML, bettorPos } from './drill-reads.js';
+import * as FELT from './felt.js';
+import { coachSay } from './say.js';
+import { readsWhyHTML } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
 // Learning design as the 6-max ladder: one idea, a worked example, then retrieval practice with immediate feedback
@@ -13,7 +15,8 @@ import * as CP from './club-post.js';
 import * as PD from './club-post-drills.js';
 import { habitLine } from './club-post-leaks.js';
 import { tablePanelHTML, balancedPanelHTML, gradeOptions } from './br-view.js';
-import { reasonFor, headHTML, lookAtHTML, timelineHTML, ledgerHTML, decidesOf, actPhrase, gerund, classNoun, dangerOf } from './reason.js';
+import { shortPhrase } from './handclass.js';
+import { reasonFor, headHTML, ledgerHTML, decidesOf, actPhrase, gerund, classNoun, dangerOf } from './reason.js';
 import { famOf, potBeforeBet, betWords, condOf } from './decider.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
@@ -294,13 +297,6 @@ export function installClubLessons(ctx) {
     finish(true); return true;
   }
 
-  // the hole cards must not start under the pinned answer row (2026-12-08: the read line made long spots overflow): smaller cards
-  // first, then scroll the panel just enough. Runs after the panel has laid out (it slides in).
-  function fitDrill(v) {
-    const over = () => { const c = v.querySelector('.drill-cards'), bs = [...v.querySelectorAll('.drill-acts button')]; return c && bs.length ? c.getBoundingClientRect().bottom - Math.min(...bs.map(b => b.getBoundingClientRect().top)) + 8 : 0; };
-    const run = () => { const d = v.querySelector('.drill'); if (!d) return; if (over() > 0) d.classList.add('tight'); const o = over(); if (o > 0) { const b = v.closest('.panel-body') || v.querySelector('.panel-body') || document.querySelector('.panel-body'); if (b) b.scrollTop += o; } };
-    requestAnimationFrame(run); setTimeout(run, 450);
-  }
   // ---------- postflop club spots (data/postflop-club-drills.json) ----------
   // B-086: the optional "how sure?" before the answer, stage 3 and up (HEAL W2-WIRE: the stage is W2-CLIMB's stage.js, one source)
   const sureOn = () => { try { return getStage().stage >= 3; } catch { return false; } };
@@ -308,25 +304,39 @@ export function installClubLessons(ctx) {
   function postItemHTML(it) {
     const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
     const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up', placement: 'Placement test', checkup: 'Check-up' }[S.kind];
-    const nm = STREET[sp.street];
-    const sit = sp.toCall > 0 ? `you face a bet of ${sp.toCall} BB` : 'checked to you';
-    // B-010: a neutral prompt before he answers; the leak sentence and its lesson only after the reveal; the hint asks, never tells
-    return `<div class="rung-screen club-item" data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-set="${sp.set || 'drills'}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${it.review === 'missed' ? ' · like a spot you missed' : it.review === 'due' ? ' · review from an earlier day' : it.review ? ' · missed before, back again' : ''}</p></div>
-      <div class="drill"><p class="drill-spot">${nm} · ${sp.nPlayers} players · pot ${sp.pot} BB · ${sit}</p>
-      <div class="drill-hand" data-drill-hand><div class="drill-board">${sp.board.map(cardH).join('')}</div><div class="drill-cards">${sp.hand.map(cardH).join('')}</div></div>${/* v123 (Levi 2026-12-17: the set opened scrolled down): the cards come first, so the screen opens at the top */ ''}
-      ${timelineHTML(sp.line)}${sp.reads && sp.reads.length ? `
-      ${readsChipsHTML(sp.reads, esc, { bettor: bettorPos(sp) })}` : ''}
-      ${S.noHint ? '' : lookAtHTML(sp)}<p class="drill-ask" data-ask>${esc(neutralPrompt(sp))}</p>
-      ${S.noHint ? '' : hintHTML(sp.leak, lvl)}${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)"><span class="small dim">How sure? (optional)</span>${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
-      <div class="${actsClass(sp.opts.map(o => o.label))}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>
+    const attrs = `data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-set="${sp.set || 'drills'}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}`;
+    // the hand at the table (js/felt.js): every spot carries its whole hand, so nothing is a page of text any more
+    const need = !S.noHint && sp.toCall > 0 ? Math.round(100 * sp.toCall / (sp.pot + sp.toCall)) : null, ret = it.review === 'missed' ? 'Like one you missed' : it.review ? 'Back again' : '';
+    return `<div class="rung-screen club-item fs" ${attrs}>
+      <div class="rung-head fs-top"><button class="fs-x" type="button" data-club-exit="1" aria-label="Stop">${XSVG}</button><span class="fs-prog" role="img" aria-label="${numLabel(lab, it)}"><u style="width:${Math.round(100 * scoredBefore() / Math.max(1, total))}%"></u></span>${ret ? `<span class="fs-ret">${ret}</span>` : ''}</div>
+      <div class="drill"><div data-felt-box></div><div data-ribbon-box></div>
+      <div class="fs-read" data-reads data-seat-read hidden></div>
+      <div class="fs-ask"><p class="drill-ask" data-ask>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint ? '' : hintHTML(sp.leak, lvl)}</div>
+      ${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)">${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
+      <div class="drill-acts fs-acts n${sp.opts.length}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}" data-key="${esc(o.key)}" aria-label="${esc(o.label)}">${FELT.optHTML(o, need)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
+  }
+  // the table in the item: steps back and forward through the hand, a tap on a seat says how he plays, a swipe up on the cards folds
+  function wireFelt(v, sp) {
+    const box = v.querySelector('[data-felt-box]'), rb = v.querySelector('[data-ribbon-box]'), rd = v.querySelector('[data-seat-read]'), fr = FELT.framesOf(sp), cast = FELT.castOf(sp), st = FELT.streetsOf(sp, fr), last = fr.length - 1;
+    const hw = S.noHint ? '' : handShort(sp); let i = last;
+    const paint = (now) => { box.innerHTML = FELT.feltHTML(sp, i, { frames: fr, cast, handWord: i === last ? hw : '', now }); rb.innerHTML = FELT.ribbonHTML(sp, i, fr, st); v.querySelector('.club-item').toggleAttribute('data-rewound', i !== last); };
+    paint(true);
+    const go = (k) => { i = Math.max(0, Math.min(last, k)); paint(false); };
+    rb.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; go(b.dataset.step ? i + +b.dataset.step : +b.dataset.jump); });
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-seat]'); if (!b) return; const t = FELT.readText(sp, +b.dataset.seat); if (!t) return; const same = rd.dataset.seat === b.dataset.seat && !rd.hidden; rd.hidden = same; rd.dataset.seat = b.dataset.seat; rd.textContent = t; });
+    let y0 = null, el = null;
+    box.addEventListener('pointerdown', (e) => { el = e.target.closest('[data-hero-cards]'); y0 = el ? e.clientY : null; if (el) try { box.setPointerCapture(e.pointerId); } catch { /* old browsers */ } });
+    box.addEventListener('pointermove', (e) => { if (y0 == null || !el) return; const d = Math.min(0, e.clientY - y0); el.style.transform = `translateY(${d}px)`; });
+    const end = (e) => { if (y0 == null) return; const d = e.clientY - y0, c = el; y0 = null; el = null; c.style.transform = ''; const f = v.querySelector('.drill-acts:not([data-done]) [data-key="fold"]'); if (d < -60 && f) { c.classList.add('muck'); f.click(); } };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', () => { if (el) el.style.transform = ''; y0 = null; el = null; });
+    return { end: () => go(last) };
   }
   function showPost(it) {
     const sp = it.spot;
     ctx.openPanel(titleOf(S.kind), postItemHTML(it), '', { replace: true });
     const v = view(); addChase(v); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
-    fitDrill(v);
+    const felt = wireFelt(v, sp);
     let hintOpened = false, sure = null; // B-163: opening the hint is recorded with the answer; B-086: the optional confidence
     const ht = v.querySelector('[data-coach="hint-toggle"]'), hb = v.querySelector('[data-coach="hint"]');
     if (ht) ht.addEventListener('click', () => { hb.hidden = !hb.hidden; if (!hb.hidden) hintOpened = true; ht.setAttribute('aria-expanded', String(!hb.hidden)); });
@@ -334,7 +344,7 @@ export function installClubLessons(ctx) {
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
-      acts.dataset.done = '1'; S.answered = true;
+      acts.dataset.done = '1'; S.answered = true; felt.end(); v.querySelector('.club-item').classList.add('fs-done');
       const i = +b.dataset.i, ch = sp.opts[i], pk = sp.opts.find(o => o.key === sp.pick), reason = reasonOf(sp);
       const g0 = BRV.gradeOptions(pk, ch, undefined, { street: sp.street, facts: sp.facts || null }); /* L4 (s22): one close rule for header, Decides and rating */
       // D21 (as the Ladder's E013 marks): on a "depends on the table" spot the play its read names is amber, never red: a read, not a firm answer.
@@ -378,8 +388,11 @@ export function installClubLessons(ctx) {
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
       if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
-      const head = rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? (depRow ? depNote(depRow, rz.decider) : sp.watch || '') : '', choice: !readPlay && rz && rz.decider && g0.mistake ? choiceNote(rz.decider, ch.key) : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
+      const oldHead = () => rz ? `<div class="rv-card" data-tier="${tier}">${headHTML(rz, { g: { label: word, cls, note: readPlay ? (depRow ? depNote(depRow, rz.decider) : sp.watch || '') : '', choice: !readPlay && rz && rz.decider && g0.mistake ? choiceNote(rz.decider, ch.key) : '' }, follow: false, whyAttrs: 'data-why', cards: { hand: sp.hand, board: sp.board }, streak: unscored ? 0 : S.combo || 0 })}</div>`
         : `<p class="rv-verdict" data-tier="${tier}"><span class="grade ${cls}">${esc(word)}</span> ${say}</p><p class="small rv-why" data-why>${esc(firstSentence(reason))}</p>`;
+      // 2026-12-22 one voice (js/say.js): one claim about HIS play vs the best one, backed by a number that agrees; the rest is under More
+      const say1 = sp.facts && !stale ? coachSay({ F: sp.facts, facing: sp.toCall > 0, street: sp.street, pickKey: sp.pick, chosenKey: ch.key, tier, loss: loss || 0, pot: sp.pot, atLeast: /at least/.test(String(g.label || '')), dep: readPlay ? (depRow && rz ? `if ${condOf(depRow)}` : 'against some tables') : '' }) : null;
+      const head = say1 ? sayHTML(say1, { cls: tier === 'mistake' ? 'r' : tier === 'close' ? 'y' : 'g', fixed: out.fixed, combo: unscored ? 0 : S.combo || 0 }) : oldHead();
       // READING-GAUGE A: the card, the rating move (Lichess's instant +/-), then one fold for everything else, so nothing waits under Next
       const rd = out && out.rating && Number.isFinite(out.rating.delta) && out.rating.after ? out.rating : null;
       // swing 7b: the rating move is part of the one-line status in the Next bar (a line of its own covered the rule card)
@@ -387,13 +400,13 @@ export function installClubLessons(ctx) {
       // the set's progress on every reveal (Duolingo's lesson bar), with a run of right answers named
       const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
       const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${rateHTML ? ` · ${rateHTML}` : ''}</span></div>`;
-      v.querySelector('.drill-out').innerHTML = `${head}${stale ? `<p class="small" data-stale-model="1"><b>Not graded.</b> ${STALE_NOTE}</p>` : ''}${fixedHTML}${sureHTML}
-        <details class="sc-extra rv-more-all" data-rv-more><summary>More: what we changed, every option, the habit</summary>
+      v.querySelector('.drill-out').innerHTML = `${head}${stale ? `<p class="small" data-stale-model="1"><b>Not graded.</b> ${STALE_NOTE}</p>` : ''}${say1 ? '' : fixedHTML}${sureHTML}
+        <details class="sc-extra rv-more-all" data-rv-more><summary>${say1 ? 'See the numbers' : 'More: what we changed, every option, the habit'}</summary>
         ${rz ? ledgerHTML(rz) : ''}
         ${RU.spotLineHTML(PD.spotRating(sp), RT.get('table'))}
         ${sp.reads && sp.reads.some(r => r.why) ? `<p class="small dim" data-read-why>${readsWhyHTML(sp.reads, esc)}</p>` : ''}
         <div class="rv-numbers" data-numbers>${tablePanelHTML({ brState: 'ready', br, way: sp.nPlayers })}${bal}</div>
-        <div class="drill-leak-after small" data-leak-after><p class="drill-leak" data-leak-words>${esc(habText)}${top ? ' (your top ClubWPT leak)' : ''}</p></div></details>`;
+        <div class="drill-leak-after small" data-leak-after${say1 ? ' hidden' : ''}><p class="drill-leak" data-leak-words>${esc(habText)}${top ? ' (your top ClubWPT leak)' : ''}</p></div></details>`;
       wireNumbers(v);
       nextBar(v);
       // swing 7: the set's progress and the rating move ride in the Next bar (Duolingo's always-visible lesson bar); under the card they hid behind Next
@@ -401,7 +414,7 @@ export function installClubLessons(ctx) {
       persist();
       { /* the panel scrolls to the verdict, so the strip moves into the pinned Next bar, where the count-down is seen */
         const ch = v.querySelector('[data-chase]'), nb = v.querySelector('.drill-next-bar');
-        if (ch && nb) { ch.classList.add('in-bar'); nb.insertAdjacentElement('afterbegin', ch); }
+        if (ch && nb && !v.querySelector('.fs')) { ch.classList.add('in-bar'); nb.insertAdjacentElement('afterbegin', ch); } /* on the felt the chase stays in the top bar, always in view */
         if (ch && rd && !RT.provisional(rd.before)) ROAD.playChase(ch, rd.before.r, rd.after.r, reduceMo()); }
       landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
@@ -616,6 +629,14 @@ const cardsIn = (t) => [...String(t || '').matchAll(/([2-9TJQKA])([♠♥♦♣]
 export function textCards(spot) {
   const h = /(?:with|hold)\s+((?:[2-9TJQKA][♠♥♦♣]){2})/.exec(spot), b = /(?:Flop|board)\s+((?:[2-9TJQKA][♠♥♦♣]){3,5})/i.exec(spot);
   return { hand: h ? cardsIn(h[1]) : [], board: b ? cardsIn(b[1]) : [] };
+}
+// his hand in two or three plain words, on the felt beside his cards
+const XSVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+export function handShort(sp) { try { const D = reasonFor({ ...sp, answer: 'table' }).decider, h = D.hand, t = shortPhrase(String(h.name || ''), 22); return t.charAt(0).toUpperCase() + t.slice(1); } catch { return ''; } }
+export function sayHTML(m, { cls = 'g', fixed = null, combo = 0 } = {}) {
+  const tier = { right: 'right', fine: 'fine', close: 'close', miss: 'mistake', big: 'big' }[m.tone];
+  return `<div class="rv-card say" data-tier="${tier}" data-say data-by="${m.by}"><div class="say-v t-${tier} grade ${cls}" data-verdict data-tier="${tier}"><span class="say-i" aria-hidden="true">${m.icon}</span><span class="say-t">${esc(fixed ? `Fixed it: ${m.title.replace(/^Right: /, '')}` : m.title)}</span>${m.cost ? `<span class="say-c">${esc(m.cost)}</span>` : combo >= 3 ? `<span class="say-c" data-streak="${combo}">${combo} in a row</span>` : ''}</div>
+    <p class="say-w" data-reason data-why>${esc(m.why)}</p>${fixed ? '<p class="say-n" data-fixed>You missed one like this before. Not this time.</p>' : m.next ? `<p class="say-n" data-next>${esc(m.next)}</p>` : ''}</div>`;
 }
 function textCardsHTML(spot) {
   const c = textCards(spot);

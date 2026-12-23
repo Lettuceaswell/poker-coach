@@ -2599,3 +2599,87 @@ html.acct-open, html.acct-open body { overflow: hidden; }
    emulation). Two-row trays ride the page instead of pinning, with room below, so every answer can always be scrolled into reach. */
 .drill-acts.acts-grid:not([data-done]), .drill-acts.acts-wide:not([data-done]) { position: static; }
 .panel-body:has(.drill-acts.acts-grid:not([data-done]), .drill-acts.acts-wide:not([data-done])) { padding-bottom: 160px !important; }
+
+/* ===== The practice spot is a hand at the table (js/felt.js, 2026-12-22) =====
+   One screen, no scrolling: top bar, felt, the hand so far (steps back and forward), the question, the buttons. After he answers the
+   felt gives up height to the coach's card; nothing jumps. */
+#panel:has(.pview:not([hidden]) > .fs) .panel-head { display: none; }
+#panel:has(.pview:not([hidden]) > .fs) { padding-top: 0; }
+.panel-body:has(> .pview:not([hidden]) > .fs) { padding: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
+.pview:has(> .fs) { flex: 1; min-height: 0 !important; height: 100%; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 6px) 12px max(env(safe-area-inset-bottom), 10px); box-sizing: border-box; }
+.fs.club-item { flex: 1 1 0 !important; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+.fs > .drill { flex: 1 1 0 !important; min-height: 0; display: flex !important; flex-direction: column; margin: 0; }
+.fs-top { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 2px !important; }
+.fs-x { flex: none; width: 44px; height: 44px; margin-left: -8px; display: grid; place-items: center; background: none; border: 0; color: var(--dim); cursor: pointer; }
+.fs-top.rung-head { flex-wrap: nowrap; } .fs-prog { flex: 1 1 24px; min-width: 24px; height: 12px; border-radius: 6px; background: #0b1220; box-shadow: inset 0 2px 0 rgba(0,0,0,.4); overflow: hidden; }
+.fs-prog u { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#ffd75e, #f2b21f); transition: width .4s; }
+.fs-ret { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 800 13px var(--font); color: #ffe39a; }
+.fs-top .chase { flex: none; margin: 0; } .fs-top .chase .ch-bar { display: none; }
+[data-felt-box] { flex: 1 1 0; min-height: 0; position: relative; transition: flex-basis .25s; }
+.fs-table { position: absolute; inset: 0; container-type: size; }
+.fs-table::before { content: ""; position: absolute; inset: 7% 7% 15% 7%; border-radius: 46% / 34%; background: radial-gradient(90% 60% at 50% 45%, #2560bd 0%, var(--felt) 40%, #0f2c62 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 215, 94, .22), inset 0 0 50px rgba(0, 0, 0, .45), 0 0 0 8px var(--rail), 0 0 0 10px rgba(255, 215, 94, .3), 0 10px 0 10px #060b17; }
+.fs-seat { position: absolute; width: 60px; transform: translate(-50%, -24px); padding: 0; border: 0; background: none; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; z-index: 1; }
+.fs-seat[disabled] { cursor: default; }
+.fs-face { position: relative; width: 48px; height: 48px; border-radius: 50%; background: #22345a; box-shadow: 0 0 0 3px var(--ring, #e9eefb), 0 4px 0 3px #0a1120; }
+.fs-face img, .fs-face i { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.fs-face em { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); font: 400 12px/16px var(--disp); padding: 0 6px; border-radius: 8px; background: #0e1626; color: #fff; white-space: nowrap; }
+.fs-face em.dlr, .fs-me b.dlr { background: linear-gradient(#ffd75e, #f2b21f); color: #241a00; }
+.fs-seat.rj-man { --ring: #c7334a; } .fs-seat.rj-sta { --ring: #0f9f95; } .fs-seat.rj-cas { --ring: #f59e0b; } .fs-seat.rj-nit { --ring: #8a99ba; } .fs-seat.rj-reg { --ring: #8a5cff; }
+.fs-type { margin-top: 10px; font: 800 13px/16px var(--font); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; }
+.fs-seat.out .fs-face { opacity: .38; filter: grayscale(1); --ring: #4a5a80; }
+.fs-seat.act .fs-face { box-shadow: 0 0 0 4px #ffd75e, 0 0 18px rgba(255, 215, 94, .6); }
+.fs-chip { position: absolute; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 13px; background: #0e1626; border: 1.5px solid rgba(255, 215, 94, .55); font: 400 16px var(--disp); color: #fff; white-space: nowrap; z-index: 2; }
+.fs-chip small { font: 800 12px var(--font); color: #cdd6ea; } .fs-chip b { font-weight: 400; color: #ffd75e; }
+.fs-chip.agg { background: linear-gradient(#c7334a, #97213a); border-color: #ff9aa8; } .fs-chip.agg small, .fs-chip.agg b { color: #fff; }
+.fs-chip.chk { border-color: rgba(255,255,255,.25); }
+.fs-seat.d-b .fs-chip { top: 76px; left: 50%; translate: -50% 0; } .fs-seat.d-r .fs-chip { top: 12px; left: 60px; } .fs-seat.d-l .fs-chip { top: 12px; right: 60px; }
+.fs-chip.pop { animation: fs-pop .32s cubic-bezier(.2, 1.5, .4, 1) both; } @keyframes fs-pop { from { scale: .4; opacity: 0; } }
+.fs-mid { position: absolute; left: 0; right: 0; top: 52%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.fs-pot { font: 800 14px var(--font); color: #dce6fb; } .fs-pot b { font: 400 22px var(--disp); color: #fff; } .fs-pot small { font-size: 13px; }
+.fs-board { display: flex; gap: 4px; } .fs-board .card { width: clamp(38px, 12.4cqw, 50px); aspect-ratio: .72; border-radius: 8px; }
+.fs .card { position: relative; } .fs-board .card .rk { font-size: 25px; } .fs-board .card .st { font-size: 21px; } .fs-board .card.slot { opacity: .35; }
+.fs-hero { position: absolute; left: 0; right: 0; bottom: 0; padding-left: 28px; display: flex; align-items: flex-end; justify-content: center; gap: 10px; z-index: 3; pointer-events: none; }
+.fs-hero > * { pointer-events: auto; }
+.fs-hchip { position: absolute; left: 50%; bottom: calc(100% + 32px); } .fs-hchip .fs-chip { translate: -50% 0; }
+.fs-cards { display: flex; touch-action: none; cursor: grab; transition: transform .18s; } .fs-cards .card { width: clamp(54px, 17cqw, 70px); aspect-ratio: .72; border-radius: 11px; } .fs-cards .card + .card { margin-left: 4px; }
+.fs-cards .card .rk { font-size: 34px; } .fs-cards .card .st { font-size: 28px; } .fs-cards.muck { transform: translateY(-120px) rotate(-8deg) !important; opacity: 0; }
+.fs-me { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding-bottom: 4px; max-width: 128px; } .fs-me b { font: 400 13px/18px var(--disp); padding: 0 8px; border-radius: 9px; background: #22345a; }
+.fs-me p { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; } .fs-seat.low .fs-chip.fs-chip { top: 1px; }
+.fs-me span { white-space: nowrap; font: 400 17px/1.1 var(--disp); color: #fff; } .fs-me small { font: 700 13px/1.2 var(--font); color: var(--dim); }
+.fs-rib { flex: none; display: flex; align-items: stretch; gap: 6px; margin: 10px 0 0; height: 54px; }
+.fs-step { flex: none; width: 44px; border: 0; border-radius: 13px; background: linear-gradient(#2b4170, #22345a); box-shadow: 0 3px 0 var(--edge); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; } .fs-step:disabled { opacity: .3; } .fs-step:not(:disabled):active { translate: 0 2px; box-shadow: 0 1px 0 var(--edge); }
+.fs-sts { flex: 1; min-width: 0; display: flex; gap: 4px; } .fs-st { flex: 1 1 auto; min-width: 0; padding: 4px 6px; border: 0; border-radius: 11px; background: #16233f; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: center; cursor: pointer; overflow: hidden; }
+.fs-st small, .fs-say small { font: 800 11px/13px var(--font); color: var(--dim); text-transform: uppercase; letter-spacing: .03em; } .fs-st b { font: 800 13px/16px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fs-st i { font: 700 12px/14px var(--font); color: #b9c4dc; white-space: nowrap; }
+.fs-st.on { background: #2b4170; } .fs-say { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; border-radius: 11px; background: #2b4170; } .fs-say b { font: 400 18px/1.15 var(--disp); }
+.fs-now { flex: none; border: 0; border-radius: 13px; padding: 0 12px; background: #fff; color: #16233f; font: 400 16px var(--disp); cursor: pointer; }
+.fs-read { flex: none; margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #16233f; font: 700 14px/1.35 var(--font); color: #dce6fb; }
+.fs-ask { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; } .fs-ask:has([data-coach="hint"]:not([hidden])) { flex-wrap: wrap; } .fs-ask .hint-box { flex: none; min-width: 0; } .panel-body .fs-ask .drill-ask { margin: 0; font: 400 19px/1.2 var(--disp); color: #fff; }
+.fs-ask .hint-box { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; } .fs-ask .hint-tog { min-height: 40px; height: 40px; min-width: 76px; padding: 0 14px; font-size: 16px; width: auto; } .fs-ask .hint-box:has([data-coach="hint"]:not([hidden])) { width: 100%; }
+.fs .how-sure { flex: none; margin: 0 0 8px; display: flex; gap: 8px; } .fs .how-sure .btn { flex: 1; min-height: 40px; height: 40px; font-size: 15px; }
+.fs .fs-acts.drill-acts { flex: none; position: static; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0; padding: 0 0 5px; background: none; }
+.fs-acts .btn { height: 56px; min-height: 0; padding: 0 4px; font-size: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; grid-column: span 2; } .fs-acts .btn small { font: 800 13px/15px var(--font); color: #cdd6ea; }
+.fs-acts.n2 .btn, .fs-acts.n4 .btn { grid-column: span 3; } .fs-acts.n5 .btn:nth-child(-n+2) { grid-column: span 3; } .fs-acts .fo-w { white-space: nowrap; } .fs-acts .fo-w b { font-weight: 400; color: #ffd75e; }
+/* after he answers: the coach's card and Next take the place of the hand strip, the question and the buttons; the felt keeps its size */
+.fs-done .fs-ask, .fs-done .how-sure, .fs-done .fs-read, .fs-done .fs-acts.drill-acts, .fs-done [data-ribbon-box] { display: none; }
+.fs-done .reveal-room { display: none !important; }
+.fs-done .drill-out { flex: none; max-height: 60%; overflow-y: auto; margin-top: 10px; min-height: 158px; }
+.fs-done .drill-out .rv-more-all { margin: 0; padding: 0; } .fs-done .rv-more-all > summary { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; }
+.fs-done .drill-out:has([data-rv-more][open]) { flex: 1 1 100%; max-height: none; } .fs-done:has([data-rv-more][open]) [data-felt-box] { display: none; }
+.pview:has(> .fs) .nb-status { display: none; }
+.pview:has(> .fs) > .drill-next-bar { flex: none; position: static; padding: 8px 0 5px; margin: 0; background: none; }
+.say { border-radius: 18px; background: #1a2a4a; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 4px 0 var(--edge); overflow: hidden; margin: 0 0 8px; padding: 0 0 12px; }
+.say-v.grade { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 0; font: 400 22px/1.1 var(--disp); text-transform: none; letter-spacing: 0; color: #fff; background: #2b4170; border: 0; height: auto; }
+.say-v.grade.g { background: #0f7f5a; } .say-v.grade.r { background: #a92a40; } .say-v.grade.y { background: #8a6410; }
+.say-v .say-t { flex: 1; font: 400 23px/1.1 var(--disp); } .say-v .say-c { flex: none; font: 400 17px/1.1 var(--disp); white-space: nowrap; } .say-i { font-size: 22px; }
+.panel-body .say-w { margin: 11px 14px 0; font: 700 17px/1.4 var(--font); color: #fff; } .panel-body .say-n { margin: 7px 14px 0; font: 700 15px/1.4 var(--font); color: #b9c4dc; }
+@media (max-width: 370px) { .fs-me span { font-size: 15px; } .fs-ret { display: none; } .panel-body .fs-ask .drill-ask { font-size: 17px; } }
+@media (max-width: 380px) { .say-v .say-t { font-size: 21px; } .say-v .say-c { font-size: 16px; } }
+/* a short table (small phones, or a long coach card): smaller cards, and the two lower seats hold their chips above their heads */
+@container (max-height: 395px) { .fs-face { width: 40px; height: 40px; } .fs-type { font-size: 12px; line-height: 14px; margin-top: 9px; } .fs-seat { transform: translate(-50%, -20px); }
+  .fs-seat.d-b .fs-chip { top: 62px; } .fs-seat.d-r .fs-chip { left: 54px; top: 11px; } .fs-seat.d-l .fs-chip { right: 54px; top: 11px; }
+  .fs-seat.low.d-r .fs-chip.fs-chip { top: -28px; left: -4px; } .fs-seat.low.d-l .fs-chip.fs-chip { top: -28px; right: -4px; } .fs-chip { height: 24px; font-size: 15px; padding: 0 7px; }
+  .fs-mid { top: 57%; gap: 3px; } .fs-pot b { font-size: 20px; line-height: 22px; } .fs-pot { line-height: 22px; } .fs-board .card { width: clamp(34px, 10.6cqw, 39px); } .fs-board .card .rk { font-size: 22px; } .fs-board .card .st { font-size: 18px; }
+  .fs-cards .card { width: 50px; } .fs-cards .card .rk { font-size: 29px; } .fs-cards .card .st { font-size: 23px; } .fs-me { gap: 1px; padding-bottom: 0; } }
+@media (max-height: 760px) { .fs-rib { height: 48px; } .fs-acts .btn { height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .fs-chip.pop, .fs .card.deal { animation: none; } }
