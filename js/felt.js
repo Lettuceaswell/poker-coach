@@ -53,7 +53,7 @@ export function streetsOf(sp, frames = framesOf(sp)) {
     const w = ag ? WHO(S, ag.seat) : '', me = w === 'You', first = ag && st !== 'preflop' && H.filter(a => a.type === 'raise').length === 1;
     const calls = ag ? H.slice(H.indexOf(ag) + 1).filter(a => a.type === 'call') : H.filter(a => a.type === 'call'), youIn = calls.some(a => a.seat === S.heroSeat);
     const text = ag ? `${w} ${first ? (me ? 'bet' : 'bets') : (me ? 'raise' : 'raises')}` : st === 'preflop' ? `${calls.length} limp${calls.length === 1 ? 's' : ''}` : H.length ? 'Checked' : 'New card';
-    out.push({ street: st, text, sub: ag ? `${n1(ag.amount / S.bb)}${!calls.length ? '' : youIn && calls.length === 1 ? ', you call' : `, ${calls.length} call`}` : '', at });
+    out.push({ street: st, text, sub: ag ? `${n1(ag.amount / S.bb)}${!calls.length ? '' : youIn && calls.length === 1 ? ' you call' : ` +${calls.length}`}` : '', at });
   }
   return out;
 }

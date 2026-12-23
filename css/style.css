@@ -2650,7 +2650,8 @@ html.acct-open, html.acct-open body { overflow: hidden; }
 .fs-rib { flex: none; display: flex; align-items: stretch; gap: 6px; margin: 10px 0 0; height: 54px; }
 .fs-step { flex: none; width: 44px; border: 0; border-radius: 13px; background: linear-gradient(#2b4170, #22345a); box-shadow: 0 3px 0 var(--edge); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; } .fs-step:disabled { opacity: .3; } .fs-step:not(:disabled):active { translate: 0 2px; box-shadow: 0 1px 0 var(--edge); }
 .fs-sts { flex: 1; min-width: 0; display: flex; gap: 4px; } .fs-st { flex: 1 1 auto; min-width: 0; padding: 4px 6px; border: 0; border-radius: 11px; background: #16233f; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: center; cursor: pointer; overflow: hidden; }
-.fs-st small, .fs-say small { font: 800 11px/13px var(--font); color: var(--dim); text-transform: uppercase; letter-spacing: .03em; } .fs-st b { font: 800 13px/16px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fs-st i { font: 700 12px/14px var(--font); color: #b9c4dc; white-space: nowrap; }
+.fs-st small, .fs-say small { font: 800 11px/13px var(--font); color: var(--dim); text-transform: uppercase; letter-spacing: .03em; } .fs-st b { font: 800 13px/16px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fs-st i { font: 700 12px/14px var(--font); color: #b9c4dc; white-space: nowrap; width: 0; min-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) { .fs-sts { gap: 3px; } .fs-st { padding: 4px 5px; } .fs-st b { font-size: 12px; letter-spacing: -.01em; } }
 .fs-st.on { background: #2b4170; } .fs-say { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; border-radius: 11px; background: #2b4170; } .fs-say b { font: 400 18px/1.15 var(--disp); }
 .fs-now { flex: none; border: 0; border-radius: 13px; padding: 0 12px; background: #fff; color: #16233f; font: 400 16px var(--disp); cursor: pointer; }
 .fs-read { flex: none; margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #16233f; font: 700 14px/1.35 var(--font); color: #dce6fb; }
@@ -2673,7 +2674,7 @@ html.acct-open, html.acct-open body { overflow: hidden; }
 .say-v.grade.g { background: #0f7f5a; } .say-v.grade.r { background: #a92a40; } .say-v.grade.y { background: #8a6410; }
 .say-v .say-t { flex: 1; font: 400 23px/1.1 var(--disp); } .say-v .say-c { flex: none; font: 400 17px/1.1 var(--disp); white-space: nowrap; } .say-i { font-size: 22px; }
 .panel-body .say-w { margin: 11px 14px 0; font: 700 17px/1.4 var(--font); color: #fff; } .panel-body .say-n { margin: 7px 14px 0; font: 700 15px/1.4 var(--font); color: #b9c4dc; }
-@media (max-width: 370px) { .fs-me span { font-size: 15px; } .fs-ret { display: none; } .panel-body .fs-ask .drill-ask { font-size: 17px; } }
+@media (max-width: 370px) { .fs-seat .fs-chip.fs-chip { font-size: 14px; padding: 0 5px; gap: 3px; } .fs-me span { font-size: 15px; } .fs-ret { display: none; } .panel-body .fs-ask .drill-ask { font-size: 17px; } }
 @media (max-width: 380px) { .say-v .say-t { font-size: 21px; } .say-v .say-c { font-size: 16px; } }
 /* a short table (small phones, or a long coach card): smaller cards, and the two lower seats hold their chips above their heads */
 @container (max-height: 395px) { .fs-face { width: 40px; height: 40px; } .fs-type { font-size: 12px; line-height: 14px; margin-top: 9px; } .fs-seat { transform: translate(-50%, -20px); }
