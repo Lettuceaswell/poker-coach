@@ -22,7 +22,7 @@ export function whySentence({ F, facing, street, pickKey, chosenKey, pot, loss =
       const extra = c === 'r' ? ' Raising only puts in more.' : '';
       if (price && price.w < price.n) return { by: 'price', why: `You win ${price.w}% of the time here. You need ${price.n}% to call.${extra}` };
       if (!river && later < 0) return { by: 'later', why: `You win often enough for this one bet, but more bets are coming and this hand can't pay them.${extra}` };
-      return { by: 'value', why: c === 'r' ? 'Raising risks a lot of chips and gets called when you are beaten.' : 'It is right at the price, and folding comes out a little ahead.' };
+      return { by: 'value', why: c === 'r' ? 'Raising risks a lot of chips and gets called when you are beaten.' : loss >= 1 ? 'The price looks okay, but this hand keeps losing chips after the call.' : 'It is right at the price, and folding comes out a little ahead.' };
     }
     const priceOk = price && price.w > price.n;
     if (p === 'c') {
@@ -34,7 +34,7 @@ export function whySentence({ F, facing, street, pickKey, chosenKey, pot, loss =
       }
       if (priceOk) return { by: 'price', why: `You win ${price.w}% of the time and only need ${price.n}%.${c === 'f' ? ' Folding gives that away.' : ''}` };
       if (!river && later > 0) return { by: 'later', why: `You're a little short on price right now, but this hand wins extra when it improves.` };
-      return { by: 'value', why: 'It is right at the price, and calling comes out a little ahead.' };
+      return { by: 'value', why: loss >= 1 ? 'This hand earns more by staying in than by folding.' : 'It is right at the price, and calling comes out a little ahead.' };
     }
     // pick = raise
     const R = F.vsRaise;
@@ -54,7 +54,7 @@ export function whySentence({ F, facing, street, pickKey, chosenKey, pot, loss =
   if (V && V.worse >= 0.5) return { by: 'callers', why: `${cap(inTen(V.worse))} of the hands that call you are worse than yours. Bet and get paid.` };
   const b = V && size(V.bet) != null ? size(V.bet) : size(pickKey), must = b && pot ? b / (pot + b) : null;
   if (V && must != null && V.foldAll > must) return { by: 'folds', why: `Everyone folds about ${inTen(V.foldAll)}. A bet only needs ${inTen(must)} to make money.` };
-  return { by: 'value', why: V && V.foldAll >= 0.2 && !river ? 'Some players fold now, and you can still improve when they don\'t.' : 'A bet earns a little more than checking here.' };
+  return { by: 'value', why: V && V.foldAll >= 0.2 && !river ? 'Some players fold now, and you can still improve when they don\'t.' : (loss >= 1 ? 'A bet earns more than checking here.' : 'A bet earns a little more than checking here.') };
 }
 function sizeWhy(pickKey, chosenKey, F) {
   const V = F.vsCall || F.vsRaise, value = V && V.worse >= 0.5;

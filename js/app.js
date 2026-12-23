@@ -1693,7 +1693,7 @@ function grade(type, toChips) {
     const heroI = game.players.findIndex(p => p.isHero), S = strategies[game.players.filter(p => !p.out).length];
     const d = S && S.strat ? (() => { try { return preflopDetail(game, heroI, S.strat); } catch (e) { return null; } })() : null;
     rs = preReason(sp, d, S, t, cls === 'g' ? (word === 'Best' ? 'best' : 'fine') : cls === 'r' ? 'mistake' : null);
-    if (rs) chipLine = `<span class="chip-next" data-chip-next>${R.chipPre(rs)}${assisted ? " · Assisted" : ""}</span>`;
+    if (rs) chipLine = `<span class="chip-next" data-chip-next>${R.chipPre(rs, cls === 'g' ? (word === 'Best' ? 'best' : 'fine') : cls === 'r' ? 'mistake' : '')}${assisted ? " · Assisted" : ""}</span>`;
   } else if (brG) {
     rs = brReason(sp, brG);
     if (rs && brG.tier === 'mistake') chipLine = `<span class="chip-next" data-chip-next>${R.chipNext(rs)}${assisted ? " · Assisted" : ""}</span>`;

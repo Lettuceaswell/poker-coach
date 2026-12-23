@@ -2683,3 +2683,4 @@ html.acct-open, html.acct-open body { overflow: hidden; }
   .fs-cards .card { width: 50px; } .fs-cards .card .rk { font-size: 29px; } .fs-cards .card .st { font-size: 23px; } .fs-me { gap: 1px; padding-bottom: 0; } }
 @media (max-height: 760px) { .fs-rib { height: 48px; } .fs-acts .btn { height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .fs-chip.pop, .fs .card.deal { animation: none; } }
+.sc .say-w { margin: 10px 2px 2px; font: 700 17px/1.4 var(--font); color: #fff; } .sc [data-sc-numbers] > summary { min-height: 44px; display: flex; align-items: center; }

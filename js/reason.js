@@ -14,6 +14,7 @@
 //
 // Also: diffLine (Balanced vs table, B-204), withheldNote (B-205), handRecap (B-257), worstStep (B-161), provWords (B-260),
 // followLine (B-237), between (B-217), getStage (the stage number from W2-CLIMB's js/stage.js).
+import { coachSay } from './say.js';
 import { decide, actOf, famOf, sizeWord, sizeOfKey, fracWords, betWords, NAMES, PASSIVE, condOf, prettyCards } from './decider.js';
 import { strengthLabel } from './handclass.js';
 import { ruleBodyHTML, cardLinkHTML } from './rules.js';
@@ -392,9 +393,11 @@ export function alsoFlips(D) {
 }
 export function alsoWords(D) { const a = alsoFlips(D); return a ? ` (also flips: if ${a.cfW}, by ${b1(a.w)} BB)` : ''; }
 // what tipped it (2), the close words (4), or "nothing nearby" (3). kind: 'close' | 'decides' | 'none'
+// a close spot names its two plays: "either is fine" beside a mistake on a third play read as a contradiction (swarm R5)
+const closePair = (D) => `${gerund(D, D.pick)} and ${D.rival ? gerund(D, D.rival) : 'the next play'}`;
 export function decidesShort(D, dc = decidesOf(D)) {
   const F = D.facts || {};
-  if (dc.kind === 'close') { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D).replace(/\s*\([^)]*\)\.$/, '.'); return `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}.${tip && tip !== 'Nothing nearby tips it either way.' ? ` ${tip}` : ''}`; }
+  if (dc.kind === 'close') { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D).replace(/\s*\([^)]*\)\.$/, '.'); return `${cap(closePair(D))} are about even${e != null ? ` (${b1(e)} BB)` : ''}.${tip && tip !== 'Nothing nearby tips it either way.' ? ` ${tip}` : ''}`; }
   if (dc.kind === 'none') return 'Nothing nearby changes this.';
   const t = F.tipped; if (!t || !t.pickCF) return dc.card;
   return `Flips if ${rowWords(D, t).cfW}: ${actOf(t.pickCF, D.facing)}${alsoWords(D)}.`; /* L4 (s40): the decides line says flips if */
@@ -402,7 +405,7 @@ export function decidesShort(D, dc = decidesOf(D)) {
 export function decidesOf(D) {
   const F = D.facts; if (!F) return null;
   const P = gerund(D, D.pick), Rv = D.rival ? gerund(D, D.rival) : 'the other play';
-  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D); return { kind: 'close', head: 'Close', text: `Either is fine${e != null ? ` (${b1(e)} BB)` : ''}: ${closeWhy(D, Rv)}.${tip && tip !== 'Nothing nearby tips it either way.' ? ` ${tip}` : ''}` }; } /* L4: with a tip the header already names both plays; one line less */
+  if (F.close) { const e = F.edgeBB != null ? F.edgeBB : D.edgeBB, tip = closeTip(D); return { kind: 'close', head: 'Close', text: `${cap(closePair(D))} are about even${e != null ? ` (${b1(e)} BB)` : ''}: ${closeWhy(D, Rv)}.${tip && tip !== 'Nothing nearby tips it either way.' ? ` ${tip}` : ''}` }; } /* L4: with a tip the header already names both plays; one line less */
   const t = F.tipped;
   if (t && !F.real && t.flips && t.pickCF && famOf(t.pickCF) !== famOf(D.pick.key) && t.id === 'hand') // B-274: the engine's hand flip argues with the hand held as a rule; name it, no boundary
     return { kind: 'decides', head: 'Decides it', id: t.id, noun: cap(inputNoun(D, t.id)), card: 'A different hand changes the play; see More for the hands we tried.', text: `${cap(inputNoun(D, t.id))}. Now ${prettyCards(noDot(t.now))}; a different hand changes the play.` };
@@ -454,7 +457,7 @@ export function closeTip(D) {
   return `It tips to ${toA} if ${cfW}${why ? ` (${why.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())})` : ''}.`;
 }
 function factsNext(D) {
-  if (D.facts.close) return 'Close: either play is fine here.'; /* the Close row above already says what tips it */
+  if (D.facts.close) return `Close: ${closePair(D)} are about even here.`; /* the Close row above already says what tips it */
   return postNext(D);
 }
 // the read in words with facts (B-270): an unsure read shows its split and whether the answer holds or flips on it
@@ -861,6 +864,14 @@ const costHTML = (cost) => { const m = /^(\S+ BB|within \S+ BB)\s*(.*)$/.exec(co
 const NORMAL_STATE = /^Graded and counted/;
 // swing 6: the run and today's count ride inside the verdict bar (a row of their own pushed the rule card under Next)
 export const streakChip = (n) => `<small class="sc-streak" data-streak="${n}"><span aria-hidden="true">🔥</span> ${n} right in a row</small>`;
+// the coach's one sentence at the live table and in hand review: the same voice as the drills (js/say.js), from the numbers this spot has
+function sayLive(D, tier) {
+  const F = D.facts || { win: D.win, need: D.facing ? D.need : null }, loss = D.lossBB != null ? D.lossBB : 0;
+  const t = tier === 'big' || tier === 'mistake' ? 'mistake' : D.chosen.key === D.pick.key ? 'best' : 'good';
+  if (t === 'good' && loss < -0.05) return null; // his play paid more on our read: the old note says it
+  const s = coachSay({ F, facing: D.facing, street: D.street, pickKey: D.pick.key, chosenKey: D.chosen.key, tier: t, loss, pot: D.potBB || null });
+  return { why: s.why, by: s.by, lead: t === 'mistake' ? s.title : '' };
+}
 export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, whyAttrs = '', cards = null, streak = null } = {}) {
   if (!r) return '';
   const D = r.decider || null;
@@ -893,6 +904,7 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // a verdict with nuance the bar can't carry (his row pays more on our read) keeps its sentence; a stored record keeps it too
   const nuance = acted && r.verdict && (!D || (D.lossBB != null && D.lossBB < -0.05)) ? `<p class="sc-note" data-verdict-line>${escH(r.verdict)}</p>` : '';
   // slot 3: the why rows (R6, R7)
+  const said = acted && D && D.kind === 'post' && D.chosen && !toss && !dep && ['right', 'fine', 'mistake', 'big'].includes(tier) ? sayLive(D, tier) : null;
   const why = D ? `<div class="sc-why why-reason" data-reason ${whyAttrs}>${whyRows(D, r, cards)}</div>`
     : `<p class="why-reason" data-reason>${escH(r.line)} <em class="prov-tag" data-prov>${escH(r.prov)}</em></p>`;
   // slot 5: the rest, one tap away (R11). A state that isn't the normal one is news, so it stays visible.
@@ -903,10 +915,11 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
   // swing 3 (Duolingo's "N in a row"): a run of right answers is named beside the verdict. streak = null: drill-coach landReveal counts
   const run = acted && streak != null && streak >= 2 && (tier === 'right' || tier === 'fine') ? streakChip(streak) : '';
   const tierHTML = `${T.word}${tier === 'pick' && pickWord ? `: <strong>${escH(pickWord)}</strong>` : ''}${run}`;
-  return `<section class="why-head sc" data-why-head data-tier="${tier}"${streak != null ? ' data-streak-own' : ''}>` + bar.replace('__TIER__', tierHTML) + assisted + vs + nuance
+  return `<section class="why-head sc" data-why-head data-tier="${tier}"${streak != null ? ' data-streak-own' : ''}>` + bar.replace('__TIER__', tierHTML) + assisted + (said ? '' : vs) + (said ? '' : nuance)
     + (odd ? `<p class="sc-state" data-why-state>${escH(state)}</p>` : '')
-    + why + ruleCardHTML(r, acted, D ? r.prov : '')
-    + (extra ? `<details class="sc-extra" data-sc-extra><summary>How this is graded</summary>${extra}</details>` : '')
+    + (said ? `<p class="say-w" data-say-why data-by="${said.by}">${said.lead ? `<b>${escH(said.lead)}.</b> ` : ''}${escH(said.why)}</p>` : '')
+    + (said ? `<details class="sc-extra" data-sc-numbers><summary>See the numbers</summary>${vs}${why}${ruleCardHTML(r, acted, D ? r.prov : '')}${extra}</details>` : why + ruleCardHTML(r, acted, D ? r.prov : ''))
+    + (extra && !said ? `<details class="sc-extra" data-sc-extra><summary>How this is graded</summary>${extra}</details>` : '')
     + `</section>`;
 }
 // cards: Concepts card ids for the ideas the details use (HEAL W2-WIRE: rangeadv, shape, combos), one tap away at the bottom
@@ -924,8 +937,12 @@ export const chipNext = (r) => {
 };
 // the preflop chip line (B-245), one short line under the grade chip, action first: "Fold: a weak offsuit ace, button, vs a raise"
 const SIT_SHORT = { 'first in': 'first in', 'vs open': 'vs a raise', 'vs limpers': 'vs limpers', 'vs 3-bet': 'vs a re-raise', 'vs 4-bet+': 'vs a 4-bet' };
-export const chipPre = (r) => { const D = r && r.decider; if (!D || D.kind !== 'pre') return chipNext(r);
-  return `${cap(D.pick.act || 'fold')}: ${D.hand.group}, ${String(D.seat).replace(/^the /, '')}, ${SIT_SHORT[D.sit] || D.sit}`; };
+export const chipPre = (r, tier = '') => { const D = r && r.decider; if (!D || D.kind !== 'pre') return chipNext(r);
+  // B-287: the chip above it already graded his play, so this line never names a different play beside a green grade
+  const spot = `${D.hand.group}, ${String(D.seat).replace(/^the /, '')}, ${SIT_SHORT[D.sit] || D.sit}`, moved = D.chosen && D.chosen.t !== D.pick.t;
+  if (moved && (tier === 'best' || tier === 'fine')) return `${cap(D.chosen.act || 'fold')} or ${D.pick.act || 'fold'}, both good: ${spot}`;
+  if (D.chosen && !moved && tier === 'mistake') return cap(spot); // two sources disagree: no advice line
+  return `${cap(D.pick.act || 'fold')}: ${spot}`; };
 
 
 // READING.md Wave 3: before he acts, the coach picks what to look at (Levi 2026-12-15: "I don't know what to look at"). Two facts he

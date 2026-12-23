@@ -43,7 +43,7 @@ for (const sp of fxSpots) {
   const realFlip = t && t.flips && famOf(t.pickCF) !== famOf(sp.pick) && D.flip;
   if (F.close) {
     ok(!P, 'close', `${L}: a close spot prints a DO rule: ${r.next}`);
-    ok(/^Close:/.test(r.next) && /either is fine \([\d.]+ BB\)/.test(r.line) && !/unless/.test(r.next), 'close', `${L}: close words missing: ${r.line} | ${r.next}`);
+    ok(/^Close:/.test(r.next) && / are about even \([\d.]+ BB\)/.test(r.line) && !/unless/.test(r.next), 'close', `${L}: close words missing: ${r.line} | ${r.next}`);
     ok(!/BUT IF|UNLESS|\bDO\b/.test(strip(headHTML(r, { g: { label: 'Best', cls: 'g' } }))), 'close', `${L}: close card shows DO/BUT IF`);
     ok(!/worth about [\d.]+ BB more/.test(r.line), 'close', `${L}: close line repeats the edge: ${r.line}`);
   } else if (realFlip) {

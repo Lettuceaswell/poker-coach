@@ -37,8 +37,8 @@ if (s0) {
     await p.click('.drill-acts button:not([disabled])'); await sleep(900);
     moved = await p.evaluate(async (L0) => (await import('./js/rating.js')).load().log.length > L0, L0);
   }
-  const vis = await p.evaluate(() => { const e = document.querySelector('[data-chase]'); if (!e) return false; const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && !!e.closest('.drill-next-bar'); });
-  ok(vis, 'on the reveal the strip sits in the pinned Next bar, on screen');
+  const vis = await p.evaluate(() => { const e = document.querySelector('[data-chase]'); if (!e) return false; const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && !!e.closest('.drill-next-bar, .fs-top'); });
+  ok(vis, 'on the reveal the strip is pinned (top bar or Next bar), on screen');
   const mv = await p.evaluate(async (L0) => { const l = (await import('./js/rating.js')).load().log.slice(L0).filter(x => x.track === 'table'); return l.length ? { r0: l[0].r0, r1: l[l.length - 1].r1 } : null; }, L0);
   const s1 = await S();
   if (mv) ok(s1 && (s1.passed || Math.abs(s1.gap - Math.max(0, Math.round(s1.to - mv.r1))) <= 1), `a rated answer moves the gap by the log's move (${Math.round(mv.r0)} → ${Math.round(mv.r1)}, gap ${s1 && s1.gap})`);
