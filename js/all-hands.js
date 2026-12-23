@@ -20,6 +20,7 @@
 //   netSummary(mode, {days})  {hands, net, mistakes...} over stored hands, for Stats (B-041)
 // Balanced = the solver's equilibrium (rec.mix, rec.grade/gcls on 6-max and ClubWPT preflop). vs this table = the pool model
 // (ClubWPT postflop rec.br, ClubWPT preflop rec.pool). No aggregate here ever adds one kind into the other.
+import * as G from './grade.js';
 import * as H from './history.js';
 import * as CLUB from './club-store.js';
 import * as CP from './club-post.js';
@@ -84,12 +85,12 @@ export function gradeOf(d) {
   const ungraded = !balanced && !table;
   return { balanced, table, ungraded, likely: ungraded && likelyRaw(d) };
 }
-// HEAL B-119: a red Balanced chip on a spot the solver only estimated (not exact/solved: the 8-max placeholder rows, an approximate
-// spot) is not a priced grade, but the replay shows it red, so the Hands row, the Mistakes filter and Clean read it as a likely
-// mistake too (one predicate for all three; no BB is claimed).
-const roughRed = (d) => !d.assisted && !d.unreached && d.gcls === 'r' && d.mix && d.mix.length && !(d.mode === 'clubwpt' && d.street && d.street !== 'preflop');
+// 2026-12-22 (was HEAL B-119): a rough answer never makes a mistake (grade.js roughRecord), so an old red grade on a rough spot no longer
+// reads as one; only a choice every chart rules out (rec.plain) still does. The replay chip follows the same rule (grade.js recordGrade).
+const roughRed = (d) => !d.assisted && !d.unreached && d.gcls === 'r' && !!d.plain && !!(d.mix && d.mix.length);
 function likelyRaw(d) {
   if (roughRed(d)) return true;
+  if (!Number.isFinite(d.eq) || !Number.isFinite(d.need)) return false;
   if (!d.facing || d.need == null || d.eq == null || d.chosen === 'f') return false;
   const top = balancedTop(d);
   return !!top && top.t === 'f' && top.freq >= LIKELY_TOP && d.eq < d.need * LIKELY_EQ_SHARE;
@@ -189,10 +190,27 @@ export function costLineHTML(d) {
 // B-019 chip: red-outlined "Likely mistake vs price", no BB claimed
 export function likelyHTML(d) {
   if (!likelyMistake(d)) return '';
-  const top = balancedTop(d);
-  return `<span class="ah-likely" data-likely title="Not graded: Balanced folds ${Math.round(top.freq * 100)}%, your equity ${Math.round(d.eq * 100)}% against a price of ${Math.round(d.need * 100)}%. No BB price.">Likely mistake vs price</span>`;
+  return `<span class="ah-likely" data-likely title="${likelyText(d)}">${roughRed(d) ? 'Wrong by any answer' : 'Likely mistake vs price'}</span>`;
 }
 export function likelyText(d) {
-  const top = balancedTop(d);
-  return `Not graded (no table answer was ready), but Balanced folds ${Math.round(top.freq * 100)}% here and your equity was ${Math.round(d.eq * 100)}% against a price of ${Math.round(d.need * 100)}%. Likely a mistake; no BB price is claimed.`;
+  const top = balancedTop(d), does = top.t === 'f' ? 'folds' : top.t === 'r' ? 'raises' : d.facing || d.street === 'preflop' ? 'calls' : 'checks', q = Math.round(top.freq * 100);
+  if (roughRed(d)) return `This spot is only a rough match, but every answer we have ${does} here (${q}%). Wrong by any of them; no BB price is claimed.`;
+  const price = Number.isFinite(d.eq) && Number.isFinite(d.need) ? ` and your equity was ${Math.round(d.eq * 100)}% against a price of ${Math.round(d.need * 100)}%` : '';
+  return `Not graded (no table answer was ready), but Balanced ${does} ${q}% here${price}. Likely a mistake; no BB price is claimed.`;
 }
+
+// ---- the hand recap (reason.js handRecap): one stored choice as a step, the same for the live end-of-hand line and the replay.
+// pending = its table answer is still being worked out right now (only the running app knows).
+export const actWord = (d) => (d.chosen === 'f' ? 'fold' : d.chosen === 'r' ? (d.facing || d.street === 'preflop' ? 'raise' : 'bet') : d.facing ? 'call' : 'check');
+export function recapStep(d, pending = false) {
+  const s = { street: d.street, act: actWord(d), state: 'none', tier: null, lossBB: null, side: d.side || null };
+  if (pending) return { ...s, state: 'pending' };
+  if (d.plain && d.gcls === 'r') return { ...s, state: 'graded', tier: 'mistake' };
+  const g = gradeOf(d), x = g.table || g.balanced;
+  if (!x || x.cls === 'n' || d.unreached) return s;
+  if (d.br) return { ...s, state: 'graded', tier: d.br.tier === 'mistake' ? 'mistake' : 'fine', lossBB: d.br.lossBB };
+  return { ...s, state: 'graded', tier: x.mistake ? 'mistake' : 'fine', lossBB: x.bb };
+}
+export const recapSteps = (h, isPending = () => false) => [...(h.gaps || []).map(g => ({ ...g, state: 'none', tier: null })), ...(h.decisions || []).filter(d => !d.assisted && !d.auto).map(d => recapStep(d, isPending(d)))];
+// every choice of his in the hand was graded and none was a mistake: the only hand that may be called "the cards"
+export const allCards = (h) => { const st = recapSteps(h); return !!st.length && st.every(s => s.state === 'graded' && s.tier !== 'mistake'); };

@@ -661,18 +661,47 @@ export function withheldNote({ toCall = 0, price = null, nPlayers = 2, why = '' 
   return { act: 'check', text: `No table answer here${w}. With no bet to you${nPlayers >= 3 ? ' and several players in' : ''}, check unless you hold a strong hand.` };
 }
 
-// ---- B-257: "You lost 100 BB" says which choices cost it. steps: [{street, act, tier, lossBB}] (his graded steps this hand)
+// ---- B-257: "You lost 100 BB" says which choices cost it. steps = his own (unassisted) choices this hand:
+//   [{street, act, state, tier, lossBB, side}]  state: 'graded' | 'pending' (the answer is still being worked out) | 'none' (no trusted answer);
+//   without a state a step is graded when it has a tier. side = trust-gate.js sideJudge (a withheld answer judged on the price or a bound).
+// One rule for every place that shows it: "the cards" is said ONLY when every choice was graded and none was a mistake.
+const pcE = (x) => (x > 0 && x < 0.01 ? 'under 1' : String(pc(x))) + '%';
+export const sideLabel = (j) => (j.verdict === 'miss' ? (j.kind === 'price' ? `By the price: ${j.say}` : `${cap(j.say)} was better`) : j.verdict === 'close' ? 'By the price: close' : j.kind === 'price' ? 'By the price: fine' : 'Looks fine');
+export function sideLine(j) {
+  if (j.kind === 'price') { const n = `you win ${pcE(j.eq)}, you need ${pcE(j.need)}`; return j.verdict === 'miss' ? `${cap(j.say)} there: ${n}.` : j.verdict === 'close' ? `Close: ${n}.` : j.say === 'call' && j.alt === 'raise' ? `Calling beat folding: ${n}. We can't say if a raise was better.` : `Right by the price: ${n}.`; }
+  return j.verdict === 'miss' ? `Call there: folding gave up about ${b1(j.bb)} BB ${ON_AVG}.` : `${j.alt === 'raise' ? 'Raising' : 'Betting'} would add little here, even on our most generous numbers.`;
+}
 export function handRecap(steps, netBB) {
-  const miss = (steps || []).filter(s => s && s.tier === 'mistake' && s.lossBB > 0.05);
-  const name = (s) => `${s.street} ${s.act}`;
-  const unpriced = (steps || []).filter(s => s && s.tier === 'mistake' && !(s.lossBB > 0.05));
-  if (!miss.length && unpriced.length) return { short: netBB < 0 ? 'Mistake, no BB price' : '', long: `${unpriced.length > 1 ? `${unpriced.length} choices were` : 'One choice was'} a mistake with no BB price (marked below); the money lost is not priced.` };
-  if (!miss.length) return { short: netBB < 0 && (steps || []).length ? 'No graded mistakes: the cards' : '', long: netBB < 0 && (steps || []).length ? `Every graded choice this hand was fine: the loss was the cards, not your play.` : '' };
-  const first = miss[0], tot = miss.reduce((a, s) => a + s.lossBB, 0);
-  return {
-    short: `Mistake: ${name(first)} −${b1(first.lossBB)} BB avg${miss.length > 1 ? ` +${miss.length - 1}` : ''}`,
-    long: `The choices that cost you: ${miss.map(s => `${name(s)} (about ${b1(s.lossBB)} BB ${ON_AVG})`).join(', ')}. The first mistake was the ${name(first)}. Together about ${b1(tot)} BB ${ON_AVG}; the rest was the cards.`,
-  };
+  const all = (steps || []).filter(Boolean), lost = netBB < 0;
+  const stateOf = (s) => s.state || (s.tier ? 'graded' : 'none'), name = (s) => `${s.street} ${s.act}`;
+  const list = (ys) => { const xs = [...new Set(ys)]; return (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`); };
+  const bad = all.filter(s => stateOf(s) === 'graded' && s.tier === 'mistake');
+  const miss = bad.filter(s => s.lossBB > 0.05), unpriced = bad.filter(s => !(s.lossBB > 0.05));
+  const open = all.filter(s => stateOf(s) !== 'graded'), pend = open.filter(s => stateOf(s) === 'pending');
+  const side = open.filter(s => stateOf(s) === 'none' && s.side), sMiss = side.filter(s => s.side.verdict === 'miss'), sOk = side.filter(s => s.side.verdict !== 'miss');
+  const none = open.filter(s => stateOf(s) === 'none' && !s.side);
+  const pick = (xs) => [...xs].reverse().find(s => s.act !== 'check') || xs.at(-1); // the latest choice that put money in or gave up, else the latest
+  const sideLong = (s) => `${cap(name(s))}: ${sideLine(s.side)}`;
+  const tail = [ // what is not known, in plain words
+    ...sMiss.map(sideLong), pend.length ? `Still checking your ${list(pend.map(name))}.` : '', none.length ? `We can't judge your ${list(none.map(name))}: no answer we trust there.` : '',
+    ...sOk.map(sideLong), side.length ? 'A judgement like that does not count in your record.' : ''].filter(Boolean).join(' ');
+  if (bad.length) {
+    const first = miss[0] || unpriced[0], tot = miss.reduce((a, s) => a + s.lossBB, 0), more = bad.length + sMiss.length - 1;
+    const plain = unpriced.length ? `${miss.length ? 'Also a mistake, with no BB price' : `Mistake${unpriced.length > 1 ? 's' : ''} with no BB price`}: ${list(unpriced.map(name))}.` : '';
+    return {
+      short: miss.length ? `Mistake: ${name(first)} −${b1(first.lossBB)} BB avg${more ? ` +${more}` : ''}` : `Mistake: ${name(first)}${more ? ` +${more}` : ', no BB price'}`,
+      long: [miss.length ? `The choices that cost you: ${miss.map(s => `${name(s)} (about ${b1(s.lossBB)} BB ${ON_AVG})`).join(', ')}.${miss.length > 1 ? ` The first mistake was the ${name(first)}.` : ''} Together about ${b1(tot)} BB ${ON_AVG}${open.length || unpriced.length || !lost ? '.' : '; the rest was the cards.'}` : '', plain, tail].filter(Boolean).join(' '),
+    };
+  }
+  if (sMiss.length) {
+    const s = pick(sMiss), j = s.side, more = sMiss.length > 1 ? ` +${sMiss.length - 1}` : '';
+    return { short: j.kind === 'price' ? `${cap(j.say)} ${s.street}: you win ${pcE(j.eq)}, need ${pcE(j.need)}${more}` : `${cap(s.street)} ${s.act}: calling was better${more}`, long: tail };
+  }
+  if (!lost || !all.length) return { short: '', long: '' };
+  if (pend.length) return { short: `Still checking your ${name(pick(pend))}`, long: tail };
+  if (none.length) return { short: `Can't judge your ${name(pick(none))}`, long: tail };
+  if (sOk.length) return { short: `${cap(name(pick(sOk)))}: ${pick(sOk).side.kind === 'price' ? (pick(sOk).side.verdict === 'close' ? 'close to the price' : 'fine by the price') : 'looks fine'}`, long: tail };
+  return { short: 'No mistakes: the cards', long: 'Every choice you made this hand was graded, and none was a mistake: the loss was the cards, not your play.' };
 }
 // ---- B-161: the orbit's worst priced decision. records: [{h, d, i}] -> the one with the biggest BB loss on the one scale
 export function worstStep(items, lossOf) {

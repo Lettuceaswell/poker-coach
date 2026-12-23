@@ -17,6 +17,7 @@
 // A withheld answer facing a bet on the turn or river is still graded, two-sided, on price: gradeWithheld() compares hero's chance to
 // win against the hands that act this way (answer.price.eq) with the price (answer.price.need). A fold far above the price is a miss,
 // exactly like a call far below it (a gate that can only say "right" for folding trains folding).
+import { fineBar } from './grade.js';
 export const PRICE_MARGIN = 0.10; // ten points either side of the price is "close" (not graded either way)
 
 const kind = (pick) => String(pick || '').split(':')[0];
@@ -64,4 +65,34 @@ export function gateOf(answer, { street, toCall, nPlayers }) {
   const withheld = answer ? untrustedPick({ street, toCall, nPlayers, pick: answer.pick, answer, reason: answer.reason }) : null;
   return { withheld, twoSided: !!(withheld && toCall > 0 && (street === 'turn' || street === 'river') && answer && answer.price),
     price: answer ? answer.price || null : null };
+}
+
+// ---- The side judgement (2026-12-22): what can still be said honestly when the table answer is withheld, so the app does not let him off.
+// Never a vs-this-table grade and never in the record: it is stored apart (rec.side) and labelled by its own kind.
+//   kind 'price': a call or a fold against the price (answer.price), outside PRICE_MARGIN. On the flop and turn a call under the price is
+//     only named when the engine's own call value is not a gain either (later streets can pay for a draw), and a flop fold over the price is
+//     not named (his win chance there is before two more bets). Raises are never judged on price: folds are not in it.
+//   kind 'bound': the withheld pick is a bet or raise the model is known to overrate (C5, C8, B-238), and passing gives up no more than the
+//     Fine bar even on those kind numbers, so passing is fine; or he folded where the call alone, which the gate does trust, wins clearly.
+// -> null | { kind, verdict: 'miss' | 'fine' | 'close', say: 'fold' | 'call' | null, alt: the withheld play, eq, need, bb }
+export function sideJudge({ street, toCall, nPlayers, answer, chosen, pot, hclass = null }) {
+  if (!answer || !answer.options) return null;
+  const c = kind(chosen), P = answer.options.find(o => o.key === answer.pick), call = answer.options.find(o => o.key === 'call');
+  const mine = answer.options.find(o => o.key === c);
+  const why = untrustedPick({ street, toCall, nPlayers, pick: answer.pick, answer, reason: answer.reason, hclass });
+  if (!why || !P || !(c === 'fold' || c === 'call' || c === 'check')) return null;
+  const bar = fineBar(pot), callOk = !!call && !untrustedPick({ street, toCall, nPlayers, pick: 'call', answer: null });
+  const p = answer.price, alt = kind(answer.pick); // the withheld play, which stays unjudged
+  if (toCall > 0 && p && Number.isFinite(p.eq) && Number.isFinite(p.need)) {
+    const out = { kind: 'price', eq: p.eq, need: p.need, bb: null }, under = p.eq <= p.need - PRICE_MARGIN, over = p.eq >= p.need + PRICE_MARGIN;
+    if (under && c === 'call' && !(callOk && street !== 'river' && call.bb > 0)) return { ...out, verdict: 'miss', say: 'fold' };
+    if (under && c === 'fold' && !(callOk && call.bb > bar)) return { ...out, verdict: 'fine', say: 'fold' };
+    if (over && c === 'call' && !(callOk && call.bb < -bar)) return { ...out, verdict: 'fine', say: 'call', ...(alt === 'raise' ? { alt } : {}) };
+    if (over && c === 'fold' && street !== 'flop') return { ...out, verdict: 'miss', say: 'call' };
+    if (!under && !over && street === 'river') return { ...out, verdict: 'close', say: null };
+  }
+  if (callOk && c === 'fold' && call.bb > bar && call.lo > 0) return { kind: 'bound', verdict: 'miss', say: 'call', bb: +call.bb.toFixed(1) };
+  const overrated = nPlayers >= 3 || /calls too much/.test(why);
+  if (overrated && mine && /^(bet|raise)/.test(answer.pick) && P.bb - mine.bb <= bar) return { kind: 'bound', verdict: 'fine', say: null, alt, bb: +Math.max(0, P.bb - mine.bb).toFixed(1) };
+  return null;
 }

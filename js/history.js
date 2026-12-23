@@ -46,6 +46,8 @@ let cur = null;
 export const SIT_GAP = 30 * 60e3, MS_CAP = 120000;
 let turnT0 = 0;
 export function turnStart() { turnT0 = Date.now(); }
+// a choice of his the coach has no answer for (no chart row, answers still loading): kept as {street, act}, so no recap reads a hand as fully graded
+export function noteUngraded(gap) { if (cur) (cur.gaps ||= []).push(gap); }
 
 // mode 'clubwpt': the hand, its decisions, leaks and chances go to the ClubWPT stores (club-store.js, chances.js); default = 6-max
 export function beginHand(game, mode) {

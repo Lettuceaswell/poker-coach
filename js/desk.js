@@ -186,6 +186,8 @@ export function installDesk(ctx) {
 
   return {
     sync,
+    // a late answer graded the spot he just played: the kept result follows it
+    regraded(gradedHtml) { if (last) { last.graded = gradedHtml; rSig = ''; if (on()) sync(); } },
     // called as he acts: keeps the detail of the spot he just played (the live DOM nulls the spot straight after)
     decided(detail, gradedHtml) {
       if (!on()) return;
