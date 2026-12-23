@@ -68,7 +68,6 @@ for (const k of Object.keys(mem)) delete mem[k];
 // 3. schedule and meters
 const d0 = 20000;
 ok(C.planSession().kind === 'learn', 'first visit teaches new ideas');
-ok(C.menuLine(d0).startsWith('Start'), 'menu line before anything is learned: ' + C.menuLine(d0));
 let e = C.record('mdf', 'what', true, { sweep: true }, d0); ok(e.step === 2 && e.due === d0 + 7, 'quick check right: a week out');
 e = C.record('ev', 'what', false, { sweep: true }, d0); ok(e.step === 0 && e.due === d0 + 1, 'miss: tomorrow');
 ok(Math.abs(C.recall(C.items()['mdf:what'], d0 + 7) - 0.9) < 1e-9, 'recall reads 90 percent on the due day');
@@ -93,10 +92,8 @@ if (!process.argv.includes('--no-browser')) {
   await ctx.addInitScript(seedScript(4242));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', x => errs.push(x.message)); p.setDefaultTimeout(8000);
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeConcepts');
-  const vis = await p.evaluate(() => { const r = document.getElementById('modeConcepts').getBoundingClientRect(); return { shown: r.width > 100 && r.height > 40, sub: document.getElementById('conceptSub')?.textContent || '' }; });
-  ok(vis.shown, 'home: Concepts tile is visible'); ok(/Start/.test(vis.sub), 'home line: ' + vis.sub);
-  const crawl = await p.evaluate(() => [...document.querySelectorAll('#menu button')].slice(0, 13).map(b => b.id).join());
-  ok(!crawl.includes('modeConcepts'), 'Concepts sits after the first 13 home buttons in DOM (frozen crawl order)');
+  await p.click('#menuAllBtn'); await sleep(450); await p.click('#menuLook'); await sleep(700);
+  ok(await p.isVisible('#panelBody #modeConcepts'), 'Look it up: the Ideas row is there'); await p.click('#panelClose'); await sleep(400);
   await p.click('#modeConcepts'); await p.waitForSelector('#panelBody .cc-start');
   if (shots) await p.screenshot({ path: path.join(shots, 'concepts-first.png') });
   await p.click('#panelBody [data-start="learn"]');
@@ -120,7 +117,7 @@ if (!process.argv.includes('--no-browser')) {
   const store = await p.evaluate(() => JSON.parse(localStorage.getItem('pc-concepts-v1')));
   ok(store.swept && Object.keys(store.items).length === 4, 'store: 4 what-cards recorded');
   await p.click('#panelBody .drill-next');
-  ok(/review|new|Nothing due/.test(await p.textContent('#panelBody .cc-lead')), 'after the check, home offers review');
+  ok(/review|new|idea/i.test(await p.textContent('#panelBody .cc-lead')), 'after the check, home offers review');
   await p.click('#panelBody [data-cid="equity"]'); ok(await p.isHidden('#panelBody .cc-reveal'), 'a met idea: the page hides the answer first');
   await p.click('#panelBody .reveal'); ok(/Use it at the table/.test(await p.textContent('#panelBody .cc-reveal')) && !!(await p.$('#panelBody [data-door]')), 'reveal shows use it at the table and the next idea');
   await p.click('#panelBack'); await p.click('#panelBody [data-cid="position"]'); ok(!(await p.isHidden('#panelBody .cc-reveal')) && !(await p.$('#panelBody .reveal')), 'a new idea opens taught, not quizzed (B-084)');
@@ -129,12 +126,11 @@ if (!process.argv.includes('--no-browser')) {
   const cell = await p.$('#panelBody tbody tr:nth-child(3) td:nth-child(3) .cc-cell'); await cell.click();
   ok((await cell.textContent()) === '67', 'anchor table: half pot must defend 67');
   await p.click('#panelClose'); await sleep(200);
-  ok(!/^Start/.test(await p.textContent('#conceptSub')), 'home line updates after the first ideas');
   // desktop nav
   const d = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const dp = await d.newPage(); dp.on('pageerror', x => errs.push(x.message));
-  await dp.goto(srv.origin + '/'); await dp.waitForSelector('#modeConcepts', { state: 'attached' }); await sleep(800);
-  const nav = await dp.$('#console [data-click="modeConcepts"]') || await dp.$('[data-go="concepts"]'); ok(!!nav, 'desktop nav has Concepts'); /* v17-console: the console's tool row (the old rail is gone on Home) */
-  if (nav) { await nav.click(); await sleep(400); ok(/Concepts/.test(await dp.textContent('#panelTitle')), 'desktop nav opens Concepts'); }
+  await dp.goto(srv.origin + '/'); await sleep(1200);
+  const nav = await dp.$('#console [data-route="look"]'); ok(!!nav, 'desktop nav has Look it up');
+  if (nav) { await nav.click(); await sleep(700); await dp.evaluate(() => document.querySelector('#panelBody #modeConcepts').click()); await sleep(500); ok(/Concepts/.test(await dp.textContent('#panelTitle')), 'desktop: Look it up > Ideas opens Concepts'); }
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
   await browser.close(); srv.close();
 }

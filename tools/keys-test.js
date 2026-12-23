@@ -10,7 +10,7 @@ const shots = arg('--shots', path.join(here, '../shots/keys')); fs.mkdirSync(sho
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails++; };
 const srv = await startServer(path.join(here, '..')), b = await launch(); homeAll(b);
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
-await ctx.addInitScript(seedScript(42)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after', orbitReview: false, calibration: false }));
+await ctx.addInitScript(seedScript(42)); await ctx.addInitScript(settingsScript({ speed: 'fast', table: '6max', seats: 6, coach: 'after', orbitReview: false, calibration: false }));
 const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(srv.origin + '/'); await p.waitForSelector('#modeCash');
 const on = (sel) => p.evaluate((s) => !!document.querySelector(s), sel);

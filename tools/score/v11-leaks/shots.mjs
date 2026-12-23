@@ -68,7 +68,7 @@ for (const [name, f] of Object.entries(files)) {
   await sleep(1200); await shot('home');
   console.log(`  ${name} home card: ${(await app.page.evaluate(() => { const g = document.querySelector('#clubHome .cl-goal'); const h = document.getElementById('leakHead'); return (g ? g.innerText : '(no goal)') + ' | leak card: ' + (h ? h.textContent : ''); })).replace(/\s+/g, ' ')}`);
   await app.page.evaluate(() => { const b = document.getElementById('menuLeaks'); b && b.scrollIntoView({ block: 'center' }); }); await shot('home-leak-card');
-  await app.page.click('#menuLeaks').catch(async () => { await app.page.evaluate(() => document.getElementById('menuLeaks').click()); });
+  await app.page.click('#menuLeaks').catch(async () => { await app.page.evaluate(() => window.__poker.go('leaks')); });
   await sleep(900); await shot('leaks');
   console.log(`  ${name} leaks panel: ${(await app.page.evaluate(() => { const s = document.querySelector('.wl-sent'), a = document.querySelector('[data-drill-name]'); return (s ? s.innerText : '(none)') + ' | ' + (a ? a.innerText : 'no drill line'); })).replace(/\s+/g, ' ')}`);
   await app.page.evaluate(() => window.__poker && window.__poker.openProgress ? window.__poker.openProgress() : null).catch(() => {});

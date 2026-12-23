@@ -62,7 +62,7 @@ if (PART === 'b' || PART === 'all') {
   const init = `if(!localStorage.getItem('poker-coach-progress-v1'))localStorage.setItem('poker-coach-progress-v1',JSON.stringify({sessions:${JSON.stringify(sessions)}}));if(!localStorage.getItem('poker-coach-history-v1'))localStorage.setItem('poker-coach-history-v1',JSON.stringify(${JSON.stringify(hist)}));`;
   for (const look of (arg('--looks', 'one')).split(',')) for (const [btn, nm] of [['#menuProgress', 'progress'], ['#menuLeaks', 'leaks']]) {
     const p = await mk({ look, speed: 'fast', seats: 6, coach: 'after' }, 7, init);
-    await p.evaluate((b) => document.querySelector(b).click(), btn); await sleep(500);
+    await p.click(btn); await sleep(700);
     const list = await p.evaluate(GOLD), neutral = list.filter(x => !x.earned);
     await p.screenshot({ path: path.join(shots, `b-${look}-${nm}.png`) });
     console.log(`  ${look}/${nm}: ${list.length} gold elements: ${list.map(x => `${x.tag}.${x.cls.split(' ')[0]}[${x.how}]${x.earned ? '*' : ''} ${x.col} "${x.txt}"`).join(' | ') || 'none'}`);

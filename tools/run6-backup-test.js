@@ -1,6 +1,7 @@
 // Back up / Restore test. node tools/run6-backup-test.js [--shots dir]
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath } from 'url';
 import { makeBackup, validateBackup, applyBackup, fileName, hasPlayData, checkStore, repairStores } from '../js/backup.js';
+import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep, seedScript } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/backup'); fs.mkdirSync(shots, { recursive: true });
@@ -52,7 +53,7 @@ ok(fileName(new Date(2026, 11, 1, 15, 7)) === 'poker-coach-backup-2026-12-01-150
   ok(m.getItem('pc-chances-v1') === null && m.getItem('pc-chances-v1-corrupt') === '"junk"' && rep.length === 2, 'B-002 an unfixable store is reset alone (raw copy kept)');
   const again = repairStores(m); ok(again.length === 0, 'B-002 repair is idempotent'); }
 // ---- browser ----
-const srv = await startServer(path.join(here, '..')), br = await launch();
+const srv = await startServer(path.join(here, '..')), br = homeAll(await launch());
 const ctx = await br.newContext({ viewport: { width: 430, height: 932 }, acceptDownloads: true });
 await ctx.addInitScript(seedScript(7));
 await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); const j = (o) => JSON.stringify(o);

@@ -171,10 +171,9 @@ for (const k of ['passive', 'aggressive', 'first']) {
   PD.record(c.id, c.leak, false, D0 - 5, { chose: 'x', loss: 4 });   // old, cheaper
   PD.record(d.id, d.leak, false, D0 - 1, { chose: 'x', loss: 2 });   // yesterday
   ok(PD.dueIds(D0).join() === [d.id, b.id, a.id, c.id].join(), 'due order: yesterday\'s misses first (costliest first), then the costliest older ones: ' + PD.dueIds(D0).join());
-  const c0 = PD.dueCounts(D0); ok(c0.now === 4 && c0.catchUpDays === 1 && /4 reviews due today/.test(PD.backlogLine(c0)), 'under the cap the line says "4 reviews due today"');
+  const c0 = PD.dueCounts(D0); ok(c0.now === 4 && c0.catchUpDays === 1, 'under the cap: 4 reviews today, nothing waits');
   clear(); for (const sp of SPOTS.slice(0, 38)) PD.record(sp.id, sp.leak, false, D0 - 1, { chose: 'x', loss: 1 });
-  ok(/38 reviews waiting, about 2 days to catch up/.test(PD.backlogLine(PD.dueCounts(D0))), 'over the cap: "38 reviews waiting, about 2 days to catch up"');
-  ok(/12 still due today, 15 more come back tomorrow/.test(PD.leftLine({ now: 12, tomorrow: 15 })), 'end screen wording: "12 still due today, 15 come back tomorrow" (B-169)');
+  { const c = PD.dueCounts(D0); ok(c.now === 38 && c.catchUpDays === 2, `over the cap: 38 reviews spread over 2 days (${c.now}, ${c.catchUpDays}); no screen says so (four doors, 2026-12-22)`); }
 }
 // ---- B-137: a partial set is saved and resumes on the item he left ----
 {

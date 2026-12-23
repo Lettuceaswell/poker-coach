@@ -1,14 +1,12 @@
 // PHASE-B wave 2 (SPEC "The high score" #1 #2 #3 #4 #7 #8): what the Table Rating looks like, the placement test pick and the
 // weekly check-up pick + store. Pure of DOM (node-importable: tools/rating-ui-test.js). Every number comes from js/rating.js
 // (the store pc-rating-v1) or from the check-up store below; nothing here rates anything.
-import { sessionTilesHTML } from './drill-coach.js';
 import * as RT from './rating.js';
 import { itemPolicies } from './ledger.js';
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const DAY = 86400000;
 const r0 = (x) => Math.round(x);
-const signed = (d) => (d >= 0 ? '+' : '−') + Math.abs(r0(d));
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 export const cardsTxt = (h) => (h || []).map(c => String(c)[0].replace('T', '10') + (SUIT[String(c)[1]] || '')).join('');
 
@@ -18,50 +16,6 @@ export function spotHead(sp) {
   return `${cardsTxt(sp.hand)} ${sp.street}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`;
 }
 
-// ---- the home card (#1 #2) ----
-// 14 days, one point per day: the last rating of that day (days without decisions carry the day before)
-export function dailySeries(log, track = 'table', now = Date.now(), days = 14) {
-  const L = (log || []).filter(x => x.track === track && Number.isFinite(x.t));
-  if (!L.length) return [];
-  const end = Math.floor(now / DAY), out = [];
-  let i = 0, last = null;
-  const startDay = end - days + 1;
-  for (; i < L.length && Math.floor(L[i].t / DAY) < startDay; i++) last = L[i].r1;
-  for (let d = startDay; d <= end; d++) {
-    for (; i < L.length && Math.floor(L[i].t / DAY) === d; i++) last = L[i].r1;
-    if (last != null) out.push({ day: d, r: last });
-  }
-  return out;
-}
-export function sparkSVG(pts, w = 280, h = 44) {
-  if (pts.length < 2) return '';
-  const rs = pts.map(p => p.r), lo = Math.min(...rs), hi = Math.max(...rs), span = Math.max(hi - lo, 20);
-  const d0 = pts[0].day, dn = Math.max(1, pts[pts.length - 1].day - d0);
-  const xy = pts.map(p => [4 + (w - 8) * (p.day - d0) / dn, h - 4 - (h - 8) * (p.r - lo) / span]);
-  const last = xy[xy.length - 1];
-  return `<svg class="rc-spark" data-spark="${pts.length}" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Table Rating over the last 14 days, from ${r0(pts[0].r)} to ${r0(pts[pts.length - 1].r)}" preserveAspectRatio="none"><polyline points="${xy.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3" fill="currentColor"/></svg>`;
-}
-// p = RT.get('table'), bal = RT.get('balanced'), log = RT.load().log
-export function rateCardHTML(p, bal, log, now = Date.now()) {
-  const prov = RT.provisional(p);
-  const head = p ? `<div class="rc-num" data-rating="${r0(p.r)}" data-band="${RT.band(p)}"><b>${r0(p.r)}</b> <span class="rc-band">±${RT.band(p)}</span></div>`
-    : '<div class="rc-num rc-none" data-rating="">No rating yet</div>';
-  const pts = p ? dailySeries(log, 'table', now) : [];
-  const sub = !p ? 'Take a 15-spot test to get your starting number.' : prov ? 'Provisional: it firms up as you play drills and the check-up.' : '';
-  const balLine = bal && bal.n ? `<p class="rc-bal" data-rating-balanced="${r0(bal.r)}">Balanced Rating ${r0(bal.r)} ±${RT.band(bal)}</p>` : '';
-  return `<div class="rate-card" role="button" tabindex="0" data-rate-card data-go="progress" data-provisional="${prov ? 1 : 0}">
-    <div class="rc-k">Table Rating <em class="alab">vs this table</em></div>${head}
-    ${pts.length >= 2 ? sparkSVG(pts) : ''}${sub ? `<p class="rc-sub" data-rc-sub>${sub}</p>` : ''}${balLine}
-    ${prov ? `<button class="btn primary wide rc-go" type="button" data-placement>Take the placement test</button>` : ''}</div>`;
-}
-
-// ---- the rating moment (#8): "+18 -> 1258" then "Biggest move: <spot head> (+11)" ----
-// s = RT.since(i0); headOf(id) -> the spot's one-line head (the set's own spots)
-export function momentHTML(s, headOf = () => '') {
-  if (!s || !s.n) return '';
-  const b = s.biggest, bd = b ? b.r1 - b.r0 : 0, h = b ? headOf(b.id) : '';
-  return `<div class="rate-moment" data-rate-moment data-delta="${r0(s.delta)}" data-to="${r0(s.to)}"><p class="rm-line"><b>Table Rating ${signed(s.delta)} → ${r0(s.to)}</b></p>${b && h && Math.abs(bd) >= 0.5 ? `<p class="small rm-big" data-biggest="${esc(b.id)}">Biggest move: ${esc(h)} (${signed(bd)})</p>` : ''}</div>`;
-}
 // #4: the line on the reveal
 export const spotLineHTML = (sr, p) => (sr && Number.isFinite(sr.r) && p ? `<p class="small dim rv-spot-rating" data-spot-rating="${r0(sr.r)}" data-you="${r0(p.r)}">Spot rating ${r0(sr.r)} · Your rating ${r0(p.r)}</p>` : '');
 
@@ -163,7 +117,7 @@ export function lastWeek(o, wk) { const ws = Object.keys(o.weeks).filter(w => w 
 export function checkupResultHTML(cur, prev) {
   if (!cur) return '';
   const cmp = prev ? (cur.per100 < prev.per100 ? 'better' : cur.per100 > prev.per100 ? 'worse' : 'the same') : null;
-  return `<h3 class="rung-title" data-checkup-score data-k="${cur.k}" data-n="${cur.n}" data-per100="${cur.per100}">Check-up: ${cur.k} of ${cur.n}</h3>${sessionTilesHTML({ right: cur.k, n: cur.n })}
+  return `<h3 class="rung-title" data-checkup-score data-k="${cur.k}" data-n="${cur.n}" data-per100="${cur.per100}">${cur.k} of ${cur.n} right on the weekly test</h3>
     <p data-checkup-cost>You lost ${(cur.per100 / 100).toFixed(1)} BB per decision on average <em class="alab">vs this table</em></p>
     ${prev ? `<p class="small" data-checkup-last="${prev.per100}" data-checkup-dir="${cmp}">${cmp === 'the same' ? `Same as last week (${(prev.per100 / 100).toFixed(1)} BB).` : `Last week ${(prev.per100 / 100).toFixed(1)} BB. ${cmp === 'better' ? 'Better: you lose less now.' : 'Worse: you lose more now.'}`}</p>` : '<p class="small dim">Lower is better. Next week you can compare.</p>'}`;
 }
@@ -197,7 +151,7 @@ export function historyHTML(log, weeks = {}, at = {}, spotOf = () => null) {
       ${miss.length ? `<ul class="rh-miss">${miss.map(a => { const sp = spotOf(a.id); return `<li>${esc(sp ? spotHead(sp) : 'spot ' + a.id)}: cost ${(a.lossBB || 0).toFixed(1)} BB</li>`; }).join('')}</ul>` : '<p class="small">No misses.</p>'}</details>`; }).join('');
   /* v120: one point draws no line, so show the number itself, not an empty chart */
   const one = pts.length < 2 && dots.length < 2, r1 = pts.length ? pts[pts.length - 1].r : dots.length ? dots[0].r : null;
-  const body = one && r1 != null ? `<div class="rh-one"><b>${r0(r1)}</b><span class="small dim">Your line starts at your next check-up.</span></div>`
-    : `${svg}<p class="small dim">Line: your rating. Shade: how sure the number is (it narrows as you play). Dots: weekly check-ups.</p>`;
-  return `<section class="rh" data-rating-history="${pts.length}" data-rh-weeks="${W.length}"><h3>Table Rating over time <em class="alab">vs this table</em></h3>${body}${rows ? `<h4>Check-ups</h4>${rows}` : ''}</section>`;
+  const body = one && r1 != null ? `<div class="rh-one"><b>${r0(r1)}</b><span class="small dim">Your line starts at your next weekly test.</span></div>`
+    : `${svg}<p class="small dim">Line: your rating. Shade: how sure the number is (it narrows as you play). Dots: weekly tests.</p>`;
+  return `<section class="rh" data-rating-history="${pts.length}" data-rh-weeks="${W.length}"><h3>Table Rating over time <em class="alab">vs this table</em></h3>${body}${rows ? `<h4>Weekly tests</h4>${rows}` : ''}</section>`;
 }

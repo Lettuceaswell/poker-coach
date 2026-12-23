@@ -66,7 +66,8 @@ if (part === 'all' || part === 'browser') {
     for (const look of looks) {
       await setLook(pg, look); await pg.evaluate(() => { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); });
       const tag = `${S.n} ${look}`;
-      ok(await pg.isVisible('#modeWarm'), `${tag}: Home shows "Warm up before you play"`);
+      await pg.click('#menuAllBtn'); await pg.waitForTimeout(450); await pg.click('#moreSheet #menuLeaks'); await pg.waitForTimeout(800);
+      ok(await pg.isVisible('#panelBody [data-route="warm"]'), `${tag}: My leak offers "Warm up for a real game"`); await pg.click('#panelClose'); await pg.waitForTimeout(400);
       await pg.click('#modeWarm'); await pg.waitForSelector('[data-wu-sheet]');
       ok(await pg.isVisible('[data-wu-table=clubwpt][aria-pressed=true]') && await pg.isVisible('[data-wu-min="5"][aria-pressed=true]') && await pg.isVisible('[data-wu-seats="8"][aria-pressed=true]') && (await pg.$$('[data-wu-type]')).length === 0, `${tag}: sheet (ClubWPT, 5 min default, 8 players default, no opponent chips)`);
       await pg.click('[data-wu-seats="9"]'); await pg.click('[data-wu-min="3"]');
@@ -92,7 +93,7 @@ if (part === 'all' || part === 'browser') {
       if (look === 'one') await shot(pg, `end-${look}-${S.n}`);
       await pg.click('[data-wu-go]');
       await pg.waitForTimeout(300);
-      ok(await pg.isVisible('#modeWarm') && await pg.evaluate(() => document.getElementById('menu').classList.contains('on')), `${tag}: Go play returns Home`);
+      ok(await pg.evaluate(() => document.getElementById('menu').classList.contains('on')), `${tag}: Go play returns Home`);
       const prefs = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-warmup-v1')));
       ok(prefs.minutes === 3 && prefs.seats === 9, `${tag}: last choices remembered`);
       await pg.evaluate(() => localStorage.removeItem('pc-warmup-v1'));

@@ -2,10 +2,8 @@
 //   1. node: synthetic histories (real stores: ClubWPT hands, the club-post record, 6-max closes) land in the expected stage;
 //      the always-fold player never reaches stage 3; the debug override and the stage-5 opt-in behave.
 //   2. node: every gate flag per stage; Orbit review / Calibration 'auto' follow the stage, true / false are his choice.
-//   3. browser (390x844): home on fresh, fresh-club, veteran, veteran-closed, synth-close (after a close) and synth-stage3
-//      renders the right stage, strip (leaks fixed N of 7, closed list), goal (= club-post topLeak), bar (= chances().bar),
-//      skill line (= the gate), hero button and first-run cards; the gates hold on home (orbit card, Concepts tile, hero after
-//      practice, the practice line and the "fixed it" moment); no glossary word on home is left undefined; a word opens its sheet.
+//   3. browser (390x844): fresh, fresh-club, veteran, veteran-closed, synth-close and synth-stage3: the stage, the rival's line (= club-post topLeak),
+//      one gold step and no tallies on Home, My leak and its fixed-leak moment, the orbit card in My hands, the glossary's words.
 //   node tools/heal/stage-test.js     (exit 0/1; needs tester-swarm/kit/profiles/{veteran,veteran-closed}.json; builds the
 //   synthetic profiles into heal/W2-CLIMB/profiles/ when missing)
 import fs from 'fs'; import path from 'path';
@@ -93,90 +91,41 @@ const KP = path.join(root, 'tester-swarm/kit/profiles');
 const BP = await import('../../heal/W2-CLIMB/tools/build-profiles.mjs');
 process.env.QUIET = '1';
 for (const nm of ['synth-close', 'synth-stage3']) if (!fs.existsSync(BP.profilePath(nm))) await BP.build(nm, BP.RECIPES[nm]);
+// Four doors (2026-12-22): stages still open tools (js/stage.js), but Home shows no stage, strip or tally: one number, the rivals, the streak, one leak.
 const READ = async () => {
-  const G = await import('./js/glossary.js'), CPm = await import('./js/club-post.js');
-  const club = document.body.dataset.table === 'clubwpt', box = document.getElementById(club ? 'clubHome' : 'sixClimb');
-  const q = (s) => box && box.querySelector(s), at = (s, a) => { const e = q(s); return e ? e.getAttribute(a) : null; };
-  const top = CPm.topLeak(), ch = top ? CPm.chances(top.id) : null;
-  // every glossary word in the visible home text sits inside a tappable term
-  const menu = document.getElementById('menu'), loose = [];
-  const w = document.createTreeWalker(menu, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode, p = t.parentElement; if (!p || p.closest('.gl-term') || !p.offsetParent) continue; for (const f of G.findTerms(t.nodeValue)) loose.push(f.text); }
-  return { club, stage: window.__poker.stage.get().stage, boxVisible: !!(box && box.offsetParent), dataStage: q('[data-climb]') && +at('[data-climb]', 'data-stage'),
-    fixed: at('[data-climb] .cl-fixed', 'data-fixed'), of: at('[data-climb] .cl-fixed', 'data-of'), closedList: [...(box ? box.querySelectorAll('[data-closed-id]') : [])].map(e => e.dataset.closedId),
-    goal: at('[data-club-top-leak]', 'data-club-top-leak'), topId: top && top.id, bar: q('[data-bar]') && { need: at('[data-bar]', 'data-need'), at: at('[data-bar]', 'data-at'), of: at('[data-bar]', 'data-of') }, wantBar: ch && ch.bar && { need: String(ch.bar.need ?? ''), at: String(ch.bar.at ?? ''), of: String(ch.bar.of ?? '') },
-    skill: q('[data-bar]') && { win: at('[data-bar]', 'data-win'), one: at('[data-bar]', 'data-one'), line: q('[data-bar]').textContent, target: q('[data-target]') && q('[data-target]').textContent, meter: at('[data-meter]', 'data-meter'), skillLines: box ? box.querySelectorAll('[data-skill]').length : 0 }, wantSkill: ch && ch.bar && ch.bar.win ? { win: String(ch.bar.win.n), one: String(ch.bar.one ?? ''), at: ch.bar.at, need: ch.bar.need, gateN: ch.gate.you.n, gateBase: ch.gate.base ? ch.gate.base.k : null } : null,
-    hero: club ? at('#clubHomeStart', 'data-hero') : 'six', heroText: club ? (q('#clubHomeStart') || {}).textContent : '', first: !!q('[data-first-run]'), next: at('[data-next-stage]', 'data-next-stage'),
-    moment: q('[data-leak-closed]') && { id: at('[data-leak-closed]', 'data-leak-closed'), fixed: at('[data-leak-closed]', 'data-fixed'), next: !!q('[data-next-up]'), past: /You now/.test(q('[data-leak-closed]').textContent), bb: /BB per 100 hands/.test(q('[data-leak-closed]').textContent), tag: /vs this table/.test(q('[data-leak-closed]').textContent) },
-    orbit: !!q('[data-orbit-card]'), concepts: document.querySelector('#modeConcepts .mode-sub').textContent, winrate: (document.querySelector('#modeCash [data-winrate]') || {}).textContent || '',
-    leakKicker: document.querySelector('#menuLeaks .mode-kicker').textContent, loose: [...new Set(loose)], overflowX: document.documentElement.scrollWidth > innerWidth + 1, text: box ? box.innerText : '' };
+  const CPm = await import('./js/club-post.js'), top = CPm.topLeak(), s = document.querySelector('[data-rival-says]'), menu = document.getElementById('menu').innerText;
+  return { club: document.body.dataset.table === 'clubwpt', stage: window.__poker.stage.get().stage, says: s && s.dataset.says, leak: s && s.dataset.saysLeak || null, text: s ? s.innerText.trim() : '', top: top && top.id, closed: CPm.pendingClosed().map(m => m.id),
+    gold: document.querySelectorAll('#menu [data-next-step]').length, count: (/\bstage \d|\d+ of \d+|leaks fixed|\brung\b/i.exec(menu) || [''])[0], overflowX: document.documentElement.scrollWidth > innerWidth + 1 };
 };
 const CASES = [
-  { p: 'fresh', stage: 0, club: false, hero: 'six', first: true },
-  { p: 'fresh-club', stage: 0, club: true, hero: 'play', first: true, fixed: '0' },
-  { p: path.join(KP, 'veteran.json'), stage: 1, club: true, hero: 'practice', fixed: '0', goal: true },
-  { p: path.join(KP, 'veteran-closed.json'), stage: 1, club: true, hero: 'practice', fixed: '0', goal: true },
-  { p: BP.profilePath('synth-close'), stage: 1, club: true, hero: 'practice', fixed: '1', goal: true, moment: 'club-post-thin-value', closed: ['club-post-thin-value'] },
-  { p: BP.profilePath('synth-stage3'), stage: 3, club: true, hero: 'practice', fixed: '1', goal: true, closed: ['club-post-thin-value'] },
+  { p: 'fresh', stage: 0, club: true, says: 'invite' }, { p: 'fresh-club', stage: 0, club: true, says: 'invite' },
+  { p: path.join(KP, 'veteran.json'), stage: 1, club: true, says: 'leak' }, { p: path.join(KP, 'veteran-closed.json'), stage: 1, club: true, says: 'leak' },
+  { p: BP.profilePath('synth-close'), stage: 1, club: true, says: 'fixed', closed: 'club-post-thin-value' }, { p: BP.profilePath('synth-stage3'), stage: 3, club: true, says: 'leak' },
 ];
 try {
   for (const c of CASES) {
     const name = path.basename(c.p).replace(/\.json$/, '');
     if (c.p.includes('/') && !fs.existsSync(c.p)) { ok(false, `${name}: profile missing (copy the swarm profiles into tester-swarm/kit/profiles/)`); continue; }
-    const app = await openApp({ profile: c.p }); await sleep(700);
+    const app = await openApp({ profile: c.p }); await sleep(900);
     const r = await app.page.evaluate(READ);
-    ok(r.stage === c.stage && r.boxVisible && r.dataStage === c.stage, `${name}: stage ${r.stage} (want ${c.stage}), strip shows stage ${r.dataStage}`);
-    ok(r.club === c.club && r.hero === c.hero, `${name}: hero ${r.hero} (want ${c.hero}) "${r.heroText}"`);
-    ok(r.first === !!c.first, `${name}: first-run cards ${r.first ? 'shown' : 'hidden'}`);
-    if (c.club) ok(r.of === '7' && r.fixed === c.fixed, `${name}: leaks fixed ${r.fixed} of ${r.of} (want ${c.fixed} of 7)`);
-    if (c.goal) {
-      ok(r.goal && r.goal === r.topId, `${name}: goal ${r.goal} = club-post topLeak ${r.topId}`);
-      ok(r.bar && JSON.stringify(r.bar) === JSON.stringify(r.wantBar), `${name}: bar ${JSON.stringify(r.bar)} = chances().bar ${JSON.stringify(r.wantBar)}`);
-      ok(!r.wantSkill || (r.skill && r.skill.win === r.wantSkill.win && r.skill.one === r.wantSkill.one && r.skill.line.startsWith(`Right lately: ${r.wantSkill.at} of ${r.wantSkill.win}`) && (r.wantSkill.one === '' || r.skill.line.includes(`tapping one button: ${r.wantSkill.one}`)) && r.skill.skillLines === 0), `${name}: one window under the goal: ${JSON.stringify(r.skill)} = bar ${JSON.stringify(r.wantSkill)}`);
-      ok(!r.wantSkill || (+r.wantSkill.win === r.wantSkill.gateN && (r.wantSkill.gateBase == null || String(r.wantSkill.gateBase) === r.wantSkill.one)), `${name}: the bar's window IS the close gate's family window ${JSON.stringify(r.wantSkill)}`);
-      ok(!r.wantSkill || r.wantSkill.need == null || (r.skill.target && r.skill.target.startsWith(`Fixed at about ${r.wantSkill.need} of `) && r.skill.meter === String(Math.min(100, Math.round(100 * r.wantSkill.at / r.wantSkill.need)))), `${name}: target line + meter from the same bar ${JSON.stringify(r.skill)}`);
-    }
-    if (c.closed) ok(JSON.stringify(r.closedList) === JSON.stringify(c.closed), `${name}: closed list ${JSON.stringify(r.closedList)}`);
-    if (c.moment) ok(r.moment && r.moment.id === c.moment && r.moment.fixed === '1' && r.moment.next && r.moment.past && r.moment.bb && r.moment.tag, `${name}: leak-fixed moment: past tense, BB, tag, tally, next up ${JSON.stringify(r.moment)}`);
-    else ok(!r.moment, `${name}: no leak-fixed moment`);
-    ok(r.next === String(Math.min(5, c.stage + 1)), `${name}: "what unlocks next" names stage ${r.next}`);
-    ok(!r.orbit, `${name}: no orbit card (none pending)`);
-    ok(r.stage <= 1 ? /Short poker ideas/.test(r.concepts) : /MDF/.test(r.concepts), `${name}: Concepts tile follows the stage ("${r.concepts}")`);
-    const wr = await app.page.evaluate(async () => { const L = await import('./js/ledger.js'); return L.summary({ scope: document.body.dataset.table === 'clubwpt' ? 'clubwpt' : 'six' }).winrate; });
-    ok(!wr || wr.n < 30 ? true : (wr.per100 < 0 ? /^Losing about/.test(r.winrate) && /Why you're losing/i.test(r.leakKicker) : /^Winning about/.test(r.winrate) && /What to fix first/i.test(r.leakKicker)), `${name}: win rate line "${r.winrate}", leak card "${r.leakKicker}"`);
-    ok(r.loose.length === 0, `${name}: every glossary word on home is tappable (left undefined: ${r.loose.join(', ')})`);
+    ok(r.stage === c.stage && r.club === c.club, `${name}: stage ${r.stage} (want ${c.stage})`);
+    ok(r.says === c.says && (c.says !== 'leak' || r.leak === r.top), `${name}: the rival's line is "${r.says}" (want ${c.says}): "${r.text}" (${r.leak} / top ${r.top})`);
+    ok(r.gold === 1 && !r.count, `${name}: one gold step, no stage or tally on Home (${r.count})`);
+    await app.page.evaluate(() => window.__poker.go('leaks')); await sleep(600);
+    const k = await app.page.evaluate(() => ({ top: document.querySelector('#panelBody [data-club-top-leak]')?.dataset.clubTopLeak || null, closed: document.querySelector('#panelBody [data-leak-closed]')?.dataset.leakClosed || null }));
+    if (c.club) ok(k.top === (r.top || null) && (c.closed ? k.closed === c.closed : !k.closed), `${name}: My leak shows ${k.top} and ${k.closed ? 'the fixed leak ' + k.closed : 'no fixed-leak moment'}`);
     ok(!r.overflowX && app.errors.length === 0, `${name}: no horizontal overflow, no page errors ${app.errors.slice(0, 2)}`);
     await app.close();
   }
-  // gates on home with the override, the orbit card, the hero after practice, practice + "fixed it" (W2-SESSIONS data contract)
+  // the orbit card opens with stage 2 and sits in My hands, never a panel over play
   {
     const app = await openApp({ profile: path.join(KP, 'veteran.json') }); await sleep(600); const pg = app.page;
-    const day = await pg.evaluate(async () => (await import('./js/schedule.js')).dayOf());
-    await pg.evaluate((day) => { localStorage.setItem('pc-climb-v1', JSON.stringify({ orbit: { key: 's3', n: 6, at: Date.now() } }));
-      const PDk = 'pc-club-post-sched-v1'; const o = JSON.parse(localStorage.getItem(PDk) || 'null') || { v: 1, items: {}, stats: { n: 0, ok: 0 }, leaks: {} };
-      o.leaks['club-post-light-call'] = { n: 8, ok: 6 }; o.fixed = [{ id: 'x1', leak: 'club-post-light-call', day }, { id: 'x2', leak: 'club-post-light-call', day }]; localStorage.setItem(PDk, JSON.stringify(o)); }, day);
-    await pg.evaluate(() => window.__poker.stage.set('auto'));
-    let r = await pg.evaluate(() => ({ orbit: !!document.querySelector('#clubHome [data-orbit-card]'), prac: document.querySelector('#clubHome [data-practice]')?.textContent || '', fix: document.querySelector('#clubHome [data-fixed-it]')?.getAttribute('data-fixed-it') }));
-    ok(!r.orbit, 'stage 1 (auto): a pending orbit review is not offered');
-    ok(/Practice: 6 of 8 right/.test(r.prac) && /only table hands fix it/.test(r.prac), `B-240: practice shows on the goal: "${r.prac}"`);
-    ok(r.fix === '2', `B-240: the "fixed it" moment counts today's practice misses answered right (${r.fix})`);
-    await pg.evaluate(() => window.__poker.stage.set(2));
-    r = await pg.evaluate(() => ({ orbit: !!document.querySelector('#clubHome [data-orbit-card]'), panel: document.getElementById('panel').classList.contains('on'), concepts: document.querySelector('#modeConcepts .mode-sub').textContent, strip: document.querySelector('#clubHome [data-climb]').dataset.stage }));
-    ok(r.orbit && !r.panel && r.strip === '2' && /MDF/.test(r.concepts), `stage 2 (override): the orbit review is a dismissible card on home, never a panel; Concepts opens up ${JSON.stringify(r)}`);
-    ok(!(await pg.evaluate(() => !!document.querySelector('#clubHome [data-thinking]'))), 'stage 2: no thinking-players entry');
-    await pg.evaluate(() => window.__poker.stage.set(4));
-    ok(await pg.evaluate(() => !!document.querySelector('#clubHome [data-thinking]') && document.querySelector('#clubHome [data-climb]').dataset.stage === '4'), 'stage 4 (override): the thinking-players entry shows');
-    await pg.evaluate(() => window.__poker.stage.set(2));
-    await pg.click('#clubHome [data-orbit-x]'); await sleep(200);
-    ok(await pg.evaluate(() => !document.querySelector('#clubHome [data-orbit-card]') && !JSON.parse(localStorage.getItem('pc-climb-v1')).orbit), 'the orbit card dismisses');
-    // today's practice done -> the big button plays at the table, practice is a small link
-    await pg.evaluate(async (day) => { const k = 'pc-club-ladder-v1'; const d = JSON.parse(localStorage.getItem(k) || '{}'); d.v = 1; d.sessions = [...(d.sessions || []), { at: Date.now(), kind: 'today', items: { n: 12, ok: 9, day, complete: true, post: 12, bb: 3 } }]; localStorage.setItem(k, JSON.stringify(d)); window.__poker.stage.set('auto'); }, day);
-    r = await pg.evaluate(() => ({ hero: document.getElementById('clubHomeStart').dataset.hero, text: document.getElementById('clubHomeStart').textContent, link: document.querySelector('#clubHome [data-hero-link]')?.textContent, line: document.querySelector('#clubHome [data-today-status]')?.textContent }));
-    ok(r.hero === 'play' && r.text === 'Play at the ClubWPT table' && r.link === 'Practice again' && /Today's practice done: 9 of 12 right/.test(r.line), `B-105: after today's practice the hero is the table ${JSON.stringify(r)}`);
-    // glossary sheet: plain line at stage 1, the deeper line from stage 3; opponent types carry how to spot + the default
-    await pg.click('#clubHome .cl-bar .gl-term'); await sleep(200);
-    r = await pg.evaluate(() => ({ on: document.getElementById('glSheet').classList.contains('on'), term: document.getElementById('glSheet').dataset.term, deep: !!document.querySelector('#glSheet [data-gl-deep]'), panel: document.getElementById('panel').classList.contains('on') }));
-    ok(r.on && r.term === 'onebutton' && !r.deep && !r.panel, `a tap on a dotted word opens its sheet (not the card under it) ${JSON.stringify(r)}`);
-    await pg.click('#glSheet [data-gl-close]');
+    await pg.evaluate(() => localStorage.setItem('pc-climb-v1', JSON.stringify({ orbit: { key: 's3', n: 6, at: Date.now() } })));
+    const hands = async (st) => { await pg.evaluate((s) => { document.getElementById('panel').classList.contains('on') && document.getElementById('panelClose').click(); window.__poker.stage.set(s); }, st); await sleep(400); await pg.evaluate(() => window.__poker.go('hands')); await sleep(600); return pg.evaluate(() => !!document.querySelector('#panelBody [data-orbit-card]')); };
+    ok(!(await hands('auto')), 'stage 1 (auto): a pending orbit review is not offered');
+    ok(await hands(2), 'stage 2 (override): the orbit review is a card in My hands');
+    await pg.click('#panelBody [data-orbit-x]'); await sleep(200);
+    ok(await pg.evaluate(() => !document.querySelector('#panelBody [data-orbit-card]') && !JSON.parse(localStorage.getItem('pc-climb-v1')).orbit), 'the orbit card dismisses');
     const G = await pg.evaluate(async () => { const G = await import('./js/glossary.js'); return { s3: G.sheetHTML('maniac', 3), s1: G.sheetHTML('station', 1), keys: Object.keys(G.TERMS), wrapped: G.defineTerms('<p class="x">You lost 3 BB vs this table, <b>a calling station</b> called.</p>') }; });
     ok(/data-gl-deep/.test(G.s3) && /data-gl-spot/.test(G.s3) && /data-gl-play/.test(G.s3) && /data-gl-unsure/.test(G.s3) && !/data-gl-deep/.test(G.s1), 'opponent types: how to spot, what to do, the default when unsure; deep line from stage 3');
     ok(['bb', 'spot', 'range', 'balanced', 'vstable', 'station', 'bigfish', 'maniac', 'casual', 'reg', 'equity', 'price', 'foldeq', 'position', 'outs', 'mdf', 'spr', 'rake', 'buy-in'].every(k => G.keys.includes(k)), 'the glossary holds every word in the brief');
@@ -185,5 +134,5 @@ try {
     await app.close();
   }
 } finally { srv.close(); }
-console.log(fails ? `stage-test: FAIL (${fails} of ${n})` : `stage-test: all ${n} passed (stages 0-5 from synthetic histories, every gate flag, home at 6 profiles, glossary on home)`);
+console.log(fails ? `stage-test: FAIL (${fails} of ${n})` : `stage-test: all ${n} passed (stages 0-5 from synthetic histories, every gate flag, Home and My leak at 6 profiles, the glossary)`);
 process.exit(fails ? 1 : 0);

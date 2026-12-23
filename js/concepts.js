@@ -599,12 +599,11 @@ export function record(cid, type, ok, { sweep = false } = {}, today = dayOf()) {
   else if (!e) step = sweep ? 2 : 1;          // quick check right: a week out; first right otherwise: 3 days
   else step = Math.min(e.step + 1, STEPS.length - 1);
   o.items[k] = { step, due: today + STEPS[step], last: today, ok: !!ok, n: (e?.n || 0) + 1, right: (e?.right || 0) + (ok ? 1 : 0) };
-  save(o); refreshMenu();
+  save(o);
   return o.items[k];
 }
-export function markSwept() { const o = load(); o.swept = true; save(o); refreshMenu(); }
+export function markSwept() { const o = load(); o.swept = true; save(o); }
 // the home tile line, kept fresh while the panel covers the menu
-export function refreshMenu() { try { const el = typeof document !== 'undefined' && document.getElementById('conceptSub'); if (el) el.textContent = menuLine(); } catch { /* no DOM */ } }
 export const isSwept = () => load().swept || Object.keys(load().items).length > 0;
 export const items = () => load().items;
 // v12-diag: the result of each gap's hinge questions (js/diag.js), kept beside the memory items so Back up / Restore holds it. Never a
@@ -662,24 +661,6 @@ export function planSession({ size = 10, newCap = 4, today = dayOf(), practice =
   }
   return { kind: practice ? 'practice' : 'review', cards: interleave(shuffle(cards)) };
 }
-export function menuLine(today = dayOf()) {
-  const ow = owed().length;
-  if (ow && !Object.keys(items()).length) return `Start: ${Math.min(ow, 4)} first ideas, about 5 minutes`;
-  if (ow) return `${ow} new ideas to learn`;
-  const d = dueCards(today).length, n = newCards(today).length;
-  if (d) return `${d} to review${n ? ` · ${Math.min(n, 4)} new` : ''}`;
-  if (n) return `${Math.min(n, 4)} new cards ready`;
-  const ms = visible().map(c => meter(c.id, today)).filter(r => r != null), weak = ms.filter(r => r < 0.85).length;
-  return weak ? `${weak} ideas fading` : 'All strong';
-}
-function nextDueText() {
-  const ds = Object.values(items()).map(e => e.due); if (!ds.length) return '';
-  const nd = Math.min(...ds), today = dayOf();
-  if (nd <= today) return 'More due today.';
-  const wd = new Date(nd * DAY).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  return `Next review ${nd - today === 1 ? 'tomorrow' : wd}.`;
-}
-
 // ---------- rendering ----------
 const meterHTML = (r) => {
   const lv = level(r), w = r == null ? 0 : Math.round(r * 100);
@@ -726,12 +707,12 @@ function home(ctx) {
   if (ow && fresh0) top = `<div class="cc-top"><p class="cc-lead">Start with your chance to win and the price of a call.</p>
       <p class="small dim">Each new idea is taught first: what it is, how to use it at the table, an example. Then one question to lock it in.</p>
       <button class="btn primary wide cc-start" type="button" data-start="learn">Learn the first ideas</button></div>`;
-  else if (ow) top = `<div class="cc-top"><p class="cc-lead">${ow} new ideas to learn${due ? ` · ${due} to review` : ''}.</p>
+  else if (ow) top = `<div class="cc-top"><p class="cc-lead">Learn the next ideas, or go over the ones you know.</p>
       <button class="btn primary wide cc-start" type="button" data-start="learn">Learn the next ideas</button>
-      ${due ? '<button class="btn wide cc-start" type="button" data-start="review">Review first</button>' : ''}</div>`;
-  else if (due || fresh) top = `<div class="cc-top"><p class="cc-lead">${due ? `${due} to review` : 'Nothing due'}${fresh ? ` · ${Math.min(fresh, 4)} new` : ''}</p>
-      <button class="btn primary wide cc-start" type="button" data-start="review">Start review</button></div>`;
-  else top = `<div class="cc-top"><p class="cc-lead">Nothing due. ${esc(nextDueText())}</p>
+      ${due ? '<button class="btn wide cc-start" type="button" data-start="review">Go over what I know</button>' : ''}</div>`;
+  else if (due || fresh) top = `<div class="cc-top"><p class="cc-lead">Keep your ideas fresh. A few quick questions.</p>
+      <button class="btn primary wide cc-start" type="button" data-start="review">Start</button></div>`;
+  else top = `<div class="cc-top"><p class="cc-lead">Your ideas are fresh.</p>
       <button class="btn wide cc-start" type="button" data-start="practice">Practice the weakest ideas</button></div>`;
   const rows = visible().map(c => `<button class="cc-row" type="button" data-cid="${c.id}" data-stage="${stageOf(c.id)}"><span class="cc-name">${esc(c.name)}</span>${meterHTML(meter(c.id, today))}</button>`).join('');
   const lat = later();
@@ -855,7 +836,6 @@ function summary(ctx, plan, touched, right, total) {
     ${back.length ? `<p class="cc-earned">Back to strong: ${back.map(x => esc(x.c.name)).join(', ')}.</p>` : ''}
     ${weak.length ? `<p class="small dim">Coming back soon: ${weak.map(x => esc(x.c.name)).join(', ')}.</p>` : ''}
     <div class="cc-list">${rows.map(x => `<div class="cc-row cc-row-static"><span class="cc-name">${esc(x.c.name)}</span>${meterHTML(x.r1)}</div>`).join('')}</div>
-    <p class="small dim">${esc(nextDueText())}</p>
     <div class="drill-next-bar"><button class="btn primary wide drill-next" type="button">Back to Concepts</button></div></div>`, { replace: true });
   ctx.panelView().querySelector('.drill-next').addEventListener('click', () => { ctx.closePanel(); home(ctx); });
 }

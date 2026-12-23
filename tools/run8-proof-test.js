@@ -1,7 +1,7 @@
 // Proof he's improving + ClubWPT home (VAL-PROOF-001, VAL-HOME-001).   node tools/run8-proof-test.js   (exit 0/1)
 // Node half: a planted learner (calls passive river raises) plays 8 fake-clock days through the real club-post recorder:
 //   improving (error 0.7 -> 0.04) and stagnant (0.7 flat). Browser half: the stores are loaded into the real app at the
-//   ClubWPT table; the home card, DOM order, before->now, leak-closed moment, Progress row, empty state and five Looks are
+//   ClubWPT table; the rival's bubble, the leak-fixed moment on My leak, the Progress row and the empty state are
 //   read from the screen and compared with the store. Screenshots go to $R8_SHOTS (default ~/.cache/r8/w-proof-home).
 import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import { CONTRAST_FN } from './contrast-lib.js';
@@ -51,78 +51,55 @@ const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const club = { table: 'clubwpt', seats: 8 };
 const seedKeys = (obj) => `if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const [k,v] of Object.entries(${JSON.stringify(obj)}))if(v)localStorage.setItem(k,v);}`;
 const open = (opts) => newPage(browser, srv.origin, { settings: club, ...opts });
-const READ = () => {
-  const home = document.getElementById('clubHome'), vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().height > 0;
-  const top = home && home.querySelector('[data-club-top-leak]'), sk = home && home.querySelector('[data-bar]'), cl = home && home.querySelector('[data-leak-closed]');
-  const kids = [...document.querySelectorAll('.menu-inner > *')].filter(vis);
-  const ys = kids.map(e => ({ id: e.id || e.className, y: Math.round(e.getBoundingClientRect().top) })).sort((a, b) => a.y - b.y);
-  const inner = document.querySelector('.menu-inner');
-  return { homeVisible: vis(home), domIndex: [...inner.children].indexOf(home), domLast: inner.children.length - 1, firstByY: ys[0] && ys[0].id,
-    top: top && { id: top.getAttribute('data-club-top-leak'), bb: top.getAttribute('data-bb'), text: top.textContent.trim() },
-    sk: sk && { at: sk.getAttribute('data-at'), one: sk.getAttribute('data-one'), win: sk.getAttribute('data-win'), text: sk.textContent }, closed: cl && { id: cl.getAttribute('data-leak-closed'), b: cl.getAttribute('data-acc-before'), n: cl.getAttribute('data-acc-now') },
-    empty: !!(home && home.querySelector('[data-club-empty]')), start: vis(document.getElementById('clubHomeStart')), text: home ? home.innerText : '',
-    leakHead: document.getElementById('leakHead').textContent, overflowX: document.documentElement.scrollWidth > innerWidth + 1 };
-};
+// Four doors (2026-12-22): Home carries one line about the leak (the rival's bubble); the fixed-leak moment and the top leak are on My leak,
+// before -> now on "Am I winning?".
+const HOME = () => { const s = document.querySelector('[data-rival-says]'), vis = (e) => !!e && e.getBoundingClientRect().height > 0; return { says: vis(s) && s.dataset.says, leak: s && s.dataset.saysLeak || null, text: s ? s.innerText.trim() : '', start: vis(document.getElementById('roadStep')), overflowX: document.documentElement.scrollWidth > innerWidth + 1, menu: document.getElementById('menu').innerText }; };
+const LEAK = () => { const b = document.getElementById('panelBody'), t = b.querySelector('[data-club-top-leak]'), c = b.querySelector('[data-leak-closed]'); return { top: t && t.dataset.clubTopLeak, cost: (b.querySelector('.wl-cost') || {}).textContent || '', closed: c && { id: c.dataset.leakClosed, b: c.dataset.accBefore, n: c.dataset.accNow }, text: b.innerText }; };
+const leakPage = async (p) => { await p.evaluate(() => window.__poker.go('leaks')); await sleep(600); const r = await p.evaluate(LEAK); return r; };
+const shut = async (p) => { await p.evaluate(() => document.getElementById('panelClose').click()); await sleep(450); };
 try {
-  // improving learner, day 8 home
   const ip = await open({ init: seedKeys({ [CP.KEY]: imp.store, [CP.STATE_KEY]: imp.state }) });
-  await sleep(500);
-  let h = await ip.evaluate(READ);
+  await sleep(700);
+  let h = await ip.evaluate(HOME);
   const stI = JSON.parse(imp.state).ids[ID], ch = imp.ch;
-  ok(h.homeVisible && h.domIndex === h.domLast, `#clubHome visible and last in DOM (index ${h.domIndex} of ${h.domLast})`);
-  ok(h.firstByY === 'clubHome', `#clubHome is first on screen (first by y: ${h.firstByY})`);
-  ok(h.closed && h.closed.id === ID && h.closed.b === String(stI.before.pct) && h.closed.n === String(stI.now.pct), `leak-closed moment on home ${JSON.stringify(h.closed)} equals store before ${stI.before.pct} now ${stI.now.pct}`);
-  ok(h.empty && !h.top, 'a closed leak is not shown as the top leak');
+  ok(h.says === 'fixed' && h.start, `a leak just fixed: the rival says so on Home ("${h.text}")`);
   await ip.screenshot({ path: path.join(SHOTS, 'improving-home-closed.png') });
-  await ip.evaluate(() => document.getElementById('clubHomeStart').click()); await sleep(400);
-  ok(await ip.evaluate(() => document.getElementById('panel').classList.contains('on')), 'start button opens the warm-up/Today panel');
-  await ip.evaluate(() => document.getElementById('panelClose').click()); await sleep(200);
-  await ip.evaluate(() => window.__poker.play()); await ip.evaluate(() => document.getElementById('backBtn').click()); await sleep(300);
-  h = await ip.evaluate(READ);
-  ok(!h.closed, 'closed moment shown once: gone after a session');
-  const px = await ip.evaluate(() => { document.getElementById('menuProgress').click(); return new Promise(r => setTimeout(() => { const e = document.querySelector('[data-club-post-row="club-post-fold-river"]'), b = e && e.querySelector('[data-before-now]'); r(e && { state: e.dataset.leakState, bn: b && [b.dataset.before, b.dataset.now] }); }, 400)); });
+  let k = await leakPage(ip);
+  ok(k.closed && k.closed.id === ID && k.closed.b === String(stI.before.pct) && k.closed.n === String(stI.now.pct), `leak-fixed moment on My leak ${JSON.stringify(k.closed)} equals store before ${stI.before.pct} now ${stI.now.pct}`);
+  ok(!k.top, 'a closed leak is not shown as the top leak');
+  await shut(ip); k = await leakPage(ip); await shut(ip); h = await ip.evaluate(HOME);
+  ok(!k.closed && h.says !== 'fixed', 'the moment shows once: gone from My leak and from Home after he has seen it');
+  const px = await ip.evaluate(() => { window.__poker.go('progress'); return new Promise(r => setTimeout(() => { const e = document.querySelector('[data-club-post-row="club-post-fold-river"]'), b = e && e.querySelector('[data-before-now]'); r(e && { state: e.dataset.leakState, bn: b && [b.dataset.before, b.dataset.now] }); }, 700)); });
   ok(px && px.state === 'closed' && px.bn && px.bn[0] === String(ch.before.pct) && px.bn[1] === String(ch.now.pct), `Progress row ${JSON.stringify(px)} equals store ${ch.before.pct}->${ch.now.pct}`);
   await ip.screenshot({ path: path.join(SHOTS, 'improving-progress.png') });
   const hk = await ip.evaluate(() => ({ closed: window.__poker.clubPost.closed(), grading: window.__poker.clubPost.gradingOn }));
   ok(hk.closed.includes(ID) && hk.grading === true, 'clubPost.closed() has the id: ' + JSON.stringify(hk));
 
-  // open top leak, mid-way store: before -> now on the home equals the store
-  const mid = (() => { localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'H', inBand: true }, 'H'); seedN = 7; for (let i = 0; i < 40; i++) CP.recordDecision(rec(rnd() < (i < 20 ? .7 : .35))); return { s: localStorage.getItem(CP.KEY), st: localStorage.getItem(CP.STATE_KEY), top: CP.topLeak(), ch: CP.chances(ID) }; })();
-  const mp = await open({ init: seedKeys({ [CP.KEY]: mid.s, [CP.STATE_KEY]: mid.st }) }); await sleep(500);
-  h = await mp.evaluate(READ);
-  // HEAL W2-CLIMB: home shows the goal (short name), its bar and the skill line vs one button (B-230); before -> now lives on Progress
-  ok(h.top && h.top.id === ID && h.top.bb === String(mid.top.bb) && /river/i.test(h.top.text), `home goal ${h.top && h.top.id} bb ${h.top && h.top.bb} equals store ${mid.top.bb}; words: "${h.top && h.top.text}"`);
-  ok(h.sk && mid.ch.bar.win && h.sk.at === String(mid.ch.bar.at) && h.sk.win === String(mid.ch.bar.win.n) && h.sk.one === String(mid.ch.bar.one ?? '') && /^Right lately: \d+ of \d+/.test(h.sk.text), `the goal's one window ${JSON.stringify(h.sk)} equals the store's bar ${JSON.stringify(mid.ch.bar)}`);
-  ok(!h.closed && h.start && !/\bEV\b|equity|MDF/.test(h.text), 'open leak: no closed moment, start button visible, no jargon');
+  // open top leak, mid-way store
+  const mid = (() => { localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'H', inBand: true }, 'H'); seedN = 7; for (let i = 0; i < 40; i++) CP.recordDecision(rec(rnd() < (i < 20 ? .7 : .35))); return { s: localStorage.getItem(CP.KEY), st: localStorage.getItem(CP.STATE_KEY), top: CP.topLeak() }; })();
+  const mp = await open({ init: seedKeys({ [CP.KEY]: mid.s, [CP.STATE_KEY]: mid.st }) }); await sleep(700);
+  h = await mp.evaluate(HOME);
+  ok(h.says === 'leak' && h.leak === ID && h.start && !h.overflowX && !/\bEV\b|equity|MDF/.test(h.menu), `Home: the rival names the top leak, no jargon ("${h.text}")`);
+  { const cb = await mp.evaluate(CONTRAST_FN, '#homeRoad .rj-says'); ok(cb.length === 0, `the bubble's text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
   await mp.screenshot({ path: path.join(SHOTS, 'before-now-home.png') });
-  for (const look of ['classic', 'arcade', 'lounge', 'paper', 'tv']) {
-    const lp = await open({ settings: { ...club, look }, init: seedKeys({ [CP.KEY]: mid.s, [CP.STATE_KEY]: mid.st }) }); await sleep(450);
-    const r = await lp.evaluate(READ);
-    ok(r.homeVisible && r.top && r.start && !r.overflowX && r.firstByY === 'clubHome', `Look ${look}: card visible, first, no horizontal overflow`);
-    { const cb = await lp.evaluate(CONTRAST_FN, '#clubHome'); ok(cb.length === 0, `Look ${look}: #clubHome text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
-    if (look !== 'classic') await lp.screenshot({ path: path.join(SHOTS, `look-${look}.png`) });
-    await lp.context().close();
-  }
+  k = await leakPage(mp);
+  ok(k.top === ID && k.cost.includes(String(mid.top.bb)) && !k.closed, `My leak: same leak, its cost ${mid.top.bb} from the store ("${k.cost.slice(0, 80)}")`);
   // stagnant: never a close or reward
-  const sp = await open({ init: seedKeys({ [CP.KEY]: stag.store, [CP.STATE_KEY]: stag.state }) }); await sleep(500);
-  h = await sp.evaluate(READ);
+  const sp = await open({ init: seedKeys({ [CP.KEY]: stag.store, [CP.STATE_KEY]: stag.state }) }); await sleep(700);
+  h = await sp.evaluate(HOME); k = await leakPage(sp);
   const rew = await sp.evaluate(() => !!document.querySelector('[data-leak-closed],[data-earned="leak-closed"],[data-reward]'));
-  ok(!h.closed && !rew && h.top && h.top.id === ID && h.sk, `stagnant home: top ${h.top && h.top.id}, skill ${JSON.stringify(h.sk)}, no leak-closed or reward element`);
+  ok(h.says === 'leak' && h.leak === ID && !k.closed && !rew && k.top === ID, `stagnant: top ${k.top}, no leak-fixed or reward element`);
   await sp.screenshot({ path: path.join(SHOTS, 'stagnant-home.png') });
   // empty state
-  const ep = await open({}); await sleep(500);
-  h = await ep.evaluate(READ);
-  ok(h.homeVisible && h.empty && h.start && !h.top && /Play a few hands/.test(h.text) && h.firstByY === 'clubHome', 'empty state: plain sentence + start button');
+  const ep = await open({}); await sleep(700);
+  h = await ep.evaluate(HOME); k = await leakPage(ep);
+  ok(h.says === 'invite' && !h.leak && h.start && !k.top && /No leak found yet/.test(k.text), `no hands yet: an invitation, no claim ("${h.text}")`);
   await ep.screenshot({ path: path.join(SHOTS, 'empty-home.png') });
   // 6-max leaks never show as the ClubWPT leak
   const six = { 'poker-coach-history-v1': JSON.stringify({ v: 1, hands: [], leaks: { 'BTN first in|x': { key: 'BTN first in|x', label: 'SIXMAX LEAK', n: 9, cost: 50, ev: 50, last: 1 } } }) };
-  const xp = await open({ init: seedKeys(six) }); await sleep(500);
-  h = await xp.evaluate(READ);
-  ok(!/SIXMAX|first in/i.test(h.leakHead + h.text), `ClubWPT home ignores 6-max leaks (leak head "${h.leakHead}")`);
-  // 6-max default: card hidden and empty
-  const dp = await newPage(browser, srv.origin, { settings: {} }); await sleep(400);
-  const d = await dp.evaluate(() => { const e = document.getElementById('clubHome'); return { hidden: e.hidden || e.offsetParent === null, empty: e.innerHTML.trim() === '', cs: document.body.dataset.table }; });
-  ok(d.hidden && d.empty && d.cs === '6max', '6-max home: #clubHome hidden and empty ' + JSON.stringify(d));
-  const errs = [ip, mp, sp, ep, xp, dp].flatMap(p => p.errs); ok(errs.length === 0, 'no page errors ' + errs.slice(0, 2));
+  const xp = await open({ init: seedKeys(six) }); await sleep(700);
+  h = await xp.evaluate(HOME);
+  ok(h.says === 'invite' && !/SIXMAX|first in/i.test(h.text), `ClubWPT Home ignores 6-max leaks ("${h.text}")`);
+  const errs = [ip, mp, sp, ep, xp].flatMap(p => p.errs); ok(errs.length === 0, 'no page errors ' + errs.slice(0, 2));
 } finally { await browser.close(); srv.close && srv.close(); }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

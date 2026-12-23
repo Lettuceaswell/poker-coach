@@ -95,16 +95,7 @@ export function progressHTML() {
   return `<div class="pg">${rows}${tot}${readsRow()}<p class="small dim">Accuracy counts decisions on solved spots where your action was in the solver's mix. Bests are shown only when a session beats your earlier best by a measured margin.</p></div>`;
 }
 
-// Compact menu trend: accuracy per session (decisions, else drills) with latest value.
-export function progressMini() {
-  snap();
-  const pick = [metrics[0], metrics[3]].find(m => store.sessions.filter(s => m.n(s) > 0).length >= 1);
-  if (!pick) return '';
-  const S = store.sessions.filter(s => pick.n(s) > 0), vals = S.map(pick.f);
-  return `<div class="pg-head"><span>${pick.name} per session</span><b>${pick.fmt(vals.at(-1))}</b></div>${spark(vals)}`;
-}
-
-// BB lost per 100 decisions, one point per session: the trend on the "Why you're losing" screen.
+// BB lost per 100 decisions, one point per session: the trend on My leak.
 export function bbTrend() {
   snap();
   const m = metrics[1], S = store.sessions.filter(s => m.n(s) > 0);
@@ -124,7 +115,7 @@ const sgn = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
 export function winRateHTML(s) {
   const w = s.winrate; if (!w) return '';
   const range = w.n >= 30 ? ` (could be anywhere from ${sgn(w.lo)} to ${sgn(w.hi)})` : ' (too few hands to say how sure: under 30)';
-  return `<p class="small" data-winrate data-per100="${w.per100}" data-n="${w.n}">Results: <b>${sgn(w.per100)} BB per 100 hands</b> over ${w.n} hands${range}. That is ${w.buyins >= 0 ? '+' : '−'}${Math.abs(w.buyins).toFixed(2)} buy-ins (100 BB) per 100 hands. Results swing a lot; the decision score below is the steadier number.</p>`;
+  return `<p class="small" data-winrate data-per100="${w.per100}" data-n="${w.n}"><b>Your real chips so far:</b> ${sgn(w.per100)} BB per 100 hands over ${w.n} hands${range}. That is ${w.buyins >= 0 ? '+' : '−'}${Math.abs(w.buyins).toFixed(2)} buy-ins (100 BB) per 100 hands. This is what happened, good and bad luck included.</p>`;
 }
 export function skillHTML(sk, what = 'graded spots') {
   if (!sk || !sk.base || !sk.you.n) return '';
@@ -137,7 +128,7 @@ export function clubSessionHTML() {
   if (!all.hands && !dr.n) return '';
   const head = `<h4 class="pg-sec" data-progress="clubwpt">ClubWPT postflop · vs this table</h4>`;
   const lostTxt = (s) => `${s.bb.toFixed(1)} BB lost to mistakes${s.hands ? `, ${s.per100Hands.toFixed(1)} per 100 hands played` : ''}`;
-  const lead = all.n ? `<div class="pg-row" data-club-headline data-n="${all.n}" data-ok="${all.ok}"><div class="pg-head"><span>${esc(all.label)}: graded spots right</span><b>${all.pct}%</b></div><div class="small dim">${all.ok} of ${all.n} graded spots right · ${lostTxt(all)} (${all.perSpot.toFixed(1)} per 100 spots).${all.legacy ? ` Includes ${all.legacy.n} spots from hands no longer stored.` : ''}</div></div>` : '';
+  const lead = all.n ? `<div class="pg-row" data-club-headline data-n="${all.n}" data-ok="${all.ok}"><div class="pg-head"><span>${esc(all.label)}: graded spots right</span><b>${all.pct}%</b></div><div class="small dim">${all.ok} of ${all.n} graded spots right. What your mistakes cost, after the flop: ${lostTxt(all)} (${all.perSpot.toFixed(1)} per 100 spots).${all.legacy ? ` Includes ${all.legacy.n} spots from hands no longer stored.` : ''}</div></div>` : '';
   const todayTxt = td.n ? `Today: ${td.n} graded spot${td.n > 1 ? 's' : ''}, ${td.pct}% right, ${lostTxt(td)}.` : td.hands ? `Today: ${td.hands} hand${td.hands > 1 ? 's' : ''}, no postflop spot graded vs this table yet${td.ungraded ? ` (${td.ungraded} not graded)` : ''}.` : '';
   const today = todayTxt ? `<p class="small" data-today data-n="${td.n}">${todayTxt}${td.pre.table.m ? ` Plus ${td.pre.table.m} preflop mistake${td.pre.table.m > 1 ? 's' : ''} vs this table.` : ''}</p>` : '';
   const trend = days.length >= 3 ? [
@@ -152,7 +143,7 @@ export function clubSessionHTML() {
   return `<div class="pg pg-club">${head}${winRateHTML(all)}${lead}${skillHTML(all.skill)}${today}${trend}${best}${drl}${note}</div>`;
 }
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// BB lost per 100 hands played, one point per day (weighted dots): the trend on the ClubWPT "Why you're losing" screen
+// BB lost per 100 hands played, one point per day (weighted dots): the trend on My leak at ClubWPT
 export function clubBbTrend() {
   const days = clubDays();
   if (days.length < 3) return '';

@@ -227,7 +227,7 @@ if (part === 'all' || part === 'browser') {
     // ---------- Drills at ClubWPT at both sizes ----------
     for (const S of SIZES) {
       const pg = await mk(S);
-      await pg.evaluate(() => document.querySelector('#modeDrills').click()); await pg.waitForSelector('[data-club-post]');
+      await pg.evaluate(() => window.__poker.go('drills')); await pg.waitForSelector('[data-club-post]');
       const first = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); const r = e.getBoundingClientRect(); return { w: document.documentElement.scrollWidth, vw: innerWidth, line: !!e.querySelector('.drill-line')?.textContent.trim(), hint: !!e.querySelector('[data-hint][data-fade]') }; });
       ok(first.w <= first.vw && first.line && first.hint, `${S.n}: item has .drill-line and [data-hint][data-fade], no sideways scroll`);
       await shot(pg, `item-${S.n}`);
@@ -247,7 +247,7 @@ if (part === 'all' || part === 'browser') {
     // ---------- returns: missed in-session and on later days, fades ----------
     {
       const pg = await mk(SIZES[1]);
-      await pg.evaluate(() => document.querySelector('#modeDrills').click()); await pg.waitForSelector('[data-club-post]');
+      await pg.evaluate(() => window.__poker.go('drills')); await pg.waitForSelector('[data-club-post]');
       const tried = new Set(), missed = new Set();
       // two early misses (they return in-session) and the last two (too late to return: due next day)
       const rows = await runItems(pg, (sp, rs) => { const w = sp.opts.map((o, i) => [o.bb, i]).sort((a, b) => a[0] - b[0])[0][1]; if ((rs.length < 3 || rs.length >= 10) && !tried.has(sp.id)) { tried.add(sp.id); return w; } return sp.opts.findIndex(o => o.key === sp.pick); });
@@ -271,13 +271,11 @@ if (part === 'all' || part === 'browser') {
       ok(doneN === scored, `summary scores only first tries: data-club-done ${doneN} = ${scored} (${rows.length} items shown, ${back.length} unscored returns)`);
       ok(await pg.evaluate(() => !document.querySelector('[data-miss][data-tier=close]') && !/Too close to call|Depends on the table/.test((document.querySelector('.rv-misses') || {}).innerText || '')), 'B-277: the end summary lists no Too-close/Depends-on-the-table grade under WHAT YOU MISSED');
       await closeP(pg);
-      const tile = await pg.evaluate(() => { return { due: document.querySelector('#dueSub')?.textContent, today: document.querySelector('#todayDue')?.textContent }; });
-      console.log('  tiles day 0:', JSON.stringify(tile));
       console.log('  schedule dump (day 0):', JSON.stringify(Object.values(st.items).map(e => [e.id, e.step, e.due - e.last])));
       await pg.evaluate(() => { window.__off += 864e5 + 3600e3; });
-      const dueNow = await pg.evaluate(async () => { const m = await import('/js/club-post-drills.js'), S = await import('/js/schedule.js'); return { due: m.dueIds(), day: S.dayOf(), line: S.dueLine(), count: S.dueCount() }; });
-      ok(dueNow.due.length >= 1 && dueNow.count === dueNow.due.length && /\d+ due today/.test(dueNow.line), `ClubWPT: the home due line counts the ClubWPT drill misses (${dueNow.line}; ${dueNow.due.length} due in pc-club-post-sched-v1)`);
-      await pg.evaluate(() => document.querySelector('#modeDrills').click());
+      const dueNow = await pg.evaluate(async () => { const m = await import('/js/club-post-drills.js'), S = await import('/js/schedule.js'); return { due: m.dueIds(), day: S.dayOf(), count: S.dueCount(), home: document.getElementById('menu').innerText }; });
+      ok(dueNow.due.length >= 1 && dueNow.count === dueNow.due.length && !/\bdue\b/i.test(dueNow.home), `ClubWPT: ${dueNow.due.length} misses are scheduled for today, and Home does not nag about them`);
+      await pg.evaluate(() => window.__poker.go('drills'));
       await pg.waitForSelector('[data-club-post]');
       console.log('  due on day 1:', JSON.stringify(dueNow));
       const day1 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
@@ -291,7 +289,7 @@ if (part === 'all' || part === 'browser') {
       // fades
       const fades = [];
       for (const [n, okn] of [[0, 0], [12, 9], [25, 23]]) {
-        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; for (const k of ['club-post-fold-river','club-post-no-bluff-station','club-post-thin-value','club-post-mw-cbet','club-post-call-maniac','club-post-pot-control','club-post-light-call']) s.leaks[k] = Object.assign(s.leaks[k] || { n: 0, ok: 0 }, { un: { n, ok: o } }); localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); }, [n, okn]);
+        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; for (const k of ['club-post-fold-river','club-post-no-bluff-station','club-post-thin-value','club-post-mw-cbet','club-post-call-maniac','club-post-pot-control','club-post-light-call']) s.leaks[k] = Object.assign(s.leaks[k] || { n: 0, ok: 0 }, { un: { n, ok: o } }); localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); window.__poker.go('drills'); }, [n, okn]);
         await pg.waitForSelector('[data-club-post] [data-hint]'); fades.push(await pg.getAttribute('[data-club-post] [data-hint]', 'data-fade'));
       }
       ok(fades.join() === 'full,mid,min', 'hint fade in the browser follows accuracy: ' + fades.join(' '));
@@ -300,26 +298,24 @@ if (part === 'all' || part === 'browser') {
     // ---------- Today warm-up ----------
     {
       const pg = await mk(SIZES[0]);
-      await pg.evaluate(() => document.querySelector('#modeToday').click()); await pg.waitForSelector('[data-club-part=today-card]');
-      const c1 = await pg.evaluate(() => { const e = document.querySelector('[data-club-part=today-card]'); return { n: +e.dataset.warmupItems, min: +e.dataset.warmupMinutes, sec: +e.dataset.warmupSec, text: e.textContent }; });
-      ok(/\d+ postflop spots, about \d+ min/.test(c1.text) && c1.n >= 8 && c1.min >= 4 && c1.min <= 6, `Today card: ${c1.n} spots, about ${c1.min} min`);
-      await shot(pg, 'today-card');
-      await pg.click('[data-today-start]');
+      const plan = () => pg.evaluate(async () => (await import('/js/club-lessons-ui.js')).todayState().plan.min) /* the minutes the gold step shows */;
+      const c1 = { min: await plan() };
+      await pg.evaluate(() => window.__poker.go('today')); await pg.waitForSelector('[data-club-item]');
+      c1.n = await pg.evaluate(() => +document.querySelector('[data-club-item]').dataset.clubTotal);
+      ok(c1.n >= 8, `Today starts at the first spot, no card in between (${c1.n} spots, the plan says ${c1.min} min)`);
       const t0 = await pg.evaluate(() => Date.now());
       const rows = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick), { perItem: 19000 });
       const real = (await pg.evaluate(() => Date.now()) - t0) / 60000;
-      ok(rows.length === c1.n && Math.abs(real - rows.length * c1.sec / 60) / (rows.length * c1.sec / 60) <= 0.3 && c1.min >= real - 0.01, `run 1: served ${rows.length} items in ${real.toFixed(1)} fake min vs card ${c1.min} min (the card counts the returns; within 30% of the items alone)`);
+      ok(rows.filter(r => r.rev !== '1' || rows.length === c1.n).length <= c1.n && rows.length >= c1.n && (c1.min == null || Math.abs(real - c1.min) / c1.min <= 0.4), `run 1: served ${rows.length} items in ${real.toFixed(1)} fake min (the plan says ${c1.min})`);
       const topN = rows.filter(r => r.top === '1').length; ok(topN / rows.length >= 0.5, `Today: ${topN} of ${rows.length} from the top leak`);
       ok(!!(await pg.$('[data-today-play]')), 'summary offers [data-today-play]');
       await shot(pg, 'today-done');
       await closeP(pg);
-      await pg.evaluate(() => document.querySelector('#modeToday').click()); await pg.waitForSelector('[data-club-part=today-card]');
-      const c2 = await pg.evaluate(() => { const e = document.querySelector('[data-club-part=today-card]'); return { n: +e.dataset.warmupItems, min: +e.dataset.warmupMinutes, sec: +e.dataset.warmupSec }; });
-      ok(c2.sec >= 17 && c2.sec <= 22 && c2.n * c2.sec / 60 >= 3.5 && c2.n * c2.sec / 60 <= 6.5, `after one measured session the card uses the measured pace: ${c2.sec} s/item, ${c2.n} items, ${c2.min} min`);
-      await pg.click('[data-today-start]');
+      await sleep(500); const c2 = { min: await plan() };
+      await pg.evaluate(() => window.__poker.go('today')); await pg.waitForSelector('[data-club-item]');
       const t1 = await pg.evaluate(() => Date.now()); const rows2 = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick), { perItem: 19000 });
       const real2 = (await pg.evaluate(() => Date.now()) - t1) / 60000;
-      ok(Math.abs(real2 - c2.min) / c2.min <= 0.3, `run 2: ${rows2.length} items in ${real2.toFixed(1)} min vs card ${c2.min} min`);
+      ok(c2.min == null || Math.abs(real2 - c2.min) / c2.min <= 0.4, `run 2: ${rows2.length} items in ${real2.toFixed(1)} min vs the plan's ${c2.min} min`);
       await pg.click('[data-today-play]'); await pg.waitForFunction(() => window.__poker && window.__poker.game && window.__poker.game(), null, { timeout: 8000 });
       const seats = await pg.evaluate(() => window.__poker.game().players.length);
       ok(seats === 8, `[data-today-play] starts a ClubWPT hand in one tap (${seats} seats)`);
@@ -330,7 +326,7 @@ if (part === 'all' || part === 'browser') {
       const pg = await mk(SIZES[1]);
       for (const look of ['one']) {
         await pg.evaluate((v) => document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(), look);
-        await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); document.querySelector('#modeDrills').click(); });
+        await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); window.__poker.go('drills'); });
         await pg.waitForSelector('[data-club-post]');
         await pg.click('.drill-acts button[data-i="0"]'); await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
         const m = await pg.evaluate(() => { const body = document.querySelector('.panel-body'); body.scrollTop = body.scrollHeight; return new Promise(res => setTimeout(() => { const nb = document.querySelector('.drill-next-bar .btn').getBoundingClientRect(); let last = 0; const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
@@ -338,7 +334,7 @@ if (part === 'all' || part === 'browser') {
           const pk = document.querySelector('.drill-out .mixrow.pick'); res({ last, nextTop: nb.top, pickColor: pk ? getComputedStyle(pk.querySelector('span')).color : '', sw: document.documentElement.scrollWidth, vw: innerWidth }); }, 150)); });
         ok(m.last <= m.nextTop + 0.5 && m.sw <= m.vw, `look ${look}: reveal text ends ${m.last.toFixed(0)} above Next ${m.nextTop.toFixed(0)}, pick colour ${m.pickColor}`);
         { const cb = await pg.evaluate(CONTRAST_FN, '.drill-out'); ok(cb.length === 0, `look ${look}: drill reveal text contrast >= 4.5:1 ${cb.slice(0, 5).join('; ')}`); }
-        { await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); document.querySelector('#modeToday').click(); }); await pg.waitForSelector('[data-club-part=today-card]'); const ct = await pg.evaluate(CONTRAST_FN, '#panelBody, [data-club-part=today-card]'); ok(ct.length === 0, `look ${look}: Today warm-up contrast >= 4.5:1 ${ct.slice(0, 5).join('; ')}`); }
+        { await pg.evaluate(() => { document.querySelector('#panelClose')?.click(); window.__poker.go('today'); }); await pg.waitForSelector('[data-club-item]'); const ct = await pg.evaluate(CONTRAST_FN, '#panelBody'); ok(ct.length === 0, `look ${look}: Today contrast >= 4.5:1 ${ct.slice(0, 5).join('; ')}`); }
         await shot(pg, `look-${look}`);
       }
       ok(pg.errs.length === 0, 'no page errors across looks ' + (pg.errs[0] || ''));

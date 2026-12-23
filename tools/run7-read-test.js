@@ -62,7 +62,7 @@ try {
   for (const conf of [60, 100]) { await playUntil(p, '[data-read-table]', 120000); await p.locator('[data-read-seat]').first().click(); await p.evaluate(c => { const s = document.querySelector('[data-read-conf]'); s.value = c; s.dispatchEvent(new Event('input', { bubbles: true })); }, conf); await p.click('[data-read-submit]'); await sleep(200); await p.click('[data-read-done]'); await sleep(300); }
   const all = JSON.parse(await p.evaluate(() => localStorage.getItem('pc-reads-v1')));
   // 3. Progress recount
-  await p.evaluate(() => document.getElementById('menuProgress')?.click());
+  await p.evaluate(() => window.__poker.go('progress'));
   if (!(await p.locator('[data-progress-reads]').count())) { await p.evaluate(() => { document.getElementById('menuBtn')?.click(); }); }
   await sleep(300);
   let row = await p.locator('[data-progress-reads]').first().evaluate(e => ({ n: +e.dataset.n, hit: +e.dataset.hitRate, conf: +e.dataset.avgConf, brier: +e.dataset.brier, text: e.innerText })).catch(() => null);

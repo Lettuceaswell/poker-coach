@@ -79,7 +79,7 @@ export async function playSpot(page, sp, key, { reload = true } = {}) {
   await page.waitForSelector('#modeCash', { state: 'attached' });
   await page.evaluate(() => { const a = document.getElementById('menuAllBtn'); if (a && a.offsetParent) a.click(); });
   await sleep(150);
-  await page.evaluate(() => document.getElementById('modeDrills').click());
+  await page.evaluate(() => (window.__poker.go ? window.__poker.go('drills') : document.getElementById('modeDrills').click()));
   const top = () => page.evaluate(() => { const v = [...document.querySelectorAll('#panelBody > .pview')].filter(e => !e.hidden).pop(); const s = v && v.querySelector('[data-spot-id]'); return { id: s ? s.dataset.spotId : null, acts: !!(v && v.querySelector('.drill-acts button')) }; });
   for (let step = 0; step < 20; step++) {
     // a spot the app does not serve (Drills leaves out flat spots: every option within 0.5 BB) ends the set without it

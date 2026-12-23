@@ -197,25 +197,17 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   CP.recordDecision(clean);
   ok(clean.postLeak === 'club-post-mw-cbet' && CP.progressRows().every(r => r.id !== clean.postLeak) && CP.chances(clean.postLeak).n === 1, 'a leak id with chances but no mistake (' + clean.postLeak + ') gets no Progress row');
 }
-// ---------- B-012: the home card never prices, compares or calls him clean from a handful of spots ----------
+// ---------- B-012: the leak page never prices, compares or calls him clean from a handful of spots ----------
 {
   const HM = await import('../js/club-home.js');
   const top = (n, m, loss) => ({ id: 'club-post-fold-river', words: LEAK_WORDS['club-post-fold-river'], bb: +(100 * loss / 50).toFixed(1), perSpot: +(100 * loss / n).toFixed(1), n, m, loss, early: n < 10 }); // HEAL B-132: bb = per 100 hands (50 hands)
   const ch = (n) => { const bn = Math.min(20, n), nn = Math.min(20, n - bn); return { before: { pct: 0, n: bn, k: 0 }, now: { pct: 50, n: nn, k: Math.round(nn / 2) }, n }; }; // HEAL B-103: before = the first 20, now = after it
-  const h3 = HM.homeInnerHTML({ top: top(3, 1, 6.5), chances: ch(3), totalN: 3 });
-  // HEAL W2-CLIMB: home shows the goal + its bar; the price and before -> now live on the leak card / Progress. The floors still hold.
-  ok(!/every 100|data-bb|BB per 100/.test(h3) && /data-early="1"/.test(h3) && !/data-before-now/.test(h3), '3 spots: early read, no BB/100 price, no before -> now');
-  const h1 = HM.homeInnerHTML({ top: top(1, 1, 3), chances: ch(1), totalN: 1 });
-  ok(!/\b1 spots\b/.test(h1) && /data-early="1"/.test(h1), 'one spot: never "1 spots"');
-  const h12 = HM.homeInnerHTML({ top: top(12, 5, 20), chances: ch(12), totalN: 12 });
-  ok(/data-bb="40"/.test(h12) && !/data-before-now/.test(h12) && /12 of your first 20 spots played/.test(h12), '12 spots: priced (data-bb), before -> now held, the bar waits for the first 20');
-  const h20 = HM.homeInnerHTML({ top: top(20, 8, 30), chances: ch(20), totalN: 20 });
-  ok(!/data-before-now/.test(h20) && /data-bar/.test(h20), 'HEAL B-103: 20 spots = the first window only, no before -> now on home');
-  const h30 = HM.homeInnerHTML({ top: top(30, 8, 30), chances: ch(30), totalN: 30 });
-  ok(/data-bar/.test(h30) && /Right lately: \d+ of \d+/.test(h30) && /data-target>Fixed at about \d+ of \d+/.test(h30) && /data-before-now data-before="0" data-now="50"/.test(HM.beforeNowHTML(ch(30))), 'HEAL B-103 / B-209: 30 spots: the bar on home; before -> now (first 20 -> latest 10) on Progress');
-  const e5 = HM.homeInnerHTML({ top: null, chances: null, totalN: 5 }), e25 = HM.homeInnerHTML({ top: null, chances: null, totalN: 25 });
-  ok(/too few graded spots to call it clean/.test(e5) && !/Nothing is leaking/.test(e5) && /data-club-empty="early"/.test(e5), 'no mistake over 5 spots: "too few graded spots to call it clean"');
-  ok(/Nothing is leaking over 25 graded spots/.test(e25), 'no mistake over 25 spots: clean');
+  const h3 = HM.leakPanelHTML(top(3, 1, 6.5), ch(3));
+  ok(!/every 100|BB per 100/.test(h3) && /data-early/.test(h3) && !/data-before-now/.test(h3), '3 spots: early read, no BB/100 price, no before -> now');
+  const h1 = HM.leakPanelHTML(top(1, 1, 3), ch(1));
+  ok(!/\b1 spots\b/.test(h1) && /data-early/.test(h1), 'one spot: never "1 spots"');
+  const h12 = HM.leakPanelHTML(top(12, 5, 20), ch(12));
+  ok(/40 BB per 100 hands/.test(h12) && !/data-before-now/.test(h12), '12 spots: priced, no before -> now');
   // ranking: a priced leak (>= 10 spots) outranks a huge per-100 rate from 2 spots
   globalThis.localStorage = new Mem(); CP.reset(); CP.setPoolCheck({ hash: 'zzz', inBand: true }, 'zzz');
   const fr = (bad) => { const r = mk({ br: { chosen: bad ? 'call' : 'fold', lossBB: bad ? 3 : 0, pickLo: -0.2, chosenHi: bad ? -2 : 0.2 } }); r.postLeak = leakOfPost(r); return r; };
@@ -255,7 +247,6 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   const kept = LW.dropThinPairs(list).map(l => l.key);
   ok(!kept.some(k => k.startsWith('BTN vs open')) && kept.includes('UTG1 vs open|too tight') && kept.includes('UTG1 vs open|too loose') && kept.includes('CO first in|too loose'), 'BTN loose 3 + tight 1 (n 4) hidden; UTG1 pair at n 5 and a one-way leak kept: ' + kept.join(', '));
   ok(LW.leakRank(lk('x|too loose', 3)) === 'Most frequent habit' && LW.leakRank(lk('x|too loose', 3, 2.5)) === 'Costliest habit', 'rank label: Most frequent until priced in BB, then Costliest');
-  ok(/data-climb/.test(HM.homeInnerHTML({ top: null, chances: null, totalN: 0 })) && /cl-gk">Goal/.test(HM.homeInnerHTML({ top: { id: 'club-post-fold-river', words: 'W.', n: 3, m: 1, loss: 1, bb: 1 }, chances: null, totalN: 3 })), 'ClubWPT home card: the climb strip with the postflop goal (HEAL W2-CLIMB)');
 }
 // ---------- B-058: light calls graded by equity vs price when the table answer is withheld ----------
 {
@@ -275,9 +266,8 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(lr && lr.eq.m === 2 && lr.n === 0, 'Progress lists light-call from its equity grades alone');
   const ph = HM.progressRowsHTML(rows);
   ok(/data-eq-light data-k="2" data-n="3"/.test(ph) && /Equity vs price/.test(ph) && !/Played right/.test(ph) && /No spot graded vs this table yet/.test(ph), 'Progress row: equity line labelled, no vs-this-table numbers');
-  const hh = HM.homeInnerHTML({ top: null, chances: null, totalN: 0, pending: [], eq: CP.eqSummary() }), hl = HM.homeInnerHTML({ top: { id: LIGHT, words: 'W.', n: 3, m: 1, loss: 2, bb: 1, perSpot: 50 }, chances: null, totalN: 3, pending: [], eq: CP.eqSummary() });
   const hl2 = HM.leakPanelHTML({ id: LIGHT, words: 'W.', n: 3, m: 1, loss: 2, bb: 1, perSpot: 50 }, null, CP.eqSummary()), hn = HM.leakPanelHTML({ id: 'club-post-fold-river', words: 'W.', n: 3, m: 1, loss: 2, bb: 1, perSpot: 50 }, null, CP.eqSummary());
-  ok(!/data-eq-light/.test(hh) && !/data-eq-light/.test(hl) && !/data-eq-light/.test(hn) && /data-eq-light/.test(hl2) && /below the price/.test(hl2) && !/BB per 100 hands[^<]*below the price/.test(hl2), 'HEAL B-122 (W2-CLIMB: on the leak panel, cut from home): the equity-vs-price line shows only under light-call as the top leak, never priced');
+  ok(!/data-eq-light/.test(hn) && /data-eq-light/.test(hl2) && /below the price/.test(hl2) && !/BB per 100 hands[^<]*below the price/.test(hl2), 'HEAL B-122 (on the leak page): the equity-vs-price line shows only under light-call as the top leak, never priced');
   // a table-graded light call still counts in the table record, separately
   const t = mk({ street: 'turn', ...hand(['Ah Qc', 'Ks 7d 2c 9h']), br: { pick: 'fold', chosen: 'call', lossBB: 3, pickLo: -0.2, chosenHi: -2, posterior: { 1: REG } } }); t.postLeak = leakOfPost(t);
   ok(t.postLeak === LIGHT && CP.recordDecision(t) && CP.chances(LIGHT).n === 1 && CP.eqSummary().n === 3 && !t.eqGrade, 'table-graded light call: table record +1, equity record unchanged');

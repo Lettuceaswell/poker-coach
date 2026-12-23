@@ -3,6 +3,7 @@
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 import { decide, hashStores, playStores, replaceStores } from '../js/sync.js';
 import { makeBackup, applyBackup, hasPlayData } from '../js/backup.js';
+import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/sync'); fs.mkdirSync(shots, { recursive: true });
@@ -52,7 +53,7 @@ ok((await raw('GET', '/api/health')).signup === true, 'fresh server allows the f
 ok((await raw('GET', '/api/meta')).status === 401, 'no token -> 401');
 
 // ---- browser ----
-const web = await startServer(path.join(here, '..')), br = await launch();
+const web = await startServer(path.join(here, '..')), br = homeAll(await launch());
 const mk = async (name, ua, vp) => {
   const ctx = await br.newContext({ viewport: vp, userAgent: ua });
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.name = name;
@@ -152,7 +153,7 @@ sp.kill(); await sleep(300);
 await phone.reload(); await phone.waitForSelector('#menuSettings'); await sleep(1200);
 ok(await phone.evaluate(() => window.__pokerSync.syncNow()) === 'error' && (await st(phone)).lastError === 'offline', 'server down: sync reports offline, app still boots');
 await openData(phone);
-ok(/Can't reach BigOma/.test(await phone.textContent('#syncBox')), 'Your data says it can\'t reach BigOma, play saved here');
+ok(/Can't reach your account right now\. Your play is saved on this phone/.test(await phone.textContent('#syncBox')) && !/BigOma|Tailscale/.test(await phone.textContent('#syncBox')), 'offline: Your data says it can\'t reach the account, play saved on this phone');
 await phone.screenshot({ path: path.join(shots, '6-phone-offline.png') });
 await closePanel(phone);
 await phone.evaluate(() => localStorage.setItem('pc-offline-edit', '1'));

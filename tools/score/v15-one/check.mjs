@@ -1,13 +1,13 @@
 // Gauge v15-one checker (claims.md): captures the 15 screens at 390x844 and scores O1, O2, O3, B1, F1, K1. O4 is a reviewer row.
 //   node tools/score/v15-one/check.mjs [--out dir]      exit 1 until every mechanical row passes
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process';
-import { startServer, launch, sleep, seedScript } from '../v2/lib.js';
+import { startServer, launch, sleep, seedScript } from '../v2/lib.js'; import { homeAll } from '../../lib/home-all.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const out = path.resolve(arg('--out', '/tmp/v15-one')); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const store = JSON.parse(fs.readFileSync(path.join(root, 'tools/score/v13-face/returning-store.json'), 'utf8'));
 { const k = 'poker-coach-v1', d = JSON.parse(store[k] || '{}'); d.settings = { ...(d.settings || {}), table: 'clubwpt', seats: 8, coach: 'after', speed: 'fast', orbitReview: false, calibration: false, autoFold: false }; store[k] = JSON.stringify(d); }
-const srv = await startServer(root), browser = await launch();
+const srv = await startServer(root), browser = homeAll(await launch());
 const SAT = 47, SAB = 34;
 async function page() {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

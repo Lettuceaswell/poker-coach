@@ -1,5 +1,6 @@
 // Per-leak chances, back-fill, old-format migration. node tools/run6-chances-test.js   (exit 0/1)
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), FX = path.join(here, 'score/v6/fixtures/l-old');
 const rd = (f) => JSON.parse(fs.readFileSync(path.join(FX, f)));
@@ -76,7 +77,7 @@ await nodeImp('d');
 ok(localStorage.getItem('pc-chances-v1-corrupt') === '{broken' && localStorage.getItem('poker-coach-history-v1-corrupt') === '{also broken', 'unreadable stores kept aside (-corrupt), not silently lost');
 
 // ---- browser: load the old fixture in the real app, twice ----
-const srv = await startServer(path.join(here, '..')), br = await launch();
+const srv = await startServer(path.join(here, '..')), br = homeAll(await launch());
 const ctx = await br.newContext({ viewport: { width: 430, height: 932 } });
 const seed = { 'poker-coach-history-v1': rd('history.json'), 'pc-sched-v1': rd('sched.json'), 'poker-coach-progress-v1': rd('progress.json'), 'poker-coach-v1': rd('settings.json') };
 await ctx.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); } }, seed);

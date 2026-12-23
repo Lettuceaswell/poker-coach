@@ -70,7 +70,7 @@ export function leakLine(H, info) {
   const top = leakPlan(H).top;
   if (info.focus && info.leak) return { text: leakLabel(info.leak), leak: info.leak.key, why: '' };
   let why;
-  if (info.review === 'due') why = 'Review due today';
+  if (info.review === 'due') why = 'Back from an earlier day';
   else if (info.review === 'missed') why = 'Missed earlier, back for another try';
   else if (info.review === 'sibling') why = 'Like a spot you missed earlier: practice, not scored'; // B-018 postflop return
   else if (info.leak) why = 'Next leak on your list';

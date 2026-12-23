@@ -101,8 +101,8 @@ try {
   await p.screenshot({ path: '/tmp/leakclosed/why.png' });
   await p.evaluate(() => document.getElementById('panelBack').click()); await sleep(300);
   await p.evaluate(() => document.getElementById('backBtn').click()); await sleep(300);
-  const home = await p.evaluate(() => document.getElementById('leakHead').textContent);
-  ok(/CO|Cutoff|cutoff/i.test(home) || !/BTN|Button|button/i.test(home), `home card shows the top open leak: "${home}"`);
+  const home = await p.evaluate(() => (document.querySelector('[data-rival-says]') || {}).innerText || '');
+  ok(/CO|Cutoff|cutoff/i.test(home) || !/BTN|Button|button/i.test(home), `Home's rival line is about an open leak: "${home}"`);
   // reopen state on screen
   await p.evaluate(async () => { const H = await import('/js/history.js'); const g = { players: [{ isHero: true, cards: [1, 2], stack: 100, totalIn: 0 }], positions: () => ['BTN'], bb: 2, board: [], result: null };
     for (let i = 0; i < 15; i++) { const r = { street: 'preflop', pos: 'BTN', sit: 'first in', chosen: 'f', mix: [{ t: 'f', label: 'Fold', freq: 0 }, { t: 'c', label: 'Call', freq: .1 }, { t: 'r', label: 'Bet', freq: .9 }], quality: 'exact' }; r.leak = H.leakOf(r); H.beginHand(g); H.logDecision(r); H.endHand(g); } });

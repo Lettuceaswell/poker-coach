@@ -83,6 +83,7 @@ for (const size of SIZES) for (const kind of ['returning', 'fresh']) {
 
 { // S1-S4: Settings
   const p = await open(SIZES[0], 'returning');
+  if (await p.$('#moreSheet')) { await p.click('#menuAllBtn'); await sleep(500); } // four doors (2026-12-22): Settings is a tile in More
   await p.click('#menuSettings').catch(() => p.click('#gearBtn')); await sleep(400);
   const s = await p.evaluate(() => {
     const sh = document.getElementById('settingsSheet');
