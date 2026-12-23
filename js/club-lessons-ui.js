@@ -109,6 +109,7 @@ export function installClubLessons(ctx) {
   const scoredBefore = () => S.items.slice(0, S.i).filter(x => !isRet(x)).length;
   // Quick 2 minutes: the count is this visit's four spots, not the set it is taken from
   const quickAt = () => S.results.length + (S.returns || []).length - S.visit0;
+  const quickAll = () => Math.min(S.limit, quickAt() + S.items.length - S.i);
   const numLabel = (lab, it) => (S.limit ? `Quick 2 minutes · ${quickAt() + 1} of ${Math.min(S.limit, quickAt() + S.items.length - S.i)}${isRet(it) ? ' · practice, not scored' : ''}` : isRet(it) ? `Practice return, not scored · ${scoredBefore()} of ${total0()} done` : `${lab} ${scoredBefore() + 1} of ${total0()}`);
   const lean = (r) => { const { spot, ...o } = r; return o; };
   const hydrate = (r) => ({ ...r, spot: POST ? POST.spots.find(x => x.id === r.id) || null : null });
@@ -279,7 +280,7 @@ export function installClubLessons(ctx) {
     // the hand at the table (js/felt.js): every spot carries its whole hand, so nothing is a page of text any more
     const need = !S.noHint && sp.toCall > 0 ? Math.round(100 * sp.toCall / (sp.pot + sp.toCall)) : null, ret = it.review === 'missed' ? 'Like one you missed' : it.review ? 'Back again' : '';
     return `<div class="rung-screen club-item fs" ${attrs}>
-      <div class="rung-head fs-top"><button class="fs-x" type="button" data-club-exit="1" aria-label="Stop">${XSVG}</button><span class="fs-prog" role="img" aria-label="${numLabel(lab, it)}"><u style="width:${Math.round(100 * scoredBefore() / Math.max(1, total))}%"></u></span>${ret ? `<span class="fs-ret">${ret}</span>` : ''}</div>
+      <div class="rung-head fs-top"><button class="fs-x" type="button" data-club-exit="1" aria-label="Stop">${XSVG}</button><span class="fs-prog" role="img" aria-label="${numLabel(lab, it)}"><u style="width:${Math.round(S.limit ? 100 * quickAt() / Math.max(1, quickAll()) : 100 * scoredBefore() / Math.max(1, total))}%"></u></span>${ret ? `<span class="fs-ret">${ret}</span>` : ''}</div>
       <div class="drill"><div data-felt-box></div><div data-ribbon-box></div>
       <div class="fs-read" data-reads data-seat-read hidden></div>
       <div class="fs-ask"><p class="drill-ask" data-ask>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint ? '' : hintHTML(sp.leak, lvl)}</div>
@@ -369,7 +370,7 @@ export function installClubLessons(ctx) {
       // swing 7b: the rating move is part of the one-line status in the Next bar (a line of its own covered the rule card)
       const rateHTML = rd && RT.provisional(rd.before) ? `<span class="rv-rate" data-rate-placing="${Math.round(rd.after.r)}">Rating <b>${Math.round(rd.after.r)}</b> (placing)</span>` : rd ? `<span class="rv-rate" data-rate-delta="${rd.delta.toFixed(1)}"><b>${Math.abs(rd.delta) < 0.5 ? '= ' : rd.delta > 0 ? '▲ ' : '▼ '}${Math.abs(rd.delta) < 0.5 ? '0' : Math.round(Math.abs(rd.delta))}</b> Rating ${Math.round(rd.after.r)}</span>` : '';
       // the set's progress on every reveal (Duolingo's lesson bar), with a run of right answers named
-      const nDone = Math.min(total0(), scoredBefore() + (unscored ? 0 : 1)), nAll = Math.max(1, total0());
+      const nAll = Math.max(1, S.limit ? Math.min(S.limit, total0()) : total0()), nDone = Math.min(nAll, S.limit ? quickAt() : scoredBefore() + (unscored ? 0 : 1));
       const comboHTML = `<div class="rv-prog" data-set-progress="${nDone}/${nAll}"${!unscored && S.combo >= 3 ? ` data-combo="${S.combo}"` : ''}><i aria-hidden="true"><u style="width:${Math.round(100 * nDone / nAll)}%"></u></i><span>${nDone} of ${nAll}${rateHTML ? ` · ${rateHTML}` : ''}</span></div>`;
       v.querySelector('.drill-out').innerHTML = `${head}${stale ? `<p class="small" data-stale-model="1"><b>Not graded.</b> ${STALE_NOTE}</p>` : ''}${say1 ? '' : fixedHTML}${sureHTML}
         <details class="sc-extra rv-more-all" data-rv-more><summary>${say1 ? 'See the numbers' : 'More: what we changed, every option, the habit'}</summary>

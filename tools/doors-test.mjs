@@ -83,7 +83,7 @@ async function play(p, max = 60) {
   let n = 0; const heads = [];
   for (let k = 0; k < max * 3; k++) {
     if (await p.$('.club-done')) break;
-    const did = await p.evaluate(() => { const vis = (b) => b.getBoundingClientRect().width > 0; const l = [...document.querySelectorAll('.drill-acts:not([data-done]) button:not([disabled])')].filter(vis)[0]; if (l) { const h = document.querySelector('.rung-head p').innerText; l.click(); return h; } const x = [...document.querySelectorAll('[data-club-next]')].filter(vis)[0]; if (x) { x.click(); return true; } return false; });
+    const did = await p.evaluate(() => { const vis = (b) => b.getBoundingClientRect().width > 0; const l = [...document.querySelectorAll('.drill-acts:not([data-done]) button:not([disabled])')].filter(vis)[0]; if (l) { const h = (document.querySelector('.rung-head p') || {}).innerText || document.querySelector('.fs-prog').getAttribute('aria-label'); l.click(); return h; } const x = [...document.querySelectorAll('[data-club-next]')].filter(vis)[0]; if (x) { x.click(); return true; } return false; });
     if (typeof did === 'string') { n++; heads.push(did); } await sleep(did ? 220 : 400);
   }
   await sleep(1500); return { n, heads };
