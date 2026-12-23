@@ -75,7 +75,7 @@ if (part === 'all' || part === 'browser') {
       if (hasBal) { const bc = await pg.$eval('.drill-out [data-answer=balanced]', e => getComputedStyle(e).color); ok(!/^rgb\(\s*62/.test(bc), `${r.id}: Balanced not green (${bc})`); }
       await shot(pg, 'drill-' + r.id.slice(5));
       await pg.click('#panelBack, .panel-back, [data-panel-close]').catch(() => {});
-      await pg.evaluate(() => document.querySelector('#modeLadder')?.click());
+      await pg.evaluate(() => window.__poker.go('ladder'));
       await pg.waitForSelector('[data-rung-id^="club-"]');
     }
     // Drills and Today: count items by leak
@@ -102,7 +102,7 @@ if (part === 'all' || part === 'browser') {
     ok(!!w, '#modeClubWarmup present in ClubWPT mode');
     if (w) {
       const t0 = Date.now();
-      await pg.evaluate(() => document.querySelector('#modeClubWarmup').click());
+      await pg.evaluate(() => window.__poker.go('warm'));
       let n = 0, top = 0, ref = 0;
       for (;;) {
         await pg.waitForSelector('[data-club-item], [data-club-part=refresher], [data-club-part=done]');
@@ -124,7 +124,7 @@ if (part === 'all' || part === 'browser') {
     ok((await p6.$$('[data-rung-id^="club-"]')).length === 0 && (await p6.$$('[data-rung-id]')).length === 13, '6-max ladder: 13 rungs, no club rungs');
     ok(await p6.evaluate(() => localStorage.getItem('pc-club-ladder-v1') === null), '6-max leaves pc-club-ladder-v1 untouched');
     await p6.evaluate(() => { document.querySelector('#panelClose, .panel-close')?.click(); });
-    await p6.evaluate(() => document.querySelector('#modeToday').click());
+    await p6.evaluate(() => window.__poker.go('today'));
     await p6.waitForTimeout(800);
     ok(!(await p6.$('[data-club-item]')), '6-max Today serves no club items');
     ok(p6.errs.length === 0, 'no page errors (6-max)');

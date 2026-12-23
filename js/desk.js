@@ -5,6 +5,7 @@
 // Everything here reuses the app's own renderers via ctx; below the breakpoint the panes are display:none and sync() does nothing.
 
 import * as AH from './all-hands.js';
+import { go as route } from './doors.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -40,7 +41,6 @@ export function installDesk(ctx) {
   let lastL = '', lastR = '', rSig = '', refTimer = 0, refined = null;
 
   // ---- left pane ----
-  const NAV = [['Analysis', 'menuAnalysis'], ['Hands', 'menuHands'], ['Progress', 'menuProgress'], ['Review', 'menuReview'], ['Report', 'menuReport'], ['Library', 'menuLibrary'], ['Lab', 'menuLab'], ['Export', 'menuExport']];
   const kbd = (id) => `<kbd class="k-${id}"></kbd>`; // text comes from --k-<id>, set by js/keys.js
   function buildLeft() {
     const g = ctx.game(), s = ctx.session, H = ctx.H;
@@ -54,12 +54,11 @@ export function installDesk(ctx) {
     return `<div class="dk-brand">Poker Coach<span>NLHE 5/10 · ${ctx.settings.seats} players</span></div>
       <nav class="dk-nav">
         <button data-go="table" class="${!menuOn && !drill ? 'on' : ''}">${menuOn ? (ctx.settings.table === 'clubwpt' ? 'Play ClubWPT 8-max' : 'Play 6-max') : 'Table'}</button>
-        <button data-go="drills" class="${drill ? 'on' : ''}">Drills</button>
-        <button data-go="quiz">Quiz</button>
-        <button data-go="concepts">Concepts</button>
+        <button data-route="hands">My hands</button>
+        <button data-route="look">Look it up</button>
+        <button data-route="analysis">Analysis${kbd('analysis')}</button>
       </nav>
-      <div class="dk-tools">${NAV.map(([t, id]) => `<button data-click="${id}">${t}${t === 'Analysis' ? kbd('analysis') : ''}</button>`).join('')}</div>
-      <button class="dk-leak${lk || ct ? ' has' : ''}" data-click="menuLeaks"><span class="dk-k">Why you're losing</span>
+      <button class="dk-leak${lk || ct ? ' has' : ''}" data-route="leaks"><span class="dk-k">My leak</span>
         <b>${ct ? esc(ct.words) : lk ? esc(ctx.leakSentence(lk)) : 'No leaks yet'}</b>
         <em>${ct ? esc(ct.early ? `Early read: ${ct.m} of ${ct.n} spots · vs this table` : `Costs you about ${Math.round(ct.bb)} BB per 100 hands · vs this table`) : lk ? esc(ctx.leakCost(lk)) : 'Play a few hands without peeking at the coach.'}</em></button>
       <div class="dk-stats"><div class="dk-k">This session</div>
@@ -69,19 +68,12 @@ export function installDesk(ctx) {
         <div class="dk-row"><span>Assisted</span><b>${as.assisted} of ${as.all}</b></div></div>
       <div class="dk-k dk-hh">Hands this session</div>
       <div class="dk-hands hrows">${hands.length ? ctx.handRows(hands).replace(/class="hrow"/g, (m) => m) : '<p class="dim small">Hands you play appear here. Click one to review it.</p>'}</div>
-      <div class="dk-foot"><button data-click="backBtn">Home${kbd('menu')}</button><button data-click="menuSettings">Settings${kbd('settings')}</button><button data-keys>Keys${kbd('help')}</button></div>`;
+      <div class="dk-foot"><button data-click="backBtn">Home${kbd('menu')}</button><button data-route="settings">Settings${kbd('settings')}</button><button data-keys>Keys${kbd('help')}</button></div>`;
   }
   L.addEventListener('click', (e) => {
     const hr = e.target.closest('[data-hand]');
     if (hr) { view = hr.dataset.hand; $('#panel.on') && $('#panelClose').click(); sync(); return; }
-    const go = e.target.closest('[data-go]');
-    if (go) {
-      const k = go.dataset.go;
-      view = null;
-      if (k === 'table') { if ($('#menu.on')) $('#modeCash').click(); else { $('#panel.on') && $('#panelClose').click(); } }
-      else { if (!$('#menu.on')) $('#backBtn').click(); $(k === 'drills' ? '#modeDrills' : k === 'concepts' ? '#modeConcepts' : '#modeQuiz').click(); }
-      return;
-    }
+    if (e.target.closest('[data-go="table"]')) { view = null; if ($('#menu.on')) $('#modeCash').click(); else if ($('#panel.on')) $('#panelClose').click(); return; }
     const c = e.target.closest('[data-click]');
     if (c) { const t = document.getElementById(c.dataset.click); if (t) t.click(); return; }
     if (e.target.closest('[data-keys]')) $('#keysBtn').click();
@@ -93,7 +85,7 @@ export function installDesk(ctx) {
   R.addEventListener('click', (e) => {
     const m = e.target.closest('[data-mode]'); if (m) { ctx.setCoachMode(m.dataset.mode); return; }
     if (e.target.closest('[data-live]')) { view = null; sync(); return; }
-    if (e.target.closest('[data-go="drills"]')) { if (!$('#menu.on')) $('#backBtn').click(); $('#modeDrills').click(); return; }
+    if (e.target.closest('[data-go="drills"]')) { if (!$('#menu.on')) $('#backBtn').click(); route('drills'); return; }
     const st = e.target.closest('.rstep-head'); if (st) st.parentElement.classList.toggle('open');
     const pk = e.target.closest('[data-peek]'); if (pk) return;
   });
@@ -105,7 +97,7 @@ export function installDesk(ctx) {
     const rows = club.length ? club.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(l.words)}</span><em>${l.early ? `${l.m} of ${l.n}` : `${Math.round(l.bb)} BB/100`}</em></div>`).join('') + '<p class="small dim">BB lost per 100 hands you play · vs this table</p>'
       : leaks.length ? leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(ctx.leakSentence(l))}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')
       : '<p class="dim">No leaks yet. Play hands without peeking at the coach: only your own decisions count.</p>';
-    return head('Why you\'re losing') + body(`<div class="leaks">${rows}</div>${leaks.length ? '<button class="btn wide f-btn" data-go="drills">Drill the top leak</button>' : ''}${ctx.bbTrend()}${ctx.progressMini()}`);
+    return head('What to fix first') + body(`<div class="leaks">${rows}</div>${leaks.length ? '<button class="btn wide f-btn" data-go="drills">Drill the top leak</button>' : ''}${ctx.bbTrend()}`);
   }
 
   function reviewOf(no) {

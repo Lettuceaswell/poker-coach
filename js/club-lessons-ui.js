@@ -1,6 +1,6 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
-import { landReveal, sessionTilesHTML } from './drill-coach.js';
+import { landReveal } from './drill-coach.js';
 import { readsHTML, readsWhyHTML, readsChipsHTML, bettorPos } from './drill-reads.js';
 // holds the logic). Before or after a session only: nothing here is reachable from a hand in progress.
 // Answers are "vs this table" (green: the coach's pick) with Balanced beside it in white where one exists.
@@ -22,9 +22,10 @@ import * as LEDGER from './ledger.js';
 import { getStage } from './stage.js';
 import * as RT from './rating.js';
 import * as ROAD from './road.js'; // ROADMAP F.2: the after-session moment (F)
+import { goalName, dirOf } from './club-home.js';
 import * as EX from './exams.js';
 import { checkModel, STALE_NOTE, staleNoteHTML } from './model.js'; // D16: a file priced on another table model is served ungraded and says so
-import * as RU from './rating-ui.js'; // PHASE-B W2: the rating moment, the spot line, placement and check-up
+import * as RU from './rating-ui.js'; // PHASE-B W2: the spot line, placement and check-up
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let DATA = null, loading = null;
@@ -103,7 +104,9 @@ export function installClubLessons(ctx) {
   const isRet = (x) => !!(x && x.kind === 'post' && x.review === 'missed');
   const total0 = () => (S.sess ? S.sess.total0 : S.items.length);
   const scoredBefore = () => S.items.slice(0, S.i).filter(x => !isRet(x)).length;
-  const numLabel = (lab, it) => (isRet(it) ? `Practice return, not scored · ${scoredBefore()} of ${total0()} done` : `${lab} ${scoredBefore() + 1} of ${total0()}`);
+  // Quick 2 minutes: the count is this visit's four spots, not the set it is taken from
+  const quickAt = () => S.results.length + (S.returns || []).length - S.visit0;
+  const numLabel = (lab, it) => (S.limit ? `Quick 2 minutes · ${quickAt() + 1} of ${Math.min(S.limit, quickAt() + S.items.length - S.i)}${isRet(it) ? ' · practice, not scored' : ''}` : isRet(it) ? `Practice return, not scored · ${scoredBefore()} of ${total0()} done` : `${lab} ${scoredBefore() + 1} of ${total0()}`);
   const lean = (r) => { const { spot, ...o } = r; return o; };
   const hydrate = (r) => ({ ...r, spot: POST ? POST.spots.find(x => x.id === r.id) || null : null });
   // B-137: the set is saved after every answer; a reload or a later visit picks it up
@@ -113,15 +116,14 @@ export function installClubLessons(ctx) {
       scoredDone: S.results.length, results: S.results.map(lean), returns: (S.returns || []).map(lean), acc: Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), itemSecs: S.itemSecs || [], limit: S.limit || 0 });
   }
   const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
-  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warmup: 'Warm-up', warm: 'Warm-up', today: 'Today', placement: 'Placement test', checkup: 'Weekly check-up' }[kind] || 'Today');
-  // PHASE-B W2: the rating moment of a set (RT.since from the log index at its start) and the one-line head of its biggest move
-  const momentOf = (rows) => (!['today', 'placement', 'checkup'].includes(S.kind) ? '' : RU.momentHTML(S.i0 != null ? RT.since(S.i0) : null, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }));
+  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warm: 'Warm-up', today: 'Today', placement: 'Placement test', checkup: 'Weekly test' }[kind] || 'Today');
   // ROADMAP F.2 (F): the moment on the road. Rated sets only; the placement test shows his first number placed among the rivals.
-  const roadMomentOf = (rows, fix = false) => {
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const roadMomentOf = () => {
     if (!['today', 'placement', 'checkup'].includes(S.kind) || S.i0 == null) return '';
-    const mv = ROAD.sessionMoves(RT.load().log, S.i0), p = RT.get('table'); if (!mv || !p) return '';
-    const m = ROAD.roadModel({ r: p.r, provisional: RT.provisional(p), examsAt: EX.passed(RU.loadCheckup().weeks) });
-    return ROAD.momentHTML(mv, m, (id) => { const r = rows.find(x => x.spot && String(x.id) === String(id).replace(/^ck/, '')); return r ? RU.spotHead(r.spot) : ''; }, { start: S.kind === 'placement', fix });
+    const mv = ROAD.sessionMoves(RT.load().log, S.i0), p = RT.get('table'), ck = RU.loadCheckup(); if (!mv || !p) return '';
+    const m = ROAD.roadModel({ r: p.r, provisional: RT.provisional(p), examsAt: EX.passed(ck.weeks), gate: S.kind === 'checkup' || RU.weekDone(ck, RU.isoWeek(window.__pcNow ? window.__pcNow() : Date.now())) ? 'wait' : 'test' });
+    return ROAD.momentHTML(mv, m, { start: S.kind === 'placement' });
   };
   /* v121 dopamine audit fix 1: the next rival rides along in rated sets (a placed rating only; the placement test has no number yet) */
   const reduceMo = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -132,7 +134,7 @@ export function installClubLessons(ctx) {
   }
   function itemHTML(it) {
     const d = CL.LESSONS[it.lesson].drills[it.drill], total = total0();
-    const lab = { rung: 'Drill', drills: 'Drill', today: 'Today item', warmup: 'Warm-up item' }[S.kind];
+    const lab = { rung: 'Drill', drills: 'Drill', today: 'Today item' }[S.kind];
     // B-010: no lesson name before he answers (it names the play); the Ladder rung is one lesson by design, so it keeps it
     return `<div class="rung-screen club-item" data-club-part="item" data-club-item="${it.lesson}" data-top-leak="${it.focus ? 1 : 0}" data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}>
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">${numLabel(lab, it)}${S.kind === 'rung' ? ' · ' + esc(CL.LESSONS[it.lesson].name) : ' · before the flop'}</p></div>
@@ -161,7 +163,6 @@ export function installClubLessons(ctx) {
     if (it && it.kind === 'post') return showPost(it);
     // B-028: the lesson slot is a preflop lesson (the postflop text lessons are superseded by the real postflop spots it sits among)
     if (it && it.kind === 'lesson') { const id = SUPERSEDED.has(S.focusLesson) ? (CL.rank(DATA).find(r => !SUPERSEDED.has(r.id)) || { id: S.focusLesson }).id : S.focusLesson; const fi = CL.planItems(id, 1, DATA)[0]; S.items[S.i] = Object.assign(it, fi, { focus: false }); }
-    if (S.items[S.i].lesson === 'refresher') return showRefresher();
     const it2 = S.items[S.i], d = CL.LESSONS[it2.lesson].drills[it2.drill];
     ctx.openPanel(titleOf(S.kind), itemHTML(it2), '', { replace: true });
     const v = view(); addChase(v); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
@@ -187,42 +188,24 @@ export function installClubLessons(ctx) {
       nextBar(v);
     });
   }
-  function refresherItem() { // one read-the-table refresher (text only; the live drill lives in Read the table)
-    return { lesson: 'refresher' };
-  }
-  function showRefresher() {
-    ctx.openPanel('Warm-up', `<div class="rung-screen club-item" data-club-part="refresher" data-club-index="${S.i}" data-club-total="${S.items.length}">
-      <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button><p class="small dim">Warm-up item ${S.i + 1} of ${S.items.length} · read the table</p></div>
-      <div class="drill"><p class="drill-spot">One player has limped in 5 of the last 6 hands, called every raise to see the flop, and never raised. What is he?</p>
-      <div class="drill-acts"><button class="btn" data-i="0">Calling station</button><button class="btn" data-i="1">Tight regular</button><button class="btn" data-i="2">Maniac</button></div><div class="drill-out"></div></div></div>`, '', { replace: true });
-    const v = view(), acts = v.querySelector('.drill-acts');
-    v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
-    acts.addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
-      const ok = b.dataset.i === '0'; S.results.push({ lesson: 'refresher', ok, miss: !ok, tier: ok ? 'best' : 'mistake', focus: false, what: 'Read the table: limps, calls every raise, never raises', chose: b.textContent, pickLabel: 'Calling station', why: 'Loose, passive and never raising is a calling station.' });
-      acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === 0) x.classList.add('coach-pick'); });
-      v.querySelector('.drill-out').innerHTML = `<p><span class="grade ${ok ? 'g' : 'r'}">${ok ? 'Right' : 'Not this one'}</span> Loose, passive and never raising is a calling station: bet your medium hands for value too (he calls with worse), and do not bluff him.</p>`;
-      nextBar(v);
-    });
-  }
-
-  // ---------- end screen (B-025, B-036, B-051; HEAL W2: B-106, B-112, B-137, B-143, B-169, B-190) ----------
+  // ---------- end screen: one moment, one gold button (Levi 2026-12-21) ----------
+  // In order: the rating / rival moment, "Fixed it" when a miss came back right, one line on today's leak, the misses folded away,
+  // "Play at the table". Never a backlog: what comes back and when is the schedule's business, not his.
   // stopped: he tapped Stop / Back (partial set, saved, resumable); paused: a quick visit ended (the set stays open)
   function finish(stopped = false, paused = false) {
     if (!S || S.finished) return;
     const R = S.results, done = R.length;
-    if (SET_KINDS.has(S.kind)) { S.finished = true; if (stopped && !done) { closeP(); return; } return S.onEnd(R, { stopped, total: total0(), moment: momentOf(R), road: roadMomentOf(R) }); } // W1-WARM / PHASE-B W2: their own end cards (app.js)
+    if (SET_KINDS.has(S.kind)) { S.finished = true; if (stopped && !done) { closeP(); return; } return S.onEnd(R, { stopped, total: total0(), road: roadMomentOf() }); } // W1-WARM / PHASE-B W2: their own end cards (app.js)
     // B-051: Stop before any answer just closes; nothing is saved
     if (stopped && !done) { S.finished = true; PD.clearRun(S.kind); closeP(); return; }
     S.finished = true;
     if (stopped && S.sess && S.cur && !S.answered) { S.sess.pos--; S.sess.served.pop(); S.i = S.sess.pos; } // the item on screen was not answered: it is served again on resume
     const complete = !stopped && !paused, total = total0(), day = dayOf();
     const miss = R.filter(r => r.miss).length, close = R.filter(r => r.tier === 'close').length, right = done - miss, ok = R.filter(r => r.ok).length;
-    const focusN = R.filter(r => r.focus).length, post = R.filter(r => r.post), pre = R.filter(r => !r.post && r.lesson !== 'refresher'), refN = R.filter(r => r.lesson === 'refresher').length;
+    const focusN = R.filter(r => r.focus).length, post = R.filter(r => r.post), pre = R.filter(r => !r.post);
     const secs = Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), real = (S.itemSecs || []).filter(x => x >= 4), med = real.length >= 3 ? Math.round(median(real)) : 0; // B-148: item times, not tap speed
     const bb = r1(post.reduce((a, r) => a + (r.tier === 'mistake' || r.tier === 'close' ? r.lossBB || 0 : 0), 0));
-    const per = post.length ? r1(bb / post.length) : null;
-    // B-036 / B-230: the skill line on the same spots: his right count against the best one-button play (ledger.skillOf)
+    // B-036 / B-230: on the same spots, his right count against the best one-button play (ledger.skillOf)
     const spots = post.filter(r => r.spot), skill = LEDGER.skillOf(spots.map(r => ({ right: !r.miss, pol: LEDGER.itemPolicies(r.spot), key: r.id })));
     const base = typeof PD.alwaysPassiveScore === 'function' ? PD.alwaysPassiveScore(post.map(r => r.spot).filter(Boolean)) : alwaysPassiveScore(post.map(r => r.spot).filter(Boolean));
     const passive = base.k, beats = LEDGER.beatsBaseline(skill);
@@ -230,57 +213,45 @@ export function installClubLessons(ctx) {
     const fixedRows = [...R, ...(S.returns || [])].filter(r => r.fixed), fixedBB = r1(fixedRows.reduce((a, r) => a + (r.fixed.bb || 0), 0)), retiredN = post.filter(r => r.retired).length;
     // "better than last time" is counted on spots he had never seen only (a repeat answers from memory), and only with a real step up
     const fs = post.filter(r => r.first), fk = fs.filter(r => !r.miss).length, fn = fs.length;
-    const prev = CL.load().sessions.filter(x => x.runId !== S.runId && (x.kind === 'today' || x.kind === 'warmup') === (S.kind === 'today' || S.kind === 'warmup') && x.items && x.items.fn > 0).slice(-1)[0];
     const hist = CL.load().sessions.filter(x => x.runId !== S.runId && (x.kind === 'today' || x.kind === 'warmup') === (S.kind === 'today' || S.kind === 'warmup') && x.items).map(x => ({ fk: x.items.fk || 0, fn: x.items.fn || 0 }));
     const BR = PD.betterRecent([...hist, { fk, fn }], beats), better = BR.better;
     const dc = PD.dueCounts(day);
     noteRun({ n: done, answered: done + (S.returns ? S.returns.length : 0), focus: focusN, ok, right, close, miss, secs, med, post: post.length, pre: pre.length, bb, complete, partial: !complete, day, passive, back: dc.tomorrow, fk, fn, beats, fixed: fixedRows.length, total });
     if (complete) PD.clearRun(S.kind); else persist();
-    // misses by habit (labelled "misses"), then the tappable list itself (B-143: with the board and his cards)
-    const by = {};
-    for (const r of R) if (r.miss) { const k = r.post ? (LEAK_SHORT[r.leak] || 'Postflop') : r.lesson === 'refresher' ? 'Read the table' : r.name; by[k] = (by[k] || 0) + 1; }
+    // the misses, tappable (B-143: with the board and his cards)
     const seen = new Set(), misses = R.filter(r => r.miss) /* B-277: a Not-a-miss (close) grade is never listed under WHAT YOU MISSED */.filter(r => { const k = r.id != null ? 'p' + r.id : r.what; if (seen.has(k)) return false; seen.add(k); return true; });
     const cardsRow = (r) => (r.board && r.board.length ? `<div class="rv-cards" data-miss-cards><div class="drill-board">${r.board.map(cardH).join('')}</div><div class="drill-cards">${(r.hand || []).map(cardH).join('')}</div></div>` : '');
     const missHTML = misses.map(r => `<details class="rv-miss" data-miss${r.id != null ? ` data-spot-id="${r.id}"` : ''} data-tier="${r.tier}"><summary><span class="grade ${r.tier === 'close' ? 'y' : 'r'}">${r.tier === 'close' ? (r.dep ? 'Depends on the table' : 'Too close to call') : 'Miss'}</span> ${esc(r.head || r.what)}${r.tier === 'close' && r.range ? ` <span class="rv-cost small dim">${esc(r.range)}</span>` : r.lossBB != null ? ` <b class="rv-cost">−${r.lossBB.toFixed(1)} BB</b>` : ''}</summary>
       ${cardsRow(r)}${r.line ? `<p class="small dim">${esc(r.line)}</p>` : ''}<p class="small">You: ${esc(r.chose)} · vs this table: <b class="picked">${esc(r.pickLabel)}</b></p><p class="small dim">${esc(r.why || '')}</p>${r.next ? `<p class="small why-next" data-next>${esc(r.next)}</p>` : ''}</details>`).join('');
-    const nRet = (S.returns || []).length, servedTxt = servedText(post.length, pre.length, refN) + (nRet ? ` scored, plus ${nRet} practice return${nRet > 1 ? 's' : ''} of spots you missed (not scored)` : '');
-    const word = { warmup: 'Warm-up', drills: 'Drills', today: 'Warm-up', rung: 'Session' }[S.kind];
-    const head0 = { warmup: "Today's practice: done", today: "Today's practice: done", drills: 'Drills done', rung: 'Session done' }[S.kind] || 'Done';
-    const head = stopped || paused ? `${done} done · saved` : head0; /* v121: counts up (CLAUDE.md), never "4 of 20" */
-    const rm = roadMomentOf(R, !!missHTML); // ROADMAP F.2: with the road moment shown, the loss numbers wait under More (one frame per screen)
-    const lossLines = `${skill.you.n && skill.base ? `<p class="small" data-skill-line data-baseline data-base-k="${skill.base.k}" data-base-n="${skill.base.n}">Tapping one button would get ${skill.base.k}. ${beats ? 'You beat it.' : `You got ${skill.you.k}.`}</p>` : ''}
-      ${post.length ? `<p data-club-bb-line>${bb > 0 ? `Cost of misses: ${bb.toFixed(1)} BB (vs this table)` : 'Cost of misses: 0 BB (vs this table)'}</p>` : ''}`;
-    const play = S.kind === 'today' || S.kind === 'warmup', resumable = !complete && !!S.sess && done < total;
-    ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-back="${dc.tomorrow}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
-      <h3 class="rung-title">${head}</h3>
-      ${rm}
-      ${done ? sessionTilesHTML({ right, n: done, count: true, rating: !rm && ['today', 'placement', 'checkup'].includes(S.kind) && S.i0 != null ? RT.since(S.i0) : null, scoreAttrs: 'data-club-score', scoreText: `right today` }) : `<p data-club-score>${right} right today.</p>`}
-      ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it:</b> ${fixedRows.length} return${fixedRows.length > 1 ? 's' : ''} you missed before, now right${fixedBB > 0.05 ? ` (+${fixedBB.toFixed(1)} BB)` : ''}.</p>` : ''}
-      ${rm ? '' : lossLines}
-      ${missHTML ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missHTML}</div>` : ''}
-      <p class="small" data-come-back="${dc.tomorrow}" data-due-now="${dc.now}">${PD.leftLine(dc)}${dc.now > dc.cap ? ` ${esc(PD.backlogLine(dc))}` : ''}</p>
-      <details class="rv-more-row" data-more><summary>More</summary>
-        ${rm ? lossLines : ''}
-        ${momentOf(R)}
-        ${fn ? `<p class="small" data-first-sight data-first-k="${fk}" data-first-n="${fn}">${better ? '<b data-better>Better than before.</b> ' : ''}Spots you had not seen before: ${fk} of ${fn} right${BR.ready ? ` · last ${BR.cur.fn} new spots: ${BR.cur.fk} right (${Math.round(100 * BR.cur.fk / BR.cur.fn)}%), ${BR.prev.fn} earlier ones: ${BR.prev.fk} (${Math.round(100 * BR.prev.fk / BR.prev.fn)}%)` : prev ? `. Last set: ${prev.items.fk} of ${prev.items.fn}${prev.items.complete ? '' : ' (a partial set)'}` : ''}.</p>` : ''}
-        ${pre.length ? `<p class="small dim" data-pre-line>Preflop: ${pre.filter(r => !r.miss).length} of ${pre.length} right.</p>` : ''}
-        ${post.length ? `<p class="small dim">${per != null ? `${per.toFixed(1)} BB per postflop spot. ` : ''}${close ? `${close} of the right answers were a close call. ` : ''}</p>` : ''}
-        <p class="small dim" data-club-post-sum>${servedTxt}${post.length ? `, ${post.filter(r => r.mw).length} with several players` : ''}. ${focusN} from your top ClubWPT leak${S.focusLabel ? ': ' + esc(S.focusLabel.replace(/\.$/, '')) : ''}.${retiredN ? ` ${retiredN} spot${retiredN > 1 ? 's' : ''} done for good (right on two different days).` : ''}</p>
-        ${Object.keys(by).length ? `<p class="small dim" data-misses-by>Misses: ${Object.entries(by).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}
-      </details>
+    const rated = roadMomentOf(), resumable = !complete && !!S.sess && done < total, keep = resumable && stopped;
+    const n = misses.length;
+    ctx.openPanel(titleOf(S.kind), `<div class="rung-screen club-done" data-club-part="done" data-club-done="${done}" data-club-total="${total}" data-club-focus-items="${focusN}" data-club-correct="${ok}" data-club-right="${right}" data-club-close="${close}" data-club-miss="${miss}" data-club-bb="${bb}" data-club-complete="${complete ? 1 : 0}" data-club-fixed="${fixedRows.length}" data-passive="${passive}">
+      ${rated || `<div class="done-score"><b>${right}</b><span>right today</span></div>`}
+      ${fixedRows.length ? `<p class="rv-fixed" data-fixed-card data-fixed-n="${fixedRows.length}"><b>Fixed it!</b> You got ${fixedRows.length === 1 ? 'a spot' : `${fixedRows.length} spots`} right that you missed before.</p>` : ''}
+      ${leakLineHTML(post, right, done, better, !!rated)}
+      ${missHTML ? `<details class="rv-fold" data-missed-fold><summary>${n === 1 ? 'The one you missed' : `The ${n} you missed`}</summary><div class="rv-misses">${missHTML}</div></details>` : ''}
       <div class="rung-bar club-done-bar">
-        ${resumable ? `<button class="btn primary wide" type="button" data-club-resume>Keep going (${total - done} left)</button>` : play ? `<button class="btn primary wide" type="button" data-today-play>Play at the ClubWPT table</button>` : `<button class="btn primary wide" type="button" data-club-again>Again</button>`}
-        <div class="done-alt" data-done-alt>${/* v121 dopamine audit fix 2: one primary button, the rest a quiet row */ ''}
-          ${resumable ? '<button class="alt" type="button" data-club-again>New set</button>' : play ? '<button class="alt" type="button" data-club-again>Again</button>' : ''}
-          ${resumable || !play ? '<button class="alt" type="button" data-today-play>Play a table</button>' : ''}
-          <button class="alt" type="button" data-club-leaks>Leak card</button></div></div></div>`, '', { replace: true });
+        ${keep ? '<button class="btn primary wide" type="button" data-club-resume>Keep going</button>' : '<button class="btn primary wide" type="button" data-today-play>Play at the table</button>'}
+        <div class="done-alt" data-done-alt>${keep ? '<button class="alt" type="button" data-today-play>Play at the table</button>' : resumable ? '<button class="alt" type="button" data-club-resume>Keep going</button>' : '<button class="alt" type="button" data-club-again>Again</button>'}</div></div></div>`, '', { replace: true });
     const v = view();
-    ROAD.playMoment(v, typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    v.querySelectorAll('[data-today-play]').forEach(pb => pb.addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); }));
+    ROAD.playMoment(v, reduceMo());
+    v.querySelector('[data-today-play]').addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); });
     const kind = S.kind, lesson = S.lesson;
-    v.querySelector('[data-club-again]').addEventListener('click', () => { PD.clearRun(kind); return kind === 'today' ? startToday() : runSession(kind, { lesson, fresh: true }); });
-    const rb = v.querySelector('[data-club-resume]'); if (rb) rb.addEventListener('click', () => { S.finished = false; S.t0 = Date.now(); S.acc = secs; S.visit0 = S.results.length + (S.returns || []).length; S.limit = 0; S.i = S.sess ? S.sess.pos : S.i; showItem(); });
-    v.querySelector('[data-club-leaks]').addEventListener('click', () => { closeP(); document.getElementById('menuLeaks')?.click(); });
+    v.querySelector('[data-club-again]')?.addEventListener('click', () => { PD.clearRun(kind); return kind === 'today' ? startToday() : runSession(kind, { lesson, fresh: true }); });
+    v.querySelector('[data-club-resume]')?.addEventListener('click', () => { S.finished = false; S.t0 = Date.now(); S.acc = secs; S.visit0 = S.results.length + (S.returns || []).length; S.limit = 0; S.i = S.sess ? S.sess.pos : S.i; showItem(); });
+  }
+  // one line on the leak of the day. "Better" / "slipping" only when the leak's own table record clears the noise bar (club-home dirOf,
+  // the leak page's rule) or his first-sight spots do (PD.betterRecent); else today's plain count. A tap opens My leak.
+  function leakLineHTML(post, right, done, better, rated) {
+    const id = S.topLeak, L = id ? post.filter(r => r.leak === id) : [], top = id ? CP.topLeak() : null;
+    let head, line, note = '';
+    if (L.length) {
+      const k = L.filter(r => !r.miss).length, d = dirOf(CP.chances(id));
+      head = cap(ROAD.plainLabel(goalName(id, top && top.id === id ? top.words : CP.wordsOf(id)))); line = `${k} of ${L.length} right on it today.`;
+      note = d === 'up' ? ' At the table you now get it right more than you used to.' : d === 'down' ? ' At the table it has slipped lately.' : '';
+    } else { head = 'Mixed spots'; line = `${right} of ${done} right today.`; }
+    if (!note && better) note = ' New spots go better than they used to.';
+    return `<button class="done-leak" type="button" data-route="leaks" data-club-leaks data-leak-day="${id && L.length ? esc(id) : ''}" data-compare="${note ? 1 : 0}"><span><b>${esc(head)}</b><small><i data-club-score>${line}</i>${note}</small></span><svg class="dr-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
   }
   // one record per set (a set he leaves and resumes is one entry, kept up to date: "Last set" includes partial sets, B-137)
   function noteRun(items) {
@@ -290,7 +261,7 @@ export function installClubLessons(ctx) {
   }
   // the back arrow and the close button leave a set through Stop: a summary of what was done, saved (B-137). true: handled
   function leave() {
-    if (!S || S.finished || !view() || !view().querySelector('[data-club-part="item"], [data-club-part="refresher"]')) return false;
+    if (!S || S.finished || !view() || !view().querySelector('[data-club-part="item"]')) return false;
     finish(true); return true;
   }
 
@@ -413,17 +384,6 @@ export function installClubLessons(ctx) {
       }
     });
   }
-  function todayCard() {
-    const c = planCounts('today');
-    ctx.openPanel('Today', `<div class="rung-screen" data-club-part="today-card" data-today="warmup" data-warmup-items="${c.n}" data-warmup-minutes="${c.min}" data-warmup-sec="${Math.round(c.sec)}" data-warmup-post="${c.post}" data-warmup-pre="${c.pre}">
-      <h3 class="rung-title">Today: ClubWPT warm-up</h3>
-      <p>${servedText(c.post, c.pre, 0)}, about ${c.min} min${S.topLeak ? `, half of them on your top leak: ${esc(PD.leakName(S.topLeak))}` : ', mixed spots (no ClubWPT postflop leak recorded yet)'}. Then you play at the ClubWPT table.</p>
-      <div class="rung-bar"><button class="btn primary wide" type="button" data-today-start>Start the warm-up</button></div>
-      <div class="rung-bar"><button class="btn ghost wide" type="button" data-today-skip>Skip to play</button></div></div>`, '', { replace: true });
-    const v = view();
-    v.querySelector('[data-today-start]').addEventListener('click', () => { S.t0 = Date.now(); showItem(); });
-    v.querySelector('[data-today-skip]').addEventListener('click', () => { if (ctx.playTable) ctx.playTable(); });
-  }
   const lessonEasy = (id) => { const r = CL.load().drills[id]; return !!(r && r.n >= 4 && r.ok / r.n >= 0.9); }; // B-082: an easy preflop item does not take a postflop slot
   function runPostSession(kind, foc, opts = {}) {
     const top = CP.drillTop ? CP.drillTop() : CP.topLeak(), topLeak = top && POST.spots.some(x => x.leak === top.id) ? top.id : null; // HEAL W1-LEDGER: first ranked leak that has drills
@@ -440,15 +400,14 @@ export function installClubLessons(ctx) {
     }
     PD.clearRun(sk);
     const c = planCounts(sk), lessonId = SUPERSEDED.has(foc.id) ? (CL.rank(DATA).find(r => !SUPERSEDED.has(r.id)) || { id: foc.id }).id : foc.id;
-    const plan = PD.planDay(POST.spots, { topLeak, n: c.n, day, lessons: sk !== 'warmup' && !lessonEasy(lessonId) });
+    const plan = PD.planDay(POST.spots, { topLeak, n: c.n, day, lessons: !lessonEasy(lessonId) });
     const sess = PD.makeSession(plan, topLeak); sess.rkind = RKIND[sk];
     S = { kind: sk, i0: RT.logLength(), items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, focusLesson: foc.id, runId: 'r' + Date.now().toString(36), itemSecs: [], visit0: 0, limit: kind === 'quick' ? QUICK_N : 0,
       focusLabel: topLeak ? PD.leakName(topLeak) : 'no ClubWPT postflop leak recorded yet, so mixed spots' };
-    if (sk === 'today' && !opts.direct && kind !== 'quick') return todayCard();
     showItem();
   }
 
-  // kind: rung | drills | today | warmup; opts.direct: skip the Today card (the home Start hero already said what comes)
+  // kind: rung | drills | today | quick
   async function runSession(kind, opts = {}) {
     await loadData();
     await loadPost();
@@ -457,17 +416,15 @@ export function installClubLessons(ctx) {
     let items;
     if (kind === 'rung') items = CL.planItems(opts.lesson, 8, DATA).map(x => ({ ...x, lesson: opts.lesson, drill: x.drill % CL.LESSONS[opts.lesson].drills.length, focus: true })).slice(0, CL.LESSONS[opts.lesson].drills.length);
     else {
-      const n = { drills: 12, today: 12, quick: 12, warmup: 8 }[kind];
-      items = CL.planItems(foc.id, n, DATA);
-      if (kind === 'warmup') items.splice(Math.floor(items.length / 2), 0, refresherItem());
+      items = CL.planItems(foc.id, 12, DATA);
     }
     S = { kind, items, i: 0, results: [], t0: Date.now(), lesson: opts.lesson, focusLabel: foc.fromLeak ? CL.LESSONS[foc.id].name : `${CL.LESSONS[foc.id].name} (best-paying lesson; no ClubWPT leak recorded yet)` };
     showItem();
   }
   // the home Start hero: the warm-up straight away (no card), then the table from its end screen (B-027)
-  const startToday = () => runSession('today', { direct: true });
-  const startQuick = () => runSession('quick', { direct: true }); // B-191: 4 items of today's set, then the table
-  // the Quick button lives in the home status line, which app.js repaints; one delegated listener serves every copy
+  const startToday = () => runSession('today');
+  const startQuick = () => runSession('quick'); // B-191: 4 items of today's set, then the table
+  // the Quick button lives on My leak; one delegated listener serves every copy
   document.addEventListener('click', (e) => { const q = e.target.closest && e.target.closest('[data-club-quick]'); if (q) { e.stopPropagation(); closeP(); startQuick(); } }, true);
   // W1-WARM: a warm-up set chosen by js/warmup.js, played on the same item screen and reveal as Drills (no in-session returns: it stays short)
   // PHASE-B W2: the placement test and the weekly check-up use the same item screen. kind: warm | placement | checkup;
@@ -484,19 +441,14 @@ export function installClubLessons(ctx) {
   let CHECK = null;
   const checkupSpots = async () => { if (CHECK) return CHECK; await loadPost(); try { const d = await (await fetch(new URL('../data/checkup-spots.json', import.meta.url))).json(); const st = !checkModel(d, 'check-up'); CHECK = (d.spots || []).filter(keepSpot).map(s => ({ ...s, set: 'checkup', ...(st ? { stale: true } : {}) })); /* D16 */ } catch { CHECK = []; } return CHECK; };
   const warmSpots = async () => { await loadPost(); return POST ? POST.spots : []; };
-  return { runWarm, runSet, checkupSpots, warmSpots, openLadder, openDrills: () => runSession('drills'), openToday: () => runSession('today'), openWarmup: () => runSession('warmup'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
+  return { runWarm, runSet, checkupSpots, warmSpots, openLadder, openDrills: () => runSession('drills'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
 }
 
 // ---------- pure helpers (node-importable) ----------
 const r1 = (x) => Math.round(x * 10) / 10;
 const SET_KINDS = new Set(['warm', 'placement', 'checkup']);
-const RKIND = { drills: 'drill', today: 'today', warmup: 'warmup' }; // the rating log's kind per ClubWPT set
+const RKIND = { drills: 'drill', today: 'today' }; // the rating log's kind per ClubWPT set
 const STREET = { flop: 'Flop', turn: 'Turn', river: 'River' };
-export const LEAK_SHORT = {
-  'club-post-fold-river': 'Big river bets from passive players', 'club-post-no-bluff-station': 'Bluffing a calling station',
-  'club-post-thin-value': 'Small value bets', 'club-post-mw-cbet': 'Flop bets with several players',
-  'club-post-call-maniac': 'Folding to a maniac', 'club-post-pot-control': 'One pair in a big multiway pot',
-};
 // a stored "Close: X and Y ... either is fine." opener predates the per-option grade (B-003/B-004) and can contradict the verdict;
 // the reveal's own verdict and the numbers' close note say it now, so it is dropped at render time
 // HEAL W2-DECIDER: the reason line from the Decider (reason.js); the baked string is the fallback only
@@ -572,42 +524,17 @@ export function alwaysPassiveScore(spots) { const s = spots.filter(x => x && x.o
 // B-028 / B-148: one count and one time estimate for every screen (home Start card, Today card, end screen). The set size follows a time
 // budget (TODAY_SEC at his pace) between SET_MIN and SET_MAX; the minutes count the practice returns he will probably get (ret).
 export function planCounts(kind, pace = paceSec()) {
-  const n = kind === 'quick' ? QUICK_N : kind === 'today' ? Math.max(SET_MIN, Math.min(SET_MAX, Math.round(TODAY_SEC / pace))) : kind === 'warmup' ? 8 : 12;
-  const pre = kind !== 'warmup' && kind !== 'quick' && n >= 12 ? 1 : 0, post = n - pre;
+  const n = kind === 'quick' ? QUICK_N : kind === 'today' ? Math.max(SET_MIN, Math.min(SET_MAX, Math.round(TODAY_SEC / pace))) : 12;
+  const pre = kind !== 'quick' && n >= 12 ? 1 : 0, post = n - pre;
   const ret = Math.min(Math.max(2, Math.floor(post / 3)), Math.round(post * RET_RATE));
   return { n, post, pre, ret, sec: pace, min: Math.max(1, Math.round((n + ret) * pace / 60)) };
 }
-export function servedText(post, pre, ref = 0) {
-  const parts = [];
-  if (pre) parts.push(`${pre} preflop spot${pre > 1 ? 's' : ''}`);
-  if (ref) parts.push(`${ref} read-the-table question${ref > 1 ? 's' : ''}`);
-  const p = `${post} postflop spot${post === 1 ? '' : 's'}`;
-  if (!post && parts.length) return parts.join(' and ');
-  return parts.length ? `${parts.join(', ')} and ${p}` : p;
-}
-// spots in the ClubWPT spaced-review store due by tomorrow (the old single number; the screens now say "N still due today, M tomorrow" through PD.dueCounts, B-169)
-export function comeBackTomorrow(day = dayOf()) { const c = PD.dueCounts(day); return c.now + c.tomorrow; }
 // B-009 / B-137: today's ClubWPT warm-up for the home Start card: done (with its summary), part way (resume), or what it will serve
 export function todayState(day = dayOf()) {
   const last = CL.load().sessions.filter(x => (x.kind === 'today' || x.kind === 'warmup') && x.items && x.items.day === day && x.items.complete).slice(-1)[0];
-  const run = PD.loadRun(day, 'today'), c = PD.dueCounts(day);
+  const run = PD.loadRun(day, 'today');
   const resume = run && run.results && run.results.length ? { done: run.scoredDone || 0, total: run.total0 || 0 } : null;
-  return { done: last && !resume ? last.items : null, resume, plan: planCounts('today'), dueNow: c.now, due: c, back: c.tomorrow };
-}
-// the line over the home hero (HEAL W2-WIRE: CLIMB's hero words, no "Start" or "Warm-up" name, B-105) (B-137 resume, B-130 backlog, B-169 the same due counts as the end screen, B-191 the quick button)
-export function homeStatusHTML(st = todayState()) {
-  const quick = `<button class="btn ghost ch-quick" type="button" data-club-quick>Quick 2 minutes</button>`, c = st.due || PD.dueCounts();
-  const left = c.now > c.cap ? ` ${PD.backlogLine(c)}` : '';
-  if (st.resume) {
-    const r = st.resume;
-    return `<span class="mode-sub ch-today" data-today-status="resume" data-resume-done="${r.done}" data-resume-total="${r.total}">Today's practice: ${r.done} of ${r.total} done. It picks up at item ${Math.min(r.done + 1, r.total)}.${left}${quick}</span>`;
-  }
-  if (st.done) {
-    const d = st.done, right = d.right != null ? d.right : d.ok;
-    return `<span class="mode-sub ch-today" data-today-status="done" data-today-right="${right}" data-today-n="${d.n}">Today's practice done: ${right} of ${d.n} right${d.post ? `, ${(d.bb || 0).toFixed(1)} BB lost` : ''}. ${PD.leftLine(c)}${quick}</span>`;
-  }
-  const p = st.plan;
-  return `<span class="mode-sub ch-today" data-today-status="todo" data-warmup-items="${p.n}" data-warmup-minutes="${p.min}">${servedText(p.post, p.pre)}, about ${p.min} min${c.now ? ` (${c.now} due back today)` : ''}, then the table.${left}${quick}</span>`;
+  return { done: last && !resume ? last.items : null, resume, plan: planCounts('today') };
 }
 // B-010 / B-028: preflop text items show their cards: "with K♠K♦" / "hold A♥Q♦" is his hand, "Flop 9♠5♦2♣" the board
 const cardsTxt = (cs) => (cs || []).map(c => (c[0] === 'T' ? '10' : c[0]) + SG[c[1]]).join('');

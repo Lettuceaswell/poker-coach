@@ -50,19 +50,8 @@ const combos = (c) => c % 14 === 0 ? 6 : Math.floor(c / 13) > c % 13 ? 4 : 12;
 
 export function installLadder(ctx) {
   const { H } = ctx;
-  loadData().then(() => refreshHome());
   const topLeakKey = () => { for (const l of H.topLeaks(60)) { if (LS.isClosed(LS.whereOf(l.key))) continue; if (L.rungOfLeak(l.key)) return l.key; } return ''; };
   const state = () => L.ladderState(DATA, topLeakKey());
-
-  // ---------- home ----------
-  function refreshHome() {
-    const el = document.getElementById('modeLadder'); if (!el) return;
-    if (ctx.homeOverride && ctx.homeOverride()) return; // R1 B-029: the ClubWPT table paints its own ladder on this tile
-    const st = state();
-    el.dataset.rung = st.place; el.dataset.rungs = st.n;
-    el.querySelector('.mode-title').textContent = L.placeText(st);
-    el.querySelector('.mode-sub').textContent = st.complete ? 'Every rung passed' : `${st.doneN} done · checkpoint: ${L.CP_PASS} of ${L.CP_N}`;
-  }
 
   // ---------- list ----------
   const rankOf = (id) => (DATA && DATA.rungs || []).find(r => r.id === id);
@@ -82,7 +71,7 @@ export function installLadder(ctx) {
       <div class="rung-list">${rows}</div></div>`;
   }
   async function open() { await loadData(); showList(); }
-  const showList = () => { ctx.openPanel('Ladder', listHTML()); const v = ctx.panelView(); v.addEventListener('click', (e) => { const b = e.target.closest('[data-rung-id]'); if (b && !b.disabled) openRung(b.dataset.rungId); }); refreshHome(); };
+  const showList = () => { ctx.openPanel('Ladder', listHTML()); const v = ctx.panelView(); v.addEventListener('click', (e) => { const b = e.target.closest('[data-rung-id]'); if (b && !b.disabled) openRung(b.dataset.rungId); }); };
 
   // ---------- rung ----------
   let S = null; // { rung, i: drills answered this visit, cp: {k, res[]}, last }
@@ -289,7 +278,6 @@ export function installLadder(ctx) {
       return;
     }
     const j = L.recordCheckpoint(S.rung.id, S.cp.res);
-    refreshHome();
     const res = document.createElement('div'); res.className = 'cp-result'; res.dataset.checkpoint = j.pass ? 'pass' : 'fail';
     res.innerHTML = j.pass
       ? `<p class="cp-line"><b>Checkpoint passed.</b> ${esc(j.reason)}</p><p class="small dim">${esc(S.rung.name)} is done. The next rung is open.</p><button class="btn primary wide" type="button" data-rung-next="list">Back to the ladder</button>`
@@ -301,5 +289,5 @@ export function installLadder(ctx) {
   }
   function startCheckpoint() { S.cp = { res: [] }; nextItem('checkpoint'); }
 
-  return { open, refreshHome, state, topLeakKey };
+  return { open, state, topLeakKey };
 }

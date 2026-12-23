@@ -104,7 +104,7 @@ for (const look of LOOKS) for (const C of CASES) {
   const store = { v: 1, hands: C.hands, leaks: {}, live: null };
   const p = await openPage(env, { size, seed: 20261215, settings: { look, coach: 'after', orbitReview: false, calibration: false }, storage: { 'pc-club-v1': JSON.stringify(store) } });
   await selectTable(p, 'clubwpt', 8);
-  await p.evaluate(() => document.getElementById('menuLeaks').click()); await sleep(500);
+  await p.evaluate(() => window.__poker.go('leaks')); await sleep(500);
   const title = await p.evaluate(() => (document.getElementById('panelTitle') || {}).textContent || '');
   const chk = await p.evaluate(CHECK, { jargon: JARGON.source });
   if (!/losing|fix first/.test(title)) bad(`${look}/${C.name}`, `leaks screen did not open (title "${title}")`);

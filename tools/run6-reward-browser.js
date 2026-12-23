@@ -11,7 +11,7 @@ const stag = [1, 2, 3, 4, 5, 6, 7].map(i => S(i, 7 + (i % 3), 24, 24, 7 + (i % 3
 const impr = [1, 2, 3, 4, 5, 6].map(i => S(i, 7 + (i % 2), 24, 24, 7 + (i % 2))).concat([S(7, 21, 24, 24, 21)]);
 for (const [name, rows, expect] of [['stagnant', stag, 0], ['improving', impr, 1]]) {
   const p = await newPage(browser, srv.origin, { init: `if (!sessionStorage.__seeded) { sessionStorage.__seeded = 1; ${sess(rows)} }`, noGoto: false });
-  await p.evaluate(() => document.querySelector('#menuProgress')?.click()); await p.waitForTimeout(400);
+  await p.evaluate(() => window.__poker.go('progress')); await p.waitForTimeout(400);
   const r = await p.evaluate(() => { const b = [...document.querySelectorAll('.pg-best')]; return { n: b.length, attr: b.filter(e => e.dataset.earned === 'personal-best').length, text: b.map(e => e.textContent).slice(0, 2) }; });
   chk(expect ? r.n > 0 && r.attr === r.n : r.n === 0, `${name} history: ${r.n} personal-best element(s), ${r.attr} with data-earned="personal-best" ${JSON.stringify(r.text)}`);
 }

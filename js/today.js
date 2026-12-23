@@ -9,6 +9,7 @@
 // numbers only. Store pc-today-v1 (picked up by "Back up my play" by prefix): today's plan, position and item results,
 // measured seconds, and the first leak found by the placement round.
 import * as SCH from './schedule.js';
+import { go } from './doors.js';
 import * as CH from './chances.js';
 import { leakPlan, leakLabel } from './skill.js';
 import { leakSentence, leakWhere } from './leak-words.js';
@@ -206,7 +207,7 @@ function showPlan(s) {
   const p = s.plan, resume = s.started;
   const lines = p.placement
     ? [`<li>${p.drills} quick spots, one of each type</li>`, '<li>Ends by naming your first leak</li>']
-    : [`<li>${p.hands} hands at the table</li>`, `<li>${p.drills} drills, most on your top leak</li>`, p.reviews ? `<li>${p.reviews} review${p.reviews > 1 ? 's' : ''} due today</li>` : '<li>No reviews due today</li>'];
+    : [`<li>${p.hands} hands at the table</li>`, `<li>${p.drills} drills, most on your top leak</li>`, p.reviews ? `<li>${p.reviews} spot${p.reviews > 1 ? 's' : ''} from earlier days</li>` : ''];
   show(`<div class="td" ${rootAttrs(s, 'plan')}>
     <h2 class="td-h">About ${mins(p.estSec)} min</h2>
     <ul class="td-plan">${lines.join('')}</ul>
@@ -343,19 +344,6 @@ export function bbSaved(H, s) {
   }
   return Math.round(saved * 10) / 10;
 }
-const STEP_WORDS = ['next day', '3 days after a right answer', '7 days', '16 days'];
-export function dueTomorrow() {
-  const today = dayNum(), out = [];
-  const label = (e) => e.kind === 'pre' && e.spec && e.spec.label ? e.spec.label : e.kind === 'post' ? 'Postflop spot' : e.kind === 'quiz' ? 'Quiz question' : 'Drill spot';
-  for (const e of Object.values(SCH.dump().items)) {
-    if (e.due > today + 1) continue;
-    const why = e.due <= today ? 'Still due, not reached today' : e.step === 0 && e.last === today ? 'Missed today' : `Scheduled review (step ${e.step + 1} of 4)`;
-    out.push({ text: label(e), why, due: e.due, step: e.step });
-  }
-  const g = new Map();
-  for (const d of out) { const k = d.text + '|' + d.why, e = g.get(k); if (e) e.n++; else g.set(k, { ...d, n: 1 }); }
-  return [...g.values()].map(d => ({ ...d, text: d.n > 1 ? `${d.text} (${d.n} hands)` : d.text })).sort((a, b) => (a.why === 'Missed today' ? 0 : 1) - (b.why === 'Missed today' ? 0 : 1));
-}
 /* before -> now is % played right; the word says which way, and only when the gap beats noise */
 const DIR_WORD = { up: 'Better.', down: 'Worse.', flat: 'No clear change yet.' };
 function rowDir(r) {
@@ -365,7 +353,7 @@ function rowDir(r) {
 function showSummary(s) {
   if (!s.summary) {
     const H = C.H, elapsed = Math.round((Date.now() - (s.t0 || Date.now())) / 1000);
-    s.summary = { rows: leakRows(H).map(r => ({ key: r.key, where: r.where, before: r.before, now: r.now, nb: r.nb, nn: r.nn, text: r.l ? leakSentence(r.l) : r.where })), bb: bbSaved(H, s), due: dueTomorrow(), elapsed };
+    s.summary = { rows: leakRows(H).map(r => ({ key: r.key, where: r.where, before: r.before, now: r.now, nb: r.nb, nn: r.nn, text: r.l ? leakSentence(r.l) : r.where })), bb: bbSaved(H, s), elapsed };
     s.done = true; save();
   }
   const m = s.summary, miss = s.items.filter(i => !i.ok).length;
@@ -374,8 +362,6 @@ function showSummary(s) {
     .map(i => `<details class="rv-miss" data-miss><summary><span class="grade r">Miss</span> ${esc(i.spot)}</summary>${i.why || i.leak ? `<p class="small dim">${esc(i.why || i.leak)}</p>` : ''}<p class="small dim">${i.pre ? 'Preflop' : 'Postflop'} drill${i.review ? ', a review' : ''}.</p></details>`).join('');
   const rows = m.rows.map(r => `<div class="td-row" data-leak-row data-leak="${esc(r.key)}" data-acc-before="${r.before}" data-acc-now="${r.now}">
       <span class="td-row-n">${esc(r.text)}</span><b>${r.before}% → ${r.now}%</b><i class="small dim">played right in your first ${r.nb} chances → your latest ${r.nn}. <em class="dir-${rowDir(r)}">${DIR_WORD[rowDir(r)]}</em></i></div>`).join('');
-  const shown = m.due.slice(0, 8);
-  const due = shown.map(d => `<li data-due-tomorrow data-why="${esc(d.why)}"><span>${esc(d.text)}</span><em>${esc(d.why)}</em></li>`).join('');
   const fl = s.placement ? `<p class="td-first">Your first leak: <b>${esc(s.placement.text)}</b>. The next session aims at it.</p>` : '';
   show(`<div class="td td-sum" ${rootAttrs(s, 'summary')}>
     <h2 class="td-h">Today in numbers</h2>
@@ -383,30 +369,11 @@ function showSummary(s) {
     ${fl}
     ${rows ? `<div class="sec-h">Your top leak${m.rows.length > 1 ? "s" : ""}</div>${rows}` : '<p class="dim">No spot has enough answers yet to show before and now.</p>'}
     <div class="td-bb" data-bb-saved="${m.bb.toFixed(1)}">${m.bb > 0 ? `About ${m.bb.toFixed(1)} BB saved in your play today` : 'No BB saved in your play yet: it counts only when a real gain shows up.'}</div>
-    <div class="sec-h">Tomorrow</div>
-    ${due ? `<ul class="td-dlist">${due}</ul>${m.due.length > shown.length ? `<p class="small dim">${m.due.length - shown.length} more</p>` : ''}` : '<p class="dim">Nothing is scheduled for tomorrow.</p>'}
-    ${missList ? `<div class="sec-h">What you missed (tap to see it)</div><div class="rv-misses">${missList}</div>` : ''}
-    <div class="td-end-btns"><button class="btn primary wide" type="button" data-today-play>Play a new table</button>
-    <button class="btn ghost wide" type="button" data-today-again>More drills</button><button class="btn ghost wide" type="button" data-today-leaks>Leak card</button></div>
-    <div class="drill-next-bar"><button class="btn wide" data-today-close>Done</button></div></div>`);
-  const v = C.panelView(), go = (id) => () => { C.closePanel(); const b = document.getElementById(id); if (b) b.click(); };
-  v.querySelector('[data-today-close]').addEventListener('click', () => C.closePanel());
-  v.querySelector('[data-today-play]').addEventListener('click', go('modeCash')); // Play from home: always a fresh table
-  v.querySelector('[data-today-again]').addEventListener('click', go('modeDrills'));
-  v.querySelector('[data-today-leaks]').addEventListener('click', go('menuLeaks'));
-}
-
-// ---------- home ----------
-export function homeUpdate(H) {
-  const el = $('todaySub'), dn = document.querySelector('#modeToday [data-due-count]');
-  if (!el) return;
-  const s = cur(), due = SCH.dueCount();
-  if (dn) dn.textContent = String(due);
-  const dl = $('todayDue'); if (dl) dl.lastChild.textContent = ` due ${due === 1 ? 'review' : 'reviews'}`;
-  if (s && s.done) el.textContent = 'Done for today. Tap to see the summary.';
-  else if (s && s.started) el.textContent = `Resume: ${doneCount(s)} of ${sessionTotal(s)} done`;
-  else {
-    const p = buildPlan(H);
-    el.textContent = p.placement ? `Placement round, about ${mins(p.estSec)} min` : `${p.hands} hands, ${p.drills} drills${p.reviews ? `, ${p.reviews} reviews` : ''} · about ${mins(p.estSec)} min`;
-  }
+    ${missList ? `<details class="rv-fold" data-missed-fold><summary>What you missed</summary><div class="rv-misses">${missList}</div></details>` : ''}
+    <div class="td-end-btns"><button class="btn primary wide" type="button" data-today-play>Play at the table</button>
+    <button class="btn ghost wide" type="button" data-today-again>More drills</button><button class="btn ghost wide" type="button" data-today-leaks>My leak</button></div></div>`);
+  const v = C.panelView(), to = (r) => () => { C.closePanel(); go(r); };
+  v.querySelector('[data-today-play]').addEventListener('click', to('play')); // Play from home: always a fresh table
+  v.querySelector('[data-today-again]').addEventListener('click', to('drills'));
+  v.querySelector('[data-today-leaks]').addEventListener('click', to('leaks'));
 }

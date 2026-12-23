@@ -1,6 +1,7 @@
 // Keyboard layer for desktop and laptop play (2026-11-28): every action has rebindable keys, scoped to the screen
 // that is open (table, size sheet, drills/quiz, other panels, home). Bindings live in localStorage; '?' shows them.
 // Keys act by clicking the same buttons a tap would, so there is one code path for touch and keyboard.
+import { go } from './doors.js';
 const STORE = 'poker-coach-keys-v1';
 const OPTS = 'poker-coach-keyopts-v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -50,16 +51,16 @@ add('reveal', 'panel', 'Reveal / next spot', ['Enter'], () => click('#panelBody 
 
 // home
 add('play', 'menu', 'Play', ['P', 'Enter', 'Space'], () => click('#modeCash'));
-add('drills', 'menu', 'Drills', ['D'], () => click('#modeDrills'));
-add('quiz', 'menu', 'Quiz', ['Q'], () => click('#modeQuiz'));
-add('concepts', 'menu', 'Concepts', ['C'], () => click('#modeConcepts'));
-add('leaks', 'menu', "Why you're losing", ['L'], () => click('#menuLeaks'));
-add('hands', 'menu', 'Hands', ['H'], () => click('#menuHands'));
-add('mAnalysis', 'menu', 'Analysis', ['A'], () => click('#menuAnalysis'));
+add('drills', 'menu', 'Drills', ['D'], () => go('drills'));
+add('quiz', 'menu', 'Quiz', ['Q'], () => go('quiz'));
+add('concepts', 'menu', 'Ideas', ['C'], () => go('concepts'));
+add('leaks', 'menu', 'My leak', ['L'], () => go('leaks'));
+add('hands', 'menu', 'My hands', ['H'], () => go('hands'));
+add('mAnalysis', 'menu', 'Analysis', ['A'], () => go('analysis'));
 
 // everywhere
 add('help', 'any', 'Keyboard shortcuts', ['?'], (api) => (api.openKeys(), true));
-add('settings', 'any', 'Settings', [','], () => click('#menuSettings') || click('#gearBtn'));
+add('settings', 'any', 'Settings', [','], () => go('settings'));
 
 const lastOf = (sel) => { const all = [...document.querySelectorAll(sel)].filter(vis); return all[all.length - 1] || null; };
 export const SCREENS = { table: 'Table', result: 'Hand over', sheet: 'Size sheet', drill: 'Drills and quiz', panel: 'Other screens', menu: 'Home', any: 'Everywhere' };
@@ -82,7 +83,7 @@ export const pretty = (k) => k.replace('Escape', 'Esc').replace('ArrowUp', '↑'
 
 function screen() {
   if ($('#raiseSheet.on')) return 'sheet';
-  if ($('#settingsSheet.on')) return 'settings';
+  if ($('#settingsSheet.on, #moreSheet.on')) return 'settings';
   if ($('#panel.on')) return $('#panelBody .drill-acts, #panelBody .quiz-acts') ? 'drill' : 'panel';
   if ($('#menu.on')) return 'menu';
   return $('#actions [data-a="next"]') ? 'result' : 'table';
@@ -110,7 +111,7 @@ export function setFast(v) { opts.fast = !!v; saveOpts(); }
 let capture = null; // (key) => void while rebinding
 let openedBy = null; // the action whose key opened the current panel
 // screens a key toggles even when they were opened by tap
-const TOGGLE = { Analysis: ['analysis', 'mAnalysis'], Keyboard: ['help'], "Why you're losing": ['leaks'], Hands: ['hands'], Drills: ['drills'], Quiz: ['quiz'] };
+const TOGGLE = { Analysis: ['analysis', 'mAnalysis'], Keyboard: ['help'], 'What to fix first': ['leaks'], 'My hands': ['hands'], Drills: ['drills'], Quiz: ['quiz'] };
 export const captureNext = (fn) => { capture = fn; };
 
 // fast drills: a correct answer moves on by itself after a short look; a miss waits for you (feedback first)

@@ -49,7 +49,7 @@ ok((h.match(/data-next-step=/g) || []).length === 1, 'exactly one [data-next-ste
 ok(!/\b\d+ of \d+\b/.test(text(h)), 'no "N of M" counts on Home');
 ok(/data-road-num data-meaning="[^"]*Table Rating[^"]*">1271</.test(h), 'the rating number carries its meaning');
 ok(text(h).length < 300, `Home text short (${text(h).length} chars from road.js)`);
-ok((h.match(/<button/g) || []).length === 3, 'three buttons from road.js (rating, arena, the step): Home stays at 5 start points with Play and All tools');
+ok((h.match(/<button/g) || []).length === 3, 'three buttons from road.js (rating, arena, the step): Home stays at 5 start points with Play and More');
 // the cast: every rival is a table type with a face, a badge, a bio and a way to beat it
 ok(R.RIVALS.every(x => x.type && x.persona && x.bio && x.beat && x.lose && x.line && x.passLine && x.face), 'every rival has a type, a persona, a bio, a beat line, a defeat line, a face');
 ok(R.RIVALS.every(x => fs.existsSync(new URL('../' + R.FACE(x), import.meta.url)) && fs.existsSync(new URL('../' + R.FACE(x, 'beat'), import.meta.url)) && fs.existsSync(new URL('../' + R.FACE(x, 'sil'), import.meta.url))), 'every rival has a face, a beaten face and a silhouette on disk');
@@ -73,7 +73,7 @@ ok(/data-stone="kim"/.test(hc) && /data-stone="carl"/.test(hc) && !/rj-sil/.test
 const md = R.roadModel({ r: 1440, peak: 1531, examsAt: { 1: 'w' } }), rdp = R.regularsHTML(md);
 ok(/carl\.webp/.test(rdp) && /kim-sil/.test(rdp) && (rdp.match(/rj-ck/g) || []).length === 3 && /Pass Carl to unlock/.test(text(rdp)), 'a drop below Carl: he stays unlocked (no check), Kim says what unlocks her');
 ok(/Pass Sam to unlock/.test(text(regs)) && /Pass the nit to unlock/.test(text(regs)), 'a locked rival says what unlocks him, without naming a hidden one');
-const mu = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'q', r0: 1490, r1: 1531 }], 0), mc, () => '');
+const mu = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'q', r0: 1490, r1: 1531 }], 0), mc);
 ok(/data-passed-rival="carl"/.test(mu) && /data-next-up="kim"/.test(mu) && /152 to pass her/.test(text(mu)), 'passing Carl reveals the next rival: Kim, 152 to pass');
 
 // the moment: crossings, honest sign, no celebration colour on a drop
@@ -81,16 +81,22 @@ ok(R.crossed(1300, 1360).up.map(x => x.id).join() === 'sam', 'crossing 1347 goin
 ok(R.crossed(1360, 1300).down.map(x => x.id).join() === 'sam', 'dropping under 1347 lets Sam back ahead');
 const log = [{ track: 'table', id: 'a', r0: 1300, r1: 1322 }, { track: 'balanced', id: 'x', r0: 1, r1: 99 }, { track: 'table', id: 'b', r0: 1322, r1: 1351 }, { track: 'table', id: 'c', r0: 1351, r1: 1349 }];
 const mv = R.sessionMoves(log, 0);
-ok(mv.n === 3 && mv.best.id === 'b' && mv.worst.id === 'c' && Math.round(mv.delta) === 49, 'session moves: table track only, best +29, worst −2, total +49');
-const up = R.momentHTML(mv, R.roadModel({ r: 1349, examsAt: { 1: 'w' } }), (id) => `spot ${id}`);
+ok(mv.n === 3 && Math.round(mv.delta) === 49, 'session moves: table track only, total +49');
+const up = R.momentHTML(mv, R.roadModel({ r: 1349, examsAt: { 1: 'w' } }));
 ok(/class="rd-moment up"/.test(up) && /data-passed-rival="sam"/.test(up) && /\+49/.test(text(up)) && /sam-beat\.webp/.test(up) && /practicing/.test(text(up)), 'a gain: gold moment, +49, Sam\'s beaten face and his line');
-const dn = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'z', r0: 1350, r1: 1335 }], 0), R.roadModel({ r: 1335, examsAt: {} }), () => 'spot z');
+const dn = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'z', r0: 1350, r1: 1335 }], 0), R.roadModel({ r: 1335, examsAt: {} }));
 ok(!/rd-moment up/.test(dn) && /−15/.test(text(dn)) && /data-passed-back="sam"/.test(dn), 'a drop: plain moment, −15, Sam ahead again (never hidden)');
 ok(R.momentHTML(null, m) === '', 'no rated decision: no moment');
-const st = R.momentHTML({ n: 15, from: 1500, to: 1271, delta: -229 }, m, () => '', { start: true });
+const st = R.momentHTML({ n: 15, from: 1500, to: 1271, delta: -229 }, m, { start: true });
 ok(/data-start="1271"/.test(st) && !/−229/.test(st) && /Already past Cal/.test(text(st)), 'placement: his first number placed on the road, no meaningless drop from the 1500 seed');
-const dnf = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'ck7', r0: 1350, r1: 1335 }], 0), R.roadModel({ r: 1335, examsAt: {} }), () => 'Q♣Q♥ on the river', { fix: true });
-ok(/data-road-fix="7"/.test(dnf) && /See the fix/.test(text(dnf)) && /class="rdm-link" type="button" data-road-see/.test(dnf), 'a drop with misses: "See the fix" leads (his biggest miss), the road is a quiet link');
-ok(!/data-road-fix/.test(R.momentHTML(mv, R.roadModel({ r: 1349, examsAt: { 1: 'w' } }), (id) => `spot ${id}`, { fix: true })), 'a gain keeps "See it on the road"');
-ok(!/btn primary/.test(up + dnf), 'the moment buttons are Home\'s lavender (.rd-go), not the white pill');
+ok(!/<button|Biggest/.test(up + dn + st), 'the moment has no button and no spot list of its own: the end screen it sits on has the one gold button');
+// four doors (2026-12-22): at the mark the arena says what is really left, never "0 to go"
+const g1 = R.roadModel({ r: 1460, examsAt: { 1: 'w' }, gate: 'test' }), g2 = R.roadModel({ r: 1460, examsAt: { 1: 'w' }, gate: 'wait' }), g3 = R.roadModel({ r: 1700, examsAt: { 1: 'w', 2: 'w' }, gate: 'test' });
+ok(g1.gate === 'test' && /Take the weekly test/.test(text(R.homeHTML(g1, { kind: 'today' }))) && /data-arena-test/.test(R.homeHTML(g1, { kind: 'today' })), 'past the mark, test open: the arena asks for the weekly test and a tap starts it');
+ok(g2.gate === 'wait' && /Monday/.test(text(R.homeHTML(g2, { kind: 'today' }))) && !/data-arena-test/.test(R.homeHTML(g2, { kind: 'today' })), 'past the mark, test taken this week: it says the next one opens Monday');
+ok(![g1, g2, g3].some(x => /\b0 to go/.test(text(R.homeHTML(x, { kind: 'today' })))) && m.gate == null, 'never "0 to go"; no gate before the mark');
+// the rival says the leak: a line over the gold step, tap = the leak page
+const RS = await import('../js/rival-says.js');
+const hs = R.homeHTML(m, { kind: 'today' }, { says: { who: R.RIVALS[2], ...RS.rivalSays('sam', null) } });
+ok(/data-says="invite"/.test(hs) && /data-route="leaks"/.test(hs) && !/data-says-leak/.test(hs), 'no leak yet: the rival invites him to play and claims nothing');
 console.log(bad ? `\n${bad} FAILED` : '\nall ok'); process.exit(bad ? 1 : 0);

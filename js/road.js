@@ -58,8 +58,10 @@ const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const R = (x) => Math.round(x);
 
 // the road for rating r (null = no number yet). examsAt = js/exams.js passed() ({n: week}); fixed = [{id, name}] leaks fixed.
+// gate: 'test' = this week's test is still to take, 'wait' = taken (the next one opens Monday). m.gate is set once he is at the mark and
+// only the weekly test keeps the arena shut; 'done' = every arena and rival is behind him
 // -> { r, provisional, arena, ahead: [stone], passed: [stone], toArena, nextRival, floor }
-export function roadModel({ r = null, peak = null, provisional = false, examsAt = {}, fixed = [], stage = '', fixedOf = 7 } = {}) {
+export function roadModel({ r = null, peak = null, provisional = false, examsAt = {}, gate = 'test', fixed = [], stage = '', fixedOf = 7 } = {}) {
   const tape = { n: Math.min(fixed.length, fixedOf), of: fixedOf }; // I-556 Tape On The Frame: one tape per leak fixed
   const arena = ARENAS.find(a => (a.exam ? examsAt[a.exam] == null : r == null || r < a.mark)) || ARENAS[ARENAS.length - 1];
   if (r == null) { // no score yet: the first rivals are what lies ahead (nothing is behind him)
@@ -72,11 +74,15 @@ export function roadModel({ r = null, peak = null, provisional = false, examsAt 
   const below = [...rivals.filter(x => x.r <= r).sort((a, b) => b.r - a.r)];
   const passed = [...fixed.map(f => ({ kind: 'fixed', ...f })), ...below.slice(0, 2)]; // fixed habits first, then the two nearest passed rivals (v119: habits no longer push a rival off the road; Levi 2026-12-17 "I didn't see Bea")
   const floor = below.length ? below[0].r : Math.min(r, 1000);
-  return { r, peak: Math.max(r, peak ?? r), stage, provisional, arena, ahead: ahead.slice(-2), passed, toArena: Math.max(0, R(arena.mark - r)), nextRival, floor, tape };
+  const at = r < arena.mark ? null : arena.exam && examsAt[arena.exam] == null ? gate : 'done';
+  return { r, peak: Math.max(r, peak ?? r), stage, provisional, arena, gate: at, ahead: ahead.slice(-2), passed, toArena: Math.max(0, R(arena.mark - r)), nextRival, floor, tape };
 }
 // 0..1 along the segment from the last passed stone to the arena (the bar on the moment screen and the ring on Home)
 export const fillOf = (m) => (m.r == null ? 0 : Math.max(0, Math.min(1, (m.r - m.floor) / Math.max(1, m.arena.mark - m.floor))));
 
+// what stands between him and the arena, in words: the gap, then the weekly test (never "0 to go")
+export const gateText = (m) => ({ test: 'Take the weekly test to open it', wait: 'Next weekly test opens Monday', done: 'You passed them all' }[m.gate] || '');
+const goalLine = (m) => (m.gate === 'test' ? `Pass the weekly test to open ${esc(m.arena.name.toLowerCase())}` : m.gate === 'wait' ? 'Next weekly test opens Monday' : m.gate === 'done' ? 'You passed them all' : `${m.toArena} to ${esc(m.arena.name.toLowerCase())}`);
 // the step he takes today. s = { kind: 'placement'|'today'|'resume'|'checkup'|'quick'|'play', label, min }
 // Home says the leak in plain words ("light" is player slang); the goal names elsewhere are unchanged
 const PLAIN = { 'call less light': 'call less with weak hands', 'raise less light': 'raise less with weak hands' };
@@ -108,8 +114,8 @@ function arenaHTML(m) {
   const seats = [...RIVALS].sort((a, b) => a.r - b.r).slice(0, 5), lo = m.floor == null ? 1000 : m.floor, hi = m.arena.mark;
   const pct = (v) => Math.max(0, Math.min(100, (100 * (v - lo)) / Math.max(1, hi - lo))).toFixed(1);
   const pin = m.nextRival && m.nextRival.r < hi && m.r != null ? `<span class="rj-pin" style="left:${pct(m.nextRival.r)}%">${faceHTML(m.nextRival, 22)}</span>` : '';
-  const go = m.toArena != null ? `<span class="rj-go-l" data-to-arena="${m.toArena}">${m.toArena} to go</span>` : `<span class="rj-go-l">Your first score starts the climb</span>`;
-  return `<button class="rj-arena" type="button" data-arena="${m.arena.stage}" data-mark="${m.arena.mark}" data-open-regulars aria-label="${esc(m.arena.name)}: the regulars">
+  const go = m.gate ? `<span class="rj-go-l rj-gate" data-gate="${m.gate}">${gateText(m)}</span>` : m.toArena != null ? `<span class="rj-go-l" data-to-arena="${m.toArena}">${m.toArena} to go</span>` : `<span class="rj-go-l">Your first score starts the climb</span>`;
+  return `<button class="rj-arena" type="button" data-arena="${m.arena.stage}" data-mark="${m.arena.mark}" ${m.gate === 'test' ? 'data-arena-test' : 'data-open-regulars'} aria-label="${esc(m.arena.name)}: ${m.gate === 'test' ? 'take the weekly test' : 'the regulars'}">
     <span class="rj-ah"><small>Next</small> ${esc(m.arena.name)}</span>
     <span class="rj-seats">${seats.map((x, i) => `<span class="rj-seat" style="--i:${i}">${locked(x, m) ? silHTML(x, 42) : faceHTML(x, x === m.nextRival ? 54 : 44)}</span>`).join('')}</span>
     <span class="rj-bar"><i style="width:${m.r == null ? 0 : pct(m.r)}%"></i>${pin}${go}<span class="rj-cap">${TROPHY}${hi}</span></span></button>`;
@@ -133,8 +139,10 @@ export function homeHTML(m, step, o = {}) {
     `<b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : `You · ${R(m.r)}`}</b>${m.r != null && nx ? `<small data-next-rival="${nx.id}">${R(nx.r - m.r)} to pass ${esc(nx.short)}</small>` : ''}`);
   const behind = m.passed.filter(x => x.kind === 'rival').slice(0, 2).map(x => node(x, 'rd-passed rj-passed', `${faceHTML(x, 54)}<i class="rj-ck">${CHECK}</i>`, `<b>${esc(x.short)} ${badgeHTML(x)}</b><small>Passed</small>`, true));
   const chase = nx && ['today', 'resume', 'more'].includes(step.kind) && m.r != null;
-  const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${st.sub ? `<small>${esc(st.sub)}</small>` : ''}</span><span class="rj-gp">${PLAY}</span></button>`;
-  return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol>${go}`;
+  const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${st.sub ? `<small>${esc(st.sub)}</small>` : ''}</span>${chase ? `<span class="rj-gp">${PLAY}</span>` : ''}</button>`;
+  // the rival says your top leak (js/rival-says.js); a tap opens the leak page. Not a <button>: the one start point here is the gold one below it
+  const sy = o.says, says = sy ? `<div class="rj-says${chase ? ' on-go' : ''}" role="button" tabindex="0" data-route="leaks" data-rival-says="${sy.who.id}" data-says="${sy.kind}"${sy.leak ? ` data-says-leak="${esc(sy.leak)}"` : ''} aria-label="${esc(sy.who.name)} says: ${esc(sy.text)}">${chase ? '' : faceHTML(sy.who, 44)}<p>${esc(sy.text)}</p></div>` : '';
+  return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol><div class="rj-step">${says}${go}</div>`;
 }
 // the rival's card (Chess.com bot card): face, type, his own words, one way to beat him, and his look-alikes from your tables
 export function rivalCardHTML(x, m, like = []) {
@@ -145,7 +153,7 @@ export function rivalCardHTML(x, m, like = []) {
     ${like.length ? `<p class="rj-like">Like ${pron(x)} at your tables: ${like.map(n => `<span>${esc(n)}</span>`).join('')}</p>` : ''}
     ${m && m.nextRival && m.nextRival.id === x.id && m.r != null
       ? `<button class="rj-go" type="button" data-card-chase>${faceHTML(x, 56)}<span class="rj-gt"><b>Chase ${esc(x.short)}</b></span><span class="rj-gp">${PLAY}</span></button><button class="rj-back" type="button" data-card-close>Back</button>`
-      : '<button class="rj-btn" type="button" data-card-close>Got it</button>'}</div></div>`; /* the next rival's card ends on the next step, not a dead end (Impeccable v117 #2) */
+      : '<button class="rj-btn" type="button" data-card-close>Got it</button>'}<button class="rj-back" type="button" data-open-regulars>See all the regulars</button></div></div>`; /* the next rival's card ends on the next step, not a dead end (Impeccable v117 #2) */
 }
 // the regulars (gym leaders): one type each, passed in order; the ones past the next rival stay hidden (locked())
 export function regularsHTML(m) {
@@ -161,12 +169,11 @@ export function regularsHTML(m) {
 }
 
 // ---- the after-session moment (F) ----
-// the session's best and worst single moves from the rating log since index i0 (table track)
+// the session's rating move from the rating log since index i0 (table track)
 export function sessionMoves(log, i0) {
   const L = (log || []).slice(i0).filter(x => x.track === 'table');
   if (!L.length) return null;
-  const d = (x) => x.r1 - x.r0, best = L.reduce((a, x) => (d(x) > d(a) ? x : a)), worst = L.reduce((a, x) => (d(x) < d(a) ? x : a));
-  return { n: L.length, from: L[0].r0, to: L[L.length - 1].r1, delta: L[L.length - 1].r1 - L[0].r0, best: d(best) > 0.5 ? best : null, worst: d(worst) < -0.5 ? worst : null };
+  return { n: L.length, from: L[0].r0, to: L[L.length - 1].r1, delta: L[L.length - 1].r1 - L[0].r0 };
 }
 // rivals crossed going up (passed) or down (passed back) between from and to
 export function crossed(from, to) {
@@ -174,33 +181,27 @@ export function crossed(from, to) {
   return { up: up.sort((a, b) => b.r - a.r), down };
 }
 const signed = (x) => (x >= 0 ? '+' : '−') + Math.abs(R(x));
-// mv = sessionMoves(), m = roadModel at the new rating, headOf(id) -> spot head line
-export function momentHTML(mv, m, headOf = () => '', { start = false, fix = false } = {}) {
+// mv = sessionMoves(), m = roadModel at the new rating
+// The screen it sits on owns the one gold button; the moment has none
+export function momentHTML(mv, m, { start = false } = {}) {
   if (!mv) return '';
   if (start) { // the placement test: no "from" (the 1500 seed means nothing); his first number, placed among the rivals
     const below = RIVALS.filter(x => x.r <= mv.to).sort((a, b) => b.r - a.r)[0];
     return `<div class="rd-moment up" data-road-moment data-start="${R(mv.to)}"><p class="rdm-k">Your starting Table Rating</p><p class="rdm-big" data-count-to="${R(mv.to)}">${R(mv.to)}</p>
       ${below ? `<div class="rdm-pass" data-passed-rival="${below.id}">${faceHTML(below, 56)}<div><b>Already past ${esc(below.name)}</b><small>${esc(below.passLine)} (${esc(below.type.toLowerCase())}s).</small></div></div>` : ''}
-      <div class="rdm-bar pre" role="img" aria-label="${m.toArena} to ${esc(m.arena.name)}"><u data-fill="${Math.round(100 * fillOf(m))}" style="--fill:${(100 * fillOf(m)).toFixed(1)}%"></u></div>
-      <p class="rdm-next"><span>${m.toArena} to ${esc(m.arena.name.toLowerCase())}</span><span>${m.arena.mark}</span></p>${SEE}</div>`;
+      <div class="rdm-bar pre" role="img" aria-label="${goalLine(m)}"><u data-fill="${Math.round(100 * fillOf(m))}" style="--fill:${(100 * fillOf(m)).toFixed(1)}%"></u></div>
+      <p class="rdm-next"><span>${goalLine(m)}</span><span>${m.arena.mark}</span></p></div>`;
   }
   const up = mv.delta >= 0.5, cr = crossed(mv.from, mv.to), pass = cr.up[0] || null, back = !up && cr.down[0];
   const fill = fillOf(m);
-  const line = (x, word) => { const h = headOf(x.id); return h ? `<p data-moment-${word}="${esc(x.id)}">${word === 'best' ? 'Biggest move' : 'Biggest miss'}: <b class="${word === 'best' ? 'up' : 'down'}">${signed(x.r1 - x.r0)}</b>, ${esc(h)}</p>` : ''; };
-  const moves = [mv.best && line(mv.best, 'best'), mv.worst && line(mv.worst, 'worst')].filter(Boolean).join('');
-  const fixHead = fix && !up && mv.worst ? headOf(mv.worst.id) : '';
   return `<div class="rd-moment${up ? ' up' : ''}" data-road-moment data-delta="${R(mv.delta)}" data-from="${R(mv.from)}" data-to="${R(mv.to)}">
     <p class="rdm-k">Table Rating</p><p class="rdm-big" data-count-to="${R(mv.delta)}">${signed(mv.delta)}</p>
     <p class="rdm-from"><s>${R(mv.from)}</s> &rarr; <b>${R(mv.to)}</b></p>
     ${pass ? `<div class="rdm-beat" data-passed-rival="${pass.id}"><span class="rdm-duo">${faceHTML(pass, 140, { v: 'beat' })}<b class="rdm-ribbon">Passed</b></span><p class="rdm-bub">“${esc(pass.lose)}” <small>— ${esc(pass.name)}</small></p><p class="rdm-means">${esc(pass.passLine)} now.</p></div>${m.nextRival ? `<div class="rdm-pass" data-next-up="${m.nextRival.id}">${faceHTML(m.nextRival, 48)}<div><b>Next up: ${esc(m.nextRival.name)}</b><small>${R(m.nextRival.r - mv.to)} to pass ${pron(m.nextRival)}.</small></div></div>` : ''}` : ''}
     ${back ? `<div class="rdm-pass back" data-passed-back="${back.id}">${faceHTML(back, 48)}<div><b>${esc(back.name)} is ahead again</b><small>${R(back.r - mv.to)} to pass ${esc(back.short)} again.</small></div></div>` : ''}
-    ${moves ? `<div class="rdm-moves">${moves}</div>` : ''}
-    <div class="rdm-bar pre" role="img" aria-label="${m.toArena} to ${esc(m.arena.name)}"><u data-fill="${Math.round(100 * fill)}" style="--fill:${(100 * fill).toFixed(1)}%"></u></div>
-    <p class="rdm-next"><span>${m.toArena} to ${esc(m.arena.name.toLowerCase())}</span><span>${m.arena.mark}</span></p>${fixHead ? FIX(fixHead, mv.worst.id) : SEE}</div>`;
+    <div class="rdm-bar pre" role="img" aria-label="${goalLine(m)}"><u data-fill="${Math.round(100 * fill)}" style="--fill:${(100 * fill).toFixed(1)}%"></u></div>
+    <p class="rdm-next"><span>${goalLine(m)}</span><span>${m.arena.mark}</span></p></div>`;
 }
-const SEE = '<button class="rd-go rdm-road" type="button" data-road-see><b>See it on the road</b></button>';
-// a drop with a miss to look at: the fix leads, the road is a quiet link
-const FIX = (h, id) => `<button class="rd-go rdm-road" type="button" data-road-fix="${esc(String(id).replace(/^ck/, ''))}"><b>See the fix</b><small>${esc(h)}</small></button><button class="rdm-link" type="button" data-road-see>See it on the road</button>`;
 // the moment plays once: the number counts up (about 0.9 s), then the bar fills and the rival card rises (CSS delays).
 // Touches only the element it is given; reduced motion shows the end state at once.
 export function playMoment(root, reduce = false) {

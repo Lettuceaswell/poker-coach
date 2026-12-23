@@ -5,6 +5,7 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { TRAITS, VALUES, BASES, FACES } from '../js/player-faces.js';
 import { step, traitsOf } from '../js/face-pick.js';
+import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(root, 'shots/faces'); fs.mkdirSync(shots, { recursive: true });
@@ -29,7 +30,7 @@ ok(ALL.every(f => TRAITS.every(k => traitsOf(step(f, k, ALL))[k] !== traitsOf(f)
 { let cur = PB[0]; const seen = new Set(); for (let i = 0; i < 8; i++) { cur = step(cur, 'hair', ALL); seen.add(traitsOf(cur).hair); } ok(seen.size >= 2, `repeated taps walk through hair styles (${[...seen].join(', ')})`); }
 ok(Object.keys(VALUES).join() === TRAITS.join(), 'trait list matches');
 
-const web = await startServer(root), br = await launch();
+const web = await startServer(root), br = homeAll(await launch());
 const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const p = await ctx.newPage(); p.setDefaultTimeout(10000); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(web.origin + '/'); await p.waitForSelector('#menuSettings');

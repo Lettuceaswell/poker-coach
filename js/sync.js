@@ -193,10 +193,11 @@ export async function useProfile() {
   return pullNow(true);
 }
 
+const offline = () => `Can't reach your account right now. Your play is saved on this ${/phone/i.test(deviceName()) ? 'phone' : deviceName() === 'iPad' ? 'iPad' : 'computer'} and will sync later.`;
 export async function signIn(user, pass, { create = false, srv } = {}) {
   const base = (srv || server()).replace(/\/+$/, '');
   const r = await api('POST', create ? '/api/signup' : '/api/login', { user, pass, device: deviceName() }, { srv: base, token: '' });
-  if (!r.ok) return { ok: false, error: r.status === 0 ? `Can't reach your server. Is BigOma on, and is Tailscale on for this device?` : r.status === 401 ? 'Wrong name or password.' : (r.error || 'Sign-in failed.') };
+  if (!r.ok) return { ok: false, error: r.status === 0 ? offline() : r.status === 401 ? 'Wrong name or password.' : (r.error || 'Sign-in failed.') };
   setState({ server: base === DEFAULT_SERVER ? '' : base, token: r.token, user: r.user, baseRev: null, baseHash: '', lastError: '', pendingSignup: false, localOnly: false });
   const res = await syncNow({ mayReload: true });
   return { ok: true, result: res };
@@ -253,13 +254,13 @@ export function renderProfile(box) {
     const st = getState();
     if (!st.token && st.user && (st.pendingSignup || st.localOnly)) return paintLocal(st);
     if (!st.token) return paintSignedOut();
-    const err = st.lastError === 'offline' ? `Can't reach BigOma right now. Your play is saved here and syncs when it can (BigOma on in Linux, Tailscale on).` : esc(st.lastError || '');
+    const err = st.lastError === 'offline' ? offline() : esc(st.lastError || '');
     let choice = '';
     if (pending && pending.kind === 'pull') {
       choice = `<p class="f-lead">Newer play${pending.remote.device ? ` from your ${esc(pending.remote.device)}` : ''} is ready.</p><button class="btn wide f-btn primary" data-s="load">Load it</button>`;
     } else if (pending) {
       const first = pending.kind === 'first';
-      choice = `<p class="f-lead">${first ? 'Your profile already has play in it, and so does this device.' : 'This device and your profile both changed since the last sync.'} Which copy do you want to keep? The other one is saved on BigOma, not lost.</p>
+      choice = `<p class="f-lead">${first ? 'Your profile already has play in it, and so does this device.' : 'This device and your profile both changed since the last sync.'} Which copy do you want to keep? The other one is kept in your account, not lost.</p>
         <button class="btn wide f-btn" data-s="profile">Use my profile${pending.remote.device ? ` (last from ${esc(pending.remote.device)})` : ''}</button>
         <button class="btn wide f-btn" data-s="device">Keep this device's play</button>`;
     }
@@ -321,7 +322,7 @@ export function renderProfile(box) {
     const srv = () => $('#syncSrv').value.trim();
     const h = await health(srv());
     if (!box.isConnected || !$('#syncMsg')) return;
-    if (!h.ok) msg(`Can't reach the sync server yet. Is BigOma on, and is Tailscale on for this device?`, true);
+    if (!h.ok) msg(offline(), true);
     else if (h.signup) { $('[data-s=create]').hidden = false; if (!h.accounts) msg('No profile yet. Pick a name and password, then tap Create my profile.'); }
     const go = async (create) => {
       const u = $('#syncUser').value, p = $('#syncPass').value;

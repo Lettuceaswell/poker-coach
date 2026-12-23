@@ -3,6 +3,7 @@
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 import { decide, hashStores, playStores, replaceStores } from '../js/sync.js';
 import { makeBackup, applyBackup, hasPlayData } from '../js/backup.js';
+import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/sync'); fs.mkdirSync(shots, { recursive: true });
@@ -52,7 +53,7 @@ ok((await raw('GET', '/api/health')).signup === true, 'fresh server allows the f
 ok((await raw('GET', '/api/meta')).status === 401, 'no token -> 401');
 
 // ---- browser ----
-const web = await startServer(path.join(here, '..')), br = await launch();
+const web = await startServer(path.join(here, '..')), br = homeAll(await launch());
 const mk = async (name, ua, vp) => {
   const ctx = await br.newContext({ viewport: vp, userAgent: ua });
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.name = name;

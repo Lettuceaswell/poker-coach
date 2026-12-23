@@ -26,9 +26,9 @@ import { installPostflopDrills, startDrills } from './postflop-drills.js';
 import { focusOf } from './drill-plan.js';
 import * as CPL from './club-post-ladder.js';
 import { openQuiz } from './quiz.js';
-import { openConcepts, openConceptCard, menuLine as conceptLine } from './concepts.js';
+import { openConcepts, openConceptCard } from './concepts.js';
 import { diagBlockHTML, symptomsOf, openDiag } from './diag.js'; /* v12-diag: the hinge questions behind the leaks */
-import { dueLine, dayOf } from './schedule.js';
+import { dayOf } from './schedule.js';
 import { openLibrary, openExport } from './library.js';
 import { openReview } from './review.js';
 import { openReport } from './report.js';
@@ -40,12 +40,14 @@ import { sizeLessonHTML, handWords } from './size-lesson.js';
 import { shortPhrase, preflopName } from './handclass.js';
 import * as CP from './club-post.js';
 import * as WR from './winrate.js'; // #9 Am I winning? + I-247 The Mimic
-import { homeInnerHTML, progressRowsHTML, resultsText, recapText, leakPanelHTML, goalName, firstRunHTML, orbitCardHTML, climbHTML, FIRST_RUN } from './club-home.js';
+import { progressRowsHTML, leakPanelHTML, goalName, orbitCardHTML, closedMomentHTML, reopenMomentHTML } from './club-home.js';
+import * as DOORS from './doors.js'; // the four doors and the one table of routes
+import { rivalSays } from './rival-says.js';
 import * as STAGE from './stage.js';
 import { installGlossary, defineIn } from './glossary.js';
 import * as PD from './club-post-drills.js';
 import * as WU from './warmup.js';
-import { LEAK_IDS as CLUB_LEAK_IDS, STAGE_IDS as CLUB_STAGE_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
+import { LEAK_IDS as CLUB_LEAK_IDS, handClassOf as clubHandClass } from './club-post-leaks.js';
 import { createBrClient } from './br-client.js';
 import { untrustedPick } from './trust-gate.js';
 import { spotFromGame, sanityGate, deciderInput, LIVE_DRAWS } from './postflop/poolbr.js';
@@ -54,8 +56,8 @@ import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time /
 import { loadRules } from './rules.js';
 loadRules(); // HEAL W2-DECIDER: the rules registry (data/rules.json) for the Why sheet's tap-open rule body
 import { outOfLine } from './pool-answer.js';
-import { measuredPace, installClubLessons, homeStatusHTML as clubHomeStatusHTML, planCounts as clubPlanCounts, todayState as clubTodayState } from './club-lessons-ui.js';
-import { progressPanelHTML, progressMini, bbTrend, clubBbTrend } from './progress.js';
+import { measuredPace, installClubLessons, todayState as clubTodayState } from './club-lessons-ui.js';
+import { progressPanelHTML, bbTrend, clubBbTrend } from './progress.js';
 import * as LEDGER from './ledger.js';
 import { shapeBlockHTML } from './shape-ui.js';
 import { whyFor } from './why.js';
@@ -1971,7 +1973,7 @@ function panelBack() {
 }
 function closePanel() {
   $('panel').classList.remove('on');
-  if ($('menu').classList.contains('on')) { todayHome(); clubLadderTile(); $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); } // R1 B-029: a rung passed in the panel shows on the tile at once; HEAL B-159: so does the Drills tile's due count
+  if ($('menu').classList.contains('on')) queueHome(); // whatever he did in there (a session, a test, a drill), Home shows today's numbers
   while (panelStack.length) { const v = panelStack.pop(); v.el.remove(); v.resolve(); }
 }
 $('panelClose').addEventListener('click', () => { if (typeof CLUBL !== 'undefined' && CLUBL.leave && CLUBL.leave()) return; closePanel(); }); // HEAL W2-SESSIONS B-137
@@ -2513,35 +2515,37 @@ function closedLeakRows() {
 // follows as "Preflop, also seen" (5+ times only). No static close footer at ClubWPT.
 function openClubLeaks() {
   CP.evaluate();
+  const moments = CP.pendingClosed().map(m => closedMomentHTML({ ...m, price: CP.priceOf(m.id) })).join('') + CP.pendingReopened().map(reopenMomentHTML).join('');
   const top = CP.topLeak(), aim = drillAim(), pre = openLeakList(8).filter(l => (l.n || 0) >= 5);
   const ex = top ? LEDGER.leakHands(top.id, 3) : [];
   const also = top && top.id === 'club-post-over-fold' ? alsoBigHands(AH.hands({ mode: 'clubwpt', live: false }).flatMap(h => h.decisions || [])) : null;
   const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
   const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })))}${also ? `<p class="small" data-leak-also>${esc(also.words)}</p>` : ''}
-      ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p><button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.id)}">Drill it</button>` : ''}</div>` : '<p class="dim">No postflop leak yet. Play some hands at the ClubWPT table without the coach on: only your own choices count.</p>';
-  const html = `<div class="why-lose">${head}${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}</div>`;
-  const done = openPanel(topIsLosing() ? "Why you're losing" : 'What to fix first', html);
+      ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}${drillBtn(aim.id ? 'Drill it' : 'Practice mixed spots', aim.id || '')}</div>` : `<div class="wl-top"><div class="wl-sent">No leak found yet</div><p class="small">Play some hands without the coach on: only your own choices count. Your first leak shows up here.</p>${drillBtn('Practice mixed spots')}</div>`;
+  const html = `<div class="why-lose">${moments}${head}<button class="dr-quiet" type="button" data-club-quick><span>Just 4 spots, about 2 minutes</span></button>${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}${DOORS.leakRowsHTML()}</div>`;
+  const done = openPanel('What to fix first', html);
+  markClubMoments(); // a fixed or returned leak is news once
   defineIn(panelView());
   return done;
 }
-const topIsLosing = () => { const w = LEDGER.summary({ scope: isClub() ? 'clubwpt' : 'six' }).winrate; return !!(w && w.n && w.per100 < 0); };
+const drillBtn = (label, aim = '') => `<button class="btn primary wide" type="button" id="modeDrills" data-route="drills" data-drill-aim="${esc(aim)}">${esc(label)}</button>`;
 function openLeaks() {
   if (isClub()) return openClubLeaks();
   LS.evaluate(H.history.leaks);
   const leaks = openLeakList(8), closed = closedLeakRows();
   const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
-  const title = topIsLosing() ? "Why you're losing" : 'What to fix first'; // B-225
-  if (!leaks.length) return openPanel(title, closed.length ? `<div class="why-lose"><p class="dim">No open leaks. Everything you were losing on is closed for now. It reopens if your play slips.</p>${closedHTML}</div>` : '<p class="dim">No leaks yet. Play some hands without peeking at the coach: only your own decisions count.</p>');
+  const title = 'What to fix first', fl = TD.firstLeak();
+  if (!leaks.length) return openPanel(title, `<div class="why-lose"><div class="wl-top"><div class="wl-sent">${closed.length ? 'No open leaks' : fl ? `First leak found: ${esc(fl.text)}` : 'No leak found yet'}</div><p class="small">${closed.length ? 'Everything you were losing on is closed for now. It reopens if your play slips.' : fl ? 'From your placement round. Practice aims at it.' : 'Play some hands without peeking at the coach: only your own choices count.'}</p>${drillBtn('Practice')}</div>${closedHTML}${DOORS.leakRowsHTML()}</div>`);
   const [top, ...rest] = leaks, aim = drillAim();
-  const ex = leakHands(AH.hands({ mode: isClub() ? 'clubwpt' : 'six', live: false }), top.key); // the table this leak list is for (B-009)
+  const ex = leakHands(AH.hands({ mode: 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
     <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
-      ${aim.focus && aim.button !== 'Drill this leak' ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}<button class="btn primary wide" data-go="drills" data-drill-aim="${esc(aim.club ? aim.id || '' : aim.focus ? aim.focus.key : '')}">${aim.focus ? 'Drill it' : esc(aim.button)}</button></div>
+      ${aim.focus && aim.button !== 'Drill this leak' ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}${drillBtn(aim.focus ? 'Drill it' : 'Practice', aim.focus ? aim.focus.key : '')}</div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
-    ${isClub() ? clubBbTrend() : bbTrend()}
+    ${bbTrend()}
     ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
     ${closedHTML}
-    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak closes after you play it right at least 80% of the time over your last 20 table chances, clearly better than when you started.</p></div>`;
+    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak closes after you play it right at least 80% of the time over your last 20 table chances, clearly better than when you started.</p>${DOORS.leakRowsHTML()}</div>`;
   const done = openPanel(title, html);
   defineIn(panelView());
   return done;
@@ -2558,50 +2562,28 @@ async function showClosedMoments() {
 }
 // B-038 (a): Hands opens the one hand list (filters, sort, orbit groups), the same list Analysis > History shows
 function openHands() {
-  const done = openPanel('Hands', '<div class="hl-host" data-hl-host></div>');
+  const done = openPanel('My hands', `${orbitCardHTML(orbitCard())}${DOORS.handRowsHTML()}<div class="hl-host" data-hl-host></div>`);
   mountHandList(analysisCtx(), panelView().querySelector('[data-hl-host]'));
   return done;
 }
 $('panelBody').addEventListener('click', (e) => {
-  if (e.target.closest('[data-go="drills"]')) { $('modeDrills').click(); return; }
+  if (e.target.closest('[data-orbit-x]')) { STAGE.patchClimb({ orbit: null }); e.target.closest('.orbit-card').remove(); return; }
+  if (e.target.closest('[data-orbit-go]')) { const o = STAGE.loadClimb().orbit; STAGE.patchClimb({ orbit: null }); e.target.closest('.orbit-card').remove(); const hs = o ? orbitHands(H, o.key) : []; if (hs.length) openOrbitReview(hs); return; }
   const oh = e.target.closest('[data-orbit]');
   if (oh && !oh.disabled) { // B-026: 's<orbit>' = 6-max orbit, 'c<n>' = ClubWPT hands (8 per orbit)
     const k = oh.dataset.orbit, hs = orbitHands(H, k), club = k[0] === 'c', n = k.replace(/^[sc]/, '');
     if (hs.length) openOrbitReview(hs, club ? { key: k, label: `Orbit ${n} · ClubWPT`, club } : {});
   }
 });
-$('menuLeaks').addEventListener('click', openLeaks);
-$('menuHands').addEventListener('click', openHands);
-$('menuProgress').addEventListener('click', () => openProgress());
-$('modeDrills').addEventListener('click', () => { closePanel(); if (isClub()) { CLUBL.openDrills(); return; } const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }; installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); }); // B-011: aim at the leak the screen names
-// B-029: at the ClubWPT table the home Ladder tile shows the ClubWPT postflop ladder (club-post-ladder state(), the rungs the
-// tile opens), never the 6-max ladder. Returns true when it painted the tile (ladder-ui's refreshHome then leaves it alone).
-let clubLes = null, clubLesLoad = null;
-function clubLadderTile() {
-  if (!isClub()) return false;
-  const el = $('modeLadder'); if (!el) return true;
-  if (!clubLes) {
-    clubLesLoad ||= fetch(new URL('../data/club-post-lessons.json', import.meta.url)).then(r => r.json()).catch(() => ({})).then(j => { clubLes = j || {}; clubLadderTile(); });
-    el.querySelector('.mode-title').textContent = 'ClubWPT postflop ladder';
-    el.querySelector('.mode-sub').textContent = 'Rungs for loose games, priced vs this table';
-    return true;
-  }
-  // HEAL W2-CLIMB B-172 / B-241 (UI): the tile reads as rungs done; a leak fixed at the table counts as its rung passed (placement
-  // from his play; W1-LADDER owns the data, this union is idempotent once state() places rungs itself)
-  const fixedIds = new Set(CP.closed()), rows = CPL.state(clubLes), isDone = (r) => r.state === 'done' || fixedIds.has(r.id);
-  const done = rows.filter(isDone).length, cur = rows.find(r => !isDone(r)), placed = rows.filter(r => r.state !== 'done' && fixedIds.has(r.id)).length;
-  el.dataset.rung = cur ? cur.index : rows.length; el.dataset.rungs = rows.length; el.dataset.ladder = 'clubwpt'; el.dataset.rungsDone = done;
-  el.querySelector('.mode-title').textContent = cur ? `Rungs done: ${done} of ${rows.length}` : 'Every rung passed';
-  el.querySelector('.mode-sub').textContent = cur ? `Now: ${cur.name}${placed ? ` · ${placed} passed by fixing the leak at the table` : ''}` : `All ${rows.length} ClubWPT postflop rungs passed`;
-  defineIn(el);
-  return true;
+const drillCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB });
+function openPractice() { // B-011: aim at the leak the screen names
+  closePanel(); if (isClub()) { CLUBL.openDrills(); return; }
+  const dctx = drillCtx(); installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {});
 }
-const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy, homeOverride: () => { const c = clubLadderTile(); if (!c) delete $('modeLadder').dataset.ladder; return c; } });
+const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, gridHTML, nodeMixes, strategies, loadStrategy });
 // B-049: the warm-up / Today exits ("Play at the ClubWPT table", Skip to play) sit him at a fresh table, like the Play tile (joinTable)
 const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); joinTable(); }, joinTable: () => { closePanel(); joinTable(); } });
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
-$('modeLadder').addEventListener('click', () => { closePanel(); if (isClub()) CLUBL.openLadder(); else LAD.open(); });
-$('modeClubWarmup').addEventListener('click', () => { closePanel(); CLUBL.openWarmup(); });
 // ---------- W1-WARM: warm up before you play (SPEC #11) ----------
 // one sheet (table, stake, what the table looks like, minutes), a set picked by js/warmup.js, played on the Drills item screen,
 // then "Warmed up: X of N", three reminders for tonight and one button back home. Nothing here is reachable from a live hand.
@@ -2641,8 +2623,7 @@ async function startWarm(st) {
   if (st.table === 'clubwpt' && (settings.stake || 'low') !== st.stake) setSeg('stake', st.stake);
   closeSheets();
   if (st.table !== 'clubwpt') { // 6-max: the existing drill source aimed at his top 6-max leak
-    const dctx = { strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB };
-    installPostflopDrills(dctx, openDrills); const aim = drillAim(); startDrills(dctx, aim.focus ? { focus: aim.focus } : {}); return;
+    openPractice(); return;
   }
   const [spots, checkup] = await Promise.all([CLUBL.warmSpots(), loadCheckup()]);
   const leaks = CP.rankedLeaks().filter(l => CLUB_LEAK_IDS.includes(l.id) && !l.unproven).map(l => l.id);
@@ -2659,17 +2640,9 @@ function warmEnd(R, leaks, moment = '') {
     <button class="btn primary wide wu-start" type="button" data-wu-go>Go play</button></div>`, '', { replace: true });
   panelView().querySelector('[data-wu-go]').addEventListener('click', () => { closePanel(); showMenu(); });
 }
-$('modeWarm').addEventListener('click', openWarm);
 // ---------- PHASE-B W2: Table Rating on Home, the placement test, the weekly check-up (SPEC "The high score" #1-#4, #7, #8) ----------
 // Every number is read from pc-rating-v1 (js/rating.js) or pc-checkup-v1 (js/rating-ui.js). ClubWPT Home only.
 const nowMs = () => (window.__pcNow ? window.__pcNow() : Date.now()); // tests fake the date (next ISO week)
-function rateHomeHTML() {
-  const ck = RU.loadCheckup(), p0 = RT.get('table');
-  const card = RU.rateCardHTML(p0, RT.get('balanced'), RT.load().log, nowMs()).replace(/<\/div>\s*$/, (p0 && !RT.provisional(p0) ? EX.examLineHTML(EX.passed(ck.weeks)) : '') + '</div>');
-  const wk = RU.isoWeek(nowMs()), w = ck.weeks[wk];
-  const tile = RU.weekDone(ck, wk) ? '' : `<button class="ck-tile" type="button" data-checkup-go data-week="${wk}"><span class="ck-k">Weekly check-up</span><span class="ck-s">${w && w.answers.length ? `${w.answers.length} of ${w.ids.length} done · finish it` : '20 spots, no hints · the same test idea every week'}</span></button>`;
-  return card + tile;
-}
 async function startPlacement() {
   closePanel();
   const spots = await CLUBL.warmSpots(), o = PD.load(), seen = new Set([...Object.keys(o.shown), ...Object.keys(o.items)].map(String));
@@ -2678,20 +2651,18 @@ async function startPlacement() {
   if (!plan.length) { openPanel('Placement test', '<p>The placement spots could not be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
   CLUBL.runSet(plan, { kind: 'placement', noHint: true, onEnd: placementEnd });
 }
+// one screen: his first number placed among the rivals, and the one way on (Home, where the marker stands)
 function placementEnd(R, o = {}) {
   const p = RT.get('table');
-  openPanel('Placement test', `<div class="rung-screen pl-end" data-placement-end data-n="${R.length}">${o.road || ''}
-    ${p ? `<h3 class="rung-title" data-start-rating="${Math.round(p.r)}" data-band="${RT.band(p)}">Your starting Table Rating: ${Math.round(p.r)} ±${RT.band(p)}</h3>
-    <p>It firms up as you play drills and the check-up.</p>` : '<h3 class="rung-title">No rating yet</h3><p>These spots are not rated yet, so no number could be set.</p>'}
-    <p class="small dim">${R.filter(r => !r.miss).length} of ${R.length} right${o.stopped ? ' (stopped early)' : ''}.</p>${o.moment || ''}
-    <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
-  panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
+  openPanel('Placement test', `<div class="rung-screen pl-end" data-placement-end data-n="${R.length}"${p ? ` data-start-rating="${Math.round(p.r)}"` : ''}>
+    ${o.road || `<h3 class="rung-title">${p ? `Your starting score: ${Math.round(p.r)}` : 'No score yet'}</h3>${p ? '' : '<p>These spots have no score of their own yet, so no number could be set.</p>'}`}
+    <button class="btn primary wide" type="button" data-road-see>See it on the road</button></div>`, '', { replace: true });
   ROAD.playMoment(panelView(), matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 async function startCheckup() {
   closePanel();
   const spots = await CLUBL.checkupSpots(), wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup();
-  if (!spots.length) { openPanel('Weekly check-up', '<p>The check-up spots could not be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
+  if (!spots.length) { openPanel('Weekly test', '<p>The weekly test spots could not be loaded. Try again in a moment.</p>', '', { replace: true }); return; }
   let w = ck.weeks[wk];
   if (!w) { w = ck.weeks[wk] = { ids: RU.pickCheckup(spots, wk, ck).map(s => s.id), answers: [] }; RU.saveCheckup(ck); }
   const byId = new Map(spots.map(s => [s.id, s])), done = new Set(w.answers.map(a => a.id));
@@ -2708,53 +2679,42 @@ async function startCheckup() {
 }
 async function checkupEnd(R, o = {}) {
   const wk = RU.isoWeek(nowMs()), ck = RU.loadCheckup(), w = ck.weeks[wk];
-  let exam = '';
+  let won = null;
   if (w && w.answers.length >= w.ids.length) { // exams (js/exams.js): stamp the finished week once, then read the passes
     const before = EX.passed(ck.weeks);
     if (!w.stamp) { w.stamp = EX.stampWeek(w, await CLUBL.checkupSpots(), RT.get('table')); RU.saveCheckup(ck); }
-    const at = EX.passed(ck.weeks), now = EX.EXAMS.find(e => at[e.n] === wk && before[e.n] == null) || null;
-    exam = EX.examLineHTML(at, now);
+    const at = EX.passed(ck.weeks); won = EX.EXAMS.find(e => at[e.n] === wk && before[e.n] == null) || null;
   }
   const cur = RU.checkupScore(w), lw = RU.lastWeek(ck, wk), prev = lw ? RU.checkupScore(ck.weeks[lw]) : null;
-  const left = w ? w.ids.length - w.answers.length : 0;
-  openPanel('Weekly check-up', `<div class="rung-screen ck-end" data-checkup-end data-left="${left}">${left ? '' : o.road || ''}
-    ${left ? `<h3 class="rung-title">Check-up saved: ${w.answers.length} of ${w.ids.length} done</h3><p class="small">${left} left. The Home tile picks up where you stopped.</p>` : RU.checkupResultHTML(cur, prev)}${exam}
-    ${o.moment || ''}
-    <button class="btn primary wide" type="button" data-rate-home>Back home</button></div>`, '', { replace: true });
-  panelView().querySelector('[data-rate-home]').addEventListener('click', () => { closePanel(); showMenu(); });
+  const left = w ? w.ids.length - w.answers.length : 0, opened = won && ROAD.ARENAS.find(a => a.exam === won.n);
+  openPanel('Weekly test', `<div class="rung-screen ck-end" data-checkup-end data-left="${left}">${left ? '' : o.road || ''}
+    ${left ? `<h3 class="rung-title">Saved: ${w.answers.length} done</h3><p class="small">Pick it up any time this week. It starts where you stopped.</p>` : RU.checkupResultHTML(cur, prev)}
+    ${won ? `<p class="ex-pass" data-exam-passed="${won.n}"><b>${opened ? `You passed. ${opened.name} is behind you now.` : 'You passed: you beat pressing the same button every time.'}</b></p>` : ''}
+    <button class="btn primary wide" type="button" data-road-see>See it on the road</button></div>`, '', { replace: true });
   ROAD.playMoment(panelView(), matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 // F: "See it on the road" on any moment closes the screen and shows Home, where the marker climbs from where he last saw it
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-road-see]')) { e.stopPropagation(); closePanel(); showMenu(); } });
-// a drop night: "See the fix" opens his biggest miss in the list below (the right play and why) and scrolls to it
-document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('[data-road-fix]'); if (!b) return;
-  const box = b.closest('.club-done') || document; const all = [...box.querySelectorAll('details[data-miss]')];
-  const d = all.find(x => x.dataset.spotId === b.dataset.roadFix) || all[0]; if (!d) return;
-  d.open = true; const body = d.closest('.panel-body'); if (!body) return; // vertical only (scrollIntoView also slid the panel sideways)
-  body.scrollTo({ top: body.scrollTop + d.getBoundingClientRect().top - body.getBoundingClientRect().top - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-});
 // Progress: the rating history (#10) first, then the leak progress
 async function openProgress() {
   const ck = RU.loadCheckup(); let byId = new Map();
   if (Object.values(ck.weeks).some(w => w.stamp)) { try { byId = new Map((await CLUBL.checkupSpots()).map(s => [s.id, s])); } catch { /* heads fall back to ids */ } }
   let wr = ''; try { wrDoc = wrDoc || await (await fetch('data/winrate.json')).json(); wr = WR.cardHTML(WR.estimate(wrDoc, (CP.data() || {}).ids || {}), esc); } catch { /* no model file: no card */ }
-  openPanel('Progress', RU.historyHTML(RT.load().log, ck.weeks, EX.passed(ck.weeks), (id) => byId.get(id)) + wr + progressPanelHTML() + clubProgressHTML());
+  const wk = RU.isoWeek(nowMs()), w = ck.weeks[wk], due = isClub() && RT.get('table') && !RU.weekDone(ck, wk);
+  const test = `<section class="pg pg-club" data-weekly-test><h4 class="pg-sec">Weekly test</h4>${EX.examLineHTML(EX.passed(ck.weeks))}${due ? `<button class="btn wide" type="button" data-route="checkup">${w && w.answers.length ? 'Finish this week\'s test' : 'Take this week\'s test'}</button>` : ''}</section>`;
+  openPanel('Am I winning?', RU.historyHTML(RT.load().log, ck.weeks, EX.passed(ck.weeks), (id) => byId.get(id)) + wr + progressPanelHTML() + (isClub() ? test : '') + clubProgressHTML());
 }
 let wrDoc = null;
 // Today (js/today.js): the daily session
 const todayCtx = {
   H, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel,
-  drillCtx: () => ({ strategies, loadStrategy, seats: settings.seats, openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, closePanel, H, gridHTML, nodeMixes, BB }),
+  drillCtx,
   installPostflopDrills, openDrills, startDrills,
   playTable: () => { closePanel(); play(); }, // between the hands of a running Today session: same table
   joinTable: () => { closePanel(); joinTable(); }, // B-049: a fresh table (Play tile path), for exits that start play
   backToToday: () => { showMenu(); TD.afterHands(true); },
 };
 TD.install(todayCtx); TD.wireBar();
-$('modeToday').addEventListener('click', () => { if (isClub()) { closePanel(); CLUBL.openToday(); } else TD.openToday(todayCtx); });
-$('modeQuiz').addEventListener('click', () => { closePanel(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); });
-$('modeConcepts').addEventListener('click', () => { closePanel(); openConcepts({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }); });
 // HEAL W2-WIRE: Why -> Concepts. A [data-concept] link (the rule tap's next layer, the More links) opens that card on top of the sheet; back returns
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-concept]'); if (!b) return; e.preventDefault(); e.stopPropagation(); openConceptCard({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel }, b.dataset.concept); });
 /* v12-diag: a [data-diag-start] button on the leaks screen opens that gap's five questions; the intro is pushed, so Back returns to the leaks */
@@ -2762,21 +2722,6 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 $('status').addEventListener('click', (e) => { if (e.target.closest('.why-btn')) { e.stopPropagation(); openCoachPanel(); } });
 
 // ---------- menu ----------
-// HEAL W2-CLIMB: home answers his five questions, one short line each, from one source each:
-//   Am I winning?            Play tile: the win rate in buy-ins and BB per 100 hands with its range (ledger winRate, B-246)
-//   What did I do wrong?     the leak card: the top leak's sentence (postflop first at ClubWPT, B-115 a)
-//   What do I do next time?  the second sentence of that card, and the goal on the climb strip
-//   What should I do today?  the one big button: Today's practice, then Play at the table (B-105 a)
-//   Am I getting better?     the climb strip: leaks fixed N of 7, the goal's bar, the skill line vs one button (B-230)
-// home card for Today: the placement round's first leak while no priced leak exists; preview + due count
-function todayHome() {
-  const fl = TD.firstLeak();
-  if (!isClub() && !openLeakList(1)[0] && fl) { $('leakHead').textContent = `First leak found: ${fl.text}`; $('leakSub').textContent = 'From your placement round. Today\'s practice aims at it.'; $('menuLeaks').classList.add('has'); }
-  TD.homeUpdate(H);
-  if (isClub() && $('menu').classList.contains('on')) paintClubHome(); // B-009: the hero follows today's practice (repaint on panel close)
-  const wu = document.querySelector('#modeClubWarmup .mode-sub'); // B-028: the warm-up door says what it serves (no refresher promise)
-  if (wu && isClub()) { const c = clubPlanCounts('warmup'); wu.textContent = `About ${c.min} min: ${c.post} postflop spots, half on your top ClubWPT leak`; }
-}
 // ClubWPT home card + Progress rows: numbers straight from the club-post store (js/club-post.js); ClubWPT table only
 function clubProgressHTML() {
   if (!isClub()) return '';
@@ -2785,78 +2730,14 @@ function clubProgressHTML() {
 }
 // the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
 function markClubMoments() { if (isClub()) { CP.pendingClosed().forEach(m => CP.markShown(m.id)); CP.pendingReopened().forEach(m => CP.markReopenSeen(m.id)); } }
-// B-240: practice on a leak, from the drill store (W2-SESSIONS owns it: practiceOf when it exists, else the per-leak drill count)
-const practiceOf = (id) => { try { return PD.practiceOf ? PD.practiceOf(id) : PD.drillChances(id); } catch { return null; } };
-const fixedToday = () => { try { const f = PD.load().fixed; return Array.isArray(f) ? f.filter(x => x && x.day === dayOf()).length : 0; } catch { return 0; } };
-// the climb strip's data (B-231 a): stage + next, leaks fixed of 7 with the closed list (B-136 UI), the goal (top leak)
-function climbModel(st = STAGE.getStage()) {
-  const k = { stage: st.stage, name: st.name, next: st.next, of: 0, fixed: 0, closedList: [] };
-  if (isClub()) {
-    const fams = STAGE.families(), cl = new Set(CP.closed());
-    k.of = fams.length; k.fixed = fams.filter(f => f.closed).length;
-    k.closedList = fams.filter(f => f.closed).map(f => { const id = f.ids.find(i => cl.has(i)), ci = CP.closedInfo(id), r = ci && ci.retain; return { id, name: goalName(id, ''), held: r && r.done ? !!r.held : null }; });
-    const top = CP.topLeak(); if (top) k.practice = practiceOf(top.id);
-    k.fixedToday = fixedToday();
-  } else { k.fixed = LS.closedList().length; }
-  return k;
-}
-// B-105 a: practice first; once today's practice is done (or before his first hand) the table, practice as a small link
-function heroModel(stage) {
-  const ts = clubTodayState(), status = clubHomeStatusHTML(ts); // HEAL W2-WIRE: the line is W2-SESSIONS' status (resume, backlog, due, Quick 2 minutes)
-  if (ts.done) { const d = ts.done; return { mode: 'play', done: true, line: `Today's practice done: ${d.ok} of ${d.n} right.`, status, link: 'Practice again' }; }
-  if (stage === 0 && !ts.resume) return { mode: 'play', line: '', link: "Or start with today's practice" };
-  return { mode: 'practice', line: `${ts.plan.n} spots, about ${ts.plan.min} min, then the table.`, status, link: 'Skip to the table' };
-}
-function firstRunIndex(stage) { const c = STAGE.loadClimb(); return stage === 0 && !c.firstRunDone ? Math.min(c.firstRunAt || 0, FIRST_RUN.length - 1) : null; }
 // B-248 a: an orbit that just closed is offered on home (never a panel over Next); auto = from stage 2
-/* playtest 2026-12-17: On = the review opens between hands (his choice, so not a surprise); Auto = a card on home */
+/* playtest 2026-12-17: On = the review opens between hands (his choice, so not a surprise); Auto = a card in My hands */
 async function offerOrbit(hands) {
   if (!STAGE.orbitOn(settings.orbitReview) || !hands || !hands.length) return;
   if (settings.orbitReview === true) { await openOrbitReview(hands, hands[0].mode === 'clubwpt' ? { club: true, key: 'o' + hands.at(-1).no, label: 'Your last orbit' } : {}); return; }
   STAGE.patchClimb({ orbit: { key: hands[0].mode === 'clubwpt' ? 'o' + hands.at(-1).no : 's' + hands[0].orbit, n: hands.length, at: Date.now() } });
 }
 const orbitCard = () => { const o = STAGE.loadClimb().orbit; return o && STAGE.orbitOn(settings.orbitReview) ? o : null; };
-function paintClubHome() {
-  const el = $('clubHome'); if (!el) return;
-  if (!isClub()) { el.innerHTML = ''; return; }
-  CP.evaluate();
-  const st = STAGE.getStage(), k = climbModel(st), top = CP.topLeak(), next = (CP.rankedLeaks()[0] || null);
-  const pending = CP.pendingClosed().map(m => ({ ...m, price: CP.priceOf(m.id), fixed: CLUB_STAGE_IDS.includes(m.id) ? k.fixed : null, of: k.of, next: next ? goalName(next.id, next.words) : null })); // v11-leaks: the two newer types are not in the "N of 7" count (STAGE_IDS), so their moment shows no tally
-  const totalN = STAGE.inputs().graded; // HEAL: the ledger's all-time graded spots (the same count as Progress; the club-post record when the hand store is empty)
-  el.innerHTML = rateHomeHTML() + homeInnerHTML({ top, chances: top ? CP.chances(top.id) : null, totalN, pending, eq: CP.eqSummary(), reopened: CP.pendingReopened(), climb: k, hero: heroModel(st.stage), first: firstRunIndex(st.stage), orbit: orbitCard() }); // R1 B-058 / HEAL B-122: equity line only under light-call
-  el.dataset.stage = st.stage;
-  clubStartHero();
-  defineIn(el);
-}
-// the 6-max home: the same climb strip (stage, fixed, next) without the ClubWPT goal; first-run cards at stage 0
-function paintSixClimb() {
-  const el = $('sixClimb'); if (!el) return;
-  if (isClub()) { el.innerHTML = ''; el.hidden = true; return; }
-  const st = STAGE.getStage(), k = climbModel(st), fr = firstRunIndex(st.stage);
-  el.hidden = false; el.dataset.stage = st.stage;
-  el.innerHTML = (fr != null ? firstRunHTML(fr) : '') + orbitCardHTML(orbitCard()) + climbHTML({ ...k, of: 0 });
-  defineIn(el);
-}
-// B-027 / B-105: the one big button on the ClubWPT home. Practice -> today's practice (CLUBL.startToday); play -> a fresh table.
-function clubStartHero() {
-  const b = $('clubHomeStart'); if (!b) return;
-  const play = b.dataset.hero === 'play';
-  b.setAttribute('aria-label', play ? 'Play at the ClubWPT table' : "Today's practice, then the ClubWPT table");
-  b.addEventListener('click', () => { markClubMoments(); closePanel(); if (play) joinTable(); else CLUBL.startToday(); });
-  const l = document.querySelector('#clubHome [data-hero-link]');
-  if (l) l.addEventListener('click', () => { markClubMoments(); closePanel(); if (l.dataset.heroLink === 'play') joinTable(); else CLUBL.startToday(); });
-}
-// home taps that are not one button: first-run cards, the orbit card, the goal / moments (open the leak or Progress)
-$('menu').addEventListener('click', (e) => {
-  const fr = e.target.closest('[data-fr-next]');
-  if (fr) { const v = fr.dataset.frNext; STAGE.patchClimb(v === 'done' ? { firstRunDone: Date.now() } : { firstRunAt: +v }); paintClubHome(); paintSixClimb(); return; }
-  if (e.target.closest('[data-orbit-x]')) { STAGE.patchClimb({ orbit: null }); paintClubHome(); paintSixClimb(); return; }
-  if (e.target.closest('[data-orbit-go]')) { const o = STAGE.loadClimb().orbit; STAGE.patchClimb({ orbit: null }); const hs = o ? orbitHands(H, o.key) : []; paintClubHome(); paintSixClimb(); if (hs.length) openOrbitReview(hs); return; }
-  if (e.target.closest('#clubHome [data-placement]')) { markClubMoments(); startPlacement(); return; }
-  if (e.target.closest('#clubHome [data-checkup-go]')) { markClubMoments(); startCheckup(); return; }
-  const go = e.target.closest('#clubHome [data-go], #sixClimb [data-go]');
-  if (go) { if (go.dataset.go === 'leaks') openLeaks(); else if (go.dataset.go === 'lab') openLab(featCtx()); else openProgress(); }
-});
 // ---------- ROADMAP F.2: Home = the Table Road (js/road.js; Levi 2026-12-17: D Table Road + G path + F moment) ----------
 // Every number from js/rating.js (pc-rating-v1), js/exams.js (pc-checkup-v1), the club-post store and the Today plan.
 const ROAD_SEEN = 'pc-road-seen-v1'; // the rating he last saw on the road: the marker climbs from there (Trophy Road)
@@ -2865,7 +2746,7 @@ function roadNow() {
   let fixed = [];
   if (isClub()) { try { CP.evaluate(); fixed = STAGE.families().filter(f => f.closed).map(f => { const id = f.ids.find(i => CP.closed().includes(i)); return { id, name: goalName(id, '') }; }); } catch { fixed = []; } }
   let stage = ''; try { const g = STAGE.getStage(); stage = g && STAGE.NAMES[g.stage] ? `Stage: ${STAGE.NAMES[g.stage]}` : ''; } catch { stage = ''; }
-  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, peak: RT.peak('table'), provisional: RT.provisional(p), examsAt: at, fixed, stage, fixedOf: isClub() ? STAGE.families().length : 0 }) };
+  return { p, ck, m: ROAD.roadModel({ r: p ? p.r : null, peak: RT.peak('table'), provisional: RT.provisional(p), examsAt: at, gate: RU.weekDone(ck, RU.isoWeek(nowMs())) ? 'wait' : 'test', fixed, stage, fixedOf: isClub() ? STAGE.families().length : 0 }) };
 }
 // today's one step, in order: a number first, then today's practice (or its rest), then the weekly test, then a quick set
 function roadStep(p, ck) {
@@ -2879,11 +2760,17 @@ function roadStep(p, ck) {
   return { kind: 'more', label, cost, min: ts.plan.min, go: () => { PD.clearRun('today'); CLUBL.startToday(); } }; // a new set (the end screen's Again): new spots, so the number can move
 }
 let roadGo = null;
+// the next rival names his top leak (js/rival-says.js); a leak just fixed is said once instead, until he plays or opens My leak
+function saysNow(m) {
+  const who = m.nextRival || (m.r == null ? m.ahead[0] : ROAD.RIVALS[ROAD.RIVALS.length - 1]);
+  if (isClub()) return { who, ...rivalSays(who.id, CP.topLeak(), { fixed: CP.pendingClosed().length > 0 }) };
+  const lk = openLeakList(1)[0]; return { who, ...(lk ? { text: leakSentence(lk), leak: lk.key, kind: 'leak' } : rivalSays(who.id, null)) };
+}
 function paintRoad() {
   const el = $('homeRoad'); if (!el) return;
   const { p, ck, m } = roadNow(), step = roadStep(p, ck);
   roadGo = step.go;
-  el.innerHTML = ROAD.homeHTML(m, step, { streak: streakDays(), lit: practicedToday(), met: rivalsMet() });
+  el.innerHTML = ROAD.homeHTML(m, step, { streak: streakDays(), lit: practicedToday(), met: rivalsMet(), says: saysNow(m) });
   const you = el.querySelector('.rd-you');
   // the climb since he last looked: count the number up and lift the marker (reduced motion: the end state at once)
   let seen = null; try { seen = JSON.parse(localStorage.getItem(ROAD_SEEN)); } catch { /* first look */ }
@@ -2925,6 +2812,7 @@ function openRoadCard(html) {
   card.addEventListener('click', (e) => {
     const mean = e.target.closest('[data-meaning]'); if (mean) { e.stopPropagation(); roadTip(mean.dataset.meaning); return; }
     const op = e.target.closest('[data-open-rival]'); if (op) { openRival(op.dataset.openRival); return; }
+    if (e.target.closest('[data-open-regulars]')) { openRoadCard(ROAD.regularsHTML(roadNow().m)); return; }
     if (e.target.closest('[data-card-chase]')) { closeRoadCard(); $('roadStep')?.click(); return; } /* same path as Home's gold button */
     if (e.target === card || e.target.closest('[data-card-close]')) closeRoadCard();
   });
@@ -2939,80 +2827,26 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySel
 $('homeFace').addEventListener('click', (e) => {
   const op = e.target.closest('[data-open-rival]');
   if (op && !e.target.closest('.rj-badge')) { openRival(op.dataset.openRival); return; }
+  if (e.target.closest('[data-arena-test]')) { markClubMoments(); startCheckup(); return; }
   if (e.target.closest('[data-open-regulars]')) { openRoadCard(ROAD.regularsHTML(roadNow().m)); return; }
   const mean = e.target.closest('[data-meaning]');
   if (mean) { e.stopPropagation(); roadTip(mean.dataset.meaning); return; }
   if (e.target.closest('#roadStep')) { markClubMoments(); closePanel(); roadGo?.(); return; }
   if (e.target.closest('#roadHero')) { openProgress(); return; }
 });
-$('menuAllBtn').addEventListener('click', () => { $('menu').classList.add('all'); $('menu').scrollTop = 0; });
-$('allBack').addEventListener('click', () => { $('menu').classList.remove('all'); $('menu').scrollTop = 0; paintRoad(); placeYou(); });
-// B-225 / B-115 a: the leak card. ClubWPT: the postflop top leak leads (the priority), preflop is one small line under it.
-// Its header says "Why you're losing" only while he is losing; otherwise "What to fix first".
-function paintLeakCard(wr) {
-  const losing = !!(wr && wr.n && wr.per100 < 0);
-  const head = losing ? "Why you're losing" : 'What to fix first';
-  const lk = openLeakList(1)[0];
-  if (isClub()) {
-    const top = CP.topLeak();
-    $('leakHead').textContent = top ? top.words : lk ? leakSentence(lk) : 'No leaks yet';
-    $('leakSub').textContent = top ? (top.n >= 10 ? `Costs you about ${Math.round(top.bb)} BB per 100 hands · vs this table` : `Early read: ${top.m} of ${top.n} spots · vs this table`) : lk ? leakCost(lk) : 'Play a few hands. Your first leak shows up here.'; // preflop: the panel's "Preflop, also seen"
-    $('menuLeaks').querySelector('.mode-kicker').textContent = head;
-    $('menuLeaks').classList.toggle('has', !!(top || lk));
-    $('menuLeaks').dataset.losing = losing ? '1' : '0';
-    return !!(top || lk);
-  }
-  $('leakHead').textContent = lk ? leakSentence(lk) : 'No leaks yet';
-  $('leakSub').textContent = lk ? leakCost(lk) : 'Play a few hands. Your most frequent habit shows up here.';
-  $('menuLeaks').querySelector('.mode-kicker').textContent = head;
-  $('menuLeaks').classList.toggle('has', !!lk);
-  $('menuLeaks').dataset.losing = losing ? '1' : '0';
-}
-// B-152 / B-105 / B-246: the Play tile names the game he will sit at, this game's last-table recap (the ledger's 'This table'
-// window is per game, so a Game switch never mixes them) and his win rate in plain words with its range
-function paintPlayTile(scope) {
-  $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}‑Max` : settings.seats === 6 ? '6‑Max Cash' : `${settings.seats}‑Handed Cash`; // R1 B-066: non-breaking hyphen
-  const sess = LEDGER.summary({ scope, window: 'session', since: session.t0 }), all = LEDGER.summary({ scope });
-  const res = resultsText(all.winrate, bbUsd()), recap = recapText(sess);
-  const sub = $('modeSub');
-  sub.innerHTML = '';
-  const line = (cls, txt, attr) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; if (attr) s.setAttribute(attr, ''); sub.appendChild(s); };
-  if (res) { line('pl-res', res.head, 'data-winrate'); if (res.sub) line('pl-range', res.sub); }
-  if (recap) line('pl-recap', recap, 'data-recap');
-  if (!res && !recap) sub.textContent = `${settings.seats} players · 100 BB each · No-Limit Hold'em`;
-  return all.winrate;
-}
-// B-172 / B-241 (UI): the 6-max Ladder tile (ladder-ui.js) and the Concepts tile follow the stage; the ClubWPT tile is clubLadderTile
-function paintStageTiles(stage) {
-  const cs = $('modeConcepts').querySelector('.mode-sub:not(.cc-sub)');
-  if (cs) cs.textContent = STAGE.stageGates(stage).concepts === 'basics' ? 'Short poker ideas, then recall them' : 'EV, pot odds, MDF, bluff math: recall the what, get the why';
-}
+$('homeFace').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.stopPropagation(); e.target.click(); } });
+// B-152 / B-105: the Play button names the game he will sit at
+function paintPlayTile() { $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}‑Max` : settings.seats === 6 ? '6‑Max Cash' : `${settings.seats}‑Handed Cash`; } // R1 B-066: non-breaking hyphen
+// Home with today's numbers: after any panel closes, after a table, and on every visit
+let homeQ = 0;
+function refreshHome() { cancelAnimationFrame(homeQ); homeQ = 0; paintPlayTile(); paintRoad(); placeYou(); desk.sync(); cons.paint(); }
+function queueHome() { cancelAnimationFrame(homeQ); homeQ = requestAnimationFrame(() => { homeQ = 0; if ($('menu').classList.contains('on') && !$('panel').classList.contains('on')) refreshHome(); }); } // waits a frame: a screen that opens the next one never replays the climb behind it
 function showMenu() {
   paused = true;
   closeSheets();
-  const scope = isClub() ? 'clubwpt' : 'six';
-  const wr = paintPlayTile(scope);
   LS.evaluate(H.history.leaks);
-  const hasLeak = paintLeakCard(wr);
-  // stage 0: no leak can exist yet; the climb strip says how one shows up. HEAL W2-WIRE: at ClubWPT the climb card also owns the
-  // "no leak yet" line, so the tile hides until there is a leak (open or fixed) to show; it was the same sentence twice
-  $('menuLeaks').hidden = STAGE.getStage().stage === 0 || (isClub() && hasLeak === false && !(climbModel().fixed > 0));
-  todayHome();
-  paintClubHome();
-  paintSixClimb();
-  $('dueSub').textContent = dueLine(); $('quizSub').textContent = dueLine('quiz'); $('conceptSub').textContent = conceptLine();
-  { const aim = drillAim(); $('drillSub').textContent = aim.name ? `Aimed at: ${aim.name}` : aim.club ? 'Mixed postflop spots vs this table' : 'Spots from your leaks'; } // B-011: the tile names its leak
-  $('menuTrend').innerHTML = progressMini();
-  LAD.refreshHome();
-  paintStageTiles(STAGE.getStage().stage);
-  defineIn($('menuAll'));
-  $('menu').classList.remove('all'); // Home opens on the road, the same place every time (ROADMAP F.2)
-  $('menu').classList.toggle('legacy', !!window.__pcHomeAll); // tests from before the road (tools/lib/home-all.mjs): road + Everything together
-  paintRoad();
   $('menu').classList.add('on');
-  placeYou();
-  desk.sync();
-  cons.paint();
+  refreshHome();
 }
 // ROADMAP B.1 (AUDIT #1) home notice retired (playtest 2026-12-16 #5): it repeated a choice he made on purpose, every visit. The coach-on
 // toast (coachOnNote, 'Coach on: not counted') says it once, at the moment he turns the coach on; assisted decisions still never count.
@@ -3028,7 +2862,6 @@ $('backBtn').addEventListener('click', showMenu);
 // Same path as Settings > New table; an unfinished hand is dropped without logging a decision.
 function joinTable() { resetRequested = true; heroResolve?.({ type: 'fold' }); nextResolve?.(); play(); }
 $('modeCash').addEventListener('click', joinTable);
-$('menuSettings').addEventListener('click', () => { applySettings(); $('settingsSheet').classList.add('on'); $('sheetBg').classList.add('on'); });
 
 // ---------- desktop shell (js/desk.js): docked panes at >= 1000x600, inert below ----------
 let desk = { sync() {}, decided() {} };
@@ -3057,15 +2890,10 @@ installGlossary(() => STAGE.getStage().stage); // HEAL W2-CLIMB B-077 / B-236: t
     } finally { busy = false; } };
   new MutationObserver(() => { if (!busy && !t) t = setTimeout(run, 30); }).observe($('panelBody'), { childList: true, subtree: true });
 }
-window.__poker = { stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
+window.__poker = { go: DOORS.go, routes: DOORS.routeNames, stage: { get: () => STAGE.getStage(), gates: () => STAGE.stageGates(), set: (v) => { settings.stageOverride = v; save(); showMenu(); } }, liftSheets, openProfile, clubPost: CP.api(), forceBrFail: (v) => { brClient.force = v || null; }, br: { get client() { return brClient; }, job: () => brJob, lateBusy: () => lateClient.busy() }, today: TD, reread: () => { if (!heroTurn) return null; cs = readSpot(); refreshCoach(); return cs; }, forceCoach: (mix) => { if (!heroTurn) return false; const base = cs && !cs.off && !cs.loading ? cs : { pos: 'BB', hand: 'JTo' }; cs = withRoll({ ...base, mix: mix.map(m => ({ ...m })), live: null, solved: true }); $('status').innerHTML = coachHTML(); return true; }, game: () => game, leaks: openLeaks, closedMoments: showClosedMoments, render, settings, play, coach: () => cs, assisted: () => assisted, markAssisted, act: (t, to) => heroAct(t, to), analysis: { rankInSet, ownRange, state: analysisState }, three: { last: () => pf.lastThree, budget: pf.budget3 } };
 
 // ---------- feature screens: spot library, hand review, report, export (lane b2) ----------
 const featCtx = () => ({ strategies, loadStrategy, seats: settings.seats, openPanel, panelView, H });
-$('menuLibrary').addEventListener('click', () => openLibrary(featCtx()));
-$('menuLab').addEventListener('click', () => openLab(featCtx()));
-$('menuReview').addEventListener('click', () => openReview(featCtx()));
-$('menuReport').addEventListener('click', () => openReport(featCtx()));
-$('menuExport').addEventListener('click', () => openExport(featCtx()));
 $('menuData').addEventListener('click', () => { closeSheets(); import('./backup.js').then(m => m.openData(featCtx())); });
 
 // ---------- Analysis: one button that gathers the analysis tools (playtest note 7) ----------
@@ -3079,8 +2907,22 @@ const analysisCtx = () => ({
     report: () => openReport(featCtx()), export: () => openExport(featCtx()),
   },
 });
-$('menuAnalysis').addEventListener('click', () => openAnalysis(analysisCtx()));
-$('analysisBtn').addEventListener('click', () => openAnalysis(analysisCtx()));
+$('analysisBtn').addEventListener('click', () => DOORS.go('analysis'));
+
+// ---------- the four doors (js/doors.js): every screen that opens a tool goes through here ----------
+const showSheet = (id) => { closeSheets(); $(id).classList.add('on'); $('sheetBg').classList.add('on'); };
+const over = () => { if ($('panel').classList.contains('on')) openPanel('', ''); }; // a screen that replaces itself gets its own layer, so Back returns to the door
+const conceptCtx = () => ({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o), panelView, H, closePanel });
+DOORS.setRoutes({
+  more: () => showSheet('moreSheet'),
+  leaks: openLeaks, hands: openHands, look: () => openPanel('Look it up', DOORS.lookUpHTML()), settings: () => { applySettings(); showSheet('settingsSheet'); },
+  drills: openPractice, quick: () => { closePanel(); CLUBL.startQuick(); }, warm: openWarm, progress: () => openProgress(), checkup: () => { markClubMoments(); startCheckup(); },
+  today: () => { if (isClub()) { closePanel(); CLUBL.startToday(); } else TD.openToday(todayCtx); }, play: () => { closePanel(); joinTable(); },
+  review: () => openReview(featCtx()), library: () => openLibrary(featCtx()), concepts: () => openConcepts(conceptCtx()),
+  expert: () => openPanel('Expert tools', DOORS.expertHTML()), analysis: () => openAnalysis(analysisCtx()), lab: () => openLab(featCtx()), report: () => openReport(featCtx()), export: () => openExport(featCtx()),
+  ladder: () => { over(); if (isClub()) CLUBL.openLadder(); else LAD.open(); }, quiz: () => { over(); openQuiz({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H }); },
+});
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-route]'); if (!b || b.disabled) return; e.stopPropagation(); if (b.dataset.route !== 'more') closeSheets(); DOORS.go(b.dataset.route); });
 
 // ---------- tap your seat box: coach always <-> after I act (Levi, 2026-11-28) ----------
 // Turning it on during your decision shows the solver's pick, so that decision counts as assisted.
@@ -3117,7 +2959,7 @@ const keysApi = {
 installKeys(keysApi);
 desk = installDesk({
   game: () => game, settings, session, H, heroTurn: () => heroTurn, cs: () => cs, lastHand: () => lastHandRec,
-  replayHTML, handRows, coachDetail: deskCoachDetail, mixRows, setCoachMode, bbTxt, progressMini, bbTrend, leakSentence, leakCost,
+  replayHTML, handRows, coachDetail: deskCoachDetail, mixRows, setCoachMode, bbTxt, bbTrend, leakSentence, leakCost,
   clubTop: () => (isClub() ? CP.topLeak() : null), clubRanked: () => (isClub() ? CP.rankedLeaks() : []),
 });
 desk.sync();
@@ -3125,7 +2967,7 @@ cons = installConsole({
   now: nowMs, road: roadNow, step: roadStep, goalName, isoWeek: RU.isoWeek, streak: () => streakDays(), lit: () => practicedToday(),
   today: () => (isClub() ? clubTodayState() : null), usd: () => bbUsd(), tableName: () => (isClub() ? `ClubWPT ${settings.seats}-max` : `${settings.seats}-max cash`),
   go: (st) => { markClubMoments(); closePanel(); st.go(); },
-  openRival, openProgress: () => openProgress(), openLeaks: () => openLeaks(),
+  openRival,
 });
 cons.paint();
 $('keysBtn').addEventListener('click', () => keysApi.openKeys());

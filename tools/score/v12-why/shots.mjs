@@ -40,7 +40,7 @@ const env = await makeEnv(ROOT), size = SIZES.find(s => s.name === '390x844'), s
 for (const look of LOOKS) for (const P of profiles) {
   const p = await openPage(env, { size, seed: 20261216, settings: { look, coach: 'after', orbitReview: false, calibration: false }, storage: P.store });
   await selectTable(p, 'clubwpt', 8);
-  await p.evaluate(() => document.getElementById('menuLeaks').click()); await sleep(600);
+  await p.evaluate(() => window.__poker.go('leaks')); await sleep(600);
   const chk = await p.evaluate(CHECK);
   for (const b of chk.breaks) bad(`${look}/${P.read}`, `${b.rule} ${b.why}`);
   const f = chk.facts, t = W.whyText(P.why || { kind: 'knows', drill: { k: 0, n: 0 }, table: { k: 0, n: 0 } });

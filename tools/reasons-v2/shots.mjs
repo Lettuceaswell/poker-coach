@@ -14,7 +14,7 @@ for (const [vw, size] of [['phone', { width: 390, height: 844 }], ['desk', { wid
     const app = await openApp({ profile: 'fresh-club', viewport: size, insets: vw === 'phone' ? [47, 34] : [0, 0], shotDir: `${out}/${vw}` });
     await app.page.route('**/data/postflop-club-drills.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...D, spots: [sp] }) }));
     await app.page.reload(); await sleep(900);
-    await app.page.evaluate(() => document.getElementById('modeDrills').click());
+    await app.page.evaluate(() => window.__poker.go('drills'));
     await app.page.waitForSelector('.drill-acts button[data-i]', { timeout: 15000 });
     const idx = await app.page.evaluate((w) => { const s = document.querySelector('[data-club-post]'); return { id: s && s.dataset.spotId }; }, wrong);
     const i = wrong ? sp.opts.findIndex(o => o.key.split(':')[0] !== sp.pick.split(':')[0]) : sp.opts.findIndex(o => o.key === sp.pick);

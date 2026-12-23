@@ -42,7 +42,7 @@ const env = await makeEnv(ROOT), size = SIZES.find(s => s.name === '390x844'), s
 for (const look of LOOKS) {
   const p = await openPage(env, { size, seed: 20261216, settings: { look, coach: 'after', orbitReview: false, calibration: false }, storage: store });
   await selectTable(p, 'clubwpt', 8);
-  await p.evaluate(() => document.getElementById('menuLeaks').click()); await sleep(700);
+  await p.evaluate(() => window.__poker.go('leaks')); await sleep(700);
   const shot = async (name) => { await sleep(250); const file = path.join(OUT, `${look}-${name}.png`); await p.screenshot({ path: file }); shots.push(path.relative(ROOT, file)); };
   // the block on the leaks screen
   const blk = await p.evaluate(() => { const b = document.querySelector('#panelBody [data-diag]'), s = b && b.querySelector('[data-diag-start]'); return b ? { gap: s && s.dataset.diagStart, n: document.querySelectorAll('#panelBody [data-diag-start]').length, text: b.textContent.trim().replace(/\s+/g, ' ') } : null; });

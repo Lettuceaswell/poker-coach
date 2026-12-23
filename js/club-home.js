@@ -41,14 +41,13 @@ function barHTML(bar, c) {
 export function closedMomentHTML(m) {
   const t = m.words || CLOSED_WORDS[m.id] || LEAK_WORDS[m.id] || m.id;
   const bb = m.price && m.price.per100Hands != null ? `Was costing you ${m.price.per100Hands} BB per 100 hands. ` : '';
-  const tally = m.fixed != null ? ` · ${m.fixed} of ${m.of || 7}` : '';
-  return `<div class="leak-closed" role="button" tabindex="0" data-go="progress" data-earned="leak-closed" data-leak-closed="${esc(m.id)}" data-acc-before="${m.before.pct}" data-acc-now="${m.now.pct}"${m.fixed != null ? ` data-fixed="${m.fixed}"` : ''}>
-    <div class="lc-k">&#10003; Leak fixed${tally} · vs this table</div><div class="lc-t">${esc(t)}</div>
-    <p class="lc-s">${bb}Right ${m.before.pct}% in your first ${m.before.n} spots, ${m.now.pct}% in your last ${m.now.n}.</p>${m.next ? `<p class="lc-next" data-next-up>Next up: <b>${esc(m.next)}</b></p>` : ''}</div>`;
+  return `<div class="leak-closed" data-earned="leak-closed" data-leak-closed="${esc(m.id)}" data-acc-before="${m.before.pct}" data-acc-now="${m.now.pct}">
+    <div class="lc-k">&#10003; Leak fixed · vs this table</div><div class="lc-t">${esc(t)}</div>
+    <p class="lc-s">${bb}Right ${m.before.pct}% in your first ${m.before.n} spots, ${m.now.pct}% in your last ${m.now.n}.</p></div>`;
 }
 // B-136: a reopen is as visible as the close: same card, its own colour
 export function reopenMomentHTML(r) {
-  return `<div class="leak-closed lc-back" role="button" tabindex="0" data-go="progress" data-leak-reopened="${esc(r.id)}">
+  return `<div class="leak-closed lc-back" data-leak-reopened="${esc(r.id)}">
     <div class="lc-k">Leak back · vs this table</div><div class="lc-t">${esc(r.words)}</div>
     <p class="lc-s">Your last 15 spots there slipped under 65% right. It is a goal again.</p></div>`;
 }
@@ -85,95 +84,10 @@ export function goalName(id, words) {
   return (act && g[act[0]]) || g._;
 }
 const nOf = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
-// the bar (B-209) as two lines from the one bar object (HEAL W2-CLIMB send-back: one window for every number):
-// "Right lately: 4 of 8 (tapping one button: 8)" / "Fixed at about 31 of 35, and beating one button"
-export function barShort(bar, c) {
-  if (!bar) return '';
-  if (bar.path === 'closed' || bar.path === 'fine') return '';
-  if (bar.line1) return bar.line1;
-  if (bar.at == null) { const seen = c && c.before ? c.before.n : 0; return `${seen} of your first ${20} spots played: the count starts after them`; }
-  const winN = (bar.of || 0) - (bar.left || 0);
-  return `Right lately: ${bar.at} of ${winN}`;
-}
-export const barTarget = (bar) => (bar && bar.line2 && bar.path !== 'closed' && bar.path !== 'fine' ? bar.line2 : '');
-// the skill line (B-230): "You: 4 of 12 · one button: 8 of 12" (same spots on both sides)
-export const skillShort = (g) => (g && g.base && g.you && g.you.n ? `You: ${g.you.k} of ${g.you.n} · one button: ${g.base.k} of ${g.base.n}` : '');
-// the win rate (B-246 UI): plain words, buy-ins first, BB and dollars after. wr = ledger winRate(); stake = $ per big blind or null
-const bi = (x) => { const a = Math.abs(x); return a >= 1 ? String(Math.round(a)) : a >= 0.05 ? a.toFixed(1) : '0'; };
-export function resultsText(wr, stake = null) {
-  if (!wr || !wr.n) return null;
-  if (wr.n < 30) return { head: `Too few hands to tell if you are winning (${nOf(wr.n, 'hand')})`, sub: '', sure: false };
-  const up = wr.per100 >= 0, lo = wr.buyinsLo, hi = wr.buyinsHi;
-  const range = lo >= 0 ? `from ${bi(lo)} to ${bi(hi)} buy-ins up` : hi <= 0 ? `from ${bi(hi)} to ${bi(lo)} buy-ins down` : `from ${bi(lo)} down to ${bi(hi)} up`;
-  const usd = stake ? ` · about $${Math.abs(wr.per100 * stake).toFixed(2)}` : '';
-  return { head: `${up ? 'Winning' : 'Losing'} about ${bi(wr.buyins)} buy-ins per 100 hands`, sub: `${up ? '+' : '−'}${Math.abs(wr.per100)} BB per 100${usd} · could be anywhere ${range}`, sure: wr.sure === 'some', up };
-}
-// the table session recap (B-105 a): s = ledger summary {window:'session'}
-export function recapText(s) {
-  if (!s || !s.hands) return '';
-  const net = s.net || 0, m = s.m || 0;
-  return `Last table: ${nOf(s.hands, 'hand')} · ${net >= 0 ? '+' : '−'}${Math.abs(net).toFixed(1)} BB${s.n ? ` · ${nOf(m, 'mistake')}` : ''}`;
-}
-// B-083: the first-run orientation, 3 short cards (one shows at a time; "Next" / "Got it")
-export const FIRST_RUN = [
-  { t: 'What this is', s: 'A poker coach for loose online cash games. You play practice hands here; the app checks each choice and finds your leaks.' },
-  { t: 'What to tap', s: 'The big white button starts. At the table tap Fold, Check, Call or Raise, or swipe your cards up to fold. Tap any dotted word to see what it means.' },
-  { t: 'Which seat is you', s: 'You are the seat at the bottom with your two cards face up. The ring that lights up shows whose turn it is.' },
-];
-export function firstRunHTML(i = 0) {
-  const c = FIRST_RUN[i] || FIRST_RUN[0], last = i >= FIRST_RUN.length - 1;
-  return `<div class="first-run" data-first-run="${i}"><div class="fr-k">Start here · ${i + 1} of ${FIRST_RUN.length}</div><div class="fr-t">${esc(c.t)}</div><p class="fr-s">${esc(c.s)}</p>
-    <div class="fr-row"><span class="fr-dots">${FIRST_RUN.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button class="btn fr-next" type="button" data-fr-next="${last ? 'done' : i + 1}">${last ? 'Got it' : 'Next'}</button></div></div>`;
-}
-// B-248 a: the orbit review is offered as a dismissible card on home, never a panel over Next
+// B-248 a: the orbit review is offered as a dismissible card on top of My hands, never a panel over Next
 export function orbitCardHTML(o) {
   if (!o) return '';
   return `<div class="orbit-card" data-orbit-card="${esc(o.key)}"><span>Orbit ${esc(String(o.key).replace(/^[sco]/, ''))} review ready · ${nOf(o.n, 'hand')}</span><button class="btn oc-go" type="button" data-orbit-go>Review</button><button class="oc-x" type="button" data-orbit-x aria-label="Dismiss the orbit review">&#10005;</button></div>`;
-}
-// the climb strip. k = {stage, name, next, fixed, of, closedList:[{id,name,held}], top, chances, practice, fixedToday}
-export function climbHTML(k) {
-  const pips = Array.from({ length: k.of || 7 }, (_, i) => `<i class="${i < (k.fixed || 0) ? 'on' : ''}"></i>`).join('');
-  const done = (k.closedList || []).length ? `<div class="cl-done" data-closed-list>${k.closedList.map(c => `<span data-closed-id="${esc(c.id)}">&#10003; ${esc(c.name)}${c.held === true ? ' · held' : c.held === false ? ' · slipping' : ''}</span>`).join('')}</div>` : '';
-  let goal = '';
-  if (k.top) {
-    const t = k.top, g = t.n >= PRICE_MIN ? ` data-bb="${t.bb}"` : ' data-early="1"';
-    const bar = k.chances ? (k.chances.bar && k.chances.bar.text != null ? k.chances.bar : barText(k.chances)) : null, b = barShort(bar, k.chances);
-    const tg = barTarget(bar), need = bar && bar.need != null ? bar.need : null; // one window: line 1, the meter and line 2 all read the bar object
-    const fill = need && bar.at != null ? Math.max(0, Math.min(100, Math.round(100 * bar.at / need))) : null;
-    const pr = k.practice && k.practice.n ? `<p class="cl-prac" data-practice data-k="${k.practice.ok}" data-n="${k.practice.n}">Practice: ${k.practice.ok} of ${k.practice.n} right${k.practice.base ? ` (one button ${k.practice.base.k})` : ''} · only table hands fix it</p>` : '';
-    goal = `<div class="cl-goal" role="button" tabindex="0" data-go="leaks" data-club-top-leak="${esc(t.id)}"${g}><span class="cl-gk">Goal</span> ${esc(goalName(t.id, t.words))}</div>`
-      + (b ? `<p class="cl-bar" data-bar data-need="${bar.need ?? ''}" data-at="${bar.at ?? ''}" data-of="${bar.of ?? ''}" data-win="${bar.win ? bar.win.n : ''}" data-one="${bar.one ?? ''}">${esc(b)}</p>` : '')
-      + (fill != null ? `<div class="cl-meter" data-meter="${fill}" role="img" aria-label="${bar.at} right of the ${need} that fix it"><i style="width:${fill}%"></i></div>` : '')
-      + (tg ? `<p class="cl-target" data-target>${esc(tg)}</p>` : '')
-      + pr;
-  } else if (k.empty) goal = `<div class="cl-goal cl-none" data-club-empty="${k.empty}">${esc(k.emptyText || '')}</div>`;
-  const fx = k.fixedToday ? `<p class="cl-fixit" data-fixed-it="${k.fixedToday}">&#10003; Fixed it: ${nOf(k.fixedToday, 'practice miss', )} right on the second try today</p>` : '';
-  if (k.stage === 0 && !k.top) goal = ''; // stage 0: the next line says it once
-  const nx = !k.next ? '' : k.stage === 0 ? `<p class="cl-next cl-first" data-next-stage="1"${k.empty ? ` data-club-empty="${k.empty}"` : ''}>Play a few hands: your first leak shows up here.</p>`
-    : `<p class="cl-next" data-next-stage="${k.next.stage}">Stage ${k.next.stage} next: ${esc(k.next.need)}.${k.next.opens ? ` Opens ${esc(k.next.opens)}.` : ''}</p>`;
-  // stage 4-5 (stageGates.thinkingPlayers): the entry to the thinking-players layer (the Lab's node lock today; W3-DEPTH grows it)
-  const tp = k.stage >= 4 ? `<button class="ch-link cl-think" type="button" data-go="lab" data-thinking>Thinking players: test your answer against opponents who adjust (Lab)</button>` : '';
-  return `<div class="climb" data-climb data-stage="${k.stage}"><div class="cl-k">Stage ${k.stage} · ${esc(k.name)}</div>`
-    + (k.of ? `<div class="cl-fixed" data-fixed="${k.fixed || 0}" data-of="${k.of}"><span>Leaks fixed <b>${k.fixed || 0} of ${k.of}</b></span><span class="cl-pips" aria-hidden="true">${pips}</span></div>` : '')
-    + done + goal + fx + nx + tp + '</div>';
-}
-// the hero (B-105 a): practice first; once today's practice is done (or at stage 0) the table, practice as a small link.
-// h = {mode:'practice'|'play', line, link, status}. status = the daily set's own line (W2-SESSIONS homeStatusHTML: resume, backlog,
-// due counts, the [data-club-quick] button), already HTML; it replaces the plain line when given (HEAL W2-WIRE).
-export function heroHTML(h) {
-  const play = h.mode === 'play';
-  return `${h.status ? h.status : h.line ? `<span class="mode-sub ch-today" data-today-status="${h.done ? 'done' : 'todo'}">${esc(h.line)}</span>` : ''}<button id="clubHomeStart" class="btn primary wide" type="button" data-hero="${play ? 'play' : 'practice'}">${play ? 'Play at the ClubWPT table' : "Today's practice"}</button>`
-    + (h.link ? `<button class="ch-link" type="button" data-hero-link="${play ? 'practice' : 'play'}">${esc(h.link)}</button>` : '');
-}
-// the whole ClubWPT card. Old inputs (top, chances, totalN, pending, eq, reopened) keep their meaning; climb + hero are new.
-export function homeInnerHTML({ top, chances, totalN = 0, pending = [], eq = null, reopened = [], climb = null, hero = null, first = null, orbit = null }) {
-  const k = { stage: 1, name: 'Learning', of: 7, fixed: 0, ...(climb || {}), top, chances };
-  if (!top) {
-    if (totalN >= CLEAN_MIN) { k.empty = 'leakless'; k.emptyText = `Nothing is leaking over ${totalN} graded spots. Keep playing.`; }
-    else if (totalN) { k.empty = 'early'; k.emptyText = `${spotsTxt(totalN)} graded: too few graded spots to call it clean (${CLEAN_MIN} needed).`; }
-    else { k.empty = '1'; k.emptyText = 'No leak yet. Play a few hands: your first leak shows up here.'; }
-  }
-  return `${first != null ? firstRunHTML(first) : ''}${orbitCardHTML(orbit)}${pending.map(closedMomentHTML).join('')}${reopened.map(reopenMomentHTML).join('')}${climbHTML(k)}${heroHTML(hero || { mode: 'practice' })}`;
 }
 // the full leak card for the Leaks panel (B-115 a): the sentence, cost, the long bar and the skill line
 // B-122: the equity-vs-price line sits here, only under light-call (the top leak), with its window

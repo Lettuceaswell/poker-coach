@@ -106,18 +106,6 @@ export function dueCounts(day = dayOf(), servable = null) {
   const now = dueItems(day, servable).length, tomorrow = Object.values(load().items).filter(e => !e.retired && e.due === day + 1).length;
   return { now, tomorrow, cap: REVIEW_CAP, capLeft: Math.max(0, REVIEW_CAP - reviewsToday(day)), catchUpDays: Math.max(1, Math.ceil(now / REVIEW_CAP)) };
 }
-export function backlogLine(c) {
-  if (!c.now) return 'No reviews waiting.';
-  if (c.now <= c.cap) return `${c.now} review${c.now === 1 ? '' : 's'} due today.`;
-  return `${c.now} reviews waiting, about ${c.catchUpDays} days to catch up.`;
-}
-// "12 still due today, 15 tomorrow" (B-169)
-export function leftLine(c) {
-  const parts = [];
-  if (c.now) parts.push(`${c.now} still due today`);
-  if (c.tomorrow) parts.push(`${c.tomorrow} ${c.now ? 'more ' : ''}${c.tomorrow === 1 ? 'comes' : 'come'} back tomorrow`);
-  return parts.length ? parts.join(', ') + '.' : 'Nothing comes back tomorrow.';
-}
 export const drillChances = (leak) => load().leaks[leak] || { n: 0, ok: 0 };
 // B-163: with a leak id the level follows that leak's answers given WITHOUT opening the hint; without one, the old pooled level
 export function fadeOf(leak = null) {

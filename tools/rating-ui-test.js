@@ -127,14 +127,14 @@ if (part === 'all' || part === 'browser') {
     { const k = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-rating-v1')).log.map(x => x.kind)); ok(k.length === 15 && k.every(x => x === 'placement'), `${tag}: 15 rating entries, kind placement`); }
     await shot(pg, `home-provisional-${RN.look}-${sz}`);
     // a Drills set -> the moment line
-    await pg.evaluate(() => document.getElementById('modeDrills').click());
+    await pg.evaluate(() => window.__poker.go('drills'));
     const Dr = await play(pg, '[data-club-part="done"]', tag, RN.look, null);
     { const d = await pg.evaluate(() => ({ mo: !!document.querySelector('[data-rate-moment]'), n: JSON.parse(localStorage.getItem('pc-rating-v1')).log.length }));
       ok(Dr.n >= 8 && !d.mo && d.n === 15, `${tag}: a Drills set (${Dr.n} items) is practice: rating unchanged (${d.n} log entries), no moment line`); }
     { const c = await pg.evaluate(CONTRAST_FN, '[data-club-part="done"]'); ok(c.length === 0, `${tag}: drill end contrast ${c.slice(0, 3).join('; ')}`); }
     await home(pg);
     // a Today set moves it, with the moment line
-    await pg.evaluate(() => document.getElementById('modeToday').click());
+    await pg.evaluate(() => window.__poker.go('today'));
     await pg.waitForSelector('[data-today-start], .drill-acts button[data-i]'); if (await pg.$('[data-today-start]')) await pg.click('[data-today-start]');
     const Td = await play(pg, '[data-club-part="done"]', tag, RN.look, null);
     const mo = await pg.evaluate(() => { const e = document.querySelector('[data-rate-moment]'); return e && e.textContent.replace(/\s+/g, ' ').trim(); });

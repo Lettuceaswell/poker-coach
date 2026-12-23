@@ -4,6 +4,7 @@
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
 import { makeKey, WORDS, normKey, nameOk, gateNeeded, hasAccount } from '../js/account.js';
 import { saveLogRows } from '../js/sync.js';
+import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep } from './score/v2/lib.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const si = process.argv.indexOf('--shots'); const shots = si > 0 ? process.argv[si + 1] : path.join(here, '../shots/account'); fs.mkdirSync(shots, { recursive: true });
@@ -35,7 +36,7 @@ const sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')]
 for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/api/health`)).ok) break; } catch (e) { /* not yet */ } await sleep(100); }
 const SRV = `http://127.0.0.1:${PORT}/poker-sync`, DEAD = 'http://127.0.0.1:9/poker-sync';
 
-const web = await startServer(path.join(here, '..')), br = await launch();
+const web = await startServer(path.join(here, '..')), br = homeAll(await launch());
 const mk = async (vp, srv, seed) => {
   const ctx = await br.newContext({ viewport: vp, deviceScaleFactor: 2 });
   await ctx.addInitScript(([s, sd]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('pc-sync-v1', JSON.stringify({ server: s })); for (const [k, v] of Object.entries(sd || {})) localStorage.setItem(k, v); } }, [srv, seed]);

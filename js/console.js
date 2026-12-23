@@ -14,6 +14,7 @@
 // Hooks (claims.md): [data-console] [data-tile] [data-track] [data-track-label] [data-hero] [data-phase-badge][data-phase]
 // [data-ticker] > [data-leak][data-n][data-price] [data-next-step] [data-launch-table].
 import * as LEDGER from './ledger.js';
+import { go } from './doors.js';
 import * as CP from './club-post.js';
 import * as RT from './rating.js';
 import * as ROAD from './road.js';
@@ -198,7 +199,7 @@ function resultsTile(x) {
     <div class="cn-big-row"><b class="cn-big ${s.net >= 0 ? 'up' : 'dn'}">${usd ? money(s.net, usd) : sgn(s.net)}</b><span class="cn-band">${usd ? `${sgn(s.net)} BB · ` : 'BB '}all time, ${plural(s.hands, 'hand')}</span></div>
     <div class="cn-chart">${lineSVG(x.lifeTrack, { w: 320, h: 80, zero: true, cls: 'res' })}</div>
     <dl class="cn-pl">${rows.map(([k, v, n]) => `<div><dt>${k}</dt><dd class="${v >= 0 ? 'up' : 'dn'}">${money(v, usd)}</dd><small>${n}</small></div>`).join('')}${est}</dl>
-    ${usd ? '' : '<button type="button" class="cn-link" data-click="menuSettings">Set your big blind to see dollars</button>'}`, tip(more));
+    ${usd ? '' : '<button type="button" class="cn-link" data-route="settings">Set your big blind to see dollars</button>'}`, tip(more));
 }
 
 function recordTile(x) {
@@ -374,14 +375,14 @@ export function installConsole(ctx) {
     const hero = phase === 'flag' ? heroFlag(x) : phase === 'debrief' ? heroDebrief(x) : heroGrid(x);
     const BADGE = { grid: ['Before you play', 'Plan the session'], flag: ['Just played', 'The session, scored'], debrief: ['Morning after', 'Review, then fix'] }[phase];
     const date = new Date(now).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-    const TOOLS = [['Drills', 'modeDrills'], ['Quiz', 'modeQuiz'], ['Concepts', 'modeConcepts'], ['Hands', 'menuHands'], ['Progress', 'menuProgress'], ['Analysis', 'menuAnalysis'], ['Review', 'menuReview'], ['Report', 'menuReport'], ['Library', 'menuLibrary'], ['Lab', 'menuLab'], ['Export', 'menuExport']];
+    const DOOR = [['My leak', 'leaks'], ['My hands', 'hands'], ['Look it up', 'look']]; /* the phone's four doors (js/doors.js); the gear is the fourth */
     root.dataset.phase = phase;
     cashHome();
     root.innerHTML = `<header class="cn-top">
         <div class="cn-brand"><b>Poker Coach</b><span>Your ${esc(x.tableName)} operation · ${esc(date)}</span></div>
         <div class="cn-phase" data-phase-badge data-phase="${phase}"><i class="cn-dot"></i><b>${BADGE[0]}</b><span>${BADGE[1]}</span></div>
 ${weekHs.length ? `<span class="cn-bottom ${weekNet >= 0 ? 'up' : 'dn'}" data-tile="bottom" data-track="results">${weekNet >= 0 ? 'Up' : 'Down'} ${usd ? `${money(Math.abs(weekNet), usd).replace('+', '')} this week` : `${f1(Math.abs(weekNet))} BB in chips this week`}</span>` : ''}
-        <nav class="cn-tools">${TOOLS.map(([t, id]) => `<button type="button" data-click="${id}">${t}</button>`).join('')}<button type="button" class="cn-gear" data-click="menuSettings" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></nav>
+        <nav class="cn-tools">${DOOR.map(([t, r]) => `<button type="button" data-route="${r}">${t}</button>`).join('')}<button type="button" class="cn-gear" data-route="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></nav>
       </header>
       ${tickerTile(tk, x)}
       <div class="cn-grid">
@@ -414,11 +415,11 @@ ${weekHs.length ? `<span class="cn-bottom ${weekNet >= 0 ? 'up' : 'dn'}" data-ti
   function cashHome() { const b = document.getElementById('modeCash'), row = document.querySelector('#homeFace .rd-row'); if (b && row && root.contains(b)) row.prepend(b); }
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-next-step]')) { step && ctx.go(step); return; }
-    const c = e.target.closest('[data-click]'); if (c) { document.getElementById(c.dataset.click)?.click(); return; }
+    if (e.target.closest('[data-route]')) return; /* app.js opens it */
     const rv = e.target.closest('[data-open-rival]'); if (rv) { ctx.openRival(rv.dataset.openRival); return; }
-    if (e.target.closest('.cn-rating, .cn-practice')) { ctx.openProgress(); return; }
-    if (e.target.closest('.cn-results')) { document.getElementById('menuHands')?.click(); return; }
-    if (e.target.closest('.cn-tape, .cn-record')) { ctx.openLeaks(); return; }
+    if (e.target.closest('.cn-rating, .cn-practice')) { go('progress'); return; }
+    if (e.target.closest('.cn-results')) { go('hands'); return; }
+    if (e.target.closest('.cn-tape, .cn-record')) { go('leaks'); return; }
   });
   const obs = () => toggle();
   new MutationObserver(obs).observe(document.getElementById('menu'), { attributes: true, attributeFilter: ['class'] });

@@ -80,7 +80,7 @@ try {
   await ip.evaluate(() => window.__poker.play()); await ip.evaluate(() => document.getElementById('backBtn').click()); await sleep(300);
   h = await ip.evaluate(READ);
   ok(!h.closed, 'closed moment shown once: gone after a session');
-  const px = await ip.evaluate(() => { document.getElementById('menuProgress').click(); return new Promise(r => setTimeout(() => { const e = document.querySelector('[data-club-post-row="club-post-fold-river"]'), b = e && e.querySelector('[data-before-now]'); r(e && { state: e.dataset.leakState, bn: b && [b.dataset.before, b.dataset.now] }); }, 400)); });
+  const px = await ip.evaluate(() => { window.__poker.go('progress'); return new Promise(r => setTimeout(() => { const e = document.querySelector('[data-club-post-row="club-post-fold-river"]'), b = e && e.querySelector('[data-before-now]'); r(e && { state: e.dataset.leakState, bn: b && [b.dataset.before, b.dataset.now] }); }, 400)); });
   ok(px && px.state === 'closed' && px.bn && px.bn[0] === String(ch.before.pct) && px.bn[1] === String(ch.now.pct), `Progress row ${JSON.stringify(px)} equals store ${ch.before.pct}->${ch.now.pct}`);
   await ip.screenshot({ path: path.join(SHOTS, 'improving-progress.png') });
   const hk = await ip.evaluate(() => ({ closed: window.__poker.clubPost.closed(), grading: window.__poker.clubPost.gradingOn }));

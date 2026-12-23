@@ -45,14 +45,14 @@ const sgn = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
 // the Progress card. Levi's round-3 direction: the fix's worth comes before any raw BB per 100.
 export function cardHTML(e, esc = (s) => String(s)) {
   if (!e) return '';
-  const verdict = e.lo > 0 ? 'Winning' : e.hi < 0 ? 'Losing' : 'Too early to say';
+  const verdict = !e.measured ? 'Too early to say' /* 0 spots measured: the number is the regular's, not his */ : e.lo > 0 ? 'Winning' : e.hi < 0 ? 'Losing' : 'Too early to say';
   const fix = e.fix ? `<div class="pg-head" data-wr-fix="${e.fix.id}"><span>Your biggest fix</span><b>+${e.fix.worth.toFixed(1)} BB</b></div>
   <p class="small"><b>${esc(e.fix.name)}.</b> Getting it right every time is worth about +${e.fix.worth.toFixed(1)} BB per 100 hands.</p>`
     : `<div class="pg-head" data-wr-fix=""><span>Your biggest fix</span><b>soon</b></div><p class="small dim">After ${MIN_N} chances in a spot at the loose table, your copy learns how you play it.</p>`;
   return `<div class="pg pg-club" data-am-winning data-wr-est="${e.est}" data-wr-lo="${e.lo}" data-wr-hi="${e.hi}" data-wr-measured="${e.measured}">
-  <h4 class="pg-sec">Am I winning? · vs this table</h4>
+  <h4 class="pg-sec">The answer, luck taken out · vs this table</h4>
   <div class="pg-row">${fix}
-  <p class="small wr-line" data-wr-line><b>${verdict}:</b> about <b>${sgn(e.est)} BB</b> per 100 hands (could be anywhere from ${sgn(e.lo)} to ${sgn(e.hi)}).</p>
+  <p class="small wr-line" data-wr-line><b>${verdict}.</b> Playing like you do now, a long run would come out near <b>${sgn(e.est)} BB</b> per 100 hands (could be anywhere from ${sgn(e.lo)} to ${sgn(e.hi)}).</p>
   <p class="dim small" data-wr-how>A model estimate, vs this table: a copy of you that plays like a steady regular, except in ${e.spots} spots we price, where it makes your mistakes as often as you do (${e.measured} of ${e.spots} measured so far). Never part of your Table Rating.</p></div>
 </div>`;
 }

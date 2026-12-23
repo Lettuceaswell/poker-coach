@@ -67,12 +67,4 @@ export function nextDue(kind) {
   return ds.length ? Math.min(...ds) : null;
 }
 // line for the menu / drill screen; kind 'quiz' for the Quiz tile and screens
-export function dueLine(kind) {
-  const n = dueCount(kind);
-  if (n > 0) return `${n} due today`;
-  const nd = nextDue(kind);
-  if (nd == null) return '0 due today';
-  const wd = new Date(nd * DAY).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
-  return `Nothing due today; next review ${wd}`;
-}
 export function dump() { return load(); }
