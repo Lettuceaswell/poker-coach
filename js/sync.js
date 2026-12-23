@@ -8,7 +8,11 @@
 import { SYNC_KEY, DEVICE_KEYS, hasPlayData, summaryText } from './backup.js';
 
 export const DEFAULT_SERVER = 'https://bigoma.tailc050cc.ts.net/poker-sync';
-const TICK_MS = 20000;
+const TICK_MS = 20000, QUIET_MS = 300000;
+// background work that rewrites the record for minutes (js/regrade.js) says so here: then the tick saves every 5 minutes, not every 20 s,
+// so it can't push his restore points out of the server's history. Leaving the app still syncs at once.
+let quiet = () => false;
+export const setQuiet = (f) => { quiet = f; };
 
 // ---------- pure ----------
 export function playStores(storage) {
@@ -219,7 +223,7 @@ export function start() {
   window.addEventListener('pointerdown', mark, { once: true, capture: true });
   window.addEventListener('keydown', mark, { once: true, capture: true });
   setTimeout(() => syncNow(), 300);
-  setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, TICK_MS);
+  setInterval(() => { if (document.visibilityState === 'visible' && !(quiet() && Date.now() - new Date(getState().lastSync || 0) < QUIET_MS)) syncNow(); }, TICK_MS);
   document.addEventListener('visibilitychange', () => syncNow({ mayReload: false }));
   onChange(paintBar);
 }

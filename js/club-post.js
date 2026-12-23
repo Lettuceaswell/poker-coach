@@ -177,6 +177,62 @@ function retain(id, right, t) {
   if (S.retain.n >= RETAIN_N) { S.retain.done = t; S.retain.held = S.retain.k >= RETAIN_N - 1; }
   saveState();
 }
+// ---- rebook: stored decisions got a new grade (js/regrade.js) ----
+// The store is a sum over decisions, some of whose hands already left the 400-hand store. So: take the stored decisions' part out,
+// let change() rewrite them, put them back. What is left over (hands that are gone, legacy) is never touched. Sequences are edited
+// in place: pinned hands outlive their neighbours, so the gone ones can sit anywhere between the stored ones. A decision whose answer
+// is now withheld has lost rec.cp and leaves the record.
+const storedCounted = () => { let hs = []; try { const c = CLUB.load(); hs = [...new Set([...(c.pinned || []), ...(c.hands || [])])].sort((a, b) => (a.t || 0) - (b.t || 0)); } catch { /* no club store */ }
+  return hs.flatMap(h => (h.decisions || []).filter(d => d.cp && eligible(d) && BOOK_IDS.includes(d.postLeak)).map(d => ({ d, t: h.t || 0 }))); };
+const minus = (a = {}, b = {}) => { const o = {}; for (const k in a) { const v = +(a[k] - (b[k] || 0)).toFixed(3); if (v > 0.02) o[k] = v; } return o; };
+function leftover(L, part) { // L's counts without the stored decisions' part
+  const o = { ...L, seq: { f: '', l: '' }, n: Math.max(0, L.n - part.n), m: Math.max(0, L.m - part.m), loss: Math.max(0, +(L.loss - part.loss).toFixed(3)) };
+  if (o.loss < 0.05) o.loss = 0;
+  if ('maxLoss' in L) o.maxLoss = L.maxLoss > (part.maxLoss || 0) + 0.001 ? L.maxLoss : 0;
+  for (const k of ['acts', 'actLoss']) { const x = minus(L[k], part[k]); if (Object.keys(x).length) o[k] = x; else delete o[k]; }
+  delete o.habits;
+  return o;
+}
+// which character of q each stored decision wrote: the cheapest in-order match. free = 'head' (q is a last-100 window, the oldest may be
+// out of it) | 'tail' (q is the first window) | '' -> [{c, ref}], ref null for hands that are gone
+function align(q, list, free) {
+  const n = q.length, m = list.length, C = Array.from({ length: n + 1 }, () => new Float64Array(m + 1));
+  for (let i = 0; i <= n; i++) for (let k = 1; k <= m; k++) {
+    const skip = C[i][k - 1] + ((free === 'head' && i === 0) || (free === 'tail' && i === n) ? 0 : 3);
+    C[i][k] = i ? Math.min(skip, C[i - 1][k], C[i - 1][k - 1] + (q[i - 1] === list[k - 1].c ? 0 : 1)) : skip;
+  }
+  const out = [...q].map(c => ({ c, ref: null })); let i = n, k = m;
+  while (i > 0 && k > 0) {
+    if (C[i][k] === C[i - 1][k - 1] + (q[i - 1] === list[k - 1].c ? 0 : 1)) { out[i - 1].ref = list[k - 1].d; i--; k--; }
+    else if (C[i][k] === C[i - 1][k]) i--; else k--;
+  }
+  return out;
+}
+function reseq(q, was, now, free) { // was / now = [{d, c}] in time order
+  const xs = align(q, was, free), had = new Map(was.map(x => [x.d, x.c])), code = new Map(now.map(x => [x.d, x.c]));
+  const out = xs.filter(x => !x.ref || code.has(x.ref)).map(x => (x.ref && code.get(x.ref) !== had.get(x.ref) ? { ...x, c: code.get(x.ref) } : x));
+  now.forEach(({ d, c }, i) => { if (had.has(d)) return; // new here: right after the stored decision before it
+    let at = 0; for (let p = i - 1; p >= 0; p--) { const f = out.findIndex(x => x.ref === now[p].d); if (f >= 0) { at = f + 1; break; } } out.splice(at, 0, { c, ref: d }); });
+  return out.map(x => x.c).join('');
+}
+const buckets = (list) => { const o = {}; for (const { d } of list) { if (!d.cp) continue; const x = { d, c: encode(!isMistake(d), policiesOf(d)) }, h = habitOf(d); (o[d.postLeak] ||= []).push(x); if (h && habitIds(h).includes(d.postLeak)) (o[d.postLeak + '|' + h] ||= []).push(x); } return o; };
+export function rebook(change = () => {}) {
+  const s = load(), part = { ids: {} }, list = storedCounted(), was = buckets(list), old = {}, ids = {};
+  for (const { d, t } of list) book(part, d, t);
+  for (const id of Object.keys(s.ids)) {
+    const L = s.ids[id], P = part.ids[id] || blank(), hs = {}; ids[id] = leftover(L, P); old[id] = { ...L.seq };
+    for (const h of Object.keys(L.habits || {})) { old[id + '|' + h] = { ...L.habits[h].seq }; hs[h] = leftover(L.habits[h], (P.habits || {})[h] || blank()); }
+    if (Object.keys(hs).length) ids[id].habits = hs;
+  }
+  const out = change();
+  s.ids = ids;
+  for (const { d, t } of list) if (d.cp) book(s, d, t);
+  const now = buckets(list), fix = (key, L) => { const q = old[key] || { f: '', l: '' }, a = was[key] || [], b = now[key] || [], full = q.l.length >= KEEP;
+    const l = reseq(q.l, a, b, full ? 'head' : ''); L.seq = { f: full ? reseq(q.f, a, b.filter(x => a.some(y => y.d === x.d)), 'tail').slice(0, N) : l.slice(0, N), l: l.slice(-KEEP) }; };
+  for (const id of Object.keys(s.ids)) { const L = s.ids[id]; fix(id, L); for (const h of Object.keys(L.habits || {})) { if (L.habits[h].n) fix(id + '|' + h, L.habits[h]); else delete L.habits[h]; } if (L.habits && !Object.keys(L.habits).length) delete L.habits; if (!L.n && !L.eq) delete s.ids[id]; }
+  save(); evaluate();
+  return out;
+}
 const seqOf = (L) => (L.n <= L.seq.l.length ? L.seq.l : L.seq.f + L.seq.l);
 const famSeqs = (id) => familyOf(id).filter(x => x !== id).map(x => load().ids[x]).filter(Boolean).map(seqOf);
 // before -> now for one id (B-103: before anchored at the first chance, now = the latest 20 after it, never overlapping), the one

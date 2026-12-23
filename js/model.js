@@ -12,7 +12,7 @@ import * as BOTS from './bots.js';
 // this constant existed price as 1.
 export const PRICE_VERSION = 1;
 // = sw.js CACHE ('poker-coach-v<APP_VERSION>'): bump both together; tools/heal/data-invariant-test.js fails when they differ.
-export const APP_VERSION = 171;
+export const APP_VERSION = 172;
 
 export function hash64(str) { // pure-JS 64-bit FNV-1a style, two 32-bit lanes -> 16 hex (the old poolbr PERSONA_HASH function)
   let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0xdeadbeef;

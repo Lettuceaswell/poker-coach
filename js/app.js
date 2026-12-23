@@ -52,6 +52,7 @@ import { createBrClient } from './br-client.js';
 import { untrustedPick, sideJudge } from './trust-gate.js';
 import { spotFromGame, sanityGate, deciderInput, LIVE_DRAWS } from './postflop/poolbr.js';
 import { alsoBigHands } from './club-post-leaks.js';
+import * as RG from './regrade.js'; // old marks checked again; brRecord / writeTable
 import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time / verdict line
 import { loadRules } from './rules.js';
 loadRules(); // HEAL W2-DECIDER: the rules registry (data/rules.json) for the Why sheet's tap-open rule body
@@ -1789,11 +1790,6 @@ function brDetail(br, g) {
     : '';
   return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · your size priced between two sizes (estimate)' : ''}`;
 }
-// rec.br for a graded table answer (live and late grades write the same shape)
-function brRecord(br, g) {
-  const lab = (k) => { const o = br.options.find(x => x.key === k); return o ? BRV.shortLabel(o.label) : BRV.shortLabel(g.chosenLabel || k); };
-  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pot: g.pot, ...(g.est ? { est: true, between: g.between } : {}), pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
-}
 // classifier inputs for club-post.js enrich, taken at decision time (the game moves on before a late answer lands)
 function enrichCtx() {
   const heroI = game.players.findIndex(p => p.isHero);
@@ -1832,14 +1828,10 @@ function lateGrade(job, r, spot) {
   } // B-098: trust-gate only (a sanity-gated answer's price is not trusted)
   const g = BRV.gradeBr(r, L.type, L.toBB, { pot: L.pot, street: L.tg.street });
   if (!g) return;
-  const word = g.word, cls = g.cls;
-  rec.grade = word; rec.gcls = cls; rec.answerKind = 'table'; rec.quality = 'table'; rec.lateGraded = true;
+  const cls = g.cls;
+  RG.writeTable(rec, r, g, spot, L.ctx); rec.lateGraded = true;
   if (!L.estimateSpot) delete rec.estimate;
-  rec.br = brRecord(r, g); rec.pick = rec.br.pickLabel;
-  if (spot) { try { const sd = deciderInput(spot, r, r.flips); if (!r.options.some(o => o.key === g.chosen)) sd.chosenRow = { key: g.chosen, label: g.chosenLabel || g.chosen, bb: g.chosenBB };
-    sd.lossBB = g.lossBB; const x = R.reasonFor(sd, { chosen: g.chosen, tier: g.tier === 'good' ? 'fine' : g.tier }); rec.rs = { line: x.line, next: x.next, verdict: x.verdict, rules: x.rules, prov: x.prov }; } catch (e) { /* best-effort */ } }
   if (handEnd && handEnd.steps === L.steps) handEnd.late = true; // the hand is over: his kept chip may have to name this one
-  CP.enrich(rec, r, L.ctx);
   H.lateGraded(rec, true);
   CP.noteLate();
   if (graded && graded.rec === rec) { // still on screen: swap the "Not graded" chip for the real one
@@ -1883,7 +1875,7 @@ function logHeroDecision(sp, t, word, gcls, poolRec, brG, toChips) {
   if (isClub()) { rec.mode = 'clubwpt'; rec.answerKind = answerKindOf(sp); if (poolRec) { rec.pool = { grade: poolRec.grade, pick: poolRec.pick, gcls: poolRec.gcls }; rec.tmix = poolRec.mix; } } // w-answers fills answerKind/pool
   if (isClub() && !pre && sp.brKey) { // ClubWPT postflop: table answer when it was ready, else a labelled estimate that never counts as a chance
     rec.answerKind = brG ? 'table' : 'estimate'; rec.quality = brG ? 'table' : 'estimate'; rec.postLeak = null;
-    if (brG) { rec.br = brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; if (sp.brWithheld) rec.gate = sp.brWithheld; /* why, for counting; rec.withheld only with its price */ if (sp.brWithheld && sp.brPrice) { rec.withheld = sp.brWithheld; rec.wprice = sp.brPrice; } if (sp.brInsane) rec.insane = sp.brInsane; } // B-098: a withheld answer's price, graded two-sided (club-post-leaks withheldGrade) // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
+    if (brG) { rec.br = RG.brRecord(sp.br, brG); rec.pick = rec.br.pickLabel; } else { rec.estimate = true; if (sp.brState === 'working') rec.early = true; if (sp.brWithheld) rec.gate = sp.brWithheld; /* why, for counting; rec.withheld only with its price */ if (sp.brWithheld && sp.brPrice) { rec.withheld = sp.brWithheld; rec.wprice = sp.brPrice; } if (sp.brInsane) rec.insane = sp.brInsane; } // B-098: a withheld answer's price, graded two-sided (club-post-leaks withheldGrade) // R1 B-058: a late table grade may still land, so no equity-vs-price grade yet
     if (brG) CP.enrich(rec, sp.br, enrichCtx()); // postLeak + classifier inputs (club-post.js): hero cards, live players, who bet, posterior
   }
   if (assisted) rec.assisted = true;
@@ -2255,8 +2247,8 @@ function gradeChipsHTML(d) {
   // HEAL W1-GRADE: words re-read from the record on the one scale (grade.js recordGrade), so old records never show the old words
   // ("Close", "Good", "Rare", "Wrong size") and every Mistake row carries its BB (B-118). Stored words are a fallback only.
   const chip = (g, c, lab) => `<span class="gchip"><span class="grade ${c || 'n'}">${g}</span>${lab ? `<small class="glab">${lab}</small>` : ''}</span>`;
-  const R = G.recordGrade(d);
-  const tbl = d.br ? R.table : null, bal = R.balanced;
+  const rg = G.recordGrade(d);
+  const tbl = d.br ? rg.table : null, bal = rg.balanced;
   const fromWord = G.wordFromStored;
   const balChip = (lab) => bal ? chip(bal.label, bal.cls, lab) : chip(...fromWord(d.grade, d.gcls), lab);
   if (d.mode !== 'clubwpt') return balChip(''); // 6-max: one answer (the solver), nothing to tell apart
@@ -2606,7 +2598,8 @@ function openClubLeaks() {
   const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
   const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })))}${also ? `<p class="small" data-leak-also>${esc(also.words)}</p>` : ''}
       ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}${drillBtn(aim.id ? 'Drill it' : 'Practice mixed spots', aim.id || '')}</div>` : `<div class="wl-top"><div class="wl-sent">No leak found yet</div><p class="small">Play some hands without the coach on: only your own choices count. Your first leak shows up here.</p>${drillBtn('Practice mixed spots')}</div>`;
-  const html = `<div class="why-lose">${moments}${head}<button class="dr-quiet" type="button" data-club-quick><span>Just 4 spots, about 2 minutes</span></button>${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}${DOORS.leakRowsHTML()}</div>`;
+  const told = RG.news();
+  const html = `<div class="why-lose">${moments}${told ? `<p class="small" data-regrade-news>${told}</p>` : ''}${head}<button class="dr-quiet" type="button" data-club-quick><span>Just 4 spots, about 2 minutes</span></button>${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}${DOORS.leakRowsHTML()}</div>`;
   const done = openPanel('What to fix first', html);
   markClubMoments(); // a fixed or returned leak is news once
   defineIn(panelView());
@@ -2668,6 +2661,14 @@ const LAD = installLadder({ openPanel: (t, h) => openPanel(t, h, '', { replace: 
 // B-049: the warm-up / Today exits ("Play at the ClubWPT table", Skip to play) sit him at a fresh table, like the Play tile (joinTable)
 const CLUBL = installClubLessons({ openPanel: (t, h) => openPanel(t, h, '', { replace: true }), panelView, H, playTable: () => { closePanel(); joinTable(); }, joinTable: () => { closePanel(); joinTable(); } });
 CP.init(); // data/pool-check.json + persona hash: ClubWPT postflop chances count only when the pool model is in band
+// old marks from before the pooled answer are checked again while he is not in a hand, and only once this visit's sync has settled:
+// a rewrite before the newer copy is loaded would look like play on two devices
+const bootISO = new Date().toISOString();
+import('./sync.js').then(SY => {
+  const synced = () => { const s = SY.getState(); return !(s.token || s.pendingSignup) || (!SY.pendingAction() && !s.lastError && (s.lastSync || '') >= bootISO); };
+  SY.setQuiet(RG.busy);
+  RG.run({ client: createBrClient({ timeoutMs: 40000 }), free: () => paused && CP.gradingOn() && document.visibilityState === 'visible' && synced(), onDone: queueHome });
+}).catch(() => {});
 // ---------- W1-WARM: warm up before you play (SPEC #11) ----------
 // one sheet (table, stake, what the table looks like, minutes), a set picked by js/warmup.js, played on the Drills item screen,
 // then "Warmed up: X of N", three reminders for tonight and one button back home. Nothing here is reachable from a live hand.
