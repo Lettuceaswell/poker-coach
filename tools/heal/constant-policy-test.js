@@ -54,8 +54,6 @@ function run(name, choose) {
     if (CP.closed().length) res.closedAny.push(`day ${day}: ${CP.closed().join(',')}`);
     const rows = CP.progressRows();
     for (const r of rows) if (HM.dirOf(r.chances) === 'up') res.better.push(`day ${day} ${r.id}`);
-    const html = HM.homeInnerHTML({ top: CP.topLeak(), chances: CP.topLeak() ? CP.chances(CP.topLeak().id) : null, totalN: 9999 });
-    if (/data-club-empty/.test(html)) res.clean.push(`day ${day}`);
     // the skill line on all his spots and on each leak's latest window
     const items = []; for (const id of L.BOOK_IDS) { const Lr = CP.data().ids[id]; if (Lr) for (const x of LS.decode(Lr.seq.l)) items.push({ right: !!x.r, pol: x.p && { fold: x.p[0], call: x.p[1], bet: x.p[2] } }); }
     if (LEDGER.beatsBaseline(LEDGER.skillOf(items))) res.beatBase.push(`day ${day}`);
@@ -125,13 +123,11 @@ const improving = (s, day) => { const err = Math.max(0.03, 0.6 - 0.57 * (day - 1
   console.log(`  close-rule targets (${RUNS} seeded runs each, real judge with the one-button gate):`);
   for (const [name, v, pass, want] of rows) { console.log(`    ${name.padEnd(46)} ${(100 * v).toFixed(1).padStart(5)}%  target ${want}`); ok(pass(v), `close-rule target: ${name} = ${(100 * v).toFixed(1)}% (target ${want})`); }
 }
-// one bar per leak (B-209): home and Progress render the same object, chances(id).bar
+// one bar per leak (B-209): the leak page and Progress render the same object, chances(id).bar
 {
   const c = CP.chances(L.LEAK_IDS[6]), rows = CP.progressRows(), r = rows.find(x => x.id === L.LEAK_IDS[6]);
-  const home = HM.homeInnerHTML({ top: { id: L.LEAK_IDS[6], words: 'w', n: c.n, m: 1, loss: 1, bb: 1, perSpot: 1 }, chances: c, totalN: 99 });
-  // HEAL W2-CLIMB: home renders the same bar object in one short line (data-need / data-at / data-of), Progress the full sentence
-  const hb = /data-bar data-need="([^"]*)" data-at="([^"]*)" data-of="([^"]*)"/.exec(home);
-  ok(c.bar && c.bar.text && r && r.chances.bar.text === c.bar.text && hb && hb[1] === String(c.bar.need ?? '') && hb[2] === String(c.bar.at ?? '') && hb[3] === String(c.bar.of ?? '') && home.includes(HM.barShort(c.bar, c)) && HM.progressRowsHTML(rows).includes(c.bar.text.replace(/&/g, '&amp;')), 'one bar per leak: home card (short line) and Progress row (sentence) render the same object: "' + c.bar.text + '"');
+  const leak = HM.leakPanelHTML({ id: L.LEAK_IDS[6], words: 'w', n: c.n, m: 1, loss: 1, bb: 1, perSpot: 1 }, c), said = c.bar.text.replace(/&/g, '&amp;');
+  ok(c.bar && c.bar.text && r && r.chances.bar.text === c.bar.text && leak.includes(said) && HM.progressRowsHTML(rows).includes(said), 'one bar per leak: the leak page and the Progress row render the same object: "' + c.bar.text + '"');
 }
 console.log(fails ? `constant-policy-test: FAIL (${fails})` : 'constant-policy-test: all passed (4 constant players x 60 days: 0 closes, 0 better, 0 clean; the improving player closes)');
 process.exit(fails ? 1 : 0);

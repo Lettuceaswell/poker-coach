@@ -32,6 +32,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && await title(p); i++) { awai
 // what a player can press on what is on screen now
 const pressable = (p, root) => p.evaluate((root) => [...document.querySelectorAll(`${root} button, ${root} a, ${root} [role="button"]`)].filter(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && !e.closest('[hidden]'); }).map(e => e.id || e.className), root);
 async function look(p, name, want) {
+  for (let i = 0; i < 30 && !want.test(await title(p)); i++) await sleep(200); // some screens load their data first
   const t = await title(p), txt = await body(p), side = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || document.getElementById('panelBody').scrollWidth > document.getElementById('panelBody').clientWidth + 1);
   ok(want.test(t) && txt.trim().length > 20, `${p.tag}: ${name} opens "${t}"`);
   ok(!side && !DEBT.test(txt) && !SERVER.test(txt), `${p.tag}: ${name} fits the width, no owed-work words, no server names${(DEBT.exec(txt) || SERVER.exec(txt) || [''])[0]}`);

@@ -46,7 +46,7 @@ if (part === 'all' || part === 'browser') {
   const club = { v: 1, hands: [], live: null, leaks: { 'river facing a bet|more-call': { key: 'river facing a bet|more-call', label: 'x', mode: 'clubwpt', n: 9, cost: 9, ev: 9, last: 1 }, 'BTN first in|less-raise': { key: 'BTN first in|less-raise', label: 'y', mode: 'clubwpt', n: 2, cost: 1, ev: 1, last: 1 } } };
   const mk = async (clubMode) => {
     const ctx = await br.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 });
-    await ctx.addInitScript(({ clubMode, club }) => { try { if (!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1', JSON.stringify({ settings: clubMode ? { table: 'clubwpt', seats: 8 } : {} })); if (clubMode) { localStorage.setItem('pc-club-v1', JSON.stringify(club)); localStorage.setItem('pc-club-post-v1', JSON.stringify({ v: 1, ids: { 'club-post-fold-river': { n: 30, m: 12, loss: 20, seq: { f: '', l: '' }, last: 1 } } })); } } catch (e) {} }, { clubMode, club });
+    await ctx.addInitScript(({ clubMode, club }) => { try { if (!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1', JSON.stringify({ settings: clubMode ? { table: 'clubwpt', seats: 8 } : { table: '6max' } })); if (clubMode) { localStorage.setItem('pc-club-v1', JSON.stringify(club)); localStorage.setItem('pc-club-post-v1', JSON.stringify({ v: 1, ids: { 'club-post-fold-river': { n: 30, m: 12, loss: 20, seq: { f: '', l: '' }, last: 1 } } })); } } catch (e) {} }, { clubMode, club });
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
     await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeLadder', { timeout: 20000 });
     return pg;
@@ -81,7 +81,7 @@ if (part === 'all' || part === 'browser') {
     // Drills and Today: count items by leak
     for (const [btn, kind] of [['#modeDrills', 'Drills'], ['#modeToday', 'Today']]) {
       await pg.evaluate(() => { document.querySelector('#panelClose, .panel-close')?.click(); });
-      await pg.evaluate((b) => document.querySelector(b).click(), btn);
+      await pg.click(btn);
       await pg.waitForSelector('[data-club-item], [data-today-start]', { timeout: 10000 });
       if (await pg.$('[data-today-start]')) await pg.click('[data-today-start]'); // run 8: Today opens on the warm-up card
       await pg.waitForSelector('[data-club-item]', { timeout: 10000 });
@@ -96,30 +96,11 @@ if (part === 'all' || part === 'browser') {
       ok(n >= 8 && top / n >= 0.5, `${kind} (ClubWPT): ${top} of ${n} items from the top ClubWPT leak (club-post-fold-river)`);
       await shot(pg, kind.toLowerCase() + '-done');
     }
-    // warm-up
-    await pg.evaluate(() => { document.querySelector('#panelClose, .panel-close')?.click(); });
-    const w = await pg.$('#modeClubWarmup');
-    ok(!!w, '#modeClubWarmup present in ClubWPT mode');
-    if (w) {
-      const t0 = Date.now();
-      await pg.evaluate(() => window.__poker.go('warm'));
-      let n = 0, top = 0, ref = 0;
-      for (;;) {
-        await pg.waitForSelector('[data-club-item], [data-club-part=refresher], [data-club-part=done]');
-        if (await pg.$('[data-club-part=done]')) break;
-        if (!(await pg.$('[data-club-item][data-unscored]'))) { n++; if (await pg.$('[data-club-part=refresher]')) ref++; else if ((await pg.getAttribute('[data-club-item]', 'data-top-leak')) === '1') top++; } // B-018: skip unscored returns
-        await pg.click('.drill-acts button[data-i="0"]'); await pg.click('.drill-next-bar button');
-      }
-      const est = +(await pg.getAttribute('[data-club-part=done]', 'data-club-done'));
-      ok(((ref === 1 && n === 9) || (ref === 0 && n === 8)) && est * 24 <= 300, // run 8: postflop warm-up = 8 club spots, no read-the-table item
-         `warm-up: ${n} items (${top} top-leak, ${ref} read-the-table), estimated ${est * 24} s <= 300 s, real ${(Date.now() - t0) / 1000} s`);
-      await shot(pg, 'warmup-done');
-    }
+    // the old one-tap club warm-up is gone (2026-12-22): "Warm up for a real game" is the one warm-up, tools/warmup-test.js
     ok(pg.errs.length === 0, 'no page errors (club) ' + pg.errs.join(';'));
     await pg.context().close();
     // 6-max: unchanged
     const p6 = await mk(false);
-    ok(!(await p6.$('#modeClubWarmup')) || !(await p6.isVisible('#modeClubWarmup')), 'warm-up not visible at 6-max');
     await p6.click('#modeLadder'); await p6.waitForSelector('[data-rung-id]');
     ok((await p6.$$('[data-rung-id^="club-"]')).length === 0 && (await p6.$$('[data-rung-id]')).length === 13, '6-max ladder: 13 rungs, no club rungs');
     ok(await p6.evaluate(() => localStorage.getItem('pc-club-ladder-v1') === null), '6-max leaves pc-club-ladder-v1 untouched');

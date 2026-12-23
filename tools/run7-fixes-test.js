@@ -58,17 +58,14 @@ if (PART === 'all' || PART === 'size') {
     await ctx.addInitScript(seedScript(20261203)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after' }));
     const p = await ctx.newPage(); p.setDefaultTimeout(8000);
     await p.goto(srv.origin + '/'); await p.waitForSelector('#modeToday'); await ST.seed(p); await p.reload(); await p.waitForSelector('#modeToday'); await sleep(400);
-    const home = (await p.textContent('#todaySub')).trim();
     await p.click('#modeToday'); await p.waitForSelector('[data-today="plan"]');
     const plan = await p.evaluate(() => ({ txt: document.querySelector('.td').innerText, min: document.querySelector('.td-h').innerText, items: [...document.querySelectorAll('.td-plan li')].map(l => l.innerText), total: +document.querySelector('#panel.on [data-today]').dataset.todayTotal }));
     await p.screenshot({ path: path.join(out, `size-${ST.n}.png`) });
     const num = (re, t) => { const m = re.exec(t); return m ? +m[1] : 0; };
     const lis = plan.items.join(' | '), hands = num(/(\d+) hands/, lis), drills = num(/(\d+) (?:drills|quick spots)/, lis), revs = num(/(\d+) reviews?/, lis), cardMin = num(/About (\d+) min/, plan.min), perItem = num(/(\d+) s per drill/, plan.txt);
-    const homeMin = num(/about (\d+) min/, home), homeDrills = num(/(\d+) drills/, home) || (/Placement/.test(home) ? 10 : 0);
-    console.log(`  ${ST.n}: home "${home}" | card ${hands} hands, ${drills} drills, ${revs} reviews, about ${cardMin} min, ${perItem} s per drill`);
-    if (/44 drills/.test(home + plan.txt)) bad(`${ST.n}: still says 44 drills`);
-    if (homeMin !== cardMin) bad(`${ST.n}: home minutes ${homeMin} != card minutes ${cardMin}`);
-    if (homeDrills !== drills) bad(`${ST.n}: home drills ${homeDrills} != card drills ${drills}`);
+
+    console.log(`  ${ST.n}: card ${hands} hands, ${drills} drills, ${revs} reviews, about ${cardMin} min, ${perItem} s per drill`);
+    if (/44 drills/.test(plan.txt)) bad(`${ST.n}: still says 44 drills`);
     if (!perItem) bad(`${ST.n}: card does not state the per-item time`);
     // minutes follow from the stated per-item time (hands at the stated hand pace; placement has none)
     const perHand = num(/(\d+) s per hand/, plan.txt), est = Math.max(1, Math.round((hands * perHand + (drills + revs) * perItem) / 60));

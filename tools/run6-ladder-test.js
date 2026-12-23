@@ -72,9 +72,8 @@ const profiles = { preflop: 'UTG first in|too loose', postflop: 'river facing a 
 const firsts = {};
 for (const [name, key] of Object.entries(profiles)) {
   const p = await newPage(browser, srv.origin, { init: hist(key), viewport: { width: 430, height: 932 }, timeout: 15000 });
-  const home = await p.evaluate(() => { const e = document.querySelector('#modeLadder'); const r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' '), rung: e.dataset.rung, rungs: e.dataset.rungs, vis: r.width > 1 && r.height > 1, order: [...document.querySelector('#menu .menu-inner').children].map(c => c.id || c.className.split(' ')[0]) }; });
-  chk(home.vis && /rung \d+ of \d+: .+/i.test(home.text), `[${name}] home shows place: "${home.text}"`);
-  chk(home.order.indexOf('modeLadder') > home.order.indexOf('menuTrend'), `[${name}] #modeLadder is after the existing tools in DOM`);
+  const home = await p.evaluate(() => document.getElementById('menu').innerText.replace(/\s+/g, ' '));
+  chk(!/rung \d+ of \d+/i.test(home), `[${name}] Home carries no rung counter (four doors: the ladder is an Expert tool)`);
   if (name === 'preflop') await p.screenshot({ path: '/tmp/ladder-shots/home-430x932.png' });
   await open(p);
   const list = await rungs(p); firsts[name] = list[0];
@@ -106,8 +105,6 @@ for (const [name, key] of Object.entries(profiles)) {
   if (name === 'preflop') {
     const bk = await p.evaluate(async () => { const B = await import('/js/backup.js'); const b = B.makeBackup(localStorage); const k = b.stores['pc-ladder-v1']; return { has: !!k, same: k === localStorage.getItem('pc-ladder-v1') }; });
     chk(bk.has && bk.same, 'backup holds pc-ladder-v1');
-    const nb = await p.evaluate(() => { document.querySelector('#panelClose').click(); return document.querySelector('#modeLadder').innerText.replace(/\s+/g, ' '); });
-    chk(/Rung 2 of 13/.test(nb), `home place moved on: "${nb}"`);
   }
   chk(p.errs.length === 0, `[${name}] no page errors ${p.errs.slice(0, 2).join(' | ')}`);
   await p.context().close();

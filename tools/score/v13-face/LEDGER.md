@@ -11,3 +11,5 @@ P1 baseline notes (grader, baseline-v112-persona.md): all three reviewers scored
 v114 P1 notes (grader, 3 of 3 readers, all 1/2/1/1, Q5 7): each could place himself on the road (1271 above Cal and Bea, below Sam) and name the one step. Shared gaps: "call less light" not tied to his top leak or its cost (Q3); what Table Rating measures and whether 1271 is good (Q1); the ring fill means nothing nameable; "Everything", "limpers" and "ClubWPT" opaque (Q4). S1/S2 are Settings (F step 5), out of this build's scope.
 
 v115 P1 notes (grader): Q2 2/2/2 and Q3 2/2/1 now (the step names his top leak). Q1 still 1 for all three: nothing says whether 1271 is good (fix: "Stage 1 of 5: Learning"). Q4 still 1: "loose table", "BB per 100 hands", "ClubWPT 8-Max" and what reaching 1450 earns are unknown to all three.
+
+2026-12-22, four doors: S1-S4 reach Settings through More (Home > More > Settings); nothing measured changed. H1 counts buttons only: Home has five (rating, arena, the gold step, Play, More); the rival's line above the gold step is a tappable div[role=button] and is counted in tools/doors-test.mjs instead (6 on Home, 11 with More open).

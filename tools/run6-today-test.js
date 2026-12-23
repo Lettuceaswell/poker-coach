@@ -29,9 +29,6 @@ try {
   // ---------- VAL-TODAY-001: home entry, DOM order, one tap, first decision < 3 s, Back on every screen ----------
   {
     const p = await newPage(env, { seed: 4401 });
-    const dom = await p.evaluate(() => { const ids = [...document.querySelectorAll('#menu button')].map(b => b.id); return { ids, today: ids.indexOf('modeToday'), tools: ids.indexOf('menuAnalysis'), visible: document.querySelector('#modeToday').getBoundingClientRect().height > 1, txt: document.querySelector('#modeToday').innerText, due: document.querySelector('#modeToday [data-due-count]')?.textContent }; });
-    chk(dom.today > dom.tools && dom.tools > -1, `DOM order: #modeToday (${dom.today}) comes after the existing tool buttons (menuAnalysis ${dom.tools})`);
-    chk(dom.visible && /Today/.test(dom.txt) && /about \d+ min/.test(dom.txt) && /^\d+$/.test(dom.due), `home entry visible with a one-line preview and [data-due-count]: ${JSON.stringify(dom.txt)}`);
     const t0 = Date.now(); await tap(p, '#modeToday');
     chk(!!(await step(p)) && await isVis(p, '#panelBack'), `one tap opens Today (step "${await step(p)}") with #panelBack visible`);
     await tap(p, '[data-today-start]');
@@ -59,8 +56,6 @@ try {
     const st = await ls(p, 'pc-today-v1');
     chk(st && st.firstLeak && /^BB vs open/.test(st.firstLeak.where) && st.placed, `first leak stored in pc-today-v1: ${JSON.stringify(st && st.firstLeak)}`);
     await tap(p, '[data-today-close]'); await sleep(200);
-    const home = await p.evaluate(() => document.querySelector('#leakHead').innerText);
-    chk(/First leak found/.test(home) && /big blind/.test(home), `home leak card reflects it: "${home}"`);
     // next day: the plan names it and the first drill aims at it
     await p.clock.setSystemTime(T0 + DAY); await p.reload(); await p.waitForSelector('#modeCash');
     await tap(p, '#modeToday'); await sleep(200);
@@ -96,7 +91,7 @@ try {
     const row = sm.rows.find(x => x.leak === top);
     chk(row && +row.before === Math.round(100 * truth.before.pct) && +row.now === Math.round(100 * truth.now.pct), `summary row ${top}: ${row && row.before} -> ${row && row.now} equals chances.beforeNow ${Math.round(100 * truth.before.pct)} -> ${Math.round(100 * truth.now.pct)}`);
     chk(sm.bb.length === 1 && /BB/.test(sm.bb[0]) && typeof stored.bb === 'number', `BB saved shown: "${sm.bb[0]}" (store ${stored.bb})`);
-    chk(sm.due.length > 0 && sm.due.every(d => d.why), `${sm.due.length} due-tomorrow items, each with data-why: ${[...new Set(sm.due.map(d => d.why))].join(' / ')}`);
+    chk(!/due|come back tomorrow/i.test(await p.evaluate(() => document.querySelector('[data-today]')?.innerText || '')), 'the summary owes him nothing (four doors, 2026-12-22)');
     chk(sm.earned.length === 0, 'no [data-earned] reward on the summary of a non-earned day');
     // misses are scheduled for tomorrow
     const sched = await ls(p, 'pc-sched-v1'); const today = await p.evaluate(async () => (await import('/js/schedule.js')).dayOf());
@@ -106,13 +101,11 @@ try {
 
     // reopen the same day: shows the summary (done), does not restart
     await p.reload(); await p.waitForSelector('#modeCash');
-    const home1 = await p.evaluate(() => document.querySelector('#todaySub').textContent);
-    chk(/Done for today/.test(home1), `home after a finished session: "${home1}"`);
 
     // day 2: misses come back, home due text
     await p.clock.setSystemTime(T0 + DAY); await p.reload(); await p.waitForSelector('#modeCash');
-    const due2 = await p.evaluate(() => ({ n: document.querySelector('[data-due-count]').textContent, sub: document.querySelector('#dueSub').textContent }));
-    chk(+due2.n > 0 && +due2.n === missed.length, `day 2 home due count ${due2.n} (sched ${missed.length}) · "${due2.sub}"`);
+    const due2 = await p.evaluate(async () => ({ n: (await import('/js/schedule.js')).dueCount(), home: document.getElementById('menu').innerText }));
+    chk(due2.n > 0 && due2.n === missed.length && !/\bdue\b/i.test(due2.home), `day 2: ${due2.n} misses scheduled (${missed.length} missed), Home does not nag`);
     await tap(p, '#modeToday'); await sleep(250);
     const st2 = (await ls(p, 'pc-today-v1')).sess;
     chk(st2.day !== s.day && st2.items.length === 0, 'a new day starts a new session');
@@ -141,12 +134,7 @@ try {
     await tap(p, '#modeToday'); await sleep(900);
     chk((await step(p)) === 'drill' && +(await attr(p, 'data-today-index')) === idx, 'resume after Back and reopen at the same position');
 
-    // VAL-TODAY-006 home due text on days 2/4/8 and the 1/3/7 steps of a tracked item
-    for (const d of [4, 8]) {
-      await p.clock.setSystemTime(T0 + (d - 1) * DAY); await p.reload(); await p.waitForSelector('#modeCash');
-      const h = await p.evaluate(async () => ({ n: document.querySelector('[data-due-count]').textContent, sched: (await import('/js/schedule.js')).dueCount(), vis: document.querySelector('[data-due-count]').getBoundingClientRect().width > 1 }));
-      chk(h.vis && +h.n === h.sched, `day ${d} home due count ${h.n} = schedule ${h.sched}`);
-    }
+    // VAL-TODAY-006 the 1/3/7 steps of a tracked item
     const tracked = await p.evaluate(async () => {
       const S = await import('/js/schedule.js'); localStorage.removeItem('pc-sched-v1');
       const seq = []; const base = S.dayOf();

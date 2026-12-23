@@ -33,6 +33,7 @@ export const closePage = (p) => p.__ctx.close().catch(() => {});
 export async function selectTable(p, table, seats) {
   const out = { ok: false };
   try {
+    if (await p.$('#moreSheet') && await isVis(p, '#menuAllBtn')) { await tap(p, '#menuAllBtn'); await sleep(500); } // four doors: Settings is a tile in More
     if (await isVis(p, '#menuSettings')) await tap(p, '#menuSettings'); else await tap(p, '#gearBtn');
     await sleep(250);
     const sel = `[data-key="table"][data-v="${table}"]`;

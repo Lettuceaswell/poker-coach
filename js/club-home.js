@@ -9,19 +9,13 @@ import { Z, barText } from './leakstate.js';
 import { whyText } from './why-text.js';
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // B-012 sample floors: a BB price needs PRICE_MIN graded spots of that leak; before -> now needs WINDOW_MIN spots in EACH window
-// (first and latest); "nothing leaking" needs CLEAN_MIN graded spots in all. Under them the card says "early read".
-export const PRICE_MIN = 10, WINDOW_MIN = 10, CLEAN_MIN = 20;
+// (first and latest). Under them the card says "early read".
+export const PRICE_MIN = 10, WINDOW_MIN = 10;
 export const spotsTxt = (n) => `${n} spot${n === 1 ? '' : 's'}`;
 const TAG = '<em class="alab">vs this table</em>';
 const kOf = (w) => (w.k != null ? w.k : Math.round(w.pct * w.n / 100));
 const pctOk = (c) => c && c.before && c.now && c.before.pct != null && c.now.pct != null && c.before.n >= WINDOW_MIN && c.now.n >= WINDOW_MIN;
 
-// before -> now: share of live, unassisted chances at this leak played right, first window (frozen) vs the latest window after it
-export function beforeNowHTML(c) {
-  if (!pctOk(c)) return `<p class="small dim" data-before-note>Too early to compare: your first spots and your latest spots each need ${WINDOW_MIN} spots${c && c.n ? ` (you have ${spotsTxt(c.n)} in all)` : ''}. Play more of them without peeking.</p>`;
-  const d = dirOf(c), word = d === 'up' ? ' Better.' : d === 'down' ? ' Worse.' : ' No clear change yet.';
-  return `<p class="ch-bn dir-${d}" data-before-now data-before="${c.before.pct}" data-now="${c.now.pct}" data-dir="${d}">Played right <b>${c.before.pct}%</b> of the time in your first ${spotsTxt(c.before.n)}, <b>${c.now.pct}%</b> over your latest ${c.now.n}.${word}</p>`;
-}
 // the cost of a leak: BB per 100 hands played (headline), per 100 spots like it (second number), k of n, early read under PRICE_MIN
 function costHTML(top) {
   const kn = `Mistake in ${top.m ?? '?'} of ${spotsTxt(top.n)} like this.`;

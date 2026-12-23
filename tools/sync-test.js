@@ -153,7 +153,7 @@ sp.kill(); await sleep(300);
 await phone.reload(); await phone.waitForSelector('#menuSettings'); await sleep(1200);
 ok(await phone.evaluate(() => window.__pokerSync.syncNow()) === 'error' && (await st(phone)).lastError === 'offline', 'server down: sync reports offline, app still boots');
 await openData(phone);
-ok(/Can't reach BigOma/.test(await phone.textContent('#syncBox')), 'Your data says it can\'t reach BigOma, play saved here');
+ok(/Can't reach your account right now\. Your play is saved on this phone/.test(await phone.textContent('#syncBox')) && !/BigOma|Tailscale/.test(await phone.textContent('#syncBox')), 'offline: Your data says it can\'t reach the account, play saved on this phone');
 await phone.screenshot({ path: path.join(shots, '6-phone-offline.png') });
 await closePanel(phone);
 await phone.evaluate(() => localStorage.setItem('pc-offline-edit', '1'));

@@ -25,7 +25,7 @@ for (const look of ['one']) for (const [w, h] of [[430, 932], [390, 844]]) {
   await ctx.addInitScript(seed); const pg = await ctx.newPage(); pg.setDefaultTimeout(20000); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeCash');
   await pg.evaluate((v) => { document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); }, look);
-  await pg.waitForSelector('#clubHome [data-rate-card]'); await pg.click('#clubHome [data-rate-card]');
+  await pg.waitForSelector('#homeRoad [data-road-hero]'); await pg.evaluate(() => window.__poker.go('progress'));
   await pg.waitForSelector('[data-rating-history]');
   const tag = `${look} ${w}x${h}`;
   const H = await pg.evaluate(() => { const e = document.querySelector('[data-rating-history]'), s = e.querySelector('svg').getBoundingClientRect();

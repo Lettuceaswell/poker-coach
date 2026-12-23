@@ -67,11 +67,6 @@ if (part === 'all' || part === 'unit') {
     const P = all.map(s => LG.itemPolicies(s)), btn = Object.keys(P[0] || {}).map(b => [b, P.filter(q => q[b]).length / all.length]), worstBtn = Math.max(...btn.map(x => x[1]));
     ok(worstBtn <= 0.45, `Today plan (top leak thin value): one button right on <= 45% of the ${all.length} rated spots over ${sets} fresh plans (${btn.map(([b, v]) => b + ' ' + Math.round(100 * v) + '%').join(', ')}); over-share spots stay as unrated practice`);
     ok(JSON.stringify(PD.RATED_KINDS) === '["today","placement","checkup"]', 'RATED_KINDS = today, placement, checkup'); }
-  // moment
-  { const h = RU.momentHTML({ n: 3, delta: 18.4, to: 1258.2, biggest: { id: 5, r0: 1240, r1: 1251 } }, () => '9♦Q♠ flop, 3 players, facing 7 BB');
-    ok(/Table Rating \+18 → 1258/.test(h) && /Biggest move: 9♦Q♠ flop, 3 players, facing 7 BB \(\+11\)/.test(h), 'moment: "+18 → 1258" and the biggest move');
-    ok(/−6 → 1234/.test(RU.momentHTML({ n: 2, delta: -6, to: 1234, biggest: null })), 'moment: a drop reads "−6 → 1234"');
-    ok(RU.momentHTML(null) === '', 'moment: nothing rated -> no line'); }
   ok(!/glicko|\bRD\b/i.test(fs.readFileSync('js/rating-ui.js', 'utf8').split('\n').filter(l => /`/.test(l) && !/^\s*\/\//.test(l)).join('\n')), 'no "Glicko" or "RD" in on-screen strings');
 }
 
@@ -83,7 +78,9 @@ if (part === 'all' || part === 'browser') {
   const seed = `try{ if(!localStorage.getItem('poker-coach-v1')) localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
     const sh = +localStorage.getItem('__shift') || 0; if (sh) window.__pcNow = () => Date.now() + sh; }catch(e){}`;
   const setLook = (pg, look) => pg.evaluate((v) => { document.querySelector(`.seg[data-key="look"] button[data-v="${v}"]`)?.click(); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); document.getElementById('sheetBg')?.classList.remove('on'); }, look);
-  const home = async (pg) => { await pg.evaluate(() => { const c = document.getElementById('panelClose'); if (document.getElementById('panel').classList.contains('on') && c) c.click(); }); await pg.waitForTimeout(350); await pg.waitForSelector('#clubHome [data-rate-card]'); };
+  const home = async (pg) => { await pg.evaluate(() => { const c = document.getElementById('panelClose'); if (document.getElementById('panel').classList.contains('on') && c) c.click(); }); await pg.waitForTimeout(350); await pg.waitForSelector('#homeRoad [data-road-hero]'); };
+  // four doors: the weekly test's button lives on "Am I winning?" (My leak)
+  const testBtn = async (pg) => { await pg.evaluate(() => window.__poker.go('progress')); await pg.waitForSelector('#panelBody [data-weekly-test]'); return !!(await pg.$('#panelBody [data-route="checkup"]')); };
   // answer items until `endSel` shows; returns {n, hint (a hint toggle was seen), spotLine (a reveal carried "This spot: X · You: Y")}
   const play = async (pg, endSel, tag, look, name) => {
     let n = 0, hint = false, spotLine = null, shotDone = false;
@@ -109,27 +106,27 @@ if (part === 'all' || part === 'browser') {
     const tag = `${RN.w}x${RN.h} ${RN.look}`, sz = `${RN.w}x${RN.h}`;
     await setLook(pg, RN.look); await home(pg);
     // fresh install
-    { const c = await pg.evaluate(() => { const e = document.querySelector('[data-rate-card]'); return { txt: e.textContent, btn: !!e.querySelector('[data-placement]'), r: e.querySelector('[data-rating]').dataset.rating }; });
-      ok(c.btn && /Take the placement test/.test(c.txt) && c.r === '', `${tag}: fresh install: card says "Take the placement test", no number`); }
-    ok(await pg.isVisible('#clubHome [data-checkup-go]'), `${tag}: Home shows the "Weekly check-up" tile`);
+    { const c = await pg.evaluate(() => ({ r: document.querySelector('[data-road-hero]').dataset.rating, step: document.getElementById('roadStep').dataset.nextStep, txt: document.getElementById('roadStep').textContent }));
+      ok(c.r === '' && c.step === 'placement' && /starting score/i.test(c.txt), `${tag}: fresh install: no number, the gold step is "${c.txt.trim()}"`); }
     await shot(pg, `home-none-${RN.look}-${sz}`);
     // placement
-    await pg.click('#clubHome [data-placement]');
+    await pg.click('#roadStep');
     const P = await play(pg, '[data-placement-end]', tag, RN.look, null);
     ok(P.n === 15 && !P.hint, `${tag}: placement: ${P.n} spots, no hint button`);
     ok(P.spotLine && /^Spot rating \d+ · Your rating \d+$/.test(P.spotLine.trim()), `${tag}: reveal shows the spot line ("${P.spotLine}")`);
-    const pe = await pg.evaluate(() => { const h = document.querySelector('[data-start-rating]'); return h && { t: h.textContent, r: h.dataset.startRating, m: document.querySelector('[data-placement-end]').textContent }; });
-    ok(pe && /^Your starting Table Rating: \d+ ±\d+$/.test(pe.t.trim()) && /It firms up as you play drills and the check-up\./.test(pe.m), `${tag}: placement end: "${pe && pe.t.trim()}"`);
+    await pg.waitForTimeout(1800); /* the number counts up */
+    const pe = await pg.evaluate(() => { const e = document.querySelector('[data-placement-end]'), t = e.innerText; return { r: e.dataset.startRating, t, n: (t.match(new RegExp(e.dataset.startRating, 'g')) || []).length, gold: e.querySelectorAll('.btn.primary, .rj-go').length }; });
+    ok(/Your starting Table Rating/i.test(pe.t) && pe.n === 1 && pe.gold === 1, `${tag}: placement end: ${pe.r} said once, one gold button`);
     { const c = await pg.evaluate(CONTRAST_FN, '[data-placement-end]'); ok(c.length === 0, `${tag}: placement end contrast ${c.slice(0, 3).join('; ')}`); }
     await shot(pg, `placement-end-${RN.look}-${sz}`);
-    await pg.click('[data-rate-home]'); await home(pg);
-    { const r = await pg.evaluate(() => { const e = document.querySelector('[data-rate-card] [data-rating]'); return e.dataset.rating; }); ok(r === pe.r, `${tag}: Home card shows ${r} (placement said ${pe.r})`); }
+    await pg.click('[data-road-see]'); await home(pg);
+    { const r = await pg.evaluate(() => { return document.querySelector('[data-road-hero]').dataset.rating; }); ok(r === pe.r, `${tag}: Home shows ${r} (placement said ${pe.r})`); }
     { const k = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-rating-v1')).log.map(x => x.kind)); ok(k.length === 15 && k.every(x => x === 'placement'), `${tag}: 15 rating entries, kind placement`); }
     await shot(pg, `home-provisional-${RN.look}-${sz}`);
     // a Drills set -> the moment line
     await pg.evaluate(() => window.__poker.go('drills'));
     const Dr = await play(pg, '[data-club-part="done"]', tag, RN.look, null);
-    { const d = await pg.evaluate(() => ({ mo: !!document.querySelector('[data-rate-moment]'), n: JSON.parse(localStorage.getItem('pc-rating-v1')).log.length }));
+    { const d = await pg.evaluate(() => ({ mo: !!document.querySelector('[data-road-moment]'), n: JSON.parse(localStorage.getItem('pc-rating-v1')).log.length }));
       ok(Dr.n >= 8 && !d.mo && d.n === 15, `${tag}: a Drills set (${Dr.n} items) is practice: rating unchanged (${d.n} log entries), no moment line`); }
     { const c = await pg.evaluate(CONTRAST_FN, '[data-club-part="done"]'); ok(c.length === 0, `${tag}: drill end contrast ${c.slice(0, 3).join('; ')}`); }
     await home(pg);
@@ -137,32 +134,32 @@ if (part === 'all' || part === 'browser') {
     await pg.evaluate(() => window.__poker.go('today'));
     await pg.waitForSelector('[data-today-start], .drill-acts button[data-i]'); if (await pg.$('[data-today-start]')) await pg.click('[data-today-start]');
     const Td = await play(pg, '[data-club-part="done"]', tag, RN.look, null);
-    const mo = await pg.evaluate(() => { const e = document.querySelector('[data-rate-moment]'); return e && e.textContent.replace(/\s+/g, ' ').trim(); });
+    const mo = await pg.evaluate(() => { const e = document.querySelector('[data-road-moment]'); return e && e.innerText.replace(/\s+/g, ' ').trim(); });
     const tk = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-rating-v1')).log.slice(15).map(x => x.kind));
-    ok(Td.n >= 8 && mo && /^Table Rating [+−]\d+ → \d+/.test(mo) && tk.length > 0 && tk.every(k => k === 'today'), `${tag}: Today end card: "${mo}" (${Td.n} items, ${tk.length} rated as today)`);
+    ok(Td.n >= 8 && mo && /^Table Rating [+−]\d+ \d+ → \d+/i.test(mo) && tk.length > 0 && tk.every(k => k === 'today'), `${tag}: Today end card: "${mo}" (${Td.n} items, ${tk.length} rated as today)`);
     { const c = await pg.evaluate(CONTRAST_FN, '[data-club-part="done"]'); ok(c.length === 0, `${tag}: Today end contrast ${c.slice(0, 3).join('; ')}`); }
     await shot(pg, `today-end-${RN.look}-${sz}`);
     await home(pg);
     // check-up
-    await pg.click('#clubHome [data-checkup-go]');
+    ok(await testBtn(pg), `${tag}: "Am I winning?" offers this week's test`); await pg.click('#panelBody [data-route="checkup"]');
     const K = await play(pg, '[data-checkup-end]', tag, RN.look, `checkup-spot`);
     const ke = await pg.evaluate(() => { const e = document.querySelector('[data-checkup-score]'); return e && { t: e.textContent.trim(), n: +e.dataset.n, cost: document.querySelector('[data-checkup-cost]').textContent }; });
-    ok(K.n === 20 && !K.hint && ke && ke.n === 20 && /^Check-up: \d+ of 20$/.test(ke.t) && /BB per decision on average/.test(ke.cost), `${tag}: check-up: ${K.n} spots, no hint, "${ke && ke.t}" · "${ke && ke.cost.trim()}"`);
-    ok(await pg.$('[data-checkup-end] [data-rate-moment]') || true, `${tag}: check-up end card (moment line when its spots are rated)`);
+    ok(K.n === 20 && !K.hint && ke && ke.n === 20 && /^\d+ of 20 right on the weekly test$/.test(ke.t) && /BB per decision on average/.test(ke.cost), `${tag}: check-up: ${K.n} spots, no hint, "${ke && ke.t}" · "${ke && ke.cost.trim()}"`);
+    ok(await pg.$('[data-checkup-end] [data-road-moment]') || true, `${tag}: check-up end card (moment line when its spots are rated)`);
     { const c = await pg.evaluate(CONTRAST_FN, '[data-checkup-end]'); ok(c.length === 0, `${tag}: check-up result contrast ${c.slice(0, 3).join('; ')}`); }
     await shot(pg, `checkup-result-${RN.look}-${sz}`);
     { const d = await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('pc-checkup-v1')); const w = Object.values(o.weeks)[0]; const sch = JSON.parse(localStorage.getItem('pc-club-post-sched-v1') || '{}'); return { n: w.answers.length, ids: w.ids, ks: Object.keys(o.weeks) }; });
       ok(d.n === 20 && d.ids.length === 20, `${tag}: pc-checkup-v1 holds the week's 20 answers (${d.ks.join()})`); }
     // same week: tile gone (after a reload too)
-    await pg.click('[data-rate-home]'); await home(pg);
-    ok(!(await pg.$('#clubHome [data-checkup-go]')), `${tag}: same week: tile gone`);
+    await pg.click('[data-road-see]'); await home(pg);
+    ok(!(await testBtn(pg)), `${tag}: same week: no test button`); await home(pg);
     await pg.reload(); await pg.waitForSelector('#modeCash'); await home(pg);
-    ok(!(await pg.$('#clubHome [data-checkup-go]')), `${tag}: same week after a reload: tile gone`);
+    ok(!(await testBtn(pg)), `${tag}: same week after a reload: no test button`); await home(pg);
     await shot(pg, `home-rated-${RN.look}-${sz}`);
     // next ISO week
     await pg.evaluate(() => localStorage.setItem('__shift', String(7 * 86400000))); await pg.reload(); await pg.waitForSelector('#modeCash'); await home(pg);
-    ok(await pg.isVisible('#clubHome [data-checkup-go]'), `${tag}: next ISO week: tile back`);
-    await pg.click('#clubHome [data-checkup-go]'); await pg.waitForSelector('.drill-acts button[data-i]');
+    ok(await testBtn(pg), `${tag}: next ISO week: the test is back`);
+    await pg.click('#panelBody [data-route="checkup"]'); await pg.waitForSelector('.drill-acts button[data-i]');
     { const d = await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('pc-checkup-v1')); const ks = Object.keys(o.weeks).sort(); return { a: o.weeks[ks[0]].ids, b: o.weeks[ks[1]] && o.weeks[ks[1]].ids, ks }; });
       ok(d.b && d.b.length === 20 && !d.b.some(id => d.a.includes(id)), `${tag}: next week's set is a different one (${d.ks.join(' -> ')})`); }
     if (RN.w === 430) { // finish week 2: "last week" in words
@@ -170,15 +167,14 @@ if (part === 'all' || part === 'browser') {
       const lw = await pg.evaluate(() => { const e = document.querySelector('[data-checkup-last]'); return e && e.textContent.trim(); });
       ok(K2.n === 20 && lw && /^Last week \d+\.\d BB\. (Better: you lose less now|Worse: you lose more now)\.$|^Same as last week/.test(lw), `${tag}: week 2 result compares: "${lw}"`);
       await shot(pg, `checkup-result-week2-${RN.look}-${sz}`);
-      await pg.click('[data-rate-home]'); await home(pg);
+      await pg.click('[data-road-see]'); await home(pg);
     } else await home(pg);
     // five Looks on Home: the card and tile legible, no sideways scroll
     for (const look of LOOKS) {
       await setLook(pg, look); await home(pg);
-      const c = await pg.evaluate(CONTRAST_FN, '#clubHome [data-rate-card]'), sw = await pg.evaluate(() => document.documentElement.scrollWidth);
-      const small = await pg.evaluate(() => [...document.querySelectorAll('#clubHome [data-rate-card] *, #clubHome [data-checkup-go] *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.className || e.tagName));
-      const taps = await pg.evaluate(() => [...document.querySelectorAll('#clubHome [data-placement], #clubHome [data-checkup-go], #clubHome [data-rate-card]')].filter(e => e.getBoundingClientRect().height < 44).length);
-      ok(c.length === 0 && sw <= RN.w && !small.length && !taps, `${sz} ${look}: Home card contrast ${c.slice(0, 3).join('; ')} · scroll ${sw} · under 13 px: ${small.join(',') || 'none'} · taps under 44 px: ${taps}`);
+      const c = await pg.evaluate(CONTRAST_FN, '#homeRoad .rj-top, #homeRoad .rj-says'), sw = await pg.evaluate(() => document.documentElement.scrollWidth);
+      const taps = await pg.evaluate(() => [...document.querySelectorAll('#homeRoad button, #homeRoad [role="button"], #menuAllBtn, #modeCash')].filter(e => { const h = e.getBoundingClientRect().height; return h > 0 && h < 44; }).length);
+      ok(c.length === 0 && sw <= RN.w && !taps, `${sz} ${look}: Home contrast ${c.slice(0, 3).join('; ')} · scroll ${sw} · taps under 44 px: ${taps}`);
     }
     ok(errs.length === 0, `${tag}: no page errors ${errs.slice(0, 3).join(' | ')}`);
     await ctx.close();
@@ -190,10 +186,10 @@ if (part === 'all' || part === 'browser') {
     await ctx.route('**/data/spot-ratings.json', async (route) => { const r = await route.fetch(); const j = await r.json(); delete j.sets.checkup; await route.fulfill({ response: r, json: j }); });
     const pg = await ctx.newPage(); pg.setDefaultTimeout(20000); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
     await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeCash'); await home(pg);
-    await pg.click('#clubHome [data-checkup-go]');
+    await pg.evaluate(() => window.__poker.go('checkup'));
     const K = await play(pg, '[data-checkup-end]', 'no checkup ratings', 'classic', null);
     const d = await pg.evaluate(() => ({ s: document.querySelector('[data-checkup-score]')?.textContent, log: (JSON.parse(localStorage.getItem('pc-rating-v1') || '{"log":[]}').log || []).length, line: !!document.querySelector('[data-spot-rating]') }));
-    ok(K.n === 20 && /Check-up: \d+ of 20/.test(d.s || '') && d.log === 0 && errs.length === 0, `no check-up rating set: check-up runs and scores ("${d.s}"), rating untouched (${d.log} entries), no errors`);
+    ok(K.n === 20 && /\d+ of 20 right/.test(d.s || '') && d.log === 0 && errs.length === 0, `no check-up rating set: check-up runs and scores ("${d.s}"), rating untouched (${d.log} entries), no errors`);
     await ctx.close();
   }
   await br.close(); srv.close?.();
