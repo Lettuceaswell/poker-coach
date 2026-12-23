@@ -1668,8 +1668,8 @@ function prevGradeHTML(full) {
     const rc = recapOf(handEnd);
     if (rc && /^Mistake/.test(rc.short)) return `<span class="coach">${lbl}<span class="grade r">${rc.short}</span>${rv}</span>`;
   }
-  if (full) return graded.html.replace('<span class="grade', `${lbl}<span class="grade`) + rv;
-  const m = graded.html.match(/<span class="grade [a-z]">[^<]*<\/span>/);
+  if (full) return graded.html.replace(/(Too close to call) · costs [^<]*/, '$1').replace('<span class="grade', `${lbl}<span class="grade`) + rv;
+  const m = graded.html.replace(/(Too close to call) · costs [^<]*/, '$1').match(/<span class="grade [a-z]">[^<]*<\/span>/);
   return m ? lbl + m[0] + rv : '';
 }
 // R1 B-015: a grade from an earlier street stays readable but dimmed, named by its street, so it is never read as this street's.
@@ -1843,7 +1843,7 @@ function lateGrade(job, r, spot) {
   H.lateGraded(rec, true);
   CP.noteLate();
   if (graded && graded.rec === rec) { // still on screen: swap the "Not graded" chip for the real one
-    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${g.label}</span> ${rec.pos} · ${lineHand(rec.hand)}<br><span class="dim">${brDetail(r, g)} · graded after you acted${rec.assisted ? ' · Assisted' : ''}</span></span>`;
+    graded.html = `<span class="coach" data-late="1"><span class="grade ${cls}">${g.label}</span> ${rec.pos} · ${lineHand(rec.hand)}<br><span class="dim">${brDetail(r, g)} · graded late${rec.assisted ? ' · Assisted' : ''}</span></span>`;
     graded.chip = g.label; graded.cls = cls; graded.tier = g.tier;
   }
 }
