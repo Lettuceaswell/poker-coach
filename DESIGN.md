@@ -88,4 +88,5 @@ Two raised off-white cards, an **A♠** and a **K♠** (Lilita One ranks and nav
 - **Maskable**: `icons/maskable-1024.png` is the same art at 74% on the same background, so an Android circle or squircle mask never clips the cards.
 - **Shipped sizes** (`icons/`): `icon-512`, `icon-192` (manifest "any"), `icon-maskable-512`, `icon-180` / `167` / `152` / `120` (iPhone and iPad apple-touch-icon), `icon-32` / `16` and `favicon.ico` (16/32/48) for browser tabs and the desktop web app. `manifest.webmanifest` and `index.html` link them; `sw.js` precaches them.
 - `theme_color` and `background_color` are `#0e1626` (the canvas), so the splash and the status bar match the icon.
+- **The safe top:** every full-screen layer starts below `var(--top)`, never `env(safe-area-inset-top)`. In the iPhone home-screen app iOS 26 blurs everything down to about 36px below the clock area; above `--top` there is only plain background. `tools/top-blur-test.mjs` guards it.
 - Don't redraw it with a new look or logo; to change it, make options, get Levi's pick, then update this section.

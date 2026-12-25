@@ -4,6 +4,14 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-25 The blurred top on iPhone (ROADMAP F Face; CACHE v174)
+- **Bug (Levi, iPhone home-screen app):** the rating and streak at the top of Home were blurred. So were the top bars of the table, practice and every panel.
+- **Cause:** iOS 26 blurs what a home-screen app draws near the top edge when the page runs under the clock (`black-translucent`). It reaches past the clock area: on his screenshot (390x844, inset 47) to about 83px. The app cleared the clock area plus 0 to 10px. No CSS turns the blur off in this mode (WebKit rules: github.com/rexdotsh/ios-pwa-top-blur).
+- **Why it came back:** v89 switched to an opaque bar, v143 switched back because the answer row was off screen. That row's real cause was the 80px panel stretch (fixed in v154), and v143's 10px was a guess.
+- **Fix:** one value, `--top` (clock area + 40px in the iPhone home-screen app, unchanged everywhere else), used by every layer; the cap Home scrolls under covers the band in the menu's own background. `ios-pwa` is set in index.html before the first paint. Home's gaps are 4px tighter so its last row stays put; Home now scrolls on an iPhone SE (its last row was cut off).
+- **Limits:** the SE gets 10px (its table has no more room; blur never measured there). Not removed, only kept off everything: dropping `black-translucent` might remove it and give back the 40px, but needs the icon deleted and re-added, and reports disagree for apps that scroll inside a fixed page like this one.
+- **Guard:** `node tools/top-blur-test.mjs [--shots dir] [--root .]`: 3 iPhone sizes, 10 screens, at rest and scrolled. 41 failures on v173, 0 now. `table-shots` now runs as the home-screen app (`--tab` for a browser tab): 0 breaks.
+
 ## 2026-12-25 Folding too much gets fresh spots, and a round of repairs (ROADMAP A Truth + F Face; CACHE v173)
 - **154 new practice spots** (679 -> 833): "folding too much" 46 -> 116, "calling too light" 46 -> 130 (the counter-example, so the answer is not always call). The over-fold set was the smallest for its price and ran out of unseen spots first. Built with the normal chain; `rebuild-all-data --check` passes. The old 679 keep their answers.
 - **D21 restored:** the 2026-12-20 re-price had dropped the "depends on the table" marks from the drills, so spots whose answer turns on who sits there were moving the Table Rating. 298 of 833 are marked, and marked spots never move it (`rateSkip`). `data-invariant-test` now fails if the marks are missing or were made for other spots (`tools/lib/rated-dep.js`).

@@ -24,6 +24,7 @@ async function run(look, table, seats, want, coach = 'always') {
   const p = await ctx.newPage(); p.setDefaultTimeout(5000);
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeCash');
+  if (!process.argv.includes('--tab')) await p.evaluate(() => document.documentElement.classList.add('ios-pwa')); // his iPhone home-screen app (top blur band); --tab = a browser tab
   await p.click('#modeCash'); await sleep(700);
   const sfx = coach === 'always' ? '' : '-' + coach, tag = `${look}-${seats}p${sfx}`, got = {}, viol = [];
   const shot = async (name) => { const f = `${look}-${seats}p${sfx}-${name}.png`; await p.screenshot({ path: path.join(out, f) }); return f; };

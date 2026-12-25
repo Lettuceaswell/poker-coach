@@ -3074,8 +3074,6 @@ import('./sync.js').then(m => m.start()).catch(() => {});
 import('./backup.js').then(m => m.watchMilestones()).catch(() => {});
 // Keep his play: ask the browser not to clear storage, and on an iPhone browser tab (where Safari can wipe a site's data after
 // about 7 days without a visit) suggest Add to Home Screen once, until he dismisses it or opens the installed app.
-// iPhone home-screen app: the layout viewport can stop short of the home-indicator strip; css extends full-screen layers under it
-try { if ((/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) document.documentElement.classList.add('ios-pwa'); } catch (e) { /* none */ }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { /* nothing */ }
 try {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

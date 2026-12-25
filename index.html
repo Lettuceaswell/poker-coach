@@ -18,6 +18,8 @@
 <link rel="icon" type="image/png" href="icons/icon-16.png" sizes="16x16">
 <link rel="icon" type="image/png" href="icons/icon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192">
+<script>/* iPhone home-screen app: marked before the first paint, so no screen draws inside iOS's top blur and then jumps (css: --top) */
+try { if ((/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) document.documentElement.classList.add('ios-pwa'); } catch (e) { /* none */ }</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
