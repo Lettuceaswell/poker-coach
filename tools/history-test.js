@@ -15,7 +15,7 @@ for (let d = 34; d >= 0; d--) for (let i = 0; i < 6; i++) { const r0 = r; r += 3
 const weeks = {}, mk = (k, per100, rr, rdd, beat, dAgo, off) => { const ids = CU.slice(off, off + 20).map(s => s.id);
   return { ids, answers: ids.map((id, i) => ({ id, key: 'fold', ok: i < k, lossBB: i < k ? 0 : +(per100 / 100 * 20 / (20 - k)).toFixed(2) })), stamp: { t: now - dAgo * DAY, k, n: 20, per100, best: 8, beat, r: rr, rd: rdd } }; };
 weeks['2027-W01'] = mk(7, 1100, 1330, 180, false, 28, 0); weeks['2027-W02'] = mk(10, 800, 1370, 140, true, 21, 20);
-weeks['2027-W03'] = mk(12, 620, 1430, 110, false, 14, 40); weeks['2027-W04'] = mk(14, 560, 1460, 90, false, 7, 60);
+weeks['2027-W03'] = mk(12, 390, 1450, 90, true, 14, 40); weeks['2027-W04'] = mk(14, 360, 1470, 80, true, 7, 60);
 const seed = `try{ localStorage.setItem('poker-coach-v1',JSON.stringify({settings:{table:'clubwpt',seats:8,speed:'fast',coach:'after'}}));
   localStorage.setItem('pc-rating-v1', ${JSON.stringify(JSON.stringify({ v: 1, table: { r, rd, vol: 0.06, n: log.length }, balanced: null, log }))});
   localStorage.setItem('pc-checkup-v1', ${JSON.stringify(JSON.stringify({ v: 1, weeks }))}); }catch(e){}`;
