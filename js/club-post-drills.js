@@ -17,7 +17,7 @@ import { dayOf } from './schedule.js';
 import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
 import { gradeOptions } from './br-view.js';
 import * as RT from './rating.js';
-import { STRATA, stratumOf, strataTargets } from './strata.js';
+import { STRATA, stratumOf, strataTargets, isFirm } from './strata.js';
 import { itemPolicies, stampRow } from './ledger.js';
 
 export const KEY = 'pc-club-post-sched-v1';
@@ -362,7 +362,7 @@ export function classOf(sp, key) {
 // spots over their answer stratum's share (when the top leak keeps one answer common) stay in the set as practice, unrated, so the
 // rated part never lets one button win. -> slots, changed in place (slot.rkind = 'drill')
 export function unrateOverStrata(slots) {
-  const live = () => slots.filter(x => x.kind === 'post' && !x.spot.close && !x.review && x.rkind !== 'drill');
+  const live = () => slots.filter(x => x.kind === 'post' && isFirm(x.spot) && !x.review && x.rkind !== 'drill');
   for (let guard = 0; guard < 40; guard++) { // drop the latest spot of the stratum furthest over its share of the rated spots
     const L = live(), c = {}; L.forEach(x => c[stratumOf(x.spot)] = (c[stratumOf(x.spot)] || 0) + 1);
     const over = Object.keys(c).map(k => [k, c[k] - Math.max(1, Math.ceil(STRATA[k] * L.length))]).filter(z => z[1] > 0).sort((p, q) => q[1] - p[1])[0];
@@ -384,7 +384,7 @@ export function unrateOverStrata(slots) {
 export function balanceStrata(slots, cand, topLeak = null) { // a top-leak spot is only swapped for another top-leak spot
   const post = slots.filter(x => x.kind === 'post'), have = {};
   const ids = new Set(post.map(x => x.spot.id)), spare = cand.filter(s => !ids.has(s.id));
-  for (const s of [...post.map(x => x.spot), ...spare.filter(z => !z.close)]) have[stratumOf(s)] = (have[stratumOf(s)] || 0) + 1; // only clear spots can be swapped in
+  for (const s of [...post.map(x => x.spot), ...spare.filter(isFirm)]) have[stratumOf(s)] = (have[stratumOf(s)] || 0) + 1; // only clear spots can be swapped in
   const tgt = strataTargets(post.length, have), cnt = () => { const c = {}; for (const x of post) c[stratumOf(x.spot)] = (c[stratumOf(x.spot)] || 0) + 1; return c; };
   for (let guard = 0; guard < 40; guard++) {
     const c = cnt(), over = Object.keys(STRATA).filter(k => (c[k] || 0) > tgt[k]), under = Object.keys(STRATA).filter(k => (c[k] || 0) < tgt[k]);
@@ -393,7 +393,7 @@ export function balanceStrata(slots, cand, topLeak = null) { // a top-leak spot 
     for (const pass of [0, 1, 2, 3]) { // same leak (same mw, any mw), then other leaks (top leak kept at >= half; same mw, any mw)
       for (const x of post) {
         if (x.review || !over.includes(stratumOf(x.spot))) continue;
-        const i = spare.findIndex(s => !s.close && under.includes(stratumOf(s)) && (pass > 1 ? !(topLeak && x.spot.leak === topLeak && s.leak !== topLeak && post.filter(y => y.spot.leak === topLeak).length - 1 <= Math.floor(post.length / 2)) : s.leak === x.spot.leak) && (pass % 2 === 1 || (s.nPlayers >= 3) === (x.spot.nPlayers >= 3)));
+        const i = spare.findIndex(s => isFirm(s) && under.includes(stratumOf(s)) && (pass > 1 ? !(topLeak && x.spot.leak === topLeak && s.leak !== topLeak && post.filter(y => y.spot.leak === topLeak).length - 1 <= Math.floor(post.length / 2)) : s.leak === x.spot.leak) && (pass % 2 === 1 || (s.nPlayers >= 3) === (x.spot.nPlayers >= 3)));
         if (i < 0) continue;
         const nw = spare.splice(i, 1)[0]; spare.push(x.spot); x.spot = nw; done = true; break;
       }

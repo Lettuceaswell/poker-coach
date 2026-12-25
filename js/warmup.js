@@ -4,6 +4,7 @@
 // Learning design: retrieval practice right before performance (Roediger & Karpicke 2006), interleaved leaks and streets
 // (Rohrer & Taylor 2007); the end card turns misses into implementation intentions ("if X, then Y", Gollwitzer 1999).
 
+import { isClear } from './strata.js';
 export const KEY = 'pc-warmup-v1';
 export const MINUTES = [3, 5, 8], DEF_MIN = 5, DEF_PACE = 20;
 export const TYPES = [
@@ -39,7 +40,7 @@ export function planWarmup({ table = 'clubwpt', types = [], minutes = DEF_MIN, s
   const rng = ctx.rng || Math.random, n = countFor(minutes, ctx.pace);
   const top = (ctx.leaks || []).slice(0, 2), due = new Set(ctx.due || []), check = new Set(ctx.checkup || []), shown = ctx.shown || {};
   const today = ctx.today ?? 0;
-  let pool = (ctx.spots || []).filter(sp => sp && Array.isArray(sp.opts) && sp.opts.some(o => o.key === sp.pick) && !sp.close && !check.has(sp.id) && matters(sp) > FLAT_BB);
+  let pool = (ctx.spots || []).filter(sp => sp && Array.isArray(sp.opts) && sp.opts.some(o => o.key === sp.pick) && isClear(sp) && !check.has(sp.id) && matters(sp) > FLAT_BB);
   const fresh = pool.filter(sp => !(sp.id in shown) || today - shown[sp.id] >= RECENT_DAYS || due.has(sp.id));
   if (fresh.length >= n) pool = fresh;
   const tmatch = (sp) => types.some(t => typeMatch(sp, t));

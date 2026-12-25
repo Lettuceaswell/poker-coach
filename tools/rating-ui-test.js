@@ -9,6 +9,7 @@
 import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs';
 import * as RU from '../js/rating-ui.js';
+import { isClear, isFirm } from '../js/strata.js';
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
 const part = arg('part', 'all'), shots = arg('shots', null);
 let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
@@ -20,9 +21,9 @@ if (part === 'all' || part === 'unit') {
   // placement
   const rd = R.drills, pl = RU.pickPlacement(D.spots, rd, { rng: RU.rngOf('t') });
   ok(pl.length === 15, `placement: 15 spots (${pl.length})`);
-  ok(pl.every(s => !s.close && rd[s.id]), 'placement: rated, never close');
+  ok(pl.every(s => isClear(s) && rd[s.id]), 'placement: rated, never close');
   { // quintiles by rank in the rated pool (ratings tie a lot: 79 spots sit at 925), as pickPlacement bins them
-    const rated = D.spots.filter(s => !s.close && rd[s.id] && s.opts.some(o => o.key === s.pick)).sort((a, b) => rd[a.id].r - rd[b.id].r), pos = new Map(rated.map((s, i) => [s.id, i]));
+    const rated = D.spots.filter(s => isClear(s) && rd[s.id] && s.opts.some(o => o.key === s.pick)).sort((a, b) => rd[a.id].r - rd[b.id].r), pos = new Map(rated.map((s, i) => [s.id, i]));
     const per = [0, 0, 0, 0, 0]; pl.forEach(s => per[Math.min(4, Math.floor(5 * pos.get(s.id) / rated.length))]++);
     ok(per.every(n => n >= 1 && n <= 5), `placement: spread over every quintile of the drill ratings (${per.join('/')}; ratings ${Math.min(...pl.map(s => rd[s.id].r))}-${Math.max(...pl.map(s => rd[s.id].r))})`); }
   { const mw = pl.filter(s => s.nPlayers >= 3).length; ok(mw >= 4 && mw <= 11, `placement: heads-up and multiway mixed (${mw} multiway of 15)`); }
@@ -32,13 +33,13 @@ if (part === 'all' || part === 'unit') {
   const ck = C.spots, wk1 = '2026-W51', wk2 = '2026-W52';
   const a = RU.pickCheckup(ck, wk1), a2 = RU.pickCheckup(ck, wk1);
   ok(a.length === 20 && a.map(s => s.id).join() === a2.map(s => s.id).join(), `check-up: 20 spots, fixed per week (${a.length})`);
-  ok(a.every(s => !s.close) && a.filter(s => s.street === 'river').length >= 3, `check-up: never close, >= 3 rivers (${a.filter(s => s.street === 'river').length})`);
-  { const pool = ck.filter(s => !s.close), by = (x) => { const o = {}; x.forEach(s => o[s.leak] = (o[s.leak] || 0) + 1); return o; }, P = by(pool), A = by(a);
+  ok(a.every(s => isClear(s)) && a.filter(s => s.street === 'river').length >= 3, `check-up: never close, >= 3 rivers (${a.filter(s => s.street === 'river').length})`);
+  { const pool = ck.filter(s => isClear(s)), by = (x) => { const o = {}; x.forEach(s => o[s.leak] = (o[s.leak] || 0) + 1); return o; }, P = by(pool), A = by(a);
     const worst = Math.max(...Object.keys(P).map(k => Math.abs((A[k] || 0) - 20 * P[k] / pool.length)));
     ok(worst <= 2.5, `check-up: leak mix follows the pool (max off by ${worst.toFixed(1)} spots: ${JSON.stringify(A)})`); }
   const st = { weeks: { [wk1]: { ids: a.map(s => s.id), answers: [] } } }, b = RU.pickCheckup(ck, wk2, st);
   ok(b.length === 20 && !b.some(s => st.weeks[wk1].ids.includes(s.id)), 'check-up: next week, no spot from an earlier week');
-  { const pool = ck.filter(s => !s.close).length, w3 = { weeks: { ...st.weeks, [wk2]: { ids: b.map(s => s.id), answers: [] } } }, c = RU.pickCheckup(ck, '2026-W53', w3);
+  { const pool = ck.filter(s => isClear(s)).length, w3 = { weeks: { ...st.weeks, [wk2]: { ids: b.map(s => s.id), answers: [] } } }, c = RU.pickCheckup(ck, '2026-W53', w3);
     const fresh = c.filter(s => !w3.weeks[wk1].ids.includes(s.id) && !w3.weeks[wk2].ids.includes(s.id)).length;
     ok(c.length === 20 && fresh === Math.min(20, pool - 40), `check-up: pool of ${pool} runs out in week 3 -> ${fresh} new + ${20 - fresh} reused`); }
   ok(RU.isoWeek(Date.UTC(2026, 11, 14, 12)) === '2026-W51' && RU.isoWeek(Date.UTC(2027, 0, 1, 12)) === '2026-W53' && RU.isoWeek(Date.UTC(2027, 0, 4, 12)) === '2027-W01', 'ISO weeks');
@@ -61,7 +62,7 @@ if (part === 'all' || part === 'unit') {
   // the Today plan: its rated spots keep to the answer strata; over-share spots (a top leak with one common answer) are unrated practice
   { const PD = await import('../js/club-post-drills.js'), { strataTargets, stratumOf, STRATA } = await import('../js/strata.js');
     let sets = 0; const all = [], LG = await import('../js/ledger.js');
-    for (let k = 0; k < 20; k++) { const pl = PD.planDay(D.spots, { topLeak: 'club-post-thin-value', n: 12, rng: RU.rngOf('today' + k), day: 20000 + k }), post = pl.slots.filter(x => x.kind === 'post' && !x.spot.close && x.rkind !== 'drill' && !x.review);
+    for (let k = 0; k < 20; k++) { const pl = PD.planDay(D.spots, { topLeak: 'club-post-thin-value', n: 12, rng: RU.rngOf('today' + k), day: 20000 + k }), post = pl.slots.filter(x => x.kind === 'post' && isFirm(x.spot) && x.rkind !== 'drill' && !x.review);
       all.push(...post.map(x => x.spot));
       sets++; }
     const P = all.map(s => LG.itemPolicies(s)), btn = Object.keys(P[0] || {}).map(b => [b, P.filter(q => q[b]).length / all.length]), worstBtn = Math.max(...btn.map(x => x[1]));

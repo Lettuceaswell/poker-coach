@@ -9,11 +9,11 @@
 import fs from 'node:fs';
 globalThis.localStorage = { s: {}, getItem(k) { return this.s[k] ?? null; }, setItem(k, v) { this.s[k] = String(v); }, removeItem(k) { delete this.s[k]; }, key(i) { return Object.keys(this.s)[i] ?? null; }, get length() { return Object.keys(this.s).length; } };
 const { gradeOptions } = await import('../../../js/br-view.js'), RT = await import('../../../js/rating.js'), RU = await import('../../../js/rating-ui.js');
-const { stampWeek, passed, EXAMS } = await import('../../../js/exams.js'), { STRATA, stratumOf } = await import('../../../js/strata.js'), { rateSkip } = await import('../../../js/club-post-drills.js');
+const { stampWeek, passed, EXAMS } = await import('../../../js/exams.js'), { STRATA, stratumOf, isFirm } = await import('../../../js/strata.js'), { rateSkip } = await import('../../../js/club-post-drills.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const DAYS = +arg('--days', 84), RUNS = +arg('--runs', 40);
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), SR = read('data/spot-ratings.json').sets;
-const DR = read('data/postflop-club-drills.json').spots.filter(s => SR.drills[s.id] && !s.close && !s.tableDep), CU = read('data/checkup-spots.json').spots;
+const DR = read('data/postflop-club-drills.json').spots.filter(s => SR.drills[s.id] && isFirm(s)), CU = read('data/checkup-spots.json').spots;
 let seed = 1; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 function habit(sp, which) {
   const ks = sp.opts.map(o => o.key), facing = ks.includes('fold'), agg = ks.filter(k => /^(bet|raise)/.test(k)).sort((a, b) => parseFloat(a.split(':')[1]) - parseFloat(b.split(':')[1]));

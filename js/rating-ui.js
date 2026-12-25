@@ -22,10 +22,10 @@ export const spotLineHTML = (sr, p) => (sr && Number.isFinite(sr.r) && p ? `<p c
 // ---- seeded pieces ----
 export function rngOf(seed) { let s = 0; for (const ch of String(seed)) s = (Math.imul(s, 31) + ch.charCodeAt(0)) >>> 0; s = s || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 const shuffle = (a, rng) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const usable = (sp) => sp && Array.isArray(sp.opts) && sp.opts.some(o => o.key === sp.pick) && !sp.close && !sp.tableDep; // D21: a "depends on the table" spot is never a rated test
+const usable = (sp) => sp && Array.isArray(sp.opts) && sp.opts.some(o => o.key === sp.pick) && isFirm(sp); // D21: a "depends on the table" spot is never a rated test
 
 // ---- answer strata: js/strata.js (shared with the Today plan) ----
-import { STRATA, stratumOf, strataTargets } from './strata.js';
+import { STRATA, stratumOf, strataTargets, isFirm } from './strata.js';
 export { STRATA, stratumOf, strataTargets };
 // a spot where only one button is right tells more than one where two are (check spots: check/fold and check/call both are)
 const onlyOne = (sp) => { try { return Object.values(itemPolicies(sp)).reduce((a, b) => a + b, 0) <= 1; } catch { return true; } };

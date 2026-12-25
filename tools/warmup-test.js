@@ -5,6 +5,7 @@
 import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
 import fs from 'node:fs';
 import * as WU from '../js/warmup.js';
+import { isClear } from '../js/strata.js';
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
 const part = arg('part', 'all'), shots = arg('shots', null);
 let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
@@ -19,7 +20,7 @@ if (part === 'all' || part === 'unit') {
     ok(p.length === want, `count: ${m} min at ${pace || 'default'} s/spot -> ${p.length} (want ${want})`);
   }
   const p0 = WU.planWarmup({ minutes: 8 }, base);
-  ok(p0.every(s => !s.close && WU.matters(s) > WU.FLAT_BB), `no flat or close spots (${p0.length} spots, min BB at stake ${Math.min(...p0.map(WU.matters)).toFixed(2)})`);
+  ok(p0.every(s => isClear(s) && WU.matters(s) > WU.FLAT_BB), `no flat or close spots (${p0.length} spots, min BB at stake ${Math.min(...p0.map(WU.matters)).toFixed(2)})`);
   ok(p0.some(s => s.street === 'river'), 'at least one river spot');
   { let run = 1, maxRun = 1; for (let i = 1; i < p0.length; i++) { run = p0[i].leak === p0[i - 1].leak ? run + 1 : 1; maxRun = Math.max(maxRun, run); } ok(maxRun <= 2, `at most 2 in a row of one leak (max ${maxRun})`); }
   ok(new Set(p0.map(s => s.id)).size === p0.length, 'no spot twice');
@@ -30,7 +31,7 @@ if (part === 'all' || part === 'unit') {
     const share = (x) => x.filter(s => L.includes(s.leak)).length / x.length;
     ok(share(p) >= 0.5 && share(p) > share(q), `top 2 leaks weigh most: ${(100 * share(p)).toFixed(0)}% of the set vs ${(100 * share(q)).toFixed(0)}% with no leaks`); }
   // due spots come in
-  { const due = spots.filter(s => !s.close && WU.matters(s) > 0.5 && s.leak === 'club-post-thin-value').slice(0, 3).map(s => s.id); const p = WU.planWarmup({ minutes: 5 }, { ...base, due });
+  { const due = spots.filter(s => isClear(s) && WU.matters(s) > 0.5 && s.leak === 'club-post-thin-value').slice(0, 3).map(s => s.id); const p = WU.planWarmup({ minutes: 5 }, { ...base, due });
     ok(due.filter(id => p.some(s => s.id === id)).length >= 2, `due misses weigh up (${due.filter(id => p.some(s => s.id === id)).length} of 3 due in the set)`); }
   // the table size he picks (Levi 2026-12-14: game, players, stakes; never the opponents): full tables lean multiway
   { const mw = (x) => x.filter(s => s.nPlayers >= 3).length / x.length, p9 = WU.planWarmup({ minutes: 8, seats: 9 }, base), p6 = WU.planWarmup({ minutes: 8, seats: 6 }, base);
