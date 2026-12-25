@@ -182,6 +182,7 @@ export function actionText(d) {
 export const bbText = (x) => `${x.toFixed(1)} BB`;
 // one line for a replay row / review card: the price where a real BB value exists, "no BB price" otherwise (B-046 c)
 export function costLineHTML(d) {
+  if (d.br && d.br.dep) return ''; // "Depends on the table" has no firm price
   const g = gradeOf(d);
   const part = (k, gr) => gr ? `<span class="ah-cost" data-kind="${k}"><em class="alab">${k === 'table' ? 'vs this table' : 'Balanced'}</em> ${gr.bb != null ? (gr.bb > 0 ? `cost ${bbText(gr.bb)}` : 'cost 0 BB') : 'no BB price'}</span>` : '';
   const html = part('table', g.table) + part('balanced', g.balanced);

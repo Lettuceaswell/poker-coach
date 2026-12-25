@@ -2322,7 +2322,7 @@ function stepVerdictHTML(d) {
 }
 function stepCostHTML(d) {
   const g = AH.gradeOf(d), x = g.table || g.balanced;
-  if (!x || x.bb == null) return '';
+  if (!x || x.bb == null || (d.br && d.br.dep)) return ''; // "Depends on the table" has no firm price
   /* playtest note 5: red BB is for his mistakes only; a right move gets only green */
   if (AH.isMistake(d) && x.bb > 0.05) return `<b class="rstep-cost loss" data-step-cost="${x.bb}">−${x.bb.toFixed(1)} BB</b>`;
   return x.bb > 0.05 ? `<b class="rstep-cost fine" data-step-cost="${x.bb}">−${x.bb.toFixed(1)} BB</b>` : '<b class="rstep-cost ok" data-step-cost="0">✓ Right</b>';

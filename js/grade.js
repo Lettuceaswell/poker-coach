@@ -235,7 +235,7 @@ export function interpolateValue(points, to) {
 // -> { table: G | null, balanced: G | null }. Old records keep their stored loss; their old words are never shown.
 // D21 on his own hands (regrade.js): the model calls it a mistake, but at a table a bit tighter or looser his play is as good
 export const DEP_WORD = 'Depends on the table';
-export const depNote = (pool) => `if your players ${pool === 'tight' ? 'fold' : 'call'} more than most, your play is as good`;
+export const depNote = (pool) => `If your players ${pool === 'tight' ? 'fold' : 'call'} more than most, your play is just as good.`;
 export function recordGrade(d) {
   if (!d) return { table: null, balanced: null };
   let table = null, balanced = null;
