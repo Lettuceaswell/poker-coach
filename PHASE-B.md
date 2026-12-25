@@ -36,6 +36,7 @@ Home shows "Table Rating N ±RD · Stage k · next: <exam>", every number from t
 ## Climb gauge v9: proposed stage exams (2026-12-14, NOT frozen: needs Levi's go)
 `node tools/score/v9/climb.js --runs 30 --balanced` (simulated learners, real rating code, real spots, policy-balanced serving):
 - **Stage 1 Floor:** one weekly check-up where he beats every one-button play on the same 20 spots.
+*(Marks raised 2026-12-25, v174, with Levi's go: gauge `tools/score/v22-exams`. Stage 2: 400 BB per 100. Stage 3: 250. Both weeks must also beat every one-button play. The rating marks stay.)*
 - **Stage 2 Not losing:** Table Rating >= 1450 and two check-ups in a row costing <= 650 BB per 100 decisions.
 - **Stage 3 Crushing the loose table:** Table Rating >= 1575 with its band (±) <= 160, and two check-ups in a row <= 500.
 Result (30 runs x 60 days): improver S1 100% (day ~24), S2 90% (~43), S3 67% (~50). Stuck learner, habits-only, every one-button
