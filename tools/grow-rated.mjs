@@ -4,11 +4,11 @@
 // tools/mark-rated-dep.mjs), and a hand on a board neither set holds yet. Tests (data/checkup-spots.json) are held out: a spot goes there or
 // to the drills, never both, dealt by the right button. Tests get enough of each button for
 // --weeks weekly tests (never more than TEST_MAX of the new ones), spread over the leaks. A rated day and a test use fold / call / bet .3 each and
-// check .1 (js/strata.js), so spare folds and checks in the drills are dropped, keeping the leaks with the fewest spots.
+// check .1 (js/strata.js), so drills beyond SPARE x the scarcest button are dropped, keeping the leaks with the fewest spots.
 // Then run: heal/bake-reasons.js, reasons-v2/withhold-shallow.mjs, mark-rated-dep.mjs, rate-spots.js, heal/rebuild-all-data.js --check.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { fork } from 'child_process';
 import { MODEL } from '../js/model.js'; import { stratumOf, isClear, isFirm, STRATA } from '../js/strata.js';
-const SELF = fileURLToPath(import.meta.url), ROOT = path.resolve(path.dirname(SELF), '..'), TEST_MAX = 0.45, SPARE = 1.5, TEST_N = 20;
+const SELF = fileURLToPath(import.meta.url), ROOT = path.resolve(path.dirname(SELF), '..'), TEST_MAX = 0.45, SPARE = 1.2, TEST_N = 20;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, fam = (k) => String(k).split(':')[0];
 if (process.argv[2] === 'worker') {
   const { brAnswer } = await import('../js/postflop/poolbr.js');
@@ -31,7 +31,7 @@ if (process.argv[2] === 'worker') {
   for (const st of K) { const xs = keep.filter(s => stratumOf(s) === st), n = Math.max(0, Math.min(Math.round(TEST_MAX * xs.length), Math.round(STRATA[st] * TEST_N * +arg('--weeks', 16)) - nOf(C.spots, st)));
     const t = new Set(spread(xs, n, [...C.spots, ...test])); test.push(...t); drill.push(...xs.filter(s => !t.has(s))); }
   const rare = Math.min(nOf([...D.spots, ...drill], 'call'), nOf([...D.spots, ...drill], 'agg')) / 0.3;
-  for (const st of ['fold', 'check']) { const xs = drill.filter(s => stratumOf(s) === st), rest = drill.filter(s => stratumOf(s) !== st), t = spread(xs, Math.max(0, Math.round(SPARE * rare * STRATA[st]) - nOf(D.spots, st)), [...D.spots, ...rest]); count.spare += xs.length - t.length; drill = rest.concat(t); }
+  for (const st of K) { const xs = drill.filter(s => stratumOf(s) === st), rest = drill.filter(s => stratumOf(s) !== st), t = spread(xs, Math.max(0, Math.round(SPARE * rare * STRATA[st]) - nOf(D.spots, st)), [...D.spots, ...rest]); count.spare += xs.length - t.length; drill = rest.concat(t); }
   const by = (xs, f) => { const o = {}; for (const x of xs) o[f(x)] = (o[f(x)] || 0) + 1; return o; };
   for (const [name, F, file, add] of [['tests', C, CU, test], ['drills', D, DR, drill]]) {
     const was = F.spots.filter(isFirm), now = was.concat(add);
