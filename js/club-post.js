@@ -74,7 +74,7 @@ export function decorate(rec, ctx) {
   rec.answerKind = 'table';
   const r1 = (x) => +x.toFixed(3);
   const g = gradeOptions(pk, ch, rec.pot); // the shared rule (br-view.js): the CHOSEN option vs the pick, Fine bar by the pot
-  rec.br = { pick: pk.key, chosen: ch.key, chosenBB: r1(ch.bb), bestBB: r1(Math.max(...o.map(x => x.bb))), lossBB: r1(pk.bb - ch.bb), close: g.close, tier: g.tier, ...(rec.pot > 0 ? { pot: +(+rec.pot).toFixed(1) } : {}) };
+  rec.br = { pick: pk.key, chosen: ch.key, chosenBB: r1(ch.bb), bestBB: r1(Math.max(...o.map(x => x.bb))), lossBB: r1(pk.bb - ch.bb), close: g.close, tier: g.tier, ...(g.costHi != null ? { costLo: g.costLo, costHi: g.costHi } : {}), ...(rec.pot > 0 ? { pot: +(+rec.pot).toFixed(1) } : {}) };
   return enrich(rec, ctx.br, ctx);
 }
 // Add the fields the classifier reads to a record that already has rec.br {pick, chosen, ...} (app.js builds the core; tests use decorate()).

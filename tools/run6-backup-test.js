@@ -9,13 +9,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + 
 class Mem { constructor() { this.m = new Map(); } get length() { return this.m.size; } key(i) { return [...this.m.keys()][i] ?? null; } getItem(k) { return this.m.has(k) ? this.m.get(k) : null; } setItem(k, v) { this.m.set(k, String(v)); } removeItem(k) { this.m.delete(k); } clear() { this.m.clear(); } }
 // ---- unit ----
 const big = 'x'.repeat(2e6), uni = 'é日本語😀\u0000\ud800 "q" \\n\n';
-const a = new Mem(); a.setItem('poker-coach-v1', '{"v":2}'); a.setItem('pc-new-v1', uni); a.setItem('big', big); a.setItem('empty', '');
+const a = new Mem(); a.setItem('poker-coach-v1', '{"v":2}'); a.setItem('pc-new-v1', uni); a.setItem('pc-big', big); a.setItem('pc-empty', ''); a.setItem('honey:sdk', 'x');
 const bk = makeBackup(a, new Date('2026-12-01T00:00:00Z'));
 ok(bk.app === 'poker-coach' && bk.backupVersion === 1 && bk.createdAt === '2026-12-01T00:00:00.000Z', 'header fields');
-ok(Object.keys(bk.stores).sort().join() === 'big,empty,pc-new-v1,poker-coach-v1', 'every key included');
-const b = new Mem(); b.setItem('junk', '1');
+ok(Object.keys(bk.stores).sort().join() === 'pc-big,pc-empty,pc-new-v1,poker-coach-v1', 'every app key included, no other page\'s');
+const b = new Mem(); b.setItem('pc-junk', '1'); b.setItem('honey:sdk', 'x');
 const r = applyBackup(b, JSON.parse(JSON.stringify(bk)));
-ok(r.ok && b.length === 4 && b.getItem('junk') === null && [...a.m].every(([k, v]) => b.getItem(k) === v), 'round trip string-equal (unicode, 2MB, empty), old keys replaced');
+ok(r.ok && b.length === 5 && b.getItem('pc-junk') === null && [...a.m].every(([k, v]) => b.getItem(k) === v), 'round trip string-equal (unicode, 2MB, empty), old keys replaced, another page\'s key left alone');
 for (const [n, o] of [['null', null], ['array', []], ['foreign app', { ...bk, app: 'x' }], ['version 2', { ...bk, backupVersion: 2 }], ['no stores', { app: 'poker-coach', backupVersion: 1 }], ['non-string value', { ...bk, stores: { a: 1 } }], ['empty stores', { ...bk, stores: {} }]]) {
   const c = new Mem(); c.setItem('keep', 'me'); const x = applyBackup(c, o);
   ok(!x.ok && x.reason && c.length === 1 && c.getItem('keep') === 'me', `refused, untouched: ${n}`);
@@ -106,13 +106,16 @@ await p.evaluate(() => { localStorage.clear(); localStorage.setItem('poker-coach
   if (await p.isVisible('#restoreNo')) await p.click('#restoreNo');
   const d = await dump(); delete d['pc-backup-v1']; delete before['pc-backup-v1']; ok(JSON.stringify(d) === JSON.stringify(before), 'B-001 club-only device: cancel keeps the ClubWPT hands'); }
 // clear, restore
-await p.evaluate(() => { localStorage.clear(); localStorage.setItem('stray', '1'); });
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem('pc-road-seen-v1', '{"r":1}'); localStorage.setItem('stray', '1'); });
 await p.screenshot({ path: path.join(shots, 'confirm.png') });
 // empty device: no confirm, restores at once (nothing to lose); the cancel case above covers the confirm with data present
 await Promise.all([p.waitForEvent('load'), p.setInputFiles('#restoreFile', file)]); await p.waitForSelector('#menuSettings'); await sleep(500);
 const after = await dump();
+// the app stamps the session start (session.t0) when it opens with none: not a restore difference
+for (const o of [live, after]) { const j = JSON.parse(o['poker-coach-v1']); if (j.session) j.session.t0 = 0; o['poker-coach-v1'] = JSON.stringify(j); }
+{ const df = Object.keys(live).filter(k => after[k] !== live[k]); if (df.length) console.log('      differs:', df.map(k => `${k} ${String(live[k]).slice(0, 90)} -> ${String(after[k]).slice(0, 90)}`).join(' | ')); }
 ok(Object.keys(live).every(k => after[k] === live[k]) && !('pc-backup-v1' in after), 'restore: every key string-equal after reload');
-ok(after.stray === undefined, 'restore replaced the stray key');
+ok(after['pc-road-seen-v1'] !== '{"r":1}' && after.stray === '1', 'restore replaced the old app key and left another page\'s key alone');
 ok(/Restored 1 6-max hand, 3 drill answers from the backup of /.test(await p.textContent('.boot-note').catch(() => '')), 'B-053 after the reload a note says what came back and from when');
 await p.screenshot({ path: path.join(shots, 'restored-note.png') });
 ok(errs.length === 0, 'no page errors ' + errs.join('|'));

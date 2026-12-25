@@ -1,13 +1,15 @@
 // "Back up my play" / Restore. Pure helpers (node-testable) + the "Your data" panel.
-// A backup is one JSON file holding the raw string of EVERY localStorage key on this origin,
-// so no key list or prefix can miss a store added later.
+// A backup is one JSON file holding the raw string of every localStorage key the app writes (prefixes pc-, poker-coach-, pf-), so a store
+// added later can never be missed. Keys of anything else on this origin (browser extensions, other pages) are never copied, sent or wiped.
 export const APP = 'poker-coach';
 export const VERSION = 1;
 export const META_KEY = 'pc-backup-v1'; // {last: ISO time of the last backup}
 export const SYNC_KEY = 'pc-sync-v1'; // sign-in + sync state (js/sync.js)
 // keys that belong to this device, not to his play: never in a backup or a synced copy, never wiped by a restore or pull
-export const DEVICE_KEYS = [META_KEY, SYNC_KEY, 'pc-sync-show', 'pc-a2hs-v1'];
-const isDeviceKey = (k) => DEVICE_KEYS.includes(k);
+// pc-console-v1 = the desktop console's own per-visit notes: painting Home writes it, so it must never look like play or a change to sync
+export const DEVICE_KEYS = [META_KEY, SYNC_KEY, 'pc-sync-show', 'pc-a2hs-v1', 'pc-console-v1'];
+const appKey = (k) => /^(pc-|poker-coach-|pf-)/.test(k);
+export const isDeviceKey = (k) => DEVICE_KEYS.includes(k) || !appKey(k); // stays on this device
 
 const keysOf = (st) => { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); return ks; };
 
@@ -45,7 +47,6 @@ export const PLAY_STORES = {
   'pc-roster-v1': () => false, // the saved regulars (js/roster.js): table cast, not his play
   'pf-drill-q': (o) => (isObj(o) ? num(o.n) || n0(o.q) : !!o),
 };
-const appKey = (k) => /^(pc-|poker-coach-|pf-)/.test(k);
 // true when this one store holds play; an unreadable store counts (better to ask than to overwrite it)
 export function storeHasPlay(k, raw) {
   if (isDeviceKey(k) || PREF_KEYS.includes(k) || !appKey(k) || raw == null || raw === '') return false;

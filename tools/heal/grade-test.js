@@ -24,10 +24,15 @@ const T = [
   ['0.4 BB under the pick', [o('bet:6', 3), o('check', 2.6), o('fold', -2)], 'bet:6', 'check', 0, 20, 'Fine', 0.4],
   ['5 BB under the pick', [o('bet:6', 3), o('check', 2.6), o('fold', -2)], 'bet:6', 'fold', 0, 20, 'Mistake', 5],
   ['B-109: 0.8 BB never red (tiny pot)', [o('check', 1), o('fold', 0.2)], 'check', 'fold', 0, 3.5, 'Fine', 0.8],
-  ['B-109: 2.5 BB lost in a 3.5 BB pot is a Mistake', [o('call', 2.5, 3), o('fold', 0, 0.1)], 'call', 'fold', 0, 3.5, 'Mistake', 2.5],
+  ['B-109: 2.5 BB lost in a 3.5 BB pot is a Mistake', [o('call', 2.5), o('fold', 0, 0.1)], 'call', 'fold', 0, 3.5, 'Mistake', 2.5],
+  // D24 (v132): the same three losses with ranges that reach each other are not provable, so they are amber, never red; from 3 BB lost they are red however wide
+  ['D24: 2.5 BB, ranges overlap', [o('call', 2.5, 3), o('fold', 0, 0.1)], 'call', 'fold', 0, 3.5, 'Too close to call', 2.5],
+  ['D24: 1.2 BB in pot 6, ranges overlap', [o('check', 2.2, 2), o('fold', 1.0)], 'check', 'fold', 0, 6, 'Too close to call', 1.2],
+  ['D24: 1.6 BB in pot 100, ranges overlap', [o('check', 2.6, 5), o('fold', 1.0)], 'check', 'fold', 0, 100, 'Too close to call', 1.6],
+  ['D24 cap (B-004 a): 3.2 BB is a Mistake even when they overlap', [o('call', 3.2, 6), o('fold', 0, 0.1)], 'call', 'fold', 0, 3.5, 'Mistake', 3.2],
   ['pot 12: 1.2 BB is Fine', [o('check', 2.2, 2), o('fold', 1.0)], 'check', 'fold', 0, 12, 'Fine', 1.2],
-  ['pot 6: 1.2 BB is a Mistake', [o('check', 2.2, 2), o('fold', 1.0)], 'check', 'fold', 0, 6, 'Mistake', 1.2],
-  ['pot 100: 1.6 BB is a Mistake (ceiling 1.5)', [o('check', 2.6, 5), o('fold', 1.0)], 'check', 'fold', 0, 100, 'Mistake', 1.6],
+  ['pot 6: 1.2 BB is a Mistake', [o('check', 2.2), o('fold', 1.0)], 'check', 'fold', 0, 6, 'Mistake', 1.2],
+  ['pot 100: 1.6 BB is a Mistake (ceiling 1.5)', [o('check', 2.6, 0.7), o('fold', 1.0)], 'check', 'fold', 0, 100, 'Mistake', 1.6],
   ['B-167: 0.04 BB is no loss', [o('check', 1.04), o('fold', 1.0)], 'check', 'fold', 0, 10, 'Best', 0],
   ['B-004 R3: 2/3-pot vs pot bet, 0.8 BB: Fine, not WRONG SIZE', [o('bet:20', 5), o('bet:13.2', 4.2), o('check', 1)], 'bet:20', 'raise', 13.2, 20, 'Fine', 0.8],
   ['size alone costs 6.6 BB: Mistake: size', [o('bet:20', 9), o('bet:13.2', 2.4), o('check', 1)], 'bet:20', 'raise', 13.2, 20, 'Mistake: size', 6.6],
@@ -41,11 +46,11 @@ for (const [name, options, pick, type, to, pot, word, bb] of T) {
   const pk = options.find(x => x.key === pick), ch = options.find(x => x.key === g.chosen);
   const go = gradeOptions(pk, ch, pot);
   const [lab, cls] = gradeWord(g);
-  const rec = { pot, br: { pick, chosen: g.chosen, lossBB: g.lossBB, pot, chosenHi: ch.hi, pickLo: pk.lo } };
+  const rec = { pot, br: { pick, chosen: g.chosen, lossBB: g.lossBB, pot, chosenHi: ch.hi, pickLo: pk.lo, close: g.tier === 'close', costLo: g.costLo, costHi: g.costHi } };
   const rg = G.recordGrade(rec).table;
-  ok(go.word === g.word && lab === g.label && rg.word === g.word && rg.label === g.label && tierLabel(go.tier, go.lossBB, g.sizeOnly, pot)[0] === g.label && cls === G.CLS[rg.tier], `${name}: gradeOptions / gradeWord / recordGrade / tierLabel agree ("${lab}")`);
+  ok(go.word === g.word && lab === g.label && rg.word === g.word && rg.label === g.label && (g.tier === 'close' ? tierLabel(go.tier, go.lossBB, g.sizeOnly, pot)[1] === g.cls : tierLabel(go.tier, go.lossBB, g.sizeOnly, pot)[0] === g.label) && cls === G.CLS[rg.tier], `${name}: gradeOptions / gradeWord / recordGrade / tierLabel agree ("${lab}")`);
   if (pot <= 10) { // the leak record and the Ladder judge get no pot (old signatures): they agree wherever the bar is the 1 BB floor
-    ok(isMistake(rec) === (g.tier === 'mistake') && judge({ opts: options, pick }, g.chosen).mistake === (g.tier === 'mistake') && (tierOf(g.chosen === pick, g.lossBB, true) === 'mistake') === (g.tier === 'mistake'), `${name}: leak isMistake, Ladder judge, tierOf agree`);
+    ok(isMistake(rec) === (g.tier === 'mistake') && judge({ opts: options, pick }, g.chosen).mistake === (g.tier === 'mistake') && (tierOf(g.chosen === pick, g.lossBB, g.tier === 'close') === 'mistake') === (g.tier === 'mistake'), `${name}: leak isMistake, Ladder judge, tierOf agree`);
   }
   if (g.tier === 'mistake') ok(new RegExp(`−${bb.toFixed(1)} BB$`).test(g.label), `${name}: a Mistake always carries -N BB ("${g.label}")`);
 }
@@ -151,10 +156,10 @@ for (const pot of [3, 8, 14, 40]) {
   const sh = tablePanelHTML({ brState: 'ready', br: soft, way: 2 });
   ok(sh.indexOf('data-opt="bet:6"') < sh.indexOf('data-opt="check"'), 'B-117: a safer pick never sits below the check row');
   for (const l of [...labels, ...['best', 'good', 'close', 'mistake', 'rare'].map(t => tierLabel(t, 0.02)[0]), ...['good', 'close', 'mistake'].map(t => tierLabel(t, 2.5)[0])]) {
-    if (/−0\.0|-0\.0|\bclose\b|Good|Rare|Wrong size|Size,/i.test(l)) { ok(false, `bad label "${l}"`); break; }
+    if (/−0\.0|-0\.0|\bclose\b(?! to call)|Good|Rare|Wrong size|Size,/i.test(l)) { ok(false, `bad label "${l}"`); break; }
   }
   ok(true, `${labels.length} labels scanned: no "close", "-0.0", Good, Rare, Wrong size`);
-  ok(G.recordGrade({ br: { pick: 'bet:6', chosen: 'check', lossBB: 1.4, tier: 'close', close: true }, grade: 'Close, costs ~1.4 BB', gcls: 'y' }).table.label === 'Mistake −1.4 BB', 'an old stored "Close" record re-reads on the new scale');
+  ok(G.recordGrade({ br: { pick: 'bet:6', chosen: 'check', lossBB: 1.4, tier: 'close', close: true }, grade: 'Close, costs ~1.4 BB', gcls: 'y' }).table.word === 'Too close to call', 'an old stored "Close" record re-reads on the new scale (D24: its ranges overlapped, so amber)');
   ok(G.wordFromStored('Rare', 'y')[0] === 'Fine' && G.wordFromStored('Wrong size', 'r')[0] === 'Mistake', 'old stored words map onto the four words');
 }
 

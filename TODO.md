@@ -2,6 +2,9 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
+## Now: after v173 (2026-12-25)
+- **The exam bars look too easy:** a stage passes at 6.5 / 5 BB lost per decision, far looser than real play here. The marks are frozen, so this needs a gauge re-run and Levi's go.
+
 ## Now: after v171 (swarm round 5 fixes, 2026-12-22)
 - Next for "it lets him off": (1) price multiway bets and raises the gate still withholds (6 of the 9 ungraded in the 80-hand run); (2) grade open limps from the table chart's limp column.
 - B-300: 61% of facing-a-bet drills read the bettor as a maniac. Needs pool data before any change.
@@ -10,7 +13,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 ## Now: Phase A, Truth: his own hands (gauge tools/score/v19-realhands, 2026-12-22, v169)
 - ~~Audit his synced hands; pool the live answer over six draws~~: shipped (LOG).
 - Next, biggest first: ~~(1) re-grade his stored flop/turn mistakes~~ shipped v172 (LOG); (2) show DEPENDS mistakes (6 of 42) as "depends on who you play" instead of red; (3) missed real mistakes are still about 15% (the "too close" zone); (4) the faster flop solver, LIBRARY-V3.md lever 2.
-- **Next for preflop (D6, 2026-12-22): build the ClubWPT first-in chart by playing hands out.** `tools/pfreal/playout.mjs` gives the worth of opening a hand vs the bots; run it seat by seat over every borderline hand, including ones the shipped chart folds (it may be too tight too) and the withheld BTN/SB. Needs a faster coach pick after the flop first: today 3 hands a second. Then ship it together with the Balanced candidate (passes P1-P5), re-solve the flop library and rebuild floor items + rules-curriculum in the same ship. Also: `js/library.js` RAKE_TXT says ClubWPT caps at 8 BB; it is 6.
+- **Next for preflop (D6, 2026-12-22): build the ClubWPT first-in chart by playing hands out.** `tools/pfreal/playout.mjs` gives the worth of opening a hand vs the bots; run it seat by seat over every borderline hand, including ones the shipped chart folds (it may be too tight too) and the withheld BTN/SB. Needs a faster coach pick after the flop first: today 3 hands a second. Then ship it together with the Balanced candidate (passes P1-P5), re-solve the flop library and rebuild floor items + rules-curriculum in the same ship.
 - **Found 2026-12-22, not caused by v169:** `tools/score/v11-leaks/naming-test.js` names 10 of 15 planted faults (bar 13; it was 12 at v107). "Calls every big turn bet with top pair" is 0 of 3, "calls every heads-up river bet with one pair" 1 of 3. The five misses are byte-identical on v168, so the drop came between v107 and v168. Find the version, then fix: a leak the app can't name can't be drilled.
 
 ## Now, console lane: Taste-Team round 7 (Levi approved all, 2026-12-18; SPEC.md; gauge tools/score/v17-console)

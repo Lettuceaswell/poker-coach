@@ -99,7 +99,7 @@ if (part === 'all' || part === 'browser') {
   const srv = await startServer('.'), br = await launch(); homeAll(br);
   const mk = async (vp, look = 'classic', club = true) => {
     const ctx = await br.newContext({ viewport: vp, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    await ctx.addInitScript(settingsScript(club ? { table: 'clubwpt', seats: 8, look } : { look }));
+    await ctx.addInitScript(settingsScript(club ? { table: 'clubwpt', seats: 8, look } : { table: '6max', look }));
     await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replaceAll('env(safe-area-inset-top)', '47px').replaceAll('env(safe-area-inset-bottom)', '34px') }); });
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
     await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeLadder', { timeout: 20000 });

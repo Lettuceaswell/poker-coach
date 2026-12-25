@@ -5,7 +5,7 @@
 //   device moved, server didn't  -> push with baseRev (server refuses a stale push)
 //   both moved                    -> ask; the copy he drops is kept in server history
 //   first sign-in: empty profile -> push; empty device -> pull; both have play -> ask
-import { SYNC_KEY, DEVICE_KEYS, hasPlayData, summaryText } from './backup.js';
+import { SYNC_KEY, isDeviceKey, hasPlayData, summaryText } from './backup.js';
 
 export const DEFAULT_SERVER = 'https://bigoma.tailc050cc.ts.net/poker-sync';
 const TICK_MS = 20000, QUIET_MS = 300000;
@@ -17,7 +17,7 @@ export const setQuiet = (f) => { quiet = f; };
 // ---------- pure ----------
 export function playStores(storage) {
   const out = {};
-  for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (!DEVICE_KEYS.includes(k)) out[k] = storage.getItem(k); }
+  for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (!isDeviceKey(k)) out[k] = storage.getItem(k); }
   return out;
 }
 // stable 64-bit-ish hash of the play keys (two FNV-1a passes), cheap enough for a few MB every 20 s
@@ -44,7 +44,7 @@ export function replaceStores(storage, stores) {
   const before = playStores(storage);
   try {
     for (const k of Object.keys(before)) storage.removeItem(k);
-    for (const k of Object.keys(stores)) storage.setItem(k, stores[k]);
+    for (const k of Object.keys(stores)) if (!isDeviceKey(k)) storage.setItem(k, stores[k]); // an older copy may still hold device or foreign keys
     return true;
   } catch (e) {
     try { for (const k of Object.keys(playStores(storage))) storage.removeItem(k); for (const k in before) storage.setItem(k, before[k]); } catch (e2) { /* nothing more */ }
@@ -65,6 +65,18 @@ export function deviceName(ua = (typeof navigator !== 'undefined' ? navigator.us
 const ls = () => localStorage;
 export function getState() { try { return JSON.parse(ls().getItem(SYNC_KEY) || 'null') || {}; } catch (e) { return {}; } }
 function setState(patch) { const s = { ...getState(), ...patch }; try { ls().setItem(SYNC_KEY, JSON.stringify(s)); } catch (e) { /* full */ } return s; }
+// v173: playStores stopped counting the console's notes and other pages' keys. A device whose saved hash was made the old way, and that has not
+// changed since, gets the new hash once, so the update itself never reads as "this device changed" (which could end in a false conflict).
+const OLD_DEVICE_KEYS = ['pc-backup-v1', SYNC_KEY, 'pc-sync-show', 'pc-a2hs-v1', 'pc-backup-nudge-v1'];
+export function migrateHash(storage) {
+  let st; try { st = JSON.parse(storage.getItem(SYNC_KEY) || 'null'); } catch (e) { return false; }
+  if (!st || !st.baseHash || st.hashV === 2) return false;
+  const old = {}; for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (!OLD_DEVICE_KEYS.includes(k)) old[k] = storage.getItem(k); }
+  const same = hashStores(old) === st.baseHash;
+  try { storage.setItem(SYNC_KEY, JSON.stringify({ ...st, hashV: 2, ...(same ? { baseHash: hashStores(playStores(storage)) } : {}) })); } catch (e) { /* full */ }
+  return same;
+}
+if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') migrateHash(localStorage); // at load, before any screen paints
 const signedIn = () => !!getState().token;
 const server = () => (getState().server || DEFAULT_SERVER).replace(/\/+$/, '');
 
@@ -90,7 +102,7 @@ export const onChange = (f) => { listeners.add(f); return () => listeners.delete
 export const pendingAction = () => pending;
 
 function markSynced(rev, stores, extra = {}) {
-  setState({ baseRev: rev, baseHash: hashStores(stores), lastSync: new Date().toISOString(), lastError: '', ...extra });
+  setState({ baseRev: rev, baseHash: hashStores(stores), hashV: 2, lastSync: new Date().toISOString(), lastError: '', ...extra });
 }
 async function push(baseRev) {
   const stores = playStores(ls());

@@ -72,7 +72,7 @@ for (const [name, vp, mobile, read] of [['phone', { width: 430, height: 932 }, t
   const p = await mk({ width: 430, height: 932 }, true, { ...base, autoFold: true }, 20261217);
   await startPlay(p);
   const f = await foldOnce(p, phoneChip);
-  const key = f && (f.c.match(/(UTG|HJ|CO|BTN|SB|BB) · \S+/) || [])[0];
+  const key = f && (f.c.match(/(UTG1?|MP|LJ|HJ|CO|BTN|SB|BB) · \S+/) || [])[0];
   ok(!!key, `auto: a manual graded fold (${key})`);
   const start = await handNo(p), t0 = Date.now(); let kept = true, hands = 0, bad = '';
   while (Date.now() - t0 < 40000 && hands < 4) {

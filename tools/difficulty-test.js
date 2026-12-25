@@ -16,7 +16,7 @@ const mean = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
 const KEY = 'poker-coach-history-v1';
 async function session(seed, hist, plan) {
   const init = hist ? `try{if(!localStorage.getItem('${KEY}'))localStorage.setItem('${KEY}',${JSON.stringify(JSON.stringify(hist))})}catch(e){}` : '';
-  const p = await newPage(browser, srv.origin, { seed, settings: { speed: 'fast', seats: 3, calibration: false }, init, timeout: 8000 });
+  const p = await newPage(browser, srv.origin, { seed, settings: { speed: 'fast', seats: 3, table: '6max', calibration: false }, init, timeout: 8000 });
   await p.click('#modeDrills');
   const items = [];
   for (let i = 0; i < plan.length; i++) {

@@ -412,10 +412,10 @@ export const spotRatingSets = () => SPOT_R;
 export const spotRating = (sp) => (SPOT_R && SPOT_R[sp.set || 'drills'] && SPOT_R[sp.set || 'drills'][sp.id]) || null;
 // why a rated answer is not rated ('' = it is). L4 (lead s22b): a close spot is rated like any spot (right and Fine count as hits,
 // a Mistake as a miss), so the rating is not one-sided; only an amber "too close to call" answer (the header's own word) is skipped.
-// Without the engine's facts the old build-time table flag still applies
+// D21 (restored v173): a "depends on the table" spot never moves the rating, right or wrong, facts or not (s22's move to the facts had dropped it with no ruling).
+// The reveal still words the spot from its facts (B-269)
 export function rateSkip(sp, a) {
-  const dep = sp.facts ? false : !!sp.tableDep;
-  return dep ? 'depends on the table' : a && a.close ? 'too close to call' : '';
+  return sp.tableDep ? 'depends on the table' : a && a.close ? 'too close to call' : '';
 }
 export function answerSlot(S, slot, a, day = dayOf()) {
   a = { ...a, key: classOf(slot.spot, a.key) };

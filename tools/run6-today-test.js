@@ -1,11 +1,17 @@
 // Today (js/today.js, store pc-today-v1) browser test: VAL-TODAY-001..006.
 //   node tools/run6-today-test.js            (ephemeral-port server, /usr/bin/chromium, page.clock fake days)
 // Profiles reuse the v6 gauge learners (tools/score/v6/learners.js) for module-level injection only (read-only use).
-import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
-import { startServer, launch, newPage, tap, visAttr, isVis, sleep, closePage, T0, DAY, mulberry32 } from './score/v6/lib.js';
+import { homeAll, goRoute } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
+import { startServer, launch, newPage as newPage0, tap as tap0, visAttr, isVis, sleep, closePage, T0, DAY, mulberry32 } from './score/v6/lib.js';
 import * as LR from './score/v6/learners.js';
 const srv = await startServer(new URL('..', import.meta.url).pathname), browser = await launch(); homeAll(browser);
 const env = { browser, origin: srv.origin, mods: {}, sink: [], notes: [], pageErrors: [], learners: {}, memo: {} };
+const tap = (p, sel) => (sel === '#modeToday' ? goRoute(p, 'today').then(() => sleep(300)).then(() => true) : tap0(p, sel)); // the old Home button is a route now
+// the frozen v6 driver finds Next by [data-next], which the folded "Next time" row also carries now: hide that attribute from it
+const newPage = async (...x) => { const p = await newPage0(...x); const strip = () => { const f = () => document.querySelectorAll('summary[data-next]').forEach(e => e.removeAttribute('data-next')); f(); new MutationObserver(f).observe(document, { childList: true, subtree: true }); }; await p.addInitScript(strip); await p.evaluate(strip); return p; };
+// the frozen v6 driver opens Today with the old Home button, gone since the four doors: give it one that opens the same route
+const addOldBtn = (p) => p.evaluate(() => { if (document.getElementById('modeToday')) return; const b = document.createElement('button'); b.id = 'modeToday'; b.textContent = 'Today'; b.style.cssText = 'position:fixed;top:0;left:0;width:60px;height:44px;z-index:99999'; b.onclick = () => { b.remove(); window.__poker.go('today'); }; document.body.appendChild(b); });
+const SIX = { table: '6max' }; // this is the Tight table's Today: new installs start at the loose one since v123
 let fail = 0; const chk = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fail++; };
 const step = (p) => visAttr(p, '[data-today]', 'data-today');
 const attr = (p, a) => visAttr(p, '[data-today]', a);
@@ -28,7 +34,7 @@ async function seedImprove(p, rng, T = T0) {
 try {
   // ---------- VAL-TODAY-001: home entry, DOM order, one tap, first decision < 3 s, Back on every screen ----------
   {
-    const p = await newPage(env, { seed: 4401 });
+    const p = await newPage(env, { seed: 4401, settings: SIX });
     const t0 = Date.now(); await tap(p, '#modeToday');
     chk(!!(await step(p)) && await isVis(p, '#panelBack'), `one tap opens Today (step "${await step(p)}") with #panelBack visible`);
     await tap(p, '[data-today-start]');
@@ -39,7 +45,7 @@ try {
 
   // ---------- VAL-TODAY-005: fresh placement names the weakest spot type ----------
   {
-    const p = await newPage(env, { seed: 4402 });
+    const p = await newPage(env, { seed: 4402, settings: SIX });
     await tap(p, '#modeToday'); await tap(p, '[data-today-start]'); await sleep(300);
     chk((await step(p)) === 'placement', 'fresh install runs the placement round');
     const types = []; let n = 0;
@@ -67,7 +73,7 @@ try {
   // ---------- VAL-TODAY-002/003/004/006: improving profile, a full day, resume, day 2, due counts ----------
   {
     const rng = mulberry32(777), L = LR.LEARNERS['L-improve'], log = LR.Log();
-    const p = await newPage(env, { seed: L.seed });
+    const p = await newPage(env, { seed: L.seed, settings: SIX });
     await seedImprove(p, rng);
     // plan screen
     await tap(p, '#modeToday'); await sleep(250);
@@ -76,6 +82,7 @@ try {
     chk(pl.estSec >= 480 && pl.estSec <= 720 && pl.hands >= 3 && pl.drills > 10, `plan ${pl.hands} hands + ${pl.drills} drills + ${pl.reviews} reviews = ${(pl.estSec / 60).toFixed(1)} min (8-12) from default seconds`);
     chk(/min/.test(plan.txt) && /top leak/i.test(plan.txt), 'plan screen shows the estimate and the focus leak');
     // run the whole session through the gauge driver (hands via the real table), then read the summary
+    await addOldBtn(p);
     const r = await LR.driveSession(env, p, 'L-improve', 1, rng, log, {});
     chk(r.mode === 'today' && r.steps.includes('hands') && r.steps.includes('drill') && r.steps.includes('summary'), `steps seen: ${r.steps.join(' > ')}`);
     const dr = r.items.filter(i => /^drill/.test(i.judgment)), top = await p.evaluate(async () => { const H = await import('/js/history.js'), S = await import('/js/skill.js'); return S.leakPlan(H).top[0].key; });
@@ -149,11 +156,11 @@ try {
   // ---------- stagnant: summary numbers true, BB saved zero, no reward ----------
   {
     const rng = mulberry32(991), L = LR.LEARNERS['L-stagnant'], log = LR.Log();
-    const p = await newPage(env, { seed: L.seed });
+    const p = await newPage(env, { seed: L.seed, settings: SIX });
     await p.clock.setSystemTime(T0 - DAY);
     for (const lk of L.leaks) await LR.injectLive(p, lk, 30, 0.7, rng);
     await p.clock.setSystemTime(T0); await p.reload(); await p.waitForSelector('#modeCash');
-    const r = await LR.driveSession(env, p, 'L-stagnant', 1, rng, log, {});
+    await addOldBtn(p); const r = await LR.driveSession(env, p, 'L-stagnant', 1, rng, log, {});
     const sm = r.summary, s = (await ls(p, 'pc-today-v1')).sess;
     chk(sm && sm.bb.length === 1 && s.summary.bb === 0, `stagnant: BB saved ${s.summary.bb} ("${sm && sm.bb[0]}")`);
     chk(sm && sm.earned.length === 0, 'stagnant: no [data-earned] on the summary');

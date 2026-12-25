@@ -20,7 +20,7 @@ export const POOLED_AT = Date.parse('2026-12-22T07:40:52Z'); // v169, the first 
 // rec.br for a graded table answer (live, late and re-checked grades write the same shape)
 export function brRecord(br, g) {
   const lab = (k) => { const o = br.options.find(x => x.key === k); return o ? BRV.shortLabel(o.label) : BRV.shortLabel(g.chosenLabel || k); };
-  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pot: g.pot, ...(g.est ? { est: true, between: g.between } : {}), pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
+  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pot: g.pot, ...(g.costHi != null ? { costLo: g.costLo, costHi: g.costHi } : {}), ...(g.est ? { est: true, between: g.between } : {}), pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
 }
 export function writeTable(rec, r, g, spot, ctx) {
   rec.grade = g.word; rec.gcls = g.cls; rec.answerKind = 'table'; rec.quality = 'table';

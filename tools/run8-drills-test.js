@@ -210,7 +210,7 @@ if (part === 'all' || part === 'browser') {
       if (await pg.$('[data-club-part=done]')) break;
       const post = await pg.$('[data-club-post]');
       if (!post) { await pg.click('.drill-acts button[data-i="0"]'); rows.push({ lesson: true }); await pg.click('.drill-next-bar button'); continue; }
-      const m = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); return { id: +e.dataset.spotId, leak: e.dataset.leak, mw: e.dataset.mw, top: e.dataset.topLeak, rev: e.dataset.review, line: (e.querySelector('.drill-line') || {}).textContent || '', fade: (e.querySelector('[data-hint]') || {}).dataset?.fade, words: (e.querySelector('[data-leak-words]') || {}).textContent || '' }; });
+      const m = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); return { id: +e.dataset.spotId, leak: e.dataset.leak, mw: e.dataset.mw, top: e.dataset.topLeak, rev: e.dataset.review, line: (e.querySelector('.drill-line, [data-ribbon]') || {}).textContent || '', fade: (e.querySelector('[data-hint]') || {}).dataset?.fade, pre: e.innerText, words: (e.querySelector('[data-leak-words]') || {}).textContent || '' }; });
       const sp = byId[m.id], i = policy(sp, rows);
       await pg.click(`.drill-acts button[data-i="${i}"]`);
       await pg.waitForSelector('.drill-out [data-answer=table]', { state: 'attached' });
@@ -228,8 +228,8 @@ if (part === 'all' || part === 'browser') {
     for (const S of SIZES) {
       const pg = await mk(S);
       await pg.evaluate(() => window.__poker.go('drills')); await pg.waitForSelector('[data-club-post]');
-      const first = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); const r = e.getBoundingClientRect(); return { w: document.documentElement.scrollWidth, vw: innerWidth, line: !!e.querySelector('.drill-line')?.textContent.trim(), hint: !!e.querySelector('[data-hint][data-fade]') }; });
-      ok(first.w <= first.vw && first.line && first.hint, `${S.n}: item has .drill-line and [data-hint][data-fade], no sideways scroll`);
+      const first = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); const r = e.getBoundingClientRect(); return { w: document.documentElement.scrollWidth, vw: innerWidth, line: !!e.querySelector('.drill-line, [data-ribbon]')?.textContent.trim(), hint: !!e.querySelector('[data-hint][data-fade]') }; });
+      ok(first.w <= first.vw && first.line && first.hint, `${S.n}: item has the action line (the felt's ribbon since v171) and [data-hint][data-fade], no sideways scroll`);
       await shot(pg, `item-${S.n}`);
       const rows = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
       const post = rows.filter(r => r.leak), n = rows.length;
@@ -237,6 +237,9 @@ if (part === 'all' || part === 'browser') {
       let run = 0, last = '', maxRun = 0; for (const r of post) { run = r.leak === last ? run + 1 : 1; last = r.leak; maxRun = Math.max(maxRun, run); }
       ok(n === 12 && top / n >= 0.5 && mw / n >= 0.4 && maxRun <= 4 && lessons / n <= 0.2, `${S.n}: ${n} items, ${top} top leak (${(100 * top / n).toFixed(0)}%), ${mw} multiway (${(100 * mw / n).toFixed(0)}%), longest same-leak run ${maxRun}, ${lessons} preflop lessons`);
       // B-010: the leak sentence is never shown before he answers; it comes with the reveal
+      /* nothing engine-derived before he answers (was reasons-v2/pre-answer-test, which read an export that no longer holds this screen); the bare pot odds "need X%" is allowed */
+      { const BAD = [/beats it\b/i, /beats it often/i, /\bbeat(?:s)? \d+%/i, /\bwin(?:s)? (?:about )?\d+%/i, /\blose to \d+%/i, /makes? a straight/i, /\bvs this table: (?:bet|check|call|fold|raise)/i], hits = post.filter(r => !r.pre || BAD.some(b => b.test(r.pre)));
+        ok(post.length > 0 && !hits.length, `${S.n}: ${post.length} screens show nothing engine-derived before the answer ${hits.slice(0, 2).map(r => r.id).join()}`); }
       ok(post.every(r => !r.words && r.wordsAfter.length > 20 && r.line.length > 10 && !/undefined|NaN/.test(r.line + r.wordsAfter)), `${S.n}: every item shows the action line, no leak sentence before the answer, the leak in words after the reveal`);
       // B-034: Balanced only where it says something (multiway: not solved); no empty heads-up Balanced block
       ok(post.every(r => /vs this table/.test(r.table) && r.picks === 1 && r.opts >= 2 && (r.spot.nPlayers >= 3 ? /Balanced/.test(r.balanced) : !r.balanced) && !r.green), `${S.n}: reveal has "vs this table" options with BB, one green pick, Balanced (multiway) beside it and not green`);

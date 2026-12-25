@@ -71,7 +71,7 @@ const open = async (p) => { await p.click('#modeLadder'); await p.waitForSelecto
 const profiles = { preflop: 'UTG first in|too loose', postflop: 'river facing a bet|too passive' };
 const firsts = {};
 for (const [name, key] of Object.entries(profiles)) {
-  const p = await newPage(browser, srv.origin, { init: hist(key), viewport: { width: 430, height: 932 }, timeout: 15000 });
+  const p = await newPage(browser, srv.origin, { settings: { table: '6max', seats: 6 }, init: hist(key), viewport: { width: 430, height: 932 }, timeout: 15000 });
   const home = await p.evaluate(() => document.getElementById('menu').innerText.replace(/\s+/g, ' '));
   chk(!/rung \d+ of \d+/i.test(home), `[${name}] Home carries no rung counter (four doors: the ladder is an Expert tool)`);
   if (name === 'preflop') await p.screenshot({ path: '/tmp/ladder-shots/home-430x932.png' });
@@ -111,7 +111,7 @@ for (const [name, key] of Object.entries(profiles)) {
 }
 chk(firsts.preflop !== firsts.postflop, `different top leaks, different first rung: ${firsts.preflop} vs ${firsts.postflop}`);
 { // desktop screenshots
-  const p = await newPage(browser, srv.origin, { init: hist(profiles.postflop), viewport: { width: 1366, height: 768 }, timeout: 15000 });
+  const p = await newPage(browser, srv.origin, { settings: { table: '6max', seats: 6 }, init: hist(profiles.postflop), viewport: { width: 1366, height: 768 }, timeout: 15000 });
   await p.screenshot({ path: '/tmp/ladder-shots/home-1366x768.png' }); await open(p); await p.waitForTimeout(700); await p.screenshot({ path: '/tmp/ladder-shots/list-1366x768.png' });
   await p.context().close();
 }

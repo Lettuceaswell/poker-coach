@@ -238,7 +238,7 @@ export function recordGrade(d) {
   let table = null, balanced = null;
   if (d.br && typeof d.br.lossBB === 'number' && d.br.chosen != null) {
     const sizeOnly = /^(bet|raise):/.test(d.br.pick) && /^(bet|raise):/.test(d.br.chosen) && d.br.chosen !== d.br.pick;
-    table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close, atLeast: atLeastStreet(d.street) });
+    table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close, lossLo: d.br.costLo, lossHi: d.br.costHi, atLeast: atLeastStreet(d.street) });
   }
   if (d.unreached) balanced = gradeLoss({ none: 'unreached' });
   else if (d.street === 'preflop' && roughRecord(d) && d.mix && d.mix.length) balanced = roughGrade(d.mix);

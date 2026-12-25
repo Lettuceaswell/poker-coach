@@ -62,12 +62,18 @@ export function planWarmup({ table = 'clubwpt', types = [], minutes = DEF_MIN, s
 // interleave: highest score first, never more than MAX_RUN of one leak in a row, a new street when one is available
 function order(items) {
   const left = items.slice().sort((a, b) => b.s - a.s), out = [];
+  const runOf = (l) => { let r = 0; while (r < out.length && out[out.length - 1 - r].sp.leak === l) r++; return r; };
+  /* after taking x, can what is left still avoid a third in a row? each other item opens room for two more of a leak */
+  const fits = (x) => {
+    const n = {}; for (const y of left) if (y !== x) n[y.sp.leak] = (n[y.sp.leak] || 0) + 1;
+    const rest = left.length - 1, run = runOf(x.sp.leak) + 1;
+    return run <= MAX_RUN && Object.keys(n).every(k => n[k] <= MAX_RUN * (rest - n[k]) + MAX_RUN - (k === x.sp.leak ? run : 0));
+  };
   while (left.length) {
-    const last = out.slice(-MAX_RUN), runLeak = last.length === MAX_RUN && last.every(x => x.sp.leak === last[0].sp.leak) ? last[0].sp.leak : null;
-    const prevStreet = out.length ? out[out.length - 1].sp.street : null;
-    let i = left.findIndex(x => x.sp.leak !== runLeak && x.sp.street !== prevStreet);
-    if (i < 0) i = left.findIndex(x => x.sp.leak !== runLeak);
-    if (i < 0) i = 0;
+    const prevStreet = out.length ? out[out.length - 1].sp.street : null, ok = left.map(fits);
+    let i = left.findIndex((x, k) => ok[k] && x.sp.street !== prevStreet);
+    if (i < 0) i = ok.indexOf(true);
+    if (i < 0) i = Math.max(0, left.findIndex(x => runOf(x.sp.leak) < MAX_RUN));
     out.push(left.splice(i, 1)[0]);
   }
   return out;

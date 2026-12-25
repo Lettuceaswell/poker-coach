@@ -94,7 +94,9 @@ export function stepText(s0) {
   const min = s.min ? `about ${s.min} min` : '';
   const sub = { placement: '15 spots, about 4 min', checkup: '20 spots, no hints', quick: '4 spots, about 2 min' }[s.kind] || (s.kind === 'more' && min ? `Keep climbing · ${min}` : min);
   const cost = s.cost > 0 && ['today', 'resume', 'more'].includes(s.kind) ? Math.round(s.cost) : 0;
-  return { t, sub, cost };
+  // playtest 2026-12-18 note 1: "Chase Carl" says who, this says what the tap starts
+  const doing = { today: `Today's practice hands${min ? ` · ${min}` : ''}`, resume: `Finish today's hands${min ? ` · ${min}` : ''}`, more: `More practice hands${min ? ` · ${min}` : ''}` }[s.kind] || sub;
+  return { t, sub, cost, doing };
 }
 
 const TROPHY = '<svg class="rj-trophy" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 2.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3zm10 4v4a3 3 0 0 0 2-2.8V7h-2zM5 7v1.2A3 3 0 0 0 7 11V7H5z"/></svg>';
@@ -139,7 +141,7 @@ export function homeHTML(m, step, o = {}) {
     `<b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : `You · ${R(m.r)}`}</b>${m.r != null && nx ? `<small data-next-rival="${nx.id}">${R(nx.r - m.r)} to pass ${esc(nx.short)}</small>` : ''}`);
   const behind = m.passed.filter(x => x.kind === 'rival').slice(0, 2).map(x => node(x, 'rd-passed rj-passed', `${faceHTML(x, 54)}<i class="rj-ck">${CHECK}</i>`, `<b>${esc(x.short)} ${badgeHTML(x)}</b><small>Passed</small>`, true));
   const chase = nx && ['today', 'resume', 'more'].includes(step.kind) && m.r != null;
-  const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${st.sub ? `<small>${esc(st.sub)}</small>` : ''}</span>${chase ? `<span class="rj-gp">${PLAY}</span>` : ''}</button>`;
+  const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${chase || st.sub ? `<small>${esc(chase ? st.doing : st.sub)}</small>` : ''}</span>${chase ? `<span class="rj-gp">${PLAY}</span>` : ''}</button>`;
   // the rival says your top leak (js/rival-says.js); a tap opens the leak page. Not a <button>: the one start point here is the gold one below it
   const sy = o.says, says = sy ? `<div class="rj-says${chase ? ' on-go' : ''}" role="button" tabindex="0" data-route="leaks" data-rival-says="${sy.who.id}" data-says="${sy.kind}"${sy.leak ? ` data-says-leak="${esc(sy.leak)}"` : ''} aria-label="${esc(sy.who.name)} says: ${esc(sy.text)}">${chase ? '' : faceHTML(sy.who, 44)}<p>${esc(sy.text)}</p></div>` : '';
   return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol><div class="rj-step">${says}${go}</div>`;
@@ -152,7 +154,7 @@ export function rivalCardHTML(x, m, like = []) {
     <p class="rj-bubble">“${esc(x.bio)}”</p><p class="rj-beat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>${esc(x.beat)}</p>
     ${like.length ? `<p class="rj-like">Like ${pron(x)} at your tables: ${like.map(n => `<span>${esc(n)}</span>`).join('')}</p>` : ''}
     ${m && m.nextRival && m.nextRival.id === x.id && m.r != null
-      ? `<button class="rj-go" type="button" data-card-chase>${faceHTML(x, 56)}<span class="rj-gt"><b>Chase ${esc(x.short)}</b></span><span class="rj-gp">${PLAY}</span></button><button class="rj-back" type="button" data-card-close>Back</button>`
+      ? `<button class="rj-go" type="button" data-card-chase>${faceHTML(x, 56)}<span class="rj-gt"><b>Chase ${esc(x.short)}</b><small>Play practice hands to pass ${pron(x)}</small></span><span class="rj-gp">${PLAY}</span></button><button class="rj-back" type="button" data-card-close>Back</button>`
       : '<button class="rj-btn" type="button" data-card-close>Got it</button>'}<button class="rj-back" type="button" data-open-regulars>See all the regulars</button></div></div>`; /* the next rival's card ends on the next step, not a dead end (Impeccable v117 #2) */
 }
 // the regulars (gym leaders): one type each, passed in order; the ones past the next rival stay hidden (locked())

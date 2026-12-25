@@ -93,7 +93,7 @@ export function gradeOptions(pk, ch, pot, { street, facts = null } = {}) {
   const sizeOnly = !same && keyAction(pk.key).t === 'r' && keyAction(ch.key).t === 'r';
   const lossLo = overlap ? Math.max(0, pk.lo - ch.hi) : null, lossHi = overlap && typeof ch.lo === 'number' && typeof pk.hi === 'number' ? Math.max(0, pk.hi - ch.lo) : null;
   const g = G.gradeLoss({ same, lossBB, pot, sizeOnly, est: !!ch.est, overlap, lossLo, lossHi, atLeast: G.atLeastStreet(street) });
-  return { tier: legacyTier(g.tier), lossBB: g.bb ?? +lossBB.toFixed(2), close: overlap, mistake: g.tier === 'mistake', word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: g.est, ...(g.range ? { range: g.range } : {}) };
+  return { tier: legacyTier(g.tier), lossBB: g.bb ?? +lossBB.toFixed(2), close: overlap, mistake: g.tier === 'mistake', word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: g.est, ...(g.range ? { range: g.range, costLo: G.r1(lossLo), costHi: lossHi == null ? null : G.r1(lossHi) } : {}) };
 }
 // the table chip's [label, class] for a gradeBr result (one BB number per verdict: the loss vs the pick, in the label)
 export function gradeWord(g) {
@@ -108,7 +108,7 @@ export function gradeBr(br, type, toBB, opts = {}) {
   if (!ch) return null;
   const pot = opts.pot ?? br.pot;
   const g = gradeOptions(pk, ch, pot, { street: opts.street ?? br.street });
-  return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: g.lossBB, close: g.close, tier: g.tier, mistake: g.mistake,
+  return { pick: pk.key, chosen: ch.key, chosenBB: +ch.bb.toFixed(2), bestBB: +pk.bb.toFixed(2), lossBB: g.lossBB, close: g.close, tier: g.tier, mistake: g.mistake, ...(g.costHi != null ? { costLo: g.costLo, costHi: g.costHi } : {}),
     pickLo: +pk.lo.toFixed(3), chosenHi: +ch.hi.toFixed(3), word: g.word, label: g.label, cls: g.cls, sizeOnly: g.sizeOnly, est: !!ch.est, offTree: !!ch.offTree,
     ...(ch.offTree ? { chosenLabel: ch.label, between: ch.between } : {}), ...(pot != null ? { pot: +(+pot).toFixed(1) } : {}) };
 }

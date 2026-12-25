@@ -799,7 +799,7 @@ html { background: var(--bg); }
 /* Analysis: 8 tabs as an even 4 x 2 grid (no sideways scroll, nothing clipped) */
 .an-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: visible; margin: 0; padding: 2px 0 12px; }
 .an-tabs button { padding: 0 4px; min-width: 0; }
-.an-btn { height: 44px; top: max(calc(env(safe-area-inset-top) + 10px), 10px); }
+.an-btn { height: 44px; top: max(env(safe-area-inset-top), 10px); } /* B-291: level with the top bar's other buttons, off the top seats' action tags */
 #menuReview { order: 1; } #menuReport { order: 2; } #menuLibrary { order: 3; } #menuLab { order: 4; } #menuExport { order: 5; }
 /* seat: circle + pinned backs, then one line: last action beside the stack */
 .seat-line { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: 20px; max-width: 112px; white-space: nowrap; }

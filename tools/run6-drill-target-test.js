@@ -46,7 +46,7 @@ const KEY = 'poker-coach-history-v1';
 async function session(name, h, count, size = { width: 430, height: 932 }) {
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text(); css = css.replaceAll('env(safe-area-inset-top)', '47px').replaceAll('env(safe-area-inset-bottom)', '34px'); r.fulfill({ response: res, body: css }); });
-  await ctx.addInitScript(seedScript(20261201)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after' }));
+  await ctx.addInitScript(seedScript(20261201)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, table: '6max', coach: 'after' }));
   await ctx.addInitScript(`try{if(!localStorage.getItem('${KEY}'))localStorage.setItem('${KEY}',${JSON.stringify(JSON.stringify(h))})}catch(e){}`);
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeDrills'); await p.click('#modeDrills'); await p.waitForSelector('.drill-acts .btn');
@@ -66,7 +66,7 @@ for (const [name, h] of Object.entries(PROFILES)) {
   const { items, errs } = await session(name, h, 20);
   const f = focusOf({ history: h }), post = /^(flop|turn|river)/.test(f.key), street = f.key.split(' ')[0], facing = /facing a bet/.test(f.key.split('|')[0]);
   const on = (x) => x.leak === f.key && (post ? streetOf(x.spot) === street && facingOf(x.spot) === facing : x.j === 'drill-preflop' && x.spot.startsWith(f.key.split('|')[0].split(' ')[0]));
-  const first10 = items.slice(0, 10), n10 = first10.filter(on).length;
+  const first10 = items.slice(0, 10), n10 = first10.filter(x => on(x) && !x.why).length; // aimed items; a repeat of a missed spot (it says so) comes on top
   console.log(`\n== ${name} (focus ${f.key}) first 10: ${n10}/10 on focus`);
   first10.forEach((x, i) => console.log(`  ${i + 1} ${x.j.replace('drill-', '')} | ${x.spot} | data-leak="${x.leak}" data-why="${x.why}" | line: ${x.text}`));
   if (n10 < 5 || n10 > 8.5) bad(`${name}: ${n10}/10 on focus`); if (!on(items[0])) bad(`${name}: item 1 not on focus`);

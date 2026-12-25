@@ -4,6 +4,18 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-25 Folding too much gets fresh spots, and a round of repairs (ROADMAP A Truth + F Face; CACHE v173)
+- **154 new practice spots** (679 -> 833): "folding too much" 46 -> 116, "calling too light" 46 -> 130 (the counter-example, so the answer is not always call). The over-fold set was the smallest for its price and ran out of unseen spots first. Built with the normal chain; `rebuild-all-data --check` passes. The old 679 keep their answers.
+- **D21 restored:** the 2026-12-20 re-price had dropped the "depends on the table" marks from the drills, so spots whose answer turns on who sits there were moving the Table Rating. 298 of 833 are marked, and marked spots never move it (`rateSkip`). `data-invariant-test` now fails if the marks are missing or were made for other spots (`tools/lib/rated-dep.js`).
+- **Spot difficulty re-stamped** (`rate-spots.js`): the numbers were from before the re-price; 219 drill and 113 check-up spots changed.
+- **Ladder drills count again** (broken since v125): a `//` comment on a one-line block swallowed `noteDrill`, so the checkpoint only opened after a whole set, not after 4 drills.
+- **Sync:** opening the app on a computer no longer looks like play (`pc-console-v1` is a device key), and keys that are not ours (browser extensions) are never backed up, synced or wiped (`isDeviceKey`). `migrateHash` makes the update itself invisible to sync.
+- **Table:** the Analysis button no longer covers a top seat's action (B-291), and a bet chip no longer covers the position tag when stacks are hidden. Both are rules now (T8, T2). Swipe-to-fold always says so against an all-in (B-301).
+- **Auto-fold:** if the coach's answers finish loading during his turn (the first hand), a clear fold now folds itself (`answersIn`).
+- **Words and numbers:** an 8% bet is "a tenth of the pot" (B-292); the ClubWPT rake cap reads 6 BB; a "Too close to call" cost range is the same live and in review (`costLo`/`costHi`); the Chase button says what it starts and how long it takes; the warm-up never gives three of one leak in a row; a new install starts at 8 seats, the real ClubWPT table.
+- **Tests:** the stale ones now match the app (6-max pinned where they test 6-max, D24's amber grade, the felt, the four doors). `autofold-test` plays its games side by side. `pre-answer-test` had checked nothing since the felt; its check moved into `run8-drills-test`.
+- Still open: `naming-test` 10 of 15 (TODO), `v13-face/check.js` S1, S2, S4 (same on v172).
+
 ## 2026-12-23 His old marks are checked again, and his leaks follow (ROADMAP A Truth, gauge v21-regrade; CACHE v172)
 - **Why:** until v169 a live table answer was one random draw. 18 of the 42 mistakes the v19 audit read on his record were not proven, and they still steered his top leak, Today and the drills.
 - **What:** `js/regrade.js` rebuilds each old decision from its hand record (`js/rebuild-spot.js`, moved out of the v19 tool), asks the pooled answer in the background (red marks first, about 3 s each), and writes grade, sentence, leak and cost back. If the answer would flip a mark, a deeper look (10 draws) decides. It only runs outside a hand and after this visit's sync has settled (so two devices never look like a conflict). My leak says once what changed.

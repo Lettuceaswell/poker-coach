@@ -1,7 +1,7 @@
 // Sign-in + sync test. node tools/sync-test.js [--shots dir]
 // Pure decide()/hash, then a real server/sync-server.js on a temp dir and two Playwright contexts ("phone", "computer").
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
-import { decide, hashStores, playStores, replaceStores } from '../js/sync.js';
+import { decide, hashStores, playStores, replaceStores, migrateHash } from '../js/sync.js';
 import { makeBackup, applyBackup, hasPlayData } from '../js/backup.js';
 import { homeAll } from './lib/home-all.mjs';
 import { startServer, launch, sleep } from './score/v2/lib.js';
@@ -28,7 +28,15 @@ ok(hashStores({ a: '1', b: '2' }) === hashStores({ b: '2', a: '1' }) && hashStor
   applyBackup(m, { app: 'poker-coach', backupVersion: 1, stores: { 'pc-x': '1', 'pc-sync-v1': '{"token":"evil"}' } });
   ok(m.getItem('pc-sync-v1') === '{"token":"t"}' && m.getItem('pc-x') === '1' && m.getItem('poker-coach-v1') === null, 'restore keeps the sign-in, ignores one inside the file');
   replaceStores(m, { 'pc-y': '2' });
-  ok(m.getItem('pc-sync-v1') === '{"token":"t"}' && m.getItem('pc-y') === '2' && m.getItem('pc-x') === null, 'pull keeps the sign-in'); }
+  ok(m.getItem('pc-sync-v1') === '{"token":"t"}' && m.getItem('pc-y') === '2' && m.getItem('pc-x') === null, 'pull keeps the sign-in');
+  m.setItem('pc-console-v1', '{"v":1,"seen":{}}'); m.setItem('honey:sdk', 'x');
+  ok(Object.keys(playStores(m)).join() === 'pc-y' && !hasPlayData(Object.assign(new Mem(), { m: new Map([['pc-console-v1', '{"v":1}']]) })), 'v173: the console\'s notes and other pages\' keys are never synced and never count as play');
+  replaceStores(m, { 'pc-y': '3', 'pc-console-v1': 'old', 'honey:sdk': 'old' });
+  ok(m.getItem('pc-console-v1') === '{"v":1,"seen":{}}' && m.getItem('honey:sdk') === 'x' && m.getItem('pc-y') === '3', 'v173: an older profile copy that holds them can\'t overwrite this device\'s'); }
+{ const mk = (sync) => { const m = new Mem(); m.setItem('pc-y', '1'); m.setItem('pc-console-v1', 'c'); m.setItem('honey:sdk', 'x'); m.setItem('pc-sync-v1', JSON.stringify(sync)); return m; }, oldHash = hashStores({ 'pc-y': '1', 'pc-console-v1': 'c', 'honey:sdk': 'x' });
+  const a = mk({ baseRev: 3, baseHash: oldHash }), b = mk({ baseRev: 3, baseHash: 'played-since' }); migrateHash(a); migrateHash(b);
+  const st = (m) => JSON.parse(m.getItem('pc-sync-v1')), dec = (m, remoteRev) => decide({ ...st(m), localHash: hashStores(playStores(m)), remoteRev, localHasPlay: true });
+  ok(dec(a, 3) === 'none' && dec(a, 4) === 'pull' && dec(b, 3) === 'push' && dec(b, 4) === 'conflict' && !migrateHash(a), 'v173: the update is not a change on an untouched device; real play since the last sync still counts'); }
 
 { const { pickPrune } = await import('../server/sync-server.js');
   const f = []; for (let d = 1; d <= 3; d++) for (let i = 0; i < 20; i++) f.push(`2026-11-0${d}T10-${String(i).padStart(2, '0')}-00-000Z-rev${String(d * 100 + i).padStart(6, '0')}.json`);
@@ -62,7 +70,7 @@ const mk = async (name, ua, vp) => {
 };
 const phone = await mk('phone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', { width: 430, height: 932 });
 const comp = await mk('computer', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36', { width: 1366, height: 800 });
-const play = (p) => p.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage)) if (k !== 'pc-sync-v1' && k !== 'pc-backup-v1' && k !== 'pc-sync-show' && k !== 'pc-backup-nudge-v1') o[k] = localStorage.getItem(k); return o; });
+const play = (p) => p.evaluate(async () => { const { isDeviceKey } = await import('/js/backup.js'), o = {}; for (const k of Object.keys(localStorage)) if (!isDeviceKey(k)) o[k] = localStorage.getItem(k); return o; });
 const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('pc-sync-v1') || '{}'));
 const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 const openData = async (p) => { await p.click('#menuSettings'); await sleep(400); await p.click('#menuData'); await p.waitForSelector('#syncBox .sync-box'); await sleep(400); };

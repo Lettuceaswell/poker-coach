@@ -1,14 +1,14 @@
 {
  "postflop-club-drills.json": {
-  "spots": 679,
-  "marked": 238,
-  "notFirm": 16,
-  "changed": 238
+  "spots": 833,
+  "marked": 298,
+  "notFirm": 29,
+  "changed": 298
  },
  "checkup-spots.json": {
   "spots": 375,
   "marked": 122,
   "notFirm": 18,
-  "changed": 122
+  "changed": 0
  }
 }

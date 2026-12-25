@@ -2,7 +2,7 @@
 // RULES is evaluated inside the page and returns every broken rule for the current frame. One definition, used by
 // tools/table-shots.js (screenshots of every look) and anything else that wants to judge the phone table.
 //   T1  seat parts (circle, card backs, last action, stack) never overlap the board, the pot line, the coach line or another seat's parts
-//   T2  a bet chip never overlaps a seat part, the board, the pot/coach line, the hero area or another chip
+//   T2  a bet chip never overlaps a seat part (the position tag too, 2026-12-25), the board, the pot/coach line, the hero area or another chip
 //   T3  a bet chip sits in front of its own player: nearer its own circle than any other circle, and within 50 deg of the line
 //       from that circle toward the table centre
 //   T4  a bet chip is close: its centre within 75 px of its own circle's centre (a top-row seat's chip sits under its stack)
@@ -30,14 +30,14 @@ export const RULES = () => {
   const seats = [...document.querySelectorAll('#seats .seat')].filter(s => !s.classList.contains('out'));
   const info = seats.map(s => {
     const pos = s.querySelector('.pos'); const c = R(pos);
-    const parts = [...s.querySelectorAll('.pos, .opp-backs .card, .mini .card, .nm, .stk')].filter(vis).filter(e => e.textContent.trim() || !e.matches('.nm,.stk')).map(e => ({ e, r: R(e), k: e.className.split(' ')[0] }));
+    const parts = [...s.querySelectorAll('.pos, .pos-tag, .opp-backs .card, .mini .card, .nm, .stk')].filter(vis).filter(e => e.textContent.trim() || !e.matches('.nm,.stk')).map(e => ({ e, r: R(e), k: e.className.split(' ')[0] }));
     const chip = s.querySelector('.bet-chip');
     return { s, name: pos.textContent.trim(), c, cx: (c.left + c.right) / 2, cy: (c.top + c.bottom) / 2, parts, chip: vis(chip) && chip.textContent.trim() ? chip : null };
   });
   // table centre: middle of the board, a little above it
   const b0 = board[0], b4 = board[board.length - 1];
   const tc = b0 ? { x: (b0.left + b4.right) / 2, y: b0.top - 10 } : { x: vw / 2, y: vh / 2 };
-  const topBar = [...document.querySelectorAll('.top > *')].filter(vis).map(R);
+  const topBar = [...document.querySelectorAll('.top > *, #analysisBtn')].filter(vis).map(R);
   for (const q of info) {
     for (const p of q.parts) {
       for (const t of topBar) if (hit(p.r, t)) out.push({ rule: 'T8', seat: q.name, what: p.k + ' on the top bar' });
@@ -47,6 +47,7 @@ export const RULES = () => {
       if (p.r.left < 0 || p.r.right > vw || p.r.top < 0 || p.r.bottom > vh) out.push({ rule: 'T5', seat: q.name, what: p.k + ' off screen' });
       const fs = parseFloat(getComputedStyle(p.e).fontSize); if (p.e.textContent.trim() && fs < 11) out.push({ rule: 'T7', seat: q.name, what: p.k + ' ' + fs + 'px' });
     }
+    { const tag = q.s.querySelector('.last'); if (vis(tag) && tag.textContent.trim()) for (const t of topBar) if (hit(R(tag), t)) out.push({ rule: 'T8', seat: q.name, what: 'action tag under the top bar' }); } // B-291
     if (!document.body.classList.contains('desk') && vis(q.s.querySelector('.stk'))) out.push({ rule: 'T9', seat: q.name, what: 'stack shown on the seat' });
     if (!q.chip) continue;
     const r = R(q.chip), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;

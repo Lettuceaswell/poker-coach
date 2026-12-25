@@ -2,7 +2,7 @@
 // 1. a damaged store resets only that store (raw copy kept as <key>-corrupt), and the app says so once;
 // 2. if the app still fails to start, a plain screen offers Save my data / Restore a backup / Start fresh,
 //    so a bad file can never leave the app permanently blank.
-import { repairStores, makeBackup, validateBackup, applyBackup, fileName, DEVICE_KEYS, markRestored, takeRestoredNote } from './backup.js';
+import { repairStores, makeBackup, validateBackup, applyBackup, fileName, isDeviceKey, markRestored, takeRestoredNote } from './backup.js';
 
 let repaired = [];
 try { repaired = repairStores(localStorage); } catch (e) { /* no storage: nothing to repair */ }
@@ -47,7 +47,7 @@ function rescue() {
   });
   $('[data-r=fresh]').addEventListener('click', () => {
     if (!saved && !confirm('Start fresh without saving a copy? Everything saved on this device will be cleared.')) return;
-    for (const k of Object.keys(localStorage)) if (!DEVICE_KEYS.includes(k)) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (!isDeviceKey(k)) localStorage.removeItem(k);
     location.reload();
   });
 }

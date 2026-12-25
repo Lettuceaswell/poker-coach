@@ -163,9 +163,9 @@ ok(H.history.hands.every(h => h.mode !== 'clubwpt') && !Object.keys(JSON.parse(l
 // backup round trip
 const bk = B.makeBackup(localStorage);
 ok('pc-club-post-v1' in bk.stores && 'pc-club-post-state-v1' in bk.stores, 'backup contains pc-club-post-v1 and pc-club-post-state-v1');
-const m2 = new Mem(); m2.setItem('junk', '1');
+const m2 = new Mem(); m2.setItem('pc-junk', '1');
 const rr = B.applyBackup(m2, JSON.parse(JSON.stringify(bk)));
-ok(rr.ok && [...localStorage.m].every(([k, v]) => k === 'pc-backup-v1' || m2.getItem(k) === v) && m2.getItem('junk') === null, 'restore string-equal on every key');
+ok(rr.ok && [...localStorage.m].every(([k, v]) => k === 'pc-backup-v1' || m2.getItem(k) === v) && m2.getItem('pc-junk') === null, 'restore string-equal on every key');
 const before2 = JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]);
 globalThis.localStorage = m2; CP.reset();
 ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 'restored chances / closed / topLeak read equal');

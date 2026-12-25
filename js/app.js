@@ -84,7 +84,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 6, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
+const settings0 = { unit: 'bb', fourColor: false, seats: 8, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
@@ -94,6 +94,8 @@ if (!settings.rippleOff123) { settings.ripple = false; settings.rippleOff123 = t
 // HEAL W2-CLIMB B-248: Orbit review and Calibration follow the stage ('auto'): off at stages 0-1, a dismissible home card from
 // stage 2. Saved settings carried the old default (true) for everyone, so true becomes 'auto' once; an explicit Off stays off.
 if (settings.climbV !== 1) { if (settings.orbitReview === true) settings.orbitReview = 'auto'; if (settings.calibration === true) settings.calibration = 'auto'; settings.climbV = 1; }
+// v173: the loose table is 8-handed (7 when a seat is open). New installs since v123 started it 6-handed: the Tight table's old default
+if (settings.table === 'clubwpt' && !(settings.seats >= 7)) { settings.seats6 = settings.seats6 ?? settings.seats; settings.seats = 8; }
 STAGE.setSettings(() => settings);
 const session = { hands: 0, net: 0, buyins: 1, pfN: 0, pfGood: 0, t0: Date.now(), ...saved.session };
 // HEAL W2-CLIMB B-105 / B-152: the Play tile's recap is the ledger's 'This table' window (since t0). A save from before t0 existed
@@ -526,7 +528,7 @@ function placeTable() {
     : [{ left: 0, right: vw, top: board.top - 1, bottom: board.bottom + 1 }]; // board cards and empty slots
   const info = seats.map(s => {
     const ava = R(s.querySelector('.pos')), sb = R(s);
-    for (const e of s.querySelectorAll('.pos, .nm, .stk, .mini .card, .opp-backs .card')) fixed.push(R(e)); // backs are pinned to their seat's circle (CSS), chips avoid them
+    for (const e of s.querySelectorAll('.pos, .pos-tag, .nm, .stk, .mini .card, .opp-backs .card')) fixed.push(R(e)); // backs are pinned to their seat's circle (CSS), chips avoid them
     return { s, ava, sb, cx: (ava.left + ava.right) / 2, cy: (ava.top + ava.bottom) / 2 };
   });
   const mid = { x: vw / 2, y: sr.top + sr.height * 0.55 };
@@ -610,7 +612,7 @@ function renderHeroCards(h) {
   el.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('hilite', !!(h.cards[k] !== undefined && winCards.has(h.cards[k]) && game.handOver)));
   el.classList.toggle('queued', pre === 'checkfold' && !h.folded);
   const hint = el.querySelector('.hint');
-  if (hint) hint.classList.toggle('on', hintsLeft > 0 && heroTurn && !game.legal().canCheck);
+  if (hint) { const L = heroTurn ? game.legal() : null; hint.classList.toggle('on', !!L && !L.canCheck && (hintsLeft > 0 || !L.canRaise)); } // B-301: when the one button is Call (an all-in), the way to fold is always named
 }
 
 // ---------- actions ----------
@@ -1221,7 +1223,9 @@ async function loop() {
           heroTurn = false;
           if (resetRequested || reseatRequested) break; // New table / Game switch: the hand is dropped, not graded as his
           const g0 = graded;
+          if (d.auto) assisted = autoPlayed = true;
           grade(d.type, d.to);
+          if (d.auto) { graded = g0; autoPlayed = false; }
           const fresh = graded && graded !== g0; // grade() made a new chip (it returns early when there is nothing to grade)
           if (fresh) graded.street = game.street; // which street this grade belongs to (dimmed and named once the street moves on)
           if (fresh && settings.coach === 'after') whySnapshot(); // R1 B-020: the chip opens this decision's Why (after he acted: not assisted)
@@ -1325,7 +1329,7 @@ async function loadStrategy(n) {
       // 7/8 seats: tree built in a Worker (main-thread fallback after 12 s), files fetched meanwhile; installed in one
       // synchronous step (buttons never wait). Never spins forever: 90 s without an answer counts as a failed load.
       strategies[n] = await Promise.race([loadBig(n), new Promise((_, rej) => setTimeout(() => rej(new Error('took longer than 90 s')), 90000))]);
-      loadPoolBig(n).then(ps => { if (ps && strategies[n] && strategies[n].strat) { strategies[n].pool = ps; if (heroTurn) { cs = readSpot(); render(); } } });
+      loadPoolBig(n).then(ps => { if (ps && strategies[n] && strategies[n].strat) { strategies[n].pool = ps; answersIn(); } });
     } else {
     const get = async (f) => {
       const res = await fetch(`data/${f}.gz`);
@@ -1337,7 +1341,14 @@ async function loadStrategy(n) {
     strategies[n] = { strat: decodeStrategy(n, bin), vis };
     }
   } catch (e) { strategies[n] = 'missing'; loadErr[n] = String((e && e.message) || e); setTimeout(() => { delete strategies[n]; }, 60000); }
-  if (heroTurn) { cs = readSpot(); render(); }
+  answersIn();
+}
+// the coach's answers arrived during his turn: show them, or fold the hand if auto-fold would have (first hand of a session)
+function answersIn() {
+  if (!heroTurn) return;
+  cs = readSpot();
+  if (heroResolve && !userSized && autoFoldSpot(cs)) { if (!cs) cs = readSpot(true); autoFoldNote(cs); const r = heroResolve; heroResolve = null; r({ type: 'fold', auto: true }); return; }
+  render();
 }
 const loadErr = {};
 // progress on the coach line while the 7/8-seat answers load (throttled repaint)

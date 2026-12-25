@@ -10,11 +10,11 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
+import { inputHash, RATED_FILES as FILES, RATED_DEP_DIR } from './lib/rated-dep.js';
 import { watchLine } from './mark-table-dep.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FILES = ['postflop-club-drills.json', 'checkup-spots.json'];
-const OUT = path.join(ROOT, 'research/optimal/experiments/e018-rated-dep');
+const OUT = path.join(ROOT, RATED_DEP_DIR);
 const fam = (k) => String(k).split(':')[0];
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 
@@ -39,7 +39,7 @@ for (const file of FILES) {
   const fp = path.join(ROOT, 'data', file), data = JSON.parse(fs.readFileSync(fp)), S = data.spots;
   const cache = path.join(OUT, file.replace('.json', '.results.json'));
   let rows;
-  if (fs.existsSync(cache) && JSON.parse(fs.readFileSync(cache)).n === S.length) rows = JSON.parse(fs.readFileSync(cache)).rows;
+  if (fs.existsSync(cache) && JSON.parse(fs.readFileSync(cache)).input === inputHash(S)) rows = JSON.parse(fs.readFileSync(cache)).rows;
   else {
     const per = Math.ceil(S.length / jobs), parts = [];
     await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise((res, rej) => {
@@ -48,7 +48,7 @@ for (const file of FILES) {
       p.on('exit', (c) => (c ? rej(new Error(`worker ${k} exit ${c}`)) : res()));
     })));
     rows = parts.flatMap(p => { const r = JSON.parse(fs.readFileSync(p)); fs.unlinkSync(p); return r; }).sort((x, y) => x.i - y.i);
-    fs.writeFileSync(cache, JSON.stringify({ n: S.length, built: new Date().toISOString(), rows }) + '\n');
+    fs.writeFileSync(cache, JSON.stringify({ n: S.length, input: inputHash(S), built: new Date().toISOString(), rows }) + '\n');
   }
   let marked = 0, notFirm = 0, changed = 0;
   for (const r of rows) {

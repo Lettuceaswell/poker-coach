@@ -5,7 +5,7 @@ const srv = await startServer(new URL('..', import.meta.url).pathname), br = awa
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok', m); };
 async function run(opts, hands, w = 390, h = 844) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(seedScript(4242)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, orbitReview: false, calibration: false, ...opts }));
+  await ctx.addInitScript(seedScript(4242)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, table: '6max', orbitReview: false, calibration: false, ...opts }));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(srv.origin + '/'); await p.waitForSelector('#modeCash');
   await p.evaluate(() => { const S = window.__poker.settings; window.__af = []; window.__heroSeen = 0; });
@@ -32,7 +32,8 @@ async function run(opts, hands, w = 390, h = 844) {
   const fit = await p.evaluate(() => { document.getElementById('gearBtn').click(); const s = document.querySelector('.seg[data-key=autoFold]'); const r = s.getBoundingClientRect(); return { right: r.right, vw: document.documentElement.clientWidth }; });
   await ctx.close(); return { log, errs, hist, fit };
 }
-const on = await run({ coach: 'always', autoFold: true }, 20);
+// each game in its own browser context, side by side
+const [on, after, offOn, off, narrow] = await Promise.all([run({ coach: 'always', autoFold: true }, 20), run({ coach: 'after', autoFold: true }, 12), run({ coach: 'off', autoFold: true }, 12), run({ coach: 'always', autoFold: false }, 8), run({ coach: 'always', autoFold: true }, 3, 360, 740)]);
 console.log('always+on', JSON.stringify(on.log), JSON.stringify(on.hist));
 ok(on.errs.length === 0, 'no page errors (coach on)');
 ok(on.log.noteSeen > 0, 'coach on: auto-fold note shown');
@@ -40,14 +41,11 @@ ok(on.log.badAuto === 0, 'coach on: never waits on a preflop spot the coach fold
 ok(on.log.manualTurns > 0, 'hands the coach plays still wait for him');
 ok(on.log.dealFolds > 0, `hands fold on the deal and the next hand comes without a turn (${on.log.dealFolds} of ${on.log.handsSeen} hands)`);
 ok(on.fit.right <= on.fit.vw, 'settings row fits 390');
-const after = await run({ coach: 'after', autoFold: true }, 12);
 ok(after.errs.length === 0 && after.log.noteSeen > 0, 'coach "after I act": auto-fold still works');
 ok(after.log.badAuto === 0, 'coach "after I act": never waits on a fold spot');
-const offOn = await run({ coach: 'off', autoFold: true }, 12);
 ok(offOn.errs.length === 0 && offOn.log.noteSeen > 0, 'coach off but auto-fold turned back on: auto-fold works');
 ok(offOn.hist.n > 0 && offOn.hist.assisted === offOn.hist.n, `coach off: only auto-folds are recorded, all assisted (${offOn.hist.assisted}/${offOn.hist.n})`);
 ok(after.hist.assisted < after.hist.n, `coach "after": his own decisions stay unassisted (${after.hist.assisted}/${after.hist.n} assisted)`);
-const off = await run({ coach: 'always', autoFold: false }, 8);
 ok(off.log.noteSeen === 0, 'auto-fold off: never auto-folds');
 // switching the coach Off turns auto-fold off; turning it back on sticks
 {
@@ -76,6 +74,5 @@ ok(off.log.noteSeen === 0, 'auto-fold off: never auto-folds');
   ok(r.v === true && r.onLit && !r.offLit, 'old text value "true" reads as On and the On button is lit');
   await ctx.close();
 }
-const narrow = await run({ coach: 'always', autoFold: true }, 3, 360, 740);
 ok(narrow.fit.right <= narrow.fit.vw, 'settings row fits 360');
 await br.close(); srv.close(); console.log(fails ? `autofold-test: ${fails} FAIL` : 'autofold-test OK'); process.exit(fails ? 1 : 0);

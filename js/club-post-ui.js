@@ -176,7 +176,7 @@ export function installPostLadder(ctx) {
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const o = it.opts[+b.dataset.i], j = P.judge(it, o.key);
-      S.res.push(j.ok); if (!j.ok && !j.tableDep) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } // E013: the read's play is not a miss if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
+      S.res.push(j.ok); if (!j.ok && !j.tableDep) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } /* E013: the read's play is not a miss */ if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) { x.classList.add('chosen'); if (!j.ok && !j.tableDep) x.classList.add('chosen-wrong'); } if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
       const [word, gc] = it.kind === 'choice' ? (j.ok ? ['Right', 'g-best'] : ['Not this one', 'g-mistake']) : j.tableDep ? ['Depends on the table', 'y'] : tierLabel(j.tier || 'mistake', j.lossBB);
       let rz = null; try { rz = it.kind === 'choice' || it.src === 'equity' ? null : reasonFor({ ...it, answer: 'table' }, { chosen: o.key, tier: j.tier === 'good' || j.tier === 'close' ? 'fine' : j.tier || 'mistake' }); } catch (e) { rz = null; } // HEAL W2-DECIDER B-207/B-208/B-244

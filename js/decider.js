@@ -112,7 +112,7 @@ export const ALT_READ = { fish: 'maniac', bigfish: 'maniac', casual: 'maniac', m
 
 // ---- bet size words (B-226: "medium" is for hands only). B-272 (Reasons v2): ONE scale for every screen (the question before he
 // answers, the reason, the rule, the NEXT TIME line, his own bets): a share of the pot BEFORE the bet, named by SIZE_BANDS.
-export const SIZE_BANDS = [[0.2, 'a fifth of the pot'], [0.3, 'a quarter of the pot'], [0.42, 'a third of the pot'], [0.58, 'half the pot'], [0.71, 'two thirds of the pot'], [0.85, 'three quarters of the pot'], [1.1, 'the pot'], [1.35, 'a bit over the pot'], [1.6, 'one and a half pots'], [Infinity, 'twice the pot']];
+export const SIZE_BANDS = [[0.14, 'a tenth of the pot'], [0.2, 'a fifth of the pot'], [0.3, 'a quarter of the pot'], [0.42, 'a third of the pot'], [0.58, 'half the pot'], [0.71, 'two thirds of the pot'], [0.85, 'three quarters of the pot'], [1.1, 'the pot'], [1.35, 'a bit over the pot'], [1.6, 'one and a half pots'], [Infinity, 'twice the pot']];
 export function fracWords(f) { for (const [c, w] of SIZE_BANDS) if (f <= c) return w; return SIZE_BANDS[SIZE_BANDS.length - 1][1]; }
 export function sizeWord(frac) { return frac > 0 ? fracWords(frac) : ''; } // kept for old callers: the same scale
 // a faced bet on the one scale, as a noun phrase: "river bet of half the pot", "pot-size river bet" (street optional)

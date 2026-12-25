@@ -91,7 +91,7 @@ function download(name, type, text) {
 }
 // B-042: the export holds every one of the 169 hands, with the raise size, the spot, the stack and the rake model up top.
 const ALL = () => Object.keys(classes());
-export const RAKE_TXT = '5% of showdown pots, capped at 4 BB (the preflop solve model; ClubWPT caps at 8 BB)';
+export const RAKE_TXT = '5% of showdown pots, capped at 4 BB (the preflop solve model; ClubWPT caps at 6 BB at 0.02/0.05 to 0.10/0.20)';
 function setShown(S, n, sc, preview, r) {
   const full = spotRows(S, n, sc, ALL());
   shown.kind = 'library'; shown.title = `${n}-handed ${posName(sc.label)}`; shown.preview = preview;

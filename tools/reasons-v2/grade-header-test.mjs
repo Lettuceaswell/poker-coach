@@ -10,6 +10,7 @@ const fm = (k) => { const t = String(k).split(':')[0]; return t === 'check' || t
 let n = 0, bad = 0, oldBad = 0; const ex = [];
 for (const f of ['data/postflop-club-drills.json', 'data/checkup-spots.json']) {
   for (const sp of JSON.parse(fs.readFileSync(f)).spots) {
+    if (sp.tableDep) { if (sp.opts.some(o => !rateSkip(sp, { close: false, mistake: o.key !== sp.pick }))) { bad++; ex.push(`${f.slice(5, 9)} #${sp.id}: depends on the table but rated (D21)`); } continue; }
     if (sp.withheld || !sp.facts || !Array.isArray(sp.opts)) continue;
     const pk = sp.opts.find(o => o.key === sp.pick); if (!pk) continue;
     for (const ch of sp.opts) {

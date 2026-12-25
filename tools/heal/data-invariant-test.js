@@ -20,6 +20,7 @@ import { untrustedPick, keepSpot } from '../../js/trust-gate.js';
 import { ladderKeep } from '../../js/club-post-ladder.js';
 import { decide } from '../../js/decider.js';
 import { gerund } from '../../js/reason.js';
+import { inputHash, RATED_FILES, RATED_DEP_DIR } from '../lib/rated-dep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const verbose = process.argv.includes('--verbose');
@@ -73,6 +74,13 @@ for (const f of ['data/postflop-club-drills.json', 'data/checkup-spots.json', 'd
 ok(RUNG_MODEL === MODEL, `js/rung-value.js RUNG_MODEL ${String(RUNG_MODEL).slice(0, 48)} = live (rebuild: node tools/build-rung-value.js)`);
 ok(load('data/pool-check.json').hash === MODEL_HASH, `data/pool-check.json hash ${load('data/pool-check.json').hash} = live ${MODEL_HASH}`);
 { const c = /const CACHE = 'poker-coach-v(\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')); ok(c && +c[1] === APP_VERSION, `js/model.js APP_VERSION ${APP_VERSION} = sw.js CACHE v${c && c[1]} (bump both together)`); }
+
+// D21: both rated sets carry the "depends on the table" marks of a check run on exactly these spots
+for (const f of RATED_FILES) {
+  const S = load('data/' + f).spots, c = load(`${RATED_DEP_DIR}/${f.replace('.json', '.results.json')}`), fresh = c.input === inputHash(S);
+  ok(fresh, `${f}: the depends-on-the-table check ran on these spots (run: node tools/mark-rated-dep.mjs)`);
+  if (fresh) ok(c.rows.every(r => !!r.dep === !!S[r.i].tableDep && !!r.dep === !!S[r.i].watch), `${f}: every depends-on-the-table mark is on its spot (run: node tools/mark-rated-dep.mjs)`);
+}
 
 // ---- drills ----
 const D = load('data/postflop-club-drills.json');
