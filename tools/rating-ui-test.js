@@ -99,6 +99,7 @@ if (part === 'all' || part === 'browser') {
     return { n, hint, spotLine };
   };
   const runs = [{ w: 430, h: 932, look: 'one', full: true }, { w: 390, h: 844, look: 'one', full: true }];
+  let nPl = 0;
   for (const RN of runs) {
     const ctx = await br.newContext({ viewport: { width: RN.w, height: RN.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript(seed);
@@ -122,13 +123,13 @@ if (part === 'all' || part === 'browser') {
     await shot(pg, `placement-end-${RN.look}-${sz}`);
     await pg.click('[data-road-see]'); await home(pg);
     { const r = await pg.evaluate(() => { return document.querySelector('[data-road-hero]').dataset.rating; }); ok(r === pe.r, `${tag}: Home shows ${r} (placement said ${pe.r})`); }
-    { const k = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-rating-v1')).log.map(x => x.kind)); ok(k.length === 15 && k.every(x => x === 'placement'), `${tag}: 15 rating entries, kind placement`); }
+    { const k = await pg.evaluate(() => JSON.parse(localStorage.getItem('pc-rating-v1')).log.map(x => x.kind)); nPl = k.length; ok(k.length >= 13 && k.length <= 15 && k.every(x => x === 'placement'), `${tag}: ${k.length} of 15 answers rated, kind placement (a bet size too close to call is skipped, D24)`); }
     await shot(pg, `home-provisional-${RN.look}-${sz}`);
     // a Drills set -> the moment line
     await pg.evaluate(() => window.__poker.go('drills'));
     const Dr = await play(pg, '[data-club-part="done"]', tag, RN.look, null);
     { const d = await pg.evaluate(() => ({ mo: !!document.querySelector('[data-road-moment]'), n: JSON.parse(localStorage.getItem('pc-rating-v1')).log.length }));
-      ok(Dr.n >= 8 && !d.mo && d.n === 15, `${tag}: a Drills set (${Dr.n} items) is practice: rating unchanged (${d.n} log entries), no moment line`); }
+      ok(Dr.n >= 8 && !d.mo && d.n === nPl, `${tag}: a Drills set (${Dr.n} items) is practice: rating unchanged (${d.n} log entries), no moment line`); }
     { const c = await pg.evaluate(CONTRAST_FN, '[data-club-part="done"]'); ok(c.length === 0, `${tag}: drill end contrast ${c.slice(0, 3).join('; ')}`); }
     await home(pg);
     // a Today set moves it, with the moment line

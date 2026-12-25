@@ -27,7 +27,7 @@ export async function build(name, { flip = false, close = false, seen = false, s
     if (seen) for (const id of CP.closed()) CP.markShown(id);
     if (exams) { // stamped weekly check-ups passing the first `exams` exams (js/exams.js), 2026-12-15: stage exits need them
       const st = (beat, per100, r, rd, t) => ({ ids: [], answers: [], stamp: { t, beat, per100, r, rd } }), w = {}, d = 864e5, now = Date.now();
-      w['2026-W40'] = st(true, 900, 1300, 150, now - 40 * d); if (exams >= 2) { w['2026-W41'] = st(false, 600, 1460, 100, now - 33 * d); w['2026-W42'] = st(false, 600, 1460, 100, now - 26 * d); }
+      w['2026-W40'] = st(true, 900, 1300, 150, now - 40 * d); if (exams >= 2) { w['2026-W41'] = st(true, 390, 1460, 100, now - 33 * d); w['2026-W42'] = st(true, 390, 1460, 100, now - 26 * d); }
       localStorage.setItem('pc-checkup-v1', JSON.stringify({ v: 1, weeks: w }));
     }
   }, { flip, close, seen, station, exams });
