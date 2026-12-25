@@ -35,6 +35,7 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 | Bet sizes per street | flop 33/75/all-in, turn 66, river limited | many | as many as set | — | Behind | SOLVE-SPEC §3: wide for opponents, narrow for coached | sizes in tree |
 | Off-tree bets | exact-size re-solve or pseudo-harmonic mapping, labelled | re-solve *(unverified)* | manual | — | Even | — | offtree-test |
 | Multiway postflop | 3-way river CFR+, solver-narrowed ranges, pool best response any width | up to 3-way | none (HU only) | DeepSolver multiway *(unverified)* | **Ahead vs a model**, Behind on equilibrium | 3-way flop solves of common loose spots | multiway-narrow-test, paired sim |
+| Solve speed on the PC (full-depth flop, river betting, real ranges, to 0.5% of pot) | 2026-12-25: native core on 8 cores, byte-equal to the JS solver: single-raised 157 s (4.8 GB), limped 9.9 min (9.1 GB); was 22 min and about 2 h | n/a (cloud) | minutes per spot on similar hardware *(unverified)* | — | Even *(unverified)*, was Far behind | 16-bit storage (half the memory traffic) | gauge v21-native N2, N3 |
 | Speed (answer latency) | flop ~1.3 s on desktop; phone unmeasured | instant (library) / seconds (AI) | minutes per spot | — | Behind | library lookup = instant | bench/ T1/F1 on a real iPhone |
 | Node-locking | Lab per-street lock | yes (paid tier) | yes, full | — | Even (basic) | lock to pool profiles automatically | lock-test |
 | Solver numbers checked by outside code | river, turn and depth-limited flop each match an independent oracle to 1e-14 (best response, raked and unraked, suit shortcut on); river and turn values match an exact linear program (PROOF E001, E002, 2026-12-17); flop still solved without river betting | benchmarks against other solvers (vendor blog); no exact-LP check found published | none published | — | **Ahead** (method); the game itself (no river betting on the flop, one bet size) is unmeasured | E004 (per-combo lock), E005 | rungs in research/optimal/README.md §3 |
@@ -82,5 +83,6 @@ Columns: **GTO Wizard** (library + AI solves, subscription) · **Desktop solvers
 5. **$0 with your own compute**: the library grows every night.
 
 ## Change log
+- 2026-12-25: PC solve-speed row added (native core, gauge v21-native). The pre-solved accuracy row does not move until v3 files ship.
 - 2026-12-09: flop library v1 shipped (v54); pre-solved row updated.
 - 2026-12-09: created from the backend comparison; expanded with table sizes, stacks, rake, pool, learning and product rows.

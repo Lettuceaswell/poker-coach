@@ -67,6 +67,7 @@ A session isn't only "pick a TODO and code it." When Levi steps back ("your call
 | **Playtest intake** | Levi sends phone notes | `PLAYTEST.md` + `playtest/` shots; log until he says "that's all", then each note gets a fix and a regression test |
 | **Pool measurement** | "vs this table" answers need a real pool | ClubWPT profile screenshots → `research/clubwpt-profiles.*`, retune bots to stated targets, re-price |
 | **Model re-fit and re-stamp** | The pool model or solve recipe changes | Re-fit, re-price every baked file, stamp provenance (the truth/v9 merge) |
+| **Bit-parity port** | A proven piece of code is too slow where it runs | Keep the slow version as the reference and the only place the rules live; port just the hot loop; gate every speed reading on byte-equal output (`tools/native/parity.mjs`, gauge v21-native: 8.6x and 12x with every PROOF result intact) |
 | **Benchmark vs competitors** | Solver strength or speed claims | `bench/`, `COMPARISON.md` rows with dates |
 | **Any skill** (standing permission above) | Whenever judgement says it fits; run it | `/taste-team`, `/tester-swarm`, `/feature-swipe`, `/dopamine-audit`, `/app-design-laws`, `/backtrack`, `/first-principles`, `/satnnd`, `/deletion-skill`, `/count-the-cost`, `/html-reports`, `/watershed`, `/starmap` |
 

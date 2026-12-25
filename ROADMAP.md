@@ -61,7 +61,7 @@ A. TRUTH ──► B. MEASURE ──► C. CLIMB ──► (Stage 3 reachable)
 ### Phase D: Depth (the solver, as the engine under the ratings)
 `COMPARISON.md` stays the scoreboard against the commercial tools, but its levers are now ranked by how much they move the rating's truth at his table:
 1. Rake-aware postflop solver, then re-solve the flop library under a new spec hash. *(Solver done 2026-12-14; library v2 shipped as the app's library 2026-12-14.)*
-2. More ClubWPT flops per line (frequency-ranked), plus the limp lines.
+2. More ClubWPT flops per line (frequency-ranked), plus the limp lines. *(2026-12-25: the river-aware v3 recipe became affordable: a native core runs one solve on every core, byte-equal to the JS solver, about 180 single-raised or 45 limped flops a night, was 65 and 4. Gauge v21-native; pilot nights in `tools/native/night.mjs`.)*
 3. Balanced flop/turn on the same size menu (B-258, behind the 2.0 s speed gate), 3-way flop solves for common loose spots.
 4. Then the full-strength items: 50/200 BB depths, more preflop sizes, deeper trees.
 - "Beat GTO Wizard everywhere" stays the long ambition (CLAUDE.md). It's pursued by D only where it serves A, or where it opens Stages 4–5.
