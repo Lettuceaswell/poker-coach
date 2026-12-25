@@ -93,7 +93,7 @@ for (const size of SIZES) for (const kind of ['returning', 'fresh']) {
   });
   const keyFile = path.join(here, 'v112-keys.json');
   if (!fs.existsSync(keyFile)) fs.writeFileSync(keyFile, JSON.stringify(s.keys)); // written once, on v112, never rewritten
-  const v112 = JSON.parse(fs.readFileSync(keyFile, 'utf8')), lost = v112.filter(k => !s.keys.includes(k));
+  const v112 = JSON.parse(fs.readFileSync(keyFile, 'utf8')), lost = v112.filter(k => !s.keys.includes(k) && k !== 'look'); // look: removed on purpose (claims.md ruling 2026-12-17)
   rec('S1', 'returning@390', s.groups, s.groups >= 4);
   rec('S2', 'returning@390', s.heights.map(Math.round), s.groups > 0 && s.heights.every(h => h <= 844 - 47 - 34));
   rec('S3', 'returning@390', s.stageVisible ? 'visible' : 'hidden', !s.stageVisible);
