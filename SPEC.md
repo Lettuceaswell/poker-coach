@@ -536,6 +536,7 @@ From round 2 (`research/home-mockups-2026-12-17/round2.png`): **Home = D's Table
 - **Decision:** the navy jewel of Home is the whole app. DESIGN.md is rewritten around it (the Linear base is gone). Supersedes
   "Look contest, 2026-12-03" (Classic + four opt-in Looks) and v117's "the dense tool screens stay Linear".
 - **Removed:** the five Looks (`css/look-*.css`, their fonts) and the Look and felt settings. A saved `look` or `felt` is ignored.
+  - **Changed 2026-12-25 (Levi: "My chosen table themes aren't reflected"):** the table colour is back (Blue, Green, Red, Dark; v175), cloth only, and a saved `green` applies again. The five Looks stay retired.
 - **The table:** a blue felt oval on a dark rail with a gold rim; each seat is the player's face with the position as a tag;
   card backs on the seats are gone on the phone (a face in colour is in the hand, a grey face has folded); empty board slots are
   faint outlines; the hero's box shows his own face.

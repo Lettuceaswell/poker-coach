@@ -215,6 +215,8 @@ let heroStart = null; // his stack when this hand was dealt (R1 B-056 net line)
 let heroKey = '';
 let acting = -1;
 
+/* saves from before v120 hold 'black' (the old default, never a choice) and 'navy': both are today's blue */
+const clothOf = () => (['green', 'red', 'dark'].includes(settings.felt) ? settings.felt : 'blue');
 function applySettings() {
   SFX.setOn(settings.sound !== false);
   document.body.dataset.table = isClub() ? 'clubwpt' : '6max';
@@ -222,8 +224,9 @@ function applySettings() {
   document.querySelectorAll('[data-club]').forEach(b => { b.hidden = !isClub(); });
   $('tableNote').hidden = false; $('tableNote').textContent = isClub() ? `Like ClubWPT Gold: 8 players who call too much. 5% rake, at most ${rakeCapBB()} BB; 100 BB stacks.` : 'For later: 6 players who play tighter, each with one leak. Not pros yet.';
   document.body.classList.toggle('four', settings.fourColor);
+  document.body.dataset.cloth = clothOf();
   document.body.classList.toggle('no-ripple', settings.ripple === false);
-  /* v120 one look (Levi 2026-12-17, gauge v15-one K1): the five Looks and the felt setting are gone; the game's navy jewel is the app */
+  /* v120 one look: the five Looks are gone; the navy jewel is the app. v175 (Levi 2026-12-25): the table's cloth colour is his again */
   $('unitBtn').textContent = settings.unit === 'bb' ? 'BB' : 'Chips';
   $('coachTog').classList.toggle('on', settings.coach === 'always');
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
@@ -232,7 +235,7 @@ function applySettings() {
   $('unitBtn').setAttribute('aria-label', settings.unit === 'bb' ? 'Amounts in big blinds (tap for chips)' : 'Amounts in chips (tap for big blinds)');
   $('unitBtn').title = $('unitBtn').getAttribute('aria-label');
   document.querySelectorAll('.seg').forEach(seg => {
-    const k = seg.dataset.key, cur = k === 'table' ? (settings.table || '6max') : k === 'stake' ? (settings.stake || 'low') : k === 'stakeUsd' ? (settings.stakeUsd ?? 'off') : k === 'stageOverride' ? (settings.stageOverride ?? 'auto') : k === 'aimHigher' ? (settings.aimHigher === true) : settings[k]; // HEAL W2-CLIMB: defaults of the new rows
+    const k = seg.dataset.key, cur = k === 'table' ? (settings.table || '6max') : k === 'felt' ? clothOf() : k === 'stake' ? (settings.stake || 'low') : k === 'stakeUsd' ? (settings.stakeUsd ?? 'off') : k === 'stageOverride' ? (settings.stageOverride ?? 'auto') : k === 'aimHigher' ? (settings.aimHigher === true) : settings[k]; // HEAL W2-CLIMB: defaults of the new rows
     seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(cur) === b.dataset.v));
   });
   { // HEAL W2-CLIMB: Aim higher shows from stage 4 (B-231); the stage test row stays hidden until revealed (5 taps on the stats line)

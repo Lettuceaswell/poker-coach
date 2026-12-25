@@ -51,6 +51,10 @@ No pure black anywhere (gauge O2: at most 8% near-black pixels on any screen). N
 - **Felt**: a rounded oval (`48% / 26%` radius on phone) filled with a radial blue (`#2560bd` → `--felt` → `#0f2c62`), a thin
   inner gold line, a 9 px `--rail`, a 2 px gold rim and a 12 px dark drop. It runs from under the top seats to the pot line
   (`--felt-under`, measured each render). Desktop: the same felt on the old ellipse.
+- **Table colour** (Levi, 2026-12-25): Settings offers Blue (default), Green, Red and Dark. It sets `--felt-hi`, `--felt`, `--felt-lo` from
+  `body[data-cloth]` and nothing else: one cloth on the live, desktop and practice tables. New tables must use these three tokens.
+- **Practice table** (`js/felt.js`): same suits, deck setting, cloth and bet labels as the live table. A tight table drops the word
+  from a sized chip ("17 53%"). `node tools/felt-shots.mjs` checks all of it.
 - **Seats**: the player's face (`js/faces.js`, one sprite `img/faces/table.webp`, drawn locally) in the old position circle;
   the position is a small Lilita tag on its lower edge (gold on the button). Folded = grey and dimmed. Acting = a gold ring.
   Card backs peek out from behind the face on the side toward the table. No usernames on the seat (2026-11-28 still holds);
@@ -74,7 +78,7 @@ No pure black anywhere (gauge O2: at most 8% near-black pixels on any screen). N
 
 ## 6. Do / Don't
 - Do lead each screen with one thing; one gold button; tiles instead of hairline boxes; faces for people.
-- Don't add a second look, a felt setting, pure black, neutral greys, lavender, frosted blur, or a gold that isn't the next step
+- Don't add a second look, pure black, neutral greys, lavender, frosted blur, or a gold that isn't the next step
   or a reward. Never copy another product's logo, wordmark or art: the faces and arena are our own (Z-Image Turbo, locally).
 
 ## 7. Checks after any UI change

@@ -4,6 +4,14 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-25 The practice table follows his settings (v175; ROADMAP A Truth, table feel)
+**Levi, iPhone: "Cards aren't different colors. Bet percentages don't show. My chosen table themes aren't reflected."** The v171 practice table was drawn apart from the live one and missed its settings.
+- Suits: `js/felt.js` wrote `s-h`, the stylesheet colours `s-1`, so every card was black in both decks. Now the shared 0-3 classes.
+- Sizes: bets and raises show BB and % of the pot (the live table's formula, `sizePct`), on the chips and on the answer buttons.
+- Table colour: v120 had removed it everywhere, not only in drills. Back in Settings as Blue / Green / Red / Dark; his saved green applies again. Old saves of `black` (the old default) and `navy` read as blue.
+- Also: an opponent with nothing behind now reads "All-in" (77 seats in the drill data said Bet or Call); "BB" beside his stack is no longer oversized; no dotted glossary word on the table; undealt cards are faint outlines, not card backs.
+- Test: `node tools/felt-shots.mjs [--view 390x844] [--cloth green] [--deck2]` now also fails on a wrong suit colour, a missing %, or a cloth that differs from the live table.
+
 ## 2026-12-25 The blurred top on iPhone (ROADMAP F Face; CACHE v174)
 - **Bug (Levi, iPhone home-screen app):** the rating and streak at the top of Home were blurred. So were the top bars of the table, practice and every panel.
 - **Cause:** iOS 26 blurs what a home-screen app draws near the top edge when the page runs under the clock (`black-translucent`). It reaches past the clock area: on his screenshot (390x844, inset 47) to about 83px. The app cleared the clock area plus 0 to 10px. No CSS turns the blur off in this mode (WebKit rules: github.com/rexdotsh/ios-pwa-top-blur).

@@ -283,9 +283,9 @@ export function installClubLessons(ctx) {
       <div class="rung-head fs-top"><button class="fs-x" type="button" data-club-exit="1" aria-label="Stop">${XSVG}</button><span class="fs-prog" role="img" aria-label="${numLabel(lab, it)}"><u style="width:${Math.round(S.limit ? 100 * quickAt() / Math.max(1, quickAll()) : 100 * scoredBefore() / Math.max(1, total))}%"></u></span>${ret ? `<span class="fs-ret">${ret}</span>` : ''}</div>
       <div class="drill"><div data-felt-box></div><div data-ribbon-box></div>
       <div class="fs-read" data-reads data-seat-read hidden></div>
-      <div class="fs-ask"><p class="drill-ask" data-ask>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint ? '' : hintHTML(sp.leak, lvl)}</div>
+      <div class="fs-ask"><p class="drill-ask" data-ask data-no-gl>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint ? '' : hintHTML(sp.leak, lvl)}</div>
       ${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)">${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
-      <div class="drill-acts fs-acts n${sp.opts.length}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}" data-key="${esc(o.key)}" aria-label="${esc(o.label)}">${FELT.optHTML(o, need)}</button>`).join('')}</div>
+      <div class="drill-acts fs-acts n${sp.opts.length}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}" data-key="${esc(o.key)}" aria-label="${esc(o.label)}">${FELT.optHTML(o, need, sp)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
   }
   // the table in the item: steps back and forward through the hand, a tap on a seat says how he plays, a swipe up on the cards folds

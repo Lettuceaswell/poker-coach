@@ -115,8 +115,8 @@ for (const [k, r] of Object.entries(res)) {
 const T = res.tableRows; row(T.miss.length === 0, 'B1', 'table', T.miss.length ? `${T.miss.length}: ${[...new Set(T.miss)].slice(0, 4).join(' | ')}` : 0);
 row(T.noFace.length === 0, 'F1', 'table', T.noFace.length ? `${T.noFace.length}: ${[...new Set(T.noFace)].slice(0, 6).join(',')}` : 0);
 const looksLoaded = Math.max(...Object.values(res).filter(r => r.looks != null).map(r => r.looks));
-const k1 = !fs.readdirSync(path.join(root, 'css')).some(f => /^look-/.test(f)) && !/data-key="look"|data-key="felt"|settings\.look|settings\.felt/.test(settingsSrc) && looksLoaded === 0;
-row(k1, 'K1', 'app', k1 ? 'one look' : 'Look/felt settings or look-*.css still present');
+const k1 = !fs.readdirSync(path.join(root, 'css')).some(f => /^look-/.test(f)) && !/data-key="look"|settings\.look/.test(settingsSrc) && looksLoaded === 0;
+row(k1, 'K1', 'app', k1 ? 'one look' : 'Look setting or look-*.css still present');
 if (errs.length) { console.log('capture notes:', errs.slice(0, 10).join(' | ')); }
 console.log(`v15-one: ${pass ? 'all mechanical rows pass' : 'not yet'}. Shots: ${out}`);
 await browser.close(); srv.close(); process.exit(pass ? 0 : 1);
