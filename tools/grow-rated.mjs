@@ -24,12 +24,14 @@ if (process.argv[2] === 'worker') {
   await Promise.all(Array.from({ length: +arg('--jobs', 13) }, () => new Promise((res) => { const w = fork(SELF, ['worker']), go = () => { while (k < all.length && firm[k] != null) k++; if (k < all.length) { const i = k++; w.send({ i, s: all[i] }); } else { w.kill(); res(); } }; w.on('message', m => { firm[m.i] = m.firm; go(); }); go(); })));
   if (memo) fs.writeFileSync(memo, JSON.stringify(Object.assign(known, Object.fromEntries(all.map((s, i) => [s.seed + s.street, firm[i]])))));
   const keep = all.filter((s, i) => firm[i]), test = [], K = Object.keys(STRATA); let drill = []; count.soft = all.length - keep.length;
+  const dHand = new Set(D.spots.map(s => s.seed)), cHand = new Set(C.spots.map(s => s.seed)); // one hand's streets never sit on both sides
   const nOf = (xs, st) => xs.filter(s => isFirm(s) && stratumOf(s) === st).length;
   // take n of xs, always from the leak that has the fewest rated spots so far (base)
   const spread = (xs, n, base) => { const c = {}, left = xs.slice(), out = []; for (const s of base) if (isFirm(s)) c[s.leak] = (c[s.leak] || 0) + 1;
     while (out.length < n && left.length) { let b = 0; for (let i = 1; i < left.length; i++) if ((c[left[i].leak] || 0) < (c[left[b].leak] || 0)) b = i; const s = left.splice(b, 1)[0]; c[s.leak] = (c[s.leak] || 0) + 1; out.push(s); } return out; };
   for (const st of K) { const xs = keep.filter(s => stratumOf(s) === st), n = Math.max(0, Math.min(Math.round(TEST_MAX * xs.length), Math.round(STRATA[st] * TEST_N * +arg('--weeks', 16)) - nOf(C.spots, st)));
-    const t = new Set(spread(xs, n, [...C.spots, ...test])); test.push(...t); drill.push(...xs.filter(s => !t.has(s))); }
+    const t = new Set(spread(xs.filter(s => !dHand.has(s.seed)), n, [...C.spots, ...test])); test.push(...t); drill.push(...xs.filter(s => !t.has(s))); }
+  for (const s of test) cHand.add(s.seed); drill = drill.filter(s => !cHand.has(s.seed));
   const rare = Math.min(nOf([...D.spots, ...drill], 'call'), nOf([...D.spots, ...drill], 'agg')) / 0.3;
   for (const st of K) { const xs = drill.filter(s => stratumOf(s) === st), rest = drill.filter(s => stratumOf(s) !== st), t = spread(xs, Math.max(0, Math.round(SPARE * rare * STRATA[st]) - nOf(D.spots, st)), [...D.spots, ...rest]); count.spare += xs.length - t.length; drill = rest.concat(t); }
   const by = (xs, f) => { const o = {}; for (const x of xs) o[f(x)] = (o[f(x)] || 0) + 1; return o; };

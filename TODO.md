@@ -2,7 +2,9 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
-## Now: after v173 (2026-12-25)
+## Now: after v176 (2026-12-25)
+- **"Call a maniac" can come back to the Ladder:** it was taken off because its simulated value did not clear 0; since v9 it does (645 ± 339 BB per 100 spots), and `ladder-constant-test` fails on that. Put it back on the path, or re-measure with more spots first.
+- Betting into several players still has few clear spots (mw-cbet 32 rated).
 
 ## Now: after v171 (swarm round 5 fixes, 2026-12-22)
 - Next for "it lets him off": (1) price multiway bets and raises the gate still withholds (6 of the 9 ungraded in the 80-hand run); (2) grade open limps from the table chart's limp column.

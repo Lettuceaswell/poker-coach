@@ -4,6 +4,16 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-25 Two months of rated practice, harder exams, a nearer rival (ROADMAP A Truth + B Measure + C Climb; CACHE v176)
+- **645 new rated spots** (drills 833 -> 1,361, weekly test pool 375 -> 492): built by `build-club-drills.js` in three harvests, merged by the new `tools/grow-rated.mjs`, which keeps only clear answers that hold at a tighter and a looser table, deals by the right button, and never puts one hand on both sides. Rated drills at 13 a day: scarcest answer (call) 40 -> 256, about 66 days. Weekly tests: 16 weeks (calls were 26, about 4). Old spots are byte for byte the same.
+- **One "clear answer" rule** (`isClear`, `isFirm` in `js/strata.js`): no other *kind* of play is close, the rule the grade already used. The old flag also counted two bet sizes worth about the same, so 196 of 246 betting spots were left out when the day was balanced, and Today leaned on "bet" (up to 60% of what moved the rating). Used by Today, placement, the weekly test and the warm-up.
+- **Exams (gauge `tools/score/v22-exams`, Levi's go):** exam 2 is 4 BB a decision (was 6.5), exam 3 is 2.5 (was 5), and both weeks must beat every one-button play. 12 weeks x 40 runs on the new spots: stagnant, habits-only and all one-button players pass exam 2 and 3 0%; steady 2000 100 / 83%; careful improver 100 / 88%; plain improver 65 / 19%. Always check or fold now settles near 1355 (it reached 1569 on the old sets). A late week no longer serves more than 20 spots.
+- **Kim's ghosts:** "week-6 Kim" (1553) and "week-7 Kim" (1643) fill the empty stretch from Carl (1503) to Kim (1683), on Home, the chase strip, the result card and the desktop plan. The numbers are the simulated improver's (120 runs).
+- **"Depends on the table" on his own hands** (`js/regrade.js` `nextDep`, D21): each counted Mistake is priced again in the background at a table 20% tighter and 20% looser; if his play is as good there, the mark goes and it leaves his leaks. `dep-test.mjs` (two seeds): 3 of 3 such marks found, 1 of 19 solid ones lost (bar 2).
+- **Leak naming is not broken** (was: `naming-test` 10 of 15). One planted fault isn't a fault at this table; the other needs about 40 river calls to show under the v131 opponents, and then is named 3 of 3. See `tools/score/v11-leaks/claims.md`.
+- **Settings** sorted into four labelled groups (v13-face S1, S2 pass).
+- Test: `node tools/score/v21-regrade/dep-test.mjs`, `node tools/score/v22-exams/climb.js`, `node tools/road-test.js`, `node tools/rating-ui-test.js`.
+
 ## 2026-12-25 The practice table follows his settings (v175; ROADMAP A Truth, table feel)
 **Levi, iPhone: "Cards aren't different colors. Bet percentages don't show. My chosen table themes aren't reflected."** The v171 practice table was drawn apart from the live one and missed its settings.
 - Suits: `js/felt.js` wrote `s-h`, the stylesheet colours `s-1`, so every card was black in both decks. Now the shared 0-3 classes.

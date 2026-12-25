@@ -31,10 +31,10 @@ export const RIVALS = [
     line: 'Studies every day. Few leaks.', bio: 'Kim. Four tables, every session reviewed. Want my seat? Earn it.',
     beat: 'No trick. Make fewer mistakes than she does.', lose: 'Good. See you at the next table.', passLine: 'You beat the regulars' },
 ];
-// Kim's ghosts (2026-12-25): her own rating after 6, 7 and 8 weeks of the same simulated practice (tools/score/v22-exams, "improver by
+// Kim's ghosts (2026-12-25): her own rating after 6 and 7 weeks of the same simulated practice (tools/score/v22-exams, "improver by
 // week"), so the long stretch from Carl to Kim has a next one in reach (goal gradient: effort rises near a goal, Kivetz et al. 2006)
 const KIM = RIVALS.find(x => x.id === 'kim');
-export const GHOSTS = [[6, 1540], [7, 1606], [8, 1655]].map(([w, r]) => ({ ...KIM, id: `kim-w${w}`, ghost: w, r, name: `week-${w} Kim`, short: `week-${w} Kim`, passLine: `${w} weeks of steady practice got her here` }));
+export const GHOSTS = [[6, 1553], [7, 1643]].map(([w, r]) => ({ ...KIM, id: `kim-w${w}`, ghost: w, r, name: `week-${w} Kim`, short: `week-${w} Kim`, passLine: `${w} weeks of steady practice got her here` }));
 const TARGETS = [...RIVALS, ...GHOSTS].sort((a, b) => a.r - b.r);
 export const nextTarget = (r) => (Number.isFinite(r) ? TARGETS.find(x => x.r > r) || null : null);
 const lastTarget = (r) => TARGETS.filter(x => x.r <= r).pop() || null;

@@ -34,8 +34,8 @@ function rec(kind) {
 }
 // exams passed (0-3) as stamped check-up weeks (js/exams.js); default 3 so the older cases test the rest of each exit
 function examWeeks(k) { const st = (beat, per100, r, rd) => ({ ids: [], answers: [], stamp: { beat, per100, r, rd } }), w = {};
-  if (k >= 1) w['2027-W01'] = st(true, 900, 1300, 150); if (k >= 2) { w['2027-W02'] = st(false, 600, 1460, 100); w['2027-W03'] = st(false, 600, 1460, 100); }
-  if (k >= 3) { w['2027-W04'] = st(false, 450, 1600, 70); w['2027-W05'] = st(false, 450, 1600, 70); } return w; }
+  if (k >= 1) w['2027-W01'] = st(true, 900, 1300, 150); if (k >= 2) { w['2027-W02'] = st(true, 390, 1460, 100); w['2027-W03'] = st(true, 390, 1460, 100); }
+  if (k >= 3) { w['2027-W04'] = st(true, 240, 1600, 70); w['2027-W05'] = st(true, 240, 1600, 70); } return w; }
 function load({ club = [], six = [], ids = {}, settings = {}, exams = 3 } = {}) {
   globalThis.localStorage = new Mem();
   localStorage.setItem('pc-checkup-v1', JSON.stringify({ v: 1, weeks: examWeeks(exams) }));
