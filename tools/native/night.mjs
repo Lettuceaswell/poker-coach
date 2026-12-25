@@ -86,7 +86,7 @@ async function main() {
     try {
       const v = v3Input(job.line, job.acts, job.flop); lr = v.lr; spec = v3Spec(job.line);
       const needGB = estimateSolve(v.input).storedFloats * 4 / 1e9, free = memAvailGB();
-      if (needGB + 2.5 > free) { skipped++; log(`skip ${job.line} ${job.flop}: needs ${needGB.toFixed(1)} GB, ${free.toFixed(1)} GB free`); continue; }
+      if (needGB + 4 > free) /* leave room for the other jobs on the machine */ { skipped++; log(`skip ${job.line} ${job.flop}: needs ${needGB.toFixed(1)} GB, ${free.toFixed(1)} GB free`); continue; }
       const left = Math.max(30, Math.min(secs, (dl.getTime() - Date.now()) / 1000 - 30));
       r = await solveNative(v.input, { threads, target, secs: left, check: 10, maxIters: 3000 });
     } catch (e) { log(`fail ${job.line} ${job.flop}: ${e.message}`); continue; }
