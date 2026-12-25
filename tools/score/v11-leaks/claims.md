@@ -67,6 +67,11 @@ Both:
   with top pair) is 0 of 3 because the answer engine says that call is mostly right at this table (0-2 mistakes in 8-19 chances
   a run), so d is not a fault here: the overseer mis-specified it. Ruling: shipped on 12 of 12 real faults; the claim stays
   failed on the record. If the pool model's turn bets change (bots read the bettor), re-run d.
+- **2026-12-25: 10 of 15 since v131, and naming is not broken.** Player d is still no fault (the call was too light 0 or 1 times a run). Player c dropped
+  from 3 of 3 to 1 with the v131 opponent re-fit: calling heads-up rivers with one pair is a mistake 39% of the time now (47 of 120),
+  54% before (65 of 120), and 300 decisions hold only 4 to 7 such spots. With 40 of them a run (`onlyNew`, seeds 1 to 3) head names
+  the river-call leak 3 of 3, the same as v107 and v130. In the seed 2 miss the leak named (he just calls a maniac) is the same calls, seen
+  from the other side. Read c with `playRun({ player: 'c', onlyNew: true, minNew: 40, minGraded: 0, maxHands: 40000 })`, 4 minutes a run.
 - **L1 no-id share is 11.9% against a 12% limit**: what is left is very strong hands facing a river bet (raise answers withheld).
 - Screens show the drill target falling through to a drill-backed leak when the top leak is one of the two new ids (no drill
   spots yet): next step, harvest drill spots for both.
