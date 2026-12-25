@@ -233,6 +233,9 @@ export function interpolateValue(points, to) {
 
 // ---- stored records (replay, review, hand list): the new scale re-derived from what the record carries.
 // -> { table: G | null, balanced: G | null }. Old records keep their stored loss; their old words are never shown.
+// D21 on his own hands (regrade.js): the model calls it a mistake, but at a table a bit tighter or looser his play is as good
+export const DEP_WORD = 'Depends on the table';
+export const depNote = (pool) => `if your players ${pool === 'tight' ? 'fold' : 'call'} more than most, your play is as good`;
 export function recordGrade(d) {
   if (!d) return { table: null, balanced: null };
   let table = null, balanced = null;
@@ -240,6 +243,7 @@ export function recordGrade(d) {
     const sizeOnly = /^(bet|raise):/.test(d.br.pick) && /^(bet|raise):/.test(d.br.chosen) && d.br.chosen !== d.br.pick;
     table = gradeLoss({ same: d.br.chosen === d.br.pick, lossBB: d.br.lossBB, pot: d.br.pot ?? d.pot, sizeOnly, est: !!d.br.est, overlap: !!d.br.close, lossLo: d.br.costLo, lossHi: d.br.costHi, atLeast: atLeastStreet(d.street) });
   }
+  if (table && d.br.dep) table = { ...table, tier: 'close', word: DEP_WORD, label: DEP_WORD, cls: CLS.close, sizeOnly: false, note: depNote(d.br.dep) }; // D21
   if (d.unreached) balanced = gradeLoss({ none: 'unreached' });
   else if (d.street === 'preflop' && roughRecord(d) && d.mix && d.mix.length) balanced = roughGrade(d.mix);
   else if (d.rough || (roughRecord(d) && d.gcls === 'r')) balanced = gradeLoss({ none: 'rough' }); // D29/D31

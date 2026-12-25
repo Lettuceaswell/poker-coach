@@ -217,6 +217,7 @@ const optKind = (k) => String(k || '').split(':')[0];
 export function isMistake(rec) {
   const b = rec && rec.br;
   if (!b || b.chosen == null || typeof b.lossBB !== 'number') return false;
+  if (b.dep) return false; // his play is as good at a table a bit tighter or looser than the model (regrade.js, D21)
   const overlap = typeof b.chosenHi === 'number' && typeof b.pickLo === 'number' && b.chosenHi >= b.pickLo;
   // HEAL W1-WIRE (W1-GRADE hand-off): the Fine bar follows the pot, the same as the chip, so the record agrees with what he saw
   return tierOf(b.chosen === b.pick, b.lossBB, overlap, potOf(rec)) === 'mistake';

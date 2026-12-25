@@ -10,9 +10,10 @@ import * as CP from './club-post.js';
 import * as BRV from './br-view.js';
 import * as R from './reason.js';
 import { rebuild } from './rebuild-spot.js';
-import { sanityGate, deciderInput, LIVE_DRAWS } from './postflop/poolbr.js';
+import { sanityGate, deciderInput, LIVE_DRAWS, flipBar } from './postflop/poolbr.js';
 import { untrustedPick, sideJudge } from './trust-gate.js';
 import { handClassOf, isMistake } from './club-post-leaks.js';
+import { DEP_WORD, CLS } from './grade.js';
 
 export const KEY = 'pc-regrade-v1';
 export const POOLED_AT = Date.parse('2026-12-22T07:40:52Z'); // v169, the first pooled live answer
@@ -78,20 +79,52 @@ export function apply(job, r) {
   return out;
 }
 
+// ---- does this mistake depend on who is at the table? (D21 on his own hands; gauge v19 DEPENDS) Every counted Mistake is priced once more
+// at a table a bit tighter and a bit looser than the model. If his play is within flipBar of the best there, the mark is "Depends on the table".
+//   rec.dq = 1 checked    rec.br.dep = 'tight' | 'loose' the table where his play is as good
+export const DEP_ASK = (pool) => ({ pool, draws: LIVE_DRAWS });
+export function nextDep() {
+  for (const h of stored()) {
+    const ds = (h.decisions || []).filter(d => !d.dq && !needs(h, d) && d.street !== 'preflop' && d.answerKind === 'table' && d.br && isMistake(d)); if (!ds.length) continue;
+    let rb = null; try { rb = rebuild(h); } catch { /* unreadable line */ }
+    for (const d of ds) { const s = rb && rb.spots.find(x => x.d === d); if (s && s.ok) return { h, d, spot: s.spot }; d.dq = 1; CLUB.persist(); }
+  }
+  return null;
+}
+export function applyDep({ d, spot }, alt) {
+  const [ct, cto] = d.br.chosen.split(':'); let dep = null;
+  for (const pool of ['tight', 'loose']) {
+    const r = alt[pool], ch = r && !sanityGate(spot, r) && BRV.chosenValue(r, ct === 'bet' ? 'raise' : ct, +cto || 0); if (!ch) continue;
+    const gap = Math.max(...r.options.map(o => o.bb)) - ch.bb;
+    if (gap <= flipBar(d.pot) && (!dep || gap < dep.gap)) dep = { pool, gap };
+  }
+  if (!dep) { d.dq = 1; CLUB.persist(); return null; }
+  CP.rebook(() => { d.dq = 1; d.br.dep = dep.pool; d.br.tier = 'close'; d.grade = DEP_WORD; d.gcls = CLS.close; if (d.rs) d.rs = { ...d.rs, verdict: DEP_WORD + '.' }; });
+  CLUB.persist();
+  return dep.pool;
+}
+
 let working = false;
 export const busy = () => working; // sync.js setQuiet
 // background runner: one answer at a time, only while free() says he is not in a hand and sync has settled. A failed job is tried twice.
-export function run({ client, free, onDone = () => {}, everyMs = 400 }) {
-  let job = null, tries = 0;
-  const later = () => setTimeout(step, everyMs);
+// Old marks first (one pass), then it stays on, looking every idleMs for new mistakes to check against other tables.
+export function run({ client, free, onDone = () => {}, everyMs = 400, idleMs = 5000 }) {
+  let tries = 0, told = false;
+  const later = (ms = everyMs) => setTimeout(step, ms);
   function step() {
     working = false;
     if (!free()) return later();
-    job = next(); if (!job) return onDone();
-    working = true;
-    const { h, d } = job, fail = () => { if (++tries >= 2) { d.rg = 2; CLUB.persist(); tries = 0; } later(); };
+    const job = next(), dj = job ? null : nextDep();
+    if (!job && !dj) { if (!told) { told = true; onDone(); } return later(idleMs); }
+    working = true; told = false;
+    const { d } = job || dj, alive = () => stored().some(x => x === (job || dj).h);
+    const fail = () => { if (++tries >= 2) { if (job) d.rg = 2; else d.dq = 1; CLUB.persist(); tries = 0; } later(); };
+    if (dj) {
+      const alt = {}, ask = (pool, then) => client.start(dj.spot, DEP_ASK(pool), { onResult: (r) => { alt[pool] = r; then(); }, onError: fail });
+      return ask('tight', () => ask('loose', () => { tries = 0; if (alive()) { try { applyDep(dj, alt); } catch { d.dq = 1; CLUB.persist(); } } later(); }));
+    }
     const looks = [], look = () => { const x = decideLook(job, looks); return x.use ? settle(x.use) : client.start(job.spot, x.ask, { onResult: (r) => { tries = 0; looks.push(r); look(); }, onError: fail }); };
-    const settle = (r) => { if (stored().some(x => x === h)) { try { apply(job, r); } catch (e) { d.rg = 2; CLUB.persist(); } } later(); };
+    const settle = (r) => { if (alive()) { try { apply(job, r); } catch (e) { d.rg = 2; CLUB.persist(); } } later(); };
     look();
   }
   later();

@@ -2300,7 +2300,7 @@ function stepReasonHTML(d, h) {
   // READING: a step with a table answer gets the same spot card as the Why sheet (verdict bar, you vs best, rows, rule)
   if (rs.decider && d.br) {
     const tg = G.recordGrade(d).table;
-    const g = tg ? { label: tg.label, cls: tg.cls } : { label: G.wordFromStored(d.grade, d.gcls)[0], cls: G.wordFromStored(d.grade, d.gcls)[1] };
+    const g = tg ? { label: tg.label, cls: tg.cls, note: tg.note } : { label: G.wordFromStored(d.grade, d.gcls)[0], cls: G.wordFromStored(d.grade, d.gcls)[1] };
     return `<div class="replay-why rv-card" data-step-reason>${R.headHTML(rs, { g, follow: false })}</div>`;
   }
   return `<div class="why-head replay-why" data-step-reason>${rs.verdict ? `<p class="why-verdict small" data-verdict>${esc(rs.verdict)}</p>` : ''}<p class="why-reason small" data-step-line>${esc(rs.line)}</p>${R.ruleMiniHTML(rs.next)}</div>`;
