@@ -253,6 +253,18 @@ EQ_ITEMS.push(
   pvAuto('frt16', 'fr16', '4h4c', 'Ks9c4d6h2c', 'bigfish', 0.8),
   pvAuto('frt17', 'fr17', '3c3d', 'AcTs7d3h2s', 'fish', 1.0), pvAuto('frt18', 'fr18', '9h9d', 'KhQd9c7s2h', 'fish', 0.9),
   pvAuto('frt19', 'fr19', '5c5d', 'AdJc5h3sTs', 'fish', 1.0), pvAuto('frt20', 'fr20', '8c8s', 'KcJd8h4s3c', 'fish', 0.9));
+// call-maniac (2026-12-25, the rung's return): two kinds of twin, all counted. (a) the same board, maniac and size with a hand that beats
+// almost nothing (fold); (b) the same middle pair, board and size against a passive bettor, who bets this big with top pair or better (fold).
+const MN_HAND = 'your hand: one pair beats the weak hands a maniac bets; a hand with nothing does not', MN_WHO = 'who bets: a maniac bets this big with almost anything; a passive player needs top pair or better';
+const mnT = (id, twinOf, hero, board, frac, tight) => Object.assign(mn(id, 'drill', hero, board, frac, tight), { twinOf, cue: MN_HAND, want: 'fold' });
+EQ_ITEMS.push(
+  mnT('cmt1', 'cme1', '7s3s', 'Ks8d4c2h6s', 0.7, '2d3c'), mnT('cmt2', 'cme2', '7s6s', 'Qh8d3s2c5h', 0.75, '2d4c'), mnT('cmt3', 'cme3', '7s3s', 'Ad8s4c2h6d', 0.7, '2d3c'),
+  mnT('cmt4', 'cme4', '5d4d', 'Js7h3c2d8s', 0.8, '2c4c'), mnT('cmt5', 'cme5', '6s5s', 'Qd7h4s2c9h', 0.8, '2d3d'), mnT('cmt6', 'cme6', '7h6h', 'Qs9h5c3d2s', 0.75, '2c4c'),
+  mnT('cmt7', 'cme7', '8c6c', 'Kd7c4s3h2c', 0.7, '2d5d'), mnT('cmt8', 'cme8', '7c6s', 'Th5c3s2d9c', 0.75, '2c4h'));
+[['8h8c', 'Kc9h5d2s3h', 'casual', 0.75, '2d4c'], ['TsTh', 'Ah7c4d2s8h', 'fish', 0.8, '2c3h'], ['9dTd', 'Kh9s6c3d2h', 'casual', 0.7, '2c4s'], ['JhJd', 'Qc8d5s2h4c', 'fish', 0.75, '2d3s'],
+  ['8s7s', 'Qd8c4h2d3s', 'casual', 0.8, '2c5h'], ['6d6h', 'Js5c4d2h9d', 'fish', 0.7, '2s3c'], ['QsQc', 'Ad9h6s3c2d', 'casual', 0.75, '2h4d'], ['TcJc', 'KdTh5s3h2c', 'fish', 0.8, '2d4h']]
+  .forEach(([h, b, arch, f, tight], i) => EQ_ITEMS.push(mn(`cmw${i + 1}`, 'drill', h, b, f, tight),
+    Object.assign(pvAuto(`cmp${i + 1}`, `cmw${i + 1}`, h, b, arch, f), { rung: 'club-post-call-maniac', cue: MN_WHO, want: 'fold' })));
 // river checked to you, heads-up: check or bet two thirds of the pot, counted against his river hands and the ones that call.
 // station (no-bluff-station): reached the river with ace-high or better (tighter: any pair); calls with any pair (looser: ace-high
 // or better). thin value, a casual player: reached it with ace-high or better (tighter: any pair; looser: any two); calls with any

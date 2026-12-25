@@ -276,10 +276,9 @@ export function pools(items, id, drills = null) {
 // ---------- the path ----------
 // HEAL W1-LADDER (B-116 / B-243 a): a rung that cannot get enough honest items from the current model leaves the path.
 // mw-cbet: the trust gate withholds every multiway flop bet, so its contrast answer is never graded.
-// call-maniac (B-243 a, overseer 2026-12-09): its simulated value does not clear 0 (-524 +-586 BB per 100 spots).
-export const OFF_PATH = { 'club-post-mw-cbet': 'Coming back after more spots are priced. Betting with several players in is not graded yet, so a checkpoint here would pass by always checking.',
-  'club-post-call-maniac': 'Coming back after more spots are priced. Our simulation cannot yet show that calling down maniacs wins, so it is not taught or graded for now.' };
-export const OFF_WHY = { 'club-post-mw-cbet': 'items', 'club-post-call-maniac': 'value' };
+// call-maniac was off (B-243 a: -524 +-586 BB per 100 spots) and came back 2026-12-25: re-priced on pool v9 it clears 0 (+644.8 +-339.2).
+export const OFF_PATH = { 'club-post-mw-cbet': 'Coming back after more spots are priced. Betting with several players in is not graded yet, so a checkpoint here would pass by always checking.' };
+export const OFF_WHY = { 'club-post-mw-cbet': 'items' };
 export const PATH_IDS = ALL_IDS.filter(id => !OFF_PATH[id]);
 // an on-path rung whose 95% range still reaches 0 or below is shown as unproven (B-243: never sold as a proven win)
 export const unproven = (r) => r && r.bb != null && r.ci != null && r.bb - r.ci <= 0;
@@ -446,7 +445,7 @@ export function fadeOf(d = loadPost()) { let n = 0, ok = 0; for (const r of Obje
   const acc = n ? ok / n : null; if (acc == null) return 'full'; if (n >= 20 && acc >= 0.85) return 'min'; if (n >= 10 && acc >= 0.7) return 'mid'; return 'full'; }
 // A leak set for the Drills/Today flow (W2-SESSIONS js/club-post-drills.js planSession composes those; hand-off): the same
 // composer over the leak's Ladder drill pool, so a leak set holds contrast pairs (>= 40%) and no constant answer reaches 5 of 8.
-// Off-path leaks (mw-cbet, call-maniac) have no honest set yet: [] (the caller falls back to its own plan).
+// Off-path leaks (mw-cbet) have no honest set yet: [] (the caller falls back to its own plan).
 export function leakSet(items, drills, leakId, seed = 0, n = 8) {
   if (!RUNGS[leakId] || OFF_PATH[leakId]) return [];
   return compose(drillPool(items, leakId, drills), leakId, 'leak:' + seed, n, { actMin: 0.3, bar: CONST_BAR });
