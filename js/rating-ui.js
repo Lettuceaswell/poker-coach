@@ -85,7 +85,7 @@ export function pickCheckup(spots, wk, store = { weeks: {} }) {
     // strata first (counted with the spots already taken from the fresh pool), then leaks in proportion inside each stratum
     const tgt = strataTargets(n, countBy([...out, ...avail], stratumOf)), had = countBy(out, stratumOf);
     for (const st of Object.keys(STRATA)) {
-      const sa = avail.filter(s => stratumOf(s) === st), m = Math.min(sa.length, Math.max(0, tgt[st] - (had[st] || 0)));
+      const sa = avail.filter(s => stratumOf(s) === st), m = Math.min(sa.length, n - out.length, Math.max(0, tgt[st] - (had[st] || 0))); // never over n: the week the pool runs out can already hold too many of one stratum
       if (!m) continue;
       const by = {}; for (const s of sa) (by[s.leak] || (by[s.leak] = [])).push(s);
       const quota = Object.fromEntries(Object.entries(by).map(([k, a]) => [k, m * a.length / sa.length]));
