@@ -59,11 +59,14 @@ function run(L) {
 }
 const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1), q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(p * (a.length - 1))];
 const sims = {}; let li = 0;
-for (const [name, L] of Object.entries(LEARNERS)) { li++; sims[name] = Array.from({ length: RUNS }, (_, r) => { seed = 1000 + r * 7919 + li * 104729; return run(L); }); }
+const KIM_RUNS = Math.max(RUNS, 120); // the improver's weeks are shown to him as Kim's ghosts, so they get more runs
+for (const [name, L] of Object.entries(LEARNERS)) { li++; sims[name] = Array.from({ length: name === 'improver' ? KIM_RUNS : RUNS }, (_, r) => { seed = 1000 + r * 7919 + li * 104729; return run(L); }); }
+// Kim's ghosts on the road (js/road.js GHOSTS): the improver's mean rating at the end of each week
+const kimWeeks = Object.values(sims.improver[0]).map((_, i) => Math.round(sims.improver.reduce((a, w) => a + Object.values(w)[i].stamp.r, 0) / KIM_RUNS));
 const setMarks = (m) => { [EXAMS[1].r, EXAMS[1].per100, EXAMS[2].r, EXAMS[2].band, EXAMS[2].per100] = m; };
 const shipped = [EXAMS[1].r, EXAMS[1].per100, EXAMS[2].r, EXAMS[2].band, EXAMS[2].per100], marks = arg('--marks', null) ? arg('--marks').split(',').map(Number) : shipped;
-const table = (m) => { setMarks(m); return Object.fromEntries(Object.entries(sims).map(([n, rs]) => { const ps = rs.map(w => passed(w)), d = (k) => ps.filter(p => p[k] != null).map(p => +p[k].slice(-2)); return [n, [1, 2, 3].map(k => ({ pass: d(k).length / RUNS, week: d(k).length ? Math.round(avg(d(k))) : null }))]; })); };
-const T = table(marks), out = { made: new Date().toISOString().slice(0, 10), days: DAYS, runs: RUNS, marks, learners: {} };
+const table = (m) => { setMarks(m); return Object.fromEntries(Object.entries(sims).map(([n, rs]) => { const ps = rs.map(w => passed(w)), d = (k) => ps.filter(p => p[k] != null).map(p => +p[k].slice(-2)); return [n, [1, 2, 3].map(k => ({ pass: d(k).length / rs.length, week: d(k).length ? Math.round(avg(d(k))) : null }))]; })); };
+const T = table(marks), out = { kimWeeks, made: new Date().toISOString().slice(0, 10), days: DAYS, runs: RUNS, marks, learners: {} };
 console.log(`exam gauge v22: ${DAYS} days x ${RUNS} runs, ${DR.length} rated drill spots, marks ${marks.join(' / ')}`);
 console.log('learner'.padEnd(20), 'S1 / S2 / S3 passed (mean week)'.padEnd(36), 'rating p10 p50 p90'.padEnd(20), 'BB per decision p10 p50 p90'.padEnd(28), 'right of 20');
 for (const [n, rs] of Object.entries(sims)) {
@@ -71,6 +74,7 @@ for (const [n, rs] of Object.entries(sims)) {
   out.learners[n] = { pass: T[n], rating: [q(r, .1), q(r, .5), q(r, .9)], bb: [q(c, .1), q(c, .5), q(c, .9)], right: [q(k, .1), q(k, .5), q(k, .9)] };
   const o = out.learners[n]; console.log(n.padEnd(20), T[n].map(x => `${Math.round(100 * x.pass)}%${x.week ? ' w' + x.week : ''}`).join(' / ').padEnd(36), o.rating.join(' ').padEnd(20), o.bb.map(x => x.toFixed(1)).join(' ').padEnd(28), o.right.join(' '));
 }
+console.log('improver by week:', kimWeeks.join(' '));
 if (process.argv.includes('--grid')) {
   const show = ['stagnant', 'one-button passive', 'steady 1800', 'steady 2000', 'steady 2200', 'improver', 'careful 1000', 'careful 1400', 'careful 1700', 'careful 2000', 'careful improver'];
   console.log('\nmarks'.padEnd(29) + show.map(s => s.replace('one-button ', 'btn ').replace('steady ', 's').replace('careful ', 'c ').padEnd(13)).join('') + ' (S2 / S3 %)');

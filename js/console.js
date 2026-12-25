@@ -280,8 +280,8 @@ const nextLine = (x) => { const n = x.d.rs && x.d.rs.next; return n ? esc(n.repl
 
 // the climb to the next rival: from the last rival he passed (or his start) to the next one, his marker in between
 function chase(x) {
-  const m = x.road.m, r = m.r, nx = m.nextRival; if (!nx || r == null) return '';
-  const below = ROAD.RIVALS.filter(v => v.r <= r).sort((a, b) => b.r - a.r)[0], lo = below ? below.r : Math.min(r, (x.log[0] || {}).r0 ?? r) - 50;
+  const m = x.road.m, r = m.r, nx = m.nextRival && ROAD.nextTarget(r); if (!nx || r == null) return '';
+  const below = [...ROAD.RIVALS, ...ROAD.GHOSTS].filter(v => v.r <= r).sort((a, b) => b.r - a.r)[0], lo = below ? below.r : Math.min(r, (x.log[0] || {}).r0 ?? r) - 50;
   const pct = Math.max(2, Math.min(98, 100 * (r - lo) / Math.max(1, nx.r - lo)));
   return `<div class="cn-climb" aria-hidden="true"><span>${below ? esc(below.short) : 'Start'} ${Math.round(lo)}</span><u><i style="width:${pct.toFixed(1)}%"></i><em style="left:${pct.toFixed(1)}%">You ${Math.round(r)}</em></u><span>${esc(nx.short)} ${Math.round(nx.r)}</span></div>`;
 }

@@ -11,6 +11,13 @@ const v9 = JSON.parse(fs.readFileSync(new URL('./score/v9/proposal.json', import
 const want = { bea: 'one-button bet', al: 'one-button call', sam: 'stagnant', carl: 'one-button passive', kim: 'improver' };
 ok(R.RIVALS.every(x => Math.abs(x.r - v9[want[x.id]].rating) < 1), 'every rival rating = its v9 learner (within 1 point)');
 ok(R.RIVALS.every((x, i, a) => !i || a[i - 1].r < x.r), 'rivals sorted by rating');
+// Kim's ghosts: her own simulated weeks (gauge v22), between Carl and Kim, never a stone or a seat
+const kw = JSON.parse(fs.readFileSync(new URL('./score/v22-exams/results.json', import.meta.url))).kimWeeks;
+ok(R.GHOSTS.every(g => Math.abs(kw[g.ghost - 1] - g.r) <= 20 && g.r > 1503 && g.r < 1683), `every ghost is a week of the simulated learner (${kw.slice(5, 8).join(' ')}, within 20)`);
+{ const g = R.roadModel({ r: 1535, peak: 1535, examsAt: { 1: 'w' } }), hg = R.homeHTML(g, { kind: 'today', min: 6 });
+  ok(g.nextRival.id === 'kim' && /5 to pass week-6 Kim/.test(text(hg)) && /Chase Kim/.test(text(hg)), 'past Carl: the next goal is week-6 Kim, 5 away; the rival is still Kim');
+  ok(/data-chase="kim-w7"/.test(R.chaseHTML(1541)) && /data-chase="kim"/.test(R.chaseHTML(1660)) && /data-chase="carl"/.test(R.chaseHTML(1450)), 'the chase strip goes week 6, 7, 8, then Kim herself; no ghost before Carl');
+  const mo = R.momentHTML({ n: 3, from: 1535, to: 1545, delta: 10 }, g); ok(/You passed week-6 Kim/.test(mo) && !/rdm-beat/.test(mo), 'passing a ghost is said small; the big moment stays for a real rival'); }
 // arenas are the exam marks and the stage names
 ok(R.ARENAS[0].mark === EXAMS[1].r && R.ARENAS[1].mark === EXAMS[2].r, 'arena marks = exam 2 and exam 3 rating bars');
 ok(NAMES[R.ARENAS[0].stage] === 'Beating the loose table' && NAMES[R.ARENAS[1].stage] === 'Crushing it', 'arenas = the stages those exams open');

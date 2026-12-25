@@ -31,7 +31,14 @@ export const RIVALS = [
     line: 'Studies every day. Few leaks.', bio: 'Kim. Four tables, every session reviewed. Want my seat? Earn it.',
     beat: 'No trick. Make fewer mistakes than she does.', lose: 'Good. See you at the next table.', passLine: 'You beat the regulars' },
 ];
-export const pron = (x) => (x.id === 'kim' || x.id === 'bea' ? 'her' : 'him');
+// Kim's ghosts (2026-12-25): her own rating after 6, 7 and 8 weeks of the same simulated practice (tools/score/v22-exams, "improver by
+// week"), so the long stretch from Carl to Kim has a next one in reach (goal gradient: effort rises near a goal, Kivetz et al. 2006)
+const KIM = RIVALS.find(x => x.id === 'kim');
+export const GHOSTS = [[6, 1540], [7, 1606], [8, 1655]].map(([w, r]) => ({ ...KIM, id: `kim-w${w}`, ghost: w, r, name: `week-${w} Kim`, short: `week-${w} Kim`, passLine: `${w} weeks of steady practice got her here` }));
+const TARGETS = [...RIVALS, ...GHOSTS].sort((a, b) => a.r - b.r);
+export const nextTarget = (r) => (Number.isFinite(r) ? TARGETS.find(x => x.r > r) || null : null);
+const lastTarget = (r) => TARGETS.filter(x => x.r <= r).pop() || null;
+export const pron = (x) => (/^kim/.test(x.id) || x.id === 'bea' ? 'her' : 'him');
 export const TYPE_CLS = { Maniac: 'man', Station: 'sta', Casual: 'cas', Nit: 'nit', Regular: 'reg' };
 export const FACE = (x, v = '') => (x.face === 'you' && !v ? youSrc() : `img/faces/${x.face || x}${v ? '-' + v : ''}.webp`); // I-509: his picked face
 // Arenas = the stages his exams open (js/stage.js NAMES; js/exams.js marks). An arena's mark is its exam's rating bar.
@@ -43,6 +50,7 @@ export const ARENAS = [
 export const MEANINGS = {
   rating: 'Your Table Rating: a score for your choices at loose tables. Right answers raise it, misses lower it.',
   rival: (x) => `${x.name} plays like a ${x.type.toLowerCase()} at your tables. A player who ${x.does} ends near ${x.r} on your spots (simulated for 60 days).`,
+  ghost: (x) => `Kim as she was after ${x.ghost} weeks of practice (simulated on your spots): ${x.r}. Today's Kim is at ${KIM.r}.`,
   type: (x) => `${x.type}: ${x.plays.toLowerCase()}. One of the player types at your ClubWPT tables.`,
   streak: 'Days in a row you practised. It lights when you get a new spot right today.',
   arena: (a) => `${a.name}: your next big goal. ${a.sub} Reach ${a.mark}${a.exam ? ', then pass the weekly test there' : ''}.`,
@@ -95,7 +103,7 @@ export function stepText(s0) {
   const sub = { placement: '15 spots, about 4 min', checkup: '20 spots, no hints', quick: '4 spots, about 2 min' }[s.kind] || (s.kind === 'more' && min ? `Keep climbing · ${min}` : min);
   const cost = s.cost > 0 && ['today', 'resume', 'more'].includes(s.kind) ? Math.round(s.cost) : 0;
   // playtest 2026-12-18 note 1: "Chase Carl" says who, this says what the tap starts
-  const doing = { today: `Today's practice hands${min ? ` · ${min}` : ''}`, resume: `Finish today's hands${min ? ` · ${min}` : ''}`, more: `More practice hands${min ? ` · ${min}` : ''}` }[s.kind] || sub;
+  const doing = { today: `Today's hands${min ? ` · ${min}` : ''}`, resume: `Finish today's hands${min ? ` · ${min}` : ''}`, more: `More hands${min ? ` · ${min}` : ''}` }[s.kind] || sub;
   return { t, sub, cost, doing };
 }
 
@@ -138,7 +146,7 @@ export function homeHTML(m, step, o = {}) {
   const ahead = (m.r == null ? m.ahead : nx ? [nx] : []).map((x, i) => node(x, i === 0 ? 'rj-next' : '', faceHTML(x, i === 0 ? 72 : 58),
     `<b>${esc(x.short)} ${badgeHTML(x)}${o.met && !o.met.includes(x.id) ? '<span class="rj-new">New</span>' : ''}</b><small>${esc(x.line)}${i ? '' : `<br><em>Pass ${pron(x)}: ${esc(x.passLine.replace(/^You /, 'you '))}.</em>`}</small>`, true));
   const you = node('you', 'rd-you rj-you', `<span class="rj-yf"${m.tape ? ` data-meaning="${esc(tapeWords(m.tape))}" title="${esc(tapeWords(m.tape))}"` : ''}>${faceHTML(YOU, 62)}${tapeHTML(m.tape)}<i>You</i></span>`,
-    `<b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : `You · ${R(m.r)}`}</b>${m.r != null && nx ? `<small data-next-rival="${nx.id}">${R(nx.r - m.r)} to pass ${esc(nx.short)}</small>` : ''}`);
+    `<b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : `You · ${R(m.r)}`}</b>${m.r != null && nx ? `<small data-next-rival="${nx.id}" data-next-target="${(nextTarget(m.r) || nx).id}"${(nextTarget(m.r) || nx).ghost ? ` data-meaning="${esc(MEANINGS.ghost(nextTarget(m.r)))}"` : ''}>${R((nextTarget(m.r) || nx).r - m.r)} to pass ${esc((nextTarget(m.r) || nx).short)}</small>` : ''}`);
   const behind = m.passed.filter(x => x.kind === 'rival').slice(0, 2).map(x => node(x, 'rd-passed rj-passed', `${faceHTML(x, 54)}<i class="rj-ck">${CHECK}</i>`, `<b>${esc(x.short)} ${badgeHTML(x)}</b><small>Passed</small>`, true));
   const chase = nx && ['today', 'resume', 'more'].includes(step.kind) && m.r != null;
   const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${chase || st.sub ? `<small>${esc(chase ? st.doing : st.sub)}</small>` : ''}</span>${chase ? `<span class="rj-gp">${PLAY}</span>` : ''}</button>`;
@@ -195,11 +203,13 @@ export function momentHTML(mv, m, { start = false } = {}) {
       <p class="rdm-next"><span>${goalLine(m)}</span><span>${m.arena.mark}</span></p></div>`;
   }
   const up = mv.delta >= 0.5, cr = crossed(mv.from, mv.to), pass = cr.up[0] || null, back = !up && cr.down[0];
+  const gh = !pass && GHOSTS.filter(x => mv.from < x.r && mv.to >= x.r).pop(), gn = gh && nextTarget(mv.to);
   const fill = fillOf(m);
   return `<div class="rd-moment${up ? ' up' : ''}" data-road-moment data-delta="${R(mv.delta)}" data-from="${R(mv.from)}" data-to="${R(mv.to)}">
     <p class="rdm-k">Table Rating</p><p class="rdm-big" data-count-to="${R(mv.delta)}">${signed(mv.delta)}</p>
     <p class="rdm-from"><s>${R(mv.from)}</s> &rarr; <b>${R(mv.to)}</b></p>
     ${pass ? `<div class="rdm-beat" data-passed-rival="${pass.id}"><span class="rdm-duo">${faceHTML(pass, 140, { v: 'beat' })}<b class="rdm-ribbon">Passed</b></span><p class="rdm-bub">“${esc(pass.lose)}” <small>— ${esc(pass.name)}</small></p><p class="rdm-means">${esc(pass.passLine)} now.</p></div>${m.nextRival ? `<div class="rdm-pass" data-next-up="${m.nextRival.id}">${faceHTML(m.nextRival, 48)}<div><b>Next up: ${esc(m.nextRival.name)}</b><small>${R(m.nextRival.r - mv.to)} to pass ${pron(m.nextRival)}.</small></div></div>` : ''}` : ''}
+    ${gh ? `<div class="rdm-pass" data-passed-ghost="${gh.id}">${faceHTML(gh, 56)}<div><b>You passed ${esc(gh.name)}</b><small>${esc(gh.passLine)}.${gn ? ` ${R(gn.r - mv.to)} to ${gn.ghost ? esc(gn.name) : 'Kim herself'}.` : ''}</small></div></div>` : ''}
     ${back ? `<div class="rdm-pass back" data-passed-back="${back.id}">${faceHTML(back, 48)}<div><b>${esc(back.name)} is ahead again</b><small>${R(back.r - mv.to)} to pass ${esc(back.short)} again.</small></div></div>` : ''}
     <div class="rdm-bar pre" role="img" aria-label="${goalLine(m)}"><u data-fill="${Math.round(100 * fill)}" style="--fill:${(100 * fill).toFixed(1)}%"></u></div>
     <p class="rdm-next"><span>${goalLine(m)}</span><span>${m.arena.mark}</span></p></div>`;
@@ -225,8 +235,8 @@ export function playMoment(root, reduce = false) {
 // r = his table rating now. The strip shows the next rival's face, the distance and a bar from the last passed rival to him.
 export function chaseHTML(r) {
   if (!Number.isFinite(r)) return '';
-  const x = RIVALS.filter(v => v.r > r).sort((a, b) => a.r - b.r)[0]; if (!x) return '';
-  const lo = (RIVALS.filter(v => v.r <= r).sort((a, b) => b.r - a.r)[0] || { r: Math.min(r, 1000) }).r;
+  const x = nextTarget(r); if (!x) return '';
+  const lo = (lastTarget(r) || { r: Math.min(r, 1000) }).r;
   const f = Math.max(0, Math.min(1, (r - lo) / Math.max(1, x.r - lo)));
   return `<div class="chase" data-chase="${x.id}" data-chase-r="${R(r)}" data-chase-to="${x.r}" data-chase-lo="${lo}">${faceHTML(x, 28)}
     <span class="ch-txt"><b data-chase-gap>${Math.max(0, R(x.r - r))}</b> to pass ${esc(x.name)}</span><i class="ch-bar" aria-hidden="true"><u style="width:${(100 * f).toFixed(1)}%"></u></i></div>`;
@@ -243,7 +253,7 @@ export function playChase(el, from, to, reduce = false) {
   const end = () => {
     gapEl.textContent = gap(to); bar.style.width = fill(to);
     if (!passed) return;
-    const x = RIVALS.find(v => v.id === el.dataset.chase);
+    const x = TARGETS.find(v => v.id === el.dataset.chase);
     el.classList.add('passed'); el.querySelector('.ch-txt').innerHTML = `<b>Passed ${esc(x ? x.name : '')}</b>`; bar.style.width = '100%';
     SFX.play('pass');
     setTimeout(() => { if (!el.isConnected) return; const n = chaseHTML(to); if (!n) return; el.insertAdjacentHTML('afterend', n); if (el.classList.contains('in-bar')) el.nextElementSibling.classList.add('in-bar'); el.remove(); }, reduce ? 600 : 1200);
