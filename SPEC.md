@@ -658,7 +658,7 @@ All optional aids now sit together in Settings under "Learning aids (optional)".
 - Decision (Levi: "it lets you off when it shouldn't"): never say "the cards" unless every choice was graded; judge by the price when the full answer is withheld, labelled and outside his record.
 - KEEP: sign-up stays first (I-531). The swarm asked for it later; Levi did not take that up.
 
-## Harder exams and rivals on the way up (Levi's go 2026-12-25; ROADMAP B + C; shipped v174)
+## Harder exams and rivals on the way up (Levi's go 2026-12-25; ROADMAP B + C; shipped v176)
 - Decision (Levi: "you sure can"): **the stage exams are harder.** Exam 2: two weekly tests in a row at 4 BB lost per decision or less (was 6.5). Exam 3: 2.5 or less (was 5). Both weeks must also beat every one-button play, graded by the same rule as his answers. The rating marks (1450, 1575) stay, because the arenas hang on them. Gauge `tools/score/v22-exams`.
 - Decision: **Kim's past weeks are targets.** Between Carl (1503) and Kim (1683) there was nothing to pass. "Week-6 Kim", "week-7 Kim" and "week-8 Kim" stand where a simulated improving player is after that many weeks. A nearer goal pulls harder (goal gradient: Kivetz, Urminsky & Zheng 2006). Passing one is a small card; the big moment stays for real rivals.
 - Decision (D21 on his own hands): **a table Mistake that isn't one at a slightly tighter or looser table reads "Depends on the table"** and leaves his leaks.

@@ -11,7 +11,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 
 ## Now: Phase A, Truth: his own hands (gauge tools/score/v19-realhands, 2026-12-22, v169)
 - ~~Audit his synced hands; pool the live answer over six draws~~: shipped (LOG).
-- Next, biggest first: ~~(1) re-grade his stored flop/turn mistakes~~ shipped v172 (LOG); ~~(2) show DEPENDS mistakes as "depends on who you play" instead of red~~ shipped v174 (LOG); (3) missed real mistakes are still about 15% (the "too close" zone); (4) the faster flop solver, LIBRARY-V3.md lever 2.
+- Next, biggest first: ~~(1) re-grade his stored flop/turn mistakes~~ shipped v172 (LOG); ~~(2) show DEPENDS mistakes as "depends on who you play" instead of red~~ shipped v176 (LOG); (3) missed real mistakes are still about 15% (the "too close" zone); (4) the faster flop solver, LIBRARY-V3.md lever 2.
 - **Next for preflop (D6, 2026-12-22): build the ClubWPT first-in chart by playing hands out.** `tools/pfreal/playout.mjs` gives the worth of opening a hand vs the bots; run it seat by seat over every borderline hand, including ones the shipped chart folds (it may be too tight too) and the withheld BTN/SB. Needs a faster coach pick after the flop first: today 3 hands a second. Then ship it together with the Balanced candidate (passes P1-P5), re-solve the flop library and rebuild floor items + rules-curriculum in the same ship.
 
 ## Now, console lane: Taste-Team round 7 (Levi approved all, 2026-12-18; SPEC.md; gauge tools/score/v17-console)
