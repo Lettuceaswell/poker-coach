@@ -4,11 +4,11 @@
 let on = true, ctx = null;
 /* iPhone WebAudio follows the ring/silent switch; 'playback' lets the earned beats through while Sound is On (Safari 16.4+). */
 const session = () => { try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch { /* none */ } };
-export const setOn = (v) => { on = v !== false; session(); };
+export const setOn = (v) => { on = v !== false; session(); syncMusic(); };
 export const isOn = () => on;
 function make() {
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-  try { ctx = ctx || new C(); return ctx; } catch { return null; }
+  try { if (!ctx) { ctx = new C(); ctx.addEventListener('statechange', syncMusic); } return ctx; } catch { return null; }
 }
 function ac() {
   if (!on || typeof window === 'undefined') return null;
@@ -51,6 +51,37 @@ export const SOUNDS = {
   down: (c) => { note(c, 392, 0, 0.18, 0.06); note(c, 330, 0.1, 0.26, 0.06); }, // a drop: quiet, never a buzz
 };
 export function play(name, ...a) { const c = ac(); const f = SOUNDS[name]; if (!c || !f) return false; try { f(c, ...a); return true; } catch { return false; } }
+/* Menu music (Levi's pick 2026-12-25: take 2a, "Jewel Bass", made locally with ACE-Step; tools/music/README.md).
+   One loop under Home only: app.js says when Home is the top screen (wantMusic), Settings has Music On/Off, and
+   Sound Off silences it too. It never makes the audio context itself, so nothing plays or downloads before a tap.
+   The MP3 is padded, so the loop runs between stored points in WebAudio; an <audio loop> would leave a gap. */
+const MUSIC = { file: '../audio/menu.mp3', start: 0.25, len: 41.142938, vol: 0.3 };
+let musicOn = true, musicWant = false, mBuf = null, mLoad = null, mSrc = null, mGain = null;
+export const setMusic = (v) => { musicOn = v !== false; syncMusic(); };
+export const wantMusic = (v) => { musicWant = !!v; syncMusic(); };
+function stopMusic() {
+  if (!mSrc) return; const s = mSrc, g = mGain; mSrc = null; mGain = null;
+  try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.08); s.stop(t + 0.5); } catch { try { s.stop(); } catch { /* gone */ } }
+}
+function syncMusic() {
+  const should = on && musicOn && musicWant && typeof document !== 'undefined' && !document.hidden;
+  if (!should) { stopMusic(); return; }
+  const c = ctx; if (mSrc || !c || c.state !== 'running') return; /* the first tap starts the context; its statechange calls back here */
+  if (!mBuf) {
+    if (!mLoad) mLoad = fetch(new URL(MUSIC.file, import.meta.url)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(b => c.decodeAudioData(b)).then(b => { mBuf = b; syncMusic(); }).catch(() => { mLoad = null; });
+    return;
+  }
+  try {
+    const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime;
+    s.buffer = mBuf; s.loop = true; s.loopStart = MUSIC.start; s.loopEnd = MUSIC.start + MUSIC.len;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(MUSIC.vol, t + 1.2);
+    s.connect(g); g.connect(c.destination); s.start(0, MUSIC.start); mSrc = s; mGain = g;
+  } catch { /* next call tries again */ }
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', syncMusic);
+export const __music = () => ({ playing: !!mSrc, loaded: !!mBuf, asked: !!mLoad });
+export const __musicLoop = () => (mSrc ? { loop: mSrc.loop, loopStart: mSrc.loopStart, loopEnd: mSrc.loopEnd, duration: mSrc.buffer.duration } : null);
 /* test hooks (tools/sfx-test.mjs) */
 export const __state = () => (ctx ? ctx.state : null);
 export const __suspend = () => (ctx ? ctx.suspend() : null);

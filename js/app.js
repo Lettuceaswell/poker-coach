@@ -84,7 +84,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 8, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
+const settings0 = { unit: 'bb', fourColor: false, seats: 8, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, music: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
@@ -218,7 +218,7 @@ let acting = -1;
 /* saves from before v120 hold 'black' (the old default, never a choice) and 'navy': both are today's blue */
 const clothOf = () => (['green', 'red', 'dark'].includes(settings.felt) ? settings.felt : 'blue');
 function applySettings() {
-  SFX.setOn(settings.sound !== false);
+  SFX.setOn(settings.sound !== false); SFX.setMusic(settings.music !== false);
   document.body.dataset.table = isClub() ? 'clubwpt' : '6max';
   document.querySelectorAll('[data-six]').forEach(b => { b.hidden = isClub(); });
   document.querySelectorAll('[data-club]').forEach(b => { b.hidden = !isClub(); });
@@ -984,7 +984,7 @@ $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit ===
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'readTable' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher' || k === 'sound') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
+  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'readTable' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher' || k === 'sound' || k === 'music') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
   if (k === 'stageOverride' && v !== 'auto') v = +v;
   if (k === 'stakeUsd') v = v === 'off' ? null : +v;
   if (k === 'seats') v = +v;
@@ -2970,6 +2970,10 @@ function setCoachMode(v) { const b = document.querySelector(`#settingsSheet .seg
 seatTable(saved.table);
 applySettings();
 showMenu();
+/* v178 Home music: plays only while Home is the top screen (the menu is up and no panel covers it). */
+{ const hm = () => SFX.wantMusic($('menu').classList.contains('on') && !$('panel').classList.contains('on'));
+  for (const id of ['menu', 'panel']) new MutationObserver(hm).observe($(id), { attributes: true, attributeFilter: ['class'] });
+  hm(); }
 loop();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

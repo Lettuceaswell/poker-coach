@@ -1,0 +1,42 @@
+// v178 Home music (Levi's pick, take 2a). Chromium with the iPhone's autoplay rule: nothing loads or plays before a
+// tap; one tap on Home starts the loop; it stops when a panel covers Home or the table opens, comes back on Home,
+// and Music Off or Sound Off silences it.   node tools/music-test.mjs
+import { chromium, startServer, sleep } from './score/v2/lib.js';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+const srv = await startServer('.');
+const br = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox', '--autoplay-policy=document-user-activation-required'] });
+const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+let fetched = 0; pg.on('request', r => { if (r.url().endsWith('audio/menu.mp3')) fetched++; });
+await pg.goto(srv.origin + '/index.html'); await pg.waitForSelector('#modeCash');
+const M = () => pg.evaluate(async () => (await import('./js/sfx.js')).__music());
+const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await sleep(100); } return false; };
+await sleep(500);
+ok(fetched === 0 && !(await M()).playing, 'before any tap: no download, nothing playing');
+await pg.mouse.click(5, 5);
+ok(await until(async () => (await M()).playing), 'one tap on Home starts the loop');
+ok(fetched === 1, `the file is fetched once (${fetched})`);
+const loop = await pg.evaluate(async () => { const m = await import('./js/sfx.js'); return m.__musicLoop(); });
+ok(loop && loop.loop === true && Math.abs(loop.loopStart - 0.25) < 1e-6 && Math.abs(loop.loopEnd - loop.loopStart - 41.142938) < 1e-3 && loop.duration > loop.loopEnd, `loops between its stored points (${JSON.stringify(loop)})`);
+await pg.evaluate(() => document.getElementById('panel').classList.add('on')); await sleep(100);
+ok(!(await M()).playing, 'a panel over Home stops it');
+await pg.evaluate(() => document.getElementById('panel').classList.remove('on'));
+ok(await until(async () => (await M()).playing), 'back on Home it plays again');
+await pg.evaluate(() => document.getElementById('menu').classList.remove('on')); await sleep(100);
+ok(!(await M()).playing, 'leaving Home (the table) stops it');
+await pg.evaluate(() => document.getElementById('menu').classList.add('on'));
+ok(await until(async () => (await M()).playing), 'Home again: plays');
+const seg = async (key, v) => { await pg.evaluate(([k, x]) => document.querySelector(`.seg[data-key="${k}"] button[data-v="${x}"]`).click(), [key, v]); await sleep(150); };
+await seg('music', 'false');
+ok(!(await M()).playing, 'Home music Off stops it');
+ok(await until(() => pg.evaluate(() => Object.values(localStorage).some(v => { try { const o = JSON.parse(v); return o && o.settings && o.settings.music === false; } catch { return false; } })), 3000), 'the choice is saved');
+await seg('music', 'true');
+ok(await until(async () => (await M()).playing), 'Home music On starts it');
+await seg('sound', 'false');
+ok(!(await M()).playing, 'Sound Off silences the music too');
+await seg('sound', 'true');
+ok(await until(async () => (await M()).playing), 'Sound On brings it back');
+ok(fetched === 1, 'still one download');
+ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
+await br.close(); srv.close?.();
+console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

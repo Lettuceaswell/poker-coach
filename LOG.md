@@ -10,6 +10,13 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 - **Gauge v23-withheld, negative result:** every play the trust gate refuses to judge was played out against the pool bots, 2 x 40,000 hands. Nothing opens: the control (heads-up one-pair bets) missed its own bar on the second run, and the frozen rule says then nothing does. `js/trust-gate.js` is unchanged. Learned: multiway raises with top pair or an overpair earn a quarter to a half of what the model says, so keeping them shut is right. Numbers in `tools/score/v23-withheld/claims.md`.
 - Test: `node tools/heal/ladder-constant-test.js`, `node tools/heal/curriculum-test.js`, `node tools/score/v23-withheld/play.mjs report <runs>`.
 
+## 2026-12-25 Home music (ROADMAP F Face; CACHE v178)
+- Levi's pick from the listening page: take 2a, "Jewel Bass" (`audio/menu.mp3`, 834 KB, made locally with ACE-Step; `tools/music/README.md`).
+- It loops under Home only (`js/sfx.js` `wantMusic` / `setMusic`; `app.js` watches the menu and the panel, so a drill, a lesson or the table is silent). Settings → "Home music" On/Off (default On); Sound Off silences it too. It starts on the first tap, never before (no download until then), fades in over about a second and out when Home is left or the app goes to the background.
+- The loop runs between its stored points (0.25 s to 41.39 s) in WebAudio, because the MP3 is padded and an `<audio loop>` would gap.
+- Not measured: no gauge moved. Open for Levi on his iPhone: is it the right take and the right loudness (`MUSIC.vol` 0.3), and does it cut off his own music (Sound On sets the audio session to playback, as it has since v121).
+- Test: `node tools/music-test.mjs` (15 checks), `node tools/sfx-test.mjs`, `node tools/score/v13-face/check.js` (33 of 33).
+
 ## 2026-12-25 One flop solve on every core: the native core (ROADMAP D and A, gauge v21-native; no app change, no CACHE bump)
 - **Why:** four FIX verdicts (D4, D7, D8, D34) wait on re-solving the flop library with river betting and three flop sizes, and that recipe was "the right recipe at the wrong speed": 22 min a single-raised flop, about 2 h a limped one.
 - **What:** `tools/native/`. `tree.mjs` builds the tree with the JS solver's own `setup()` and writes it as flat arrays; `solve.c` runs the same Discounted CFR passes on every core (threads split the cards of the first chance level and add the results in the JS order); `solve.mjs` hands the first-street strategy sums back to the JS tree, so `strategyTable` and the file writer are the JS code. `js/postflop/solver.js` is not edited.

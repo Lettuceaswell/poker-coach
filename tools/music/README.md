@@ -1,4 +1,4 @@
-# Menu music (made 2026-12-22, not in the app yet)
+# Menu music (made 2026-12-22; take 2a in the app since v178)
 
 ACE-Step 1.5 (MIT) through local ComfyUI. No paid API; nothing runs on the phone but an MP3.
 
@@ -12,7 +12,7 @@ ACE-Step 1.5 (MIT) through local ComfyUI. No paid API; nothing runs on the phone
 
 Takes, loops and page: /mnt/g/ai/menu-music.
 
-**Levi's pick (2026-12-25): 2a**, the A take (best XL) of brief 2, `2-jewel-bass` (`/mnt/g/ai/menu-music/page/2a.mp3`, 834 KB). He first said 2b from memory, then corrected it to 2a the same day. Not in the app yet.
+**Levi's pick (2026-12-25): 2a**, the A take (best XL) of brief 2, `2-jewel-bass` (`/mnt/g/ai/menu-music/page/2a.mp3`, 834 KB). He first said 2b from memory, then corrected it to 2a the same day. In the app since v178 as Home music (`audio/menu.mp3`, `js/sfx.js`).
 
 Taken from others (genre and mood only, no melodies): Fall Guys (funk + future bass), Kahoot lobby (a groove under waiting,
 its sheet music is marked 120), stock poker tracks (funky/groovy at 120, or lounge jazz).
