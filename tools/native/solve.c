@@ -509,22 +509,25 @@ static double value(int p, int mode) {
   for (int h = 0; h < N[p]; h++) v += L[p].w[h] * rootOut[h];
   return v / pairWeight;
 }
+static double maxGain; /* DECISIONS D3: the larger of the two players' gains, % of pot; set by exploitability() */
 static double exploitability(void) {
   const double br0 = value(0, BEST), br1 = value(1, BEST);
-  if (!hasRake) return ((br0 + br1) / 2) / rootPot * 100;
   const double v0 = value(0, AVG), v1 = value(1, AVG);
+  maxGain = (br0 - v0 > br1 - v1 ? br0 - v0 : br1 - v1) / rootPot * 100;
+  if (!hasRake) return ((br0 + br1) / 2) / rootPot * 100;
   return ((br0 - v0 + br1 - v1) / 2) / rootPot * 100;
 }
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
 
 int main(int argc, char **argv) {
-  if (argc < 2) { fprintf(stderr, "usage: solve tree.bin [--threads T] [--iters N] [--check C] [--target PCT] [--secs S] [--dump f] [--out f]\n"); return 2; }
-  int iters = 100, check = 10; double target = -1, secs = 1e18; const char *dump = NULL, *outFile = NULL;
+  if (argc < 2) { fprintf(stderr, "usage: solve tree.bin [--threads T] [--iters N] [--check C] [--target PCT] [--gain-target PCT] [--secs S] [--dump f] [--out f]\n"); return 2; }
+  int iters = 100, check = 10; double target = -1, gainTarget = -1, secs = 1e18; const char *dump = NULL, *outFile = NULL;
   for (int i = 2; i + 1 < argc; i += 2) {
     if (!strcmp(argv[i], "--threads")) nThreads = atoi(argv[i + 1]);
     else if (!strcmp(argv[i], "--iters")) iters = atoi(argv[i + 1]);
     else if (!strcmp(argv[i], "--check")) check = atoi(argv[i + 1]);
     else if (!strcmp(argv[i], "--target")) target = atof(argv[i + 1]);
+    else if (!strcmp(argv[i], "--gain-target")) gainTarget = atof(argv[i + 1]);
     else if (!strcmp(argv[i], "--secs")) secs = atof(argv[i + 1]);
     else if (!strcmp(argv[i], "--dump")) dump = argv[i + 1];
     else if (!strcmp(argv[i], "--out")) outFile = argv[i + 1];
@@ -551,8 +554,9 @@ int main(int argc, char **argv) {
     if (check > 0 && (it % check == 0 || it == iters)) {
       const double tc = now();
       ex = exploitability();
-      fprintf(stderr, "{\"it\":%d,\"secs\":%.2f,\"exploit\":%.12g,\"checkSecs\":%.2f}\n", it, now() - t1, ex, now() - tc);
+      fprintf(stderr, "{\"it\":%d,\"secs\":%.2f,\"exploit\":%.12g,\"gain\":%.12g,\"checkSecs\":%.2f}\n", it, now() - t1, ex, maxGain, now() - tc);
       if (target >= 0 && ex <= target) break;
+      if (gainTarget >= 0 && maxGain <= gainTarget) break;
     }
     if (now() - t1 > secs) break;
   }

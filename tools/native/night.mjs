@@ -3,6 +3,8 @@
 // v2 file shape with a full stamp (recipe, input shas, commit, core sha), so a later accept step can take the
 // files if the frozen v3 spec equals this recipe. Nothing here is read by the app.
 //   node tools/native/night.mjs [--deadline 06:30] [--threads 14] [--target 0.5] [--secs 1500] [--limit N]
+//   --target is the larger player's gain in % of pot (DECISIONS D3 + D4), the number the accept bar reads.
+//   A flop that does not fit in memory is not dropped: the next one that fits goes first; if none near the top fits, the night waits.
 //                               [--out data/club-flop-lib-v3-pilot] [--plan tools/solve9/plan.json] [--lines A,B]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -75,26 +77,43 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const log = m => { const line = `${new Date().toISOString()} ${m}`; console.log(line); fs.appendFileSync(path.join(OUT, 'night.log'), line + '\n'); };
   log(`start commit ${commit.slice(0, 8)} recipe ${RECIPE} core ${coreSha.slice(0, 8)} threads ${threads} target ${target} secs ${secs} deadline ${dl.toString()}`);
-  let done = 0, skipped = 0;
-  for (const job of jobs) {
-    if (done >= limit) break;
+  let done = 0, waited = 0;
+  const HEADROOM_GB = 4, WINDOW = 200, WAIT_MS = 60e3; /* leave room for the rest of the machine; look this far down the value order before waiting */
+  const queue = jobs.filter(j => !fs.existsSync(path.join(OUT, j.line, j.flop + '.json')));
+  const next = () => {
+    const free = memAvailGB();
+    for (let i = 0; i < Math.min(WINDOW, queue.length);) {
+      const job = queue[i];
+      try {
+        if (canonicalFlop([0, 2, 4].map(i => parseCard(job.flop.slice(i, i + 2)))).key !== job.flop) throw new Error('bad plan flop');
+        job.needGB ??= estimateSolve(v3Input(job.line, job.acts, job.flop).input).storedFloats * 4 / 1e9;
+      } catch (e) { log(`fail ${job.line} ${job.flop}: ${e.message}`); queue.splice(i, 1); continue; }
+      if (job.needGB + HEADROOM_GB <= free) return queue.splice(i, 1)[0];
+      i++;
+    }
+    return null;
+  };
+  while (queue.length && done < limit) {
     if (Date.now() > dl.getTime() - 60e3) { log('deadline reached'); break; }
+    const job = next();
+    if (!job) {
+      if (waited++ % 30 === 0) log(`waiting: ${memAvailGB().toFixed(1)} GB free, none of the next ${Math.min(WINDOW, queue.length)} flops fits`);
+      await new Promise(r => setTimeout(r, WAIT_MS)); continue;
+    }
     const dir = path.join(OUT, job.line), file = path.join(dir, job.flop + '.json');
-    if (fs.existsSync(file)) continue;
-    if (canonicalFlop([0, 2, 4].map(i => parseCard(job.flop.slice(i, i + 2)))).key !== job.flop) { log(`bad plan flop ${job.flop}`); continue; }
     let r, lr, spec;
     try {
       const v = v3Input(job.line, job.acts, job.flop); lr = v.lr; spec = v3Spec(job.line);
-      const needGB = estimateSolve(v.input).storedFloats * 4 / 1e9, free = memAvailGB();
-      if (needGB + 4 > free) /* leave room for the other jobs on the machine */ { skipped++; log(`skip ${job.line} ${job.flop}: needs ${needGB.toFixed(1)} GB, ${free.toFixed(1)} GB free`); continue; }
       const left = Math.max(30, Math.min(secs, (dl.getTime() - Date.now()) / 1000 - 30));
-      r = await solveNative(v.input, { threads, target, secs: left, check: 10, maxIters: 3000 });
+      r = await solveNative(v.input, { dir: OUT, threads, target: -1, gainTarget: target, secs: left, check: 10, maxIters: 3000 });
     } catch (e) { log(`fail ${job.line} ${job.flop}: ${e.message}`); continue; }
+    /* files are write-once and accept refuses one over the bar, so saving a miss would block the flop for good */
+    if (r.maxGain > target) { log(`missed ${job.line} ${job.flop}: larger gain ${r.maxGain.toFixed(3)}% after ${r.secs.toFixed(0)}s, not saved`); continue; }
     const stamp = {
       recipe: RECIPE, commit, inputs: shas, core: 'native', coreSha, treeSha, line: job.line, acts: job.acts, flop: job.flop, pot: lr.pot, stack: lr.stack,
       rake: { ...RAKE }, sizes: spec.sizes, depthLimited: false, seed: 'deterministic (no RNG, no sampling)',
-      seconds: +(r.secs + r.exportSecs).toFixed(1), iterations: r.iterations, exploitPct: +r.exploit.toFixed(4), nashConvPct: +r.nashConv.toFixed(4),
-      checks: r.checks, threads: r.threads, arenaGB: r.arenaGB, host: os.hostname(), finished: new Date().toISOString(), targetHit: r.exploit <= target,
+      seconds: +(r.secs + r.exportSecs).toFixed(1), iterations: r.iterations, exploitPct: +r.exploit.toFixed(4), nashConvPct: +r.nashConv.toFixed(4), maxGainPct: +r.maxGain.toFixed(4),
+      checks: r.checks, threads: r.threads, arenaGB: r.arenaGB, host: os.hostname(), finished: new Date().toISOString(), targetHit: r.maxGain <= target,
     };
     const body = { v: 1, stamp, line: job.line, acts: job.acts, flop: job.flop, pot: lr.pot, stack: lr.stack, oop: lr.oop, ip: lr.ip, nodes: storeNodes(r) };
     fs.mkdirSync(dir, { recursive: true });
@@ -103,8 +122,8 @@ async function main() {
     try { fs.linkSync(tmp, file); } catch { log(`exists, not overwritten: ${file}`); }
     fs.unlinkSync(tmp);
     done++;
-    log(`${job.line} ${job.flop} ${stamp.seconds}s it ${r.iterations} exploit ${r.exploit.toFixed(3)}% ${r.arenaGB.toFixed(1)} GB (${done} done)`);
+    log(`${job.line} ${job.flop} ${stamp.seconds}s it ${r.iterations} larger gain ${r.maxGain.toFixed(3)}% ${r.arenaGB.toFixed(1)} GB (${done} done)`);
   }
-  log(`exit, ${done} solved, ${skipped} skipped for memory`);
+  log(`exit, ${done} solved, ${waited} min spent waiting for memory`);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

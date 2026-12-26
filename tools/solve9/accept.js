@@ -65,14 +65,19 @@ export function liveFlopSizes(src) {
 const memo = new Map();
 const once = (k, f) => (memo.has(k) ? memo.get(k) : (memo.set(k, f()), memo.get(k)));
 
-export function checkFile(rel, body, { bar, head, headSpecSha }) {
+/** v3 (native core, draft recipe): `v3` = { recipe, sizesOf(line) }. No spec sha yet: the recipe name, the per-line sizes and the
+ *  core's own sha stand in for it; every other check is the v2 one. Used by tools/native/accept.mjs. */
+export function checkFile(rel, body, { bar, head, headSpecSha, v3 = null }) {
   const why = [];
   const S = body.stamp;
   if (!S) return ['no stamp'];
-  const [spec8, line, fname] = rel.split('/');
+  const [spec8, line, fname] = v3 ? [null, ...rel.split('/')] : rel.split('/');
   // (1) stamp consistency
-  if (S.specSha !== headSpecSha) why.push('spec sha != SOLVE-SPEC.md at HEAD');
-  if (S.specSha.slice(0, 8) !== spec8) why.push('spec sha != directory');
+  if (v3) { if (S.recipe !== v3.recipe || S.core !== 'native') why.push(`recipe ${S.recipe} (${S.core}) != ${v3.recipe}`); }
+  else {
+    if (S.specSha !== headSpecSha) why.push('spec sha != SOLVE-SPEC.md at HEAD');
+    if (S.specSha.slice(0, 8) !== spec8) why.push('spec sha != directory');
+  }
   const anc = once('anc:' + S.commit, () => { try { git('merge-base', '--is-ancestor', S.commit, head); return true; } catch { return false; } });
   if (!anc) why.push(`stamp commit ${S.commit.slice(0, 8)} not an ancestor of HEAD`);
   else {
@@ -83,12 +88,15 @@ export function checkFile(rel, body, { bar, head, headSpecSha }) {
     if (bad.length) why.push('stamped input sha != file at stamped commit: ' + bad.join(','));
     const moved = once('frozen:' + S.commit, () => FROZEN.filter(f => { try { git('diff', '--quiet', S.commit, head, '--', f); return false; } catch { return true; } }));
     if (moved.length) why.push('solve files changed since the stamped commit: ' + moved.join(','));
+    if (v3) for (const [f, want] of [['tools/native/solve.c', S.coreSha], ['tools/native/tree.mjs', S.treeSha]]) {
+      if (once(`native:${S.commit}:${f}`, () => { try { return sha(gitBuf('show', `${S.commit}:${f}`)); } catch { return null; } }) !== want) why.push(`${f} sha != file at stamped commit`);
+    }
     const drift = once('bots:' + S.commit, () => botsDrift(S.commit, head));
     if (drift) why.push(drift);
   }
-  const live = once('live:' + head, () => liveFlopSizes(git('show', `${head}:js/postflop-coach.js`)));
-  if (!live || JSON.stringify(live) !== JSON.stringify(S.sizes)) why.push('tree sizes != live flop tree in js/postflop-coach.js');
-  if (S.depthLimited !== true) why.push('not the live depth-limited flop tree');
+  const live = v3 ? v3.sizesOf(body.line) : once('live:' + head, () => liveFlopSizes(git('show', `${head}:js/postflop-coach.js`)));
+  if (!live || JSON.stringify(live) !== JSON.stringify(S.sizes)) why.push(v3 ? 'tree sizes != the recipe for this line' : 'tree sizes != live flop tree in js/postflop-coach.js');
+  if (S.depthLimited !== !v3) why.push(v3 ? 'depth-limited: no river betting' : 'not the live depth-limited flop tree');
   if (!S.rake || S.rake.pct !== RAKE.pct || S.rake.capBB !== RAKE.capBB || S.rake.chipBB !== RAKE.chipBB) why.push('rake != the spec rake (5% cap 6 BB, 0.1 BB chips)');
   if (line !== body.line || S.line !== body.line || fname !== body.flop + '.json' || S.flop !== body.flop || S.acts !== body.acts) why.push('line/flop disagree with path or stamp');
   const board = [0, 2, 4].map(i => parseCard(body.flop.slice(i, i + 2)));

@@ -53,7 +53,7 @@ const same = (a, b) => a === b || (Number.isNaN(a) && Number.isNaN(b));
 async function main() {
   if (!fs.existsSync(BIN)) throw new Error('build first: tools/native/build.sh');
   const I = await internals();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'native-parity-'));
+  const tmp = fs.mkdtempSync(path.join('/var/tmp', 'native-parity-') /* on disk: /tmp is RAM here, and a full one cuts a dump short */);
   let fails = 0, rows = 0;
   for (const spot of SPOTS) {
     if (ONLY && !spot.name.includes(ONLY)) continue;

@@ -11,12 +11,12 @@ import { internals, exportTree, ACT } from './tree.mjs';
 const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '.gen/solve');
 
 /**
- * opts: { threads = 14, target = 0.5 (% of pot), maxIters = 2000, check = 10, secs = 3600, dir = os.tmpdir(), onCheck }
- * Returns { actionsAt, strategyTable, strategyAt, exploit, nashConv, evs, iterations, secs, exportSecs, checks, rssGB, arenaGB }.
+ * opts: { threads = 14, target = 0.5 (% of pot, mean gain), gainTarget = -1 (stop on the larger player's gain, D3), maxIters = 2000, check = 10, secs = 3600, dir = os.tmpdir(), onCheck }
+ * Returns { actionsAt, strategyTable, strategyAt, exploit, nashConv, maxGain, evs, iterations, secs, exportSecs, checks, rssGB, arenaGB }.
  */
 export async function solveNative(input, opts = {}) {
   if (!fs.existsSync(BIN)) throw new Error('native core not built: run tools/native/build.sh');
-  const { threads = 14, target = 0.5, maxIters = 2000, check = 10, secs = 3600, dir = os.tmpdir(), onCheck } = opts;
+  const { threads = 14, target = 0.5, gainTarget = -1, maxIters = 2000, check = 10, secs = 3600, dir = os.tmpdir(), onCheck } = opts;
   const I = await internals();
   const tag = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
   const tree = path.join(dir, `native-tree-${tag}.bin`), out = path.join(dir, `native-out-${tag}.bin`);
@@ -26,7 +26,7 @@ export async function solveNative(input, opts = {}) {
     const exportSecs = (Date.now() - t0) / 1000;
     const checks = [];
     const res = await new Promise((resolve, reject) => {
-      const ch = spawn(BIN, [tree, '--threads', String(threads), '--iters', String(maxIters), '--check', String(check), '--target', String(target), '--secs', String(secs), '--out', out], { stdio: ['ignore', 'pipe', 'pipe'] });
+      const ch = spawn(BIN, [tree, '--threads', String(threads), '--iters', String(maxIters), '--check', String(check), '--target', String(target), '--gain-target', String(gainTarget), '--secs', String(secs), '--out', out], { stdio: ['ignore', 'pipe', 'pipe'] });
       let so = '', se = '';
       ch.stdout.on('data', d => { so += d; });
       ch.stderr.on('data', d => {
@@ -34,7 +34,7 @@ export async function solveNative(input, opts = {}) {
         let i;
         while ((i = se.indexOf('\n')) >= 0) {
           const line = se.slice(0, i); se = se.slice(i + 1);
-          try { const j = JSON.parse(line); if (j.it) { checks.push([+j.secs.toFixed(1), j.it, +j.exploit.toFixed(4)]); if (onCheck) onCheck(j); } } catch { /* not a JSON line */ }
+          try { const j = JSON.parse(line); if (j.it) { checks.push([+j.secs.toFixed(1), j.it, +j.exploit.toFixed(4), +j.gain.toFixed(4)]); if (onCheck) onCheck(j); } } catch { /* not a JSON line */ }
         }
       });
       ch.on('error', reject);
@@ -57,6 +57,7 @@ export async function solveNative(input, opts = {}) {
       strategyAt: (p, combo) => api.strategyAt(first(p), combo),
       exploit: res.exploit,
       nashConv: (res.br[0] - res.evs[0] + res.br[1] - res.evs[1]) / ctx.rootPot * 100,
+      maxGain: Math.max(res.br[0] - res.evs[0], res.br[1] - res.evs[1]) / ctx.rootPot * 100,
       evs: res.evs, iterations: res.it, secs: res.secs, exportSecs, checks, rssGB: res.rssGB, arenaGB: res.arenaGB, threads: res.threads, stats,
     };
   } finally { fs.rmSync(tree, { force: true }); fs.rmSync(out, { force: true }); }
