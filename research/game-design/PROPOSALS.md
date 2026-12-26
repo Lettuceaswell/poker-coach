@@ -301,3 +301,154 @@ Each block is lifted whole from the named library page, where the findings cited
 - Measure: milestones whose after-week falls below baseline = named; count-of-attempts conditions = 0.
 - Size: small. Kind: MEASURE FIRST.
 - Already there?: quests, an earned streak and stage exams exist; the rule that rewards light only on first-sight right answers is in the project's hard rules. A per-milestone before-and-after measure is not described.
+
+### Onboarding and the first session (from `concepts/onboarding-and-first-session.md`)
+**Proposal (Claude's, for the owner to decide).** Nothing here changes a grade, adds a reward for anything but learning, uses loss-framed copy, asks for hand entry, or runs during live play. Proposals already made in the 2026-12-25 consult and in `PROPOSALS.md` (GD-01 to GD-35) are not repeated; where one is close, it is named.
+
+What the files show the app has today: a one-screen account gate (name and password) that leads "straight into placement"; a placement of 10 spots (8 to 15 items) on a fresh install whose result names the weakest spot; first-time players see the full coaching scaffold before answering; Ladder rungs run idea → worked example → drills where "help fades: full for 2, one line for 2, then minimal" → an unassisted checkpoint; a glossary with a tap sheet; a Hint and a "Look at" strip (not on placement or check-ups); the v13-face gauge counts taps from cold open to the first graded decision and terms with no meaning within one tap. Source: Poker Coach `LOG.md`, `ROADMAP.md`.
+
+#### GD-62. First-session step log
+- What: On a fresh install (and on the scripted fresh-install persona) write one timestamped event per step: open, gate done, first graded decision, placement done, placement result seen, first daily step done, close; then whether the app was opened the next day. Report seconds and taps between steps per build.
+- Why: F1 and F7 (medium to strong: steps before play cost players; tutorials are not automatically worth their time); Measures table. No public benchmark transfers (F13), so the comparison is build against build.
+- Moves: F (frictionless gauge: taps and seconds from cold open to first graded decision); B (a number that exists).
+- Measure: seconds from cold open to first graded decision on a fresh install, per release. Target set from the first reading, then only down.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: taps from cold open are in v13-face; whether that count starts before the account gate is unknown. Step timestamps: unknown.
+
+#### GD-63. Play before the name
+- What: Let a new player answer the first graded spot (or the whole placement) before the name and password screen. Ask at the placement result ("save this rating"), with a "Later" button; nothing is lost if he taps Later.
+- Why: F7 (medium: about +20% daily users at Duolingo from moving sign-up back; "Later" beat a loss-worded dismiss). F8 (players take the direct route to play).
+- Moves: F.2 (one next step; taps from cold open to first graded decision, target 1).
+- Measure: P1's seconds and taps to first graded decision, before and after. For other people using the app: share of fresh installs that reach a first graded decision.
+- Size: small to medium (the local-first store must hold a rating with no account). Kind: NEW.
+- Already there?: the gate comes first today (`LOG.md`: "straight into placement" after the gate).
+
+#### GD-64. Placement accuracy, and the placement shown as a band
+- What: Log the rating and its deviation at the end of placement, then the rating after 50 and after 100 further graded decisions, and at the first check-up. Show the placement result as a range in plain words ("somewhere between A and B; it narrows as you play") and call it a starting estimate.
+- Why: F10 (ten items leave about ±210 to ±240 by the rating formula; derived arithmetic, medium). F11 (even Duolingo publishes no accuracy figure, weak-medium). This is the placement-specific case of GD-13 (lead with trend and range).
+- Moves: B (the rating's honesty at day one); F (rating card).
+- Measure: absolute gap between placement rating and rating after 50 decisions; target: inside the stated band at least 19 times in 20 in the simulated learners, and for him once.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: a band ("±80") is on Home per `ROADMAP.md`; whether the placement result screen shows it, and whether placement accuracy is logged, unknown.
+
+#### GD-65. An adaptive placement with a written stop rule
+- What: Start placement on a clear, easy spot, pick each next spot near the running estimate, and stop when the deviation falls under a set value or at a maximum count, whichever comes first. Choose the two numbers by running the gauge-v9 simulated learners through it.
+- Why: F10 (stop on precision with a cap, chosen by simulation: standard adaptive-testing practice, medium). F11 (start very simple, then adapt). F14 and 6.F28 (the first item should be winnable; here by item choice, never by grade).
+- Moves: B (placement precision per item); F (a beginner's first minute).
+- Measure: items used and deviation at stop; placement accuracy from P3; right or wrong on item 1 for a true beginner persona.
+- Size: medium. Kind: NEW.
+- Already there?: placement is 10 spots (8 to 15) with slot k drawn from rating band k of 15 and strata balancing (`LOG.md`), which reads as a fixed easy-to-hard ladder, not adaptive. Unknown whether any stop rule on the deviation exists.
+
+#### GD-66. Fade help on skill, not on count
+- What: Choose the help level for a drill from his record on that spot family (its right rate or rating and how sure it is), not from how many items he has seen. Low or unknown: worked example and full method. Middle: one line. High: nothing before the answer. If he then misses twice, step help back up.
+- Why: F2 (strong: d = 0.505 for novices with help, −0.428 for the knowledgeable; when unsure, give help). F9 (strong in structured domains: example → part-worked → unaided). F3 rule 7 (tips only for players making the mistake).
+- Moves: C (first-sight right rate on the next unseen item of the family); F (words on screen before the answer).
+- Measure: the "help effect" row in Measures: right rate on the next unseen item after full help versus minimal help, split by prior right rate. If full help stops paying above some right rate, that is his fade point.
+- Size: medium. Kind: MEASURE FIRST, then FIX if count-based fading is shown to mismatch.
+- Already there?: fading by count ("full for 2, one line for 2, then minimal") and a first-timer flag (`LOG.md`). Skill-keyed fading: not seen.
+
+#### GD-67. Log every help open, and check its sign
+- What: Count Hint, glossary and "Look at" opens before the answer, and Why opens after it, per graded decision. Once a month compare the right rate on the next similar spot with and without a pre-answer open.
+- Why: F1 (strong that help on demand can cut either way: −12% progress in one game, positive in another). The consult's "share of misses followed by opening the Why" covers after-answer opens only.
+- Moves: B (a help-open rate exists); C (hints that teach versus hints that replace thinking).
+- Measure: pre-answer help-open rate per 100 decisions, and the next-item right rate split by it.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: unknown whether opens are logged. Assisted decisions already do not count toward the rating.
+
+#### GD-68. Terms met before they are explained, in first-session order
+- What: Script the fresh-install path (gate, placement, result, first daily step) and count poker and app terms shown before any explanation of them on that or an earlier screen. Do the same for words on screen before the first decision.
+- Why: F3 (eight-word limit; lean on what the player already knows), F6 (one language task at a time; test what terms mean to a fresh reader), F8 (a missed fact is a pitfall). The v13-face row "terms with no meaning within one tap" measures reach; this measures order, and placement is exactly where a beginner meets seat names and bet words cold.
+- Moves: F.3 (new-player comprehension), READING gauge.
+- Measure: terms-seen-before-explained on the fresh path (target 0 outside placement; inside placement, the count he could not have known is the number to drive down by item choice or a one-line gloss that does not hint at the answer).
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: glossary tap sheet and the one-tap-meaning gauge row exist. An order-of-first-sight count: not seen.
+
+#### GD-69. A teaching table for the Ladder: one idea per rung, a gate, a re-teach
+- What: One row per rung: the single idea it teaches, the unassisted item that proves it, the wrong belief it is there to correct, and the later rung or check-up where it is asked again without help. Flag any rung that introduces two ideas and split it.
+- Why: F4 (strong as practice: Valve split rooms that taught too much, re-taught what did not stick, and ended with "training wheels off"). F6 (space between new things).
+- Moves: C.2 (the stage path).
+- Measure: rungs with more than one new idea (target 0); share of rung ideas that reappear unassisted in a later check-up; right rate on those reappearances.
+- Size: small (a table), medium if rungs split. Kind: MEASURE FIRST.
+- Already there?: rungs end in an 8-item unassisted checkpoint; 18 named wrong rules exist in the gap questions (`LOG.md`). A per-rung table of idea, belief and re-teach point: unknown.
+
+#### GD-70. Basic accessibility pass, starting with colour
+- What: Audit against the Game Accessibility Guidelines basic list. First item: wherever green means the coach's pick or a grade chip is coloured, confirm a second cue (word, shape or icon) carries the same meaning.
+- Why: F16 (medium-strong consensus list), F6 (about 8% of men are colour-blind; never colour alone).
+- Moves: F (READING score per screen; legible to a beginner).
+- Measure: basic items met out of applicable; screens where colour is the only carrier (target 0).
+- Size: small. Kind: FIX if any grade is colour-only; otherwise KEEP.
+- Already there?: a 13 px / AA contrast / 44 px target audit and rebindable keys (`LOG.md`). Colour-only meaning: unknown.
+
+### Design pillars and experience goals (from `concepts/design-pillars-and-experience-goals.md`)
+**Proposal (Claude's, for the owner to decide).** Nothing here changes a grade, adds a reward for anything but learning, uses loss-framed copy, asks for hand entry, or runs during live play. Proposals GD-01 to GD-35 are not repeated; where one is close it is named.
+
+What the files show the app has today: a North Star sentence and hard rules in `CLAUDE.md`; a roadmap where "every piece of work names its phase and which number it moves" and "work that moves none of them doesn't get built"; frozen gauges per quality; a rejected list in `SPEC.md`; a `deletion-log.md` (Home and More went "from 40 buttons to 11"); three-reviewer blind scoring as a standing practice. I did not find a pillar sheet, an anti-pillar list, or a check that reviewers can state what the app is about from the build alone.
+
+#### GD-71. Write the pillar sheet (a draft to edit, not a decision)
+- What: One sheet at the top of `ROADMAP.md` using the template above. A draft drawn only from his own stated rules, for him to strike or reword:
+  1. *The grade is the truth.* Test: would this number be the same on a bad day? Anti: never a softened or rounded-up grade, never an answer the engine does not believe.
+  2. *Rewards mark learning.* Test: which first-sight right answer earned this? Anti: nothing for showing up or time spent.
+  3. *One next step.* Test: from a cold open, is the next thing the only thing? Anti: no menu of equal choices before play.
+  4. *Plain at the bottom, true to the top.* Test: is the Stage 1 sentence still true at Stage 5? Anti: no simplification that must be untaught.
+  5. *It is poker on felt.* Test: does this look like a hand at his table? Anti: no abstract quiz cards; nothing for use during live play; no hand entry.
+- Why: F1 (medium: clear vision 0.56 with outcomes), F3 (3 to 5 pillars and one filter question), F5 (anti-pillars as real non-goals), F12 (weak: our method).
+- Moves: all phases as a picking rule; first F (Face), where most feature choices are made.
+- Measure: P2's match count; P3's traceable share.
+- Size: small. Kind: NEW (process).
+- Already there?: the content exists scattered across `CLAUDE.md` and `ROADMAP.md`; a single sheet with tests and anti-lines was not found.
+
+#### GD-72. Vision-agreement check with blind reviewers
+- What: Three fresh reviewers (the existing blind-reviewer setup) use the build at phone size for ten minutes with no docs and write "the three to five things this app is about" and "one thing it clearly refuses to do". Count statements that map to a written pillar; list the extras and the misses.
+- Why: F1 (medium: the survey item, turned into a build-side test), F6 (a sharp pillar should be visible from outside).
+- Moves: F (it extends v15-one's "is this the same app" to "is this the app we meant").
+- Measure: matches out of pillars, median of three; target all pillars named by at least two of three reviewers. A pillar nobody names is either not delivered or not a pillar.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: blind three-reviewer medians exist for legibility and look; none asks what the app is about. Unknown otherwise.
+
+#### GD-73. A pillar tag beside the phase tag
+- What: Each TODO item and LOG entry already names its phase and number; add the pillar it serves and, if any, the pillar it could damage. Count over the last 20 ships: share with a pillar, count of "none", count with a damage flag.
+- Why: F3 (the filter question), F4 (medium: name the pillar a feature could damage; the auction-house case). Close to GD-12 (a trace sheet per change) and GD-33 (decoration test); this is the one-word version that can be counted.
+- Moves: the picking rule in `ROADMAP.md` section 3.
+- Measure: share of ships traceable to a pillar (target near all); orphans listed by name.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: phase and number tags, yes. Pillar tags: not found.
+
+#### GD-74. One number per pillar, on one scoreboard
+- What: Map each pillar to a gauge that already exists and show the five together: truth → sourced claims passing and contradictions (phase A's bar); rewards → attendance rewards on Home (GD-30's count, target 0); one next step → taps from cold open to first graded decision and non-step choices on Home; plain and true → the v13-face persona score and terms without a meaning; poker on felt → v15-one's blind "same app" count. Where a pillar has no gauge, that gap is the finding.
+- Why: F12 (weak: our method), F4 (pillars without a check did not stop a breaking feature).
+- Moves: B (measure) and F; it adds no new gauge, only the mapping.
+- Measure: pillar gauge coverage (pillars with a number and pass line, out of five); pillars passing per release.
+- Size: small. Kind: NEW.
+- Already there?: every named gauge exists per `ROADMAP.md` and the consult. A per-pillar scoreboard: not found. The management console may be the natural home; unknown.
+
+#### GD-75. Tag the rejected list with the anti-pillar that rejected it
+- What: Go through `SPEC.md`'s rejected features once and write beside each the anti-pillar that explains the no. Rejections that fit none show a missing anti-pillar; add it to the sheet.
+- Why: F5 (medium for the definition: non-goals define scope), F7 (a kill needs a direction behind it, or it is "guessing").
+- Moves: Feature Swipe and Taste-Team rounds (fewer pitches that were always going to be a no).
+- Measure: share of rejections with a reason; in later rounds, share of pitches rejected for an already-written anti-pillar (should fall).
+- Size: small. Kind: NEW (process).
+- Already there?: a rejected list with reasons exists in `SPEC.md` per `CLAUDE.md`; whether reasons are grouped: unknown.
+
+#### GD-76. A first-playable gate for each new mode
+- What: Before any large new mode is built out (the Balanced track, the GTO bot table, adaptive villains in the Lab), build the smallest finished piece: a handful of spots at shipping quality, with grading, the Why, and the look all done. Write beforehand the question it answers and the result that would stop it. Judge it with the pillar tests and the blind reviewers before widening.
+- Why: F9 (strong as practice: two finished levels or cancel), F14 (state the question the slice answers), F7 (write the constraint first; Clash Mini put it off).
+- Moves: E (Ceiling), and D where a solver feature has a face.
+- Measure: modes that passed a written gate before build-out, out of modes started; days from start to gate.
+- Size: medium per mode. Kind: NEW (process).
+- Already there?: bets are sized up front and run against a frozen gauge (`ROADMAP.md` section 3), which is close. A "finished small piece first, with a stop result written down" rule: not found.
+
+#### GD-77. Count cuts per release
+- What: Keep `deletion-log.md` as a running tally: items removed per release (screens, buttons, modes, settings, copy blocks), each with the pillar that justified it. Show the count beside the count of additions.
+- Why: F10 (cut to the edge of the core), subtractive design (held: Unpacking), F6 (fewer, sharper).
+- Moves: F (frictionless: choices on Home, modules count; the audit's "63 modules").
+- Measure: cuts per release against additions per release; a run of releases with zero cuts is the flag.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: `deletion-log.md` exists for at least one round. A per-release tally: unknown.
+
+#### GD-78. A change rule for the vision
+- What: One line on the sheet: only the owner changes a pillar; each change is dated, gets a one-line reason, and triggers P2 again. Agents may propose, not edit.
+- Why: F1 and F2 (medium: shifts in direction and badly handled design changes were the strongest negative signals in the survey).
+- Moves: all phases; protects the frozen-gauge habit from a drifting target.
+- Measure: pillar changes per quarter (expect few); P2 match count before and after each change.
+- Size: small. Kind: NEW (process).
+- Already there?: dated owner rulings are recorded throughout `CLAUDE.md` and `ROADMAP.md`. A rule tied to a pillar sheet: not applicable until P1.
