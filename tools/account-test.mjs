@@ -32,7 +32,8 @@ ok(gateNeeded({}, { navigator: {}, location: { search: '' } }) && !gateNeeded({}
 // ---- server ----
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poker-acct-test-'));
 const PORT = 3280 + (process.pid % 9);
-const sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')], { env: { ...process.env, POKER_SYNC_DIR: dir, POKER_SYNC_PORT: String(PORT), POKER_SYNC_SIGNUP: '1' }, stdio: 'ignore' });
+process.on('exit', () => sp.kill()); // a crashed run must not leave its server on the port for the next one
+const sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')], { env: { ...process.env, POKER_SYNC_DIR: dir, POKER_SYNC_PORT: String(PORT), POKER_SYNC_MIN_FREE_GB: '0', POKER_SYNC_SIGNUP: '1' }, stdio: 'ignore' });
 for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/api/health`)).ok) break; } catch (e) { /* not yet */ } await sleep(100); }
 const SRV = `http://127.0.0.1:${PORT}/poker-sync`, DEAD = 'http://127.0.0.1:9/poker-sync';
 
@@ -96,14 +97,13 @@ ok(s3.token && !s3.pendingSignup && s3.user === 'road.trip' && !s3.pass, 'pendin
 ok((await (await fetch(SRV + '/api/meta', { headers: { Authorization: 'Bearer ' + s3.token } })).json()).rev >= 1, 'its play went up after registering');
 // 4b. an account made with the old five-word key (v134-v141) still signs in, typed with no spaces
 { const k = makeKey(); const r = await fetch(SRV + '/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: 'oldkey', pass: k, device: 't' }) });
-  const d = await mk(PHONE, SRV); await d.click('[data-acct-have]'); await d.fill('#acctName', 'oldkey'); await d.fill('#acctKey', k.replace(/ /g, '').toUpperCase()); await d.click('#acctGate .acct-go'); await sleep(2000);
+  const d = await mk(PHONE, SRV); await d.click('[data-acct-have]'); await d.fill('#acctName', 'oldkey'); await d.fill('#acctKey', k.replace(/ /g, '').toUpperCase()); await d.click('#acctGate .acct-go'); await d.waitForSelector('#acctGate', { state: 'detached', timeout: 10000 }).catch(() => {});
   ok(r.ok && (await st(d)).token && !(await d.$('#acctGate')), 'an old five-word key still signs in, however it is typed'); }
 
 // 5. Save Log
-await c.click('#panelBack').catch(() => {}); await sleep(400);
 await c.evaluate(() => { const j = JSON.parse(localStorage.getItem('pc-club-v1') || '{"v":1,"hands":[],"leaks":{}}'); j.hands = (j.hands || []).concat(Array.from({ length: 7 }, (_, i) => ({ no: 900 + i, mode: 'clubwpt', decisions: [] }))); localStorage.setItem('pc-club-v1', JSON.stringify(j)); });
 await c.evaluate(() => window.__pokerSync.syncNow({ mayReload: false })); await sleep(400);
-await c.click('#panelBack').catch(() => {}); await sleep(300);
+await c.reload(); await sleep(800); // the placement test is full screen (no Back arrow): a reload lands on Home
 await c.click('#menuSettings'); await sleep(400); await c.click('#menuData'); await c.waitForSelector('#syncBox [data-save-log]'); 
 await c.click('#syncBox [data-save-log] summary'); await sleep(300);
 const sl = await c.$$eval('.save-log-list li', els => els.map(e => e.textContent));

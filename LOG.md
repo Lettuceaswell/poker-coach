@@ -4,6 +4,14 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-25 A log of how sessions go, and opening the app is no longer a sync conflict (ROADMAP B Measure; CACHE v179)
+- **Session log** (`js/session-log.js`, store `pc-sess-v1`, gauge `tools/score/v25-session`, frozen before any data). First slice of `research/game-design/PROPOSALS.md`, the "log first" group. Per session: judged decisions and their cost, each hand as right/wrong x won/lost, how long a reveal was on screen against its word count, sets finished, tap delay by kind of button, and the screen he left on. Nothing is shown to him; no grade, reward or rating moves. Capped at 120,000 characters (oldest details go first).
+- **Report:** `node tools/session-report.mjs` reads his synced profile and prints seven readings, each with the data it needs and what it decides. Empty until he plays on v179.
+- **Bug fixed, sync:** each app open is logged, and that alone counted as "this device changed". Playing on the phone, then only opening the computer, ended in "both changed, choose a copy". The two usage logs now travel with real play, never count as a change, and are joined when a device loads newer play. The update itself is not a change either (`migrateHash`, hashV 3).
+- **Limits:** ClubWPT hands only (no 6-max). Reading time is time on screen, not proof of reading. The last visit's exit reaches the PC with the next synced play. Tap delay is an upper estimate, up to a frame long.
+- `APP_VERSION` had stayed at 177 when v178 shipped; both are 179.
+- **Tests:** `node tools/session-log-test.mjs`, `node tools/session-log-browser-test.mjs`. `sync-test`, `account-test` and `sync-limits-test` no longer fail when /tmp has under 5 GB free (the server's own floor; his real sync was never affected).
+
 ## 2026-12-25 "Call a maniac" is back on the Ladder; what the coach won't judge, played out (ROADMAP A Truth; CACHE v177)
 - **Rung back:** `club-post-call-maniac` returns to the path (13 graded rungs, was 12). It was off because its value did not clear 0; re-priced on pool v9 it does (+644.8 +-339.2 BB per 100 spots).
 - **16 contrast pairs, all counted** (24 new items): the same maniac bet with one pair (call) or nothing (fold), and the same middle pair and price against a maniac (call) or a passive player (fold). The second kind teaches the read.

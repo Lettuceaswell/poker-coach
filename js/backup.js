@@ -8,6 +8,9 @@ export const SYNC_KEY = 'pc-sync-v1'; // sign-in + sync state (js/sync.js)
 // keys that belong to this device, not to his play: never in a backup or a synced copy, never wiped by a restore or pull
 // pc-console-v1 = the desktop console's own per-visit notes: painting Home writes it, so it must never look like play or a change to sync
 export const DEVICE_KEYS = [META_KEY, SYNC_KEY, 'pc-sync-show', 'pc-a2hs-v1', 'pc-console-v1'];
+// logs of how he uses the app: backed up and synced with his play, but a change here alone is not a change (opening the app on a second
+// device is not play), and a pull joins the two devices' logs instead of replacing one (js/sync.js)
+export const SIDE_KEYS = ['pc-opens-v1', 'pc-sess-v1'];
 const appKey = (k) => /^(pc-|poker-coach-|pf-)/.test(k);
 export const isDeviceKey = (k) => DEVICE_KEYS.includes(k) || !appKey(k); // stays on this device
 
@@ -26,6 +29,7 @@ export const PLAY_STORES = {
   'pc-rivals-met-v1': () => false, // rivals whose card he has opened (clears the New tag): backed up, never play
   'pc-regrade-v1': () => false, // old marks checked again (js/regrade.js): a tally, never play
   'pc-road-seen-v1': () => false, // the rating he last saw on Home (UI marker): backed up, never play
+  'pc-sess-v1': () => false, // gauge v25-session: how sessions go and end, never play (js/session-log.js)
   'pc-opens-v1': () => false, // gauge v14-pull M1: open times, backed up but never play (js/opens.js)
   'poker-coach-history-v1': (o) => n0(o.hands) || num(o.drills && o.drills.n) || !!o.live || k0(o.reviews) || num(o.calib && o.calib.n) || k0(o.leaks),
   'pc-club-v1': (o) => n0(o.hands) || !!o.live || k0(o.leaks),

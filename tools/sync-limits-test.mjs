@@ -7,7 +7,7 @@ let nextPort = 0;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const start = async (env) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poker-limits-')), port = 3260 + (nextPort++) + (process.pid % 7) * 3;
-  const sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')], { env: { ...process.env, POKER_SYNC_DIR: dir, POKER_SYNC_PORT: String(port), POKER_SYNC_SIGNUP: '1', ...env }, stdio: 'ignore' });
+  const sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')], { env: { ...process.env, POKER_SYNC_DIR: dir, POKER_SYNC_PORT: String(port), POKER_SYNC_MIN_FREE_GB: '0', POKER_SYNC_SIGNUP: '1', ...env }, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/api/health`)).ok) break; } catch (e) { /* not yet */ } await sleep(100); }
   const call = async (m, p, b, { tok, ip = '1.1.1.1' } = {}) => { const r = await fetch(`http://127.0.0.1:${port}/poker-sync${p}`, { method: m, headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip, ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { status: r.status, h: r.headers, ...(await r.json().catch(() => ({}))) }; };
   return { call, dir, stop: () => { sp.kill(); fs.rmSync(dir, { recursive: true, force: true }); } };

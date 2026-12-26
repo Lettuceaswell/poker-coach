@@ -11,6 +11,11 @@ export function noteOpen(now = Date.now()) {
   try { globalThis.localStorage.setItem(OPENS_KEY, JSON.stringify(o)); } catch { /* storage full: skip */ }
   return true;
 }
+// two devices' logs -> one (js/sync.js): every open kept once, in order
+export function merge(a, b) {
+  const t = (raw) => { try { const o = JSON.parse(raw); return o && Array.isArray(o.t) ? o.t : []; } catch { return []; } };
+  return JSON.stringify({ v: 1, t: [...new Set([...t(a), ...t(b)])].sort((x, y) => x - y).slice(-CAP) });
+}
 // opens per local day over the last `days` days, and the median hours between opens (null with fewer than 2)
 export function summary(days = 14, now = Date.now()) {
   const t = load().t.filter(x => now - x < days * 864e5), per = {};

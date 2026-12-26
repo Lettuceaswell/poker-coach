@@ -2,6 +2,12 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
+## Now: Phase B, game design proposals (`research/game-design/PROPOSALS.md`, 2026-12-25)
+1. ~~Log first: GD-01, 02, 03, 06, 07, 09, 45, 47, 48, 51, 67, 79, 89~~: v179 (gauge v25-session). Read `node tools/session-report.mjs` once he has about 30 sessions on it; each row says what it decides.
+2. **Next: the audits, checked in the running app** (the file's "Already there?" lines came from docs, not the build): GD-19 + GD-83 (is the grade the loudest moment; does any effect fire on a non-success), GD-80 (seconds of animation per 100 decisions), GD-21, GD-20, GD-27, GD-13. Each ends FIX or KEEP.
+3. Then GD-66 (help fades on skill, not count), GD-54 (a closed leak can reopen), GD-106 (drilled spots count less; rating lane, message first).
+4. Needs Levi (Feature Swipe): GD-71/72, GD-25/26, GD-37, GD-49, GD-18.
+
 ## Now: after v176 (2026-12-25)
 - Betting into several players still has few clear spots (mw-cbet 32 rated).
 

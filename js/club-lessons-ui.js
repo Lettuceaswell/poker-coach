@@ -20,6 +20,7 @@ import { reasonFor, headHTML, ledgerHTML, decidesOf, actPhrase, gerund, classNou
 import { famOf, potBeforeBet, betWords, condOf } from './decider.js';
 import * as BRV from './br-view.js';
 import { dayOf } from './schedule.js';
+import { log as sessLog, answer as sessAnswer } from './session-log.js';
 import { DEF_SEC_DRILL } from './today.js';
 import * as LEDGER from './ledger.js';
 import { getStage } from './stage.js';
@@ -190,8 +191,11 @@ export function installClubLessons(ctx) {
         <div class="rv-numbers" data-numbers data-collapsed>${bal}</div>`;
       wireNumbers(v);
       nextBar(v);
+      sessAnswer(v, { src: S.kind, ok, loss: 0, leak: it2.lesson, first: false, hint: false, id: null });
     });
   }
+  // today's set is finished (the same record Home reads)
+  const dayDone = () => CL.load().sessions.some(x => x.kind === 'today' && x.items && x.items.complete && x.items.day === dayOf());
   // ---------- end screen: one moment, one gold button (Levi 2026-12-21) ----------
   // In order: the rating / rival moment, "Fixed it" when a miss came back right, one line on today's leak, the misses folded away,
   // "Play at the table". Never a backlog: what comes back and when is the schedule's business, not his.
@@ -199,6 +203,7 @@ export function installClubLessons(ctx) {
   function finish(stopped = false, paused = false) {
     if (!S || S.finished) return;
     const R = S.results, done = R.length;
+    try { if (done) sessLog()?.unit(S.kind, !stopped && !paused, done, R.filter(r => !r.miss).length); } catch { /* measurement only */ }
     if (SET_KINDS.has(S.kind)) { S.finished = true; if (stopped && !done) { closeP(); return; } return S.onEnd(R, { stopped, total: total0(), road: roadMomentOf() }); } // W1-WARM / PHASE-B W2: their own end cards (app.js)
     // B-051: Stop before any answer just closes; nothing is saved
     if (stopped && !done) { S.finished = true; PD.clearRun(S.kind); closeP(); return; }
@@ -388,6 +393,7 @@ export function installClubLessons(ctx) {
         const ch = v.querySelector('[data-chase]'), nb = v.querySelector('.drill-next-bar');
         if (ch && nb && !v.querySelector('.fs')) { ch.classList.add('in-bar'); nb.insertAdjacentElement('afterbegin', ch); } /* on the felt the chase stays in the top bar, always in view */
         if (ch && rd && !RT.provisional(rd.before)) ROAD.playChase(ch, rd.before.r, rd.after.r, reduceMo()); }
+      sessAnswer(v, { src: S.kind, ok: !mistake, loss: mistake ? loss || 0 : 0, leak: sp.leak, first: !!out.first, hint: hintOpened, id: sp.id }, !unscored && tier !== 'close');
       landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
       if (S.limit && tier === 'best' && !out.fixed) {
@@ -455,7 +461,7 @@ export function installClubLessons(ctx) {
   let CHECK = null;
   const checkupSpots = async () => { if (CHECK) return CHECK; await loadPost(); try { const d = await (await fetch(new URL('../data/checkup-spots.json', import.meta.url))).json(); const st = !checkModel(d, 'check-up'); CHECK = (d.spots || []).filter(keepSpot).map(s => ({ ...s, set: 'checkup', ...(st ? { stale: true } : {}) })); /* D16 */ } catch { CHECK = []; } return CHECK; };
   const warmSpots = async () => { await loadPost(); return POST ? POST.spots : []; };
-  return { runWarm, runSet, checkupSpots, warmSpots, openLadder, openDrills: () => runSession('drills'), startToday, startQuick, leave, estSec: (n) => n * SEC_PER_ITEM };
+  return { runWarm, runSet, checkupSpots, warmSpots, openLadder, openDrills: () => runSession('drills'), startToday, startQuick, leave, dayDone, estSec: (n) => n * SEC_PER_ITEM };
 }
 
 // ---------- pure helpers (node-importable) ----------

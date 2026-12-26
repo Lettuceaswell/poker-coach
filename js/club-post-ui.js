@@ -3,6 +3,7 @@
 // a short test-out for rungs he already knows (B-241); the stop-loss rung is a commitment and a check-in, never graded.
 // Logic in js/club-post-ladder.js. Every answer says its kind: Balanced, vs this table, or a fact that is the same at every table.
 // Before or after a session only. Rewards stay plain: grade chip, the cue that flips the answer, a pass/fail line, misses with BB.
+import { answer as sessAnswer } from './session-log.js';
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
 import { hintBoxHTML, wireHint, landReveal, sessionTilesHTML } from './drill-coach.js';
@@ -193,6 +194,7 @@ export function installPostLadder(ctx) {
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
       bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
+      sessAnswer(v, { src: 'ladder', ok: j.ok, loss: j.ok ? 0 : j.lossBB, leak: S.id, first: false, hint: false, id: it.id }, !j.tableDep && j.tier !== 'close');
       landReveal(v.querySelector('.drill-out'));
     });
   }

@@ -48,9 +48,10 @@ ok(hashStores({ a: '1', b: '2' }) === hashStores({ b: '2', a: '1' }) && hashStor
 // ---- server ----
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poker-sync-test-'));
 const PORT = 3290 + (process.pid % 9);
+process.on('exit', () => sp && sp.kill()); // a crashed run must not leave its server on the port for the next one
 let sp;
 const startSync = async () => {
-  sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')], { env: { ...process.env, POKER_SYNC_DIR: dir, POKER_SYNC_PORT: String(PORT) }, stdio: 'ignore' });
+  sp = spawn(process.execPath, [path.join(here, '../server/sync-server.js')], { env: { ...process.env, POKER_SYNC_DIR: dir, POKER_SYNC_PORT: String(PORT), POKER_SYNC_MIN_FREE_GB: '0' }, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/api/health`)).ok) return; } catch (e) { /* not yet */ } await sleep(100); }
   throw new Error('sync server did not start');
 };
@@ -70,7 +71,7 @@ const mk = async (name, ua, vp) => {
 };
 const phone = await mk('phone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', { width: 430, height: 932 });
 const comp = await mk('computer', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36', { width: 1366, height: 800 });
-const play = (p) => p.evaluate(async () => { const { isDeviceKey } = await import('/js/backup.js'), o = {}; for (const k of Object.keys(localStorage)) if (!isDeviceKey(k)) o[k] = localStorage.getItem(k); return o; });
+const play = (p) => p.evaluate(async () => { const { isDeviceKey, SIDE_KEYS } = await import('/js/backup.js'), o = {}; for (const k of Object.keys(localStorage)) if (!isDeviceKey(k) && !SIDE_KEYS.includes(k)) o[k] = localStorage.getItem(k); return o; });
 const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('pc-sync-v1') || '{}'));
 const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 const openData = async (p) => { await p.click('#menuSettings'); await sleep(400); await p.click('#menuData'); await p.waitForSelector('#syncBox .sync-box'); await sleep(400); };
@@ -101,7 +102,7 @@ const phonePlay = await play(phone);
 let snap = (await raw('POST', '/api/login', { user: 'levi', pass: 'correct horse', device: 'test' }));
 const TOK = snap.token;
 let cur = await raw('GET', '/api/snapshot', null, TOK);
-ok(cur.rev === 1 && same(cur.stores, phonePlay) && !('pc-sync-v1' in cur.stores), 'phone created profile: server rev 1 holds exactly the phone\'s play, no token inside');
+ok(cur.rev === 1 && same(Object.fromEntries(Object.entries(cur.stores).filter(([k]) => !['pc-opens-v1', 'pc-sess-v1'].includes(k))), phonePlay) && !('pc-sync-v1' in cur.stores), 'phone created profile: server rev 1 holds exactly the phone\'s play, no token inside');
 ok((await raw('POST', '/api/signup', { user: 'other', pass: '12345678' })).status === 403, 'second profile refused (signup closes after the first)');
 ok((await raw('POST', '/api/login', { user: 'levi', pass: 'wrong pass' })).status === 401, 'wrong password -> 401');
 

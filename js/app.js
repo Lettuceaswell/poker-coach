@@ -72,6 +72,8 @@ import * as EX from './exams.js';
 import * as RU from './rating-ui.js';
 import * as ROAD from './road.js';
 import * as OPENS from './opens.js';
+import * as SESS from './session-log.js';
+import { isMistake as isTableMiss } from './club-post-leaks.js';
 import { openAnalysis, rankInSet, ownRange, analysisState, mountHandList, orbitHands } from './analysis.js';
 import * as FACES from './faces.js'; /* v120: a face for every player */
 import * as ACCT from './account.js'; /* I-531: no hand before a name */
@@ -1259,6 +1261,7 @@ async function loop() {
     session.net += hero().stack - startStack;
     save();
     const doneHand = H.endHand(game);
+    noteHandDone(doneHand);
     if (graded && graded.hand === game.handNo && doneHand) graded.handRec = doneHand; /* playtest 2026-12-17: one button reviews the hand of his last manual action */
     const tdBack = TD.handDone(); // Today's hands block: true when the planned hands are done
     const orbitHands = H.closeOrbitIfDue(doneHand);
@@ -1362,6 +1365,14 @@ let cs = null;     // coach reading for the current hero decision
 let graded = null;   // { hand, html } shown until the next decision
 let handSteps = [];  // HEAL W2-DECIDER B-257: this hand's own choices, for the hand-end recap: {street, act, rec} (rec null = the coach has no answer there)
 let handEnd = null;  // the finished hand the recap line talks about: {steps, net (chips), hand}; late answers still reach it
+// gauge v25-session: a finished ClubWPT hand goes in the session log, judged by the ledger's own rules. A table answer still being
+// worked out gets up to a minute to land first
+function noteHandDone(h) {
+  if (!h || h.mode !== 'clubwpt') return;
+  const log = () => { try { SESS.log()?.hand({ t: h.t, net: h.net / h.bb, judged: h.decisions.filter(d => LEDGER.isClubGraded(d) && !d.auto).map(d => ({ ok: !isTableMiss(d), loss: d.br.lossBB, leak: d.postLeak, ms: d.ms })) }); } catch (e) { /* never block play */ } };
+  const wait = (n) => (n > 0 && h.decisions.some(d => latePending.has(d)) ? setTimeout(() => wait(n - 1), 1000) : log());
+  wait(60);
+}
 const latePending = new Set(); // records whose table answer is still being worked out (watchLate -> lateDone)
 const recapOf = (e) => (!e || e.net == null ? null : R.handRecap(e.steps.filter(x => !(x.rec ? x.rec.assisted : x.assisted)).map(x => (x.rec ? AH.recapStep(x.rec, latePending.has(x.rec)) : { street: x.street, act: x.act, state: 'none', tier: null })), e.net / BB)); // B-257: which choices cost it
 function recapLineHTML() { const rc = recapOf(handEnd); return rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : ''; }
@@ -3093,5 +3104,10 @@ try {
     document.body.appendChild(bar);
   }
 } catch (e) { /* no hint */ }
+// gauge v25-session: how a session goes and how it ends (js/session-log.js). Measurement only
+try {
+  const ua = navigator.userAgent, dev = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'computer';
+  SESS.start({ dev, table: () => (heroTurn ? 'hand' : game && game.handOver ? 'hand-end' : 'hand-wait'), dayDone: () => CLUBL.dayDone() });
+} catch (e) { /* never block boot */ }
 // gauge v14-pull M1: log opens (cold start, or back after 5+ min away). Measurement only; nothing reads it on screen.
 try { OPENS.noteOpen(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') OPENS.noteOpen(); }); window.__poker = Object.assign(window.__poker || {}, { opens: OPENS.summary }); } catch (e) { /* never block boot */ }

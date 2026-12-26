@@ -5,7 +5,10 @@
 //   device moved, server didn't  -> push with baseRev (server refuses a stale push)
 //   both moved                    -> ask; the copy he drops is kept in server history
 //   first sign-in: empty profile -> push; empty device -> pull; both have play -> ask
-import { SYNC_KEY, isDeviceKey, hasPlayData, summaryText } from './backup.js';
+import { SYNC_KEY, SIDE_KEYS, isDeviceKey, hasPlayData, summaryText } from './backup.js';
+import { merge as mergeOpens } from './opens.js';
+import { merge as mergeSessions } from './session-log.js';
+const SIDE_MERGE = { 'pc-opens-v1': mergeOpens, 'pc-sess-v1': mergeSessions };
 
 export const DEFAULT_SERVER = 'https://bigoma.tailc050cc.ts.net/poker-sync';
 const TICK_MS = 20000, QUIET_MS = 300000;
@@ -21,10 +24,11 @@ export function playStores(storage) {
   return out;
 }
 // stable 64-bit-ish hash of the play keys (two FNV-1a passes), cheap enough for a few MB every 20 s
-export function hashStores(stores) {
+// side logs are left out: they travel with the next real change, and never make one
+export function hashStores(stores, skip = SIDE_KEYS) {
   let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
   const feed = (s) => { for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995) ^ (b >>> 15); } };
-  for (const k of Object.keys(stores).sort()) { feed(k); feed('\u0000'); feed(stores[k]); feed('\u0001'); }
+  for (const k of Object.keys(stores).filter(k => !skip.includes(k)).sort()) { feed(k); feed('\u0000'); feed(stores[k]); feed('\u0001'); }
   return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
 }
 // -> 'none' | 'push' | 'pull' | 'conflict' | 'first-ask'
@@ -40,8 +44,10 @@ export function decide({ baseRev, baseHash, localHash, remoteRev, localHasPlay }
   if (!localChanged && remoteChanged) return 'pull';
   return 'conflict';
 }
-export function replaceStores(storage, stores) {
+// join: this device was already on this profile, so its side logs are his too and are merged in, not dropped
+export function replaceStores(storage, stores, { join = false } = {}) {
   const before = playStores(storage);
+  if (join) { stores = { ...stores }; for (const k of SIDE_KEYS) if (before[k]) stores[k] = stores[k] ? SIDE_MERGE[k](before[k], stores[k]) : before[k]; }
   try {
     for (const k of Object.keys(before)) storage.removeItem(k);
     for (const k of Object.keys(stores)) if (!isDeviceKey(k)) storage.setItem(k, stores[k]); // an older copy may still hold device or foreign keys
@@ -68,12 +74,16 @@ function setState(patch) { const s = { ...getState(), ...patch }; try { ls().set
 // v173: playStores stopped counting the console's notes and other pages' keys. A device whose saved hash was made the old way, and that has not
 // changed since, gets the new hash once, so the update itself never reads as "this device changed" (which could end in a false conflict).
 const OLD_DEVICE_KEYS = ['pc-backup-v1', SYNC_KEY, 'pc-sync-show', 'pc-a2hs-v1', 'pc-backup-nudge-v1'];
+// v179 (hashV 3): the same step for the side logs, which stopped counting too.
 export function migrateHash(storage) {
   let st; try { st = JSON.parse(storage.getItem(SYNC_KEY) || 'null'); } catch (e) { return false; }
-  if (!st || !st.baseHash || st.hashV === 2) return false;
-  const old = {}; for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (!OLD_DEVICE_KEYS.includes(k)) old[k] = storage.getItem(k); }
-  const same = hashStores(old) === st.baseHash;
-  try { storage.setItem(SYNC_KEY, JSON.stringify({ ...st, hashV: 2, ...(same ? { baseHash: hashStores(playStores(storage)) } : {}) })); } catch (e) { /* full */ }
+  if (!st || !st.baseHash || st.hashV === 3) return false;
+  let old = {}; if (st.hashV === 2) old = playStores(storage); else for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (!OLD_DEVICE_KEYS.includes(k)) old[k] = storage.getItem(k); }
+  delete old['pc-sess-v1']; // new with v179: no saved hash ever held it
+  const variants = [old]; // this visit's own open is already logged by the time this runs: also try the copy from just before it
+  try { const o = JSON.parse(old['pc-opens-v1']); if (o.t.length) { const was = { ...old }; if (o.t.length > 1) was['pc-opens-v1'] = JSON.stringify({ ...o, t: o.t.slice(0, -1) }); else delete was['pc-opens-v1']; variants.push(was); } } catch (e) { /* no opens yet */ }
+  const same = variants.some(v => hashStores(v, []) === st.baseHash);
+  try { storage.setItem(SYNC_KEY, JSON.stringify({ ...st, hashV: 3, ...(same ? { baseHash: hashStores(playStores(storage)) } : {}) })); } catch (e) { /* full */ }
   return same;
 }
 if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') migrateHash(localStorage); // at load, before any screen paints
@@ -102,7 +112,7 @@ export const onChange = (f) => { listeners.add(f); return () => listeners.delete
 export const pendingAction = () => pending;
 
 function markSynced(rev, stores, extra = {}) {
-  setState({ baseRev: rev, baseHash: hashStores(stores), hashV: 2, lastSync: new Date().toISOString(), lastError: '', ...extra });
+  setState({ baseRev: rev, baseHash: hashStores(stores), hashV: 3, lastSync: new Date().toISOString(), lastError: '', ...extra });
 }
 async function push(baseRev) {
   const stores = playStores(ls());
@@ -117,7 +127,7 @@ async function pullNow(reload = true) {
     await api('POST', '/api/stash', { stores: mine, device: deviceName(), why: 'replaced-by-load' }, { timeout: 60000 });
   const r = await api('GET', '/api/snapshot', null, { timeout: 60000 });
   if (!r.ok) return fail(r);
-  if (!replaceStores(ls(), r.stores || {})) { setState({ lastError: 'This device is out of storage space, so the profile could not be loaded.' }); return 'error'; }
+  if (!replaceStores(ls(), r.stores || {}, { join: st.baseRev != null })) { setState({ lastError: 'This device is out of storage space, so the profile could not be loaded.' }); return 'error'; }
   markSynced(r.rev, playStores(ls()), { lastPullFrom: r.device || '' });
   pending = null;
   if (reload) location.reload();
