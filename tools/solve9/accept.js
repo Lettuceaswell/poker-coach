@@ -128,6 +128,7 @@ export function checkFile(rel, body, { bar, head, headSpecSha, v3 = null }) {
       const c1 = [], c2 = []; for (const c of n.combos) { const [a, b] = comboCardsOf(c); c1.push(a); c2.push(b); }
       const sc = new Uint32Array(n.combos.length); scoreHands(board, c1, c2, n.combos.length, sc);
       let best = 0; for (const v of sc) if (v > best) best = v;
+      if (v3) best = boardNuts(board); // the best hand of his own range can be beaten (KK on 5-3-2 facing a jam) and may fold; only the real nuts may not
       const own = ownReach(nodes, n, ranges0(lr, board));
       for (let h = 0; h < n.combos.length; h++) if (sc[h] === best && own(n.combos[h]) > 0.05 && n.q[h * k + fi] > 1) { why.push(`nut hand folds at node ${n.path} (${n.q[h * k + fi]}/255)`); break; }
     }
@@ -145,6 +146,13 @@ export function checkFile(rel, body, { bar, head, headSpecSha, v3 = null }) {
 // are not sanity-checked and js/flop-lib.js does not answer at them (the live solve runs instead): the average
 // strategy there carries no equilibrium meaning.
 export const REACH_MIN = 0.02;
+/** Score of the best hand any two cards make on this flop. */
+function boardNuts(board) {
+  return once('nuts:' + board.join(), () => {
+    const c1 = [], c2 = []; for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) if (!board.includes(a) && !board.includes(b)) { c1.push(a); c2.push(b); }
+    const sc = new Uint32Array(c1.length); scoreHands(board, c1, c2, c1.length, sc); return Math.max(...sc);
+  });
+}
 const ranges0 = (lr, board) => once('rg:' + lr.seq.join() + board.join(), () => solverRanges(lr, board));
 function rowOf(n, c) { const k = n.actions.length; const h = n.combos.indexOf(c); return h < 0 ? null : Array.from(n.q.subarray(h * k, h * k + k), x => x / 255); }
 /** Probability that a combo of the acting player plays its own actions along n.path. */
