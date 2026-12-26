@@ -24,3 +24,13 @@ priced too low, and bets and raises look too good beside them.
 - P5 river answers are byte for byte the same.
 
 Ships only if all five hold. Thresholds are never edited after this commit.
+
+## Results (appended 2026-12-26; fresh seeds 41 and 42, 8,000 hands each per engine): all five bars hold, ships
+- **P1** the new rule against the old, real bots, 727 red spots: after the check / call / fold **+2.9 +-0.8 BB**, after the bet / raise +1.0 +-0.9. (On the old engine's 764 spots: +3.2 +-0.8 and +0.0 +-0.9.)
+- **P2** `fresh` minus `played`: **-0.7 BB** (said 4.7, earned 5.4). Old engine, same seeds: +1.7 (7.1 against 5.4); heads-up raises 5.0 said, 1.8 earned.
+- **P3** 30,000 whole hands, 2,413 played differently: +5.6 +-12.6 BB per 100 hands (2 SE). Not worse; not proven better.
+- **P4** median worlds at the live budget: heads-up 1,088 against 1,408 (77%), three or more players 384 against 384.
+- **P5** 30 river spots: none different. With `oldRule` the new code repeats the old answers, 20 of 20.
+
+Still visible: about 1 BB of "it looked best" on the pick itself (`said` minus `fresh`), largest for multiway raises (2.3).
+Raw runs: `runs/*.jsonl.gz` (gunzip, then `diag.mjs report`).
