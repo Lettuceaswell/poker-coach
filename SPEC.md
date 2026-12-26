@@ -675,3 +675,9 @@ Audits, checked in the running app:
 - **GD-20: KEEP.** Nothing shows what a fold would have won.
 - **GD-13: KEEP.** Levi picked the single number on Home; how it moved is one tap away.
 - **GD-80: NOT MEASURED.** Timing needs a quiet machine (load was about 40).
+
+## Phone notes 2, 3 and 4 of 2026-12-18: Levi's picks (2026-12-26; ROADMAP F)
+Mockups: branch `design/notes-1218`, `research/mockups-2026-12-19/`.
+- **Bars, option A: YES (Levi). Shipped v183.** Everywhere a bar compares moves, the best move is the full bar and the gap in another is what it gives up.
+- **Road, option R3, the standings: YES (Levi). Shipped v183.** All five rivals and him in one ranked list: ahead greyed with the points to go, the next one lit, passed ones checked.
+- **Tournaments, and one road and rating per table type: swipe the ten pitches next session (Levi).** No feature verdicts yet.

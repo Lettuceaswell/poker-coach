@@ -5,6 +5,7 @@
 import { whyDiffHTML } from './answers.js';
 import { readsHTML } from './drill-reads.js';
 import * as G from './grade.js';
+import { moveBar, moveTags } from './move-bar.js';
 import { withheldNote } from './reason.js'; // HEAL W2-DECIDER: B-205 a withheld answer says what to do instead
 export const MODEL_LABEL = 'vs this table (our model of the pool)';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -154,16 +155,9 @@ export function balancedStatusHTML(sp, pctFn) {
 }
 
 // ---- Why panel
-// READING gap 3 (GTO Wizard's EV bars): each option's value as a bar on one shared scale, its likely range as a faint band
-function evBar(o, sc) {
-  if (!sc || !(sc.hi > sc.lo)) return '';
-  const at = (x) => Math.max(0, Math.min(100, (100 * (x - sc.lo)) / (sc.hi - sc.lo)));
-  const l = at(Math.min(o.lo, o.hi)), r = at(Math.max(o.lo, o.hi));
-  return `<i class="ev-bar" aria-hidden="true"><u style="left:${l.toFixed(1)}%;width:${Math.max(0, r - l).toFixed(1)}%"></u><b style="width:${Math.max(2, at(o.bb)).toFixed(1)}%"></b></i>`;
-}
-function optRow(o, pick, sc) {
+function optRow(o, pick, pickBB) { // the bar: js/move-bar.js, the pick is the full one
   const act = keyAction(o.key);
-  return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}</span><em>${bbText(o.bb)}</em>${evBar(o, sc)}<small>${Math.abs(o.hi - o.lo) < 0.05 ? '' : `between ${sgn(o.lo)} and ${sgn(o.hi)}`}</small></div>`; // HEAL B-075: no zero-width "-24.5 to -24.5" range
+  return `<div class="mixrow optrow${o.key === pick ? ' pick' : ''}" data-opt="${esc(o.key)}" data-bb="${o.bb.toFixed(2)}" data-lo="${o.lo.toFixed(2)}" data-hi="${o.hi.toFixed(2)}" data-act="${act.t}"><span>${esc(shortLabel(o.label))}${o.key === pick ? ' ' + moveTags({ best: true }) : ''}</span><em>${bbText(o.bb)}</em>${moveBar(pickBB - o.bb, { best: o.key === pick })}<small>${Math.abs(o.hi - o.lo) < 0.05 ? '' : `between ${sgn(o.lo)} and ${sgn(o.hi)}`}</small></div>`; // HEAL B-075: no zero-width "-24.5 to -24.5" range
 }
 // B-216: no "close" / "either is fine" wording. Names the other options that are Fine on the one scale (grade.js), nothing else.
 function closeNote(br, pot) {
@@ -182,8 +176,8 @@ export function tablePanelHTML(sp, show = {}) {
   const st = sp.brState || 'working';
   if (st === 'ready' && sp.br) {
     const br = sp.br;
-    const ro = rowOrder(br), sc = { lo: Math.min(...ro.map(o => Math.min(o.lo, o.bb))), hi: Math.max(...ro.map(o => Math.max(o.hi, o.bb))) };
-    const opts = ro.map(o => optRow(o, br.pick, sc)).join('');
+    const ro = rowOrder(br), pickBB = pickOption(br).bb;
+    const opts = ro.map(o => optRow(o, br.pick, pickBB)).join('');
     return `<div data-answer="table" data-br-state="ready"${br.close ? ' data-close="1"' : ''} class="ans-block"><h5 class="ans-lab">${MODEL_LABEL}<span class="ans-sub"> · what each play is worth from here</span>${softened(br) ? ' <em class="safetag" data-safer>safer pick</em>' : ''}${br.close ? ' <em class="closetag" title="the likely ranges of the top options overlap, so the model is not certain which is best">ranges overlap</em>' : ''}</h5>`
       + `<div class="mixrows optrows">${opts}</div>`
       + (sp.way > 2 ? '' : `<p class="dim small">This table's answer, as a plan:</p><div class="mixrows" data-tmix><div class="mixrow"><span>${esc(shortLabel(pickOption(br).label))}</span><i><b style="width:100%;background:${BARC[keyAction(br.pick).t]}"></b></i><em>100%</em></div></div>`)

@@ -13,7 +13,7 @@ import * as BOTS from './bots.js';
 // 2 (2026-12-25, gauge v24-onepair): flop and turn rollouts play his later streets one step ahead (poolbr.js heroLook).
 export const PRICE_VERSION = 2;
 // = sw.js CACHE ('poker-coach-v<APP_VERSION>'): bump both together; tools/heal/data-invariant-test.js fails when they differ.
-export const APP_VERSION = 182;
+export const APP_VERSION = 183;
 
 export function hash64(str) { // pure-JS 64-bit FNV-1a style, two 32-bit lanes -> 16 hex (the old poolbr PERSONA_HASH function)
   let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0xdeadbeef;

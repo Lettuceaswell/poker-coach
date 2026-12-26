@@ -169,7 +169,7 @@ function rivalsTile(x) {
   const lo = Math.min(...rows.map(v => v.r)), hi = Math.max(...rows.map(v => v.r));
   const li = rows.map(v => {
     const locked = !v.you && ROAD.locked(v, m);
-    const face = v.you ? ROAD.faceHTML({ face: 'you', type: '' }, 34) : locked ? `<span class="rj-face cn-sil" style="--s:34px"><img src="img/faces/${v.face}-sil.webp" alt="" width="34" height="34"></span>` : ROAD.faceHTML(v, 34);
+    const face = v.you ? ROAD.faceHTML({ face: 'you', type: '' }, 34) : locked ? ROAD.greyHTML(v, 34) : ROAD.faceHTML(v, 34);
     const isNext = nx && v.id === nx.id, passed = !v.you && r != null && v.r < r;
     const tag = isNext ? '<small class="cn-nx">next</small>' : passed ? '<small class="cn-pass">passed</small>' : '';
     return `<li class="cn-rv${v.you ? ' you' : ''}${isNext ? ' next' : ''}${locked ? ' locked' : ''}${passed ? ' passed' : ''}"${v.you ? '' : ` data-open-rival="${v.id}"${tip(`${v.name}, ${v.type}: ${v.beat}`)}`}>

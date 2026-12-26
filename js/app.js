@@ -2902,15 +2902,6 @@ function paintRoad() {
   }
   if (!seen || seen.r !== r) try { localStorage.setItem(ROAD_SEEN, JSON.stringify({ r })); } catch { /* memory only */ } // only when it changed: a restore reloads equal
 }
-// where "you" sits on the road line: grey ahead of the marker, gold behind it (measured once Home is on screen)
-function placeYou() {
-  const road = document.querySelector('#homeRoad [data-road]'), you = road && road.querySelector('.rd-you');
-  if (!you) return;
-  const mid = you.offsetTop + you.offsetHeight / 2, H = Math.max(1, road.offsetHeight);
-  road.style.setProperty('--you', you.nextElementSibling ? `${(100 * mid / H).toFixed(1)}%` : '100%');
-  road.style.setProperty('--end', you.nextElementSibling ? '0px' : `${Math.round(H - mid)}px`); // nothing behind him yet: the road starts at him
-}
-addEventListener('resize', placeYou);
 function roadTip(text) {
   let t = document.getElementById('roadTip');
   if (!t) { t = document.createElement('div'); t.id = 'roadTip'; t.className = 'rd-tip'; t.setAttribute('role', 'status'); document.body.appendChild(t); t.addEventListener('click', () => { t.hidden = true; }); }
@@ -2940,7 +2931,7 @@ function openRoadCard(html) {
 function openRival(id) {
   const x = ROAD.RIVALS.find(r => r.id === id); if (!x) return;
   openRoadCard(ROAD.rivalCardHTML(x, roadNow().m, lookAlikes(x.persona)));
-  meetRival(id); paintRoad(); placeYou();
+  meetRival(id); paintRoad();
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.rj-card')) closeRoadCard(); });
 $('homeFace').addEventListener('click', (e) => {
@@ -2958,7 +2949,7 @@ $('homeFace').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.k
 function paintPlayTile() { $('modeTitle').textContent = isClub() ? `ClubWPT ${settings.seats}‑Max` : settings.seats === 6 ? '6‑Max Cash' : `${settings.seats}‑Handed Cash`; } // R1 B-066: non-breaking hyphen
 // Home with today's numbers: after any panel closes, after a table, and on every visit
 let homeQ = 0;
-function refreshHome() { cancelAnimationFrame(homeQ); homeQ = 0; paintPlayTile(); paintRoad(); placeYou(); desk.sync(); cons.paint(); }
+function refreshHome() { cancelAnimationFrame(homeQ); homeQ = 0; paintPlayTile(); paintRoad(); desk.sync(); cons.paint(); }
 function queueHome() { cancelAnimationFrame(homeQ); homeQ = requestAnimationFrame(() => { homeQ = 0; if ($('menu').classList.contains('on') && !$('panel').classList.contains('on')) refreshHome(); }); } // waits a frame: a screen that opens the next one never replays the climb behind it
 function showMenu() {
   paused = true;

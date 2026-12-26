@@ -68,13 +68,15 @@ const R = (x) => Math.round(x);
 // the road for rating r (null = no number yet). examsAt = js/exams.js passed() ({n: week}); fixed = [{id, name}] leaks fixed.
 // gate: 'test' = this week's test is still to take, 'wait' = taken (the next one opens Monday). m.gate is set once he is at the mark and
 // only the weekly test keeps the arena shut; 'done' = every arena and rival is behind him
-// -> { r, provisional, arena, ahead: [stone], passed: [stone], toArena, nextRival, floor }
+// gates = the arenas ahead his weekly test has not opened yet (the lines across the standings)
+// -> { r, provisional, arena, gates, ahead: [stone], passed: [stone], toArena, nextRival, floor }
 export function roadModel({ r = null, peak = null, provisional = false, examsAt = {}, gate = 'test', fixed = [], stage = '', fixedOf = 7 } = {}) {
   const tape = { n: Math.min(fixed.length, fixedOf), of: fixedOf }; // I-556 Tape On The Frame: one tape per leak fixed
   const arena = ARENAS.find(a => (a.exam ? examsAt[a.exam] == null : r == null || r < a.mark)) || ARENAS[ARENAS.length - 1];
+  const gates = ARENAS.filter(a => a.exam && examsAt[a.exam] == null && (r == null || a.mark > r));
   if (r == null) { // no score yet: the first rivals are what lies ahead (nothing is behind him)
     const first = RIVALS.filter(x => x.r < arena.mark).sort((a, b) => b.r - a.r).slice(0, 2).map(x => ({ kind: 'rival', ...x }));
-    return { r: null, stage, peak: null, provisional: true, arena, ahead: first, passed: [], toArena: null, nextRival: null, floor: null, tape };
+    return { r: null, stage, peak: null, provisional: true, arena, gates, ahead: first, passed: [], toArena: null, nextRival: null, floor: null, tape };
   }
   const rivals = RIVALS.map(x => ({ kind: 'rival', ...x }));
   const ahead = rivals.filter(x => x.r > r && x.r < arena.mark).sort((a, b) => b.r - a.r);
@@ -83,7 +85,7 @@ export function roadModel({ r = null, peak = null, provisional = false, examsAt 
   const passed = [...fixed.map(f => ({ kind: 'fixed', ...f })), ...below.slice(0, 2)]; // fixed habits first, then the two nearest passed rivals (v119: habits no longer push a rival off the road; Levi 2026-12-17 "I didn't see Bea")
   const floor = below.length ? below[0].r : Math.min(r, 1000);
   const at = r < arena.mark ? null : arena.exam && examsAt[arena.exam] == null ? gate : 'done';
-  return { r, peak: Math.max(r, peak ?? r), stage, provisional, arena, gate: at, ahead: ahead.slice(-2), passed, toArena: Math.max(0, R(arena.mark - r)), nextRival, floor, tape };
+  return { r, peak: Math.max(r, peak ?? r), stage, provisional, arena, gates, gate: at, ahead: ahead.slice(-2), passed, toArena: Math.max(0, R(arena.mark - r)), nextRival, floor, tape };
 }
 // 0..1 along the segment from the last passed stone to the arena (the bar on the moment screen and the ring on Home)
 export const fillOf = (m) => (m.r == null ? 0 : Math.max(0, Math.min(1, (m.r - m.floor) / Math.max(1, m.arena.mark - m.floor))));
@@ -114,11 +116,10 @@ const LOCK = '<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor
 export const faceHTML = (x, size, { v = '', cls = '' } = {}) => `<span class="rj-face rj-${TYPE_CLS[x.type] || 'you'} ${cls}" style="--s:${size}px"><img src="${FACE(x, v)}" alt="" width="${size}" height="${size}" decoding="async"></span>`;
 const YOU = { face: 'you', type: '' };
 export const badgeHTML = (x) => `<span class="rj-badge rj-b-${TYPE_CLS[x.type]}" data-meaning="${esc(MEANINGS.type(x))}">${esc(x.type)}</span>`;
-// A rival shows his face once he is passed (for good: a later drop never hides him), when he is the next one to chase, or when he sits
-// below the next arena. Only the rivals beyond that are silhouettes. The weekly test opens arenas, never faces (Levi 2026-12-21: passed Carl, still locked).
-export const locked = (x, m) => x.r >= m.arena.mark && !(m.peak != null && m.peak >= x.r) && !(m.nextRival && m.nextRival.id === x.id);
-const unlockText = (x, m) => { const b = RIVALS.filter(v => v.r < x.r).sort((p, q) => q.r - p.r)[0]; return b ? `Pass ${locked(b, m) ? `the ${b.type.toLowerCase()}` : b.short} to unlock` : ''; };
-const silHTML = (x, size) => `<span class="rj-sil" style="--s:${size}px"><img src="${FACE(x, 'sil')}" alt="" width="${size}" height="${size}"><i>${LOCK}</i></span>`;
+// Every rival shows his face (Levi 2026-12-26, the standings): the ones ahead are greyed with a lock, like a folded seat at the table.
+// Not greyed: the next one to chase, and anyone he has ever passed (a later drop never greys him again; Levi 2026-12-21: passed Carl, still locked).
+export const locked = (x, m) => m.r != null && x.r > m.r && !(m.peak != null && m.peak >= x.r) && !(m.nextRival && m.nextRival.id === x.id);
+export const greyHTML = (x, size) => `<span class="rj-ahead">${faceHTML(x, size)}<i class="rj-lk">${LOCK}</i></span>`;
 // the arena: the cast seated at the table he is climbing to, and the one bar (from the last passed rival to the mark) with the next rival pinned on it
 function arenaHTML(m) {
   const seats = [...RIVALS].sort((a, b) => a.r - b.r).slice(0, 5), lo = m.floor == null ? 1000 : m.floor, hi = m.arena.mark;
@@ -127,7 +128,7 @@ function arenaHTML(m) {
   const go = m.gate ? `<span class="rj-go-l rj-gate" data-gate="${m.gate}">${gateText(m)}</span>` : m.toArena != null ? `<span class="rj-go-l" data-to-arena="${m.toArena}">${m.toArena} to go</span>` : `<span class="rj-go-l">Your first score starts the climb</span>`;
   return `<button class="rj-arena" type="button" data-arena="${m.arena.stage}" data-mark="${m.arena.mark}" ${m.gate === 'test' ? 'data-arena-test' : 'data-open-regulars'} aria-label="${esc(m.arena.name)}: ${m.gate === 'test' ? 'take the weekly test' : 'the regulars'}">
     <span class="rj-ah"><small>Next</small> ${esc(m.arena.name)}</span>
-    <span class="rj-seats">${seats.map((x, i) => `<span class="rj-seat" style="--i:${i}">${locked(x, m) ? silHTML(x, 42) : faceHTML(x, x === m.nextRival ? 54 : 44)}</span>`).join('')}</span>
+    <span class="rj-seats">${seats.map((x, i) => `<span class="rj-seat" style="--i:${i}">${locked(x, m) ? greyHTML(x, 42) : faceHTML(x, x === m.nextRival ? 54 : 44)}</span>`).join('')}</span>
     <span class="rj-bar"><i style="width:${m.r == null ? 0 : pct(m.r)}%"></i>${pin}${go}<span class="rj-cap">${TROPHY}${hi}</span></span></button>`;
 }
 // I-556 Tape On The Frame: white tape across the top of his face ring, one strip per leak fixed (0-7). Drawn in code, so it sits on any face.
@@ -137,17 +138,32 @@ export function tapeHTML(t) {
   return `<span class="rj-tape" data-tape="${t.n}" data-of="${t.of}" aria-hidden="true">${strips}</span>`;
 }
 export const tapeWords = (t) => `${t.n} of ${t.of} leaks closed: one tape on your frame for each. Tape comes off if one reopens.`;
-const node = (x, cls, inner, text, open = false) => `<li class="rj-node ${cls}" data-stone="${x.id || x}"${x.r ? ` data-r="${x.r}"` : ''}${open ? ` data-open-rival="${x.id}"` : ''}>${inner}<span class="rj-nt">${text}</span></li>`;
+// the standings: every rival and him in one ranked list, with the marks his weekly tests open drawn across it (Levi's pick R3, 2026-12-26;
+// Duolingo leagues, Chess.com leaderboards). Before a first score nobody is ahead or behind: the list is just who he will meet.
+function standingsHTML(m, o) {
+  const nx = m.nextRival, tgt = m.r == null ? null : nextTarget(m.r) || nx, all = [...RIVALS].sort((a, b) => b.r - a.r), rows = [];
+  const lines = [...m.gates].sort((a, b) => b.mark - a.mark);
+  let rank = 0;
+  // the next rival's row holds his gap, so the You row speaks only when a nearer target (one of Kim's own past weeks) has no row
+  const upTo = (r) => { while (lines.length && lines[0].mark > r) { const a = lines.shift(); rows.push(`<li class="rj-line" data-line="${a.mark}">${TROPHY}${a.mark}${a === m.arena ? '' : ` · ${esc(a.name)}`}</li>` /* the arena card above already names the next one */); } };
+  const you = () => { upTo(m.r == null ? 0 : m.r); rank++;
+    rows.push(`<li class="rj-st rd-you rj-you" data-stone="you"><span class="rj-rk">${m.r == null ? '' : rank}</span><span class="rj-yf"${m.tape ? ` data-meaning="${esc(tapeWords(m.tape))}" title="${esc(tapeWords(m.tape))}"` : ''}>${faceHTML(YOU, 36)}${tapeHTML(m.tape)}</span><span class="rj-nt"><b>You</b>${tgt && tgt.ghost ? `<small data-next-rival="${nx.id}" data-next-target="${tgt.id}" data-meaning="${esc(MEANINGS.ghost(tgt))}">${R(tgt.r - m.r)} to pass ${esc(tgt.short)}</small>` : ''}</span><b class="rj-sr" data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : R(m.r)}</b></li>`); };
+  let placed = false;
+  for (const x of all) {
+    const done = m.r != null && x.r <= m.r, next = !!nx && nx.id === x.id;
+    if (done && !placed) { you(); placed = true; }
+    upTo(x.r); rank++;
+    const face = done ? `<span class="rj-rf">${faceHTML(x, 36)}<i class="rj-ck">${CHECK}</i></span>` : locked(x, m) ? greyHTML(x, 36) : faceHTML(x, 36);
+    rows.push(`<li class="rj-st${done ? ' rj-passed' : next ? ' rj-next' : m.r == null ? '' : ' rj-far'}" data-stone="${x.id}" data-r="${x.r}" data-open-rival="${x.id}"${done ? ` title="You passed ${pron(x)}"` : ''}><span class="rj-rk">${m.r == null ? '' : rank}</span>${face}<span class="rj-nt"><b>${esc(x.short)} ${badgeHTML(x)}${next && o.met && !o.met.includes(x.id) ? '<span class="rj-new">New</span>' : ''}</b>${next ? `<small>${esc(x.plays)}</small>` : ''}</span>${m.r == null ? '' : done ? '' : `<span class="rj-pill">${R(x.r - m.r)} to go</span>`}<b class="rj-sr">${x.r}</b></li>`);
+  }
+  if (!placed) you();
+  return `<ol class="rj-lg" data-road>${rows.join('')}</ol>`;
+}
 // the whole Home face. m = roadModel(), step = {kind, label, min}, o = { streak, lit } (js/drill-coach.js practice days)
 export function homeHTML(m, step, o = {}) {
   const st = stepText(step), nx = m.nextRival, streak = o.streak || 0;
   const top = `<div class="rj-top"><button id="roadHero" class="rj-hero" type="button" data-road-hero data-rating="${m.r == null ? '' : R(m.r)}" aria-label="Your Table Rating${m.r == null ? '' : ' ' + R(m.r)}: see how it moved">${TROPHY}<b class="rj-num" data-road-num data-meaning="${esc(MEANINGS.rating)}">${m.r == null ? '?' : R(m.r)}</b></button>
     <span class="rj-streak${o.lit ? ' lit' : ''}" data-streak="${streak}" data-week="${o.week || 0}" data-meaning="${esc(MEANINGS.streak)}"><span class="rj-fl">${FLAME}${streak ? `<b>${streak}</b>` : ''}</span><small>${o.week ? `${o.week} this week` : 'New week'}</small></span></div>`;
-  const ahead = (m.r == null ? m.ahead : nx ? [nx] : []).map((x, i) => node(x, i === 0 ? 'rj-next' : '', faceHTML(x, i === 0 ? 72 : 58),
-    `<b>${esc(x.short)} ${badgeHTML(x)}${o.met && !o.met.includes(x.id) ? '<span class="rj-new">New</span>' : ''}</b><small>${esc(x.line)}${i ? '' : `<br><em>Pass ${pron(x)}: ${esc(x.passLine.replace(/^You /, 'you '))}.</em>`}</small>`, true));
-  const you = node('you', 'rd-you rj-you', `<span class="rj-yf"${m.tape ? ` data-meaning="${esc(tapeWords(m.tape))}" title="${esc(tapeWords(m.tape))}"` : ''}>${faceHTML(YOU, 62)}${tapeHTML(m.tape)}<i>You</i></span>`,
-    `<b data-road-r="${m.r == null ? '' : R(m.r)}">${m.r == null ? 'Start here' : `You · ${R(m.r)}`}</b>${m.r != null && nx ? `<small data-next-rival="${nx.id}" data-next-target="${(nextTarget(m.r) || nx).id}"${(nextTarget(m.r) || nx).ghost ? ` data-meaning="${esc(MEANINGS.ghost(nextTarget(m.r)))}"` : ''}>${R((nextTarget(m.r) || nx).r - m.r)} to pass ${esc((nextTarget(m.r) || nx).short)}</small>` : ''}`);
-  const behind = m.passed.filter(x => x.kind === 'rival').slice(0, 2).map(x => node(x, 'rd-passed rj-passed', `${faceHTML(x, 54)}<i class="rj-ck">${CHECK}</i>`, `<b>${esc(x.short)} ${badgeHTML(x)}</b><small>Passed</small>`, true));
   const chase = nx && ['today', 'resume', 'more'].includes(step.kind) && m.r != null;
   const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${chase || st.sub ? `<small>${esc(chase ? st.doing : st.sub)}</small>` : ''}</span>${chase ? `<span class="rj-gp">${PLAY}</span>` : ''}</button>`;
   // the rival says your top leak (js/rival-says.js); a tap opens the leak page. Not a <button>: the one start point here is the gold one below it
@@ -156,9 +172,9 @@ export function homeHTML(m, step, o = {}) {
   // the gold one means "your next step", and today has none left
   if (step.kind === 'more') {
     const nxt = plainLabel(step.label), done = `<div class="rj-done" data-day-done><i class="rj-ck">${CHECK}</i><span><b>Done for today</b><small>Tomorrow: ${esc(nxt || 'new hands')}</small></span></div>`;
-    return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol><div class="rj-step">${sy && sy.kind === 'fixed' ? says : done}${go.replace('class="rj-go"', 'class="rj-go quiet"')}</div>`;
+    return `${top}${arenaHTML(m)}${standingsHTML(m, o)}<div class="rj-step">${sy && sy.kind === 'fixed' ? says : done}${go.replace('class="rj-go"', 'class="rj-go quiet"')}</div>`;
   }
-  return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol><div class="rj-step">${says}${go}</div>`;
+  return `${top}${arenaHTML(m)}${standingsHTML(m, o)}<div class="rj-step">${says}${go}</div>`;
 }
 // the rival's card (Chess.com bot card): face, type, his own words, one way to beat him, and his look-alikes from your tables
 export function rivalCardHTML(x, m, like = []) {
@@ -171,12 +187,12 @@ export function rivalCardHTML(x, m, like = []) {
       ? `<button class="rj-go" type="button" data-card-chase>${faceHTML(x, 56)}<span class="rj-gt"><b>Chase ${esc(x.short)}</b><small>Play practice hands to pass ${pron(x)}</small></span><span class="rj-gp">${PLAY}</span></button><button class="rj-back" type="button" data-card-close>Back</button>`
       : '<button class="rj-btn" type="button" data-card-close>Got it</button>'}<button class="rj-back" type="button" data-open-regulars>See all the regulars</button></div></div>`; /* the next rival's card ends on the next step, not a dead end (Impeccable v117 #2) */
 }
-// the regulars (gym leaders): one type each, passed in order; the ones past the next rival stay hidden (locked())
+// the regulars (gym leaders): one type each, passed in order; the ones past the next rival are greyed (locked())
 export function regularsHTML(m) {
   const rows = [...RIVALS].sort((a, b) => b.r - a.r).map(x => {
     const lock = locked(x, m), done = m.r != null && m.r >= x.r, next = m.nextRival && m.nextRival.id === x.id;
-    return `<button class="rj-row${next ? ' rj-nx' : ''}${lock ? ' rj-lock' : ''}" type="button"${lock ? ' disabled' : ` data-open-rival="${x.id}"`}>${lock ? silHTML(x, 54) : `<span class="rj-rf">${faceHTML(x, 54)}${done ? `<i class="rj-ck">${CHECK}</i>` : ''}</span>`}
-      <span class="rj-nt"><b>${lock ? '???' : esc(x.name)} ${badgeHTML(x)}</b><small>${lock ? esc(unlockText(x, m)) : esc(x.plays)}</small></span><span class="rj-rr"><b>${x.r}</b>${next && m.r != null ? `<small>${R(x.r - m.r)} to pass</small>` : ''}</span></button>`;
+    return `<button class="rj-row${next ? ' rj-nx' : ''}${lock ? ' rj-lock' : ''}" type="button" data-open-rival="${x.id}">${lock ? greyHTML(x, 54) : `<span class="rj-rf">${faceHTML(x, 54)}${done ? `<i class="rj-ck">${CHECK}</i>` : ''}</span>`}
+      <span class="rj-nt"><b>${esc(x.name)} ${badgeHTML(x)}</b><small>${esc(x.plays)}</small></span><span class="rj-rr"><b>${x.r}</b>${!done && m.r != null ? `<small>${R(x.r - m.r)} to pass</small>` : ''}</span></button>`;
   });
   const youAt = m.r == null ? 0 : rows.length - RIVALS.filter(x => x.r <= m.r).length;
   if (m.r != null) rows.splice(youAt, 0, `<div class="rj-row rj-me">${faceHTML(YOU, 54)}<span class="rj-nt"><b>You</b></span><span class="rj-rr"><b>${R(m.r)}</b></span></div>`);

@@ -44,8 +44,12 @@ No pure black anywhere (gauge O2: at most 8% near-black pixels on any screen). N
 - **Chips and segments**: pills on `--raise` with a 2-3 px edge; the chosen one is white with navy ink (never gold).
 - **Tiles**: `#1a2a4a`, radius as before, a 4 px `--edge` and a faint inset top highlight, **no hairline border**.
 - **Sheets and panels**: the canvas gradient, opaque (no frosted blur); titles in Lilita 22.
-- **Faces**: round, a 3 px light ring (`#e9eefb`) and a 3-4 px dark drop edge. Rivals keep their type-coloured ring. A locked
-  rival is a light silhouette with a lock, never a face.
+- **Faces**: round, a 3 px light ring (`#e9eefb`) and a 3-4 px dark drop edge. Rivals keep their type-coloured ring. A rival
+  still ahead is his own face greyed with a lock, as a folded seat greys at the table (Levi, 2026-12-26); the next one is in
+  colour with a gold ring.
+- **Move bars** (`js/move-bar.js`, Levi 2026-12-26): the best move is the full green bar, every other move is shorter by the BB it
+  gives up (20 BB empties it), the missing piece is outlined and holds the number. Red only on his own mistake. Every bar that
+  compares moves uses this one; never a bar where fuller is worse on the same screen.
 
 ## 4. The table
 - **Felt**: a rounded oval (`48% / 26%` radius on phone) filled with a radial blue (`#2560bd` → `--felt` → `#0f2c62`), a thin

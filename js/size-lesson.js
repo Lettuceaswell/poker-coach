@@ -5,6 +5,7 @@
 // Numbers are the pool model's (our model of this table), never called exact; old records without the stored inputs degrade.
 import { rankOf, suitOf } from './cards.js';
 import * as HC from './handclass.js';
+import { moveBar, moveTags } from './move-bar.js';
 
 const f1 = (x) => (Math.round(x * 10) / 10).toString();
 const bb = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)} BB`;
@@ -54,14 +55,13 @@ export function sizeLessonHTML(d, cardsTxt = (c) => String(c)) {
 
   // 2. every size the model scored
   if (opts.length) {
-    const max = Math.max(...opts.map(o => o.bb)), min = Math.min(0, ...opts.map(o => o.bb));
+    const top = (opts.find(o => o.k === b.pick) || opts.reduce((x, y) => (y.bb > x.bb ? y : x))).bb;
     const rows = opts.map(o => {
       const isP = o.k === b.pick, isM = o.k === b.chosen;
       const pct = o.a.t === 'r' && d.pot != null ? ` <small>${pctOf(o.a.to, d)}%</small>` : '';
-      const w = max > min ? Math.max(3, Math.round(100 * (o.bb - min) / (max - min))) : 50;
-      return `<div class="sl-row${isP ? ' pick' : ''}${isM ? ' mine' : ''}"><span class="sl-l">${o.l}${pct}</span><span class="sl-bar"><i style="width:${w}%"></i></span><span class="sl-v">${bb(o.bb)}</span><span class="sl-tag">${isP ? 'pick' : ''}${isM ? (isP ? ' · you' : 'you') : ''}</span></div>`;
+      return `<div class="sl-row${isP ? ' pick' : ''}${isM ? ' mine' : ''}"><span class="sl-l">${o.l}${pct} ${moveTags({ mine: isM, best: isP })}</span><span class="sl-v">${bb(o.bb)}</span>${moveBar(top - o.bb, { best: isP, mine: isM, bad: isM && !isP && graded })}</div>`;
     }).join('');
-    parts.push(`<h4 class="sl-h">Every size, scored vs this table <small>(our model: what each choice wins on average)</small></h4><div class="sl-rows">${rows}</div>`);
+    parts.push(`<h4 class="sl-h">Every size, scored vs this table <small>(our model: a full bar is the best play, the gap is what a choice gives up)</small></h4><div class="sl-rows">${rows}</div>`);
   } else {
     parts.push(`<p><em class="alab">vs this table (our model)</em> <b style="color:var(--go)">${pick}</b> ${bb(b.bestBB)} · you: ${mine} ${bb(b.chosenBB)}</p>`);
   }

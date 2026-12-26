@@ -2,9 +2,9 @@
 
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
-## Waiting on Levi: two picks from 2026-12-19 (branch `design/notes-1218`, `research/mockups-2026-12-19/PICK.md`; tournaments: branch `research/tournament`, `PITCH.md`)
-- **Bars (phone note 2):** pick A, the best move is the full bar everywhere. **Road (note 3):** pick R3, everyone on the road, like standings. Build once he says yes. (Note 1, the Chase button, is already fixed.)
-- **Tournaments and one road per table (note 4):** ten pitches, no verdicts yet.
+## Next session: swipe the tournament pitches with Levi (he said yes, 2026-12-26)
+- Ten pitches for tournaments and one road and rating per table type (phone note 4): branch `research/tournament`, `research/tournament-2026-12-19/PITCH.md`. Run Feature Swipe, record the verdicts in `SPEC.md`. Nothing is built before that.
+- ~~Bars (note 2) and road (note 3)~~: built, v183 (LOG).
 
 ## Now: Phase B, game design proposals (`research/game-design/PROPOSALS.md`, 2026-12-25)
 1. ~~Log first: GD-01, 02, 03, 06, 07, 09, 45, 47, 48, 51, 67, 79, 89~~: v179 (gauge v25-session). Read `node tools/session-report.mjs` once he has about 30 sessions on it; each row says what it decides.

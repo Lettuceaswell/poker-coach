@@ -4,6 +4,14 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-26 Levi's two picks: bars that run one way, and everyone on the road (ROADMAP F; CACHE v183)
+- **Bars (phone note 2, option A).** One helper, `js/move-bar.js`, draws every bar that compares moves: the verdict (`reason.js`), "Every size" in a hand review (`size-lesson.js`) and the Why sheet (`br-view.js`). The best move is the full green bar. Another move is shorter by the BB it gives up, on one fixed scale (20 BB is the whole bar), and the number sits in the gap. Red only on his own mistake.
+- **Road (phone note 3, option R3).** Home shows a ranked list of all five rivals and him, with dashed lines at 1450 and 1575. Ahead: his real face, greyed, with "N to go". Next: gold ring. Passed: a check. The arena, the rival page and the desktop ladder use the same greyed faces; the silhouettes are gone from the app and the offline cache.
+- **Numbers:** gauge v13-face stays 33 of 33. Home text is 345 characters at most in the gauge (limit 350), so the next thing added to Home has to replace something.
+- Tests: `tools/road-test.js` and `tools/vsbars-test.mjs`, rewritten for the new design. The road test's own Home text limit went from 300 to 330.
+- **Installed iPhone:** the list first pushed Play / More 48 px under the home bar (`tools/doors-test.mjs` caught it). Rows are tighter on short screens, and an installed phone under 900 px tall shows the arena without its faces (the list has them).
+- **Known failures, same on the build before this:** `tools/run7-fixes-test.js` (waits for a screen that is gone), `tools/score/v12-diag/check.js` (`C.menuLine` is gone). `tools/heal/stage-test.js` failed on a saved profile from 2026-12-15; with a rebuilt one all 64 pass. Delete `heal/W2-CLIMB/profiles/synth-*.json` when a stage rule changes; the test rebuilds them.
+
 ## 2026-12-26 The unattended jobs, read and repaired (ROADMAP D and A; CACHE v182)
 - **The first pilot night solved 2 flops, not about 180.** Free memory was down to 5 GB at 23:30, and `night.mjs` skipped every flop that did not fit, so it went through all 13,880 in under a minute and quit at 23:44. Now it takes the next flop that fits (looking 200 down the value order) and waits when none does.
 - **Every file would have been refused anyway.** The night stopped at 0.5% on the mean of the two players' gains; the accept bar is the larger gain (DECISIONS D3, D4). The 3 files on disk had only a bound of 0.91 to 0.94%. The native core now reports the larger gain, stops on it and stamps it (`maxGainPct`). A flop over the bar at the time limit is not saved, because files are write-once. The 3 old files are in `~/.local/share/poker-coach-audit/v3-pilot-mean-bar/`.

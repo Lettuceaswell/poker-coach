@@ -18,6 +18,7 @@ import { coachSay } from './say.js';
 import { decide, actOf, famOf, sizeWord, sizeOfKey, fracWords, betWords, NAMES, PASSIVE, condOf, prettyCards } from './decider.js';
 import { strengthLabel } from './handclass.js';
 import { ruleBodyHTML, cardLinkHTML } from './rules.js';
+import { moveBar, moveTags } from './move-bar.js';
 
 // ---- stage: W2-CLIMB's js/stage.js registers itself here when it loads (HEAL W2-WIRE). A static import of stage.js from this
 // file would close an import cycle (stage -> club-post-leaks -> ... -> br-view -> reason) and break club-post-leaks/ledger/
@@ -760,18 +761,13 @@ function costText(D, tier) {
   if (D.lossBB < 0.05) return 'same value';
   return `${sgn(-D.lossBB)} BB`;
 }
-// READING-GAUGE A: you vs best as two bars on one BB scale, no numbers (the verdict bar holds the BB, R10). loss > 0: his
-// move gave up that much; loss < 0: the other move gives up -loss (his move is the better one).
-const VS_SCALE_BB = 20; // a bar fills at 20 BB given up, the same everywhere
-// swing 7: the bars measure BB LOST against the best play (more red = more lost); the best play's row is an empty bar marked 0
-function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick }) {
-  const lost = (l) => (l > 0.05 ? Math.max(3, Math.round(100 * Math.min(1, l / VS_SCALE_BB))) : 0); // one BB axis on every screen
-  // no priced loss (a preflop row the table never priced): words only, or a Mistake reads "0 lost"
-  const known = loss != null, lo = loss || 0, wy = lo > 0 ? lost(lo) : 0, wo = lo < 0 ? lost(-lo) : 0;
-  const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
-  const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span>${known ? `<i class="vb-bar${w ? '' : ' vb-zero'}" aria-hidden="true"><b style="width:${w}%"></b></i>` : ''}</div>`;
-  const axis = !known ? '' : `<div class="vb-axis" aria-hidden="true"><span>0 lost</span><span>${VS_SCALE_BB}+ BB lost ▸</span></div>`;
-  return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}${axis}</div>`;
+// You vs best as two bars, best = the full bar (js/move-bar.js). loss > 0: his move gave up that much; loss < 0: the other move gives up
+// -loss (his move is the better one). quiet: a verdict that shows no cost (too close, depends on the table) puts none on the bars either.
+function vsBarsHTML(D, { you, other, loss, tier, attr, otherPick, quiet }) {
+  // no priced loss (a preflop row the table never priced): words only, or a Mistake would show two full bars
+  const known = loss != null, bad = tier === 'mistake' || tier === 'big', lo = loss || 0;
+  const row = (word, cost, o, lead = '') => `<div class="vb-row${o.best ? ' vb-pick' : ''}"><span class="vb-k">${lead}<strong${o.best ? ' class="kw-pick"' : ''}>${escH(cap(word))}</strong> ${moveTags(o)}</span>${known ? moveBar(cost, { ...o, quiet }) : ''}</div>`;
+  return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row(you, lo, { mine: true, best: !otherPick, bad })}${row(other, -lo, { best: otherPick }, otherPick ? '' : '<span class="dim">Next best</span> ')}</div>`;
 }
 // the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.
 export function ruleParts(next) {
@@ -929,12 +925,11 @@ export function headHTML(r, { g = null, state = '', acted = !!g, follow = true, 
     + (toss ? `<p class="sc-note" data-toss>Not a miss: the best play might be worth more (it ${escH(String(g.label).split('· ')[1] || 'costs a little')}), but the numbers can't prove it.</p>` : '');
   // slot 2: his answer beside the right one (R5), only when they differ
   let vs = '';
-  if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick, with ≈ instead of →
-    const eq = tier === 'right' || tier === 'fine' || tier === 'close';
-    vs = vsBarsHTML(D, { you: actOfRow(D, D.chosen), other: actOfRow(D, D.pick), loss: D.lossBB, eq, tier, attr: 'data-vs', otherWord: 'Best', otherPick: true });
+  if (acted && movedOther(D)) { // a different move worth about the same still shows the coach's pick: two bars about as full
+    vs = vsBarsHTML(D, { you: actOfRow(D, D.chosen), other: actOfRow(D, D.pick), loss: D.lossBB, tier, attr: 'data-vs', otherPick: true, quiet: toss || dep || tier === 'close' });
   } else if (acted && D && (tier === 'right' || tier === 'fine') && D.rival && D.edgeBB != null && D.edgeBB >= 0.05) {
     // right: his move beside the next best one, so "right" has a picture (Chess.com's best-move line)
-    vs = vsBarsHTML(D, { you: actOfRow(D, D.pick), other: actOfRow(D, D.rival), loss: -D.edgeBB, eq: false, tier, attr: 'data-vs-rival', otherWord: 'Next best', otherPick: false });
+    vs = vsBarsHTML(D, { you: actOfRow(D, D.pick), other: actOfRow(D, D.rival), loss: -D.edgeBB, tier, attr: 'data-vs-rival', otherPick: false });
   }
   // a verdict with nuance the bar can't carry (his row pays more on our read) keeps its sentence; a stored record keeps it too
   const nuance = acted && r.verdict && (!D || (D.lossBB != null && D.lossBB < -0.05)) ? `<p class="sc-note" data-verdict-line>${escH(r.verdict)}</p>` : '';

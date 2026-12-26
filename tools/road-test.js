@@ -55,31 +55,36 @@ const h = R.homeHTML(m, { kind: 'today', label: 'call less light', min: 8 }, { s
 ok((h.match(/data-next-step=/g) || []).length === 1, 'exactly one [data-next-step]');
 ok(!/\b\d+ of \d+\b/.test(text(h)), 'no "N of M" counts on Home');
 ok(/data-road-num data-meaning="[^"]*Table Rating[^"]*">1271</.test(h), 'the rating number carries its meaning');
-ok(text(h).length < 300, `Home text short (${text(h).length} chars from road.js)`);
+ok(text(h).length < 330, `Home text short (${text(h).length} chars from road.js)`);
 ok((h.match(/<button/g) || []).length === 3, 'three buttons from road.js (rating, arena, the step): Home stays at 5 start points with Play and More');
 // the cast: every rival is a table type with a face, a badge, a bio and a way to beat it
 ok(R.RIVALS.every(x => x.type && x.persona && x.bio && x.beat && x.lose && x.line && x.passLine && x.face), 'every rival has a type, a persona, a bio, a beat line, a defeat line, a face');
-ok(R.RIVALS.every(x => fs.existsSync(new URL('../' + R.FACE(x), import.meta.url)) && fs.existsSync(new URL('../' + R.FACE(x, 'beat'), import.meta.url)) && fs.existsSync(new URL('../' + R.FACE(x, 'sil'), import.meta.url))), 'every rival has a face, a beaten face and a silhouette on disk');
-ok(/data-open-rival="sam"/.test(h) && /Casual/.test(text(h)) && /Bets big only with a real hand/.test(text(h)) && /Pass him: you beat casuals/.test(text(h)), 'the next rival: Sam, a Casual, how he plays, what passing him means (K1)');
+ok(R.RIVALS.every(x => fs.existsSync(new URL('../' + R.FACE(x), import.meta.url)) && fs.existsSync(new URL('../' + R.FACE(x, 'beat'), import.meta.url))), 'every rival has a face, a beaten face on disk');
+ok(/rj-next" data-stone="sam"/.test(h) && /data-open-rival="sam"/.test(h) && /Casual/.test(text(h)) && /Bets big with real hands/.test(text(h)), 'the next rival: Sam, a Casual, and how he plays (K1; what passing him means is on his card)');
 ok(/class="rj-new">New/.test(h) && !/rj-new/.test(R.homeHTML(m, { kind: 'today', min: 8 }, { met: ['sam'] })), 'a rival not met yet carries "New" until his card is opened');
 ok(/Chase Sam/.test(text(h)) && /about 8 min/.test(text(h)), 'the step chases the next rival');
 ok(/Weekly test/.test(text(R.homeHTML(m, { kind: 'checkup' }))) && !/Chase/.test(text(R.homeHTML(m, { kind: 'checkup' }))), 'the weekly test keeps its own name');
 ok(/data-to-arena="179">179 to go/.test(h) && /1450/.test(text(h)), 'the arena: 179 to go, the 1450 mark');
-ok(/rj-sil/.test(h) && !/carl\.webp/.test(h) && !/kim\.webp/.test(h), 'rivals above the next arena are silhouettes (gym leaders above you stay hidden)');
+// Levi 2026-12-26, pick R3: the standings
+const order = (x) => [...x.matchAll(/data-stone="(\w+)"|data-line="(\d+)"/g)].map(y => y[1] || y[2]).join();
+ok(order(h) === 'kim,1575,carl,1450,sam,you,al,bea', `standings: everyone, best first, him in his place, the marks between (${order(h)})`);
+ok(/412 to go/.test(text(h)) && /232 to go/.test(text(h)) && (h.match(/rj-ck/g) || []).length === 2, 'each one ahead says how far, each one behind has a check');
+ok(/carl\.webp/.test(h) && /kim\.webp/.test(h) && !/-sil/.test(h) && (h.match(/rj-st rj-far/g) || []).length === 2 && (h.match(/class="rj-ahead"/g) || []).length === 4, 'the ones past the next rival are their own faces, greyed, on the list and at the table');
+ok(order(R.homeHTML(R.roadModel({ r: 1700, examsAt: { 1: 'w', 2: 'w', 3: 'w' } }), { kind: 'today' })) === 'you,kim,carl,sam,al,bea', 'past everyone: he is first, no line above him');
+ok(order(R.homeHTML(R.roadModel({ r: 800 }), { kind: 'today' })).endsWith('bea,you') && !/to go/.test(text(R.homeHTML(f, { kind: 'placement' }))), 'below everyone: he is last; before a first score nobody has a gap');
 ok(/data-streak="4"/.test(h) && !/rj-streak lit/.test(h) && /rj-streak lit/.test(R.homeHTML(m, { kind: 'today' }, { streak: 5, lit: true })), 'the flame shows the run, lit only after today\'s practice');
 const card = R.rivalCardHTML(R.RIVALS[2], m, ['sammie', 'lucky7']);
 ok(/76 to pass/.test(text(card)) && /Don't pay off his big bets/.test(text(card)) && /sammie/.test(card) && /data-card-chase/.test(card) && /Chase Sam/.test(text(card)) && /data-card-close/.test(card), 'Sam\'s card: the gap, how to beat him, his look-alikes, and it ends on Chase Sam (plus Back)');
 ok(/Got it/.test(text(R.rivalCardHTML(R.RIVALS.find(x => x.id === 'bea'), R.roadModel({ r: 1271, examsAt: {} })))) && !/data-card-chase/.test(R.rivalCardHTML(R.RIVALS.find(x => x.id === 'bea'), R.roadModel({ r: 1271, examsAt: {} }))), 'a passed rival\'s card just closes');
 const regs = R.regularsHTML(m);
-ok((regs.match(/data-open-rival=/g) || []).length === 3 && (regs.match(/disabled/g) || []).length === 2 && /\?\?\?/.test(text(regs)), 'the regulars: three open, two hidden (above the loose table)');
+ok((regs.match(/data-open-rival=/g) || []).length === 5 && !/disabled|\?\?\?/.test(regs) && (regs.match(/class="rj-ahead"/g) || []).length === 2, 'the regulars: all five open, the two past the next rival greyed');
 
 // Levi 2026-12-21: passed Carl (1531 > 1503) with the weekly test still open, and Carl stayed locked
 const mc = R.roadModel({ r: 1531, examsAt: { 1: 'w' } }), rc = R.regularsHTML(mc), hc = R.homeHTML(mc, { kind: 'today' });
 ok(mc.arena.mark === 1450 && /carl\.webp/.test(rc) && /kim\.webp/.test(rc) && !/disabled/.test(rc) && !/\?\?\?/.test(rc), 'past Carl without the weekly test: Carl unlocked, Kim shown as the one to chase');
-ok(/data-stone="kim"/.test(hc) && /data-stone="carl"/.test(hc) && !/rj-sil/.test(hc), 'Home at 1531: Kim is on the road ahead, Carl passed behind, nobody hidden at the table');
+ok(/rj-next" data-stone="kim"/.test(hc) && /rj-passed" data-stone="carl"/.test(hc) && !/rj-ahead/.test(hc), 'Home at 1531: Kim is next, Carl passed, nobody greyed');
 const md = R.roadModel({ r: 1440, peak: 1531, examsAt: { 1: 'w' } }), rdp = R.regularsHTML(md);
-ok(/carl\.webp/.test(rdp) && /kim-sil/.test(rdp) && (rdp.match(/rj-ck/g) || []).length === 3 && /Pass Carl to unlock/.test(text(rdp)), 'a drop below Carl: he stays unlocked (no check), Kim says what unlocks her');
-ok(/Pass Sam to unlock/.test(text(regs)) && /Pass the nit to unlock/.test(text(regs)), 'a locked rival says what unlocks him, without naming a hidden one');
+ok(/carl\.webp/.test(rdp) && (rdp.match(/class="rj-ahead"/g) || []).length === 1 && (rdp.match(/rj-ck/g) || []).length === 3, 'a drop below Carl: he is never greyed again (no check), only Kim is');
 const mu = R.momentHTML(R.sessionMoves([{ track: 'table', id: 'q', r0: 1490, r1: 1531 }], 0), mc);
 ok(/data-passed-rival="carl"/.test(mu) && /data-next-up="kim"/.test(mu) && /152 to pass her/.test(text(mu)), 'passing Carl reveals the next rival: Kim, 152 to pass');
 

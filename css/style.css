@@ -1267,12 +1267,8 @@ body:not(.desk) #seats .seat { cursor: pointer; }
 .sl-rows { display: flex; flex-direction: column; gap: 6px; }
 .sl-row { display: grid; grid-template-columns: 7.2em 1fr 4.6em 3.2em; align-items: center; gap: 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .sl-row small { opacity: .7; }
-.sl-bar { height: 8px; border-radius: 4px; background: rgba(127, 127, 127, .18); overflow: hidden; }
-.sl-bar i { display: block; height: 100%; background: currentColor; opacity: .45; border-radius: 4px; }
 .sl-row.pick .sl-l, .sl-row.pick .sl-v, .sl-row.pick .sl-tag { color: var(--go); font-weight: 700; }
-.sl-row.pick .sl-bar i { background: var(--go); opacity: 1; }
 .sl-row.mine:not(.pick) .sl-l, .sl-row.mine:not(.pick) .sl-tag { font-weight: 700; }
-.sl-row.mine:not(.pick) .sl-bar i { opacity: .9; }
 .sl-v { text-align: right; } .sl-tag { font-size: 13px; opacity: .85; }
 .sl-verdict { margin: 0; font-weight: 800; }
 /* history filters + pot line (2026-12-06) */
@@ -1604,10 +1600,6 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .rv-sc .rv-verd .alab { margin-left: auto; }
 .rv-sc .rv-vs { margin: 2px 0 8px; padding: 0; font-size: 15px; }
 /* READING gap 3: an EV bar per option (value fill on one scale, likely range as a faint band); the pick's fill is the coach's green */
-.mixrow.optrow .ev-bar { grid-column: 1 / -1; position: relative; display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; margin: 2px 0 1px; }
-.mixrow.optrow .ev-bar u { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,.10); text-decoration: none; }
-.mixrow.optrow .ev-bar b { position: absolute; left: 0; top: 2px; bottom: 2px; height: auto; border-radius: 3px; background: #8e9bbb; }
-.mixrow.optrow.pick .ev-bar b { background: var(--go); }
 /* READING gap 4: session-end tiles (accuracy with a bar, rating move, streak), the first thing a set's end shows */
 .ss-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 8px 0 14px; }
 .ss-tile { border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1654,11 +1646,6 @@ html:has(#menu.on) { background: var(--bg); }
 .sc-vsbars { display: grid; gap: 6px; margin: 0 0 12px; padding: 0 4px; }
 .sc-vsbars .vb-row { display: grid; grid-template-columns: minmax(0, 46%) 1fr; align-items: center; gap: 10px; }
 .sc-vsbars .vb-k { font-size: 15px; line-height: 1.25; }
-.sc-vsbars .vb-bar { display: block; height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; }
-.sc-vsbars .vb-bar b { display: block; height: 100%; border-radius: 5px; background: #8e9bbb; }
-.sc-vsbars .vb-pick .vb-bar b { background: var(--go); }
-.sc-vsbars .vb-bad .vb-bar b { background: #ff7a6e; }
-.sc-vsbars .vb-alt .vb-k { color: var(--dim); }
 .rv-rate { margin: -4px 0 10px; font-size: 14px; color: var(--dim); }
 .rv-rate b { color: var(--text, #eef2fa); font-size: 16px; margin-right: 4px; font-variant-numeric: tabular-nums; }
 .rv-combo { margin: -6px 0 10px; font-size: 14px; color: var(--dim); }
@@ -1701,17 +1688,11 @@ html:has(#menu.on) { background: var(--bg); }
 .drill-next-bar { padding-top: 22px; background: linear-gradient(180deg, rgba(12, 20, 38, 0), rgb(8, 8, 10) 20px); }
 .sc-tally { color: var(--dim); font-weight: 800; }
 .sc-tally-only .sc-tally { color: var(--text, #eef2fa); }
-.sc-vsbars .vb-axis { display: flex; justify-content: space-between; margin-left: calc(46% + 10px); font-size: 11.5px; color: var(--dim); margin-top: 2px; }
-.sc-vsbars .vb-axis span { white-space: nowrap; }
 /* swing 6: run + count as the verdict's second line */
 .sc-verdict .sc-tier .sc-streak { display: block; margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: inherit; opacity: .9; animation: none; }
 .sc-verdict .sc-tier .sc-tally, .sc-verdict .sc-tier .sc-tally-only .sc-tally { color: inherit; font-weight: 800; }
 .sc-run-line { margin: -4px 0 10px; font-size: 14px; } .sc-run-line .sc-streak { display: inline; }
 /* swing 7: loss bars. An empty bar (0 lost) shows a dot at zero; the best play's dot is green */
-.sc-vsbars .vb-bar { overflow: visible; position: relative; }
-.sc-vsbars .vb-zero::before { content: ''; position: absolute; left: 0; top: -2px; width: 14px; height: 14px; border-radius: 50%; background: #8e9bbb; }
-.sc-vsbars .vb-pick .vb-zero::before { background: var(--go); }
-.sc-vsbars .vb-axis span:first-child { order: 0; }
 /* the set's progress + rating move in the Next bar */
 .drill-next-bar .nb-status { margin: 0 0 8px; }
 .drill-next-bar .nb-status .rv-prog, .drill-next-bar .nb-status .rv-rate { margin: 0 0 6px; }
@@ -1758,11 +1739,6 @@ html:has(#menu.on) { background: var(--bg); }
 
 [data-meaning] { cursor: help; }
 
-/* the road: stones ahead, you, stones behind. The line is grey ahead of you and gold behind (Trophy Road fills as you climb). */
-.rd-road { list-style: none; margin: 0; padding: 6px 0 0; position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-around; min-height: 0; }
-.rd-road::before { content: ""; position: absolute; left: 21px; top: 0; bottom: var(--end, 0); width: 4px; border-radius: 2px;
-  background: linear-gradient(var(--hl2) 0 var(--you, 50%), var(--hg) var(--you, 50%) 100%); }
-
 .rd-passed > i { background: var(--hg); border-color: var(--hg); color: #241a00; }
 .rd-passed b { color: var(--hi2); }
 .rd-you > i { width: 46px; height: 46px; background: var(--hi); color: var(--hc); border: 0; font-size: 13px; box-shadow: 0 0 0 5px rgba(245,200,74,.35); }
@@ -1780,7 +1756,6 @@ html:has(#menu.on) { background: var(--bg); }
 /* the meaning of a tapped word (gauge H5: every term is one tap from its meaning) */
 .rd-tip { position: fixed; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom), 16px); z-index: 60; max-width: 448px; margin: 0 auto; padding: 14px 16px;
   border-radius: 12px; background: var(--hs3, #1a2a4a); border: 1px solid #2e4170; color: #f4f6fb; font: 700 15px/1.45 "Nunito", -apple-system, system-ui, sans-serif; }
-@media (max-height: 760px) { .rd-road::before { left: 18px; } }
 @media (prefers-reduced-motion: reduce) { #panel .rdm-bar u { transition: none; } .rd-you.rise > i, #panel .rdm-pass { animation: none !important; } }
 
 /* ---------- F: the after-session moment (club-lessons-ui end screen). Gold here: it is a reward moment. ---------- */
@@ -1834,9 +1809,6 @@ html:has(#menu.on) { background: var(--bg); }
 .rj-man { --rc: #c7334a; } .rj-sta { --rc: #0f7f78; } .rj-cas { --rc: #f59e0b; } .rj-nit { --rc: #8fa3c7; } .rj-reg { --rc: #6d3fe0; } .rj-you { --rc: #fff; }
 .rj-badge { font: 900 12px var(--hf); letter-spacing: .06em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; color: #fff; vertical-align: 2px; }
 .rj-b-man { background: #c7334a; } .rj-b-sta { background: #0f7f78; } .rj-b-cas { background: #f59e0b; color: #241a00; } .rj-b-nit { background: #56637f; } .rj-b-reg { background: #6d3fe0; }
-.rj-sil { --s: 44px; width: var(--s); height: var(--s); border-radius: 50%; background: #3d5078; position: relative; display: inline-block; flex: none; box-shadow: 0 0 0 3px #56637f; }
-.rj-sil img { width: 100%; height: 100%; border-radius: 50%; display: block; }
-.rj-sil i { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: #0e1626; color: #c9d3ea; display: grid; place-items: center; }
 /* the arena: the room, the cast at the table, one bar to the mark */
 .rj-arena { position: relative; display: block; width: 100%; height: 190px; padding: 0; border-radius: 22px; overflow: hidden; text-align: left; color: #fff; flex: none;
   border: 2.5px solid var(--jg); box-shadow: 0 6px 0 var(--jge); background: #22184a url("../img/faces/arena.webp") center 60% / cover; }
@@ -1853,20 +1825,14 @@ html:has(#menu.on) { background: var(--bg); }
 .rj-cap { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); height: 30px; padding: 0 8px; border-radius: 15px; background: #241a00; border: 2px solid var(--jg); display: flex; align-items: center; gap: 3px; font: 400 13px var(--jd); color: var(--jg1); }
 .rj-cap .rj-trophy { width: 16px; height: 16px; filter: none; }
 /* the road: raised discs on a winding gold path */
-.rj-road { list-style: none; margin: 0; padding: 0 0 0 4px; position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; min-height: 0; }
-.rj-road::before { content: ""; position: absolute; left: 31px; top: 24px; bottom: 24px; width: 12px; border-radius: 6px; background: linear-gradient(#2b3a57 0 var(--you, 40%), var(--jg) var(--you, 40%) 100%); box-shadow: 0 4px 0 rgba(0,0,0,.45); }
-.rj-node { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
-.rj-node:nth-child(even) { padding-left: 22px; }
-.rj-node > .rj-face, .rj-yf .rj-face { box-shadow: 0 0 0 3px var(--rc), 0 6px 0 rgba(0,0,0,.45); }
-.rj-next > .rj-face { box-shadow: 0 0 0 4px var(--jg), 0 0 26px rgba(246,194,62,.6), 0 6px 0 rgba(0,0,0,.45); }
 .rj-nt { display: flex; flex-direction: column; min-width: 0; }
 .rj-nt b { font: 400 21px/1.15 var(--jd); color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rj-nt small { font: 800 14px/1.35 var(--hf); color: var(--jt); margin-top: 2px; }
 .rj-next .rj-nt small { color: #fff; } .rj-next .rj-nt em { font-style: normal; font-weight: 900; color: var(--jy); }
-.rj-yf { position: relative; flex: none; } .rj-yf i { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: #fff; color: #0e1626; font: 400 11px var(--jd); padding: 1px 7px; border-radius: 6px; font-style: normal; }
+.rj-yf { position: relative; flex: none; display: grid; } .rj-yf i { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: #fff; color: #0e1626; font: 400 11px var(--jd); padding: 1px 7px; border-radius: 6px; font-style: normal; }
 .rd-you.rj-you { margin: 0; padding: 0; background: none; } .rd-you.rj-you.rise .rj-yf { animation: rd-rise .9s cubic-bezier(.2,.8,.2,1) both; }
 .rj-ck { position: absolute; left: 40px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #3a9d5d; color: #fff; display: grid; place-items: center; border: 2.5px solid #0e1626; font-style: normal; }
-.rj-ck svg { width: 14px; height: 14px; } .rj-node:nth-child(even) .rj-ck { left: 62px; }
+.rj-ck svg { width: 14px; height: 14px; }
 /* the one button: a gold game button that chases the next rival */
 .rj-go { position: relative; min-height: 86px; border-radius: 22px; padding: 0 14px 0 12px; display: flex; align-items: center; gap: 14px; text-align: left; flex: none;
   background: linear-gradient(var(--jg1), var(--jg2)); color: #241a00; border: 2px solid var(--jge); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 var(--jgd); }
@@ -1904,7 +1870,7 @@ html:has(#menu.on) { background: var(--bg); }
 .rj-nx { outline: 3px solid #f6c23e; } .rj-lock { opacity: .85; } .rj-me { background: rgba(255,255,255,.06); box-shadow: none; }
 @keyframes rj-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rj-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (max-height: 760px) { .rj-arena { height: 168px; } .rj-seats { top: 50px; } .rj-node > .rj-face { --s: 50px !important; } .rj-go { min-height: 76px; } }
+@media (max-height: 760px) { .rj-arena { height: 168px; } .rj-seats { top: 50px; } .rj-go { min-height: 76px; } }
 @media (prefers-reduced-motion: reduce) { .rj-card, .rj-card-in { animation: none; } }
 /* the moment: the passed rival's beaten face, a gold ribbon, his line */
 #panel .rdm-beat { margin: 18px 0 0; animation: rdm-up .5s 1s cubic-bezier(.2,.8,.2,1) both; }
@@ -1915,7 +1881,6 @@ html:has(#menu.on) { background: var(--bg); }
 #panel .rd-moment p.rdm-means { margin: 12px 0 0; font: 400 20px "Lilita One", system-ui; color: #fff; }
 #panel .rdm-pass .rj-face { --s: 48px; }
 @media (prefers-reduced-motion: reduce) { #panel .rdm-beat { animation: none; } }
-.rj-node[data-open-rival] { cursor: pointer; }
 .rj-new { font: 900 11px "Nunito", system-ui; letter-spacing: .08em; text-transform: uppercase; background: #e0475b; color: #fff; border-radius: 6px; padding: 2px 6px; animation: rj-pulse 1.6s ease-in-out infinite; }
 @keyframes rj-pulse { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .rj-new { animation: none; } }
@@ -1944,7 +1909,6 @@ html:has(#menu.on) { background: var(--bg); }
 .rj-ck { background: var(--jg, #f6c23e); color: #241a00; }
 .rj-card .rj-go { width: 100%; margin-top: 16px; }
 .rj-back { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 18px; border: 0; background: none; color: #b9c4dc; font: 800 15px "Nunito", system-ui, sans-serif; }
-.rj-road { flex: 0 1 auto; margin-block: auto; justify-content: flex-start; gap: 18px; }
 #homeFace #modeCash .mode-kicker, #homeFace #modeCash .mode-title { white-space: nowrap; }
 @media (min-width: 900px) { #menu.menu #homeFace { max-width: 480px; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { #panel .rd-moment .rdm-duo::before { animation: none; } }
@@ -2297,7 +2261,6 @@ html.acct-open, html.acct-open body { overflow: hidden; }
   .cn-rv.next { background: rgba(255, 215, 94, .1); box-shadow: inset 0 0 0 2px rgba(255, 215, 94, .6); }
   .cn-rv.next .cn-rbar u { background: var(--gold); }
   .cn-rv.locked { opacity: .6; }
-  .cn-sil { --rc: #56637f; }
   .cn-rv:hover:not(.you) { background: #22345a; }
   /* the tape */
   .cn-tape { flex: none; height: 100%; flex-direction: row; align-items: stretch; gap: var(--g); padding: calc(var(--g) * .8) var(--g); }
@@ -2575,9 +2538,50 @@ html.acct-open, html.acct-open body { overflow: hidden; }
 .rv-fold { margin: 0 0 14px; } .rv-fold > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font: 800 16px var(--font); color: #b9c4dc; cursor: pointer; list-style: none; } .rv-fold > summary::-webkit-details-marker { display: none; }
 .rv-fold > summary::before { content: ""; width: 8px; height: 8px; margin: 0 4px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(-45deg); } .rv-fold[open] > summary::before { transform: rotate(45deg); }
 #panel .rung-screen > .btn[data-road-see] { margin-top: 18px; }
-@media (max-height: 880px) { .rj-passed ~ .rj-passed { display: none; } }
 @media (max-height: 760px) { .more-tile { min-height: 116px; } .rj-says { min-height: 48px; padding: 8px 14px; } .rj-says p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .rj-says:active, .more-tile:active, .dr-row:active, .done-leak:active { transform: none; } }
 /* T11 (2026-12-22): the tallest coach lines ran 5 to 7 px into the size buttons; they start in the spare space under the board instead */
 body:not(.desk) #status:has(.mixfoot) { margin-top: -9px; } body:not(.desk) #status:has(> .prev-grade) { margin-top: -8px; } body:not(.desk) #status:has(> .prev-grade)::before { height: 46px; }
 body:not(.desk) #status > .prev-grade .dim { font-size: 13px; line-height: 1.2; letter-spacing: -.01em; }
+
+/* one bar for comparing moves (js/move-bar.js, Levi's pick 2026-12-26): best = full and green, another move is shorter by what it gives up */
+.mb { display: flex; height: 18px; width: 100%; }
+.mb > b { display: flex; align-items: center; justify-content: flex-end; height: 100%; box-sizing: border-box; border-radius: 9px; background: #8e9bbb; }
+.mb > b:not(:last-child) { border-radius: 9px 0 0 9px; }
+.mb > u { height: 100%; box-sizing: border-box; border: 2px dashed rgba(169,181,207,.55); border-left: 0; border-radius: 0 9px 9px 0; display: grid; place-items: center; text-decoration: none; }
+.mb em { font: 900 13px/1 var(--font); font-style: normal; font-variant-numeric: tabular-nums; } .mb > u em { color: #c9d3ea; } .mb > b em { color: #0e1626; padding-right: 7px; }
+.mb.mine > b { background: #e9eefb; } .mb.best > b { background: var(--go); }
+.mb.bad > u { border-color: #ff7a6e; background: rgba(255,122,110,.14); } .mb.bad > u em { color: #ff9b8a; }
+.mb-tag { display: inline-block; font: 900 11px/1.5 var(--font); letter-spacing: .08em; text-transform: uppercase; border-radius: 6px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
+.mb-tag.you { background: #e9eefb; color: #0e1626; } .mb-tag.best { background: var(--go); color: #062b1c; }
+.sc-vsbars .vb-row { grid-template-columns: 1fr; gap: 4px; }
+.mixrow.optrow .mb { grid-column: 1 / -1; margin: 3px 0 2px; } .mixrow.optrow .mb em { font: 900 13px/1 var(--font); color: #c9d3ea; } .mixrow.optrow .mb > b em { color: #0e1626; }
+.mixrow.optrow .mb-tag { font-size: 11px; } .mixrow.optrow .mb-tag.best { color: #062b1c; } .mixrow.optrow .mb-tag.you { color: #0e1626; }
+.sl-rows { gap: 10px; } .sl-row { grid-template-columns: 1fr auto; row-gap: 4px; } .sl-row .mb { grid-column: 1 / -1; } .sl-row .sl-v { color: var(--dim); }
+
+/* the standings (js/road.js standingsHTML, Levi's pick 2026-12-26): six rows, his in gold, a dashed line at each mark a weekly test opens */
+.rj-lg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.rj-st { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 4px 12px; border-radius: 16px; background: linear-gradient(#22345a, #1a2847); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 rgba(0,0,0,.4); }
+.rj-st[data-open-rival] { cursor: pointer; } .rj-st[data-open-rival]:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 0 rgba(0,0,0,.4); }
+.rj-st.rj-far { background: linear-gradient(#1b2843, #16223a); } .rj-st.rj-far .rj-nt b, .rj-st.rj-far .rj-sr { color: #c9d3ea; }
+.rj-st.rj-next { box-shadow: inset 0 0 0 2px var(--jg), 0 4px 0 rgba(0,0,0,.4); }
+.rj-rk { width: 14px; flex: none; text-align: center; font: 400 16px var(--jd); color: #a9b5cf; } .rj-rk:empty { display: none; }
+.rj-st .rj-nt { flex: 1; } .rj-st .rj-nt b { font-size: 18px; gap: 6px; flex-wrap: nowrap; white-space: nowrap; } .rj-st .rj-nt small { margin: 0; font-size: 13px; line-height: 1.25; white-space: nowrap; }
+.rj-st .rj-badge { font-size: 11px; padding: 1px 5px; }
+.rj-sr { flex: none; min-width: 42px; text-align: right; font: 400 18px var(--jd); color: #fff; font-variant-numeric: tabular-nums; }
+.rj-pill { flex: none; font: 900 12px var(--hf); color: #c9d3ea; white-space: nowrap; } .rj-next .rj-pill { color: var(--jy); }
+.rj-lg .rj-st.rj-you { padding: 4px 12px; background: linear-gradient(#fff3c4, #ffe08a); box-shadow: 0 4px 0 var(--jgd); } .rj-lg .rj-st.rj-you .rj-nt b, .rj-lg .rj-st.rj-you .rj-sr { font: 400 18px var(--jd); letter-spacing: 0; color: #241a00; }
+.rj-lg .rj-st.rj-you .rj-nt small { color: #6b5210; } .rj-lg .rj-st.rj-you .rj-rk { color: #8a6410; } .rj-lg .rj-st.rj-you .rj-face { box-shadow: 0 0 0 3px #241a00; }
+.rj-st .rj-rf .rj-ck { left: auto; right: -5px; bottom: -5px; width: 19px; height: 19px; border-width: 2px; } .rj-st .rj-ck svg { width: 11px; height: 11px; }
+.rj-line { display: flex; align-items: center; gap: 7px; font: 900 12px var(--hf); letter-spacing: .04em; text-transform: uppercase; color: var(--jy); white-space: nowrap; }
+.rj-line::before, .rj-line::after { content: ""; flex: 1; border-top: 2px dashed rgba(246,194,62,.65); } .rj-line .rj-trophy { width: 14px; height: 14px; filter: none; }
+/* the one to chase wears the gold halo */
+.rj-next > .rj-face { box-shadow: 0 0 0 3px var(--jg), 0 0 18px rgba(246,194,62,.6); }
+.rj-ahead { position: relative; display: inline-flex; flex: none; } .rj-ahead .rj-face { --rc: #56637f; } .rj-ahead img { filter: grayscale(1) brightness(.62) contrast(.9); }
+.rj-lk { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: #0e1626; color: #c9d3ea; display: grid; place-items: center; }
+/* short screens: an installed iPhone loses 81 px to the notch and the home bar, and Play / More must still sit above it (tools/doors-test.mjs) */
+@media (max-height: 940px) { .rd { gap: 10px; } .rj-lg { gap: 4px; } .rj-st { min-height: 40px; padding-block: 1px; } .rj-lg .rj-st.rj-you { padding-block: 1px; } }
+@media (max-height: 900px) { .rj-arena { height: 146px; } .rj-seats { top: 34px; } .ios-pwa .rj-arena { height: 104px; } .ios-pwa .rj-seats { display: none; } }
+@media (max-height: 830px) { .rj-arena, .ios-pwa .rj-arena { height: 84px; } .rj-seats { display: none; } }
+@media (max-height: 760px) { .rj-st { min-height: 38px; } }
+@media (max-width: 380px) { .rj-lg .rj-new { display: none; } } /* no room beside "76 to go" */
