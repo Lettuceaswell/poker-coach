@@ -1,6 +1,6 @@
 // Gauge v25-session (tools/score/v25-session/claims.md): how a session goes and how it ends. Measurement only: nothing reads it on
 // screen, nothing here grades or rewards, no network. Backed up and synced as a side log (backup.js SIDE_KEYS), never as play.
-// Session = { id: start ms, dev, a: last active ms, x: { s: screen, p: loop position, g: day's set done }, lat: { kind: [n, >50, >100, >200, >500, max] }, e: [event] }
+// Session = { id: start ms, dev, av: app version (an update starts a new session: a reading never mixes two builds), a: last active ms, x: { s: screen, p: loop position, g: day's set done }, lat: { kind: [n, >50, >100, >200, >500, max] }, e: [event] }
 // Events, t = seconds from the start:
 //   ['d', t, src, ok 1|0, lossBB, leak, first 1|0, hint 1|0, spot id]        a judged drill answer
 //   ['t', t, ok 1|0, lossBB, leak, thinking ms]                              a judged table decision (written when the hand ends)
@@ -30,7 +30,7 @@ export function merge(a, b) {
   return JSON.stringify(trim({ v: 1, s: [...m.values()].sort((p, q) => p.id - q.id) }));
 }
 
-export function create({ now = () => Date.now(), dev = '', where = () => ({}) } = {}) {
+export function create({ now = () => Date.now(), dev = '', av = 0, where = () => ({}) } = {}) {
   let S = null, dirty = false;
   const flush = () => {
     if (!S || !dirty) return;
@@ -44,9 +44,9 @@ export function create({ now = () => Date.now(), dev = '', where = () => ({}) } 
   // he is here: starts a session after 5 quiet minutes. A reload inside the gap carries the same session on
   function active() {
     const t = now();
-    if (!S) { const last = parse(ls().getItem(KEY)).s.filter(x => x.dev === dev).pop(); if (last && !last.cut && t - last.a < GAP && t >= last.a) S = last; }
+    if (!S) { const last = parse(ls().getItem(KEY)).s.filter(x => x.dev === dev).pop(); if (last && !last.cut && (last.av || 0) === av && t - last.a < GAP && t >= last.a) S = last; }
     if (S && t - S.a >= GAP) { flush(); S = null; }
-    if (!S) S = { id: t, dev, a: t, x: {}, lat: {}, e: [] };
+    if (!S) S = { id: t, dev, av, a: t, x: {}, lat: {}, e: [] };
     S.a = t; dirty = true;
   }
   const mark = () => { if (S) { S.x = where() || {}; dirty = true; } };
@@ -116,9 +116,9 @@ export function answer(v, d, judged = true) {
     L.openWhy({ words: text.split(/\s+/).filter(Boolean).length, miss: judged && !d.ok, leak: d.leak });
   } catch { /* never block an answer */ }
 }
-export function start({ dev = '', table = () => 'table', dayDone = () => false } = {}) {
+export function start({ dev = '', av = 0, table = () => 'table', dayDone = () => false } = {}) {
   if (L) return L;
-  L = create({ dev, where: () => { const w = whereNow(); if (w.p === 'table') w.p = table(); w.g = dayDone() ? 1 : 0; return w; } });
+  L = create({ dev, av, where: () => { const w = whereNow(); if (w.p === 'table') w.p = table(); w.g = dayDone() ? 1 : 0; return w; } });
   const seen = () => { L.active(); };
   addEventListener('pointerdown', seen, true); addEventListener('keydown', seen, true);
   // a reveal is left when its screen goes: any tap that removes it (Next, Stop, Back), checked after the tap has run

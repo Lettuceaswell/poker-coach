@@ -4,6 +4,14 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-26 The hand ends on how he played it, a streak that forgives, and a finished day (ROADMAP B + F; CACHE v180)
+- **Hand end** (`handRecap` in `js/reason.js`, `recapLineHTML` in `js/app.js`): the verdict leads, red for a mistake and green for "Played it right", the same size on a won hand as a lost one. Pot, net and the winner's chip are plain. A won hand with a grade still coming now says "Still checking" (it said nothing).
+- **Streak** (`streakDays`, `weekDays` in `js/drill-coach.js`): two missed days a week are free; a gap reads "New week", not 0.
+- **Finished day** (`js/road.js`, `js/console.js`): "Done for today", tomorrow's focus, and a quiet button for more.
+- **Pillar sheet** at the top of `ROADMAP.md`. Verdicts on five swipe ideas and seven audits in `SPEC.md`.
+- **Number it should move:** v25 row S3 (what he does after a wrong play that won). No data yet, so no gain is claimed. Sessions now store the app version (`av`), and the report reads v180+ only.
+- **Tests:** new `node tools/streak-test.mjs`; `hand-recap-test` extended. `session-log-browser-test` now waits longer than the app's own 60 s for late grades; `completeness-test` allows a slow page load.
+
 ## 2026-12-25 A log of how sessions go, and opening the app is no longer a sync conflict (ROADMAP B Measure; CACHE v179)
 - **Session log** (`js/session-log.js`, store `pc-sess-v1`, gauge `tools/score/v25-session`, frozen before any data). First slice of `research/game-design/PROPOSALS.md`, the "log first" group. Per session: judged decisions and their cost, each hand as right/wrong x won/lost, how long a reveal was on screen against its word count, sets finished, tap delay by kind of button, and the screen he left on. Nothing is shown to him; no grade, reward or rating moves. Capped at 120,000 characters (oldest details go first).
 - **Report:** `node tools/session-report.mjs` reads his synced profile and prints seven readings, each with the data it needs and what it decides. Empty until he plays on v179.

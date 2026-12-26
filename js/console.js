@@ -225,12 +225,12 @@ function winsTile(x) {
   if (ahead.length) fs.push(ahead.length > 2 ? `Ahead of <b>${ahead.length} rivals</b> on the ladder` : `Ahead of <b>${esc(ahead.join(' and '))}</b> on the ladder`);
   if (best) fs.push(`Best play last session: <b>+${f1(best.gain)} BB</b>`);
   const wk = x.week, streak = x.streak;
-  const more = `${wk ? `This week's test: ${wk.ok} right${wk.n < 20 ? `, ${20 - wk.n} to go` : ''}.` : 'Weekly test not started.'} ${streak ? `${plural(streak, 'day')} in a row.` : ''} Click for your full progress.`;
+  const more = `${wk ? `This week's test: ${wk.ok} right${wk.n < 20 ? `, ${20 - wk.n} to go` : ''}.` : 'Weekly test not started.'} ${streak ? `${streak}-day streak.` : ''} Click for your full progress.`;
   const pips = Array.from({ length: Math.min(right, 16) }, () => '<i class="up"></i>').join('');
   const grew = x.prev && x.prev.prac != null && x.prev.prac < right;
   return tile('practice', 'table', 'Going right', 'Your wins', `
     <div class="cn-big-row"><b class="cn-big up"${grew ? ` data-count-from="${x.prev.prac}"` : ''}>${right}</b><span class="cn-band">right in practice${grew ? `, <b class="up">+${right - x.prev.prac}</b> since ${esc(x.prevDate)}` : ''}</span>
-      ${streak ? `<span class="cn-streak${x.lit ? ' lit' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.2A5.1 5.1 0 0 1 12 17.5 5.1 5.1 0 0 1 7 12.2c0-2 1-3.4 2.1-4.4.2 1.7 1 2.8 2.2 3.2C11 7.8 11.3 4.6 12 2z"/></svg>${plural(streak, 'day')} in a row</span>` : ''}</div>
+      ${streak ? `<span class="cn-streak${x.lit ? ' lit' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.2A5.1 5.1 0 0 1 12 17.5 5.1 5.1 0 0 1 7 12.2c0-2 1-3.4 2.1-4.4.2 1.7 1 2.8 2.2 3.2C11 7.8 11.3 4.6 12 2z"/></svg>${streak}-day streak</span>` : ''}</div>
     <div class="cn-dots" aria-hidden="true">${pips}</div>
     ${facts(fs)}`, tip(more) + (fs.length || right ? ' data-win' : ''));
 }
@@ -242,10 +242,11 @@ function moveTile(x) {
     : st.kind === 'checkup' ? 'This week\'s test: 20 spots, no hints'
     : top ? `Drill: ${esc(x.nameOf(top.id))}${plan ? `: ${plan.n || plan.drills || ''} spots, about ${plan.min} min` : ''}` : 'Mixed spots to find your level';
   const label = nx && ['today', 'resume', 'more'].includes(st.kind) ? `Chase ${esc(nx.short)}` : esc(ROAD.stepText(st).t);
-  const fix = top ? esc(fixOf(top.words)) : 'Play without peeking at the coach: only your own decisions count.';
+  const done = st.kind === 'more'; // GD-49: today's hands are done; the button goes quiet and the line says what tomorrow is
+  const fix = done ? `Done for today. Tomorrow: ${esc(top ? x.nameOf(top.id) : 'new hands')}.` : top ? esc(fixOf(top.words)) : 'Play without peeking at the coach: only your own decisions count.';
   return tile('move', 'table', 'What do I do next time?', fix, `
     <div class="cn-mv">
-      <button class="cn-go" type="button" data-next-step="${esc(st.kind)}">${nx ? ROAD.faceHTML(nx, 46) : ''}<span class="cn-gt"><b>${label}</b><small>${what}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+      <button class="cn-go${done ? ' quiet' : ''}" type="button" data-next-step="${esc(st.kind)}">${nx ? ROAD.faceHTML(nx, 46) : ''}<span class="cn-gt"><b>${label}</b><small>${what}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
       <div class="cn-play-slot"></div>
     </div>`);
 }
@@ -326,7 +327,7 @@ function heroDebrief(x) {
       </div>
       <p class="cn-sub">Your priciest mistakes, and what to do next time</p>
       ${rows ? `<ol class="cn-miss">${rows}</ol>` : '<p class="cn-empty">No mistakes graded in that session.</p>'}
-      ${drill ? `<p class="cn-fix"><b>The drill that fixes it:</b> ${esc(cap(drill))}. The gold button starts it.</p>` : ''}</div>`);
+      ${drill ? `<p class="cn-fix"><b>The drill that fixes it:</b> ${esc(cap(drill))}.</p>` : ''}</div>`);
 }
 
 // ---------------- the console ----------------

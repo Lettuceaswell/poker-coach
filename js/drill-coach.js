@@ -275,18 +275,31 @@ export function notePractice(t = Date.now()) {
   try { const o = loadDays(), k = dayKey(t); if (!o.days.includes(k)) { o.days.push(k); o.days.sort(); if (o.days.length > 400) o.days.splice(0, o.days.length - 400); } localStorage.setItem(DAYS_KEY, JSON.stringify(o)); } catch { /* memory only */ }
 }
 export const practicedToday = (now = Date.now()) => loadDays().days.includes(dayKey(now)); // the Home flame lights
-// days in a row ending today (or yesterday, so a morning check before practice still shows the run)
+// the solving streak (GD-26, 2026-12-25): solved days in the run ending today (or yesterday, so a morning check still shows it). A week
+// (Monday to Sunday) forgives 2 missed days by itself; a missed day adds nothing and nothing is shown or sold about it. Days step by
+// calendar date, never by 24 hours, so a clock change can't skip one
+const FREE_MISSES = 2;
+const back = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - n, 12);
+const monday = (d) => dayKey(back(d, (d.getDay() + 6) % 7).getTime());
 export function streakDays(now = Date.now()) {
-  const set = new Set(loadDays().days); let n = 0, t = now;
-  if (!set.has(dayKey(t))) t -= 864e5;
-  while (set.has(dayKey(t))) { n++; t -= 864e5; }
+  const set = new Set(loadDays().days), first = [...set].sort()[0], missed = {}, d0 = new Date(now); let n = 0;
+  if (!first) return 0;
+  for (let i = 0; i < 4000; i++) {
+    const d = back(d0, i), k = dayKey(d.getTime());
+    if (k < first) break;
+    if (set.has(k)) { n++; continue; }
+    if (i === 0) continue; // today isn't missed yet
+    const w = monday(d); if ((missed[w] = (missed[w] || 0) + 1) > FREE_MISSES) break;
+  }
   return n;
 }
+// solved days since Monday: a count a missed day can't take away (GD-25)
+export function weekDays(now = Date.now()) { const m = monday(new Date(now)), t = dayKey(now); return loadDays().days.filter(k => k >= m && k <= t).length; }
 // tiles: accuracy (with a bar), the rating move, the streak. scoreAttrs/scoreText keep the old score line's hooks and words.
 export function sessionTilesHTML({ right, n, rating = null, scoreText = '', scoreAttrs = '', count = false }) { // count: the tile counts up ("4 right today"), no percent
   if (!n) return '';
   const pct = Math.round((100 * right) / n), st = streakDays();
   const rt = rating && Number.isFinite(rating.to) ? `<div class="ss-tile" data-ss-rating><b>${Math.round(rating.to)}</b><span>Table Rating <em class="${rating.delta >= 0.5 ? 'up' : rating.delta <= -0.5 ? 'down' : ''}">${rating.delta >= 0.5 ? '▲ ' + Math.round(rating.delta) : rating.delta <= -0.5 ? '▼ ' + Math.round(-rating.delta) : 'no change'}</em></span></div>` : '';
   return `<div class="ss-tiles" data-session-tiles><div class="ss-tile ss-acc" data-ss-acc="${pct}"><b>${count ? right : pct + '%'}</b><span ${scoreAttrs}>${scoreText || `${right} of ${n} right`}</span>${count ? '' : `<i class="ss-bar" aria-hidden="true"><u style="width:${pct}%"></u></i>`}</div>`
-    + `${rt}<div class="ss-tile" data-ss-streak="${st}"><b>${st}</b><span>${st === 1 ? 'day' : 'days'} in a row</span></div></div>`;
+    + `${rt}<div class="ss-tile" data-ss-streak="${st}"><b>${st}</b><span>day streak</span></div></div>`;
 }

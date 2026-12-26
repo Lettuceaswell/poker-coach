@@ -662,3 +662,16 @@ All optional aids now sit together in Settings under "Learning aids (optional)".
 - Decision (Levi: "you sure can"): **the stage exams are harder.** Exam 2: two weekly tests in a row at 4 BB lost per decision or less (was 6.5). Exam 3: 2.5 or less (was 5). Both weeks must also beat every one-button play, graded by the same rule as his answers. The rating marks (1450, 1575) stay, because the arenas hang on them. Gauge `tools/score/v22-exams`.
 - Decision: **Kim's past weeks are targets.** Between Carl (1503) and Kim (1683) there was nothing to pass. "Week-6 Kim" (1553) and "week-7 Kim" (1643) stand where a simulated improving player is after that many weeks. A nearer goal pulls harder (goal gradient: Kivetz, Urminsky & Zheng 2006). Passing one is a small card; the big moment stays for real rivals.
 - Decision (D21 on his own hands): **a table Mistake that isn't one at a slightly tighter or looser table reads "Depends on the table"** and leaves his leaks.
+
+## Game design proposals, first verdicts (2026-12-26; ROADMAP B + F; shipped v180)
+Claude decided these: Levi handed over the call with /your-call. He can veto any line.
+- **GD-71/72 pillar sheet: YES.** At the top of `ROADMAP.md`. The blind-reviewer check runs with the next swarm.
+- **GD-25/26/27 streak: YES.** Two missed days per Monday-to-Sunday week don't break it, and add nothing to it. Under the flame: "N this week", or "New week" after a gap. Never "0". No copy about losing it, and nothing is sold or announced about the free days.
+- **GD-49 finished day: YES, small.** Today's set done and no weekly test open: Home says "Done for today" and names tomorrow's focus. More hands stay one tap away on a quiet button.
+- **GD-37 rivals remember: NOT YET.** His record holds 74 judged postflop decisions from about one week, 1 to 10 per opponent type. A rival quoting that would be quoting noise. Reopen when one type has enough in two separate periods to clear its own noise band.
+- **GD-18 odds before the cards: MEASURE FIRST.** Gauge v25 row S3 decides it. Building it now would spoil the baseline.
+Audits, checked in the running app:
+- **GD-19, GD-21, GD-83: FIX.** The hand ended on the pot: gold "+5.5 BB" with a bounce, over a small plain "Mistake" line. Now the verdict on his play is first and biggest, the same on a hand he won as on one he lost. Pot and net are plain. Gold and bounce are gone from the pot, and the falling sound when the rating drops is gone. A right-answer sound plays only when every choice was graded right and one was after the flop. A preflop fold gets no cheer.
+- **GD-20: KEEP.** Nothing shows what a fold would have won.
+- **GD-13: KEEP.** Levi picked the single number on Home; how it moved is one tap away.
+- **GD-80: NOT MEASURED.** Timing needs a quiet machine (load was about 40).

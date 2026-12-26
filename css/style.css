@@ -300,8 +300,7 @@ input[type=range] { width: 100%; margin: 0 0 22px; accent-color: #f2f2f2; height
 
 /* last action label fades in */
 .seat .nm { transition: color .2s; }
-.bet-chip.won { position: static; color: #0e1626; background: var(--win); animation: wonPop .5s cubic-bezier(.2, 1.6, .4, 1) both; font-weight: 700; }
-@keyframes wonPop { from { transform: translateY(8px) scale(.6); } to { transform: none; } }
+.bet-chip.won { position: static; color: #0e1626; background: var(--win); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -475,7 +474,10 @@ body.desk .rp-net.up:not(#panel *) { color: #f2f2f5; }
 .why-more { border-top: 1px solid rgba(128, 128, 140, .35); margin-top: 6px; }
 .why-more > summary { font-size: 14px; }
 .chip-next { font-size: 13px; display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; } /* one line: the status holds two lines above the actions (T11) */
-.recap-line { font-size: 13px; }
+/* the hand ends on how he played it (GD-19): the one loud line; the chips under it are plain */
+.recap-line { display: block; font-size: 15px; font-weight: 800; line-height: 1.3; }
+#status .recap-line.miss, #status .recap-line.right { font: 400 19px/1.25 var(--disp); }
+#status .recap-line.miss { color: #ff9090; } #status .recap-line.right { color: var(--go); }
 .orbit-worst .spot-line { margin: 4px 0 6px; }
 .replay-why { margin: 0 0 8px; }
 .facts { margin: 0; padding: 0; list-style: none; }
@@ -1007,8 +1009,9 @@ body.kbd #quick { overflow: visible; padding-top: 6px; height: 50px; }
   body.desk .coach-top { padding-right: 0; height: auto; justify-content: center; }
   body.desk .mixline { justify-content: center; }
   body.desk .mixfoot { display: none; }
-  body.desk .status.dk-win { font-size: 20px; font-weight: 800; color: var(--win); }
-  body.desk .status.dk-win b { color: var(--win); }
+  /* GD-19: the verdict on his play is the loud line; who won the pot is plain */
+  body.desk .status.dk-win { font-size: 16px; font-weight: 700; color: var(--text); }
+  body.desk #status.dk-win .recap-line { font-size: 18px; } body.desk #status.dk-win .recap-line.miss, body.desk #status.dk-win .recap-line.right { font-size: 26px; }
   /* seats: card backs peek out behind the circle */
   body.desk .seat .pos { position: relative; z-index: 1; }
   body.desk .ava-wrap .opp-backs { top: -24px; bottom: auto; z-index: 0; }
@@ -1324,8 +1327,6 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 #newTable.confirm { border-color: #f0a83a; color: #ffc46b; font-weight: 800; }
 /* B-056: his net for the hand under the winner line (gold up, red down; green stays the coach's) */
 #status .net-line { font-weight: 700; font-size: 15px; color: var(--text); }
-#status .net-line.up { color: var(--win); }
-#status .net-line.down { color: #ff8a80; }
 /* B-067: the line under the typed box warns when the text will not be bet as typed */
 #raisePct.warn { color: #ffc46b; }
 /* B-073: raise sheet header: his two cards (mini) and the pot, since the sheet covers both */
@@ -2018,7 +2019,7 @@ body:not(.desk) #seats::before { content: ""; position: absolute; z-index: -1; l
   background: #0b1430; color: var(--chip); box-shadow: inset 0 0 0 2px rgba(255, 215, 94, .55), 0 3px 0 #050a16; }
 .bet-chip b { font: 400 16px/1.05 var(--disp); }
 .bet-chip small { font: 800 11px/1.1 var(--font); color: #cfd8ea; }
-.bet-chip.won { flex-direction: row; background: var(--win); color: var(--goldi); font: 400 16px var(--disp); }
+.bet-chip.won { flex-direction: row; background: #e9eefb; color: #1a2a4a; font: 400 16px var(--disp); }
 .fly-chip { background: #0b1430; color: var(--chip); font: 400 15px var(--disp); border-radius: 12px; }
 .fly-chip b { font: inherit; } .fly-chip small { display: none; }
 /* the pot and the coach line sit on the felt */
@@ -2322,6 +2323,8 @@ html.acct-open, html.acct-open body { overflow: hidden; }
     background: linear-gradient(var(--gold), var(--gold2)); color: var(--goldi); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 5px 0 var(--golde); }
   .cn-go:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 2px 0 var(--golde); }
   .cn-go .rj-face { box-shadow: 0 0 0 3px var(--goldi); }
+  .cn-go.quiet { background: #22345a; color: #f4f6fb; border-color: transparent; box-shadow: 0 4px 0 #0a1120; } .cn-go.quiet:active { box-shadow: 0 2px 0 #0a1120; }
+  .cn-go.quiet small { color: #a9b5cf; } .cn-go.quiet svg { fill: #f4f6fb; } .cn-go.quiet .rj-face { box-shadow: 0 0 0 3px #e9eefb; }
   .cn-go > .cn-gt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
   .cn-go b { font: calc(var(--f) * 1.9) / 1 var(--disp); text-transform: uppercase; letter-spacing: .01em; }
   .cn-go small { font-size: var(--fs); font-weight: 800; color: #4a3800; margin-top: 3px; }
@@ -2538,6 +2541,13 @@ html.acct-open, html.acct-open body { overflow: hidden; }
 .rj-says:not(.on-go)::before, .rj-says:not(.on-go)::after { display: none; }
 .rj-says:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9c4dc; }
 .rj-step .rj-go { width: 100%; }
+.rj-streak { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .rj-fl { display: inline-flex; align-items: center; gap: 5px; }
+.rj-streak small { font: 800 12px/1 var(--hf, "Nunito", system-ui); color: #a9b5cf; }
+/* GD-49: the day's hands are done */
+.rj-done { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border-radius: 18px; background: #1a2a4a; box-shadow: 0 4px 0 #0a1120; color: #f4f6fb; }
+.rj-done .rj-ck { position: static; flex: none; } .rj-done b { display: block; font: 400 20px/1.2 var(--jd); } .rj-done small { font: 700 15px/1.3 var(--hf, "Nunito", system-ui); color: #a9b5cf; }
+.rj-go.quiet { background: linear-gradient(#2b4170, #22345a); color: #f4f6fb; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 5px 0 #0a1120; }
+.rj-go.quiet:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 0 #0a1120; } .rj-go.quiet small { color: #a9b5cf; } .rj-go.quiet .rj-face { box-shadow: 0 0 0 3px #e9eefb; }
 .rj-gate { padding: 0 84px 0 12px; justify-content: center; }
 .more-h { margin: 14px 0 16px; font: 400 30px/1 var(--disp); color: #fff; }
 .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

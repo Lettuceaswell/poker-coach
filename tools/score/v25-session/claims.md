@@ -26,3 +26,7 @@ Never edit a definition or a bar below: append a ruling at the bottom.
 | S7 | right share vs session length (GD-03) | 30 sessions | correlation above 0.3: long sessions are the easy ones, and continuation is not read as enjoyment |
 
 One player, so these are descriptions of Levi, not findings about players. Days with no app use around 2026-12-21 to 12-25 were Christmas.
+
+## Rulings (appended; nothing above is edited)
+- 2026-12-26, v180: the end of a hand changed (GD-19, GD-21: the verdict on his play leads, the pot is plain). Each session now stores its app version, and `session-report.mjs` reads only sessions on v180 or later, for every row. An update mid-session starts a new session. S3 can still decide GD-18; it can no longer decide GD-21, which was fixed on what the screen showed, without S3 data.
+- 2026-12-26, v180: Home now has a finished state for the day (GD-49): a second reason S1 and S6 start at v180.

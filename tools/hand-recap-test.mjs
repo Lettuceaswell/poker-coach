@@ -25,7 +25,11 @@ ok(rc([good('flop', 'call'), open('river', 'call', price)], -90).short === 'Fold
 ok(rc([good('flop', 'call'), open('river', 'call')], -90).short === "Can't judge your river call", 'ungraded');
 ok(rc([good('flop', 'call'), wait('river', 'call')], -90).short === 'Still checking your river call', 'pending');
 ok(rc([open('river', 'call', price)], 40).short.startsWith('Fold river'), 'a price miss is named on a won hand too');
-ok(rc([wait('river', 'call')], 40).short === '' && rc([], -5).short === '', 'a won hand or no choice of his: no line');
+ok(rc([good('flop', 'call')], 40).right === true && rc([good('flop', 'call')], -40).right === true, 'every choice right is right, won or lost');
+ok(!rc([good('preflop', 'fold')], -1).right, 'a preflop fold gets no cheer');
+ok(rc([miss('flop', 'call', 4)], 40).miss === true && rc([miss('flop', 'call', 4)], 40).short === rc([miss('flop', 'call', 4)], -40).short, 'a mistake reads the same on a won hand');
+ok(rc([wait('river', 'call')], 40).short === 'Still checking your river call', 'a won hand waits for its grade out loud too');
+ok(rc([open('river', 'call')], 40).short === '' && rc([], -5).short === '', 'a won hand with no answer, or no choice of his: no line');
 ok(/^Mistake: flop call −4\.0 BB avg \+1$/.test(rc([miss('flop', 'call', 4), open('river', 'call', price)], -90).short), 'a graded mistake leads, the price miss is counted');
 ok(/^Mistake: preflop call, no BB price$/.test(rc([miss('preflop', 'call', null)], -9).short), 'an unpriced mistake is named');
 ok(/rest was the cards/.test(rc([miss('flop', 'call', 4), good('turn', 'call')], -90).long) && !/cards/.test(rc([miss('flop', 'call', 4), open('turn', 'call')], -90).long), 'the rest was the cards: only when the rest was graded');

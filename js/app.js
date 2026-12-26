@@ -2,8 +2,9 @@ import './safe-boot.js'; // first: repairs a damaged store before anything loads
 import { Game } from './engine.js';
 import { makeBot, decide, lifeStats } from './bots.js';
 import { clubSeat, ROSTER_KEY } from './roster.js';
-import { streakDays, practicedToday } from './drill-coach.js';
+import { streakDays, practicedToday, weekDays } from './drill-coach.js';
 import * as SFX from './sfx.js';
+import { APP_VERSION } from './model.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
 import { mapSpot, handClass, className, strategyAt, decodeStrategy, loadBig, loadPoolBig, treeFor, loadStage, onLoadStage, reachAt, poolTree } from './coach.js';
@@ -447,10 +448,10 @@ function render() {
     // R1 B-056: what this hand did to his stack, under who won the pot (net, so a win shows what he gained, not the gross pot)
     const dn = heroStart != null && !hero().out ? hero().stack - heroStart : null;
     const u = settings.unit === 'bb' ? ' BB' : '';
-    const netLine = dn == null ? '' : `<br><span class="net-line ${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
+    const netLine = dn == null ? '' : `<br><span class="net-line" data-net="${+(dn / BB).toFixed(2)}">${dn > 0 ? `You: +${num(dn)}${u}` : dn < 0 ? `You lost ${num(-dn)}${u}` : 'You: even (0)'}</span>`;
     handEnd = { steps: handSteps, net: dn, hand: game.handNo };
     const recap = `<span data-recap-slot>${recapLineHTML()}</span>`;
-    $('status').innerHTML = `<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${recap}${graded && settings.coach !== 'off' ? `<br><span class="prev-chip" data-kept-grade>${prevGradeHTML(false)}</span>` : ''}`;
+    $('status').innerHTML = `${recap}<b>${names.join(' & ')}</b> ${verb} ${amt(total).replace(/(\d)(<|[A-Za-z])/, '$1 $2')}${r.showdown && top?.hand ? ` · ${top.hand}` : ''}${netLine}${graded && settings.coach !== 'off' ? `<br><span class="prev-chip" data-kept-grade>${prevGradeHTML(false)}</span>` : ''}`;
   } else if (coachHTML()) {
     $('status').innerHTML = keptLineHTML(coachHTML());
   } else {
@@ -1375,7 +1376,15 @@ function noteHandDone(h) {
 }
 const latePending = new Set(); // records whose table answer is still being worked out (watchLate -> lateDone)
 const recapOf = (e) => (!e || e.net == null ? null : R.handRecap(e.steps.filter(x => !(x.rec ? x.rec.assisted : x.assisted)).map(x => (x.rec ? AH.recapStep(x.rec, latePending.has(x.rec)) : { street: x.street, act: x.act, state: 'none', tier: null })), e.net / BB)); // B-257: which choices cost it
-function recapLineHTML() { const rc = recapOf(handEnd); return rc && rc.short ? `<br><span class="recap-line" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>` : ''; }
+/* GD-19 / GD-21 (2026-12-25): the hand ends on how he PLAYED it: the biggest line on top, as loud on a hand he won by mistake as on one he
+   lost. The chips come second and plain, because they are mostly the cards. The sound is earned by the play: once a hand, only when every
+   choice was graded right and at least one was after the flop. */
+let rightHeard = -1;
+function recapLineHTML() {
+  const rc = recapOf(handEnd); if (!rc || !rc.short) return '';
+  if (rc.right && rightHeard !== handEnd.hand && settings.coach !== 'off' && handEnd.steps.some(x => x.rec && x.rec.br && !x.rec.assisted)) { rightHeard = handEnd.hand; SFX.play('right'); }
+  return `<span class="recap-line${rc.miss ? ' miss' : rc.right ? ' right' : ''}" data-recap title="${rc.long.replace(/"/g, '&quot;')}">${rc.short}</span>`;
+}
 // a choice the coach has no answer for at all: kept in the hand so the recap never calls it graded
 function noteGap(type) {
   if (settings.coach === 'off' || autoPlayed) return;
@@ -2880,7 +2889,7 @@ function paintRoad() {
   const el = $('homeRoad'); if (!el) return;
   const { p, ck, m } = roadNow(), step = roadStep(p, ck);
   roadGo = step.go;
-  el.innerHTML = ROAD.homeHTML(m, step, { streak: streakDays(), lit: practicedToday(), met: rivalsMet(), says: saysNow(m) });
+  el.innerHTML = ROAD.homeHTML(m, step, { streak: streakDays(), week: weekDays(), lit: practicedToday(), met: rivalsMet(), says: saysNow(m) });
   const you = el.querySelector('.rd-you');
   // the climb since he last looked: count the number up and lift the marker (reduced motion: the end state at once)
   let seen = null; try { seen = JSON.parse(localStorage.getItem(ROAD_SEEN)); } catch { /* first look */ }
@@ -3107,7 +3116,7 @@ try {
 // gauge v25-session: how a session goes and how it ends (js/session-log.js). Measurement only
 try {
   const ua = navigator.userAgent, dev = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'computer';
-  SESS.start({ dev, table: () => (heroTurn ? 'hand' : game && game.handOver ? 'hand-end' : 'hand-wait'), dayDone: () => CLUBL.dayDone() });
+  SESS.start({ dev, av: APP_VERSION, table: () => (heroTurn ? 'hand' : game && game.handOver ? 'hand-end' : 'hand-wait'), dayDone: () => CLUBL.dayDone() });
 } catch (e) { /* never block boot */ }
 // gauge v14-pull M1: log opens (cold start, or back after 5+ min away). Measurement only; nothing reads it on screen.
 try { OPENS.noteOpen(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') OPENS.noteOpen(); }); window.__poker = Object.assign(window.__poker || {}, { opens: OPENS.summary }); } catch (e) { /* never block boot */ }

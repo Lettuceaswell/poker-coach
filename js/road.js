@@ -52,7 +52,7 @@ export const MEANINGS = {
   rival: (x) => `${x.name} plays like a ${x.type.toLowerCase()} at your tables. A player who ${x.does} ends near ${x.r} on your spots (simulated for 60 days).`,
   ghost: (x) => `Kim as she was after ${x.ghost} weeks of practice (simulated on your spots): ${x.r}. Today's Kim is at ${KIM.r}.`,
   type: (x) => `${x.type}: ${x.plays.toLowerCase()}. One of the player types at your ClubWPT tables.`,
-  streak: 'Days in a row you practised. It lights when you get a new spot right today.',
+  streak: 'Your streak: days with a spot right. Two missed days a week don\'t break it. The flame lights when you get one right today.',
   arena: (a) => `${a.name}: your next big goal. ${a.sub} Reach ${a.mark}${a.exam ? ', then pass the weekly test there' : ''}.`,
   stage: 'Your stage: New, Learning, Steadying, Beating the loose table, Crushing it, Aiming higher. Passing the next goal and its weekly test moves you up one.',
   leak: 'Your top leak: the mistake that costs you the most at loose tables, in big blinds lost per 100 hands. Today\'s step drills it.',
@@ -142,7 +142,7 @@ const node = (x, cls, inner, text, open = false) => `<li class="rj-node ${cls}" 
 export function homeHTML(m, step, o = {}) {
   const st = stepText(step), nx = m.nextRival, streak = o.streak || 0;
   const top = `<div class="rj-top"><button id="roadHero" class="rj-hero" type="button" data-road-hero data-rating="${m.r == null ? '' : R(m.r)}" aria-label="Your Table Rating${m.r == null ? '' : ' ' + R(m.r)}: see how it moved">${TROPHY}<b class="rj-num" data-road-num data-meaning="${esc(MEANINGS.rating)}">${m.r == null ? '?' : R(m.r)}</b></button>
-    <span class="rj-streak${o.lit ? ' lit' : ''}" data-streak="${streak}" data-meaning="${esc(MEANINGS.streak)}">${FLAME}<b>${streak}</b></span></div>`;
+    <span class="rj-streak${o.lit ? ' lit' : ''}" data-streak="${streak}" data-week="${o.week || 0}" data-meaning="${esc(MEANINGS.streak)}"><span class="rj-fl">${FLAME}${streak ? `<b>${streak}</b>` : ''}</span><small>${o.week ? `${o.week} this week` : 'New week'}</small></span></div>`;
   const ahead = (m.r == null ? m.ahead : nx ? [nx] : []).map((x, i) => node(x, i === 0 ? 'rj-next' : '', faceHTML(x, i === 0 ? 72 : 58),
     `<b>${esc(x.short)} ${badgeHTML(x)}${o.met && !o.met.includes(x.id) ? '<span class="rj-new">New</span>' : ''}</b><small>${esc(x.line)}${i ? '' : `<br><em>Pass ${pron(x)}: ${esc(x.passLine.replace(/^You /, 'you '))}.</em>`}</small>`, true));
   const you = node('you', 'rd-you rj-you', `<span class="rj-yf"${m.tape ? ` data-meaning="${esc(tapeWords(m.tape))}" title="${esc(tapeWords(m.tape))}"` : ''}>${faceHTML(YOU, 62)}${tapeHTML(m.tape)}<i>You</i></span>`,
@@ -152,6 +152,12 @@ export function homeHTML(m, step, o = {}) {
   const go = `<button id="roadStep" class="rj-go" type="button" data-next-step="${step.kind}">${chase ? faceHTML(nx, 56) : `<span class="rj-gi">${PLAY}</span>`}<span class="rj-gt"><b>${chase ? `Chase ${esc(nx.short)}` : esc(st.t)}</b>${chase || st.sub ? `<small>${esc(chase ? st.doing : st.sub)}</small>` : ''}</span>${chase ? `<span class="rj-gp">${PLAY}</span>` : ''}</button>`;
   // the rival says your top leak (js/rival-says.js); a tap opens the leak page. Not a <button>: the one start point here is the gold one below it
   const sy = o.says, says = sy ? `<div class="rj-says${chase ? ' on-go' : ''}" role="button" tabindex="0" data-route="leaks" data-rival-says="${sy.who.id}" data-says="${sy.kind}"${sy.leak ? ` data-says-leak="${esc(sy.leak)}"` : ''} aria-label="${esc(sy.who.name)} says: ${esc(sy.text)}">${chase ? '' : faceHTML(sy.who, 44)}<p>${esc(sy.text)}</p></div>` : '';
+  // GD-49 (2026-12-25): today's hands are done, so Home says so and says what tomorrow is. More hands stay one tap away, on a quiet button:
+  // the gold one means "your next step", and today has none left
+  if (step.kind === 'more') {
+    const nxt = plainLabel(step.label), done = `<div class="rj-done" data-day-done><i class="rj-ck">${CHECK}</i><span><b>Done for today</b><small>Tomorrow: ${esc(nxt || 'new hands')}</small></span></div>`;
+    return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol><div class="rj-step">${sy && sy.kind === 'fixed' ? says : done}${go.replace('class="rj-go"', 'class="rj-go quiet"')}</div>`;
+  }
   return `${top}${arenaHTML(m)}<ol class="rj-road rd-road" data-road>${ahead.join('')}${you}${behind.join('')}</ol><div class="rj-step">${says}${go}</div>`;
 }
 // the rival's card (Chess.com bot card): face, type, his own words, one way to beat him, and his look-alikes from your tables
@@ -222,7 +228,7 @@ export function playMoment(root, reduce = false) {
   const done = () => bar && bar.classList.remove('pre');
   /* v118 sound on the same beats as the motion: ticks climb with the number, it lands at 0.9 s, the pass fanfare plays as the beaten face rises (1.1 s) */
   const passed = !!el.querySelector('.rdm-beat[data-passed-rival]'), up = !big || +big.dataset.countTo >= 0 || !!el.dataset.start;
-  const finale = (at) => { if (typeof setTimeout === 'undefined') return; setTimeout(() => SFX.play(up ? 'land' : 'down'), at); if (passed) setTimeout(() => SFX.play('pass'), at + 200); };
+  const finale = (at) => { if (typeof setTimeout === 'undefined') return; setTimeout(() => up && SFX.play('land'), at); if (passed) setTimeout(() => SFX.play('pass'), at + 200); };
   if (reduce || !big || typeof requestAnimationFrame === 'undefined') { done(); finale(0); return; }
   finale(900); let lastTick = 0;
   const to = +big.dataset.countTo, start = !!el.dataset.start, from = start ? Math.max(0, to - 400) : 0, t0 = performance.now();

@@ -35,8 +35,8 @@ async function table() {
     if (!(await waitHero(p, 6000))) { if (await handOver(p)) { hands++; await p.click('#actions button[data-a="next"]').catch(() => {}); } continue; }
     await p.click('#actions button[data-a="check"], #actions button[data-a="call"]', { timeout: 2000 }).catch(() => {});
   }
-  // late table answers land first (up to a minute on a busy machine)
-  for (let i = 0; i < 40; i++) { const s = await log(p); if (s[0].e.filter(x => x[0] === 'h').length >= hands) break; await sleep(500); }
+  // late table answers land first (the app waits up to 60 s for one, so this waits longer than that)
+  for (let i = 0; i < 140; i++) { const s = await log(p); if (s[0].e.filter(x => x[0] === 'h').length >= hands) break; await sleep(500); }
   const { s, club } = await p.evaluate(async () => { const m = await import('./js/session-log.js'), L = await import('./js/ledger.js'), C = await import('./js/club-post-leaks.js'); m.log().mark(); m.log().flush();
     const o = JSON.parse(localStorage.getItem('pc-club-v1')); return { s: m.parse(localStorage.getItem(m.KEY)).s, club: o.hands.map(h => ({ t: h.t, late: h.decisions.map(d => [d.street, d.early ? 'early' : '', d.lateGraded ? 'late' : '', d.auto ? 'auto' : '', d.br ? d.br.lossBB : null]), d: h.decisions.filter(d => L.isClubGraded(d) && !d.auto).map(d => !C.isMistake(d)) })) }; });
   const H = s[0].e.filter(x => x[0] === 'h');

@@ -9,7 +9,9 @@ Delivered from the game design library (`~/Projects/game-design`), which uses Po
 
 ## Start here (Claude's shortlist of 133, 2026-12-25)
 
-**Status 2026-12-25:** the "Log first" group is built (v179, gauge `tools/score/v25-session`), except GD-04 and GD-80. "Fix or audit" is next.
+**Status 2026-12-25:** the "Log first" group is built (v179, gauge `tools/score/v25-session`), except GD-04 and GD-80.
+
+**Status 2026-12-26 (v180):** built: GD-19, 21, 25, 26, 27, 49, 71, 83. Kept as is: GD-13, GD-20. Waiting: GD-18 (gauge row S3), GD-37 (too little data), GD-72 (next swarm), GD-80 (quiet machine). Reasons in `SPEC.md`. Next: GD-66, GD-54, GD-106.
 
 **Log first. Cheap, changes nothing he sees, and most later rows need these numbers.**
 - GD-01 to GD-03: an enjoyment gauge beside rating and pull (continued play after the daily step, checked against easiness).

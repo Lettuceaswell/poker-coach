@@ -17,7 +17,7 @@ async function play(browser, origin, lane) {
   const fast = lane % 2 === 0, think = fast ? 300 : 2500, rng = mulberry32(SEED * 1000 + lane);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await ctx.addInitScript(seedScript(SEED * 7919 + lane)); await ctx.addInitScript(settingsScript({ speed: 'fast', table: 'clubwpt', seats: 8, coach: 'after', autoFold: false, orbitReview: false, calibration: false, sound: false }));
-  const p = await ctx.newPage(); p.setDefaultTimeout(4000); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(); p.setDefaultTimeout(4000); p.setDefaultNavigationTimeout(45000); /* page load on a busy machine is not what this measures */ const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(origin + '/'); await p.waitForSelector('#modeCash'); await p.click('#modeCash');
   const acts = [], ends = []; let hands = 0, last = 0, seenEnd = 0; const t0 = Date.now(), CAP = 200000;
   while (hands < each && Date.now() - t0 < CAP) {

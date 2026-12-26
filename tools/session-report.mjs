@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const pct = (a, b) => (b ? Math.round(100 * a / b) : null);
 const STOPS = ['home', 'set-end', 'hand-end'];
+export const FROM = 180;
 const day = (t) => new Date(t).toDateString();
 export function read(log, opens = []) {
   const S = log.s.filter(x => !x.cut), dec = (x) => x.e.filter(e => e[0] === 'd' || e[0] === 't'), ok = (e) => (e[0] === 'd' ? e[3] : e[2]);
@@ -51,6 +52,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const st = JSON.parse(fs.readFileSync(file)).stores, j = (k) => JSON.parse(st[k] || 'null');
   const log = j('pc-sess-v1');
   if (!log) { console.log('No session log in this profile yet: it starts with v179 and arrives with the next synced play.'); process.exit(0); }
-  const r = read(log, j('pc-opens-v1')?.t);
+  const kept = { ...log, s: log.s.filter(x => (x.av || 0) >= FROM) }; // the screens changed in v180 (claims.md, Rulings)
+  if (!kept.s.length) { console.log(`No sessions on v${FROM} or later yet (${log.s.length} older ones are left out).`); process.exit(0); }
+  const r = read(kept, j('pc-opens-v1')?.t);
   console.log(process.argv.includes('--json') ? JSON.stringify(r) : JSON.stringify(r, null, 1).replace(/[{}",]/g, '').replace(/\n\s*\n/g, '\n'));
 }

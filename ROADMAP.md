@@ -2,6 +2,19 @@
 
 Written 2026-12-10 (planning only, no build). This is the first file to read. It sits above `TODO.md` (the live Now / Next / Later list), `heal/` (the current build plan), `COMPARISON.md` (the solver scoreboard) and the frozen gauges in `tools/score/`. When they disagree, this file wins and the other one gets fixed.
 
+## The pillars: what this app is about (GD-71, 2026-12-26; Levi can strike or reword any line)
+Drawn only from Levi's own rules. A feature that fails a test, or does what the last column refuses, doesn't get built.
+
+| Pillar | The test | What we refuse |
+|---|---|---|
+| **The grade is the truth** | Would this number be the same if the cards had fallen the other way? | A softened grade; an answer the solver doesn't trust; the pot speaking louder than the play |
+| **Rewards mark learning** | Which right answer earned this? | Rewards for showing up, time spent, or luck |
+| **One next step** | From a cold open, is the next thing obvious? | A menu of equal choices; a next step when today is done |
+| **Plain at the bottom, true to the top** | Is the Stage 1 sentence still true at Stage 5? | A simplification he has to unlearn |
+| **It is poker on felt** | Does this look like a hand at his table? | Quiz cards; use during live play; typing in hands |
+
+Check (GD-72): in the next swarm or verify phase, three blind reviewers use the build for ten minutes and write down what it is about. A pillar fewer than two of them name isn't delivered yet.
+
 ## 1. The high score
 
 **The high score is Levi's Table Rating: one number that climbs as his decisions get better, the way a chess puzzle rating does.**

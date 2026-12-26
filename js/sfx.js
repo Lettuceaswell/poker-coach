@@ -48,7 +48,6 @@ export const SOUNDS = {
   tick: (c, k = 0) => { note(c, 880 + 440 * k, 0, 0.05, 0.035, 'triangle'); }, // the count-up: pitch climbs with the number
   land: (c) => { note(c, G5, 0, 0.22, 0.1); buzz(18); }, // the number lands
   pass: (c) => { [C5, E5, G5, C6].forEach((f, i) => note(c, f, i * 0.09, 0.3, 0.11)); note(c, E6, 0.4, 0.6, 0.09); buzz([30, 50, 70]); }, // passed a rival
-  down: (c) => { note(c, 392, 0, 0.18, 0.06); note(c, 330, 0.1, 0.26, 0.06); }, // a drop: quiet, never a buzz
 };
 export function play(name, ...a) { const c = ac(); const f = SOUNDS[name]; if (!c || !f) return false; try { f(c, ...a); return true; } catch { return false; } }
 /* Menu music (Levi's pick 2026-12-25: take 2a, "Jewel Bass", made locally with ACE-Step; tools/music/README.md).

@@ -13,6 +13,8 @@ L.mark(); L.flush(); const wv = store().s[0].e.find(e => e[0] === 'w');
 ok(wv[3] === 12, `time with the app hidden is not reading time (12 s, got ${wv[3]})`);
 L = mk(); t += 60e3; L.active(); L.flush(); ok(store().s.length === 1, 'a reload inside 5 minutes carries the session on');
 t += 6 * 60e3; L.active(); L.flush(); ok(store().s.length === 2, '5 quiet minutes start a new session');
+{ const keep = localStorage.getItem(SL.KEY), n = store().s.length; localStorage.setItem(SL.KEY, keep); const U = SL.create({ now: () => t + 1e3, dev: 'iPhone', av: 181, where: () => ({ ...w }) }); U.active(); U.flush();
+  ok(store().s.length === n + 1 && store().s.at(-1).av === 181, 'an app update starts a new session, stamped with its version'); localStorage.setItem(SL.KEY, keep); }
 L.hand({ judged: [], net: -1, t: 1 }); L.hand({ judged: [{ ok: false, loss: 3, leak: 'x', ms: 900 }], net: 8, t: 2 }); L.hand({ judged: [{ ok: true, loss: 0, leak: 'x', ms: 900 }, { ok: false, loss: 4, leak: 'x', ms: 900 }], net: -8, t: 3 });
 L.tap('act', 70); L.tap('act', 250); L.unit('today', true, 11, 9); L.drill({ src: 'drills', ok: true, loss: 0, leak: 'club-post-light-call', first: true, id: 6 }); L.flush();
 const R = read(store());

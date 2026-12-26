@@ -689,19 +689,24 @@ export function handRecap(steps, netBB) {
     const first = miss[0] || unpriced[0], tot = miss.reduce((a, s) => a + s.lossBB, 0), more = bad.length + sMiss.length - 1;
     const plain = unpriced.length ? `${miss.length ? 'Also a mistake, with no BB price' : `Mistake${unpriced.length > 1 ? 's' : ''} with no BB price`}: ${list(unpriced.map(name))}.` : '';
     return {
+      miss: true,
       short: miss.length ? `Mistake: ${name(first)} −${b1(first.lossBB)} BB avg${more ? ` +${more}` : ''}` : `Mistake: ${name(first)}${more ? ` +${more}` : ', no BB price'}`,
       long: [miss.length ? `The choices that cost you: ${miss.map(s => `${name(s)} (about ${b1(s.lossBB)} BB ${ON_AVG})`).join(', ')}.${miss.length > 1 ? ` The first mistake was the ${name(first)}.` : ''} Together about ${b1(tot)} BB ${ON_AVG}${open.length || unpriced.length || !lost ? '.' : '; the rest was the cards.'}` : '', plain, tail].filter(Boolean).join(' '),
     };
   }
   if (sMiss.length) {
     const s = pick(sMiss), j = s.side, more = sMiss.length > 1 ? ` +${sMiss.length - 1}` : '';
-    return { short: j.kind === 'price' ? `${cap(j.say)} ${s.street}: you win ${pcE(j.eq)}, need ${pcE(j.need)}${more}` : `${cap(s.street)} ${s.act}: calling was better${more}`, long: tail };
+    return { miss: true, short: j.kind === 'price' ? `${cap(j.say)} ${s.street}: you win ${pcE(j.eq)}, need ${pcE(j.need)}${more}` : `${cap(s.street)} ${s.act}: calling was better${more}`, long: tail };
   }
+  // GD-19/GD-21 (2026-12-25): a hand he won is judged like one he lost: every choice graded and none a mistake = right. `right` (the loud
+  // line and the sound) needs a choice after the flop: folding junk before it is not worth a cheer
+  const right = all.some(s => s.street !== 'preflop');
+  if (!lost && all.length && !open.length) return { short: 'Played it right', long: 'Every choice you made this hand was graded, and none was a mistake.', right };
+  if (pend.length) return { short: `Still checking your ${name(pick(pend))}`, long: tail }; // on a won hand too: the pot must not speak first
   if (!lost || !all.length) return { short: '', long: '' };
-  if (pend.length) return { short: `Still checking your ${name(pick(pend))}`, long: tail };
   if (none.length) return { short: `Can't judge your ${name(pick(none))}`, long: tail };
   if (sOk.length) return { short: `${cap(name(pick(sOk)))}: ${pick(sOk).side.kind === 'price' ? (pick(sOk).side.verdict === 'close' ? 'close to the price' : 'fine by the price') : 'looks fine'}`, long: tail };
-  return { short: 'No mistakes: the cards', long: 'Every choice you made this hand was graded, and none was a mistake: the loss was the cards, not your play.' };
+  return { short: 'Played it right. The cards lost it', long: 'Every choice you made this hand was graded, and none was a mistake: the loss was the cards, not your play.', right };
 }
 // ---- B-161: the orbit's worst priced decision. records: [{h, d, i}] -> the one with the biggest BB loss on the one scale
 export function worstStep(items, lossOf) {
