@@ -35,7 +35,7 @@ import { scoreHands } from './eval7.js';
 import { POSITIONS } from '../preflop-tree.js';
 import { reasonFor } from '../reason.js';
 import { focusRead, ALT_READ, NAMES } from '../decider.js';
-import { classify, STRENGTH_KEYS, strengthLabel } from '../handclass.js';
+import { classify, legacyClassOf, STRENGTH_KEYS, strengthLabel } from '../handclass.js';
 
 export const ARCH = ['reg', 'casual', 'fish', 'bigfish', 'maniac', 'nit']; // same order as bots.js CLUB_PERSONAS (nit: real-pool retune 2026-12-11)
 const SIMS = 160; // decide()'s equity sample count
@@ -939,6 +939,7 @@ function evalTree(ctx, wd, sc, st, R) {
 }
 
 // ---------------------------------------------------------------- flop/turn rollouts (hero later = heroLook, one step ahead)
+const CONTINUATION_RULE = 'After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.';
 const CONTINUATION_ROLL = 'After this choice I assume you keep playing well: each time it is your turn again, you take the play worth the most (fold, call, check, or a small, medium or big bet or raise) against the hands that would have played this way. Their moves are drawn from our model of how this table plays.';
 const CONTINUATION_RIVER_CUT = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold. With this many players I shorten it: once someone bets, the others only call or fold.';
 const CONTINUATION_RIVER = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.';
@@ -1051,6 +1052,10 @@ function heroHeuristic(ctx, w, st, agg) {
 // beside them. Now: (1) the pseudo hands are re-weighted by the bots' own chance of each action taken since (the same formulas as the read at the
 // root; one-opponent win chance to the power of the opponents, for speed); (2) every option (fold, call, check, a third / two thirds / full pot,
 // 2.5x, all-in when short) is priced against those hands: each opponent folds or continues by the model, then the hand is shown down.
+// Only where it was measured: one-pair hands (gauge v24: 'strong' and 'medium'). With a very strong hand or with air and several players in, it says to
+// check more than the sourced claims do (M1, M4, C5), most likely because the bots bet too often when checked to; those keep the fixed rule until
+// that is measured. opts.lookAll: every hand (tools only).
+export const lookScope = (spot) => { const c = legacyClassOf(spot.hero, spot.board); return c === 'strong' || c === 'medium'; };
 const LOOK_BETS = [0.33, 0.66, 1];
 // per board: which pseudo hands fit it, their one-opponent win chance (filled when asked) and who wins at the end (a turn or flop board is run out
 // from the fixed shuffled deck). Kept for the whole answer.
@@ -1179,7 +1184,7 @@ function prepare(spot, opts, pool) {
   // opts.postSpot (Reasons v2 facts, the 'players' counterfactual): the posterior is read from the full spot, so removing the other
   // callers leaves the bettor's read and hands exactly as they were; only the betting state uses spot.live
   const { post, marg, trace } = makePosterior(opts.postSpot || spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
-  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), lookCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation, oldRule: !!(opts.oldRule || opts.oldContinuation) }; // oldRule: his later streets on the pre-v24 fixed rule (comparisons only)
+  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), lookCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation, oldRule: !!(opts.oldRule || opts.oldContinuation || (!toy && !opts.lookAll && !lookScope(spot))) }; // oldRule: his later streets on the pre-v24 fixed rule
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
 }
@@ -1525,7 +1530,7 @@ function* answerGen(spot, opts) {
   }
   const win = toy ? null : winInfo(ctx, spot, seedFor(spot, opts, pool));
   const res = { street: spot.street, nPlayers: spot.live.length, options: out.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi, n: o.n })),
-    pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? (cut ? CONTINUATION_RIVER_CUT : CONTINUATION_RIVER) : CONTINUATION_ROLL,
+    pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? (cut ? CONTINUATION_RIVER_CUT : CONTINUATION_RIVER) : ctx.oldRule ? CONTINUATION_RULE : CONTINUATION_ROLL,
     posterior: ctx.marg, reads, reason: null, robust, model: MODEL, ms: 0,
     provenance: 'model', // B-223/B-260: solved | early | model | rule
     readSensitive, sensitivity, // B-256

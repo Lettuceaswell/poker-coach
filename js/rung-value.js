@@ -2,7 +2,7 @@
 // BB per 100 spots (vs this table, the pool model) and its 95% range per priced ClubWPT rung; unproven = the range reaches 0.
 // D16: RUNG_MODEL = the model stamp of that file (the Ladder hides values from another model; the home ranking keeps using these
 // until the re-price, because hiding them would drop every top leak; tools/heal/data-invariant-test.js fails on it).
-export const RUNG_MODEL = "clubwpt-5759af6b8db0d7cb";
+export const RUNG_MODEL = "clubwpt-5859b0fe07c8ce44";
 export const RUNG_VALUE = {
  "club-post-fold-river": {
   "bb": 2390.7,

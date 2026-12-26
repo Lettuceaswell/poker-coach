@@ -34,3 +34,14 @@ Ships only if all five hold. Thresholds are never edited after this commit.
 
 Still visible: about 1 BB of "it looked best" on the pick itself (`said` minus `fresh`), largest for multiway raises (2.3).
 Raw runs: `runs/*.jsonl.gz` (gunzip, then `diag.mjs report`).
+
+## Scope decision (2026-12-26, after the bars, before shipping): one-pair hands only
+The re-priced data failed two older sourced gates the bars above did not cover: with a set and three or more players in, the new rule checks the flop
+11 of 12 times (v10-mw M1) and the turn against two regulars 12 of 12 (M4), and air no longer bets less multiway than heads-up (C5). Against our bots
+trapping may really pay that much; against people the sources say bet. The suspect is the bots' betting when checked to (`bluff` 0.3 on the flop and
+turn, an assumption band). So the new rule prices only what was measured here, `strong` and `medium` hands (`lookScope`); very strong hands and air
+keep the fixed rule. P1, P2, P4 and P5 were measured on exactly those hands and stand; P3 is run again on the scoped engine (seed 43).
+
+**P3 on the scoped engine (30,000 hands, seed 43, 1,022 played differently): +11.5 +-8.9 BB per 100 hands (2 SE).** Better, not only "not worse". It is
+one seed, against our bots.
+Stored answers after the merge: 44 of about 2,060 changed kind (23 drills, 18 check-up spots, 3 items); 8 spots dropped. Full suite 52 of 52.

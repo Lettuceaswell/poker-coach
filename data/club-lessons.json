@@ -1,7 +1,7 @@
 {
  "v": 1,
  "method": "Seeded paired simulation. Engine: js/engine.js, 8 seats, 100 BB, 5% rake capped at 6 BB. Opponents: real pool bots (js/bots.js CLUB_PERSONAS drawn by CLUB_WEIGHTS, fresh table every hand). Hero: a reg bot that follows the lesson rule or makes the common mistake in the lesson spot, same seeded deck and bot random stream. bbPer100 = mean (rule - mistake) hero BB over hands where the spot arose, x100; ci95 = 1.96*sd/sqrt(n) on the paired differences; n = spots.",
- "model": "clubwpt-5759af6b8db0d7cb",
+ "model": "clubwpt-5859b0fe07c8ce44",
  "modelNote": "vs this table (pool model, tools/score/v7/POOL.md); the pool bots are assumptions, not measurements of his table",
  "handsPerLesson": 60000,
  "lessons": [

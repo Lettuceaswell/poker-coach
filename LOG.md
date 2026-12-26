@@ -4,6 +4,15 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-26 One-pair answers fixed: the coach was too keen to raise (ROADMAP A Truth; CACHE v181, gauge v24-onepair)
+- **What was wrong:** to price a call or a check, the engine played his later streets by a fixed rule that plays badly. So calls and checks were priced too low, and bets and raises looked too good beside them. Heads-up one-pair raises: the coach said +5.0 BB, they earned +1.8.
+- **Fix** (`js/postflop/poolbr.js`): with one pair on the flop or turn, the rollout now picks each later play by a one-step look-ahead (`heroLook`). Very strong hands, air and the river keep the old rule (`lookScope`).
+- **Number moved:** said minus earned on one-pair spots, +1.7 -> **-0.7 BB**. Whole hands on the new picks against the old, 30,000 hands: **+11.5 +-8.9 BB per 100** (our bots, one seed). It draws 77% as many samples heads-up, the same multiway.
+- **Data:** `PRICE_VERSION` 2; one-pair flop/turn spots re-priced, the rest kept (`tools/reprice-v24.sh`, `tools/merge-v24.mjs`). 44 stored answers changed, 8 spots dropped.
+- **His record:** `js/regrade.js` re-checks his old one-pair flop/turn grades in the background, so some red marks can go and some can appear.
+- **Why not every hand:** applied to all hands it checks sets multiway (v10-mw M1, M4 fail) and C5 fails. The sources say bet there; see DECISIONS D35.
+- Test: `node tools/score/v24-onepair/diag.mjs`, `node tools/score/v24-onepair/hands.mjs --hands 30000 --seed 43`; full suite 52 of 52.
+
 ## 2026-12-26 The hand ends on how he played it, a streak that forgives, and a finished day (ROADMAP B + F; CACHE v180)
 - **Hand end** (`handRecap` in `js/reason.js`, `recapLineHTML` in `js/app.js`): the verdict leads, red for a mistake and green for "Played it right", the same size on a won hand as a lost one. Pot, net and the winner's chip are plain. A won hand with a grade still coming now says "Still checking" (it said nothing).
 - **Streak** (`streakDays`, `weekDays` in `js/drill-coach.js`): two missed days a week are free; a gap reads "New week", not 0.

@@ -3,7 +3,7 @@
 // hand record (js/rebuild-spot.js), priced once with the pooled answer in the background, and its grade, sentence, leak and cost
 // are written back (club-post.js rebook). Balanced preflop grades are never touched.
 //   rec.rg = 1  checked with the pooled answer    rec.rg = 2  can't be rebuilt, or the engine failed twice: the old mark stays
-//   rec.pv = the engine's PRICE_VERSION that graded it (club-post.js enrich). A flop or turn grade from an older one is checked again
+//   rec.pv = the engine's PRICE_VERSION that graded it (club-post.js enrich). A flop or turn grade with one pair from an older one is checked again
 //     (gauge v24-onepair: the engine before 2 priced his calls and checks too low). River pricing has not changed since v169.
 //   pc-regrade-v1 {v:1, pv, n, off, on, bb, told}     n checked, off / on = Mistake marks taken off / put on, bb = BB of the ones taken off
 // writeTable() is the one place a graded table answer is written on a decision (the late live grade in app.js uses it too).
@@ -36,7 +36,7 @@ export function writeTable(rec, r, g, spot, ctx) {
 
 const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1 && (o.pv || 1) === PRICE_VERSION) return o; } catch { /* fresh */ } return { v: 1, pv: PRICE_VERSION, n: 0, off: 0, on: 0, bb: 0, told: false }; };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ } };
-const older = (d) => (d.street === 'flop' || d.street === 'turn') && (d.pv || 1) < PRICE_VERSION;
+const older = (d) => (d.street === 'flop' || d.street === 'turn') && (d.hclass === 'strong' || d.hclass === 'medium') && (d.pv || 1) < PRICE_VERSION;
 const needs = (h, d) => d.rg !== 2 && (((h.t || 0) < POOLED_AT && !d.rg) || older(d)) && d.street !== 'preflop' && d.answerKind === 'table' && !!(d.br && d.br.chosen && d.br.pick);
 const stored = () => { const c = CLUB.load(); return [...(c.hands || []), ...(c.pinned || [])]; };
 export const waiting = () => stored().reduce((n, h) => n + (h.decisions || []).filter(d => needs(h, d)).length, 0);
