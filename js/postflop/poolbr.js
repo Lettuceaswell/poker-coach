@@ -1046,18 +1046,90 @@ function heroHeuristic(ctx, w, st, agg) {
   const adj = eq - (st.heroAgg ? 0.04 : 0); // later raises already move eq (heroView); a small extra margin after his own bet is raised
   return { type: adj > po + 0.02 ? 'call' : 'fold' };
 }
+// Gauge v24-onepair (2026-12-25): his later decisions look one step ahead. The fixed rule above never raised a bet and re-read their hands by a
+// rank shortcut, so after a call or a check he won up to 10 BB less than the coach's own later picks do, and every bet or raise looked too good
+// beside them. Now: (1) the pseudo hands are re-weighted by the bots' own chance of each action taken since (the same formulas as the read at the
+// root; one-opponent win chance to the power of the opponents, for speed); (2) every option (fold, call, check, a third / two thirds / full pot,
+// 2.5x, all-in when short) is priced against those hands: each opponent folds or continues by the model, then the hand is shown down.
+const LOOK_BETS = [0.33, 0.66, 1];
+// per board: which pseudo hands fit it, their one-opponent win chance (filled when asked) and who wins at the end (a turn or flop board is run out
+// from the fixed shuffled deck). Kept for the whole answer.
+function lookBoard(ctx, b) {
+  const key = boardKey(b); let t = ctx.lookCache.get(key); if (t) return t;
+  const { m, h } = ctx.st, P = ctx.pseudo, hero = ctx.spot.hero, bs = new Set([...b, ...hero]), need = 5 - b.length, deck = ctx.fillDeck;
+  t = { ok: new Uint8Array(P.length), win: new Float32Array(P.length * m), E: new Float32Array(P.length * m).fill(-1) };
+  let mine = need ? 0 : evalHand([hero[0], hero[1], ...b]);
+  for (let k = 0; k < P.length; k++) {
+    const pw = P[k]; let ok = 1; for (let j = 0; j < m; j++) if (j !== h && (bs.has(pw.c1[j]) || bs.has(pw.c2[j]))) { ok = 0; break; }
+    if (!ok) continue; t.ok[k] = 1;
+    let full = b;
+    if (need) { full = b.slice(); for (let q = 0, off = (k * 7) % deck.length; q < deck.length && full.length < 5; q++) { const c = deck[(off + q) % deck.length]; let used = bs.has(c); for (let j = 0; j < m && !used; j++) if (j !== h && (pw.c1[j] === c || pw.c2[j] === c)) used = true; if (!used) full.push(c); }
+      mine = evalHand([hero[0], hero[1], ...full]); }
+    for (let j = 0; j < m; j++) if (j !== h) { const x = evalHand([pw.c1[j], pw.c2[j], ...full]); t.win[k * m + j] = x > mine ? 0 : x === mine ? 0.5 : 1; }
+  }
+  cacheSet(ctx.lookCache, key, t, 4000); return t;
+}
+const lookE = (ctx, t, b, k, j, n) => { const i = k * ctx.st.m + j; let e = t.E[i]; if (e < 0) e = t.E[i] = equityVsRandom(b, 1, ctx.pseudo[k].c1[j], ctx.pseudo[k].c2[j]); return n === 1 ? e : Math.pow(e, n); };
+// modelDist's chances of raise / call or check / fold, with a normal curve in place of its sums (the look-ahead asks thousands of times)
+function lookAct(P, E, v) {
+  const sd = Math.sqrt(E * (1 - E) / SIMS + P.noise * P.noise / 12) || 1e-9, over = (t) => Phi((E - t) / sd), base = 1 / (v.opps + 1);
+  if (v.canCheck) { if (!v.canRaise) return [0, 1, 0]; const pV = over(base + 0.25 * (1 - base)), c = Math.min(1, 0.45 + P.aggr * 0.5), bl = Math.min(1, bluffOf(P, v.street)), r = pV * Math.max(c, bl) + (1 - pV) * bl; return [r, 1 - r, 0]; }
+  const riv = v.street === 'river', raiseT = Math.max(base + 0.5 * (1 - base), riv && P.rraise != null ? P.rraise : 0), raiseOK = v.canRaise && v.rc < 4;
+  const cT = (v.toCall / (v.pot + v.toCall) + (riv && P.fcutR != null ? P.fcutR : v.street !== 'flop' && P.fcutL != null ? P.fcutL : (P.fcut || 0))) / P.stick, w = callExp(P, v.opps), cTe = w === 1 || cT <= 0 ? cT : Math.pow(cT, 1 / w);
+  const pR = raiseOK ? P.aggr * over(raiseT) : 0, pC = Math.max(0, over(cTe) - (raiseOK ? P.aggr * over(Math.max(raiseT, cTe)) : 0)), q0 = Math.max(0, 1 - pR - pC), pB = v.canRaise && v.rc < 3 ? q0 * raiseBluffOf(P, v.street) : 0;
+  return [pR + pB, pC, q0 - pB];
+}
+function lookHands(ctx, w, st, obs) { // the pseudo hands still possible, weighted by the bots' chance of what they did since
+  const b = boardOf(ctx, w, st), { m, h } = st, P = ctx.pseudo, now = lookBoard(ctx, b), opp = []; for (let j = 0; j < m; j++) if (j !== h && !st.folded[j]) opp.push(j);
+  const seen = obs.filter(o => !st.folded[o.pos]).map(o => { const bd = b.length === o.len ? b : b.slice(0, o.len); return { o, bd, t: b.length === o.len ? now : lookBoard(ctx, bd) }; });
+  const hands = []; let tw = 0;
+  for (let k = 0; k < P.length; k++) {
+    if (!now.ok[k]) continue; let wt = 1;
+    for (const { o, bd, t } of seen) { const a = lookAct(ctx.params[ARCH[P[k].arch[o.pos]]], lookE(ctx, t, bd, k, o.pos, o.v.opps), o.v); wt *= LIK_FLOOR(o.type === 'raise' ? a[0] : a[1]); }
+    hands.push({ k, wt }); tw += wt;
+  }
+  return { b, now, opp, hands: hands.filter(x => (x.wt /= tw) > 0.004) };
+}
+function heroLook(ctx, w, st, obs) {
+  const L = legalAt(st, st.h), pot = totalPot(st), h = st.h, m = st.m, { b, now, opp, hands } = lookHands(ctx, w, st, obs);
+  if (!hands.length) return { type: L.canCheck ? 'check' : 'fold' };
+  const rk = (x) => (ctx.rake ? Math.min(ctx.rake.pct * x, ctx.rake.capBB * st.bb) : 0);
+  let share = 0; for (const x of hands) { let p = x.wt; for (const j of opp) p *= now.win[x.k * m + j]; share += p; }
+  let best = L.canCheck ? { type: 'check' } : { type: 'fold' }, top = L.canCheck ? share * (pot - rk(pot)) : 0;
+  if (!L.canCheck) { const v = share * (pot + L.toCall - rk(pot + L.toCall)) - L.toCall; if (v > top) { top = v; best = { type: 'call' }; } }
+  if (!L.canRaise) return best;
+  const tos = new Set(), add = (t) => tos.add(Math.max(L.minTo, Math.min(L.maxTo, roundTo(t, st.sb))));
+  if (L.canCheck) for (const f of LOOK_BETS) add(pot * f); else add(st.cb * 2.5);
+  if (L.maxTo <= pot * 1.5) add(L.maxTo);
+  const n = opp.length;
+  for (const to of tos) {
+    const put = to - st.bets[h]; let ev = 0;
+    for (const x of hands) {
+      const pw = ctx.pseudo[x.k]; let win = 1, more = 0;
+      for (let i = 0; i < n; i++) { const j = opp[i], due = Math.min(to - st.bets[j], st.stk[j]); let f = 0;
+        const wj = now.win[x.k * m + j];
+        if (!st.allin[j] && due > 0) f = lookAct(ctx.params[ARCH[pw.arch[j]]], lookE(ctx, now, b, x.k, j, n), { canCheck: false, toCall: due, pot: pot + put, rc: st.rc + 1, canRaise: st.stk[j] > due, opps: n, street: st.street })[2];
+        const s = f + (1 - f) * wj;
+        more = more * s + win * (1 - f) * wj * due; win *= s; }
+      ev += x.wt * (win * (pot - rk(pot + put)) + more - (1 - win) * put);
+    }
+    if (ev > top) { top = ev; best = { type: 'raise', to }; }
+  }
+  return best;
+}
 function playOut(ctx, w, st0, first, rng) {
   let st = actAt(st0, st0.h, first.type, first.to);
   let guard = 0;
-  const agg = [];
+  const agg = [], obs = [], look = !ctx.policy && !ctx.toy && !ctx.oldRule;
   while (!st.term && guard++ < 60) {
     const pos = st.toAct;
-    if (pos === st.h) { const a = heroHeuristic(ctx, w, st, agg); st = actAt(st, pos, a.type, a.to); continue; }
+    if (pos === st.h) { const a = look ? heroLook(ctx, w, st, obs) : heroHeuristic(ctx, w, st, agg); st = actAt(st, pos, a.type, a.to); continue; }
     const L = legalAt(st, pos);
     const ent = [...worldDist(ctx, st, pos, w, L).values()];
     let u = rng(), pick = ent[ent.length - 1];
     for (const e of ent) { u -= e.p; if (u < 0) { pick = e; break; } }
-    if (pick.type === 'raise') agg.push({ pos, kind: L.canCheck ? 'bet' : 'raise', len: STREET_IDX[st.street] + 2 });
+    if (look) { if (pick.type !== 'fold') obs.push({ pos, type: pick.type, len: STREET_IDX[st.street] + 2, v: { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps: liveCount(st) - 1, street: st.street } }); }
+    else if (pick.type === 'raise') agg.push({ pos, kind: L.canCheck ? 'bet' : 'raise', len: STREET_IDX[st.street] + 2 });
     st = actAt(st, pos, pick.type, pick.to);
   }
   const b = ctx.board0.concat(w.runout);
@@ -1107,7 +1179,7 @@ function prepare(spot, opts, pool) {
   // opts.postSpot (Reasons v2 facts, the 'players' counterfactual): the posterior is read from the full spot, so removing the other
   // callers leaves the bettor's read and hands exactly as they were; only the betting state uses spot.live
   const { post, marg, trace } = makePosterior(opts.postSpot || spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
-  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation };
+  const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), lookCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation, oldRule: !!(opts.oldRule || opts.oldContinuation) }; // oldRule: his later streets on the pre-v24 fixed rule (comparisons only)
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
 }
@@ -1841,4 +1913,4 @@ export function posteriorSummary(spot, { pool = 'clubwpt' } = {}) {
   return out;
 }
 // tools only (tools/score/v24-onepair/diag.mjs): the pieces of one rollout, so each step can be swapped for the truth
-export const _parts = { prepare, seedCtx, actAt, playOut, heroHeuristic, seedFor };
+export const _parts = { prepare, seedCtx, actAt, playOut, heroHeuristic, heroLook, lookAct, legalAt, totalPot, liveCount, seedFor };

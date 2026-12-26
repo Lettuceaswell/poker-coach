@@ -1,0 +1,17 @@
+// P3 (claims.md): whole hands, seat 0 on the coach's pick after the flop, new later-street rule against the old one; same cards, same bot dice until
+// the picks differ.   node hands.mjs --hands 20000 --seed 41 [--workers 13]        P4: node hands.mjs --speed [--old]
+import { fork } from 'child_process'; import { fileURLToPath } from 'url';
+import { Game } from '../../../js/engine.js'; import { makeBot, decide } from '../../../js/bots.js'; import { spotFromGame, brAnswer } from '../../../js/postflop/poolbr.js';
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
+const rngOf = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const LITE = { pool: 'clubwpt', robust: false, sensitivity: false, flips: false };
+const deal = (seed) => { const rng = rngOf(seed), g = new Game({ sb: 5, bb: 10, rng, rake: { pct: 0.05, capBB: 6 } }), t = new Set(); for (let i = 0; i < 8; i++) g.addPlayer({ ...makeBot(t, rng, { pool: 'clubwpt' }), ...(i ? {} : { persona: 'reg' }), stack: 1000, isHero: i === 0 }); g.startHand(); g.rng = rng; return g; };
+function play(seed, oldRule) { const g = deal(seed); let n = 0, log = '';
+  while (!g.handOver) { const s = g.toAct; if (s !== 0 || g.street === 'preflop') { const d = decide(g, s, g.rng); g.act(d.type, d.to); continue; }
+    const k = brAnswer(spotFromGame(g, 0), { ...LITE, seed: seed * 7 + ++n, samples: 400, oldRule }).pick, [t, to] = k.split(':'); log += g.street[0] + k + ' '; if (t === 'bet' || t === 'raise') g.act('raise', Math.round(+to * 10)); else g.act(t); }
+  return { v: (g.players[0].stack - 1000) / 10, log }; }
+if (process.argv.includes('--speed')) { const old = process.argv.includes('--old'), S = []; for (let h = 0; S.length < 60; h++) { const g = deal(5550000 + h); while (!g.handOver) { if (g.toAct === 0 && (g.street === 'flop' || g.street === 'turn')) S.push(spotFromGame(g, 0)); const d = decide(g, g.toAct, g.rng); g.act(d.type, d.to); } }
+  const T = {}; for (const sp of S) { const r = brAnswer(sp, { ...LITE, seed: 5, timeBudgetMs: 450, draws: 6, oldRule: old }); (T[sp.live.length > 2 ? 'mw' : 'hu'] ||= []).push(r.options[0].n); } for (const k in T) { T[k].sort((a, b) => a - b); console.log(old ? 'old' : 'new', k, 'median worlds', T[k][T[k].length >> 1], 'lowest', T[k][0], 'spots', T[k].length); } }
+else if (process.argv[2] === 'worker') process.on('message', ({ from, n }) => { const o = []; for (let i = 0; i < n; i++) { const a = play(from + i, true), b = play(from + i, false); o.push([b.v - a.v, +(a.log !== b.log)]); } process.send(o); });
+else { const N = +arg('hands', 20000), base = +arg('seed', 41) * 1e6, D = []; let k = 0, x = 0; await Promise.all(Array.from({ length: +arg('workers', 13) }, () => new Promise((res) => { const w = fork(fileURLToPath(import.meta.url), ['worker']), go = () => { if (k >= N) { w.kill(); return res(); } w.send({ from: base + k, n: 25 }); k += 25; }; w.on('message', (o) => { for (const [d, c] of o) { D.push(d); x += c; } go(); }); go(); })));
+  const m = D.reduce((a, b) => a + b, 0) / D.length, se = Math.sqrt(D.reduce((a, b) => a + (b - m) ** 2, 0) / D.length / D.length); console.log(`${D.length} hands, ${x} played differently: new minus old ${(100 * m).toFixed(1)} +-${(200 * se).toFixed(1)} BB per 100 hands (2 SE)`); }
