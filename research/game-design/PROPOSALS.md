@@ -452,3 +452,169 @@ What the files show the app has today: a North Star sentence and hard rules in `
 - Measure: pillar changes per quarter (expect few); P2 match count before and after each change.
 - Size: small. Kind: NEW (process).
 - Already there?: dated owner rulings are recorded throughout `CLAUDE.md` and `ROADMAP.md`. A rule tied to a pillar sheet: not applicable until P1.
+
+### Game feel for card and table games (from `concepts/game-feel-for-card-and-table-games.md`)
+**Proposal (Claude's, for the owner to decide).** Not repeated here: the proposals already in `consults/2026-12-25-poker-coach.md` (grade gets the big animation and cards the small one, odds stated before cards, trend and band, the four-cell log, three gauges). What the app has today is read from `SPEC.md`, `ROADMAP.md`, `js/sfx.js` and a keyword search of `js/` and `index.html`; I did not run the app.
+
+#### GD-79. A latency log with a 100 ms budget
+- What: Record input-to-next-paint for every action with the Event Timing API (threshold lowered to 16 ms), tagged by action type (fold, call, size change, commit, next hand, open Why). Show p75 and worst per type on the management console. Treat any type with p75 over 100 ms as a defect and over 200 ms as a blocker.
+- Why: G3 (strong for the bands), 6.F6 (strong).
+- Moves: F (the frictionless face), and it guards D's "2.0 s speed gate" from leaking into taps.
+- Measure: p75 per action type per week from the local log; once, a 240 fps phone video of ten folds as the outside check.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: `performance.now` is used in solver and console code; I found no per-tap latency log.
+
+#### GD-80. An animation ledger: seconds per 100 decisions
+- What: Give every animation a row: name, duration, how often it fires per 100 decisions, and a tag "information" or "ceremony". Sum to "seconds of animation per 100 decisions" and "seconds of blocked input per 100 decisions". Log taps that land while input is blocked.
+- Why: 6.F7 (strong for UI), G11 (medium).
+- Moves: F.
+- Measure: the two totals per release; blocked taps per session trending to zero.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: a Speed setting exists in Settings (`data-key="speed"`, values include Relaxed and a normal step); what it scales is unknown.
+
+#### GD-81. Sizing log, and presets kept as the first-class path
+- What: For every bet or raise log the method (preset chip, drag onto felt, typed), time from opening the sheet to commit, and the number of value changes before commit. Keep presets and Min/All-in as the primary path; treat any slider as rough-sizing only, with the value shown above the finger.
+- Why: G6 (strong that sliders miss exact values: 13.4% exact, 3.7 s), G14 (weak).
+- Moves: F; feeds A indirectly, because a mis-sized bet is graded as a decision.
+- Measure: median corrections per sizing by method; share of sizings with 2 or more corrections.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: presets 33/50/75/Pot with Min and All-in always offered, a raise sheet above the keyboard, and the approved I-424 (drag any size chip onto the felt to commit). A range input exists in `index.html`; whether it is the bet control is unknown.
+
+#### GD-82. Forgiveness for the drag-to-bet gesture, and a slip tag
+- What: Apply platform constants to I-424: no drag starts until the finger has moved 8 dp; releasing back on the chip tray or outside the felt cancels; the felt drop zone is wider than it looks; the pressed state shows within one frame and holds at least 64 ms. Separately, add a one-tap "that was a slip" tag on a graded decision. The tag never changes the grade or the rating; it only counts.
+- Why: G4 (strong), G8 (medium), G14 (weak).
+- Moves: F.
+- Measure: cancels per 100 drags; slips per 1,000 decisions. If slips cluster on one control, that control is the fix.
+- Size: small. Kind: NEW (the gesture guard) and MEASURE FIRST (the tag).
+- Already there?: swipe-to-fold and I-424 are approved; no undo or slip record was found in `js/` or `SPEC.md`.
+
+#### GD-83. Success-only audit of every effect, with an occlusion check
+- What: List every sound, vibration and animation with its trigger. Two tests per row: does it ever fire on a non-success, and does anything drawn in the first 500 ms after a commit cover the grade chip or the BB number. Order effect sizes by how hard the earned event is (routine right answer smallest, first-ever fix of a named leak larger, stage exam pass largest).
+- Why: G1 (strong in its own setting), G16 (medium).
+- Moves: F.2; protects the rule "rewards only for real learning events".
+- Measure: count of effects that fired on a non-success (target 0); count of frames where the grade is covered (target 0), from the screenshot tools.
+- Size: small. Kind: FIX if any row fails, otherwise a standing check.
+- Already there?: `js/sfx.js` states "sound + haptics for earned beats only" and "small win = small sound; passing a rival = the one fanfare". The occlusion test is not there as far as I could see.
+
+#### GD-84. A light commit tick, separate from reward sounds
+- What: One short, low vibration and one quiet click at the instant a decision is committed, the same every time, before any grade. It confirms the input and carries no praise. It follows the Sound setting.
+- Why: G7 (medium: any haptic beat none, stronger did not help), 6.F10 (every interaction wants clear audio feedback), G1 (plain reliable feedback outscored loud unearned feedback).
+- Moves: F.
+- Measure: the "this version or the last one?" question after the release; PXI Ease of Control items before and after.
+- Size: small. Kind: NEW.
+- Already there?: haptics exist for earned beats only, with an iPhone workaround; a neutral commit tick was not found. It is an input acknowledgement, not a reward, so it sits outside the rewards rule; the owner may see it differently.
+
+#### GD-85. A staged grade reveal on exams and the weekly check-up only
+- What: On the decisions that count most (stage exam, weekly check-up), reveal the grade in two beats inside 1 second, skippable by a tap, in the manner of GGPoker's gating: off for everyday drills, on for the high-stakes set, never longer than the budget. Everyday decisions stay instant.
+- Why: G10 (weak to medium: opt-in, skippable, gated), 6.F15 (medium), 6.F7.
+- Moves: F, and B's exams.
+- Measure: skip rate of the reveal (if he taps through nearly every time, remove it); exam re-take rate unchanged.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: unknown how exam reveals differ from drill reveals today.
+
+#### GD-86. A top speed that removes ceremony and keeps information
+- What: Using P2's tags, define the fastest speed step as: ceremony animations at zero, information animations at their shortest readable form (chips to pot, board card appears). Log each speed change with its direction. Honour the system reduced-motion setting on every screen.
+- Why: G11 (medium), 6.F7 (strong).
+- Moves: F.
+- Measure: direction of his speed changes over a month; decisions per minute by speed step set against first-sight accuracy, to see that faster is not sloppier.
+- Size: small to medium. Kind: MEASURE FIRST.
+- Already there?: a Speed setting and `prefers-reduced-motion` handling exist in several files; coverage per animation is unknown.
+
+#### GD-87. Target size and spacing as written table rules
+- What: Add two rules to the table-rules checker: every tappable thing is at least 1 cm on its short side at phone scale (larger for the main action), with at least 2 mm between neighbours, and Fold is never adjacent to All-in without that gap.
+- Why: G5 (strong).
+- Moves: F.
+- Measure: rule breaks from the screenshot run (target 0); slips per 1,000 decisions from P4.
+- Size: small. Kind: FIX if the checker finds breaks, otherwise a standing rule.
+- Already there?: `tools/table-rules.js` holds layout rules (seats, chips, Min/All-in); whether a size rule exists is unknown.
+
+#### GD-88. Six feel items, asked once per release
+- What: The three PXI Ease of Control items and the three Audiovisual Appeal items (G15), 7-point, after a release that changed the table, beside the forced choice already proposed.
+- Why: G15 (strong as an instrument).
+- Moves: F gauge.
+- Measure: change in the two construct means across releases.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: the consult proposed PXI challenge and mastery items monthly; these six are not in it.
+
+### Feedback, clarity and explanation (from `concepts/feedback-clarity-and-explanation.md`)
+**Proposal (Claude's, for the owner to decide).** Not repeated here: what `consults/2026-12-25-poker-coach.md` already proposes (share of misses followed by opening the Why, the four-cell log, grade before cards) and what ROADMAP phase F already holds (F.1 feedback that stays, F.4 the saved Why). What the app has today is read from `SPEC.md`, `ROADMAP.md` and a keyword search of `js/`; I did not run the app. Nothing below changes a grade.
+
+#### GD-89. A read log for the Why: dwell against reading time, and re-miss by read or skimmed
+- What: For every graded decision store the reason's word count, whether each layer was opened, and how long it stayed up. Mark it "read" when time ≥ words ÷ 4 seconds. On the console show, per month: skim share on Mistakes, and the re-miss rate on the next first-sight meeting of the same spot type after read versus after skimmed.
+- Why: E7 (medium-strong: skimming went with lower gains), E1 (strong: explanation is where the effect is), Short version 8 (nobody publishes this).
+- Moves: C (the app steers him), with F.4.
+- Measure: the two re-miss rates and their gap. A gap near zero means the Why text is not doing work and should be rewritten before more is added.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: the Why sheet, its fixed order and a collapsed "More" exist; I found no open or dwell logging in `js/`.
+
+#### GD-90. A confidence tap on a sample, and sure-and-wrong spots come back first
+- What: On a sample of decisions (for example the warm-up, or one in five drills), take one tap of confidence with the action: sure, lean, unsure. A sure-and-wrong decision gets its Why opened by default and is scheduled to return within the week ahead of other misses.
+- Why: E5 (medium-strong: sure errors are corrected best, and return if the answer fades).
+- Moves: C; adds a row to B's measures.
+- Measure: correction rate at next meeting for sure-and-wrong against unsure-and-wrong; share of sure answers that were right (his calibration on decisions).
+- Size: medium. Kind: NEW.
+- Already there?: calibration training exists in the orbit review as 90% interval questions; sure / lean / unsure dots exist on the Why card for the coach's own confidence. A per-decision confidence from him was not found.
+
+#### GD-91. A second look after a gap: today's mistakes again at the end of the session
+- What: Keep the instant grade. Add a short closing strip that re-shows the session's one to three costliest Mistakes with their reason, at least 10 minutes after they happened, as a re-decision first and the reason second.
+- Why: E4 (medium: delayed 0.73 versus immediate 0.68; feedback versus none 0.70 versus 0.51), E14 (attempt first).
+- Moves: C; touches the consult's point about what he sees last.
+- Measure: next-day first-sight accuracy on those spot types against Mistakes that got no second look (alternate days).
+- Size: small to medium. Kind: MEASURE FIRST.
+- Already there?: hand replay and the orbit review exist; a timed end-of-session re-decision was not found. The approved "morning after" round may overlap; I did not read it.
+
+#### GD-92. "Say it back" on a sample of Mistakes
+- What: After the Why on some Mistakes, one prompt: "Next time?" He answers in a few words by voice or text, or skips. The line is stored and shown to him, above the coach's line, the next time that spot type appears in replay. It is never graded.
+- Why: E6 (medium-strong: self-explanation g = 0.55, and better than being told; pick-from-a-list was the weakest form, so no multiple choice), E7 (the hint authors' own suggestion).
+- Moves: C.
+- Measure: re-miss rate on spot types with a say-back against those without; skip rate (if he skips nearly all, drop it).
+- Size: medium. Kind: NEW. It adds a step, which pulls against "frictionless"; a sample and a skip keep the cost bounded.
+- Already there?: every graded decision carries a coach-written "Next time" line; nothing in his own words was found.
+
+#### GD-93. The one-read test, run on him once a month
+- What: Once a month, after a session, show one of that session's Mistakes with the board and action only and ask "what did I do wrong?". He answers in one line. A fixed reviewer rule scores whether it matches the stored reason. Keep the hit rate as a gauge row.
+- Why: E12 (the survey items do not test understanding of a single message), E11 (heuristics are opinion), E3.
+- Moves: F.7 ("what did I do wrong?" answered in one read) and the READING gauge, with the real player instead of a persona.
+- Measure: hit rate per month; misses name the Why texts to rewrite.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: persona reviewers answer this in the swarm and gauge runs; a version answered by him was not found.
+
+#### GD-94. One-tap definitions everywhere a graded decision is explained
+- What: Extend the glossary check to the Why sheet, the reveal sentence and the replay rows: a script scans rendered text for glossary words that are not tappable and for jargon missing from the glossary, and reports a count per screen.
+- Why: E11 (medium: context-sensitive help; no manual needed), 6.F24.
+- Moves: F; the READING gauge.
+- Measure: undefined-term count per screen (target 0); glossary taps per week as a sign of which words still cost him.
+- Size: small. Kind: FIX where the count is above zero.
+- Already there?: `js/glossary.js` is "the one meaning per word", with dotted tappable words on Home and the Leaks panel; coverage on the Why sheet and replay is unknown.
+
+#### GD-95. Log how hints are used
+- What: Wherever a hint exists, log whether it was opened before any attempt and how long it was up against its word count. Keep hints from ending in the answer on rated first-sight spots.
+- Why: E7 (medium-strong), E2 (Shute: no hint chains that end in the answer).
+- Moves: B (keeps first-sight grades clean), C.
+- Measure: hint-before-attempt count per week; first-sight accuracy on hinted against unhinted spots of the same type.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: calibration training has a "hint before commit"; whether hints exist elsewhere, and whether a hinted answer still counts as first-sight, is unknown.
+
+#### GD-96. Emphasis follows cost
+- What: Keep the four grade words. Let the visual weight of a Mistake reveal scale with its BB cost in three steps (small, medium, large), and write down the reading order at the reveal (grade word, BB, reason, then cards and everything else) as a rule the screenshot tools check.
+- Why: E10 (medium: hierarchy; visual impact should match gameplay impact), G1 on the game-feel page (strong in its setting: feedback that hides the key signal lowers felt competence).
+- Moves: F.
+- Measure: in the one-read test (P5), can he say which of two Mistakes cost more without reading the numbers.
+- Size: small. Kind: NEW.
+- Already there?: the chip label carries the BB ("Mistake −2.3 BB") on one scale of four words; whether size or emphasis varies with cost is unknown. This changes presentation only; the grade and the number stay as computed.
+
+#### GD-97. If a praise class is ever added, define it by rule, and do not rescale to comfort
+- What: A note for the design file more than a build. Chess.com added Brilliant and Great by explicit rules and re-scaled accuracy to be less discouraging. The first is compatible with the hard rules if the rule is about the decision (for example "Great: the only play within 1.5 BB, found at first sight on a spot type he used to miss"). The second, rescaling a score so it reads kinder, is not, and should not be copied.
+- Why: E8 (strong as practice, no evidence on effect), E2 (praise sparingly; feedback about the task).
+- Moves: A (grades he can trust), F.
+- Measure: if built, first-sight accuracy on the spot types that earned the label against matched types that did not.
+- Size: small. Kind: NEW, optional.
+- Already there?: four words (Best, Fine, Mistake, Not graded); no praise class above Best.
+
+#### GD-98. Six clarity items once per release
+- What: The three PXI Progress Feedback items and the three Goals and Rules items (E12), 7-point, after a release that changed feedback or Home.
+- Why: E12 (strong as an instrument).
+- Moves: F gauge.
+- Measure: change in the two construct means across releases, read beside P5's hit rate.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: the consult proposed PXI challenge and mastery items; these six are not in it.
