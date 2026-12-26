@@ -12,7 +12,7 @@ ACE-Step 1.5 (MIT) through local ComfyUI. No paid API; nothing runs on the phone
 
 Takes, loops and page: /mnt/g/ai/menu-music.
 
-**Levi's pick (2026-12-25): 2b**, the B take (best turbo) of brief 2, `2-jewel-bass` (`/mnt/g/ai/menu-music/page/2b.mp3`, 834 KB). He chose from memory of the listening page ("the b version of the second tune"). Not in the app yet.
+**Levi's pick (2026-12-25): 2a**, the A take (best XL) of brief 2, `2-jewel-bass` (`/mnt/g/ai/menu-music/page/2a.mp3`, 834 KB). He first said 2b from memory, then corrected it to 2a the same day. Not in the app yet.
 
 Taken from others (genre and mood only, no melodies): Fall Guys (funk + future bass), Kahoot lobby (a groove under waiting,
 its sheet music is marked 120), stock poker tracks (funky/groovy at 120, or lounge jazz).
