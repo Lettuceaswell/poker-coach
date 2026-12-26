@@ -81,6 +81,10 @@ Proposed: **primary** Challenge, Discovery, Sensation; **secondary** Fantasy; **
 - Whether trainer rating turns into real-table results. The only check is recording real results, which this project rules out by hand.
 - Decision-graded versus outcome-graded feedback has no published test in a game.
 
+## Batch 2 (2026-12-25): branches from the term sheet
+
+Each block is lifted whole from the named library page, where the findings cited (C1, G3 and so on) are held with their sources. Pattern: What / Why / Moves / Measure / Size and Kind / Already there.
+
 ### Competition, rivals and social play (from `concepts/competition-rivals-and-social-play.md`)
 **Proposal (Claude's, for the owner to decide).** What the files show is already there: five rivals with faces, bios, a type each, "N to pass", hidden rivals above, a defeat line on passing, the chased rival saying his leak, two "past-week Kim" targets, rivals seated at the table by type, a roster link ("Like him at your tables"), approved-but-unbuilt items (rating by spot type with a rival's face, the Undercut Call, the friend Visit Card), and a pending "Chase match" pitch. Leagues are rejected in SPEC; nothing below brings them back. Nothing below changes a grade, rewards anything but a real learning event, uses loss-framed copy, asks for hand entry, or runs during live play.
 
