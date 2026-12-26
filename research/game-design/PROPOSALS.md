@@ -7,6 +7,36 @@ Delivered from the game design library (`~/Projects/game-design`), which uses Po
 - **Source:** the library page holding the evidence and its strength. Paths are under `~/Projects/game-design/`.
 - New batches are appended at the bottom with a date. Rows are never renumbered.
 
+## Start here (Claude's shortlist of 133, 2026-12-25)
+
+**Log first. Cheap, changes nothing he sees, and most later rows need these numbers.**
+- GD-01 to GD-03: an enjoyment gauge beside rating and pull (continued play after the daily step, checked against easiness).
+- GD-07: the four cells (right-won, right-lost, wrong-won, wrong-lost) and what he does next.
+- GD-06 and GD-45: how his sessions end, and what was on screen when they did.
+- GD-89: does reading the Why lower the re-miss rate on that spot type? No learning product publishes this.
+- GD-80 and GD-79: seconds of animation per 100 decisions, and input lag against a 100 ms budget.
+- GD-09: days opened against days earned.
+
+**Fix or audit. The evidence says the app should not do the opposite.**
+- GD-19 and GD-83: the grade is the loud moment, and every effect is tied to a right answer (n = 1,699: effects not tied to success lowered felt competence).
+- GD-13: the rating leads with trend and range.
+- GD-66: help fades as skill rises (60 experiments: help raises novices and lowers experts).
+- GD-106: a drilled spot counts for less than a cold one (Lichess does this in its rating).
+- GD-54: a leak is "closed" only on a later, mixed test, and can reopen.
+
+**Pitch. New things, for Feature Swipe.**
+- GD-71 and GD-72: a one-page pillar sheet, then check blind reviewers can state the pillars from the build.
+- GD-25 and GD-26: "days this week" with two free skips beside the streak.
+- GD-37: rivals remember, quoting his own numbers against their table type.
+- GD-49: a finished state for the day.
+- GD-18: the odds stated before the cards.
+
+**Overlaps to merge when judging:** GD-24 with GD-90 (confidence tap); GD-97 with GD-108 (a praise class); GD-34 with GD-110 (unrated speed mode); GD-04, GD-88 and GD-98 (per-release questions: one short form, not three).
+
+**Flagged against a standing rule:** GD-84 (a tick on commit sits close to "rewards only for learning") and GD-92 ("say it back" adds a step against "frictionless").
+
+Batch 2's "Already there?" lines were written from the docs and keyword searches, not from running the app. Check each against the build before treating it as a FIX.
+
 ## Batch 1 (2026-12-25): fun, measurement, learning, streaks, ratings, luck
 
 Source consult: `consults/2026-12-25-poker-coach.md`.
@@ -618,3 +648,298 @@ What the files show the app has today: a North Star sentence and hard rules in `
 - Measure: change in the two construct means across releases, read beside P5's hit rate.
 - Size: small. Kind: MEASURE FIRST.
 - Already there?: the consult proposed PXI challenge and mastery items; these six are not in it.
+
+### Duolingo (from `cases/duolingo.md`)
+Proposal (Claude's, for the owner to decide). None of these repeat GD-01 to GD-35 in the test case's proposal list.
+
+#### GD-99. One retry with one clue
+- What: after a graded miss, offer "try once more" with a single clue line before showing the answer. The first try keeps its grade; the retry is logged apart and earns nothing.
+- Why: Duolingo Chess's escalating hints [D8][D9] (weak: no result published); matches Chess.com's Retry in Game Review (see `cases/chess-puzzle-trainers.md`). Failure then success is rated highest (library 3.F13, medium).
+- Moves: C.1 (learning from a miss), F.1 (feedback that stays).
+- Measure: re-miss rate on the same spot type 7+ days later, retry-used versus not.
+- Size: small. Kind: NEW.
+- Already there?: the log lists retry code in six files, but whether a clue-first retry exists after a graded miss is unknown.
+
+#### GD-100. Guided-to-open rungs
+- What: on each stage's first rungs show two candidate plays; on later rungs show the full menu. The rung card says which form it is.
+- Why: Duolingo Chess's guided-to-open order [D8] (weak); GTO Wizard's Simple / Grouped / Standard difficulty does the same thing (see `cases/gto-wizard-and-poker-trainers.md`) (medium: two products converge).
+- Moves: C.2 (one path), F (legible to a beginner).
+- Measure: first-sight right rate on a rung's first ten spots in each form; time per decision.
+- Size: medium. Kind: NEW.
+- Already there?: the app has a "grouped / difficulty" notion in 12 files; whether it steps by rung is unknown.
+
+#### GD-101. Play-through mode beside stop-on-miss
+- What: a table mode where no grade interrupts the hand; all grades arrive in one review at hand end. Offer it as a named choice beside the current behaviour.
+- Why: Video Call's rule that the partner does not correct mid-call [D6] (weak, design rationale only); GTO Wizard offers both "pause after mistake" and uninterrupted play.
+- Moves: F.1.
+- Measure: voluntary continuation (GD-02) and Why-open rate in each mode.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: unknown.
+
+#### GD-102. A year (or month) in review with a style, not a rank
+- What: a recap page from the ledger: decisions graded, the three leaks closed, the spot he improved most, and one "style" line drawn from his data (for example "river caller turned river folder"). No sharing prize.
+- Why: Duolingo found rank-only recaps were shared mostly by the top 10% and that a style gave everyone a headline [D14] (medium for the pattern, no figures).
+- Moves: F (rating card answers "am I getting better").
+- Measure: does he open it twice; one question, "did anything here surprise you?"
+- Size: medium. Kind: NEW.
+- Already there?: "recap" appears in six code files (hand and table recaps); a period recap is unknown.
+
+#### GD-103. State-only home-screen tile
+- What: if the PWA gets a widget or badge, it shows two facts only: today's step done or not, and days this week. One drawing per state; no change by hour.
+- Why: the widget's value was "simply reminding a learner of their current streak, and whether or not it's at risk" [D15] (weak-medium: no figure, selection likely).
+- Moves: F.2.
+- Measure: days active per week before and after.
+- Size: small. Kind: NEW.
+- Already there?: unknown.
+
+#### GD-104. Fake it on one device first
+- What: adopt the rule for any social or rival feature: build a local-only version with scripted "friends" and get his reaction before any server work.
+- Why: Friend Streak's first prototype [D13] (medium as process advice from the team that shipped it).
+- Moves: process, all phases.
+- Measure: features killed before server work.
+- Size: small. Kind: NEW (process).
+- Already there?: rivals are already local; this is a rule for what comes next.
+
+#### GD-105. Say what a change removes
+- What: each release note that he sees names one thing the change costs, in a line.
+- Why: the path post named its own costs [D3]; the energy change did not match its own announcement and drew the largest protest [D12] (weak: two cases).
+- Moves: F.
+- Measure: "this version or the last?" (GD-04) answers after releases with and without the line.
+- Size: small. Kind: NEW (process).
+- Already there?: unknown.
+
+### Chess puzzle trainers (Lichess, Chess.com, Chessable, ChessTempo) (from `cases/chess-puzzle-trainers.md`)
+Proposal (Claude's, for the owner to decide). None repeat GD-01 to GD-35.
+
+#### GD-106. Count a drilled spot less than a cold one
+- What: weight each rated result by how much the setting gave away. A spot inside a named leak drill or a single-street drill counts at a reduced weight on a right answer (start at 0.2 to 0.7, as Lichess does); a spot met first at the table or in the mixed daily set counts in full.
+- Why: Lichess's theme weights [C12] (medium: shipped at scale by the system the app's rating is modelled on; no effect study).
+- Moves: B.3 (rating truth), C (farming).
+- Measure: gap between drill right-rate and check-up right-rate on the same spot types; GD-11's share of rating gain from mastered spots.
+- Size: medium. Kind: MEASURE FIRST (first log what share of rating gain comes from named drills).
+- Already there?: unknown. The rating uses Glicko-2 with spot ratings; no sign in the roadmap of weighting by context.
+
+#### GD-107. Fixed class table, published
+- What: show the grade classes as one small table with their BB or pot-share cut-offs, the same on every screen, and link it from every chip. Praise classes, if any, are defined by separate stated rules and never by loosening a cut-off.
+- Why: Chess.com publishes its expected-points table [C13]; GTO Wizard does not publish its "significant" threshold and that is a noted gap (see its case). (medium)
+- Moves: A (a grade he believes), F.3 (terms with a meaning one tap away).
+- Measure: v13-face "terms with no meaning within one tap" count.
+- Size: small. Kind: FIX if the cut-offs are not shown anywhere today.
+- Already there?: green chips and +BB results exist; whether the cut-offs are published in-app is unknown.
+
+#### GD-108. A rare, rule-based praise class
+- What: one extra mark for a right answer on a spot whose own rating sits well above his (for example 200+), or a right fold of a strong hand. Stated rule, no easing by level, expected under 3% of decisions.
+- Why: Brilliant and Great are Chess.com's most talked-about classes [C13][C14] (weak: no number). Rewards should be competence feedback (library 4.F13, medium).
+- Moves: F.1, C.
+- Measure: share of decisions marked; whether he opens the Why on marked decisions.
+- Size: small. Kind: NEW.
+- Already there?: one code file mentions a "great" or "brilliant" style mark; scope unknown.
+
+#### GD-109. Key-moments review
+- What: after a table session, review opens on the three decisions that cost the most BB plus the best one, each with Retry before the answer. The full list stays one tap away.
+- Why: Game Review's key-moments walk and Retry [C14] (medium: shipped pattern); end of session shapes memory (library 4.F19).
+- Moves: F.4 (the why he rereads), C.
+- Measure: share of sessions where review is opened; re-miss rate on reviewed spots.
+- Size: medium. Kind: NEW.
+- Already there?: replay rows with verdict and reason exist; a top-moments entry with retry is unknown.
+
+#### GD-110. Storm-style clock for the unrated speed mode
+- What: if the unrated speed mode exists or is built (GD-34), give it Storm's economy: a fixed clock, a miss costs seconds, a run of right answers adds seconds, and report the average of the last five runs, not the best.
+- Why: Lichess Storm constants [C8]; Serper on averages [C22] (medium for the design, weak for learning value).
+- Moves: C (warm-up), F.
+- Measure: avoidance share (GD-10); first-sight right rate in the next rated set after a speed run.
+- Size: medium. Kind: NEW.
+- Already there?: two code files mention an unrated or speed mode; details unknown.
+
+#### GD-111. Player-set difficulty as an offset
+- What: one three-way control (easier / normal / harder) that shifts the target spot rating by a fixed amount each way, shown in rating points. The rating maths is unchanged.
+- Why: Lichess's five levels [C9] (medium). Autonomy supports enjoyment (library 3.F1).
+- Moves: C.1.
+- Measure: which setting he uses; right rate and continuation in each (and the easiness-leak check, GD-03).
+- Size: small. Kind: NEW.
+- Already there?: edge serving aims at 70 to 85%; a player control is unknown.
+
+#### GD-112. Thumbs on each spot
+- What: after the Why, an optional up or down on the spot. Down-voted spots go to a review list for the maker, not out of his rating.
+- Why: Lichess's popularity score drives its quality tiers [C1] (medium).
+- Moves: A (finds answers he does not believe).
+- Measure: down-votes per 100 spots, by spot family.
+- Size: small. Kind: NEW.
+- Already there?: unknown.
+
+#### GD-113. Schedule the decision, not the hand
+- What: when a miss is re-queued, queue that single decision point with its own interval ladder (the 4 hours to 6 months ladder is a ready default), and cap the daily due list so it cannot grow without limit.
+- Why: MoveTrainer's per-move timers [C5]; the uncapped queue is the standing complaint (weak-medium).
+- Moves: C.1 (spaced misses).
+- Measure: due-list size over time; delayed first-try accuracy (GD-01).
+- Size: medium. Kind: MEASURE FIRST (log the current due-list size first).
+- Already there?: spaced misses exist per the roadmap; granularity and cap unknown.
+
+### GTO Wizard and other poker trainers (from `cases/gto-wizard-and-poker-trainers.md`)
+Proposal (Claude's, for the owner to decide). None repeat GD-01 to GD-35.
+
+#### GD-114. Grade by cost only, and say so where rivals do not
+- What: keep classes tied only to BB (or pot-share) cost. Where the solved answer mixes, any action in the mix with near-zero cost gets the top class. Put one line in the class table: "a rare play that costs nothing is not a mistake here."
+- Why: GTO Wizard's 3.5% frequency rule and Postflop+'s equal-EV "OK" versus "Perfect" are the clearest recurring complaint [G11][G15] (medium: vendor rule fetched, complaints from store reviews).
+- Moves: A (a grade he believes).
+- Measure: count of graded decisions where the class is worse than top and the cost is under the noise floor. Target 0.
+- Size: small. Kind: FIX if any such decision exists; else KEEP and state it.
+- Already there?: the roadmap says decisions are scored by BB cost; whether a frequency rule leaks in anywhere is unknown.
+
+#### GD-115. Cost shown as BB and as share of the pot
+- What: the result chip shows the cost in BB, with the share of the pot in small type beside it.
+- Why: GTO Wizard added pot-share because BB alone over-weights big pots [G11] (medium, vendor rationale).
+- Moves: F.1.
+- Measure: reading-gauge score on the chip; whether he can say which of two mistakes was worse.
+- Size: small. Kind: NEW.
+- Already there?: BB on the chip exists; pot share unknown.
+
+#### GD-116. "How often?" input for mixed spots
+- What: on spots where the answer is a real mix, offer a slider or three buttons ("rarely / about half / mostly") instead of a single action, graded by the BB cost of the stated frequency.
+- Why: GTO Wizard's Frequency input [G8] (weak: no result published). It removes the die and the "I guessed the wrong side of a mix" feeling.
+- Moves: C (depth without false misses), A.
+- Measure: share of misses that fall on mixed spots, before and after.
+- Size: medium. Kind: MEASURE FIRST (count how many of his misses are on mixed spots today).
+- Already there?: fifteen code files mention RNG or dice; a frequency answer is unknown.
+
+#### GD-117. Strip noise actions before a spot can grade him
+- What: at bake time, drop actions under a set frequency (say 1%) whose removal changes EV by less than the noise floor, and re-normalise. Log how many spots changed.
+- Why: GTO Wizard's own December 2026 clean-up of "tiny mixed bets" [G7] (medium).
+- Moves: A, D.
+- Measure: spots whose top class set shrinks; down-votes on spots (see chess case P7).
+- Size: medium. Kind: MEASURE FIRST.
+- Already there?: unknown.
+
+#### GD-118. One spot of the week, six sides
+- What: each week one spot from his biggest open leak, on a fixed card: the coach's sentence, the picture of both ranges, ten drilled variations, the rule it teaches, and a "what would change this?" question. Nothing is won for finishing.
+- Why: Spot of the Week's shape [G13] (weak: launched a month ago, no result).
+- Moves: C (closing a leak), F.2 (same place every time).
+- Measure: that leak's BB per 100 decisions in the following two check-ups.
+- Size: medium. Kind: NEW.
+- Already there?: SPEC mentions a daily or weekly spot idea in two files; status unknown.
+
+#### GD-119. Name the modes: Full hand, Street, Spot
+- What: three named entry points with fixed behaviour: Full hand (table), Street (one street of many hands), Spot (one decision, instant redeal). Each says whether it is rated.
+- Why: GTO Wizard's mode names are the category's shared vocabulary [G8] (medium). A player arriving from any other trainer already knows them.
+- Moves: F.3 (plain words), F.2.
+- Measure: v13-face persona can say what each mode is for.
+- Size: small. Kind: NEW.
+- Already there?: table hands and drills exist; naming is the owner's call.
+
+#### GD-120. Line under the answer: what the pool does differently
+- What: where the Table answer differs from the Balanced answer, one sentence states the difference and its size ("against this table, betting earns 0.4 BB more because they call too much").
+- Why: the standing complaint that solver trainers teach balanced play and give no reasons [G12][G16][G18] (medium as a market gap, weak as evidence of effect).
+- Moves: F.3, C.
+- Measure: Why-open rate; re-miss rate on spots where the two answers differ.
+- Size: medium. Kind: NEW.
+- Already there?: both answers and a Why exist; a stated difference line is unknown.
+
+### Balatro (from `cases/balatro.md`)
+Proposal (Claude's, for the owner to decide). None repeat GD-01 to GD-35; the sequential grade reveal (consult section 3e, GD-19) is not re-proposed.
+
+#### GD-121. The table names his hand for him
+- What: a small live label by his cards that names what he holds on each street in card-room words ("top pair, weak kicker", "flush draw + gutshot", "nothing yet"). It can be switched to "quiz me" on the rungs that teach hand reading.
+- Why: Balatro removes hand reading as a barrier by doing it for the player; the designer chose poker for its familiar words [B8][B10] (medium: maker's stated reasons, one hit game).
+- Moves: F (legible to a beginner), C stage 1.
+- Measure: time per decision and first-sight right rate for a new-player persona with and without the label.
+- Size: small. Kind: NEW.
+- Already there?: unknown. Stage 1 teaches naming hand strength; a live label is not mentioned in the roadmap.
+
+#### GD-122. Points shown as two factors
+- What: when a right answer earns rating or daily progress, show it as two visible factors: how hard the spot was × how cleanly he played it. Both factors come straight from numbers the rating already uses; nothing is invented or rounded up.
+- Why: chips × mult (6.F15, medium). A product of two honest numbers shows why a hard spot answered right is worth more.
+- Moves: F.1, B (the rating is understood).
+- Measure: can he say, unprompted, why one right answer moved him more than another (v13-face persona question).
+- Size: small. Kind: NEW.
+- Already there?: the rating already weights by spot difficulty; whether the screen shows it is unknown.
+
+#### GD-123. Twenty words, four lines
+- What: a hard limit on every coach sentence, rule line and quest text: at most four lines and 20 words on the first face. Longer material goes behind "More". Add a script that counts.
+- Why: LocalThunk's joker text rule [B8] (medium).
+- Moves: F.3, READING gauge.
+- Measure: count of first-face texts over the limit. Target 0.
+- Size: small. Kind: FIX where texts exceed it.
+- Already there?: the Why sheet is "head first, numbers under More"; a counted limit is unknown.
+
+#### GD-124. Session tally that counts up
+- What: at session end, the right decisions count up one at a time with a rising tone to the day's total, then the BB saved against his own average of a month ago. Counting only, never "N of M". Skippable; short when small.
+- Why: sequential resolve (6.F15, medium); remembered enjoyment leans on the end (library 4.F19, medium). Fits the standing rule that reward wording counts up.
+- Moves: F.1, F.2.
+- Measure: voluntary continuation next session; "this version or the last?".
+- Size: small. Kind: NEW.
+- Already there?: a hand-end recap line and sound on earned beats exist; a counted session tally is unknown.
+
+#### GD-125. A use-rate target for every optional feature
+- What: for each optional thing (retry, hint, speed mode, quests, the Why sheet) write the expected use rate before building, then compare with the log monthly. A feature far under its target is cut or moved; far over means the default is wrong.
+- Why: the skip mechanic's 15 to 25% target (2.F19); the three joker failure classes [B8] (medium).
+- Moves: process; B (measure).
+- Measure: features inside their band.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: unknown.
+
+#### GD-126. One reserved effect
+- What: pick one sound and one visual and reserve them for a single rare event (a right answer on a spot rated well above him, or passing a stage exam). Never reuse them.
+- Why: fire only on large scores (2.F8); Diablo's reserved drop sound (library 6.F16) (medium: two makers).
+- Moves: F.1.
+- Measure: how often it fires per week (target: rare, under a few times); his answer to "what felt good?".
+- Size: small. Kind: NEW.
+- Already there?: sound and haptics on earned beats shipped (v118); whether one is reserved is unknown.
+
+### Poker clients (PokerStars, GGPoker, social poker apps, and the "recreational" rooms) (from `cases/poker-clients.md`)
+Proposal (Claude's, for the owner to decide). None repeat GD-01 to GD-35. Nothing here is for use while a real-money client is open.
+
+#### GD-127. Decisions per minute, with fast-fold as the lever
+- What: log graded decisions per minute of table play. Then make "next hand at once after my fold" the default at the practice table (bots finish unseen; his last result stays on screen as it does now), and compare.
+- Why: fast-fold gives up to four times the hands per hour [K1, fetched]; shorter clocks gave about 9% [K8, fetched] (strong that it raises volume: every large room adopted it; nothing published on learning).
+- Moves: F (frictionless), C (more first-sight decisions per session).
+- Measure: graded decisions per minute before and after; first-sight right rate must not fall (the easiness and speed check).
+- Size: medium. Kind: MEASURE FIRST.
+- Already there?: auto-folds and swipe-to-fold exist and feedback now persists after a fold (v112); whether the next hand deals instantly after his fold is unknown.
+
+#### GD-128. A wait budget for bots
+- What: a written rule that no bot action takes longer than a set time on screen (for example 0.6 s each, 2 s total between his decisions), with a test that fails the build when exceeded.
+- Why: PokerStars cut its clocks because waiting on simple decisions was the drag [K8]; under 100 ms feels instant and 100 to 500 ms suits frequent animation (library 6.F6, 6.F7) (medium).
+- Moves: F, table rules.
+- Measure: median and worst gap between his decisions, from the log.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: table layout has written rules and a test harness; a timing rule is unknown.
+
+#### GD-129. Rival faces that show how they play
+- What: each bot's face takes one of a small set of expressions that maps to its style class (for example loose-passive, maniac, tight), learned only from hands he has seen against it, and updating as he sees more. Tapping the face says the class in words.
+- Why: Run It Once's dynamic avatars: eight groups from three stats, shown by expression [K6, fetched] (medium: shipped design with a stated rationale; no outcome data).
+- Moves: C stage 1 ("spot who's who"), F (rivals with faces), Fantasy.
+- Measure: a read quiz: can he name a rival's class from the face and then from play; BB lost against each class over time.
+- Size: medium. Kind: NEW.
+- Already there?: rivals have faces and the pool has player types; whether the face encodes the type is unknown.
+
+#### GD-130. Four-colour deck on by default, and count misreads
+- What: ship the four-colour deck as the default with a one-tap switch, and tag any miss where the answer turned on a flush or flush draw. Compare misread-type misses between deck styles.
+- Why: standard option in every client; partypoker added it in its recreational overhaul [K10, fetched]; Balatro ships a high-contrast deck (see its case) (medium by convergence; no study).
+- Moves: F, A (misses that are reading errors are not poker errors).
+- Measure: share of misses on flush-dependent spots, by deck style.
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: one code file mentions a four-colour deck; default and logging unknown.
+
+#### GD-131. A kept hand
+- What: let him pin a hand he played well into a small gallery (the board, his line, the grade, the one-sentence why). At most a few per week. No sharing reward.
+- Why: GGPoker's Hand Moments turn a hand into a keepsake [K20, fetched] (weak: no number). It gives Expression a small, honest outlet: he chooses what he is proud of; the grade does not change.
+- Moves: F.4 (the why he rereads).
+- Measure: does he pin; does he reopen pinned hands.
+- Size: small. Kind: NEW.
+- Already there?: hand sharing appears in 13 code files; a personal gallery is unknown.
+
+#### GD-132. Completion rate as a kill rule for quests
+- What: log each quest type's completion rate. Any type finished less than half the time over a month is cut or rewritten; none is replaced by a harder personalised target.
+- Why: PokerStars removed personalised challenges after three-quarters went unfinished and players called them opaque [K15, fetched] (medium: one operator, a stated number and a reversal).
+- Moves: F.2, the reward audit.
+- Measure: completion rate per quest type; share of quests completed on already-mastered spots (GD-11).
+- Size: small. Kind: MEASURE FIRST.
+- Already there?: quests exist; completion logging unknown.
+
+#### GD-133. Where the BB goes: by hand and by seat
+- What: two pictures from the ledger: BB lost to mistakes by starting-hand group and by seat. Mistake cost only, never card results, so it cannot flatter.
+- Why: PokerCraft's hole-card and position views are its most-cited features [K20, fetched] (weak-medium). The trainer's version is cleaner because it uses decision cost.
+- Moves: C (pick the next leak), F.
+- Measure: does the next leak he picks match the biggest cell.
+- Size: medium. Kind: NEW.
+- Already there?: a leak card exists; these two cuts are unknown.
