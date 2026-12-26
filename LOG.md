@@ -4,6 +4,12 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-25 "Call a maniac" is back on the Ladder; what the coach won't judge, played out (ROADMAP A Truth; CACHE v177)
+- **Rung back:** `club-post-call-maniac` returns to the path (13 graded rungs, was 12). It was off because its value did not clear 0; re-priced on pool v9 it does (+644.8 +-339.2 BB per 100 spots).
+- **16 contrast pairs, all counted** (24 new items): the same maniac bet with one pair (call) or nothing (fold), and the same middle pair and price against a maniac (call) or a passive player (fold). The second kind teaches the read.
+- **Gauge v23-withheld, negative result:** every play the trust gate refuses to judge was played out against the pool bots, 2 x 40,000 hands. Nothing opens: the control (heads-up one-pair bets) missed its own bar on the second run, and the frozen rule says then nothing does. `js/trust-gate.js` is unchanged. Learned: multiway raises with top pair or an overpair earn a quarter to a half of what the model says, so keeping them shut is right. Numbers in `tools/score/v23-withheld/claims.md`.
+- Test: `node tools/heal/ladder-constant-test.js`, `node tools/heal/curriculum-test.js`, `node tools/score/v23-withheld/play.mjs report <runs>`.
+
 ## 2026-12-25 One flop solve on every core: the native core (ROADMAP D and A, gauge v21-native; no app change, no CACHE bump)
 - **Why:** four FIX verdicts (D4, D7, D8, D34) wait on re-solving the flop library with river betting and three flop sizes, and that recipe was "the right recipe at the wrong speed": 22 min a single-raised flop, about 2 h a limped one.
 - **What:** `tools/native/`. `tree.mjs` builds the tree with the JS solver's own `setup()` and writes it as flat arrays; `solve.c` runs the same Discounted CFR passes on every core (threads split the cards of the first chance level and add the results in the JS order); `solve.mjs` hands the first-street strategy sums back to the JS tree, so `strategyTable` and the file writer are the JS code. `js/postflop/solver.js` is not edited.

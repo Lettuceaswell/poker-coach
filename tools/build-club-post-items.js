@@ -262,7 +262,7 @@ EQ_ITEMS.push(
   mnT('cmt4', 'cme4', '5d4d', 'Js7h3c2d8s', 0.8, '2c4c'), mnT('cmt5', 'cme5', '6s5s', 'Qd7h4s2c9h', 0.8, '2d3d'), mnT('cmt6', 'cme6', '7h6h', 'Qs9h5c3d2s', 0.75, '2c4c'),
   mnT('cmt7', 'cme7', '8c6c', 'Kd7c4s3h2c', 0.7, '2d5d'), mnT('cmt8', 'cme8', '7c6s', 'Th5c3s2d9c', 0.75, '2c4h'));
 [['8h8c', 'Kc9h5d2s3h', 'casual', 0.75, '2d4c'], ['TsTh', 'Ah7c4d2s8h', 'fish', 0.8, '2c3h'], ['9dTd', 'Kh9s6c3d2h', 'casual', 0.7, '2c4s'], ['JhJd', 'Qc8d5s2h4c', 'fish', 0.75, '2d3s'],
-  ['8s7s', 'Qd8c4h2d3s', 'casual', 0.8, '2c5h'], ['6d6h', 'Js5c4d2h9d', 'fish', 0.7, '2s3c'], ['QsQc', 'Ad9h6s3c2d', 'casual', 0.75, '2h4d'], ['TcJc', 'KdTh5s3h2c', 'fish', 0.8, '2d4h']]
+  ['8s7s', 'Qd8c4h2d3s', 'casual', 0.8, '2c5h'], ['6d6h', 'Js5c4d2h9d', 'fish', 0.7, '2s3c'], ['8s8c', 'Ad9h6s3c2d', 'casual', 0.75, '2h4d'], ['TcJc', 'KdTh5s3h2c', 'fish', 0.8, '2d4h']]
   .forEach(([h, b, arch, f, tight], i) => EQ_ITEMS.push(mn(`cmw${i + 1}`, 'drill', h, b, f, tight),
     Object.assign(pvAuto(`cmp${i + 1}`, `cmw${i + 1}`, h, b, arch, f), { rung: 'club-post-call-maniac', cue: MN_WHO, want: 'fold' })));
 // river checked to you, heads-up: check or bet two thirds of the pot, counted against his river hands and the ones that call.

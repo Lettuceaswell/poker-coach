@@ -3,7 +3,6 @@
 Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the rule for picking work. This file holds only the live steps. The old 330-line TODO (Zenith runs 2–8, swarm R1/R2 lists, old "next steps") is kept verbatim in `research/archive/TODO-2026-12-10.md`. Pull something back only by naming its phase and the number it moves.
 
 ## Now: after v176 (2026-12-25)
-- **"Call a maniac" can come back to the Ladder:** it was taken off because its simulated value did not clear 0; since v9 it does (645 ± 339 BB per 100 spots), and `ladder-constant-test` fails on that. Put it back on the path, or re-measure with more spots first.
 - Betting into several players still has few clear spots (mw-cbet 32 rated).
 
 ## Now: after v171 (swarm round 5 fixes, 2026-12-22)
@@ -49,6 +48,8 @@ Detail in `heal/HANDOFF.md`. The overseer judges and builder agents build.
    - ~~Multiway raises with very strong hands~~: shipped 2026-12-16, CACHE v104 (gauge v11-mwr; 12 of 877 decisions). Still withheld: multiway raises with top pair good kicker / an overpair (28), one pair, nothing.
    - **A bet into a calling station, 51 withheld:** 25 nothing, 19 a draw, 7 a pair. Sources lean toward checking a draw there (free card), so the gate looks right; the open question is why the engine wants these bets. Check the model's fold-to-bet for stations before any gauge.
    - **Top pair good kicker / overpair betting multiway, 16 withheld:** sources are mixed and solver advice leans check; no loose-field source found. Stays withheld. **River value raises with very strong hands, 12:** supported only by a low-authority site; find a better source, then freeze a gauge.
+
+   - **Played out 2026-12-25 (gauge v23-withheld): nothing opened.** Next, in order: (1) the model's "said" for one-pair bets and multiway one-pair raises is too high (raises 2 to 4 times): find why, it touches answers already shown; (2) a new frozen gauge with more hands for heads-up river raises with a very strong hand (paid in full on both seeds, held shut by the control).
 
 Carried into phase A because they're truth bugs:
 - ~~`app.js` ClubWPT rake still says cap 8 BB~~: stale. The default stake's cap has been 6 BB since W1-WIRE (`RAKE_CAP_BB.low`); rake-night (2026-12-14) checked it. Still open: the `micro` (0.01/0.02) cap is 8 BB in app.js and CLUBWPT.md's table, but CLUBWPT.md A3 says 0.40 = 20 BB there. Settle with one source.

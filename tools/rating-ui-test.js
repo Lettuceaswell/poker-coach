@@ -117,6 +117,7 @@ if (part === 'all' || part === 'browser') {
     ok(P.n === 15 && !P.hint, `${tag}: placement: ${P.n} spots, no hint button`);
     ok(P.spotLine && /^Spot rating \d+ · Your rating \d+$/.test(P.spotLine.trim()), `${tag}: reveal shows the spot line ("${P.spotLine}")`);
     await pg.waitForTimeout(1800); /* the number counts up */
+    await pg.waitForFunction(() => { const e = document.querySelector('[data-placement-end]'); return e && e.innerText.includes(e.dataset.startRating); }, null, { timeout: 8000 }).catch(() => {}); /* slower on a busy machine */
     const pe = await pg.evaluate(() => { const e = document.querySelector('[data-placement-end]'), t = e.innerText; return { r: e.dataset.startRating, t, n: (t.match(new RegExp(e.dataset.startRating, 'g')) || []).length, gold: e.querySelectorAll('.btn.primary, .rj-go').length }; });
     ok(/Your starting Table Rating/i.test(pe.t) && pe.n === 1 && pe.gold === 1, `${tag}: placement end: ${pe.r} said once, one gold button`);
     { const c = await pg.evaluate(CONTRAST_FN, '[data-placement-end]'); ok(c.length === 0, `${tag}: placement end contrast ${c.slice(0, 3).join('; ')}`); }
