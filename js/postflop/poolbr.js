@@ -24,7 +24,7 @@
 //  * River = weights carried down the public betting tree, hero's later replies chosen per
 //    information set (maximising the reach-weighted sum), enumerated exactly when worlds <= 6000.
 //    Flop/turn = sampled worlds (villain archetype+hands+runout), villains sampled from the model,
-//    hero's later decisions by a fixed stated heuristic (see CONTINUATION text). Common random
+//    hero's later decisions by a one-step look-ahead (heroLook; see CONTINUATION text). Common random
 //    numbers across options.
 //  * Intervals: 95% from the per-world sample variance (normal approx, batches of 64 worlds);
 //    exact enumeration reports a numerical half-width of one chip (1/bb BB: the engine floors rake to whole chips).
@@ -938,8 +938,8 @@ function evalTree(ctx, wd, sc, st, R) {
   return V;
 }
 
-// ---------------------------------------------------------------- flop/turn rollouts (hero later = fixed heuristic)
-const CONTINUATION_ROLL = 'After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.';
+// ---------------------------------------------------------------- flop/turn rollouts (hero later = heroLook, one step ahead)
+const CONTINUATION_ROLL = 'After this choice I assume you keep playing well: each time it is your turn again, you take the play worth the most (fold, call, check, or a small, medium or big bet or raise) against the hands that would have played this way. Their moves are drawn from our model of how this table plays.';
 const CONTINUATION_RIVER_CUT = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold. With this many players I shorten it: once someone bets, the others only call or fold.';
 const CONTINUATION_RIVER = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.';
 function heroQ(ctx, w, st) { // hero win share vs the posterior (pseudo hands), cached per board+live set

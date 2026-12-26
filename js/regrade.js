@@ -3,7 +3,9 @@
 // hand record (js/rebuild-spot.js), priced once with the pooled answer in the background, and its grade, sentence, leak and cost
 // are written back (club-post.js rebook). Balanced preflop grades are never touched.
 //   rec.rg = 1  checked with the pooled answer    rec.rg = 2  can't be rebuilt, or the engine failed twice: the old mark stays
-//   pc-regrade-v1 {v:1, n, off, on, bb, told}     n checked, off / on = Mistake marks taken off / put on, bb = BB of the ones taken off
+//   rec.pv = the engine's PRICE_VERSION that graded it (club-post.js enrich). A flop or turn grade from an older one is checked again
+//     (gauge v24-onepair: the engine before 2 priced his calls and checks too low). River pricing has not changed since v169.
+//   pc-regrade-v1 {v:1, pv, n, off, on, bb, told}     n checked, off / on = Mistake marks taken off / put on, bb = BB of the ones taken off
 // writeTable() is the one place a graded table answer is written on a decision (the late live grade in app.js uses it too).
 import * as CLUB from './club-store.js';
 import * as CP from './club-post.js';
@@ -14,6 +16,7 @@ import { sanityGate, deciderInput, LIVE_DRAWS, flipBar } from './postflop/poolbr
 import { untrustedPick, sideJudge } from './trust-gate.js';
 import { handClassOf, isMistake } from './club-post-leaks.js';
 import { DEP_WORD, CLS } from './grade.js';
+import { PRICE_VERSION } from './model.js';
 
 export const KEY = 'pc-regrade-v1';
 export const POOLED_AT = Date.parse('2026-12-22T07:40:52Z'); // v169, the first pooled live answer
@@ -31,9 +34,10 @@ export function writeTable(rec, r, g, spot, ctx) {
   CP.enrich(rec, r, ctx);
 }
 
-const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) return o; } catch { /* fresh */ } return { v: 1, n: 0, off: 0, on: 0, bb: 0, told: false }; };
+const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1 && (o.pv || 1) === PRICE_VERSION) return o; } catch { /* fresh */ } return { v: 1, pv: PRICE_VERSION, n: 0, off: 0, on: 0, bb: 0, told: false }; };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ } };
-const needs = (h, d) => (h.t || 0) < POOLED_AT && !d.rg && d.street !== 'preflop' && d.answerKind === 'table' && !!(d.br && d.br.chosen && d.br.pick);
+const older = (d) => (d.street === 'flop' || d.street === 'turn') && (d.pv || 1) < PRICE_VERSION;
+const needs = (h, d) => d.rg !== 2 && (((h.t || 0) < POOLED_AT && !d.rg) || older(d)) && d.street !== 'preflop' && d.answerKind === 'table' && !!(d.br && d.br.chosen && d.br.pick);
 const stored = () => { const c = CLUB.load(); return [...(c.hands || []), ...(c.pinned || [])]; };
 export const waiting = () => stored().reduce((n, h) => n + (h.decisions || []).filter(d => needs(h, d)).length, 0);
 const kinds = (keys) => new Set(keys.map(k => k.split(':')[0]));
@@ -68,7 +72,7 @@ export function apply(job, r) {
   const was = isMistake(d), cost = was ? Math.max(0, d.br.lossBB) : 0, counted = !!d.cp;
   const agg = [...spot.history].reverse().find(x => x.street === spot.street && x.type === 'raise' && x.seat !== 0);
   CP.rebook(() => {
-    d.rg = 1;
+    d.rg = 1; d.pv = PRICE_VERSION; delete d.dq; // the other-tables check (dq) runs again on the new price
     if (why) { d.answerKind = 'estimate'; d.quality = 'estimate'; d.estimate = true; d.gate = why; d.grade = 'Not graded'; d.gcls = 'n'; if (r.price) d.wprice = r.price; const side = sideJudge({ street: d.street, toCall: spot.toCall, nPlayers: spot.live.length, answer: r, chosen: type, pot: d.pot, hclass: handClassOf(spot.hero, spot.board) }); if (side) d.side = side; for (const k of ['br', 'rs', 'cp', 'postLeak', 'pick']) delete d[k]; return; }
     writeTable(d, r, g, spot, { hero: spot.hero, players: spot.live.length, bettor: agg ? agg.seat : null, live: spot.live.filter(s => s !== 0) });
   });

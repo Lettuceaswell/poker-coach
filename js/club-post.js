@@ -19,6 +19,7 @@ import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText, FINE_FIRST }
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
 import { strengthOf } from './handclass.js';
+import { PRICE_VERSION } from './model.js';
 
 export const KEY = 'pc-club-post-v1', STATE_KEY = 'pc-club-post-state-v1', RULES = 3;
 const KEEP = 100;
@@ -83,6 +84,7 @@ export function decorate(rec, ctx) {
 // only when the caller knows them (app.js enrichCtx from v3 on); older records never carry them.
 // HEAL: every option keeps its value band (lo/hi) so the one-button baselines are graded by the same rule as his choice.
 export function enrich(rec, br, ctx) {
+  rec.pv = PRICE_VERSION; // which pricing engine graded this (regrade.js checks older flop and turn grades again)
   const o = (br && br.options) || [], pk = o.find(x => x.key === rec.br.pick), ch = o.find(x => x.key === rec.br.chosen);
   if (pk) rec.br.pickLo = +pk.lo.toFixed(3);
   if (ch) rec.br.chosenHi = +ch.hi.toFixed(3);

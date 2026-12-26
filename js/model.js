@@ -10,7 +10,8 @@ import * as BOTS from './bots.js';
 
 // Bump when js/postflop/poolbr.js or tools/multiseed-price.js changes a baked number without a bots.js change. Commits before
 // this constant existed price as 1.
-export const PRICE_VERSION = 1;
+// 2 (2026-12-25, gauge v24-onepair): flop and turn rollouts play his later streets one step ahead (poolbr.js heroLook).
+export const PRICE_VERSION = 2;
 // = sw.js CACHE ('poker-coach-v<APP_VERSION>'): bump both together; tools/heal/data-invariant-test.js fails when they differ.
 export const APP_VERSION = 180;
 
