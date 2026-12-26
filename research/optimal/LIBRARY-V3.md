@@ -52,3 +52,6 @@ v2 solved about 12,000 flops a night on 14 cores at 0.1 GB each. v3 needs 2-15 G
 1. ~~Time lite + menus on BTN-BB-SRP and SB-BB-LMP to 0.5% (sets flops per night).~~ Done 2026-12-25 on the native core (above).
 2. Phone: the live flop solve keeps the depth-limited leaf (it can never hold a river). E019's multi-valued leaf passed on 4 small spots (0.46%); E019b runs all 12. If it passes, it is the phone's fix after a WASM port of its leaf loop.
 3. Library files carry the bet menu, so the app's flop answers need to show three sizes (a UI change: the size row and grading by size).
+
+## First pilot night (read 2026-12-26)
+Two flops, because the runner skipped what did not fit in memory. Fixed: it waits. It also stopped on the mean gain, not the larger one the 0.5% bar reads (D3); fixed in the core. First solves on the fixed runner are in `night.log`; `tools/native/accept.mjs` says which files count. "About 180 a night" was measured on the mean gain and is not yet proven on the larger one.

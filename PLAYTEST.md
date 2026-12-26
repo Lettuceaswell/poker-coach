@@ -114,7 +114,7 @@ Screenshots: `playtest/2026-12-17-today-in-numbers.png`, `playtest/2026-12-18-re
    - The rival card's button (`data-card-chase`, in `rivalCardHTML`, ~line 135) is only `<b>Chase ${short}</b>`: no subline at all. This is the likelier one he hit ("before they can sign on for it": it's the card that appears after tapping a rival).
    - The home step button (`#roadStep`, `homeHTML`, ~line 124) has a `<small>` subline from `stepText(step)` (`st.sub`) but the title is still just "Chase Carl" when the step kind is today / resume / more, and the real action (today's drills, resume, more) shows only in that small line, if at all.
    - Unconfirmed: which of the two he tapped. Ask on a later note, or check both.
-   Status: logged only, nothing built, no verdict yet.
+   Status: **fixed since** (js/road.js: the button says what the tap starts).
 2. **The move-comparison bars don't read at a glance; the direction feels backwards.** Levi, on the bars that show each move's value against the other moves: he reads them as "the unfilled bar is the best move, and worse moves fill up more, out to a loss of about 20 BB". That feels wrong because the best move should look like the fullest bar, not the emptiest. He doesn't know the right answer and wants a brainstorm, with one goal: the brain knows what the bars mean instantly, with no reading of a legend.
    His two seed ideas (not decisions):
    - **A. Best = full bar.** The optimal move is the 100% bar; every other move is a shorter / partly empty bar behind it, shorter by what it costs.

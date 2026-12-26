@@ -4,6 +4,15 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-26 The unattended jobs, read and repaired (ROADMAP D and A; CACHE v182)
+- **The first pilot night solved 2 flops, not about 180.** Free memory was down to 5 GB at 23:30, and `night.mjs` skipped every flop that did not fit, so it went through all 13,880 in under a minute and quit at 23:44. Now it takes the next flop that fits (looking 200 down the value order) and waits when none does.
+- **Every file would have been refused anyway.** The night stopped at 0.5% on the mean of the two players' gains; the accept bar is the larger gain (DECISIONS D3, D4). The 3 files on disk had only a bound of 0.91 to 0.94%. The native core now reports the larger gain, stops on it and stamps it (`maxGainPct`). A flop over the bar at the time limit is not saved, because files are write-once. The 3 old files are in `~/.local/share/poker-coach-audit/v3-pilot-mean-bar/`.
+- **Accept check for v3 files:** `tools/native/accept.mjs` (same checks as v2 against the draft recipe, bar 0.5%). One rule is corrected for v3: "the nut hand never folds" now means the real nuts. It used the best hand of the player's own range, and KK on 5-3-2 facing a 97 BB jam may fold.
+- **Play-out sweep (D6), read with `tools/pfreal/sweep-report.mjs`:** the cutoff is done and **its chart holds**: the 83 borderline hands it opens are worth +1.42 +-0.15 BB, the 31 it folds -0.10 +-0.22 (2 SE). Hijack is part done (opens +1.86 +-0.26, folds +0.16 +-0.29). Sweep logs now name the engine: all of CO and the first HJ chunks were played by the coach from before v181.
+- **Bug fixed (found 2026-12-19, logged in TODO, never picked up):** a preflop Mistake with no priced loss drew two empty bars over "0 lost". It now shows the two moves in words only.
+- Phone notes of 2026-12-18 (`PLAYTEST.md`) had never been committed; they are now.
+- Test: `node tools/native/tables-test.mjs`, `node tools/native/parity.mjs` (24 of 24 rows), `node tools/native/accept-test.mjs`, `node tools/vsbars-test.mjs`. Known red, same on a clean checkout: `tools/solve9/lib-test.js` 6 rows (v2 files older than the solver and the pool model).
+
 ## 2026-12-26 One-pair answers fixed: the coach was too keen to raise (ROADMAP A Truth; CACHE v181, gauge v24-onepair)
 - **What was wrong:** to price a call or a check, the engine played his later streets by a fixed rule that plays badly. So calls and checks were priced too low, and bets and raises looked too good beside them. Heads-up one-pair raises: the coach said +5.0 BB, they earned +1.8.
 - **Fix** (`js/postflop/poolbr.js`): with one pair on the flop or turn, the rollout now picks each later play by a one-step look-ahead (`heroLook`). Very strong hands, air and the river keep the old rule (`lookScope`).

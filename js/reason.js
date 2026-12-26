@@ -766,10 +766,11 @@ const VS_SCALE_BB = 20; // a bar fills at 20 BB given up, the same everywhere
 // swing 7: the bars measure BB LOST against the best play (more red = more lost); the best play's row is an empty bar marked 0
 function vsBarsHTML(D, { you, other, loss, eq, tier, attr, otherWord, otherPick }) {
   const lost = (l) => (l > 0.05 ? Math.max(3, Math.round(100 * Math.min(1, l / VS_SCALE_BB))) : 0); // one BB axis on every screen
-  const lo = loss || 0, wy = lo > 0 ? lost(lo) : 0, wo = lo < 0 ? lost(-lo) : 0;
+  // no priced loss (a preflop row the table never priced): words only, or a Mistake reads "0 lost"
+  const known = loss != null, lo = loss || 0, wy = lo > 0 ? lost(lo) : 0, wo = lo < 0 ? lost(-lo) : 0;
   const youCls = tier === 'mistake' || tier === 'big' ? 'vb-bad' : tier === 'right' || tier === 'fine' ? (otherPick ? 'vb-ok' : 'vb-pick') : 'vb-ok';
-  const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span><i class="vb-bar${w ? '' : ' vb-zero'}" aria-hidden="true"><b style="width:${w}%"></b></i></div>`;
-  const axis = `<div class="vb-axis" aria-hidden="true"><span>0 lost</span><span>${VS_SCALE_BB}+ BB lost ▸</span></div>`;
+  const row = (k, word, w, cls) => `<div class="vb-row ${cls}"><span class="vb-k">${k} <strong${cls === 'vb-pick' ? ' class="kw-pick"' : ''}>${escH(word)}</strong></span>${known ? `<i class="vb-bar${w ? '' : ' vb-zero'}" aria-hidden="true"><b style="width:${w}%"></b></i>` : ''}</div>`;
+  const axis = !known ? '' : `<div class="vb-axis" aria-hidden="true"><span>0 lost</span><span>${VS_SCALE_BB}+ BB lost ▸</span></div>`;
   return `<div class="sc-vs sc-vsbars" data-no-gl ${attr}>${row('You', you, wy, youCls)}${row(`<span class="sc-arrow" aria-hidden="true">${eq ? '≈' : otherPick ? '→' : '·'}</span> ${otherWord}`, other, wo, otherPick ? 'vb-pick' : 'vb-alt')}${axis}</div>`;
 }
 // the rule split into its parts (R8). Works on any next/rule string, so stored records get the card too.
