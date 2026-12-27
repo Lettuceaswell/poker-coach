@@ -31,7 +31,7 @@
 import { evalHand, chen, RANKS, SUITS } from '../cards.js';
 import { hash64, MODEL, MODEL_HASH } from '../model.js';
 import { CLUB_PERSONAS, CLUB_WEIGHTS, callExp, bluffOf, raiseBluffOf, bluffSizedLikeValue } from '../bots.js';
-import { scoreHands } from './eval7.js';
+import { scoreHands, evalCards } from './eval7.js'; // evalCards = evalHand's score without its garbage (tools/postflop-test.js checks them equal)
 import { POSITIONS } from '../preflop-tree.js';
 import { reasonFor } from '../reason.js';
 import { focusRead, ALT_READ, NAMES } from '../decider.js';
@@ -1012,6 +1012,8 @@ function heroQ(ctx, w, st) { // hero win share vs the posterior (pseudo hands), 
 //   q  = share of the pot hero wins with the board as it is now (made hands only)
 //   eq = share he wins once the board is complete (draws count): each pseudo hand gets its own completion from a fixed shuffled deck.
 const SEMI = { minEq: 0.3, minGain: 0.12, maxOpps: 2 }; // B-259 semi-bluff credit: checked to, a draw (eq - q >= 0.12, eq >= 0.3), 1-2 opponents
+const HAND7 = new Int32Array(7);
+const score2 = (c1, c2, b, n = b.length) => { HAND7[0] = c1; HAND7[1] = c2; for (let i = 0; i < n; i++) HAND7[i + 2] = b[i]; return evalCards(HAND7, n + 2); };
 function heroView(ctx, w, st, agg) {
   const b = boardOf(ctx, w, st), { m, h } = st;
   let mask = 0; for (let j = 0; j < m; j++) if (j !== h && !st.folded[j]) mask |= 1 << j;
@@ -1019,16 +1021,17 @@ function heroView(ctx, w, st, agg) {
   const key = boardKey(b) + '|' + mask + '|' + live.map(a => a.pos + a.kind + a.len).join(',');
   let v = ctx.vCache.get(key);
   if (v) return v;
-  const bs = new Set(b); bs.add(ctx.spot.hero[0]); bs.add(ctx.spot.hero[1]);
-  const P = ctx.pseudo, wt = new Float64Array(P.length).fill(1), ok = new Uint8Array(P.length);
+  const hero = ctx.spot.hero, P = ctx.pseudo, wt = new Float64Array(P.length).fill(1), ok = new Uint8Array(P.length), seats = [];
+  for (let j = 0; j < m; j++) if ((mask >> j) & 1) seats.push(j);
+  let bl = maskLo(hero[0]) | maskLo(hero[1]), bh = maskHi(hero[0]) | maskHi(hero[1]); for (const c of b) { bl |= maskLo(c); bh |= maskHi(c); }
+  const PL = new Int32Array(P.length), PH = new Int32Array(P.length); // the cards each pseudo hand's live seats hold, as bits
   for (let k = 0; k < P.length; k++) {
-    const pw = P[k]; let good = 1;
-    for (let j = 0; j < m && good; j++) if ((mask >> j) & 1) if (bs.has(pw.c1[j]) || bs.has(pw.c2[j])) good = 0;
-    ok[k] = good;
+    const pw = P[k]; for (const j of seats) { PL[k] |= maskLo(pw.c1[j]) | maskLo(pw.c2[j]); PH[k] |= maskHi(pw.c1[j]) | maskHi(pw.c2[j]); }
+    ok[k] = (PL[k] & bl) || (PH[k] & bh) ? 0 : 1;
   }
   for (const a of live) { // re-weight by each later bet/raise: rank of the seat's pseudo hand on the board it was made on
-    const bb = b.slice(0, a.len), sc = new Float64Array(P.length), idx = [];
-    for (let k = 0; k < P.length; k++) if (ok[k]) { sc[k] = evalHand([P[k].c1[a.pos], P[k].c2[a.pos], ...bb]); idx.push(k); }
+    const sc = new Float64Array(P.length), idx = [];
+    for (let k = 0; k < P.length; k++) if (ok[k]) { sc[k] = score2(P[k].c1[a.pos], P[k].c2[a.pos], b, Math.min(a.len, b.length)); idx.push(k); }
     if (idx.length < 2) continue;
     const sorted = idx.map(k => sc[k]).sort((x, y) => x - y);
     for (const k of idx) {
@@ -1040,23 +1043,21 @@ function heroView(ctx, w, st, agg) {
       wt[k] *= stab + (1 - stab) * r * r;
     }
   }
-  const mine = evalHand([ctx.spot.hero[0], ctx.spot.hero[1], ...b]);
-  const need = 5 - b.length, deck = ctx.fillDeck;
+  const mine = score2(hero[0], hero[1], b), need = 5 - b.length, deck = ctx.fillDeck, full = b.concat([0, 0]).slice(0, 5);
   let sq = 0, se = 0, tw = 0;
   for (let k = 0; k < P.length; k++) {
     if (!ok[k] || !(wt[k] > 0)) continue;
     const pw = P[k];
     let best = true, ties = 1;
-    for (let j = 0; j < m; j++) if ((mask >> j) & 1) { const x = evalHand([pw.c1[j], pw.c2[j], ...b]); if (x > mine) { best = false; break; } if (x === mine) ties++; }
+    for (const j of seats) { const x = score2(pw.c1[j], pw.c2[j], b); if (x > mine) { best = false; break; } if (x === mine) ties++; }
     const qk = best ? 1 / ties : 0;
     let ek = qk;
     if (need > 0) {
-      const used = new Set(bs); for (let j = 0; j < m; j++) if ((mask >> j) & 1) { used.add(pw.c1[j]); used.add(pw.c2[j]); }
-      const full = b.slice(); let off = (k * 7) % deck.length;
-      for (let t = 0; t < deck.length && full.length < 5; t++) { const c = deck[(off + t) % deck.length]; if (!used.has(c)) { full.push(c); used.add(c); } }
-      const me = evalHand([ctx.spot.hero[0], ctx.spot.hero[1], ...full]);
+      const ul = bl | PL[k], uh = bh | PH[k], off = (k * 7) % deck.length; let f = b.length;
+      for (let t = 0; t < deck.length && f < 5; t++) { const c = deck[(off + t) % deck.length]; if (!((ul & maskLo(c)) | (uh & maskHi(c)))) full[f++] = c; }
+      const me = score2(hero[0], hero[1], full);
       let bst = true, tie = 1;
-      for (let j = 0; j < m; j++) if ((mask >> j) & 1) { const x = evalHand([pw.c1[j], pw.c2[j], ...full]); if (x > me) { bst = false; break; } if (x === me) tie++; }
+      for (const j of seats) { const x = score2(pw.c1[j], pw.c2[j], full); if (x > me) { bst = false; break; } if (x === me) tie++; }
       ek = bst ? 1 / tie : 0;
     }
     sq += wt[k] * qk; se += wt[k] * ek; tw += wt[k];
@@ -1100,14 +1101,14 @@ function lookBoard(ctx, b) {
   const key = boardKey(b); let t = ctx.lookCache.get(key); if (t) return t;
   const { m, h } = ctx.st, P = ctx.pseudo, hero = ctx.spot.hero, bs = new Set([...b, ...hero]), need = 5 - b.length, deck = ctx.fillDeck;
   t = { ok: new Uint8Array(P.length), win: new Float32Array(P.length * m), E: new Float32Array(P.length * m).fill(-1) };
-  let mine = need ? 0 : evalHand([hero[0], hero[1], ...b]);
+  let mine = need ? 0 : score2(hero[0], hero[1], b);
   for (let k = 0; k < P.length; k++) {
     const pw = P[k]; let ok = 1; for (let j = 0; j < m; j++) if (j !== h && (bs.has(pw.c1[j]) || bs.has(pw.c2[j]))) { ok = 0; break; }
     if (!ok) continue; t.ok[k] = 1;
     let full = b;
     if (need) { full = b.slice(); for (let q = 0, off = (k * 7) % deck.length; q < deck.length && full.length < 5; q++) { const c = deck[(off + q) % deck.length]; let used = bs.has(c); for (let j = 0; j < m && !used; j++) if (j !== h && (pw.c1[j] === c || pw.c2[j] === c)) used = true; if (!used) full.push(c); }
-      mine = evalHand([hero[0], hero[1], ...full]); }
-    for (let j = 0; j < m; j++) if (j !== h) { const x = evalHand([pw.c1[j], pw.c2[j], ...full]); t.win[k * m + j] = x > mine ? 0 : x === mine ? 0.5 : 1; }
+      mine = score2(hero[0], hero[1], full); }
+    for (let j = 0; j < m; j++) if (j !== h) { const x = score2(pw.c1[j], pw.c2[j], full); t.win[k * m + j] = x > mine ? 0 : x === mine ? 0.5 : 1; }
   }
   cacheSet(ctx.lookCache, key, t, 4000); return t;
 }
@@ -1175,7 +1176,7 @@ function playOut(ctx, w, st0, first, rng) {
     st = actAt(st, pos, pick.type, pick.to);
   }
   const b = ctx.board0.concat(w.runout);
-  const sc = []; for (let j = 0; j < st.m; j++) sc.push(st.folded[j] ? -1 : evalHand([w.c1[j], w.c2[j], ...b]));
+  const sc = []; for (let j = 0; j < st.m; j++) sc.push(st.folded[j] ? -1 : score2(w.c1[j], w.c2[j], b));
   return settle(st, ctx.rake, (j) => sc[j]);
 }
 
