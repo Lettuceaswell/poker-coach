@@ -21,7 +21,7 @@ export async function newPage(env, o = {}) {
   await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text(); if (sz.phone) css = css.replaceAll('env(safe-area-inset-top)', SAT + 'px').replaceAll('env(safe-area-inset-bottom)', SAB + 'px'); r.fulfill({ response: res, body: css }); });
   await ctx.addInitScript(seedScript(o.seed ?? 12345));
   await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after', orbitReview: false, ...(o.settings || {}) }));
-  const p = await ctx.newPage(); p.setDefaultTimeout(o.timeout || 6000);
+  const p = await ctx.newPage(); p.setDefaultTimeout(o.timeout || +process.env.PAGE_MS || 6000);
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.message); env.pageErrors.push(e.message); });
   p.__ctx = ctx; p.__size = sz;
   if (!o.noGoto) { await p.goto(env.origin + '/'); await p.waitForSelector('#modeCash'); }

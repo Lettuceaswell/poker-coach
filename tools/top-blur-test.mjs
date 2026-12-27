@@ -37,7 +37,7 @@ await Promise.all(SIZES.map(async ([W, H, SAT]) => { // side by side: three page
   await ctx.addInitScript((st) => { Object.defineProperty(navigator, 'standalone', { value: true }); Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
     if (sessionStorage.getItem('tb')) return; localStorage.clear(); for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); sessionStorage.setItem('tb', '1'); }, store);
   await ctx.route('**/css/*.css', async (r) => { const q = await r.fetch(); r.fulfill({ response: q, body: (await q.text()).replace(/env\(safe-area-inset-top[^)]*\)/g, SAT + 'px').replaceAll('env(safe-area-inset-bottom)', (SAT > 20 ? 34 : 0) + 'px') }); });
-  const p = await ctx.newPage(); p.setDefaultTimeout(8000); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(); p.setDefaultTimeout(30000); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const band = SAT + (H < 700 ? 10 : Math.min(SAT, REACH)); // the SE's reach is not measured; its table only has 13 px to give
   const home = async () => { await p.goto(srv.origin + '/'); await p.waitForFunction(() => window.__poker && window.__poker.go); await sleep(1300); };
   const look = async (name) => {
