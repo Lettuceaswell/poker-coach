@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Run 8 ClubWPT postflop drills + Today warm-up (VAL-DRILL-001/002/003, VAL-HOME-002).
 // node tools/run8-drills-test.js [--part data|plan|browser] [--data data/postflop-club-drills.json] [--shots dir]
-//  data   : library stats (>= 240 spots, each street >= 20%, multiway >= 40%, every leak, line, BB intervals, budget >= 4x live,
+//  data   : library stats (>= 240 spots, each street >= 20%, multiway >= 40%, every leak, line, BB intervals, a fixed hand count,
 //           model hash = current), 10 random spots re-priced and matching within interval, hash check
 //  plan   : planner counts over seeded sessions (top leak >= 50%, multiway >= 40%, <= 4 same-leak in a row, lessons <= 20%),
 //           in-session returns, schedule store across fake days (steps 1/3/7/16), pc-sched-v1 untouched, fade levels
@@ -31,14 +31,14 @@ if (part === 'all' || part === 'data') {
   ok(LEAK_IDS.every(i => per[i] >= 1), 'every leak id represented ' + JSON.stringify(per));
   ok(S.every(s => LEAK_IDS.includes(s.leak) && s.line && s.line.length > 10 && s.opts.length >= 2 && s.opts.every(o => Number.isFinite(o.bb) && o.lo <= o.bb + 1e-6 && o.hi >= o.bb - 1e-6) && s.opts.some(o => o.key === s.pick) && s.reason), 'every spot: leak id, line, options with BB and interval, pick, reason');
   ok(D.model === MODEL && MODEL === 'clubwpt-' + PERSONA_HASH, `model ${D.model} equals the current CLUB_PERSONAS hash`);
-  ok(D.budgetMs >= 4 * D.liveBudgetMs, `priced at ${D.budgetMs} ms = ${(D.budgetMs / D.liveBudgetMs).toFixed(1)}x the live ${D.liveBudgetMs} ms budget`);
+  ok(D.samples >= 600, `priced on a fixed ${D.samples} hands a seed, never a clock (DECISIONS D33)`);
   ok(D.seeds.start >= 9100000 && D.command, 'non-gauge seeds from ' + D.seeds.start + '; command ' + D.command);
   // rebuild 10 random spots
   const rng = mul(77), pick = []; while (pick.length < 10) { const s = S[Math.floor(rng() * n)]; if (!pick.includes(s)) pick.push(s); }
   // STRICT contract rule (VAL-DRILL-001): a re-priced option must land inside the stored [lo,hi] or its interval must overlap it. No tolerance multiplier.
   const strict = (list, off) => { let opts = 0, inside = 0, overlap = 0, spotsBad = 0, maxDev = 0; const bads = [];
     for (const s of list) {
-      const r = brAnswerMulti(s._spot, { seed: s.seed + off, timeBudgetMs: D.budgetMs }); let b = 0;
+      const r = brAnswerMulti(s._spot, { seed: s.seed + off, samples: D.samples }); let b = 0;
       for (const o of s.opts) { const x = r.options.find(y => y.key === o.key); opts++;
         if (!x) { b++; continue; }
         maxDev = Math.max(maxDev, Math.abs(x.bb - o.bb));

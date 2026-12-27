@@ -4,6 +4,17 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-27 Flop answers deal every turn card (ROADMAP A Truth; CACHE v185, gauge v26-turncards)
+- **What was wrong:** each draw of a live flop answer dealt only ten turn cards, so the answer hung on which ten came. Pocket fives on T-8-2: calling read -2.8 to +9.3 BB by seed alone.
+- **Fix** (`js/postflop/poolbr.js`): every draw goes through the whole deck. On 120 fresh flop spots the typical miss is 4.3 -> **3.0 BB**, wrongly red 4.2% -> 2.7%, real mistakes missed 19.7% -> 17.5%, at the same speed. Turn and river answers are unchanged.
+- **Stored flop spots re-priced** (`PRICE_VERSION` 3, `tools/reprice-v26.sh`): 426 drills and check-up spots, typical margin +-3.7 -> +-2.0 BB on the drills and +-3.1 -> +-2.0 on the check-up. 20 changed move, 4 left the library (1 drill, 3 check-up), 10 of 214 Ladder items changed move. All turn and river drills are byte for byte the same.
+- **Pricing no longer uses a clock** (DECISIONS D33): the drill builder dealt whatever fitted in 1.8 s, which on a busy PC was 320 hands. It now deals 600 a seed. One drill (899) had said call at +-17 BB; folding is right by 6 to 11 BB on six fresh seeds.
+- **His record:** `js/regrade.js` checks his flop grades from before v185 again in the background, so some red marks can go and some can appear.
+- **The bots' rule stays (E017, D28 KEEP):** with bots that read the bettor's line, 97.5% of 118 picks hold and the mean cost is 0.06 BB.
+- **Bug fixed, from v183:** in a hand review, a mark that "depends on the table" showed a BB price on its bars. `tools/score/v21-regrade/browser-test.mjs` catches it; run it after any change to the bars.
+- **Known red, same on v184:** `tools/score/v21-regrade/test.mjs` G3 (5 of 21, same on v183; its truth file predates v181), `tools/score/v12-drills/check.js` D3 (big-hand-check: check is right on 27%, bar 30%), `tools/heal/pool-target-test.js` (3 big-fish turn-fold rows).
+- `tools/heal/reason-test.js` takes over 10 minutes on a busy PC: run it as a `systemd-run --user` unit.
+
 ## 2026-12-26 Play it again, and four dropped bugs (ROADMAP F and C; CACHE v184)
 - **Play it again (`js/retry.js`; I-045, I-181, GD-91, GD-99, GD-109).** The hands at the loose table that cost him the most come back on the felt, up to three at a time, before the answer shows. Home's gold step becomes "Play 3 hands again: they cost you N BB" once today's hands and the weekly test are done, one set a day; My hands has the row any time.
 - **Rules:** a mistake waits 10 minutes, a missed retry waits a day, three tries or two weeks and it is left alone. Only his own firm, priced mistakes; never one whose grade still waits for a re-check (`regrade.needs`). The first grade stays. A retry moves no rating, drill schedule or table record; it has its own small log, `pc-retry-v1`.

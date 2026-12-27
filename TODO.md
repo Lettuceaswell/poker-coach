@@ -26,6 +26,11 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 - ~~B-300: 61% of facing-a-bet drills read the bettor as a maniac~~: closed 2026-12-26, the reads match who bets (gauge v27-reads, LOG). Whether real players bet like the bots still needs pool data.
 - Next swarm round: replay the daily on the felt with T09, T12, T22 and check "what did I do wrong?" in one read.
 
+## Now: Phase A, Truth: after v185 (2026-12-27)
+- **Next measure-first: E011 (DECISIONS D10, D20).**
+- A live flop answer still misses by about 3 BB because it deals only about 400 hands. More hands a second is the lever.
+- big-hand-check drills lean to "bet" (73%; v12-drills D3 wants 30% checks): harvest spots where checking is right.
+
 ## Now: Phase A, Truth: his own hands (gauge tools/score/v19-realhands, 2026-12-22, v169)
 - ~~Audit his synced hands; pool the live answer over six draws~~: shipped (LOG).
 - Next, biggest first: ~~(1) re-grade his stored flop/turn mistakes~~ shipped v172 (LOG); ~~(2) show DEPENDS mistakes as "depends on who you play" instead of red~~ shipped v176 (LOG); (3) missed real mistakes are still about 15% (the "too close" zone); (4) ~~the faster flop solver, LIBRARY-V3.md lever 2~~: built 2026-12-25 (`tools/native/`, gauge v21-native, all rows pass).
