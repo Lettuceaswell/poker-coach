@@ -681,3 +681,9 @@ Mockups: branch `design/notes-1218`, `research/mockups-2026-12-19/`.
 - **Bars, option A: YES (Levi). Shipped v183.** Everywhere a bar compares moves, the best move is the full bar and the gap in another is what it gives up.
 - **Road, option R3, the standings: YES (Levi). Shipped v183.** All five rivals and him in one ranked list: ahead greyed with the points to go, the next one lit, passed ones checked.
 - **Tournaments, and one road and rating per table type: swipe the ten pitches next session (Levi).** No feature verdicts yet.
+
+## Dropped work picked back up (2026-12-26; Claude's call under /your-call; ROADMAP F and C)
+- **Play it again (I-045, I-181, GD-91, GD-99, GD-109): built.** His costliest table hands, played again before the answer. It takes the gold step on Home only after today's hands and the weekly test, one set a day, so GD-49's "Done for today" still comes. GD-109's "plus the best decision" was cut: there is nothing to retry in it.
+- **One live tab, undo a restore, ask before a table switch drops the hand: built.**
+- **D26 (a small-pot loss shows as a mistake): still held.** It reverses Levi's B-109 a ("under 1 BB never red"), so only he can rule on it.
+- **Chase match: still held.** A large build, and tournaments are the next swipe; it goes in that swipe.

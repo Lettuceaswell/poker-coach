@@ -1320,7 +1320,7 @@ body:not(.desk) #status .coach-top { padding-right: 0; }
 #status.why-tap .grade::after { content: "›"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-weight: 800; opacity: .85; }
 #status.why-tap .grade::before { content: ""; position: absolute; inset: -12px -6px; } /* 44 px tap target without moving the line */
 /* B-063: New table asks before dropping a hand in play */
-#newTable.confirm { border-color: #f0a83a; color: #ffc46b; font-weight: 800; }
+#newTable.confirm, .seg button.confirm { border-color: #f0a83a; color: #ffc46b; font-weight: 800; }
 /* B-056: his net for the hand under the winner line (gold up, red down; green stays the coach's) */
 #status .net-line { font-weight: 700; font-size: 15px; color: var(--text); }
 /* B-067: the line under the typed box warns when the text will not be bet as typed */
@@ -2585,3 +2585,4 @@ body:not(.desk) #status > .prev-grade .dim { font-size: 13px; line-height: 1.2; 
 @media (max-height: 830px) { .rj-arena, .ios-pwa .rj-arena { height: 84px; } .rj-seats { display: none; } }
 @media (max-height: 760px) { .rj-st { min-height: 38px; } }
 @media (max-width: 380px) { .rj-lg .rj-new { display: none; } } /* no room beside "76 to go" */
+.rung-screen .small.retry-back { margin: 14px 0 18px; text-align: center; color: var(--dim); }

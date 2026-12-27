@@ -12,12 +12,18 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 3. **Next: GD-66** (help fades on skill, not count), then GD-54 (a closed leak can reopen), GD-106 (drilled spots count less; rating lane, message first).
 4. Waiting: GD-80 animation seconds (quiet machine), GD-72 pillar check (next swarm), GD-18 (S3: 20 wrong-won and 20 right-lost hands on v180+), GD-37 (more data per opponent type).
 
+## Now: dropped work, picked back up (2026-12-26, `research/archive/DROPPED-2026-12-26.md`)
+- ~~Four dropped bugs, the maniac check, Play it again~~: built (LOG).
+- **Next: the transfer check (ROADMAP C.3):** does a leak cost less at the table after its drills? Read-only script first, on his synced record.
+- Read `pc-retry-v1` after about 20 retries: how often is the same decision missed again?
+- Waiting on Levi: D26 (small-pot mistakes against his "under 1 BB never red"); the Chase match goes in the tournament swipe.
+
 ## Now: after v176 (2026-12-25)
 - Betting into several players still has few clear spots (mw-cbet 32 rated).
 
 ## Now: after v171 (swarm round 5 fixes, 2026-12-22)
 - Next for "it lets him off": (1) price multiway bets and raises the gate still withholds (6 of the 9 ungraded in the 80-hand run); (2) grade open limps from the table chart's limp column.
-- B-300: 61% of facing-a-bet drills read the bettor as a maniac. Needs pool data before any change.
+- ~~B-300: 61% of facing-a-bet drills read the bettor as a maniac~~: closed 2026-12-26, the reads match who bets (gauge v27-reads, LOG). Whether real players bet like the bots still needs pool data.
 - Next swarm round: replay the daily on the felt with T09, T12, T22 and check "what did I do wrong?" in one read.
 
 ## Now: Phase A, Truth: his own hands (gauge tools/score/v19-realhands, 2026-12-22, v169)

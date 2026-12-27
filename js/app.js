@@ -1,4 +1,5 @@
 import './safe-boot.js'; // first: repairs a damaged store before anything loads (B-002)
+import './tab-guard.js'; // an older open tab stops saving (B-187)
 import { Game } from './engine.js';
 import { makeBot, decide, lifeStats } from './bots.js';
 import { clubSeat, ROSTER_KEY } from './roster.js';
@@ -53,6 +54,7 @@ import { createBrClient } from './br-client.js';
 import { untrustedPick, sideJudge } from './trust-gate.js';
 import { spotFromGame, sanityGate, deciderInput, LIVE_DRAWS } from './postflop/poolbr.js';
 import { alsoBigHands } from './club-post-leaks.js';
+import * as RETRY from './retry.js'; // his costly hands played again
 import * as RG from './regrade.js'; // old marks checked again; brRecord / writeTable
 import * as R from './reason.js'; // HEAL W2-DECIDER: every reason / next-time / verdict line
 import { loadRules } from './rules.js';
@@ -994,7 +996,10 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
   if (k === 'coach' && v === 'off' && settings.coach !== 'off') settings.autoFold = false;
   if (k === 'coach' && v === 'always' && settings.coach !== 'always') coachOnNote(); // turning the coach off turns auto-fold off; he can turn it back on
   if (k === 'table') {
-    if (v === (settings.table || '6max')) return;
+    if (v === (settings.table || '6max')) return disarmTableSwitch();
+    // B-092: switching drops the hand in play, so ask first, like New table does; nothing to lose once he has folded
+    if (handLive && !hero().folded && b !== switchArmed) { disarmTableSwitch(); switchArmed = b; b.dataset.txt = b.textContent; b.textContent = 'Drop hand? Tap again'; b.classList.add('confirm'); switchTimer = setTimeout(disarmTableSwitch, 4000); return; }
+    disarmTableSwitch();
     if (v === 'clubwpt') { settings.seats6 = settings.seats; settings.seats = 8; }
     else { settings.seats = settings.seats6 ?? 6; delete settings.seats6; }
     settings.table = v;
@@ -1016,7 +1021,9 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-last-rev
 // R1 B-063: with a hand in play, New table asks first (a second tap within 4 s); between hands it acts at once
 let handLive = false, newTableArmed = 0;
 const NEW_TABLE_TXT = 'New table';
-function disarmNewTable() { newTableArmed = 0; const b = $('newTable'); b.textContent = NEW_TABLE_TXT; b.classList.remove('confirm'); }
+let switchArmed = null, switchTimer = 0;
+function disarmTableSwitch() { clearTimeout(switchTimer); if (switchArmed) { switchArmed.textContent = switchArmed.dataset.txt; switchArmed.classList.remove('confirm'); switchArmed = null; } }
+function disarmNewTable() { disarmTableSwitch(); newTableArmed = 0; const b = $('newTable'); b.textContent = NEW_TABLE_TXT; b.classList.remove('confirm'); }
 $('newTable').addEventListener('click', () => {
   if (handLive && !(newTableArmed && performance.now() - newTableArmed < 4000)) {
     newTableArmed = performance.now();
@@ -2673,7 +2680,7 @@ async function showClosedMoments() {
 }
 // B-038 (a): Hands opens the one hand list (filters, sort, orbit groups), the same list Analysis > History shows
 function openHands() {
-  const done = openPanel('My hands', `${orbitCardHTML(orbitCard())}${DOORS.handRowsHTML()}<div class="hl-host" data-hl-host></div>`);
+  const done = openPanel('My hands', `${orbitCardHTML(orbitCard())}${DOORS.handRowsHTML(retryRow())}<div class="hl-host" data-hl-host></div>`);
   mountHandList(analysisCtx(), panelView().querySelector('[data-hl-host]'));
   return done;
 }
@@ -2876,9 +2883,30 @@ function roadStep(p, ck) {
   if (!ts.done) return { kind: 'today', label, cost, min: ts.plan.min, go: () => CLUBL.startToday() };
   const wk = RU.isoWeek(nowMs());
   if (!RT.provisional(p) && !RU.weekDone(ck, wk)) return { kind: 'checkup', go: () => startCheckup() };
+  const again = RETRY.setToday(nowMs()) ? [] : retryDue(); if (again.length) return { kind: 'retry', ...retryStep(again), go: () => startRetry() };
   return { kind: 'more', label, cost, min: ts.plan.min, go: () => { PD.clearRun('today'); CLUBL.startToday(); } }; // a new set (the end screen's Again): new spots, so the number can move
 }
 let roadGo = null;
+// Play it again (js/retry.js): his costliest table mistakes, once today's hands are done, or any time from My hands
+const retryDue = () => { try { return isClub() ? RETRY.due(CLUB.hands(), { now: nowMs(), skip: RG.needs }) : []; } catch { return []; } };
+const retryStep = (l) => ({ n: l.length, cost: l.reduce((a, s) => a + s.was.bb, 0) });
+const retryRow = () => { const l = retryDue(); if (!l.length) return null; const t = ROAD.stepText({ kind: 'retry', ...retryStep(l) }); return { t: t.t, sub: t.sub }; };
+function startRetry() {
+  const l = retryDue(); closePanel(); if (!l.length) return showMenu();
+  CLUBL.runSet(l, { kind: 'retry', onEnd: retryEnd, onAnswer: (sp, a) => { // practice: the first grade stays, nothing is rated or scheduled
+    if (!a.close) RETRY.note(sp.id, a.ok, sp.was.bb, nowMs());
+    return { ok: a.ok, first: false, fixed: a.ok && !a.close ? { bb: sp.was.bb } : null, retired: false, rating: { skipped: 'practice' } };
+  } });
+}
+function retryEnd(R) {
+  const won = R.filter(r => !r.miss && r.tier !== 'close'), bb = won.reduce((a, r) => a + r.spot.was.bb, 0), log = RETRY.load().t, left = R.filter(r => !won.includes(r) && !(log[r.spot.id] && log[r.spot.id].n >= RETRY.MAX_TRIES)).length; // a third miss is left alone
+  openPanel('Play it again', `<div class="rung-screen" data-retry-end data-n="${R.length}" data-fixed="${won.length}">
+    <div class="done-score"><b>${won.length}</b><span>${won.length === 1 ? 'hand' : 'hands'} played right this time</span></div>
+    ${won.length ? `<p class="rv-fixed"><b>Fixed it!</b> The first time, ${won.length === 1 ? 'that choice' : 'those choices'} cost you ${bb.toFixed(1)} BB.</p>` : ''}
+    ${left ? `<p class="small retry-back">${left === 1 ? 'One hand comes' : `${left} hands come`} back tomorrow.</p>` : ''}
+    <button class="btn primary wide" type="button" data-retry-play>Play at the table</button></div>`, '', { replace: true });
+  panelView().querySelector('[data-retry-play]').addEventListener('click', () => { closePanel(); joinTable(); });
+}
 // the next rival names his top leak (js/rival-says.js); a leak just fixed is said once instead, until he plays or opens My leak
 function saysNow(m) {
   const who = m.nextRival || (m.r == null ? m.ahead[0] : ROAD.RIVALS[ROAD.RIVALS.length - 1]);
@@ -3030,7 +3058,7 @@ const conceptCtx = () => ({ openPanel: (t, h, o = {}) => openPanel(t, h, '', o),
 DOORS.setRoutes({
   more: () => showSheet('moreSheet'),
   leaks: openLeaks, hands: openHands, look: () => openPanel('Look it up', DOORS.lookUpHTML()), settings: () => { applySettings(); showSheet('settingsSheet'); },
-  drills: openPractice, quick: () => { closePanel(); CLUBL.startQuick(); }, warm: openWarm, progress: () => openProgress(), checkup: () => { markClubMoments(); startCheckup(); },
+  drills: openPractice, quick: () => { closePanel(); CLUBL.startQuick(); }, warm: openWarm, progress: () => openProgress(), checkup: () => { markClubMoments(); startCheckup(); }, retry: () => startRetry(),
   today: () => { if (isClub()) { closePanel(); CLUBL.startToday(); } else TD.openToday(todayCtx); }, play: () => { closePanel(); joinTable(); },
   review: () => openReview(featCtx()), library: () => openLibrary(featCtx()), concepts: () => openConcepts(conceptCtx()),
   expert: () => openPanel('Expert tools', DOORS.expertHTML()), analysis: () => openAnalysis(analysisCtx()), lab: () => openLab(featCtx()), report: () => openReport(featCtx()), export: () => openExport(featCtx()),

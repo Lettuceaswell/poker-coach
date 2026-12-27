@@ -240,6 +240,7 @@ function moveTile(x) {
   const plan = x.today && x.today.plan ? x.today.plan : null;
   const what = st.kind === 'placement' ? 'Find your starting score: 15 spots, about 4 min'
     : st.kind === 'checkup' ? 'This week\'s test: 20 spots, no hints'
+    : st.kind === 'retry' ? esc(ROAD.stepText(st).sub)
     : top ? `Drill: ${esc(x.nameOf(top.id))}${plan ? `: ${plan.n || plan.drills || ''} spots, about ${plan.min} min` : ''}` : 'Mixed spots to find your level';
   const label = nx && ['today', 'resume', 'more'].includes(st.kind) ? `Chase ${esc(nx.short)}` : esc(ROAD.stepText(st).t);
   const done = st.kind === 'more'; // GD-49: today's hands are done; the button goes quiet and the line says what tomorrow is

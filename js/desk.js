@@ -46,7 +46,7 @@ export function installDesk(ctx) {
     const g = ctx.game(), s = ctx.session, H = ctx.H;
     const menuOn = $('#menu.on'), panelOn = $('#panel.on');
     const drill = panelOn && $('#panelBody .drill-acts, #panelBody .quiz-acts');
-    const lk = H.topLeaks(1)[0], ct = ctx.clubTop && ctx.clubTop(); /* v17-console: the rail names the priced ClubWPT leak (it said "No leaks yet" over 7 priced ones) */
+    const loose = ctx.settings.table === 'clubwpt', lk = loose ? null : H.topLeaks(1)[0], ct = ctx.clubTop && ctx.clubTop(); /* v17-console: the rail names the priced ClubWPT leak (it said "No leaks yet" over 7 priced ones) */
     const net = s.net / 10;
     const as = AH.assistedCount({ mode: ctx.settings.table === 'clubwpt' ? 'clubwpt' : 'six' }); // R1: this table's store, like the gear footer (B-009, B-013)
     const acc = s.pfN ? `${Math.round(100 * s.pfGood / s.pfN)}% preflop (${s.pfN})` : 'no graded decisions yet';
@@ -93,7 +93,7 @@ export function installDesk(ctx) {
   const note = (t) => `<p class="dk-note">${t}</p>`;
 
   function overview() {
-    const H = ctx.H, club = ctx.clubRanked ? ctx.clubRanked().slice(0, 6) : [], leaks = club.length ? club : H.topLeaks(6); /* v17-console: ClubWPT's priced leaks, vs this table */
+    const H = ctx.H, club = ctx.clubRanked ? ctx.clubRanked().slice(0, 6) : [], leaks = ctx.settings.table === 'clubwpt' ? club : H.topLeaks(6); /* the loose table never falls back to 6-max leaks */ /* v17-console: ClubWPT's priced leaks, vs this table */
     const rows = club.length ? club.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(l.words)}</span><em>${l.early ? `${l.m} of ${l.n}` : `${Math.round(l.bb)} BB/100`}</em></div>`).join('') + '<p class="small dim">BB lost per 100 hands you play · vs this table</p>'
       : leaks.length ? leaks.map((l, k) => `<div class="leak"><b>${k + 1}</b><span>${esc(ctx.leakSentence(l))}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')
       : '<p class="dim">No leaks yet. Play hands without peeking at the coach: only your own decisions count.</p>';

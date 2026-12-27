@@ -121,7 +121,7 @@ export function installClubLessons(ctx) {
       scoredDone: S.results.length, results: S.results.map(lean), returns: (S.returns || []).map(lean), acc: Math.round((S.acc || 0) + (Date.now() - S.t0) / 1000), itemSecs: S.itemSecs || [], limit: S.limit || 0 });
   }
   const closeP = () => (ctx.closePanel ? ctx.closePanel() : document.getElementById('panelClose')?.click());
-  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warm: 'Warm-up', today: 'Today', placement: 'Placement test', checkup: 'Weekly test' }[kind] || 'Today');
+  const titleOf = (kind) => ({ rung: 'Ladder', drills: 'Drills', warm: 'Warm-up', today: 'Today', placement: 'Placement test', checkup: 'Weekly test', retry: 'Play it again' }[kind] || 'Today');
   // ROADMAP F.2 (F): the moment on the road. Rated sets only; the placement test shows his first number placed among the rivals.
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const roadMomentOf = () => {
@@ -280,15 +280,15 @@ export function installClubLessons(ctx) {
   const SURE = [['guess', 'Guess'], ['think', 'Think so'], ['sure', 'Sure']];
   function postItemHTML(it) {
     const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
-    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up', placement: 'Placement test', checkup: 'Check-up' }[S.kind];
+    const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up', placement: 'Placement test', checkup: 'Check-up', retry: 'Your hand' }[S.kind];
     const attrs = `data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-set="${sp.set || 'drills'}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}`;
     // the hand at the table (js/felt.js): every spot carries its whole hand, so nothing is a page of text any more
-    const need = !S.noHint && sp.toCall > 0 ? Math.round(100 * sp.toCall / (sp.pot + sp.toCall)) : null, ret = it.review === 'missed' ? 'Like one you missed' : it.review ? 'Back again' : '';
+    const need = !S.noHint && sp.toCall > 0 ? Math.round(100 * sp.toCall / (sp.pot + sp.toCall)) : null, ret = S.kind === 'retry' ? `Hand ${sp.was.no}: cost you ${sp.was.bb.toFixed(1)} BB` : it.review === 'missed' ? 'Like one you missed' : it.review ? 'Back again' : '';
     return `<div class="rung-screen club-item fs" ${attrs}>
       <div class="rung-head fs-top"><button class="fs-x" type="button" data-club-exit="1" aria-label="Stop">${XSVG}</button><span class="fs-prog" role="img" aria-label="${numLabel(lab, it)}"><u style="width:${Math.round(S.limit ? 100 * quickAt() / Math.max(1, quickAll()) : 100 * scoredBefore() / Math.max(1, total))}%"></u></span>${ret ? `<span class="fs-ret">${ret}</span>` : ''}</div>
       <div class="drill"><div data-felt-box></div><div data-ribbon-box></div>
       <div class="fs-read" data-reads data-seat-read hidden></div>
-      <div class="fs-ask"><p class="drill-ask" data-ask data-no-gl>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint ? '' : hintHTML(sp.leak, lvl)}</div>
+      <div class="fs-ask"><p class="drill-ask" data-ask data-no-gl>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint || !sp.leak ? '' : hintHTML(sp.leak, lvl)}</div>
       ${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)">${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="drill-acts fs-acts n${sp.opts.length}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}" data-key="${esc(o.key)}" aria-label="${esc(o.label)}">${FELT.optHTML(o, need, sp)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
@@ -337,9 +337,9 @@ export function installClubLessons(ctx) {
       const unscored = it.review === 'missed' || stale; // B-018 (drills lane): an in-session return is practice, kept apart from the score
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
       // the check-up never touches the drill schedule (its spots are not drills, and their ids are their own): the rating and pc-checkup-v1 only
-      const out = stale ? { first: false, fixed: null, retired: false } : S.kind === 'checkup' ? S.onAnswer(sp, { key: ch.key, ok: !mistake, close: tier === 'close', lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
+      const out = stale ? { first: false, fixed: null, retired: false } : S.onAnswer ? S.onAnswer(sp, { key: ch.key, ok: !mistake, close: tier === 'close', lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
         : PD.answerSlot(S.sess, it, { key: ch.key, mistake, close: tier === 'close', loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
-      if (out.fixed) out.fixed = { ...out.fixed, bb: rz && rz.decider && rz.decider.rival && rz.decider.edgeBB >= 0.05 ? +rz.decider.edgeBB : 0 }; // B-278: the Fixed-it BB is this reveal's own edge, never the old miss's cost
+      if (out.fixed) out.fixed = { ...out.fixed, bb: sp.was ? sp.was.bb : rz && rz.decider && rz.decider.rival && rz.decider.edgeBB >= 0.05 ? +rz.decider.edgeBB : 0 }; // B-278: the Fixed-it BB is this reveal's own edge, never the old miss's cost
       if (sure && !stale) PD.noteSure(sure, !mistake);
       const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), ...(readPlay ? { dep: true } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
@@ -361,7 +361,7 @@ export function installClubLessons(ctx) {
           : tier === 'close' ? `The ranges overlap, but the pick is worth about ${loss.toFixed(1)} BB more here.`
             : `Within ${BRV.CLOSE_COST_BB} BB of the pick${loss > 0.05 ? ` (${loss.toFixed(1)} BB less)` : ''}: fine here.`;
       // B-190: a returned miss answered right with a different answer is a moment of its own, with the BB it was costing
-      const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. You missed a spot like this${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
+      const fixedHTML = out.fixed ? `<p class="rv-fixed" data-fixed data-fixed-bb="${(out.fixed.bb || 0).toFixed(1)}"><b>Fixed it</b>${out.fixed.bb > 0.05 ? ` (+${out.fixed.bb.toFixed(1)} BB)` : ''}. ${sp.was ? 'You missed this hand' : 'You missed a spot like this'}${out.fixed.inSession ? ' a moment ago' : ' before'}; this time you played it right.</p>` : '';
       const sureHTML = sure ? `<p class="small dim" data-sure-line>You said ${SURE.find(x => x[0] === sure)[1].toLowerCase()}${sure === 'sure' && mistake ? ', and it was a miss: worth noticing' : sure === 'sure' ? ', and you were right' : ''}.</p>` : '';
       if (!unscored) S.combo = tier === 'best' || tier === 'good' ? (S.combo || 0) + 1 : 0; // Duolingo's "3 in a row": a run of right answers is named
       // READING.md Wave 2: the same spot card as the table's Why sheet (verdict bar, you vs best, why rows, IF/DO/UNLESS)
@@ -452,7 +452,7 @@ export function installClubLessons(ctx) {
   async function runSet(spots, { kind = 'warm', topLeak = null, onEnd, noHint = false, onAnswer = null } = {}) {
     await loadPost();
     const sess = PD.makeSession({ slots: spots.map(sp => ({ kind: 'post', spot: sp })), pool: kind === 'warm' && POST ? POST.spots : spots }, topLeak);
-    sess.maxRet = 0; sess.rkind = { warm: 'warmup', placement: 'placement', checkup: 'checkup' }[kind];
+    sess.maxRet = 0; sess.rkind = { warm: 'warmup', placement: 'placement', checkup: 'checkup', retry: 'retry' }[kind];
     S = { kind, items: sess.slots, sess, i: 0, results: [], t0: Date.now(), acc: 0, post: true, topLeak, runId: kind[0] + Date.now().toString(36), itemSecs: [], visit0: 0, limit: 0, onEnd, noHint, onAnswer, i0: RT.logLength() };
     showItem();
   }
@@ -466,7 +466,7 @@ export function installClubLessons(ctx) {
 
 // ---------- pure helpers (node-importable) ----------
 const r1 = (x) => Math.round(x * 10) / 10;
-const SET_KINDS = new Set(['warm', 'placement', 'checkup']);
+const SET_KINDS = new Set(['warm', 'placement', 'checkup', 'retry']); // retry: his own costly hands again (js/retry.js)
 const RKIND = { drills: 'drill', today: 'today' }; // the rating log's kind per ClubWPT set
 const STREET = { flop: 'Flop', turn: 'Turn', river: 'River' };
 // a stored "Close: X and Y ... either is fine." opener predates the per-option grade (B-003/B-004) and can contradict the verdict;

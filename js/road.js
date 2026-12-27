@@ -100,9 +100,9 @@ export const plainLabel = (l) => PLAIN[String(l || '').toLowerCase()] || l;
 export function stepText(s0) {
   const s = { ...s0, label: plainLabel(s0.label) };
   const t = { placement: 'Find your starting score', today: s.label ? s.label[0].toUpperCase() + s.label.slice(1) : 'Today\'s practice', resume: `Finish today: ${s.label || 'practice'}`,
-    checkup: 'Weekly test', quick: 'Keep climbing', more: s.label ? s.label[0].toUpperCase() + s.label.slice(1) : 'Keep climbing', play: 'Play a table' }[s.kind] || 'Start';
+    checkup: 'Weekly test', quick: 'Keep climbing', retry: s.n === 1 ? 'Play that hand again' : `Play ${s.n} hands again`, more: s.label ? s.label[0].toUpperCase() + s.label.slice(1) : 'Keep climbing', play: 'Play a table' }[s.kind] || 'Start';
   const min = s.min ? `about ${s.min} min` : '';
-  const sub = { placement: '15 spots, about 4 min', checkup: '20 spots, no hints', quick: '4 spots, about 2 min' }[s.kind] || (s.kind === 'more' && min ? `Keep climbing · ${min}` : min);
+  const sub = { placement: '15 spots, about 4 min', checkup: '20 spots, no hints', quick: '4 spots, about 2 min', retry: `${s.n === 1 ? 'It' : 'They'} cost you ${Math.round(s.cost)} BB` }[s.kind] || (s.kind === 'more' && min ? `Keep climbing · ${min}` : min);
   const cost = s.cost > 0 && ['today', 'resume', 'more'].includes(s.kind) ? Math.round(s.cost) : 0;
   // playtest 2026-12-18 note 1: "Chase Carl" says who, this says what the tap starts
   const doing = { today: `Today's hands${min ? ` · ${min}` : ''}`, resume: `Finish today's hands${min ? ` · ${min}` : ''}`, more: `More hands${min ? ` · ${min}` : ''}` }[s.kind] || sub;

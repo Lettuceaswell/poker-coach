@@ -37,7 +37,7 @@ export function writeTable(rec, r, g, spot, ctx) {
 const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1 && (o.pv || 1) === PRICE_VERSION) return o; } catch { /* fresh */ } return { v: 1, pv: PRICE_VERSION, n: 0, off: 0, on: 0, bb: 0, told: false }; };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ } };
 const older = (d) => (d.street === 'flop' || d.street === 'turn') && (d.hclass === 'strong' || d.hclass === 'medium') && (d.pv || 1) < PRICE_VERSION;
-const needs = (h, d) => d.rg !== 2 && (((h.t || 0) < POOLED_AT && !d.rg) || older(d)) && d.street !== 'preflop' && d.answerKind === 'table' && !!(d.br && d.br.chosen && d.br.pick);
+export const needs = (h, d) => d.rg !== 2 && (((h.t || 0) < POOLED_AT && !d.rg) || older(d)) && d.street !== 'preflop' && d.answerKind === 'table' && !!(d.br && d.br.chosen && d.br.pick);
 const stored = () => { const c = CLUB.load(); return [...(c.hands || []), ...(c.pinned || [])]; };
 export const waiting = () => stored().reduce((n, h) => n + (h.decisions || []).filter(d => needs(h, d)).length, 0);
 const kinds = (keys) => new Set(keys.map(k => k.split(':')[0]));

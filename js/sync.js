@@ -5,6 +5,7 @@
 //   device moved, server didn't  -> push with baseRev (server refuses a stale push)
 //   both moved                    -> ask; the copy he drops is kept in server history
 //   first sign-in: empty profile -> push; empty device -> pull; both have play -> ask
+import { isRetired } from './tab-guard.js';
 import { SYNC_KEY, SIDE_KEYS, isDeviceKey, hasPlayData, summaryText } from './backup.js';
 import { merge as mergeOpens } from './opens.js';
 import { merge as mergeSessions } from './session-log.js';
@@ -180,6 +181,7 @@ export function saveLogRows(items, now = new Date()) {
 
 // one pass; returns what happened
 export async function syncNow({ mayReload = !interacted } = {}) {
+  if (isRetired()) return 'retired'; // another tab is the live one (js/tab-guard.js)
   if (busy) return 'skip';
   if (!signedIn()) {
     if (!getState().pendingSignup) return 'skip';

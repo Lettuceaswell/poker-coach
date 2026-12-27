@@ -27,6 +27,7 @@ const num = (x) => typeof x === 'number' && x > 0;
 export const PREF_KEYS = ['poker-coach-v1', 'poker-coach-keys-v1', 'poker-coach-keyopts-v1'];
 export const PLAY_STORES = {
   'pc-rivals-met-v1': () => false, // rivals whose card he has opened (clears the New tag): backed up, never play
+  'pc-retry-v1': (o) => k0(o.t), // his costly hands played again (js/retry.js)
   'pc-regrade-v1': () => false, // old marks checked again (js/regrade.js): a tally, never play
   'pc-road-seen-v1': () => false, // the rating he last saw on Home (UI marker): backed up, never play
   'pc-sess-v1': () => false, // gauge v25-session: how sessions go and end, never play (js/session-log.js)
@@ -170,6 +171,16 @@ export function applyBackup(storage, obj) {
   return v;
 }
 
+// ---- undo copy (B-153): what a restore replaced, kept on this device. IndexedDB, because a second full copy can overflow localStorage ----
+const undoDb = (mode, run) => new Promise((res, rej) => {
+  const o = indexedDB.open('poker-coach-undo', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('u');
+  o.onerror = () => rej(o.error);
+  o.onsuccess = () => { const db = o.result, t = db.transaction('u', mode), q = run(t.objectStore('u')); t.oncomplete = () => { db.close(); res(q.result); }; t.onerror = t.onabort = () => { db.close(); rej(t.error); }; };
+});
+export const keepUndo = (obj) => undoDb('readwrite', (s) => s.put(obj, 'last'));
+export const getUndo = () => undoDb('readonly', (s) => s.get('last')).catch(() => null);
+
 // poker-coach-backup-2026-12-07-1512-183-hands.json: date, time and hand count, so the newest and biggest file is obvious (B-053)
 const p2 = (n) => String(n).padStart(2, '0');
 export const fileName = (d = new Date(), sm = null) => `poker-coach-backup-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${sm ? `-${sm.club + sm.sixMax}-hands` : ''}.json`;
@@ -249,7 +260,8 @@ export function openData(ctx) {
     <button id="backupBtn" class="btn wide f-btn">Back up my play</button>
     <span class="rs-wrap"><button id="restoreBtn" class="btn wide f-btn">Restore</button><input id="restoreFile" type="file" accept=".json,application/json" aria-label="Choose a backup file"></span>
     <div id="dataMsg" class="f-line dim" role="status"></div>
-    <div id="restoreAsk" hidden></div></div>`);
+    <div id="restoreAsk" hidden></div>
+    <div id="undoBox" hidden><button id="undoRestore" class="btn wide f-btn">Undo the last restore</button><div class="f-line dim" id="undoLine"></div></div></div>`);
   const root = panelView(), $ = (s) => root.querySelector(s);
   import('./face-pick.js').then(m => m.renderFaceBox($('#faceBox'))).catch(() => { /* faces could not load: the rest still works */ });
   if (showSync) import('./sync.js').then(m => m.renderProfile($('#syncBox'))).catch(() => { $('#syncBox').textContent = 'Sign-in could not load.'; });
@@ -261,6 +273,18 @@ export function openData(ctx) {
     msg(r.shared ? `Backup sent (${summaryText(r.summary)}).` : `Saved ${r.name} (${summaryText(r.summary)}). Keep it somewhere safe, or send it to your other phone.`);
   });
   $('#restoreBtn').addEventListener('click', () => $('#restoreFile').click());
+  // undo the last restore: the replaced copy comes back and the current one takes its place, so this can be undone too
+  getUndo().then((u) => {
+    const v = u && validateBackup(u), b = $('#undoRestore'); if (!v || !v.ok || !b) return;
+    $('#undoBox').hidden = false; $('#undoLine').textContent = `Brings back ${summaryText(v.summary)}.`;
+    let armed = false;
+    b.addEventListener('click', async () => {
+      if (!armed) { armed = true; b.textContent = 'Tap again to undo'; $('#undoLine').textContent = `This replaces what is here now with ${summaryText(v.summary)}. You can undo that too.`; return; }
+      try { await keepUndo(makeBackup(ls)); } catch (e) { return msg('This device has no room to swap the copies. Nothing was changed.', true); }
+      const r = applyBackup(ls, u); if (!r.ok) return msg(r.reason, true);
+      markRestored(v); location.reload();
+    });
+  });
   $('#restoreFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = ''; $('#restoreAsk').hidden = true;
     if (!f) return;
@@ -276,7 +300,10 @@ export function openData(ctx) {
     ask.innerHTML = `${v.noHands ? '<p class="f-line bad">This backup has no hands in it. Check it is the file you meant.</p>' : ''}<p class="f-lead">Replace everything on this device${here ? ` (${mine})` : ''} with the backup${v.createdAt ? ` from ${whenText(v.createdAt)}` : ''} (${summaryText(v.summary)})?${here ? ' Your current data will be lost.' : ''}</p>
       <button id="restoreGo" class="btn wide f-btn primary">Replace my data</button><button id="restoreNo" class="btn wide f-btn">Cancel</button>`;
     $('#restoreNo').addEventListener('click', () => { ask.hidden = true; ask.innerHTML = ''; });
-    $('#restoreGo').addEventListener('click', () => {
+    let noUndo = false;
+    $('#restoreGo').addEventListener('click', async () => {
+      // keep what this restore replaces; if the device can't, say so and let him decide with a second tap
+      if (here && !noUndo) try { await keepUndo(makeBackup(ls)); } catch (e) { noUndo = true; $('#restoreGo').textContent = 'Replace anyway'; msg('This device has no room for an undo copy, so this could not be undone.', true); return; }
       const r = applyBackup(ls, obj);
       if (!r.ok) { ask.hidden = true; return msg(`${r.reason}`, true); }
       markRestored(v); location.reload();

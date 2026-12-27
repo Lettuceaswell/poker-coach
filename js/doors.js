@@ -13,6 +13,7 @@ const ICON = {
   idea: I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>'),
   win: I('<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>'),
   warm: I('<path d="M12 3c1 3.4 5 5.4 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2.1-4.3.2 1.6 1 2.7 2.2 3.1C11 8.7 11.3 5.5 12 3z"/>'),
+  again: I('<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4v4.5h4.5"/>'),
   look: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
 };
 const CHEV = '<svg class="dr-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -22,7 +23,7 @@ export const row = (route, id, name, sub, icon = '') => `<button class="dr-row" 
 // at the foot of My leak: the money answer and the warm-up before a real game
 export const leakRowsHTML = () => `<div class="dr-rows">${row('progress', 'menuProgress', 'Am I winning?', 'Your score, your chips, your weekly tests', 'win')}${row('warm', 'modeWarm', 'Warm up for a real game', 'A few spots, then 3 reminders for tonight', 'warm')}</div>`;
 // on top of My hands
-export const handRowsHTML = () => `<div class="dr-rows">${row('review', 'menuReview', 'Check my choices', 'Each choice you made next to the best one', 'look')}</div>`;
+export const handRowsHTML = (again = null) => `<div class="dr-rows">${again ? row('retry', 'menuRetry', again.t, again.sub, 'again') : ''}${row('review', 'menuReview', 'Check my choices', 'Each choice you made next to the best one', 'look')}</div>`;
 export const lookUpHTML = () => `<div class="dr" data-door-look><div class="dr-rows">
     ${row('library', 'menuLibrary', 'Charts', 'Which hands to play from each seat', 'chart')}
     ${row('concepts', 'modeConcepts', 'Ideas', 'Pot odds, bluffs and the rest, one card at a time', 'idea')}</div>

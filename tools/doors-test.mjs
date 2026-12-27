@@ -104,7 +104,7 @@ async function play(p, max = 60) {
 // at the arena's mark with this week's test open: it says what is next, and the tap starts it
 { const st = { ...base }, o = JSON.parse(st['pc-rating-v1']); o.ratings ? o.ratings.table.r = 1460 : o.table.r = 1460; st['pc-rating-v1'] = JSON.stringify(o);
   const p = await open('phone', st), t = await p.textContent('.rj-arena'); ok(/weekly test/i.test(t) && !/0 to go/.test(t), `past the mark the arena says what is left: "${t.replace(/\s+/g, ' ').trim()}"`); await shot(p, 'home-gate');
-  if (await p.$('[data-arena-test]')) { await p.click('[data-arena-test]'); await sleep(1500); ok(/Weekly test/.test(await title(p)), 'a tap on it starts the weekly test'); } else ok(/Monday/.test(t), 'taken this week: the next one opens Monday');
+  if (await p.$('[data-arena-test]')) { await p.click('[data-arena-test]'); await p.waitForFunction(() => /Weekly test/.test(document.getElementById('panelTitle').textContent), null, { timeout: 10000 }).catch(() => {}); /* its spots load first: 1.8 to 2.9 s on a busy PC */ ok(/Weekly test/.test(await title(p)), 'a tap on it starts the weekly test'); } else ok(/Monday/.test(t), 'taken this week: the next one opens Monday');
   await p.context().close(); }
 // the sync box when the account can't be reached
 { const src = fs.readFileSync(path.join(root, 'js/sync.js'), 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');

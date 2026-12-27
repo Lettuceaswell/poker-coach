@@ -1,0 +1,14 @@
+decisions 1238
+maniac   true 33.3  said 34.9  gap 1.7 +-2.6  named 79.3  ok
+reg      true 21.0  said 20.8  gap -0.2 +-2.2  named 7.3  ok
+casual   true 14.8  said 13.0  gap -1.7 +-1.9  named 1.2  ok
+fish     true 18.3  said 18.9  gap 0.6 +-2.1  named 7.7  ok
+bigfish  true 11.1  said 10.5  gap -0.6 +-1.6  named 4.4  ok
+nit      true 1.5  said 1.8  gap 0.2 +-0.7  named 0.1  ok
+flop: n 1053 maniac true 36 said 38
+turn: n 160 maniac true 18 said 17
+river: n 25 maniac true 12 said 11
+maniac said 0-0.3: n 252 said 17 true 15
+maniac said 0.3-0.4: n 632 said 38 true 37
+maniac said 0.4-0.5: n 339 said 43 true 40
+maniac said 0.5-0.65: n 15 said 52 true 53
