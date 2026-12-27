@@ -1343,6 +1343,8 @@ async function loop() {
           skipLine = '';
           const g0 = graded;
           if (d.auto) assisted = autoPlayed = true;
+          /* first hand after opening: he can act before the preflop chart has loaded. Wait for it (at most 1.5 s), or his choice is never graded */
+          if (cs && cs.loading) { for (let t = 0; t < 30 && strategies[game.players.filter(p => !p.out).length] === 'loading'; t++) await sleep(50); cs = readSpot(); }
           grade(d.type, d.to);
           if (d.auto) { graded = g0; autoPlayed = false; }
           const fresh = graded && graded !== g0; // grade() made a new chip (it returns early when there is nothing to grade)

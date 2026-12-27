@@ -1,0 +1,28 @@
+{
+ "spots": 40,
+ "today": {
+  "mse": 6.32,
+  "rms": 2.51,
+  "hands": 2072,
+  "red": 67,
+  "wrongRedPct": 4.5,
+  "missedPct": 16.9,
+  "pickGivesUpBB": 0.092,
+  "ms": 6084,
+  "ms90": 11821
+ },
+ "fast": {
+  "mse": 1.41,
+  "rms": 1.19,
+  "hands": 12730,
+  "red": 74,
+  "wrongRedPct": 2.7,
+  "missedPct": 6.5,
+  "pickGivesUpBB": 0.029,
+  "ms": 2192,
+  "ms90": 3546
+ },
+ "P": {
+  "F6": true
+ }
+}
