@@ -2,7 +2,7 @@
 // Logic and the store live in ladder.js (pure). Spots come from data already shipped: the solved 6-max preflop
 // strategy (drills.js scenarios/walk) and data/postflop-drills.json. Nothing is solved at runtime.
 // Learning design: mastery gate (Bloom 1968), worked example then fading support (Renkl & Atkinson 2003; Kalyuga et al. 2003:
-// full method for the first two drills, one line for the next two, none after), retrieval practice with an unassisted
+// full method, one line or nothing, by his record on the rung: help-level.js), retrieval practice with an unassisted
 // checkpoint (Roediger & Karpicke 2006). Rewards stay quiet: the checkpoint result is a plain pass or fail line, no
 // [data-earned] element (a passed rung is shown as done in the list).
 import * as L from './ladder.js';
@@ -10,7 +10,7 @@ import * as LS from './leakstate.js';
 import { strategyAt, reachAt, className } from './coach.js';
 import { POSITIONS, STACK } from './preflop-tree.js';
 import { scenarios, walk } from './drills.js';
-import { hintBoxHTML, revealMethodHTML, wireHint, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, preflopCardHTML, optName, landReveal } from './drill-coach.js';
+import { helpBeforeHTML, methodInner, revealMethodHTML, preflopParts, preflopExplain, postflopParts, postflopExplain, postflopCardHTML, preflopCardHTML, optName, landReveal } from './drill-coach.js';
 import { leakPlan, leakLabel, diffWeight, pickWeighted } from './skill.js';
 import { treeFor } from './coach.js';
 
@@ -50,7 +50,7 @@ const combos = (c) => c % 14 === 0 ? 6 : Math.floor(c / 13) > c % 13 ? 4 : 12;
 
 export function installLadder(ctx) {
   const { H } = ctx;
-  const topLeakKey = () => { for (const l of H.topLeaks(60)) { if (LS.isClosed(LS.whereOf(l.key))) continue; if (L.rungOfLeak(l.key)) return l.key; } return ''; };
+  const topLeakKey = () => { for (const l of H.topLeaks(60)) { if (LS.isResting(LS.whereOf(l.key))) continue; if (L.rungOfLeak(l.key)) return l.key; } return ''; };
   const state = () => L.ladderState(DATA, topLeakKey());
 
   // ---------- list ----------
@@ -144,7 +144,6 @@ export function installLadder(ctx) {
   }
 
   // ---------- items ----------
-  const levelFor = (i) => i < 2 ? 'full' : i < 4 ? 'mid' : 'min'; // support fades with each drill on the rung
   const leakAim = () => {
     const key = topLeakKey();
     if (key && L.rungOfLeak(key) === S.rung.id) { const l = leakPlan(H).top.find(x => x.key === key); return { key, text: l ? leakLabel(l) : 'Your top leak' }; }
@@ -155,11 +154,11 @@ export function installLadder(ctx) {
     const r = S.rung;
     const isCp = part === 'checkpoint';
     const idx = isCp ? S.cp.res.length : S.i;
-    const lvl = isCp ? null : levelFor(idx);
+    const lvl = isCp ? null : L.helpOf(r.id); S.lvl = lvl; // GD-66: by his record on this rung, not by how many he did
     const target = isCp ? 0.25 : Math.min(0.3, 0.1 + 0.05 * idx);
     const aim = leakAim();
     const wrap = (inner) => `<div class="rung-screen" data-rung-part="${part}">${head(r, part)}
-      <p class="small dim rung-count">${isCp ? `Checkpoint item ${idx + 1} of ${L.CP_N}. No hints; pass at ${L.CP_PASS} right.` : `Drill ${idx + 1}. ${lvl === 'full' ? 'Full help' : lvl === 'mid' ? 'Less help' : 'Minimal help'}; the help fades as you go.`}</p>${inner}</div>`;
+      <p class="small dim rung-count">${isCp ? `Checkpoint item ${idx + 1} of ${L.CP_N}. No hints; pass at ${L.CP_PASS} right.` : `Drill ${idx + 1}. ${{ full: 'Here is how to work it out.', mid: 'One line of help.', min: 'No help: you know these.' }[lvl]}`}</p>${inner}</div>`;
     if (r.kind === 'pre') {
       await ensurePre();
       const st = strat();
@@ -181,10 +180,10 @@ export function installLadder(ctx) {
         <p class="drill-spot">${esc(sc.label)} · pot ${Math.round(px.pot * 10) / 10} BB · ${Math.round(px.toCall * 10) / 10} to call</p>
         <p class="drill-leak small">${esc(aim.text)}</p>
         <div class="drill-cards">${cardsFor(cls).map(rc).join('')}</div>
-        ${isCp ? '' : hintBoxHTML(parts, lvl, H)}
+        ${isCp ? '' : helpBeforeHTML(lvl, { full: methodInner(parts, 'full'), line: parts.brief })}
         <div class="drill-acts">${node.acts.map((a, i) => `<button class="btn" data-i="${i}">${labels[i]}</button>`).join('')}</div>
         <div class="drill-out"></div></div>`), '', { replace: true });
-      const v = ctx.panelView(); wireCommon(v); wireHint(v); if (part === 'drill') gate(v);
+      const v = ctx.panelView(); wireCommon(v); if (part === 'drill') gate(v);
       const acts = v.querySelector('.drill-acts');
       acts.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
@@ -219,10 +218,10 @@ export function installLadder(ctx) {
       <p class="drill-spot">${nm} · ${where} · pot ${s.pot} BB · stack ${s.stack} BB</p>
       <p class="drill-leak small">${esc(aim.text)}</p>
       <div class="drill-board">${s.board.map(pcard).join('')}</div><div class="drill-cards">${s.hand.map(pcard).join('')}</div>
-      ${isCp ? '' : hintBoxHTML(parts, lvl, H)}
+      ${isCp ? '' : helpBeforeHTML(lvl, { full: methodInner(parts, 'full'), line: parts.brief })}
       <div class="drill-acts">${s.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o)}</button>`).join('')}</div>
       <div class="drill-out"></div></div>`), '', { replace: true });
-    const v = ctx.panelView(); wireCommon(v); wireHint(v); if (part === 'drill') gate(v);
+    const v = ctx.panelView(); wireCommon(v); if (part === 'drill') gate(v);
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return;
@@ -256,7 +255,7 @@ export function installLadder(ctx) {
     landReveal(v.querySelector('.drill-out')); // READING gap 1: the verdict lands at the top
     const bar = document.createElement('div'); bar.className = 'drill-next-bar';
     if (part === 'drill') {
-      S.i++; L.noteDrill(S.rung.id);
+      S.i++; L.noteDrill(S.rung.id, L.load(), { ok, helped: S.lvl === 'full' });
       bar.innerHTML = `${S.i >= L.DRILL_MIN ? '' : `<p class="small dim rung-more">${L.DRILL_MIN - S.i} more drill${L.DRILL_MIN - S.i > 1 ? 's' : ''} until the checkpoint opens.</p>`}<button class="btn primary wide" type="button" data-rung-more="1">Next drill</button>`;
       v.appendChild(bar);
       bar.querySelector('[data-rung-more]').addEventListener('click', (e) => { e.stopPropagation(); nextItem('drill'); });

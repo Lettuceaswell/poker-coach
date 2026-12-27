@@ -23,7 +23,9 @@ export async function build(name, { flip = false, close = false, seen = false, s
       const c = JSON.parse(localStorage.getItem('pc-club-v1')); for (const h of c.hands) if (typeof h.net === 'number') h.net = -h.net; localStorage.setItem('pc-club-v1', JSON.stringify(c));
       const l = JSON.parse(localStorage.getItem('pc-ledger-v1') || 'null'); if (l && l.retired) { for (const D of Object.values(l.retired.clubwpt || {})) D.net = -D.net; localStorage.setItem('pc-ledger-v1', JSON.stringify(l)); }
     }
-    CP.reset(); CP.evaluate();
+    // GD-54: strong 8 days ago, then 5 right today: that is what closes a leak
+    CP.reset(); const real = Date.now; if (close) Date.now = () => real() - 8 * 864e5; CP.evaluate(); Date.now = real;
+    if (close) for (let i = 0; i < 5; i++) CP.laterCheck('club-post-thin-value', { src: 'today', right: true });
     if (seen) for (const id of CP.closed()) CP.markShown(id);
     if (exams) { // stamped weekly check-ups passing the first `exams` exams (js/exams.js), 2026-12-15: stage exits need them
       const st = (beat, per100, r, rd, t) => ({ ids: [], answers: [], stamp: { t, beat, per100, r, rd } }), w = {}, d = 864e5, now = Date.now();

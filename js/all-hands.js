@@ -139,10 +139,10 @@ export function clubPostSpots({ since = 0, until = Infinity } = {}) {
 // HEAL B-132 / B-177: the same ranking as the home card (club-post rankedLeaks: expected BB per 100 hands played), then closed ones
 // (B-136: listed apart, priced on their latest window), then "other spots". per100 = BB per 100 hands played; perSpot = per 100 spots.
 export function clubPostLeaks() {
-  const ids = CP.data().ids, closed = new Set(CP.closed());
-  const row = (id) => { const L = ids[id], p = CP.priceOf(id); return { id, words: CP.wordsOf(id), n: L.n, m: L.m, loss: r1(L.loss), per100: p.per100Hands, perSpot: p.perSpot, maxShare: p.maxShare, early: L.n < CP.PRICED_MIN, closed: closed.has(id), other: id === CP.OTHER }; };
+  const ids = CP.data().ids, closed = new Set(CP.closed()), strong = new Set(CP.strong());
+  const row = (id) => { const L = ids[id], p = CP.priceOf(id); return { id, words: strong.has(id) ? CP.spotOf(id) : CP.wordsOf(id), n: L.n, m: L.m, loss: r1(L.loss), per100: p.per100Hands, perSpot: p.perSpot, maxShare: p.maxShare, early: L.n < CP.PRICED_MIN, closed: closed.has(id), strong: strong.has(id), other: id === CP.OTHER }; };
   const open = CP.rankedLeaks().map(l => row(l.id));
-  const shut = CP.RECORD_IDS.filter(id => closed.has(id) && ids[id]).map(row);
+  const shut = CP.RECORD_IDS.filter(id => (closed.has(id) || strong.has(id)) && ids[id]).map(row);
   const other = ids[CP.OTHER] && ids[CP.OTHER].m ? [row(CP.OTHER)] : [];
   return [...open, ...shut, ...other];
 }

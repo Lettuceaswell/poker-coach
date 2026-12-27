@@ -18,7 +18,7 @@ export const TERMS = {
     deep: 'A spot is your hand, the board, the bet you face and who is in the pot. The same spot type (say, a flop bet into you) can have opposite right answers when your hand or the bettor changes.' },
   leak: { word: 'Leak', match: ['leaks', 'leak'],
     plain: 'A habit that loses you chips again and again in the same kind of spot. Fix it at the table and it counts as fixed.',
-    deep: 'A leak is fixed when your latest table spots of that kind are mostly right AND beat pressing one button on the same spots. It reopens if your play slips.' },
+    deep: 'A leak is fixed when your latest table spots of that kind are mostly right AND beat pressing one button on the same spots, and you still play them right a week later. It comes back if it costs you again.' },
   onebutton: { word: 'One button', match: ['one-button', 'one button'],
     plain: 'A player who always presses the same button (always fold, always call or always bet). If you only beat that player, you are not reading the spot yet.',
     deep: 'Your score is shown beside the best one-button player on the same spots. Folding everything can look like 70% right; beating that is the real skill.' },

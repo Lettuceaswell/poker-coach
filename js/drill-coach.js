@@ -9,12 +9,17 @@ const f1 = (x) => String(Math.round(x * 10) / 10);
 const pc = (x) => Math.round(100 * x);
 
 // full -> worked method + example; mid -> one method line + example; min -> one-line method only
+// the 6-max trainer's level: the one rule in help-level.js on his pooled drill record
 export function fadeLevel(H) {
-  const d = H.history.drills, acc = H.drillAccuracy();
-  if (acc == null) return 'full';
-  if (d.n >= 20 && acc >= 0.85) return 'min';
-  if (d.n >= 10 && acc >= 0.7) return 'mid';
-  return 'full';
+  const d = H.history.drills, acc = H.drillAccuracy(), n = acc == null ? 0 : d.n, ok = Math.round(n * (acc || 0));
+  return helpLevel(helpStart({ n, ok, un: { n, ok } }));
+}
+// GD-66: the help on a ClubWPT drill or a Ladder drill, on the screen before he answers. full = the worked method, mid = one line,
+// min = nothing. parts = {full: html, line: text}. The box keeps [data-hint] so every drill screen is read the same way.
+export function helpBeforeHTML(lvl, { full, line }) {
+  if (lvl === 'min') return '';
+  return lvl === 'mid' ? `<p class="help-line" data-hint data-fade="mid" data-level="mid" data-coach="method">${line}</p>`
+    : `<div class="coach-box help-full" data-hint data-fade="full" data-level="full">${full}</div>`;
 }
 
 // parts: { definition, inputs, steps[], example, brief, hint }
@@ -34,7 +39,7 @@ export function scaffoldHTML(parts, lvl) {
 
 // Drill screens: before the answer only a Hint button shows; the method (faded by level) opens behind it
 // and is repeated in the reveal. Unlike scaffoldHTML this keeps the pre-answer screen to spot, cards and one line.
-function methodInner(parts, lvl) {
+export function methodInner(parts, lvl) {
   const steps = lvl === 'full' ? parts.steps : [parts.brief];
   const ex = lvl === 'min' ? '' : `<p class="cb-ex" data-coach="example">${parts.example}</p>`;
   return `<p class="cb-def" data-coach="definition">${parts.definition}</p>
@@ -63,6 +68,7 @@ export function wireHint(root) {
 }
 
 import * as SFX from './sfx.js';
+import { helpLevel, start as helpStart } from './help-level.js';
 import { reasonFor, headHTML, streakChip } from './reason.js';
 import { preflopGroup, SEAT_WORDS } from './decider.js';
 // ---------- preflop ----------

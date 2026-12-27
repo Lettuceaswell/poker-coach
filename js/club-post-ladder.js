@@ -8,12 +8,14 @@
 // 8-handed Balanced solve, counted equity); mergeItems() joins them. Rules: data/rules.json
 // (js/rules.js); every rung quotes rule ids that carry worksWhen / stopsWhen / nextLayer (R4).
 // Pure module (no DOM). Progress lives in the store pc-club-ladder-v1 under the additive key `post`
-// ({done:[{id,at,score,n,testOut?}], tries, best, drills:{id:{n,ok}}, sets:{id:n}, failSet:{id:n}, seen:{id:[itemId]}, pledge, checkins}).
+// ({done:[{id,at,score,n,testOut?}], tries, best, drills:{id:{n,ok,help,days:{itemId:day}}}, sets:{id:n}, failSet:{id:n}, seen:{id:[itemId]}, pledge, checkins}).
 import { load, save } from './club-lessons.js';
 import { checkModel, STALE_WORDS } from './model.js';
 import { gradeOptions } from './br-view.js';
 import { keepSpot } from './trust-gate.js';
 import { classify, STRENGTHS } from './handclass.js';
+import { helpLevel, start as helpStart, add as helpAdd } from './help-level.js';
+import { dayOf } from './schedule.js';
 export const CP_N = 8, CP_PASS = 6, DRILL_MIN = 4, TO_N = 6, TO_PASS = 5;
 // B-125 a: no constant answer may reach CP_PASS - 1 (a constant scores at most 4 of 8); for other sizes at most half
 export const CONST_BAR = CP_PASS - 1;
@@ -395,7 +397,18 @@ export function judgeCheckpoint(results, n = CP_N, need = CP_PASS) {
 export function loadPost() { const d = load(); const p = d.post && typeof d.post === 'object' ? d.post : {};
   p.done = Array.isArray(p.done) ? p.done : []; p.tries = p.tries || {}; p.best = p.best || {}; p.drills = p.drills || {}; p.sets = p.sets || {}; p.failSet = p.failSet || {}; p.seen = p.seen || {};
   p.checkins = Array.isArray(p.checkins) ? p.checkins : []; d.post = p; return d; }
-export function noteDrill(id, ok) { const d = loadPost(), r = d.post.drills[id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++; d.post.drills[id] = r; save(d); return r; }
+// GD-66: his record on this rung (help-level.js). An old store has no `help`: start() reads the counts it has. A checkpoint or test-out
+// answer had no help and counts too. days = when each item was last on his screen (newest DAYS_KEEP): a spot seen this week is a repeat.
+const DAYS_KEEP = 120, REPEAT_DAYS = 7;
+const helpRec = (r) => (r ? r.help || helpStart(r) : null);
+function noteHelp(r, ok, { helped = false, item = null, day = dayOf() } = {}) {
+  const ds = r.days || (r.days = {}), was = item == null ? null : ds[item];
+  r.help = helpAdd(helpRec(r), { ok, helped, repeat: was != null && day - was < REPEAT_DAYS });
+  if (item != null) { ds[item] = day; const ks = Object.keys(ds); if (ks.length > DAYS_KEEP) ks.sort((a, b) => ds[a] - ds[b]).slice(0, ks.length - DAYS_KEEP).forEach(k => delete ds[k]); }
+}
+// opts: helped (the worked method was on screen), item (its id), day, proves (false: too close to call, or it depends on the table)
+export function noteDrill(id, ok, { proves = true, ...o } = {}) { const d = loadPost(), r = d.post.drills[id] || { n: 0, ok: 0 }; if (proves) noteHelp(r, ok, o); r.n++; if (ok) r.ok++; d.post.drills[id] = r; save(d); return r; }
+const noteTest = (p, id, results, items) => { const r = p.drills[id] || (p.drills[id] = { n: 0, ok: 0 }); results.forEach((ok, i) => noteHelp(r, !!ok, { item: items ? items[i] : null })); };
 export function noteDrillSet(id) { const d = loadPost(); d.post.sets[id] = (d.post.sets[id] || 0) + 1; save(d); return d.post.sets[id]; }
 // B-138 a: after a failed checkpoint the retry waits for a finished new drill set
 export function cpReady(id, d = loadPost()) {
@@ -405,14 +418,14 @@ export function cpReady(id, d = loadPost()) {
 }
 export function recordCheckpoint(id, results, now = Date.now(), itemIds = null) {
   const d = loadPost(), j = judgeCheckpoint(results), p = d.post;
-  p.tries[id] = (p.tries[id] || 0) + 1; p.best[id] = Math.max(p.best[id] || 0, j.k);
+  p.tries[id] = (p.tries[id] || 0) + 1; p.best[id] = Math.max(p.best[id] || 0, j.k); noteTest(p, id, results, itemIds);
   if (itemIds) p.seen[id] = [...new Set([...(p.seen[id] || []), ...itemIds])].slice(-64);
   if (j.pass) { delete p.failSet[id]; if (!p.done.some(x => x.id === id)) p.done.push({ id, at: now, score: j.k, n: j.n }); }
   else p.failSet[id] = p.sets[id] || 0;
   save(d); return { ...j, reason: j.pass ? j.reason : j.reason + ' Do a new drill set for this spot, then try the checkpoint again: it swaps in spots you have not seen.' };
 }
-export function recordTestOut(id, results, now = Date.now()) {
-  const d = loadPost(), j = judgeCheckpoint(results, TO_N, TO_PASS), p = d.post;
+export function recordTestOut(id, results, now = Date.now(), itemIds = null) {
+  const d = loadPost(), j = judgeCheckpoint(results, TO_N, TO_PASS), p = d.post; noteTest(p, id, results, itemIds);
   if (j.pass && !p.done.some(x => x.id === id)) p.done.push({ id, at: now, score: j.k, n: j.n, testOut: true });
   save(d); return { ...j, reason: j.pass ? `You got ${j.k} of ${j.n}: tested out. The rung counts as passed.` : `You got ${j.k} of ${j.n}; testing out needs ${TO_PASS}. Learn this rung the usual way.` };
 }
@@ -425,9 +438,9 @@ export function savePledge({ buyins, signs }, now = Date.now()) {
 }
 export function checkIn(kept, now = Date.now()) { const d = loadPost(); d.post.checkins.push({ at: now, kept: !!kept }); d.post.checkins = d.post.checkins.slice(-50); save(d); return d.post.checkins; }
 export const pledgeOf = (d = loadPost()) => d.post.pledge || null;
-// B-241: placement from his own table record. chancesFn(id) -> club-post.js chances(id) ({state: 'closed'|'fine'|'open', n}).
+// B-241: placement from his own table record. chancesFn(id) -> club-post.js chances(id) ({state: 'closed'|'strong'|'fine'|'open', n}).
 // A rung his record says he already plays well (closed, or fine over 10+ chances) is offered a short test-out.
-export function playsWell(id, chancesFn) { if (!chancesFn) return false; let c = null; try { c = chancesFn(id); } catch { return false; } return !!c && (c.state === 'closed' || (c.state === 'fine' && c.n >= 10)); }
+export function playsWell(id, chancesFn) { if (!chancesFn) return false; let c = null; try { c = chancesFn(id); } catch { return false; } return !!c && (c.state === 'closed' || c.state === 'strong' || (c.state === 'fine' && c.n >= 10)); }
 export const canTestOut = (row, chancesFn = null) => !!row && row.state !== 'done' && row.kind !== 'pledge' && (row.tier === 'floor' || playsWell(row.id, chancesFn));
 // rows in path order: state done | current | locked | optional (a floor rung from stage 3 on). A rung opens when every rung above
 // it on the path is passed (or optional).
@@ -440,9 +453,9 @@ export function state(lessons, d = loadPost(), stage = STAGE) {
     return { ...r, index: i + 1, state: st, locked: st === 'locked', testedOut: !!(rec && rec.testOut), tries: d.post.tries[r.id] || 0, best: d.post.best[r.id] || 0, drills: d.post.drills[r.id] || { n: 0, ok: 0 }, needs: RUNGS[r.id].needs }; });
 }
 export const offPathRows = (lessons) => rank(lessons).filter(r => OFF_PATH[r.id]).map(r => ({ ...r, off: OFF_PATH[r.id] }));
-// drill hint fade level from this ladder's own drill record (same thresholds as js/drill-coach.js fadeLevel)
-export function fadeOf(d = loadPost()) { let n = 0, ok = 0; for (const r of Object.values(d.post.drills)) { n += r.n; ok += r.ok; }
-  const acc = n ? ok / n : null; if (acc == null) return 'full'; if (n >= 20 && acc >= 0.85) return 'min'; if (n >= 10 && acc >= 0.7) return 'mid'; return 'full'; }
+// the help he sees before he answers a drill on this rung ('full' | 'mid' | 'min'); also: his Drills / Today record on the same leak
+export const helpRecOf = (id, d = loadPost()) => helpRec(d.post.drills[id]);
+export const fadeOf = (id, ...also) => helpLevel(helpRecOf(id), ...also);
 // A leak set for the Drills/Today flow (W2-SESSIONS js/club-post-drills.js planSession composes those; hand-off): the same
 // composer over the leak's Ladder drill pool, so a leak set holds contrast pairs (>= 40%) and no constant answer reaches 5 of 8.
 // Off-path leaks (mw-cbet) have no honest set yet: [] (the caller falls back to its own plan).

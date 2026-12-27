@@ -1,6 +1,7 @@
 // Proof he's improving + ClubWPT home (VAL-PROOF-001, VAL-HOME-001).   node tools/run8-proof-test.js   (exit 0/1)
 // Node half: a planted learner (calls passive river raises) plays 8 fake-clock days through the real club-post recorder:
-//   improving (error 0.7 -> 0.04) and stagnant (0.7 flat). Browser half: the stores are loaded into the real app at the
+//   improving (error 0.7 -> 0.04) and stagnant (0.7 flat). GD-54: the improver turns strong inside 8 days and closes only on spots met a
+//   week or more later (he plays on to day 20). Browser half: the stores are loaded into the real app at the
 //   ClubWPT table; the rival's bubble, the leak-fixed moment on My leak, the Progress row and the empty state are
 //   read from the screen and compared with the store. Screenshots go to $R8_SHOTS (default ~/.cache/r8/w-proof-home).
 import { homeAll } from './lib/home-all.mjs'; // ROADMAP F.2: reach the Everything view's buttons from Home
@@ -27,22 +28,24 @@ const rec = (bad) => { const r = mkRec(bad); r.postLeak = L.leakOfPost(r); retur
 // one learner run on a fake clock (Date.now = day x 24 h)
 function learner(improving) {
   localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'H', inBand: true }, 'H'); seedN = 7; pickN = 0;
-  const real = Date.now; let day = 0, closedDay = null; const log = [];
+  const real = Date.now; let day = 0, closedDay = null, strongDay = null; const log = [];
   Date.now = () => 1_800_000_000_000 + day * 86_400_000;
-  for (day = 1; day <= 8; day++) {
+  for (day = 1; day <= (improving ? 20 : 8); day++) {
     const err = improving ? (day <= 1 ? 0.7 : day >= 6 ? 0.04 : 0.7 - 0.66 * (day - 1) / 5) : 0.7;
     for (let i = 0; i < 14; i++) CP.recordDecision(rec(rnd() < err));
     const c = CP.chances(ID), cl = CP.closed();
-    if (cl.includes(ID) && closedDay == null) closedDay = day;
+    if (CP.strong().includes(ID) && strongDay == null) strongDay = day;
+    if (cl.includes(ID) && closedDay == null) { closedDay = day; if (improving) { log.push({ day, n: c.n, closed: true }); break; } }
     log.push({ day, n: c.n, before: c.before.pct, now: c.now.pct, closed: cl.includes(ID) });
   }
   Date.now = real;
-  return { store: localStorage.getItem(CP.KEY), state: localStorage.getItem(CP.STATE_KEY), closedDay, log, top: CP.topLeak(), ch: CP.chances(ID) };
+  return { store: localStorage.getItem(CP.KEY), state: localStorage.getItem(CP.STATE_KEY), closedDay, strongDay, log, top: CP.topLeak(), ch: CP.chances(ID) };
 }
 const imp = learner(true), stag = learner(false);
 console.log('improving per day', JSON.stringify(imp.log)); console.log('stagnant per day', JSON.stringify(stag.log));
-ok(imp.closedDay != null && imp.closedDay <= 8, `improving learner: ${ID} closed on day ${imp.closedDay} (by day 8)`);
-ok(stag.closedDay == null && (stag.state ? JSON.parse(stag.state).ids[ID]?.state : 'none') !== 'closed' && !CP.closed().length, 'stagnant learner: never closed');
+ok(imp.strongDay != null && imp.strongDay <= 8, `improving learner: ${ID} strong on day ${imp.strongDay} (by day 8)`);
+ok(imp.closedDay != null && imp.closedDay - imp.strongDay >= 7 && imp.closedDay - imp.strongDay <= 9, `closed on day ${imp.closedDay}, on the first spots a week later`);
+ok(stag.closedDay == null && stag.strongDay == null && (stag.state ? JSON.parse(stag.state).ids[ID]?.state : 'none') !== 'closed' && !CP.closed().length, 'stagnant learner: never closed');
 ok(stag.top && stag.top.id === ID && stag.ch.n === 112, `stagnant top leak ${stag.top && stag.top.id}, ${stag.ch.n} chances`);
 
 // ---- browser ----

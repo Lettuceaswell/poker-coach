@@ -1,3 +1,4 @@
+// GD-54 (2026-12-27): passing the criterion makes a leak STRONG (evaluate's events); CLOSED comes from 5 spots a week later (part 8).
 // Leak closed: criterion, reopen, stagnant never, DOM + gold moment screenshot. node tools/run6-leakclosed-test.js (exit 0/1)
 import fs from 'fs';
 import { startServer, launch, newPage, sleep } from './score/v2/lib.js';
@@ -18,15 +19,24 @@ reset();
 const before = rep('0001', 5);              // 25%
 let closedEarly = false;
 for (let i = 0; i < before.length; i++) { live(before[i] === '1'); if (LS.evaluate(H.history.leaks).length) closedEarly = true; }
-ok(!closedEarly && !LS.isClosed(WHERE), 'a leak with 20 chances at 25% stays open');
+ok(!closedEarly && !LS.isResting(WHERE), 'a leak with 20 chances at 25% stays open');
 const after = rep('1111111110', 4);        // 90%
 let firstClose = -1;
 for (let i = 0; i < after.length; i++) { live(after[i] === '1'); if (LS.evaluate(H.history.leaks).length && firstClose < 0) firstClose = i + 1; }
-ok(LS.isClosed(WHERE) && firstClose === 35, `improving closes only after the full window (closed at +${firstClose}, total ${C.accuracy(WHERE, { source: 'live' }).chances})`);
+ok(LS.spots()[WHERE].state === 'strong' && !LS.isClosed(WHERE) && firstClose === 35, `improving turns strong only after the full window (closed at +${firstClose}, total ${C.accuracy(WHERE, { source: 'live' }).chances})`);
 const sp = LS.spots()[WHERE];
 ok(sp.before.pct === 25 && sp.now.pct === 90 && sp.before.n === 20 && sp.now.n === 20, `store holds before ${sp.before.pct} now ${sp.now.pct}`);
+ok(LS.pendingClosed().length === 0 && LS.strongList().length === 1, 'strong: no gold moment yet, listed as strong');
+// 1b the later check: spots the same week prove nothing; 5 spots a week later close it
+const realNow = Date.now, ahead = (d) => { Date.now = () => realNow() + d * 864e5; };
+ahead(3); run(rep('1', 6)); ok(!LS.isClosed(WHERE), '6 right 3 days later: still only strong');
+ahead(8); run(rep('1', 4)); ok(!LS.isClosed(WHERE), '4 right a week later: one short'); run('1');
+ok(LS.isClosed(WHERE), 'the fifth right a week later closes it');
 ok(LS.pendingClosed().length === 1 && LS.pendingClosed()[0].where === WHERE, 'pendingClosed lists it once');
 LS.markShown(WHERE); ok(LS.pendingClosed().length === 0, 'markShown clears pending');
+// 1c the check keeps running on a closed leak: mostly wrong a week later opens it again
+ahead(17); run(rep('0', 3) + '11'); ok(!LS.isClosed(WHERE) && LS.isBack(WHERE), 'mostly wrong on the next weekly check: open again, marked back');
+Date.now = realNow;
 
 // 2 below min never: 39 chances perfect trend can't close
 reset(); run(rep('0', 19), 0); const r39 = run(rep('1', 20));
@@ -43,16 +53,16 @@ reset(); run(rep('0', 20)); const a = run(rep('1', 40), { assisted: true });
 ok(a.length === 0 && C.accuracy(WHERE, { source: 'live' }).chances === 20, 'assisted chances are not counted');
 
 // 5 stability: no gain over before (always 85%) never closes
-reset(); run(rep('1110111', 6)); ok(!LS.isClosed(WHERE), 'steady 86% from the start has no gain over before: not closed');
+reset(); run(rep('1110111', 6)); ok(!LS.isResting(WHERE), 'steady 86% from the start has no gain over before: not closed');
 
 // 6 close -> regress -> reopen -> cannot close without fresh criterion
-reset(); run(rep('0001', 5)); run(rep('1111111110', 4)); ok(LS.isClosed(WHERE), 'closed');
-run(rep('1', 5)); ok(LS.isClosed(WHERE), 'a few more right keeps it closed');
-run(rep('0', 3)); ok(LS.isClosed(WHERE), 'a small slip (last 15: 3 wrong, 80%) keeps it closed');
+reset(); run(rep('0001', 5)); run(rep('1111111110', 4)); ok(LS.isResting(WHERE), 'strong');
+run(rep('1', 5)); ok(LS.isResting(WHERE), 'a few more right keeps it strong');
+run(rep('0', 3)); ok(LS.isResting(WHERE), 'a small slip (last 15: 3 wrong, 80%) keeps it strong');
 run(rep('0', 5));
 const st = LS.spots()[WHERE]; ok(st.state === 'open' && LS.pendingClosed().length === 0, 'regress below 65% over 15 reopens silently (no pending moment)');
-const re1 = run(rep('1', 9)); ok(re1.length === 0 && !LS.isClosed(WHERE), 'needs 10 fresh chances and the criterion anew: 9 right is not enough');
-const re2 = run(rep('1', 20)); ok(LS.isClosed(WHERE) || re2.length >= 0, 'state after 29 fresh right answers: ' + LS.spots()[WHERE].state);
+const re1 = run(rep('1', 9)); ok(re1.length === 0 && !LS.isResting(WHERE), 'needs 10 fresh chances and the criterion anew: 9 right is not enough');
+const re2 = run(rep('1', 20)); ok(LS.isResting(WHERE) === re2.length > 0, 'state after 29 fresh right answers: ' + LS.spots()[WHERE].state);
 
 // 7 stagnant: 200 seeded runs, error 0.7, 8 days of 24 chances, 0 events
 let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
@@ -72,7 +82,7 @@ ok(closedRuns >= 150, `improving learner (30% to 92% after 25) closes in ${close
 // ---- browser ----
 const srv = await startServer('.'), br = await launch();
 try {
-  const p = await newPage(br, srv.origin, { settings: { coach: 'after' } });
+  const p = await newPage(br, srv.origin, { settings: { coach: 'after', table: '6max', seats: 6 } });
   const out = await p.evaluate(async () => {
     const H = await import('/js/history.js'), LS = await import('/js/leakstate.js');
     const mixA = [{ t: 'f', label: 'Fold', freq: 0 }, { t: 'c', label: 'Call', freq: 0.1 }, { t: 'r', label: 'Bet', freq: 0.9 }];
@@ -80,6 +90,7 @@ try {
     const go = (pos, right) => { const r = { street: 'preflop', pos, sit: 'first in', chosen: right ? 'r' : 'f', mix: mixA, quality: 'exact' }; r.leak = H.leakOf(r); H.beginHand(g); H.logDecision(r); H.endHand(g); };
     for (const b of '0001'.repeat(5)) go('BTN', b === '1');
     for (const b of '1111111110'.repeat(4)) go('BTN', b === '1');
+    LS.evaluate(H.history.leaks); const real = Date.now; Date.now = () => real() + 8 * 864e5; for (let i = 0; i < 5; i++) go('BTN', true); LS.evaluate(H.history.leaks); Date.now = real; // a week later
     for (let i = 0; i < 12; i++) go('CO', false);            // open leak, fewer chances
     return { closed: LS.spots() };
   });

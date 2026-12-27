@@ -9,9 +9,10 @@
 //     tomorrow. No sibling left unused: no return. The true repeat of the missed spot comes on later days: store pc-club-post-sched-v1,
 //     steps 1 / 3 / 7 / 16 days (pc-sched-v1 is never written; schedule.js reads this store for the home tiles in ClubWPT mode).
 //     Due reviews are served first in the session (up to a third of it) and carry review: 'due'.
-//   * Hints fade with drill accuracy through drill-coach.js fadeLevel (Renkl & Atkinson 2003; Kalyuga et al. 2003).
+//   * Help before the answer follows his record on that leak (help-level.js, GD-66), kept per leak in leaks[id].help.
 //   * Drill results are kept per leak as drill chances. They never count toward "leak closed" (that reads live hands only).
-import { fadeLevel } from './drill-coach.js';
+import { helpLevel, start as helpStart, add as helpAdd } from './help-level.js';
+import { laterCheck } from './club-post.js';
 import { bettorOf } from './drill-reads.js';
 import { dayOf } from './schedule.js';
 import { LEAK_IDS, LEAK_WORDS } from './club-post-leaks.js';
@@ -50,17 +51,18 @@ function save(o) {
 //          different days since its last miss is retired
 //   B-190  a returned miss answered right with a different answer than the one that missed is "fixed it" (+ the BB it cost)
 //   B-144  every spot's last shown day is kept (o.shown); new spots skip scheduled spots and spots shown in the last SEEN_DAYS days
-//   B-163  hint fade is per leak, on answers given without opening the hint; hint-assisted answers are counted apart
+//   B-163  help is per leak; answers given with the method on screen (hint) are counted apart from the ones without (un)
 // two answer classes are the same when the action is, and the size too when both name one
 export function sameClass(a, b) { const [x, xs] = String(a).split(':'), [y, ys] = String(b).split(':'); return x === y && (xs == null || ys == null || xs === ys); }
 export const REVIEW_CAP = 20, SEEN_DAYS = 7, NEW_HEAVY = 0.25, RETIRED = 1e9;
 // day: override for tests (a day number as schedule.dayOf gives). scored false (an in-session sibling return, B-018): no stats,
 // and a right answer changes nothing; a miss still puts the spot on tomorrow's queue.
 // opts: scored, of (the scheduled spot this answer is a review of: a sibling was served instead of it), chose (option key), loss (BB the
-// miss cost), hint (the hint was opened), review (a cross-day review: counts toward the day's review cap).
+// miss cost), hint (the worked method was on screen), close (too close to call: says nothing about skill), review (a cross-day review: counts toward the day's review cap).
 // -> the stored item (legacy shape); `record.last` holds {item, fixed, retired} of the latest call.
-export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, chose = null, loss = 0, hint = false, review = false, offered = null } = {}) {
+export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, chose = null, loss = 0, hint = false, review = false, offered = null, close = false } = {}) {
   const o = load(), key = of != null ? of : id, e = o.items[key];
+  if (!close) noteHelp(o, id, leak, ok, day, scored, hint);
   o.shown[id] = day; if (of != null) o.shown[of] = day;
   const out = { item: null, fixed: null, retired: false };
   if (!scored) {
@@ -89,6 +91,15 @@ export function record(id, leak, ok, day = dayOf(), { scored = true, of = null, 
   save(o); out.item = it; record.last = out; return it;
 }
 record.last = null;
+// the day this spot was last on his screen (null: never)
+const lastSeen = (o, id) => { const a = o.shown[id], b = (o.items[id] || {}).last; return a == null && b == null ? null : Math.max(a ?? -1, b ?? -1); };
+export const isCold = (o, id, day) => { const d = lastSeen(o, id); return d == null || day - d >= SEEN_DAYS; };
+// GD-66: his record on this leak, for the help level. An old store has no `help` yet: start() reads the counts it does have.
+const helpRec = (L) => (L ? L.help || helpStart(L) : null);
+function noteHelp(o, id, leak, ok, day, scored, helped) {
+  const L = o.leaks[leak] || (o.leaks[leak] = { n: 0, ok: 0 });
+  L.help = helpAdd(helpRec(L), { ok, helped, repeat: !scored || !isCold(o, id, day) });
+}
 // the due reviews, in the order a session serves them (B-130): yesterday's misses first, then the costliest, then the oldest due.
 // servable: optional list of the spots a session can serve (trust-gated, not flat). Items outside it are dropped from the store,
 // so the home tiles never count a review no session would serve (B-071).
@@ -107,14 +118,11 @@ export function dueCounts(day = dayOf(), servable = null) {
   return { now, tomorrow, cap: REVIEW_CAP, capLeft: Math.max(0, REVIEW_CAP - reviewsToday(day)), catchUpDays: Math.max(1, Math.ceil(now / REVIEW_CAP)) };
 }
 export const drillChances = (leak) => load().leaks[leak] || { n: 0, ok: 0 };
-// B-163: with a leak id the level follows that leak's answers given WITHOUT opening the hint; without one, the old pooled level
-export function fadeOf(leak = null) {
-  const o = load(), L = leak ? o.leaks[leak] : null;
-  const st = leak ? (L && L.un) || { n: 0, ok: 0 } : o.stats;
-  return fadeLevel({ history: { drills: { n: st.n } }, drillAccuracy: () => (st.n ? st.ok / st.n : null) });
-}
+// the help he sees before he answers a spot of this leak ('full' | 'mid' | 'min'); also: his record on the same leak's Ladder rung
+export const helpRecOf = (leak) => helpRec(load().leaks[leak]);
+export const fadeOf = (leak, ...also) => helpLevel(helpRecOf(leak), ...also);
 
-// ---- hints: one per leak; full = idea + method, mid = one method line, min = a few words ----
+// ---- the help texts, one per leak: full = idea + method, mid = the brief line (club-lessons-ui.js hintParts) ----
 // B-266 (Reasons v2): hints teach a method and ask a question. No pool slogans ("loose players call with worse", "a maniac's
 // medium hand is often best"): those are claims the engine never checked on the spot in front of him, and under one tag they
 // argued opposite ways. What decided the spot is said on the reveal, from the engine's facts.
@@ -130,12 +138,6 @@ export const HINTS = {
   'club-post-river-call': { idea: 'A river call has to win often enough to pay its price.', steps: ['Work out the price: what you call over the pot after your call.', 'Count how often one pair wins, given who bet and how big.', 'Compare the two numbers.'], brief: 'Does one pair win often enough for this price?', min: 'Price vs one pair?' },
   'club-post-light-call': { idea: 'A call has to win often enough to pay its price.', steps: ['Work out the price: what you call over the pot after your call.', 'Count how often your hand wins from here, draws included.', 'Compare the two numbers.'], brief: 'Does my hand win often enough for this price?', min: 'Price vs hand?' },
 };
-export function hintHTML(leak, lvl, esc = (x) => x) {
-  const h = HINTS[leak] || HINTS['club-post-thin-value'];
-  const body = lvl === 'full' ? `<p class="cb-def" data-coach="definition">${esc(h.idea)}</p><div class="cb-m" data-coach="method">${h.steps.map(s => `<p>${esc(s)}</p>`).join('')}</div>`
-    : lvl === 'mid' ? `<div class="cb-m" data-coach="method"><p>${esc(h.brief)}</p></div>` : `<div class="cb-m" data-coach="method"><p>${esc(h.min)}</p></div>`;
-  return `<div class="coach-box hint-box" data-hint data-fade="${lvl}" data-level="${lvl}"><button class="btn ghost hint-tog" type="button" data-coach="hint-toggle" aria-expanded="false">Hint</button><div class="cb-hint" data-coach="hint" hidden>${body}</div></div>`;
-}
 
 // ---- session planning ----
 // B-071: a spot where every option is within half a BB of every other teaches nothing and is left out of scored sets
@@ -421,7 +423,10 @@ export function answerSlot(S, slot, a, day = dayOf()) {
   a = { ...a, key: classOf(slot.spot, a.key) };
   const sp = slot.spot, ok = !a.mistake, unscored = slot.review === 'missed', o0 = load();
   const first = !unscored && !(sp.id in o0.shown) && !(sp.id in o0.items);
-  record(sp.id, sp.leak, ok, day, { scored: !unscored, of: slot.review === 'due' && slot.of != null && slot.of !== sp.id ? slot.of : null, chose: a.key, loss: a.loss || 0, hint: !!a.hint, review: slot.review === 'due', offered: (sp.opts || []).map(o => String(o.key).split(':')[0]) });
+  record(sp.id, sp.leak, ok, day, { scored: !unscored, of: slot.review === 'due' && slot.of != null && slot.of !== sp.id ? slot.of : null, chose: a.key, loss: a.loss || 0, hint: !!a.hint, review: slot.review === 'due', offered: (sp.opts || []).map(o => String(o.key).split(':')[0]), close: !!a.close });
+  // GD-54: a mixed set's spot he has not seen for a week, answered without the method, is a later check on a strong or closed leak
+  if (RATED_KINDS.includes(slot.rkind || S.rkind || 'drill') && !unscored && !a.hint && !a.close && isCold(o0, sp.id, day))
+    laterCheck(sp.leak, { src: 'today', t: day === dayOf() ? Date.now() : day * 864e5, right: ok, bb: a.loss || 0, spot: sp, chose: a.key });
   const out = record.last || {};
   S.answer(sp, ok, { ck: a.key, loss: a.loss || 0 });
   let fixed = out.fixed || null;

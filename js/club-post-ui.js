@@ -6,7 +6,8 @@
 import { answer as sessAnswer } from './session-log.js';
 import { keepSpot } from './trust-gate.js';
 import * as P from './club-post-ladder.js';
-import { hintBoxHTML, wireHint, landReveal, sessionTilesHTML } from './drill-coach.js';
+import { helpBeforeHTML, landReveal, sessionTilesHTML } from './drill-coach.js';
+import { helpRecOf } from './club-post-drills.js';
 import { reasonFor, headHTML, timelineHTML } from './reason.js';
 import { tierLabel } from './br-view.js';
 import { readsHTML, readsChipsHTML, bettorOf } from './drill-reads.js';
@@ -53,9 +54,10 @@ export function spotLine(it) {
 // B-108: the item screen before he answers: the spot, the hint (drills only) and the buttons. Never the answer, the cue or the why.
 export function preAnswerHTML(it, mode, R, lvl) {
   const graded = mode !== 'drill';
-  const parts = { definition: R.idea, inputs: it.kind === 'choice' ? 'The spot above.' : `Pot ${it.pot} BB (his bet included), ${it.toCall} BB to call, ${it.nPlayers} players.`, steps: R.steps, example: 'See the worked example on the rung screen.', brief: R.brief, hint: R.hint };
+  // the worked method: the rung's idea and names, then its steps (the spot's own numbers are in the line above)
+  const full = `<p class="cb-def" data-coach="definition">${esc(R.intro)}</p>${R.key ? `<dl class="rung-key">${R.key.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}<div class="cb-m" data-coach="method">${R.steps.map((x, i) => `<p>${i + 1}. ${esc(x)}</p>`).join('')}</div>`;
   return `<div class="drill">${spotLine(it)}
-        ${graded ? '' : `<div data-hint="1" data-fade="${lvl}">${hintBoxHTML(parts, lvl, null)}</div>`}
+        ${graded ? '' : helpBeforeHTML(lvl, { full, line: esc(R.brief) })}
         <div class="drill-acts">${it.opts.map((o, i) => `<button class="btn" data-i="${i}">${esc(o.label)}</button>`).join('')}</div><div class="drill-out"></div></div>`;
 }
 
@@ -165,19 +167,18 @@ export function installPostLadder(ctx) {
   let S = null;
   function showItem() {
     if (S.i >= S.items.length) return S.mode === 'drill' ? finishDrills() : S.mode === 'cp' ? finishCheckpoint() : finishTestOut();
-    const it = S.items[S.i], graded = S.mode !== 'drill', R = P.RUNGS[S.id], lvl = P.fadeOf();
+    const it = S.items[S.i], graded = S.mode !== 'drill', R = P.RUNGS[S.id], lvl = graded ? null : P.fadeOf(S.id, helpRecOf(S.id));
     const count = S.mode === 'cp' ? `Checkpoint ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.CP_PASS} right.` : S.mode === 'to' ? `Test-out ${S.i + 1} of ${S.items.length}. No hints; pass at ${P.TO_PASS} right.` : `Drill ${S.i + 1} of ${S.items.length} · ${esc(R.name)}`;
     open('Ladder', `<div class="rung-screen club-item" data-club-part="item" data-club-post="1" data-leak="${S.id}" data-mw="${it.nPlayers > 2 ? 1 : 0}" data-club-index="${S.i}" data-club-total="${S.items.length}" data-club-mode="${S.mode}" data-item-kind="${it.kind || 'bb'}" data-item-id="${esc(it.id)}">
       <div class="rung-head"><button class="btn ghost rung-back" type="button" data-club-exit="1">Stop</button>
         <p class="small dim rung-count">${count}</p></div>
       ${preAnswerHTML(it, S.mode, R, lvl)}</div>`);
     const v = view(); v.querySelector('[data-club-exit]').addEventListener('click', () => showRung(S.id));
-    wireHint(v);
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-i]'); if (!b || acts.dataset.done) return; acts.dataset.done = '1';
       const o = it.opts[+b.dataset.i], j = P.judge(it, o.key);
-      S.res.push(j.ok); if (!j.ok && !j.tableDep) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } /* E013: the read's play is not a miss */ if (S.mode === 'drill') P.noteDrill(S.id, j.ok);
+      S.res.push(j.ok); if (!j.ok && !j.tableDep) { S.loss += j.lossBB; S.miss.push({ it, chosen: o, j }); } /* E013: the read's play is not a miss */ if (S.mode === 'drill') P.noteDrill(S.id, j.ok, { helped: lvl === 'full', item: it.id, proves: !j.tableDep && j.tier !== 'close' });
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === +b.dataset.i) { x.classList.add('chosen'); if (!j.ok && !j.tableDep) x.classList.add('chosen-wrong'); } if (it.opts[k].key === it.pick) x.classList.add('coach-pick'); });
       const [word, gc] = it.kind === 'choice' ? (j.ok ? ['Right', 'g-best'] : ['Not this one', 'g-mistake']) : j.tableDep ? ['Depends on the table', 'y'] : tierLabel(j.tier || 'mistake', j.lossBB);
       let rz = null; try { rz = it.kind === 'choice' || it.src === 'equity' ? null : reasonFor({ ...it, answer: 'table' }, { chosen: o.key, tier: j.tier === 'good' || j.tier === 'close' ? 'fine' : j.tier || 'mistake' }); } catch (e) { rz = null; } // HEAL W2-DECIDER B-207/B-208/B-244
@@ -194,7 +195,7 @@ export function installPostLadder(ctx) {
       bar.innerHTML = `<button class="btn primary wide" type="button" data-club-next="1">${S.i + 1 >= S.items.length ? (graded ? 'See the result' : 'Finish') : 'Next'}</button>`;
       v.appendChild(bar);
       bar.querySelector('button').addEventListener('click', (ev) => { ev.stopPropagation(); S.i++; showItem(); });
-      sessAnswer(v, { src: 'ladder', ok: j.ok, loss: j.ok ? 0 : j.lossBB, leak: S.id, first: false, hint: false, id: it.id }, !j.tableDep && j.tier !== 'close');
+      sessAnswer(v, { src: 'ladder', ok: j.ok, loss: j.ok ? 0 : j.lossBB, leak: S.id, first: false, hint: lvl === 'full', id: it.id }, !j.tableDep && j.tier !== 'close');
       landReveal(v.querySelector('.drill-out'));
     });
   }
@@ -247,7 +248,7 @@ export function installPostLadder(ctx) {
     v.querySelector('[data-club-list]').addEventListener('click', showList);
   }
   function finishCheckpoint() { resultScreen(P.recordCheckpoint(S.id, S.res, Date.now(), S.items.map(x => x.id)), 'Do a new drill set first; the retry swaps in spots you have not seen.'); }
-  function finishTestOut() { resultScreen(P.recordTestOut(S.id, S.res), 'Learn this rung the usual way: drills, then the checkpoint.'); }
+  function finishTestOut() { resultScreen(P.recordTestOut(S.id, S.res, Date.now(), S.items.map(x => x.id)), 'Learn this rung the usual way: drills, then the checkpoint.'); }
   let showList = () => {};
   return { load: loadData, rowsHTML, showRung, setList: (f) => { showList = f; }, ids: P.ALL_IDS };
 }

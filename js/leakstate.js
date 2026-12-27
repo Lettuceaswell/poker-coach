@@ -1,3 +1,7 @@
+// GD-54 (2026-12-27): THREE states. open -> strong -> closed. Passing the rule below ("CLOSED when ...", written before this) now only
+// makes a leak STRONG: he plays it right today. CLOSED is earned later, on LATER_N spots of that kind met LATER_DAYS or more after it
+// turned strong (table hands, the weekly test, Today spots he has not seen for a week): laterVerdict() below. The same check keeps
+// running on a closed leak, and one that costs him more than the bar goes back to open. Leaks closed before this stay closed.
 // Leak closed / reopened. A leak spot ("where", the spot part of a leak key) is CLOSED when, over its last N live unassisted
 // chances (table play only; drills never count), it clears ONE of two paths (HEAL B-100 a) AND, where the record knows what a
 // one-button player would have scored (ClubWPT postflop), it beats the best one-button policy on the same spots (HEAL B-230 gate):
@@ -20,10 +24,10 @@
 // his latest `of` that close it, at = right now); barText() turns it into the one bar object every screen shows. A closed spot REOPENS when its last REOPEN_N live chances fall below REOPEN_BAR (B-136:
 // recorded as a reopen event); to close again it needs REOPEN_FRESH new chances and the full criterion anew.
 // Store pc-leakstate-v1 (picked up by "Back up my play"):
-//   {v:1, spots:{<where>:{state:'open'|'closed', before:{pct,n}, now:{pct,n}, at:<ms>, total:<live count at last change>, shown:bool}}}
+//   {v:1, spots:{<where>:{state:'open'|'strong'|'closed', before:{pct,n}, now:{pct,n}, at:<ms>, total:<live count at last change>, shown:bool}}}
 // Sequences: '1'/'0' per chance (6-max, chances.js), or one letter 'a'..'p' per chance (ClubWPT, club-post.js): code = letter - 'a',
 // bit 0 = he was right, bits 1..3 = the fold / call / bet one-button policies were right on that spot (club-post-leaks policiesOf).
-import { accuracy, data } from './chances.js';
+import { accuracy, data, dayOf } from './chances.js';
 import { wilson, MIN_GAIN } from './noise.js';
 
 export const KEY = 'pc-leakstate-v1';
@@ -38,7 +42,27 @@ export const ABS_MIN = 40, ABS_MAX = 100, ABS_PCT = 0.82, ABS_Z = 1.96, ABS_LO =
 export const FINE_FIRST = 0.8;  // first window at or above this: "not a leak"
 export const BASE_MARGIN = 0.1; // must beat the best one-button policy by 10 points on the same spots
 export const EARLY_MIN = 10;    // each window needs this many chances before before -> now is shown
-export const RETAIN_DAYS = 7, RETAIN_N = 5; // B-136: a retention check about a week after a close, over the next 5 chances
+// ---- the later check (GD-54) ----
+export const LATER_DAYS = 7;    // a week of forgetting and other spots in between: same-day play can't show that it stuck (Cepeda et al. 2008)
+export const LATER_N = 5;       // spots per check
+export const LATER_MISSES = 2;  // one miss is not a pattern: a steady 85% player misses one of five 39% of the time
+export const LATER_BB = 2.5;    // the bar: BB lost per spot, over the check. The same number as exam 3 ("2.5 BB or less per decision")
+export const newCheck = (at) => ({ due: at + LATER_DAYS * 864e5, log: [] });
+export const tallyOf = (log) => ({ n: log.length, k: log.filter(x => x.ok).length, bb: +log.reduce((a, x) => a + (x.bb || 0), 0).toFixed(1) });
+// c = {n, k, bb}; bb null = no BB price known (the 6-max record). null: not finished | 'pass': it stuck | 'back': it cost him again |
+// 'again': in between, so nothing changes and a new check starts
+export function laterVerdict({ n, k, bb = null }) {
+  if (n < LATER_N) return null;
+  const miss = n - k, over = bb == null ? miss > n / 2 : bb / n > LATER_BB;
+  return miss >= LATER_MISSES && over ? 'back' : miss < LATER_MISSES && !(bb != null && over) ? 'pass' : 'again';
+}
+const dateOf = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+// one line for a strong leak: what closes it, and how far he is
+export function strongText(check, now = Date.now()) {
+  const { n, k } = tallyOf((check && check.log) || []), need = LATER_N - LATER_MISSES + 1;
+  if (!check || now < check.due) return `Strong now. Does it stick? ${LATER_N} more spots like this${check ? ` from ${dateOf(check.due)}` : ''} will tell: ${need} right with no big miss closes it.`;
+  return `Strong now. Does it stick? ${n ? `${k} right so far, ${LATER_N - n} to go` : `${LATER_N} more spots like this will tell`}: ${need} right with no big miss closes it.`;
+}
 
 const dec = (c) => (c === '1' || c === '0') ? { r: +c, p: null } : (() => { const x = c.charCodeAt(0) - 97; return { r: x & 1, p: [(x >> 1) & 1, (x >> 2) & 1, (x >> 3) & 1] }; })();
 export const decode = (s) => [...String(s || '')].map(dec);
@@ -105,9 +129,9 @@ export function judge(seq, prev, total = String(seq || '').length, fam = []) {
   const gate = base ? { ok: gk.n > 0 && gk.k / gk.n - base.k / base.n >= BASE_MARGIN, you: gk, base } : { ok: true, you: gk, base: null };
   const fast = winOf(fastX); // the fast route: 37 of the family's latest 40 after the first windows
   const info = { before: w.before, now, now40, fast, bar, gate, early: w.early };
-  if (st === 'closed') {
+  if (st === 'closed' || st === 'strong') { // `closed: true` below = the rule is passed: the caller stores 'strong' (GD-54)
     if (nowR.n >= REOPEN_N && nowR.k / nowR.n < REOPEN_BAR) return { state: 'open', reopened: true, ...info };
-    return { state: 'closed', ...info };
+    return { state: st, ...info };
   }
   if (total < 2 * N || now.n < N) return { state: 'open', ...info };
   if (bar.path === 'fine') { // "not a leak" only when the first windows also beat pressing one button (a constant folder is not "fine" at light-call)
@@ -141,7 +165,10 @@ function liveSeq(where) {
   return total <= q.l.length ? q.l : q.f + q.l;
 }
 
-// Re-judge every spot that has a recorded leak. Returns the spots that closed on this call.
+// his table answers on a spot from a local day on: {n, k}
+function liveSince(where, day) { const ds = (data().spots[where] || {}).days || {}; let n = 0, k = 0; for (const d in ds) if (d >= day && ds[d].live) { n += ds[d].live[0]; k += ds[d].live[1]; } return { n, k }; }
+
+// Re-judge every spot that has a recorded leak. Returns the spots that turned strong on this call.
 export function evaluate(leaks) {
   const st = load(), out = [];
   const wheres = new Set(Object.keys(st.spots));
@@ -151,14 +178,24 @@ export function evaluate(leaks) {
     const live = liveSeq(where), prev = st.spots[where];
     const total = accuracy(where, { source: 'live' }).chances;
     const j = judge(live, prev, total);
-    const reopens = (prev && prev.reopens) || [];
-    if (j.closed) { st.spots[where] = { state: 'closed', before: j.before, now: j.now, at: Date.now(), total, shown: false, path: j.path, reopens, retainDue: Date.now() + RETAIN_DAYS * 864e5 }; out.push(where); dirty = true; }
-    else if (j.reopened) { st.spots[where] = { state: 'open', at: Date.now(), total, reopenedAt: total, shown: true, reopens: [...reopens, { at: Date.now(), total, closedAt: prev.at }].slice(-10), reopenSeen: false }; dirty = true; }
+    const reopens = (prev && prev.reopens) || [], was = prev && prev.state, t = Date.now();
+    const back = () => { st.spots[where] = { state: 'open', at: t, total, reopenedAt: total, shown: true, reopens: was === 'closed' ? [...reopens, { at: t, total, closedAt: prev.at }].slice(-10) : reopens, ...(was === 'closed' ? { back: true, reopenSeen: false } : {}) }; dirty = true; };
+    if (j.closed) { st.spots[where] = { state: 'strong', before: j.before, now: j.now, at: t, total, path: j.path, reopens, checkFrom: dayOf(t + LATER_DAYS * 864e5) }; out.push(where); dirty = true; }
+    else if (j.reopened) back();
+    else if (was === 'strong' || was === 'closed') { // the later check, read from the per-day table counts (no BB there)
+      const S = st.spots[where]; if (!S.checkFrom) { S.checkFrom = dayOf((S.at || t) + LATER_DAYS * 864e5); dirty = true; }
+      const c = liveSince(where, S.checkFrom), v = laterVerdict(c);
+      if (v === 'back') back();
+      else if (v) { if (v === 'pass' && was === 'strong') Object.assign(S, { state: 'closed', at: t, total, shown: false, now: j.now }); S.checkFrom = dayOf(t + LATER_DAYS * 864e5); dirty = true; }
+    }
   }
   if (dirty) save();
   return out;
 }
 export const isClosed = (where) => (load().spots[where] || {}).state === 'closed';
+export const isResting = (where) => ['closed', 'strong'].includes((load().spots[where] || {}).state); // not on the "fix this" lists
+export const strongList = () => Object.entries(load().spots).filter(([, s]) => s.state === 'strong').map(([where, s]) => { const { n, k } = liveSince(where, s.checkFrom); return { where, ...s, text: strongText({ due: new Date(s.checkFrom + 'T00:00').getTime(), log: Array.from({ length: Math.min(n, LATER_N - 1) }, (_, i) => ({ ok: i < k })) }) }; });
+export const isBack = (where) => { const s = load().spots[where] || {}; return s.state === 'open' && !!s.back; };
 export const whereOf = (leakKey) => String(leakKey).split('|')[0];
 // closed spots whose moment has not been shown yet
 export function pendingClosed() {
@@ -186,7 +223,9 @@ export function barText(c) {
   if (c && c.bar && c.bar.text != null) return c.bar;
   if (!c || !c.n) return { text: 'No spot graded vs this table yet.', need: null, at: null, of: N, path: null };
   if (c.state === 'closed') return { text: 'Closed.', need: null, at: c.now.k, of: c.now.n, path: 'closed' };
+  if (c.state === 'strong') return { text: strongText(c.check), need: null, at: c.now.k, of: c.now.n, path: 'strong' };
   if (c.state === 'fine') return { text: `Not a leak: you played ${c.before.pct}% of your first ${c.before.n} right.`, need: null, at: null, of: N, path: 'fine' };
+  if (c.wait > 0) return { text: `Play ${c.wait} more spot${c.wait === 1 ? '' : 's'} like this well and it can count as strong again.`, need: null, at: null, of: N, path: 'wait' };
   const path = c.bar && c.bar.path, abs = path === 'abs', firstLeft = Math.max(0, N - c.before.n);
   const win = c.now40 || c.now, of = c.bar && c.bar.of ? c.bar.of : Math.min(ABS_MAX, Math.max(abs ? ABS_MIN : GAIN_MIN, win.n));
   const need = c.bar && c.bar.need !== undefined ? c.bar.need : null;
@@ -197,9 +236,9 @@ export function barText(c) {
   const wb = win.base, g = c.gate, gated = !!(g && g.base);
   const oneLine = wb && !firstLeft ? ` (tapping one button: ${wb.k})` : '';
   const line1 = firstLeft ? `${c.before.n} of your first ${N} spots played: the count starts after them` : `Right lately: ${win.k} of ${win.n}${oneLine}`;
-  const line2 = `Fixed at about ${need == null ? `${FAST_K} of ${FAST_N}` : `${need} of ${of}`}${gated ? ', and beating one button' : ''}`;
+  const line2 = `Strong at about ${need == null ? `${FAST_K} of ${FAST_N}` : `${need} of ${of}`}${gated ? ', and beating one button' : ''}`;
   const base = gated ? ` and beat pressing one button${c.fam ? ' on all flop and turn bets' : ''}${wb && !firstLeft ? ` (always ${polWord(wb.policy)}: ${wb.k} of the same ${win.n})` : ''}` : '';
   const orFast = of > FAST_N ? ` (or ${FAST_K} of your latest ${FAST_N})` : '';
-  const target = need == null ? `Closes at ${FAST_K} of your latest ${FAST_N} right` : `Closes at ${need} of your latest ${of} right${orFast}`;
+  const target = need == null ? `Strong at ${FAST_K} of your latest ${FAST_N} right` : `Strong at ${need} of your latest ${of} right${orFast}`;
   return { path, need, of, at: firstLeft ? null : win.k, win: firstLeft ? null : { k: win.k, n: win.n }, one: wb && !firstLeft ? wb.k : null, left, base: g && g.base, you: g && g.you, fam: !!c.fam, line1, line2, text: `${target}${base}; ${at}.` };
 }

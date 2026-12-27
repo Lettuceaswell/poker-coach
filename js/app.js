@@ -42,7 +42,7 @@ import { sizeLessonHTML, handWords } from './size-lesson.js';
 import { shortPhrase, preflopName } from './handclass.js';
 import * as CP from './club-post.js';
 import * as WR from './winrate.js'; // #9 Am I winning? + I-247 The Mimic
-import { progressRowsHTML, leakPanelHTML, goalName, orbitCardHTML, closedMomentHTML, reopenMomentHTML } from './club-home.js';
+import { progressRowsHTML, leakPanelHTML, goalName, orbitCardHTML, closedMomentHTML, reopenMomentHTML, strongHTML, BACK_K } from './club-home.js';
 import * as DOORS from './doors.js'; // the four doors and the one table of routes
 import { rivalSays } from './rival-says.js';
 import * as STAGE from './stage.js';
@@ -2721,17 +2721,18 @@ function closedLeakRows() {
 // follows as "Preflop, also seen" (5+ times only). No static close footer at ClubWPT.
 function openClubLeaks() {
   CP.evaluate();
-  const moments = CP.pendingClosed().map(m => closedMomentHTML({ ...m, price: CP.priceOf(m.id) })).join('') + CP.pendingReopened().map(reopenMomentHTML).join('');
+  const news = CP.pendingReopened(), firm = CP.progressRows().filter(r => r.strong);
+  const moments = CP.pendingClosed().map(m => closedMomentHTML({ ...m, price: CP.priceOf(m.id) })).join('') + news.map(reopenMomentHTML).join('');
   const top = CP.topLeak(), aim = drillAim(), pre = openLeakList(8).filter(l => (l.n || 0) >= 5);
   const ex = top ? LEDGER.leakHands(top.id, 3) : [];
   const also = top && top.id === 'club-post-over-fold' ? alsoBigHands(AH.hands({ mode: 'clubwpt', live: false }).flatMap(h => h.decisions || [])) : null;
   const preHTML = pre.length ? `<div class="sec-h">Preflop, also seen</div><div class="leaks">${pre.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 1}</b><span>${leakSentence(l)} <small>(${l.kind === 'balanced' ? 'Balanced' : 'vs this table'})</small></span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : '';
-  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })))}${also ? `<p class="small" data-leak-also>${esc(also.words)}</p>` : ''}
-      ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}${drillBtn(aim.id ? 'Drill it' : 'Practice mixed spots', aim.id || '')}</div>` : `<div class="wl-top"><div class="wl-sent">No leak found yet</div><p class="small">Play some hands without the coach on: only your own choices count. Your first leak shows up here.</p>${drillBtn('Practice mixed spots')}</div>`;
+  const head = top ? `<div class="wl-top" data-leak-state="open" data-club-leak="${top.id}"><div class="wl-rank">Top leak · postflop · vs this table</div>${leakPanelHTML(top, CP.chances(top.id), CP.eqSummary(), whyFor(top.id, AH.hands({ mode: 'clubwpt', live: false })), news.some(r => r.id === top.id) ? null : CP.backOf(top.id))}${also ? `<p class="small" data-leak-also>${esc(also.words)}</p>` : ''}
+      ${aim.id ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}${drillBtn(aim.id ? 'Drill it' : 'Practice mixed spots', aim.id || '')}</div>` : `<div class="wl-top"><div class="wl-sent">${firm.length || CP.closed().length ? 'No open leaks' : 'No leak found yet'}</div><p class="small">${firm.length || CP.closed().length ? 'Nothing to fix right now. Keep playing.' : 'Play some hands without the coach on: only your own choices count. Your first leak shows up here.'}</p>${drillBtn('Practice mixed spots')}</div>`;
   const told = RG.news();
-  const html = `<div class="why-lose">${moments}${told ? `<p class="small" data-regrade-news>${told}</p>` : ''}${head}<button class="dr-quiet" type="button" data-club-quick><span>Just 4 spots, about 2 minutes</span></button>${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}${DOORS.leakRowsHTML()}</div>`;
+  const html = `<div class="why-lose">${moments}${told ? `<p class="small" data-regrade-news>${told}</p>` : ''}${head}${strongHTML(firm)}<button class="dr-quiet" type="button" data-club-quick><span>Just 4 spots, about 2 minutes</span></button>${diagBlockHTML(symptomsOf(CP))}${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows" data-no-gl>${handRows(ex)}</div>` : ''}${clubBbTrend()}${preHTML}${shapeBlockHTML(AH.hands({ mode: 'clubwpt', live: false }))}${DOORS.leakRowsHTML()}</div>`;
   const done = openPanel('What to fix first', html);
-  markClubMoments(); // a fixed or returned leak is news once
+  markClubMoments(); CP.pendingReopened().forEach(m => CP.markReopenSeen(m.id)); // a fixed or returned leak is news once (a returned one only shows here)
   defineIn(panelView());
   return done;
 }
@@ -2741,18 +2742,21 @@ function openLeaks() {
   LS.evaluate(H.history.leaks);
   const leaks = openLeakList(8), closed = closedLeakRows();
   const closedHTML = closed.length ? `<div class="sec-h">Closed leaks</div><div class="leaks">${closed.map(({ c, lk }) => `<div class="leak leak-done" data-earned="leak-closed" data-leak-state="closed" data-leak="${lk.key}" data-acc-before="${c.before.pct}" data-acc-now="${c.now.pct}"><b>&#10003;</b><span>${leakSentence(lk)}</span><em>${c.before.pct}% to ${c.now.pct}%</em></div>`).join('')}</div>` : '';
+  const firm = LS.strongList().map(c => ({ c, lk: Object.values(H.history.leaks).filter(l => LS.whereOf(l.key) === c.where).sort((a, b) => (b.ev || b.cost) - (a.ev || a.cost))[0] })).filter(x => x.lk);
+  const firmHTML = firm.length ? `<div class="sec-h">Strong now</div><div class="leaks">${firm.map(({ c, lk }) => `<div class="leak lk-strong" data-leak-state="strong" data-leak="${lk.key}"><b>&#9679;</b><span>${leakSentence(lk)}<small class="cp-verdict">${c.text}</small></span></div>`).join('')}</div>` : '';
+  const backTag = (l) => (LS.isBack(LS.whereOf(l.key)) ? `<small class="cp-verdict" data-leak-back>${BACK_K}.</small>` : '');
   const title = 'What to fix first', fl = TD.firstLeak();
-  if (!leaks.length) return openPanel(title, `<div class="why-lose"><div class="wl-top"><div class="wl-sent">${closed.length ? 'No open leaks' : fl ? `First leak found: ${esc(fl.text)}` : 'No leak found yet'}</div><p class="small">${closed.length ? 'Everything you were losing on is closed for now. It reopens if your play slips.' : fl ? 'From your placement round. Practice aims at it.' : 'Play some hands without peeking at the coach: only your own choices count.'}</p>${drillBtn('Practice')}</div>${closedHTML}${DOORS.leakRowsHTML()}</div>`);
+  if (!leaks.length) return openPanel(title, `<div class="why-lose"><div class="wl-top"><div class="wl-sent">${closed.length || firm.length ? 'No open leaks' : fl ? `First leak found: ${esc(fl.text)}` : 'No leak found yet'}</div><p class="small">${closed.length || firm.length ? 'Nothing to fix right now. A leak comes back if it costs you again.' : fl ? 'From your placement round. Practice aims at it.' : 'Play some hands without peeking at the coach: only your own choices count.'}</p>${drillBtn('Practice')}</div>${firmHTML}${closedHTML}${DOORS.leakRowsHTML()}</div>`);
   const [top, ...rest] = leaks, aim = drillAim();
   const ex = leakHands(AH.hands({ mode: 'six', live: false }), top.key); // the table this leak list is for (B-009)
   const html = `<div class="why-lose">
-    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}</div><div class="wl-cost">${leakCost(top)}</div>
+    <div class="wl-top" data-leak-state="open" data-leak="${top.key}"><div class="wl-rank">${leakRank(top)}</div><div class="wl-sent">${leakSentence(top)}${backTag(top)}</div><div class="wl-cost">${leakCost(top)}</div>
       ${aim.focus && aim.button !== 'Drill this leak' ? `<p class="small dim wl-aim" data-drill-name>Drills: ${esc(aim.name)}</p>` : ''}${drillBtn(aim.focus ? 'Drill it' : 'Practice', aim.focus ? aim.focus.key : '')}</div>
     ${ex.length ? `<div class="sec-h">Where it happened</div><div class="hrows">${handRows(ex)}</div>` : ''}
     ${bbTrend()}
-    ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
-    ${closedHTML}
-    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak closes after you play it right at least 80% of the time over your last 20 table chances, clearly better than when you started.</p>${DOORS.leakRowsHTML()}</div>`;
+    ${rest.length ? `<div class="sec-h">Next on the list</div><div class="leaks">${rest.map((l, k) => `<div class="leak" data-leak-state="open" data-leak="${l.key}"><b>${k + 2}</b><span>${leakSentence(l)}${backTag(l)}</span><em>${l.ev ? `−${l.ev.toFixed(1)} BB` : `${l.n}×`}</em></div>`).join('')}</div>` : ''}
+    ${firmHTML}${closedHTML}
+    <p class="small dim">Counts only your own decisions on solver-checked spots where you picked an action the solver uses under 15% of the time. Ranked by BB lost where the solver priced it, otherwise by how often. A leak is strong when you play it right at least 80% of the time over your latest table chances, clearly better than when you started. It closes when you still play it right a week later.</p>${DOORS.leakRowsHTML()}</div>`;
   const done = openPanel(title, html);
   defineIn(panelView());
   return done;
@@ -2888,6 +2892,7 @@ async function startCheckup() {
     const c = RU.loadCheckup(), cw = c.weeks[wk];
     if (!cw.answers.some(x => x.id === sp.id)) cw.answers.push({ id: sp.id, key: a.key, ok: a.ok, lossBB: Math.round(100 * (a.lossBB || 0)) / 100 });
     RU.saveCheckup(c);
+    if (!a.close && !seenBefore.has(sp.id)) CP.laterCheck(sp.leak, { src: 'test', t: nowMs(), right: a.ok, bb: a.lossBB, spot: sp, chose: a.key }); // GD-54
     const rating = a.close ? { skipped: 'too close to call' } : RT.rateDecision({ track: 'table', id: 'ck' + sp.id, spot: PD.spotRating(sp), ok: a.ok, kind: 'checkup', first: !seenBefore.has(sp.id), day: dayOf() }); // D24
     return { ok: a.ok, first: !seenBefore.has(sp.id), fixed: null, retired: false, rating };
   } });
@@ -2944,7 +2949,7 @@ function clubProgressHTML() {
   return progressRowsHTML(CP.progressRows()); // R1 B-007: only leaks he committed, worded from what he chose; HEAL: priced per 100 hands, the bar, closed since (ledger data)
 }
 // the gold leak-closed moment stays on the home card until he starts a session or plays: it shows once, then lives on Progress
-function markClubMoments() { if (isClub()) { CP.pendingClosed().forEach(m => CP.markShown(m.id)); CP.pendingReopened().forEach(m => CP.markReopenSeen(m.id)); } }
+function markClubMoments() { if (isClub()) CP.pendingClosed().forEach(m => CP.markShown(m.id)); }
 // B-248 a: an orbit that just closed is offered on home (never a panel over Next); auto = from stage 2
 /* playtest 2026-12-17: On = the review opens between hands (his choice, so not a surprise); Auto = a card in My hands */
 async function offerOrbit(hands) {

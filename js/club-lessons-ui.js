@@ -1,6 +1,7 @@
 // ClubWPT lessons UI: Ladder rungs, Drills, Today and the warm-up when the table preset is ClubWPT (js/club-lessons.js
 import { keepSpot } from './trust-gate.js';
-import { landReveal } from './drill-coach.js';
+import { landReveal, helpBeforeHTML } from './drill-coach.js';
+import { helpRecOf as rungRec } from './club-post-ladder.js';
 import * as FELT from './felt.js';
 import { coachSay } from './say.js';
 import { readsWhyHTML } from './drill-reads.js';
@@ -278,8 +279,10 @@ export function installClubLessons(ctx) {
   // B-086: the optional "how sure?" before the answer, stage 3 and up (HEAL W2-WIRE: the stage is W2-CLIMB's stage.js, one source)
   const sureOn = () => { try { return getStage().stage >= 3; } catch { return false; } };
   const SURE = [['guess', 'Guess'], ['think', 'Think so'], ['sure', 'Sure']];
-  function postItemHTML(it) {
-    const sp = it.spot, total = total0(), lvl = PD.fadeOf(sp.leak); // B-163: this leak's level, on answers without a hint
+  // GD-66: the help before the answer, from his record on this leak (its Ladder rung included); a test never has any
+  const helpFor = (sp) => (S.noHint || !sp.leak ? 'min' : PD.fadeOf(sp.leak, rungRec(sp.leak)));
+  function postItemHTML(it, lvl) {
+    const sp = it.spot, total = total0();
     const lab = { drills: 'Drill', today: 'Today item', warmup: 'Warm-up item', warm: 'Warm-up', placement: 'Placement test', checkup: 'Check-up', retry: 'Your hand' }[S.kind];
     const attrs = `data-club-part="item" data-club-item="post" data-club-post data-leak="${sp.leak}" data-mw="${sp.nPlayers >= 3 ? 1 : 0}" data-top-leak="${sp.leak === S.topLeak ? 1 : 0}" data-spot-id="${sp.id}" data-set="${sp.set || 'drills'}" data-review="${it.review ? 1 : 0}"${it.review === 'missed' ? ' data-unscored="1"' : ''}${it.review === 'due' && it.of != null && it.of !== sp.id ? ` data-review-of="${it.of}"` : ''} data-club-index="${scoredBefore()}" data-club-total="${total}" ${S.kind === 'today' ? `data-today="drill" data-today-index="${scoredBefore()}" data-today-total="${total}"` : ''}`;
     // the hand at the table (js/felt.js): every spot carries its whole hand, so nothing is a page of text any more
@@ -288,7 +291,7 @@ export function installClubLessons(ctx) {
       <div class="rung-head fs-top"><button class="fs-x" type="button" data-club-exit="1" aria-label="Stop">${XSVG}</button><span class="fs-prog" role="img" aria-label="${numLabel(lab, it)}"><u style="width:${Math.round(S.limit ? 100 * quickAt() / Math.max(1, quickAll()) : 100 * scoredBefore() / Math.max(1, total))}%"></u></span>${ret ? `<span class="fs-ret">${ret}</span>` : ''}</div>
       <div class="drill"><div data-felt-box></div><div data-ribbon-box></div>
       <div class="fs-read" data-reads data-seat-read hidden></div>
-      <div class="fs-ask"><p class="drill-ask" data-ask data-no-gl>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${S.noHint || !sp.leak ? '' : hintHTML(sp.leak, lvl)}</div>
+      <div class="fs-ask"><p class="drill-ask" data-ask data-no-gl>${sp.toCall > 0 ? `<b>${FELT.n1(sp.toCall)} BB</b> to call. Your play?` : 'Checked to you. Your play?'}</p>${hintHTML(sp.leak, lvl)}</div>
       ${sureOn() ? `<div class="how-sure" data-how-sure role="group" aria-label="How sure are you? (optional)">${SURE.map(([k, w]) => `<button class="btn ghost" type="button" data-sure="${k}" aria-pressed="false">${w}</button>`).join('')}</div>` : ''}
       <div class="drill-acts fs-acts n${sp.opts.length}">${sp.opts.map((o, i) => `<button class="btn" data-i="${i}" data-key="${esc(o.key)}" aria-label="${esc(o.label)}">${FELT.optHTML(o, need, sp)}</button>`).join('')}</div>
       <div class="drill-out"></div></div></div>`;
@@ -310,13 +313,12 @@ export function installClubLessons(ctx) {
     return { end: () => go(last) };
   }
   function showPost(it) {
-    const sp = it.spot;
-    ctx.openPanel(titleOf(S.kind), postItemHTML(it), '', { replace: true });
+    const sp = it.spot, lvl = helpFor(sp);
+    ctx.openPanel(titleOf(S.kind), postItemHTML(it, lvl), '', { replace: true });
     const v = view(); addChase(v); v.querySelector('[data-club-exit]').addEventListener('click', () => finish(true));
     const felt = wireFelt(v, sp);
-    let hintOpened = false, sure = null; // B-163: opening the hint is recorded with the answer; B-086: the optional confidence
-    const ht = v.querySelector('[data-coach="hint-toggle"]'), hb = v.querySelector('[data-coach="hint"]');
-    if (ht) ht.addEventListener('click', () => { hb.hidden = !hb.hidden; if (!hb.hidden) hintOpened = true; ht.setAttribute('aria-expanded', String(!hb.hidden)); });
+    let sure = null; // B-086: the optional confidence
+    const helped = lvl === 'full'; // B-163: the worked method was on the screen: kept with the answer
     v.querySelectorAll('[data-sure]').forEach(sb => sb.addEventListener('click', () => { sure = sb.dataset.sure; v.querySelectorAll('[data-sure]').forEach(x => x.setAttribute('aria-pressed', String(x === sb))); }));
     const acts = v.querySelector('.drill-acts');
     acts.addEventListener('click', (e) => {
@@ -338,10 +340,10 @@ export function installClubLessons(ctx) {
       // one booking (club-post-drills answerSlot): the schedule, the stats, the return queue, "first sight" and "fixed it"
       // the check-up never touches the drill schedule (its spots are not drills, and their ids are their own): the rating and pc-checkup-v1 only
       const out = stale ? { first: false, fixed: null, retired: false } : S.onAnswer ? S.onAnswer(sp, { key: ch.key, ok: !mistake, close: tier === 'close', lossBB: mistake || tier === 'close' ? loss || 0 : 0 })
-        : PD.answerSlot(S.sess, it, { key: ch.key, mistake, close: tier === 'close', loss: mistake || tier === 'close' ? loss || 0 : 0, hint: hintOpened });
+        : PD.answerSlot(S.sess, it, { key: ch.key, mistake, close: tier === 'close', loss: mistake || tier === 'close' ? loss || 0 : 0, hint: helped });
       if (out.fixed) out.fixed = { ...out.fixed, bb: sp.was ? sp.was.bb : rz && rz.decider && rz.decider.rival && rz.decider.edgeBB >= 0.05 ? +rz.decider.edgeBB : 0 }; // B-278: the Fixed-it BB is this reveal's own edge, never the old miss's cost
       if (sure && !stale) PD.noteSure(sure, !mistake);
-      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), ...(readPlay ? { dep: true } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: hintOpened, review: it.review || null, sure,
+      const row = { lesson: null, post: true, id: sp.id, leak: sp.leak, mw: sp.nPlayers >= 3, tier, ok: tier === 'best' || tier === 'good', miss: mistake, lossBB: loss, ...(g.range ? { range: g.range } : {}), ...(readPlay ? { dep: true } : {}), focus: top, first: out.first, fixed: out.fixed, retired: out.retired, hint: helped, review: it.review || null, sure,
         board: sp.board, hand: sp.hand, spot: sp, head: `${cardsTxt(sp.hand)} · ${STREET[sp.street]}, ${sp.nPlayers} players, ${sp.toCall > 0 ? `facing ${sp.toCall} BB` : 'checked to you'}`, line: sp.line, chose: ch.label, pickLabel: pk.label, why: rz ? rz.line : firstSentence(reason), next: rz ? rz.next : '' }; // HEAL W2-WIRE: SESSIONS' reason slot reads reason.js
       (unscored ? (S.returns || (S.returns = [])) : S.results).push(row);
       acts.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === i) { x.classList.add('chosen'); if (mistake) x.classList.add('chosen-wrong'); } if (sp.opts[k].key === pk.key) x.classList.add('coach-pick'); });
@@ -393,7 +395,7 @@ export function installClubLessons(ctx) {
         const ch = v.querySelector('[data-chase]'), nb = v.querySelector('.drill-next-bar');
         if (ch && nb && !v.querySelector('.fs')) { ch.classList.add('in-bar'); nb.insertAdjacentElement('afterbegin', ch); } /* on the felt the chase stays in the top bar, always in view */
         if (ch && rd && !RT.provisional(rd.before)) ROAD.playChase(ch, rd.before.r, rd.after.r, reduceMo()); }
-      sessAnswer(v, { src: S.kind, ok: !mistake, loss: mistake ? loss || 0 : 0, leak: sp.leak, first: !!out.first, hint: hintOpened, id: sp.id }, !unscored && tier !== 'close');
+      sessAnswer(v, { src: S.kind, ok: !mistake, loss: mistake ? loss || 0 : 0, leak: sp.leak, first: !!out.first, hint: helped, id: sp.id }, !unscored && tier !== 'close');
       landReveal(v.querySelector('.drill-out')); // READING gap 1: verdict at the top; the Fixed-it moment sits right under the card
       // B-075: a quick visit moves on by itself after a clean right answer (one tap per item); any touch on the screen keeps it
       if (S.limit && tier === 'best' && !out.fixed) {
@@ -511,7 +513,7 @@ export function neutralPrompt(sp) {
   if (f == null) return `A ${+(+sp.toCall).toFixed(1)} BB bet to you. Your play?`;
   return `A ${betWords(f)}: ${Math.round(f * 100)}% of the pot before the bet. Your play?`;
 }
-// B-010: hints ask and never state the play. Built at render time from club-post-drills HINTS: sentences or steps that tell
+// B-010: the help before the answer asks and never states the play. Built at render time from club-post-drills HINTS: sentences or steps that tell
 // him what to do (check, bet small, call, keep the pot small...) are dropped, and every level ends on a question.
 export const PLAY_WORDS = /^(check|call|fold|bet|raise|keep|size|value-bet)\b|\b(bet small|instead of checking|check weak|check more|keep the pot small|keep your bets|small bet with a decent hand earns|your medium hand is often best|check,|call,)\b/i;
 const MIN_ASK = { 'club-post-pot-control': 'How big a pot does one pair want here?' }; // the stored 'Keep it small?' names the play
@@ -524,9 +526,9 @@ export function hintParts(leak, lvl) {
 }
 export function hintHTML(leak, lvl) {
   const p = hintParts(leak, lvl);
-  const body = (p.idea.length ? `<p class="cb-def" data-coach="definition">${esc(p.idea.join(' '))}</p>` : '')
+  const full = (p.idea.length ? `<p class="cb-def" data-coach="definition">${esc(p.idea.join(' '))}</p>` : '')
     + `<div class="cb-m" data-coach="method">${p.steps.map(s => `<p>${esc(s)}</p>`).join('')}<p class="cb-ask" data-hint-ask>${esc(p.ask)}</p></div>`;
-  return `<div class="coach-box hint-box" data-hint data-fade="${lvl}" data-level="${lvl}"><button class="btn ghost hint-tog" type="button" data-coach="hint-toggle" aria-expanded="false">Hint</button><div class="cb-hint" data-coach="hint" hidden>${body}</div></div>`;
+  return helpBeforeHTML(lvl, { full, line: `<span data-hint-ask>${esc(p.ask)}</span>` });
 }
 // B-043: more than 3 answers, or a long label, stack the answer row in two columns (or one full-width column)
 export function actsClass(labels) {

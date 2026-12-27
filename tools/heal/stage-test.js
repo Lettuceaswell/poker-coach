@@ -36,7 +36,7 @@ function rec(kind) {
 function examWeeks(k) { const st = (beat, per100, r, rd) => ({ ids: [], answers: [], stamp: { beat, per100, r, rd } }), w = {};
   if (k >= 1) w['2027-W01'] = st(true, 900, 1300, 150); if (k >= 2) { w['2027-W02'] = st(true, 390, 1460, 100); w['2027-W03'] = st(true, 390, 1460, 100); }
   if (k >= 3) { w['2027-W04'] = st(true, 240, 1600, 70); w['2027-W05'] = st(true, 240, 1600, 70); } return w; }
-function load({ club = [], six = [], ids = {}, settings = {}, exams = 3 } = {}) {
+function load({ club = [], six = [], ids = {}, settings = {}, exams = 3, later = true } = {}) {
   globalThis.localStorage = new Mem();
   localStorage.setItem('pc-checkup-v1', JSON.stringify({ v: 1, weeks: examWeeks(exams) }));
   localStorage.setItem('pc-club-v1', JSON.stringify({ v: 1, hands: club, leaks: {}, live: null }));
@@ -44,6 +44,8 @@ function load({ club = [], six = [], ids = {}, settings = {}, exams = 3 } = {}) 
   localStorage.setItem(CP.KEY, JSON.stringify({ v: 1, rules: 2, ids }));
   localStorage.setItem('poker-coach-v1', JSON.stringify({ settings }));
   CLUB.reset(); CP.reset(); LEDGER.reset(); LS.reset(); H.history.hands.splice(0, H.history.hands.length, ...six); CP.setPoolCheck({ hash: 'h', inBand: true }, 'h');
+  // GD-54: a leak is closed on 5 right a week after it turned strong; `later: false` leaves it at strong
+  if (later) { const real = Date.now; Date.now = () => real() - 8 * 864e5; CP.evaluate(); Date.now = real; for (const id of CP.strong()) for (let i = 0; i < 5; i++) CP.laterCheck(id, { src: 'today', right: true }); }
   return ST.getStage();
 }
 const C = { table: 'clubwpt', seats: 8 };
@@ -55,6 +57,7 @@ const C = { table: 'clubwpt', seats: 8 };
   g = load({ club: hands(400, 2, 15), ids: { 'club-post-thin-value': rec('close') }, settings: C }); ok(g.stage === 2 && g.inp.closed === 1 && g.inp.skillFams === 1, `a close but only one family beating one button -> stage 2 (${g.stage}, fams ${g.inp.skillFams})`);
   g = load({ club: hands(400, 2, 15), ids: { 'club-post-thin-value': rec('close'), 'club-post-no-bluff-station': rec('beat') }, settings: C });
   ok(g.stage === 3 && g.inp.closed === 1 && g.inp.skillFams === 2, `1 fixed + 2 families beating one button + 400 hands not losing -> stage 3 (${g.stage})`);
+  g = load({ club: hands(400, 2, 15), ids: { 'club-post-thin-value': rec('close'), 'club-post-no-bluff-station': rec('beat') }, settings: C, later: false }); ok(g.stage === 2 && g.inp.closed === 0 && CP.strong().length === 1, `strong but not checked a week later -> still stage 2 (${g.stage})`);
   g = load({ club: hands(400, 2, 15), ids: { 'club-post-no-bluff-station': rec('beat'), 'club-post-mw-cbet': rec('beat') }, settings: C }); ok(g.stage === 2 && g.inp.skillFams === 2 && !g.inp.closed, `beats one button twice but nothing fixed -> stage 2 (${g.stage}, ${JSON.stringify(g.inp)})`);
   g = load({ club: hands(400, 2, 15), ids: { 'club-post-light-call': rec('fold'), 'club-post-over-fold': rec('fold'), 'club-post-fold-river': rec('fold') }, settings: C });
   ok(g.stage <= 2 && !g.inp.closed, `always-fold player: no close, never stage 3 (${g.stage}, closed ${g.inp.closed}, fams ${g.inp.skillFams})`);

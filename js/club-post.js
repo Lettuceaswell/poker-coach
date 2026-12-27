@@ -3,7 +3,8 @@
 //   pc-club-post-v1        {v:1, rules:3, ids:{<id>:{n:<chances>, m:<mistakes>, loss:<sum lossBB over mistakes>, maxLoss, acts:{<actKey>:n},
 //                           actLoss:{<actKey>:BB}, seq:{f:<first 20 codes>, l:<last 100 codes>}, last:<ms>, eq?,
 //                           habits?:{<habit>:{n, m, loss, last, acts, actLoss}}}}, legacy?:{n,m,loss}, early, gate}   (habits: rules v3, gauge v11-leaks)
-//   pc-club-post-state-v1  {v:1, rules:2, ids:{<id>:{state:'open'|'closed', before, now, at, total, shown, path, reopens:[...], retain}}}
+//   pc-club-post-state-v1  {v:1, rules:2, ids:{<id>:{state:'open'|'strong'|'closed', before, now, at, total, shown, path, reopens:[...],
+//                           check:{due, log:[...]}, lastMiss?, back?}}}   (GD-54: closed is earned on a later check, laterCheck below)
 // Both keys start with pc- so "Back up my play" holds them. 6-max stores (history, chances, leakstate) are never read or written here.
 // A chance = a live, unassisted ClubWPT postflop decision whose answerKind is 'table' (engine ready at the decision), booked to its
 // decision type (club-post-leaks.js bookOf: one of the eight leak types, else "other spots", B-099 c). Right = not a mistake.
@@ -15,7 +16,7 @@
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
 import { isUnproven } from './rung-value.js'; // HEAL W2-CURRICULUM B-243 (generated: tools/build-rung-value.js)
 import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, NEW_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS, habitOf, habitIds, namedHabit, habitSentence, HABIT_WORDS, BIG_CHECK, HABIT_MIN_M, HABIT_SHARE } from './club-post-leaks.js';
-import { judge, N, encode, windows, RETAIN_DAYS, RETAIN_N, barText, FINE_FIRST } from './leakstate.js';
+import { judge, N, REOPEN_FRESH, encode, windows, newCheck, laterVerdict, tallyOf, barText, FINE_FIRST } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
 import { strengthOf } from './handclass.js';
@@ -166,18 +167,54 @@ export function recordDecision(rec, t = Date.now()) {
   if (rec && rec.cp) return false;   // counted once (live path, late grade, migration)
   if (!counts(rec)) return recordEq(rec, t);
   const s = load(), { bad } = book(s, rec, t);
-  retain(rec.postLeak, !bad, t);
   save();
+  if (rec.br.tier !== 'close' && !rec.br.dep) laterCheck(rec.postLeak, { src: 'table', t, right: !bad, bb: bad ? rec.br.lossBB : 0, rec }); // neither right nor wrong: no evidence
   evaluate();
   return true;
 }
-// B-136: a closed leak's retention check: the first RETAIN_N chances from about a week after the close
-function retain(id, right, t) {
-  const S = loadState().ids[id];
-  if (!S || S.state !== 'closed' || !S.retain || S.retain.done || t < S.retain.due) return;
-  S.retain.n++; if (right) S.retain.k++;
-  if (S.retain.n >= RETAIN_N) { S.retain.done = t; S.retain.held = S.retain.k >= RETAIN_N - 1; }
+// ---- the later check (GD-54; the rule is leakstate.js laterVerdict) ----
+// A strong or closed leak is tested on spots met a week or more later. a = {src: 'table' | 'test' | 'today', t, right, bb (what the miss
+// cost), rec (a table decision) or spot + chose (a drill or test spot)}. Answers too close to call never come here.
+const cardTxt = (cs) => (cs || []).map(c => (typeof c === 'number' ? '23456789TJQKA'[c >> 2] + 'shdc'[c & 3] : c)).join(' ');
+const refOf = (d) => [cardTxt(d.hero), cardTxt(d.board), d.street, d.pot].join('|'); // finds the same decision again after a regrade
+const resting = (S) => !!S && (S.state === 'strong' || S.state === 'closed');
+export function laterCheck(id, { src, t = Date.now(), right, bb = 0, rec = null, spot = null, chose = null }) {
+  const S = loadState().ids[id]; if (!resting(S)) return null;
+  const x = { src, t, ok: right ? 1 : 0, bb: right ? 0 : +(+bb || 0).toFixed(1) };
+  if (rec) x.ref = refOf(rec);
+  if (!right) { const d = rec || spot; Object.assign(x, { hand: cardTxt(rec ? rec.hero : spot.hand), board: cardTxt(d.board), chose: rec ? rec.br.chosen : chose, pick: rec ? rec.br.pick : spot.pick }); S.lastMiss = x; }
+  const c = S.check || (S.check = newCheck(S.at || 0)); // a leak closed before GD-54 has none yet: its first one starts a week after it closed
+  let v = null;
+  if (t >= c.due) {
+    c.log.push(x); v = laterVerdict(tallyOf(c.log));
+    if (v === 'back') reopen(id, t, c.log);
+    else if (v) {
+      if (v === 'pass' && S.state === 'strong' && !openHabits(id).length) Object.assign(S, { state: 'closed', at: t, total: (load().ids[id] || {}).n || 0, now: ownChances(id).now, shown: false });
+      S.check = newCheck(t);
+    }
+  }
   saveState();
+  return v;
+}
+// strong or closed -> open. log: the later check that failed, or null (his latest table spots slipped under the bar, leakstate.js judge)
+function reopen(id, t, log) {
+  const st = loadState(), S = st.ids[id], total = (load().ids[id] || {}).n || 0, was = S.state === 'closed', reopens = S.reopens || [];
+  const miss = log ? log.filter(x => !x.ok).sort((a, b) => b.bb - a.bb)[0] : S.lastMiss || null;
+  st.ids[id] = { state: 'open', at: t, total, reopenedAt: total, shown: true, reopens: was ? [...reopens, { at: t, total, closedAt: S.at }].slice(-10) : reopens,
+    ...(was ? { reopenSeen: false, back: { miss, log, was: { before: S.before, now: S.now, at: S.at, total: S.total, path: S.path } } } : {}) };
+}
+// after a regrade: the later checks read the new marks. A leak that came back on a mark that is gone is closed again.
+function recheck(list) {
+  const by = new Map(list.map(({ d }) => [refOf(d), d])), ids = loadState().ids;
+  const fresh = (id, log) => log.map(x => { const d = x.ref && by.get(x.ref); if (!d) return x;
+    if (!d.cp || d.postLeak !== id || (d.br && (d.br.tier === 'close' || d.br.dep))) return null;
+    return isMistake(d) ? { ...x, ok: 0, bb: +Math.max(0, d.br.lossBB).toFixed(1), hand: cardTxt(d.hero), board: cardTxt(d.board), chose: d.br.chosen, pick: d.br.pick } : { ...x, ok: 1, bb: 0 }; }).filter(Boolean);
+  for (const id of Object.keys(ids)) { const S = ids[id];
+    if (resting(S)) { if (S.check) S.check.log = fresh(id, S.check.log); if (S.lastMiss) { S.lastMiss = fresh(id, [S.lastMiss]).find(x => !x.ok); if (!S.lastMiss) delete S.lastMiss; } }
+    else if (S.back && S.back.log) { const log = fresh(id, S.back.log), v = laterVerdict(tallyOf(log));
+      if (v === 'back') Object.assign(S.back, { log, miss: log.filter(x => !x.ok).sort((a, b) => b.bb - a.bb)[0] });
+      else ids[id] = { state: 'closed', shown: true, ...S.back.was, reopens: (S.reopens || []).slice(0, -1), check: v ? newCheck(S.at) : { due: 0, log } }; }
+  }
 }
 // ---- rebook: stored decisions got a new grade (js/regrade.js) ----
 // The store is a sum over decisions, some of whose hands already left the 400-hand store. So: take the stored decisions' part out,
@@ -232,7 +269,7 @@ export function rebook(change = () => {}) {
   const now = buckets(list), fix = (key, L) => { const q = old[key] || { f: '', l: '' }, a = was[key] || [], b = now[key] || [], full = q.l.length >= KEEP;
     const l = reseq(q.l, a, b, full ? 'head' : ''); L.seq = { f: full ? reseq(q.f, a, b.filter(x => a.some(y => y.d === x.d)), 'tail').slice(0, N) : l.slice(0, N), l: l.slice(-KEEP) }; };
   for (const id of Object.keys(s.ids)) { const L = s.ids[id]; fix(id, L); for (const h of Object.keys(L.habits || {})) { if (L.habits[h].n) fix(id + '|' + h, L.habits[h]); else delete L.habits[h]; } if (L.habits && !Object.keys(L.habits).length) delete L.habits; if (!L.n && !L.eq) delete s.ids[id]; }
-  save(); evaluate();
+  save(); recheck(list); evaluate();
   return out;
 }
 const seqOf = (L) => (L.n <= L.seq.l.length ? L.seq.l : L.seq.f + L.seq.l);
@@ -272,7 +309,7 @@ export function openHabits(id) {
 // habit's own count and cost). A parent open on its own keeps the whole leak's numbers, so no lost BB drops off the list.
 // A closed parent is left alone.
 function leadHabit(id, c = ownChances(id)) {
-  if (c.state === 'closed') return null;
+  if (c.state === 'closed' || c.state === 'strong') return null;
   const o = openHabits(id)[0];
   return o && c.state === 'fine' ? o : null;   /* an open parent keeps its own count and cost (its sentence still names a habit that holds most of the loss) */
 }
@@ -288,7 +325,7 @@ function ownChances(id) {
   if (!L || !L.n) return { before: { pct: null, n: 0, k: 0 }, now: { pct: null, n: 0, k: 0 }, n: 0, early: true, bar: { path: null, need: null }, gate: { ok: true, you: { k: 0, n: 0 }, base: null }, state: 'open' };
   const j = judge(seqOf(L), loadState().ids[id], L.n, famSeqs(id));
   const S = loadState().ids[id];
-  const c = { before: j.before, now: j.now, now40: j.now40, n: L.n, early: j.early, bar: j.bar, gate: j.gate, fam: familyOf(id).length > 1 ? 1 : 0, state: S && S.state === 'closed' ? 'closed' : j.state === 'fine' ? 'fine' : 'open', blocked: j.blocked || null };
+  const c = { before: j.before, now: j.now, now40: j.now40, n: L.n, early: j.early, bar: j.bar, gate: j.gate, fam: familyOf(id).length > 1 ? 1 : 0, ...(S && S.state === 'strong' ? { check: S.check } : {}), ...(S && S.state === 'open' && S.reopenedAt != null ? { wait: Math.max(0, REOPEN_FRESH - (L.n - S.reopenedAt)) } : {}), state: resting(S) ? S.state : j.state === 'fine' ? 'fine' : 'open', blocked: j.blocked || null };
   // v11-leaks: at a very strong hand with no bet to face one button (bet) IS the play (measured: right 95-99% of the time), so
   // nobody can beat it by 10 points. "Not a leak" there needs only the first window at 80%; a CLOSE still needs the gate.
   if (id === BIG_CHECK && c.state === 'open' && L.n >= 2 * N && j.now.n >= N && j.before.n >= N && j.before.k / j.before.n >= FINE_FIRST) c.state = 'fine';
@@ -296,14 +333,15 @@ function ownChances(id) {
   return c;
 }
 
-// ---- leak-closed: js/leakstate.js judge() (two paths + the one-button gate, B-100 / B-230) on this store ----
+// ---- strong / slipped: js/leakstate.js judge() (two paths + the one-button gate, B-100 / B-230) on this store. Passing makes a leak
+// strong; closing it is laterCheck's (GD-54). Returns the ids that turned strong on this call.
 export function evaluate() {
   const st = loadState(), out = [];
   for (const id of RECORD_IDS) {
     const L = load().ids[id]; if (!L || !L.n) continue;
-    const prev = st.ids[id], j = judge(seqOf(L), prev, L.n, famSeqs(id)), reopens = (prev && prev.reopens) || [];
-    if (j.closed && !openHabits(id).length) { st.ids[id] = { state: 'closed', before: j.before, now: j.now, at: Date.now(), total: L.n, shown: false, path: j.path, reopens, retain: { due: Date.now() + RETAIN_DAYS * 864e5, n: 0, k: 0 } }; out.push(id); }
-    else if (j.reopened) st.ids[id] = { state: 'open', at: Date.now(), total: L.n, reopenedAt: L.n, shown: true, reopens: [...reopens, { at: Date.now(), total: L.n, closedAt: prev.at }].slice(-10), reopenSeen: false };
+    const prev = st.ids[id], j = judge(seqOf(L), prev, L.n, famSeqs(id)), t = Date.now();
+    if (j.closed && !openHabits(id).length) { st.ids[id] = { state: 'strong', before: j.before, now: j.now, at: t, total: L.n, path: j.path, reopens: (prev && prev.reopens) || [], check: newCheck(t) }; out.push(id); }
+    else if (j.reopened) reopen(id, t, null);
   }
   // habits close and reopen by the same judge (state kept apart from the ids', so the ids' states stay as they were)
   let hab = false;
@@ -317,18 +355,21 @@ export function evaluate() {
   if (out.length || hab || Object.keys(st.ids).length) saveState();
   return out;
 }
+export const strong = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'strong').map(([id]) => id);
 export const closed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed').map(([id]) => id);
 export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s, words: closedWordsOf(id), spot: spotOf(id) }));
 // B-136: a reopen is an event he sees (as visible as the close), once
-export const pendingReopened = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'open' && s.reopens && s.reopens.length && s.reopenSeen === false).map(([id, s]) => ({ id, ...s.reopens.at(-1), words: wordsOf(id) }));
+export const pendingReopened = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'open' && s.reopens && s.reopens.length && s.reopenSeen === false).map(([id, s]) => ({ id, ...s.reopens.at(-1), words: wordsOf(id), spot: spotOf(id), back: s.back || null }));
+// the leak came back: {miss: the hand or spot, log} until it is strong again
+export const backOf = (id) => { const s = loadState().ids[id]; return s && s.state === 'open' ? s.back || null : null; };
 export function markReopenSeen(id) { const s = loadState().ids[id]; if (s) { s.reopenSeen = true; saveState(); } }
-// B-136: "Closed since <date>, k of n right since", the reopen history and the retention check, per closed id
+// B-136: "Closed since <date>, k of n right since" and the reopen history, per closed id
 export function closedInfo(id) {
   const S = loadState().ids[id], L = load().ids[id];
   if (!S || S.state !== 'closed' || !L) return null;
   const since = Math.max(0, L.n - (S.total || L.n)), tail = since ? [...seqOf(L)].slice(-Math.min(since, KEEP)) : [];
   const k = windows(tail.join('')).xs.filter(x => x.r).length;
-  return { at: S.at, since, k: since > KEEP ? null : k, sinceN: Math.min(since, KEEP), path: S.path || null, reopens: (S.reopens || []).length, retain: S.retain || null, before: S.before, now: S.now };
+  return { at: S.at, since, k: since > KEEP ? null : k, sinceN: Math.min(since, KEEP), path: S.path || null, reopens: (S.reopens || []).length, before: S.before, now: S.now };
 }
 // B-007: the sentence for a leak id, built from what he chose in his mistakes there (club-post-leaks.js leakWords)
 // v11-leaks: when one habit holds most of the leak's lost BB (club-post-leaks namedHabit: the one rule), the sentence, the spot
@@ -391,7 +432,7 @@ function migrate() {
   for (const [id, p] of Object.entries(prevIds)) {
     if (p.state !== 'closed') continue;
     const now = state.ids[id];
-    if (now && now.state === 'closed') Object.assign(now, { at: p.at, shown: p.shown !== false });
+    if (resting(now)) Object.assign(now, { state: 'closed', at: p.at, shown: p.shown !== false, check: newCheck(p.at || 0) }); // it was closed already: it stays closed
     else state.ids[id] = { state: 'open', at: Date.now(), total: (ns.ids[id] || {}).n || 0, revoked: { at: Date.now(), closedAt: p.at, why: 'rules-v2' }, reopens: [] };
   }
   saveState();
@@ -489,7 +530,7 @@ export function topLeak() { return rankedLeaks().find(l => !l.unproven) || null;
 // two v11-leaks types are aimed at like the rest)
 export function drillTop() { const r = rankedLeaks(); return r.find(l => LEAK_IDS.includes(l.id) && !l.unproven) || r.find(l => LEAK_IDS.includes(l.id)) || null; } // B-243: proven first
 export function rankedLeaks() {
-  const cl = new Set(closed()), out = [];
+  const cl = new Set([...closed(), ...strong()]), out = []; // a strong leak waits for its later check: nothing to fix now
   for (const id of RECORD_IDS) {
     const L = load().ids[id];
     if (!L || !L.m || cl.has(id)) continue;
@@ -508,9 +549,9 @@ export function rankedLeaks() {
 // Progress rows (B-007): one per type he has actually committed (a mistake recorded) or closed, plus "other spots" when it holds a
 // mistake (B-099 c). -> [{id, words, n, m, loss, chances, closed, closedInfo, price, eq}]
 export function progressRows() {
-  const cl = new Set(closed());
+  const cl = new Set(closed()), sg = new Set(strong());
   return BOOK_IDS.filter(id => { const L = load().ids[id]; return L && ((L.n && (L.m || cl.has(id))) || (L.eq && L.eq.m)); })
-    .map(id => { const L = load().ids[id]; return { id, words: cl.has(id) ? closedWordsOf(id) : wordsOf(id), spot: spotOf(id), n: L.n, m: L.m, loss: r1(L.loss), chances: chances(id), closed: cl.has(id), closedInfo: closedInfo(id), price: priceOf(id), other: id === OTHER, eq: L.eq && !cl.has(id) ? eqSummary(id) : null }; });
+    .map(id => { const L = load().ids[id]; return { id, words: cl.has(id) ? closedWordsOf(id) : sg.has(id) ? spotOf(id) : wordsOf(id), spot: spotOf(id), strong: sg.has(id), back: backOf(id), n: L.n, m: L.m, loss: r1(L.loss), chances: chances(id), closed: cl.has(id), closedInfo: closedInfo(id), price: priceOf(id), other: id === OTHER, eq: L.eq && !cl.has(id) ? eqSummary(id) : null }; });
 }
 // B-005: decisions he made before the table answer was ready (shown "Not graded" at the table) and how many were graded later.
 // Stored beside the leak ids in pc-club-post-v1 as early:{n, late}; the review screen reads earlyCount().
