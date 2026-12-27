@@ -1,0 +1,34 @@
+{
+ "today": {
+  "mse": 18.2,
+  "rms": 4.27,
+  "red": 259,
+  "wrongRedPct": 4.2,
+  "missedPct": 19.7,
+  "pickGivesUpBB": 0.179,
+  "ms": 4355
+ },
+ "deal": {
+  "mse": 9.24,
+  "rms": 3.04,
+  "red": 262,
+  "wrongRedPct": 2.7,
+  "missedPct": 17.5,
+  "pickGivesUpBB": 0.145,
+  "ms": 4330
+ },
+ "lean": [
+  -0.40928461675806477,
+  0.7833059592447252
+ ],
+ "same": 30,
+ "P": {
+  "T1": true,
+  "T2": true,
+  "T3": true,
+  "T4": true,
+  "T5": true,
+  "T6": true,
+  "T7": true
+ }
+}

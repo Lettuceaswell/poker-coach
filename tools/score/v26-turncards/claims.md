@@ -20,3 +20,15 @@ caches), both engines on the same spots; truth = the whole-deck engine, 8 other 
 - T7 no lean: over all options, new minus today is within 2 SE of zero on average.
 
 Ships only if all seven hold. Bars are never edited after this commit.
+
+## Result (appended 2026-12-26): all seven bars hold, ships
+| | today | every turn card |
+|---|---|---|
+| T1 squared error (typical miss) | 18.2 (4.3 BB) | **9.2 (3.0 BB)**, 0.51 of today's |
+| T2 wrongly red | 4.2% | **2.7%** |
+| T3 real mistakes missed | 19.7% | **17.5%** |
+| T4 the pick gives up | 0.18 BB | 0.15 BB |
+| T5 median time, busy PC | 4.36 s | 4.33 s |
+
+T6: 30 of 30 turn and river answers the same. T7: new minus today -0.41 +-0.78 BB. (4 of the 120 spots were also seen in a smoke run of the script.)
+What is left is ordinary sampling: a live flop answer deals only about 400 hands, at some 3 ms each.

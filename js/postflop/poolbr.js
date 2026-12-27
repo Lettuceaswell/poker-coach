@@ -148,7 +148,7 @@ function riverTable(board5) {
   for (let i = 0; i < n; i++) { byCard[c1[i]].push(sc[i]); byCard[c2[i]].push(sc[i]); }
   const sortedCard = byCard.map(a => Int32Array.from(a).sort());
   t = { n, c1, c2, sc, idx, sortedAll, sortedCard };
-  return cacheSet(tableCache, key, t, 1000);
+  return cacheSet(tableCache, key, t, 1400); // one flop's 1,176 final boards fit
 }
 function lowerBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
 function upperBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= v) lo = m + 1; else hi = m; } return lo; }
@@ -253,7 +253,7 @@ function turnTables(board) { // river tables for every possible river card of a 
   const on = new Set(board);
   l = [];
   for (let c = 0; c < 52; c++) if (!on.has(c)) l.push(riverTable([...board, c]));
-  if (turnTableLists.size >= 16) turnTableLists.delete(turnTableLists.keys().next().value);
+  if (turnTableLists.size >= 64) turnTableLists.delete(turnTableLists.keys().next().value);
   turnTableLists.set(key, l);
   return l;
 }
@@ -789,7 +789,7 @@ function worldDist(ctx, st, pos, w, L) {
   const raw = modelDist(P, E, { canCheck: L.canCheck, toCall: L.toCall, pot: totalPot(st), cb: st.cb, rc: st.rc, canRaise: L.canRaise, maxTo: L.maxTo, sb: st.sb, opps, street: st.street });
   return normalizeEntries(L, ctx.foldShift ? shiftFold(raw, ctx.foldShift) : raw);
 }
-function sampleWorld(ctx, rng) {
+function sampleWorld(ctx, rng, deal = -1) { // deal >= 0: the flop's turn card is the deal-th of the shuffled deck
   const { m, h } = ctx.st;
   const w = { arch: new Int8Array(m), c1: new Int8Array(m), c2: new Int8Array(m), runout: [] };
   w.c1[h] = ctx.spot.hero[0]; w.c2[h] = ctx.spot.hero[1];
@@ -809,9 +809,10 @@ function sampleWorld(ctx, rng) {
   const need = 5 - ctx.board0.length;
   if (need > 0) {
     const rest = []; for (let c = 0; c < 52; c++) if (!used.has(c)) rest.push(c);
-    if (need === 2 && ctx.turnPool) { // flop: turn cards come from a small fixed pool so equity tables are reused across worlds
-      const pool = ctx.turnPool.filter(c => !used.has(c));
-      if (pool.length) { const t = pool[Math.floor(rng() * pool.length)]; w.runout.push(t); used.add(t); rest.splice(rest.indexOf(t), 1); }
+    if (need === 2 && ctx.turnDeck) { // flop: the worlds go through every turn card in a shuffled order (gauge v26-turncards); a card in someone's hand passes to the next
+      const T = ctx.turnDeck, s = Math.floor(rng() * T.length);
+      let q = deal < 0 ? s : deal % T.length; while (used.has(T[q])) q = (q + 1) % T.length;
+      const t = T[q]; w.runout.push(t); used.add(t); rest.splice(rest.indexOf(t), 1);
     }
     for (let k = w.runout.length; k < need; k++) { const kk = k - w.runout.length; const j = kk + Math.floor(rng() * (rest.length - kk)); [rest[kk], rest[j]] = [rest[j], rest[kk]]; w.runout.push(rest[kk]); }
   }
@@ -1188,14 +1189,14 @@ function prepare(spot, opts, pool) {
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
 }
-// the turn-card pool (flop spots) and the 40 pseudo posterior hands, drawn in this order from the spot's seed: shared by core()
+// the turn-card order (flop spots) and the 40 pseudo posterior hands, drawn in this order from the spot's seed: shared by core()
 // and reasonFromStored() so a rebuilt reason sees the same hero-strength cue as the priced answer
 function seedCtx(ctx, spot, seed) {
   const rng0 = mulberry(seed ^ 0x9e3779b9);
-  if (spot.board.length === 3) { // fixed pool of 10 turn cards
+  if (spot.board.length === 3) { // every turn card, shuffled. Ten of them (until 2026-12-26) made an answer hang on whether his outs were in the ten: up to 12 BB apart by seed
     const rest = []; for (let c = 0; c < 52; c++) if (!ctx.dead.has(c)) rest.push(c);
     for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng0() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    ctx.turnPool = rest.slice(0, 10);
+    ctx.turnDeck = rest;
   }
   // pseudo posterior hands for the later-decision heuristic
   for (let k = 0; k < 40; k++) { const w = sampleWorld(ctx, rng0); if (w) ctx.pseudo.push(w); }
@@ -1257,7 +1258,7 @@ function* core(spot, opts, pool, budgetFrac) {
     while (n < target) {
       const B = Math.min(64, target - n);
       for (let k = 0; k < B; k++, wi++) {
-        const w = sampleWorld(ctx, mulberry((seed + Math.imul(wi + 1, 2654435761)) >>> 0));
+        const w = sampleWorld(ctx, mulberry((seed + Math.imul(wi + 1, 2654435761)) >>> 0), wi);
         if (!w) continue;
         for (let oi = 0; oi < out.length; oi++) {
           const v = playOut(ctx, w, st, options[oi], mulberry((seed ^ Math.imul(wi + 7, 40503)) >>> 0)) / bb;
@@ -1421,7 +1422,7 @@ export function winChance(spot, { pool = 'clubwpt', seed = null } = {}) {
 // a flip counts when, under the changed read, the new best kind of play beats the pick by at least this much (BB): half a BB or 3% of
 // the pot, so Monte Carlo noise on a near tie never becomes a "Next time ... unless" rule
 export const flipBar = (potBB) => Math.max(0.5, 0.03 * potBB);
-// Several independent draws for one live answer (gauge v19-realhands, 2026-12-22). One draw fixes 40 pseudo hands and one turn-card pool
+// Several independent draws for one live answer (gauge v19-realhands, 2026-12-22). One draw fixes 40 pseudo hands and one turn-card order
 // for every world, so its error is shared by all worlds and the per-world interval cannot see it (27% of his red flop/turn grades were
 // wrong). opts.draws = K splits DRAWS_TIME x the budget over K seeds: the value is their mean, the interval comes from their spread
 // (t, K-1 df), never narrower than the pooled within-draw error. River answers (enumerated) and tools without opts.draws are unchanged.
