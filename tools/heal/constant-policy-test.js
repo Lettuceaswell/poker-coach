@@ -51,7 +51,7 @@ function run(name, choose) {
   const res = { closedAny: [], better: [], clean: [], beatBase: [] };
   for (day = 1; day <= DAYS; day++) {
     for (let i = 0; i < PER_DAY; i++) { const s = spot(); CP.recordDecision(finish(s, choose(s, day))); }
-    if (CP.closed().length) res.closedAny.push(`day ${day}: ${CP.closed().join(',')}`);
+    const shut = [...CP.closed(), ...CP.strong()]; /* GD-54: neither closed nor strong */ if (shut.length) res.closedAny.push(`day ${day}: ${shut.join(',')}`);
     const rows = CP.progressRows();
     for (const r of rows) if (HM.dirOf(r.chances) === 'up') res.better.push(`day ${day} ${r.id}`);
     // the skill line on all his spots and on each leak's latest window
@@ -84,7 +84,7 @@ const improving = (s, day) => { const err = Math.max(0.03, 0.6 - 0.57 * (day - 1
   localStorage.clear(); CP.reset(); CP.setPoolCheck({ hash: 'h', inBand: true }, 'h'); seed = 99;
   for (let i = 0; i < 400; i++) { const s = spot(); if (!s.facing) continue; CP.recordDecision(finish(s, s.rec.br.pick === 'fold' ? (i < 60 ? 'call' : 'fold') : 'fold')); }
   const c = CP.chances(L.LEAK_IDS[6]);
-  ok(!CP.closed().includes(L.LEAK_IDS[6]) && c.gate && !c.gate.ok, 'R02 repro: call-then-fold-everything never closes light-call (gate: you ' + JSON.stringify(c.gate.you) + ' vs one button ' + JSON.stringify(c.gate.base) + ')');
+  ok(!CP.closed().includes(L.LEAK_IDS[6]) && !CP.strong().includes(L.LEAK_IDS[6]) && c.gate && !c.gate.ok, 'R02 repro: call-then-fold-everything never closes light-call (gate: you ' + JSON.stringify(c.gate.you) + ' vs one button ' + JSON.stringify(c.gate.base) + ')');
   ok(/one button/.test(LEDGER.barText(c).text), 'its bar names the one-button score: "' + LEDGER.barText(c).text + '"');
 }
 // ---- operating targets of the close rule (overseer, HEAL send-back): seeded, RUNS each, the real judge() with the one-button gate.

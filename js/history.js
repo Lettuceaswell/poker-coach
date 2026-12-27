@@ -178,7 +178,7 @@ function capStore(S, hands, scope) {
 }
 function pinnable(h, scope) {
   const ds = h.decisions || [];
-  if (scope === 'clubwpt') { const cl = new Set(CP.closed()); return ds.some(d => d.cp && d.postLeak && !cl.has(d.postLeak) && d.br && d.br.lossBB > 0 && CPL.isMistake(d)); }
+  if (scope === 'clubwpt') { const cl = new Set([...CP.closed(), ...CP.strong()]); return ds.some(d => d.cp && d.postLeak && !cl.has(d.postLeak) && d.br && d.br.lossBB > 0 && CPL.isMistake(d)); }
   return ds.some(d => d.leak && d.leak.ev > 0 && !d.assisted && db.leaks[d.leak.key]);
 }
 export const pinnedHands = (scope) => ((scope === 'clubwpt' ? CLUB.load().pinned : db.pinned) || []);

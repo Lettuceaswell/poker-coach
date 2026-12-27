@@ -5,7 +5,7 @@
 // (B-230), "vs this table" on every price and on the closed card (B-121), the equity line only under light-call with a window (B-122).
 import { LEAK_WORDS, CLOSED_WORDS, OTHER, LEAK_ACT_WORDS, habitGoal } from './club-post-leaks.js';
 import { wilson } from './noise.js';
-import { Z, barText } from './leakstate.js';
+import { Z, barText, tallyOf } from './leakstate.js';
 import { whyText } from './why-text.js';
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // B-012 sample floors: a BB price needs PRICE_MIN graded spots of that leak; before -> now needs WINDOW_MIN spots in EACH window
@@ -39,11 +39,27 @@ export function closedMomentHTML(m) {
     <div class="lc-k">&#10003; Leak fixed · vs this table</div><div class="lc-t">${esc(t)}</div>
     <p class="lc-s">${bb}Right ${m.before.pct}% in your first ${m.before.n} spots, ${m.now.pct}% in your last ${m.now.n}.</p></div>`;
 }
-// B-136: a reopen is as visible as the close: same card, its own colour
+// GD-54: a closed leak that cost him again. The hand or spot that brought it back, in one line: what he held, what he did, what was better.
+// back = club-post.js backOf(): {miss: {src, hand, board, chose, pick, bb}, log}. '' when an old record names no spot.
+const SRC = { table: 'At the table', test: 'On the weekly test', today: 'In a Today spot' };
+const DID = { fold: 'folded', check: 'checked', call: 'called', bet: 'bet', raise: 'raised' }, DOING = { fold: 'Folding', check: 'Checking', call: 'Calling', bet: 'Betting', raise: 'Raising' };
+const cardsTxt = (s) => String(s || '').replace(/T/g, '10').replace(/(10|[2-9JQKA])([shdc])/g, (_, r, u) => r + { s: '♠', h: '♥', d: '♦', c: '♣' }[u]).replace(/ /g, '\u00a0');
+export function backSpot(back) {
+  const m = back && back.miss; if (!m || !m.hand) return '';
+  const a = String(m.chose).split(':')[0], p = String(m.pick).split(':')[0];
+  return `${SRC[m.src] || SRC.table}: ${cardsTxt(m.hand)} on ${cardsTxt(m.board)}. You ${DID[a] || a}. ${a === p ? 'Another size' : DOING[p] || p} was ${m.bb.toFixed(1)} BB better.`;
+}
+export const BACK_K = 'Back: it cost you again';
 export function reopenMomentHTML(r) {
+  const spot = backSpot(r.back), t = r.back && r.back.log && tallyOf(r.back.log);
   return `<div class="leak-closed lc-back" data-leak-reopened="${esc(r.id)}">
-    <div class="lc-k">Leak back · vs this table</div><div class="lc-t">${esc(r.words)}</div>
-    <p class="lc-s">Your last 15 spots there slipped under 65% right. It is a goal again.</p></div>`;
+    <div class="lc-k">${BACK_K}</div><div class="lc-t">${esc(r.spot || r.words)}</div>
+    ${spot ? `<p class="lc-s" data-back-spot>${esc(spot)}</p>` : ''}<p class="lc-s">${t ? `${t.k} right in ${t.n} later spots, ${t.bb.toFixed(1)} BB lost.` : 'You slipped here in your latest table spots.'} It is a goal again.</p></div>`;
+}
+// GD-54: strong leaks wait for their later check. rows = progressRows() that are strong: the spot in plain words, and what closes it
+export function strongHTML(rows) {
+  if (!rows.length) return '';
+  return `<div class="sec-h">Strong now</div><div class="leaks" data-strong-leaks>${rows.map(r => `<div class="leak lk-strong" data-leak-state="strong" data-club-strong="${esc(r.id)}"><b>&#9679;</b><span>${esc(r.spot)}<small class="cp-verdict">${esc(r.chances.bar.text)}</small></span></div>`).join('')}</div>`;
 }
 // B-058 / B-122: light calls graded by equity vs price (no table answer), with their window; shown only under light-call
 export function eqLineHTML(eq, cls = 'small ch-eq') {
@@ -86,11 +102,11 @@ export function orbitCardHTML(o) {
 // the full leak card for the Leaks panel (B-115 a): the sentence, cost, the long bar and the skill line
 // B-122: the equity-vs-price line sits here, only under light-call (the top leak), with its window
 // v12-why: `why` (js/why.js whyOf, or null) adds one block under the bar: the two numbers, which kind of leak it is, one next step.
-export function leakPanelHTML(top, chances, eq = null, why = null) {
+export function leakPanelHTML(top, chances, eq = null, why = null, back = null) {
   if (!top) return '';
   const bar = chances ? chances.bar : null;
   const eqL = top.id === 'club-post-light-call' && eq && eq.m ? `<p class="small ch-eq" data-eq-light data-k="${eq.m}" data-n="${eq.n}">Also: ${eq.m} of ${eq.n} calls below the price when no table answer showed.${eq.latest && eq.before && eq.n > eq.before.n ? ` Latest ${eq.latest.n}: ${eq.latest.m}; first ${eq.before.n}: ${eq.before.m}.` : ''}</p>` : '';
-  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div><div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}${eqL}${why ? whyHTML(why) : ''}`;
+  return `<div class="wl-sent" data-club-top-leak="${esc(top.id)}">${esc(top.words)}</div>${back ? `<p class="small wl-back" data-leak-back><b>${BACK_K}.</b> ${esc(backSpot(back))}</p>` : ''}<div class="wl-cost">${costHTML(top)}</div>${bar && bar.text ? `<p class="small ch-bar" data-bar>${esc(bar.text)}</p>` : ''}${eqL}${why ? whyHTML(why) : ''}`;
 }
 function whyHTML(w) {
   const t = whyText(w);
@@ -120,19 +136,18 @@ function verdictTxt(r) {
   if (r.closed) {
     const ci = r.closedInfo;
     const since = ci ? ` Closed since ${fmtDate(ci.at)}${ci.sinceN ? `: ${ci.k} of ${ci.sinceN} right since` : ''}.` : ' Closed.';
-    const ret = ci && ci.retain ? (ci.retain.done ? (ci.retain.held ? ' Week check-up: held.' : ' Week check-up: slipped.') : ` Check-up from ${fmtDate(ci.retain.due)}.`) : '';
-    return `${since.trim()}${ret} It reopens if your play slips.`;
+    return `${since.trim()} It comes back if it costs you again.`;
   }
   if (r.other) return 'Mistakes in spots none of the leak types cover. Counted so the totals stay true; it never closes.';
   const bar = r.bar || barText(r.chances);
   return bar.text;
 }
 function costRow(r) {
-  if (!r.price || !r.m || r.closed) return '';
+  if (!r.price || !r.m || r.closed || r.strong) return '';
   return `<small class="cp-cost" data-per100h="${r.price.per100Hands}">${r.loss} BB lost ${TAG} in ${spotsTxt(r.n)}: costs you about ${r.price.per100Hands} per 100 hands you play${r.n >= PRICE_MIN && r.price.raw !== r.price.per100Hands ? ' (steadied toward your average while spots are few)' : ''}</small>`;
 }
 export function progressRowsHTML(rows) {
   if (!rows.length) return '';
-  return `<div class="sec-h">ClubWPT postflop · vs this table</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak cp-row${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : r.chances && r.chances.state === 'fine' ? 'fine' : 'open'}"><b>${r.closed ? '&#10003;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}<small class="cp-verdict" data-verdict>${esc(verdictTxt(r))}</small>${costRow(r)}</span>${(r.n ?? (r.chances && r.chances.n)) ? rowStat(r) : ''}${r.eq && r.eq.n ? eqLineHTML(r.eq, 'cp-eq') : ''}</div>`).join('')}</div>`;
+  return `<div class="sec-h">ClubWPT postflop · vs this table</div><div class="leaks" data-club-progress>${rows.map(r => `<div class="leak cp-row${r.closed ? ' leak-done' : ''}" data-club-post-row="${esc(r.id)}" data-leak-state="${r.closed ? 'closed' : r.strong ? 'strong' : r.chances && r.chances.state === 'fine' ? 'fine' : 'open'}"><b>${r.closed ? '&#10003;' : r.strong ? '&#9679;' : ''}</b><span>${esc(r.words || LEAK_WORDS[r.id] || r.id)}${r.back ? `<small class="cp-verdict wl-back" data-leak-back><b>${BACK_K}.</b> ${esc(backSpot(r.back))}</small>` : ''}<small class="cp-verdict" data-verdict>${esc(verdictTxt(r))}</small>${costRow(r)}</span>${(r.n ?? (r.chances && r.chances.n)) ? rowStat(r) : ''}${r.eq && r.eq.n ? eqLineHTML(r.eq, 'cp-eq') : ''}</div>`).join('')}</div>`;
 }
 export { OTHER };

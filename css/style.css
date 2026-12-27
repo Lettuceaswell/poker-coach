@@ -1027,6 +1027,15 @@ body.kbd #quick { overflow: visible; padding-top: 6px; height: 50px; }
 
 /* run 6 w-drill-layout: one context line, method behind Hint, answer row never clipped */
 .drill-leak { margin: 0 0 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* GD-66: help before the answer: the worked method (full), one line (mid), nothing (min) */
+.help-line { margin: 0 0 10px; font-size: 16px; line-height: 1.35; color: var(--text); }
+.panel-body .fs-ask:has(.help-line) { flex-wrap: wrap; } .panel-body .fs-ask:has([data-hint]) .drill-ask { width: 100%; } .fs-ask .help-full, .fs-ask .help-line { width: 100%; margin: 0 0 8px; }
+.fs-ask .help-full { padding: 8px 12px; } .fs-ask .help-full p { margin: 0 0 3px; line-height: 1.3; } .help-full .rung-key { margin: 0 0 6px; gap: 2px; }
+/* a short screen: the table keeps its room (cards never on the board) and the method scrolls inside its own box */
+.fs:not(.fs-done):has(.help-full) [data-felt-box] { min-height: min(300px, 44vh); } .panel-body .fs-ask:has(.help-full) { flex: 0 1 auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; min-height: 0; gap: 4px; } .fs-ask .help-full { flex: 0 1 auto; min-height: 60px; overflow-y: auto; }
+@media (max-height: 760px) { .fs-ask .help-full .cb-def { display: none; } .fs-ask .help-full { padding: 6px 12px; font-size: 14px; } .fs-ask .help-full p { font-size: 14px; line-height: 1.22; margin: 0 0 2px; }
+  /* more to read below: a soft edge that goes away at the end of the scroll */
+  .fs-ask .help-full { background-image: linear-gradient(#1a2a4a, #1a2a4a), linear-gradient(transparent, rgba(255,255,255,.22)); background-position: bottom; background-size: 100% 22px, 100% 14px; background-repeat: no-repeat; background-attachment: local, scroll; } }
 .hint-box { border: 0; padding: 0; margin: 0 0 8px; text-align: center; }
 .hint-box .hint-tog { height: 40px; margin: 0; }
 .hint-box .cb-hint { text-align: left; margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
@@ -1410,6 +1419,7 @@ body:has(#panel.on) #autoFoldNote { display: none !important; }
 .leak em.dir-down { color: #ff9b8a; }
 .leak em.dir-flat, .leak em.dir-pending { color: #a9a9ae; }
 .leak.leak-done em.cp-dir { color: #f5c84a; }
+.leak.lk-strong { grid-template-columns: 22px 1fr; align-items: start; } .leak.lk-strong b { color: var(--dim); } .wl-back b { color: #ff9b8a; }
 .leak .cp-verdict { display: block; margin-top: 3px; font-size: 12px; color: #a9a9ae; line-height: 1.3; }
 /* B-058: equity-vs-price light calls (no table answer): their own line, never a table grade */
 .leak.cp-row .cp-eq { grid-column: 2; margin: 0; font-size: 13px; line-height: 1.35; color: #d8d8dc; }

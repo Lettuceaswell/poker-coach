@@ -152,8 +152,10 @@ const pk = (i) => (i % 2 ? 'call' : 'fold'), wrong = (i) => (pk(i) === 'fold' ? 
 for (let i = 0; i < 20; i++) play(wrong(i), { pick: pk(i) });
 ok(CP.closed().length === 0 && CP.chances(idF).before.pct === 0 && CP.chances(idF).now.n === 0, '20 mistakes: not closed (before 0%, nothing after it yet)');
 for (let i = 0; i < 34; i++) play(right(i), { pick: pk(i) }); ok(CP.closed().length === 0, '54 chances: not closed (the gain path needs 35 after the first 20)');
-play(right(34), { pick: pk(34) }); ok(CP.closed().includes(idF), 'closed after 20 wrong then 35 right (82% and sure + gain + beats one button): ' + JSON.stringify(CP.chances(idF)));
-ok(CP.topLeak() === null && CP.pendingClosed().length === 1, 'closed leak leaves topLeak; moment pending');
+play(right(34), { pick: pk(34) }); ok(CP.strong().includes(idF) && !CP.closed().length, 'GD-54: strong (not closed yet) after 20 wrong then 35 right (82% and sure + gain + beats one button): ' + JSON.stringify(CP.chances(idF)));
+ok(CP.topLeak() === null && CP.pendingClosed().length === 0, 'a strong leak leaves topLeak; no gold moment yet');
+{ const real = Date.now; Date.now = () => real() + 8 * 864e5; for (let i = 0; i < 5; i++) play(right(i), { pick: pk(i) }); Date.now = real; }
+ok(CP.closed().includes(idF) && CP.topLeak() === null && CP.pendingClosed().length === 1, '5 right a week later close it; moment pending');
 // 6-max untouched
 const after = derived(), afterDump = dump();
 ok(same(before, after), '6-max derived values (Progress, leaks, chances, leak-closed, Today, ladder, schedule) byte-identical after the club session');
@@ -225,7 +227,7 @@ ok(before2 === JSON.stringify([CP.chances(idF), CP.closed(), CP.topLeak()]), 're
   ok(/Played right 20% &rarr; 95% \(40 spots\)/.test(up) && /data-dir="up"/.test(up) && /dir-up/.test(up), 'better: "Played right 20% -> 95% (40 spots)", class dir-up');
   ok(/data-dir="down"/.test(down) && /data-dir="flat"/.test(flat) && /data-dir="flat"/.test(noisy) && /no clear change yet/.test(noisy), 'worse = dir-down; HEAL B-142: 60% -> 75% over 20 and 10 spots is inside the noise guard: grey "no clear change yet"');
   ok(/data-dir="pending"/.test(early) && /Played right 4 of 6 spots · early read/.test(early) && !/100%/.test(early) && !/data-before-now/.test(early), 'under 10 per window: "Played right 4 of 6 spots · early read", grey, no bare 100% -> 100%');
-  ok(/Closes at 25 of your latest 30 right/.test(HM.progressRowsHTML([{ ...row(45, 9, 60, 75), chances: { ...row(45, 9, 60, 75).chances, now40: { k: 19, n: 25 }, bar: { path: 'gain', need: 25, of: 30 } } }])) && /you have 15 of your first 20/.test(HM.progressRowsHTML([row(15, 3, 60, 75)])) && /Closed/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'HEAL B-209: one finish line with the distance to it, then closed');
+  ok(/Strong at 25 of your latest 30 right/.test(HM.progressRowsHTML([{ ...row(45, 9, 60, 75), chances: { ...row(45, 9, 60, 75).chances, now40: { k: 19, n: 25 }, bar: { path: 'gain', need: 25, of: 30 } } }])) && /you have 15 of your first 20/.test(HM.progressRowsHTML([row(15, 3, 60, 75)])) && /Closed/.test(HM.progressRowsHTML([row(45, 9, 40, 90, true)])), 'HEAL B-209: one finish line with the distance to it, then closed');
   ok(!/dir-up[^"]*"[^>]*style="[^"]*#3ee6a0/.test(up) && !/class="[^"]*\bgo\b/.test(up), 'no green on a Progress row');
 }
 // ---------- B-007: stores written before the fix get their acts rebuilt once from the stored ClubWPT hands ----------

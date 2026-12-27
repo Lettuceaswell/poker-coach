@@ -174,10 +174,11 @@ if (part === 'all' || part === 'plan') {
   const bk = await import('../js/backup.js'); const mb = bk.makeBackup({ length: Object.keys(store).length, key: (i) => Object.keys(store)[i], getItem: (k) => store[k] });
   ok(!!mb.stores[PD.KEY], 'pc-club-post-sched-v1 is in Back up my play');
   // fades
-  const set = (n, o) => { const st = PD.load(); st.stats = { n, ok: o }; store[PD.KEY] = JSON.stringify(st); return PD.fadeOf(); };
-  const f = [set(0, 0), set(12, 9), set(25, 23), set(25, 12)];
+  // GD-66: per leak, from the right rate and how sure it is (js/help-level.js); the counts are an old store's (no answer log)
+  const set = (n, o) => { const st = PD.load(); st.leaks[LEAK_IDS[1]] = { n, ok: o, un: { n, ok: o } }; store[PD.KEY] = JSON.stringify(st); return PD.fadeOf(LEAK_IDS[1]); };
+  const f = [set(0, 0), set(12, 10), set(25, 23), set(25, 12)];
   ok(f.join() === 'full,mid,min,full', 'fade levels full -> mid -> min with accuracy (and back): ' + f.join(' '));
-  const h = LEAK_IDS.map(i => ['full', 'mid', 'min'].map(l => PD.hintHTML(i, l, (x) => x).length));
+  const U = await import('../js/club-lessons-ui.js'), h = LEAK_IDS.map(i => ['full', 'mid', 'min'].map(l => U.hintHTML(i, l).length));
   ok(h.every(r => r[0] > r[1] && r[1] > r[2]), 'hint text shrinks with each fade level for every leak');
   const l0 = PD.drillChances(LEAK_IDS[0]); ok(l0.n >= 3, 'drill results kept per leak as drill chances: ' + JSON.stringify(l0));
   ok(!store['pc-club-post-v1'] && !store['pc-club-post-state-v1'], 'drills never write the live leak/closed stores');
@@ -228,8 +229,8 @@ if (part === 'all' || part === 'browser') {
     for (const S of SIZES) {
       const pg = await mk(S);
       await pg.evaluate(() => window.__poker.go('drills')); await pg.waitForSelector('[data-club-post]');
-      const first = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); const r = e.getBoundingClientRect(); return { w: document.documentElement.scrollWidth, vw: innerWidth, line: !!e.querySelector('.drill-line, [data-ribbon]')?.textContent.trim(), hint: !!e.querySelector('[data-hint][data-fade]') }; });
-      ok(first.w <= first.vw && first.line && first.hint, `${S.n}: item has the action line (the felt's ribbon since v171) and [data-hint][data-fade], no sideways scroll`);
+      const first = await pg.evaluate(() => { const e = document.querySelector('[data-club-post]'); const r = e.getBoundingClientRect(); return { w: document.documentElement.scrollWidth, vw: innerWidth, line: !!e.querySelector('.drill-line, [data-ribbon]')?.textContent.trim(), hint: !!e.querySelector('[data-hint][data-fade=full]') && !e.querySelector('.hint-tog') }; });
+      ok(first.w <= first.vw && first.line && first.hint, `${S.n}: item has the action line (the felt's ribbon since v171) and the method on screen for a new player (no Hint button), no sideways scroll`);
       await shot(pg, `item-${S.n}`);
       const rows = await runItems(pg, (sp) => sp.opts.findIndex(o => o.key === sp.pick));
       const post = rows.filter(r => r.leak), n = rows.length;
@@ -291,9 +292,9 @@ if (part === 'all' || part === 'browser') {
       console.log('  schedule dump (day 1):', JSON.stringify(Object.values(st1.items).filter(e => missed.has(e.id)).map(e => [e.id, e.step, e.due - e.last])));
       // fades
       const fades = [];
-      for (const [n, okn] of [[0, 0], [12, 9], [25, 23]]) {
-        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; for (const k of ['club-post-fold-river','club-post-no-bluff-station','club-post-thin-value','club-post-mw-cbet','club-post-call-maniac','club-post-pot-control','club-post-light-call']) s.leaks[k] = Object.assign(s.leaks[k] || { n: 0, ok: 0 }, { un: { n, ok: o } }); localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); window.__poker.go('drills'); }, [n, okn]);
-        await pg.waitForSelector('[data-club-post] [data-hint]'); fades.push(await pg.getAttribute('[data-club-post] [data-hint]', 'data-fade'));
+      for (const [n, okn] of [[0, 0], [12, 10], [25, 23]]) {
+        await pg.evaluate(([n, o]) => { const s = JSON.parse(localStorage.getItem('pc-club-post-sched-v1')); s.stats = { n, ok: o }; for (const k of ['club-post-fold-river','club-post-no-bluff-station','club-post-thin-value','club-post-mw-cbet','club-post-call-maniac','club-post-pot-control','club-post-light-call']) s.leaks[k] = Object.assign(s.leaks[k] || { n: 0, ok: 0 }, { n, ok: o, un: { n, ok: o }, help: undefined }); localStorage.setItem('pc-club-post-sched-v1', JSON.stringify(s)); document.querySelector('#panelClose')?.click(); window.__poker.go('drills'); }, [n, okn]);
+        await pg.waitForSelector('[data-club-post][data-leak]'); fades.push(await pg.evaluate(() => { const e = document.querySelector('[data-club-post] [data-hint]'); return e ? e.dataset.fade : 'min'; })); /* min = nothing on screen */
       }
       ok(fades.join() === 'full,mid,min', 'hint fade in the browser follows accuracy: ' + fades.join(' '));
       await pg.context().close();

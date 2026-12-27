@@ -213,7 +213,7 @@ export const kindOf = (l) => (l.kind || (/\|table$/.test(l.key) ? 'table' : l.mo
 export function preLeaks(scope = 'six', { kind = null, open = true } = {}) {
   let ls = scope === 'clubwpt' ? Object.values(CLUB.leaks()) : Object.values(H.history.leaks).filter(l => l.mode !== 'clubwpt');
   if (scope === 'clubwpt' && kind) ls = ls.filter(l => kindOf(l) === kind);
-  if (scope === 'six' && open) ls = ls.filter(l => !LS.isClosed(LS.whereOf(l.key)));
+  if (scope === 'six' && open) ls = ls.filter(l => !LS.isResting(LS.whereOf(l.key)));
   return dropThinPairs(ls.sort(byPre)).map(l => ({ ...l, kind: scope === 'clubwpt' ? kindOf(l) : 'balanced' }));
 }
 // the home preflop card at ClubWPT: the table-graded list first; Balanced only when no table-graded leak exists (labelled)

@@ -21,13 +21,13 @@ const SIZES = [
   const f = cnt('full'), m = cnt('mid'), n = cnt('min');
   if (!(f.steps === 3 && f.ex && m.steps === 1 && m.ex && n.steps === 1 && !n.ex)) bad('reveal fade full/mid/min ' + JSON.stringify({ f, m, n }));
   const H = (n, acc) => ({ history: { drills: { n } }, drillAccuracy: () => acc });
-  if (fadeLevel(H(0, null)) !== 'full' || fadeLevel(H(10, .7)) !== 'mid' || fadeLevel(H(20, .85)) !== 'min') bad('fadeLevel thresholds');
+  if (fadeLevel(H(0, null)) !== 'full' || fadeLevel(H(10, .7)) !== 'full' || fadeLevel(H(20, .8)) !== 'mid' || fadeLevel(H(40, .9)) !== 'min') bad('fadeLevel thresholds');
 }
 const srv = await startServer(root), browser = await launch(); homeAll(browser);
 const summary = [];
 for (const S of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: S.dsf, isMobile: !S.desk, hasTouch: !S.desk });
-  await ctx.addInitScript(seedScript(20261130)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, coach: 'after' }));
+  await ctx.addInitScript(seedScript(20261130)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 6, table: '6max', coach: 'after' }));
   await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text();
     css = css.replaceAll('env(safe-area-inset-top)', S.t + 'px').replaceAll('env(safe-area-inset-bottom)', S.b + 'px'); r.fulfill({ response: res, body: css }); });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);

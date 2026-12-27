@@ -147,12 +147,12 @@ if (part === 'all' || part === 'browser') {
       let fades = [];
       for (let k = 0; k < 4; k++) {
         await pg.waitForSelector('[data-club-post][data-leak]');
-        fades.push(await pg.$eval('[data-hint]', e => e.dataset.fade));
-        if (k === 0) { await pg.click('[data-coach="hint-toggle"]'); await shot(pg, `drill-hint-${tag}`); }
+        fades.push(await pg.evaluate(() => { const e = document.querySelector('[data-hint]'); return e ? e.dataset.fade : 'min'; }));
+        if (k === 0) { ok(!(await pg.$('[data-coach="hint-toggle"]')) && await pg.$eval('[data-hint] [data-coach="method"]', e => e.getBoundingClientRect().height > 0), `[${tag}] a new player sees the method without asking`); await shot(pg, `drill-hint-${tag}`); }
         await answer(pg, 'right'); if (k === 0) await shot(pg, `drill-reveal-${tag}`);
         await pg.click('.drill-next-bar .btn');
       }
-      ok(fades.every(f => f === 'full'), `[${tag}] hint level fades from full (${fades.join(',')})`);
+      ok(fades.every(f => f === 'full'), `[${tag}] 4 answers are not enough to be sure: the method stays (${fades.join(',')})`);
       await pg.waitForSelector('[data-club-post]'); await pg.click('[data-club-exit]'); await pg.waitForSelector('[data-rung-idea]');
       ok(await pg.$eval('[data-club-cp]', e => !e.disabled), `[${tag}] checkpoint opens after ${P.DRILL_MIN} drills`);
       // fail checkpoint
@@ -227,11 +227,11 @@ if (part === 'all' || part === 'browser') {
       }
       const mws = [...new Set(itm.spots.filter(x => x.nPlayers > 2).map(x => x.nPlayers))];
       ok(mws.length > 0, `multiway items present (${mws.join(',')} players), labelled "not solved for N players" above`);
-      for (const [d, want] of [[{ [order[0]]: { n: 12, ok: 10 } }, 'mid'], [{ [order[0]]: { n: 25, ok: 23 } }, 'min']]) {
+      for (const [d, want] of [[{ [order[0]]: { n: 12, ok: 10 } }, 'mid'], [{ [order[0]]: { n: 25, ok: 23, un: { n: 25, ok: 23 } } }, 'min']]) {
         await pg.evaluate((st) => localStorage.setItem('pc-club-ladder-v1', JSON.stringify(st)), seed(d));
         await pg.reload(); await pg.waitForSelector('#modeLadder'); await openLadder(pg); await pg.click(`[data-rung-id="${order[0]}"]`); await pg.waitForSelector('[data-club-start]'); await pg.click('[data-club-start]');
-        await pg.waitForSelector('[data-hint]');
-        ok((await pg.$eval('[data-hint]', e => e.dataset.fade)) === want, `hint fades to ${want} after ${d[order[0]].n} drills at ${Math.round(100 * d[order[0]].ok / d[order[0]].n)}%`);
+        await pg.waitForSelector('[data-club-post][data-leak]');
+        ok((await pg.evaluate(() => { const e = document.querySelector('[data-hint]'); return e ? e.dataset.fade : 'min'; })) === want, `hint fades to ${want} after ${d[order[0]].n} drills at ${Math.round(100 * d[order[0]].ok / d[order[0]].n)}%`);
       }
       ok(pg.errs.length === 0, 'old store with drills.iso-raise: Ladder opens, no page errors ' + pg.errs.slice(0, 2).join('|'));
       await pg.context().close();

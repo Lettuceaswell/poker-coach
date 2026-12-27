@@ -19,7 +19,7 @@ const tells = /^(check|call|fold|bet|raise|keep|size)\b|\b(bet small|instead of 
 const rows = LEAK_IDS.flatMap(id => ['full', 'mid', 'min'].map(l => ({ id, l, p: U.hintParts(id, l) })));
 ok(rows.every(r => /\?$/.test(r.p.ask)), 'every hint (6 leaks x 3 fade levels) ends on a question');
 ok(rows.every(r => [...r.p.idea, ...r.p.steps, r.p.ask].every(x => !tells.test(x))), 'no hint line tells him the play: ' + rows.filter(r => [...r.p.idea, ...r.p.steps, r.p.ask].some(x => tells.test(x))).map(r => r.id + ':' + r.l).join(' '));
-ok(rows.every(r => U.hintHTML(r.id, r.l).includes(`data-fade="${r.l}"`) && U.hintHTML(r.id, r.l).includes('data-coach="hint-toggle"')), 'hint markup keeps [data-hint][data-fade] and the toggle');
+ok(rows.every(r => { const h = U.hintHTML(r.id, r.l); return r.l === 'min' ? h === '' : h.includes(`data-fade="${r.l}"`) && !h.includes('hint-toggle'); }), 'GD-66: the help is on the screen by level ([data-hint][data-fade]), nothing at min, no button to find');
 const prompts = D.spots.map(U.neutralPrompt);
 ok(prompts.every(p => /Your play\?$/.test(p) && !Object.values(LEAK_WORDS).some(w => p.includes(w.slice(0, 20)))), `prompt before the answer is neutral on all ${D.spots.length} spots (e.g. "${prompts.find(p => p.length > 12)}")`);
 ok(D.spots.every(s => !/^Close:/.test(U.reasonOf(s)) && U.reasonOf(s).length > 10), 'a stale "Close: ... either is fine" opener never reaches the one-line why');

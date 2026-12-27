@@ -196,10 +196,12 @@ for (const k of ['passive', 'aggressive', 'first']) {
 {
   clear(); const [a, b] = ['club-post-thin-value', 'club-post-fold-river'];
   ok(PD.fadeOf(a) === 'full', 'no answers: full hints');
-  for (let i = 0; i < 22; i++) PD.record(1000 + i, a, true, D0, { hint: false });
+  for (let i = 0; i < 22; i++) PD.record(1000 + i, a, true, D0, { hint: false }); /* 22 different spots */
   ok(PD.fadeOf(a) === 'min' && PD.fadeOf(b) === 'full', 'thin value is learned (22 right, no hint): its hint fades; fold-river (no answers) does not: ' + PD.fadeOf(a) + '/' + PD.fadeOf(b));
   clear(); for (let i = 0; i < 22; i++) PD.record(2000 + i, a, true, D0, { hint: true });
-  ok(PD.fadeOf(a) === 'full' && PD.load().leaks[a].hint.n === 22, 'answers given with the hint open do not fade it and are counted apart');
+  ok(PD.fadeOf(a) === 'mid' && PD.load().leaks[a].hint.n === 22, 'GD-66: 22 right WITH the method earn the one line, never nothing; counted apart');
+  PD.record(3000, a, false, D0, { hint: false }); PD.record(3001, a, false, D0, { hint: false });
+  ok(PD.fadeOf(a) === 'full', 'two misses in a row bring the method back');
 }
 // ---- B-148: the set size follows a time budget with a floor and a ceiling, not tap speed ----
 {

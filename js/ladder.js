@@ -3,10 +3,11 @@
 // pass at 75%). Passing marks the rung done and opens the next. Mastery learning (Bloom 1968): move on only after
 // the bar is met; interleaving and fading support live in the drills (drill-coach.js). Pure module: no DOM, so node
 // tests import it. Store pc-ladder-v1 (picked up by "Back up my play"):
-//   {v:1, done:[{id, at, score, n}], tries:{id:n}, best:{id:k}, drills:{id:n}}
+//   {v:1, done:[{id, at, score, n}], tries:{id:n}, best:{id:k}, drills:{id:n}, help:{id:rec}}
 // Default order = data/ladder.json (built offline by tools/ladder-rank.js from the solver's own numbers); the rung of
 // his top priced leak moves to the front of the unfinished rungs.
 
+import { helpLevel, add as helpAdd } from './help-level.js';
 export const KEY = 'pc-ladder-v1';
 export const CP_N = 8, CP_PASS = 6; // 6 of 8 = 75%
 export const DRILL_MIN = 4;         // drills answered before the checkpoint opens
@@ -105,9 +106,13 @@ export function judgeCheckpoint(results) {
 export function recordCheckpoint(id, results, d = load(), now = Date.now()) {
   const j = judgeCheckpoint(results);
   d.tries[id] = (d.tries[id] || 0) + 1;
-  d.best[id] = Math.max(d.best[id] || 0, j.k);
+  d.best[id] = Math.max(d.best[id] || 0, j.k); results.forEach(ok => noteHelp(d, id, !!ok, false)); // the checkpoint has no help
   if (j.pass && !d.done.some(x => x.id === id)) d.done.push({ id, at: now, score: j.k, n: j.n });
   save(d);
   return j;
 }
-export function noteDrill(id, d = load()) { d.drills[id] = (d.drills[id] || 0) + 1; save(d); return d.drills[id]; }
+export function noteDrill(id, d = load(), { ok = null, helped = false } = {}) { d.drills[id] = (d.drills[id] || 0) + 1; if (ok != null) noteHelp(d, id, ok, helped); save(d); return d.drills[id]; }
+// GD-66: his record on each rung (help-level.js), under the additive key `help`. An old store only knows how many drills he did, not
+// how many he got right, so it starts as unknown: full help.
+function noteHelp(d, id, ok, helped) { const h = d.help && typeof d.help === 'object' ? d.help : (d.help = {}); h[id] = helpAdd(h[id], { ok, helped }); }
+export const helpOf = (id, d = load()) => helpLevel((d.help || {})[id]);
