@@ -89,7 +89,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ---------- saved state ----------
 const KEY = 'poker-coach-v1';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const settings0 = { unit: 'bb', fourColor: false, seats: 8, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, music: true, table: 'clubwpt', ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
+const settings0 = { unit: 'bb', fourColor: false, seats: 8, speed: 'normal', autoFold: false, stacks: 'topup', coach: 'after', orbitReview: 'auto', calibration: 'auto', readTable: false, ripple: false, sound: true, music: true, table: 'clubwpt', skipFlop: false, ...saved.settings }; /* v123 (Levi 2026-12-17): turn-order highlight off by default; new installs start at the loose (ClubWPT) table */
 // R1 B-013: a new install starts on "After I act" (his own decisions count from hand one); saved settings keep their coach mode
 const settings = settings0; settings.autoFold = settings.autoFold === true || settings.autoFold === 'true'; // a phone running the new page with old code once saved it as text
 // v2: stacks carry over with an auto top-up to 100 BB (the old 'reset' default hid every win)
@@ -236,7 +236,13 @@ function applySettings() {
   $('coachTog').classList.toggle('on', settings.coach === 'always');
   $('coachTog').querySelector('.ct-lbl').textContent = settings.coach === 'always' ? 'Coach on' : settings.coach === 'after' ? 'After I act' : 'Coach off';
   // R1 B-044: the game and the unit, not "NLHE 5/10" (read as real stakes); short, so the Analysis button fits beside it
-  $('blinds').textContent = settings.unit === 'bb' ? (isClub() ? 'ClubWPT' : `${settings.seats}-max`) : `${SB}/${BB} chips`;
+  /* I-041: at the loose table the middle of the top bar is the Skip to the flop switch (it held a label that never changed) */
+  $('blinds').classList.toggle('has-skip', isClub());
+  if (isClub()) {
+    if (!$('skipBtn')) $('blinds').innerHTML = '<button id="skipBtn" class="skip-btn" type="button" role="switch"><span class="ct-sw"></span><span class="skip-lbl">Skip to flop</span></button>';
+    $('skipBtn').classList.toggle('on', !!settings.skipFlop); $('skipBtn').setAttribute('aria-checked', String(!!settings.skipFlop));
+    $('skipBtn').title = 'The coach plays your hands before the flop. You play from the flop on.';
+  } else $('blinds').textContent = settings.unit === 'bb' ? `${settings.seats}-max` : `${SB}/${BB} chips`;
   $('unitBtn').setAttribute('aria-label', settings.unit === 'bb' ? 'Amounts in big blinds (tap for chips)' : 'Amounts in chips (tap for big blinds)');
   $('unitBtn').title = $('unitBtn').getAttribute('aria-label');
   document.querySelectorAll('.seg').forEach(seg => {
@@ -975,11 +981,12 @@ function autoFoldSpot(c) {
   return true;
 }
 let afTimer = 0;
-function autoFoldNote(c) {
+function autoFoldNote(c) { tableNote(`Auto-folded ${c.hand || ''}`.trim(), 1400); }
+function tableNote(text, ms) {
   let el = document.getElementById('autoFoldNote');
   if (!el) { el = document.createElement('div'); el.id = 'autoFoldNote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-  el.textContent = `Auto-folded ${c.hand || ''}`.trim();
-  el.classList.add('on'); clearTimeout(afTimer); afTimer = setTimeout(() => el.classList.remove('on'), 1400);
+  el.textContent = text;
+  el.classList.add('on'); clearTimeout(afTimer); afTimer = setTimeout(() => el.classList.remove('on'), ms);
 }
 
 // ---------- settings ----------
@@ -989,7 +996,7 @@ $('unitBtn').addEventListener('click', () => { settings.unit = settings.unit ===
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const k = seg.dataset.key; let v = b.dataset.v;
-  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'readTable' || k === 'ripple' || k === 'autoFold' || k === 'aimHigher' || k === 'sound' || k === 'music') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
+  if ((k === 'fourColor' || k === 'orbitReview' || k === 'calibration' || k === 'readTable' || k === 'ripple' || k === 'autoFold' || k === 'skipFlop' || k === 'aimHigher' || k === 'sound' || k === 'music') && (v === 'true' || v === 'false')) v = v === 'true'; // 'auto' stays 'auto' (B-248)
   if (k === 'stageOverride' && v !== 'auto') v = +v;
   if (k === 'stakeUsd') v = v === 'off' ? null : +v;
   if (k === 'seats') v = +v;
@@ -1010,6 +1017,7 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', (
     else render();
     return;
   }
+  if (k === 'skipFlop') return setSkip(v);
   settings[k] = v;
   if (k === 'stake' && game.rake) game.rake.capBB = rakeCapBB(); // the rake cap follows the stake from this pot on
   applySettings(); render(); save();
@@ -1166,6 +1174,74 @@ function fastForward() {
   }
 }
 
+// ---------- Skip to the flop (I-041; ROADMAP C: more postflop choices per minute) ----------
+// Same table, same players, every hand really dealt. The coach's own answer plays his hand before the flop; a hand that ends there
+// (or leaves him no choice) resolves at once, unseen, and the next is dealt until he is on a flop. Those hands are counted in the hand
+// he lands on (h.skip = { n, net, net2 } in BB) so hands played and BB won stay true. The coach's preflop actions are logged as
+// auto + assisted: never graded as his.
+const skipOn = () => isClub() && settings.skipFlop === true;
+let skipLine = '';      // how he got here: shown until his first choice on this hand
+let skipNew = false;    // just switched on
+let skipHand = 0;       // the handNo skipLine belongs to
+let skipped = null;     // hands skipped since the last hand he played
+let skipFailed = false; // the answers would not load: this hand is his to play
+$('blinds').addEventListener('click', (e) => { if (e.target.closest('#skipBtn')) setSkip(!settings.skipFlop); });
+function setSkip(on) {
+  if (!!settings.skipFlop === on) return;
+  settings.skipFlop = on; skipFailed = false; applySettings(); save();
+  skipNew = on; // the first flop says what the switch does, in the line above his cards (no note over his buttons)
+  if (on && skipOn() && heroTurn && game.street === 'preflop' && heroResolve) { heroTurn = false; const r = heroResolve; heroResolve = null; r({ skip: true }); }
+}
+// the coach's action for him at this preflop spot, drawn from the mix; no answer here = check, or fold
+function coachPreflop(keepRecord) {
+  newRoll(); cs = readSpot(true);
+  const L = game.legal(), m = cs && cs.mix && !cs.unreached ? cs.pick : null;
+  let type = !m || m.t === 'f' ? (L.canCheck ? 'check' : 'fold') : m.t === 'r' && L.canRaise ? 'raise' : L.canCheck ? 'check' : 'call';
+  const to = type === 'raise' ? clampTo(L, m.to * BB) : undefined;
+  if (type !== 'fold' || keepRecord) { const g0 = graded; assisted = autoPlayed = true; grade(type, to); graded = g0; assisted = autoPlayed = false; }
+  cs = null;
+  game.act(type, to);
+}
+// Plays preflop until he is on a flop with a choice to make. false = stopped (new table, table switch, switched off, no answers).
+async function skipToFlop() {
+  const n = () => game.players.filter(p => !p.out).length;
+  if (!strategies[n()] || strategies[n()] === 'loading') render(); // his buttons go away while the coach loads
+  while (!strategies[n()] || strategies[n()] === 'loading') {
+    loadStrategy(n());
+    $('status').innerHTML = '<span class="coach dim">Getting the coach ready to play before the flop…</span>';
+    await sleep(120);
+    if (resetRequested || reseatRequested || !skipOn()) return false;
+  }
+  if (strategies[n()] === 'missing') { skipFailed = true; tableNote('The coach could not load: play this one yourself', 3200); return false; }
+  H.holdLive(true);
+  skipped = skipped || { n: 0, net: 0, net2: 0 };
+  let t0 = performance.now();
+  for (;;) {
+    const own = handSteps.some(s => !(s.rec ? s.rec.assisted : s.assisted)); // he made a choice before switching it on: that hand is stored
+    while (!game.handOver && game.street === 'preflop' && !hero().folded) {
+      if (game.players[game.toAct].isHero) coachPreflop(own);
+      else { const d = decide(game, game.toAct); game.act(d.type, d.to); }
+    }
+    if (!game.handOver && !hero().folded && !hero().allIn) {
+      H.setSkip(skipped);
+      skipLine = R.skipStory({ history: game.history, pos: game.positions(), hero: game.players.findIndex(p => p.isHero), bb: BB, live: game.players.filter(p => !p.out && !p.folded).length, skipped: skipped.n, first: skipNew });
+      skipNew = false; skipHand = game.handNo; skipped = null;
+      H.holdLive(false);
+      return true;
+    }
+    fastForward();
+    const v = (hero().stack - heroStart) / BB;
+    session.hands++; session.net += hero().stack - heroStart;
+    if (own) { H.setSkip(skipped); H.holdLive(false); noteHandDone(H.endHand(game)); H.holdLive(true); skipped = { n: 0, net: 0, net2: 0 }; }
+    else { skipped.n++; skipped.net += v; skipped.net2 += v * v; }
+    refill(); heroStart = hero().stack;
+    game.startHand(); handSteps = [];
+    H.beginHand(game, 'clubwpt');
+    if (performance.now() - t0 > 24) { await sleep(0); t0 = performance.now(); } // the phone keeps drawing
+    if (paused || resetRequested || reseatRequested || !skipOn()) { H.setSkip(skipped); H.holdLive(false); return false; } // a fresh hand waits for him
+  }
+}
+
 async function loop() {
   for (;;) {
     if (resetRequested) {
@@ -1178,10 +1254,11 @@ async function loop() {
     if (reseatRequested) { reseatRequested = false; seatTable(null); pre = null; } // table type changed: new seats, stats kept
     refill();
     const h0 = hero();
-    const startStack = h0.stack;
+    let startStack = h0.stack;
     heroStart = startStack;
     save();
     await gate();
+    skipped = null;
     game.startHand(); handSteps = [];
     handLive = true;
     /* playtest 2026-12-16 #1: his last manual result outlives the deal (dimmed, named 'Last hand'); it is replaced only by his next manual action */
@@ -1190,12 +1267,21 @@ async function loop() {
     pre = null; preAuto = false;
     let street = game.street;
     acting = -1;
-    startSweep();
-    render();
+    skipFailed = false;
+    if (!skipOn()) { startSweep(); render(); }
     if (coachNoteDue) { coachNoteDue = false; coachOnNote(); }
-    if (!autoFoldOnDeal()) await sleep(350);
+    if (!skipOn() && !autoFoldOnDeal()) await sleep(350);
     while (!game.handOver && !resetRequested && !reseatRequested) {
       await gate();
+      if (skipOn() && !skipFailed && game.street === 'preflop' && !hero().folded) {
+        pre = null; acting = -1;
+        const landed = await skipToFlop();
+        startStack = heroStart; street = game.street;
+        if (resetRequested || reseatRequested) break;
+        startSweep(); render(); save();
+        await sleep(landed ? (settings.speed === 'fast' ? 300 : 700) : 350);
+        continue;
+      }
       if (hero().folded) { fastForward(); break; }
       const i = game.toAct;
       const p = game.players[i];
@@ -1235,6 +1321,8 @@ async function loop() {
           const d = await new Promise(r => { heroResolve = r; });
           heroTurn = false;
           if (resetRequested || reseatRequested) break; // New table / Game switch: the hand is dropped, not graded as his
+          if (d.skip) { cs = null; continue; } // he turned Skip to the flop on: the coach takes this hand from here
+          skipLine = '';
           const g0 = graded;
           if (d.auto) assisted = autoPlayed = true;
           grade(d.type, d.to);
@@ -1721,6 +1809,7 @@ function keptLineHTML(html) {
   return old ? `<span class="prev-grade">${prevGradeHTML(true)}</span>` : html;
 }
 function coachHTML() {
+  if (skipLine && skipHand === game.handNo && !(heroTurn && cs && settings.coach === 'always')) return skipLine;
   if (heroTurn && cs && settings.coach === 'always') {
     if (cs.loading) return `<span class="coach dim">${cs.big ? `Loading the ${cs.big}-player answers…${loadStage[cs.big] && loadStage[cs.big] !== 'ready' ? ' ' + loadStage[cs.big] : ''}` : 'Coach loading…'}</span>`;
     if (cs.off) return cs.pos ? `<span class="coach dim">${cs.pos} · ${cs.hand} · no solution here (${cs.why})</span>` : `<span class="coach dim">${cs.why}</span>`;
@@ -1826,10 +1915,10 @@ function brDetail(br, g) {
   // it was priced between two sizes (B-101). B-117: a choice worth more than a softened pick is never said to "risk more".
   const pk = BRV.shortLabel(br.options.find(o => o.key === g.pick).label);
   const tail = g.tier === 'best' ? (g.chosen === g.pick ? ' (your choice)' : ', yours is worth the same')
-    : g.chosenBB > g.bestBB ? ', yours pays a bit more on our read; the pick holds up if we read them wrong' // W1-WIRE: shorter (T11 on 8-max After I act)
+    : g.chosenBB > g.bestBB ? ', yours pays a bit more on our read' // T11: four phone lines at most; the Why says why the pick is safer
     : g.tier === 'fine' || g.tier === 'good' ? `, yours is within ${G.r1(G.fineBar(g.pot))} BB of it`
     : '';
-  return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · your size priced between two sizes (estimate)' : ''}`;
+  return `vs this table (our model): ${pk}${BRV.softened(br) ? ' (safer pick)' : ''}${tail}${g.est ? ' · size estimated' : ''}`;
 }
 // classifier inputs for club-post.js enrich, taken at decision time (the game moves on before a late answer lands)
 function enrichCtx() {

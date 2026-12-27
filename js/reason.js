@@ -1017,3 +1017,21 @@ export function timelineHTML(line, cls = 'drill-line') {
     return `<span class="tl-a${you ? ' tl-you' : ''}${isLast ? ' tl-last' : ''}${big && !you ? ' tl-agg' : ''}">${escH(a)}</span>`; };
   return `<div class="${cls} tl" data-timeline>${rows.map(r => `<div class="tl-row"><span class="tl-st">${escH(r.st)}</span><span class="tl-v">${r.acts.map((a, k) => act(a, r === last && k === mark)).join('<span class="tl-sep">, </span>')}</span></div>`).join('')}</div>`;
 }
+
+// Skip to the flop (I-041): how he got to this flop, in one line. history = engine history, pos = seat labels, hero = his seat index.
+export function skipStory({ history, pos, hero, bb, live, skipped = 0, first = false }) {
+  const pre = history.filter(h => h.street === 'preflop'), raises = pre.filter(h => h.type === 'raise'), last = raises[raises.length - 1];
+  const who = (i) => (i === hero ? 'You' : pos[i] || 'A player');
+  const fold = new Set(pre.filter(h => h.type === 'fold').map(h => h.seat)), after = last ? pre.slice(pre.lastIndexOf(last) + 1) : pre;
+  const callers = [...new Set(after.filter(h => h.type === 'call' && !fold.has(h.seat)).map(h => h.seat))];
+  const verb = raises.length > 2 ? 're-raised' : raises.length === 2 ? '3-bet' : 'raised';
+  let head;
+  if (last) {
+    head = `${who(last.seat)} ${verb} to ${+(last.amount / bb).toFixed(1)} BB`;
+    if (last.seat !== hero) head += ', you called';
+    const more = callers.filter(i => i !== hero && i !== last.seat).map(i => pos[i]);
+    if (more.length && last.seat === hero) head += `, ${more.length > 2 ? `${more.length} players` : more.join(' and ')} called`; // the line below counts the rest
+  } else head = callers.includes(hero) ? 'Nobody raised: you limped in' : 'Nobody raised: you checked';
+  const foot = first ? 'The coach played before the flop. Your turn from here.' : [`${live} players see the flop`, skipped ? `${skipped} hand${skipped === 1 ? '' : 's'} skipped` : ''].filter(Boolean).join(' · ');
+  return `<span class="coach skip-story" data-skip-story="${skipped}"><b>${head}</b><br><span class="dim">${foot}</span></span>`;
+}

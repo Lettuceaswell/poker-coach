@@ -22,6 +22,7 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } c
 
 export const history = db;
 export const clubHands = () => CLUB.hands();
+export const clubLive = () => CLUB.load().live || null;
 /* the loose-table orbit that ends with hand no: his hands after his previous BB hand, up to it */
 export function clubOrbit(no) {
   const hs = CLUB.hands(), end = hs.findIndex(h => h.no === no);
@@ -50,6 +51,11 @@ export function turnStart() { turnT0 = Date.now(); }
 export function noteUngraded(gap) { if (cur) (cur.gaps ||= []).push(gap); }
 
 // mode 'clubwpt': the hand, its decisions, leaks and chances go to the ClubWPT stores (club-store.js, chances.js); default = 6-max
+// Skip to the flop (I-041): while the coach plays before the flop nothing is written; a hand that ends there leaves no row. The hand he
+// lands on carries skip = { n, net, net2 }: the hands dealt before it and their result in BB (ledger.js counts them), and its number moves on by n.
+let held = false;
+export function holdLive(on) { held = on; if (!on && cur && cur.mode === 'clubwpt' && cur.decisions.length) { CLUB.load().live = cur; CLUB.persist(); } }
+export function setSkip(s) { if (cur && s && s.n) { cur.no += s.n - (cur.skip ? cur.skip.n : 0); cur.skip = { n: s.n, net: +s.net.toFixed(2), net2: +s.net2.toFixed(2) }; } }
 export function beginHand(game, mode) {
   const heroI = game.players.findIndex(p => p.isHero);
   const pos = game.positions();
@@ -78,6 +84,7 @@ export function logDecision(rec) {
     if (turnT0 && !rec.auto) rec.ms = Math.min(Date.now() - turnT0, MS_CAP); // v12-why
     turnT0 = 0;
     cur.decisions.push(rec);
+    if (held) return;
     CLUB.load().live = cur;
     CLUB.persist();
     return;

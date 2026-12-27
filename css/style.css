@@ -2586,3 +2586,13 @@ body:not(.desk) #status > .prev-grade .dim { font-size: 13px; line-height: 1.2; 
 @media (max-height: 760px) { .rj-st { min-height: 38px; } }
 @media (max-width: 380px) { .rj-lg .rj-new { display: none; } } /* no room beside "76 to go" */
 .rung-screen .small.retry-back { margin: 14px 0 18px; text-align: center; color: var(--dim); }
+
+@media (max-width: 860px) { body:not(.desk) .blinds.has-skip { left: 146px; right: 100px; transform: none; display: flex; justify-content: center; } }
+@media (max-width: 350px) { .skip-lbl { white-space: normal; line-height: 1.1; text-align: left; max-width: 48px; } }
+/* Skip to the flop (I-041): the switch in the middle of the table's top bar, the same switch as the coach's */
+.blinds.has-skip { pointer-events: auto; }
+.skip-btn { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--dim); font: 800 14px var(--font); letter-spacing: 0; white-space: nowrap; }
+.skip-btn.on { color: #f2f2f2; }
+.skip-btn.on .ct-sw { background: #f2f2f2; }
+.skip-btn.on .ct-sw::after { transform: translateX(10px); background: var(--bg); }
+.skip-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 10px; }

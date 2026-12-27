@@ -14,7 +14,7 @@ import * as BOTS from './bots.js';
 // 3 (2026-12-26, gauge v26-turncards): a flop answer deals every turn card, not ten drawn ones. Turn and river prices are the same as 2.
 export const PRICE_VERSION = 3;
 // = sw.js CACHE ('poker-coach-v<APP_VERSION>'): bump both together; tools/heal/data-invariant-test.js fails when they differ.
-export const APP_VERSION = 185;
+export const APP_VERSION = 186;
 
 export function hash64(str) { // pure-JS 64-bit FNV-1a style, two 32-bit lanes -> 16 hex (the old poolbr PERSONA_HASH function)
   let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0xdeadbeef;

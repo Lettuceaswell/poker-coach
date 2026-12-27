@@ -14,9 +14,10 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 
 ## Now: dropped work, picked back up (2026-12-26, `research/archive/DROPPED-2026-12-26.md`)
 - ~~Four dropped bugs, the maniac check, Play it again~~: built (LOG).
-- **Next: the transfer check (ROADMAP C.3):** does a leak cost less at the table after its drills? Read-only script first, on his synced record.
+- ~~Skip to the flop (I-041)~~: built (LOG). Read graded postflop choices per 10 minutes after he has used it for 30 minutes (22 before it).
+- **The transfer check waits for data:** showing a leak's miss rate halve needs about 70 chances before and 70 after; over-fold comes up about once in 12 hands. Skip to the flop fills it faster.
 - Read `pc-retry-v1` after about 20 retries: how often is the same decision missed again?
-- Waiting on Levi: D26 (small-pot mistakes against his "under 1 BB never red"); the Chase match goes in the tournament swipe.
+- ~~D26 (small-pot mistakes)~~: ruled KEEP (SPEC). The Chase match goes in the tournament swipe.
 
 ## Now: after v176 (2026-12-25)
 - Betting into several players still has few clear spots (mw-cbet 32 rated).

@@ -83,13 +83,13 @@ export function tickerModel(now, st) {
 // the next-best other choice at a spot he got right (what his right play beat)
 function altOf(b) { const o = ((b && b.opts) || []).filter(x => x.k !== b.chosen); return o.length ? o.reduce((a, x) => (x.bb > a.bb ? x : a)) : null; }
 export function sessionModel(hands) {
-  const T = { hands: hands.length, net: 0, n: 0, ok: 0, m: 0, bb: 0, leaks: {} };
+  const T = { hands: 0, net: 0, n: 0, ok: 0, m: 0, bb: 0, leaks: {} };
   const decs = []; let bestHand = null, worstHand = null; const track = []; let run = 0;
   for (const h of hands) {
     const t = LEDGER.handTally(h, 'clubwpt');
-    T.net += t.net; T.n += t.n; T.ok += t.ok; T.m += t.m; T.bb += t.bb;
+    T.hands += t.hands; T.net += t.net; T.n += t.n; T.ok += t.ok; T.m += t.m; T.bb += t.bb;
     for (const [id, v] of Object.entries(t.leaks)) { const L = T.leaks[id] || (T.leaks[id] = [0, 0, 0]); L[0] += v[0]; L[1] += v[1]; L[2] += v[2]; }
-    const v = h.bb ? (h.net || 0) / h.bb : 0; run += v; track.push(run);
+    const v = h.bb ? (h.net || 0) / h.bb : 0; run += LEDGER.netBB(h); track.push(run);
     if (!bestHand || v > bestHand.v) bestHand = { v, h }; if (!worstHand || v < worstHand.v) worstHand = { v, h };
     for (const d of h.decisions || []) {
       if (d.assisted || !LEDGER.isClubGraded(d)) continue;
@@ -356,18 +356,18 @@ export function installConsole(ctx) {
     st.seen = seen;
     const prev = seen.prev && seen.prev.day !== today ? seen.prev : null;
     save(st);
-    let run = 0; const lifeTrack = hs.map(h => (run += h.bb ? (h.net || 0) / h.bb : 0));
+    let run = 0; const lifeTrack = hs.map(h => (run += LEDGER.netBB(h)));
     const lifeDecs = []; for (const h of hs) for (const d of h.decisions || []) if (!d.assisted && LEDGER.isClubGraded(d)) lifeDecs.push({ bad: isMistake(d) });
     const ck = road.ck || { weeks: {} }, wk = ck.weeks && ck.weeks[ctx.isoWeek(now)];
     const top = CP.topLeak(), ranked = CP.rankedLeaks();
     const nameOf = (id) => { const l = ranked.find(r => r.id === id); return cap(ROAD.plainLabel(ctx.goalName(id, l ? l.words : CP.wordsOf(id)))); };
     const costOf = (id) => { const l = ranked.find(r => r.id === id); if (l) return l.bb; const p = CP.priceOf(id); return p ? p.per100Hands : null; }; /* the same per-100-hands number the hero's chart shows */
     const wk0 = (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
-    const weekHs = hs.filter(h => (h.t || 0) >= wk0), weekNet = r1(weekHs.reduce((a, h) => a + (h.bb ? (h.net || 0) / h.bb : 0), 0));
+    const weekHs = hs.filter(h => (h.t || 0) >= wk0), weekNet = r1(weekHs.reduce((a, h) => a + LEDGER.netBB(h), 0));
     let wr = null; try { wr = wrDoc ? WR.estimate(wrDoc, (CP.data() || {}).ids || {}) : null; } catch { /* no model: no line */ }
     const usd = ctx.usd ? ctx.usd() : null;
     const x = {
-      weekHands: weekHs.length, weekNet, wr, usd,
+      weekHands: weekHs.reduce((a, h) => a + 1 + (h.skip ? h.skip.n : 0), 0), weekNet, wr, usd,
       nameOf, costOf,
       now, phase, rating: rp, log, road, step, top, ranked, goalName: ctx.goalName, prev, prevDate: prev ? new Date(prev.day + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
       life, lifeTrack, lifeDecs, session: sessionModel(sessHands),

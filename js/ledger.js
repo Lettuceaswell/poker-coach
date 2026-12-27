@@ -54,6 +54,7 @@ export function handTally(h, scope = h && h.mode === 'clubwpt' ? 'clubwpt' : 'si
   if (!h) return T;
   T.hands = 1;
   if (typeof h.net === 'number' && h.bb) { const v = h.net / h.bb; T.known = 1; T.net = v; T.net2 = v * v; }
+  if (h.skip && h.skip.n > 0) { T.hands += h.skip.n; T.known += h.skip.n; T.net += h.skip.net; T.net2 += h.skip.net2; } /* I-041: hands the coach played for him before the flop */
   for (const d of h.decisions || []) {
     T.decisions++;
     if (d.assisted) { T.assisted++; continue; }
@@ -118,10 +119,12 @@ const retiredTotal = (scope) => Object.values(retiredDays(scope)).reduce((A, D) 
 // hands that left the store before the ledger existed: counted from hand numbers (no result known)
 export function legacyHands(scope) {
   const hs = stored(scope); if (!hs.length) return 0;
-  const first = Math.min(...hs.map(h => h.no || 1)), pinned = H.pinnedHands(scope).length;
+  const first = Math.min(...hs.map(h => (h.no || 1) - (h.skip ? h.skip.n : 0))), pinned = H.pinnedHands(scope).length;
   return Math.max(0, first - 1 - retiredTotal(scope).hands - pinned);
 }
-export const handsPlayed = (scope) => stored(scope).length + retiredTotal(scope).hands + legacyHands(scope);
+const skippedIn = (hs) => hs.reduce((a, h) => a + (h.skip ? h.skip.n : 0), 0);
+export const netBB = (h) => (h.bb ? (h.net || 0) / h.bb : 0) + (h.skip ? h.skip.net : 0); // this hand, with the skipped hands before it
+export const handsPlayed = (scope) => stored(scope).length + skippedIn(stored(scope)) + retiredTotal(scope).hands + legacyHands(scope);
 
 // ---- windows ----
 const fmtDate = (t) => { try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch { return ''; } };

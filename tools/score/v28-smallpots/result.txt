@@ -1,0 +1,6 @@
+160 spots, 1604 s
+today: 219 red, wrong 1.8%
+5% floor 0.3: 219 red, 0 new, real NaN%, trivial NaN%, all wrong 0.9%  FAIL
+5% floor 0.5: 219 red, 0 new, real NaN%, trivial NaN%, all wrong 0.9%  FAIL
+10% floor 0.3: 219 red, 0 new, real NaN%, trivial NaN%, all wrong 1.8%  FAIL
+10% floor 0.5: 219 red, 0 new, real NaN%, trivial NaN%, all wrong 1.8%  FAIL

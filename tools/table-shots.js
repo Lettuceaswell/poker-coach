@@ -19,7 +19,7 @@ const report = {};
 async function run(look, table, seats, want, coach = 'always') {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DSF, isMobile: true, hasTouch: true });
   await ctx.addInitScript(seedScript(20261206 + seats));
-  await ctx.addInitScript(settingsScript({ speed: 'fast', seats, table, look, coach, orbitReview: false, calibration: false, autoFold: false, readOrbits: 0 }));
+  await ctx.addInitScript(settingsScript({ speed: 'fast', seats, table, look, coach, orbitReview: false, calibration: false, autoFold: false, skipFlop: process.argv.includes('--skip'), readOrbits: 0 }));
   await ctx.route('**/css/*.css', async (r) => { const res = await r.fetch(); let css = await res.text(); css = css.replaceAll('env(safe-area-inset-top)', SAT + 'px').replaceAll('env(safe-area-inset-bottom)', SAB + 'px'); r.fulfill({ response: res, body: css }); });
   const p = await ctx.newPage(); p.setDefaultTimeout(5000);
   const errs = []; p.on('pageerror', e => errs.push(e.message));

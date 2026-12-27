@@ -4,6 +4,16 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-26 Skip to the flop (ROADMAP C; I-041; CACHE v186)
+- **What it is.** A switch in the middle of the loose table's top bar (it replaced the "ClubWPT" label, which never changed), also in Settings. On: every hand is still dealt at the same table with the same players, but the coach plays his hand before the flop and he lands on the first flop where he has a choice. The line above his cards says how he got there ("HJ raised to 3 BB, you called · 6 players see the flop · 3 hands skipped"). Off by default.
+- **Why.** Postflop in loose games is his biggest lever, and he spends most hands folding. In his Dec 18-19 play he made 22 graded postflop choices per 10 minutes; without the folding time the same play gives about 46 (an estimate from his own hand times, not yet measured on him).
+- **What counts.** His choices from the flop on count as always. The coach's preflop plays are logged auto + assisted and never graded. A hand that ends before the flop, or leaves him no choice, is not stored; the hand he lands on carries `skip = { n, net, net2 }`, so hands played, BB won and BB per 100 hands still match the table (`ledger.js`, `all-hands.js`, `console.js`). Hand numbers move on by the skipped hands too.
+- **Limit:** he sees more flops this way than his own preflop play gives (the coach's play sees about 21% of hands, his about 12%), so a leak's cost per 100 hands reads a little higher with the switch on.
+- **Read next:** graded postflop choices per 10 minutes once he has used it for 30 minutes.
+- **Older bug fixed:** the longest grade lines at the phone table ran into the size buttons (rule T11). They are shorter now and fit in four lines.
+- Test: `node tools/skip-flop-test.mjs`; `node tools/table-shots.js --skip` checks the layout with the switch on. Red before this too: `tools/session-log-browser-test.mjs`.
+- **Small-pot mistakes (D26) ruled: today's bar stays** (gauge `tools/score/v28-smallpots`, 160 spots). A stricter bar turned nothing red: in small pots the answer's own range is wider than the loss. What would help is a narrower answer, not a stricter word.
+
 ## 2026-12-27 Flop answers deal every turn card (ROADMAP A Truth; CACHE v185, gauge v26-turncards)
 - **What was wrong:** each draw of a live flop answer dealt only ten turn cards, so the answer hung on which ten came. Pocket fives on T-8-2: calling read -2.8 to +9.3 BB by seed alone.
 - **Fix** (`js/postflop/poolbr.js`): every draw goes through the whole deck. On 120 fresh flop spots the typical miss is 4.3 -> **3.0 BB**, wrongly red 4.2% -> 2.7%, real mistakes missed 19.7% -> 17.5%, at the same speed. Turn and river answers are unchanged.
