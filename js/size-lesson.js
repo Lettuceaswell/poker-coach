@@ -59,7 +59,7 @@ export function sizeLessonHTML(d, cardsTxt = (c) => String(c)) {
     const rows = opts.map(o => {
       const isP = o.k === b.pick, isM = o.k === b.chosen;
       const pct = o.a.t === 'r' && d.pot != null ? ` <small>${pctOf(o.a.to, d)}%</small>` : '';
-      return `<div class="sl-row${isP ? ' pick' : ''}${isM ? ' mine' : ''}"><span class="sl-l">${o.l}${pct} ${moveTags({ mine: isM, best: isP })}</span><span class="sl-v">${bb(o.bb)}</span>${moveBar(top - o.bb, { best: isP, mine: isM, bad: isM && !isP && graded })}</div>`;
+      return `<div class="sl-row${isP ? ' pick' : ''}${isM ? ' mine' : ''}"><span class="sl-l">${o.l}${pct} ${moveTags({ mine: isM, best: isP })}</span><span class="sl-v">${bb(o.bb)}</span>${moveBar(top - o.bb, { best: isP, mine: isM, bad: isM && !isP && graded, quiet: !!b.dep /* depends on the table: no firm price (D21) */ })}</div>`;
     }).join('');
     parts.push(`<h4 class="sl-h">Every size, scored vs this table <small>(our model: a full bar is the best play, the gap is what a choice gives up)</small></h4><div class="sl-rows">${rows}</div>`);
   } else {
