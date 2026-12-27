@@ -1,6 +1,6 @@
 {
  "v": 1,
- "model": "clubwpt-5959b29181d92b71",
+ "model": "clubwpt-5a59b4242b4ef4f8",
  "built": "build-time (tools/build-club-post-items.js), seeded BR runs; src \"equity\" items priced by counting hands",
  "spots": [
   {
@@ -2840,29 +2840,29 @@
      "key": "fold",
      "label": "Fold",
      "bb": 0,
-     "lo": 0,
-     "hi": 0
+     "lo": -0.1,
+     "hi": 0.1
     },
     {
      "key": "call",
      "label": "Call 10 BB",
-     "bb": 17.35,
-     "lo": 14.35,
-     "hi": 20.35
+     "bb": 24.35,
+     "lo": 24.25,
+     "hi": 24.45
     },
     {
-     "key": "raise:35",
-     "label": "Raise to 35 BB",
-     "bb": 27.33,
-     "lo": 23.44,
-     "hi": 31.22
+     "key": "raise:25",
+     "label": "Raise to 25 BB",
+     "bb": 29.69,
+     "lo": 29.59,
+     "hi": 29.79
     }
    ],
-   "pick": "raise:35",
+   "pick": "raise:25",
    "close": false,
-   "gap": 9.98,
+   "gap": 5.34,
    "sizeNote": "bet and raise rows show the best-paying size",
-   "reason": "Top pair, good kicker (a strong hand) vs a turn bet of two thirds of the pot: you need 27%, and worse hands still pay a raise: raise to 35 BB. Raising to 35 BB is worth about 10.0 BB more than calling, on average.",
+   "reason": "Top pair, good kicker (a strong hand) vs a turn bet of two thirds of the pot: you need 27%, and worse hands still pay a raise: raise to 25 BB. Raising to 25 BB is worth about 5.3 BB more than calling, on average.",
    "want": "call",
    "next": "Next time: a strong hand facing a turn bet of two thirds of the pot, heads-up → raise, unless you hold only one decent pair or weaker (then call).",
    "rules": [

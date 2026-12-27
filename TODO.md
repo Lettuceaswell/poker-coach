@@ -28,7 +28,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 - Next swarm round: replay the daily on the felt with T09, T12, T22 and check "what did I do wrong?" in one read.
 
 ## Now: Phase A, Truth: after v185 (2026-12-27)
-- **Next, a FIX: work heads-up turns out in full, live (DECISIONS D10, D20; E011 measured it).** Freeze gauge v31-exactturn first; it changes prices, so `PRICE_VERSION` goes up and stored heads-up turns are re-priced. Then measure-first E012 (D9).
+- ~~Work heads-up turns out in full, live (D10, D20)~~: v188. **Next FIX: heads-up flops.** The dealt flop can hand over to the full turn answer (one flop = 45 turns, about 0.3 s each on the PC, so not live as it is); measure how far under a flop answer is first, with the new solver as the oracle. Then E012 (D9).
 - A live flop answer still misses by about 3 BB because it deals only about 400 hands. More hands a second is the lever.
 - big-hand-check drills lean to "bet" (73%; v12-drills D3 wants 30% checks): harvest spots where checking is right.
 

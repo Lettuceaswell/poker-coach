@@ -1347,7 +1347,7 @@ function* core(spot, opts, pool, budgetFrac) {
   let exact = false, wdN = 0;
   if (ctx.inFull = turnInFull(spot, opts)) { // no dealing: what is left is rounding of whole chips
     let r, k = 0;
-    try { const g = exactTurn(ctx, options, opts.samples ? Infinity : t0 + (opts.fullMs || FULL_MS)); r = g.next(); while (!r.done) { k++; yield 0.1 + 0.85 * k / out.length; r = g.next(); } }
+    try { const g = exactTurn(ctx, options, opts.samples ? Infinity : t0 + (opts.fullMs ?? FULL_MS)); r = g.next(); while (!r.done) { k++; yield 0.1 + 0.85 * k / out.length; r = g.next(); } }
     catch (e) { if (e !== TOO_LONG) throw e; return yield* core(spot, { ...opts, inFull: false }, pool, budgetFrac); }
     out.forEach((o, i) => { o.bb = r.value[i] / bb; o.lo = o.bb - 1 / bb; o.hi = o.bb + 1 / bb; o.n = ctx.post[st.ord[1 - st.h]].n; });
     wdN = out[0].n;

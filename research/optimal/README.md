@@ -58,7 +58,8 @@ Bar for rung 4 unless stated: total measured loss ≤ 0.5% of the pot (commercia
 | 3-way river | 1 | per-player gain not reported, stability unknown (M1) | E008 |
 | vs this table, river | 2 (closed-form brute checks, `run8-proof-test`) | none at this rung | E011 |
 | vs this table: is the pick right if the model is off? | measured (E013 run 2, reads kept): 62% of Ladder spots sturdy, 38% depend on how lightly the pool calls | that number has no real-table measurement (X1b) | E014 |
-| vs this table, flop/turn | 1 | hero's later decisions use a fixed heuristic, so not an exact best reply (X2) | E011 |
+| vs this table, turn, heads-up | 2 (gauge v31: equal to a separately written full work-out, 80 of 80 spots; v188) | none at this rung | — |
+| vs this table, flop, and turns with 3+ players | 1 | hero's later decisions use a fixed heuristic, so not an exact best reply (X2); on heads-up turns it cost 1.2 BB an option (E011) | flop version of E011 |
 | Coaching formulas (MDF, break-even, pot odds, outs) | 1 | each card stated against its exact conditions (C1) | E009 |
 | Grades (BB lost per decision) | 1 | mixed plays, which opponent the loss is priced against (C2) | E010 |
 

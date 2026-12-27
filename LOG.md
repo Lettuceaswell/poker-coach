@@ -4,6 +4,16 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-27 Heads-up turns are worked out in full (ROADMAP A Truth; DECISIONS D10, D20; CACHE v188, gauge v31-exactturn)
+- **What was wrong:** a turn answer assumed how he plays the river by a rule, so it priced his good hands and bluffs too low: 1.2 BB an option on average, 2.1 without one pair (E011). 7% of its red marks were not mistakes.
+- **Fix** (`js/postflop/poolbr.js` `exactTurn`): against one player nothing is dealt any more. Every hand he could face, every river, every play of the bots' formula, and at each later decision his best play. On 40 fresh turns: squared error 13.3 -> **0** against a separately written solver, wrongly red 13 of 78 -> 0 of 80, real mistakes missed 16 of 81 -> 1 of 81, wait 1.2 -> 0.6 s (busy PC). Live, a turn that needs over 5 s (small pot, deep stacks) is dealt as before.
+- **Stored heads-up turns re-priced** (`PRICE_VERSION` 4, `tools/reprice-v31.sh`, 45 minutes): 270 drills and 93 check-up spots, typical margin +-2.8 -> +-0.1 BB. 23 drills and 16 check-up spots changed move; the old move gave up 2.8 BB at most. Two check-up spots left. No other spot changed a value.
+- **Wording:** a heads-up turn mistake says "Mistake -4 BB", no longer "at least".
+- **His record:** his heads-up turn grades from before v188 are checked again in the background, so some red marks can go and some can appear.
+- **"Worked out in full" is about the model:** the answer is exact against our model of the table. Whether real ClubWPT players act like it is still not measured. His later bets are the menu's sizes, at most three raises a street.
+- **How the oracle's own bug was found:** see `research/optimal/experiments/e011-later-play/claims.md`. Two programs written separately disagreed by 0.1 BB; one was wrong.
+- Test: `node tools/exact-turn-test.mjs`, `node tools/score/v31-exactturn/check.mjs same`.
+
 ## 2026-12-27 Faster, truer live answers; drag the bet; help and leaks that follow his skill (ROADMAP A, C, F; CACHE v187)
 - **Live "vs this table" answers (gauge `tools/score/v30-fastdeal`, all seven bars hold on the second declared try).** Same numbers as before at the same seed and hand count (80 of 80 spots, to the last bit), at 0.28 of the work, so the same wait deals about 13 times as many hands. On 80 fresh flops the squared error is 0.42 of what it was, real mistakes missed 14.8% -> 7.9%, wait 8.6 -> 3.6 s; turns 6.32 -> 1.41 and 6.1 -> 2.2 s; memory 334 -> 267 MB. Waits are from a busy PC: compare them with each other, they are not phone times. The six draws are now dealt side by side on one clock (`LIVE_MS`, at most 3.5 s) and stop when the answer is precise enough. No stored number changes (`PRICE_VERSION` stays 3).
 - **Corrects v185's note** that what was left was ordinary sampling with no better way to spend the time: it was sampling, and most of the work per hand was avoidable.
