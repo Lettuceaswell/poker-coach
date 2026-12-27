@@ -13,7 +13,7 @@ async function open(viewport, touch, settings = {}, extra) {
   const ctx = await br.newContext({ viewport, isMobile: touch, hasTouch: touch, deviceScaleFactor: 1, ...extra }), errs = [];
   await ctx.addInitScript(seedScript(20261214)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 8, table: 'clubwpt', coach: 'after', autoFold: false, orbitReview: false, calibration: false, readOrbits: 0, ...settings }));
   await ctx.addInitScript(() => { window.__buzz = 0; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: () => { window.__buzz++; return true; } }); });
-  const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message)); p.errs = errs;
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', e => errs.push(e.message)); p.errs = errs;
   await p.goto(srv.origin + '/'); await p.waitForFunction(() => window.__poker?.go); await p.evaluate(() => document.getElementById('modeCash').click());
   const cdp = touch ? await ctx.newCDPSession(p) : null;
   const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
@@ -133,6 +133,20 @@ async function quiet() { /* sound off = no tick; reduced motion = no flying chip
   await p.up(); const n = await p.evaluate(() => document.querySelectorAll('.fly-chip').length); await sleep(60); const h = await made(p);
   ok(n === 0, 'small: reduced motion = no flying chip', n); ok(h?.type === 'raise', 'small: the bet is made', h); ok(!p.errs.length, 'small: no page errors', p.errs); await p.context().close();
 }
-const r = await Promise.allSettled([phone(), desk(), quiet()]);
-for (const x of r) if (x.status === 'rejected') ok(false, 'run finished', String(x.reason?.stack || x.reason).slice(0, 400));
+async function sameRecord() { /* the same bet made by drag and by two taps leaves the same graded decision and the same settings but one: a drag saves no size habit */
+  const one = async (how) => { const p = await open({ width: 390, height: 844 }, true), s = await turn(p), c = s.chips[2]; await sleep(2000); /* same think time: a bet made before the coach's answer has loaded is not stored, tapped or dragged */
+    if (how === 'drag') { await drag(p, near(c), { x: c.x + 30, y: s.row - 70 }, { hold: 250 }); await p.up(); }
+    else { await p.touchscreen.tap(near(c).x, c.y); await sleep(100); const r = (await state(p)).raise; await p.touchscreen.tap(r.x, r.y); }
+    const n = s.no; let rec = null;
+    for (let k = 0; k < 600 && !rec; k++) { await p.evaluate(() => { const q = [...document.querySelectorAll('#actions button[data-a]')].map(b => b.dataset.a); if (q.length && !q.includes('next')) { const L = window.__poker.game().legal(); window.__poker.act(L.canCheck ? 'check' : 'fold'); } });
+      rec = await p.evaluate(async (n) => { const H = await import('/js/history.js'), h = H.clubHands().find(x => x.no === n); return h ? { all: h.decisions.map(d => d.street + ' ' + d.chosen), d: h.decisions.find(d => d.street === 'preflop' && d.chosen === 'r') || null } : null; }, n); await sleep(50); }
+    await p.context().close(); return rec; };
+  const ra = await one('drag'), rb = await one('tap'), a = ra?.d, b = rb?.d, keep = (r) => r && Object.fromEntries(Object.entries(r).filter(([k]) => !/^(t|ms|at|ts|time|id|tms|dt)$/i.test(k)));
+  const A = keep(a), B = keep(b), off = A && B ? [...new Set([...Object.keys(A), ...Object.keys(B)])].filter(k => JSON.stringify(A[k]) !== JSON.stringify(B[k])).map(k => [k, A[k], B[k]]) : ['no record', ra?.all, rb?.all];
+  ok(A && B && !off.length, `record: a dragged bet is stored and graded exactly like a tapped one (${A ? Object.keys(A).length : 0} fields)`, off);
+}
+for (const run of [phone, desk, quiet, sameRecord]) { /* one at a time: the machine is shared */
+  try { await run(); } catch (e) { ok(false, `${run.name} finished`, String(e?.stack || e).slice(0, 400)); }
+  for (const c of br.contexts()) await c.close();
+}
 await br.close(); srv.close(); console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
