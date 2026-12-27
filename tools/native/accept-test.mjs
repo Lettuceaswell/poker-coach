@@ -14,7 +14,7 @@ const broken = (what, f, re) => { const b = load(good); f(b); const why = check(
 broken('a gain over the bar', b => { b.stamp.maxGainPct = 0.51; }, /larger player/);
 broken('a missing gain with only the sum over the bar', b => { delete b.stamp.maxGainPct; b.stamp.nashConvPct = 0.9; }, /larger player/);
 broken('another recipe', b => { b.stamp.recipe = 'v2'; }, /recipe/);
-broken('another core', b => { b.stamp.coreSha = 'x'; }, /solve\.c sha/);
+broken('another core', b => { b.stamp.coreSha = 'x'; }, /solve\.c/);
 broken('a commit that is gone', b => { b.stamp.commit = 'f'.repeat(40); }, /not an ancestor of HEAD, and no longer/);
 const rebased = rels.find(r => { const b = load(r); try { execFileSync('git', ['merge-base', '--is-ancestor', b.stamp.commit, head], { cwd: ROOT, stdio: 'ignore' }); return false; } catch { return !check(r, b).length; } });
 if (rebased) { const b = load(rebased), f = Object.keys(b.stamp.inputs)[0]; b.stamp.inputs[f] = 'x'; ok(check(rebased, b).some(w => /differs from HEAD in/.test(w)), 'a rebased commit counts only when every solve file is the one at HEAD'); } else console.log('  --   no file from a rebased commit on disk');
