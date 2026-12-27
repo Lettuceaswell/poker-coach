@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { checkFile, REACH_MIN } from '../solve9/accept.js'; import { RECIPE, v3Spec } from './night.mjs';
 import { decodeNode, comboCardsOf, parseCard } from '../../js/flop-lib.js'; import { scoreHands } from '../../js/postflop/eval7.js';
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), dir = path.join(ROOT, 'data/club-flop-lib-v3-pilot');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), dir = path.resolve(ROOT, process.env.PILOT_DIR || 'data/club-flop-lib-v3-pilot');
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(), v3 = { recipe: RECIPE, sizesOf: l => v3Spec(l).sizes };
 const check = (rel, b, bar = 0.5) => checkFile(rel, b, { bar, head, v3 });
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(`${c ? '  ok  ' : '  FAIL'} ${m}`); };
@@ -15,6 +15,9 @@ broken('a gain over the bar', b => { b.stamp.maxGainPct = 0.51; }, /larger playe
 broken('a missing gain with only the sum over the bar', b => { delete b.stamp.maxGainPct; b.stamp.nashConvPct = 0.9; }, /larger player/);
 broken('another recipe', b => { b.stamp.recipe = 'v2'; }, /recipe/);
 broken('another core', b => { b.stamp.coreSha = 'x'; }, /solve\.c sha/);
+broken('a commit that is gone', b => { b.stamp.commit = 'f'.repeat(40); }, /not an ancestor of HEAD, and no longer/);
+const rebased = rels.find(r => { const b = load(r); try { execFileSync('git', ['merge-base', '--is-ancestor', b.stamp.commit, head], { cwd: ROOT, stdio: 'ignore' }); return false; } catch { return !check(r, b).length; } });
+if (rebased) { const b = load(rebased), f = Object.keys(b.stamp.inputs)[0]; b.stamp.inputs[f] = 'x'; ok(check(rebased, b).some(w => /differs from HEAD in/.test(w)), 'a rebased commit counts only when every solve file is the one at HEAD'); } else console.log('  --   no file from a rebased commit on disk');
 broken('other sizes', b => { b.stamp.sizes.betBy[1] = [0.66]; }, /tree sizes/);
 broken('no river betting', b => { b.stamp.depthLimited = true; }, /river/);
 broken('a row that does not sum to 255', b => { const q = Buffer.from(b.nodes[0].q, 'base64'); q[0] ^= 1; b.nodes[0].q = q.toString('base64'); }, /sums to/);

@@ -79,7 +79,15 @@ export function checkFile(rel, body, { bar, head, headSpecSha, v3 = null }) {
     if (S.specSha.slice(0, 8) !== spec8) why.push('spec sha != directory');
   }
   const anc = once('anc:' + S.commit, () => { try { git('merge-base', '--is-ancestor', S.commit, head); return true; } catch { return false; } });
-  if (!anc) why.push(`stamp commit ${S.commit.slice(0, 8)} not an ancestor of HEAD`);
+  // v3 only: a night that ran on a commit later rebased (2026-12-27: 126 good flops refused) is judged by content instead. The commit must still
+  // exist, and every file that decided the solve must be byte for byte the one at HEAD; the checks below then run on it as on any other.
+  const moot = v3 && !anc && once('rebased:' + S.commit + S.coreSha + S.treeSha + JSON.stringify(S.inputs), () => {
+    try { git('cat-file', '-e', S.commit + '^{commit}'); } catch { return 'and no longer in the repository'; }
+    const at = (f) => { try { return sha(gitBuf('show', `${head}:${f}`)); } catch { try { return sha(fs.readFileSync(path.join(ROOT, f))); } catch { return null; } } };
+    const off = Object.entries({ ...S.inputs, 'tools/native/solve.c': S.coreSha, 'tools/native/tree.mjs': S.treeSha }).filter(([f, h]) => at(f) !== h).map(([f]) => f);
+    return off.length ? 'and differs from HEAD in ' + off.join(',') : '';
+  });
+  if (!anc && moot !== '') why.push(`stamp commit ${S.commit.slice(0, 8)} not an ancestor of HEAD${moot ? ', ' + moot : ''}`);
   else {
     const bad = once('inputs:' + S.commit + JSON.stringify(S.inputs), () => Object.entries(S.inputs).filter(([f, h]) => {
       // files not in git (data/eq169.bin is a gitignored symlink; the postflop solve does not read it): the working copy
