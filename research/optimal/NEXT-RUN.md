@@ -1,5 +1,7 @@
 # PROOF run 4: build the lock, then measure the missing river (planned 2026-12-17; started 2026-12-18, branch `proof/run4`)
 
+## Status (2026-12-26): **E017 done: KEEP** (D28), E020 fixed the flop draw (v185). Next measure-first: E011 (D10, D20).
+
 ## Status (2026-12-18, 10:30): Part A done, **E004 done: FIX** (D7). Next: E005 sizes (D8), E017 the bots' rule (D28), E011; the library re-solve with river betting waits on E005 so it happens once.
 
 ## Status (2026-12-19, 02:30, branch `proof/riverlite`): E005 relaunched, E018 frozen and running

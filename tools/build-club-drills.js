@@ -17,7 +17,8 @@ import { leakOfPost, handClassOf, LEAK_IDS } from '../js/club-post-leaks.js';
 import { untrustedPick } from '../js/trust-gate.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LIVE_BUDGET_MS = 450, FULL_MS = LIVE_BUDGET_MS * 4, QUICK_MS = 90;
+const LIVE_BUDGET_MS = 450, QUICK_MS = 90;
+const SAMPLES = 600; // hands dealt per seed and option. A fixed count, never a clock: on a busy PC (2026-12-26) the 1.8 s budget dealt 320 hands where a quiet one dealt 3,600 (DECISIONS D33)
 const SEATS = 8, RAKE = { pct: 0.05, capBB: 6 };
 const POS = ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'MP', 'HJ', 'CO'];
 const SUIT = ['s', 'h', 'd', 'c'], RANK = '23456789TJQKA';
@@ -127,7 +128,7 @@ function harvest(seed0, hands, caps, forceRiver, minPlayers = 0) {
 }
 
 function price(c) {
-  const res = brAnswerMulti(c.spot, { seed: c.seed, timeBudgetMs: FULL_MS }); // K seeds: the seed's pseudo hands move every world (multiseed-price.js)
+  const res = brAnswerMulti(c.spot, { seed: c.seed, samples: SAMPLES }); // K seeds: the seed's pseudo hands move every world (multiseed-price.js)
   const g = { history: c.spot.history, street: c.spot.street };
   const opp = c.spot.live.filter(s => s !== c.spot.heroSeat);
   const ag = [...g.history].reverse().find(h => h.street === g.street && h.type === 'raise' && h.seat !== c.spot.heroSeat);
@@ -151,7 +152,7 @@ if (!isMainThread) {
   const checkId = arg('--check', null);
   if (checkId != null) {
     const d = JSON.parse(fs.readFileSync(out)); const s = d.spots.find(x => String(x.id) === checkId);
-    const res = brAnswerMulti(s._spot, { seed: s.seed + 7, timeBudgetMs: FULL_MS });
+    const res = brAnswerMulti(s._spot, { seed: s.seed + 7, samples: SAMPLES });
     const bad = s.opts.filter(o => { const n = res.options.find(x => x.key === o.key); return !n || n.hi < o.lo || n.lo > o.hi; });
     console.log(JSON.stringify({ id: s.id, pickStored: s.pick, pickNow: res.pick, nonOverlapping: bad.map(o => o.key) })); process.exit(bad.length ? 1 : 0);
   }
@@ -233,7 +234,7 @@ if (!isMainThread) {
   const n = spots.length, frac = (f) => +(100 * spots.filter(f).length / n).toFixed(1);
   const stats = { n, flop: frac(s => s.street === 'flop'), turn: frac(s => s.street === 'turn'), river: frac(s => s.street === 'river'), multiway: frac(s => s.nPlayers >= 3), close: frac(s => s.close),
     byLeak: Object.fromEntries(LEAK_IDS.map(i => [i, spots.filter(s => s.leak === i).length])) };
-  const data = { v: 1, repriced: reprice ? new Date().toISOString().slice(0, 10) : undefined, model: MODEL, built: new Date().toISOString().slice(0, 10), command: [...(prev ? [prev.command + ' && '] : []), `node tools/build-club-drills.js${reprice ? ' --reprice' : ''} --hands ${hands} --workers ${W} --target ${target} --seed ${seed0}${only ? ' --only ' + only : ''}${forceRiver ? ' --force-river' : ''}${mergeFrom ? ' --merge <previous output>' : ''}`].join(''), budgetMs: FULL_MS, liveBudgetMs: LIVE_BUDGET_MS, seeds: { start: prev ? prev.seeds.start : seed0, hands: (prev ? prev.seeds.hands : 0) + W * hands, also: prev ? [...(prev.seeds.also || []), { start: seed0, hands: W * hands, only: only || null, forceRiver }] : undefined }, stats, spots };
+  const data = { v: 1, repriced: reprice ? new Date().toISOString().slice(0, 10) : undefined, model: MODEL, built: new Date().toISOString().slice(0, 10), command: [...(prev ? [prev.command + ' && '] : []), `node tools/build-club-drills.js${reprice ? ' --reprice' : ''} --hands ${hands} --workers ${W} --target ${target} --seed ${seed0}${only ? ' --only ' + only : ''}${forceRiver ? ' --force-river' : ''}${mergeFrom ? ' --merge <previous output>' : ''}`].join(''), samples: SAMPLES, liveBudgetMs: LIVE_BUDGET_MS, seeds: { start: prev ? prev.seeds.start : seed0, hands: (prev ? prev.seeds.hands : 0) + W * hands, also: prev ? [...(prev.seeds.also || []), { start: seed0, hands: W * hands, only: only || null, forceRiver }] : undefined }, stats, spots };
   data.rakeCapBB = RAKE.capBB; data.dropped = [...(prev && prev.dropped ? prev.dropped : []), ...dropped];
   if (mergeFrom && prev.repriced) data.repriced = prev.repriced;
   if (reprice) { const old = JSON.parse(fs.readFileSync(out)); data.command = old.command.replace(/ && node tools\/build-club-drills\.js --reprice$/, '') + ' && node tools/build-club-drills.js --reprice'; data.seeds = old.seeds; data.built = old.built; }
