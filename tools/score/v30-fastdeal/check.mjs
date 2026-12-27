@@ -38,7 +38,8 @@ if (A[2] === 'worker') {
   else {
     const S = dev ? spotsFrom(31000000, +A[5] || 24, [part === 'turn' ? 'turn' : 'flop']) : part === 'same' ? [...spotsFrom(32000000, 40, ['flop']), ...spotsFrom(33000000, 20, ['turn']), ...spotsFrom(33000000, 20, ['river'])] : part === 'turn' ? spotsFrom(33000000 + at0, 40, ['turn']) : spotsFrom(32000000 + at0, 80, ['flop']);
     const R = []; let next = 0;
-    await Promise.all(Array.from({ length: J }, () => new Promise(done => { const w = fork(SELF, ['worker', JSON.stringify(E)]); w.on('message', (m) => { if (!m.ready) R.push(m); w.send(next < S.length ? { spot: S[next], i: next++, part } : {}); }); w.on('exit', done); })));
+    await Promise.all(Array.from({ length: J }, () => new Promise(done => { /* a worker leaves after 6 spots: each spot loads fresh engine copies that node never frees */ const go = () => { let n = 0; const w = fork(SELF, ['worker', JSON.stringify(E)]); w.on('message', (m) => { if (!m.ready) R.push(m); w.send(next < S.length && n++ < 6 ? { spot: S[next], i: next++, part } : {}); }); w.on('exit', () => (next < S.length ? go() : done())); }; go(); })));
+    if (R.length !== S.length) { console.log('NOT JUDGED: a worker died,', R.length, 'of', S.length, 'spots'); process.exit(2); }
     if (part === 'same') { const f = R.filter(r => r.street === 'flop'), s = (k) => f.reduce((a, r) => a + r[k].cpu, 0); out = { spots: R.length, same: R.filter(r => r.same).length, flopCpu: [Math.round(s('today') / f.length), Math.round(s('fast') / f.length)], P: { F1: R.length === 80 && R.every(r => r.same), F2: s('fast') <= s('today') / 3 } }; }
     else {
       const at = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * p)];
