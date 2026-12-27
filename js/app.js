@@ -5,6 +5,7 @@ import { makeBot, decide, lifeStats } from './bots.js';
 import { clubSeat, ROSTER_KEY } from './roster.js';
 import { streakDays, practicedToday, weekDays } from './drill-coach.js';
 import * as SFX from './sfx.js';
+import { installBetDrag } from './bet-drag.js';
 import { APP_VERSION } from './model.js';
 import { openLab } from './lab.js';
 import { rankOf, suitOf, rankLabel, SUIT_GLYPH, describe, evalHand } from './cards.js';
@@ -829,6 +830,23 @@ $('quick').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   choose(b.dataset.l, +b.dataset.to);
   renderActions();
+});
+
+// ---------- drag a size onto the felt (I-424, js/bet-drag.js) ----------
+installBetDrag({
+  turn: () => (heroTurn && !paused && !game.handOver && game.legal().canRaise ? heroResolve : null),
+  stops: () => { const l = sizes(game.legal()); if (selTo && !l.some(x => x[1] === selTo)) l.push([num(selTo), selTo]); return l.sort((a, b) => a[1] - b[1]); }, // by amount: Pot can be smaller than 4x
+  describe: (to) => {
+    const L = game.legal(), w = raiseWord(L, to), pct = Math.round(((to - game.currentBet) / Math.max(1, game.totalPot + L.toCall)) * 100);
+    return { word: w === 'All-in' || w === 'Bet' ? w : w + ' to', amount: amt(to), share: `${settings.unit === 'bb' ? '' : +(to / BB).toFixed(1) + ' BB · '}${pct}% of the pot`, allIn: to === L.maxTo };
+  },
+  arm: (label, to) => { selLabel = label; selTo = to; userSized = true; renderActions(); }, // picked for this decision only: a drag saves nothing
+  commit: (to, from) => { // the chip lands where his bet shows: the left end of the size row
+    const r = document.querySelector('.hero-bet-row').getBoundingClientRect(), at = (box) => ({ getBoundingClientRect: () => box });
+    fly(at(from), at({ left: r.left, top: r.top, width: 50, height: r.height }), num(to));
+    heroAct('raise', to);
+  },
+  tick: () => SFX.play('detent'),
 });
 
 // ---------- raise sheet ----------

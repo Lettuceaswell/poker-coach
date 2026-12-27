@@ -2596,3 +2596,28 @@ body:not(.desk) #status > .prev-grade .dim { font-size: 13px; line-height: 1.2; 
 .skip-btn.on .ct-sw { background: #f2f2f2; }
 .skip-btn.on .ct-sw::after { transform: translateX(10px); background: var(--bg); }
 .skip-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 10px; }
+
+/* --- drag a size onto the felt (I-424, js/bet-drag.js): the chip in his hand, always clear of the thumb --- */
+.quick button, #actions [data-a="raise"] { touch-action: none; -webkit-touch-callout: none; }
+body.kbd .quick button, body.kbd #actions [data-a="raise"] { cursor: grab; }
+body.bet-drag, body.bet-drag * { cursor: grabbing !important; }
+#betGhost { position: fixed; left: 0; top: 0; z-index: 34; pointer-events: none; min-width: 148px; padding: 9px 16px 10px; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; font: 800 13px/1.25 var(--font); color: #cfd8ea;
+  background: #0b1430; box-shadow: inset 0 0 0 2px var(--line), 0 5px 0 #050a16, 0 14px 26px rgba(0, 0, 0, .4); opacity: .82; }
+#betGhost.on { opacity: 1; box-shadow: inset 0 0 0 2px rgba(255, 215, 94, .55), 0 5px 0 #050a16, 0 14px 26px rgba(0, 0, 0, .4); }
+#betGhost.ready { box-shadow: inset 0 0 0 3px var(--gold), 0 5px 0 #050a16, 0 14px 26px rgba(0, 0, 0, .4); }
+#betGhost b { font: 400 34px/1 var(--disp); color: var(--chip); font-variant-numeric: tabular-nums; }
+#betGhost b small { font: 400 16px var(--disp); margin-left: 3px; color: #cfe0ff; }
+#betGhost .bg-share { font-size: 15px; color: #fff; }
+#betGhost .bg-dots { display: flex; gap: 5px; margin: 4px 0 1px; }
+#betGhost .bg-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--raise2); }
+#betGhost .bg-dots i.on { background: var(--gold); }
+#betGhost .bg-do { margin-top: 2px; color: var(--dim); }
+#betGhost.ready .bg-do { color: var(--gold); }
+body.bet-drag .quick button { background: var(--raise); color: #dfe6f5; opacity: .5; }
+body.bet-drag .quick button.drag-on { background: #fff; color: #0e1626; opacity: 1; }
+body.bet-drag .hero-cards .hint { visibility: hidden; }
+#seats::after { content: ""; position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .12s; box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 44px rgba(255, 215, 94, .3); }
+body:not(.desk) #seats::after { left: 8%; right: 8%; top: 26px; bottom: calc(-1 * var(--felt-under, 150px)); border-radius: 48% / 26%; }
+body.desk #seats::after { inset: 6% 3% 4% 3%; border-radius: 50%; }
+body.bet-on-felt #seats::after { opacity: 1; }
