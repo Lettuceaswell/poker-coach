@@ -22,3 +22,8 @@ and 33,000,000 (turn, river).
 - F7 memory: peak heap over 20 flop answers in one process at most 1.25 of today's (the iPhone kills heavy pages).
 
 Ships only if all hold. Bars are never edited after this commit.
+
+## Second try (written 2026-12-27 before it was run)
+First judged run: F1, F2, F4, F5, F6, F7 hold; **F3 misses: 3.52 against 5.22 = 0.67 of today's, bar 0.60** (`result-*.json`). What is left sits in pots with four and
+five players. One change: a hard spot may deal for 3.5 s, was 2.5 (`LIVE_MS`); easy spots still stop when precise enough. The same bars, on new spots because the
+first 80 have been seen: seed bases 36,000,000 (flop) and 37,000,000 (turn). F1, F2 and F7 do not depend on the time cap (F1, F2 run at a fixed hand count).

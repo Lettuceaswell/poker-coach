@@ -1471,7 +1471,7 @@ const DRAWS_TIME = 2, DRAWS_T = { 1: 12.71, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.5
 // The draws are dealt side by side, one batch each in turn, on ONE clock (gauge v30-fastdeal, 2026-12-27). Each draw used to have its own clock that
 // also ran during its setup, so a big pot with several players, the noisiest spot, got the 64-hand minimum and an easy one got the spare hands.
 // Every draw deals at least one batch; then they go on until the answer is as precise as it needs to be, or LIVE_MS is up.
-export const LIVE_MS = 2500;
+export const LIVE_MS = 3500;
 const enough = (hw, potBB) => hw <= Math.max(0.6, 0.025 * potBB); // BB: finer than any bar the grade uses (grade.js)
 function* pooledCore(spot, opts, pool, frac) {
   const K = Math.min(10, opts.draws | 0);

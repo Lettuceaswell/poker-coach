@@ -1,5 +1,6 @@
 // Gauge v30-fastdeal (bars in claims.md). Parts run on their own, so they can run side by side:
 //   node tools/score/v30-fastdeal/check.mjs same|flop|turn|memory [jobs=4]      judged spots; writes result-<part>.json
+//   node tools/score/v30-fastdeal/check.mjs flop|turn 3 again                     second try, on spots nobody has seen (seed bases + 4,000,000)
 //   node tools/score/v30-fastdeal/check.mjs flop 4 dev 24                        dev spots (seed base 31,000,000), writes nothing
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { fork, execFileSync, execSync } from 'child_process'; import { fileURLToPath, pathToFileURL } from 'url';
 import { Game } from '../../../js/engine.js'; import { makeBot, decide } from '../../../js/bots.js'; import * as APP from '../../../js/postflop/poolbr.js'; import { gradeOptions } from '../../../js/br-view.js'; import { fineBar } from '../../../js/grade.js';
@@ -30,12 +31,12 @@ if (A[2] === 'worker') {
   for (const s of spotsFrom(34000000, 20, ['flop'])) { P.brAnswer(s, { ...O, draws: 6 }); const m = process.memoryUsage(); top = Math.max(top, m.heapUsed + m.external + m.arrayBuffers); }
   console.log(Math.round(top / 1048576));
 } else {
-  const part = A[2], J = +A[3] || 4, dev = A[4] === 'dev', dir = fs.mkdtempSync(path.join(os.homedir(), '.cache/pc-v30-')), E = { today: dir, fast: ROOT };
+  const part = A[2], J = +A[3] || 4, dev = A[4] === 'dev', again = A[4] === 'again', at0 = again ? 4000000 : 0, dir = fs.mkdtempSync(path.join(os.homedir(), '.cache/pc-v30-')), E = { today: dir, fast: ROOT };
   execSync(`git archive ${OLD_REF} js data/rules.json package.json | tar -x -C ${dir}`, { cwd: ROOT });
   let out;
   if (part === 'memory') { const [a, b] = await Promise.all(['today', 'fast'].map(n => new Promise(r => { const c = fork(SELF, ['heap', E[n]], { silent: true }); let s = ''; c.stdout.on('data', d => { s += d; }); c.on('exit', () => r(+s)); }))); out = { todayMB: a, fastMB: b, P: { F7: b > 0 && b <= 1.25 * a } }; }
   else {
-    const S = dev ? spotsFrom(31000000, +A[5] || 24, [part === 'turn' ? 'turn' : 'flop']) : part === 'same' ? [...spotsFrom(32000000, 40, ['flop']), ...spotsFrom(33000000, 20, ['turn']), ...spotsFrom(33000000, 20, ['river'])] : part === 'turn' ? spotsFrom(33000000, 40, ['turn']) : spotsFrom(32000000, 80, ['flop']);
+    const S = dev ? spotsFrom(31000000, +A[5] || 24, [part === 'turn' ? 'turn' : 'flop']) : part === 'same' ? [...spotsFrom(32000000, 40, ['flop']), ...spotsFrom(33000000, 20, ['turn']), ...spotsFrom(33000000, 20, ['river'])] : part === 'turn' ? spotsFrom(33000000 + at0, 40, ['turn']) : spotsFrom(32000000 + at0, 80, ['flop']);
     const R = []; let next = 0;
     await Promise.all(Array.from({ length: J }, () => new Promise(done => { const w = fork(SELF, ['worker', JSON.stringify(E)]); w.on('message', (m) => { if (!m.ready) R.push(m); w.send(next < S.length ? { spot: S[next], i: next++, part } : {}); }); w.on('exit', done); })));
     if (part === 'same') { const f = R.filter(r => r.street === 'flop'), s = (k) => f.reduce((a, r) => a + r[k].cpu, 0); out = { spots: R.length, same: R.filter(r => r.same).length, flopCpu: [Math.round(s('today') / f.length), Math.round(s('fast') / f.length)], P: { F1: R.length === 80 && R.every(r => r.same), F2: s('fast') <= s('today') / 3 } }; }
@@ -50,6 +51,6 @@ if (A[2] === 'worker') {
   }
   fs.rmSync(dir, { recursive: true });
   console.log(part, JSON.stringify(out, null, 1));
-  if (!dev) fs.writeFileSync(path.join(HERE, `result-${part}.json`), JSON.stringify(out, null, 1));
+  if (!dev) fs.writeFileSync(path.join(HERE, `result-${part}${again ? '-2' : ''}.json`), JSON.stringify(out, null, 1));
   process.exit(Object.values(out.P).every(Boolean) ? 0 : 1);
 }
