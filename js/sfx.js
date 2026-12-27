@@ -46,6 +46,7 @@ const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5;
 export const SOUNDS = {
   right: (c) => { note(c, E5, 0, 0.14, 0.09); note(c, G5, 0.07, 0.2, 0.09); buzz(12); }, // a right answer: two quick rising notes
   tick: (c, k = 0) => { note(c, 880 + 440 * k, 0, 0.05, 0.035, 'triangle'); }, // the count-up: pitch climbs with the number
+  detent: (c) => { note(c, 660, 0, 0.035, 0.03, 'triangle'); buzz(6); }, // dragging a bet: one light tick per size (I-424)
   land: (c) => { note(c, G5, 0, 0.22, 0.1); buzz(18); }, // the number lands
   pass: (c) => { [C5, E5, G5, C6].forEach((f, i) => note(c, f, i * 0.09, 0.3, 0.11)); note(c, E6, 0.4, 0.6, 0.09); buzz([30, 50, 70]); }, // passed a rival
 };
