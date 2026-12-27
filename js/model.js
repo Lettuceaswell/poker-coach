@@ -12,7 +12,8 @@ import * as BOTS from './bots.js';
 // this constant existed price as 1.
 // 2 (2026-12-25, gauge v24-onepair): flop and turn rollouts play his later streets one step ahead (poolbr.js heroLook).
 // 3 (2026-12-26, gauge v26-turncards): a flop answer deals every turn card, not ten drawn ones. Turn and river prices are the same as 2.
-export const PRICE_VERSION = 3;
+// 4 (2026-12-27, gauge v31-exactturn): a heads-up turn is worked out in full, his later play the best there is. Everything else is priced as in 3.
+export const PRICE_VERSION = 4;
 // = sw.js CACHE ('poker-coach-v<APP_VERSION>'): bump both together; tools/heal/data-invariant-test.js fails when they differ.
 export const APP_VERSION = 187;
 

@@ -5,7 +5,7 @@
 //   rec.rg = 1  checked with the pooled answer    rec.rg = 2  can't be rebuilt, or the engine failed twice: the old mark stays
 //   rec.pv = the engine's PRICE_VERSION that graded it (club-post.js enrich). A flop or turn grade with one pair from an older one is checked again
 //     (gauge v24-onepair: the engine before 2 priced his calls and checks too low), and so is every flop grade from before 3 (gauge v26-turncards:
-//     it hung on ten drawn turn cards). River pricing has not changed since v169.
+//     it hung on ten drawn turn cards), and so is every heads-up turn grade from before 4 (gauge v31-exactturn: his later play was assumed, not worked out). River pricing has not changed since v169.
 //   pc-regrade-v1 {v:1, pv, n, off, on, bb, told}     n checked, off / on = Mistake marks taken off / put on, bb = BB of the ones taken off
 // writeTable() is the one place a graded table answer is written on a decision (the late live grade in app.js uses it too).
 import * as CLUB from './club-store.js';
@@ -25,7 +25,7 @@ export const POOLED_AT = Date.parse('2026-12-22T07:40:52Z'); // v169, the first 
 // rec.br for a graded table answer (live, late and re-checked grades write the same shape)
 export function brRecord(br, g) {
   const lab = (k) => { const o = br.options.find(x => x.key === k); return o ? BRV.shortLabel(o.label) : BRV.shortLabel(g.chosenLabel || k); };
-  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pot: g.pot, ...(g.costHi != null ? { costLo: g.costLo, costHi: g.costHi } : {}), ...(g.est ? { est: true, between: g.between } : {}), pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
+  return { pick: g.pick, chosen: g.chosen, chosenBB: g.chosenBB, bestBB: g.bestBB, lossBB: g.lossBB, close: g.close, tier: g.tier, pot: g.pot, ...(br.full ? { full: 1 } : {}), ...(g.costHi != null ? { costLo: g.costLo, costHi: g.costHi } : {}), ...(g.est ? { est: true, between: g.between } : {}), pickLabel: lab(g.pick), chosenLabel: lab(g.chosen), opts: br.options.map(o => ({ k: o.key, l: BRV.shortLabel(o.label), bb: +o.bb.toFixed(2) })) };
 }
 export function writeTable(rec, r, g, spot, ctx) {
   rec.grade = g.word; rec.gcls = g.cls; rec.answerKind = 'table'; rec.quality = 'table';
@@ -37,7 +37,7 @@ export function writeTable(rec, r, g, spot, ctx) {
 
 const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1 && (o.pv || 1) === PRICE_VERSION) return o; } catch { /* fresh */ } return { v: 1, pv: PRICE_VERSION, n: 0, off: 0, on: 0, bb: 0, told: false }; };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* memory only */ } };
-const older = (d) => { const pv = d.pv || 1; return (d.street === 'flop' && pv < 3) || (d.street === 'turn' && pv < 2 && (d.hclass === 'strong' || d.hclass === 'medium')); };
+const older = (d) => { const pv = d.pv || 1; return (d.street === 'turn' && pv < 4 && d.players === 2) || (d.street === 'flop' && pv < 3) || (d.street === 'turn' && pv < 2 && (d.hclass === 'strong' || d.hclass === 'medium')); };
 export const needs = (h, d) => d.rg !== 2 && (((h.t || 0) < POOLED_AT && !d.rg) || older(d)) && d.street !== 'preflop' && d.answerKind === 'table' && !!(d.br && d.br.chosen && d.br.pick);
 const stored = () => { const c = CLUB.load(); return [...(c.hands || []), ...(c.pinned || [])]; };
 export const waiting = () => stored().reduce((n, h) => n + (h.decisions || []).filter(d => needs(h, d)).length, 0);

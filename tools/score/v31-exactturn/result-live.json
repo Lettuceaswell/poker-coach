@@ -1,0 +1,37 @@
+{
+ "spots": 40,
+ "worstBB": 1.7914558725351526e-12,
+ "fell": 0,
+ "notBelowDeep": "154 of 154",
+ "old": {
+  "mse": 7.297,
+  "red": 80,
+  "wrong": 6,
+  "real": 87,
+  "miss": 13,
+  "ms": 1378,
+  "ms90": 3278,
+  "all": 1774,
+  "all90": 3827
+ },
+ "now": {
+  "mse": 0,
+  "red": 87,
+  "wrong": 0,
+  "real": 87,
+  "miss": 0,
+  "ms": 757,
+  "ms90": 1583,
+  "all": 1825,
+  "all90": 2810
+ },
+ "P": {
+  "T1": true,
+  "T2": true,
+  "T3": true,
+  "T4": true,
+  "T5": true,
+  "T6": false,
+  "T7": true
+ }
+}

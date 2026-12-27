@@ -222,7 +222,7 @@ if (!isMainThread) {
       if (why) { dropped.push({ id: c.id, seed: c.seed, pick: r.pick, why }); continue; }
     }
     spots.push({ street: sp.street, nPlayers: sp.live.length, board: sp.board.map(cardStr), hand: sp.hero.map(cardStr), pot: +pot.toFixed(1), toCall: +(sp.toCall / sp.bb).toFixed(1), line: c.line, leak: p.leak || (VALUE ? 'club-post-other' : p.leak),
-      opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close,
+      opts: r.options.map(o => ({ key: o.key, label: o.label, bb: +o.bb.toFixed(2), lo: +o.lo.toFixed(2), hi: +o.hi.toFixed(2), n: o.n })), pick: r.pick, close: !!r.close, ...(r.full ? { full: 1 } : {}),
       reason: r.reason.text, continuation: r.continuation, hclass: c.hclass, seed: c.seed, reads: r.reads, facts: p.facts, ...(r.robust && r.robust.softened ? { safer: { top: r.robust.top, note: r.robust.note } } : {}), ...(reprice ? { id: c.id } : {}), _spot: sp }); // safer: the labelled softened pick (B-197)
   }
   let prev = null; if (mergeFrom) { prev = JSON.parse(fs.readFileSync(path.resolve(ROOT, mergeFrom))); await fillFacts(prev.spots, false); spots = prev.spots.concat(spots); }

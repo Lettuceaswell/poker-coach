@@ -979,6 +979,7 @@ function evalTree(ctx, wd, sc, st, R) {
 const CONTINUATION_RULE = 'After this choice I assume you play on like this: when they bet, you call or fold by how often your hand would win by the river against the hands that bet like that, compared with the price of the call; you bet about two thirds of the pot when you are well ahead; with a draw against one or two players you bet it too (a rough credit for semi-bluffs). Their moves are drawn from our model of how this table plays.';
 const CONTINUATION_ROLL = 'After this choice I assume you keep playing well: each time it is your turn again, you take the play worth the most (fold, call, check, or a small, medium or big bet or raise) against the hands that would have played this way. Their moves are drawn from our model of how this table plays.';
 const CONTINUATION_RIVER_CUT = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold. With this many players I shorten it: once someone bets, the others only call or fold.';
+const CONTINUATION_TURN = 'I go through every river card and every hand they could hold, and each time it is your turn again I take the play worth the most, so the numbers already include your later bets, calls and folds.';
 const CONTINUATION_RIVER = 'On the river I work out your reply to each of their possible moves by what it is worth against the hands they could hold, so the numbers already include your later calls and folds.';
 function heroQ(ctx, w, st) { // hero win share vs the posterior (pseudo hands), cached per board+live set
   const b = boardOf(ctx, w, st), { m, h } = st;
@@ -1211,6 +1212,96 @@ function rootOptions(st, spot) {
   return opts;
 }
 
+// ---------------------------------------------------------------- heads-up turns, worked out in full (DECISIONS D10, E011, gauge v31-exactturn)
+// One opponent and one card to come is small enough to price without dealing: every hand and type the read leaves him, every river card, every play the
+// bots' formula makes, and at each of his later decisions the play worth most against what is still possible (menu: rootOptions, minus the 3.5x raise; no
+// raise after the third on a street). modelDist's own sums, regrouped so one node costs a pass over the hands: pGreater is linear between two edges, so two
+// running totals per win chance give it in one step.
+const CUMS = new Map(); // win chance (as pmfFor rounds it) -> running totals of its 160-deal estimate
+function cumFor(E) {
+  const key = Math.round(E * 2000); let c = CUMS.get(key); if (c) return c;
+  const { k0, pm } = pmfFor(E), n = pm.length, P0 = new Float64Array(n + 1), P1 = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) { P0[i + 1] = P0[i] + pm[i]; P1[i + 1] = P1[i] + pm[i] * (k0 + i) / SIMS; }
+  CUMS.set(key, c = { k0, n, P0, P1 }); return c;
+}
+function overT(c, noise, t) { // = pGreater
+  const lo = t - noise / 2, hi = t + noise / 2, at = (x) => Math.max(0, Math.min(c.n, x - c.k0));
+  if (!(noise > 0)) { const i = at(Math.floor(t * SIMS + 1e-9) + 1); return c.P0[c.n] - c.P0[i]; }
+  const a = at(Math.ceil(lo * SIMS)), b = Math.max(a, at(Math.ceil(hi * SIMS)));
+  return c.P0[c.n] - c.P0[b] + ((c.P1[b] - c.P1[a]) - lo * (c.P0[b] - c.P0[a])) / noise;
+}
+const EXACT_RAISES = 3, TOO_LONG = new Error('turn-too-long');
+export const FULL_MS = 5000; // live: past this the turn is dealt instead (a small pot with deep stacks); stored answers have no clock
+export const turnInFull = (spot, opts = {}) => spot.street === 'turn' && spot.live.length === 2 && spot.board.length === 4 && !opts.villainRanges && opts.inFull !== false;
+function* exactTurn(ctx, options, until = Infinity) { // -> value of each option in chips; null when the clock (live answers only) runs out first
+  const { spot } = ctx, st0 = { ...ctx.st }, h = st0.h, v = 1 - h, p = ctx.post[st0.ord[v]], hero = spot.hero, d = ctx.foldShift || 0;
+  // worlds sorted by type; one entry per (type, hand)
+  const keep = []; for (let i = 0; i < p.n; i++) if (p.w[i] > p.total * 1e-6) keep.push(i);
+  keep.sort((x, y) => p.a[x] - p.a[y]);
+  const N = keep.length, A = Int8Array.from(keep, i => p.a[i]), C1 = Int8Array.from(keep, i => p.c1[i]), C2 = Int8Array.from(keep, i => p.c2[i]), W = Float64Array.from(keep, i => p.w[i]);
+  { let t = 0; for (const x of W) t += x; for (let i = 0; i < N; i++) W[i] /= t; }
+  const sc = new Int32Array(N), R = [];
+  for (let c = 0; c < 52; c++) if (!ctx.dead.has(c)) {
+    const b = [...spot.board, c], mine = score2(hero[0], hero[1], b), cmp = new Int8Array(N), ok = new Uint8Array(N); scoreHands(b, C1, C2, N, sc);
+    for (let i = 0; i < N; i++) { cmp[i] = mine > sc[i] ? 2 : mine === sc[i] ? 1 : 0; ok[i] = C1[i] === c || C2[i] === c ? 0 : 1; }
+    R.push({ b, cmp, ok, eq: null });
+  }
+  const share = 1 / 44, eqOf = (b, ok) => { const E = equityAll4(b), out = new Array(N); for (let i = 0; i < N; i++) out[i] = !ok || ok[i] ? cumFor(E ? E[C1[i] * 52 + C2[i]] : equityVsRandom(b, 1, C1[i], C2[i])) : null; return out; };
+  const turnEq = eqOf(spot.board, null);
+  const show = (st) => { const plan = settlePlan(st, ctx.rake); return [0, 1, 2].map(s => settleWith(plan, (j) => (j === h ? s : 1))); };
+  const menu = (st) => { const L = legalAt(st, h); return st.rc - st.base >= EXACT_RAISES || !L.canRaise ? (L.canCheck ? [{ type: 'check' }] : [{ type: 'fold' }, { type: 'call' }]) : rootOptions(st, spot).filter(o => o.type !== 'raise' || L.canCheck || o.to !== Math.round(st.cb * 3.5)); };
+  const free = [], take = () => (free.pop() || new Float64Array(N)).fill(0);
+  function dists(st, Q, eq) { // the opponent's plays here: [{ type, to, p }]
+    const L = legalAt(st, v), pot = totalPot(st), street = st.street, cols = new Map(), raiseTo = (x) => Math.max(L.minTo, Math.min(L.maxTo, Math.round(roundTo(Math.min(x, L.maxTo), st.sb))));
+    const col = (type, to = 0) => { const k = type === 'raise' ? to : type; let c = cols.get(k); if (!c) cols.set(k, c = { type, to, p: take(), any: 0 }); return c; };
+    let a = -1, P, f = null;
+    for (let i = 0; i < N; i++) {
+      if (!(Q[i] > 0)) continue;
+      if (A[i] !== a) { a = A[i]; P = ctx.params[ARCH[a]];
+        if (L.canCheck) { const c = Math.min(1, 0.45 + P.aggr * 0.5), bl = bluffOf(P, street); f = { c, over: Math.max(0, bl - c), bl: Math.min(1, bl), like: bluffSizedLikeValue(P, street), S: SIZE_BINS.map(x => col('raise', raiseTo(pot * x))), half: null, chk: col('check') }; if (!f.like) f.half = col('raise', raiseTo(pot * 0.5)); }
+        else { const riv = street === 'river', po = L.toCall / (pot + L.toCall), ok = L.canRaise && st.rc < 4, cT = (po + (riv && P.fcutR != null ? P.fcutR : P.fcutL != null ? P.fcutL : (P.fcut || 0))) / P.stick;
+          f = { ok, tr: Math.max(0.75, riv && P.rraise != null ? P.rraise : 0), cT: (() => { const w = callExp(P, 1); return w === 1 || cT <= 0 ? cT : Math.pow(cT, 1 / w); })(), br: L.canRaise && st.rc < 3 ? raiseBluffOf(P, street) : 0, call: col('call'), fold: col('fold'), R1: L.canRaise ? col('raise', raiseTo(st.cb * 2.5 + pot * 0.3)) : null, R2: L.canRaise ? col('raise', raiseTo(st.cb * 2.5)) : null }; } }
+      const c = eq[i];
+      if (L.canCheck) {
+        if (!L.canRaise) { f.chk.p[i] = 1; continue; }
+        const g = overT(c, P.noise, 0.625), val = g * f.c, blf = g * f.over + (1 - g) * f.bl, bet = f.like ? val + blf : val;
+        for (const s of f.S) s.p[i] += bet / 4; if (f.half) f.half.p[i] += blf; f.chk.p[i] += Math.max(0, 1 - val - blf);
+      } else {
+        const r = f.ok ? P.aggr * overT(c, P.noise, f.tr) : 0; let call = Math.max(0, overT(c, P.noise, f.cT) - (f.ok ? P.aggr * overT(c, P.noise, Math.max(f.tr, f.cT)) : 0));
+        const q0 = Math.max(0, 1 - r - call), rb = q0 * f.br; let fold = q0 - rb;
+        if (d) { const x = d > 0 ? Math.min(d, call) : -Math.min(-d, fold); call -= x; fold += x; }
+        if (r) f.R1.p[i] += r; if (rb) f.R2.p[i] += rb; f.call.p[i] += call; f.fold.p[i] += fold;
+      }
+    }
+    return [...cols.values()];
+  }
+  let calls = 0;
+  function ev(st, Q, r) { // Q: the chance of each world here; r: the river, null on the turn
+    if ((++calls & 63) === 0 && Date.now() > until) throw TOO_LONG;
+    const V = take();
+    if (st.term === 'fold') return V.fill(settlePlan(st, ctx.rake).fixed);
+    if (st.term) { const w = show(st); if (r) { for (let i = 0; i < N; i++) V[i] = w[r.cmp[i]]; return V; } for (const x of R) for (let i = 0; i < N; i++) if (x.ok[i]) V[i] += w[x.cmp[i]] * share; return V; }
+    if (st.street === 'river' && !r) {
+      const s1 = { ...st, base: st.rc }, q = take();
+      for (const x of R) { let any = 0; for (let i = 0; i < N; i++) any += q[i] = x.ok[i] ? Q[i] : 0; if (!(any > 0)) continue; const U = ev(s1, q, x); for (let i = 0; i < N; i++) if (x.ok[i]) V[i] += U[i] * share; free.push(U); }
+      free.push(q); return V;
+    }
+    if (st.toAct === h) {
+      free.push(V); let best = null, top = -Infinity;
+      for (const o of menu(st)) { const U = ev(actAt(st, h, o.type, o.to), Q, r); let s = 0; for (let i = 0; i < N; i++) s += Q[i] * U[i]; if (s > top) { top = s; if (best) free.push(best); best = U; } else free.push(U); }
+      return best;
+    }
+    const cs = dists(st, Q, r ? (r.eq ||= eqOf(r.b, r.ok)) : turnEq), q = take();
+    for (const c of cs) { let any = 0; for (let i = 0; i < N; i++) any += q[i] = Q[i] * c.p[i]; if (any > 1e-12) { const U = ev(actAt(st, v, c.type, c.to), q, r); for (let i = 0; i < N; i++) V[i] += c.p[i] * U[i]; free.push(U); } free.push(c.p); }
+    free.push(q); return V;
+  }
+  st0.base = st0.rc - (spot.history || []).filter(a => a.street === spot.street && a.type === 'raise').length;
+  const out = [];
+  for (const o of options) { const U = ev(actAt(st0, h, o.type, o.to), W, null); let s = 0; for (let i = 0; i < N; i++) s += W[i] * U[i]; free.push(U); out.push(s); yield out; }
+  return out;
+}
+const equityAll4 = (b) => (b.length === 4 ? boardE(b, 1, true) : null);
+
 // ---------------------------------------------------------------- the answer
 const Z95 = 1.96;
 export const BANNED_RE = /\b(exact|exactly|solved|solves|best|better|clearly|clear|ev|equity|range|ranges|node|mdf|gto)\b/i;
@@ -1254,7 +1345,13 @@ function* core(spot, opts, pool, budgetFrac) {
   const rng0 = seedCtx(ctx, spot, seed);
   yield 0.1;
   let exact = false, wdN = 0;
-  if (spot.street === 'river') {
+  if (ctx.inFull = turnInFull(spot, opts)) { // no dealing: what is left is rounding of whole chips
+    let r, k = 0;
+    try { const g = exactTurn(ctx, options, opts.samples ? Infinity : t0 + (opts.fullMs || FULL_MS)); r = g.next(); while (!r.done) { k++; yield 0.1 + 0.85 * k / out.length; r = g.next(); } }
+    catch (e) { if (e !== TOO_LONG) throw e; return yield* core(spot, { ...opts, inFull: false }, pool, budgetFrac); }
+    out.forEach((o, i) => { o.bb = r.value[i] / bb; o.lo = o.bb - 1 / bb; o.hi = o.bb + 1 / bb; o.n = ctx.post[st.ord[1 - st.h]].n; });
+    wdN = out[0].n;
+  } else if (spot.street === 'river') {
     exact = true;
     let wd = enumerateWorlds(ctx);
     if (!wd) {
@@ -1476,6 +1573,7 @@ const enough = (hw, potBB) => hw <= Math.max(0.6, 0.025 * potBB); // BB: finer t
 function* pooledCore(spot, opts, pool, frac) {
   const K = Math.min(10, opts.draws | 0);
   if (K < 2 || spot.street === 'river' || opts.villainRanges) return yield* core(spot, opts, pool, frac);
+  if (turnInFull(spot, opts)) { const r = yield* core(spot, opts, pool, frac); if (r.ctx.inFull) return r; opts = { ...opts, inFull: false }; }
   const t0 = Date.now(), s0 = seedFor(spot, opts, pool), budget = opts.timeBudgetMs ? opts.timeBudgetMs * DRAWS_TIME : LIVE_MS, postShare = {}, ctl = opts.samples ? null : { stop: false };
   const gens = Array.from({ length: K }, (_, k) => core(spot, { ...opts, seed: (s0 + Math.imul(k, 1000003)) >>> 0, postShare, ctl }, pool, frac)), runs = new Array(K).fill(null), live = [];
   if (!ctl) for (let k = 0; k < K; k++) for (;;) { const r = gens[k].next(); if (r.done) { runs[k] = r.value; break; } yield (k + r.value) / K; }
@@ -1509,6 +1607,7 @@ function* answerGen(spot, opts) {
   const frac = doRobust ? 0.6 : 1;
   const main = yield* pooledCore(spot, opts, pool, frac);
   const { out, ctx } = main;
+  if (turnInFull(spot, opts) && (!ctx.inFull || (!opts.samples && Date.now() - t0 > 1500))) opts = { ...opts, inFull: false }; // live, a slow turn: the side questions below are dealt
   const cut = !!ctx.cut;
   let pi = pickOf(out);
   // robustness: value every option under the two alternative pools
@@ -1585,9 +1684,9 @@ function* answerGen(spot, opts) {
   }
   const win = toy ? null : winInfo(ctx, spot, seedFor(spot, opts, pool));
   const res = { street: spot.street, nPlayers: spot.live.length, options: out.map(o => ({ key: o.key, label: o.label, bb: o.bb, lo: o.lo, hi: o.hi, n: o.n })),
-    pick: pk.key, clear, close: !clear, continuation: spot.street === 'river' ? (cut ? CONTINUATION_RIVER_CUT : CONTINUATION_RIVER) : ctx.oldRule ? CONTINUATION_RULE : CONTINUATION_ROLL,
+    pick: pk.key, clear, close: !clear, continuation: ctx.inFull ? CONTINUATION_TURN : spot.street === 'river' ? (cut ? CONTINUATION_RIVER_CUT : CONTINUATION_RIVER) : ctx.oldRule ? CONTINUATION_RULE : CONTINUATION_ROLL,
     posterior: ctx.marg, reads, reason: null, robust, model: MODEL, ms: 0,
-    provenance: 'model', // B-223/B-260: solved | early | model | rule
+    provenance: 'model', ...(ctx.inFull ? { full: 1 } : {}), // B-223/B-260: solved | early | model | rule; full: his later play is worked out, not assumed (D10), so no 'at least'
     readSensitive, sensitivity, // B-256
     bluffVsStation, heroWin: q, station: +station.toFixed(2), // B-238 (data for trust-gate.js)
     win, price: priceInfo(win, spot), flips, // B-098: two-sided grading of withheld facing-bet answers; B-228: the Decider's win chance and flip re-asks
@@ -1973,4 +2072,4 @@ export function posteriorSummary(spot, { pool = 'clubwpt' } = {}) {
   return out;
 }
 // tools only (tools/score/v24-onepair/diag.mjs): the pieces of one rollout, so each step can be swapped for the truth
-export const _parts = { prepare, seedCtx, actAt, playOut, heroHeuristic, heroLook, lookAct, legalAt, totalPot, liveCount, seedFor, rootOptions, normalizeEntries, settlePlan, settleWith };
+export const _parts = { prepare, seedCtx, actAt, playOut, heroHeuristic, heroLook, lookAct, legalAt, totalPot, liveCount, seedFor, rootOptions, normalizeEntries, settlePlan, settleWith, shiftFold, exactTurn };
