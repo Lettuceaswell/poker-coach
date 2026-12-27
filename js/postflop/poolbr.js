@@ -1307,8 +1307,9 @@ function* core(spot, opts, pool, budgetFrac) {
       }
       let bi = 0;
       for (let oi = 0; oi < out.length; oi++) { const mean = sum[oi] / n; out[oi].bb = mean; const sd = Math.sqrt(Math.max(0, sum2[oi] / n - mean * mean) * n / Math.max(1, n - 1)); const hw = n > 1 ? Z95 * sd / Math.sqrt(n) : 9; out[oi].lo = mean - hw; out[oi].hi = mean + hw; out[oi].n = n; if (mean > out[bi].bb) bi = oi; }
-      yield Math.min(0.95, 0.1 + 0.85 * n / target);
-      if (!opts.samples) {
+      yield opts.ctl ? { out, n } : Math.min(0.95, 0.1 + 0.85 * n / target);
+      if (opts.ctl) { if (opts.ctl.stop) break; } // one of several draws dealt side by side: pooledCore says when to stop
+      else if (!opts.samples) {
         if (Date.now() - t0 > budget) break;
         if (n >= 192 && out.every((o, i) => i === bi || out[bi].lo > o.hi)) break;
       }
@@ -1467,22 +1468,36 @@ export const flipBar = (potBB) => Math.max(0.5, 0.03 * potBB);
 // (t, K-1 df), never narrower than the pooled within-draw error. River answers (enumerated) and tools without opts.draws are unchanged.
 export const LIVE_DRAWS = 6;
 const DRAWS_TIME = 2, DRAWS_T = { 1: 12.71, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262 };
+// The draws are dealt side by side, one batch each in turn, on ONE clock (gauge v30-fastdeal, 2026-12-27). Each draw used to have its own clock that
+// also ran during its setup, so a big pot with several players, the noisiest spot, got the 64-hand minimum and an easy one got the spare hands.
+// Every draw deals at least one batch; then they go on until the answer is as precise as it needs to be, or LIVE_MS is up.
+export const LIVE_MS = 2500;
+const enough = (hw, potBB) => hw <= Math.max(0.6, 0.025 * potBB); // BB: finer than any bar the grade uses (grade.js)
 function* pooledCore(spot, opts, pool, frac) {
   const K = Math.min(10, opts.draws | 0);
   if (K < 2 || spot.street === 'river' || opts.villainRanges) return yield* core(spot, opts, pool, frac);
-  const s0 = seedFor(spot, opts, pool), budget = (opts.timeBudgetMs || 450) * DRAWS_TIME / K, runs = [], postShare = {};
-  for (let k = 0; k < K; k++) {
-    const g = core(spot, { ...opts, seed: (s0 + Math.imul(k, 1000003)) >>> 0, timeBudgetMs: budget, postShare }, pool, frac);
-    for (;;) { const r = g.next(); if (r.done) { runs.push(r.value); break; } yield (k + r.value) / K; }
+  const t0 = Date.now(), s0 = seedFor(spot, opts, pool), budget = opts.timeBudgetMs ? opts.timeBudgetMs * DRAWS_TIME : LIVE_MS, postShare = {}, ctl = opts.samples ? null : { stop: false };
+  const gens = Array.from({ length: K }, (_, k) => core(spot, { ...opts, seed: (s0 + Math.imul(k, 1000003)) >>> 0, postShare, ctl }, pool, frac)), runs = new Array(K).fill(null), live = [];
+  if (!ctl) for (let k = 0; k < K; k++) for (;;) { const r = gens[k].next(); if (r.done) { runs[k] = r.value; break; } yield (k + r.value) / K; }
+  else {
+    for (let k = 0; k < K; k++) gens[k].next(); // setup
+    for (let left = K; left;) {
+      for (let k = 0; k < K; k++) if (!runs[k]) { const r = gens[k].next(); if (r.done) { runs[k] = r.value; left--; } else { live[k] = r.value; yield Math.min(0.95, 0.1 + 0.85 * (Date.now() - t0) / budget); } }
+      if (!ctl.stop && (Date.now() - t0 > budget || (live[0].n >= 192 && poolOut(live.map(r => r.out)).every(o => enough(o.hi - o.bb, spot.pot / spot.bb))))) ctl.stop = true;
+    }
   }
-  const out = runs[0].out.map((o, i) => {
-    const m = runs.map(r => r.out[i].bb), mean = m.reduce((a, b) => a + b, 0) / K;
-    const between = m.reduce((a, b) => a + (b - mean) ** 2, 0) / (K - 1) / K;
-    const within = runs.reduce((a, r) => a + ((r.out[i].hi - r.out[i].lo) / 2 / Z95) ** 2, 0) / K / K;
-    const hw = DRAWS_T[K - 1] * Math.sqrt(Math.max(between, within));
-    return { ...o, bb: mean, lo: mean - hw, hi: mean + hw, n: runs.reduce((a, r) => a + r.out[i].n, 0) };
-  });
+  const out = poolOut(runs.map(r => r.out));
   return { ...runs[0], out, n: runs.reduce((a, r) => a + r.n, 0) };
+}
+function poolOut(outs) { // the mean of the draws; the interval from their spread, never narrower than the pooled within-draw error
+  const K = outs.length;
+  return outs[0].map((o, i) => {
+    const m = outs.map(r => r[i].bb), mean = m.reduce((a, b) => a + b, 0) / K;
+    const between = m.reduce((a, b) => a + (b - mean) ** 2, 0) / (K - 1) / K;
+    const within = outs.reduce((a, r) => a + ((r[i].hi - r[i].lo) / 2 / Z95) ** 2, 0) / K / K;
+    const hw = DRAWS_T[K - 1] * Math.sqrt(Math.max(between, within));
+    return { ...o, bb: mean, lo: mean - hw, hi: mean + hw, n: outs.reduce((a, r) => a + r[i].n, 0) };
+  });
 }
 function* answerGen(spot, opts) {
   const t0 = Date.now();
