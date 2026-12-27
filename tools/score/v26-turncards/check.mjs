@@ -1,0 +1,28 @@
+// Gauge v26-turncards (bars in claims.md): node tools/score/v26-turncards/check.mjs [spots=120] [jobs=6]   exit 0 when T1-T7 hold
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { fork, execFileSync } from 'child_process'; import { fileURLToPath, pathToFileURL } from 'url';
+import { Game } from '../../../js/engine.js'; import { makeBot, decide } from '../../../js/bots.js'; import * as APP from '../../../js/postflop/poolbr.js'; import { gradeOptions } from '../../../js/br-view.js'; import { fineBar } from '../../../js/grade.js';
+const SELF = fileURLToPath(import.meta.url), ROOT = path.resolve(path.dirname(SELF), '../../..'), OLD_REF = '45599745', O = { pool: 'clubwpt', robust: false, sensitivity: false, flips: false };
+const rngOf = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const engines = (dir) => { const out = {}; for (const [n, src] of [['today', execFileSync('git', ['show', OLD_REF + ':js/postflop/poolbr.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 })], ['deal', fs.readFileSync(path.join(ROOT, 'js/postflop/poolbr.js'), 'utf8')]]) {
+  out[n] = path.join(dir, n + '.mjs'); fs.writeFileSync(out[n], src.replace(/from '(\.\.?\/[^']+)'/g, (_, p) => `from '${pathToFileURL(path.resolve(ROOT, 'js/postflop', p)).href}'`)); } return out; };
+const slim = (x) => ({ pick: x.pick, opts: x.options.map(o => ({ key: o.key, bb: o.bb, lo: o.lo, hi: o.hi })) });
+function spotsFrom(seed, N, streets) { const out = []; for (let h = 0; out.length < N; h++) { const rng = rngOf(seed + h), g = new Game({ sb: 5, bb: 10, rng, rake: { pct: 0.05, capBB: 6 } }), taken = new Set();
+  for (let i = 0; i < 8; i++) g.addPlayer({ ...makeBot(taken, rng, { pool: 'clubwpt' }), stack: 1000, isHero: i === 0 }); g.startHand(); let guard = 0; const mine = [];
+  while (!g.handOver && guard++ < 250) { const s = g.toAct; if (s === 0 && streets.includes(g.street)) mine.push(APP.spotFromGame(g, 0)); const m = decide(g, s, rng); g.act(m.type, m.amount ?? m.to); }
+  if (mine.length) out.push(mine[Math.floor(rng() * mine.length)]); } return out; }
+if (process.argv[2] === 'worker') { const E = JSON.parse(process.argv[3]); let q = 0; const fresh = (n) => import(pathToFileURL(E[n]).href + '?' + q++); // a new copy = cold caches, as the phone meets a new flop
+  const T = await fresh('deal');
+  process.on('message', async ({ spot, i }) => { if (!spot) process.exit(0); const r = { pot: spot.pot / spot.bb, n: spot.live.length, truth: {} };
+    for (let k = 0; k < 8; k++) for (const o of T.brAnswer(spot, { ...O, seed: 7e6 + k * 104729, samples: 900 }).options) r.truth[o.key] = (r.truth[o.key] || 0) + o.bb / 8;
+    for (const n of i % 2 ? ['today', 'deal'] : ['deal', 'today']) { const P = await fresh(n), t = Date.now(); r[n] = slim(P.brAnswer(spot, { ...O, draws: 6 })); r[n].ms = Date.now() - t; } process.send(r); }); process.send({ ready: 1 });
+} else { const N = +process.argv[2] || 120, J = +process.argv[3] || 6, dir = fs.mkdtempSync(path.join(os.homedir(), '.cache/pc-v26-')), E = engines(dir), R = []; let next = 0; const S = spotsFrom(26000000, N, ['flop']);
+  await Promise.all(Array.from({ length: J }, () => new Promise(done => { const w = fork(SELF, ['worker', JSON.stringify(E)]); w.on('message', (m) => { if (!m.ready) { R.push(m); if (R.length % 20 === 0) console.log(R.length, 'spots'); } w.send(next < N ? { spot: S[next], i: next++ } : {}); }); w.on('exit', done); })));
+  const [A, B] = [await import(E.today), await import(E.deal)]; let same = 0; const late = spotsFrom(27000000, 30, ['turn', 'river']); for (const s of late) same += JSON.stringify(A.brAnswer(s, { ...O, seed: 5, samples: 64, draws: 3 }).options) === JSON.stringify(B.brAnswer(s, { ...O, seed: 5, samples: 64, draws: 3 }).options);
+  fs.rmSync(dir, { recursive: true });
+  const score = (k) => { let se = 0, c = 0, red = 0, wrong = 0, real = 0, miss = 0, give = 0; for (const r of R) { const best = Math.max(...Object.values(r.truth)), bar = fineBar(r.pot), pk = r[k].opts.find(o => o.key === r[k].pick); give += best - r.truth[pk.key];
+      for (const o of r[k].opts) { if (o.key !== 'fold') { se += (o.bb - r.truth[o.key]) ** 2; c++; } const bad = best - r.truth[o.key] > bar, m = gradeOptions(pk, o, r.pot, { street: 'flop' }).tier === 'mistake'; if (m) { red++; if (!bad) wrong++; } if (bad) { real++; if (!m) miss++; } } }
+    return { mse: +(se / c).toFixed(2), rms: +Math.sqrt(se / c).toFixed(2), red, wrongRedPct: +(100 * wrong / red).toFixed(1), missedPct: +(100 * miss / real).toFixed(1), pickGivesUpBB: +(give / R.length).toFixed(3), ms: R.map(r => r[k].ms).sort((x, y) => x - y)[R.length >> 1] }; };
+  const a = score('today'), b = score('deal'), d = R.map(r => { const o = r.deal.opts.filter(x => x.key !== 'fold'); return o.reduce((p, x) => p + x.bb - r.today.opts.find(y => y.key === x.key).bb, 0) / o.length; }), m = d.reduce((p, x) => p + x, 0) / d.length, se2 = 2 * Math.sqrt(d.reduce((p, x) => p + (x - m) ** 2, 0) / (d.length - 1) / d.length);
+  console.log('today', a); console.log('deal ', b); console.log(`new minus today ${m.toFixed(2)} +-${se2.toFixed(2)} BB; turn and river the same: ${same} of 30`);
+  const P = { T1: b.mse <= 0.7 * a.mse, T2: b.wrongRedPct <= a.wrongRedPct, T3: b.missedPct <= a.missedPct + 3, T4: b.pickGivesUpBB <= a.pickGivesUpBB, T5: b.ms <= 1.15 * a.ms, T6: same === 30, T7: Math.abs(m) <= se2 }; console.log(P);
+  fs.writeFileSync(path.join(path.dirname(SELF), 'result.json'), JSON.stringify({ today: a, deal: b, lean: [m, se2], same, P }, null, 1)); process.exit(Object.values(P).every(Boolean) ? 0 : 1); }

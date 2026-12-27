@@ -1,0 +1,4 @@
+import fs from 'fs'; import path from 'path'; import { variant, DEAL, ROOT } from './lib.mjs';
+const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/postflop-club-drills.json'))).spots.filter(s => s._spot.street === 'flop');
+const TIME = [['  const ctx = prepare(spot, opts, pool);\n  const st = ctx.st, bb = st.bb;', '  const ctx = prepare(spot, opts, pool); const tp = Date.now() - t0;\n  const st = ctx.st, bb = st.bb;'], ['    wdN = n;\n', '    wdN = n; console.log("   draw: read their hands", tp, "ms, deal", Date.now() - t0 - tp, "ms,", n, "worlds");\n']];
+for (const live of [2, 3, 4]) { const s = S.filter(x => x._spot.live.length === live)[7]; const P = await variant('prof', [...DEAL, ...TIME]); console.log(live, 'players'); const t0 = Date.now(); P.brAnswer(s._spot, { pool: 'clubwpt', draws: 6, robust: false, sensitivity: false, flips: false, seed: 3 }); console.log(' total', Date.now() - t0); }
