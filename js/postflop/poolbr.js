@@ -126,7 +126,12 @@ const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
 const tableCache = new Map(); // river boards
 const cacheGet = (m, k) => { const v = m.get(k); if (v) { m.delete(k); m.set(k, v); } return v; };
 const cacheSet = (m, k, v, max) => { m.set(k, v); if (m.size > max) m.delete(m.keys().next().value); return v; };
-const boardKey = (b) => b.slice().sort((x, y) => x - y).join(',');
+const boardStr = (b) => b.slice().sort((x, y) => x - y).join(',');
+const boardKey = (b) => { // one small whole number per set of board cards, whatever their order
+  let k = 0, prev = -1;
+  for (let i = 0; i < b.length; i++) { let lo = 99; for (let j = 0; j < b.length; j++) if (b[j] > prev && b[j] < lo) lo = b[j]; k = k * 64 + lo + 1; prev = lo; }
+  return k;
+};
 
 function riverTable(board5) {
   const key = boardKey(board5);
@@ -143,63 +148,58 @@ function riverTable(board5) {
     idx[U[i] * 52 + U[j]] = k; idx[U[j] * 52 + U[i]] = k; k++;
   }
   scoreHands(board5, c1, c2, n, sc);
-  const sortedAll = Int32Array.from(sc).sort();
-  const byCard = Array.from({ length: 52 }, () => []);
-  for (let i = 0; i < n; i++) { byCard[c1[i]].push(sc[i]); byCard[c2[i]].push(sc[i]); }
-  const sortedCard = byCard.map(a => Int32Array.from(a).sort());
-  t = { n, c1, c2, sc, idx, sortedAll, sortedCard };
+  // Lookup form (gauge v30-fastdeal): hands with one score are a group, weakest first. cum[g] = hands weaker than group g, M[g * 52 + c] = how many of
+  // those hold card c. "Weaker than me among hands that share no card with me" is then three lookups, the same whole number a binary search gave.
+  for (let i = 0; i < n; i++) KEYS[i] = sc[i] * 2048 + i;
+  const ord = KEYS.subarray(0, n).sort(), grp = new Int16Array(n);
+  let G = 0; for (let q = 0, last = -1; q < n; q++) { const i = ord[q] % 2048, v = sc[i]; if (v !== last) { G++; last = v; } grp[i] = G - 1; ORDI[q] = i; }
+  const cum = new Int16Array(G + 1), M = new Uint8Array((G + 1) * 52);
+  for (let q = 0, g = 0; g < G; g++) {
+    const at = g * 52, to = at + 52; M.copyWithin(to, at, to);
+    for (; q < n && grp[ORDI[q]] === g; q++) { M[to + c1[ORDI[q]]]++; M[to + c2[ORDI[q]]]++; }
+    cum[g + 1] = q;
+  }
+  t = { n, c1, c2, sc, idx, grp, cum, M };
   return cacheSet(tableCache, key, t, 1400); // one flop's 1,176 final boards fit
 }
+const KEYS = new Float64Array(1326), ORDI = new Int16Array(1326);
 function lowerBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
 function upperBound(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= v) lo = m + 1; else hi = m; } return lo; }
-// P(beat), P(tie) of combo index i against ONE random disjoint hand (card removal exact)
-function oneParts(t, i, out) {
-  const v = t.sc[i], x1 = t.c1[i], x2 = t.c2[i];
-  const lessAll = lowerBound(t.sortedAll, v), leAll = upperBound(t.sortedAll, v);
-  const a = t.sortedCard[x1], b = t.sortedCard[x2];
-  const less = lessAll - lowerBound(a, v) - lowerBound(b, v); // combo i itself is in both lists
-  const le = leAll - upperBound(a, v) - upperBound(b, v) + 1;
-  const tot = t.n - a.length - b.length + 1; // combos disjoint from i
-  out[0] = less / tot; out[1] = (le - less) / tot;
-}
 const BINOM = [[1], [1, 1]];
 for (let n = 2; n <= 9; n++) { const r = [1]; for (let k = 1; k < n; k++) r.push(BINOM[n - 1][k - 1] + BINOM[n - 1][k]); r.push(1); BINOM.push(r); }
-const PARTS = [0, 0];
+// A final board leaves 47 cards, so every hand meets the same 990 hands it shares no card with: chances are k / 990 and their powers are a table.
+const DISJ = 990, POW = Array.from({ length: 10 }, (_, e) => Float64Array.from({ length: DISJ + 1 }, (_, k) => Math.pow(k / DISJ, e)));
 // share vs nOpp random hands, treating opponents as independent given the board (card removal between
 // opponents ignored; checked against full Monte Carlo in the BR-004 test)
 function eRiver(board5, nOpp, c1, c2) { return eRiverT(riverTable(board5), nOpp, c1, c2); }
 function eRiverT(t, nOpp, c1, c2) {
-  const i = t.idx[c1 * 52 + c2];
-  oneParts(t, i, PARTS);
-  const a = PARTS[0], b = PARTS[1];
-  if (nOpp <= 1) return a + b / 2;
+  const g = t.grp[t.idx[c1 * 52 + c2]], at = g * 52, up = at + 52, M = t.M;
+  const less = t.cum[g] - M[at + c1] - M[at + c2]; // weaker hands that share no card with his; the hand itself is in both cards' counts of ties
+  const tie = t.cum[g + 1] - M[up + c1] - M[up + c2] + 1 - less;
+  if (nOpp <= 1) return less / DISJ + tie / DISJ / 2;
+  if (!tie) return POW[nOpp][less];
   let share = 0;
-  for (let j = 0; j <= nOpp; j++) share += BINOM[nOpp][j] * Math.pow(b, j) * Math.pow(a, nOpp - j) / (j + 1);
+  for (let j = 0; j <= nOpp; j++) share += BINOM[nOpp][j] * POW[j][tie] * POW[nOpp - j][less] / (j + 1);
   return share;
 }
 // EXACT share vs two random opponents (disjoint from each other, the hero and the board) on a river table.
 // Counts ordered disjoint pairs by category (L weaker, T tie, G stronger) as |A||B| minus the pairs that share a card.
-const CNT = { L: new Float64Array(52), T: new Float64Array(52), G: new Float64Array(52) };
 function eExact2(t, c1, c2) {
-  const i = t.idx[c1 * 52 + c2], v = t.sc[i];
-  const CL = CNT.L, CT = CNT.T, CG = CNT.G;
-  let sL = 0, sT = 0, sG = 0, sLL = 0, sTT = 0, sLT = 0, sAll = 0, N = 0;
+  const g = t.grp[t.idx[c1 * 52 + c2]], at = g * 52, M = t.M, idx = t.idx, grp = t.grp, r1 = c1 * 52, r2 = c2 * 52;
+  let sL = 0, sT = 0, sG = 0, sLL = 0, sTT = 0, sLT = 0;
   for (let c = 0; c < 52; c++) {
-    const a = t.sortedCard[c];
-    if (!a || !a.length || c === c1 || c === c2) { CL[c] = CT[c] = CG[c] = 0; continue; }
-    let l = lowerBound(a, v), e = upperBound(a, v) - l, g = a.length - l - e;
-    for (let h = 0; h < 2; h++) {
-      const x = h ? c2 : c1, j = t.idx[c * 52 + x];
-      if (j < 0) continue;
-      const s2 = t.sc[j]; if (s2 < v) l--; else if (s2 === v) e--; else g--;
-    }
-    CL[c] = l; CT[c] = e; CG[c] = g;
-    sL += l; sT += e; sG += g; sLL += l * (l - 1); sTT += e * (e - 1); sLT += l * e; sAll += (l + e + g) * (l + e + g - 1);
+    const i1 = idx[r1 + c], i2 = idx[r2 + c];
+    if (i1 < 0 || i2 < 0) continue; // a board card or one of his own
+    let l = M[at + c], e = M[at + 52 + c] - l, w = 46 - l - e;
+    const a = grp[i1], b = grp[i2];
+    if (a < g) l--; else if (a === g) e--; else w--;
+    if (b < g) l--; else if (b === g) e--; else w--;
+    sL += l; sT += e; sG += w; sLL += l * l; sTT += e * e; sLT += l * e;
   }
-  const nL = sL / 2, nT = sT / 2, nG = sG / 2; N = nL + nT + nG;
-  const tot = N * (N - 1) - sAll;
+  // every card he does not hold is in 44 hands that miss his two: 45 cards x 44 x 43 ordered pairs share a card
+  const nL = sL / 2, nT = sT / 2, nG = sG / 2, N = nL + nT + nG, tot = N * (N - 1) - 85140;
   if (!(tot > 0)) return 0.5;
-  const pLL = nL * (nL - 1) - sLL, pTT = nT * (nT - 1) - sTT, pLT = nL * nT - sLT;
+  const pLL = nL * (nL - 1) - (sLL - sL), pTT = nT * (nT - 1) - (sTT - sT), pLT = nL * nT - sLT;
   return (pLL + pLT + pTT / 3) / tot;
 }
 function scenFor(t, nOpp, K) {
@@ -224,15 +224,35 @@ function scenFor(t, nOpp, K) {
       if (ok) { mx[k] = best; ties[k] = tc; lo[k] = l; hi[k] = h; break; }
     }
   }
-  s = { K, mx, ties, lo, hi };
+  s = { K, mx, ties, lo, hi, asked: 0, bits: null };
   t.scen.set(key, s);
   return s;
 }
+function sortScen(s) {
+  const { K, mx, ties, lo, hi } = s;
+  // the same deals sorted by the best hand in them, with one bit row per card (which deals hold it): a hand's wins are counted 32 deals at a time
+  const ord = Float64Array.from(mx, (v, k) => v * 8192 + k).sort(), sm = new Int32Array(K), st = new Int16Array(K), W = (K + 31) >> 5, bits = new Int32Array(52 * W);
+  for (let q = 0; q < K; q++) { const k = ord[q] % 8192; sm[q] = mx[k]; st[q] = ties[k]; const b = 1 << (q & 31), x = q >> 5;
+    for (let m = lo[k]; m; m &= m - 1) bits[(31 - Math.clz32(m & -m)) * W + x] |= b;
+    for (let m = hi[k]; m; m &= m - 1) bits[(57 - Math.clz32(m & -m)) * W + x] |= b; }
+  s.sm = sm; s.st = st; s.W = W; s.bits = bits;
+}
+const pop32 = (x) => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24; };
 // full multi-opponent Monte Carlo on a river table (keeps card removal between opponents)
 function eMC(board5, nOpp, c1, c2, K) { return eMCT(riverTable(board5), nOpp, c1, c2, K); }
 function eMCT(t, nOpp, c1, c2, K) {
   const i = t.idx[c1 * 52 + c2], s = scenFor(t, nOpp, K);
-  const v = t.sc[i], ml = maskLo(c1) | maskLo(c2), mh = maskHi(c1) | maskHi(c2);
+  const v = t.sc[i];
+  if (++s.asked > 4) { // a board asked about often: worth sorting once
+  if (!s.bits) sortScen(s);
+  const { sm, st, W, bits } = s, a = c1 * W, b = c2 * W, p = lowerBound(sm, v), pw = p >> 5;
+  let clash = 0, win = 0, plain = true;
+  for (let x = 0; x < W; x++) { const u = bits[a + x] | bits[b + x], n = pop32(u); clash += n; if (x < pw) win += 32 - n; else if (x === pw) win += pop32(~u & ((1 << (p & 31)) - 1)); }
+  for (let q = p; q < K && sm[q] === v; q++) if (!(((bits[a + (q >> 5)] | bits[b + (q >> 5)]) >>> (q & 31)) & 1)) { if (st[q] === 1) win += 0.5; else if (st[q] === 3) win += 0.25; else { plain = false; break; } }
+  if (plain) return K > clash ? win / (K - clash) : 0.5;
+  }
+  // split three ways or more: thirds do not add up exactly, so add in the deals' own order
+  const ml = maskLo(c1) | maskLo(c2), mh = maskHi(c1) | maskHi(c2);
   let sum = 0, cnt = 0;
   for (let k = 0; k < K; k++) {
     if ((s.lo[k] & ml) || (s.hi[k] & mh)) continue;
@@ -242,7 +262,6 @@ function eMCT(t, nOpp, c1, c2, K) {
   return cnt ? sum / cnt : 0.5;
 }
 // Equity vs nOpp random hands of combo (c1,c2) on a board of 3..5 cards, cached.
-const eCache = new Map();
 const riverE = new Map(); // multiway river equity: board -> Map(combo*8+nOpp -> value)
 const FLOP_RUNOUTS = 196, FLOP_RUNOUTS_MW = 588; // Latin runout designs (K = 4 / 12 passes over the 49 cards), see flopTables (BR-004)
 const turnTableLists = new Map();
@@ -265,7 +284,7 @@ function flopTables(board, M) {
   if (l) return l;
   const on = new Set(board);
   const rest = []; for (let c = 0; c < 52; c++) if (!on.has(c)) rest.push(c);
-  const rng = mulberry(seedOf(boardKey(board)) + 17);
+  const rng = mulberry(seedOf(boardStr(board)) + 17);
   // Latin design: every card appears equally often as the turn and as the river (shifts spread over 1..n-1), so the turn
   // and river main effects cancel and only their interaction is sampled. M = K * n runouts, K = round(M / n) (>= 1).
   const nr = rest.length, K = Math.max(1, Math.round(M / nr));
@@ -296,35 +315,52 @@ export function equityVsRandom(board, nOpp, c1, c2) {
     if (v === undefined) { v = nOpp === 2 ? eExact2(riverTable(board), c1, c2) : eMC(board, nOpp, c1, c2, nOpp >= 4 ? RIVER_MC_BIG : 2000); m.set(ck, v); }
     return v;
   }
-  const key = boardKey(board) + '|' + nOpp + '|' + (c1 < c2 ? c1 * 52 + c2 : c2 * 52 + c1);
-  const hit = eCache.get(key);
-  if (hit !== undefined) return hit;
-  const on = new Set(board); on.add(c1); on.add(c2);
-  const rest = []; for (let c = 0; c < 52; c++) if (!on.has(c)) rest.push(c);
-  let v;
-  if (board.length === 4) {
+  const E = boardE(board, nOpp), at = c1 * 52 + c2;
+  let v = E[at];
+  if (v !== v) { // not asked before (a turn board with two or more opponents)
     let sum = 0, n = 0;
     for (const t of turnTables(board)) {
-      if (t.idx[c1 * 52 + c2] < 0) continue;
-      sum += nOpp === 1 ? eRiverT(t, 1, c1, c2) : nOpp === 2 ? eExact2(t, c1, c2) : eMCT(t, nOpp, c1, c2, 500); n++;
+      if (t.idx[at] < 0) continue;
+      sum += nOpp === 2 ? eExact2(t, c1, c2) : eMCT(t, nOpp, c1, c2, 500); n++;
     }
-    v = sum / n;
-  } else {
-    const big = nOpp >= 4; // B-166: 5+ players price thousands of hands per seat; the lighter design keeps a 6-way answer near a second
-    const M = big ? FLOP_RUNOUTS : nOpp >= 2 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = big ? 24 : 48, step = Math.max(1, Math.floor(M / MC_M));
-    const tl = flopTables(board, M);
-    let sumI = 0, corr = 0, nI = 0, nC = 0;
-    for (let m = 0; m < tl.length; m++) {
-      const t = tl[m];
-      if (t.idx[c1 * 52 + c2] < 0) continue; // this runout uses one of the hand's own cards
-      const ind = eRiverT(t, nOpp, c1, c2);
-      sumI += ind; nI++;
-      // control variate: the independence shortcut is biased for weak hands multiway; correct it on a subset
-      if (nOpp > 1 && m % step === 0 && nC < MC_M) { corr += (nOpp === 2 ? eExact2(t, c1, c2) : eMCT(t, nOpp, c1, c2, 700)) - ind; nC++; }
-    }
-    v = sumI / nI + (nC ? corr / nC : 0);
+    v = E[at] = E[c2 * 52 + c1] = sum / n;
   }
-  return cacheSet(eCache, key, v, 200000) && v;
+  return v;
+}
+// Flop and turn boards: one array of win chances per board and number of opponents. Cheap ones are filled for every hand at once, going through each
+// final board's table a single time; the rest are filled when asked, or all at once for the read at the root (equityAll).
+const boardEs = new Map();
+function boardE(board, nOpp, all = false) {
+  const key = boardKey(board) * 16 + nOpp;
+  let e = cacheGet(boardEs, key);
+  if (!e) e = cacheSet(boardEs, key, { v: new Float64Array(2704).fill(NaN), all: false }, 220);
+  if (!e.all && (all || board.length === 3 || nOpp === 1)) { fillE(board, nOpp, e.v); e.all = true; }
+  return e.v;
+}
+export function equityAll(board, nOpp) { nOpp = Math.max(1, nOpp); return board.length === 5 ? null : boardE(board, nOpp, true); }
+function fillE(board, nOpp, out) {
+  const sum = new Float64Array(2704), cnt = new Int32Array(2704);
+  if (board.length === 4) {
+    for (const t of turnTables(board)) for (let i = 0; i < t.n; i++) {
+      const a = t.c1[i], b = t.c2[i], at = a * 52 + b;
+      sum[at] += nOpp === 1 ? eRiverT(t, 1, a, b) : nOpp === 2 ? eExact2(t, a, b) : eMCT(t, nOpp, a, b, 500); cnt[at]++;
+    }
+    for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) { const at = a * 52 + b; if (cnt[at]) out[at] = out[b * 52 + a] = sum[at] / cnt[at]; }
+    return;
+  }
+  const big = nOpp >= 4; // B-166: 5+ players price thousands of hands per seat; the lighter design keeps a 6-way answer near a second
+  const M = big ? FLOP_RUNOUTS : nOpp >= 2 ? FLOP_RUNOUTS_MW : FLOP_RUNOUTS, MC_M = big ? 24 : 48, step = Math.max(1, Math.floor(M / MC_M));
+  const tl = flopTables(board, M), corr = new Float64Array(2704), nC = new Int32Array(2704);
+  for (let m = 0; m < tl.length; m++) {
+    const t = tl[m], fix = nOpp > 1 && m % step === 0;
+    for (let i = 0; i < t.n; i++) { // hands that use one of this runout's cards are not in its table
+      const a = t.c1[i], b = t.c2[i], at = a * 52 + b, ind = eRiverT(t, nOpp, a, b);
+      sum[at] += ind; cnt[at]++;
+      // control variate: the independence shortcut is biased for weak hands multiway; correct it on a subset
+      if (fix && nC[at] < MC_M) { corr[at] += (nOpp === 2 ? eExact2(t, a, b) : eMCT(t, nOpp, a, b, 700)) - ind; nC[at]++; }
+    }
+  }
+  for (let a = 0; a < 52; a++) for (let b = a + 1; b < 52; b++) { const at = a * 52 + b; if (cnt[at]) out[at] = out[b * 52 + a] = sum[at] / cnt[at] + (nC[at] ? corr[at] / nC[at] : 0); }
 }
 
 // ---------------------------------------------------------------- villain model
@@ -685,7 +721,7 @@ function makePosterior(spot, params, prior, readsOn, toyRanges, dead) {
       const pre = obs.pre[seat] || [], post = obs.post[seat] || [];
       const archW = ARCH.map(a => (prior[a] || 0) * (rd ? (rd.archetype === a ? conf : (1 - conf) / 4) : 1));
       // equity per combo per observed postflop action (shared across archetypes)
-      const Eact = post.map(o => allCombos.map(([x, y]) => equityVsRandom(spot.board.slice(0, STREET_IDX[o.street] + 2), o.opps, x, y)));
+      const Eact = post.map(o => { const bd = spot.board.slice(0, STREET_IDX[o.street] + 2); equityAll(bd, o.opps); return allCombos.map(([x, y]) => equityVsRandom(bd, o.opps, x, y)); });
       // acc[k][a]: type a's weight after the seat's first k observed actions (preflop, then postflop): which action moved the read
       const acc = Array.from({ length: pre.length + post.length + 1 }, () => new Float64Array(ARCH.length));
       trace[seat] = acc;
@@ -1184,7 +1220,9 @@ function prepare(spot, opts, pool) {
   const dead = new Set([...spot.hero, ...spot.board]);
   // opts.postSpot (Reasons v2 facts, the 'players' counterfactual): the posterior is read from the full spot, so removing the other
   // callers leaves the bettor's read and hands exactly as they were; only the betting state uses spot.live
-  const { post, marg, trace } = makePosterior(opts.postSpot || spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
+  const shared = !toy && opts.postShare; // the read does not depend on the seed: the draws of one answer build it once
+  const { post, marg, trace } = (shared && shared.v) || makePosterior(opts.postSpot || spot, params, prior, pool === 'clubwpt' || !!(ALT_POOLS[pool] && ALT_POOLS[pool].reads), toy ? opts.villainRanges : null, dead);
+  if (shared && !shared.v) shared.v = { post, marg, trace };
   const ctx = { spot, st, board0: spot.board.slice(), dead, params, post, marg, trace, rake: spot.rake || null, policy: toy ? (opts.policy || null) : null, qCache: new Map(), vCache: new Map(), lookCache: new Map(), pseudo: [], toy, oldCont: !!opts.oldContinuation, oldRule: !!(opts.oldRule || opts.oldContinuation || (!toy && !opts.lookAll && !lookScope(spot))) }; // oldRule: his later streets on the pre-v24 fixed rule
   if (ctx.toy) { ctx.st.trackHist = true; ctx.st.hist = (spot.history || []).slice(); }
   return ctx;
@@ -1431,9 +1469,9 @@ const DRAWS_TIME = 2, DRAWS_T = { 1: 12.71, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.5
 function* pooledCore(spot, opts, pool, frac) {
   const K = Math.min(10, opts.draws | 0);
   if (K < 2 || spot.street === 'river' || opts.villainRanges) return yield* core(spot, opts, pool, frac);
-  const s0 = seedFor(spot, opts, pool), budget = (opts.timeBudgetMs || 450) * DRAWS_TIME / K, runs = [];
+  const s0 = seedFor(spot, opts, pool), budget = (opts.timeBudgetMs || 450) * DRAWS_TIME / K, runs = [], postShare = {};
   for (let k = 0; k < K; k++) {
-    const g = core(spot, { ...opts, seed: (s0 + Math.imul(k, 1000003)) >>> 0, timeBudgetMs: budget }, pool, frac);
+    const g = core(spot, { ...opts, seed: (s0 + Math.imul(k, 1000003)) >>> 0, timeBudgetMs: budget, postShare }, pool, frac);
     for (;;) { const r = g.next(); if (r.done) { runs.push(r.value); break; } yield (k + r.value) / K; }
   }
   const out = runs[0].out.map((o, i) => {
