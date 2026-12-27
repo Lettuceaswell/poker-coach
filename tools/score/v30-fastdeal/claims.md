@@ -27,3 +27,8 @@ Ships only if all hold. Bars are never edited after this commit.
 First judged run: F1, F2, F4, F5, F6, F7 hold; **F3 misses: 3.52 against 5.22 = 0.67 of today's, bar 0.60** (`result-*.json`). What is left sits in pots with four and
 five players. One change: a hard spot may deal for 3.5 s, was 2.5 (`LIVE_MS`); easy spots still stop when precise enough. The same bars, on new spots because the
 first 80 have been seen: seed bases 36,000,000 (flop) and 37,000,000 (turn). F1, F2 and F7 do not depend on the time cap (F1, F2 run at a fixed hand count).
+
+**Second try: all bars hold, ships.** Flop (80 new spots): squared error 12.1 -> 5.03 (0.42 of the old, bar 0.60); red but fine 2.6% -> 2.5%; real mistakes missed 14.8% -> 7.9%;
+median wait 8.6 -> 3.6 s, slowest tenth 12.0 -> 4.2 s. Turn (40): 6.32 -> 1.41, 6.1 -> 2.2 s. Memory 334 -> 267 MB. Hands dealt 503 -> 6,583 (flop). Waits are on a PC
+running other heavy jobs, so read them against each other, not as phone times. The runner first died of its own memory cap (each spot loads engine copies node never frees)
+with no score printed; workers now leave after six spots, and a run with a missing spot is refused.

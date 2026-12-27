@@ -148,12 +148,13 @@ export function actKey(rec) {
 }
 // acts = {<key>: <mistakes with that key>}, actLoss = {<key>: BB}. Most frequent wins, then most BB, then TIE_ORDER; an act with no
 // sentence of its own (cannot happen for a type's reachable actions) uses the type's default.
-export function leakWords(id, acts, actLoss) {
-  const own = LEAK_ACT_WORDS[id] || {};
+export function topAct(acts, actLoss) { // the action his sentence names, or null when no mistake is recorded
   const ks = Object.entries(acts || {}).filter(([, v]) => v > 0).map(([k]) => k);
-  if (!ks.length) return LEAK_WORDS[id] || id;
-  ks.sort((a, b) => (acts[b] - acts[a]) || (((actLoss || {})[b] || 0) - ((actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)));
-  return own[ks[0]] || LEAK_WORDS[id] || id;
+  return ks.sort((a, b) => (acts[b] - acts[a]) || (((actLoss || {})[b] || 0) - ((actLoss || {})[a] || 0)) || (TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b)))[0] || null;
+}
+export function leakWords(id, acts, actLoss) {
+  const own = LEAK_ACT_WORDS[id] || {}, k = topAct(acts, actLoss);
+  return (k && own[k]) || LEAK_WORDS[id] || id;
 }
 // HEAL A-SHIP2: the habit a drill spot tests, read from its own answer. Each type's default sentence names its classic fault (FAULT_ACT:
 // fold-river = calling, thin-value = checking, ...). When the spot's answer IS that action (its contrast half, e.g. a heads-up river

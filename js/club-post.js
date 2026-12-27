@@ -15,7 +15,7 @@
 // the hand leaves no orphan mistake. rec.cp = 1 marks a counted decision (written once; the ledger counts exactly these).
 // Chances count only while gradingOn() is true: data/pool-check.json says the pool model is in band for the current persona hash.
 import { isUnproven } from './rung-value.js'; // HEAL W2-CURRICULUM B-243 (generated: tools/build-rung-value.js)
-import { leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, NEW_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS, habitOf, habitIds, namedHabit, habitSentence, HABIT_WORDS, BIG_CHECK, HABIT_MIN_M, HABIT_SHARE } from './club-post-leaks.js';
+import { topAct, leakOfPost, bookOf, isMistake, LEAK_IDS, RECORD_IDS, BOOK_IDS, NEW_IDS, OTHER, OVER_FOLD, familyOf, handClassOf, leakWords, actKey, eqLightCall, withheldGrade, policiesOf, CLOSED_WORDS, SPOT_WORDS, LEAK_WORDS, habitOf, habitIds, namedHabit, habitSentence, HABIT_WORDS, BIG_CHECK, HABIT_MIN_M, HABIT_SHARE } from './club-post-leaks.js';
 import { judge, N, REOPEN_FRESH, encode, windows, newCheck, laterVerdict, tallyOf, barText, FINE_FIRST } from './leakstate.js';
 import { gradeOptions } from './br-view.js';
 import * as CLUB from './club-store.js';
@@ -359,9 +359,15 @@ export const strong = () => Object.entries(loadState().ids).filter(([, s]) => s.
 export const closed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed').map(([id]) => id);
 export const pendingClosed = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'closed' && !s.shown).map(([id, s]) => ({ id, ...s, words: closedWordsOf(id), spot: spotOf(id) }));
 // B-136: a reopen is an event he sees (as visible as the close), once
-export const pendingReopened = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'open' && s.reopens && s.reopens.length && s.reopenSeen === false).map(([id, s]) => ({ id, ...s.reopens.at(-1), words: wordsOf(id), spot: spotOf(id), back: s.back || null }));
+export const pendingReopened = () => Object.entries(loadState().ids).filter(([, s]) => s.state === 'open' && s.reopens && s.reopens.length && s.reopenSeen === false).map(([id, s]) => ({ id, ...s.reopens.at(-1), words: wordsOf(id), spot: spotOf(id), back: backShown(id, s.back) }));
 // the leak came back: {miss: the hand or spot, log} until it is strong again
-export const backOf = (id) => { const s = loadState().ids[id]; return s && s.state === 'open' ? s.back || null : null; };
+export const backOf = (id) => { const s = loadState().ids[id]; return s && s.state === 'open' ? backShown(id, s.back) : null; };
+/* the hand shown under "Back" is the same kind of mistake as the sentence beside it ("You call ..." never shows a fold); the costliest one when none is */
+function backShown(id, back) {
+  if (!back || !back.log) return back || null;
+  const L = load().ids[id] || {}, k = topAct(L.acts, L.actLoss), same = back.log.filter(x => !x.ok && actKey({ br: { chosen: x.chose, pick: x.pick } }) === k).sort((a, b) => b.bb - a.bb)[0];
+  return same ? { ...back, miss: same } : back;
+}
 export function markReopenSeen(id) { const s = loadState().ids[id]; if (s) { s.reopenSeen = true; saveState(); } }
 // B-136: "Closed since <date>, k of n right since" and the reopen history, per closed id
 export function closedInfo(id) {

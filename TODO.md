@@ -9,7 +9,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 ## Now: Phase B, game design proposals (`research/game-design/PROPOSALS.md`, 2026-12-25)
 1. ~~Log first: GD-01, 02, 03, 06, 07, 09, 45, 47, 48, 51, 67, 79, 89~~: v179 (gauge v25-session). Read `node tools/session-report.mjs` once he has about 30 sessions on it; each row says what it decides.
 2. ~~Audits GD-13, 19, 20, 21, 27, 83 and the five swipe ideas~~: v180, verdicts in `SPEC.md`.
-3. **Next: GD-66** (help fades on skill, not count), then GD-54 (a closed leak can reopen), GD-106 (drilled spots count less; rating lane, message first).
+3. ~~GD-66 (help fades on skill), GD-54 (a closed leak can reopen)~~: v187. **Next: GD-106** (drilled spots count less; rating lane, message first).
 4. Waiting: GD-80 animation seconds (quiet machine), GD-72 pillar check (next swarm), GD-18 (S3: 20 wrong-won and 20 right-lost hands on v180+), GD-37 (more data per opponent type).
 
 ## Now: dropped work, picked back up (2026-12-26, `research/archive/DROPPED-2026-12-26.md`)
@@ -28,7 +28,7 @@ Read `ROADMAP.md` first: the high score (Table Rating), the five phases, and the
 - Next swarm round: replay the daily on the felt with T09, T12, T22 and check "what did I do wrong?" in one read.
 
 ## Now: Phase A, Truth: after v185 (2026-12-27)
-- **Next measure-first: E011 (DECISIONS D10, D20).**
+- **Next, a FIX: work heads-up turns out in full, live (DECISIONS D10, D20; E011 measured it).** Freeze gauge v31-exactturn first; it changes prices, so `PRICE_VERSION` goes up and stored heads-up turns are re-priced. Then measure-first E012 (D9).
 - A live flop answer still misses by about 3 BB because it deals only about 400 hands. More hands a second is the lever.
 - big-hand-check drills lean to "bet" (73%; v12-drills D3 wants 30% checks): harvest spots where checking is right.
 

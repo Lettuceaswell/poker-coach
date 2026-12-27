@@ -4,6 +4,18 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-27 Faster, truer live answers; drag the bet; help and leaks that follow his skill (ROADMAP A, C, F; CACHE v187)
+- **Live "vs this table" answers (gauge `tools/score/v30-fastdeal`, all seven bars hold on the second declared try).** Same numbers as before at the same seed and hand count (80 of 80 spots, to the last bit), at 0.28 of the work, so the same wait deals about 13 times as many hands. On 80 fresh flops the squared error is 0.42 of what it was, real mistakes missed 14.8% -> 7.9%, wait 8.6 -> 3.6 s; turns 6.32 -> 1.41 and 6.1 -> 2.2 s; memory 334 -> 267 MB. Waits are from a busy PC: compare them with each other, they are not phone times. The six draws are now dealt side by side on one clock (`LIVE_MS`, at most 3.5 s) and stop when the answer is precise enough. No stored number changes (`PRICE_VERSION` stays 3).
+- **Corrects v185's note** that what was left was ordinary sampling with no better way to spend the time: it was sampling, and most of the work per hand was avoidable.
+- **How much his later play costs (E011, DECISIONS D10 and D20: FIX).** Against a full work-out of 40 heads-up turns, one-pair answers are 0.37 BB an option short (fine), other hands 2.08 BB. Next build: work heads-up turns out in full, live.
+- **Drag the bet (I-424, I-430; `js/bet-drag.js`).** Press a size or Raise, drag it onto the felt, let go: that bet is made. Pull back, a second finger or Esc cancels; all-in needs a longer hold. Taps, keys, the sheet and swipe-to-fold are as before. Not tried on a real iPhone yet.
+- **Help fades on skill (GD-66, `js/help-level.js`).** The full method shows until his record on that kind of spot is good enough, then one line, then nothing; two misses in a row bring one level back. No Hint button.
+- **Leaks close later and can come back (GD-54).** Passing the old bar makes a leak "strong". It closes on 5 spots met a week or more later, at most one miss; a closed one that costs him again returns with the hand that did it. So stages 3 and 4 arrive at least a week later than before.
+- **Bug: his first tap could go ungraded.** Acting before the preflop chart had loaded (first hand after opening) left no record. The grade now waits for the chart, at most 1.5 s.
+- **Library check:** `tools/solve9/accept.js` threw out 128 of 130 good v3 pilot flops because their stamp named a commit that was rebased away. It now accepts such a stamp only when every file that decides the solve is byte for byte the same. Still do not run it on the library before the re-solve.
+- **Dropped:** the Caller Line (I-044), see SPEC.
+- Tests: `node tools/drag-bet-test.mjs`, `node tools/help-leaks-test.mjs`, `node tools/early-tap-test.mjs`, `node tools/native/accept-test.mjs`.
+
 ## 2026-12-26 Skip to the flop (ROADMAP C; I-041; CACHE v186)
 - **What it is.** A switch in the middle of the loose table's top bar (it replaced the "ClubWPT" label, which never changed), also in Settings. On: every hand is still dealt at the same table with the same players, but the coach plays his hand before the flop and he lands on the first flop where he has a choice. The line above his cards says how he got there ("HJ raised to 3 BB, you called · 6 players see the flop · 3 hands skipped"). Off by default.
 - **Why.** Postflop in loose games is his biggest lever, and he spends most hands folding. In his Dec 18-19 play he made 22 graded postflop choices per 10 minutes; without the folding time the same play gives about 46 (an estimate from his own hand times, not yet measured on him).

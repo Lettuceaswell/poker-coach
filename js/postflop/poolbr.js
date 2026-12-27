@@ -1973,4 +1973,4 @@ export function posteriorSummary(spot, { pool = 'clubwpt' } = {}) {
   return out;
 }
 // tools only (tools/score/v24-onepair/diag.mjs): the pieces of one rollout, so each step can be swapped for the truth
-export const _parts = { prepare, seedCtx, actAt, playOut, heroHeuristic, heroLook, lookAct, legalAt, totalPot, liveCount, seedFor };
+export const _parts = { prepare, seedCtx, actAt, playOut, heroHeuristic, heroLook, lookAct, legalAt, totalPot, liveCount, seedFor, rootOptions, normalizeEntries, settlePlan, settleWith };
