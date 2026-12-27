@@ -11,7 +11,7 @@ the best play on the menu (check, 33 / 66 / 100% pot, 2.5x, all-in when short; a
 - T4 reds: at most 5% are not mistakes to the oracle (D20's bar), and no more real mistakes missed than before.
 - T5 wait: median no longer than the old one, slowest tenth no longer than the old one.
 - T6 the whole live answer with its side questions (other tables, folds shifted, the read changed): median no longer than the old one, slowest tenth no longer than 1.2 of it.
-- T7 the best play can't be worse than the rule: on every option the new value is at least a deep dealt answer (8 seeds x 900 hands, old engine) minus 3 standard errors, in at least
+- T7 the best play can't be worse than the rule: on every option the new value is at least a deep dealt answer (8 seeds x 900 hands, old engine) minus 3 standard errors and 0.1 BB (whole-chip rounding), in at least
   97% of options. The oracle and the engine share the rules of the game; this check does not share their later play.
 Not judged: flops, three or more players (unchanged; must be the same to the last bit at a fixed seed on 10 flop, 10 three-way turn and 10 river spots = T8).
 
