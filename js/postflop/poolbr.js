@@ -1246,7 +1246,7 @@ function* exactTurn(ctx, options, until = Infinity) { // -> value of each option
     for (let i = 0; i < N; i++) { cmp[i] = mine > sc[i] ? 2 : mine === sc[i] ? 1 : 0; ok[i] = C1[i] === c || C2[i] === c ? 0 : 1; }
     R.push({ b, cmp, ok, eq: null });
   }
-  const share = 1 / 44, eqOf = (b, ok) => { const E = equityAll4(b), out = new Array(N); for (let i = 0; i < N; i++) out[i] = !ok || ok[i] ? cumFor(E ? E[C1[i] * 52 + C2[i]] : equityVsRandom(b, 1, C1[i], C2[i])) : null; return out; };
+  const share = 1 / 44, eqOf = (b, ok) => { const E = equityAll4(b), t = E ? null : riverTable(b), out = new Array(N); for (let i = 0; i < N; i++) out[i] = !ok || ok[i] ? cumFor(E ? E[C1[i] * 52 + C2[i]] : eRiverT(t, 1, C1[i], C2[i])) : null; return out; }; // the river's table is looked up once, not once a hand
   const turnEq = eqOf(spot.board, null);
   const show = (st) => { const plan = settlePlan(st, ctx.rake); return [0, 1, 2].map(s => settleWith(plan, (j) => (j === h ? s : 1))); };
   const menu = (st) => { const L = legalAt(st, h); return st.rc - st.base >= EXACT_RAISES || !L.canRaise ? (L.canCheck ? [{ type: 'check' }] : [{ type: 'fold' }, { type: 'call' }]) : rootOptions(st, spot).filter(o => o.type !== 'raise' || L.canCheck || o.to !== Math.round(st.cb * 3.5)); };

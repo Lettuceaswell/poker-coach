@@ -16,3 +16,7 @@ the best play on the menu (check, 33 / 66 / 100% pot, 2.5x, all-in when short; a
 Not judged: flops, three or more players (unchanged; must be the same to the last bit at a fixed seed on 10 flop, 10 three-way turn and 10 river spots = T8).
 
 Ships only if all hold. Bars are never edited after this commit.
+
+## Second try (written 2026-12-27 before it was run)
+First judged run (`result-live.json`): T1-T5, T7, T8 hold; **T6 misses, median 1,825 ms against 1,774.** 30% of the time was one cache being asked for the same river table once a hand.
+One change: the table is looked up once per river. No value changes. The same bars on 40 new spots (seed base 42,000,000), result in `result-live-2.json`.
