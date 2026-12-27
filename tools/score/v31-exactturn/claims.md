@@ -20,3 +20,6 @@ Ships only if all hold. Bars are never edited after this commit.
 ## Second try (written 2026-12-27 before it was run)
 First judged run (`result-live.json`): T1-T5, T7, T8 hold; **T6 misses, median 1,825 ms against 1,774.** 30% of the time was one cache being asked for the same river table once a hand.
 One change: the table is looked up once per river. No value changes. The same bars on 40 new spots (seed base 42,000,000), result in `result-live-2.json`.
+
+**Second try: all eight bars hold, ships.** 40 new spots: squared error 13.3 -> 0.0 (worst gap to the oracle 1e-13 BB), wrongly red 13 of 78 -> 0 of 80, real mistakes missed 16 of 81 -> 1 of 81
+(right on the edge of the bar), wait 1,191 -> 578 ms, whole answer 1,337 -> 1,210 ms, no fall-backs. Every option is at least the deep dealt answer (156 of 156).
