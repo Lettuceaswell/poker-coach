@@ -1343,8 +1343,10 @@ async function loop() {
           skipLine = '';
           const g0 = graded;
           if (d.auto) assisted = autoPlayed = true;
-          /* first hand after opening: he can act before the preflop chart has loaded. Wait for it (at most 1.5 s), or his choice is never graded */
-          if (cs && cs.loading) { for (let t = 0; t < 30 && strategies[game.players.filter(p => !p.out).length] === 'loading'; t++) await sleep(50); cs = readSpot(); }
+          /* first hand after opening: he can act before the preflop charts have loaded. Wait for them (at most 8 s; a failed load ends it at once), or his choice is never graded,
+             or is graded on the balanced chart when he plays vs this table */
+          { const N = game.players.filter(p => !p.out).length, coming = () => strategies[N] === 'loading' || (isClub() && !!strategies[N]?.poolComing);
+            if (cs && (cs.loading || (game.street === 'preflop' && coming()))) { render(); /* his buttons go at once: the tap was taken */ for (let t = 0; t < 160 && coming(); t++) await sleep(50); cs = readSpot(); } }
           grade(d.type, d.to);
           if (d.auto) { graded = g0; autoPlayed = false; }
           const fresh = graded && graded !== g0; // grade() made a new chip (it returns early when there is nothing to grade)
@@ -1451,7 +1453,8 @@ async function loadStrategy(n) {
       // 7/8 seats: tree built in a Worker (main-thread fallback after 12 s), files fetched meanwhile; installed in one
       // synchronous step (buttons never wait). Never spins forever: 90 s without an answer counts as a failed load.
       strategies[n] = await Promise.race([loadBig(n), new Promise((_, rej) => setTimeout(() => rej(new Error('took longer than 90 s')), 90000))]);
-      loadPoolBig(n).then(ps => { if (ps && strategies[n] && strategies[n].strat) { strategies[n].pool = ps; answersIn(); } });
+      const st = strategies[n]; st.poolComing = true; // the "vs this table" chart lands after the balanced one
+      loadPoolBig(n).then(ps => { st.poolComing = false; if (ps && st.strat) { st.pool = ps; answersIn(); } });
     } else {
     const get = async (f) => {
       const res = await fetch(`data/${f}.gz`);
@@ -1757,7 +1760,16 @@ function onBrUpdate() {
   const slot = document.querySelector('#panelBody [data-why-slot]');
   if (slot && $('panel').classList.contains('on')) slot.innerHTML = whyHeadHTML(); // B-234: the head fills in when the answer lands
   const host = document.querySelector('#panelBody [data-br-host]');
-  if (host && $('panel').classList.contains('on')) host.outerHTML = brPanelHost();
+  if (host && $('panel').classList.contains('on')) keepFolds($('panelBody'), () => { host.outerHTML = brPanelHost(); });
+}
+/* a late answer rebuilds an open panel: every fold he opened (or shut) stays as he left it, and the page does not jump */
+function keepFolds(view, draw) {
+  const key = (d, seen) => { const k = d.className + '|' + (d.querySelector('summary')?.textContent || ''), i = seen[k] = (seen[k] || 0) + 1; return k + i; };
+  const was = {}, a = {}, b = {}; view.querySelectorAll('details').forEach(d => { was[key(d, a)] = d.open; });
+  let sc = view; while (sc && sc.scrollTop === 0) sc = sc.parentElement; const top = sc ? sc.scrollTop : 0;
+  draw();
+  view.querySelectorAll('details').forEach(d => { const k = key(d, b); if (k in was) d.open = was[k]; });
+  if (sc) sc.scrollTop = top;
 }
 
 function meter(lv) {
@@ -2240,7 +2252,7 @@ async function openCoachPanel() {
     const coachView = panelView();
     if (cs.live) {
       const solved = await pf.detail(game, heroI).catch(() => null);
-      if (coachToken === token && $('panel').classList.contains('on') && solved) coachView.innerHTML = build(solved) + oppsHTML();
+      if (coachToken === token && $('panel').classList.contains('on') && solved) keepFolds(coachView, () => { coachView.innerHTML = build(solved) + oppsHTML(); });
       else if (coachToken === token) { const w = coachView.querySelector('.solver-wait'); if (w) w.remove(); }
     }
     return;

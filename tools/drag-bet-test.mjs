@@ -14,7 +14,8 @@ async function open(viewport, touch, settings = {}, extra) {
   await ctx.addInitScript(seedScript(20261214)); await ctx.addInitScript(settingsScript({ speed: 'fast', seats: 8, table: 'clubwpt', coach: 'after', autoFold: false, orbitReview: false, calibration: false, readOrbits: 0, ...settings }));
   await ctx.addInitScript(() => { window.__buzz = 0; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: () => { window.__buzz++; return true; } }); });
   const p = await ctx.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', e => errs.push(e.message)); p.errs = errs;
-  await p.goto(srv.origin + '/'); await p.waitForFunction(() => window.__poker?.go); await p.evaluate(() => document.getElementById('modeCash').click());
+  await p.goto(srv.origin + '/'); await p.waitForFunction(() => window.__poker?.go);
+  await p.evaluate(async () => { document.getElementById('modeCash').click(); const C = await import('/js/coach.js'); for (let t = 0; t < 400 && !C.hasTableAnswer(8); t++) await new Promise(r => setTimeout(r, 50)); await new Promise(r => setTimeout(r, 200)); }); // the charts are in: a bet goes in at once
   const cdp = touch ? await ctx.newCDPSession(p) : null;
   const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
   p.down = (x, y) => (touch ? T('touchStart', [[x, y]]) : Promise.all([p.mouse.move(x, y), p.mouse.down()]));

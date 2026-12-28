@@ -4,6 +4,13 @@ Live at https://lettuceaswell.github.io/poker-coach/ (repo Lettuceaswell/poker-c
 Plain-JS PWA, no build step, everything runs on the phone. No paid services and no runtime AI.
 Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 
+## 2026-12-27 His first hand is graded on the right chart; an open fold stays open (ROADMAP C; CACHE v189)
+- **Bug: a quick first tap went into the wrong record.** The balanced chart lands 1.2 to 1.8 s before the bigger "vs this table" chart (busy PC). A choice made in between was graded and saved as Balanced though he was playing vs this table. Every ClubWPT first hand after opening was open to it.
+- **Fix:** the choice waits for the chart he is playing by (at most 8 s; a failed load ends the wait), and his buttons go away with the tap so he sees it was taken. Only a choice made in the first 3 to 4 seconds after sitting down ever waits.
+- **Tried and dropped:** loading the charts while he is on Home. It removed the wait but about doubled the time from his first tap to a training set (2.4 -> 3.8 s and 1.5 -> 5.3 s, medians of 5 at 4x slowdown on a busy PC). Training comes first.
+- **Bug: "More" in the Why panel shut by itself.** When the solver's detail landed, about a second after he opened Why, the panel was rebuilt with every fold shut (3 of 10 decisions in one run). Folds and the scroll position now stay as he left them (`keepFolds` in `js/app.js`).
+- Tests: `node tools/early-tap-test.mjs` (second case: only the table chart is late) and `node tools/fold-keep-test.mjs`; both fail on v188.
+
 ## 2026-12-27 Heads-up turns are worked out in full (ROADMAP A Truth; DECISIONS D10, D20; CACHE v188, gauge v31-exactturn)
 - **What was wrong:** a turn answer assumed how he plays the river by a rule, so it priced his good hands and bluffs too low: 1.2 BB an option on average, 2.1 without one pair (E011). 7% of its red marks were not mistakes.
 - **Fix** (`js/postflop/poolbr.js` `exactTurn`): against one player nothing is dealt any more. Every hand he could face, every river, every play of the bots' formula, and at each later decision his best play. On 40 fresh turns: squared error 13.3 -> **0** against a separately written solver, wrongly red 13 of 78 -> 0 of 80, real mistakes missed 16 of 81 -> 1 of 81, wait 1.2 -> 0.6 s (busy PC). Live, a turn that needs over 5 s (small pot, deep stacks) is dealt as before.
