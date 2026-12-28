@@ -9,7 +9,8 @@ Feature decisions live in `SPEC.md`; the plan lives in `TODO.md`.
 - **Fix:** the choice waits for the chart he is playing by (at most 8 s; a failed load ends the wait), and his buttons go away with the tap so he sees it was taken. Only a choice made in the first 3 to 4 seconds after sitting down ever waits.
 - **Tried and dropped:** loading the charts while he is on Home. It removed the wait but about doubled the time from his first tap to a training set (2.4 -> 3.8 s and 1.5 -> 5.3 s, medians of 5 at 4x slowdown on a busy PC). Training comes first.
 - **Bug: "More" in the Why panel shut by itself.** When the solver's detail landed, about a second after he opened Why, the panel was rebuilt with every fold shut (3 of 10 decisions in one run). Folds and the scroll position now stay as he left them (`keepFolds` in `js/app.js`).
-- Tests: `node tools/early-tap-test.mjs` (second case: only the table chart is late) and `node tools/fold-keep-test.mjs`; both fail on v188.
+- Tests: `node tools/early-tap-test.mjs` (second case: only the table chart is late) and `node tools/fold-keep-test.mjs`; both fail on v188. Whole set run: the same 18 scripts are red as on v187 and v188, nothing new; table-shots 0 breaks.
+- **Running tests on this PC:** when `/tmp` is full, point `TMPDIR` at a short folder on disk (`~/.cache/pct`); Chromium refuses a long path.
 
 ## 2026-12-27 Heads-up turns are worked out in full (ROADMAP A Truth; DECISIONS D10, D20; CACHE v188, gauge v31-exactturn)
 - **What was wrong:** a turn answer assumed how he plays the river by a rule, so it priced his good hands and bluffs too low: 1.2 BB an option on average, 2.1 without one pair (E011). 7% of its red marks were not mistakes.
